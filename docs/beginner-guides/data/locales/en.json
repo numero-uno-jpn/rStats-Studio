@@ -3777,28 +3777,33 @@
       "summary": "Classifies observations using linear combinations of numeric predictors that separate known groups.",
       "question": "Which known class is a new observation most likely to belong to based on its predictor values?",
       "whenToUse": [
-        "Use when class labels are known in a training sample and predictors are numeric.",
-        "Use leave-one-out cross-validation to assess classification on observations not used in their own fit."
+        "Use linear discriminant analysis when class labels are known and the goal is to classify new observations from several quantitative predictors.",
+        "Use LDA when a common within-class covariance model is plausible; use leave-one-out CV to assess the classifier on the available training data.",
+        "Set class priors to target-population proportions when the training sample has artificially balanced or otherwise unrepresentative class counts."
       ],
       "assumptions": [
-        "The moment method assumes a common within-class covariance matrix and class-specific multivariate means.",
-        "The class priors affect the classification boundary.",
-        "Predictors should provide sufficient within-class covariance rank; collinearity can cause rank problems."
+        "Within each class, predictors are approximately multivariate normal and share a common covariance matrix across classes.",
+        "Training observations are independent and class labels are correctly assigned.",
+        "The pooled within-class covariance must contain enough information to estimate discriminant directions; the number of directions is limited by covariance rank and number of classes."
       ],
       "interpretation": [
-        "Discriminant directions maximize between-class separation relative to within-class variation.",
-        "A new observation is assigned using its discriminant scores and the class priors.",
-        "Cross-validation predictions provide an estimate of classification performance under the chosen procedure."
+        "LDA estimates class means and a pooled within-class covariance matrix, then combines these with class priors to calculate posterior class probabilities.",
+        "The resulting decision boundaries are linear in the predictors. The maximum number of discriminant directions is the smaller of the predictor count, covariance rank and number of classes minus one.",
+        "The default priors are the observed class proportions. Changing priors changes posterior probabilities and can change the predicted class.",
+        "`lda(..., CV: true)` returns leave-one-out predictions and posterior probabilities; it does not return a reusable fitted model. Fit with `CV: false` and use `ldaPredict` for new observations."
       ],
       "cautions": [
-        "LDA is sensitive to outliers and departures from the common-covariance assumption.",
-        "A high training accuracy does not guarantee good prediction on new data.",
-        "The current implementation supports the moment method only.",
-        "Class levels declared but absent from the training data remain in the level list and produce warnings; ensure every intended class is represented."
+        "LDA assumes a common covariance matrix. If class covariance structures differ substantially, quadratic discriminant analysis or another classifier may be more appropriate.",
+        "When the training classes are sampled in artificial proportions, empirical priors may not reflect the target population; supply appropriate priors.",
+        "Missing training rows are omitted by default. A newdata row containing NaN returns a null class and NaN posterior values; infinite values are rejected.",
+        "A singular or low-rank pooled covariance limits the number of discriminant directions and may make some predictors redundant.",
+        "In-sample predictions are optimistic; use cross-validation or external validation to assess performance.",
+        "Do not confuse posterior probability with a calibrated population risk unless the model, priors and sampling design support that interpretation."
       ],
       "alternatives": [
-        "Use quadratic discriminant analysis when class covariance matrices differ and sufficient data are available.",
-        "Use naive Bayes when conditional independence is a useful simplifying assumption."
+        "Use quadratic discriminant analysis when class covariance matrices differ.",
+        "Use logistic regression for binary outcomes when direct covariate-effect interpretation is important.",
+        "Use regularized discriminant analysis or dimension reduction when the predictor count is large relative to the sample size."
       ]
     },
     {
