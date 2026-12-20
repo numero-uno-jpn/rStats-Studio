@@ -1018,16 +1018,16 @@ test("requires explicit ROC roles, levels, direction, missing policy, and valid 
   assert.throws(() => prepareRocInputs(data, "status", "marker", "control", "case", "auto", "no-missing-values"), /direction/);
   assert.throws(() => prepareRocInputs(data, "status", "marker", "control", "case", "<", undefined), /prespecified complete-case/);
   assert.throws(() => prepareRocInputs(data, "status", "marker", "control", "other", "<", "no-missing-values"), /match the confirmed/);
-  assert.throws(() => prepareRocInputs({ status: ["case", "control", "case"], marker: [4, 1, 3] }, "status", "marker", "control", "case", "<", "no-missing-values"), /at least two/);
+  assert.throws(() => prepareRocInputs({ status: ["case", "control", "case"], marker: [4, 1, 3] }, "status", "marker", "control", "case", "<", "no-missing-values"), /At least two/);
 });
 
 test("requires prespecified complete-case handling and rejects infinite marker values", () => {
-  const data = { status: ["case", "control", "case", "control"], marker: [4, 1, null, 2] };
+  const data = { status: ["case", "control", "case", "control", "case", "control"], marker: [4, 1, null, 2, 5, 3] };
   assert.throws(() => prepareRocInputs(data, "status", "marker", "control", "case", "<", "no-missing-values"), /prespecified complete-case/);
   const prepared = prepareRocInputs(data, "status", "marker", "control", "case", "<", "exclude-complete-pairs-prespecified");
   assert.equal(prepared.missingRows, 1);
-  assert.equal(prepared.completeRows, 3);
-  assert.throws(() => prepareRocInputs({ status: ["case", "control", "case", "control"], marker: [4, 1, Infinity, 2] }, "status", "marker", "control", "case", "<", "no-missing-values"), /finite numeric/);
+  assert.equal(prepared.completeRows, 5);
+  assert.throws(() => prepareRocInputs({ status: ["case", "control", "case", "control", "case", "control"], marker: [4, 1, Infinity, 2, 5, 3] }, "status", "marker", "control", "case", "<", "no-missing-values"), /finite numeric/);
 });
 
 test("delegates ROC curve, AUC, and DeLong interval to the pinned public API", () => {
