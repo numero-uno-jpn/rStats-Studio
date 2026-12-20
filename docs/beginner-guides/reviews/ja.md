@@ -604,3 +604,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves lasso/ridge/elastic-net distinctions, lambdaMin/lambda1se meanings, multinomial grouped versus ungrouped penalties, fold leakage cautions, implementation-versus-contract discrepancies, and the lack of ordinary standard errors/p-values for penalized coefficients. No correction proposed.
+
+### `model.loglinear`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly preserves structural versus sampling zeros, the hierarchical margin notation, the conditional-independence interpretation, degrees-of-freedom differences, convergence settings, and the role of saturated-model comparisons.
+
+**Finding 1**
+- **Field:** `cautions[5]`
+- **Severity:** Major (mistranslation of a technical constraint)
+- **Existing:** 「適合セルが0なら、返される対数線形パラメータ配列の合計はNaNになります。」
+- **Suggested replacement:** 「適合セルが0の場合、ゼロ和制約の対数線形パラメータ配列はNaNになります。」
+- **Rationale:** “Zero-sum log-linear parameter arrays” refers to parameter arrays subject to a sum-to-zero constraint, not to the sum of the arrays becoming NaN. The current Japanese reverses the technical meaning of the statement.
