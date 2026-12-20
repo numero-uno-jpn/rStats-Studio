@@ -52,7 +52,7 @@ An independent SciPy 1.17.0 cross-check is now recorded in [`fixtures/dunnett-sc
 
 ## Status
 
-<badge>Implemented and browser-verified</badge>
+**Implemented and browser-verified**
 
 - The production method record now marks Studio execution as `implemented-and-verified` for the pinned rStats.js v1.43.0 public export.
 - The production-catalog Playwright run passed the exact rStats.js TSDoc example, control selection, contrast order, result matrices, group counts, single-step marker, assumption display, and independent SciPy 1.17.0 cross-check. GitHub Actions run: https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50644184585.
