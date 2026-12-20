@@ -764,3 +764,8 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Each worksheet was opened with the existing sample data, its analysis action was invoked, and the test verified that a non-empty result rendered without a UI error.
 - Validation: GitHub Actions run [50561852859](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561852859) passed on commit 3c220a3112d0bdd7a4557cff2f361ca76a527d8a; Node.js suite and full Chromium smoke passed, including all seven legacy worksheets.
 - Scope limitation: this checks worksheet availability and rendering only. It does not validate the numerical correctness of those analyses or their edge-case behavior.
+
+### Step 61 — Exact dataset-profile statistic assertions (2026-12-20)
+- Strengthened the CSV browser fixture from change-detection only to exact assertions: for score values 10, 20, 30, valid count = 3, missing count = 0, unique count = 3, and mean = 20.
+- After editing the first score to 100, 20, 30, the refreshed profile mean must equal 50. The test fails with the full profile row if any expected value differs.
+- Validation: GitHub Actions run [50561963048](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561963048) passed on commit c8cb2e843b53593ace892acddd699ef65ec086fc; Node.js suite **33/33 passed**, and the complete Chromium suite passed.
