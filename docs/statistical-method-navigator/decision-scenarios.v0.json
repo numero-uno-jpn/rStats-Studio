@@ -6889,7 +6889,8 @@
       "design": {
         "dependence": "paired",
         "dependenceConfirmed": true,
-        "unitIdConfirmed": true
+        "unitIdConfirmed": true,
+        "pairedRecordsConfirmed": true
       },
       "expectedIncluded": [
         "mcnemar-paired-binary"
@@ -6898,7 +6899,10 @@
         "pearson-chi-square-independence",
         "fisher-exact-conditional-2x2"
       ],
-      "rationale": "Paired binary observations require a method based on discordant pairs; the ordinary independent-table methods are not appropriate."
+      "rationale": "Paired binary observations require a method based on discordant pairs; the ordinary independent-table methods are not appropriate.",
+      "expectedQuestions": [
+        "association-paired-records-confirmation"
+      ]
     },
     {
       "id": "nominal-two-variable-clustered-abstain",
