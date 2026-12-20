@@ -12275,6 +12275,165 @@
       ],
       "testCaseIds": [],
       "status": "source-checked"
+    },
+    {
+      "id": "multi-group-common-variance-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "dunnett-common-variance-assumption",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "in",
+            "value": [
+              "omnibus",
+              "all-pairs",
+              "selected-contrasts"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.design.commonVarianceAssumed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm whether a common within-group variance model is scientifically defensible before choosing a pooled-variance or Welch mean procedure.",
+        "ja": "プール分散法とWelch法を選ぶ前に、群内分散を共通とみなすことが科学的に妥当か確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 88,
+      "evidenceRefs": [
+        "welch-oneway-audit.md"
+      ],
+      "testCaseIds": [
+        "welch-oneway-when-heterogeneous-variance"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "multi-group-missing-policy-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "multi-group-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiGroupComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multiGroupComparison.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected outcome or group column has missing values; confirm whether complete-case exclusion was prespecified.",
+        "ja": "アウトカム列または群列に欠測があります。完全ケース除外が事前規定されているか確認してください。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 87,
+      "evidenceRefs": [
+        "welch-oneway-audit.md"
+      ],
+      "testCaseIds": [
+        "welch-oneway-missing-not-prespecified-abstain"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
