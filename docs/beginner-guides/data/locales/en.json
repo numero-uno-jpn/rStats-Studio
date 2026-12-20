@@ -77,23 +77,28 @@
       "whenToUse": [
         "Use when observations are classified by two categorical variables and the data can be summarized as a table of counts.",
         "Choose the test according to table size, sparsity and sampling design.",
-        "For a 2-by-2 table, Fisher's exact test conditions on fixed margins; Boschloo's exact unconditional test is another 2-by-2 option for two independent binomial samples."
+        "For a 2-by-2 table, Fisher's exact test conditions on fixed margins; Boschloo's exact unconditional test is another 2-by-2 option for two independent binomial samples.",
+        "Pearson's chi-squared test is the large-sample independence test; Fisher conditions on fixed margins, while Boschloo is an exact unconditional test for two independent binomial samples in a 2×2 table."
       ],
       "assumptions": [
         "The usual tests require independent observational units.",
         "The Pearson chi-square approximation depends on expected cell counts; sparse tables may need an exact or alternative procedure.",
-        "The meaning of the test depends on how units were sampled and which margins are fixed or random."
+        "The meaning of the test depends on how units were sampled and which margins are fixed or random.",
+        "Pearson's expected counts come from the margins; Yates correction defaults to true but applies only to 2×2 tables. Expected counts below 5 trigger a warning unless a simulated p-value is used."
       ],
       "interpretation": [
         "The test assesses evidence against independence; it does not by itself identify which cells or categories explain an association.",
         "Report cell counts and meaningful row/column proportions alongside the test.",
-        "For effect magnitude, consider an appropriate association measure or an odds/risk estimate with an interval."
+        "For effect magnitude, consider an appropriate association measure or an odds/risk estimate with an interval.",
+        "Fisher's exact test always computes 2×2 tables exactly and defaults to an odds-ratio interval; larger tables use an exact network algorithm or Monte Carlo simulation. Boschloo's default two-sided method is square."
       ],
       "cautions": [
         "Do not enter percentages as though they were counts.",
         "State the denominator for every reported proportion.",
         "An overall association can differ from patterns within strata (including Simpson's paradox).",
-        "Boschloo's test is limited to a 2-by-2 table; do not apply it to a larger RxC table."
+        "Boschloo's test is limited to a 2-by-2 table; do not apply it to a larger RxC table.",
+        "Boschloo is limited to 2×2 independent-binomial data and is unconditional, unlike Fisher's fixed-margin test. The number of possible outcomes is capped by the implementation.",
+        "The G test uses a likelihood-ratio deviance; Williams and Yates corrections have different applicability and can behave differently for sparse cells."
       ],
       "alternatives": [
         "For a sparse 2-by-2 table, consider Fisher's exact test or another appropriate exact procedure.",
@@ -201,7 +206,8 @@
       "question": "Are the observed category frequencies compatible with the probabilities stated by the null model?",
       "whenToUse": [
         "Use for counts in mutually exclusive categories when expected probabilities can be specified under a meaningful null model.",
-        "Use a separate test of independence when the question concerns association between two categorical variables."
+        "Use a separate test of independence when the question concerns association between two categorical variables.",
+        "For a count vector, Pearson's chi-squared test uses equal expected probabilities when p is omitted; provide p to test a specified distribution."
       ],
       "assumptions": [
         "Each trial contributes to one category and trials are independent under the sampling model.",
@@ -211,12 +217,14 @@
       "interpretation": [
         "The statistic summarizes the discrepancy between observed and expected counts across all categories.",
         "A significant result indicates that the overall pattern is inconsistent with the null model, but does not by itself identify which categories contribute most.",
-        "Report observed counts and expected counts, not only the test result."
+        "Report observed counts and expected counts, not only the test result.",
+        "Both Pearson and G goodness-of-fit tests use k−1 degrees of freedom for k categories; the G statistic is a likelihood-ratio deviance."
       ],
       "cautions": [
         "Do not confuse goodness-of-fit with a test of independence in a two-way table.",
         "Combining categories changes the question and should have a substantive justification.",
-        "Sparse expected counts can make the asymptotic p-value unreliable."
+        "Sparse expected counts can make the asymptotic p-value unreliable.",
+        "Pearson's simulated p-value uses 2000 replicates by default. The nMinus1 option is for contingency tables, not goodness-of-fit tests."
       ],
       "alternatives": [
         "For sparse data, consider an exact or Monte Carlo goodness-of-fit procedure when available.",

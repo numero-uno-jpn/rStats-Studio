@@ -546,3 +546,9 @@
 - Reviewed the direct `pAdjust` concept separately from the umbrella multiple-comparison workflow.
 - Recorded the supported adjustment methods, Holm default, `fdr` alias, NaN preservation, family-size `n` semantics and Hommel's integer/maximum-size restriction; reiterated that adjustment does not create contrast estimates or simultaneous intervals.
 - Marked one concept reviewed. Cumulative reviewed concepts: **88**; remaining drafts: **80**.
+
+## 2026-12-20 — Step 83: review contingency-table and goodness-of-fit tests
+
+- Reviewed the public contracts for `chisqTest`, `fisherTest`, `boschlooTest` and `gTest`.
+- Distinguished Pearson's margin-based chi-square test, Fisher's fixed-margin exact test, Boschloo's unconditional 2×2 test and the likelihood-ratio G test; recorded Yates/simulation behavior, expected-count warnings, odds-ratio interval defaults and goodness-of-fit probability defaults.
+- Marked two concepts reviewed. Cumulative reviewed concepts: **90**; remaining drafts: **78**.

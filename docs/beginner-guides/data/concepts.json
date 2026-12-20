@@ -143,7 +143,11 @@
         "A table of observed counts, not percentages alone.",
         "Independent observational units for the usual tests.",
         "For Pearson chi-square, expected cell counts affect the quality of the approximation; exact alternatives may be preferable for sparse 2x2 tables.",
-        "Fisher's exact test supports fixed-margin contingency tables; Boschloo's exact unconditional test is specifically for a 2 × 2 table of two independent binomial samples."
+        "Fisher's exact test supports fixed-margin contingency tables; Boschloo's exact unconditional test is specifically for a 2 × 2 table of two independent binomial samples.",
+        "Pearson's chi-squared test uses expected counts from the row/column margins. Yates' correction defaults to true but applies only to 2×2 tables; expected counts below 5 produce an approximation warning unless a simulated p-value is used.",
+        "Fisher's exact test conditions on fixed margins. A 2×2 table is always tested exactly; larger tables use an exact network algorithm or Monte Carlo sampling. The default 2×2 result includes an odds-ratio interval.",
+        "Boschloo's test is an exact unconditional test for two independent binomial samples in a 2×2 table; it is not a fixed-margin Fisher test. Its two-sided default uses the square method, and the possible-outcome count is limited.",
+        "G tests use the likelihood-ratio deviance for independence or goodness of fit; correction choices include Williams and Yates, with different applicability and edge behavior."
       ]
     },
     "sourceRefs": [
@@ -179,9 +183,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Split general RxC chi-square and 2x2 exact procedures in the full inventory; verify sampling assumptions.",
-      "languageReview": "English pilot draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed chisqTest, fisherTest, boschlooTest and gTest: Pearson expected-count warning/Yates behavior, fixed-margin exactness, unconditional Boschloo scope, G-test deviance/corrections and simulation limits.",
+      "languageReview": "English explanation reviewed against the verified contingency-table and goodness-of-fit contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -368,7 +372,10 @@
         "Non-negative observed counts for every category.",
         "Expected probabilities must be specified or estimated under a clearly stated model and sum to one; chisqTest defaults to equal probabilities when p is omitted.",
         "For the asymptotic chi-square approximation, expected counts should be sufficiently large; sparse categories may require an exact or simulation-based method.",
-        "If model parameters are estimated from the data, account for them when determining degrees of freedom."
+        "If model parameters are estimated from the data, account for them when determining degrees of freedom.",
+        "For a count vector, Pearson's chi-squared test compares observed counts with specified probabilities; when p is omitted, equal probabilities are used. Degrees of freedom are categories minus one.",
+        "The G goodness-of-fit test uses the likelihood-ratio deviance and the same k−1 degrees-of-freedom structure; its correction option can apply Williams or Yates corrections.",
+        "The Pearson Monte Carlo p-value defaults to 2000 replicates; the package random stream is used. The nMinus1 statistic is a separate contingency-table option and does not apply to goodness of fit."
       ]
     },
     "sourceRefs": [
@@ -389,9 +396,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contracts confirm that chisqTest and gTest support goodness-of-fit as well as table independence; chisqTest can simulate the p-value, while gTest uses a chi-square reference. Verify parameter-estimation degrees of freedom for each input form before approval.",
-      "languageReview": "English pilot draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Pearson and G goodness-of-fit vector forms, equal-probability default, k−1 df, correction options and Pearson simulation/nMinus1 applicability.",
+      "languageReview": "English explanation reviewed against the verified contingency-table and goodness-of-fit contracts."
     }
   },
   {
