@@ -115,7 +115,7 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
   const chartBuilder = [
     chartBuilderSpec(Plot, context, { kind: 'histogram', xLabel: 'x', yLabel: 'Count', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', layers: { bars: [{ x0: 0, x1: 1, count: 3 }] } }),
     chartBuilderSpec(Plot, context, { kind: 'scatter', xLabel: 'x', yLabel: 'y', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', yField: 'y', groupField: 'g', layers: { valid: [{ x: 1, y: 2, g: 'A' }] } }),
-    chartBuilderSpec(Plot, context, { kind: 'bar', xLabel: 'x', yLabel: 'Count', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', layers: { rows: [{ x: 'A' }] } }),
+    chartBuilderSpec(Plot, context, { kind: 'bar', xLabel: 'x', yLabel: 'Count', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', layers: { bars: [{ x: 'A', group: null, y: 1, n: 1 }], order: ['A'], groups: [null] } }),
   ];
   for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta, ordinal, ...qualityControl, ...chartBuilder]) {
     assert.equal(hasFixedColour(spec), false);

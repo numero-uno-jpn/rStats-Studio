@@ -153,3 +153,21 @@ test('scatter settings: smoothing curve, the band only when asked, size and colo
   assert.equal(spec.color.label, 'Score');
   assert.deepEqual(spec.r.range, [2, 9]);
 });
+
+test('bar settings: groups side by side (facets), stacked, error bars and value labels', () => {
+  const layers = {
+    order: ['b', 'a'],
+    groups: ['G1', 'G2'],
+    bars: [{ x: 'a', group: 'G1', y: 2, n: 2, lower: 1, upper: 3 }, { x: 'b', group: 'G2', y: 4, n: 4, lower: 3, upper: 5 }],
+  };
+  const base = { kind: 'bar', xLabel: 'Cat', yLabel: 'Count', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', groupField: 'g', layers };
+  const side = chartBuilderSpec(Plot, {}, { ...base, options: { barArrangement: 'dodge', barLabels: true } });
+  assert.equal(side.marks[0].options.fx, 'x');
+  assert.deepEqual(side.fx.domain, ['b', 'a']);
+  assert.ok(side.marks.some((mark) => mark.mark === 'ruleX'), 'error bars');
+  assert.ok(side.marks.some((mark) => mark.mark === 'text'), 'value labels');
+  const stack = chartBuilderSpec(Plot, {}, { ...base, options: { barArrangement: 'stack', barLabels: true } });
+  assert.equal(stack.marks[0].options.y1, undefined, 'stacked bars');
+  assert.deepEqual(stack.x.domain, ['b', 'a']);
+  assert.equal(stack.marks.some((mark) => mark.mark === 'text'), false);
+});

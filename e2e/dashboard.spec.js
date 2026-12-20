@@ -1065,6 +1065,26 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 });
 
 
+test('bar settings: mean of a column with SE bars, groups side by side or stacked to 100 %', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const panel = chart.locator('.chart-options');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  await controls.locator('select').first().selectOption('bar');
+  await expect(plot).toBeVisible();
+  await expect(controls.locator('label').filter({ hasText: 'Y variable' })).toHaveCount(0);
+  await panel.getByLabel('Bar height').selectOption('mean');
+  await expect(controls.locator('label').filter({ hasText: 'Y variable' })).toHaveCount(1);
+  await panel.getByLabel('Error bars').selectOption('se');
+  await expect(plot.locator('[aria-label="rule"]').first()).toBeVisible();
+  await expect(plot).toContainText('Mean');
+  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('event');
+  await panel.getByLabel('Groups', { exact: true }).selectOption('percent');
+  await expect(plot).toContainText('(%)');
+});
+
 test('scatter settings: a LOWESS curve, one line for all groups, size and colour from columns', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

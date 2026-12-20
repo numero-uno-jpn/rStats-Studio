@@ -8,6 +8,7 @@ import ChartOptionsPanel from './ChartOptionsPanel.vue';
 import { normalizeChartOptions } from '../charts/chart-options.js';
 import { beeswarmOffsets, histogramBreaks, jitterOffsets } from '../charts/chart-layout.js';
 import { chartOptionMessages } from '../i18n/app-copy.js';
+import { categoryLevels } from '../services/frequencies.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -55,7 +56,7 @@ const yVariable = computed(() => props.dataset.variables.find((v) => v.id === yV
 const groupVariable = computed(() => props.dataset.variables.find((v) => v.id === groupVariableId.value));
 const optionContext = computed(() => ({
   kind: chartType.value,
-  hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram'].includes(chartType.value),
+  hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram', 'bar'].includes(chartType.value),
   numericX: !['bar', 'box'].includes(chartType.value),
   numericColumns: numericVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
 }));
@@ -119,7 +120,7 @@ const chartTable = computed(() => {
   if (kind === 'qq') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.points };
   if (kind === 'roc') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
   if (['acf', 'pacf', 'ccf'].includes(kind)) return { columns: [{ key: 'lag', label: xLabel }, { key: 'acf', label: yLabel }], rows: layers.bars };
-  if (kind === 'bar') return { columns: [{ key: xField, label: xLabel }], rows: layers.rows };
+  if (kind === 'bar') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: t.value('groupBy') }] : []), { key: 'y', label: yLabel }, { key: 'n', label: 'n' }], rows: layers.bars };
   if (kind === 'box') return { columns: [{ key: 'group', label: xLabel }, { key: 'median', label: yLabel }], rows: layers.boxes };
   if (kind === 'scatter' || kind === 'line') return { columns: [{ key: xField, label: xLabel }, { key: yField, label: yLabel }], rows: layers.valid };
   return { columns: [], rows: [] };
@@ -295,9 +296,48 @@ async function computeChart() {
       chartSummary.value = t.value('observationsUsed') + ': ' + fit.nUsed;
     } else if (chartType.value === 'bar') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsX'));
-      xField = xVariable.value.name;
-      layers = { rows: data.filter((row) => row[xVariable.value.name] !== null) };
-      yLabel = t.value('count');
+      // One bar per category (and group): the count, or the mean or sum of the Y column with its SD or SE (rStats.js
+      // mean / sum / sd); "100 %" shows each group's share of the category.
+      const settings = options.value;
+      const xName = xVariable.value.name;
+      const withValue = settings.barValue !== 'count';
+      if (withValue && !yVariable.value) throw new Error(t.value('noNumeric'));
+      const groupName = groupVariable.value && groupVariable.value.id !== xVariable.value.id ? groupVariable.value.name : null;
+      const present = (value) => value !== null && value !== undefined && value !== '';
+      const rows = data.filter((row) => present(row[xName]) && (!groupName || present(row[groupName])) && (!withValue || Number.isFinite(Number(row[yVariable.value.name]))));
+      const api = withValue ? await loadRStats() : null;
+      const categories = [...new Set(rows.map((row) => String(row[xName])))];
+      const naturalOrder = (values) => [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      const groupValues = [...new Set(groupName ? rows.map((row) => String(row[groupName])) : [])];
+      // Groups in the column's own order (as the legend), so the bars and the legend read the same way.
+      const groups = groupName ? (categoryLevels(groupVariable.value, groupValues)?.filter((level) => groupValues.includes(level)) ?? naturalOrder(groupValues)) : [null];
+      let bars = [];
+      for (const category of categories) {
+        for (const group of groups) {
+          const cell = rows.filter((row) => String(row[xName]) === category && (group === null || String(row[groupName]) === group));
+          if (!cell.length) continue;
+          const ys = withValue ? cell.map((row) => Number(row[yVariable.value.name])) : [];
+          const value = settings.barValue === 'mean' ? api.core.mean(ys) : settings.barValue === 'sum' ? api.core.sum(ys) : cell.length;
+          const sd = settings.barValue === 'mean' && settings.errorBar !== 'none' && ys.length > 1 ? api.core.sd(ys) : NaN;
+          const spread = settings.errorBar === 'se' ? sd / Math.sqrt(ys.length) : sd;
+          bars.push({ x: category, group, y: value, n: cell.length, ...(Number.isFinite(spread) ? { lower: value - spread, upper: value + spread } : {}) });
+        }
+      }
+      const percent = groupName && settings.barArrangement === 'percent';
+      if (percent) {
+        const totals = new Map(categories.map((category) => [category, bars.filter((item) => item.x === category).reduce((sum, item) => sum + item.y, 0)]));
+        bars = bars.map((item) => ({ ...item, y: totals.get(item.x) ? (item.y / totals.get(item.x)) * 100 : 0 }));
+      }
+      // Category order: by height (largest first) or the column's own order (an ordered column's levels, else natural).
+      const order = settings.barSort === 'level'
+        ? (categoryLevels(xVariable.value, categories) ?? naturalOrder(categories))
+        : [...categories].sort((a, b) => bars.filter((item) => item.x === b).reduce((s, item) => s + item.y, 0) - bars.filter((item) => item.x === a).reduce((s, item) => s + item.y, 0));
+      layers = { bars, order: order.filter((category) => categories.includes(category)), groups };
+      const optionCopy = chartOptionMessages[props.locale] || chartOptionMessages.en;
+      const valueName = settings.barValue === 'count' ? t.value('count') : optionCopy['barValue.' + settings.barValue] + ': ' + (yVariable.value.label || yVariable.value.name);
+      yLabel = percent ? valueName + ' (%)' : valueName;
+      yScaleValues = bars.flatMap((item) => [item.y, item.lower, item.upper]).filter(Number.isFinite);
+      groupField = groupName ?? undefined;
     } else if (chartType.value === 'box') {
       if (!yVariable.value) throw new Error(t.value('noNumeric'));
       const valid = data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null);
@@ -437,7 +477,7 @@ async function computeChart() {
   }
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>
@@ -450,8 +490,8 @@ onBeforeUnmount(() => { computeVersion += 1; });
     <div class="chart-controls">
       <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option><option value="roc">{{ t('rocPlot') }}</option><option value="acf">{{ t('acfPlot') }}</option><option value="pacf">{{ t('pacfPlot') }}</option><option value="ccf">{{ t('ccfPlot') }}</option></select></label>
       <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['scatter','line','box','roc','ccf'].includes(chartType)"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['box', 'scatter', 'line', 'histogram'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['scatter','line','box','roc','ccf'].includes(chartType) || (chartType === 'bar' && options.barValue !== 'count')"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['box', 'scatter', 'line', 'histogram', 'bar'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('lagMax') }}</span><input v-model.number="lagMax" type="number" min="1" :max="Math.max(1, dataset.rows.length - 1)" :placeholder="t('automatic')"></label>
       <label v-if="['acf','ccf'].includes(chartType)"><span>{{ t(chartType === 'ccf' ? 'ccfType' : 'acfType') }}</span><select v-model="acfType"><option value="correlation">{{ t('correlation') }}</option><option value="covariance">{{ t(chartType === 'ccf' ? 'crossCovariance' : 'autocovariance') }}</option></select></label>
       <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('missingValues') }}</span><select v-model="naAction"><option value="fail">{{ t('missingFail') }}</option><option value="pass">{{ t('missingPairwise') }}</option></select></label>

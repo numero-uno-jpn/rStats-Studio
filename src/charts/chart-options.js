@@ -15,9 +15,15 @@ const box = ({ kind }) => kind === 'box';
 const allPoints = (context, options) => box(context) && options?.boxPoints === 'all';
 
 const histogram = ({ kind }) => kind === 'histogram';
+const bar = ({ kind }) => kind === 'bar';
 
 /** "How to draw": the settings of one chart type. */
 export const DRAWING_OPTIONS = [
+  { key: 'barValue', type: 'select', default: 'count', choices: ['count', 'mean', 'sum'], label: 'barValue', when: bar },
+  { key: 'errorBar', type: 'select', default: 'none', choices: ['none', 'sd', 'se'], label: 'errorBar', when: (context, options) => bar(context) && options?.barValue === 'mean' },
+  { key: 'barArrangement', type: 'select', default: 'dodge', choices: ['dodge', 'stack', 'percent'], label: 'barArrangement', when: (context) => bar(context) && context.hasGroup },
+  { key: 'barSort', type: 'select', default: 'value', choices: ['value', 'level'], label: 'barSort', when: bar },
+  { key: 'barLabels', type: 'checkbox', default: false, label: 'barLabels', when: (context, options) => bar(context) && !(context.hasGroup && ['stack', 'percent'].includes(options?.barArrangement)) },
   { key: 'breaks', type: 'select', default: 'Sturges', choices: ['Sturges', 'Scott', 'FD', 'count', 'width'], label: 'breaks', when: histogram },
   { key: 'binCount', type: 'number', default: 20, label: 'binCount', when: (context, options) => histogram(context) && options?.breaks === 'count' },
   { key: 'binWidth', type: 'number', default: null, label: 'binWidth', when: (context, options) => histogram(context) && options?.breaks === 'width' },

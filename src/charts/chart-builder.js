@@ -68,7 +68,26 @@ export function chartBuilderSpec(Plot, context, data) {
       Plot.ruleY([0]),
     ];
   } else if (kind === 'bar') {
-    marks = [Plot.barY(layers.rows, Plot.groupX({ y: 'count' }, { x: xField, sort: { x: '-y' }, fillOpacity: opacity }))];
+    // Groups: side by side (a band of bars per category), stacked, or stacked to 100 %.
+    const grouped = layers.groups?.length > 1 || (layers.groups?.[0] ?? null) !== null;
+    const colour = colourField ? { fill: 'group' } : { fill: 'currentColor' };
+    const label = (d) => (Number.isInteger(d.y) ? String(d.y) : Number(d.y).toPrecision(3));
+    const side = grouped && o.barArrangement === 'dodge';
+    const position = side ? { fx: 'x', x: 'group' } : { x: 'x' };
+    marks = [
+      Plot.barY(layers.bars, { ...position, y: 'y', ...colour, fillOpacity: opacity, ...(grouped && !side ? {} : { y1: 0, y2: 'y' }), tip: true }),
+      ...(layers.bars.some((d) => Number.isFinite(d.lower)) ? [Plot.ruleX(layers.bars.filter((d) => Number.isFinite(d.lower)), { ...position, y1: 'lower', y2: 'upper', stroke: 'currentColor', strokeWidth })] : []),
+      ...(o.barLabels && (!grouped || side) ? [Plot.text(layers.bars, { ...position, y: (d) => (Number.isFinite(d.upper) ? Math.max(d.y, d.upper) : d.y), text: label, dy: -8, fill: 'currentColor' })] : []),
+      Plot.ruleY([0]),
+    ];
+    if (side) {
+      extra.fx = { domain: layers.order, label: xLabel };
+      xAxis = { axis: null, domain: layers.groups };
+      if (colourField) extra.color = { domain: layers.groups, legend: o.legend };
+    } else {
+      xAxis = { domain: layers.order, type: 'band' };
+      if (colourField && grouped) extra.color = { domain: layers.groups, legend: o.legend };
+    }
   } else if (kind === 'box') {
     // Groups sit at 0, 1, 2, … on the x axis, so points can be spread across their box.
     const groups = layers.groups ?? [...new Set(layers.boxes.map((box) => box.group))];
