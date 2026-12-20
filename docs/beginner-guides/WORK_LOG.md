@@ -1162,3 +1162,10 @@
 - Preserved one-degree-of-freedom linear trend and nonnegative statistic/direction limitation; person-time denominators and conditional exact-binomial rate-ratio inference; family-wise error versus false-discovery-rate goals; Tukey/Tukey–Kramer versus Games–Howell/Tamhane/Scheffé variance and reference-distribution differences; and shared-control order plus distinct Dunnett two-sided probability constructions.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 35 of 168 entries.
 - Next: translate concepts 36–40, covering multiplicity adjustment methods, equivalence testing, mean equivalence, rank-based equivalence and proportion equivalence.
+
+## 2026-12-20 — Step 152: Spanish translation batch 8
+
+- Translated concepts 36–40 into Spanish: generic p-value multiplicity adjustment, equivalence/MET overview, mean TOST, rank-based TOST and two-independent-proportion equivalence.
+- Preserved FWER versus FDR goals and method-specific dependence assumptions; EQU versus MET hypothesis direction and 1−2alpha dual intervals; design-specific mean/paired/log/bootstrap restrictions; rank-based location/symmetry estimands and Pratt zero handling; and absolute risk-difference margins with Miettinen–Nurminen/Farrington–Manning/Wald variance differences.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 40 of 168 entries.
+- Next: translate concepts 41–45, covering sphericity, standardized effect sizes, standardized mean differences, ANOVA effect sizes and proportion effect sizes.
