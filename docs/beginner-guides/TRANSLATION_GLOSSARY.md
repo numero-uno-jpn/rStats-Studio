@@ -24,6 +24,7 @@ Use these preferred equivalents consistently in locale prose. Keep stable concep
 | cumulative incidence | incidence cumulée | incidência acumulada |
 | cumulative hazard | risque cumulé | risco acumulado |
 | restricted mean survival time | temps moyen de survie restreint | tempo médio de sobrevivência restrito |
+| state-space model | modèle espace-état | modelo de espaço de estados |
 | power | puissance | poder |
 | sample size | taille d'échantillon | tamanho amostral |
 | significance level | niveau de signification | nível de significância |
