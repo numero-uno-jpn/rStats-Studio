@@ -51,6 +51,7 @@ const associationQuestions = [
   { id: "association-first-variable", stage: "intake", priority: 189, answerType: "single-select", studyContextPath: "studyContext.association.variableAColumnId", optionsSource: "profile.categoricalAssociationCandidates", when: { all: [{ path: "studyContext.analysisPurpose", op: "eq", value: "association" }, { not: { path: "studyContext.association.variableAColumnId", op: "exists", value: true } }] } },
   { id: "association-second-variable", stage: "intake", priority: 188, answerType: "single-select", studyContextPath: "studyContext.association.variableBColumnId", optionsSource: "profile.categoricalAssociationCandidates", when: { all: [{ path: "studyContext.association.variableAColumnId", op: "exists", value: true }, { not: { path: "studyContext.association.variableBColumnId", op: "exists", value: true } }] } },
   { id: "association-dependence-confirmation", stage: "intake", priority: 187, answerType: "composite", fields: [{ id: "dependence", studyContextPath: "studyContext.association.dependence", required: true }, { id: "dependenceConfirmed", studyContextPath: "studyContext.association.dependenceConfirmed", required: true }], when: { all: [{ path: "studyContext.association.variableAColumnId", op: "exists", value: true }, { path: "studyContext.association.variableBColumnId", op: "exists", value: true }, { not: { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true } }] } },
+  { id: "association-paired-records-confirmation", stage: "intake", priority: 186, answerType: "single-select", studyContextPath: "studyContext.association.pairedRecordsConfirmed", options: [{ value: true }, { value: false }], when: { all: [{ path: "studyContext.association.dependence", op: "eq", value: "paired" }, { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true }, { path: "studyContext.association.categoryCountA", op: "eq", value: 2 }, { path: "studyContext.association.categoryCountB", op: "eq", value: 2 }, { not: { path: "studyContext.association.pairedRecordsConfirmed", op: "eq", value: true } }] } },
   { id: "association-inference-framework", stage: "intake", priority: 186, answerType: "single-select", studyContextPath: "studyContext.association.inferenceFramework", options: [{ value: "conditional-on-both-margins" }, { value: "independent-binomial-samples" }, { value: "unknown" }], when: { all: [{ path: "studyContext.association.dependence", op: "eq", value: "independent-units" }, { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true }, { path: "studyContext.association.categoryCountA", op: "eq", value: 2 }, { path: "studyContext.association.categoryCountB", op: "eq", value: 2 }, { not: { path: "studyContext.association.inferenceFramework", op: "exists", value: true } }] } }
 ];
 
@@ -264,11 +265,30 @@ test("loads categorical association rules and routes 2x2 methods by design and s
   const ids = value => buildRecommendations(methods, rules, value).recommendations.map(x => x.methodId);
   assert.deepEqual(ids(context("independent-units", "conditional-on-both-margins")), ["fisher-exact-conditional-2x2"]);
   assert.deepEqual(ids(context("independent-units", "independent-binomial-samples")), ["boschloo-unconditional-two-proportions"]);
-  assert.deepEqual(ids(context("paired", undefined)), ["mcnemar-paired-binary"]);
+  assert.deepEqual(ids({ ...context("paired", undefined), association: { ...context("paired", undefined).association, pairedRecordsConfirmed: true } }), ["mcnemar-paired-binary"]);
+  const unverifiedPairing = buildRecommendations(methods, rules, context("paired", undefined));
+  assert.equal(unverifiedPairing.recommendations.length, 0);
+  assert.equal(unverifiedPairing.abstentions.some(x => x.id === "categorical-association-abstain-unverified-pairing"), true);
   const abstained = buildRecommendations(methods, rules, context("clustered", undefined));
   assert.equal(abstained.recommendations.length, 0);
   assert.equal(abstained.abstentions.some(x => x.id === "categorical-association-abstain-unknown-or-complex-dependence"), true);
   const general = ids(context("independent-units", undefined, 2, 3));
   assert.deepEqual(general, ["pearson-chi-square-independence"]);
+});
+
+test("requires explicit row-level matching before asking to use McNemar for paired binary columns", () => {
+  let context = {
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:before", variableBColumnId: "column:after",
+      categoryCountA: 2, categoryCountB: 2, dependence: "paired", dependenceConfirmed: true
+    }
+  };
+  const next = getNextQuestion(associationQuestions, [], associationProfile, context, [
+    "analysis-purpose", "research-question", "association-first-variable", "association-second-variable", "association-dependence-confirmation"
+  ]);
+  assert.equal(next.id, "association-paired-records-confirmation");
+  const answer = applyQuestionAnswer(context, next, true, associationProfile);
+  assert.equal(answer.studyContext.association.pairedRecordsConfirmed, true);
 });
 
