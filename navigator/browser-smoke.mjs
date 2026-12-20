@@ -114,6 +114,16 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
         throw new Error("Unexpected Fisher execution result: " + resultText);
       }
       process.stdout.write("Fisher execution passed: two-sided p≈0.0027594562 with conditional odds-ratio estimate and 95% interval.\n");
+    } else if (expectedMethod.startsWith("Boschloo")) {
+      const runButton = page.locator('[data-navigator-run="boschloo-unconditional-two-proportions"]');
+      await runButton.waitFor();
+      await runButton.click();
+      const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+      if (!resultText.includes("0.0206947") || !resultText.includes("Test statistic") ||
+          !resultText.includes("Common proportion under the null") || !resultText.includes("Observed counts")) {
+        throw new Error("Unexpected Boschloo execution result: " + resultText);
+      }
+      process.stdout.write("Boschloo execution passed: one-sided p=0.020694732666015625 for the reference table [[3,7],[8,2]].\n");
     } else if (await page.locator("#navigatorFlow [data-navigator-run]").count()) {
       throw new Error("A non-integrated method unexpectedly exposed an execution button: " + expectedMethod);
     }
@@ -532,8 +542,12 @@ try {
     "Fisher's exact test", ["Boschloo"]);
   await fisherAssociationPage.close();
   const boschlooAssociationPage = await browser.newPage();
-  await testCategoricalAssociation(boschlooAssociationPage,
-    "exposure,response\nA,yes\nA,no\nA,yes\nA,no\nB,yes\nB,no\nB,yes\nB,no\n",
+  const boschlooRows = ["exposure,response"];
+  for (let i = 0; i < 3; i++) boschlooRows.push("A,yes");
+  for (let i = 0; i < 7; i++) boschlooRows.push("A,no");
+  for (let i = 0; i < 8; i++) boschlooRows.push("B,yes");
+  for (let i = 0; i < 2; i++) boschlooRows.push("B,no");
+  await testCategoricalAssociation(boschlooAssociationPage, boschlooRows.join("\n") + "\n",
     "Independent observational units", "Two independent binomial samples; group sizes fixed by design",
     "Boschloo's unconditional exact test", ["Fisher"]);
   await boschlooAssociationPage.close();
