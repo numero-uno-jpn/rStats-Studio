@@ -925,30 +925,33 @@
       "summary": "Compares success probabilities across two or more independent groups using their success counts and denominators.",
       "question": "Are the population proportions equal across the independent groups, or do they differ from specified values?",
       "whenToUse": [
-        "Use when each unit contributes one binary outcome and belongs to one independent group.",
-        "Use an omnibus test for an overall comparison, then use adjusted pairwise comparisons if the question requires identifying which groups differ."
+        "Use when different, independent units contribute one binary outcome to each group.",
+        "Use `propTest` for an omnibus comparison of two or more group proportions. With more than two groups, it tests equality of proportions or, if a reference vector is supplied, each group's specified proportion.",
+        "Use `pairwisePropTest` after a multi-group comparison when you need all pairwise group comparisons with adjusted p-values."
       ],
       "assumptions": [
         "Observational units are independent within and across groups.",
-        "Each group has a well-defined number of successes and total trials.",
-        "The chi-square approximation depends on expected counts; small expected counts may require an exact method."
+        "Each group has a well-defined number of successes and total trials, with the same success definition in every group.",
+        "The chi-square approximation depends on expected success and failure counts; small expected counts may make it unreliable."
       ],
       "interpretation": [
-        "The test compares observed success counts with those expected under equal or specified proportions.",
-        "A significant omnibus result indicates that not all group proportions are equal, but does not identify the differing groups.",
-        "Pairwise comparisons need a stated family of comparisons and a multiplicity adjustment.",
-        "The pairwise proportion procedure adjusts the pairwise p-values for multiplicity; its default adjustment is Holm."
+        "`propTest` compares observed success counts with counts expected under equal proportions (using the pooled proportion) or under the specified group proportions.",
+        "For an equality test across k groups, the omnibus chi-square test has k − 1 degrees of freedom. A significant result indicates that not all proportions are equal, but does not identify which groups differ.",
+        "`pairwisePropTest` conducts a two-group test for every pair and adjusts the p-values; the default adjustment is Holm's method.",
+        "The multi-group omnibus test is two-sided. Directional alternatives are available only for one or two groups when no reference-proportion vector is supplied."
       ],
       "cautions": [
         "Do not use independent-group tests for before-and-after measurements on the same units.",
         "Report the numerator and denominator, not just a percentage.",
-        "A significant result does not by itself describe the magnitude or practical importance of the difference.",
-        "The omnibus propTest supports directional alternatives only for one or two groups when p is omitted; a multi-group equality test is two-sided."
+        "The continuity correction applies to one- and two-group `propTest` and to each pairwise comparison by default, but not to the multi-group omnibus test.",
+        "Expected counts below 5 trigger a warning about the chi-square approximation; for sparse two-group 2 × 2 tables, consider an appropriate exact test.",
+        "A significant result does not by itself describe the magnitude or practical importance of the difference; consider reporting differences and confidence intervals where available.",
+        "Pairwise testing creates multiple comparisons; do not interpret unadjusted pairwise p-values as if they were a single prespecified test."
       ],
       "alternatives": [
         "Use McNemar's test for paired binary outcomes at two conditions.",
-        "Use Cochran's Q for repeated binary outcomes across more than two conditions.",
-        "Use a logistic regression model when covariate adjustment is needed."
+        "Use Cochran's Q for repeated binary outcomes across multiple conditions.",
+        "Use logistic regression when covariate adjustment or a more complex model is needed."
       ]
     },
     {
