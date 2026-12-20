@@ -1861,3 +1861,44 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `steel-many-to-one-audit.md`, the pinned TSDoc fixture, and an independent SciPy 1.17.0 bivariate-normal reference. The independent p-value agrees within 1e-10.
 - Commits: audit `7b39c57740c3b1e7f7ecd77cd9c2a6e4ebd41fc2`; pinned fixture `7ea0229aaa0963437880eb4ef5e13b1cf0c208d8`; independent fixture `efd3309334e76ba183328cceae2352310a531749`.
 - Next: extend the shared rank-alternative question to Steel, add a nonblocking distribution-shape interpretation question, and build the pairwise-U adapter with selected-control-first encoding.
+
+
+### Step 200 — Implement Steel many-to-one adapter and interpretation gates (2026-12-21)
+- Added the guarded pairwise-U adapter using pinned rStats.js v1.43.0 `manyOneUTest`, selected-control-first synthetic labels, explicit rank direction, and distribution-shape interpretation.
+- Added the Steel family/direction/shape questions, abstention scenarios, adapter tests, and bilingual result rendering. The output distinguishes the normal approximation from the original exact Steel critical-value-table method.
+- Commits include adapter `55ab17a2`, tests `ff280973`, and UI `0036b08e`.
+
+### Step 201 — Add Steel production-browser coverage and promote the method (2026-12-21)
+- Added a real browser flow using the pinned rStats.js example and an independent SciPy 1.17.0 bivariate-normal reference. Promoted the catalog status and executable allowlist only after adapter and gate coverage were present.
+- Corrected result wording and synchronized the shared rank-direction prompt used by Dunn, Conover, and Steel. The first browser attempt exposed a stale method-title selector and an overly tight z display tolerance; both were corrected.
+- The final production Chromium flow verified the selected control, single-step p-values, distribution-shape interpretation, and enabled execution button. See run `50684598524`.
+
+### Step 202 — Synchronize shared rank-post-hoc question text (2026-12-21)
+- Updated the stale browser prompt strings for Dunn and Conover to the current shared rank-direction option. Node.js tests passed; Chromium then exposed the Steel method-title selector mismatch, which was fixed in the following step.
+- Commits: prompt synchronization `10cb91ca`; browser selector and display-precision corrections `84ab23a1`, `a535b66b`, and `995353b3`.
+
+### Step 203 — Audit Tamhane T2 all-pairs API (2026-12-21)
+- Audited the pinned public `tests.tamhaneT2Test` export, T2 versus T2' degrees of freedom, lower-triangular result layout, Sidak adjustment, warning/result fields, and the absence of pair-specific df and simultaneous confidence intervals.
+- Cross-checked the source repository's R 4.6.2 / PMCMRplus 1.9.12 oracle fixtures and behavior notes; added an independent SciPy numerical fixture and an audit of eligibility and missingness guardrails.
+- Commit: audit `85db3406`; R-oracle evidence update `8f59b9bb`.
+
+### Step 204 — Correct Steel production-browser title and display precision (2026-12-21)
+- Matched the browser selector to the catalog's exact English title and separated five-significant-digit z display tolerance from six-significant-digit p-value tolerance.
+- The production browser subsequently passed both Steel and the surrounding rank post-hoc flows.
+
+### Step 205 — Add the validated Tamhane T2 adapter (2026-12-21)
+- Added `prepareTamhaneT2Inputs` and `executeTamhaneT2`: explicit continuous-scale confirmation, independent groups, at least two complete observations per group, an unequal-variance model, and an explicitly prespecified all-pairs Tamhane T2 family.
+- Delegates pairwise Welch–Satterthwaite inference and Sidak probabilities to `tamhaneT2Test(x, g, { welch: true })`; validates lower-triangle shape and maps synthetic API labels back to observed group labels.
+- Added an independent SciPy 1.17.0 fixture and adapter tests, including malformed output and unsupported-design rejection.
+- Commits: adapter `e74af0d0`, fixture `4f24a596`, adapter tests `30c23ecd`.
+
+### Step 206 — Make Tamhane T2 prespecification reachable and testable (2026-12-21)
+- Added dedicated questions for all-pairs family prespecification and Tamhane T2 procedure prespecification; restricted the earlier treatment-versus-control family question to many-to-one designs.
+- Added ask/abstain rules and four scenarios covering missing or post-hoc family/method selection. Added decision-catalog tests and confirmed the continuous measurement type in the scenarios.
+- Commits: questions `cf749ad4`, rules `fa514689`, scenarios `fbe41586`, decision tests `7713f6e6`.
+
+### Step 207 — Wire Tamhane T2 UI and verify production execution (2026-12-21)
+- Added the production run dispatch and bilingual result panel with all pairwise t statistics, Sidak-adjusted p-values, group sample sizes, and explicit API limitations. Promoted the method metadata and executable allowlist for production verification.
+- Node.js suite: **284/284 passed**. Chromium production-browser flow: Steel and Tamhane both passed; Tamhane matched all three independent SciPy contrasts. GitHub Actions run `50684598524` completed successfully.
+- Updated this routing inventory and the Tamhane audit. Recomputed snapshot: 86 methods, 257 rules, 178 questions, 289 scenarios, 49 routed methods, 40 implemented-and-verified, 9 routed but not executable, and 46 not executable overall.
+- Commits: UI `87906cf1`, production metadata `d20d9956`, allowlist `155db443`, browser flow `6116b593`, final test cleanup `e8f11046`.
