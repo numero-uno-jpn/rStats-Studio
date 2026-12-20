@@ -5933,7 +5933,8 @@
         "Matching is without replacement; each unit can be used at most once.",
         "M specifies the number of matches; a caliper restricts candidate distances in standard-deviation units of the score.",
         "A matched unit with fewer than M available candidates is dropped.",
-        "Ties among candidate matches are broken randomly using the rStats.js generator; set and report the seed when reproducibility matters."
+        "Ties among candidate matches are broken randomly using the rStats.js generator; set and report the seed when reproducibility matters.",
+        "The default estimand is ATT and the default number of matches is M=1; matching is without replacement, and tied candidates are selected randomly."
       ]
     },
     "sourceRefs": [
@@ -5944,9 +5945,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify treatment coding, estimand defaults, caliper units and random tie-breaking against the full option schema.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the public match contract. Verified supplied-score requirement, ATT default, M=1, no replacement, random tie handling and estimand-specific matching targets.",
+      "languageReview": "Reviewed for correct distinction among design step, estimand, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5985,7 +5986,8 @@
         "The glm method estimates a binomial propensity score; CBPS, IPT and EBAL solve balance conditions directly.",
         "Missing covariate values are errors; prepare and document the analysis sample before fitting.",
         "Check covariate balance after weighting, not only the propensity-score model fit.",
-        "Extreme weights and poor overlap can make estimates unstable; trimming changes the target population and should be justified."
+        "Extreme weights and poor overlap can make estimates unstable; trimming changes the target population and should be justified.",
+        "The defaults are method=\"glm\", estimand=\"ATE\" and a logit propensity-score link. ATO is supported only for GLM and CBPS; stabilization is ignored for IPT and entropy balancing."
       ]
     },
     "sourceRefs": [
@@ -5996,9 +5998,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify exact weight formulas, stabilization options and balance diagnostics; avoid claiming support for other WeightIt methods.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the public weightit contract. Verified GLM/logit and ATE defaults, method-specific estimands, ATO restrictions, stabilization behavior and missing-covariate rejection.",
+      "languageReview": "Reviewed for correct distinction among design step, estimand, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -6040,7 +6042,8 @@
         "The current implementation requires numeric treatment and mediator variables; the binomial mediator must be binomial and the outcome models Gaussian or supported binomial.",
         "The default quasi-Bayesian Monte Carlo method draws model parameters; nonparametric bootstrap is available.",
         "Causal interpretation requires strong assumptions, including no unmeasured treatment–outcome, treatment–mediator or mediator–outcome confounding and no treatment-induced mediator–outcome confounder.",
-        "Treatment and control values must be specified correctly; defaults are 1 and 0."
+        "Treatment and control values must be specified correctly; defaults are 1 and 0.",
+        "The defaults are treatValue=1, controlValue=0, sims=1000, boot=false and confLevel=0.95; robustSE defaults to false for quasi-Bayesian draws."
       ]
     },
     "sourceRefs": [
@@ -6056,9 +6059,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to the causal mediation procedure mediate. Verify supported model combinations, same-row/no-weight/no-offset restrictions and identification assumptions.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the public mediate contract. Verified supported model families, numeric treatment/mediator restrictions, common rows, no weights/offsets, treatment contrast, simulation, bootstrap and robust-SE defaults.",
+      "languageReview": "Reviewed for correct distinction among design step, estimand, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -9093,7 +9096,8 @@
         "Sobel uses a normal approximation to the product; mediationMonteCarlo propagates uncertainty in the estimated path coefficients by simulation.",
         "The causal interpretation still requires strong no-unmeasured-confounding assumptions for treatment, mediator and outcome relationships.",
         "Use the same analysis rows and a model specification appropriate to the variables; the helper does not automatically resolve confounding or model misspecification.",
-        "For Sobel, SE(ab) = sqrt(b² sa² + a² sb²) and z = ab/SE, using the treatment coefficient a from the mediator model and mediator coefficient b from the outcome model."
+        "For Sobel, SE(ab) = sqrt(b² sa² + a² sb²) and z = ab/SE, using the treatment coefficient a from the mediator model and mediator coefficient b from the outcome model.",
+        "mediationMonteCarlo defaults to 20,000 draws and a 95% confidence level; the treatment and mediator coefficient names are required."
       ]
     },
     "sourceRefs": [
@@ -9114,9 +9118,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify path-coefficient input conventions, simulation settings and Sobel standard-error formula; do not present this as equivalent to mediate.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the mediationMonteCarlo and sobelTest contracts. Verified required path coefficients, Sobel standard error/z formula and Monte Carlo draw/confidence defaults; kept distinct from mediate.",
+      "languageReview": "Reviewed for correct distinction among design step, estimand, assumptions, defaults and interpretation."
     }
   },
   {
@@ -9182,9 +9186,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify low/high moderator defaults, index sign convention and delegated mediate behavior; keep distinct from simple-slopes/Johnson–Neyman interaction probing.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the public moderatedMediation and mediate contracts. Verified low/high moderator defaults, treatment contrast defaults, ACME index sign and method dispatch.",
+      "languageReview": "Reviewed for correct distinction among design step, estimand, assumptions, defaults and interpretation."
     }
   },
   {
