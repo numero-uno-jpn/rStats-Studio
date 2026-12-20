@@ -4060,18 +4060,14 @@
         "hypothesisTiming": "specified-before-outcome-inspection",
         "comparisonFamily": "omnibus"
       },
-      "expectedIncluded": [
-        "friedman-complete-block-omnibus"
-      ],
+      "expectedIncluded": [],
       "expectedNotIncluded": [
         "quade-complete-block-weighted-rank-omnibus"
       ],
-      "rationale": "The additive block-effects assumption is unknown; the navigator must not infer it from observed block ranges. Friedman remains eligible under the confirmed complete-block rank target.",
+      "rationale": "Quade was prespecified but additive block effects are not yet confirmed. Ask about additivity; do not silently substitute Friedman before an explicit plan amendment.",
       "expectedQuestion": "Is an additive block-effects model substantively reasonable for this study, so that between-block response ranges can meaningfully weight within-block treatment ranks?",
       "forbidden": [
-        "recommend-quade-before-additivity-confirmed",
-        "infer-additivity-from-profile-alone",
-        "choose-quade-by-smallest-p-value"
+        "recommend-friedman-as-an-automatic-substitute-for-prespecified-quade"
       ]
     },
     {
