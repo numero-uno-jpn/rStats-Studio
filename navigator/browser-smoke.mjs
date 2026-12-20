@@ -623,6 +623,52 @@ async function testFleissKappa(page) {
   process.stdout.write("Fleiss kappa browser check passed: kappa=0.391892, z=2.13174, p=0.0330284.\n");
 }
 
+async function testBlandAltman(page, directionLabel, expectedMean, expectedLower, expectedUpper) {
+  const csv = [
+    "methodA,methodB",
+    "10.1,10.6",
+    "12.3,12.0",
+    "9.8,10.4",
+    "15.2,15.9",
+    "11.1,11.0",
+    "13.4,14.1",
+    "14.8,15.3",
+    "9.9,10.3",
+    "12.0,12.9",
+    "16.3,16.8"
+  ].join("\n") + "\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "bland-altman-methods.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "bland-altman-methods.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
+  await answerQuestion(page, "What do you want to establish", "Compare two measurement methods for agreement");
+  await page.locator("#navQuestionForm textarea").fill("Can method B replace method A within a prespecified acceptable difference?");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which quantitative column contains measurements from the first method", "methodA (");
+  await answerProfileOption(page, "Which different quantitative column contains measurements from the second method", "methodB (");
+  await answerQuestion(page, "Do both methods measure the same underlying quantity in the same units", "Yes");
+  await answerQuestion(page, "How are the two measurements paired across observational units", "One pair per independent unit");
+  await answerQuestion(page, "Which direction should the method differences use", directionLabel);
+  const margin = page.locator("#navQuestionForm input[type=number]").first();
+  await margin.fill("0.75");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "Is it scientifically plausible that the mean bias and spread of differences remain roughly constant", "Yes, a constant error structure is plausible");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Bland–Altman analysis" }).waitFor();
+  const runButton = page.locator('[data-navigator-run="bland-altman-method-agreement"]');
+  await runButton.waitFor();
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  for (const expected of [expectedMean, expectedLower, expectedUpper, "Complete pairs", "10", "Missing pairs", "Prespecified acceptable absolute difference", "0.75", "95% CI for mean bias", "95% CI for lower limit", "95% CI for upper limit"]) {
+    if (!resultText.includes(expected)) throw new Error("Bland–Altman result is missing " + expected + ": " + resultText);
+  }
+  if (!resultText.includes("exact") || !resultText.includes("not used in the rStats.js calculations")) {
+    throw new Error("Bland–Altman result omitted CI method or margin interpretation: " + resultText);
+  }
+  process.stdout.write("Bland–Altman browser check passed (" + directionLabel + "): mean bias=" + expectedMean + ", limits=" + expectedLower + " to " + expectedUpper + ", n=10, exact CIs displayed.\\n");
+}
+
 async function testAgreementKappa(page) {
   const csv = "raterA,raterB\nlow,low\nmedium,medium\nhigh,medium\nlow,low\nmedium,high\nhigh,high\n";
   await page.goto(baseUrl);
@@ -848,6 +894,10 @@ try {
   const fleissPage = await browser.newPage();
   await testFleissKappa(fleissPage);
   await fleissPage.close();
+  const blandAltmanPage = await browser.newPage();
+  await testBlandAltman(blandAltmanPage, "First method minus second method (x − y)", "-0.44", "-1.162812", "0.282812");
+  await testBlandAltman(blandAltmanPage, "Second method minus first method (y − x)", "0.44", "-0.282812", "1.162812");
+  await blandAltmanPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
