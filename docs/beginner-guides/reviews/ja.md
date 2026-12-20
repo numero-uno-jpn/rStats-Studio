@@ -814,3 +814,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves paired-difference direction, the assumptions behind the usual limits of agreement, the distinction between average bias and individual agreement, and the interval limitations of the regression and repeated-measures variants. No correction proposed.
+
+### `agreement.categorical`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinctions among Cohen's kappa, Fleiss' kappa, weighted kappa and Kendall's W; the exact Conger option; the category-order sorting caveat; and the default-off tie correction for Kendall's W. No correction proposed.
