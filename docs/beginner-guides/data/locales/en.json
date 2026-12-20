@@ -1594,30 +1594,40 @@
       "summary": "Evaluates marker discrimination and diagnostic accuracy at specified follow-up times when outcomes may be censored or competing.",
       "question": "How well does a marker distinguish subjects who experience the event by a given time from those who remain event-free under the chosen definition?",
       "whenToUse": [
-        "Use for prognostic markers with time-to-event outcomes and right censoring.",
-        "Specify the evaluation time and whether competing events are present.",
-        "For cumulative/dynamic timeROC, cases have the event of interest strictly before t and controls remain event-free strictly beyond t; with competing risks, choose the control definition explicitly."
+        "Use time-dependent ROC methods when the outcome is a time-to-event variable with right censoring and the marker is intended to predict when the event occurs.",
+        "Use `timeROC` for AUC/ROC estimates at several evaluation times, and `survivalROC` for a single prediction time with KM or nearest-neighbour estimation.",
+        "Use `seSpPPVNPV` to evaluate sensitivity, specificity and predictive values at a prespecified marker cutpoint and time."
       ],
       "assumptions": [
-        "Follow-up time, event indicator and marker values must be correctly coded.",
-        "The method's censoring weights and case/control definitions must match the scientific estimand.",
-        "Censoring weights may be marginal Kaplan–Meier, Cox or Aalen; iid standard errors are available only with marginal weights. Comparing two timeROC curves requires the same subjects and evaluation times.",
-        "The seSpPPVNPV rule is marker > cutpoint; the marker direction and event coding must match the intended clinical decision rule. Event-time ties at the evaluation time need careful handling."
+        "Observed follow-up times, censoring indicators, event causes and marker values must be correctly aligned for each subject.",
+        "Censoring must be independent under the selected weighting model: marginally for the default Kaplan–Meier weights, or conditionally on the marker and optional covariates for Cox/Aalen weights.",
+        "Larger marker values indicate earlier event times for `timeROC`; the fixed-threshold rule in `seSpPPVNPV` is marker > cutpoint.",
+        "For competing risks, specify the event of interest and understand which competing-event subjects are counted as controls."
       ],
       "interpretation": [
-        "A time-dependent AUC summarizes discrimination at a specified time horizon.",
-        "Sensitivity and specificity depend on the case/control definition at that horizon.",
-        "Predictive values also depend on event incidence and the population at the evaluation time.",
-        "Under the competing-risk definition that includes other causes as controls, subjects experiencing a competing event before t contribute to the control group; this changes the estimand."
+        "`timeROC` uses a cumulative/dynamic definition: cases have experienced the event of interest before time t, and controls remain event-free beyond t.",
+        "With competing risks, AUC1 uses only subjects event-free beyond t as controls; AUC2 also includes subjects who experienced a competing event before t. These are different estimands.",
+        "Censoring weights correct for incomplete observation of event status. The default marginal Kaplan–Meier weights are available for iid standard errors; Cox/Aalen conditional weights do not provide the iid representation in this implementation.",
+        "`timeROCCompare` compares two markers' AUCs at the same times and same subjects; its adjusted option accounts for testing across multiple times.",
+        "`timeROCConfint` returns pointwise intervals and a simultaneous multiplier-bootstrap band in percentages. `timeROCAucCurve` returns the corresponding values as proportions and does not draw a plot.",
+        "`timeROCAucDiff` returns x minus y AUC differences with pointwise intervals only; it does not return a simultaneous band.",
+        "`survivalROC` estimates a ROC curve at one prediction time using either Kaplan–Meier or nearest-neighbour estimation.",
+        "`seSpPPVNPV` evaluates a fixed marker threshold over time. Its predictive values depend on cumulative incidence and survival at each time, and competing risks yield alternative specificity/NPV definitions."
       ],
       "cautions": [
-        "Time-dependent AUC is not the same as ordinary binary-outcome AUC.",
-        "Changing the evaluation time changes the estimand and can change the result.",
-        "Competing events should not automatically be treated as ordinary censoring."
+        "The marker direction is not automatically inferred by `timeROC`: larger values are assumed to predict earlier events. Reverse or transform the marker if the scientific direction is opposite.",
+        "Competing-risk AUC1 and AUC2 use different control definitions; report which definition is being interpreted.",
+        "`timeROCConfint`, `timeROCCompare` and the AUC curve/difference interval functions require fits computed with `iid: true`, which is available only with marginal censoring weights.",
+        "Two timeROC fits can be compared only when they use the same subjects, evaluation times and competing-risk setting, and retain the same subjects after missing-value omission.",
+        "`timeROCConfint` expresses limits as percentages, whereas `timeROCAucCurve` expresses them as proportions. Check the output scale before plotting or comparing.",
+        "`timeROCAucDiff` supplies pointwise intervals, not a simultaneous confidence band across times.",
+        "`survivalROC` uses Surv-style status coding; with 1/2 coding, 2 is the event when 2 is the largest code. Set `levels.status` explicitly when the coding is ambiguous.",
+        "The marginal and conditional censoring models are assumptions, not automatic guarantees; a poor censoring model can bias the estimates.",
+        "Time-dependent PPV and NPV are not static 2 × 2 predictive values and vary with the event risk and follow-up time."
       ],
       "alternatives": [
-        "Use standard ROC analysis for a fixed binary reference outcome without censoring.",
-        "Use survival or competing-risk regression when adjusted associations with event time are the primary question."
+        "Use ordinary binary ROC analysis when each subject has a fully observed binary reference outcome at one fixed horizon.",
+        "Use a survival model with time-dependent covariates or dynamic prediction methods when the prediction target is a full survival probability rather than a time-specific discrimination measure."
       ]
     },
     {
