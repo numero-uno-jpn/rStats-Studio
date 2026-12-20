@@ -407,3 +407,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「問いと報告規約に合うよう、偏または非偏の形式を選びます。」
 - **Suggested replacement:** 「問いと報告規約に合うよう、偏効果量または非偏効果量を選びます。」
 - **Rationale:** 「偏／非偏」だけでは何の性質を指すかが省略され、初学者には不明瞭です。前項のANOVA効果量の説明と同じく「効果量」を補うと、partial/non-partial の区別が明確になります。
+
+### `effect.standardized.proportion`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinct targets of Cohen's h, w1 and w2, the probability-normalization requirements, the zero-probability edge cases, and the fact that these measures do not provide inferential intervals or p-values. No correction proposed.
