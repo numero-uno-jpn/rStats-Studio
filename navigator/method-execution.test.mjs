@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1333,4 +1333,51 @@ test("one-sample execution permits one-sided infinite confidence limits and reje
  assert.throws(()=>executeOneSampleTTest(data,"score",0,"two.sided","no-missing-values",null),/tTest export/);
  assert.throws(()=>executeOneSampleTTest(data,"score",0,"two.sided","no-missing-values",()=>({estimate:2})),/invalid one-sample result/);
  assert.throws(()=>executeOneSampleTTest(data,"score",0,"two.sided","no-missing-values",fake,0.8),/confidence level/);
+});
+
+
+test("classical one-way adapter requires an explicit common-variance decision and delegates varEqual true",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/classical-oneway-anova-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const data={outcome:[],group:[]};
+ fixture.args.groups.forEach((values,index)=>values.forEach(value=>{data.outcome.push(value);data.group.push(String.fromCharCode(65+index));}));
+ let call;
+ const expected=fixture.expected;
+ const result=executeClassicalOneWay(data,"outcome","group",["A","B","C","D"],"no-missing-values",true,(groups,options)=>{
+  call={groups,options};
+  return {method:expected.method,statistic:expected.statistic,parameter:expected.df,pValue:expected.pValue,warnings:[]};
+ });
+ assert.deepEqual(call.groups,fixture.args.groups);
+ assert.deepEqual(call.options,{varEqual:true});
+ assert.equal(result.methodId,"classical-one-way-anova-equal-variance");
+ assert.equal(result.commonVarianceAssumed,true);
+ assert.deepEqual(result.groupCounts.map(group=>group.n),fixture.expected.groupCounts);
+ assert.equal(result.completeRows,146);
+ assert.equal(result.result.statistic,fixture.expected.statistic);
+ assert.deepEqual(result.result.parameter,fixture.expected.df);
+ assert.equal(result.result.pValue,fixture.expected.pValue);
+ assert.throws(()=>executeClassicalOneWay(data,"outcome","group",["A","B","C","D"],"no-missing-values",false,()=>({})),/explicit acceptance/);
+});
+
+test("classical one-way preparation uses only prespecified complete cases and validates every group",()=>{
+ const data={outcome:[1,2,null,4,5,6,7,8,9,10],group:["A","A","A","B","B",null,"C","C","C","D"]};
+ assert.throws(()=>prepareClassicalOneWayInputs(data,"outcome","group",["A","B","C","D"],"not-prespecified"),/prespecified complete-case/);
+ assert.throws(()=>prepareClassicalOneWayInputs(data,"outcome","group",["A","B","C","D"],"exclude-complete-cases-prespecified"),/at least two complete observations/);
+ const prepared=prepareClassicalOneWayInputs({outcome:[1,2,3,4,5,6,7,8,9],group:["A","A","A","B","B","B","C","C","C"]},
+  "outcome","group",["A","B","C"],"no-missing-values");
+ assert.deepEqual(prepared.groups,[[1,2,3],[4,5,6],[7,8,9]]);
+ assert.throws(()=>prepareClassicalOneWayInputs({outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","D"]},
+  "outcome","group",["A","B","C"],"no-missing-values"),/do not match/);
+ assert.throws(()=>prepareClassicalOneWayInputs({outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]},
+  "outcome","group",["A","B"],"no-missing-values"),/at least three/);
+});
+
+test("classical one-way adapter validates the pooled-variance result contract",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ assert.throws(()=>executeClassicalOneWay(data,"outcome","group",["A","B","C"],"no-missing-values",true,null),/onewayTest export/);
+ assert.throws(()=>executeClassicalOneWay(data,"outcome","group",["A","B","C"],"no-missing-values",true,()=>({
+  method:"One-way analysis of means",statistic:1,parameter:[2,2],pValue:0.5
+ })),/invalid classical one-way/);
+ assert.throws(()=>executeClassicalOneWay(data,"outcome","group",["A","B","C"],"no-missing-values",true,()=>({
+  method:"One-way analysis of means (not assuming equal variances)",statistic:1,parameter:[2,3],pValue:0.5
+ })),/invalid classical one-way/);
 });
