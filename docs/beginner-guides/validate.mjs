@@ -152,6 +152,9 @@ for (const [index, locale] of companionLocales.entries()) {
   if (localeIds.length !== englishIds.length)
     fail(`${label}: expected ${englishIds.length} entries, got ${localeIds.length}`);
 
+  for (const id of conceptIds) if (!localeIds.includes(id)) fail(`${label}: missing entry for ${id}`);
+  for (const id of localeIds) if (!conceptIds.includes(id)) fail(`${label}: orphan entry ${id}`);
+
   for (const [entryIndex, entry] of locale.entries.entries()) {
     const entryLabel = `${code} entry ${entry.id ?? "(missing id)"}`;
     exactKeys(entry, ["id", ...localeTextKeys, ...localeArrayKeys], [], entryLabel);
@@ -161,9 +164,6 @@ for (const [index, locale] of companionLocales.entries()) {
       stringArray(entry[key], `${entryLabel}.${key}`, { nonEmpty: true });
     if (entry.id !== englishIds[entryIndex])
       fail(`${label}: entry ${entryIndex} ID/order differs from English`);
-    for (const id of conceptIds) {
-      if (entryIndex === 0 && !localeIds.includes(id)) fail(`${label}: missing entry for ${id}`);
-    }
   }
 }
 
