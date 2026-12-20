@@ -8528,7 +8528,10 @@
         "The method separately smooths non-zero demand sizes and intervals between non-zero demands.",
         "At least two non-zero observations are required by the implementation.",
         "Choose the Croston, SBA or SBJ correction; the correction factor changes the forecast level.",
-        "This method is not a general count regression model and does not model explanatory covariates."
+        "This method is not a general count regression model and does not model explanatory covariates.",
+        "The default forecast type is Croston, alpha=0.1 and horizon h=10; the same alpha smooths non-zero demand sizes and inter-demand intervals.",
+        "SBA multiplies z/p by 1−alpha/2 and SBJ by 1−alpha/(2−alpha); intervals are counted from time 0 and are not returned.",
+        "At least two non-zero observations are required after missing-value processing. If the final observation is non-zero, this implementation forecasts from the state after it, unlike the R forecast convention that uses the state before it."
       ]
     },
     "sourceRefs": [
@@ -8540,7 +8543,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify the minimum non-zero count, state initialization, correction variant and implementation difference when the final observation is non-zero.",
+      "statisticalReview": "Verify minimum non-zero count after naNumbers, initialization, Croston/SBA/SBJ correction factors, horizon/alpha defaults and final-observation convention.",
       "languageReview": "English source draft."
     }
   },
