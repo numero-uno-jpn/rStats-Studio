@@ -1699,3 +1699,10 @@
 - Preserved ATE/ATT/ATC/ATO target populations and overlap/stabilization limitations; ACME/ADE/tau definitions and sequential ignorability assumptions; moderator-row alignment and implementation-specific t/z reference distinctions; covariance-versus-correlation PCA, divisor-n convention and rotation interpretation; and squared-distance, covariance-inversion and finite-sample chi-square caveats.
 - Added the five entries in English ID order, retaining all required locale fields and stable IDs. French now contains 110/168 entries.
 - Next: translate concepts 111–115.
+
+## 2026-12-20 — Step 233: French translation batch 23
+
+- Translated concepts 111–115 into French: cluster analysis, multidimensional scaling, maximum-likelihood factor analysis, linear discriminant analysis, and naive Bayes classification.
+- Preserved the distinctions among hierarchical/k-means/one-dimensional ckmeans; metric, non-metric and Sammon stress criteria; common-factor versus total-variance PCA; LDA common-covariance and prior assumptions; and naive Bayes conditional independence, smoothing, missing-level and posterior-calibration limitations.
+- Added five entries in the exact English ID order with all required locale fields. French now contains 115/168 entries.
+- Next: translate concepts 116–120.
