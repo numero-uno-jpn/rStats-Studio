@@ -3097,33 +3097,38 @@
       "summary": "Combines direct and indirect treatment comparisons across a connected network of studies.",
       "question": "How do several treatments compare when not every pair has been tested directly?",
       "whenToUse": [
-        "Use when studies compare multiple treatments and the treatment network is connected.",
-        "Use direct and indirect evidence together when the transitivity and consistency assumptions are scientifically defensible.",
-        "Use discomb for additive component network analysis when the network may be disconnected; it is limited to two-arm studies and is distinct from netmeta.",
-        "netmeta requires a connected network and handles multi-arm comparisons as correlated. netcomb decomposes a fitted network; discomb estimates additive treatment components, permits disconnected networks, and is limited to two-arm studies."
+        "Use frequentist network meta-analysis when multiple treatments are compared across a connected network of randomized studies and both direct and indirect evidence are to be combined.",
+        "Use `netmeta` for relative treatment effects and heterogeneity; use `decompDesign` to examine within-design heterogeneity versus between-design inconsistency.",
+        "Use `netcomb` or `discomb` only when a treatment-combination question can reasonably be represented as additive component effects."
       ],
       "assumptions": [
-        "The network must be connected and treatment contrasts consistently oriented.",
-        "Transitivity requires that effect modifiers are sufficiently comparable across treatment comparisons.",
-        "Consistency requires direct and indirect evidence to agree; multi-arm trials contribute correlated comparisons.",
-        "The reference treatment determines the sign and interpretation of relative effects."
+        "The network must be connected for `netmeta`; multi-arm studies must be represented with the same study label and mutually consistent contrasts.",
+        "Transitivity requires that important effect modifiers are sufficiently comparable across treatment comparisons.",
+        "Consistency requires direct and indirect evidence to agree; connectedness alone does not guarantee transitivity or consistency.",
+        "Study-level TE values must use a consistent effect measure and treat1-versus-treat2 orientation."
       ],
       "interpretation": [
-        "A relative effect compares one treatment with another in the specified direction.",
-        "Network estimates combine direct comparisons with indirect paths through other treatments.",
-        "Treatment rankings summarize relative ordering but do not by themselves establish clinically meaningful differences.",
-        "decompDesign partitions network Q into within-design and between-design components; this is distinct from multivariate meta-analysis of correlated outcomes."
+        "`netmeta` estimates all relative treatment effects from the network graph. Common-effect estimates use inverse-variance weighting; random-effects estimates add tau² to the comparison variances.",
+        "When tau² is omitted, it is estimated by a generalized DerSimonian–Laird method if the network has positive Q degrees of freedom; otherwise it remains zero. Supplying tau² fixes it at that value.",
+        "`decompDesign` partitions total Q into within-design heterogeneity and between-design inconsistency. The between-design component reflects disagreement among designs, not simply heterogeneity within a comparison.",
+        "`netcomb` decomposes a fitted network into additive treatment components. `discomb` fits the additive component model directly and can handle disconnected networks, but only for two-arm studies.",
+        "The additive component model predicts a combination's effect as the sum of its component effects; Q.additive measures lack of fit to that assumption."
       ],
       "cautions": [
-        "Disconnected subnetworks cannot be estimated as one connected network.",
-        "Inconsistency between direct and indirect evidence is distinct from heterogeneity within comparisons.",
-        "Ranking probabilities can be uncertain and should not replace effect estimates and intervals.",
-        "netmeta requires a connected network; discomb is a separate additive component analysis that can handle disconnected networks. Do not generalize the connected-network requirement to every network-related function.",
-        "The public netmeta summary says omitted tau-squared is estimated, while its option metadata lists a default of zero; verify the effective behavior before relying on that default."
+        "The current netmeta option metadata lists tau2 default 0, but runtime estimates tau² when the option is omitted and df.Q > 0; it uses zero only when df.Q is not positive. The guide follows runtime behavior.",
+        "A prediction interval is available only when df.Q is at least 2; otherwise its limits are NaN.",
+        "Reversing treat1 and treat2 reverses the sign of TE. Keep treatment ordering consistent and state which direction favors which treatment.",
+        "Multi-arm studies contribute correlated contrasts; treating them as independent double-counts information and is not equivalent to the network model.",
+        "Transitivity is a design-level assumption and cannot be guaranteed by a significant or non-significant consistency test. Examine distributions of effect modifiers across comparisons.",
+        "`netcomb` requires a fitted connected network. `discomb` can handle a disconnected network but supports only two-arm studies; unidentifiable components return NaN and warnings.",
+        "The additive component model is a substantive assumption. It may fail when treatment combinations have synergy or antagonism; inspect Q.additive and component identifiability.",
+        "`decompDesign` requires positive degrees of freedom for a chi-square p-value; zero-df components have NaN p-values.",
+        "Network estimates are comparative, not absolute treatment effects. The choice of reference changes presentation, not the underlying evidence."
       ],
       "alternatives": [
-        "Use pairwise meta-analysis when only one treatment contrast is relevant.",
-        "Use a multilevel/multivariate meta-analysis when the same studies contribute correlated outcomes but not a treatment network."
+        "Use pairwise meta-analysis when only one treatment contrast is relevant and no connected network exists.",
+        "Use a Bayesian network meta-analysis when prior distributions or a fully Bayesian hierarchical structure are required.",
+        "Use component network meta-analysis only when the additive decomposition is scientifically justified."
       ]
     },
     {
