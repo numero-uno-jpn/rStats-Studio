@@ -704,7 +704,7 @@ async function testIcc(page) {
   await page.locator("#navQuestionForm button[type=submit]").click();
   await answerQuestion(page, "Does each row represent one independent subject", "Yes, one independent subject per row and columns are aligned");
   await answerQuestion(page, "Are the selected ratings quantitative numeric scores", "Yes, these are quantitative numeric measurements/scores");
-  await answerQuestion(page, "Which ICC model matches how raters or measurement sources were selected", "Two-way random effects, absolute agreement");
+  await answerQuestion(page, "Which ICC model matches how raters or measurement sources were selected", "Two-way random effects, absolute agreement — ICC(2,1) / ICC(2,k)");
   await answerQuestion(page, "Will the value used in practice be one rating", "Single rating/measurement");
   await answerQuestion(page, "What confidence level should be used for the ICC interval", "95% (default)");
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Intraclass correlation coefficient (ICC)" }).waitFor();
