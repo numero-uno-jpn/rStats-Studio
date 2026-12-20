@@ -1279,7 +1279,7 @@ test("Dunn many-to-one requires a prespecified family and rank direction",()=>{
  }
  const altAsk=byScenario("dunn-many-to-one-alternative-needs-confirmation");
  assert.equal(evaluateRules(rules,altAsk.studyContext).some(rule=>rule.id==="dunn-many-to-one-alternative-needs-confirmation"),true);
- const altQuestion=questions.find(item=>item.id==="dunn-many-to-one-alternative");
+ const altQuestion=questions.find(item=>item.id==="many-to-one-rank-alternative");
  assert.equal(altQuestion?.studyContextPath,"studyContext.multiplicityContext.manyToOneRankAlternative");
  const altUnsure=recommend("dunn-many-to-one-alternative-unsure");
  assert.equal(altUnsure.recommendations.some(item=>item.methodId==="dunn-many-to-one-after-kruskal"),false);
