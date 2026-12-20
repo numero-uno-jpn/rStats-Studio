@@ -29,6 +29,20 @@ async function answerQuestion(page, prompt, optionLabel) {
   await form.locator("select").first().selectOption({ label: optionLabel });
   await form.locator("button[type=submit]").click();
 }
+async function assertQuestionOptions(page, prompt, requiredPrefixes, forbiddenSubstrings = []) {
+  await page.locator("#navigatorFlow h3").filter({ hasText: prompt }).waitFor();
+  const labels = await page.locator("#navQuestionForm select").first().locator("option").allTextContents();
+  for (const prefix of requiredPrefixes) {
+    if (!labels.some(label => label.trim().startsWith(prefix))) {
+      throw new Error("Expected option prefix " + prefix + " for " + prompt + "; got " + JSON.stringify(labels));
+    }
+  }
+  for (const fragment of forbiddenSubstrings) {
+    if (labels.some(label => label.includes(fragment))) {
+      throw new Error("Unexpected option fragment " + fragment + " for " + prompt + "; got " + JSON.stringify(labels));
+    }
+  }
+}
 async function answerProfileOption(page, prompt, prefix) {
   await page.locator("#navigatorFlow h3").filter({ hasText: prompt }).waitFor();
   const select = page.locator("#navQuestionForm select").first();
@@ -132,8 +146,13 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
   await answerQuestion(page, "What do you want to establish", "Test a prespecified hypothesis");
   await page.locator("#navQuestionForm textarea").fill("Compare the outcome across three repeated conditions.");
   await page.locator("#navQuestionForm button[type=submit]").click();
+  await assertQuestionOptions(page, "Which column is the primary outcome", ["score (unknown; n=12; levels=5)"], ["subject_id"]);
   await answerProfileOption(page, "Which column is the primary outcome", "score (");
   await page.locator("#navigatorFlow h3").filter({ hasText: "What measurement scale" }).waitFor();
+  const scaleLabels = await page.locator('[data-answer-field="measurementType"] option').allTextContents();
+  for (const expected of ["Unknown / not classified", "Continuous / interval or ratio scale", "Unordered categories", "Ordered categories / ordinal score"]) {
+    if (!scaleLabels.some(label => label.includes(expected))) throw new Error("Ambiguous numeric code scale option missing: " + expected + "; got " + JSON.stringify(scaleLabels));
+  }
   await page.locator('[data-answer-field="measurementType"]').selectOption({ label: measurement });
   await page.locator('[data-answer-field="measurementTypeConfirmed"]').selectOption({ label: "Yes" });
   await page.locator("#navQuestionForm button[type=submit]").click();
@@ -150,6 +169,7 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
     }
   }
   await answerQuestion(page, "What is the comparison structure", "Three or more conditions in complete blocks");
+  await assertQuestionOptions(page, "Which column defines the groups", ["condition (nominal; n=12; levels=3)"], ["score", "subject_id"]);
   await answerProfileOption(page, "Which column defines the groups", "condition (");
   await answerQuestion(page, "What quantity matters scientifically", "Rank-based / distributional comparison");
   await page.locator("#navigatorFlow h3").filter({ hasText: "How are the observations related" }).waitFor();
@@ -157,6 +177,7 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
   await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({ label: "Yes" });
   await page.locator("#navQuestionForm button[type=submit]").click();
   await answerQuestion(page, "Are the paired observations genuinely linked", "Yes, the same units are linked");
+  await assertQuestionOptions(page, "Which column identifies the paired", ["subject_id (identifier; n=12; levels=4)"], ["score", "condition"]);
   await answerProfileOption(page, "Which column identifies the paired", "subject_id (");
   await answerQuestion(page, "Does every participant/block", "Yes");
   await answerQuestion(page, "Which comparisons are part", "Only an overall group difference");
