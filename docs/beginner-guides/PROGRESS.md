@@ -1710,3 +1710,9 @@
 - Preserved denominator and missing-category behavior; IQR flagging versus model influence; Pearson/Spearman/Kendall inference and pairwise-deletion limitations; partial-correlation complete-matrix and collinearity requirements; and polychoric/polyserial latent-normal versus Goodman–Kruskal gamma estimands.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 16–20.
+## 2026-12-20 — French localization batch 4
+
+- French locale now contains **20/168** concepts. Concepts 16–20 cover independent Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon signed-rank, Kruskal–Wallis, and Friedman/Quade blocked tests.
+- Preserved distributional versus location-shift interpretation; Brunner–Munzel relative-effect direction and CI limits; Pratt zero handling and Hodges–Lehmann output; omnibus chi-square and formula missing-row behavior; and complete-block requirements and treatment-rank interpretation.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 21–25.
