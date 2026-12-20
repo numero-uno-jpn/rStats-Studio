@@ -78,7 +78,7 @@ No checks are marked passed in this document at creation time. Append dated reco
 ### Statistical reference review — 2026-12-20
 - Source review: NIST Quade reference explicitly requires at least interval-scale data because original-data block ranges are ranked; NIST distinguishes Friedman as requiring only ordinal-scale data. R documentation confirms both procedures' unreplicated complete-block design and block-adjusted location target.
 - Independently recomputed the published 7 × 5 Quade example: (A_2=1366.500000), (B=532.357143), (F=3.829251584), (df=(4,24)), (p=0.01518902). NIST reports (F=3.82925), (p=0.01518). Friedman on the same matrix with tie correction: (chi^2=8.328358209), (df=4), (p=0.08026409).
-- Corrected catalog/rules and added ordinal-outcome regression coverage. Node/Chromium CI run [50559256596](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559256596): 29/29 Node tests passed; browser smoke passed. The suite includes guards for incomplete blocks and for preventing silent Friedman substitution when Quade was prespecified on an ordinal outcome.
+- Corrected catalog/rules and added ordinal-outcome regression coverage. Node/Chromium CI run [50559555728](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559555728): 31/31 Node tests passed; browser smoke passed. The suite includes guards for incomplete blocks and for preventing silent Friedman substitution when prespecified Quade is ineligible due to ordinal measurement or rejected additive block effects.
 - Actual rStats.js browser bundle output has not yet been compared because the methods remain `needs-integration`. Broad simulations, missing-data edge cases, and runtime execution remain pending; the general executable-method checklist items remain unchecked.
 
 
@@ -96,3 +96,11 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Regression tests: no silent substitution; explicit plan-revision question; Friedman recommendation released only after explicit amendment. The continuous-scale additivity scenario remains separate.
 - CI run [50559256596](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559256596): 29 Node tests passed, 0 failed; Chromium smoke passed.
 - Catalog integrity: 86 methods, 56 rules, 26 questions, 133 scenarios; no duplicate IDs or unresolved references.
+
+
+### Quade additive-assumption plan-revision gate — 2026-12-20
+- Added a separate question for the case where Quade was prespecified but additive block effects were explicitly rejected.
+- The navigator abstains and suppresses Friedman until the user explicitly amends the plan to Friedman; retaining Quade or choosing unsure keeps the pause.
+- Regression tests: abstention, follow-up question, and release of Friedman only after explicit amendment.
+- CI run [50559555728](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559555728): 31 Node tests passed, 0 failed; Chromium smoke passed.
+- Current catalog integrity: 86 methods, 58 rules, 27 questions, 133 scenarios; no duplicate IDs or unresolved references.
