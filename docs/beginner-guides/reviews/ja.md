@@ -672,3 +672,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the proportional-hazards and non-informative-censoring assumptions, Efron/timefix defaults, conditional hazard-ratio interpretation, robust-versus-model-based standard-error fields, cause-specific hazard distinction, and survfit limitations. No correction proposed.
+
+### `model.survival.time-dependent`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the start/stop risk-set boundary, the distinction between time-dependent covariates and time-varying coefficients, the `tmerge` update rules, and the immortal-time/look-ahead bias caution.
+
+**Finding 1**
+- **Field:** `whenToUse[0]`
+- **Severity:** Minor (technical terminology)
+- **Existing:** 「対象の共変量値が時間とともに変わる場合、遅延登録や複数区間を表す必要がある場合は計数過程データを使います。」
+- **Suggested replacement:** 「対象の共変量値が時間とともに変わる場合、遅延参入や複数区間を表す必要がある場合は計数過程データを使います。」
+- **Rationale:** In survival analysis, “delayed entry” refers to delayed entry into the risk set, not registration. 「遅延登録」 is misleading; 「遅延参入」 is the appropriate technical expression.
