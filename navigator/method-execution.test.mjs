@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, prepareCronbachAlphaItems, executeCronbachAlpha } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -578,4 +578,82 @@ test("validates the Cronbach alpha public result shape while allowing undefined 
   assert.throws(() => executeCronbachAlpha(data, ["itemA", "itemB"], () => ({ ...result, alphaDrop: [0.8] })), /invalid result/);
   assert.throws(() => executeCronbachAlpha(data, ["itemA", "itemB"], () => ({ ...result, warnings: "warning" })), /invalid result/);
   assert.throws(() => executeCronbachAlpha(data, ["itemA", "itemB"], null), /cronbachAlpha export/);
+});
+
+
+test("prepares a complete subject-by-rater ICC matrix in the user's selected column order", () => {
+  const data = {
+    raterA: [9, 6, 8, 7, 10, 6],
+    raterB: [2, 1, 4, 1, 5, 2],
+    raterC: [5, 3, 6, 2, 6, 4],
+    raterD: [8, 2, 8, 6, 9, 7]
+  };
+  const prepared = prepareIccRatings(data, ["raterA", "raterB", "raterC", "raterD"]);
+  assert.deepEqual(prepared.matrix, [
+    [9, 2, 5, 8],
+    [6, 1, 3, 2],
+    [8, 4, 6, 8],
+    [7, 1, 2, 6],
+    [10, 5, 6, 9],
+    [6, 2, 4, 7]
+  ]);
+  assert.deepEqual(prepared.ratingColumns, ["raterA", "raterB", "raterC", "raterD"]);
+  assert.equal(prepared.subjectCount, 6);
+  assert.equal(prepared.raterCount, 4);
+});
+
+test("rejects incomplete, nonnumeric, nonfinite, or unbalanced ICC rating matrices", () => {
+  assert.throws(() => prepareIccRatings(null, ["raterA", "raterB"]), /column-oriented dataset/);
+  assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA"]), /at least two distinct rating columns/);
+  assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA", "raterA"]), /at least two distinct rating columns/);
+  assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA", "missing"]), /unavailable/);
+  assert.throws(() => prepareIccRatings({ raterA: [1, 2], raterB: [2] }, ["raterA", "raterB"]), /different row counts/);
+  assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA", "raterB"]), /at least two subjects/i);
+  for (const missing of [null, undefined, "", "   ", NaN]) {
+    assert.throws(() => prepareIccRatings({ raterA: [1, missing], raterB: [2, 3] }, ["raterA", "raterB"]), /complete rating matrix/);
+  }
+  assert.throws(() => prepareIccRatings({ raterA: [1, "2"], raterB: [2, 3] }, ["raterA", "raterB"]), /must be numeric/);
+  assert.throws(() => prepareIccRatings({ raterA: [1, Infinity], raterB: [2, 3] }, ["raterA", "raterB"]), /finite numbers/);
+});
+
+test("maps all supported ICC model forms and single/average units to the lowercase icc API", () => {
+  const data = {
+    raterA: [9, 6, 8, 7, 10, 6],
+    raterB: [2, 1, 4, 1, 5, 2],
+    raterC: [5, 3, 6, 2, 6, 4],
+    raterD: [8, 2, 8, 6, 9, 7]
+  };
+  const expected = { value: 0.3, Fvalue: 5, df1: 5, df2: 15, pValue: 0.01, lbound: 0.02, ubound: 0.76, warnings: [] };
+  const cases = [
+    ["oneway-random-agreement", "single", { model: "oneway", type: "agreement", unit: "single", r0: 0, confLevel: 0.95 }, "ICC(1,1)"],
+    ["oneway-random-agreement", "average", { model: "oneway", type: "agreement", unit: "average", r0: 0, confLevel: 0.95 }, "ICC(1,k)"],
+    ["twoway-random-agreement", "single", { model: "twoway", type: "agreement", unit: "single", r0: 0, confLevel: 0.95 }, "ICC(2,1)"],
+    ["twoway-random-agreement", "average", { model: "twoway", type: "agreement", unit: "average", r0: 0, confLevel: 0.95 }, "ICC(2,k)"],
+    ["twoway-mixed-consistency", "single", { model: "twoway", type: "consistency", unit: "single", r0: 0, confLevel: 0.95 }, "ICC(3,1)"],
+    ["twoway-mixed-consistency", "average", { model: "twoway", type: "consistency", unit: "average", r0: 0, confLevel: 0.95 }, "ICC(3,k)"]
+  ];
+  for (const [modelForm, unit, expectedOptions, expectedLabel] of cases) {
+    let received;
+    const execution = executeIcc(data, ["raterA", "raterB", "raterC", "raterD"], { modelForm, unit, confLevel: 0.95 }, (matrix, options) => {
+      received = { matrix, options };
+      return expected;
+    });
+    assert.deepEqual(received.options, expectedOptions);
+    assert.equal(execution.iccLabel, expectedLabel);
+    assert.equal(execution.result, expected);
+    assert.equal(execution.raterCount, 4);
+    assert.equal(execution.subjectCount, 6);
+  }
+});
+
+test("rejects unsupported ICC forms, unresolved units/confidence levels, and malformed public results", () => {
+  const data = { raterA: [1, 2, 3], raterB: [2, 3, 4] };
+  const valid = { modelForm: "twoway-random-agreement", unit: "single", confLevel: 0.95 };
+  const result = { value: 0.3, Fvalue: Infinity, df1: 2, df2: 2, pValue: 0, lbound: 0.01, ubound: 0.8, warnings: [] };
+  assert.equal(executeIcc(data, ["raterA", "raterB"], valid, () => result).result, result);
+  assert.throws(() => executeIcc(data, ["raterA", "raterB"], { ...valid, modelForm: "unsupported" }, () => result), /model form is not supported/);
+  assert.throws(() => executeIcc(data, ["raterA", "raterB"], { ...valid, unit: "unsure" }, () => result), /unit must be single or average/);
+  assert.throws(() => executeIcc(data, ["raterA", "raterB"], { ...valid, confLevel: "unsure" }, () => result), /confidence level must be/);
+  assert.throws(() => executeIcc(data, ["raterA", "raterB"], valid, () => ({ ...result, warnings: "warning" })), /invalid result/);
+  assert.throws(() => executeIcc(data, ["raterA", "raterB"], valid, null), /icc export/);
 });
