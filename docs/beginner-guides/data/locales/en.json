@@ -3748,27 +3748,35 @@
       "summary": "Explains correlations among observed variables using a smaller set of latent common factors plus variable-specific uniqueness.",
       "question": "Can the correlations among measured variables be explained by a few underlying latent dimensions?",
       "whenToUse": [
-        "Use when the scientific goal is to identify latent common factors rather than simply reduce total variance.",
-        "Choose the number of factors based on theory, fit, and interpretability."
+        "Use maximum-likelihood factor analysis when the goal is to explain correlations among measured variables through a smaller set of latent common factors and variable-specific uniqueness.",
+        "Choose the number of factors using theory, interpretability and model fit; do not select it from a single rule alone.",
+        "Use a correlation matrix when variables have different units and should be analyzed on a standardized scale; use a covariance matrix when the original scale is meaningful."
       ],
       "assumptions": [
-        "The classical maximum-likelihood factor model assumes multivariate normal observations.",
-        "The number of factors must leave non-negative model degrees of freedom.",
-        "Rotation changes the orientation of factors; varimax keeps them orthogonal and promax allows correlation."
+        "The classical maximum-likelihood factor model assumes independent multivariate-normal observations.",
+        "The model represents the observed correlation matrix using common factors plus variable-specific uniquenesses.",
+        "At least three variables are required, and the number of factors must leave nonnegative model degrees of freedom.",
+        "The uniquenesses are constrained to be positive; the likelihood is optimized numerically and may fail to converge for unsuitable starting values or weakly identified models."
       ],
       "interpretation": [
-        "Factor loadings describe the relationship between observed variables and latent factors.",
-        "Uniqueness describes variance specific to each observed variable outside the common factors.",
-        "The model-fit test evaluates whether the chosen number of factors can reproduce the observed correlation structure."
+        "Factor loadings describe how observed variables relate to the latent factors; uniquenesses describe the variance in each variable not explained by the common factors.",
+        "The likelihood-ratio statistic and chi-square p-value assess whether the chosen factor model reproduces the observed covariance structure. A small p-value is evidence of inadequate fit.",
+        "Varimax (the default) keeps factors orthogonal; promax allows correlated factors; none leaves the maximum-likelihood loadings unrotated.",
+        "Regression (Thomson) and Bartlett scores estimate factor values for each observation. They are available only when the original data matrix is supplied."
       ],
       "cautions": [
-        "Factor solutions can be unstable with small samples or weakly identified factors.",
-        "A factor label is an interpretation, not a directly observed quantity.",
-        "PCA components and common factors are not the same model."
+        "Factor analysis is not PCA: PCA summarizes total variance, whereas common-factor analysis models shared covariance and variable-specific uniqueness.",
+        "The model-fit test requires positive degrees of freedom and the observation count. With a covariance-matrix input, supply `nObs`; otherwise the statistic and p-value are NaN. With zero degrees of freedom, they are also NaN.",
+        "Factor scores are not observed traits and depend on the scoring method; they can differ between regression and Bartlett scoring.",
+        "Promax permits correlated factors, but the returned result does not separately provide a factor-correlation matrix. Interpret the rotated loadings and rotation matrix together.",
+        "The default uniqueness lower bound is 0.005. The numerical optimizer may fail for an unsuitable starting point or an ill-conditioned correlation matrix; inspect convergence.",
+        "A statistically significant model-fit test can occur with large samples for modest misfit; a non-significant result does not prove that the factor model is true.",
+        "Factor labels are interpretations of the loading pattern, not directly observed variables. Validate them with theory and, where possible, independent data."
       ],
       "alternatives": [
-        "Use PCA for total-variance reduction.",
-        "Use confirmatory factor analysis when a prespecified measurement structure is to be tested."
+        "Use PCA when the goal is to reduce total variance without positing latent common factors.",
+        "Use confirmatory factor analysis or structural equation modelling when a prespecified loading structure is to be tested.",
+        "Use exploratory structural equation models when cross-loadings and correlated factors need a more flexible framework."
       ]
     },
     {
