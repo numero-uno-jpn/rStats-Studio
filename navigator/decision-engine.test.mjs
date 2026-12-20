@@ -309,7 +309,7 @@ test("loads categorical association rules and routes 2x2 methods by design and s
     pairedRecordsConfirmed: true, pairedCategoryLevelsMatch: true, pairedCategoriesAligned: true,
     baselineColumnId: "column:a", followUpColumnId: "column:b", positiveLevel: "yes"
   });
-  assert.deepEqual(ids(confirmedMcNemar), ["mcnemar-paired-binary"]);
+  assert.deepEqual(ids(confirmedMcNemar), ["mcnemar-paired-binary", "exact-mcnemar-binomial"]);
   const unverifiedPairing = buildRecommendations(methods, rules, context("paired", undefined));
   assert.equal(unverifiedPairing.recommendations.length, 0);
   assert.equal(unverifiedPairing.abstentions.some(x => x.id === "categorical-association-abstain-unverified-pairing"), true);
@@ -410,7 +410,7 @@ test("requires aligned paired categories, baseline/follow-up roles, and positive
   assert.deepEqual(getAssociationPairedLevelCandidates(pairedProfile, state.studyContext).map(x => x.value), ["no", "yes"]);
   state = applyQuestionAnswer(state.studyContext, positive, "yes", pairedProfile, state.answeredQuestionIds);
   assert.equal(state.studyContext.association.positiveLevel, "yes");
-  assert.deepEqual(ids(state.studyContext), ["mcnemar-paired-binary"]);
+  assert.deepEqual(ids(state.studyContext), ["mcnemar-paired-binary", "exact-mcnemar-binomial"]);
 });
 
 test("abstains from McNemar when paired category labels differ", () => {
