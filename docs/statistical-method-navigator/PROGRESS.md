@@ -752,3 +752,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The 320px test initially exposed horizontal overflow caused by the three-column numeric-distribution row (fixed minimum column widths). Changed the mobile layout to stack distribution labels, histograms, and ranges vertically, and reduced narrow-screen profile/card padding.
 - Validation: GitHub Actions run [50561578168](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561578168) passed on commit 6b4e95a08aff320a75a3ed58d3d56b4cb517b03a; Node.js suite **33/33 passed**, Chromium responsive checks passed at all four widths with no horizontal page overflow or clipped/unlabelled initial controls. Existing Quade, Retry, subpath, CSV, and request-audit tests also passed.
 - Scope limitation: this is a focused layout and initial-form-label check, not a complete WCAG audit, screen-reader test, keyboard-only workflow audit, or color-contrast certification.
+
+### Step 59 — Focused keyboard interaction and focus-visibility check (2026-12-20)
+- Added a Chromium keyboard-only smoke sequence: first Tab focuses the skip link; Enter moves focus to main content; Enter activates Navigator; ArrowDown selects an answer; Tab moves to Continue; Enter submits the answer.
+- Verified the Continue button has a visible keyboard focus indicator, the Navigator question container exposes a polite live region, and the next question appears after keyboard submission.
+- Validation: GitHub Actions run [50561748634](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561748634) passed on commit f38b4b0c1bd8a2acdd779c77c206c9868b3fb899; Node.js suite and full Chromium smoke passed, including responsive widths, catalog Retry, subpath, CSV request audit, and Quade plan-revision flows.
+- Scope limitation: this is a focused keyboard smoke test, not full keyboard-only coverage of every worksheet/question, a screen-reader test, or a WCAG conformance audit.
