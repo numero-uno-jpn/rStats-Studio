@@ -418,7 +418,7 @@ async function testDunnManyOneExecution(page){
  const rows=["outcome,group"];
  fixture.args.x.forEach((value,index)=>rows.push(String(value)+","+fixture.args.g[index]));
  await page.goto(baseUrl);
- await page.locator("#csv").setInputFiles({name:"dunn-many-to-one.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+ await page.locator("#csv").setInputFiles({name:"dunn-many-to-one.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="dunn-many-to-one.csv");
  await page.locator('[data-sheet="navigator"]').click();
  await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
@@ -456,7 +456,7 @@ async function testDunnManyOneExecution(page){
   if(Math.abs(Number(match[1])-independent.expected.statistic[index])>1e-5)throw new Error("Dunn z statistic differs from independent SciPy reference for contrast "+index);
   if(Math.abs(Number(match[2])-independent.expected.pValue[index])>independent.tolerance.browserDisplay)throw new Error("Dunn simultaneous p-value differs from independent SciPy reference beyond display tolerance for contrast "+index);
  });
- process.stdout.write("Dunn many-to-one browser execution passed: pinned rStats.js example, independent SciPy cross-check, control order, single-step adjustment, and tie-warning display.\\n");
+ process.stdout.write("Dunn many-to-one browser execution passed: pinned rStats.js example, independent SciPy cross-check, control order, single-step adjustment, and tie-warning display.\n");
 }
 
 async function testDunnettExecution(page){
