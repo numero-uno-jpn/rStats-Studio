@@ -17240,7 +17240,7 @@
       "id": "dunn-many-to-one-alternative-needs-confirmation",
       "version": "0.1",
       "action": "ask",
-      "questionId": "dunn-many-to-one-alternative",
+      "questionId": "many-to-one-rank-alternative",
       "when": {
         "all": [
           {
@@ -17413,7 +17413,7 @@
       "id": "dunn-kruskal-omnibus-status-needs-confirmation",
       "version": "0.1",
       "action": "ask",
-      "questionId": "dunn-kruskal-omnibus-status",
+      "questionId": "rank-posthoc-kruskal-omnibus-status",
       "when": {
         "all": [
           {
