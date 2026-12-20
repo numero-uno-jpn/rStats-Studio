@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1652,6 +1652,62 @@ test("rejects unsupported signed-rank estimands, symmetry, dependence, and malfo
  assert.throws(()=>run(true,true,"median-or-quantile-difference",()=>fixture.expected),/explicitly selected/);
  const malformed={...fixture.expected,confInt:[-Infinity,Infinity]};
  assert.throws(()=>run(true,true,"signed-rank-location-shift",()=>malformed),/invalid one-sample signed-rank result/);
+});
+
+test("tTOST mean-equivalence adapter maps one-sample, Welch, and paired designs to the public API",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../fixtures/t-tost-mean-equivalence-r-oracle.json",import.meta.url),"utf8"));
+ const makeResult=(item,options)=>({
+  method:item.expected.method,hypothesis:"EQU",
+  lower:{...item.expected.lower},upper:{...item.expected.upper},pValue:item.expected.pValue,
+  raw:{...item.expected.raw,confInt:[...item.expected.raw.confInt]},
+  smd:{...item.expected.smd,confInt:[...item.expected.smd.confInt]},
+  bounds:{raw:[...options.eqb]},confLevel:0.9,warnings:[]
+ });
+ const contexts=[
+  {id:"one-sample-non-equivalent-nonzero-reference",design:"one-sample-vs-reference",data:{outcome:fixture.cases[2].args.x},context:{outcomeColumn:"outcome",measurementType:"continuous",measurementTypeConfirmed:true,independentUnitsConfirmed:true,missingHandling:"no-missing-values",mu:5.5,muConfirmed:true,muSource:"Protocol",lowerBound:-0.3,upperBound:0.3,boundsConfirmed:true,boundsScale:"raw-difference",boundsSource:"Protocol"}},
+  {id:"independent-welch-not-equivalent",design:"two-independent-groups",data:{outcome:[...fixture.cases[0].args.x,...fixture.cases[0].args.y],group:[...fixture.cases[0].args.x.map(()=>"A"),...fixture.cases[0].args.y.map(()=>"B")]},context:{outcomeColumn:"outcome",groupColumn:"group",groupLevels:["A","B"],group1Level:"A",measurementType:"continuous",measurementTypeConfirmed:true,independentUnitsConfirmed:true,missingHandling:"no-missing-values",mu:0,muConfirmed:true,muSource:"Protocol",lowerBound:-0.5,upperBound:0.5,boundsConfirmed:true,boundsScale:"raw-difference",boundsSource:"Protocol"}},
+  {id:"paired-equivalent",design:"paired-two-conditions",data:{first:fixture.cases[1].args.x,second:fixture.cases[1].args.y},context:{firstColumn:"first",secondColumn:"second",pairingStructure:"same-unit-one-pair-per-row",independentPairsConfirmed:true,sameConstructConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true,missingHandling:"no-missing-values",mu:0,muConfirmed:true,muSource:"Protocol",lowerBound:-3,upperBound:3,boundsConfirmed:true,boundsScale:"raw-difference",boundsSource:"Protocol"}}
+ ];
+ for(const item of contexts){
+  const expected=fixture.cases.find(x=>x.id===item.id);
+  let call;
+  const api=(x,y,options)=>{call={x:[...x],y:y===undefined?undefined:[...y],options};return makeResult(expected,options);};
+  const result=executeTTOSTMeanEquivalence(item.data,{...item.context,design:item.design},api);
+  assert.deepEqual(call.options.eqb,expected.studioBounds);
+  assert.equal(call.options.mu,expected.args.mu??0);
+  assert.equal(call.options.alpha,0.05);
+  assert.equal(call.options.hypothesis,"EQU");
+  assert.equal(call.options.eqboundType,"raw");
+  assert.equal(call.options.paired,item.design==="paired-two-conditions");
+  assert.equal(call.options.varEqual,false);
+  assert.equal(call.options.biasCorrection,true);
+  assert.equal(call.options.smdCi,"nct");
+  assert.equal(call.options.rmCorrection,false);
+  assert.ok(Math.abs(result.result.raw.estimate-expected.expected.raw.estimate)<1e-10);
+  assert.ok(Math.abs(result.result.lower.pValue-expected.expected.lower.pValue)<1e-10);
+  assert.ok(Math.abs(result.result.upper.pValue-expected.expected.upper.pValue)<1e-10);
+  assert.ok(Math.abs(result.result.pValue-expected.expected.pValue)<1e-10);
+  assert.ok(Math.abs(result.result.raw.confInt[0]-expected.expected.raw.confInt[0])<1e-10);
+  assert.ok(Math.abs(result.result.raw.confInt[1]-expected.expected.raw.confInt[1])<1e-10);
+  assert.equal(result.equivalenceSupported,expected.expected.pValue<0.05);
+  if(item.design==="one-sample-vs-reference"){assert.equal(call.y,undefined);assert.deepEqual(call.x,item.data.outcome);}
+  if(item.design==="two-independent-groups"){assert.equal(call.x.length,expected.args.x.length);assert.equal(call.y.length,expected.args.y.length);assert.equal(result.group1Level,"A");assert.equal(result.group2Level,"B");}
+  if(item.design==="paired-two-conditions"){assert.deepEqual(call.x,item.data.first);assert.deepEqual(call.y,item.data.second);assert.equal(result.completePairs,item.data.first.length);}
+ }
+});
+
+test("tTOST mean-equivalence adapter rejects unprespecified bounds, missingness, dependence, and malformed results",()=>{
+ const base={design:"one-sample-vs-reference",outcomeColumn:"outcome",measurementType:"continuous",measurementTypeConfirmed:true,independentUnitsConfirmed:true,missingHandling:"no-missing-values",mu:0,muConfirmed:true,muSource:"Protocol",lowerBound:-0.2,upperBound:0.2,boundsConfirmed:true,boundsScale:"raw-difference",boundsSource:"Protocol"};
+ const data={outcome:[1,2,3,4]};
+ const valid={method:"One Sample t-test",hypothesis:"EQU",lower:{t:2,se:1,df:3,pValue:0.02},upper:{t:-2,se:1,df:3,pValue:0.02},pValue:0.02,raw:{estimate:0,se:1,confInt:[-0.1,0.1]},smd:{label:"Hedges's g",estimate:0,se:0.5,confInt:[-0.1,0.1]},bounds:{raw:[-0.2,0.2]},confLevel:0.9,warnings:[]};
+ const api=()=>valid;
+ assert.throws(()=>executeTTOSTMeanEquivalence(data,{...base,muConfirmed:false},api),/prespecified finite reference/);
+ assert.throws(()=>executeTTOSTMeanEquivalence(data,{...base,lowerBound:0},api),/strictly straddle zero/);
+ assert.throws(()=>executeTTOSTMeanEquivalence(data,{...base,missingHandling:"not-prespecified"},api),/prespecified complete-case policy/);
+ assert.throws(()=>executeTTOSTMeanEquivalence(data,{...base,independentUnitsConfirmed:false},api),/Independent observations/);
+ assert.throws(()=>executeTTOSTMeanEquivalence(data,{...base,measurementType:"ordinal"},api),/continuous outcome/);
+ assert.throws(()=>executeTTOSTMeanEquivalence(data,{...base},()=>({...valid,pValue:0.9})),/invalid equivalence result/);
+ assert.throws(()=>executeTTOSTMeanEquivalence({outcome:[1,2],first:[1,2],second:[2,3]},{...base,design:"paired-two-conditions",firstColumn:"first",secondColumn:"second",pairingStructure:"repeated-measures-many-rows",independentPairsConfirmed:true,sameConstructConfirmed:true},api),/one same-unit pair per row/);
 });
 
 test("Cochran's Q builds only explicitly confirmed complete binary blocks and delegates inference",()=>{
