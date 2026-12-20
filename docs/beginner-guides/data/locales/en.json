@@ -4013,28 +4013,34 @@
       "summary": "Monitors ordered process measurements or counts against control limits estimated from a reference period.",
       "question": "Is the process behaving consistently with its baseline variation, or are there signals of special-cause variation?",
       "whenToUse": [
-        "Use after defining a rational subgroup and collecting phase I data from a process believed to be stable.",
-        "Choose Xbar/R/S for subgroup measurements, Xbar.one for individual values, and p/np/c/u/g for attribute data."
+        "Use Shewhart control charts to monitor a process over time and distinguish common-cause variation from signals that may indicate a process change.",
+        "Choose the chart by data type: xbar/R/S for subgroup measurements, xbar.one for individual values, p/np for defective units, c/u for defect counts and g for intervals between rare events.",
+        "Use `medianChart` when a median-and-range chart with the ReactiveStat JIS factors is specifically desired."
       ],
       "assumptions": [
-        "The process observations are collected in time order and subgrouping reflects the process structure.",
-        "Phase I data represent a stable baseline; phase II data are compared with the fixed baseline limits.",
-        "The chart type and variance estimator must match the data and subgroup size.",
-        "qcc defaults to an Xbar chart; its default sigma estimator is UWAVE-R for Xbar/R, UWAVE-SD for S and moving range for Xbar.one. For Xbar groups larger than 25, the default switches to RMSDF and R-chart limits are unavailable."
+        "The Phase-I baseline should represent a stable process and use rational subgroups; observations within a subgroup should be collected under comparable conditions.",
+        "Variable charts assume the selected within-subgroup dispersion estimator is meaningful; attribute charts use binomial, Poisson or geometric models.",
+        "Sample sizes/opportunities must be supplied and accurately represent the subgroups for p, np and u charts; c charts require constant opportunity."
       ],
       "interpretation": [
-        "The center line is the estimated process center; control limits represent expected process variation under the chart model.",
-        "Points beyond the limits or specified run patterns signal possible special-cause variation.",
-        "newdata is charted against the phase I center and limits rather than being used to re-estimate them."
+        "The center line is the process target or baseline estimate; control limits describe expected process variation, not product specifications.",
+        "The default limits are three-sigma limits. Supplying confidenceLevel instead uses distribution-based probability limits, which can be asymmetric for count charts.",
+        "`qcc` flags points beyond limits and runs of seven consecutive points on the same side of the center by default.",
+        "`medianChart` produces both a median chart and a range chart using JIS A4/D3/D4 factors; the median center is the mean of subgroup medians and the range center is the average range."
       ],
       "cautions": [
-        "Control limits are not specification limits.",
-        "A signal is a reason to investigate, not proof of a particular cause.",
-        "The median chart uses JIS factors for equal subgroup sizes 2 to 10 and is not an R qcc function."
+        "Do not confuse control limits with engineering specification limits or acceptance tolerances.",
+        "The default qcc chart is xbar and emits a warning when type is omitted. Select the chart that matches the data structure.",
+        "The c chart requires equal sample sizes/opportunities. p, np and u need sizes; g is strongly skewed and should use confidenceLevel rather than nsigmas.",
+        "For subgroup sizes above 25, the default xbar sigma estimator switches to RMSDF; R-chart limits are unavailable beyond the d2/d3 tables.",
+        "The run rule is only a seven-point same-side rule, not the full Western Electric or Nelson set. Missing statistics terminate runs and are excluded from violation indices.",
+        "`medianChart` is not the qcc median chart from R (R qcc has no medianChart); it is a separate ReactiveStat procedure with JIS factors and equal subgroup sizes 2–10.",
+        "Investigate a signal before adjusting the process. Repeatedly recalculating limits after every signal can hide process changes."
       ],
       "alternatives": [
-        "Use CUSUM or EWMA charts to detect sustained small shifts.",
-        "Use Hotelling T-squared charts for several correlated process variables."
+        "Use CUSUM or EWMA charts when small sustained shifts are more important than large abrupt shifts.",
+        "Use capability analysis only after process stability is established and when specification limits are available.",
+        "Use multivariate control charts when several correlated process variables must be monitored jointly."
       ]
     },
     {
