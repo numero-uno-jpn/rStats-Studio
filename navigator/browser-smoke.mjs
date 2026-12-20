@@ -55,7 +55,7 @@ async function testOneSampleBinaryEventLevel(page) {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({
     name: "one-sample-binary.csv", mimeType: "text/csv",
-    buffer: Buffer.from("participant_id,event\\nP1,0\\nP2,1\\nP3,0\\nP4,0\\nP5,1\\nP6,0\\nP7,1\\nP8,0\\n")
+    buffer: Buffer.from("participant_id,event\nP1,0\nP2,1\nP3,0\nP4,0\nP5,1\nP6,0\nP7,1\nP8,0\n")
   });
   await page.locator('[data-sheet="navigator"]').click();
   await page.locator("#navQuestionForm").waitFor();
