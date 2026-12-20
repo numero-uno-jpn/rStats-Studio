@@ -892,26 +892,27 @@
       "summary": "Tests a population success probability against a specified value using binary trial outcomes.",
       "question": "Is the population probability of success different from the prespecified null proportion?",
       "whenToUse": [
-        "Use when each independent unit has a binary success/failure outcome and there is one population proportion of interest.",
-        "Use the exact binomial test when an exact calculation and Clopper–Pearson interval are desired; the proportion chi-square test uses an approximation."
+        "Use when each independent trial has a binary success/failure outcome and the target is one population success probability.",
+        "Use `binomTest` for exact binomial inference with a Clopper–Pearson interval.",
+        "Use the one-group `propTest` for the chi-square approximation; it applies Yates' continuity correction by default and returns a continuity-corrected Wilson score interval."
       ],
       "assumptions": [
         "Trials are independent and share a common success probability under the binomial model.",
-        "The number of successes and total number of trials are correctly specified.",
-        "The success category is defined consistently before analysis."
+        "The number of successes and total number of trials are correctly specified, and the success category is defined consistently.",
+        "The one-group `propTest` relies on a chi-square approximation; small expected success or failure counts make that approximation less reliable."
       ],
       "interpretation": [
         "The estimate is the observed proportion of successes.",
-        "The exact binomial test returns a Clopper–Pearson confidence interval; the p-value is calculated under the specified null probability.",
-        "The confidence interval and p-value address uncertainty in the population proportion, not the probability that the null is true.",
-        "The exact two-sided binomial p-value uses probability ordering, and one-sided alternatives produce one-sided Clopper–Pearson intervals."
+        "`binomTest` calculates an exact p-value and a Clopper–Pearson confidence interval. Its two-sided p-value adds probabilities of outcomes no more likely than the observed outcome; it is not simply twice the smaller one-sided tail.",
+        "The one-group `propTest` uses a chi-square approximation with a continuity correction by default and returns a Wilson score interval with continuity correction.",
+        "One-sided alternatives produce one-sided confidence intervals. The interval and p-value describe uncertainty under the specified procedure; they are not the probability that the null is true."
       ],
       "cautions": [
-        "A proportion is meaningless without its denominator.",
-        "The chi-square approximation can be inaccurate with small expected counts; inspect warnings.",
-        "A non-significant result does not show that the proportion equals the null value.",
-        "Both the exact binomial test and the one-group propTest form default the null proportion to 0.5 when p is omitted; supply the intended reference proportion explicitly when it differs.",
-        "The exact two-sided p-value is not calculated by simply doubling the smaller one-sided tail."
+        "A proportion is meaningless without its denominator; always report both successes and total trials.",
+        "`binomTest` permits a null probability from 0 through 1, whereas the supplied null probability for `propTest` must be strictly between 0 and 1.",
+        "The chi-square approximation can be inaccurate when an expected success or failure count is below 5; inspect the warning and consider exact inference.",
+        "A non-significant result does not show that the population proportion equals the null value.",
+        "Both procedures default the null proportion to 0.5 when omitted in the one-sample form; supply the intended reference proportion explicitly when it differs."
       ],
       "alternatives": [
         "Use a two- or multi-group procedure to compare independent proportions.",
