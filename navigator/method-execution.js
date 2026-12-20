@@ -1849,6 +1849,57 @@ export function executeOneSampleTTest(data,outcomeColumn,referenceValue,alternat
 }
 
 
+/** Execute prespecified raw-scale mean equivalence through the pinned rStats.js tTOST API. */
+export function executeTTOSTMeanEquivalence(data,context,tTOST){
+ if(typeof tTOST!=="function")throw new TypeError("The pinned rStats.js tTOST export is required.");
+ if(!context||typeof context!=="object")throw new TypeError("A confirmed mean-equivalence context is required.");
+ if(context.measurementType!=="continuous"||context.measurementTypeConfirmed!==true)throw new RangeError("A confirmed continuous outcome is required.");
+ if(context.muConfirmed!==true||typeof context.mu!=="number"||!Number.isFinite(context.mu)||typeof context.muSource!=="string"||!context.muSource.trim())throw new RangeError("A prespecified finite reference value and source are required.");
+ if(context.boundsConfirmed!==true||context.boundsScale!=="raw-difference"||typeof context.boundsSource!=="string"||!context.boundsSource.trim())throw new RangeError("Prespecified raw mean-difference bounds and their source are required.");
+ const lowerBound=Number(context.lowerBound),upperBound=Number(context.upperBound);
+ if(!Number.isFinite(lowerBound)||!Number.isFinite(upperBound)||!(lowerBound<0&&upperBound>0))throw new RangeError("The raw equivalence bounds must be finite and strictly straddle zero.");
+ if(context.independentUnitsConfirmed!==true&&context.design!=="paired-two-conditions")throw new RangeError("Independent observations must be explicitly confirmed.");
+ let x,y,paired=false,prepared,design=context.design,methodContext={};
+ if(design==="one-sample-vs-reference"){
+  const policy=context.missingHandling;
+  prepared=prepareOneSampleTInputs(data,context.outcomeColumn,policy);
+  x=prepared.sample;
+  methodContext={outcomeColumn:context.outcomeColumn};
+ }else if(design==="two-independent-groups"){
+  if(context.independentUnitsConfirmed!==true)throw new RangeError("Independent units must be explicitly confirmed for the two-group design.");
+  const levels=(context.groupLevels||[]).map(String);
+  if(levels.length!==2||!levels.includes(String(context.group1Level)))throw new RangeError("Exactly two observed group levels and an explicit Group 1 are required.");
+  const group2Level=levels.find(level=>level!==String(context.group1Level));
+  prepared=prepareWelchInputs(data,context.outcomeColumn,context.groupColumn,context.group1Level,group2Level,context.missingHandling);
+  x=prepared.sample1;y=prepared.sample2;
+  methodContext={outcomeColumn:context.outcomeColumn,groupColumn:context.groupColumn,group1Level:prepared.group1Level,group2Level:prepared.group2Level};
+ }else if(design==="paired-two-conditions"){
+  if(context.pairingStructure!=="same-unit-one-pair-per-row"||context.independentPairsConfirmed!==true||context.sameConstructConfirmed!==true)throw new RangeError("Paired tTOST requires one same-unit pair per row, independent pairs, and comparable measurements.");
+  prepared=preparePairedMeanInputs(data,context.firstColumn,context.secondColumn,context.missingHandling);
+  x=prepared.x;y=prepared.y;paired=true;
+  methodContext={firstColumn:context.firstColumn,secondColumn:context.secondColumn};
+ }else{
+  throw new RangeError("tTOST supports one-sample, two-independent-group, or same-unit paired designs only.");
+ }
+ const alpha=0.05,eqb=[lowerBound,upperBound],options={mu:context.mu,eqb,alpha,hypothesis:"EQU",eqboundType:"raw",paired,varEqual:false,biasCorrection:true,smdCi:"nct",rmCorrection:false};
+ const result=tTOST(x,y,options);
+ const finite=v=>typeof v==="number"&&Number.isFinite(v);
+ const interval=v=>Array.isArray(v)&&v.length===2&&v.every(finite)&&v[0]<=v[1];
+ const oneSided=v=>v&&finite(v.t)&&finite(v.se)&&v.se>0&&finite(v.df)&&v.df>0&&finite(v.pValue)&&v.pValue>=0&&v.pValue<=1;
+ if(!result||result.hypothesis!=="EQU"||typeof result.method!=="string"||!result.method||
+    !oneSided(result.lower)||!oneSided(result.upper)||!finite(result.pValue)||result.pValue<0||result.pValue>1||
+    Math.abs(result.pValue-Math.max(result.lower.pValue,result.upper.pValue))>1e-12||
+    !result.raw||!finite(result.raw.estimate)||!finite(result.raw.se)||result.raw.se<=0||!interval(result.raw.confInt)||
+    !result.smd||typeof result.smd.label!=="string"||!finite(result.smd.estimate)||!finite(result.smd.se)||result.smd.se<=0||!interval(result.smd.confInt)||
+    !result.bounds||!interval(result.bounds.raw)||Math.abs(result.bounds.raw[0]-lowerBound)>1e-10||Math.abs(result.bounds.raw[1]-upperBound)>1e-10||
+    !finite(result.confLevel)||Math.abs(result.confLevel-(1-2*alpha))>1e-12||!Array.isArray(result.warnings)){
+  throw new TypeError("rStats.js tTOST returned an invalid equivalence result.");
+ }
+ return {methodId:"t-tost-mean-equivalence",design,...methodContext,...prepared,mu:context.mu,muSource:context.muSource,
+  lowerBound,upperBound,boundsSource:context.boundsSource,alpha,paired,confLevel:result.confLevel,
+  equivalenceSupported:result.pValue<alpha,result};
+}
+
 /** Prepare one-sample Bernoulli outcomes after explicit event, scale, design, and missingness confirmation. */
 export function prepareOneSampleBinomialInputs(data,outcomeColumn,successLevel,missingHandling,measurementType,measurementTypeConfirmed,independentUnitsConfirmed,trialModelConfirmation){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
