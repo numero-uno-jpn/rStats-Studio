@@ -1627,6 +1627,8 @@ async function testBinomDifferenceEquivalence(page){
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Binary outcome","Yes"]);
+ const estimandPrompt=page.locator("#navQuestionForm").filter({hasText:"What quantity matters scientifically"});
+ if(!(await estimandPrompt.isVisible().catch(()=>false)))throw new Error("Binary equivalence estimand question was not shown after scale confirmation. Navigator state: "+await page.locator("#navigatorFlow").innerText());
  await answerQuestion(page,"What quantity matters scientifically","Proportion equivalence");
  await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
  await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
