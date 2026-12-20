@@ -7324,6 +7324,389 @@
       ],
       "status": "source-checked",
       "notes": "Pairwise follow-up requires a prespecified contrast family and a suitable multiplicity procedure."
+    },
+    {
+      "version": "0.1",
+      "id": "categorical-association-prefer-stuart-maxwell",
+      "action": "prefer",
+      "methodIds": [
+        "stuart-maxwell-marginal-homogeneity"
+      ],
+      "priority": 170,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.baselineColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.followUpColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedMultiCategoryTarget",
+            "op": "eq",
+            "value": "marginal-homogeneity"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The same units have paired multi-category classifications, the category sets and meanings are aligned, and the scientific target is equality of row and column marginal distributions.",
+        "ja": "同一対象の多カテゴリー分類が対応し、カテゴリー集合と意味が一致し、行・列の周辺分布の等しさが目的です。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "stuart-maxwell-marginal-homogeneity"
+      ],
+      "testCaseIds": [
+        "paired-multicategory-marginal-homogeneity"
+      ],
+      "status": "source-checked",
+      "notes": "Stuart–Maxwell tests marginal homogeneity, not full transition-table symmetry. It may fail when the off-diagonal transition graph is disconnected or too few categories are active."
+    },
+    {
+      "version": "0.1",
+      "id": "categorical-association-prefer-bowker-symmetry",
+      "action": "prefer",
+      "methodIds": [
+        "bowker-symmetry-test"
+      ],
+      "priority": 170,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.baselineColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.followUpColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedMultiCategoryTarget",
+            "op": "eq",
+            "value": "symmetry"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The same units have paired multi-category classifications and the target is full symmetry of mirrored off-diagonal transitions.",
+        "ja": "同一対象の多カテゴリー分類が対応し、鏡像となる非対角遷移の完全な対称性が目的です。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "bowker-symmetry-test"
+      ],
+      "testCaseIds": [
+        "paired-multicategory-full-symmetry"
+      ],
+      "status": "source-checked",
+      "notes": "For k>2, mcnemarTest implements Bowker's symmetry statistic with k(k−1)/2 degrees of freedom and no continuity correction. Sparse off-diagonal counts limit the chi-square approximation."
+    },
+    {
+      "version": "0.1",
+      "id": "categorical-association-abstain-multicategory-level-set-mismatch",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 250,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.association.categoryCountA",
+                "op": "gt",
+                "value": 2
+              },
+              {
+                "path": "studyContext.association.categoryCountB",
+                "op": "gt",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The paired columns do not have the same observed category set. A square transition table cannot be aligned safely.",
+        "ja": "対応する2列の観測カテゴリー集合が一致しないため、正方遷移表を安全に対応づけられません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "testCaseIds": [
+        "paired-multicategory-level-set-mismatch"
+      ],
+      "status": "source-checked",
+      "notes": "Do not align different category sets by sorted position."
+    },
+    {
+      "version": "0.1",
+      "id": "categorical-association-abstain-multicategory-meaning-unconfirmed",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 245,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user has not confirmed that the same category labels have the same meaning in both paired measurements.",
+        "ja": "対応する両測定列でカテゴリーラベルが同じ意味を持つことが確認されていません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "testCaseIds": [
+        "paired-multicategory-meaning-unconfirmed"
+      ],
+      "status": "source-checked",
+      "notes": "Matching text labels alone do not establish semantic alignment."
+    },
+    {
+      "version": "0.1",
+      "id": "categorical-association-abstain-multicategory-baseline-unconfirmed",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.baselineColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The baseline and follow-up columns have not been identified; the transition table orientation must follow the study timeline, not file column order.",
+        "ja": "ベースライン列と追跡列が特定されていません。遷移表の向きはファイルの列順ではなく研究の時間順序に従う必要があります。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "testCaseIds": [
+        "paired-multicategory-baseline-unconfirmed"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer temporal orientation from selected column order."
+    },
+    {
+      "version": "0.1",
+      "id": "categorical-association-abstain-multicategory-target-uncertain",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 235,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.baselineColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedMultiCategoryTarget",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Marginal homogeneity and full transition-table symmetry are different null hypotheses; the scientific target is not known.",
+        "ja": "周辺同質性と遷移表全体の対称性は異なる帰無仮説であり、科学的な目的が不明です。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "testCaseIds": [
+        "paired-multicategory-target-uncertain"
+      ],
+      "status": "source-checked",
+      "notes": "Never select between Stuart–Maxwell and Bowker solely from observed counts."
     }
   ],
   "selectionPolicy": {
