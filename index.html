@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -433,6 +433,32 @@ function renderCohenKappaExecutionResult(execution){
  const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kappa2</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(kappaLabel,result.value)+metric(t("stat"),result.statistic)+metric(t("p"),result.pValue)+metric(agreementLabel,execution.observedAgreement)+metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+metric(weightLabel,weightName)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"評価者間の混同行列":"Rater confusion matrix")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
 }
+function renderBlandAltmanExecutionResult(execution){
+ const result=execution.result||{};
+ const interval=value=>Array.isArray(value)?fmt(value[0])+" – "+fmt(value[1]):"—";
+ const direction=execution.mode===1?"x − y":"y − x";
+ const directionJa=execution.mode===1?"第1法 − 第2法":"第2法 − 第1法";
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ const pairRows=(result.means||[]).slice(0,12).map((mean,i)=>[i+1,mean,result.diffs?.[i]]);
+ const pairTable=pairRows.length?"<h4>"+esc(lang==="ja"?"ペア平均と差（先頭12ペア）":"Pair means and differences (first 12 pairs)")+"</h4>"+table([lang==="ja"?"ペア":"Pair",lang==="ja"?"ペア平均":"Pair mean",lang==="ja"?"差":"Difference"],pairRows):"";
+ const marginNote=lang==="ja"
+  ?"許容差は事前に定めた解釈基準であり、rStats.jsの推定計算には使用していません。一致の可否を自動判定するものではありません。"
+  :"The acceptable difference is a prespecified interpretive criterion; it is not used in the rStats.js calculations. This result does not automatically classify the methods as interchangeable.";
+ const missingNote=lang==="ja"
+  ?"欠損を含むペアはrStats.jsで除外されます。信頼区間は非心t分布によるexact法です。"
+  :"Pairs with missing values are omitted by rStats.js. Limit confidence intervals use the exact noncentral-t method.";
+ const title=lang==="ja"?"Bland–Altman一致性分析":"Bland–Altman agreement analysis";
+ const metrics=metric(lang==="ja"?"平均バイアス":"Mean bias",result.meanDiff)+
+  metric(lang==="ja"?"下側一致限界":"Lower limit of agreement",result.lowerLimit)+
+  metric(lang==="ja"?"上側一致限界":"Upper limit of agreement",result.upperLimit)+
+  metric(lang==="ja"?"平均バイアスの95%信頼区間":"95% CI for mean bias",interval(result.meanDiffConfInt))+
+  metric(lang==="ja"?"下側限界の95%信頼区間":"95% CI for lower limit",interval(result.lowerLimitConfInt))+
+  metric(lang==="ja"?"上側限界の95%信頼区間":"95% CI for upper limit",interval(result.upperLimitConfInt))+
+  metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+
+  metric(lang==="ja"?"欠損ペア数":"Missing pairs",execution.missingPairs)+
+  metric(lang==="ja"?"事前許容差（絶対値）":"Prespecified acceptable absolute difference",execution.acceptableDifference);
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · blandAltman (ciMethod: exact)</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.xColumn+" × "+execution.yColumn+" · "+(lang==="ja"?directionJa:direction))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(marginNote)+"</p><p class='navigator-muted'>"+esc(missingNote)+"</p>"+pairTable+warnings+"</div>";
+}
 function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
@@ -461,6 +487,18 @@ function runNavigatorMethod(methodId){
     correlation.orderedLevelsA||[],
     correlation.orderedLevelsB||[],
     tests.corTest
+   );
+  }else if(methodId==="bland-altman-method-agreement"){
+   const comparison=navContext.methodComparison||{};
+   const mode=comparison.differenceDirection==="x-minus-y"?1:(comparison.differenceDirection==="y-minus-x"?2:null);
+   if(mode===null)throw new Error("A confirmed difference direction is required.");
+   navExecutionResult=executeBlandAltman(
+    data,
+    columnName(comparison.firstColumnId),
+    columnName(comparison.secondColumnId),
+    mode,
+    comparison.acceptableDifference,
+    rs.blandAltman
    );
   }else if(methodId==="fleiss-kappa-multiple-raters"){
    const fleiss=navContext.fleiss||{};
@@ -533,7 +571,7 @@ function renderNavigatorResults(state){
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
-  navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="bland-altman-method-agreement"?renderBlandAltmanExecutionResult(navExecutionResult):\n  navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):
   ["stuart-maxwell-marginal-homogeneity","bowker-symmetry-test"].includes(navExecutionResult.methodId)?renderPairedMultiCategoryExecutionResult(navExecutionResult):
   ["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(navExecutionResult.methodId)?renderCorrelationExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
