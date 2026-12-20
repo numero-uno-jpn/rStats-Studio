@@ -7747,7 +7747,9 @@
         "Choose deterministic components (intercept/trend), lag/truncation rules and seasonal settings to match the series and the specific test.",
         "Failure to reject either null is not proof of stationarity or a unit root; compare tests with different nulls and inspect the series.",
         "Phillips–Perron defaults to the Z(alpha) statistic and short truncation lag; the long-lag option changes the Newey–West truncation rule.",
-        "OCSB defaults to fixed lag selection with maxlag 0; AIC, BIC or AICc can select among candidate lags. The seasonal frequency must exceed 1."
+        "OCSB defaults to fixed lag selection with maxlag 0; AIC, BIC or AICc can select among candidate lags. The seasonal frequency must exceed 1.",
+        "ADF defaults to the stationary alternative and k=trunc((n−1)^(1/3)) lagged differences; its regression includes an intercept and trend, and the Fuller p-value is clamped to [0.01, 0.99].",
+        "KPSS defaults to the level-stationarity null and lshort=true, with truncation lag trunc(4(n/100)^0.25); lshort=false uses trunc(12(n/100)^0.25), and the p-value is clamped to [0.01, 0.10]."
       ]
     },
     "sourceRefs": [
