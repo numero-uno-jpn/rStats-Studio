@@ -1632,3 +1632,9 @@
 - Preserved distance/linkage and one-dimensional ckmeans limits; classical/non-metric/Sammon geometry and stress differences; factor-model likelihood, uniqueness and score availability; LDA covariance/prior/CV behavior; and naive Bayes conditional-independence, smoothing, missing-level and runtime naAction behavior.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 116–120.
+## 2026-12-20 — German localization batch 24
+
+- German locale now contains **120/168** concepts. Concepts 116–120 cover canonical correlation, correspondence/multiple correspondence analysis, MANOVA, Shewhart control charts, and CUSUM/EWMA charts.
+- Preserved canonical-rank/sign conventions; CA/MCA inertia variants, supplementary-category behavior and subset indexing; MANOVA sequential Type-I tests and SSP-rank requirements; chart-type/subgroup and JIS medianChart distinctions; and CUSUM/EWMA defaults, OC-curve scope and run-length interpretation limits.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 121–125.
