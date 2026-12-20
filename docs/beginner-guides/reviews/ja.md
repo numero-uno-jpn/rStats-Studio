@@ -936,3 +936,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the joint multivariate hypothesis, four alternative test statistics, Roy's upper-bound F approximation, sequential Type I term-order dependence, and the residual SSP full-rank requirement. No correction proposed.
+
+### `control.shewhart`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves chart selection by data type, Phase-I baseline and rational-subgroup assumptions, three-sigma versus probability limits, the seven-point run rule, JIS-specific `medianChart` behavior, and the distinction between control and specification limits. No correction proposed.
