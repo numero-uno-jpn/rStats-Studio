@@ -1133,3 +1133,179 @@ export function executeCohenKappa(data, raterAColumn, raterBColumn, measurementS
   };
 }
 
+
+
+/**
+ * Build the fixed-threshold 2×2 diagnostic table. This is data aggregation only;
+ * all diagnostic measures and intervals are delegated to rStats.js diagnosticTests.
+ *
+ * Rows are index-test positive/negative; columns are reference-standard
+ * positive/negative: [[TP, FP], [FN, TN]].
+ */
+export function buildDiagnosticAccuracyTable(
+  data, indexTestColumn, referenceStandardColumn, positiveIndexLevel, positiveReferenceLevel, missingHandling
+) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (typeof indexTestColumn !== "string" || !indexTestColumn ||
+      typeof referenceStandardColumn !== "string" || !referenceStandardColumn) {
+    throw new TypeError("An index-test column and a reference-standard column are required.");
+  }
+  if (indexTestColumn === referenceStandardColumn) {
+    throw new Error("The index test and reference standard must be different columns.");
+  }
+  const indexValues = data[indexTestColumn], referenceValues = data[referenceStandardColumn];
+  if (!Array.isArray(indexValues) || !Array.isArray(referenceValues)) {
+    throw new Error("A selected diagnostic column is unavailable.");
+  }
+  if (indexValues.length !== referenceValues.length) {
+    throw new Error("Selected diagnostic columns have different row counts.");
+  }
+  const indexLevels = [...new Set(indexValues.map(factorValue).filter(value => value !== null))];
+  const referenceLevels = [...new Set(referenceValues.map(factorValue).filter(value => value !== null))];
+  if (indexLevels.length !== 2 || referenceLevels.length !== 2) {
+    throw new RangeError("The index test and reference standard must each have exactly two observed levels.");
+  }
+  const positiveIndex = factorValue(positiveIndexLevel);
+  const positiveReference = factorValue(positiveReferenceLevel);
+  if (positiveIndex === null || !indexLevels.includes(positiveIndex)) {
+    throw new RangeError("The selected index-test positive level is not observed in that column.");
+  }
+  if (positiveReference === null || !referenceLevels.includes(positiveReference)) {
+    throw new RangeError("The selected reference-standard positive level is not observed in that column.");
+  }
+  const negativeIndex = indexLevels.find(level => level !== positiveIndex);
+  const negativeReference = referenceLevels.find(level => level !== positiveReference);
+  const table = [[0, 0], [0, 0]];
+  let completePairs = 0, missingPairs = 0, missingIndexTest = 0, missingReferenceStandard = 0;
+  for (let i = 0; i < indexValues.length; i++) {
+    const indexValue = factorValue(indexValues[i]);
+    const referenceValue = factorValue(referenceValues[i]);
+    if (indexValue === null) missingIndexTest++;
+    if (referenceValue === null) missingReferenceStandard++;
+    if (indexValue === null || referenceValue === null) {
+      missingPairs++;
+      continue;
+    }
+    if (!indexLevels.includes(indexValue) || !referenceLevels.includes(referenceValue)) {
+      throw new RangeError("A diagnostic result contains an unrecognized category.");
+    }
+    const row = indexValue === positiveIndex ? 0 : 1;
+    const column = referenceValue === positiveReference ? 0 : 1;
+    table[row][column]++;
+    completePairs++;
+  }
+  if (missingPairs > 0 && missingHandling !== "exclude-complete-pairs-prespecified") {
+    throw new Error("Missing test/reference pairs require a prespecified complete-pair exclusion rule.");
+  }
+  if (completePairs < 1) throw new RangeError("At least one complete index-test/reference-standard pair is required.");
+  const rowTotals = table.map(row => row[0] + row[1]);
+  const columnTotals = [table[0][0] + table[1][0], table[0][1] + table[1][1]];
+  if (rowTotals.some(total => total === 0) || columnTotals.some(total => total === 0)) {
+    throw new RangeError("Both positive and negative results must be present for the index test and reference standard.");
+  }
+  const zeroCellCount = table.flat().filter(count => count === 0).length;
+  return {
+    table, rowTotals, columnTotals, indexLevels, referenceLevels,
+    positiveIndexLevel: positiveIndex, negativeIndexLevel: negativeIndex,
+    positiveReferenceLevel: positiveReference, negativeReferenceLevel: negativeReference,
+    totalRows: indexValues.length, completePairs, missingPairs, missingIndexTest,
+    missingReferenceStandard, zeroCellCount
+  };
+}
+
+function validateDiagnosticTestsResult(result, method, confLevel, hasTargetPrevalence) {
+  if (!result || typeof result !== "object") {
+    throw new TypeError("rStats.js diagnosticTests returned an invalid result.");
+  }
+  const measures = [
+    "sensitivity", "specificity", "ppv", "npv", "lrPos", "lrNeg",
+    "accuracy", "diagnosticOR", "prevalence", "apparentPrevalence", "youden", "nnd"
+  ];
+  for (const name of measures) {
+    const measure = result[name];
+    if (!measure || typeof measure !== "object" || typeof measure.estimate !== "number" ||
+        !Array.isArray(measure.confInt) || measure.confInt.length !== 2 ||
+        measure.confInt.some(value => typeof value !== "number")) {
+      throw new TypeError("rStats.js diagnosticTests returned an invalid " + name + " measure.");
+    }
+  }
+  if (result.method !== method || result.confLevel !== confLevel) {
+    throw new TypeError("rStats.js diagnosticTests returned unexpected interval settings.");
+  }
+  if (!Array.isArray(result.warnings) || result.warnings.some(warning => typeof warning !== "string")) {
+    throw new TypeError("rStats.js diagnosticTests returned invalid warnings.");
+  }
+  if (hasTargetPrevalence &&
+      (typeof result.ppvAtPrevalence !== "number" || typeof result.npvAtPrevalence !== "number")) {
+    throw new TypeError("rStats.js diagnosticTests did not return prevalence-adjusted predictive values.");
+  }
+}
+
+/**
+ * Execute rStats.js diagnosticTests after confirming the diagnostic study design.
+ * The adapter only validates categories and aggregates counts; it does not
+ * calculate sensitivity, specificity, predictive values, likelihood ratios,
+ * accuracy, diagnostic odds ratios, or confidence intervals.
+ */
+export function executeDiagnosticAccuracy(
+  data, indexTestColumn, referenceStandardColumn, positiveIndexLevel, positiveReferenceLevel,
+  options, diagnosticTests
+) {
+  if (typeof diagnosticTests !== "function") {
+    throw new TypeError("The pinned rStats.js diagnosticTests export is unavailable.");
+  }
+  if (!options || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("Diagnostic-accuracy study settings are required.");
+  }
+  if (options.independentSubjectsConfirmed !== "independent-one-row-per-subject") {
+    throw new Error("Diagnostic accuracy requires one independent subject per row.");
+  }
+  if (options.referenceStandardVerification !== "all-participants-same-reference") {
+    throw new Error("The same reference standard must be applied to all included subjects.");
+  }
+  if (typeof options.referenceStandardDescription !== "string" || !options.referenceStandardDescription.trim()) {
+    throw new Error("Describe the reference standard before running diagnostic accuracy.");
+  }
+  if (!["representative-or-consecutive", "case-control-or-enriched"].includes(options.samplingFramework)) {
+    throw new Error("Confirm whether the sample is representative/consecutive or case-control/enriched.");
+  }
+  const requestedMethod = options.intervalMethod === "unsure" ? "exact" : options.intervalMethod;
+  if (!["exact", "wilson", "jeffreys"].includes(requestedMethod)) {
+    throw new RangeError("Choose exact, Wilson, or Jeffreys proportion intervals.");
+  }
+  const confLevel = Number(options.confLevel);
+  if (!(confLevel > 0 && confLevel < 1)) {
+    throw new RangeError("The confidence level must be strictly between 0 and 1.");
+  }
+  const targetPrevalence = options.targetPrevalence === undefined ||
+    options.targetPrevalence === null || options.targetPrevalence === ""
+    ? undefined : Number(options.targetPrevalence);
+  if (targetPrevalence !== undefined && !(targetPrevalence > 0 && targetPrevalence < 1)) {
+    throw new RangeError("Target-population prevalence must be strictly between 0 and 1.");
+  }
+  const prepared = buildDiagnosticAccuracyTable(
+    data, indexTestColumn, referenceStandardColumn,
+    positiveIndexLevel, positiveReferenceLevel, options.missingHandling
+  );
+  const apiOptions = { method: requestedMethod, confLevel };
+  if (targetPrevalence !== undefined) apiOptions.prevalence = targetPrevalence;
+  const result = diagnosticTests(prepared.table, apiOptions);
+  validateDiagnosticTestsResult(result, requestedMethod, confLevel, targetPrevalence !== undefined);
+  const predictiveValueMode = targetPrevalence !== undefined
+    ? "target-prevalence"
+    : (options.samplingFramework === "representative-or-consecutive" ? "sample-prevalence" : "suppressed");
+  return {
+    methodId: "binary-diagnostic-accuracy",
+    indexTestColumn, referenceStandardColumn,
+    referenceStandardDescription: options.referenceStandardDescription,
+    samplingFramework: options.samplingFramework,
+    targetPrevalence,
+    intervalMethod: requestedMethod,
+    confLevel,
+    predictiveValueMode,
+    ...prepared,
+    result
+  };
+}

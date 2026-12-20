@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -846,4 +846,139 @@ test("repeated Bland–Altman rejects ungrouped, non-repeated, or unmatched subj
   assert.throws(() => prepareBlandAltmanRepeated({
     x: [1, 2], y: [1, 2], subject: [null, "a"]
   }, "x", "y", "subject", "varying"), /subject IDs must be present/);
+});
+
+
+function mockDiagnosticMeasure(estimate, lower = 0, upper = 1) {
+  return { estimate, confInt: [lower, upper] };
+}
+
+function mockDiagnosticResult(method = "exact", confLevel = 0.95, prevalenceAdjusted = false) {
+  return {
+    sensitivity: mockDiagnosticMeasure(0.9, 0.87, 0.93),
+    specificity: mockDiagnosticMeasure(0.8, 0.76, 0.84),
+    ppv: mockDiagnosticMeasure(0.7, 0.65, 0.75),
+    npv: mockDiagnosticMeasure(0.95, 0.92, 0.98),
+    lrPos: mockDiagnosticMeasure(4.5, 3.5, 5.5),
+    lrNeg: mockDiagnosticMeasure(0.125, 0.1, 0.15),
+    accuracy: mockDiagnosticMeasure(0.82, 0.79, 0.85),
+    diagnosticOR: mockDiagnosticMeasure(36, 20, 50),
+    prevalence: mockDiagnosticMeasure(0.5, 0.45, 0.55),
+    apparentPrevalence: mockDiagnosticMeasure(0.55, 0.5, 0.6),
+    youden: mockDiagnosticMeasure(0.7, 0.6, 0.8),
+    nnd: mockDiagnosticMeasure(1.43, 1.25, 1.67),
+    ...(prevalenceAdjusted ? { ppvAtPrevalence: 0.33, npvAtPrevalence: 0.99 } : {}),
+    method, confLevel, warnings: []
+  };
+}
+
+test("builds the diagnostic 2×2 table in index-test rows and reference-standard columns", () => {
+  const data = {
+    index_test: ["positive", "positive", "negative", "negative", "positive", null],
+    reference: ["disease", "no-disease", "disease", "no-disease", "disease", "disease"]
+  };
+  const prepared = buildDiagnosticAccuracyTable(data, "index_test", "reference", "positive", "disease",
+    "exclude-complete-pairs-prespecified");
+  assert.deepEqual(prepared.table, [[2, 1], [1, 1]]);
+  assert.deepEqual(prepared.rowTotals, [3, 2]);
+  assert.deepEqual(prepared.columnTotals, [3, 2]);
+  assert.equal(prepared.completePairs, 5);
+  assert.equal(prepared.missingPairs, 1);
+  assert.equal(prepared.missingIndexTest, 1);
+  assert.equal(prepared.missingReferenceStandard, 0);
+  assert.equal(prepared.zeroCellCount, 0);
+});
+
+test("delegates diagnostic estimates and intervals to rStats.js and suppresses case-control sample PPV/NPV", () => {
+  const data = {
+    index_test: ["positive", "positive", "negative", "negative", "positive", null],
+    reference: ["disease", "no-disease", "disease", "no-disease", "disease", "disease"]
+  };
+  let call;
+  const expected = mockDiagnosticResult();
+  const execution = executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease", {
+    independentSubjectsConfirmed: "independent-one-row-per-subject",
+    referenceStandardVerification: "all-participants-same-reference",
+    referenceStandardDescription: "Histopathology review",
+    samplingFramework: "case-control-or-enriched",
+    missingHandling: "exclude-complete-pairs-prespecified",
+    intervalMethod: "unsure",
+    confLevel: 0.95
+  }, (table, options) => {
+    call = { table, options };
+    return expected;
+  });
+  assert.deepEqual(call.table, [[2, 1], [1, 1]]);
+  assert.deepEqual(call.options, { method: "exact", confLevel: 0.95 });
+  assert.equal(execution.predictiveValueMode, "suppressed");
+  assert.equal(execution.result, expected);
+});
+
+test("passes external target prevalence to diagnosticTests and exposes target predictive-value mode", () => {
+  const data = { index_test: ["positive", "positive", "negative", "negative"], reference: ["disease", "no", "disease", "no"] };
+  let call;
+  const expected = mockDiagnosticResult("wilson", 0.9, true);
+  const execution = executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease", {
+    independentSubjectsConfirmed: "independent-one-row-per-subject",
+    referenceStandardVerification: "all-participants-same-reference",
+    referenceStandardDescription: "Pathology",
+    samplingFramework: "case-control-or-enriched",
+    targetPrevalence: 0.1,
+    intervalMethod: "wilson",
+    confLevel: 0.9
+  }, (table, options) => {
+    call = { table, options };
+    return expected;
+  });
+  assert.deepEqual(call.options, { method: "wilson", confLevel: 0.9, prevalence: 0.1 });
+  assert.equal(execution.predictiveValueMode, "target-prevalence");
+  assert.equal(execution.targetPrevalence, 0.1);
+});
+
+test("accepts non-finite diagnostic measures from zero-cell tables without applying a continuity correction", () => {
+  const data = { index_test: ["positive", "positive", "negative", "negative"], reference: ["disease", "disease", "disease", "no"] };
+  const expected = mockDiagnosticResult();
+  expected.lrPos = { estimate: Infinity, confInt: [Infinity, NaN] };
+  expected.diagnosticOR = { estimate: Infinity, confInt: [Infinity, NaN] };
+  const execution = executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease", {
+    independentSubjectsConfirmed: "independent-one-row-per-subject",
+    referenceStandardVerification: "all-participants-same-reference",
+    referenceStandardDescription: "Pathology",
+    samplingFramework: "representative-or-consecutive",
+    intervalMethod: "exact",
+    confLevel: 0.95
+  }, () => expected);
+  assert.equal(execution.zeroCellCount, 1);
+  assert.equal(execution.result.lrPos.estimate, Infinity);
+  assert.equal(Number.isNaN(execution.result.lrPos.confInt[1]), true);
+});
+
+test("rejects unresolved diagnostic design, missingness, margins, levels, and prevalence", () => {
+  const data = { index_test: ["positive", "positive", "negative", "negative"], reference: ["disease", "no", "disease", "no"] };
+  const valid = {
+    independentSubjectsConfirmed: "independent-one-row-per-subject",
+    referenceStandardVerification: "all-participants-same-reference",
+    referenceStandardDescription: "Pathology",
+    samplingFramework: "representative-or-consecutive",
+    intervalMethod: "exact",
+    confLevel: 0.95
+  };
+  const fn = () => mockDiagnosticResult();
+  assert.throws(() => executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease",
+    { ...valid, independentSubjectsConfirmed: "repeated-or-clustered" }, fn), /one independent subject/);
+  assert.throws(() => executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease",
+    { ...valid, referenceStandardVerification: "partial-or-differential" }, fn), /same reference standard/);
+  assert.throws(() => executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease",
+    { ...valid, referenceStandardDescription: "" }, fn), /Describe the reference standard/);
+  assert.throws(() => executeDiagnosticAccuracy({ index_test: ["positive", null], reference: ["disease", "no"] },
+    "index_test", "reference", "positive", "disease", valid, fn), /prespecified complete-pair exclusion/);
+  assert.throws(() => executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease",
+    { ...valid, targetPrevalence: 1 }, fn), /strictly between 0 and 1/);
+  assert.throws(() => buildDiagnosticAccuracyTable(data, "index_test", "reference", "positive", "disease", null), /different columns|missing/);
+  assert.throws(() => buildDiagnosticAccuracyTable({
+    index_test: ["positive", "positive", "positive"], reference: ["disease", "no", "disease"]
+  }, "index_test", "reference", "positive", "disease"), /exactly two observed levels/);
+  assert.throws(() => buildDiagnosticAccuracyTable({
+    index_test: ["positive", "positive"], reference: ["disease", "disease"]
+  }, "index_test", "reference", "positive", "disease"), /Both positive and negative/);
 });
