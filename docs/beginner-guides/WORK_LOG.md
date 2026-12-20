@@ -1488,3 +1488,9 @@
 - Preserved leave-one-out and cumulative refit defaults/order; Cochran Q, tau², I² and prediction-interval interpretations; CR1/CR2 corrections and independent-cluster requirements; Bland–Altman sign convention, agreement limits and repeated-measures confidence-interval differences; and Cohen/Fleiss kappa, Kendall W, category ordering and tie-correction behavior.
 - Validated all 100 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 101–105.
+## 2026-12-20 — Step 199: German translation batch 21
+
+- Translated concepts 101–105 into German: intraclass correlation coefficient, internal consistency of multi-item scales, method-comparison regression, ROC/AUC diagnostics, and nearest-neighbour matching.
+- Preserved ICC one-/two-way and agreement/consistency variants with their missing-data paths; alpha/omega factor assumptions and defaults; Deming error-variance ratio, Passing–Bablok and interval defaults; ROC class ordering, marker direction, partial-AUC specificity axis and DeLong/bootstrap/Venkatraman requirements; and matching score, ATT/ATC/ATE, no-replacement and balance conditions.
+- Validated all 105 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 106–110.
