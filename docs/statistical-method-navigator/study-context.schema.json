@@ -1160,6 +1160,84 @@
         }
       },
       "additionalProperties": false
+    },
+    "pairedMeanComparison": {
+      "type": "object",
+      "properties": {
+        "secondColumnId": {
+          "type": "string"
+        },
+        "pairingStructure": {
+          "enum": [
+            "same-unit-one-pair-per-row",
+            "independent-units",
+            "repeated-or-clustered",
+            "unsure"
+          ]
+        },
+        "independentPairsConfirmed": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "firstScaleConfirmation": {
+          "enum": [
+            "meaningful-quantitative-scale",
+            "not-meaningful-or-ordinal",
+            "unsure"
+          ]
+        },
+        "secondScaleConfirmation": {
+          "enum": [
+            "meaningful-quantitative-scale",
+            "not-meaningful-or-ordinal",
+            "unsure"
+          ]
+        },
+        "causalIntent": {
+          "enum": [
+            "descriptive-association",
+            "causal-effect-intended",
+            "unsure"
+          ]
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-pairs-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        },
+        "firstMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "secondMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nullDifference": {
+          "type": "number"
+        },
+        "alternative": {
+          "enum": [
+            "two.sided",
+            "less",
+            "greater",
+            "unsure"
+          ]
+        },
+        "confLevel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        }
+      }
     }
   },
   "additionalProperties": false
