@@ -333,3 +333,18 @@ GitHub の取得結果でファイル内容を確認した時点の blob SHA:
 | `jmvcore/R/table.R` | `c13f3d490ef2ed4740547308c8f3094e4bdf5726` |
 
 Blob SHA は内容の同定用であり、ライセンス許諾を意味しない。
+
+
+---
+
+## 11. rStats-Studio 既存機構との比較・設計準備
+
+jamovi の仕様調査を Studio の現行プロトタイプと照合した結果、および共通結果表示機構の導入案を以下に記録した。
+
+- [COMPARISON.md](./COMPARISON.md) — 現行 Studio の表示処理の棚卸し、jamovi との比較、共通化の判断。
+- [DESIGN_PROPOSAL.md](./DESIGN_PROPOSAL.md) — 独自 Result Model、数値 Format Engine、HTML Renderer、移行順、テスト条件、実装前の確認事項。
+- [WORK_LOG.md](./WORK_LOG.md) — 調査範囲、確認した事実、設計判断、未実施事項。
+
+結論: Result Model / Format Engine / HTML Renderer を共通化する価値がある。分析固有の統計値抽出は各分析アダプターに残し、表示とコピー/エクスポートを分離する。初期版では機能を絞り、jamovi のコードは転載せず Studio 独自の契約と実装を作る。
+
+このブランチの作業は設計文書の追加に限定しており、アプリケーションコードは変更していない。
