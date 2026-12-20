@@ -1377,3 +1377,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Paired/unpaired DeLong recommendations now require explicit `auc-difference`. Unsupported estimands trigger hard abstention; downstream design questions are gated so the Navigator does not proceed as though a different estimand were an AUC comparison.
 - Added schema, context invalidation, four abstention rules, unit tests, and browser answers for both paired and unpaired flows.
 - GitHub Actions run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640) passed **171/171 Node.js tests** and both Chromium ROC comparison execution checks.
+
+
+### Step 138 — Reconcile current catalog and verification snapshot (2026-12-20)
+
+- Re-fetched and parsed all four versioned catalogs on the target branch. Current counts: 86 methods, 170 rules, 129 questions, and 203 scenarios.
+- Integrity check: zero duplicate IDs across the four catalogs; zero unresolved method references in rules; zero unresolved question references in `ask` rules; all checked scenario method/question references resolve.
+- 49 methods are linked from `prefer`/`include` rules; 37 remain knowledge-only. 21 methods are marked `implemented-and-verified`, 28 are recommendation-only.
+- Latest code-verification checkpoint remains GitHub Actions run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640): 171/171 Node.js tests and complete Chromium suite passed. Subsequent commits update only plan/progress documentation.
