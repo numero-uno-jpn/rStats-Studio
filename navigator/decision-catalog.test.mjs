@@ -26,10 +26,27 @@ test("when neither blocked-rank procedure was prespecified, Friedman remains pri
   assert.equal(result.recommendations.some(item => item.methodId === "quade-complete-block-weighted-rank-omnibus"), true);
 });
 
-test("Quade is not recommended when additive block effects are explicitly unsupported", () => {
+test("does not silently substitute Friedman when Quade was prespecified but additivity is unsupported", () => {
   const result = recommend("quade-additivity-not-supported-use-friedman");
-  assert.equal(result.recommendations.some(item => item.methodId === "quade-complete-block-weighted-rank-omnibus"), false);
-  assert.equal(result.recommendations.some(item => item.methodId === "friedman-complete-block-omnibus"), true);
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.abstentions.some(item => item.id === "quade-prespecified-nonadditive-outcome-abstain"), true);
+});
+
+test("asks for explicit plan revision when prespecified Quade additivity is unsupported", () => {
+  const context = byScenario("quade-additivity-not-supported-use-friedman").studyContext;
+  const question = questions.find(item => item.id === "quade-additive-plan-revision-confirmation");
+  assert.equal(getNextQuestion([question], rules, { columns: [] }, context)?.id, question.id);
+});
+
+test("an explicit plan amendment to Friedman releases Friedman after Quade additivity fails", () => {
+  const context = byScenario("quade-additivity-not-supported-use-friedman").studyContext;
+  const amended = {
+    ...context,
+    multiplicityContext: { ...context.multiplicityContext, requestedRankOmnibusProcedure: "friedman" }
+  };
+  const result = buildRecommendations(methods, rules, amended);
+  assert.equal(result.recommendations[0]?.methodId, "friedman-complete-block-omnibus");
+  assert.equal(result.abstentions.length, 0);
 });
 
 test("Friedman and Quade are both excluded when the design is confirmed incomplete", () => {
