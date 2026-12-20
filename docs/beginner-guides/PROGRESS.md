@@ -946,3 +946,10 @@
 - Reviewed `mqcc` contract and implementation.
 - Verified T2 subgrouped and T2.single individual data layouts, pooled within-group/sample covariance, Hotelling statistics, exact F/Beta phase I limits and F phase II prediction limits, default confidence level, covariance-rank requirement and newdata indexing.
 - Clarified that a T² signal is joint and does not identify a responsible variable. Marked `control.multivariate` reviewed; counts are now **159 reviewed, 9 draft**.
+
+
+## 2026-12-20 — Step 109: complete count-overdispersion review
+
+- Reviewed `qccOverdispersionTest` contract and implementation.
+- Verified sample variance denominator, binomial/Poisson theoretical variance, upper-tail chi-square test and degenerate zero-variance cases.
+- Recorded contract/runtime mismatches: missing values propagate to NaN rather than being removed; binomial x must be counts rather than proportions; and omitted type is selected from whether size is supplied. Marked `control.count-overdispersion` reviewed; counts are now **160 reviewed, 8 draft**.
