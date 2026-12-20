@@ -5,7 +5,10 @@ import {
   applyQuestionAnswer,
   buildRecommendations,
   getNextQuestion,
-  getAnalysisPurposeCandidates
+  getAnalysisPurposeCandidates,
+  getWelchOutcomeCandidates,
+  getWelchGroupCandidates,
+  getWelchGroupLevelCandidates
 } from "./decision-engine.js";
 
 const readCatalog = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -387,7 +390,7 @@ test("method metadata separates verified public API availability from Studio exe
   assert.ok(methods.length > 0);
   for (const method of methods) {
     assert.equal(method.implementation.apiAvailability, "verified-public-export", method.id);
-    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements", "binary-diagnostic-accuracy", "roc-auc-continuous-marker", "compare-two-roc-curves"].includes(method.id);
+    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements", "binary-diagnostic-accuracy", "roc-auc-continuous-marker", "compare-two-roc-curves", "welch-two-independent-means"].includes(method.id);
     assert.equal(method.implementation.studioExecutionStatus, isIntegrated ? "implemented-and-verified" : "not-integrated", method.id);
     assert.equal(method.implementation.status, isIntegrated ? "implemented" : "needs-integration", method.id);
     assert.equal(method.implementation.verifiedVersion, "1.43.0", method.id);
@@ -796,7 +799,7 @@ test("Welch intake confirms quantitative scale, independence, mean estimand, zer
  assert.equal(getNextQuestion(questions,rules,welchProfile,context,answered),null);
  const decision=buildRecommendations(methods,rules,context);
  assert.equal(decision.recommendations.some(item=>item.methodId==="welch-two-independent-means"),true);
- assert.equal(decision.recommendations.find(item=>item.methodId==="welch-two-independent-means")?.runnable,false);
+ assert.equal(decision.recommendations.find(item=>item.methodId==="welch-two-independent-means")?.runnable,true);
 });
 
 test("Welch routing abstains for nonquantitative, dependent, non-mean, causal, or unprespecified designs",()=>{
