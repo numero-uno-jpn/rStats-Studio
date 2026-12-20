@@ -827,3 +827,10 @@
 - Reviewed `hclust`, `kmeans`, `ckmeans` and `silhouette` contracts and implementations.
 - Verified the eight linkage methods/default and Ward variants, centroid/median inversions, k-means initialization/objective/algorithm limits, deterministic one-dimensional ckmeans/BIC selection and the silhouette formula/degenerate cases.
 - Clarified that ckmeans is not multivariate k-means and that silhouette is internal validation, not proof of real clusters. Marked `multivariate.cluster` reviewed; counts are now **142 reviewed, 26 draft**.
+
+
+## 2026-12-20 — Step 92: complete multidimensional-scaling review
+
+- Reviewed `cmdscale`, `isoMDS` and `sammon` contracts and implementations.
+- Verified classical double-centering/eigenvalue behavior, Cailliez correction and GOF ratios; non-metric monotone disparities/Stress-1; and Sammon inverse-dissimilarity weighting, positive-distance constraints and convergence checks.
+- Clarified arbitrary map orientation, method-specific stress scales and the distinction between ordination and clustering. Marked `multivariate.mds` reviewed; counts are now **143 reviewed, 25 draft**.
