@@ -1088,8 +1088,8 @@
     {
       "id": "test.equivalence",
       "title": "Equivalence and minimal-effect testing",
-      "summary": "Groups equivalence procedures that test whether a specified effect lies within prespecified lower and upper bounds.",
-      "question": "Is the effect small enough to lie entirely within the prespecified equivalence region?",
+      "summary": "Groups equivalence procedures and selected minimal-effect modes that test effects against prespecified lower and upper bounds.",
+      "question": "Is the effect inside the equivalence region, or—when a MET mode is available—beyond one of its boundaries?",
       "whenToUse": [
         "Use equivalence testing when a practically negligible range can be defined before analysis.",
         "Use a minimal-effect test when the scientific claim is that the effect lies outside a prespecified negligible range."
@@ -1101,15 +1101,14 @@
         "The procedure must match the outcome type and sampling design."
       ],
       "interpretation": [
-        "For equivalence, the relevant confidence interval must lie entirely inside the prespecified bounds.",
-        "For two one-sided tests at alpha = 0.05, the dual interval is 90%.",
-        "Minimal-effect testing reverses the hypotheses and asks whether the effect is outside the bounds; it is not the same as equivalence."
+        "For equivalence (EQU), both one-sided boundary tests must reject; the combined p-value is the larger of the two one-sided p-values.",
+        "For a minimal-effect test (MET), the alternatives are reversed and the smaller one-sided p-value is used; this is not evidence of equivalence.",
+        "The dual confidence interval for an EQU test at alpha 0.05 is 90% and must lie entirely within the equivalence bounds."
       ],
       "cautions": [
-        "Do not choose the margin after examining the observed effect.",
-        "Do not interpret failure to reject a difference as evidence of equivalence.",
-        "Mean, rank-based and proportion equivalence tests target different estimands.",
-        "A minimal-effect test reverses the hypotheses and is not an equivalence test; do not infer it from the equivalence procedures listed here."
+        "A non-significant ordinary superiority test does not show equivalence.",
+        "MET is available only for selected functions (tTOST, tsumTOST, logTOST, bootTTOST and wilcoxTOST); tost and binomDiffEquivalenceTest are equivalence-only.",
+        "The margin must be justified clinically or scientifically and not selected from the observed data."
       ],
       "alternatives": [
         "Use a superiority test when the question is whether an effect differs from zero or another reference.",
@@ -1123,13 +1122,15 @@
       "question": "Is the mean effect entirely inside the interval of values considered practically negligible?",
       "whenToUse": [
         "Use for a one-sample mean, two independent means or paired mean difference when the outcome is quantitative.",
-        "Specify lower and upper bounds on the raw or stated standardized scale before analysis."
+        "Specify lower and upper bounds on the raw or stated standardized scale before analysis.",
+        "Use logTOST only for two-sample or paired comparisons of positive values; it tests a ratio of geometric means on the log scale."
       ],
       "assumptions": [
         "Choose one-sample, independent-sample or paired form to match the design.",
         "Welch's test is the default for two independent means; pooled Student inference assumes equal variances.",
         "The mean model and sampling assumptions of the underlying t procedure must be reasonable.",
-        "At alpha 0.05, the dual confidence interval has 90% coverage."
+        "At alpha 0.05, the dual confidence interval has 90% coverage.",
+        "tTOST, tsumTOST, logTOST and bootTTOST support EQU (default) or MET; tost supports equivalence only. In MET mode the one-sided alternatives are reversed and the smaller p-value is reported."
       ],
       "interpretation": [
         "Equivalence is supported only if both one-sided tests reject the null hypotheses at or beyond the two bounds.",
@@ -1158,7 +1159,8 @@
       "assumptions": [
         "Choose the one-sample, independent or paired form to match the data structure.",
         "The underlying Wilcoxon procedures rely on their rank and location/symmetry assumptions.",
-        "The implementation uses normal approximations with continuity correction for the two one-sided tests."
+        "The implementation uses normal approximations with continuity correction for the two one-sided tests.",
+        "wilcoxTOST supports EQU (default) or MET; MET reverses the one-sided alternatives and uses the smaller p-value."
       ],
       "interpretation": [
         "Equivalence is supported only when both one-sided tests reject their boundary null hypotheses.",
