@@ -18,7 +18,8 @@ Use the feature branch served from the repository root. Do not use the deployed 
 
 - [x] Initial sample loads and the Navigator profile is populated.
 - [ ] Profile row/column counts, missingness, unique counts, and numeric summaries match the visible source data.
-- [ ] CSV import refreshes the profile without uploading rows.
+- [x] CSV import refreshes the profile.
+- [ ] Verify CSV import does not upload data rows (network-request audit).
 - [ ] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
 - [x] Language-only switching preserves answers and the current question.
 - [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
@@ -31,6 +32,13 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [ ] Quade/Friedman questions ask about prespecification and additive block effects; observed p-values do not select the procedure.
 - [ ] Existing non-Navigator worksheets still work.
 - [ ] Keyboard navigation, focus visibility, labels, and narrow viewport layout are usable.
+
+## Dataset edit and answer reset regression
+
+- [x] Editing a cell refreshes the Navigator's dataset profile.
+- [x] Editing a cell clears prior Navigator answers and returns to the first intake question.
+- [x] Restart after an answered intake question returns to the initial purpose question.
+- [ ] Verify exact profile-statistic values against the edited data, not only that the profile row changes.
 
 ## Focused Quade plan-revision regression
 
@@ -125,4 +133,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node suite: 33 passed, 0 failed, 0 skipped.
 - Browser: existing smoke passed; both focused Quade plan-revision paths passed against the actual Navigator UI. The fixture uses four complete blocks and three conditions in long format.
 - Scope limitation: this verifies question routing, abstention, Back, and explicit plan amendment. It does not execute Quade or Friedman statistical calculations, and does not complete the general browser, hosting, accessibility, or local-network-audit checklist.
+
+### Dataset edit and answer reset browser regression — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `13fdf18e56263465cdd31f6abe097f528b97c13f`
+- Workflow run: [50560975428](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50560975428) — success.
+- Node suite: 33 passed, 0 failed, 0 skipped.
+- Chromium verified CSV profile refresh, score-cell edit profile refresh, clearing stale Navigator answers, and Restart to the first question. The existing Quade ordinal and non-additive plan-revision paths also passed.
+- Not verified by this test: network egress / upload absence, exact numerical profile-value agreement, or all dataset-edit edge cases.
 
