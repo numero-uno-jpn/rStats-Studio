@@ -6757,12 +6757,14 @@
           "description": "Prespecified equivalence estimand and margin.",
           "equivalenceMargin": 0.1,
           "equivalenceMarginSource": "Clinically/operationally justified before data review.",
-          "equivalenceMarginConfirmed": true
+          "equivalenceMarginConfirmed": true,
+          "equivalenceScale": "proportion-difference"
         },
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "binary"
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -6780,7 +6782,12 @@
           "dependenceConfirmed": true,
           "comparisonStructure": "two-independent-groups",
           "numberOfGroups": 2,
-          "sampleSize": 200
+          "sampleSize": 200,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ]
         },
         "multiplicityContext": {
           "requestedComparisonScope": "selected-contrasts",
@@ -6791,6 +6798,18 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "independentProportions": {
+          "autoContextFor": "equivalence-of-proportions",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": true,
+          "referenceGroupLevel": "A",
+          "hasMissingValues": false,
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "missingHandling": "no-missing-values"
         }
       },
       "expectedIncluded": [
@@ -16761,6 +16780,291 @@
       ],
       "expectedAbstentions": [
         "tamhane-t2-procedure-not-prespecified-abstain"
+      ]
+    },
+    {
+      "id": "proportion-equivalence-dependent-units",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 200
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 200
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-proportions",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.1,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceScale": "proportion-difference"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 200,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "binomial-difference"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "independentProportions": {
+          "autoContextFor": "equivalence-of-proportions",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": false,
+          "referenceGroupLevel": "A",
+          "hasMissingValues": false,
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "Paired or otherwise dependent Bernoulli trials are outside the two-independent-proportion equivalence method.",
+      "expectedAbstentions": [
+        "binom-difference-equivalence-dependent-units-abstain"
+      ],
+      "expectedNotIncluded": [
+        "binom-difference-equivalence"
+      ]
+    },
+    {
+      "id": "proportion-equivalence-margin-invalid",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 200
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 200
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-proportions",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceScale": "proportion-difference"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 200,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "binomial-difference"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "independentProportions": {
+          "autoContextFor": "equivalence-of-proportions",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": true,
+          "referenceGroupLevel": "A",
+          "hasMissingValues": false,
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The symmetric risk-difference margin must be strictly between zero and one.",
+      "expectedAbstentions": [
+        "binom-difference-equivalence-margin-invalid-abstain"
+      ],
+      "expectedNotIncluded": [
+        "binom-difference-equivalence"
+      ]
+    },
+    {
+      "id": "proportion-equivalence-missing-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 200
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 200
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-proportions",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.1,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceScale": "proportion-difference"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 200,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "binomial-difference"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "independentProportions": {
+          "autoContextFor": "equivalence-of-proportions",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": true,
+          "referenceGroupLevel": "A",
+          "hasMissingValues": true,
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "missingHandling": "not-prespecified"
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "Rows with missing outcomes or group membership cannot be excluded without a prespecified complete-case policy.",
+      "expectedAbstentions": [
+        "binom-difference-equivalence-missing-policy-abstain"
+      ],
+      "expectedNotIncluded": [
+        "binom-difference-equivalence"
       ]
     }
   ]
