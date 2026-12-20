@@ -51,7 +51,7 @@ async function answerProfileOption(page, prompt, prefix) {
   await select.selectOption(value);
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
-async function testOneSampleBinaryEventLevel(page) {
+async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({
     name: "one-sample-binary.csv", mimeType: "text/csv",
@@ -80,7 +80,13 @@ async function testOneSampleBinaryEventLevel(page) {
   await page.locator("#navigatorFlow h3").filter({ hasText: "Which observed binary value represents the event" }).waitFor();
   const eventOptions = await page.locator("#navQuestionForm select option").allTextContents();
   if (!eventOptions.includes("0") || !eventOptions.includes("1")) throw new Error("Binary event selector did not show both observed values: " + JSON.stringify(eventOptions));
-  await page.locator("#navQuestionForm select").first().selectOption({ label: "0" });
+  if (eventLevelResponse === "unsure") {
+    await page.locator("#navNotSure").click();
+    await page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "event/success" }).waitFor();
+    if (await page.locator("#navigatorFlow .navigator-method").count()) throw new Error("A one-sample proportion method was recommended without a confirmed event level");
+    return;
+  }
+  await page.locator("#navQuestionForm select").first().selectOption({ label: eventLevelResponse });
   await page.locator("#navQuestionForm button[type=submit]").click();
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
 }
@@ -351,6 +357,10 @@ try {
   await testOneSampleBinaryEventLevel(oneSamplePage);
   await oneSamplePage.close();
   process.stdout.write("One-sample binary browser check passed: independent-unit confirmation, reference probability, observed event levels, explicit choice of 0 as success, and exact-binomial recommendation.\\n");
+  const binaryEventUnsurePage = await browser.newPage();
+  await testOneSampleBinaryEventLevel(binaryEventUnsurePage, "unsure");
+  await binaryEventUnsurePage.close();
+  process.stdout.write("One-sample binary abstention check passed: an unsure event level keeps the success definition unresolved and suppresses the proportion recommendation.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
