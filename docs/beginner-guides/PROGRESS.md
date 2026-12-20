@@ -1468,3 +1468,8 @@
 
 - Spanish locale now contains 160/168 concepts. Concepts 156–160 cover comparative incidence-rate, single-proportion, state-space, single-mean and single-incidence-rate meta-analysis.
 - Next batch: concepts 161–165 (sparse single-proportion meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothing).
+
+## 2026-12-20 — Spanish localization batch 33
+
+- Spanish locale now contains 165/168 concepts. Concepts 161–165 cover single-proportion GLMM meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothing.
+- Next: translate the final concepts 166–168 (rank-based many-to-one post hoc, blocked many-to-one post hoc and pairwise t tests), then run complete structural and content checks.
