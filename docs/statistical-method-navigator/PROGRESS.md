@@ -1902,3 +1902,27 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Node.js suite: **284/284 passed**. Chromium production-browser flow: Steel and Tamhane both passed; Tamhane matched all three independent SciPy contrasts. GitHub Actions run `50684598524` completed successfully.
 - Updated this routing inventory and the Tamhane audit. Recomputed snapshot: 86 methods, 257 rules, 178 questions, 289 scenarios, 49 routed methods, 40 implemented-and-verified, 9 routed but not executable, and 46 not executable overall.
 - Commits: UI `87906cf1`, production metadata `d20d9956`, allowlist `155db443`, browser flow `6116b593`, final test cleanup `e8f11046`.
+
+
+### Step 208 — Audit two-proportion risk-difference equivalence API (2026-12-21)
+- Audited the pinned rStats.js v1.43.0 public `tests.binomDiffEquivalenceTest` export, its Miettinen–Nurminen default, the two one-sided score statistics/p-values, maximum TOST p-value, and dual (1-2\alpha) interval.
+- Confirmed this is a binomial score-equivalence API without a direct R counterpart. The R `equivalence::tost` Welch test on 0/1 data is not a valid oracle for it. Added a separate restricted-MLE/SciPy 1.17.0 fixture and documented the distinction in `binomial-risk-difference-equivalence-audit.md`.
+
+### Step 209 — Add binary-equivalence intake and safety gates (2026-12-21)
+- Added event-category, Bernoulli-unit independence, reference-group, margin, and missingness questions. The margin is constrained to a positive symmetric absolute risk-difference value in (0,1), with a required rationale/source.
+- Added dedicated ask rules for the binomial margin and missingness questions, separated the generic mean/ratio/location margin rule, and added abstentions for paired/repeated designs, dependent units, invalid margins, and unprespecified missing-row exclusion.
+- Added positive and negative scenarios, including a paired-design abstention. The route uses explicit Bernoulli-unit confirmation rather than duplicating the generic design-dependence prompt.
+
+### Step 210 — Implement and test the binomial score-equivalence adapter (2026-12-21)
+- Added `prepareBinomDifferenceEquivalenceInputs` and `executeBinomDifferenceEquivalence`. The adapter uses the selected event level and reference-first group order, permits missing-row exclusion only under an explicit prespecified complete-case policy, fixes `method: "mn"`, and validates the full public result contract.
+- Added independent numerical fixture `fixtures/binom-diff-equivalence-scipy-1.17.0.json` and tests for orientation, counts, TOST p-value, dual interval, missingness, unsupported designs, invalid margins, and malformed results.
+
+### Step 211 — Wire and production-browser-verify two-proportion equivalence (2026-12-21)
+- Added the production run dispatch and bilingual result panel. It shows group counts/proportions, p₁−p₂ order, margin and rationale, both z statistics and one-sided p-values, maximum TOST p-value, dual interval, and excluded rows.
+- Production Chromium verified the actual pinned rStats.js v1.43.0 API against the independent fixture, including both score statistics, both p-values, group direction, margin provenance, and the equivalence decision. GitHub Actions run `50687804025` passed Node.js tests and the complete Chromium smoke suite.
+- The method is now marked `implemented-and-verified` and included in the executable allowlist.
+
+### Step 212 — Reconcile routing coverage after the new implementation (2026-12-21)
+- Recomputed all four catalog counts from the branch: **86 methods, 263 rules, 183 questions, 293 scenarios**. There are **49** methods connected to candidate-producing rules, **41** executable methods, **8** routed but not executable, and **45** not executable overall.
+- Updated the executable/routed lists and added the audit/verification summary to `ROUTING-COVERAGE.md`.
+- Next target: audit `t-tost-mean-equivalence` against its pinned public API and exact R-oracle coverage before choosing a bounded implementation scope.
