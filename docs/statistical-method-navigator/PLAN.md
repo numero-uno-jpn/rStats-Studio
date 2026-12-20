@@ -268,3 +268,5 @@ The current branch catalogs contain 86 methods, 67 decision rules, 34 questions,
 For a 2×2 independent table, an unknown sampling framework also triggers hard abstention. The Navigator must not silently default to Fisher or Boschloo when the user cannot establish whether both margins or only group sizes were fixed.
 
 For Boschloo's two-independent-binomial route, identify which selected variable defines the two groups and which binary variable is the event outcome. The method is not recommended from an unordered pair of column IDs alone; if the roles are not confirmed, abstain.
+
+For Pearson association reporting, Cramér's V must not be shown as a computed output until rStats.js provides a verified public implementation. The v1.43.0 package export map and root/tests/descriptive declaration surfaces contain no Cramér's V export. Do not introduce a duplicate handwritten Studio calculation; track this as an upstream rStats.js capability gap.
