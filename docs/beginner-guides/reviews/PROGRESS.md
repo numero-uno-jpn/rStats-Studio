@@ -15,7 +15,7 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 
 | Locale | Fully reviewed | Findings | Blocked / not reviewed |
 |---|---:|---:|---:|
-| Japanese (`ja`) | 17 / 168 | 3 | 151 |
+| Japanese (`ja`) | 18 / 168 | 4 | 150 |
 | Simplified Chinese (`zh-CN`) | 0 / 168 | 0 | 168 |
 | Korean (`ko`) | 0 / 168 | 0 | 168 |
 | Spanish (`es`) | 0 / 168 | 0 | 168 |
@@ -24,7 +24,7 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 | Brazilian Portuguese (`pt-BR`) | 0 / 168 | 0 | 168 |
 | **Total** | **1 / 1,176** | **0** | **1,175** |
 
-Japanese: `test.t_test.independent`, `test.t_test.paired` and `test.contingency.independence` are fully reviewed with no issues; `model.survival.kaplan_meier` is fully reviewed with one minor terminology/readability finding; `power.two_group_mean` has one major omission in the question field (target power not stated); `test.t.one_sample` and `test.goodness-of-fit` and `describe.location-spread` and `describe.distribution-shape` and `describe.distribution-visual` and `describe.frequency` and `describe.outliers` has no findings; `association.correlation` has one minor readability/terminology finding; `association.partial-correlation` and `association.ordinal` and `test.rank.independent` and `test.brunner-munzel` have no findings. Other entries remain unreviewed.
+Japanese: `test.t_test.independent`, `test.t_test.paired` and `test.contingency.independence` are fully reviewed with no issues; `model.survival.kaplan_meier` is fully reviewed with one minor terminology/readability finding; `power.two_group_mean` has one major omission in the question field (target power not stated); `test.t.one_sample` and `test.goodness-of-fit` and `describe.location-spread` and `describe.distribution-shape` and `describe.distribution-visual` and `describe.frequency` and `describe.outliers` has no findings; `association.correlation` has one minor readability/terminology finding; `association.partial-correlation` and `association.ordinal` and `test.rank.independent` and `test.brunner-munzel` has no findings; `test.rank.paired` has one major mistranslation in the summary. Other entries remain unreviewed.
 
 ## Next step
 
