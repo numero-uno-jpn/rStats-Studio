@@ -5058,6 +5058,11 @@
             "path": "studyContext.association.outcomeColumnId",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.association.eventLevel",
+            "op": "exists",
+            "value": true
           }
         ]
       },
@@ -5367,6 +5372,78 @@
       ],
       "status": "source-checked",
       "notes": "The second selected variable is bound as the binary outcome only after the user identifies the group column."
+    },
+    {
+      "id": "categorical-association-abstain-boschloo-event-level-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          },
+          {
+            "path": "studyContext.association.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.outcomeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.eventLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The group and binary outcome columns are identified, but the event/success category is not. Boschloo's two-sample test requires a prespecified event definition; do not assume the first sorted category is the event.",
+        "ja": "群変数と二値アウトカムは特定されていますが、イベント・成功カテゴリーが未指定です。Boschlooの2標本検定には事前に定義されたイベントが必要です。ソート順の先頭をイベントと仮定してはいけません。"
+      },
+      "severity": "warning",
+      "priority": 216,
+      "evidenceRefs": [
+        "boschloo-unconditional-two-proportions"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-boschloo-binomial"
+      ],
+      "status": "source-checked",
+      "notes": "The event level must be explicitly selected before a table is ordered for the Boschloo API."
     }
   ],
   "selectionPolicy": {
