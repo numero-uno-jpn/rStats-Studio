@@ -567,3 +567,10 @@
 - Translated five concepts covering glmnet regularization, log-linear models, Bradley–Terry contests, custom MLE and free1way shift models.
 - Preserved cross-validation leakage and penalty caveats, structural versus sampling zeros, reference ability identification, likelihood/Hessian limitations and exact-permutation restrictions.
 - Added Japanese terminology. Japanese locale currently contains 75 of 168 entries.
+
+
+## 2026-12-20 — Step 69: Japanese translation batch 16
+
+- Translated five concepts covering projection pursuit, resistant bivariate lines, median polish, weighted log-rank tests and Cox regression.
+- Preserved predictive versus causal interpretation, median-based robustness, censoring assumptions, proportional-hazards meaning, robust variance behavior and competing-risk estimands.
+- Added Japanese terminology. Japanese locale currently contains 80 of 168 entries.

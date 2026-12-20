@@ -1100,3 +1100,9 @@
 
 - Added Japanese translations for penalized regression, log-linear contingency-table models, Bradley–Terry paired comparisons, custom maximum likelihood and the free1way semiparametric shift model.
 - Extended the glossary for regularization, structural/sampling zeros, paired-comparison ability, likelihood and semiparametric shifts. Japanese coverage is now **75 / 168**.
+
+
+## 2026-12-20 — Step 133: Japanese translation batch 16
+
+- Added Japanese translations for projection pursuit regression, Tukey's resistant line, median polish, log-rank tests and Cox proportional-hazards regression.
+- Extended the glossary for robust descriptive methods and survival-analysis estimands. Japanese coverage is now **80 / 168**.

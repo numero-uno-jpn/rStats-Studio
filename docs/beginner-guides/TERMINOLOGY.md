@@ -201,3 +201,14 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | negative log-likelihood | 負の対数尤度 |
 | Hessian | Hessian行列 |
 | semiparametric shift model | 半パラメトリックなシフトモデル |
+
+| projection pursuit regression | 射影追跡回帰 |
+| Tukey's resistant line | Tukeyの頑健直線 |
+| median polish | メディアン・ポリッシュ |
+| log-rank test | ログランク検定 |
+| hazard | ハザード |
+| hazard ratio | ハザード比 |
+| baseline hazard | 基準ハザード |
+| cause-specific hazard | 原因別ハザード |
+| subdistribution hazard | サブ分布ハザード |
+| restricted mean survival time (RMST) | 制限平均生存時間（RMST） |
