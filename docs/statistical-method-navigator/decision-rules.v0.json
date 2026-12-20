@@ -8191,16 +8191,6 @@
             "value": "method-comparison-agreement"
           },
           {
-            "path": "studyContext.methodComparison.measurementColumnsAvailable",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.methodComparison.numericMeasurements",
-            "op": "eq",
-            "value": true
-          },
-          {
             "path": "studyContext.methodComparison.sameQuantityConfirmed",
             "op": "eq",
             "value": true
@@ -8216,11 +8206,6 @@
           {
             "path": "studyContext.methodComparison.subjectIdColumnId",
             "op": "exists",
-            "value": true
-          },
-          {
-            "path": "studyContext.methodComparison.subjectIdAvailable",
-            "op": "eq",
             "value": true
           },
           {
@@ -8304,11 +8289,6 @@
                     "value": true
                   },
                   {
-                    "path": "studyContext.methodComparison.ySubjectIdAvailable",
-                    "op": "eq",
-                    "value": true
-                  },
-                  {
                     "path": "studyContext.methodComparison.repeatedConfLevel",
                     "op": "in",
                     "value": [
@@ -8316,10 +8296,24 @@
                       0.95,
                       0.99
                     ]
+                  },
+                  {
+                    "not": {
+                      "path": "studyContext.methodComparison.ySubjectColumnId",
+                      "op": "eq",
+                      "value": "unsure"
+                    }
                   }
                 ]
               }
             ]
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.subjectIdColumnId",
+              "op": "eq",
+              "value": "unsure"
+            }
           }
         ]
       },
@@ -9347,27 +9341,17 @@
             "value": "method-comparison-agreement"
           },
           {
-            "any": [
-              {
-                "path": "studyContext.methodComparison.subjectIdColumnId",
-                "op": "eq",
-                "value": "unsure"
-              },
-              {
-                "all": [
-                  {
-                    "path": "studyContext.methodComparison.subjectIdColumnId",
-                    "op": "exists",
-                    "value": true
-                  },
-                  {
-                    "path": "studyContext.methodComparison.subjectIdAvailable",
-                    "op": "eq",
-                    "value": false
-                  }
-                ]
-              }
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "in",
+            "value": [
+              "repeated-pairs-per-subject",
+              "unpaired-replicates-per-subject"
             ]
+          },
+          {
+            "path": "studyContext.methodComparison.subjectIdColumnId",
+            "op": "eq",
+            "value": "unsure"
           }
         ]
       },
@@ -9433,36 +9417,14 @@
             "value": "method-comparison-agreement"
           },
           {
-            "all": [
-              {
-                "path": "studyContext.methodComparison.trueValue",
-                "op": "eq",
-                "value": "constant"
-              },
-              {
-                "any": [
-                  {
-                    "path": "studyContext.methodComparison.ySubjectColumnId",
-                    "op": "eq",
-                    "value": "unsure"
-                  },
-                  {
-                    "all": [
-                      {
-                        "path": "studyContext.methodComparison.ySubjectColumnId",
-                        "op": "exists",
-                        "value": true
-                      },
-                      {
-                        "path": "studyContext.methodComparison.ySubjectIdAvailable",
-                        "op": "eq",
-                        "value": false
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            "path": "studyContext.methodComparison.trueValue",
+            "op": "eq",
+            "value": "constant"
+          },
+          {
+            "path": "studyContext.methodComparison.ySubjectColumnId",
+            "op": "eq",
+            "value": "unsure"
           }
         ]
       },
