@@ -3117,7 +3117,9 @@
         "Deming regression requires an error-variance ratio.",
         "Passing–Bablok and Theil–Sen use robust rank-based constructions with their own assumptions.",
         "The measurements are paired and use compatible units.",
-        "For Deming regression, the error-variance ratio is σ²(reference x) divided by σ²(test y) for this function; the assumed ratio must be justified."
+        "For Deming regression, the error-variance ratio is σ²(reference x) divided by σ²(test y) for this function; the assumed ratio must be justified.",
+        "Passing–Bablok is the default regression method; the default interval is analytical, except weighted Deming defaults to jackknife.",
+        "Deming and weighted Deming use errorRatio=1 by default, with the convention σ²(reference x)/σ²(test y); justify the assumed ratio."
       ],
       "interpretation": [
         "An intercept different from zero suggests constant bias; a slope different from one suggests proportional bias.",
@@ -3127,7 +3129,9 @@
       "cautions": [
         "High correlation does not prove agreement or interchangeability.",
         "The error-variance ratio can materially affect Deming regression.",
-        "Use Bland–Altman limits to assess the range of individual differences, not only the average regression relationship."
+        "Use Bland–Altman limits to assess the range of individual differences, not only the average regression relationship.",
+        "Bootstrap intervals are not the default; the default bootstrap interval is quantile with 999 resamples, and nested bootstrap uses 25 inner resamples by default.",
+        "Missing paired values are errors by default; naRm=true is required to drop incomplete pairs."
       ],
       "alternatives": [
         "Use Bland–Altman analysis for bias and limits of agreement.",
