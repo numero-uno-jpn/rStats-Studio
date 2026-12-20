@@ -9115,11 +9115,11 @@
         "entry": "tests",
         "export": "kruskalTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "kruskalTest(groups) accepts an array of numeric samples; kruskalTest(x, g) and formula overloads are also public. The grouped-sample path pools ranks, applies tie correction, and returns an asymptotic chi-square statistic with k−1 df and p-value; no exact/permutation option is exposed. Ordinal labels require explicit category-order confirmation and order-preserving numeric coding before the call.",
+        "status": "implemented",
+        "api": "The guarded Studio adapter validates confirmed continuous or explicitly ordered ordinal outcomes, independent groups, observed group levels, and prespecified complete-case handling when needed. It delegates H, tie correction, degrees of freedom, and the asymptotic chi-square p-value to the public tests.kruskalTest(groups) export; no exact/permutation option is exposed.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -9151,7 +9151,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "high",
-        "notes": "The v1.43.0 rankTests implementation, grouped-sample overload, NaN/empty-group behavior, average-rank ties, tie correction, and asymptotic chi-square reference were checked. R 4.6.2 fixture case 2 includes ties and provides an H/df/p reference. The Studio adapter and browser execution remain pending."
+        "notes": "The pinned v1.43.0 public API and tied-data R 4.6.2 fixture were source-checked. The Studio adapter and bilingual execution panel were exercised in Chromium against the production method catalog; H, df, p-value, group counts, and distributional/asymptotic interpretation matched the fixture."
       }
     },
     {

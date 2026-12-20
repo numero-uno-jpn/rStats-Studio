@@ -13,16 +13,7 @@ const server = createServer(async (request, response) => {
     const relativePath = appPath === "/" ? "/index.html" : appPath;
     const file = resolve(root, "." + relativePath);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
-    let body = await readFile(file);
-    if (appPath === "/docs/statistical-method-navigator/method-knowledge.v0.json") {
-      const catalog = JSON.parse(body.toString("utf8"));
-      const kruskal = catalog.methods.find(method => method.id === "kruskal-wallis-independent-groups");
-      if (kruskal) {
-        kruskal.implementation.status = "implemented";
-        kruskal.implementation.studioExecutionStatus = "implemented-and-verified";
-      }
-      body = Buffer.from(JSON.stringify(catalog));
-    }
+    const body = await readFile(file);
     response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     response.end(body);
   } catch {
