@@ -626,7 +626,7 @@
 .analysis-worksheet-heading,.analysis-top-nav,.notebook-inspector>.inspector-heading{border-bottom:1px solid var(--theme-border);padding-bottom:8px}
 .analysis-worksheet-heading>div:last-child{display:flex;align-items:center;gap:4px;margin-left:auto}
 
-.analysis-top-nav{grid-template-columns:minmax(0,28rem) auto minmax(0,1fr);justify-content:space-between;align-items:center}
+.analysis-top-nav{grid-template-columns:minmax(0,28rem) auto auto minmax(0,1fr);justify-content:space-between;align-items:center}
 .analysis-top-nav>.pane-expand-button{justify-self:end}
 @media(max-width:640px){.analysis-top-nav{grid-template-columns:minmax(0,1fr)}}
 

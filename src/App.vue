@@ -790,6 +790,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <nav class="analysis-top-nav" :aria-label="t('workspace')">
       <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
       <button type="button" class="ui-button ui-button--secondary data-overview-button" :disabled="centerView==='overview'" @click="navigate('data')">{{ dataMenuCopy.overview }}</button>
+      <button type="button" class="ui-button ui-button--secondary data-overview-button data-chart-button" :disabled="centerView==='chart'" @click="navigate('chart')">{{ dataMenuCopy.chart }}</button>
       <PaneExpandButton :expanded="centrePaneExpanded" :label="centrePaneToggleLabel" @toggle="togglePaneExpanded('centre')" />
       </nav>
       <section v-if="centerView==='overview'" class="data-centre data-overview" :aria-label="dataMenuCopy.overview">

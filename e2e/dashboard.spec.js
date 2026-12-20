@@ -551,6 +551,16 @@ test('the worksheet pane is resized by dragging its edge or with the arrow keys,
   await expect(page.getByRole('separator', { name: 'Resize the worksheet pane' })).toHaveAttribute('aria-valuenow', '464');
 });
 
+test('"Chart" opens the chart builder from the centre heading and is disabled while it is shown', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.getByRole('button', { name: 'Chart', exact: true });
+  await expect(chart).toBeEnabled();
+  await chart.click();
+  await expect(page.locator('.chart-builder')).toBeVisible();
+  await expect(chart).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Data overview' })).toBeEnabled();
+});
+
 test('"Data overview" is disabled while the overview is shown', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const button = page.getByRole('button', { name: 'Data overview' });
