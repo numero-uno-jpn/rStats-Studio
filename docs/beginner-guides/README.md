@@ -7,7 +7,7 @@ The dataset is split into language-neutral method metadata and locale-specific e
 - `locales/ja.json`: completed Japanese translation (168/168 concepts).
 - `locales/zh-CN.json`: completed Simplified Chinese translation (168/168 concepts).
 - `locales/ko.json`: completed Korean translation (168/168 concepts).
-- `locales/es.json`: Spanish translation in progress (165/168 concepts).
+- `locales/es.json`: completed Spanish translation (168/168 concepts).
 - `locales/de.json`, `locales/fr.json`, `locales/pt-BR.json`: remaining companion locales to be translated.
 - `schema/concept.schema.json`: JSON Schema for language-neutral metadata.
 - `schema/locale.schema.json`: JSON Schema for translated text.
@@ -60,4 +60,4 @@ checks that JSON Schema alone cannot express:
 - every locale has exactly the same concept IDs and required text fields as English;
 - data measurement and dependence values use the controlled vocabularies in the schema.
 
-The English, Japanese, Simplified Chinese and Korean datasets have passed an in-session structural/cross-file check for JSON parsing, 168 unique IDs, exact locale ID/field parity, non-empty required text, valid related IDs and export coverage. The repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root with `node docs/beginner-guides/validate.mjs`. It currently validates English and language-neutral cross-file invariants; checks for all companion locales will be added to the release validation after translation is complete. It is not a general Draft 2020-12 JSON Schema engine.
+The English, Japanese, Simplified Chinese, Korean and Spanish datasets have passed an in-session structural/cross-file check for JSON parsing, 168 unique IDs, exact locale ID/field parity, non-empty required text, valid related IDs and export coverage. The repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root with `node docs/beginner-guides/validate.mjs`. It validates English plus the four completed companion locales (Japanese, Simplified Chinese, Korean and Spanish), as well as language-neutral cross-file invariants. As German, French and Brazilian Portuguese translations are completed, add them to the companion-locale list in the checker. It is not a general Draft 2020-12 JSON Schema engine.
