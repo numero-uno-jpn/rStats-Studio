@@ -1260,6 +1260,25 @@ test("Dunnett clarification scenarios resolve to their exact adaptive questions"
  }
 });
 
+test("Dunn many-to-one requires a prespecified family and rank direction",()=>{
+ const positive=recommend("dunn-many-to-one-control-rank");
+ const dunn=positive.recommendations.find(item=>item.methodId==="dunn-many-to-one-after-kruskal");
+ assert.ok(dunn);
+ assert.equal(dunn.runnable,false);
+ const familyAsk=byScenario("dunn-many-to-one-family-prespec-needs-confirmation");
+ assert.equal(evaluateRules(rules,familyAsk.studyContext).some(rule=>rule.id==="dunn-many-to-one-family-prespec-needs-confirmation"),true);
+ const familyNo=recommend("dunn-many-to-one-family-not-prespecified");
+ assert.equal(familyNo.recommendations.some(item=>item.methodId==="dunn-many-to-one-after-kruskal"),false);
+ assert.equal(familyNo.abstentions.some(item=>item.id==="dunn-many-to-one-family-not-prespecified-abstain"),true);
+ const altAsk=byScenario("dunn-many-to-one-alternative-needs-confirmation");
+ assert.equal(evaluateRules(rules,altAsk.studyContext).some(rule=>rule.id==="dunn-many-to-one-alternative-needs-confirmation"),true);
+ const altQuestion=questions.find(item=>item.id==="dunn-many-to-one-alternative");
+ assert.equal(altQuestion?.studyContextPath,"studyContext.multiplicityContext.manyToOneRankAlternative");
+ const altUnsure=recommend("dunn-many-to-one-alternative-unsure");
+ assert.equal(altUnsure.recommendations.some(item=>item.methodId==="dunn-many-to-one-after-kruskal"),false);
+ assert.equal(altUnsure.abstentions.some(item=>item.id==="dunn-many-to-one-alternative-unsure-abstain"),true);
+});
+
 test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
  const positive=recommend("dunnett-many-to-one-common-variance-control");
  const dunnett=positive.recommendations.find(item=>item.methodId==="dunnett-many-to-one-means");
