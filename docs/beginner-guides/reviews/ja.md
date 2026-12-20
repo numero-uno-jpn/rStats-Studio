@@ -524,3 +524,16 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the fixed/random-effect distinction, nested and crossed grouping structures, REML versus ML use, singular-fit interpretation, and the absence of default p-values in the `lmer` coefficient summary. No correction proposed.
+
+### `model.mixed.generalized`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves conditional versus population-average effects, the Laplace/adaptive quadrature distinction and its implementation limits, unsupported families, and the absence of p-values in the `glmer` coefficient summary.
+
+**Finding 1**
+- **Field:** `summary`
+- **Severity:** Minor (readability / terminology)
+- **Existing:** 「一般化応答分布とリンクにランダム効果を組み合わせ、クラスター化または反復された非Gaussianアウトカムをモデル化します。」
+- **Suggested replacement:** 「一般化線形モデルの応答分布とリンク関数にランダム効果を組み合わせ、クラスター化または反復測定された正規分布以外のアウトカムをモデル化します。」
+- **Rationale:** 「一般化応答分布」は日本語として不自然で、GLMの応答分布を指すことが分かりにくくなっています。また「反復されたアウトカム」より「反復測定されたアウトカム」の方が統計デザインを明確に表します。
