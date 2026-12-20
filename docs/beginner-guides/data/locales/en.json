@@ -994,27 +994,29 @@
       "summary": "Tests whether a binary success proportion changes systematically across ordered independent groups.",
       "question": "Is there an increasing or decreasing trend in the success probability across the ordered groups?",
       "whenToUse": [
-        "Use when groups have a meaningful order, such as increasing dose levels, and the trend direction or scores are specified in advance.",
-        "Use a general test of equal proportions when no ordered trend is hypothesized."
+        "Use when groups are independent, have a meaningful order, and a linear trend in the success proportion across prespecified numeric scores is the target question.",
+        "Use a general test of equal proportions when no ordered trend is hypothesized or when any pattern of group differences is of interest."
       ],
       "assumptions": [
-        "Groups are independent and outcomes are binary.",
-        "The group order and scores used to define the trend are scientifically justified.",
-        "The method tests a particular trend pattern, not every possible difference among group proportions.",
-        "The default group scores are equally spaced as 1, 2, …, k; supply explicit scores when the dose or group spacing differs."
+        "Groups are independent and outcomes are binary, with a consistent definition of success.",
+        "The group order and numeric scores used to define the trend are scientifically justified and chosen before examining the observed proportions.",
+        "The method tests a one-degree-of-freedom linear trend using a weighted regression of group proportions on the scores; it does not test every possible difference among groups."
       ],
       "interpretation": [
-        "The statistic evaluates whether the observed proportions follow the prespecified ordered pattern.",
-        "A small p-value is evidence against the no-trend null under the chosen scores and approximation."
+        "The test returns a one-degree-of-freedom chi-square statistic for departure from a zero linear trend under the chosen scores.",
+        "A small p-value is evidence of a linear trend in the proportions, but the returned statistic is nonnegative and does not indicate whether the trend is increasing or decreasing.",
+        "The test does not return a signed slope estimate or confidence interval; inspect the group proportions or fit an appropriate regression model when direction and magnitude are needed."
       ],
       "cautions": [
-        "Do not choose group order after inspecting the observed proportions.",
-        "A significant trend does not imply that every adjacent group differs.",
-        "The trend test may miss non-monotonic differences among groups."
+        "Do not choose group order or scores after inspecting the observed proportions.",
+        "A significant trend does not imply that every adjacent group differs, and a linear trend test can miss non-monotonic differences.",
+        "Scores default to equally spaced values 1, 2, …, k. Use explicit numeric scores when the spacing between doses or ordered groups is not equal.",
+        "At least two distinct finite scores are required. A group with a missing score is excluded from the trend regression but its counts still contribute to the pooled proportion and weights.",
+        "The test is undefined when all groups have zero successes or all trials are successes."
       ],
       "alternatives": [
         "Use a general multi-group proportion test when the shape of the differences is not prespecified.",
-        "Use logistic regression with an ordered dose score when an estimated trend effect is required."
+        "Use logistic regression with an ordered numeric score when a signed trend coefficient, confidence interval or covariate adjustment is required."
       ]
     },
     {
