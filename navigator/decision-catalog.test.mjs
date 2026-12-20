@@ -452,9 +452,10 @@ const rocProfile = {
   rowCount: 6,
   columns: [
     { id: "column:status", name: "status", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] },
-    { id: "column:marker", name: "marker", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1, 2, 3, 4, 5, 6], possibleIdentifierSignals: [], distributionSignals: [] },\n    { id: "column:status2", name: "status2", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] }
+    { id: "column:marker", name: "marker", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1, 2, 3, 4, 5, 6], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:status2", name: "status2", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] }
   ]
-};
+}
 
 test("continuous-marker ROC purpose is offered only with a binary reference and numeric marker", () => {
   const candidates = getAnalysisPurposeCandidates(rocProfile);
