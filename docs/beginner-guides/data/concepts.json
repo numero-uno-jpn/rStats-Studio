@@ -5692,7 +5692,10 @@
         "Rows are subjects and columns are raters in the ratings matrix; at least two subjects and two raters are required.",
         "Choose one-way or two-way model, fixed or random rater interpretation as supported, consistency or absolute agreement, and single or average rating.",
         "The irr-style icc rejects missing and non-finite ratings; the psych-style ICC has a REML path that accepts missing ratings.",
-        "A high consistency ICC does not imply absolute agreement when raters differ systematically."
+        "A high consistency ICC does not imply absolute agreement when raters differ systematically.",
+        "The irr-style icc defaults to model=\"oneway\", type=\"consistency\", unit=\"single\" and confidence level 0.95; type is ignored for the one-way model.",
+        "The psych-style ICC defaults to the REML path (lmer=true), alpha=0.05 and confidence level 0.95; missing ratings are accepted only on this path.",
+        "ICC1/ICC1k are one-way forms, ICC2/ICC2k are two-way random-rater absolute-agreement forms, and ICC3/ICC3k are two-way fixed-rater consistency forms; the k suffix refers to average ratings."
       ]
     },
     "sourceRefs": [
