@@ -59,6 +59,7 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
   await page.goto(baseUrl);
   await page.locator('[data-sheet="data"]').click();
   await page.locator("#csv").setInputFiles({ name: "categorical-association.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.locator("#csv").dispatchEvent("change");
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "categorical-association.csv");
   const importedShape = await page.locator("#shape").textContent();
   if (!importedShape.includes("2 variables")) throw new Error("Categorical CSV profile has an unexpected shape: " + importedShape);
