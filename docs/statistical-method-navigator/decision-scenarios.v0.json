@@ -6906,7 +6906,8 @@
         "positiveLevel": "yes"
       },
       "expectedIncluded": [
-        "mcnemar-paired-binary"
+        "mcnemar-paired-binary",
+        "exact-mcnemar-binomial"
       ],
       "expectedNotIncluded": [
         "pearson-chi-square-independence",
