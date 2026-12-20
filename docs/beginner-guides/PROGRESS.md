@@ -1528,3 +1528,10 @@
 - Preserved prespecified trend scores, exposure denominators and rate-ratio direction, family-wise error versus false-discovery-rate control, and the distinct pooled-variance/simultaneous-inference conventions of post-hoc procedures.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. A wording scan prompted a clearer German title for the many-to-one procedure; the scan was clean after correction.
 - Next batch: concepts 36–40.
+
+## 2026-12-20 — German localization batch 8
+
+- German locale now contains **40/168** concepts. Concepts 36–40 cover p-value adjustment, general equivalence/MET concepts, mean TOST, rank-based TOST and equivalence testing for two independent proportions.
+- Preserved family-wise error versus FDR, equivalence versus minimal-effect and non-inferiority hypotheses, dual 1−2α intervals, design-specific assumptions, and the distinct score/Wald methods for proportion differences.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**.
+- Next batch: concepts 41–45.
