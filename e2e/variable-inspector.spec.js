@@ -68,6 +68,19 @@ test('a continuous column has four charts with the normal distribution to compar
   await shot(page, 'inspector-counts');
 });
 
+test('Previous column is disabled on the first column, Next column on the last', async ({ page }) => {
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
+  const columns = dialog(page).locator('.variable-inspector-columns').getByRole('button');
+  const previous = dialog(page).getByRole('button', { name: 'Previous column' });
+  const next = dialog(page).getByRole('button', { name: 'Next column' });
+  await columns.first().click();
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeEnabled();
+  await columns.last().click();
+  await expect(next).toBeDisabled();
+  await expect(previous).toBeEnabled();
+});
+
 test('the chart menu opens inside the details (a modal dialog) and its items work', async ({ page }) => {
   await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   const chart = dialog(page).locator('.plot-chart', { has: page.locator('.variable-chart-qq') });

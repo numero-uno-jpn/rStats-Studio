@@ -961,3 +961,7 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 /* "Data overview" while the overview is shown: nothing to do, so it is disabled (DADS: disabled buttons look inactive). */
 .data-overview-button:disabled{cursor:default;opacity:.5}
 .data-overview-button:disabled:hover{background:var(--theme-btn-secondary-bg)}
+/* A disabled button looks inactive (DADS) and does not react to the pointer. */
+.ui-button:disabled{cursor:not-allowed;opacity:.45}
+.ui-button--secondary:disabled:hover{background:var(--theme-btn-secondary-bg)}
+.ui-button--primary:disabled:hover{background:var(--theme-btn-primary-bg)}
