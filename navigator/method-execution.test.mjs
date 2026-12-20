@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, executeBoschloo, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare, prepareAgreementRatings } from "./method-execution.js";
+import { buildContingencyTable, buildIndependentProportionsTable, executeBoschloo, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, prepareAgreementRatings } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -157,6 +157,57 @@ test("exact McNemar rejects zero discordant pairs and mismatched category labels
   assert.throws(() => executeExactMcNemar({
     before: ["no", "yes"], after: ["negative", "positive"]
   }, "before", "after", "yes", test), /same two observed category labels/);
+});
+
+test("aggregates independent binary outcomes and delegates k-group inference to propTest", () => {
+  const data = {
+    group: ["A", "A", "A", "A", "B", "B", "B", "B", "C", "C", "C", "C"],
+    outcome: ["event", "event", "none", "none", "event", "none", "none", "none", "event", "event", "event", "none"]
+  };
+  let call;
+  const expected = { estimate: [0.5, 0.25, 0.75], statistic: 2, statisticName: "X-squared", parameter: 2, pValue: 0.3678794411714423, warnings: ["Chi-squared approximation may be incorrect"] };
+  const execution = executeIndependentProportions(data, "group", "outcome", "event",
+    ["A", "B", "C"], ["event", "none"], undefined, table => {
+      call = table;
+      return expected;
+    });
+  assert.deepEqual(call, [[2, 2], [1, 3], [3, 1]]);
+  assert.equal(execution.methodId, "independent-proportions-test");
+  assert.deepEqual(execution.groupLevels, ["A", "B", "C"]);
+  assert.deepEqual(execution.groupSummaries.map(x => [x.group, x.successes, x.failures, x.denominator]), [
+    ["A", 2, 2, 4], ["B", 1, 3, 4], ["C", 3, 1, 4]
+  ]);
+  assert.equal(execution.completeRows, 12);
+  assert.equal(execution.missingRows, 0);
+  assert.equal(execution.result, expected);
+});
+
+test("orders a two-group risk difference by the user-selected first group and tracks missing outcomes", () => {
+  const data = {
+    group: ["A", "A", "A", "B", "B", "B", null],
+    outcome: ["event", null, "none", "event", "event", "none", "event"]
+  };
+  const prepared = buildIndependentProportionsTable(data, "group", "outcome", "event",
+    ["A", "B"], ["event", "none"], "B");
+  assert.deepEqual(prepared.groupLevels, ["B", "A"]);
+  assert.deepEqual(prepared.table, [[2, 1], [1, 1]]);
+  assert.equal(prepared.groupSummaries[1].missingOutcome, 1);
+  assert.equal(prepared.completeRows, 5);
+  assert.equal(prepared.missingRows, 2);
+  assert.equal(prepared.missingGroupRows, 1);
+  assert.equal(prepared.missingOutcomeRows, 1);
+});
+
+test("rejects invalid independent proportions roles and missing propTest export", () => {
+  const fn = table => ({ estimate: table.map(row => row[0] / (row[0] + row[1])), statistic: 0, pValue: 1 });
+  assert.throws(() => buildIndependentProportionsTable(null, "g", "y", "event", ["A", "B"], ["event", "none"]), /column-oriented dataset/);
+  assert.throws(() => buildIndependentProportionsTable({ g: ["A"], y: ["event"] }, "g", "g", "event", ["A", "B"], ["event", "none"]), /different columns/);
+  assert.throws(() => buildIndependentProportionsTable({ g: ["A"], y: ["event"] }, "g", "y", "event", ["A"], ["event", "none"]), /At least two distinct observed groups/);
+  assert.throws(() => buildIndependentProportionsTable({ g: ["A", "B"], y: ["event", "none"] }, "g", "y", "event", ["A", "B"], ["event"]), /exactly two observed levels/);
+  assert.throws(() => buildIndependentProportionsTable({ g: ["A", "B"], y: ["event", "none"] }, "g", "y", "event", ["A", "B"], ["event", "none"]), /Choose the first group/);
+  assert.throws(() => executeIndependentProportions({ g: ["A", "B"], y: ["event", "none"] }, "g", "y", "event", ["A", "B"], ["event", "none"], "A", null), /propTest export/);
+  assert.throws(() => buildIndependentProportionsTable({ g: ["A", "B"], y: ["event", "none"] }, "g", "y", "event", ["A", "B"], ["event", "none", "other"], "A"), /exactly two observed levels/);
+  assert.equal(typeof fn, "function");
 });
 
 test("delegates Pearson correlation to rStats.js and preserves complete-pair missingness", () => {
