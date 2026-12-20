@@ -957,11 +957,11 @@
         "entry": "root",
         "export": "corTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "corTest(\"~ x + y\", data, { method: \"pearson\" }); use method \"spearman\" or \"kendall\" for the corresponding rank association.",
+        "status": "implemented",
+        "api": "corTest(x, y, { method: \"pearson\", alternative: \"two.sided\", confLevel: 0.95 });",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "estimand": {
         "en": "Population linear correlation between two quantitative variables.",
@@ -1030,7 +1030,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API checked against v1.43.0. Need additional validation of inference assumptions and tests for pooled/grouped patterns before production."
+        "notes": "API checked against v1.43.0. Need additional validation of inference assumptions and tests for pooled/grouped patterns before production. Studio integration delegates all inferential calculations to the pinned rStats.js v1.43.0 corTest export; ordinal category codes are created only after explicit user-confirmed order."
       }
     },
     {
@@ -1103,11 +1103,11 @@
         "entry": "root",
         "export": "corTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "corTest(\"~ x + y\", data, { method: \"pearson\" }); use method \"spearman\" or \"kendall\" for the corresponding rank association.",
+        "status": "implemented",
+        "api": "corTest(x, y, { method: \"spearman\", alternative: \"two.sided\" });",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "estimand": {
         "en": "Population association between the ranks of two variables; describes monotonic association.",
@@ -1183,7 +1183,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API checked against v1.43.0. A monotonicity requirement is explicit; normality testing is not a selection gate."
+        "notes": "API checked against v1.43.0. A monotonicity requirement is explicit; normality testing is not a selection gate. Studio integration delegates all inferential calculations to the pinned rStats.js v1.43.0 corTest export; ordinal category codes are created only after explicit user-confirmed order."
       }
     },
     {
@@ -1256,11 +1256,11 @@
         "entry": "root",
         "export": "corTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "corTest(\"~ x + y\", data, { method: \"pearson\" }); use method \"spearman\" or \"kendall\" for the corresponding rank association.",
+        "status": "implemented",
+        "api": "corTest(x, y, { method: \"kendall\", alternative: \"two.sided\" });",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "estimand": {
         "en": "Population concordance association: the balance of concordant and discordant pairs; with ties, the implementation computes tau-b.",
@@ -1336,7 +1336,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API and tau-b tie handling checked against v1.43.0. Need additional validation for repeated/clustered data and practical interpretation."
+        "notes": "API and tau-b tie handling checked against v1.43.0. Need additional validation for repeated/clustered data and practical interpretation. Studio integration delegates all inferential calculations to the pinned rStats.js v1.43.0 corTest export; ordinal category codes are created only after explicit user-confirmed order."
       }
     },
     {
