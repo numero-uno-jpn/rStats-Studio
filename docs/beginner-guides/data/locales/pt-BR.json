@@ -4441,6 +4441,333 @@
         "Use o conceito de avaliação de previsões para precisão em dados reservados, validação cruzada de origem móvel e comparações de modelos.",
         "Use decomposição de séries temporais quando o objetivo imediato for descrever componentes de tendência e sazonalidade, e não prever."
       ]
+    },
+    {
+      "id": "timeseries.autocorrelation",
+      "title": "Autocorrelação e correlação cruzada",
+      "summary": "Descreve dependência entre defasagens temporais dentro de uma série ou entre séries alinhadas e testa uma hipótese conjunta de ruído branco.",
+      "question": "A série mantém correlação serial ou duas séries alinhadas estão associadas em defasagens específicas?",
+      "whenToUse": [
+        "Use ACF e PACF para inspecionar dependência serial e ajudar a identificar estruturas plausíveis de defasagem.",
+        "Use correlação cruzada para pares de séries alinhadas, relatando a convenção de defasagem.",
+        "Use testes de Box–Pierce ou Ljung–Box para avaliar se a autocorrelação permanece até as defasagens selecionadas."
+      ],
+      "assumptions": [
+        "A ordem temporal deve estar correta; espaçamento igual é necessário para interpretação padrão de séries temporais.",
+        "Correlação cruzada exige duas séries alinhadas e não estabelece direção nem causalidade.",
+        "Testes Box–Pierce e Ljung–Box avaliam hipótese conjunta de ruído branco; para resíduos de modelo ajustado, escolha fitdf para considerar parâmetros estimados.",
+        "Para correlação cruzada, defasagem k associa x[t + k] a y[t]; declare essa convenção porque inverter as séries muda a interpretação do sinal.",
+        "Box.test usa por padrão lag=1, Box–Pierce e fitdf=0; seus graus de liberdade de referência são lag menos fitdf."
+      ],
+      "interpretation": [
+        "ACF descreve correlação em cada defasagem; PACF descreve associação adicional em uma defasagem após considerar defasagens menores.",
+        "CCF descreve associação defasada entre duas séries segundo a convenção de defasagem da função.",
+        "Valor p pequeno no teste de Box é evidência contra hipótese de ruído branco até a defasagem selecionada.",
+        "A defasagem máxima padrão é floor(10 log10(n)) para ACF/PACF e floor(10 log10(n/2)) para CCF, limitada a n−1."
+      ],
+      "cautions": [
+        "Correlação significativa em uma defasagem não identifica, por si só, relação causal ou preditiva.",
+        "Um único teste de Box não estabelece que o modelo seja adequado; examine gráficos de resíduos e contexto do modelo.",
+        "Escolhas de defasagem e fitdf afetam estatística de teste e graus de liberdade.",
+        "Defasagem Box.test igual a zero ou maior/igual ao tamanho amostral produz NaN; escolha lag maior que fitdf para referência qui-quadrado significativa."
+      ],
+      "alternatives": [
+        "Use testes de raiz unitária e estacionariedade para uma questão de estacionariedade.",
+        "Use métodos espectrais para estrutura periódica no domínio da frequência.",
+        "Use modelos AR ou ARIMA quando o objetivo for modelar dependência serial e prever."
+      ]
+    },
+    {
+      "id": "timeseries.autoregressive",
+      "title": "Modelos autorregressivos (AR)",
+      "summary": "Ajusta um modelo autorregressivo AR(p) que explica uma série usando suas próprias observações anteriores.",
+      "question": "Quanto do valor atual pode ser descrito por uma combinação ponderada de valores passados recentes da mesma série?",
+      "whenToUse": [
+        "Use para série univariada regularmente espaçada quando dependência de valores passados recentes for uma descrição plausível.",
+        "Use após examinar tendência, sazonalidade e variância variável; esta função AR não diferencia nem remove tendência automaticamente.",
+        "Use seleção de ordem baseada em AIC para comparar comprimentos candidatos de defasagem; depois examine resíduos e desempenho preditivo."
+      ],
+      "assumptions": [
+        "Observações estão em ordem cronológica e representam instantes igualmente espaçados.",
+        "A série é suficientemente estacionária para representação autorregressiva; média variável, tendência ou sazonalidade podem exigir tratamento separado.",
+        "A dependência pode ser aproximada de forma útil por combinação linear finita de valores passados recentes mais uma inovação.",
+        "Resíduos não devem manter autocorrelação serial substancial se o modelo AR ajustado representar adequadamente a dependência temporal linear da série."
+      ],
+      "interpretation": [
+        "Um modelo AR(p) usa as p observações anteriores como preditores defasados; p é a ordem autorregressiva.",
+        "Coeficientes estimados descrevem como cada defasagem contribui para o valor atual, condicionada às demais defasagens incluídas.",
+        "AIC compara ordens candidatas equilibrando ajuste e complexidade; seleciona entre as ordens examinadas, não necessariamente o modelo verdadeiro ou adequado.",
+        "Variância de inovação estimada descreve a variação restante de um passo após o ajuste da relação autorregressiva."
+      ],
+      "cautions": [
+        "Este é um modelo AR, não um modelo ARIMA completo: não inclui diferenciação nem termos de erro de média móvel.",
+        "Subtrair a média amostral (padrão) não remove tendência ou padrão sazonal.",
+        "A ordem máxima candidata afeta seleção por AIC; ordem selecionada no limite superior pode indicar necessidade de faixa de busca maior.",
+        "Estimativas MCO não são automaticamente restritas a processo estacionário estável. Examine dinâmica ajustada e autocorrelação residual.",
+        "Valores ausentes e infinitos são rejeitados. Yule–Walker e Burg também rejeitam série constante.",
+        "A opção varMethod é usada pela implementação Burg para escolher cálculo da variância de inovação; não é usada pelo ramo Yule–Walker, apesar da descrição pública da opção."
+      ],
+      "alternatives": [
+        "Use ARIMA quando termos de diferenciação e/ou média móvel forem necessários para descrever série não estacionária ou suas inovações.",
+        "Use modelos de suavização exponencial quando componentes de nível, tendência e sazonalidade fornecerem descrição preditiva mais útil.",
+        "Use regressão dinâmica quando preditores externos forem importantes além das próprias defasagens da série."
+      ]
+    },
+    {
+      "id": "timeseries.decomposition",
+      "title": "Decomposição clássica e STL de séries temporais",
+      "summary": "Separa uma série temporal em componentes de tendência, sazonalidade e resíduo usando decomposição clássica, STL ou MSTL.",
+      "question": "Qual padrão sazonal recorrente e qual tendência mais lenta podem ser separados da série observada?",
+      "whenToUse": [
+        "Use decomposição clássica, STL ou MSTL para descrever componentes de tendência, sazonalidade e resíduo quando houver período sazonal significativo.",
+        "Escolha estrutura aditiva ou multiplicativa e opções de suavização/robustez conforme escala e comportamento da série."
+      ],
+      "assumptions": [
+        "Índice temporal está ordenado e frequência sazonal está correta.",
+        "A série tem ciclos completos suficientes para o método escolhido; MSTL exige mais de dois períodos sazonais.",
+        "Decomposição clássica, STL e MSTL usam procedimentos diferentes de extração de componentes e comportamento distinto para valores ausentes.",
+        "Decomposição clássica exige pelo menos dois períodos completos e usa filtro de média móvel simétrico por padrão.",
+        "STL exige frequência de pelo menos 2 e mais de dois períodos completos; ajuste robusto altera esquema de iteração e reduz peso de resíduos atípicos."
+      ],
+      "interpretation": [
+        "Tendência estima movimento mais lento, componente sazonal captura padrões repetidos dentro do ciclo e resíduo contém variação não explicada por esses componentes.",
+        "Componentes dependem do período, janelas e estrutura aditiva/multiplicativa escolhidos."
+      ],
+      "cautions": [
+        "Resíduo sem estrutura óbvia não prova que toda dependência temporal foi removida.",
+        "Sazonalidade pode mudar ao longo do tempo, e poucos ciclos tornam sua estimativa instável.",
+        "Interpolação de valores ausentes não é modelo geral de dados ausentes."
+      ],
+      "alternatives": [
+        "Use modelo estrutural espaço-estado quando estados latentes de nível/tendência/sazonalidade e ruído de observação devam ser modelados explicitamente.",
+        "Use métodos de previsão quando o objetivo principal for prever observações futuras.",
+        "Use análise espectral quando a questão principal envolver periodicidade e estrutura no domínio da frequência."
+      ]
+    },
+    {
+      "id": "timeseries.missing-data",
+      "title": "Interpolação de observações ausentes em séries temporais",
+      "summary": "Preenche valores ausentes em série temporal ordenada por interpolação linear ou procedimento baseado em decomposição sazonal, mantendo valores observados.",
+      "question": "Quais valores plausíveis podem ser inseridos em instantes ausentes conhecidos para permitir a aplicação de um procedimento de série temporal?",
+      "whenToUse": [
+        "Use quando a grade temporal for conhecida e regular, mas algumas observações quantitativas estiverem ausentes.",
+        "A função usa interpolação linear quando frequência é 1 ou quando são observados no máximo dois períodos sazonais completos; com mais de dois períodos usa ajuste sazonal robusto baseado em MSTL antes da interpolação linear."
+      ],
+      "assumptions": [
+        "Posições ausentes são conhecidas em índice temporal regular; interpolação não corrige instantes de observação desconhecidos ou irregulares.",
+        "Valores entre pontos observados são suficientemente suaves para interpolação linear, ou padrão sazonal é estável o bastante para interpolação baseada em decomposição.",
+        "Mecanismo de ausência e comprimento da lacuna não tornam interpolação determinística gravemente enganosa para a análise pretendida."
+      ],
+      "interpretation": [
+        "A função fornece valores estimados nas posições ausentes e deixa valores observados inalterados.",
+        "Para série sazonal, o procedimento estima componente sazonal, interpola série ajustada sazonalmente e combina novamente os componentes."
+      ],
+      "cautions": [
+        "Valores interpolados são estimativas, não dados observados, e não propagam automaticamente incerteza apropriada para análises posteriores.",
+        "Lacunas longas, mudanças abruptas e ausência relacionada ao valor não observado podem tornar interpolação enviesada ou implausível.",
+        "Não use interpolação como solução geral para viés de dados ausentes nem como substituto de modelo do mecanismo de ausência.",
+        "Mantenha registro de quais valores foram observados e quais foram preenchidos."
+      ],
+      "alternatives": [
+        "Use modelo espaço-estado capaz de lidar com instantes não observados quando suas hipóteses estocásticas forem adequadas.",
+        "Para mecanismos complexos de ausência ou lacunas longas, use estratégia de imputação baseada em modelo que represente incerteza e mecanismo de ausência.",
+        "Para substituir valores atípicos, use método de limpeza de série temporal somente após avaliar se valor incomum é erro ou evento real."
+      ]
+    },
+    {
+      "id": "timeseries.outlier-cleaning",
+      "title": "Detecção e substituição de valores atípicos em séries temporais",
+      "summary": "Rastreia observações incomuns em relação a tendência suavizada ou padrão sazonal estimado robustamente e pode substituí-las por interpolação.",
+      "question": "Quais observações se afastam fortemente do padrão estimado da série e como a série ficaria se esses pontos fossem substituídos?",
+      "whenToUse": [
+        "Use como etapa de triagem diagnóstica quando observações isoladas puderem distorcer decomposição, suavização ou previsão.",
+        "Use tsclean somente quando uma série limpa explicitamente documentada for necessária; examine posições sinalizadas e substituições antes da análise posterior."
+      ],
+      "assumptions": [
+        "Ordem temporal e frequência sazonal estão especificadas corretamente.",
+        "Tendência suavizada ou padrão ajustado sazonalmente é referência razoável para identificar desvios isolados.",
+        "Observações sinalizadas pela regra são revisadas com conhecimento do domínio; valor incomum pode ser evento real, não erro de registro."
+      ],
+      "interpretation": [
+        "tsoutliers retorna posições sinalizadas iniciadas em zero e valores de substituição interpolados; não retorna uma série limpa.",
+        "O detector usa decomposição sazonal robusta quando há ciclos suficientes e força sazonal estimada atinge 0,6; caso contrário, suaviza a série original.",
+        "Resíduos de um super suavizador são sinalizados quando ficam fora de Q1 − 3 × IQR ou Q3 + 3 × IQR. Sinalizações são a união das passagens solicitadas.",
+        "tsclean substitui observações sinalizadas e, por padrão, interpola valores ausentes restantes. Retorna nova série do mesmo comprimento."
+      ],
+      "cautions": [
+        "Intervenção real, surto, falha de equipamento, mudança de política ou outro choque importante pode ser sinalizado; substituição automática pode apagar o fenômeno de interesse.",
+        "Regra 3×IQR é heurística robusta de triagem aplicada a resíduos suavizados, não teste formal de hipótese nem limite de probabilidade calibrado.",
+        "Substituição por interpolação não recupera verdadeiro valor não observado nem representa incerteza sobre esse valor.",
+        "Mantenha dados brutos, lista de sinalizações, valores de substituição e configurações de limpeza; compare resultados principais antes e depois da limpeza.",
+        "Ajuste sazonal é usado somente quando frequência > 1, série excede dois períodos e força sazonal robusta MSTL é pelo menos 0,6.",
+        "Valores ausentes são interpolados para estimar padrão de referência suavizado. tsclean também preenche valores ausentes restantes por padrão; defina replaceMissing=false se esses valores originais devam permanecer ausentes.",
+        "Número de passagens de detecção afeta a união dos pontos sinalizados. Revise frequência e configurações de iteração em vez de tratar o padrão como universalmente apropriado."
+      ],
+      "alternatives": [
+        "Use interpolação de valores ausentes quando houver valores ausentes, mas não for necessária triagem de valores atípicos.",
+        "Use modelos robustos de séries temporais quando observações extremas fizerem parte do processo gerador dos dados e devam permanecer na análise.",
+        "Use modelos de intervenção ou quebra estrutural quando observações incomuns refletirem mudanças significativas, e não erros isolados."
+      ]
+    },
+    {
+      "id": "test.dose-control.trend",
+      "title": "Testes de Williams e Shirley–Williams de dose versus controle",
+      "summary": "Testa tendência dose-resposta ordenada comparando grupos de doses crescentes com controle de dose zero por procedimento paramétrico ou baseado em postos com etapas descendentes.",
+      "question": "A resposta muda sistematicamente entre níveis ordenados de dose em relação ao controle de dose zero?",
+      "whenToUse": [
+        "Use quando houver controle de dose zero e vários níveis ativos ordenados, e a questão científica envolver tendência dose-resposta monotônica em relação ao controle.",
+        "Use teste de Williams quando modelo normal com variância comum for razoável; use Shirley–Williams quando procedimento descendente baseado em postos for mais apropriado.",
+        "Especifique explicitamente ordem de controle e doses com `levels` quando ordenação de rótulos puder não corresponder à ordem científica das doses."
+      ],
+      "assumptions": [
+        "Grupos são independentes e o primeiro nível é o controle de dose zero; níveis restantes são ordenados na direção de dose pretendida.",
+        "Teste de Williams supõe respostas normais com variância comum e usa médias isotônicas.",
+        "Shirley–Williams é baseado em postos e reordena para cada comparação de dose. Sua interpretação como tendência de localização é mais clara quando distribuições dos grupos têm formas semelhantes."
+      ],
+      "interpretation": [
+        "Teste de Williams agrupa médias de doses adjacentes quando necessário para impor tendência monotônica, depois compara cada média de dose ajustada com o controle usando valores críticos descendentes.",
+        "Alternativa padrão greater de Williams testa tendência crescente; less testa decrescente. O resultado relata estatísticas e valores críticos, não valores p.",
+        "Shirley–Williams compara distribuições de postos em procedimento descendente dose-controle. Com método look-up relata valores críticos e indicadores de rejeição; com método boot relata valores p por permutação.",
+        "Ambos os procedimentos tratam comparações ordenadas dose-controle, não todos os pares de grupos."
+      ],
+      "cautions": [
+        "Os procedimentos não são intercambiáveis: Williams é paramétrico e supõe normalidade/variância comum; Shirley–Williams é baseado em postos.",
+        "Valores críticos de Williams são limitados a 10 níveis ativos de dose e exigem pelo menos 5 graus de liberdade residuais. Razão entre tamanho do grupo controle e dose deve estar em [1, 6]; caso contrário, aviso.",
+        "Shirley–Williams suporta no máximo 10 níveis ativos de dose e remove respostas ausentes.",
+        "Documentação pública de Shirley–Williams diz que look-up é padrão, mas execução o substitui por boot quando alternativa bilateral padrão é usada e emite aviso. O padrão real usa, portanto, 10.000 permutações.",
+        "Para Shirley–Williams, boot força alternativa bilateral; alternativas unilaterais usam método de valores críticos look-up.",
+        "Ordem padrão dos grupos é ordenada pelos rótulos. Defina explicitamente `levels` quando rótulos parecidos com números puderem ser ordenados lexicograficamente ou diferentemente da ordem de dose pretendida.",
+        "Não use esses procedimentos para grupos independentes com medidas de dose repetidas ou pareadas."
+      ],
+      "alternatives": [
+        "Use teste geral de tendência ordenada baseado em postos quando o objetivo for tendência monotônica omnibus entre todos os grupos, e não comparações descendentes com controle.",
+        "Use procedimento de comparações múltiplas de todos os pares quando a questão envolver cada par de grupos de dose.",
+        "Use procedimentos de tendência para medidas repetidas em delineamentos de blocos completos ou doses pareadas."
+      ]
+    },
+    {
+      "id": "timeseries.stationarity",
+      "title": "Testes de raiz unitária e estacionariedade",
+      "summary": "Testa se uma série temporal é compatível com hipótese nula de raiz unitária ou estacionariedade, conforme o procedimento.",
+      "question": "A série é compatível com raiz unitária, estacionariedade em nível, estacionariedade em torno de tendência ou raiz unitária sazonal?",
+      "whenToUse": [
+        "Use ADF ou Phillips–Perron para hipótese nula de raiz unitária e KPSS para hipótese nula de estacionariedade em nível ou em torno de tendência.",
+        "Use OCSB quando a questão envolver raiz unitária sazonal.",
+        "Escolha termos determinísticos e regras de defasagem conforme a série e o modelo científico.",
+        "Use Phillips–Perron quando for desejado teste de raiz unitária com correção não paramétrica de correlação serial; sua estatística padrão é Z(alpha)."
+      ],
+      "assumptions": [
+        "A série está ordenada e seu intervalo amostral é relevante para o teste escolhido.",
+        "As hipóteses nulas diferem: ADF/PP testam raiz unitária, KPSS testa estacionariedade e OCSB testa raiz unitária sazonal.",
+        "Seleção de defasagens, tendência/intercepto determinístico e período sazonal afetam o teste.",
+        "ADF usa por padrão alternativa estacionária e k=trunc((n−1)^(1/3)) diferenças defasadas, com intercepto e tendência.",
+        "KPSS usa por padrão hipótese nula de estacionariedade em nível e defasagem curta de truncamento; seu valor p é limitado pela tabela de valores críticos disponível."
+      ],
+      "interpretation": [
+        "Valor p pequeno de ADF ou PP é evidência contra hipótese nula de raiz unitária.",
+        "Valor p pequeno de KPSS é evidência contra hipótese nula de estacionariedade selecionada.",
+        "Os testes são complementares, não intercambiáveis; deixar de rejeitar uma hipótese nula não a prova."
+      ],
+      "cautions": [
+        "Não interprete todos os testes de estacionariedade como se tivessem a mesma hipótese nula.",
+        "Quebras estruturais, variância variável e estrutura sazonal podem afetar os testes.",
+        "Relate termos determinísticos e regras de seleção de defasagens.",
+        "OCSB é teste de raiz unitária sazonal e exige frequência sazonal maior que 1; método padrão de defasagem é fixo com maxlag 0.",
+        "ADF e PP testam hipótese nula de raiz unitária, enquanto KPSS testa hipótese nula de estacionariedade; interprete valores p considerando essas hipóteses opostas."
+      ],
+      "alternatives": [
+        "Use ACF/PACF e gráficos para examinar dependência serial.",
+        "Use testes de cointegração quando várias séries não estacionárias puderem compartilhar relação de longo prazo."
+      ]
+    },
+    {
+      "id": "timeseries.cointegration",
+      "title": "Cointegração de várias séries temporais",
+      "summary": "Testa se várias séries temporais compartilham relação estável de longo prazo apesar de sua não estacionariedade individual.",
+      "question": "As séries se movem juntas de modo que uma combinação linear permaneça estacionária ao longo do tempo?",
+      "whenToUse": [
+        "Use teste de cointegração quando duas ou mais séries alinhadas puderem compartilhar relação de equilíbrio de longo prazo.",
+        "Verifique propriedades de integração e especificação determinística antes de interpretar o resultado."
+      ],
+      "assumptions": [
+        "Linhas correspondem a instantes temporais alinhados e colunas a séries individuais; o procedimento atual aceita de duas a seis séries.",
+        "A primeira série é regredida nas demais, com intercepto controlado pela opção demean.",
+        "O teste usa estatística Phillips–Ouliaris baseada em resíduos e valores p tabelados.",
+        "O padrão demean=true inclui intercepto; regra padrão de defasagem curta trunca (n−1)/100."
+      ],
+      "interpretation": [
+        "Valor p pequeno é evidência contra hipótese nula de ausência de cointegração sob a especificação escolhida.",
+        "Cointegração descreve relação de equilíbrio de longo prazo; não é correlação comum e não estabelece causalidade."
+      ],
+      "cautions": [
+        "Instantes temporais desalinhados ou termos determinísticos inadequados podem invalidar o resultado.",
+        "Número de séries é limitado pela implementação; relate regra de defasagem escolhida.",
+        "Não deduza mecanismo causal somente de cointegração.",
+        "Valor p relatado é limitado ao intervalo da tabela Phillips–Ouliaris [0,01, 0,15]; evidência extrema não é resolvida além desses limites."
+      ],
+      "alternatives": [
+        "Use correlação ou correlação cruzada para questões de associação de curto prazo.",
+        "Use modelo de correção de erros quando relação de longo prazo for sustentada e ajuste dinâmico for o alvo."
+      ]
+    },
+    {
+      "id": "timeseries.spectral",
+      "title": "Análise espectral e periodogramas",
+      "summary": "Descreve como a variação de uma série temporal se distribui entre frequências usando periodogramas e estimativas espectrais.",
+      "question": "Em quais frequências a série contém variação periódica relativamente forte?",
+      "whenToUse": [
+        "Use periodograma ou estimativa espectral para explorar estrutura no domínio da frequência em série ordenada e amostrada regularmente.",
+        "Use periodograma acumulado para comparar espectro cumulativo observado com faixa de referência de ruído branco."
+      ],
+      "assumptions": [
+        "Intervalo de amostragem e frequência são conhecidos para que eixo de frequência tenha unidades significativas.",
+        "Remoção de tendência, janela, intervalos de suavização e largura de banda afetam estimativa espectral e devem ser relatados.",
+        "Coerência e fase de várias séries exigem observações alinhadas.",
+        "specPgram usa por padrão periodograma bruto e remoção de tendência; centralização é aplicada somente quando remoção de tendência está desativada. Se spans for fornecido, prevalece sobre kernel."
+      ],
+      "interpretation": [
+        "Pico espectral indica variação relativamente forte perto daquela frequência.",
+        "Periodograma acumulado que se afasta da faixa de referência é evidência contra espectro de ruído branco.",
+        "Periodograma acumulado inclui faixa de referência Kolmogorov–Smirnov de 95% para espectro de ruído branco; cruzar a faixa é evidência contra referência de ruído branco, não intervalo de confiança do espectro."
+      ],
+      "cautions": [
+        "Um pico não identifica sua causa; tendência, sazonalidade e pré-processamento podem alterar espectro.",
+        "Não compare espectros com unidades de frequência ou pré-processamento diferentes sem considerar essas diferenças."
+      ],
+      "alternatives": [
+        "Use ACF/PACF para dependência no domínio das defasagens.",
+        "Use decomposição sazonal quando o objetivo for separar componentes de tendência e sazonalidade."
+      ]
+    },
+    {
+      "id": "timeseries.nonlinearity",
+      "title": "Testes de não linearidade negligenciada em séries temporais",
+      "summary": "Testa se uma especificação linear baseada em defasagens deixa evidências de dependência não linear.",
+      "question": "Combinações não lineares de observações defasadas melhoram um modelo linear baseado em defasagens?",
+      "whenToUse": [
+        "Use após definir ordem de defasagem plausível quando houver razão substantiva para verificar dependência não linear negligenciada.",
+        "Use semente fixa para teste de unidades ocultas aleatórias de White quando reprodutibilidade for necessária."
+      ],
+      "assumptions": [
+        "A série está ordenada e a defasagem escolhida é apropriada.",
+        "Teste de Teraesvirta adiciona produtos de segunda e terceira ordem dos valores defasados.",
+        "Teste de White constrói unidades ocultas aleatórias e depois usa seus componentes principais.",
+        "Teraesvirta usa por padrão uma defasagem, referência qui-quadrado e padronização. White usa por padrão uma defasagem, 10 unidades ocultas, dois componentes principais retidos, faixa de pesos 4, referência qui-quadrado e padronização."
+      ],
+      "interpretation": [
+        "Valor p pequeno é evidência contra a especificação linear defasada testada.",
+        "O resultado não identifica qual modelo não linear deve substituí-la."
+      ],
+      "cautions": [
+        "Não são testes gerais de estacionariedade, ruído branco ou normalidade.",
+        "Teste de White usa pesos aleatórios; resultados dependem da semente ou fluxo aleatório atual.",
+        "Escolha da defasagem e tamanho amostral afetam regressão auxiliar.",
+        "Teste de White é aleatorizado: sem semente usa fluxo aleatório atual, portanto chamadas repetidas podem diferir."
+      ],
+      "alternatives": [
+        "Use ACF e testes de Box para diagnósticos de autocorrelação.",
+        "Compare modelos não lineares motivados substantivamente usando diagnósticos residuais e desempenho fora da amostra."
+      ]
     }
   ]
 }
