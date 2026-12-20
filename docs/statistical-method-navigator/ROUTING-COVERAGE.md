@@ -52,12 +52,13 @@ These 26 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `roc-auc-continuous-marker`
 - `compare-two-roc-curves`
 - `one-sample-t-test`
+- `classical-one-way-anova-equal-variance`
+- `welch-one-way-means`
 
 ## Routed but not yet executable
 
 These 23 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
-- `welch-one-way-means`
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
 - `cox-proportional-hazards-regression`
@@ -76,7 +77,6 @@ These 23 methods are connected to at least one `prefer` or `include` rule, but m
 - `nemenyi-many-to-one-after-friedman`
 - `steel-many-to-one-rank-sum`
 - `tamhane-t2-all-pairs-unequal-variance-means`
-- `classical-one-way-anova-equal-variance`
 - `t-tost-mean-equivalence`
 - `boot-t-tost-mean-equivalence`
 - `log-tost-ratio-equivalence`
