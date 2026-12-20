@@ -1741,3 +1741,10 @@
 - Preserved parametric versus rank-based dose procedures and runtime permutation default; opposite unit-root/stationarity nulls and deterministic/lag choices; Phillips–Ouliaris series-count and p-value-table bounds; spectral preprocessing and white-noise reference interpretation; and randomized White-test reproducibility/lag assumptions.
 - Added five entries in exact English ID order with all required locale fields. French now contains 140/168 entries.
 - Next: translate concepts 141–145.
+
+## 2026-12-20 — Step 239: French translation batch 29
+
+- Translated concepts 141–145 into French: binary-sequence runs test, independent-group rank post-hoc comparisons, blocked Friedman post-hoc comparisons, pairwise Wilcoxon tests, and multiclass ROC analysis.
+- Preserved conditional-on-counts randomness null and normal approximation; method-specific rank estimands/tie adjustments; complete unreplicated block requirements and Nemenyi/Conover references; paired alignment, Pratt zeros and final-comparison method label; and Hand–Till pairwise averaging, class/score orientation and distinction from one-versus-rest AUC.
+- Added five entries in exact English ID order with all required locale fields. French now contains 145/168 entries.
+- Next: translate concepts 146–150.
