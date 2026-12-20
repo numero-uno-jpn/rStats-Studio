@@ -166,3 +166,12 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | fixed effect | 固定効果 |
 | random effect | ランダム効果 |
 | restricted maximum likelihood (REML) | 制限付き最尤法（REML） |
+
+| generalized linear mixed model (GLMM) | 一般化線形混合モデル（GLMM） |
+| cumulative-link mixed model | 累積リンク混合モデル |
+| generalized estimating equations (GEE) | 一般化推定方程式（GEE） |
+| sandwich standard error | サンドイッチ標準誤差 |
+| weighted GLM | 重み付きGLM |
+| multinomial logistic regression | 多項ロジスティック回帰 |
+| marginal effect | 周辺効果 |
+| conditional effect | 条件付き効果 |

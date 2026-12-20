@@ -546,3 +546,10 @@
 - Translated five concepts covering quasi-likelihood count models, positive continuous Gamma outcomes, negative-binomial overdispersion, cumulative-link ordinal regression and linear mixed effects.
 - Preserved the implementation-specific Gamma default inverse link, negative-binomial theta behavior, ordinal proportional-odds and level-order requirements, and REML/ML distinction.
 - Added Japanese terminology. Japanese locale currently contains 60 of 168 entries.
+
+
+## 2026-12-20 — Step 66: Japanese translation batch 13
+
+- Translated five concepts covering GLMMs, ordinal mixed models, GEE, weighted GLM and multinomial regression.
+- Preserved conditional versus marginal estimands, quadrature restrictions, cumulative threshold interpretation, survey-design scope limits, HC0 finite-sample scaling and baseline-category coding.
+- Added Japanese terminology. Japanese locale currently contains 65 of 168 entries.

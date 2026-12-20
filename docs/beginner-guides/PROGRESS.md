@@ -1082,3 +1082,9 @@
 
 - Added Japanese translations for quasi-Poisson, Gamma, negative-binomial, ordinal regression and linear mixed-effects models.
 - Extended the glossary for count dispersion, ordinal links and mixed-effects terminology. Japanese coverage is now **60 / 168**.
+
+
+## 2026-12-20 — Step 130: Japanese translation batch 13
+
+- Added Japanese translations for generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLM with sandwich standard errors, and multinomial logistic regression.
+- Extended the glossary for conditional/marginal effects, GEE and mixed-model terminology. Japanese coverage is now **65 / 168**.
