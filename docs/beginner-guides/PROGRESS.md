@@ -1184,3 +1184,9 @@
 
 - Added Japanese translations for the runs test, independent-group and blocked all-pairs rank post-hoc methods, pairwise Wilcoxon tests and multiclass ROC analysis.
 - Extended the glossary for sequence runs, rank post-hoc procedures and Hand–Till multiclass discrimination. Japanese coverage is now **145 / 168**.
+
+
+## 2026-12-20 — Step 147: Japanese translation batch 30
+
+- Added Japanese translations for mean/proportion estimation precision, survival/event planning, paired-binary planning and Phase II/group-sequential designs.
+- Extended the glossary for precision margins, finite-population corrections and sequential-trial boundaries. Japanese coverage is now **150 / 168**.

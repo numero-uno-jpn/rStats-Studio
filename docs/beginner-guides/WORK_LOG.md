@@ -665,3 +665,10 @@
 - Translated five concepts covering binary-sequence randomness, independent/blocked rank post-hoc procedures, pairwise Wilcoxon and multiclass ROC.
 - Preserved conditional-on-counts runs-test assumptions, method-specific post-hoc references/tie corrections, paired versus independent inference, and Hand–Till pairwise AUC rather than one-versus-rest interpretation.
 - Added Japanese terminology. Japanese locale currently contains 145 of 168 entries.
+
+
+## 2026-12-20 — Step 83: Japanese translation batch 30
+
+- Translated five study-planning concepts covering estimation precision, survival/event counts, paired binary outcomes and sequential/Phase II designs.
+- Preserved sample-size versus power distinctions, finite-population formulas, event-versus-participant units, discordant-pair dependence, exact search behavior and prespecified sequential boundaries.
+- Added Japanese terminology. Japanese locale currently contains 150 of 168 entries.

@@ -366,3 +366,14 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | Friedman post-hoc test | Friedman事後検定 |
 | multiclass ROC | 多クラスROC |
 | Hand–Till AUC | Hand–Till AUC |
+
+| margin of error | 誤差範囲 |
+| finite-population correction | 有限母集団補正 |
+| apparent prevalence | 見かけ有病率 |
+| Youden index | Youden指数 |
+| accrual period | 登録期間 |
+| discordant pair | 不一致ペア |
+| information fraction | 情報割合 |
+| futility boundary | 無益性境界 |
+| group-sequential design | 群逐次デザイン |
+| O'Brien–Fleming boundary | O'Brien–Fleming境界 |
