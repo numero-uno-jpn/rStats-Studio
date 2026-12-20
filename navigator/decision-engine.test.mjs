@@ -312,9 +312,11 @@ test("loads categorical association rules and routes 2x2 methods by design and s
 });
 
 test("requires explicit row-level matching before asking to use McNemar for paired binary columns", () => {
-  const pairedProfile = { ...associationProfile, columns: associationProfile.columns.map(column =>
-    column.id === "column:response" ? { ...column, nUnique: 2, observedLevels: ["no", "yes"] } : column
-  ) };
+  const pairedProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
+    if (column.id === "column:exposure") return { ...column, nUnique: 2, observedLevels: ["A", "B"] };
+    if (column.id === "column:response") return { ...column, nUnique: 2, observedLevels: ["no", "yes"] };
+    return column;
+  }) };
   let context = {
     analysisPurpose: "association",
     association: {
