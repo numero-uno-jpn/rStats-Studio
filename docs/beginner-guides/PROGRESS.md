@@ -1620,3 +1620,9 @@
 - Preserved ICC model/type and missing-data distinctions; alpha/omega factor-model defaults; Deming error-variance ratio and interval defaults; ROC level/direction, partial-AUC axis, DeLong/bootstrap and curve-comparison restrictions; and matching score/estimand, no-replacement and balance requirements.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 106–110.
+## 2026-12-20 — German localization batch 22
+
+- German locale now contains **110/168** concepts. Concepts 106–110 cover propensity-score/balancing weights, causal mediation, simple slopes/Johnson–Neyman analysis, principal components analysis, and Mahalanobis distance.
+- Preserved ATE/ATT/ATC/ATO targets and method restrictions; mediation identification and supported-model/default limits; simple-slope reference distributions, retained-row alignment and Johnson–Neyman failure semantics; PCA covariance divisor, rotations and score availability; and squared-distance, covariance-validity and finite-sample calibration cautions.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 111–115.
