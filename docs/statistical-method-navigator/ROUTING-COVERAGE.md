@@ -6,12 +6,12 @@ Branch: `feature/statistical-method-navigator`
 ## Current coverage
 
 - Method knowledge records: **86**
-- Decision rules: **139**
-- Methods connected to at least one `prefer` or `include` rule: **47 (54.7%)**
-- Documented but not connected to a recommendation rule: **39**
+- Decision rules: **147**
+- Methods connected to at least one `prefer` or `include` rule: **48 (55.8%)**
+- Documented but not connected to a recommendation rule: **38**
 - Method IDs referenced by rules but missing from the catalog: **0**
 - Methods currently marked runnable in Studio: **18 (20.9%)**
-- Routed but not yet executable: **29**
+- Routed but not yet executable: **30**
 - Not yet executable: **68**
 
 The coverage metric counts unique method IDs connected to candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended.
@@ -23,7 +23,7 @@ The coverage metric counts unique method IDs connected to candidate-producing ru
 | meta-analysis | 6 | `generic-effect-size-meta-analysis`, `continuous-outcome-meta-analysis`, `binary-outcome-meta-analysis`, `single-proportion-meta-analysis`, `correlation-meta-analysis`, `incidence-rate-meta-analysis` |
 | rank-based-posthoc-comparison | 4 | `dunn-all-pairs-after-kruskal`, `conover-all-pairs-after-kruskal`, `nemenyi-all-pairs-after-kruskal`, `dscf-all-pairs-after-kruskal` |
 | study-design-planning | 4 | `prospective-power-paired-mean`, `prospective-power-two-proportions`, `prospective-power-correlation`, `exact-mcnemar-power-sample-size` |
-| diagnostic-accuracy | 2 | `binary-diagnostic-accuracy`, `compare-two-roc-curves` |
+| diagnostic-accuracy | 1 | `compare-two-roc-curves` |
 | meta-analysis-diagnostic | 2 | `funnel-asymmetry-diagnostic`, `trim-and-fill-sensitivity-analysis` |
 | mixed-models | 2 | `linear-mixed-effects-model`, `generalized-linear-mixed-model` |
 | multiple-comparisons | 2 | `tukey-hsd-all-pairs`, `games-howell-all-pairs` |
@@ -51,7 +51,7 @@ The sequence below is a planning order based on the profile information currentl
 3. **Paired multi-category tests (2):** Stuart–Maxwell marginal homogeneity and Bowker full symmetry are complete and runnable. The route requires paired units, identical category sets and meanings, explicit baseline, and a user-selected null hypothesis. Two-category data continue to use McNemar.
 4. **Multiple-rater agreement (1):** Fleiss kappa is complete and runnable. The route requires three or more raters, independent subjects, complete ratings, a common nominal category set, and explicit confirmation that numeric codes are nominal rather than ordered.
 5. **Reliability and quantitative method agreement (4):** complete for the current scope. Basic, regression-based, and repeated-measures Bland–Altman, Cronbach's alpha, and the supported ICC forms are integrated. The repeated-measures UI passed both source-backed R 4.6.2 smoke cases in GitHub Actions run [50591095489](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50591095489).
-6. **Diagnostic accuracy (3):** start with binary fixed-threshold 2×2 accuracy, then continuous-marker ROC/AUC and comparison of two ROC curves. Confirm reference-standard validity, index-test roles, positive levels, independent subjects, sampling/prevalence, and paired versus independent marker structure; keep time-dependent ROC in the survival family.
+6. **Diagnostic accuracy:** binary fixed-threshold 2×2 accuracy is now routed but still needs execution integration. Remaining route work is continuous-marker ROC/AUC and comparison of two ROC curves. Confirm reference-standard validity, index-test roles, positive levels, independent subjects, sampling/prevalence, and paired versus independent marker structure; keep time-dependent ROC in the survival family.
 7. **Regression and generalized linear/count models (3):** identify outcome family, predictors, offsets/exposure, link/estimand, confounding structure, and model diagnostics before routing.
 8. **Survival methods (3):** require time, event/status, censoring, and the appropriate estimand.
 9. **Meta-analysis (9):** require one row per independent study, effect-size/variance or event/exposure inputs, within-study and between-study assumptions, and study-level dependence checks.

@@ -231,14 +231,14 @@ At an earlier recommendation-coverage checkpoint, the engine routed to 32 of 86 
 This checkpoint supersedes the older catalog counts in the initial implementation-status section above. The four versioned catalogs currently fetched from `feature/statistical-method-navigator` contain:
 
 - 86 method records.
-- 139 decision rules.
-- 93 questions.
-- 194 prespecified scenarios.
-- 47 distinct methods referenced by `prefer` / `include` rules; 39 remain knowledge-only with no direct method-selection rule.
-- 18 methods are currently marked `implemented-and-verified`; 29 routed methods remain recommendation-only, and 68 methods remain non-runnable.
+- 147 decision rules.
+- 105 questions.
+- 203 prespecified scenarios.
+- 48 distinct methods referenced by `prefer` / `include` rules (55.8%); 38 remain knowledge-only with no direct method-selection rule.
+- 18 methods are currently marked `implemented-and-verified`; 30 routed methods remain recommendation-only, and 68 methods remain non-runnable.
 - Integrity audit: zero duplicate IDs across all four catalogs; zero unresolved method/question references in rules; all `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 
-The latest verified CI checkpoint is commit `28c371d2d465d9fc2854faf42ed0938dd32b2b37` (workflow run [50591095489](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50591095489)): all 125 Node.js tests passed with zero failures, and the full Chromium browser smoke suite passed. The new repeated-measures Bland–Altman varying/Zou and constant/unpaired scenarios both matched the R 4.6.2 `loaMore` reference fixture. The initial smoke attempt exposed only a case-sensitive display-text assertion (`ZOU MOVER`); the assertion was made case-insensitive and the complete suite then passed.
+The latest verified CI checkpoint is commit `be41671ddaf17ec2aee3d5d6e02e3e4f741c4002` (workflow run [50592595321](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50592595321)): all 136 Node.js tests passed with zero failures, and the full Chromium browser smoke suite passed. This run includes the repeated-measures Bland–Altman R 4.6.2 checks and the profile-driven diagnostic-accuracy question flow, guarded routing, case-control warning, and abstention scenarios. The binary diagnostic method is recommended only when the required design and role information is confirmed; it remains non-runnable pending its adapter and browser reference validation.
 
 Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Eighteen methods are currently marked runnable: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, ICC, regression-based Bland–Altman, and repeated-measures Bland–Altman. The last item has source-backed R 4.6.2 reference fixtures and passed both Studio browser smoke scenarios. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
@@ -332,9 +332,9 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 
 ### Current implementation snapshot (2026-12-20)
 
-- Catalog totals: 86 methods, 139 decision rules, 93 questions, and 194 scenarios.
-- 47 methods are connected to at least one candidate-producing rule (54.7%); 39 methods remain documented but unroutable.
-- Eighteen methods are currently marked `implemented-and-verified`; 29 routed methods remain recommendation-only; 68 methods remain non-runnable.
+- Catalog totals: 86 methods, 147 decision rules, 105 questions, and 203 scenarios.
+- 48 methods are connected to at least one candidate-producing rule (55.8%); 38 methods remain documented but unroutable.
+- Eighteen methods are currently marked `implemented-and-verified`; 30 routed methods remain recommendation-only; 68 methods remain non-runnable.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
 
 
@@ -404,7 +404,7 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Corrected a pre-existing hard abstention that globally suppressed every method when constant-error assumptions were not plausible. It now excludes only the fixed-limit Bland–Altman method, allowing the regression-based alternative when all its own design requirements are met.
 - Chromium verified the ten-pair R 4.6.2 `loaMore` fixture. The bias regression intercept/slope and first lower/upper fitted limits matched the reference values; the browser also verified the pair table, excluded-pair reporting, and no-CI/extrapolation cautions.
 - GitHub Actions run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646) passed all 118 Node.js tests and the full Chromium smoke suite using production method metadata. Regression-based Bland–Altman is now `implemented` / `implemented-and-verified`.
-- Repeated-measures Bland–Altman has been integrated; the next method family to audit is diagnostic accuracy, starting with the fixed-threshold binary 2×2 method. The new Studio browser smoke cases passed in GitHub Actions run [50591095489](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50591095489).
+- Repeated-measures Bland–Altman is verified. Binary 2×2 diagnostic accuracy is now connected to profile-driven questions and guarded recommendation rules, but remains non-runnable until the adapter and result UI are implemented and checked against the R 4.6.2 fixture. The latest question/rule suite passed in GitHub Actions run [50592595321](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50592595321).
 
 ### Eighteenth verified execution — repeated-measures Bland–Altman (2026-12-20)
 

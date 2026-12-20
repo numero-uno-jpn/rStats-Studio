@@ -208,9 +208,9 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Fleiss adapter: maps common category labels to integer codes, preserving rows as subjects and columns as raters, then delegates kappa, z, and p-value to rStats.js v1.43.0 `tests.kappamFleiss` with `exact:false`. No local agreement statistic or confidence interval is added.
 - Fleiss browser reference example (5 subjects, 3 raters, 3 nominal categories): κ = 0.391892, z = 2.13174, p = 0.0330284. The browser test also verified that fewer than three selected rater columns cannot be submitted.
 - GitHub Actions run [50581493540](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50581493540) passed all 79 Node.js tests and the complete Chromium browser smoke suite.
-- Current catalog totals: 86 methods, 139 decision rules, 93 questions, and 194 scenarios. Of 86 methods, 47 are connected to candidate-producing rules (54.7%); 39 remain unroutable. Eighteen methods are currently marked `implemented-and-verified`; 29 routed methods remain recommendation-only, and 68 methods remain non-runnable.
+- Current catalog totals: 86 methods, 147 decision rules, 105 questions, and 203 scenarios. Of 86 methods, 48 are connected to candidate-producing rules (55.8%); 38 remain unroutable. Eighteen methods are currently marked `implemented-and-verified`; 30 routed methods remain recommendation-only, and 68 methods remain non-runnable.
 - The eighteen methods currently marked runnable are Pearson correlation, Spearman rank correlation, Kendall tau correlation, independent proportions (`propTest`), Stuart–Maxwell marginal homogeneity, Bowker symmetry, Fleiss kappa for multiple raters, Pearson chi-square independence, Fisher exact, Boschloo unconditional exact, asymptotic McNemar, exact conditional McNemar, Cohen's kappa for two raters, basic Bland–Altman agreement, Cronbach's alpha, the supported ICC forms, regression-based Bland–Altman, and repeated-measures Bland–Altman.
-- Next routing priority: diagnostic accuracy, regression/GLM/count, survival, meta-analysis, and planning methods. See `ROUTING-COVERAGE.md` for the current inventory.
+- Next execution priority: integrate the newly routed binary diagnostic-accuracy method. After that, complete the continuous-marker ROC/AUC and two-ROC comparison routes, then proceed to regression/GLM/count, survival, meta-analysis, and planning methods.
 
 
 ### Basic Bland–Altman execution — verified (2026-12-20)
@@ -271,3 +271,12 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - R 4.6.2 `epiTests` fixture contains 117 cases. The upstream tests include zero-cell behavior, invalid methods, and direct target-prevalence checks. Zero cells may produce infinite ratios and NaN interval endpoints without correction; zero row/column totals are rejected.
 - Implementation guards required before routing: independent subjects with one paired index/reference result per row; explicit positive category for both columns; consistent reference-standard verification; explicit handling/reporting of missing and indeterminate results; sampling framework and external target prevalence for case-control/enriched samples. Continuous markers without a prespecified threshold remain on the ROC path.
 - Detailed evidence and the first browser reference values are recorded in `diagnostic-accuracy-audit.md`. The method remains `needs-integration` / `not-integrated`; this step does not make it runnable.
+
+
+### Binary diagnostic accuracy — routed; execution pending (2026-12-20)
+
+- Added profile-driven candidate helpers for two-level binary columns, excluding identifier-like fields. The index-test and reference-standard roles are selected separately; their positive levels are explicitly selected from observed levels.
+- Added questions for the reference-standard definition, one independent subject per row, consistent reference-standard verification, sampling framework, optional target-population prevalence for case-control/enriched samples, prespecified complete-pair exclusion when missingness exists, interval method, and confidence level.
+- The generic primary-outcome question is skipped for this purpose so it cannot be confused with the reference-standard role.
+- Added one positive routing rule, six hard abstention rules, and one case-control prevalence warning rule. Nine scenarios now cover the eligible fixed-threshold route, target/no-target prevalence, zero cells, repeated/clustered subjects, partial verification, unknown sampling, unprespecified missingness, undefined reference standard, and unresolved positive levels.
+- GitHub Actions run [50592595321](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50592595321) passed all 136 Node.js tests and the full Chromium smoke suite. The method remains `needs-integration` / `not-integrated`; no execution button is exposed yet.

@@ -106,3 +106,10 @@ The fixture's `prevalence: 0.1` option is also covered by direct API tests: it r
 ## Implementation decision
 
 The API contract and R reference are sufficiently verified to proceed to a guarded Navigator route and adapter. The method remains `needs-integration` / `not-integrated` until the route, structural adapter tests, result rendering, and Chromium reference checks all pass. No statistical formula should be reimplemented in Studio; only categorical validation and 2 × 2 count aggregation belong in the adapter.
+
+
+## Routing update — 2026-12-20
+
+The source-audited method is now connected to the Navigator through profile-driven binary-column selection, explicit positive-level and reference-standard questions, design guards, and case-control prevalence warning logic. The new rules and scenarios passed in GitHub Actions run [50592595321](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50592595321), which passed all 136 Node.js tests and the complete Chromium smoke suite.
+
+The method is still marked `needs-integration` / `not-integrated`. Recommendation is available only after all required context is confirmed; execution remains disabled until the row-to-2×2 adapter, result panel, non-finite output handling, unit tests, and R 4.6.2 browser checks are complete.

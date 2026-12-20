@@ -1270,3 +1270,26 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Reviewed the 117-case R 4.6.2 `epiTests` fixture and upstream tests for zero cells, invalid options, and target-prevalence calculations. Zero cells may yield infinite ratios and NaN interval endpoints without correction; zero margins are rejected.
 - Identified mandatory design guards: one independent subject per row; both binary test/reference results per subject; explicit positive levels; consistent reference-standard verification; visible missing/indeterminate counts; and explicit sampling/prevalence context. Case-control/enriched samples must not present sample PPV/NPV as population predictive values. Continuous markers without a prespecified threshold remain on the ROC path.
 - Added `diagnostic-accuracy-audit.md` and updated the method register. The method remains `needs-integration` / `not-integrated`; no recommendation or execution rule has been added in this audit step.
+
+
+### Step 125 — Add profile-aware binary diagnostic candidates (2026-12-20)
+
+- Added candidate helpers that accept only usable two-level binary columns and exclude identifier-like columns. Reference-standard candidates exclude the selected index-test column; positive-level options are derived from the selected column's observed categories.
+- Extended context synchronization to record index/reference measurement types, per-column missing counts, distinct-role status, and whether either selected column contains missing values. Positive categories are never inferred.
+- Extended the study-context schema for diagnostic design metadata and the positive reference-standard level.
+- Commit: `078dec6831020430fba2392c98b6498d7b2bbb86`.
+
+### Step 126 — Add profile-driven diagnostic-accuracy questions (2026-12-20)
+
+- Added the index-test and reference-standard role questions, explicit positive-level questions, design and verification confirmations, sampling framework, optional case-control target prevalence, missing-pair handling, interval method, and confidence level.
+- The generic primary-outcome question is skipped for diagnostic accuracy. A profile-based simulation confirmed the intended question order and that case-control prevalence and missing-pair questions appear only when applicable.
+- Commit: `3a7d0a5584e3cde1dd7a61ea1f510975eea5f27b`.
+
+### Step 127 — Add guarded binary diagnostic-accuracy routing (2026-12-20)
+
+- Added the reference-standard definition question and preserved an explicit `unsure` response for positive levels so the rule engine can abstain rather than silently erase uncertainty.
+- Added one `prefer` rule, six hard `abstain` rules, one case-control/no-target-prevalence `warn` rule, and nine scenarios. Case-control samples without external prevalence can still be recommended for sensitivity/specificity and likelihood-ratio analysis, but the warning forbids presenting sample PPV/NPV as population values.
+- The first CI attempt caught a missing reference-standard-definition answer in the question-flow test; the test sequence was corrected in commit `be41671ddaf17ec2aee3d5d6e02e3e4f741c4002`.
+- Final GitHub Actions run [50592595321](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50592595321) passed all 136 Node.js tests and the complete Chromium browser smoke suite.
+- Current totals: 86 methods, 147 rules, 105 questions, and 203 scenarios; 48 routed (55.8%), 38 unrouted, 18 integrated, 30 routed-but-not-executable, and 68 non-runnable.
+- Commits: candidate/context `078dec6831020430fba2392c98b6498d7b2bbb86`; question flow `3a7d0a5584e3cde1dd7a61ea1f510975eea5f27b`; guarded rules/scenarios `2283b4582e12f1484172dc5221efcfd2f2eb7ef6`; final test correction `be41671ddaf17ec2aee3d5d6e02e3e4f741c4002`.
