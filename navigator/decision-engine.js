@@ -154,7 +154,8 @@ export function getWelchOutcomeCandidates(profile) {
 }
 export function getWelchGroupCandidates(profile) {
  return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&columnMeasurement(column)==="binary"&&
-  (column.observedLevels||[]).length===2&&(column.possibleRoleSignals||[]).includes("name-suggests-group-or-condition")).map(column=>columnOption(column));
+  (column.observedLevels||[]).length===2&&(column.possibleRoleSignals||[]).includes("name-suggests-group-or-condition")&&
+  (column.observedLevels||[]).every(level=>Number(column.categoryCounts?.[String(level)]||0)>=2)).map(column=>columnOption(column));
 }
 export function getWelchGroupLevelCandidates(profile,studyContext={}) {
  const column=findColumn(profile,studyContext.welchMeanComparison?.groupColumnId);
