@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -997,4 +997,63 @@ test("diagnostic table treats numeric NaN as missing and supports boolean catego
     reference: [true, false, true, false]
   }, "index_test", "reference", true, true);
   assert.deepEqual(boolean.table, [[1, 1], [1, 1]]);
+});
+
+
+test("prepares a ROC dataset with explicit case/control levels and marker direction", () => {
+  const prepared = prepareRocInputs({
+    status: ["case", "control", "case", "control", "case", "control"],
+    marker: [8, 1, 7, 2, 9, 3]
+  }, "status", "marker", "control", "case", "<", "no-missing-values");
+  assert.deepEqual(prepared.response, ["case", "control", "case", "control", "case", "control"]);
+  assert.deepEqual(prepared.predictor, [8, 1, 7, 2, 9, 3]);
+  assert.equal(prepared.controls, 3);
+  assert.equal(prepared.cases, 3);
+  assert.equal(prepared.direction, "<");
+});
+
+test("requires explicit ROC roles, levels, direction, missing policy, and valid class counts", () => {
+  const data = { status: ["case", "control", "case", "control"], marker: [4, 1, 3, 2] };
+  assert.throws(() => prepareRocInputs(data, "status", "status", "control", "case", "<", "no-missing-values"), /different columns/);
+  assert.throws(() => prepareRocInputs(data, "status", "marker", "control", "case", "auto", "no-missing-values"), /direction/);
+  assert.throws(() => prepareRocInputs(data, "status", "marker", "control", "case", "<", undefined), /prespecified complete-case/);
+  assert.throws(() => prepareRocInputs(data, "status", "marker", "control", "other", "<", "no-missing-values"), /match the confirmed/);
+  assert.throws(() => prepareRocInputs({ status: ["case", "control", "case"], marker: [4, 1, 3] }, "status", "marker", "control", "case", "<", "no-missing-values"), /at least two/);
+});
+
+test("requires prespecified complete-case handling and rejects infinite marker values", () => {
+  const data = { status: ["case", "control", "case", "control"], marker: [4, 1, null, 2] };
+  assert.throws(() => prepareRocInputs(data, "status", "marker", "control", "case", "<", "no-missing-values"), /prespecified complete-case/);
+  const prepared = prepareRocInputs(data, "status", "marker", "control", "case", "<", "exclude-complete-pairs-prespecified");
+  assert.equal(prepared.missingRows, 1);
+  assert.equal(prepared.completeRows, 3);
+  assert.throws(() => prepareRocInputs({ status: ["case", "control", "case", "control"], marker: [4, 1, Infinity, 2] }, "status", "marker", "control", "case", "<", "no-missing-values"), /finite numeric/);
+});
+
+test("delegates ROC curve, AUC, and DeLong interval to the pinned public API", () => {
+  let rocCall, aucCall, ciCall;
+  const curve = { thresholds: [-Infinity, 2, Infinity], sensitivities: [1, 1, 0], specificities: [0, 1 / 3, 1], auc: 0.9 };
+  const area = { auc: 0.9, partialAuc: null, warnings: [] };
+  const interval = { estimate: 0.9, confInt: [0.65, 1], method: "delong", warnings: [] };
+  const result = executeRoc(
+    { status: ["control", "case", "control", "case"], marker: [1, 4, 2, 5] },
+    "status", "marker", "control", "case", "<", "no-missing-values",
+    (...args) => { rocCall = args; return curve; },
+    value => { aucCall = value; return area; },
+    (...args) => { ciCall = args; return interval; },
+    0.95
+  );
+  assert.deepEqual(rocCall[0], ["control", "case", "control", "case"]);
+  assert.deepEqual(rocCall[2], { levels: ["control", "case"], direction: "<", naRm: false });
+  assert.equal(aucCall, curve);
+  assert.deepEqual(ciCall, [curve, { method: "delong", confLevel: 0.95 }]);
+  assert.equal(result.methodId, "roc-auc-continuous-marker");
+  assert.equal(result.auc, area);
+  assert.equal(result.interval, interval);
+});
+
+test("rejects unavailable ROC exports and malformed rStats.js results", () => {
+  const data = { status: ["control", "case", "control", "case"], marker: [1, 4, 2, 5] };
+  assert.throws(() => executeRoc(data, "status", "marker", "control", "case", "<", "no-missing-values", null, () => ({}), () => ({})), /exports are required/);
+  assert.throws(() => executeRoc(data, "status", "marker", "control", "case", "<", "no-missing-values", () => ({}), () => ({}), () => ({})), /invalid curve/);
 });
