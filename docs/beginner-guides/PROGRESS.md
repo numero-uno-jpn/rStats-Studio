@@ -1358,3 +1358,8 @@
 
 - Spanish locale now contains 50/168 concepts. Concepts 46–50 cover risk/odds/rate measures, diagnostic accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
 - Next batch: concepts 51–55 (repeated-measures ANOVA, estimated marginal means/contrasts, generalized linear models, logistic regression and Poisson regression).
+
+## 2026-12-20 — Spanish localization batch 11
+
+- Spanish locale now contains 55/168 concepts. Concepts 51–55 cover repeated-measures/mixed ANOVA, estimated marginal means/contrasts, GLMs, logistic regression and Poisson regression.
+- Next batch: concepts 56–60 (quasi-Poisson, Gamma regression, negative-binomial regression, ordinal regression and linear mixed models).
