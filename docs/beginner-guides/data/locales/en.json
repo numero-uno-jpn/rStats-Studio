@@ -4347,12 +4347,15 @@
       ],
       "interpretation": [
         "Each pair has its own rank-based test; the reported p-values are adjusted for the selected family.",
-        "The method reported in the result reflects the final pairwise comparison and may not summarize every pair when sample sizes differ."
+        "The method reported in the result reflects the final pairwise comparison and may not summarize every pair when sample sizes differ.",
+        "When exact=null, exact p-values are used for small pairs (both samples below 50); ties or zero differences trigger a conditional permutation calculation on midranks."
       ],
       "cautions": [
         "Do not set paired mode unless rows are correctly matched.",
         "Ties and zero differences affect exact calculations.",
-        "A rank-test result is not automatically a difference in medians."
+        "A rank-test result is not automatically a difference in medians.",
+        "The result's method field describes the last pairwise comparison; do not assume it summarizes every pair when sample sizes or tie patterns differ.",
+        "The default continuity correction is true; Edgeworth terms change p-values only without ties or zero differences, while intervals and estimates use the continuity correction alone."
       ],
       "alternatives": [
         "Use Friedman post-hoc procedures for complete-block all-pairs comparisons.",
