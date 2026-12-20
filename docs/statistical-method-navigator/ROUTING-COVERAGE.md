@@ -10,9 +10,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **236** |
-| Question catalog entries | **173** |
-| Prespecified scenarios | **263** |
+| Decision rules | **242** |
+| Question catalog entries | **175** |
+| Prespecified scenarios | **270** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
@@ -20,7 +20,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Routed but not yet executable | **13** |
 | Not yet executable in total | **50** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 130 `abstain`, 45 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 133 `abstain`, 48 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
@@ -253,4 +253,10 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The result reports each treatment-minus-control t statistic and simultaneous p-value, selected control, control-first group counts, number of contrasts, and the API's `single-step` marker. It states that treatment-treatment contrasts and confidence intervals are not returned.
 - The production-catalog Chromium run matched the pinned TSDoc values (t=3.38537203298 / 6.53455531946; p=0.02610339946 / 0.00111113163) and passed a tolerance-based independent SciPy 1.17.0 cross-check (p-value absolute tolerance 1e-4). This independent fixture is not an R oracle.
 - GitHub Actions run [50644184585](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50644184585) passed the Node.js suite and the complete Chromium smoke suite against production metadata, without a test-server metadata override.
+### Dunn many-to-one rank follow-up — implementation in progress
+
+- Source/API audit completed for `kwManyOneDunnTest` in rStats.js v1.43.0. The selected control is re-encoded to sort first; the adapter delegates pooled ranks, tie correction, z statistics, and simultaneous single-step normal probabilities to the library.
+- The route now requires a prespecified treatment-control family, explicit control, Dunn procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank-direction alternative. It withholds the route for unprespecified families, a non-rejected/not-run omnibus test, or unresolved direction.
+- Adapter tests cover control-first encoding, confirmed ordinal order, single-step option forwarding, warning preservation, missingness, malformed outputs, and omnibus gating. Production browser verification is pending.
+- Pinned TSDoc and independent SciPy 1.17.0 fixtures are in `docs/statistical-method-navigator/fixtures/dunn-rstats-1.43.0.json` and `fixtures/dunn-scipy-1.17.0.json`. The independent SciPy p-values agree within 1e-10; this is not an R oracle.
 
