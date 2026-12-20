@@ -839,3 +839,11 @@
 - Preserved Croston/SBA/SBJ forecast conventions, out-of-sample and rolling-origin validation, zero-event inclusion differences by effect measure, MD/SMD/ROM estimands, and Fisher-z versus direct-correlation variance requirements.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 155 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Chinese locale now contains 155 of 168 entries.
+
+
+## 2026-12-20 — Step 107: Simplified Chinese translation batch 19
+
+- Translated concepts 156–160 into zh-CN, covering comparative incidence-rate and single-proportion meta-analysis, structural state-space/Kalman models, single-group mean synthesis and single-group incidence-rate synthesis.
+- Preserved person-time denominators, transformation-specific zero-event corrections, inverse-variance versus GLMM implementation distinctions, filtering versus smoothing versus forecasting, and model-specific null-effect and variance conventions.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 160 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Chinese locale now contains 160 of 168 entries.
