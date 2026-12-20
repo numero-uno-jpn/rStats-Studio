@@ -1192,3 +1192,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「既定の0.5増分は、研究単位推定値と分散のゼロイベントに使われます。」
 - **Suggested replacement:** 「研究単位の推定値と分散を計算する際、ゼロイベント研究には既定の0.5補正を適用します。」
 - **Rationale:** The current phrase makes it unclear whether the 0.5 increment is applied to event counts, estimates or variances. The replacement makes clear that it is a study-level zero-event correction used in calculating estimates and variances, while the Mantel–Haenszel pooled comparison itself uses no increment.
+
+### `meta.proportion`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the single-arm scope, PLOGIT boundary correction, missing `nullEffect` default, inverse-variance implementation versus the separate GLMM function, and the distinction from comparative treatment effects. No correction proposed.
