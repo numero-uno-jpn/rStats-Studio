@@ -1063,3 +1063,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the two-to-six-series implementation limit, first-series-on-others regression setup, demean/intercept default, Phillips–Ouliaris residual-based test, bounded p-value table range, and the warning that cointegration does not establish causality. No correction proposed.
+
+### `timeseries.spectral`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the frequency-domain purpose, the cumulative-periodogram white-noise reference band, the distinction between that band and a confidence interval, and the `specPgram` detrending/demeaning and spans/kernel defaults. No correction proposed.
