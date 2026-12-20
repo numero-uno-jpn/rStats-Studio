@@ -19,6 +19,7 @@ import {
   getIndependentProportionsEventLevelCandidates,
   getIndependentProportionsReferenceGroupCandidates,
   getFleissRaterCandidates,
+  getCronbachItemCandidates,
   getAssociationOutcomeLevelCandidates,
   getAssociationGroupLevelCandidates,
   getAssociationPairedLevelCandidates,
@@ -894,3 +895,63 @@ test("requires a validated ordinal order and explicit weighting for weighted Coh
   assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["cohen-kappa-two-raters"]);
 });
 
+
+
+test("Cronbach item candidates require numeric score columns but retain constant items for explicit review", () => {
+  const scaleProfile = {
+    rowCount: 5,
+    columns: [
+      { id: "column:item_a", name: "item_a", storageType: "number", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, observedLevels: [1, 2, 3, 4, 5], possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:item_b", name: "item_b", storageType: "number", inferredMeasurement: "continuous", nValid: 5, nMissing: 0, nUnique: 5, observedLevels: [2, 3, 4, 5, 6], possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:constant_item", name: "constant_item", storageType: "number", inferredMeasurement: "unknown", nValid: 5, nMissing: 0, nUnique: 1, observedLevels: [1], possibleIdentifierSignals: [], distributionSignals: ["zero-variance"] },
+      { id: "column:text_item", name: "text_item", storageType: "string", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, observedLevels: ["low", "mid", "high"], possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:nominal_code", name: "nominal_code", storageType: "number", inferredMeasurement: "nominal", nValid: 5, nMissing: 0, nUnique: 3, observedLevels: [1, 2, 3], possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:subject_id", name: "subject_id", storageType: "number", inferredMeasurement: "identifier", nValid: 5, nMissing: 0, nUnique: 5, observedLevels: [1, 2, 3, 4, 5], possibleIdentifierSignals: ["identifier-like-column-name"], distributionSignals: [] }
+    ]
+  };
+  const candidates = getCronbachItemCandidates(scaleProfile);
+  assert.deepEqual(candidates.map(option => option.value), ["column:item_a", "column:item_b", "column:constant_item"]);
+  assert.ok(getAnalysisPurposeCandidates(scaleProfile).some(option => option.value === "internal-consistency"));
+  assert.deepEqual(
+    resolveOptionsSource("profile.cronbachItemCandidates", scaleProfile, {}).map(option => option.value),
+    ["column:item_a", "column:item_b", "column:constant_item"]
+  );
+  assert.deepEqual(getCronbachItemCandidates({ ...scaleProfile, rowCount: 1 }), []);
+});
+
+test("synchronizes selected Cronbach item count, respondent count, numeric storage, and completeness from the profile", () => {
+  const scaleProfile = {
+    rowCount: 5,
+    columns: [
+      { id: "column:item_a", name: "item_a", storageType: "number", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5 },
+      { id: "column:item_b", name: "item_b", storageType: "number", inferredMeasurement: "continuous", nValid: 5, nMissing: 0, nUnique: 5 }
+    ]
+  };
+  const complete = synchronizeContext({
+    scaleReliability: { itemColumnIds: ["column:item_a", "column:item_b"] }
+  }, scaleProfile).scaleReliability;
+  assert.equal(complete.itemCount, 2);
+  assert.equal(complete.subjectCount, 5);
+  assert.equal(complete.selectedItemsAvailable, true);
+  assert.equal(complete.numericItems, true);
+  assert.equal(complete.completeData, true);
+  assert.equal(complete.hasMissingItems, false);
+
+  const incompleteProfile = {
+    ...scaleProfile,
+    columns: scaleProfile.columns.map(column => column.id === "column:item_b"
+      ? { ...column, nValid: 4, nMissing: 1 }
+      : column)
+  };
+  const incomplete = synchronizeContext({
+    scaleReliability: { itemColumnIds: ["column:item_a", "column:item_b"] }
+  }, incompleteProfile).scaleReliability;
+  assert.equal(incomplete.completeData, false);
+  assert.equal(incomplete.hasMissingItems, true);
+
+  const unavailable = synchronizeContext({
+    scaleReliability: { itemColumnIds: ["column:item_a", "column:missing"] }
+  }, scaleProfile).scaleReliability;
+  assert.equal(unavailable.selectedItemsAvailable, false);
+  assert.equal(unavailable.completeData, false);
+});
