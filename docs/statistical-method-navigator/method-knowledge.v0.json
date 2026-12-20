@@ -9776,11 +9776,11 @@
         "entry": "tests",
         "export": "tTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "tTest(x, { mu: mu0, alternative, confLevel }); mu defaults to 0, alternative to \"two.sided\", and confLevel to 0.95. The vector overload drops NaN values; at least two observations are required, and essentially constant data raises an error. The returned confInt is for the population mean.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts",
+        "verifiedSource": "rStats.js v1.43.0 public tests.tTest export; R 4.6.2 test/fixtures/tTest.json case 0; Studio navigator/method-execution.js, index.html, and navigator/browser-smoke.mjs; GitHub Actions run 50609780503 passed the R-reference Chromium execution check.",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -9812,7 +9812,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "high",
-        "notes": "The exact v1.43.0 vector overload, public export chain, defaults, NaN handling, minimum sample size, constant-data error, and returned interval semantics were checked against the implementation and TSDoc. R 4.6.2 fixture case 0 is extracted locally in fixtures/one-sample-t-rstats-1.43.0.json; it confirms the t, df, p-value, population-mean CI, estimate, and standard error. The population-mean CI is distinct from the mean-minus-reference null contrast. Studio adapter and browser verification remain pending."
+        "notes": "The exact v1.43.0 vector overload, public export chain, defaults, NaN handling, minimum sample size, constant-data error, and returned interval semantics were checked against the implementation and TSDoc. R 4.6.2 fixture case 0 is extracted locally in fixtures/one-sample-t-rstats-1.43.0.json; it confirms the t, df, p-value, population-mean CI, estimate, and standard error. The population-mean CI is distinct from the mean-minus-reference null contrast. Studio adapter and browser verification remain pending. The guarded adapter, bilingual result renderer, and Chromium execution were verified against the R 4.6.2 reference fixture in GitHub Actions run 50609780503."
       }
     },
     {
