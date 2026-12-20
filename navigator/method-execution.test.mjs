@@ -604,8 +604,8 @@ test("prepares a complete subject-by-rater ICC matrix in the user's selected col
 
 test("rejects incomplete, nonnumeric, nonfinite, or unbalanced ICC rating matrices", () => {
   assert.throws(() => prepareIccRatings(null, ["raterA", "raterB"]), /column-oriented dataset/);
-  assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA"]), /at least two distinct rating columns/);
-  assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA", "raterA"]), /at least two distinct rating columns/);
+  assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA"]), /at least two distinct rating columns/i);
+  assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA", "raterA"]), /at least two distinct rating columns/i);
   assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA", "missing"]), /unavailable/);
   assert.throws(() => prepareIccRatings({ raterA: [1, 2], raterB: [2] }, ["raterA", "raterB"]), /different row counts/);
   assert.throws(() => prepareIccRatings({ raterA: [1], raterB: [2] }, ["raterA", "raterB"]), /at least two subjects/i);
