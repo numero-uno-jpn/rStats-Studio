@@ -9,7 +9,7 @@ The dataset is split into language-neutral method metadata and locale-specific e
 - `locales/ko.json`: completed Korean translation (168/168 concepts).
 - `locales/es.json`: completed Spanish translation (168/168 concepts).
 - `locales/de.json`: completed German translation (168/168 concepts).
-- `locales/fr.json`: completed French translation (168/168 concepts).\n- `locales/pt-BR.json`: Brazilian Portuguese translation remains to be authored.
+- `locales/fr.json`: completed French translation (168/168 concepts).\n- `locales/pt-BR.json`: completed Brazilian Portuguese translation (168/168 concepts).
 - `schema/concept.schema.json`: JSON Schema for language-neutral metadata.
 - `schema/locale.schema.json`: JSON Schema for translated text.
 
@@ -61,4 +61,4 @@ checks that JSON Schema alone cannot express:
 - every locale has exactly the same concept IDs and required text fields as English;
 - data measurement and dependence values use the controlled vocabularies in the schema.
 
-The English, Japanese, Simplified Chinese, Korean, Spanish, German and French datasets have passed an in-session structural/cross-file check for JSON parsing, 168 unique IDs, exact locale ID/field parity, non-empty required text, valid related IDs and export coverage. The repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root with `node docs/beginner-guides/validate.mjs`. It validates English plus the six completed companion locales (Japanese, Simplified Chinese, Korean, Spanish, German and French), as well as language-neutral cross-file invariants. Add Brazilian Portuguese to the companion-locale list when its translation is completed. It is not a general Draft 2020-12 JSON Schema engine.
+The English, Japanese, Simplified Chinese, Korean, Spanish, German, French and Brazilian Portuguese datasets have passed an in-session structural/cross-file check for JSON parsing, 168 unique IDs, exact locale ID/field parity, non-empty required text, valid related IDs and export coverage. The repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root with `node docs/beginner-guides/validate.mjs`. It validates English plus the seven completed companion locales (Japanese, Simplified Chinese, Korean, Spanish, German, French and Brazilian Portuguese), as well as language-neutral cross-file invariants. All seven companion locales are included in the validator. It is not a general Draft 2020-12 JSON Schema engine.
