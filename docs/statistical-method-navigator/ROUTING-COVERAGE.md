@@ -10,9 +10,9 @@ Branch: `feature/statistical-method-navigator`
 - Methods connected to at least one `prefer` or `include` rule: **48 (55.8%)**
 - Documented but not connected to a recommendation rule: **38**
 - Method IDs referenced by rules but missing from the catalog: **0**
-- Methods currently marked runnable in Studio: **18 (20.9%)**
-- Routed but not yet executable: **30**
-- Not yet executable: **68**
+- Methods currently marked runnable in Studio: **19 (22.1%)**
+- Routed but not yet executable: **29**
+- Not yet executable: **67**
 
 The coverage metric counts unique method IDs connected to candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended.
 
@@ -66,6 +66,6 @@ The sequence below is a planning order based on the profile information currentl
 - Do not add a generic candidate rule solely to increase the coverage percentage.
 - Each new route must collect the method's required outcome/predictor roles, measurement scale, estimand, dependence structure, and design-specific confirmations.
 - A hard constraint or unresolved essential fact must result in abstention or a pending clarification, not a forced recommendation.
-- Public API availability, suitability, and Studio execution status remain separate. Eighteen methods are currently marked integrated; the remaining 68 must stay non-runnable until their exact API contracts, missing-data behavior, and numerical results are checked.
+- Public API availability, suitability, and Studio execution status remain separate. Nineteen methods are currently marked integrated; the remaining 67 must stay non-runnable until their exact API contracts, missing-data behavior, and numerical results are checked.
 - Do not compute Cramér's V locally while the pinned rStats.js version lacks a verified public export; track it as an upstream capability gap.
 - Before enabling execution, independently audit exact argument/default semantics and validate numerical outputs against reference values and edge cases.

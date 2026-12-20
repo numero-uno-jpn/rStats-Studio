@@ -68,7 +68,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 ## Resume update (2026-12-20)
 
-- Structured knowledge currently contains **63 method entries**, including the mixed-model/GEE and six rank post-hoc entries. All 63 are marked needs-integration; none is represented as runnable in the Studio navigator yet.
+- Structured knowledge currently contains **86 method entries**. Nineteen are `implemented-and-verified`; 29 routed methods remain recommendation-only, and 38 documented methods have no direct recommendation rule.
 - The scenario catalogue currently contains **85 prespecified cases** and the decision-rule set contains **14 rules**.
 - Methodological evidence has now been expanded for missing data, clustering/crossover designs, prediction-model evaluation, causal target-trial thinking, multiplicity, and longitudinal/mixed models. This does not imply that multiple imputation or causal estimation is implemented or API-verified.
 - The mixed-model public area is partially represented in the knowledge base (LMM and GLMM); GEE is in the separate public `/regression` subpath. Browser bundle loading, API contracts, and integration tests remain open.
@@ -208,9 +208,9 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Fleiss adapter: maps common category labels to integer codes, preserving rows as subjects and columns as raters, then delegates kappa, z, and p-value to rStats.js v1.43.0 `tests.kappamFleiss` with `exact:false`. No local agreement statistic or confidence interval is added.
 - Fleiss browser reference example (5 subjects, 3 raters, 3 nominal categories): κ = 0.391892, z = 2.13174, p = 0.0330284. The browser test also verified that fewer than three selected rater columns cannot be submitted.
 - GitHub Actions run [50581493540](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50581493540) passed all 79 Node.js tests and the complete Chromium browser smoke suite.
-- Current catalog totals: 86 methods, 147 decision rules, 105 questions, and 203 scenarios. Of 86 methods, 48 are connected to candidate-producing rules (55.8%); 38 remain unroutable. Eighteen methods are currently marked `implemented-and-verified`; 30 routed methods remain recommendation-only, and 68 methods remain non-runnable.
-- The eighteen methods currently marked runnable are Pearson correlation, Spearman rank correlation, Kendall tau correlation, independent proportions (`propTest`), Stuart–Maxwell marginal homogeneity, Bowker symmetry, Fleiss kappa for multiple raters, Pearson chi-square independence, Fisher exact, Boschloo unconditional exact, asymptotic McNemar, exact conditional McNemar, Cohen's kappa for two raters, basic Bland–Altman agreement, Cronbach's alpha, the supported ICC forms, regression-based Bland–Altman, and repeated-measures Bland–Altman.
-- Next execution priority: integrate the newly routed binary diagnostic-accuracy method. After that, complete the continuous-marker ROC/AUC and two-ROC comparison routes, then proceed to regression/GLM/count, survival, meta-analysis, and planning methods.
+- Current catalog totals: 86 methods, 147 decision rules, 105 questions, and 203 scenarios. Of 86 methods, 48 are connected to candidate-producing rules (55.8%); 38 remain unroutable. Nineteen methods are currently marked `implemented-and-verified`; 29 routed methods remain recommendation-only, and 67 methods remain non-runnable.
+- The nineteen methods currently marked runnable are Pearson correlation, Spearman rank correlation, Kendall tau correlation, independent proportions (`propTest`), Stuart–Maxwell marginal homogeneity, Bowker symmetry, Fleiss kappa for multiple raters, Pearson chi-square independence, Fisher exact, Boschloo unconditional exact, asymptotic McNemar, exact conditional McNemar, Cohen's kappa for two raters, basic Bland–Altman agreement, Cronbach's alpha, the supported ICC forms, regression-based Bland–Altman, repeated-measures Bland–Altman, and binary diagnostic accuracy (`tests.diagnosticTests`).
+- Next routing priority: continuous-marker ROC/AUC hardening and comparison of two ROC curves. Then proceed to regression/GLM/count, survival, meta-analysis, and planning methods.
 
 
 ### Basic Bland–Altman execution — verified (2026-12-20)
@@ -270,13 +270,15 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Confirmed output includes sensitivity, specificity, PPV/NPV, LR+/LR−, accuracy, diagnostic OR, true/apparent prevalence, Youden, NND, and warnings. There is no p-value. LR intervals use Simel et al.'s log method; DOR uses Woolf; Youden/NND endpoint combinations have no stated coverage.
 - R 4.6.2 `epiTests` fixture contains 117 cases. The upstream tests include zero-cell behavior, invalid methods, and direct target-prevalence checks. Zero cells may produce infinite ratios and NaN interval endpoints without correction; zero row/column totals are rejected.
 - Implementation guards required before routing: independent subjects with one paired index/reference result per row; explicit positive category for both columns; consistent reference-standard verification; explicit handling/reporting of missing and indeterminate results; sampling framework and external target prevalence for case-control/enriched samples. Continuous markers without a prespecified threshold remain on the ROC path.
-- Detailed evidence and the first browser reference values are recorded in `diagnostic-accuracy-audit.md`. The method remains `needs-integration` / `not-integrated`; this step does not make it runnable.
+- Detailed evidence and R 4.6.2 reference values are recorded in `diagnostic-accuracy-audit.md`; the method is now `implemented` / `implemented-and-verified`.
 
 
-### Binary diagnostic accuracy — routed; execution pending (2026-12-20)
+### Binary diagnostic accuracy — integrated and verified (2026-12-20)
 
 - Added profile-driven candidate helpers for two-level binary columns, excluding identifier-like fields. The index-test and reference-standard roles are selected separately; their positive levels are explicitly selected from observed levels.
 - Added questions for the reference-standard definition, one independent subject per row, consistent reference-standard verification, sampling framework, optional target-population prevalence for case-control/enriched samples, prespecified complete-pair exclusion when missingness exists, interval method, and confidence level.
 - The generic primary-outcome question is skipped for this purpose so it cannot be confused with the reference-standard role.
 - Added one positive routing rule, six hard abstention rules, and one case-control prevalence warning rule. Nine scenarios now cover the eligible fixed-threshold route, target/no-target prevalence, zero cells, repeated/clustered subjects, partial verification, unknown sampling, unprespecified missingness, undefined reference standard, and unresolved positive levels.
-- GitHub Actions run [50592595321](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50592595321) passed all 136 Node.js tests and the full Chromium smoke suite. The method remains `needs-integration` / `not-integrated`; no execution button is exposed yet.
+- Added a row-level adapter that aggregates `[[TP, FP], [FN, TN]]` and delegates every diagnostic estimate and interval to `tests.diagnosticTests`. No sensitivity, specificity, predictive-value, likelihood-ratio, accuracy, or odds-ratio formula is implemented locally.
+- The result panel distinguishes sample-prevalence PPV/NPV from target-prevalence point estimates, suppresses sample PPV/NPV for case-control samples without external prevalence, reports missing-pair exclusions, and displays zero-cell infinities/undefined interval endpoints without continuity correction.
+- GitHub Actions run [50593729739](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50593729739) passed all 141 Node.js tests and the complete Chromium browser smoke suite, including all three prevalence-display cases against the R 4.6.2 reference fixture. The method is now `implemented` / `implemented-and-verified`.

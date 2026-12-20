@@ -1293,3 +1293,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Final GitHub Actions run [50592595321](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50592595321) passed all 136 Node.js tests and the complete Chromium browser smoke suite.
 - Current totals: 86 methods, 147 rules, 105 questions, and 203 scenarios; 48 routed (55.8%), 38 unrouted, 18 integrated, 30 routed-but-not-executable, and 68 non-runnable.
 - Commits: candidate/context `078dec6831020430fba2392c98b6498d7b2bbb86`; question flow `3a7d0a5584e3cde1dd7a61ea1f510975eea5f27b`; guarded rules/scenarios `2283b4582e12f1484172dc5221efcfd2f2eb7ef6`; final test correction `be41671ddaf17ec2aee3d5d6e02e3e4f741c4002`.
+
+
+### Step 128 — Integrate and verify binary diagnostic accuracy (2026-12-20)
+
+- Added a row-level adapter that validates two-level binary columns, positive categories, independent subjects, consistent reference-standard verification, sampling framework, missing-pair policy, interval method, and confidence level.
+- The adapter aggregates only the 2×2 counts in the documented orientation `[[TP, FP], [FN, TN]]`. All diagnostic measures and confidence intervals are delegated to the pinned `tests.diagnosticTests` API; Studio does not reimplement statistical formulas.
+- Added a result panel for sensitivity, specificity, LR+/LR−, accuracy, diagnostic odds ratio, prevalence, apparent prevalence, Youden, and NND. It handles non-finite results explicitly, reports excluded incomplete pairs, and never applies an automatic continuity correction.
+- Predictive-value display is sampling-aware: representative samples show sample PPV/NPV; case-control/enriched samples show prevalence-adjusted PPV/NPV only when an external target prevalence is supplied; otherwise sample PPV/NPV are suppressed.
+- GitHub Actions run [50593729739](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50593729739) passed all 141 Node.js tests and the full Chromium browser smoke suite. The three browser cases (representative sample, case-control with external prevalence, case-control without prevalence) matched the R 4.6.2 reference behavior.
+- Current totals: 86 methods, 147 rules, 105 questions, 203 scenarios; 48 routed (55.8%), 38 unrouted, 19 integrated, 29 routed-but-not-executable, and 67 non-runnable.
+- Commits: adapter `a58e519e8b9e84c1308669048be92d9df4cc8f15`; Studio integration `3b57d423368b217aa17a9771e66c4c84d2b512f8`; CSV fixture correction `3829039b583d5f8abdab875334177f8a3206aea3`; final validation correction `08d5e41f4177d8a9127169b6c4e5419631e675aa`.
