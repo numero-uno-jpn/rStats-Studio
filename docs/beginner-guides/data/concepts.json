@@ -2200,11 +2200,16 @@
       "dependence": "design_dependent",
       "design": "An umbrella framework for equivalence tests and, for selected procedures, minimal-effect tests against prespecified lower and upper bounds.",
       "requirements": [
-        "For the EQU hypothesis, equivalence is supported only when both one-sided tests reject their boundary nulls; the p-value is the larger one-sided p-value.",
-        "For the MET hypothesis, the alternatives are reversed and the p-value is the smaller one-sided p-value; this tests evidence of an effect beyond a boundary, not equivalence.",
-        "The hypothesis option is available in tTOST, tsumTOST, logTOST, bootTTOST and wilcoxTOST; tost and binomDiffEquivalenceTest are equivalence-only.",
-        "Specify the lower and upper bounds or margin before analysis and keep them on the scale of the method (raw difference, log ratio, or rank-based location shift).",
-        "A non-significant ordinary superiority test does not show equivalence; an equivalence test requires the two one-sided boundary tests."
+        "Choose the estimand and its scale first: raw mean difference, standardized mean difference, geometric-mean ratio, rank-based location shift/centre of symmetry, or absolute difference in independent proportions.",
+        "Prespecify the lower and upper bounds or symmetric margin from clinical, practical or scientific considerations before examining the data. Bounds must be expressed on the scale of the chosen estimand.",
+        "For EQU, the null is that the effect is at or beyond at least one boundary. Both one-sided tests must reject at alpha; the combined p-value is the larger one-sided p-value.",
+        "The confidence interval dual to two one-sided tests at alpha is a 1 − 2 alpha interval; at alpha = 0.05 it is 90%. It must lie wholly inside the equivalence bounds.",
+        "For MET, the alternatives are reversed and the smaller one-sided p-value is reported; MET tests for an effect outside the bounds and is not an equivalence conclusion.",
+        "MET is available in tTOST, tsumTOST, logTOST, bootTTOST and wilcoxTOST. tost and binomDiffEquivalenceTest are equivalence-only.",
+        "Choose the function to match the outcome and design: tost for two-sample mean equivalence; tTOST for one/two/paired means; tsumTOST for summary statistics; logTOST for positive two-sample or paired geometric-mean ratios; bootTTOST for bootstrap mean equivalence; wilcoxTOST for rank-based location/symmetry; binomDiffEquivalenceTest for two independent proportions.",
+        "Do not use an independent-group procedure for paired/repeated data or a paired procedure without correctly matched observations.",
+        "A non-significant superiority test does not demonstrate equivalence. Failure to reject the TOST null means equivalence has not been demonstrated, not that a meaningful difference has been proven.",
+        "Non-inferiority is a one-sided question with one unacceptable direction; it is not the same as two-sided equivalence or the MET hypothesis. The listed functions do not expose a dedicated non-inferiority procedure."
       ]
     },
     "sourceRefs": [
@@ -2225,9 +2230,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Distinguish EQU and MET hypotheses and identify which functions expose MET; verify margin scale and one-sided p-value combination by method.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the umbrella framework against all three specialized concept reviews and the seven function contracts. Verified estimand-scale matching, prespecified margins, EQU/MET nulls and p-value combination, 1−2alpha interval duality, function/design support matrix, and distinction between minimal-effect and non-inferiority hypotheses.",
+      "languageReview": "English overview reviewed to ensure non-inferiority is not implied to be implemented by MET and to guide beginners to the appropriate specialized method."
     },
     "schemaVersion": "0.1.0"
   },
