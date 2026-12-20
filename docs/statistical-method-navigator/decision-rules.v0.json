@@ -6477,6 +6477,16 @@
             "value": "correlation"
           },
           {
+            "path": "studyContext.correlation.measurementAConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.measurementBConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
             "path": "studyContext.correlation.variableAColumnId",
             "op": "exists",
             "value": true
@@ -6548,6 +6558,16 @@
             "path": "studyContext.analysisPurpose",
             "op": "eq",
             "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.measurementAConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.measurementBConfirmed",
+            "op": "eq",
+            "value": true
           },
           {
             "path": "studyContext.correlation.variableAColumnId",
@@ -6633,6 +6653,16 @@
             "path": "studyContext.analysisPurpose",
             "op": "eq",
             "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.measurementAConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.measurementBConfirmed",
+            "op": "eq",
+            "value": true
           },
           {
             "path": "studyContext.correlation.variableAColumnId",
