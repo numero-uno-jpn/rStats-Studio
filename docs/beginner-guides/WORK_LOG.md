@@ -1047,3 +1047,11 @@
 - Preserved the distinction between hierarchical/k-means/one-dimensional ckmeans; linkage and initialization limitations; classical/non-metric/Sammon stress criteria and arbitrary map orientation; factor-model versus PCA assumptions, degrees of freedom and rotation; LDA common-covariance/prior/CV behavior; and naive Bayes conditional independence, class-specific normal/categorical likelihoods, smoothing and missing-level behavior.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 115 of 168 entries; no structural errors were found.
 - Next: translate concepts 116–120, covering multivariate analysis of variance, multivariate control charts, Shewhart charts, CUSUM charts and process capability analysis.
+
+
+## 2026-12-20 — Step 134: Korean translation batch 25
+
+- Translated concepts 121–125 into Korean: Hotelling T-squared multivariate control charts, binomial/Poisson overdispersion testing, Pareto frequency charts, process capability indices and one-/two-sample z tests with known population standard deviations.
+- Preserved subgroup versus individual chart input structures, Phase I/II limit formulas and variable-dependent default confidence level; overdispersion test direction, runtime type selection and count-versus-proportion contract discrepancy; Pareto missing/zero/tie behavior; Cp/Cpk/Cpm distinctions and one-sided specification handling; and known-population-SD requirements, independent-sample assumptions and one-sided interval endpoints.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 125 of 168 entries; no structural errors were found.
+- Next: translate concepts 126–130, covering clinical-trial sample-size/power planning, classical power analysis, LOESS/kernel smoothing, smoothing splines and time-series forecasting.
