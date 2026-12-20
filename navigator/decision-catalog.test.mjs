@@ -5,6 +5,7 @@ import {
   applyQuestionAnswer,
   buildRecommendations,
   getNextQuestion,
+  evaluateRules,
   getAnalysisPurposeCandidates,
   getWelchOutcomeCandidates,
   getWelchGroupCandidates,
@@ -1208,6 +1209,16 @@ test("Friedman Nemenyi requires a fully prespecified many-to-one family",()=>{
  assert.equal(notPrespecified.recommendations.some(item=>item.methodId==="nemenyi-many-to-one-after-friedman"),false);
 });
 
+
+test("Dunnett adaptive intake asks for a family-level alternative only after control and variance confirmation",()=>{
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference"},
+  primaryOutcome:{roleConfirmed:true,measurementType:"continuous"},
+  design:{comparisonStructure:"multiple-independent-groups",dependence:"independent-units",numberOfGroups:3,controlGroupLevel:"A",commonVarianceAssumed:true},
+  multiplicityContext:{requestedComparisonScope:"many-to-one",primaryComparisonFamilySpecified:"yes"}};
+ const asks=evaluateRules(rules,context);
+ assert.equal(asks.some(rule=>rule.id==="dunnett-many-to-one-alternative-needs-confirmation"),true);
+ assert.equal(asks.some(rule=>rule.id==="dunnett-many-to-one-common-variance-means"),false);
+});
 
 test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
  const positive=recommend("dunnett-many-to-one-common-variance-control");
