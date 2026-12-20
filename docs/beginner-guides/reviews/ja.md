@@ -236,3 +236,9 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Existing:** 「Pearsonの度数化カイ二乗検定はPを報告します。」
 - **Suggested replacement:** 「Pearsonの区間分割カイ二乗検定はPを報告します。」
 - **Rationale:** 「度数化」は一般的な統計用語として意味が取りにくく、何を区分する検定なのかが不明瞭です。連続量を区間に分けて度数を比較する検定であることが分かる「区間分割」の方が初学者に明確です。
+
+### `test.distribution-equality`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the one-/two-sample distinction, continuous fully specified null-CDF requirement, tie handling, D/D+/D− interpretation, and the implementation's exact-computation thresholds and work-limit caution. No correction proposed.
