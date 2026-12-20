@@ -3086,11 +3086,11 @@
         "entry": "root",
         "export": "blandAltman",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "blandAltman(x, y, { two: 1.96, mode: 1, ciMethod: 'exact' }); mode sets difference direction; exact CI method uses noncentral t.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/blandAltman.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
