@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 112 / 168 |
-| Reviewed — no issue | 106 |
+| Concepts fully reviewed | 126 / 168 |
+| Reviewed — no issue | 120 |
 | Reviewed — findings | 6 |
-| Blocked / not reviewed | 56 |
+| Blocked / not reviewed | 42 |
 | Critical | 0 |
 | Major | 12 |
 | Minor | 1 |
@@ -326,24 +326,29 @@ All eight fields and every array item were compared directly with English. No co
 - multivariate.cluster — reviewed, no issue
 - multivariate.mds — reviewed, no issue
 
+## Additional reviewed concepts (IDs 113–126)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- multivariate.factor-analysis — reviewed, no issue
+- multivariate.lda — reviewed, no issue
+- multivariate.bayes-classifier — reviewed, no issue
+- multivariate.canonical — reviewed, no issue
+- multivariate.correspondence — reviewed, no issue
+- multivariate.manova — reviewed, no issue
+- control.shewhart — reviewed, no issue
+- control.cusum-ewma — reviewed, no issue
+- control.multivariate — reviewed, no issue
+- control.count-overdispersion — reviewed, no issue
+- quality.pareto — reviewed, no issue
+- quality.process-capability — reviewed, no issue
+- test.z — reviewed, no issue
+- power.trial — reviewed, no issue
+
 ## Not reviewed
 
-The following 56 IDs remain unreviewed:
+The following 42 IDs remain unreviewed:
 
-- `multivariate.factor-analysis`
-- `multivariate.lda`
-- `multivariate.bayes-classifier`
-- `multivariate.canonical`
-- `multivariate.correspondence`
-- `multivariate.manova`
-- `control.shewhart`
-- `control.cusum-ewma`
-- `control.multivariate`
-- `control.count-overdispersion`
-- `quality.pareto`
-- `quality.process-capability`
-- `test.z`
-- `power.trial`
 - `power.classical`
 - `smoothing.loess-kernel`
 - `smoothing.spline-isotonic`
