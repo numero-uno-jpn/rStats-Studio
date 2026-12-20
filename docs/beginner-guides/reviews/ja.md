@@ -1051,3 +1051,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the zero-dose control and ordered-dose design, Williams' parametric isotonic-mean procedure, Shirley–Williams' rank-based step-down procedure, the 10-dose and sample-size constraints, and the runtime default-method discrepancy. No correction proposed.
+
+### `timeseries.stationarity`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the opposite null hypotheses of ADF/PP versus KPSS, OCSB's seasonal-root scope, the ADF lag default, the KPSS critical-table p-value bound, and the need to report deterministic terms and lag selection. No correction proposed.
