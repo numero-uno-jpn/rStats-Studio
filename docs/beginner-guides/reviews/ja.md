@@ -972,3 +972,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the need for prior process stability, the distinction between Cp/Cpk/Cpm, one-sided capability behavior, normal-model expected fractions versus observed fractions, and the implementation's Xbar/Xbar.one-only support. No correction proposed.
+
+### `test.z`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the genuinely known population-SD requirement, independent-sample design, difference direction, one-sided unbounded intervals, and the warning not to substitute an estimated sample SD for the known population SD. No correction proposed.
