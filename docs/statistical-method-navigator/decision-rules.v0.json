@@ -182,6 +182,11 @@
               "no-missing-values",
               "exclude-complete-pairs-prespecified"
             ]
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -11988,6 +11993,35 @@
       "reason": {
         "en": "The null mean difference, prespecified alternative, or confidence level is unresolved; do not execute the test.",
         "ja": "帰無平均差、事前規定した対立仮説、または信頼水準が未確定です。検定を実行しません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-incompatible-measurements",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "path": "studyContext.pairedMeanComparison.sameConstructConfirmed",
+        "op": "in",
+        "value": [
+          false,
+          "unsure"
+        ]
+      },
+      "reason": {
+        "en": "The selected columns are not confirmed to measure the same construct in compatible units; their difference is not interpretable.",
+        "ja": "選択した2列が互換性のある単位で同じ構成概念を測定していると確認できません。差を解釈できません。"
       },
       "severity": "warning",
       "hardConstraint": true,
