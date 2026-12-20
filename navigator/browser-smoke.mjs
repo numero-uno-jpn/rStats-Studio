@@ -22,13 +22,21 @@ const server = createServer(async (request, response) => {
 
 const browser = await chromium.launch({ headless: true });
 let pageErrors = [];
+let consoleErrors = [];
+let failedRequests = [];
 try {
   await new Promise(resolveListen => server.listen(4173, "127.0.0.1", resolveListen));
   const page = await browser.newPage();
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("requestfailed", request => failedRequests.push(request.url() + ": " + (request.failure()?.errorText || "failed")));
   const response = await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
   if (!response?.ok()) throw new Error("Application page did not load successfully");
+  await page.waitForTimeout(750);
   await page.locator('[data-sheet="navigator"]').click();
+  if (await page.locator("#profileShape").isHidden()) {
+    throw new Error("Navigator panel remained hidden after click. Page errors: " + pageErrors.join(" | ") + "; console errors: " + consoleErrors.join(" | ") + "; failed requests: " + failedRequests.join(" | "));
+  }
   await page.locator("#profileShape").waitFor({ state: "visible" });
   await page.waitForFunction(() => document.querySelector("#profileShape")?.textContent.includes("24"));
   await page.locator("#profileTable table tbody tr").first().waitFor();
