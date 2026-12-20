@@ -226,21 +226,23 @@ The next work is validation and safe execution, not adding more untested recomme
 
 At an earlier recommendation-coverage checkpoint, the engine routed to 32 of 86 method records; 54 were documented but not connected to prefer/include rules. The current coverage is recorded in the implementation snapshot below and in `ROUTING-COVERAGE.md`. Expansion remains measured by both method evidence coverage and rule linkage, not by method-record count alone. Keep unruled methods explicitly knowledge-only until their positive, negative, and boundary rules are verified.
 
-## Status reconciliation — 2026-12-20
+## Status reconciliation — 2026-12-20 (latest catalog audit)
 
-This checkpoint supersedes the older catalog counts in the initial implementation-status section above. The four versioned catalogs currently fetched from `feature/statistical-method-navigator` contain:
+This checkpoint supersedes the earlier catalog counts in this plan. The four versioned catalogs were re-fetched and parsed from `feature/statistical-method-navigator`:
 
 - 86 method records.
-- 170 decision rules.
-- 129 questions.
+- 178 decision rules (53 `prefer`, 5 `include`, 99 `abstain`, 18 `ask`, 2 `warn`, and 1 `label-exploratory`).
+- 141 question entries.
 - 203 prespecified scenarios.
-- 49 distinct methods referenced by `prefer` / `include` rules (57.0%); 37 remain knowledge-only with no direct method-selection rule.
-- 21 methods are currently marked `implemented-and-verified`; 28 routed methods remain recommendation-only, and 37 methods remain knowledge-only/non-runnable.
-- Integrity audit: zero duplicate IDs across all four catalogs; zero unresolved method/question references in rules; all `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
+- 58 candidate-producing rules connect 49 distinct methods (57.0%); 37 methods remain knowledge-only with no candidate-producing rule.
+- 22 methods are marked `implemented-and-verified`; 27 routed methods remain recommendation-only; 64 methods are not yet executable in total.
+- Integrity audit: zero duplicate method IDs, zero duplicate question IDs, zero unresolved rule-to-method references, and zero unresolved `ask` question references.
 
-The latest verified CI checkpoint is commit `6610b9483491489aa614ca78c81c217865e97a44` (workflow run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640)): all 171 Node.js tests passed with zero failures, and the complete Chromium smoke suite passed, including single-marker ROC, paired DeLong comparison, unpaired DeLong comparison, and explicit estimand gating.
+The latest full Chromium verification checkpoint remains workflow run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640), which passed 171 Node.js tests and the complete browser smoke suite for the paired/unpaired DeLong routes and explicit comparison-estimand gating. A later Node.js-only workflow run [50600521063](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50600521063) passed on commit `c151fbf26452ba657a1159a0aa4125093b5a2525`; it is not represented as a fresh Chromium run.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Twenty-one methods are currently marked runnable: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, ICC, regression-based Bland–Altman, repeated-measures Bland–Altman, binary diagnostic accuracy, continuous-marker ROC/AUC, and paired/unpaired DeLong ROC comparison. The ROC comparison route intentionally does not offer bootstrap/permutation or fixed-operating-point/partial-AUC alternatives until the pinned public API exposes reproducible RNG seeding. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+The 22 methods marked runnable are listed exactly in [ROUTING-COVERAGE.md](ROUTING-COVERAGE.md). They include Welch two-independent-means, correlation, categorical association and paired categorical methods, kappa/reliability/agreement methods, binary diagnostic accuracy, single-marker ROC/AUC, and paired/unpaired DeLong ROC comparison. The ROC comparison route intentionally does not offer bootstrap/permutation or fixed-operating-point/partial-AUC alternatives until the pinned public API exposes reproducible RNG seeding. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+
+The complete reconciled inventory, including the 27 recommendation-only methods and 37 unrouted method IDs, is maintained in [ROUTING-COVERAGE.md](ROUTING-COVERAGE.md).
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -330,11 +332,10 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Chromium reference checks: Pearson r = 0.90146, p = 0.0140868; Spearman ρ = 0.885714, p = 0.0333333; Kendall τ = 0.733333, p = 0.0555556; each with six complete pairs. A separate ordinal Spearman browser check confirms category order before rank coding.
 - GitHub Actions run [50578333084](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50578333084) passed all 66 Node.js tests and the complete Chromium browser smoke suite.
 
-### Current implementation snapshot (2026-12-20)
+### Current implementation snapshot (2026-12-20; superseded by the latest reconciliation below)
 
-- Catalog totals: 86 methods, 147 decision rules, 105 questions, and 203 scenarios.
-- 48 methods are connected to at least one candidate-producing rule (55.8%); 38 methods remain documented but unroutable.
-- Nineteen methods are currently marked `implemented-and-verified`; 29 routed methods remain recommendation-only; 67 methods remain non-runnable.
+- Historical checkpoint at this point in the work log: 86 methods, 147 decision rules, 105 questions, and 203 scenarios.
+- The later audited snapshot is 86 methods, 178 rules, 141 questions, and 203 scenarios; 49 methods are candidate-routed, 22 are implemented-and-verified, 27 are routed but recommendation-only, and 37 remain knowledge-only.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
 
 
