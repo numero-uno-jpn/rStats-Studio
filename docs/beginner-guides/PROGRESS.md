@@ -1542,3 +1542,10 @@
 - Preserved the tested contrast-space/API-default distinction in Mauchly's test; the one-term ANOVA non-partial column convention; denominator and design differences for d/g; and the probability-normalization requirements for categorical w measures.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Refined the German terminology for treatment-versus-control post-hoc comparisons during the wording pass.
 - Next batch: concepts 46–50.
+
+## 2026-12-20 — German localization batch 10
+
+- German locale now contains **50/168** concepts. Concepts 46–50 cover risk differences/ratios/odds ratios, diagnostic test accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
+- Preserved the distinction between risks and odds (including case-control limitations), sensitivity/specificity versus prevalence-dependent predictive values, time-dependent control definitions under competing risks, and ANOVA sums-of-squares/error-stratum conventions.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 51–55.
