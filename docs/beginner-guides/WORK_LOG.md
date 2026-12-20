@@ -1423,3 +1423,10 @@
 - Preserved risk-versus-odds interpretation and case-control sampling limits; sensitivity/specificity versus prevalence-dependent PPV/NPV; AUC1/AUC2 control definitions with competing risks; and linear-model/ANOVA assumptions, contrast coding, sums-of-squares types and error strata.
 - Validated all 50 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 51–55.
+
+## 2026-12-20 — Step 189: German translation batch 11
+
+- Translated concepts 51–55: repeated-measures and mixed-design ANOVA, estimated marginal means/model contrasts, generalized linear models, logistic regression and Poisson regression.
+- Preserved within-subject dependence, sphericity and incomplete-cell behavior; reference-grid and averaging-weight estimands; family/link support and Gaussian default; logistic event/reference coding; and Poisson mean-variance, exposure-offset and overdispersion distinctions.
+- Validated all 55 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 56–60.
