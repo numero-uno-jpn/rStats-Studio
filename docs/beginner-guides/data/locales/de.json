@@ -5405,6 +5405,250 @@
         "Verwenden Sie eine Meta-Analyse vergleichender Inzidenzraten, wenn jede Studie zwei Arme hat.",
         "Verwenden Sie eine Meta-Analyse binärer Ergebnisse, wenn das Ergebnis ein Ereignisanteil über einen festen Zeitraum ist."
       ]
+    },
+    {
+      "id": "meta.sparse.single-proportion",
+      "title": "Meta-Analyse einzelner Anteile mit einem logistischen gemischten Modell",
+      "summary": "Kombiniert Anteile einzelner Studien mithilfe eines logistischen generalisierten linearen Mischmodells mit zufälligem Interzept.",
+      "question": "Wie hoch ist der durchschnittliche Ereignisanteil einer einzelnen Gruppe, wenn die Variation zwischen Studien auf der Logit-Skala modelliert wird?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede Studie eine einzelne Ereigniszahl und einen Nenner berichtet und ein logistisches Modell mit zufälligem Interzept gewünscht ist.",
+        "Verwenden Sie Anteilsverfahren mit inverser Varianz für einen anderen transformationsbasierten Ansatz.",
+        "Verwenden Sie die GLMM-Methode, wenn eine Synthese einzelner Anteile mit zufälligem Interzept auf Studienebene gewünscht ist; mindestens zwei Studien sind erforderlich."
+      ],
+      "assumptions": [
+        "Jede Studie trägt eine Ereigniszahl und einen Nenner für eine Population bei.",
+        "Das Random-Effects-Modell enthält ein zufälliges Interzept auf Studienebene auf der Logit-Skala.",
+        "Die Studien sind unabhängig und schätzen vergleichbare Anteile.",
+        "Die Random-Effects-Anpassung ist ein logistisches GLMM mit zufälligem Studieninterzept und standardmäßig siebenpunktiger adaptiver Gauss-Hermite-Quadratur; der Vergleich mit gemeinsamem Effekt ist ein logistisches Modell ohne Studienterm."
+      ],
+      "interpretation": [
+        "Der gepoolte Anteil wird durch Rücktransformation des geschätzten Interzepts auf der Logit-Skala erhalten.",
+        "Die Varianz der Zufallseffekte beschreibt die Variation zwischen Studien auf der Logit-Skala.",
+        "Das Modell mit gemeinsamem Effekt und die Heterogenitätstests werden durch die GLMM-Implementierung definiert.",
+        "Die Heterogenitätsausgabe enthält einen Wald-Test gleicher Studieneffekte und eine Likelihood-Ratio-/Deviance-Statistik; H und I-Quadrat werden aus dem Wald-Q abgeleitet."
+      ],
+      "cautions": [
+        "Dies ist eine Synthese einzelner Gruppenanteile und kein Behandlungs-Kontroll-Vergleich.",
+        "Interpretieren Sie die Varianz auf der Logit-Skala nicht als Varianz auf der Anteilsskala.",
+        "Das Modell und sein Vorhersageintervall unterscheiden sich von Verfahren mit inverser Varianz für Anteile.",
+        "Diese Funktion legt die GLMM-Methode fest und stellt die Schätzeroptionen für tau-Quadrat aus der Meta-Analyse mit inverser Varianz nicht bereit."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Analyse einzelner Anteile mit inverser Varianz für Logit-, Freeman-Tukey- oder andere unterstützte Transformationen.",
+        "Verwenden Sie eine Meta-Analyse vergleichender binärer Ergebnisse, wenn jede Studie zwei Arme umfasst."
+      ]
+    },
+    {
+      "id": "causal.mediation.product",
+      "title": "Mediation über das Produkt der Koeffizienten",
+      "summary": "Schätzt einen indirekten Effekt als Produkt der Pfade von Behandlung zu Mediator und von Mediator zu Ergebnis mithilfe von Sobel- oder Monte-Carlo-Unsicherheit.",
+      "question": "Wie groß ist der geschätzte indirekte Pfadeffekt a × b unter den angegebenen linearen Mediator- und Ergebnismodellen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren zur Berechnung eines indirekten Effekts über das Produkt der Koeffizienten, wenn Mediator- und Ergebnispfad durch die unterstützten Modelle dargestellt werden.",
+        "Wählen Sie die Sobel-Normalapproximation oder die Monte-Carlo-Fortpflanzung der Unsicherheit."
+      ],
+      "assumptions": [
+        "Das Mediator-Modell schätzt den Pfad a von der Behandlung zum Mediator.",
+        "Das Ergebnismodell schätzt den Pfad b vom Mediator zum Ergebnis unter Adjustierung für die Behandlung.",
+        "Das Produkt a × b ist die Schätzung des indirekten Effekts; eine kausale Interpretation erfordert starke Annahmen zum Ausschluss unbeobachteter Confounder.",
+        "Die Monte-Carlo- und Sobel-Methoden verwenden unterschiedliche Approximationen der Unsicherheit.",
+        "Für die Sobel-Berechnung müssen beide Modelle die erforderlichen Koeffizienten für Behandlung und Mediator enthalten; der Standardfehler ist sqrt(b² sa² + a² sb²), und die z-Statistik ist ab geteilt durch diesen Standardfehler.",
+        "Der Monte-Carlo-Helfer verwendet standardmäßig 20.000 Ziehungen und 95%-Konfidenzintervalle; beide Koeffizientennamen (Behandlung und Mediator) sind erforderlich."
+      ],
+      "interpretation": [
+        "Das Produkt a × b fasst den indirekten Pfad über den Mediator unter den angepassten Modellen zusammen.",
+        "Der Sobel-Test verwendet eine Normalapproximation; der Monte-Carlo-Helfer propagiert die Unsicherheit der Pfadkoeffizienten durch Simulation."
+      ],
+      "cautions": [
+        "Dies ist nicht dasselbe Verfahren und nicht derselbe Estimand wie die vollständige mediate-Analyse von ACME/ADE.",
+        "Die Berechnung berücksichtigt weder unbeobachtetes Confounding noch Fehlspezifikation des Modells oder durch die Behandlung verursachtes Confounding zwischen Mediator und Ergebnis.",
+        "Ein signifikantes Produkt belegt für sich genommen keinen kausalen Mechanismus."
+      ],
+      "alternatives": [
+        "Verwenden Sie mediate für unterstützte Schätzungen von ACME/ADE auf Grundlage potenzieller Ergebnisse.",
+        "Verwenden Sie moderierte Mediation, wenn angenommen wird, dass der indirekte Effekt von einem numerischen Moderator abhängt."
+      ]
+    },
+    {
+      "id": "causal.moderated-mediation",
+      "title": "Moderierte Mediation",
+      "summary": "Schätzt Mediationseffekte bei ausgewählten Moderatorwerten und einen Index, der beschreibt, wie sich der indirekte Effekt mit einem numerischen Moderator verändert.",
+      "question": "Verändert sich der indirekte Effekt über den Mediator in Abhängigkeit von den Werten eines Moderators?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine vorab festgelegte Theorie vorhersagt, dass sich der Mediationspfad mit einem numerischen Moderator verändert.",
+        "Verwenden Sie die niedrigen/hohen Moderatorwerte des Helfers und den Index der moderierten Mediation, um die bedingten Effekte zu beschreiben."
+      ],
+      "assumptions": [
+        "Der Moderator ist numerisch, und Mediator-/Ergebnismodelle entsprechen den vom Helfer unterstützten Modellkombinationen.",
+        "Die kausalen Identifikationsannahmen für Mediation gelten weiterhin bei den Moderatorwerten.",
+        "Moderatorwerte und Richtung des Index müssen auf der vom Helfer verwendeten Skala interpretiert werden.",
+        "Standardmäßig wird der Moderator beim Mittelwert minus und plus einer Standardabweichung ausgewertet. Bei binärer Behandlung sind Kontrolle und Behandlung standardmäßig der kleinere und größere Wert; bei numerischer Behandlung sind es standardmäßig Mittelwert minus und plus einer Standardabweichung."
+      ],
+      "interpretation": [
+        "Der Helfer berichtet ACME-, ADE- und Gesamteffekte bei niedrigen und hohen Moderatorwerten.",
+        "Der Index der moderierten Mediation ist gemäß der Konvention des Helfers die Differenz des ACME zwischen hohem und niedrigem Moderatorwert.",
+        "Die Standardmethode ist Monte Carlo für zwei lineare Modelle; andernfalls wird an mediate delegiert."
+      ],
+      "cautions": [
+        "Moderierte Mediation ist nicht dasselbe wie eine Analyse einfacher Steigungen oder Johnson-Neyman-Analyse einer Ergebnisinteraktion.",
+        "Die kausalen Annahmen sind stark und lassen sich allein anhand der angepassten Modelle nicht überprüfen.",
+        "Die niedrigen/hohen Werte und die Vorzeichenkonvention des Index sollten berichtet werden."
+      ],
+      "alternatives": [
+        "Verwenden Sie gewöhnliche Mediation, wenn nicht angenommen wird, dass der indirekte Effekt von einem Moderator abhängt.",
+        "Verwenden Sie einfache Steigungen und Johnson-Neyman-Analyse für eine Interaktion zwischen Prädiktor und Moderator ohne Mediator."
+      ]
+    },
+    {
+      "id": "smoothing.isotonic",
+      "title": "Isotone Regression",
+      "summary": "Passt eine nicht abnehmende Folge an, die unter einer Ordnungsbeschränkung die Summe der quadrierten Abweichungen minimiert.",
+      "question": "Welche nicht abnehmende angepasste Folge liegt den beobachteten Antwortwerten am nächsten?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine nicht abnehmende Beziehung durch Theorie, Design oder eine vorab festgelegte wissenschaftliche Einschränkung begründet ist.",
+        "Verwenden Sie einen Antwortvektor, wenn die Beobachtungsreihenfolge der Prädiktor ist, oder geben Sie einen geordneten x-Vektor an."
+      ],
+      "assumptions": [
+        "Die monotone Richtung wird durch das Verfahren festgelegt; die Standardanpassung ist nicht abnehmend.",
+        "Die Beobachtungen sind sinnvoll geordnet und die Längen von x und y stimmen überein.",
+        "Gleiche x-Werte erhalten denselben angepassten Wert; fehlende Werte sind nicht zulässig."
+      ],
+      "interpretation": [
+        "Der Pool-Adjacent-Violators-Algorithmus fasst benachbarte Werte bei Bedarf zusammen, um Monotonie zu erzwingen.",
+        "Flache Abschnitte der Anpassung zeigen benachbarte Beobachtungen an, die durch die Kleinste-Quadrate-Bedingung zusammengefasst wurden."
+      ],
+      "cautions": [
+        "Isotone Regression erzwingt Monotonie; sie prüft nicht, ob die zugrunde liegende Beziehung monoton ist.",
+        "Eine Einschränkung kann echte Richtungswechsel verbergen, wenn sie wissenschaftlich nicht gerechtfertigt ist.",
+        "Das Verfahren liefert nicht automatisch inferenzielle Unsicherheit."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen Glättungsspline, wenn eine glatte, aber nicht beschränkte Kurve bevorzugt wird.",
+        "Verwenden Sie lokale Regression, wenn die Beziehung steigen und fallen kann."
+      ]
+    },
+    {
+      "id": "smoothing.running-median",
+      "title": "Laufmedian-Glätter",
+      "summary": "Verwendet gleitende Mediane oder Tukeys wiederholte Laufmedian-Verfahren, um lokale Niveaus in einer geordneten Sequenz zusammenzufassen.",
+      "question": "Welcher lokale Trend bleibt bestehen, nachdem der Einfluss einzelner Extremwerte reduziert wurde?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren zur robusten deskriptiven Glättung einer geordneten quantitativen Sequenz.",
+        "Wählen Sie runmed für einen gleitenden Median oder Tukey-Glättung für wiederholte Laufmedian-Stufen und twicing."
+      ],
+      "assumptions": [
+        "Die Reihenfolge der Beobachtungen ist sinnvoll; die Verfahren glätten benachbarte Werte, statt eine Regression auf einen numerischen Prädiktor anzupassen.",
+        "Spannweite, Glättungstyp und Endregel bestimmen den Glättungsgrad und das Verhalten an den Rändern.",
+        "Fehlende Werte werden entsprechend der Aktion für fehlende Werte der ausgewählten Funktion behandelt.",
+        "runmed verwendet standardmäßig die Aktion +Big_alternate für fehlende Werte, bei der fehlende Werte durch abwechselnd große positive und negative Werte ersetzt werden; na.omit glättet nur vorhandene Werte und lässt fehlende Positionen unausgefüllt."
+      ],
+      "interpretation": [
+        "Die geglättete Sequenz schätzt lokale Niveaus und reduziert dabei die Empfindlichkeit gegenüber einzelnen Extremwerten.",
+        "Tukey-Glättung kombiniert Laufmedian-Stufen und kann optional geglättete Residuen über twicing hinzufügen."
+      ],
+      "cautions": [
+        "Dies sind deskriptive Glätter und modellieren für sich genommen weder serielle Abhängigkeit noch liefern sie inferenzielle Unsicherheit.",
+        "Eine zu kleine Spannweite erhält Rauschen; eine zu große kann sinnvolle lokale Strukturen entfernen.",
+        "Schätzungen an den Rändern hängen stark von der Endregel ab.",
+        "Die standardmäßige Aktion für fehlende Werte von runmed ist keine gewöhnliche Interpolation; wählen Sie na.omit oder fail ausdrücklich, wenn abwechselnd große Werte ungeeignet sind."
+      ],
+      "alternatives": [
+        "Verwenden Sie lokale Regression oder Kernel-Glättung, wenn der Zusammenhang zwischen Prädiktor und Antwort das Ziel ist.",
+        "Verwenden Sie ein Zeitreihenmodell, wenn serielle Abhängigkeit und Prognoseunsicherheit explizit modelliert werden müssen."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-many-to-one",
+      "title": "Rangbasierte Vergleiche mehrerer Behandlungen mit einer Kontrolle",
+      "summary": "Vergleicht jede unabhängige Behandlungsgruppe mit einer gemeinsamen Kontrolle mithilfe der Rangverfahren von Steel, Conover oder Dunn.",
+      "question": "Welche Behandlungsgruppen unterscheiden sich bei rangbasierten Vergleichen von der Kontrolle?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für unabhängige Gruppen, wenn jede Behandlung mit einer gemeinsamen Kontrolle verglichen wird und ein rangbasiertes Verfahren angemessen ist.",
+        "Wählen Sie Steel, Conover oder Dunn passend zur Rangstatistik und zur erforderlichen Anpassung."
+      ],
+      "assumptions": [
+        "Die Gruppen sind unabhängig, und das Ergebnis ist, soweit unterstützt, quantitativ oder ordinal.",
+        "Die Kontrolle wird anhand der Gruppenreihenfolge-Konvention der Funktion ausgewählt; prüfen Sie die Sortierung der Labels gegenüber der Reihenfolge des ersten Auftretens.",
+        "Steel, Conover und Dunn verwenden unterschiedliche Rangstatistiken und standardmäßige einstufige Anpassungen.",
+        "Steel und Conover sortieren Gruppenlabels und verwenden die erste Gruppe als Kontrolle; Dunn verwendet das erste Auftreten in g. Steel ordnet jedes Behandlung-Kontroll-Paar separat mit mittleren Rängen und varianzbereinigter Bindungskorrektur."
+      ],
+      "interpretation": [
+        "Jeder Vergleich betrifft Behandlung gegenüber Kontrolle; Vorzeichen oder Richtung der Statistik hängen von der Reihenfolgekonvention des Verfahrens ab.",
+        "Einstufige p-Werte berücksichtigen die Abhängigkeit zwischen Vergleichen, die dieselbe Kontrolle verwenden.",
+        "Steel und Dunn verwenden standardmäßig simultane Normalwahrscheinlichkeiten; Conover verwendet standardmäßig simultane multivariate-t-Wahrscheinlichkeiten mit N−k Freiheitsgraden und Dunnett-Korrelationen."
+      ],
+      "cautions": [
+        "Die standardmäßige einstufige Methode für manyOneU erfordert mindestens drei Gruppen.",
+        "Verwenden Sie diese Verfahren für unabhängige Gruppen nicht bei wiederholten oder blockierten Beobachtungen.",
+        "Die erste Gruppe ist die Kontrolle; ordnen oder benennen Sie Gruppen vor der Analyse bewusst um.",
+        "Die standardmäßige einstufige Anpassung von Steel erfordert mindestens drei Gruppen einschließlich der Kontrolle; geben Sie bei nur zwei Gruppen eine andere Anpassung an."
+      ],
+      "alternatives": [
+        "Verwenden Sie Dunnetts Test für parametrische Mittelwertvergleiche.",
+        "Verwenden Sie Friedman-Many-to-one-Nemenyi für vollständige Blockdesigns."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-many-to-one",
+      "title": "Friedman-Many-to-one-Nemenyi-Vergleiche",
+      "summary": "Vergleicht die mittleren Behandlungsränge mit einer Kontrolle nach einem Friedman-Design mit vollständigen Blöcken.",
+      "question": "Welche Behandlungen unterscheiden sich von der Kontrolle, wenn jeder Block jede Behandlung erhält?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren nach einer Friedman-Analyse, wenn die wissenschaftliche Frage den Vergleich jeder Behandlung mit einer Kontrolle und nicht alle paarweisen Vergleiche betrifft.",
+        "Verwenden Sie es, wenn jeder Block genau eine Beobachtung für jede Behandlung enthält."
+      ],
+      "assumptions": [
+        "Die Blöcke sind unabhängig; Beobachtungen innerhalb jedes Blocks werden gemeinsam gerankt.",
+        "Die erste Behandlung oder die erste Matrixspalte ist die Kontrolle.",
+        "Das Verfahren verwendet simultane Normalwahrscheinlichkeiten mit Korrelation eins halb.",
+        "Die erste Behandlungsstufe oder die erste Matrixspalte ist die Kontrolle, und jeder Block muss genau eine Beobachtung für jede Behandlung enthalten."
+      ],
+      "interpretation": [
+        "Die Statistik vergleicht den mittleren Rang jeder Behandlung mit dem mittleren Rang der Kontrolle.",
+        "Die p-Werte berücksichtigen die Familie der Vergleiche Behandlung gegen Kontrolle.",
+        "Die Statistik ist z = (R̄i−R̄0)/sqrt(k(k+1)/(6b)); simultane Normalwahrscheinlichkeiten verwenden Korrelation 1/2. Bei zwei Gruppen ist der einzelne Vergleich ein gewöhnlicher Normaltest."
+      ],
+      "cautions": [
+        "Verwenden Sie Verfahren für unabhängige Gruppen mit mehreren Behandlungen gegen eine Kontrolle nicht für wiederholte oder blockierte Daten.",
+        "Die Long-Data-Überladung erfordert genau eine Beobachtung für jede Behandlung/Block-Kombination.",
+        "Eine Änderung der Kontrolle verändert die Kontraste."
+      ],
+      "alternatives": [
+        "Verwenden Sie Friedman-Nemenyi oder Conover für alle Paare, wenn sämtliche Behandlungspaare relevant sind.",
+        "Verwenden Sie parametrische Dunnett-Vergleiche für unabhängige Gruppen unter einem geeigneten einfaktoriellen Modell."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-t",
+      "title": "Paarweise t-Tests für unabhängige oder gepaarte Gruppen",
+      "summary": "Führt alle paarweisen t-Tests mit Holm- oder einer anderen p-Wert-Anpassung durch und verwendet dabei gepoolte Varianz für unabhängige Gruppen oder gematchte Paare.",
+      "question": "Welche Gruppenpaare unterscheiden sich unter dem t-Test für unabhängige oder gepaarte Stichproben?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn alle paarweisen Vergleiche benötigt werden und der Estimand des t-Tests zum Design passt.",
+        "Setzen Sie paired=true nur, wenn Beobachtungen in jedem Gruppenpaar nach Position oder Person ausgerichtet sind."
+      ],
+      "assumptions": [
+        "Der unabhängige Modus verwendet standardmäßig eine gepoolte Standardabweichung über alle Gruppen.",
+        "Der gepaarte Modus vergleicht gematchte Beobachtungen innerhalb jedes Paars und poolt die Standardabweichung nicht.",
+        "Die standardmäßige p-Wert-Anpassung ist Holm und die Standardalternative ist zweiseitig.",
+        "Die Standardeinstellungen sind unabhängige Gruppen, gepoolte Standardabweichung über alle Gruppen, Holm-Anpassung und zweiseitige Alternativen. Bei paired = true werden Gruppen nach Position gematcht und das Pooling von SDs ist nicht zulässig."
+      ],
+      "interpretation": [
+        "Jede Matrixzelle enthält den adjustierten p-Wert für das entsprechende Gruppenpaar.",
+        "Die Richtung von Zeile/Spalte bestimmt das Vorzeichen einer einseitigen Alternative; das obere Dreieck und die Diagonale sind NaN.",
+        "Das Ergebnis ist eine quadratische p-Wert-Matrix mit fehlenden Einträgen auf und oberhalb der Diagonalen."
+      ],
+      "cautions": [
+        "Eine falsche Zeilenreihenfolge im gepaarten Modus erzeugt ungültige Zuordnungen.",
+        "Verwenden Sie den gepaarten Modus nicht für unabhängige Gruppen und keine gepoolte SD für gepaarte Vergleiche.",
+        "Ein nicht signifikanter paarweiser Vergleich belegt keine Äquivalenz.",
+        "Bei gepaarten Vergleichen müssen die Daten nach Position ausgerichtet sein. Eine Beobachtung pro Gruppe lässt keine Residualfreiheitsgrade übrig; eine gepoolte Varianz innerhalb der Gruppen von null führt zu einem Fehler."
+      ],
+      "alternatives": [
+        "Verwenden Sie Tukey oder Games–Howell für paarweise Mittelwertvergleiche unabhängiger Gruppen unter den jeweiligen Varianzannahmen.",
+        "Verwenden Sie paarweise Wilcoxon-Tests für rangbasierte unabhängige oder gepaarte Vergleiche."
+      ]
     }
   ]
 }
