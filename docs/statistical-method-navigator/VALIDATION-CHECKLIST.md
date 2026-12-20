@@ -23,7 +23,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
 - [x] Language-only switching preserves answers and the current question.
 - [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
-- [ ] Ambiguous numeric-code measurement type is explicitly distinguished from storage type and confirmed before analysis.
+- [x] Small-integer numeric codes remain provisionally unclassified; the UI offers unknown/continuous/nominal/ordinal interpretations and requires explicit scale confirmation.
 - [x] Ordinal category order is entered by the user, checked against every observed level, and globally abstains when invalid, negative, or unsure.
 - [ ] Binary event/success level is explicitly chosen and validated against observed values.
 - [x] Pairing and repeated-unit identity are explicitly confirmed in the complete-block browser flow.
@@ -212,4 +212,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Chromium completed a valid ordinal category-order entry before the Quade plan-revision flow. A separate run chose Not sure for category order, completed the remaining design questions, and verified the final state globally abstained without ordinal method cards.
 - Unit tests verify exact matching of every observed level, preserve the user-entered order rather than first-seen order, reject incomplete lists, and globally abstain for invalid or unsure answers.
 - The Quade ordinal and non-additive hard-stop rules now suppress all recommendations until an explicit plan amendment.
+
+### Profile-driven question option filtering — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `477e1f3cbc35f08b1f19b60d704875bf6253be0e`
+- Workflow run: [50562839161](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50562839161) — success.
+- Node suite: 34 passed, 0 failed, 0 skipped.
+- Chromium verified the ambiguous small-integer score column is shown as unknown with n/level counts, measurement-scale choices include unknown/continuous/nominal/ordinal, group options exclude the selected outcome and unit ID, and paired-unit options include the observed repeated subject identifier with a verification cue.
+- Remaining gap in this area: the binary event/success level question has not yet been exercised end-to-end.
 
