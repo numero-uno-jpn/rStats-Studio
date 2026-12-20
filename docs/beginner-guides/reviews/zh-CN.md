@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 70 / 168 |
-| Reviewed — no issue | 57 |
-| Reviewed — findings | 13 |
-| Blocked / not reviewed | 98 |
+| Concepts fully reviewed | 84 / 168 |
+| Reviewed — no issue | 66 |
+| Reviewed — findings | 18 |
+| Blocked / not reviewed | 84 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -333,10 +333,11 @@ All eight fields and every array item were compared directly with English.
 - **Reason:** The source refers to observed clipped/censored values. The current 「截断值」 can be read as truncation, which is statistically distinct from censoring and is explicitly distinguished in the assumptions. Use 「删失值」 consistently.
 - **Issue type:** Terminology / statistical meaning.
 
-## Not reviewed
+## Additional reviewed concepts (IDs 71–84)
 
-The following 98 IDs remain unreviewed. No conclusion is made about them:
+All eight fields and every array item were compared directly with English.
 
+### Reviewed — no issue
 - `model.penalized`
 - `model.loglinear`
 - `model.paired-comparison`
@@ -346,11 +347,89 @@ The following 98 IDs remain unreviewed. No conclusion is made about them:
 - `model.resistant-line`
 - `model.medpolish`
 - `test.survival.log_rank`
-- `model.survival.cox`
-- `model.survival.time-dependent`
-- `model.survival.frailty`
-- `model.survival.competing`
-- `test.survival.gray`
+
+### Findings
+
+#### `model.survival.cox`
+
+- **Field:** `interpretation[1]`
+- **Severity:** Minor (terminology)
+- **Existing:** 「风险比比较仍处于风险集者之间的瞬时风险，不是风险比或生存概率比。」
+- **Recommended replacement:** 「风险率比（hazard ratio）比较仍处于风险集者之间的瞬时风险率；它不是累积风险比，也不是生存概率之比。」
+- **Reason:** The current sentence uses 「风险比」 both for hazard ratio and risk ratio, making the distinction in the English source impossible to understand.
+
+#### `model.survival.time-dependent`
+
+- **Field:** `whenToUse`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「当受试者的协变量随时间变化，或需要表示延迟入组／多个时间区间时，使用计数过程数据。当预测变量本身的效应随时间变化时，使用时间变化系数。使用 tmerge 构建受试者特异的 (tstart,tstop] 区间并添加时间依赖协变量／事件；使用 survSplit 在指定时间点切分现有生存区间。」
+- **Reason:** The current translation omits the distinct tmerge and survSplit workflows and does not distinguish delayed entry/multiple intervals from changing coefficients.
+
+- **Field:** `interpretation` (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「时间依赖协变量的更新值从其更新时间开始生效；默认会删除缺失更新，并将最后一次观测值向前延续。delay 的默认值为 0。」
+- **Reason:** The source specifies update timing, missing-update behavior and the delay default, which are not present.
+
+- **Field:** `cautions` (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「survSplit 只在严格位于区间内部的切点处分割，并将事件保留在最后一个区间；应检查状态编码和生成的 episode 边界。」
+- **Reason:** This is an important implementation-specific boundary rule absent from the translation.
+
+#### `model.survival.frailty`
+
+- **Field:** `summary`
+- **Severity:** Major (semantic / omission)
+- **Recommended replacement:** 「在 Cox 模型中加入 Gaussian 随机效应，以表示群组或受试者之间潜在风险差异。」
+- **Reason:** The current wording says the model represents correlated event times and group heterogeneity, but does not preserve the source's Gaussian random-effects formulation.
+
+- **Field:** `assumptions` (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「coxme 要求指定随机效应项，并使用 Gaussian 随机效应。默认稀疏近似参数为 [50,0.02]；设置 sparse=false 可请求精确 Laplace 近似。」
+- **Reason:** The current translation omits the actual exported function and its approximation/default behavior.
+
+- **Field:** `cautions` (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「coxme 对事件时间进行精确比较，与 coxph 的时间修正行为不同。权重必须为正且有限；单调部分似然可能在警告下返回尚未收敛的系数。」
+- **Reason:** These numerical and input limitations are not represented.
+
+#### `model.survival.competing`
+
+- **Field:** `assumptions`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「Aalen–Johansen 估计量用于估计累积发生率。Fine–Gray 回归使用删失权重并建模亚分布风险；其风险率比不同于原因别 Cox 风险率比。删失分布和原因编码必须正确指定。Fine–Gray 的删失权重由删失分布估计；可用 cengroup 分别估计删失曲线。cuminc 中 strata 影响 Gray 检验，但不影响累积发生率曲线。」
+- **Reason:** The current translation does not identify the estimator, distinguish the Fine–Gray estimand or preserve cengroup/strata behavior.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「所有原因的累积发生率受限于每位受试者只能发生一个首次事件。crr 默认 failcode=1、cencode=0；它使用 survfit 估计删失权重，可按 cengroup 估计独立删失曲线，且默认启用受试者层级三明治方差。」
+- **Reason:** The current text omits the implementation defaults and variance behavior.
+
+- **Field:** `cautions` (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「crr 默认最多进行 10 次 Newton 迭代；即使未收敛也可能返回系数，解释拟合结果前必须检查收敛状态。」
+- **Reason:** The current cautions omit a consequential convergence limitation.
+
+#### `test.survival.gray`
+
+- **Field:** `assumptions`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「检验使用 Aalen–Johansen 累积发生率估计和加权统计量。默认权重参数 rho=0（G(t−)^0）；至少需要两个组，cencode 默认 0。」
+- **Reason:** The current assumptions omit the estimator, weighting parameter and defaults.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「rho 控制检验中 G(t−)^rho 的权重，但不会改变估计的累积发生率曲线。检验使用 Aalen–Johansen 估计，并对目标事件和竞争事件的并列时间应用有限样本方差校正。」
+- **Reason:** The current interpretation does not explain the weighting parameter or tie correction.
+
+- **Field:** `cautions` (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「strata 选项会改变 Gray 检验的调整方式，但不会改变累积发生率曲线；若未提供 group 变量，则只返回曲线，不计算 Gray 检验。」
+- **Reason:** The current translation omits the specific effect of strata and the no-group behavior.
+
+## Not reviewed
+
+The following 84 IDs remain unreviewed. No conclusion is made about them:
+
 - `model.survival.parametric`
 - `model.survival.rmst`
 - `test.survival.ph`
