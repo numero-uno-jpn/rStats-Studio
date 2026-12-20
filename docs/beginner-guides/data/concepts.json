@@ -5597,9 +5597,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify exact formulas for repeated and regression variants and the confidence intervals for limits of agreement.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the ordinary, repeated-measures and regression public contracts. Verified difference direction, limits and interval formulas, defaults, complete-pair rules, repeated true-value/method modes and the regression variant's no-CI limitation.",
+      "languageReview": "Reviewed for clear distinction among the coefficient's estimand, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5664,9 +5664,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify whether kappamFleiss includes weighted variants and clarify Kendall W's tie correction.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against kappa2, kappamFleiss and kendallW contracts. Verified weighting defaults, category ordering, exact Conger mode, missing-data rules and tie correction.",
+      "languageReview": "Reviewed for clear distinction among the coefficient's estimand, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5723,9 +5723,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to intraclass correlation coefficients. Verify the exact model/type/unit defaults and the separate missing-data behavior of irr-style icc and psych-style ICC.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against irr-style icc and psych-style ICC contracts. Verified ICC1/2/3 and average-rating forms, model defaults, consistency/agreement distinction, REML missing-data path and ICC2k interval convention.",
+      "languageReview": "Reviewed for clear distinction among the coefficient's estimand, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5779,9 +5779,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the assumptions and interpretation of alpha versus omega, including factor-model choices and missing-data behavior; avoid presenting either as proof of unidimensionality.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against cronbachAlpha and omega contracts. Verified item/subject layout, constant-item deletion, missing-data differences, omega factor defaults and covariance-matrix input constraints.",
+      "languageReview": "Reviewed for clear distinction among the coefficient's estimand, assumptions, defaults and interpretation."
     }
   },
   {
@@ -5838,9 +5838,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms the Deming errorRatio convention σ²(x)/σ²(y), the distinction among weighted Deming, Passing–Bablok and Theil–Sen methods, and the method-specific interval procedures.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the full mcreg contract. Verified method and interval defaults, Deming variance-ratio convention, bootstrap options, missing-pair handling and method-specific assumptions.",
+      "languageReview": "Reviewed for clear distinction among the coefficient's estimand, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
