@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **257** |
-| Question catalog entries | **178** |
-| Prespecified scenarios | **289** |
+| Decision rules | **263** |
+| Question catalog entries | **183** |
+| Prespecified scenarios | **293** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **40** |
-| Routed but not yet executable | **9** |
-| Not yet executable in total | **46** |
+| Methods marked `implemented-and-verified` | **41** |
+| Routed but not yet executable | **8** |
+| Not yet executable in total | **45** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 140 `abstain`, 56 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 144 `abstain`, 58 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 40 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 41 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `bland-altman-method-agreement`
 - `bland-altman-regression-agreement`
@@ -62,15 +62,13 @@ These 40 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `quade-complete-block-weighted-rank-omnibus`
 - `roc-auc-continuous-marker`
 - `spearman-rank-correlation`
-- `steel-many-to-one-rank-sum`
 - `stuart-maxwell-marginal-homogeneity`
-- `tamhane-t2-all-pairs-unequal-variance-means`
 - `welch-one-way-means`
 - `welch-two-independent-means`
 
 ## Routed but not yet executable
 
-These 9 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 8 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
@@ -273,6 +271,15 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The pinned rStats.js v1.43.0 `manyOneUTest` adapter encodes the selected control first, preserves the requested treatment-control family, and validates signed z statistics plus single-step simultaneous normal probabilities.
 - Recommendation requires a prespecified comparison family, control, Steel procedure, rank direction, and an explicit distribution-shape interpretation. Comparable shapes permit a cautious location-shift interpretation; otherwise the result is described as stochastic rank superiority.
 - Chromium verified the production catalog run button, actual execution, control ordering, single-step adjustment, shape interpretation, and independent SciPy 1.17.0 bivariate-normal p-values in [GitHub Actions run 50684598524](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50684598524). The independent fixture is not an R oracle; the implementation is explicitly a normal approximation, not the original exact Steel critical-value-table procedure.
+
+
+### Two-proportion risk-difference equivalence — implemented and production-browser-verified
+
+- Audited the pinned rStats.js v1.43.0 public `tests.binomDiffEquivalenceTest` export. Studio fixes the procedure to the Miettinen–Nurminen score method, uses the selected event category and reference-first group order, and reports both one-sided score tests, the maximum TOST p-value, and the dual 90% interval.
+- The route requires exactly two independent Bernoulli groups, explicit event and first-group selections, an independently sampled unit confirmation, and a justified/prespecified symmetric absolute risk-difference margin in (0,1). Missing rows are excluded only under an explicit prespecified complete-case policy. Paired/repeated designs, risk-ratio and odds-ratio equivalence, and non-inferiority are withheld.
+- The result displays group event counts and proportions, p₁−p₂ orientation, margin and its rationale/source, both z statistics and p-values, the TOST maximum p-value, interval, and excluded-row count.
+- The independent reference fixture uses a separate constrained-MLE score calculation and SciPy 1.17.0 normal tails. There is no direct R counterpart for this binomial score-equivalence API; R `equivalence::tost` is a Welch t-test on 0/1 data and is not treated as an oracle.
+- Audit: `binomial-risk-difference-equivalence-audit.md`; fixture: `fixtures/binom-diff-equivalence-scipy-1.17.0.json`.
 
 ### Tamhane T2 all-pairs unequal-variance means — implemented and production-browser-verified
 
