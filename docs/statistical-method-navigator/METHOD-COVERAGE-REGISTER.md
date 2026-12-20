@@ -208,9 +208,9 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Fleiss adapter: maps common category labels to integer codes, preserving rows as subjects and columns as raters, then delegates kappa, z, and p-value to rStats.js v1.43.0 `tests.kappamFleiss` with `exact:false`. No local agreement statistic or confidence interval is added.
 - Fleiss browser reference example (5 subjects, 3 raters, 3 nominal categories): κ = 0.391892, z = 2.13174, p = 0.0330284. The browser test also verified that fewer than three selected rater columns cannot be submitted.
 - GitHub Actions run [50581493540](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50581493540) passed all 79 Node.js tests and the complete Chromium browser smoke suite.
-- Current catalog totals: 86 methods, 119 decision rules, 77 questions, and 167 scenarios. Of 86 methods, 45 are connected to candidate-producing rules (52.3%); 41 remain unroutable. Fourteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only, and 72 methods remain non-runnable.
-- The fourteen runnable methods are Pearson correlation, Spearman rank correlation, Kendall tau correlation, independent proportions (`propTest`), Stuart–Maxwell marginal homogeneity, Bowker symmetry, Fleiss kappa for multiple raters, Pearson chi-square independence, Fisher exact, Boschloo unconditional exact, asymptotic McNemar, exact conditional McNemar, Cohen's kappa for two raters, and basic Bland–Altman agreement.
-- Next routing priority: remaining reliability and quantitative method agreement (ICC, Cronbach alpha, regression-based and repeated-measures Bland–Altman), followed by diagnostic accuracy, regression/GLM/count, survival, meta-analysis, and planning methods. See `ROUTING-COVERAGE.md` for the current inventory.
+- Current catalog totals: 86 methods, 126 decision rules, 82 questions, and 175 scenarios. Of 86 methods, 46 are connected to candidate-producing rules (53.5%); 40 remain unroutable. Fifteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only, and 71 methods remain non-runnable.
+- The fifteen runnable methods are Pearson correlation, Spearman rank correlation, Kendall tau correlation, independent proportions (`propTest`), Stuart–Maxwell marginal homogeneity, Bowker symmetry, Fleiss kappa for multiple raters, Pearson chi-square independence, Fisher exact, Boschloo unconditional exact, asymptotic McNemar, exact conditional McNemar, Cohen's kappa for two raters, basic Bland–Altman agreement, and Cronbach's alpha.
+- Next routing priority: remaining reliability and quantitative method agreement (ICC, regression-based and repeated-measures Bland–Altman), followed by diagnostic accuracy, regression/GLM/count, survival, meta-analysis, and planning methods. See `ROUTING-COVERAGE.md` for the current inventory.
 
 
 ### Basic Bland–Altman execution — verified (2026-12-20)
@@ -221,3 +221,14 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Browser verification used the published 10-pair example in both directions: x−y mean bias −0.44, limits −1.16281 to 0.282812; y−x mean bias 0.44, limits −0.282812 to 1.16281. Exact confidence intervals were displayed in both cases.
 - GitHub Actions run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791) passed all 83 Node.js tests and the full Chromium browser smoke suite.
 - Basic Bland–Altman is now `implemented` / `implemented-and-verified`. Regression-based and repeated-measures Bland–Altman remain recommendation-only and non-runnable.
+
+
+### Cronbach's alpha and item diagnostics — verified (2026-12-20)
+
+- Added an internal-consistency purpose available when the loaded profile contains at least two numeric item-score candidates. The user selects all prespecified scale items; constant items remain selectable so the API can report their warnings rather than having the Navigator silently remove them.
+- Five profile-first questions confirm the respondent/row structure, prespecified scale membership, numeric score interpretation, and reverse-coding status. The route abstains for unknown item membership, fewer than two items, missing item scores, repeated/clustered respondents, unconfirmed scale membership, unjustified numeric spacing, or unresolved reverse coding.
+- The adapter preserves selected item order and forms a complete respondent-by-item matrix. It does not coerce strings, reverse-score, impute, delete items, or calculate statistics locally.
+- All statistics are delegated to rStats.js v1.43.0 root export `cronbachAlpha`. The bilingual result panel displays raw alpha, standardized alpha, Guttman's lambda 6, average inter-item correlation, and alpha-if-item-dropped diagnostics, plus API warnings.
+- The result explicitly states that alpha does not establish unidimensionality, construct validity, or test-retest reliability; item deletion must not be driven solely by alpha; and the API does not return a confidence interval.
+- Browser verification used the published five-respondent, three-item example: raw alpha = 0.935483870967742. Standardized alpha, G6, average inter-item correlation, and all three item-drop diagnostics were displayed. GitHub Actions run [50585943305](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50585943305) passed all 99 Node.js tests and the full Chromium browser smoke suite using the production method metadata.
+- Cronbach's alpha is now `implemented` / `implemented-and-verified`.
