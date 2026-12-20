@@ -1556,6 +1556,8 @@ test("resolves two-proportion equivalence event, reference-group, and margin que
  const marginContext={...eventContext,independentProportions:{...eventContext.independentProportions,referenceGroupLevel:"A"}};
  const margin=questions.find(q=>q.id==="binomial-equivalence-margin");
  assert.equal(evaluateExpression(margin.when,marginContext),true);
+ const genericDependence=questions.find(q=>q.id==="study-design-dependence");
+ assert.equal(evaluateExpression(genericDependence.when,marginContext),false);
  assert.equal(margin.fields.find(field=>field.id==="margin").required,true);
  assert.equal(margin.fields.find(field=>field.id==="source").required,true);
 });
