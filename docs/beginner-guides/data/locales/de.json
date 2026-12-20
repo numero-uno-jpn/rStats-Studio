@@ -4768,6 +4768,165 @@
         "Verwenden Sie ACF- und Box-Tests für Diagnostik serieller Korrelation.",
         "Vergleichen Sie inhaltlich begründete nichtlineare Modelle anhand von Residualdiagnostik und Vorhersageleistung außerhalb der Stichprobe."
       ]
+    },
+    {
+      "id": "test.sequence-randomness",
+      "title": "Runs-Test für eine Sequenz mit zwei Ausprägungen",
+      "summary": "Verwendet die Anzahl der Runs in einer geordneten binären Sequenz, um zu beurteilen, ob ihre Reihenfolge mit einer Nullhypothese der Zufälligkeit vereinbar ist.",
+      "question": "Sind die beiden Kategorien so durchmischt, wie es unter der Zufalls-Nullhypothese des Tests zu erwarten wäre?",
+      "whenToUse": [
+        "Verwenden Sie den Test für eine geordnete binäre Sequenz, wenn gefragt wird, ob die beiden Kategorien zufällig durchmischt sind, bedingt auf ihre beobachteten Häufigkeiten.",
+        "Verwenden Sie die ursprüngliche Zeit- oder Sequenzreihenfolge; nach dem Sortieren der Beobachtungen ist der Test nicht aussagekräftig."
+      ],
+      "assumptions": [
+        "Es gibt genau zwei unterschiedliche Kategorien und mindestens drei Beobachtungen.",
+        "Unter der Nullhypothese ist die Reihenfolge bedingt auf die beiden Kategoriehäufigkeiten zufällig.",
+        "Der Test verwendet eine Standardnormalapproximation ohne Kontinuitätskorrektur."
+      ],
+      "interpretation": [
+        "Ein Run ist eine maximale zusammenhängende Folge derselben Kategorie. Die erwartete Anzahl der Runs beträgt 1 + 2 n1 n2/n.",
+        "Weniger Runs als erwartet weisen auf eine Häufung derselben Kategorie hin; mehr Runs deuten auf einen Wechsel zwischen den Kategorien hin.",
+        "`alternative: \"less\"` prüft auf weniger Runs, `\"greater\"` auf mehr Runs und `\"two.sided\"` (Standardeinstellung) auf Abweichungen in beide Richtungen."
+      ],
+      "cautions": [
+        "Der p-Wert beruht auf einer Normalapproximation und kann bei kurzen Sequenzen oder stark unausgewogenen Kategoriehäufigkeiten ungenau sein.",
+        "Bei genau zwei Beobachtungen mit zwei verschiedenen Kategorien ist die Varianz der Run-Anzahl null; Statistik und p-Wert sind undefiniert.",
+        "Fehlende Werte werden zurückgewiesen und nicht ausgelassen; die Funktion erfordert genau zwei unterschiedliche Werte.",
+        "Der Test beurteilt die zufällige Reihenfolge bedingt auf Kategoriehäufigkeiten. Er ist kein allgemeiner Unabhängigkeitstest für jeden Zeitreihenprozess und identifiziert nicht die Form serieller Abhängigkeit.",
+        "Sortieren Sie die Sequenz nicht und verwerfen Sie vor dem Test keine zeitlichen bzw. Reihenfolgeinformationen."
+      ],
+      "alternatives": [
+        "Verwenden Sie ACF- und Portmanteau-Tests für serielle Korrelation in quantitativen Zeitreihen.",
+        "Verwenden Sie Übergangswahrscheinlichkeiten oder kategoriale Zeitreihenmodelle, wenn die Abhängigkeit der nächsten Kategorie von der aktuellen Kategorie interessiert."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-all-pairs",
+      "title": "Paarweise Rangvergleiche aller unabhängigen Gruppen",
+      "summary": "Vergleicht alle Paare unabhängiger Gruppen mithilfe rangbasierter Verfahren.",
+      "question": "Welche unabhängigen Gruppen unterscheiden sich hinsichtlich ihrer rangbasierten Ergebnisverteilungen oder relativen Effekte?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren nach oder zusammen mit einer Rangdatenanalyse mehrerer Gruppen, wenn alle paarweisen Gruppenvergleiche relevant sind.",
+        "Wählen Sie zwischen DSCF, Dunn, Conover oder Nemenyi anhand des Ziels und der Annahmen des jeweiligen Verfahrens."
+      ],
+      "assumptions": [
+        "Die Gruppen sind unabhängig; blockierte oder wiederholte Designs erfordern ein anderes Verfahren.",
+        "Rangverfahren schätzen im Allgemeinen keine paarweisen Mittelwertdifferenzen.",
+        "Der Umgang mit Bindungen und die Anpassung der p-Werte hängen von der gewählten Methode ab.",
+        "DSCF verwendet die kleinere paarweise Mann-Whitney-U-Statistik. Conover verwendet standardmäßig eine einstufige studentisierte Spannweitenmethode; Dunn verwendet standardmäßig Holm-adjustierte p-Werte; Nemenyi verwendet standardmäßig die Tukey-studentisierte Spannweitenverteilung ohne Korrektur für Bindungen."
+      ],
+      "interpretation": [
+        "Jeder Vergleich betrifft eine rangbasierte Statistik oder einen relativen Effekt und nicht automatisch eine Mediandifferenz.",
+        "Adjustierte p-Werte berücksichtigen die definierte Testfamilie unter dem gewählten Verfahren.",
+        "Die Standardreferenz von Conover verwendet k Mittelwerte und N−k Freiheitsgrade; alternative p-Wert-Anpassungen verwenden t-basierte p-Werte. Die Chi-square-Option von Nemenyi wendet eine Korrektur für Bindungen an und verwendet k−1 Freiheitsgrade."
+      ],
+      "cautions": [
+        "Behandeln Sie DSCF, Dunn, Conover und Nemenyi nicht als austauschbar.",
+        "Verwenden Sie Verfahren für unabhängige Gruppen nicht für Messwiederholungen.",
+        "Der Omnibustest und die Post-hoc-Vergleiche beantworten unterschiedliche Fragen.",
+        "Die standardmäßige Tukey-Option von Nemenyi ist nicht für Bindungen korrigiert und gibt eine Warnung aus; prüfen Sie, ob das Bindungsmuster die Approximation angemessen macht."
+      ],
+      "alternatives": [
+        "Verwenden Sie parametrische paarweise Mittelwertvergleiche, wenn der Mittelwert-Estimand und die Modellannahmen angemessen sind.",
+        "Verwenden Sie Post-hoc-Verfahren nach Friedman für vollständige Blockdesigns."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-all-pairs",
+      "title": "Paarweise Vergleiche nach einem Friedman-Test",
+      "summary": "Vergleicht Behandlungsbedingungen paarweise anhand von Rängen innerhalb der Blöcke nach einem Friedman-Design mit vollständigen Blöcken.",
+      "question": "Welche Behandlungsbedingungen unterscheiden sich, wenn dieselben Blöcke oder Personen jede Behandlung erhalten?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren nach einer Friedman-Analyse, wenn alle Behandlungspaare in Folgeanalysen verglichen werden sollen.",
+        "Verwenden Sie es nur, wenn jeder Block genau eine Beobachtung für jede Behandlung enthält."
+      ],
+      "assumptions": [
+        "Die Blöcke sind voneinander unabhängig, und Behandlungen werden innerhalb jedes Blocks beobachtet.",
+        "Die Methoden verwenden Ränge innerhalb der Blöcke; Beobachtungen sind innerhalb eines Blocks nicht über die Behandlungen hinweg unabhängig.",
+        "Conover und Nemenyi verwenden unterschiedliche Statistiken und Konstruktionen der p-Werte.",
+        "Das Design muss unverstärkt und vollständig sein: Jede Kombination aus Behandlung und Block tritt genau einmal auf."
+      ],
+      "interpretation": [
+        "Die Vergleiche betreffen Unterschiede der mittleren Behandlungsränge über die Blöcke hinweg.",
+        "Die p-Werte berücksichtigen die Familie aller Paare unter der gewählten Methode.",
+        "Die standardmäßige einstufige Methode von Conover verwendet eine studentisierte Spannweiten-Referenz mit unendlichen Freiheitsgraden; andere Anpassungen verwenden t-basierte p-Werte mit (b−1)(k−1) Freiheitsgraden. Nemenyi verwendet q = |R̄i−R̄j| / sqrt(k(k+1)/(12b))."
+      ],
+      "cautions": [
+        "Verwenden Sie Post-hoc-Rangtests für unabhängige Gruppen nicht bei wiederholten oder blockierten Beobachtungen.",
+        "Unvollständige Blöcke oder mehrere Beobachtungen pro Block-Behandlungszelle erfordern ein Verfahren, das zu diesem Design passt."
+      ],
+      "alternatives": [
+        "Verwenden Sie Post-hoc-Rangverfahren für unabhängige Gruppen nach Kruskal-Wallis.",
+        "Verwenden Sie geplante Kontraste für eine kleine vorab festgelegte Auswahl von Behandlungsvergleichen."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-wilcox",
+      "title": "Paarweise Wilcoxon-Tests für unabhängige oder gepaarte Gruppen",
+      "summary": "Führt paarweise Wilcoxon-Rangsummentests oder Vorzeichen-Rang-Tests mit einer festgelegten Anpassung der p-Werte durch.",
+      "question": "Welche Paare unterscheiden sich unter dem Rangtest für unabhängige oder gepaarte Stichproben?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für mehrere paarweise Vergleiche, wenn das Ziel des Wilcoxon-Rangsummentests oder Vorzeichen-Rang-Tests zum Design passt.",
+        "Setzen Sie die Option paired ausdrücklich passend zu unabhängigen Gruppen oder gematchten wiederholten Beobachtungen."
+      ],
+      "assumptions": [
+        "Der unabhängige Modus erfordert unabhängige Gruppen; der gepaarte Modus erfordert korrekt ausgerichtete Messungen derselben Personen oder gematchter Paare.",
+        "Die exakte/Permutationsberechnung ändert sich, wenn Bindungen oder Nulldifferenzen vorliegen.",
+        "Die Vergleichsfamilie und die Anpassungsmethode sollten vorab festgelegt werden.",
+        "Die Standardeinstellungen sind Holm-Anpassung, zweiseitige Alternativen, unabhängige Stichproben und automatische Exaktheit (exakt, wenn beide Stichproben weniger als 50 Beobachtungen enthalten)."
+      ],
+      "interpretation": [
+        "Jedes Paar hat seinen eigenen rangbasierten Test; die berichteten p-Werte werden für die ausgewählte Familie angepasst.",
+        "Die im Ergebnis angegebene Methode spiegelt den letzten paarweisen Vergleich wider und fasst möglicherweise nicht alle Paare zusammen, wenn Stichprobengrößen unterschiedlich sind.",
+        "Wenn exact=null ist, werden für kleine Paare exakte p-Werte verwendet (beide Stichproben unter 50); Bindungen oder Nulldifferenzen lösen eine bedingte Permutationsberechnung auf mittleren Rängen aus."
+      ],
+      "cautions": [
+        "Aktivieren Sie den gepaarten Modus nur, wenn die Zeilen korrekt gematcht sind.",
+        "Bindungen und Nulldifferenzen beeinflussen exakte Berechnungen.",
+        "Ein Ergebnis eines Rangtests ist nicht automatisch eine Mediandifferenz.",
+        "Das Methodenfeld des Ergebnisses beschreibt den letzten paarweisen Vergleich; nehmen Sie nicht an, dass es alle Paare zusammenfasst, wenn Stichprobengrößen oder Bindungsmuster unterschiedlich sind.",
+        "Die Standard-Kontinuitätskorrektur ist true; Edgeworth-Terme verändern p-Werte nur ohne Bindungen oder Nulldifferenzen, während Intervalle und Schätzungen allein die Kontinuitätskorrektur verwenden.",
+        "Bei Bindungen oder Nulldifferenzen ist die exakte Inferenz bedingt auf mittlere Ränge; gepaarte Vorzeichen-Rang-Tests verwenden für Nullen die Pratt-Konvention. Das Methodenlabel beschreibt nur den letzten paarweisen Vergleich."
+      ],
+      "alternatives": [
+        "Verwenden Sie Post-hoc-Verfahren nach Friedman für paarweise Vergleiche in vollständigen Blockdesigns.",
+        "Verwenden Sie parametrische paarweise t-Tests, wenn der Mittelwert-Estimand und die Modellannahmen angemessen sind."
+      ]
+    },
+    {
+      "id": "diagnostic.roc.multiclass",
+      "title": "Multiklassen-ROC-Analyse",
+      "summary": "Fasst die Trennschärfe über ausgewählte Referenzklassen hinweg zusammen, indem paarweise Klassenvergleiche gemittelt werden (Hand–Till-AUC).",
+      "question": "Wie gut unterscheidet ein numerischer Marker oder eine Gruppe klassenspezifischer Scores die ausgewählten Referenzklassen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn das Ergebnis des Referenzstandards zwei oder mehr einander ausschließende Klassen hat; die Methode ist für Multiklassenvergleiche gedacht, akzeptiert aber auch zwei Klassen.",
+        "Verwenden Sie einen numerischen Marker, um für jedes Klassenpaar eine ROC-Kurve zu bilden, oder geben Sie eine Score-Spalte je Klasse an, wenn klassenspezifische Modell-Scores verfügbar sind."
+      ],
+      "assumptions": [
+        "Die Referenzklassen sind einheitlich definiert, und die ausgewählte Klassenreihenfolge entspricht den beabsichtigten paarweisen Vergleichen.",
+        "Jede paarweise AUC vergleicht unabhängige Beobachtungen aus den beiden Klassen.",
+        "Bei einem einzelnen Marker ist die Richtung der Trennschärfe für jedes Paar sinnvoll; die Standardrichtung wird für jedes Paar separat gewählt.",
+        "Bei klassenspezifischen Scores soll jede Score-Spalte ihre eigene Klasse gegenüber den anderen Klassen höher einstufen, wenn die Richtung '>' ist."
+      ],
+      "interpretation": [
+        "Bei einem einzelnen Marker berechnet die Methode eine ROC-Kurve für jedes ausgewählte Klassenpaar und mittelt die paarweisen AUCs, wobei jedes Klassenpaar gleich gewichtet wird.",
+        "Bei klassenspezifischen Scores trägt jedes Paar zwei AUCs bei, eine mit dem Score der jeweiligen Klasse; ihr Mittelwert ist die AUC des Paars, und die Multiklassen-AUC mittelt diese Paarwerte.",
+        "Eine größere AUC zeigt eine bessere Rangtrennschärfe über die ausgewählten Klassenpaare an. Sie ist weder eine Sensitivität noch Spezifität bei einem einzelnen Schwellenwert.",
+        "Bei einer Score-Matrix bedeutet die Standardrichtung '>', dass der eigene Score einer Klasse bei Mitgliedern dieser Klasse tendenziell höher sein sollte."
+      ],
+      "cautions": [
+        "Interpretieren Sie die Multiklassen-AUC nicht als Sensitivität oder Spezifität bei einem einzelnen Schwellenwert oder als Genauigkeit einer endgültigen Klassenzuordnung.",
+        "Nehmen Sie nicht an, dass das Ergebnis mit einem Durchschnitt von One-versus-Rest-AUCs identisch ist; die Hand–Till-Methode verwendet paarweise Klassenvergleiche.",
+        "Klassenreihenfolge sowie Namen/Reihenfolge der Score-Spalten beeinflussen, welche paarweisen Vergleiche eingeschlossen und wie sie ausgerichtet werden.",
+        "Die Richtung 'auto' ist nur für einen einzelnen Marker verfügbar. Verwenden Sie für klassenspezifische Scores '>', wenn eigene Klassenscores höher sein sollen, oder '<' für die umgekehrte Richtung.",
+        "Klassen ohne Score-Spalten und Score-Spalten, die keiner Referenzklasse entsprechen, werden mit Warnungen ausgelassen; mindestens zwei passende Klassen bleiben erforderlich.",
+        "Fehlende Klassenlabels werden ausgeschlossen. Bei klassenspezifischen Scores beeinflusst ein fehlender Wert in einer Score-Spalte die Kurven dieser Spalte und nicht alle anderen Vergleiche zwischen Score-Spalten.",
+        "Klassenspezifische Scores müssen weder Wahrscheinlichkeiten sein noch zu eins summieren."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine binäre ROC-Analyse, wenn eine Fallklasse und eine Kontrollklasse vorab als Ziel festgelegt sind.",
+        "Verwenden Sie eine Konfusionsmatrix und klassenspezifische Sensitivität/Spezifität, wenn es um Klassenzuordnungen nach Schwellenwerten geht."
+      ]
     }
   ]
 }
