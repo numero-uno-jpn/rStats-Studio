@@ -1270,6 +1270,13 @@ test("Dunn many-to-one requires a prespecified family and rank direction",()=>{
  const familyNo=recommend("dunn-many-to-one-family-not-prespecified");
  assert.equal(familyNo.recommendations.some(item=>item.methodId==="dunn-many-to-one-after-kruskal"),false);
  assert.equal(familyNo.abstentions.some(item=>item.id==="dunn-many-to-one-family-not-prespecified-abstain"),true);
+ const omnibusAsk=byScenario("dunn-many-to-one-omnibus-status-needs-confirmation");
+ assert.equal(evaluateRules(rules,omnibusAsk.studyContext).some(rule=>rule.id==="dunn-kruskal-omnibus-status-needs-confirmation"),true);
+ for(const scenarioId of ["dunn-many-to-one-omnibus-not-rejected","dunn-many-to-one-omnibus-not-run"]){
+  const gated=recommend(scenarioId);
+  assert.equal(gated.recommendations.some(item=>item.methodId==="dunn-many-to-one-after-kruskal"),false);
+  assert.equal(gated.abstentions.some(item=>item.id==="dunn-kruskal-omnibus-not-rejected-abstain"),true);
+ }
  const altAsk=byScenario("dunn-many-to-one-alternative-needs-confirmation");
  assert.equal(evaluateRules(rules,altAsk.studyContext).some(rule=>rule.id==="dunn-many-to-one-alternative-needs-confirmation"),true);
  const altQuestion=questions.find(item=>item.id==="dunn-many-to-one-alternative");
