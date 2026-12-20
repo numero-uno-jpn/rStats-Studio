@@ -256,8 +256,7 @@ async function testPairedMeanDifference(page){
   if(!result.includes(expected))throw new Error("Paired t-test result missing "+expected+": "+result);
  }
  if(!result.includes("first − second")||!result.includes("H₀"))throw new Error("Paired t-test result omitted the difference orientation or null hypothesis: "+result);
- process.stdout.write("Paired t-test browser execution passed: complete-pair alignment, x-minus-y orientation, R 4.6.2 t/df/p/CI reference, and non-causal interpretation.
-");
+ process.stdout.write("Paired t-test browser execution passed: complete-pair alignment, x-minus-y orientation, R 4.6.2 t/df/p/CI reference, and non-causal interpretation.\n");
 }
 
 async function testWelchIndependentMeans(page){
