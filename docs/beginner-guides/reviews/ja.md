@@ -629,3 +629,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the negative-log-likelihood optimization target, identifiability and Hessian caveats, BFGS/L-BFGS-B switch, fixed-parameter behavior, and the distinction between profile-likelihood and Wald intervals. No correction proposed.
+
+### `model.free1way`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the common latent-distribution shift assumption, exact-permutation restrictions, logit special-case equivalence to Wilcoxon/Kruskal–Wallis, Monte Carlo random-stream caveat, and the MPL_Jeffreys Wald-only limitation. No correction proposed.
