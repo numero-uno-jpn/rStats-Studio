@@ -1511,6 +1511,195 @@
         "Utiliser un rapport de risques ou un rapport des cotes lorsque c'est l'estimand scientifique pour un résultat binaire.",
         "Utiliser une mesure d'association ordinale lorsque l'ordre des catégories est pertinent et que les tailles d'effet de tableaux de probabilités nominaux ne correspondent pas à la question."
       ]
+    },
+    {
+      "id": "effect.odds-risk-rate",
+      "title": "Différences de risques, rapports de risques et rapports des cotes",
+      "summary": "Mesure les différences absolues et relatives de survenue d'un événement binaire entre groupes à l'aide de proportions ou d'un tableau 2 × 2.",
+      "question": "Quelle est l'ampleur de la différence de probabilité de l'événement entre les groupes, sur une échelle absolue ou relative ?",
+      "whenToUse": [
+        "Utiliser une différence de risques lorsque la différence absolue des probabilités d'événement est la cible ; utiliser un rapport de risques pour comparer les probabilités de manière multiplicative ; utiliser un rapport des cotes pour comparer les cotes.",
+        "Utiliser `binomCI` pour une probabilité, `binomDiffCI` pour la différence entre deux proportions indépendantes et `binomRatioCI` pour leur rapport.",
+        "Utiliser `oddsRatio` pour un tableau 2 × 2 exposition-résultat binaire, y compris les plans cas-témoins où un rapport des cotes est estimable."
+      ],
+      "assumptions": [
+        "Définir l'événement, le non-événement, l'exposition et le groupe de référence avant de construire les effectifs.",
+        "Les intervalles de proportions à deux groupes supposent des groupes indépendants et exigent des dénominateurs de groupe valides.",
+        "Pour `oddsRatio`, les lignes représentent l'exposition (ligne 1 = référence) et les colonnes le résultat (colonne 1 = non-événement) ; le rapport indiqué compare l'exposition de la ligne 2 à la référence de la ligne 1.",
+        "La différence et le rapport de risques exigent un plan d'échantillonnage qui identifie les risques des groupes. Dans un échantillonnage cas-témoins, les fractions d'échantillonnage fondées sur le résultat n'identifient pas les risques absolus ni un rapport de risques sans information supplémentaire sur la population."
+      ],
+      "interpretation": [
+        "Différence de risques = p1 − p2, mesurée en points de probabilité ; rapport de risques = p1/p2 ; rapport des cotes = [p1/(1−p1)]/[p2/(1−p2)].",
+        "Les intervalles par défaut sont Wilson pour une proportion, Agresti–Caffo pour une différence de risques, Katz logarithmique pour un rapport de risques et mid-p pour un rapport des cotes.",
+        "`oddsRatio` renvoie une valeur p exacte mid-p, une valeur p exacte de Fisher et une valeur p du chi-deux de Pearson sans correction de continuité, quelle que soit la méthode d'intervalle sélectionnée.",
+        "Un rapport des cotes de 1 indique des cotes égales ; un rapport de risques de 1 indique des risques égaux ; une différence de risques de 0 indique des risques égaux. Ces mesures ont des échelles et interprétations différentes."
+      ],
+      "cautions": [
+        "Les cotes sont p/(1−p), et non p. Un rapport des cotes n'est généralement pas égal à un rapport de risques, surtout lorsque l'événement est fréquent.",
+        "Pour `oddsRatio`, [[a,b],[c,d]] utilise les lignes comme exposition (ligne 1 = référence) et les colonnes comme résultat (colonne 1 = non-événement) ; l'estimation ad/(bc) compare la ligne 2 à la ligne 1.",
+        "Le traitement par défaut des cellules nulles diffère selon la méthode. L'intervalle du rapport de risques de Katz utilise des ajustements de 0.5 spécifiés ; l'intervalle de Wald du rapport des cotes n'applique aucune correction et peut renvoyer 0 ou Infinity avec une limite de confiance indéfinie.",
+        "La valeur p du chi-deux de Pearson de `oddsRatio` est une approximation et émet un avertissement lorsqu'un effectif attendu est inférieur à 5 ; les valeurs exactes de Fisher et mid-p sont également renvoyées.",
+        "Dans les études cas-témoins, ne pas interpréter la fraction de cas échantillonnée comme un risque de population ni calculer un rapport de risques à partir des dénominateurs des groupes échantillonnés.",
+        "Les méthodes par défaut ne constituent pas les meilleurs choix universels pour toutes les tailles d'échantillon ou tous les plans ; rapporter la méthode utilisée, en particulier avec des cellules clairsemées ou nulles.",
+        "Il s'agit de mesures non ajustées. Utiliser un modèle de régression approprié pour ajuster les facteurs de confusion ; les données appariées exigent des méthodes tenant compte de l'appariement."
+      ],
+      "alternatives": [
+        "Utiliser une régression logistique pour des rapports des cotes ajustés.",
+        "Utiliser un modèle log-binomial ou un modèle de Poisson modifié pour des rapports de risques ajustés lorsque cela convient.",
+        "Utiliser des méthodes pour paires appariées ou une régression logistique conditionnelle pour les plans appariés."
+      ]
+    },
+    {
+      "id": "diagnostic.test-accuracy",
+      "title": "Exactitude d'un test diagnostique",
+      "summary": "Résume la concordance d'une classification binaire de test avec un étalon de référence à l'aide de la sensibilité, de la spécificité et de mesures associées.",
+      "question": "Parmi les sujets avec et sans la condition selon l'étalon de référence, à quelle fréquence le test les classe-t-il correctement ?",
+      "whenToUse": [
+        "À utiliser avec un résultat binaire du test index et un étalon de référence binaire défini indépendamment, résumés dans un tableau 2 × 2.",
+        "Rapporter sensibilité et spécificité pour décrire les performances conditionnellement à l'état de maladie de référence ; rapporter les valeurs prédictives en tenant compte de la population cible et de sa prévalence.",
+        "Lorsque l'échantillon d'étude a une prévalence artificielle de la maladie (par exemple, un échantillonnage cas-témoins), fournir une prévalence appropriée de la population cible pour calculer VPP et VPN à cette prévalence."
+      ],
+      "assumptions": [
+        "Les lignes du tableau sont test positif/négatif et les colonnes maladie présente/absente : [[TP, FP], [FN, TN]].",
+        "L'étalon de référence doit classer l'état de maladie indépendamment du test index, et la vérification ne doit pas être limitée à un seul groupe de résultats du test.",
+        "L'échantillon doit représenter le spectre de maladie et le contexte de test visés ; sensibilité et spécificité peuvent varier selon le seuil, la population et la composition des cas.",
+        "Les VPP et VPN du tableau d'échantillon représentent les valeurs prédictives de la population cible uniquement lorsque la prévalence de l'échantillon est représentative."
+      ],
+      "interpretation": [
+        "Sensibilité = TP/(TP+FN) : parmi les personnes atteintes de la condition, proportion ayant un test positif. Spécificité = TN/(FP+TN) : parmi les personnes sans la condition, proportion ayant un test négatif.",
+        "VPP = TP/(TP+FP) : parmi les tests positifs, proportion de personnes atteintes. VPN = TN/(FN+TN) : parmi les tests négatifs, proportion de personnes non atteintes.",
+        "RV+ = sensibilité/(1−spécificité) et RV− = (1−sensibilité)/spécificité décrivent comment un résultat positif ou négatif modifie les cotes de maladie. Le rapport des cotes diagnostique est RV+/RV−.",
+        "L'exactitude est la proportion correctement classée. La prévalence réelle est la fraction positive selon la référence ; la prévalence apparente est la fraction positive au test.",
+        "L'indice de Youden est sensibilité + spécificité − 1 ; le nombre nécessaire pour diagnostiquer est son inverse. Des valeurs proches de zéro rendent NND instable.",
+        "Si une prévalence cible est fournie, les VPP et VPN sont recalculées par le théorème de Bayes à cette prévalence ; il s'agit d'estimations ponctuelles sans intervalles."
+      ],
+      "cautions": [
+        "L'option de méthode (`exact`, `wilson` ou `jeffreys`) ne s'applique qu'aux intervalles des proportions. Les intervalles des rapports de vraisemblance utilisent une approximation logarithmique et l'intervalle du rapport des cotes diagnostique utilise la méthode de Woolf ; sélectionner `exact` ne rend pas tous les intervalles exacts.",
+        "L'intervalle de Youden est formé en combinant les bornes des intervalles de sensibilité et de spécificité et ne possède aucune garantie de couverture indiquée. NND est obtenu en prenant l'inverse de ces bornes et peut être instable ou non borné près de Youden = 0.",
+        "Des cellules nulles peuvent produire des rapports de vraisemblance ou des rapports des cotes diagnostiques infinis et des limites de confiance indéfinies ; aucune correction de cellule n'est ajoutée. Un total de ligne ou de colonne nul est rejeté.",
+        "Les valeurs prédictives dépendent de la prévalence. Dans les études cas-témoins ou les échantillonnages stratifiés selon le résultat, les VPP et VPN de l'échantillon ne sont pas les valeurs prédictives de la population ; utiliser une prévalence cible défendable.",
+        "L'exactitude peut sembler élevée lorsque la condition est rare ou que les classes sont déséquilibrées ; examiner la sensibilité, la spécificité et les conséquences des faux positifs et des faux négatifs.",
+        "Un étalon de référence médiocre ou dépendant, une vérification partielle, des différences de spectre ou des changements de seuil peuvent biaiser les estimations d'exactitude.",
+        "`diagnosticTests` renvoie des estimations et des intervalles, et non des valeurs p de test d'hypothèse."
+      ],
+      "alternatives": [
+        "Utiliser l'analyse ROC lorsqu'un marqueur continu possède plusieurs seuils possibles.",
+        "Utiliser des méthodes d'exactitude diagnostique ou ROC dépendantes du temps lorsque l'état de maladie est défini au cours d'un suivi censuré.",
+        "Utiliser un modèle de régression lorsque les mesures d'exactitude doivent être ajustées pour les caractéristiques des patients ou le contexte de test."
+      ]
+    },
+    {
+      "id": "diagnostic.time-dependent",
+      "title": "Exactitude diagnostique dépendante du temps",
+      "summary": "Évalue la discrimination et l'exactitude d'un marqueur à des temps de suivi spécifiés lorsque les résultats peuvent être censurés ou concurrents.",
+      "question": "Dans quelle mesure un marqueur distingue-t-il les sujets qui connaissent l'événement avant un temps donné de ceux qui restent sans événement selon la définition choisie ?",
+      "whenToUse": [
+        "Utiliser des méthodes ROC dépendantes du temps lorsque le résultat est une durée jusqu'à événement avec censure à droite et que le marqueur vise à prédire le moment de l'événement.",
+        "Utiliser `timeROC` pour les estimations AUC/ROC à plusieurs temps d'évaluation et `survivalROC` pour un seul temps de prédiction avec une estimation Kaplan–Meier ou par plus proches voisins.",
+        "Utiliser `seSpPPVNPV` pour évaluer sensibilité, spécificité et valeurs prédictives à un seuil de marqueur prédéfini et à un temps donné."
+      ],
+      "assumptions": [
+        "Les temps de suivi observés, indicateurs de censure, causes d'événement et valeurs du marqueur doivent être correctement alignés pour chaque sujet.",
+        "La censure doit être indépendante selon le modèle de pondération sélectionné : marginalement pour les poids Kaplan–Meier par défaut, ou conditionnellement au marqueur et aux covariables facultatives pour les poids de Cox/Aalen.",
+        "Des valeurs plus élevées du marqueur indiquent des temps d'événement plus précoces pour `timeROC` ; la règle à seuil fixe de `seSpPPVNPV` est marqueur > seuil.",
+        "Pour les risques concurrents, spécifier l'événement d'intérêt et comprendre quels sujets ayant connu un événement concurrent sont comptés comme témoins."
+      ],
+      "interpretation": [
+        "`timeROC` utilise une définition cumulative/dynamique : les cas ont connu l'événement d'intérêt avant le temps t et les témoins restent sans événement au-delà de t.",
+        "Avec des risques concurrents, AUC1 utilise uniquement les sujets sans événement au-delà de t comme témoins ; AUC2 inclut également les sujets ayant connu un événement concurrent avant t. Il s'agit d'estimands différents.",
+        "Les poids de censure corrigent l'observation incomplète de l'état de l'événement. Les poids Kaplan–Meier marginaux par défaut sont disponibles pour les erreurs-types iid ; les poids conditionnels Cox/Aalen ne fournissent pas la représentation iid dans cette implémentation.",
+        "`timeROCCompare` compare les AUC de deux marqueurs aux mêmes temps et sur les mêmes sujets ; son option adjusted tient compte des tests à plusieurs temps.",
+        "`timeROCConfint` renvoie des intervalles ponctuels et une bande bootstrap simultanée multiplicative en pourcentages. `timeROCAucCurve` renvoie les valeurs correspondantes sous forme de proportions et ne trace pas de graphique.",
+        "`timeROCAucDiff` renvoie les différences d'AUC x moins y avec des intervalles ponctuels uniquement ; il ne renvoie pas de bande simultanée.",
+        "`survivalROC` estime une courbe ROC à un temps de prédiction à l'aide de l'estimation Kaplan–Meier ou des plus proches voisins.",
+        "`seSpPPVNPV` évalue un seuil fixe du marqueur au cours du temps. Ses valeurs prédictives dépendent de l'incidence cumulée et de la survie à chaque temps, et les risques concurrents donnent lieu à différentes définitions de spécificité/VPN."
+      ],
+      "cautions": [
+        "La direction du marqueur n'est pas automatiquement inférée par `timeROC` : des valeurs plus élevées sont supposées prédire des événements plus précoces. Inverser ou transformer le marqueur si la direction scientifique est opposée.",
+        "Les AUC1 et AUC2 en présence de risques concurrents utilisent des définitions différentes des témoins ; préciser celle qui est interprétée.",
+        "`timeROCConfint`, `timeROCCompare` et les fonctions de courbe/différence d'AUC exigent des ajustements calculés avec `iid: true`, disponible uniquement avec les poids de censure marginaux.",
+        "Deux ajustements timeROC ne peuvent être comparés que s'ils utilisent les mêmes sujets, les mêmes temps d'évaluation et le même contexte de risques concurrents, et conservent les mêmes sujets après omission des valeurs manquantes.",
+        "`timeROCConfint` exprime les bornes en pourcentages, tandis que `timeROCAucCurve` les exprime en proportions. Vérifier l'échelle de sortie avant de tracer ou de comparer.",
+        "`timeROCAucDiff` fournit des intervalles ponctuels, et non une bande de confiance simultanée sur les temps.",
+        "`survivalROC` utilise le codage du statut de type Surv ; avec un codage 1/2, 2 est l'événement lorsque 2 est le code le plus élevé. Définir explicitement `levels.status` lorsque le codage est ambigu.",
+        "Les modèles de censure marginaux et conditionnels sont des hypothèses, et non des garanties automatiques ; un mauvais modèle de censure peut biaiser les estimations.",
+        "Les VPP et VPN dépendantes du temps ne sont pas des valeurs prédictives statiques d'un tableau 2 × 2 et varient avec le risque d'événement et le temps de suivi."
+      ],
+      "alternatives": [
+        "Utiliser une analyse ROC binaire ordinaire lorsque chaque sujet a un résultat de référence binaire entièrement observé à un horizon fixe.",
+        "Utiliser un modèle de survie avec covariables dépendantes du temps ou des méthodes de prédiction dynamique lorsque la cible est une probabilité de survie complète plutôt qu'une mesure de discrimination à un temps donné."
+      ]
+    },
+    {
+      "id": "model.linear.regression",
+      "title": "Régression linéaire",
+      "summary": "Modélise la valeur attendue d'un résultat quantitatif comme une fonction linéaire d'un ou plusieurs prédicteurs.",
+      "question": "Comment le résultat attendu est-il associé à chaque prédicteur après prise en compte des autres termes du modèle ?",
+      "whenToUse": [
+        "À utiliser lorsque la réponse est quantitative et qu'un modèle linéaire de la moyenne conditionnelle est approprié ou constitue une approximation utile.",
+        "Inclure des facteurs, des interactions et des transformations justifiées pour représenter le plan et la question scientifique.",
+        "Un ajustement pondéré est disponible lorsque l'analyse requiert des moindres carrés pondérés ; vérifier la signification des poids dans le plan d'étude."
+      ],
+      "assumptions": [
+        "La moyenne conditionnelle est représentée de manière adéquate par les termes du modèle sélectionnés.",
+        "Les erreurs-types conventionnelles reposent sur une structure résiduelle appropriée, notamment l'indépendance et une variance constante sauf si une méthode robuste est utilisée.",
+        "Pour les petits échantillons, les hypothèses de distribution des résidus peuvent influencer les tests et les intervalles.",
+        "Pour les prédicteurs catégoriels, les contrastes de traitement par défaut utilisent le premier niveau du facteur comme référence ; le sens des coefficients change selon l'ordre des niveaux et les contrastes choisis."
+      ],
+      "interpretation": [
+        "Un coefficient de pente est le changement attendu de la réponse pour une augmentation d'une unité d'un prédicteur, en maintenant constants les autres prédicteurs inclus.",
+        "Un coefficient de facteur compare son niveau au niveau de référence selon les contrastes sélectionnés.",
+        "Les intervalles de confiance décrivent l'incertitude des coefficients ou des prédictions ; l'exponentiation ou d'autres transformations en modifient l'interprétation.",
+        "Avec une constante, il s'agit de la réponse attendue lorsque les prédicteurs quantitatifs valent zéro et que les facteurs sont à leurs niveaux de référence ; cela peut ne pas être pertinent scientifiquement si zéro est hors de la plage observée."
+      ],
+      "cautions": [
+        "L'ajustement par régression décrit une association conditionnelle et n'établit pas à lui seul la causalité.",
+        "L'extrapolation au-delà de la plage observée des prédicteurs peut être peu fiable.",
+        "Les interactions modifient la signification des coefficients d'effet principal ; les interpréter à des valeurs spécifiées des variables en interaction.",
+        "L'option weights définit les moindres carrés pondérés ; ne pas supposer qu'elle fournit automatiquement une inférence d'enquête, par pondération inverse de probabilité ou robuste aux grappes."
+      ],
+      "alternatives": [
+        "Utiliser un modèle linéaire généralisé pour des réponses binaires, de comptage ou d'autres réponses non gaussiennes.",
+        "Utiliser un modèle mixte ou GEE pour des observations répétées ou regroupées.",
+        "Utiliser une régression robuste lorsque les valeurs aberrantes ou les erreurs à queues lourdes rendent l'inférence des moindres carrés inadaptée."
+      ]
+    },
+    {
+      "id": "model.anova",
+      "title": "Analyse de la variance (ANOVA)",
+      "summary": "Teste les effets des facteurs et leurs interactions sur un résultat quantitatif en comparant la variation expliquée par les termes du modèle à la variation résiduelle.",
+      "question": "Les effets des groupes ou des facteurs expliquent-ils des différences systématiques de la moyenne du résultat ?",
+      "whenToUse": [
+        "Utiliser une ANOVA à un facteur pour comparer les moyennes de groupes indépendants.",
+        "Utiliser une ANOVA factorielle lorsque plusieurs facteurs catégoriels et leurs interactions font partie du plan.",
+        "Utiliser une ANCOVA lorsqu'une covariable quantitative doit être incluse dans le modèle de moyenne.",
+        "Utiliser aov pour ajuster un modèle d'ANOVA ; sa forme à un facteur accepte des échantillons séparés ou une formule, et une formule peut inclure un terme Error() pour des strates d'erreur distinctes."
+      ],
+      "assumptions": [
+        "Les observations sont indépendantes dans l'ANOVA ordinaire inter-sujets.",
+        "La variance résiduelle du modèle est représentée de manière appropriée ; les tests conventionnels supposent une variance commune entre groupes.",
+        "La structure de moyenne conditionnelle et les interactions doivent correspondre au plan.",
+        "Les sommes des carrés de types I, II et III testent des hypothèses différentes dans les plans déséquilibrés.",
+        "L'aide à un facteur utilise par défaut le test de Welch à variances inégales ; le test F classique à variance regroupée doit être sélectionné explicitement. La forme formule de aov peut également spécifier un terme Error() pour des strates d'erreur distinctes."
+      ],
+      "interpretation": [
+        "Un test F pour un terme évalue si ce terme explique une variation au-delà du terme d'erreur spécifié et des autres termes du modèle.",
+        "Un test de facteur significatif indique des éléments en faveur de certaines différences de moyennes, mais ne précise pas quels groupes diffèrent.",
+        "Une interaction significative signifie que l'effet d'un facteur dépend du niveau d'un autre facteur.",
+        "Les sommes des carrés de type I sont séquentielles et dépendent de l'ordre des termes. Le type II suit la marginalité ; le type III teste chaque terme après les autres et dépend du codage des contrastes."
+      ],
+      "cautions": [
+        "Ne pas considérer un test F global significatif comme l'identification des paires qui diffèrent.",
+        "Indiquer le type de sommes des carrés et le codage des contrastes, en particulier dans les plans déséquilibrés.",
+        "Utiliser un modèle à mesures répétées ou mixte lorsque les lignes d'un même sujet sont dépendantes.",
+        "anova(fit) donne des sommes des carrés séquentielles de type I ; l'aide Anova utilise par défaut le type II et prend en charge le type III. Les tests de type III dépendent du codage des contrastes, généralement contr.sum.",
+        "Pour comparer plusieurs modèles ajustés, utiliser des ajustements fondés sur les mêmes lignes, la même réponse et les mêmes poids. La forme aov à strates multiples ne prend pas en charge les poids."
+      ],
+      "alternatives": [
+        "Utiliser Kruskal–Wallis pour une comparaison globale fondée sur les rangs de groupes indépendants lorsque son estimand est approprié.",
+        "Utiliser un modèle mixte ou à mesures répétées pour les facteurs intra-sujets.",
+        "Utiliser des contrastes planifiés ou des comparaisons post-hoc ajustées pour répondre à des questions de suivi précises."
+      ]
     }
   ]
 }
