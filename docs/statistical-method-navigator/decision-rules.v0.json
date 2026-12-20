@@ -10345,42 +10345,6 @@
       "status": "source-checked"
     },
     {
-      "id": "roc-comparison-abstain-unpaired-pending",
-      "version": "0.1",
-      "action": "abstain",
-      "methodIds": [
-        "compare-two-roc-curves"
-      ],
-      "priority": 260,
-      "when": {
-        "all": [
-          {
-            "path": "studyContext.analysisPurpose",
-            "op": "eq",
-            "value": "roc-comparison"
-          },
-          {
-            "path": "studyContext.rocComparison.subjectDesign",
-            "op": "eq",
-            "value": "separate-independent-cohorts"
-          }
-        ]
-      },
-      "reason": {
-        "en": "The current comparison route supports paired subjects only. Independent cohorts require separate curve construction and an unpaired DeLong test; that route is not yet integrated.",
-        "ja": "現在の比較経路は対応あり対象のみです。独立コホートには曲線を別々に構築して対応なしDeLong検定を行う必要があり、その経路は未統合です。"
-      },
-      "severity": "critical",
-      "hardConstraint": true,
-      "evidenceRefs": [
-        "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-unpaired-pending"
-      ],
-      "status": "source-checked"
-    },
-    {
       "id": "roc-comparison-abstain-mixed-design",
       "version": "0.1",
       "action": "abstain",
@@ -10858,6 +10822,298 @@
       ],
       "testCaseIds": [
         "roc-comparison-abstain-reference-undefined"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-unpaired-delong-prefer-higher",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 198,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.marker1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.marker2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.columnsDistinct",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.referenceStandardDefinition",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.caseLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.caseLevel",
+            "op": "neq",
+            "value": "unsure"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          },
+          {
+            "path": "studyContext.rocComparison.cohortColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.cohort1Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.cohort2Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.independentCohortsConfirmed",
+            "op": "eq",
+            "value": "independent-disjoint-subjects"
+          },
+          {
+            "path": "studyContext.rocComparison.missingHandling",
+            "op": "eq",
+            "value": "exclude-complete-pairs-prespecified"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "eq",
+            "value": "<"
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "eq",
+            "value": "<"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Two disjoint, independently sampled cohorts each contribute a separate ROC curve against the same reference standard. The unpaired DeLong AUC comparison is appropriate after within-cohort complete-case handling.",
+        "ja": "重複のない独立標本コホートごとに、同じ参照基準に対するROC曲線を別々に構築します。コホート内の完全ケース処理を確認したうえで、対応なしDeLong AUC比較を行います。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-unpaired-eligible"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-unpaired-delong-prefer-lower",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 197,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.marker1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.marker2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.columnsDistinct",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.referenceStandardDefinition",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.caseLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.caseLevel",
+            "op": "neq",
+            "value": "unsure"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          },
+          {
+            "path": "studyContext.rocComparison.cohortColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.cohort1Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.cohort2Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.independentCohortsConfirmed",
+            "op": "eq",
+            "value": "independent-disjoint-subjects"
+          },
+          {
+            "path": "studyContext.rocComparison.missingHandling",
+            "op": "eq",
+            "value": "exclude-complete-pairs-prespecified"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "eq",
+            "value": ">"
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "eq",
+            "value": ">"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Two disjoint, independently sampled cohorts each contribute a separate ROC curve against the same reference standard. The unpaired DeLong AUC comparison is appropriate after within-cohort complete-case handling.",
+        "ja": "重複のない独立標本コホートごとに、同じ参照基準に対するROC曲線を別々に構築します。コホート内の完全ケース処理を確認したうえで、対応なしDeLong AUC比較を行います。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-unpaired-eligible"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-cohort-overlap",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 265,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.independentCohortsConfirmed",
+            "op": "eq",
+            "value": "overlap-or-uncertain"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The two cohorts are not confirmed as disjoint independent subjects. The unpaired DeLong test is not valid when subjects overlap or dependence is unresolved.",
+        "ja": "2つのコホートが独立・非重複と確認されていません。対象者の重複や依存が未解決の場合、対応なしDeLong検定は妥当ではありません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-cohort-overlap"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-unpaired-missing-policy",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 264,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          },
+          {
+            "path": "studyContext.rocComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Within-cohort exclusion of rows with missing reference/assigned-marker pairs was not prespecified.",
+        "ja": "コホート内で参照基準または割り当てられたマーカーが欠測するペアの除外が事前に定められていません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-unpaired-missing-policy"
       ],
       "status": "source-checked"
     }
