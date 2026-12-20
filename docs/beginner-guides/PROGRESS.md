@@ -228,3 +228,8 @@
 - Updated English explanations, export mappings and inventory. All remain draft pending option-by-option review.
 
 - Post-change structural/cross-reference check: **167 concepts**, **167 English entries**, **167 inventory rows**, **923 export records**, **165 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports, missing inventory rows or unmapped method exports.
+
+## 2026-12-20 — Step 31: record the distinct Dunnett p-value conventions
+
+- The public contracts show that `dunnettTest` uses a capped doubled one-sided maximum-tail probability for its two-sided p-value, whereas `glhtDunnett` uses the maximum absolute t statistic.
+- Added this distinction to the data contract and English caution so users do not assume the two wrappers return numerically identical p-values.
