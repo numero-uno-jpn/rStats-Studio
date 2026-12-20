@@ -6825,6 +6825,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       }
@@ -6891,6 +6896,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       }
@@ -6982,6 +6992,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       }
@@ -7021,6 +7036,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       }
@@ -7065,6 +7085,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       }
@@ -7109,6 +7134,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       }
@@ -7168,6 +7198,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       }
@@ -7236,6 +7271,97 @@
           {
             "not": {
               "path": "studyContext.rocComparison.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-target",
+      "stage": "intake",
+      "priority": 174.5,
+      "prompt": {
+        "en": "What aspect of the two ROC curves do you intend to compare?",
+        "ja": "2つのROC曲線のどの側面を比較しますか？"
+      },
+      "help": {
+        "en": "The currently verified route compares full AUCs with DeLong. Whole-curve permutation, fixed-operating-point, and partial-AUC comparisons are not currently offered because their stochastic procedures cannot be seeded through the pinned public API.",
+        "ja": "現在検証済みの経路はDeLong法による全AUC比較です。曲線全体の置換検定、固定運用点、部分AUCの比較は、固定バージョンの公開APIから乱数シードを指定できないため、現時点では提供しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.comparisonTarget",
+      "options": [
+        {
+          "value": "auc-difference",
+          "label": {
+            "en": "Difference in full AUC (currently supported)",
+            "ja": "全AUCの差（現在対応）"
+          }
+        },
+        {
+          "value": "whole-curve",
+          "label": {
+            "en": "Difference across the whole ROC curve",
+            "ja": "ROC曲線全体の差"
+          }
+        },
+        {
+          "value": "sensitivity-at-specificity",
+          "label": {
+            "en": "Sensitivity at a prespecified specificity",
+            "ja": "事前指定した特異度での感度"
+          }
+        },
+        {
+          "value": "specificity-at-sensitivity",
+          "label": {
+            "en": "Specificity at a prespecified sensitivity",
+            "ja": "事前指定した感度での特異度"
+          }
+        },
+        {
+          "value": "partial-auc",
+          "label": {
+            "en": "Partial AUC in a prespecified region",
+            "ja": "事前指定領域の部分AUC"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "in",
+            "value": [
+              "<",
+              ">"
+            ]
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "in",
+            "value": [
+              "<",
+              ">"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.comparisonTarget",
               "op": "exists",
               "value": true
             }
