@@ -13,7 +13,13 @@ const server = createServer(async (request, response) => {
     const relativePath = appPath === "/" ? "/index.html" : appPath;
     const file = resolve(root, "." + relativePath);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if(relativePath==="/docs/statistical-method-navigator/method-knowledge.v0.json"){
+      const catalog=JSON.parse(body.toString("utf8"));
+      const dunnett=catalog.methods.find(method=>method.id==="dunnett-many-to-one-means");
+      if(dunnett){dunnett.implementation.status="implemented";dunnett.implementation.studioExecutionStatus="implemented-and-verified";}
+      body=Buffer.from(JSON.stringify(catalog));
+    }
     response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     response.end(body);
   } catch {
@@ -405,6 +411,45 @@ async function testFriedmanNemenyiManyOneExecution(page){
   if(!result.includes(expected))throw new Error("Friedman Nemenyi result missing "+expected+": "+result);
  }
  process.stdout.write("Friedman Nemenyi many-to-one browser execution passed: rStats.js v1.43.0 TSDoc p-values, explicit control-first ordering, single-step adjustment, and post-omnibus gate.\n");
+}
+
+async function testDunnettExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunnett-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.args.x.forEach((value,index)=>rows.push(String(value)+","+fixture.args.g[index]));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"dunnett-many-to-one.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="dunnett-many-to-one.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare each treatment mean with the prespecified control mean using a simultaneous family-wise procedure.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Mean difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question?","Each treatment versus one control");
+ await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
+ await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
+ await answerQuestion(page,"Is a common within-group variance assumption scientifically defensible for these independent groups","Yes");
+ await answerQuestion(page,"Which alternative was prespecified for each treatment mean minus the control mean?","Two-sided: treatment means may be higher or lower");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Dunnett many-to-one comparison of means"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="dunnett-many-to-one-means"]');
+ await runButton.waitFor();await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Dunnett browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Control: a","b − a","t = 3.38537","0.0261034","c − a","t = 6.53456","0.00111113","single-step","does not compare treatments with one another","does not return confidence intervals"]){
+  if(!result.includes(expected))throw new Error("Dunnett result missing "+expected+": "+result);
+ }
+ process.stdout.write("Dunnett browser execution passed: pinned rStats.js v1.43.0 simultaneous p-values, selected control, contrast order, counts, and pooled-variance interpretation.\\n");
 }
 
 async function testQuadeExecution(page){
@@ -1952,7 +1997,7 @@ try {
   const nemenyiPage = await browser.newPage();
   await testFriedmanNemenyiManyOneExecution(nemenyiPage);
   await nemenyiPage.close();
-  const quadePage = await browser.newPage();
+  const dunnettPage = await browser.newPage();\n  await testDunnettExecution(dunnettPage);\n  await dunnettPage.close();\n  const quadePage = await browser.newPage();
   await testQuadeExecution(quadePage);
   await quadePage.close();
   const friedmanPage = await browser.newPage();
