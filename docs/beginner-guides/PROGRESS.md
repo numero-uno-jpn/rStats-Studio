@@ -743,3 +743,10 @@
 - Reviewed the `diagnosticTests` contract and implementation, including the TP/FP/FN/TN table orientation and every reported metric.
 - Clarified the conditioning direction of sensitivity/specificity versus PPV/NPV, target-prevalence recalculation, the case-control sampling limitation, and the scope of the interval-method option.
 - Documented that LR/diagnostic-OR intervals remain log/Woolf approximations even when proportion intervals use the exact method, and recorded zero-cell, Youden and NND boundary behavior. Marked `diagnostic.test-accuracy` reviewed; counts are now **130 reviewed, 38 draft**.
+
+
+## 2026-12-20 — Step 80: complete binary ROC review
+
+- Reviewed the `roc`, `auc`, `ciAuc`, `rocTest` and `smoothRoc` contracts and implementations.
+- Clarified class-level ordering and automatic direction, half-credit ties in AUC, partial-AUC specificity/sensitivity axes (not FPR by default), McClish correction and below-diagonal boundary.
+- Distinguished DeLong/bootstrap AUC comparisons from Venkatraman's whole-curve permutation test and fixed-coordinate comparisons; documented paired/unpaired design and smoothing caveats. Marked `diagnostic.roc` reviewed; counts are now **131 reviewed, 37 draft**.
