@@ -3183,6 +3183,175 @@
         "Use análisis de sensibilidad y evaluación de calidad de los estudios para investigar efectos de estudios pequeños.",
         "Considere modelos de selección solo cuando sus supuestos y los datos los respalden."
       ]
+    },
+    {
+      "id": "meta.influence",
+      "title": "Diagnósticos de influencia y sensibilidad en metaanálisis",
+      "summary": "Examina cómo los estudios individuales o el orden de inclusión afectan al resultado combinado y a la heterogeneidad.",
+      "question": "¿Cambiarían sustancialmente la estimación combinada o la heterogeneidad si se omitiera un estudio concreto?",
+      "whenToUse": [
+        "Use análisis leave-one-out para evaluar la sensibilidad del resultado combinado a estudios individuales.",
+        "Use metaanálisis acumulativo cuando el orden de los estudios tenga una interpretación temporal o secuencial significativa.",
+        "Use un gráfico de Baujat para identificar estudios que contribuyen a la heterogeneidad y a la influencia."
+      ],
+      "assumptions": [
+        "El diagnóstico se basa en un metaanálisis ajustado o en las estimaciones y varianzas correspondientes a nivel de estudio.",
+        "El orden acumulativo debe especificarse y tener significado científico.",
+        "Las medidas de influencia dependen del modelo de metaanálisis elegido.",
+        "Leave-one-out y el metaanálisis acumulativo usan por defecto el modelo de efecto común; solicite explícitamente el agrupamiento de efectos aleatorios cuando ese sea el análisis previsto.",
+        "Los procedimientos leave-one-out y acumulativos usan por defecto agrupamiento de efecto común; solicite pooled=random para los pasos de efectos aleatorios. El método del modelo principal se usa en cada reajuste."
+      ],
+      "interpretation": [
+        "Los resultados leave-one-out muestran la estimación combinada después de omitir cada estudio por turno.",
+        "Los resultados acumulativos muestran cómo evoluciona la estimación combinada a medida que se añaden estudios en el orden elegido.",
+        "Una función Baujat devuelve las coordenadas de un gráfico de Baujat (contribución a la heterogeneidad e influencia sobre la estimación de efecto común); el paso de graficación es independiente.",
+        "El metaanálisis acumulativo sigue el orden de estudios del objeto ajustado; un estudio sin peso utilizable repite el paso anterior y los pasos anteriores al primer estudio utilizable son faltantes."
+      ],
+      "cautions": [
+        "Que un estudio sea influyente no significa que sea inválido.",
+        "No elimine un estudio solo para obtener significación estadística o reducir la heterogeneidad.",
+        "Informe conjuntamente el análisis original y los resultados de sensibilidad."
+      ],
+      "alternatives": [
+        "Use metarregresión para explicar diferencias sistemáticas entre estudios.",
+        "Use métodos de varianza robusta cuando varios efectos dentro de un estudio sean dependientes."
+      ]
+    },
+    {
+      "id": "meta.heterogeneity",
+      "title": "Heterogeneidad en metaanálisis",
+      "summary": "Cuantifica la variación de los efectos verdaderos entre estudios y distingue la incertidumbre del efecto medio de la variación esperada en un estudio nuevo.",
+      "question": "¿Cuánto varían los efectos de los estudios más allá del error de muestreo y qué rango de efectos podría aparecer en un estudio nuevo?",
+      "whenToUse": [
+        "Úsela junto con una estimación combinada para describir si los resultados de los estudios son más variables de lo esperado por el error de muestreo por sí solo.",
+        "Informe tau cuadrado, I cuadrado y Q cuando corresponda, y un intervalo de predicción cuando el modelo de efectos aleatorios lo permita."
+      ],
+      "assumptions": [
+        "Las estadísticas de heterogeneidad dependen de la escala del efecto de estudio y del modelo seleccionado.",
+        "Tau cuadrado estima la varianza entre estudios; I cuadrado es una medida relativa de la variación observada.",
+        "Los intervalos de predicción también reflejan la incertidumbre de la media y de la heterogeneidad estimadas."
+      ],
+      "interpretation": [
+        "Q de Cochran contrasta la hipótesis nula de efectos iguales, pero puede tener poca potencia con pocos estudios y mucha potencia con muchos estudios.",
+        "Tau cuadrado es una estimación absoluta de la varianza entre estudios en la escala del efecto.",
+        "I cuadrado es un resumen similar a una proporción y no debe interpretarse sin considerar la magnitud y el contexto de los efectos.",
+        "El intervalo de predicción estima dónde podría situarse el efecto verdadero de un nuevo estudio comparable.",
+        "El helper de intervalos H e I cuadrado proporciona intervalos para esos resúmenes de heterogeneidad; el intervalo de Q generalizado tiene como objetivo tau cuadrado, no el intervalo de predicción para un estudio nuevo.",
+        "El helper H/I cuadrado devuelve intervalos para esos resúmenes (H es al menos 1); el helper Q generalizado proporciona un intervalo de confianza para tau cuadrado, no un intervalo de predicción para un estudio nuevo."
+      ],
+      "cautions": [
+        "I cuadrado por sí solo no indica si la heterogeneidad es clínicamente importante.",
+        "Un intervalo de confianza estrecho para la media puede coexistir con un intervalo de predicción amplio.",
+        "Los distintos estimadores de tau cuadrado pueden producir resultados diferentes, especialmente con pocos estudios."
+      ],
+      "alternatives": [
+        "Use metarregresión para investigar fuentes de heterogeneidad preespecificadas.",
+        "Use modelos multinivel o multivariados cuando la dependencia entre tamaños del efecto contribuya a la variación."
+      ]
+    },
+    {
+      "id": "meta.robust",
+      "title": "Estimación de varianza robusta para metaanálisis",
+      "summary": "Utiliza errores estándar y pruebas robustos por conglomerado cuando un metaanálisis contiene tamaños del efecto dependientes.",
+      "question": "¿Cuánta incertidumbre tienen los coeficientes combinados cuando varias estimaciones de efecto del mismo estudio o conglomerado están correlacionadas?",
+      "whenToUse": [
+        "Úsela después de ajustar un modelo rma o rmaMv cuando varios tamaños del efecto procedan del mismo estudio o conglomerado independiente.",
+        "Proporcione un identificador de conglomerado para cada estimación de efecto usada en el modelo ajustado."
+      ],
+      "assumptions": [
+        "Las etiquetas de conglomerado deben estar alineadas con las estimaciones de efecto ajustadas.",
+        "El estimador sándwich CR1 predeterminado trata los conglomerados como independientes.",
+        "CR2 con grados de libertad de Satterthwaite y pruebas HTZ está disponible como alternativa.",
+        "El número de conglomerados independientes, no el número de tamaños del efecto, determina la fiabilidad de la inferencia robusta.",
+        "El ajuste CR1 predeterminado multiplica el sándwich por n/(n−p), donde n es el número de conglomerados independientes. El número de conglomerados debe superar el número de coeficientes del modelo."
+      ],
+      "interpretation": [
+        "El procedimiento robusto cambia los errores estándar, los intervalos de confianza y las pruebas, pero deja sin cambios las estimaciones de los coeficientes.",
+        "La varianza CR1 ajustada predeterminada multiplica el estimador sándwich por n/(n−p), con n conglomerados y p coeficientes.",
+        "La opción CR2 usa grados de libertad de Satterthwaite y una prueba HTZ para coeficientes conjuntos.",
+        "Con clubSandwich=true, CR2 usa grados de libertad de Satterthwaite para pruebas t de coeficientes y una prueba conjunta HTZ; se ignora la opción ordinaria adjust."
+      ],
+      "cautions": [
+        "Pocos conglomerados independientes pueden hacer que la inferencia robusta no sea fiable.",
+        "La varianza robusta no corrige estimaciones de efecto sesgadas ni un modelo de media mal especificado.",
+        "No confunda la inferencia robusta por conglomerados con un modelo multinivel que estima componentes de varianza de efectos aleatorios.",
+        "La inferencia robusta requiere una etiqueta de conglomerado para cada estimación de efecto usada por el modelo; las etiquetas desalineadas invalidan el cálculo."
+      ],
+      "alternatives": [
+        "Use un metaanálisis multinivel o multivariado cuando la estructura de dependencia pueda modelarse explícitamente.",
+        "Use metaanálisis ordinario de efectos aleatorios cuando cada estudio aporte un efecto independiente."
+      ]
+    },
+    {
+      "id": "agreement.bland-altman",
+      "title": "Análisis de concordancia de Bland–Altman",
+      "summary": "Evalúa la concordancia entre dos métodos de medición examinando las diferencias emparejadas y su relación con la magnitud de la medición.",
+      "question": "¿Qué magnitud tienen las diferencias sistemáticas entre los métodos y qué tan separadas podrían estar las mediciones individuales?",
+      "whenToUse": [
+        "Úselo cuando dos métodos midan la misma cantidad continua y la pregunta sea si pueden intercambiarse.",
+        "Use variantes de medidas repetidas o de regresión cuando haya varias mediciones por sujeto o la diferencia cambie con la magnitud."
+      ],
+      "assumptions": [
+        "Las mediciones están emparejadas en los mismos sujetos o especímenes.",
+        "Las diferencias son aproximadamente normales para los límites de concordancia habituales del 95%.",
+        "La diferencia media es una medida significativa del sesgo sistemático.",
+        "Las observaciones repetidas dentro de sujetos requieren un modelo que tenga en cuenta esa dependencia.",
+        "El análisis ordinario usa por defecto diferencias x−y, 1,96 desviaciones estándar para los límites e intervalos de confianza del 95%; se descartan pares NaN incompletos y se rechazan valores infinitos.",
+        "El método predeterminado para los intervalos de límites es la aproximación del paquete; el método exacto t no central produce intervalos más amplios en muestras pequeñas."
+      ],
+      "interpretation": [
+        "La diferencia media estima el sesgo promedio entre métodos.",
+        "Los límites de concordancia estiman un rango que contiene aproximadamente el 95% de las diferencias individuales bajo el modelo.",
+        "Una diferencia que aumenta con la media sugiere sesgo proporcional; una variante de regresión puede modelar este patrón.",
+        "La diferencia predeterminada es método x menos método y; mode=2 invierte el signo e intercambia los límites superior/inferior.",
+        "La variante de medidas repetidas usa por defecto un valor verdadero variable y el método ANOVA; elija Zou o el modelo de valor verdadero constante cuando sus supuestos de varianza coincidan con el diseño."
+      ],
+      "cautions": [
+        "Un sesgo promedio pequeño no garantiza que las diferencias individuales sean suficientemente pequeñas.",
+        "Los límites de concordancia deben evaluarse frente a tolerancias prácticas preespecificadas.",
+        "No trate pares repetidos del mismo sujeto como independientes.",
+        "La variante de Bland–Altman basada en regresión modela el sesgo y la dispersión frente a la media del par, pero no devuelve intervalos de confianza para el sesgo ni para los límites.",
+        "El método ANOVA de medidas repetidas no devuelve intervalos de confianza para los límites; las variantes Zou y de valor verdadero constante usan intervalos MOVER.",
+        "La variante basada en regresión requiere al menos tres pares completos y no devuelve intervalos de confianza para el sesgo ni para los límites."
+      ],
+      "alternatives": [
+        "Use regresión de comparación de métodos cuando ambos métodos tengan error de medición y sean de interés los sesgos de pendiente/intercepto.",
+        "Use ICC cuando el objetivo sea la fiabilidad/consistencia entre evaluadores o puntuaciones repetidas."
+      ]
+    },
+    {
+      "id": "agreement.categorical",
+      "title": "Concordancia para evaluaciones categóricas",
+      "summary": "Cuantifica la consistencia con que dos o más evaluadores asignan etiquetas o rangos categóricos a los mismos elementos, ajustando por el acuerdo esperado por azar bajo un modelo especificado.",
+      "question": "¿Cuánto concuerdan los evaluadores más allá del acuerdo esperado a partir de sus distribuciones marginales de calificaciones?",
+      "whenToUse": [
+        "Use kappa de Cohen para dos evaluadores, kappa de Fleiss para varios evaluadores bajo su diseño y kappa ponderado cuando la distancia entre desacuerdos tenga un orden.",
+        "Use W de Kendall cuando varios jueces ordenen los mismos elementos y el objetivo sea la concordancia de las clasificaciones."
+      ],
+      "assumptions": [
+        "Los evaluadores valoran los mismos elementos o siguen el diseño admitido por el coeficiente seleccionado.",
+        "Las categorías y su orden, si existe, se definen antes del análisis.",
+        "El modelo de acuerdo por azar y el esquema de ponderación deben corresponder al diseño de evaluación.",
+        "Kappa de Fleiss requiere evaluaciones completas y finitas; kappa de Cohen descarta pares incompletos. La forma exacta opcional de Fleiss devuelve kappa exacto de Conger sin la prueba z habitual.",
+        "Kappa de Cohen usa por defecto acuerdo sin ponderar; los pesos iguales y cuadrados dan crédito parcial a categorías cercanas. Proporcione un orden explícito de categorías para pesos ordinales."
+      ],
+      "interpretation": [
+        "Kappa compara el acuerdo observado con el esperado a partir de las proporciones marginales de calificación.",
+        "Kappa ponderado penaliza los desacuerdos según la matriz de pesos seleccionada.",
+        "W de Kendall resume la concordancia entre clasificaciones, no el acuerdo de etiquetas categóricas.",
+        "W de Kendall ordena las puntuaciones de cada evaluador y contrasta la concordancia; su corrección por empates es opcional y está desactivada por defecto."
+      ],
+      "cautions": [
+        "Kappa se ve afectado por la prevalencia de categorías y las distribuciones marginales de los evaluadores.",
+        "Un porcentaje alto de acuerdo bruto puede coexistir con un kappa modesto.",
+        "No interprete kappa y W de Kendall como la misma medida de fiabilidad.",
+        "Sin niveles explícitos, kappa2 ordena las etiquetas de categoría como texto, por lo que una categoría numérica \"10\" precede a \"2\"; establezca explícitamente el orden previsto.",
+        "El modo exacto de Fleiss devuelve kappa exacto de Conger sin la prueba z habitual; la corrección por empates de W de Kendall está desactivada por defecto."
+      ],
+      "alternatives": [
+        "Use ICC para evaluaciones cuantitativas.",
+        "Use Bland–Altman cuando dos métodos midan una cantidad continua y sea importante el acuerdo absoluto."
+      ]
     }
   ]
 }
