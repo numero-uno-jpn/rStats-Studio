@@ -4058,7 +4058,9 @@
       "assumptions": [
         "The time index is ordered and the seasonal frequency is correct.",
         "The series has enough complete cycles for the selected method; MSTL requires more than two seasonal periods.",
-        "Classical decomposition, STL and MSTL use different component-extraction procedures and missing-value behavior."
+        "Classical decomposition, STL and MSTL use different component-extraction procedures and missing-value behavior.",
+        "Classical decomposition requires at least two complete periods and uses a symmetric moving-average filter by default.",
+        "STL requires frequency at least 2 and more than two complete periods; robust fitting changes the iteration scheme and downweights outlying remainders."
       ],
       "interpretation": [
         "The trend estimates slower movement, the seasonal component captures repeated within-cycle patterns, and the remainder contains variation not explained by those components.",
@@ -4244,7 +4246,8 @@
       "assumptions": [
         "The sampling interval and frequency are known so that the frequency axis has meaningful units.",
         "Detrending, tapering, smoothing spans and bandwidth affect the spectral estimate and should be reported.",
-        "Multiple-series coherency and phase require aligned observations."
+        "Multiple-series coherency and phase require aligned observations.",
+        "specPgram defaults to a raw periodogram and detrending; demeaning is applied only when detrending is disabled. Supplying spans takes precedence over a kernel."
       ],
       "interpretation": [
         "A spectral peak indicates relatively strong variation near that frequency.",
@@ -4272,7 +4275,8 @@
       "assumptions": [
         "The series is ordered and the selected lag is appropriate.",
         "Teraesvirta's test adds second- and third-order products of lagged values.",
-        "White's test constructs random hidden units and then uses their principal components."
+        "White's test constructs random hidden units and then uses their principal components.",
+        "Teraesvirta defaults to one lag, a chi-square reference and standardization. White defaults to one lag, 10 hidden units, two retained principal components, weight range 4, a chi-square reference and standardization."
       ],
       "interpretation": [
         "A small p-value is evidence against the tested linear lag specification.",
@@ -4281,7 +4285,8 @@
       "cautions": [
         "These are not generic tests of stationarity, white noise or normality.",
         "White's test uses random weights; results depend on the seed or current random stream.",
-        "Lag choice and sample size affect the auxiliary regression."
+        "Lag choice and sample size affect the auxiliary regression.",
+        "White's test is randomized: without a seed it uses the current random stream, so repeated calls can differ."
       ],
       "alternatives": [
         "Use ACF and Box tests for serial-correlation diagnostics.",
