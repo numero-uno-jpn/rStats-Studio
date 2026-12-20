@@ -78,5 +78,13 @@ No checks are marked passed in this document at creation time. Append dated reco
 ### Statistical reference review — 2026-12-20
 - Source review: NIST Quade reference explicitly requires at least interval-scale data because original-data block ranges are ranked; NIST distinguishes Friedman as requiring only ordinal-scale data. R documentation confirms both procedures' unreplicated complete-block design and block-adjusted location target.
 - Independently recomputed the published 7 × 5 Quade example: (A_2=1366.500000), (B=532.357143), (F=3.829251584), (df=(4,24)), (p=0.01518902). NIST reports (F=3.82925), (p=0.01518). Friedman on the same matrix with tie correction: (chi^2=8.328358209), (df=4), (p=0.08026409).
-- Corrected catalog/rules and added ordinal-outcome regression coverage. Node/Chromium CI run [50558775780](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50558775780): 27/27 Node tests passed; browser smoke passed.
+- Corrected catalog/rules and added ordinal-outcome regression coverage. Node/Chromium CI run [50558983718](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50558983718): 28/28 Node tests passed; browser smoke passed. The suite includes a guard that neither Friedman nor Quade is recommended for a confirmed incomplete-block design.
 - Actual rStats.js browser bundle output has not yet been compared because the methods remain `needs-integration`. Broad simulations, missing-data edge cases, and runtime execution remain pending; the general executable-method checklist items remain unchecked.
+
+
+### Latest Node/Chromium regression run — 2026-12-20
+- Tested commit: `3a03eb04d1cb457d2b6d722e4aab33f23e4a769c`
+- Workflow: [50558983718](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50558983718) — success.
+- Node.js 22.24.0: 28 tests passed, 0 failed.
+- Chromium smoke: passed (initial profile/catalog/question, answer progression, language-state preservation, CSV profile refresh).
+- Added regression guard: a confirmed incomplete-block design receives neither Friedman nor Quade as a complete-block method.
