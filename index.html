@@ -94,7 +94,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
+import { executeBoschloo, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -321,6 +321,19 @@ function renderMcNemarExecutionResult(execution){
  const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("stat"),result.statistic)+metric(t("df"),result.parameter)+metric(t("p"),result.pValue)+metric(discordantLabel,execution.discordantPairs)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"観測度数":"Observed counts")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+" "+esc((lang==="ja"?"陽性カテゴリー: ":"Positive category: ")+execution.positiveLevel)+"</p>"+warnings+"</div>";
 }
+function renderExactMcNemarExecutionResult(execution){
+ const result=execution.result||{},rowLevels=execution.rowLevels||[],colLevels=execution.colLevels||[];
+ const observed=execution.table||[];
+ const observedTable=observed.length?table(["",...colLevels],observed.map((row,i)=>[rowLevels[i]??String(i+1),...row])):"";
+ const interval=Array.isArray(result.confInt)?fmt(result.confInt[0])+" – "+fmt(result.confInt[1]):"—";
+ const title=lang==="ja"?"McNemar正確検定の結果":"Exact McNemar test result";
+ const estimateLabel=lang==="ja"?"不一致ペア中の正方向割合":"Directional fraction among discordant pairs";
+ const intervalLabel=lang==="ja"?"95%正確信頼区間（条件付き割合）":"95% exact CI (conditional probability)";
+ const bLabel=lang==="ja"?"陰性→陽性":"Negative → positive";
+ const cLabel=lang==="ja"?"陽性→陰性":"Positive → negative";
+ const note=lang==="ja"?"この信頼区間は条件付き方向確率の区間であり、周辺リスク差の区間ではありません。":"This interval is for the conditional direction probability, not the marginal risk difference.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(estimateLabel,result.estimate)+metric(intervalLabel,interval)+metric(bLabel,execution.b)+metric(cLabel,execution.c)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"観測度数":"Observed counts")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+"</p></div>";
+}
 function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
@@ -347,6 +360,14 @@ function runNavigatorMethod(methodId){
     String(navContext.association?.positiveLevel??""),
     tests.mcnemarTest
    );
+  }else if(methodId==="exact-mcnemar-binomial"){
+   navExecutionResult=executeExactMcNemar(
+    data,
+    columnName(navContext.association?.baselineColumnId),
+    columnName(navContext.association?.followUpColumnId),
+    String(navContext.association?.positiveLevel??""),
+    tests.binomTest
+   );
   }else return;
   navExecutionError=null;
  }catch(error){navExecutionResult=null;navExecutionError=error?.message||String(error);}
@@ -361,6 +382,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="boschloo-unconditional-two-proportions"?renderBoschlooExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="mcnemar-paired-binary"?renderMcNemarExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="exact-mcnemar-binomial"?renderExactMcNemarExecutionResult(navExecutionResult):
   renderPearsonExecutionResult(navExecutionResult)
  ):"";
  const executionError=navExecutionError?"<div class='navigator-card navigator-error'>"+esc(navExecutionError)+"</div>":"";
