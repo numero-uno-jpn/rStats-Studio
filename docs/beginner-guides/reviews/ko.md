@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 84 / 168 |
-| Reviewed — no issue | 82 |
+| Concepts fully reviewed | 98 / 168 |
+| Reviewed — no issue | 96 |
 | Reviewed — findings | 2 |
-| Blocked / not reviewed | 84 |
+| Blocked / not reviewed | 70 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 0 |
@@ -191,24 +191,29 @@ All eight fields and every array item were compared directly with English. Thirt
 - **Reason:** The existing Korean wording uses 위험비 for both hazard ratio and risk ratio, so the distinction in the English source disappears. The replacement distinguishes the instantaneous hazard rate from cumulative risk.
 - **Issue type:** Terminology / statistical meaning.
 
+## Additional reviewed concepts (IDs 85–98)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- model.survival.parametric — reviewed, no issue
+- model.survival.rmst — reviewed, no issue
+- test.survival.ph — reviewed, no issue
+- meta.effect-size — reviewed, no issue
+- meta.random_effects — reviewed, no issue
+- meta.moderator — reviewed, no issue
+- meta.multilevel — reviewed, no issue
+- meta.multivariate — reviewed, no issue
+- meta.network — reviewed, no issue
+- meta.sparse — reviewed, no issue
+- meta.publication-bias — reviewed, no issue
+- meta.influence — reviewed, no issue
+- meta.heterogeneity — reviewed, no issue
+- meta.robust — reviewed, no issue
+
 ## Not reviewed
 
-The following 84 IDs remain unreviewed. No conclusion is made about them:
+The following 70 IDs remain unreviewed. No conclusion is made about them:
 
-- `model.survival.parametric`
-- `model.survival.rmst`
-- `test.survival.ph`
-- `meta.effect-size`
-- `meta.random_effects`
-- `meta.moderator`
-- `meta.multilevel`
-- `meta.multivariate`
-- `meta.network`
-- `meta.sparse`
-- `meta.publication-bias`
-- `meta.influence`
-- `meta.heterogeneity`
-- `meta.robust`
 - `agreement.bland-altman`
 - `agreement.categorical`
 - `agreement.reliability`
