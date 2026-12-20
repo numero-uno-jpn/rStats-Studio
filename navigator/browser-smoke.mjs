@@ -356,7 +356,7 @@ async function testOneSampleZTestKnownSigmaExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("One-sample z-test execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["−0.179804","0","1","95% CI","−0.799599","0.439991","−0.568592","0.569633","Complete observations","10","Missing observations excluded","0","Validated external population reference"]){
+ for(const expected of ["-0.179804","0","1","95% CI","-0.799599","0.439991","-0.568592","0.569633","Complete observations","10","Missing observations excluded","0","Validated external population reference"]){
   if(!result.includes(expected))throw new Error("One-sample z-test result missing "+expected+": "+result);
  }
  process.stdout.write("One-sample z-test browser execution passed: known-SD provenance, R 4.6.2 z/p/CI reference, and external-source disclosure.\n");

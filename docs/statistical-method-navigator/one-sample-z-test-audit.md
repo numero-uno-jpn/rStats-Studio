@@ -24,7 +24,7 @@ Method record: `one-sample-z-test-known-sigma`
 
 The local fixture extracts case index 0 from rStats.js v1.43.0 `test/fixtures/zTest.json`, generated against R 4.6.2.
 
-- x=[0.1, −0.3, 0.5, 0.2, −0.4, 0, −0.2, 0.1, −0.5, −1.3], n=10.
+- x=[−0.73733779825444712, 1.5702198322447523, 0.21225813942229632, 0.080707408914331424, −0.31768740236409515, −1.195250421954055, 0.44974834701877126, 0.2020281816598862, −1.7990766722692364, −0.26365421126620286], n=10.
 - μ₀=0; externally known σ=1; alternative=two-sided; confidence level=0.95.
 - z=−0.5685916260598888; p=0.569633308985211.
 - Sample mean=−0.1798044596847999; 95% interval=[−0.7995994919893612, 0.4399905726197614].
