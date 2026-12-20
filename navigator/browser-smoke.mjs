@@ -446,7 +446,7 @@ async function testDunnettExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Dunnett browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Control: a","b − a","t = 3.38537","0.0261034","c − a","t = 6.53456","0.00111113","single-step","does not compare treatments with one another","does not return confidence intervals"]){
+ for(const expected of ["Control: a","b − a","t = 3.38537","simultaneous p = 0.0261034","c − a","t = 6.53456","simultaneous p = 0.00111113","Analysed observations by group","single-step","does not compare treatments with one another","does not return confidence intervals"]){
   if(!result.includes(expected))throw new Error("Dunnett result missing "+expected+": "+result);
  }
  process.stdout.write("Dunnett browser execution passed: pinned rStats.js v1.43.0 simultaneous p-values, selected control, contrast order, counts, and pooled-variance interpretation.\\n");
