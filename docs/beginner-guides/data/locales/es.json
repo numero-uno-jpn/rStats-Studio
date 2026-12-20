@@ -4590,6 +4590,166 @@
         "Use modelos robustos de series temporales cuando las anomalías sean frecuentes y formen parte del proceso.",
         "Mantenga un análisis de sensibilidad con y sin observaciones cuestionadas para evaluar la dependencia de las conclusiones."
       ]
+    },
+    {
+      "id": "test.dose-control.trend",
+      "title": "Pruebas de tendencia de dosis frente a control de Williams y Shirley–Williams",
+      "summary": "Contrasta un patrón ordenado de respuesta a la dosis comparando niveles crecientes con un control de dosis cero mediante un procedimiento paramétrico o escalonado basado en rangos.",
+      "question": "¿Cambia la respuesta sistemáticamente entre niveles de dosis ordenados en relación con el control de dosis cero?",
+      "whenToUse": [
+        "Úsela cuando haya un control de dosis cero y varios niveles activos ordenados, y la pregunta científica se refiera a una tendencia monótona respecto del control.",
+        "Use la prueba de Williams cuando sea razonable un modelo normal con varianza común; use Shirley–Williams cuando sea más apropiado un procedimiento escalonado basado en rangos.",
+        "Especifique explícitamente el control y el orden de dosis mediante levels cuando el orden alfabético de las etiquetas no coincida con el orden científico."
+      ],
+      "assumptions": [
+        "Los grupos son independientes y el primer nivel es el control de dosis cero; los niveles restantes están ordenados en la dirección de dosis prevista.",
+        "La prueba de Williams supone respuestas normales con varianza común y usa medias isotónicas.",
+        "Shirley–Williams se basa en rangos y vuelve a asignar rangos para cada comparación de dosis. Su interpretación como tendencia de localización es más clara cuando las distribuciones de los grupos tienen formas similares."
+      ],
+      "interpretation": [
+        "La prueba de Williams agrupa medias de dosis adyacentes cuando es necesario para imponer una tendencia monótona y luego compara cada media ajustada de dosis con el control mediante valores críticos escalonados.",
+        "La alternativa greater predeterminada de Williams contrasta una tendencia creciente; less contrasta una decreciente. El resultado informa estadísticos y valores críticos, no valores p.",
+        "Shirley–Williams compara distribuciones de rangos en un procedimiento escalonado de dosis frente a control. Con el método look-up informa valores críticos e indicadores de rechazo; con el método boot informa valores p de permutación.",
+        "Ambos procedimientos tratan comparaciones ordenadas de dosis frente a control, no todas las parejas de grupos."
+      ],
+      "cautions": [
+        "Los dos procedimientos no son intercambiables: Williams es paramétrico y supone normalidad/varianza común; Shirley–Williams se basa en rangos.",
+        "Los valores críticos de Williams se limitan a 10 niveles activos de dosis y requieren al menos 5 grados de libertad residuales. La razón entre el tamaño muestral del control y el de dosis debe estar en [1, 6]; de lo contrario se emite una advertencia.",
+        "Shirley–Williams admite como máximo 10 niveles activos de dosis y elimina respuestas faltantes.",
+        "La documentación pública de Shirley–Williams indica look-up como método predeterminado, pero en ejecución cambia a boot con la alternativa bilateral predeterminada y emite una advertencia. Por tanto, el valor predeterminado real usa 10.000 permutaciones.",
+        "Para Shirley–Williams, boot fuerza una alternativa bilateral; las alternativas unilaterales usan el método de valores críticos look-up.",
+        "El orden predeterminado de grupos se basa en etiquetas ordenadas. Establezca levels explícitamente cuando etiquetas numéricas puedan ordenarse lexicográficamente o de forma distinta a la dosis prevista.",
+        "No use estos procedimientos para grupos independientes en mediciones de dosis repetidas o emparejadas."
+      ],
+      "alternatives": [
+        "Use una prueba general de tendencia ordenada basada en rangos cuando el objetivo sea una tendencia monótona global entre grupos y no comparaciones escalonadas con un control.",
+        "Use un procedimiento de comparaciones múltiples de todos los pares cuando la pregunta incluya cada pareja de dosis.",
+        "Use procedimientos de tendencia para medidas repetidas en diseños de bloques completos o emparejados."
+      ]
+    },
+    {
+      "id": "timeseries.stationarity",
+      "title": "Pruebas de raíz unitaria y estacionariedad",
+      "summary": "Contrasta si una serie temporal es compatible con una hipótesis nula de raíz unitaria o de estacionariedad, según el procedimiento.",
+      "question": "¿La serie es compatible con una raíz unitaria, estacionariedad en nivel, estacionariedad alrededor de una tendencia o una raíz unitaria estacional?",
+      "whenToUse": [
+        "Use ADF o Phillips–Perron para una hipótesis nula de raíz unitaria y KPSS para una hipótesis nula de estacionariedad en nivel o alrededor de tendencia.",
+        "Use OCSB cuando la pregunta se refiera a una raíz unitaria estacional.",
+        "Elija términos deterministas y reglas de retardos según la serie y el modelo científico.",
+        "Use Phillips–Perron cuando se desee una prueba de raíz unitaria con corrección no paramétrica por correlación serial; su estadístico predeterminado es Z(alpha)."
+      ],
+      "assumptions": [
+        "La serie está ordenada y su intervalo de muestreo es significativo para la prueba elegida.",
+        "Las hipótesis nulas difieren: ADF/PP contrastan una raíz unitaria, KPSS contrasta estacionariedad y OCSB contrasta una raíz unitaria estacional.",
+        "La selección de retardos, la tendencia/intercepto deterministas y el período estacional afectan a la prueba.",
+        "ADF usa por defecto la alternativa estacionaria y k=trunc((n−1)^(1/3)) diferencias retardadas, con intercepto y tendencia.",
+        "KPSS usa por defecto la hipótesis nula de estacionariedad en nivel y un retardo de truncamiento corto; su valor p está limitado por la tabla de valores críticos disponible."
+      ],
+      "interpretation": [
+        "Un valor p pequeño de ADF o PP es evidencia contra la hipótesis nula de raíz unitaria.",
+        "Un valor p pequeño de KPSS es evidencia contra la hipótesis nula de estacionariedad seleccionada.",
+        "Las pruebas son complementarias, no intercambiables; no rechazar una hipótesis nula no la demuestra."
+      ],
+      "cautions": [
+        "No interprete todas las pruebas de estacionariedad como si tuvieran la misma hipótesis nula.",
+        "Los cambios estructurales, la varianza cambiante y la estructura estacional pueden afectar a las pruebas.",
+        "Informe los términos deterministas y las reglas de selección de retardos.",
+        "OCSB es una prueba de raíz unitaria estacional y requiere frecuencia estacional mayor que 1; su método de retardo predeterminado es fixed con maxlag 0.",
+        "ADF y PP contrastan una hipótesis nula de raíz unitaria, mientras que KPSS contrasta una hipótesis nula de estacionariedad; interprete sus valores p teniendo en cuenta estas hipótesis nulas opuestas."
+      ],
+      "alternatives": [
+        "Use ACF/PACF y gráficos para inspeccionar la dependencia serial.",
+        "Use pruebas de cointegración cuando varias series no estacionarias puedan compartir una relación de largo plazo."
+      ]
+    },
+    {
+      "id": "timeseries.cointegration",
+      "title": "Cointegración de varias series temporales",
+      "summary": "Contrasta si varias series temporales comparten una relación estable de largo plazo pese a su no estacionariedad individual.",
+      "question": "¿Se mueven las series conjuntamente de forma que una combinación lineal de ellas permanezca estacionaria a lo largo del tiempo?",
+      "whenToUse": [
+        "Use una prueba de cointegración cuando dos o más series alineadas puedan compartir una relación de equilibrio de largo plazo.",
+        "Compruebe las propiedades de integración y la especificación determinista antes de interpretar el resultado."
+      ],
+      "assumptions": [
+        "Las filas son puntos temporales alineados y las columnas son las series individuales; el procedimiento actual admite de dos a seis series.",
+        "La primera serie se regresa sobre las demás, con un intercepto controlado por la opción demean.",
+        "La prueba usa un estadístico residual de Phillips–Ouliaris y valores p tabulados.",
+        "demean=true incluye un intercepto por defecto; la regla corta predeterminada de retardo trunca (n−1)/100."
+      ],
+      "interpretation": [
+        "Un valor p pequeño es evidencia contra la hipótesis nula de ausencia de cointegración bajo la especificación seleccionada.",
+        "La cointegración describe una relación de equilibrio de largo plazo; no es correlación ordinaria ni demuestra causalidad."
+      ],
+      "cautions": [
+        "La desalineación temporal o unos términos deterministas inadecuados pueden invalidar el resultado.",
+        "El número de series está limitado por la implementación; informe la regla de retardo seleccionada.",
+        "No infiera un mecanismo causal solo a partir de la cointegración.",
+        "El valor p informado está limitado por el rango de la tabla Phillips–Ouliaris [0,01, 0,15], por lo que la evidencia extrema no se resuelve más allá de esos límites."
+      ],
+      "alternatives": [
+        "Use correlación o correlación cruzada para preguntas de asociación a corto plazo.",
+        "Use un modelo de corrección de errores cuando la relación de largo plazo esté respaldada y el objetivo sea el ajuste dinámico."
+      ]
+    },
+    {
+      "id": "timeseries.spectral",
+      "title": "Análisis espectral y periodogramas",
+      "summary": "Describe cómo se distribuye la variación de una serie temporal entre frecuencias mediante periodogramas y estimaciones espectrales.",
+      "question": "¿En qué frecuencias contiene la serie una variación periódica relativamente intensa?",
+      "whenToUse": [
+        "Use un periodograma o una estimación espectral para explorar la estructura en el dominio de frecuencias de una serie ordenada y muestreada regularmente.",
+        "Use un periodograma acumulado para comparar el espectro acumulado observado con una banda de referencia de ruido blanco."
+      ],
+      "assumptions": [
+        "El intervalo y la frecuencia de muestreo son conocidos para que el eje de frecuencias tenga unidades significativas.",
+        "La eliminación de tendencia, el tapering, los intervalos de suavizado y el ancho de banda afectan a la estimación espectral y deben informarse.",
+        "La coherencia y la fase de varias series requieren observaciones alineadas.",
+        "specPgram usa por defecto un periodograma bruto y elimina la tendencia; solo centra la serie cuando no se elimina la tendencia. Si se proporcionan spans, estos tienen prioridad sobre un kernel."
+      ],
+      "interpretation": [
+        "Un pico espectral indica variación relativamente intensa cerca de esa frecuencia.",
+        "Un periodograma acumulado que se aleja de su banda de referencia es evidencia contra un espectro de ruido blanco.",
+        "El periodograma acumulado incluye una banda de referencia Kolmogorov–Smirnov del 95% para un espectro de ruido blanco; cruzar la banda es evidencia contra esa referencia, no un intervalo de confianza del espectro."
+      ],
+      "cautions": [
+        "Un pico no identifica su causa; la tendencia, la estacionalidad y el preprocesamiento pueden cambiar el espectro.",
+        "No compare espectros con distintas unidades de frecuencia o preprocesamientos sin tener en cuenta esas diferencias."
+      ],
+      "alternatives": [
+        "Use ACF/PACF para dependencia en el dominio de retardos.",
+        "Use descomposición estacional cuando el objetivo sea separar componentes de tendencia y estacionalidad."
+      ]
+    },
+    {
+      "id": "timeseries.nonlinearity",
+      "title": "Pruebas de no linealidad omitida en series temporales",
+      "summary": "Contrasta si una especificación lineal basada en retardos deja evidencia de dependencia no lineal.",
+      "question": "¿Las combinaciones no lineales de observaciones retardadas mejoran un modelo lineal de retardos?",
+      "whenToUse": [
+        "Úsela después de especificar un orden de retardo plausible cuando haya una razón sustantiva para comprobar dependencia no lineal omitida.",
+        "Use una semilla fija para la prueba de unidades ocultas aleatorias de White cuando se necesite reproducibilidad."
+      ],
+      "assumptions": [
+        "La serie está ordenada y el retardo seleccionado es apropiado.",
+        "La prueba de Teraesvirta añade productos de segundo y tercer orden de valores retardados.",
+        "La prueba de White construye unidades ocultas aleatorias y luego usa sus componentes principales.",
+        "Teraesvirta usa por defecto un retardo, referencia chi-cuadrado y estandarización. White usa por defecto un retardo, 10 unidades ocultas, dos componentes principales retenidos, rango de pesos 4, referencia chi-cuadrado y estandarización."
+      ],
+      "interpretation": [
+        "Un valor p pequeño es evidencia contra la especificación lineal de retardos contrastada.",
+        "El resultado no identifica qué modelo no lineal debería sustituirla."
+      ],
+      "cautions": [
+        "No son pruebas generales de estacionariedad, ruido blanco ni normalidad.",
+        "La prueba de White usa pesos aleatorios; los resultados dependen de la semilla o del flujo aleatorio actual.",
+        "La elección de retardos y el tamaño muestral afectan a la regresión auxiliar.",
+        "La prueba de White es aleatoria: sin semilla usa el flujo aleatorio actual, por lo que llamadas repetidas pueden diferir."
+      ],
+      "alternatives": [
+        "Use ACF y pruebas de Box para diagnósticos de correlación serial.",
+        "Compare modelos no lineales motivados sustantivamente mediante diagnósticos residuales y rendimiento fuera de muestra."
+      ]
     }
   ]
 }
