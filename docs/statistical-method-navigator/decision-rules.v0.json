@@ -12238,7 +12238,7 @@
       "action": "abstain",
       "methodIds": [
         "welch-one-way-means",
-        "classical-oneway-anova-common-variance"
+        "classical-one-way-anova-equal-variance"
       ],
       "when": {
         "all": [
