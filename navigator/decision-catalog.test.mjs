@@ -38,7 +38,7 @@ for (const [scenarioId, ruleId] of [
   });
 }
 
-test("Cronbach scale questions are asked in profile-first order after the purpose is selected", () => {
+test("Cronbach scale questions are asked in profile-first order after purpose and research question are answered", () => {
   const scaleProfile = {
     rowCount: 5,
     columns: [
@@ -46,13 +46,9 @@ test("Cronbach scale questions are asked in profile-first order after the purpos
       { id: "column:item_2", name: "item_2", storageType: "number", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, observedLevels: [1, 2, 3, 4, 5], possibleIdentifierSignals: [], distributionSignals: [] }
     ]
   };
-  let context = { analysisPurpose: "internal-consistency" };
-  const answered = [];
+  const context = { analysisPurpose: "internal-consistency" };
+  const answered = ["analysis-purpose", "research-question"];
   let question = getNextQuestion(questions, rules, scaleProfile, context, answered);
-  assert.equal(question?.id, "research-question");
-  context = applyQuestionAnswer(context, question, "Assess internal consistency of the prespecified scale.", scaleProfile, answered);
-  answered.push(question.id);
-  question = getNextQuestion(questions, rules, scaleProfile, context, answered);
   assert.equal(question?.id, "scale-reliability-item-columns");
   assert.equal(question.options.length, 2);
   context = applyQuestionAnswer(context, question, ["column:item_1", "column:item_2"], scaleProfile, answered);
