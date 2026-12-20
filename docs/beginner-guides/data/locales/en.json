@@ -2412,27 +2412,34 @@
       "summary": "Models expected cell counts in a multiway categorical table through main effects and interaction terms.",
       "question": "Which associations among categorical variables are needed to explain the observed cell frequencies?",
       "whenToUse": [
-        "Use when the data are counts in a multiway contingency table and no single variable needs to be treated as the response.",
-        "Specify the margins or interaction terms that define the hierarchical model."
+        "Use log-linear models for counts in a multiway contingency table when the goal is to describe associations among categorical variables without designating one variable as the response.",
+        "Use `loglin` when margins are convenient to specify directly; use `loglm` when a formula is clearer or the data are in frequency-row form.",
+        "Use `loglmAnova` to compare nested log-linear models and to test a fitted model against the saturated model."
       ],
       "assumptions": [
-        "Cell counts arise from an appropriate independent sampling model for the table.",
-        "The selected log-linear model is hierarchical and reflects the intended conditional or marginal associations.",
-        "Structural zeros must be distinguished from sampling zeros and affect degrees of freedom."
+        "Cell counts arise from independent units classified into the table's categorical dimensions, under an appropriate Poisson or multinomial sampling scheme.",
+        "The chosen maximal margins define a hierarchical model and reflect the associations of interest.",
+        "Structural zeros represent impossible combinations; sampling zeros are possible combinations that happened not to occur."
       ],
       "interpretation": [
-        "Fitted cell counts reproduce the margins specified by the model.",
-        "Including an interaction term allows an association among the corresponding categorical variables.",
-        "Likelihood-ratio statistics compare the fitted model with a saturated or nested model."
+        "The fitted expected counts reproduce the margins specified by the model through iterative proportional fitting.",
+        "A model with margins [AB][AC] includes the A, AB and AC terms; it says B and C are conditionally independent given A.",
+        "The likelihood-ratio statistic G² and Pearson X² compare the fitted counts with the observed table relative to the saturated model. `loglmAnova` uses differences in deviance and degrees of freedom to compare nested models.",
+        "`loglmResiduals` returns one residual per cell: deviance by default, or Pearson or response residuals."
       ],
       "cautions": [
-        "A log-linear model does not assign a unique response variable; its interpretation is symmetric across table dimensions.",
-        "A zero cell may be a structural impossibility or a sampling zero; these have different implications.",
-        "Iterative proportional fitting can stop at a tolerance or iteration limit; check convergence and fitted margins."
+        "A sampling zero is not automatically a structural zero. With `loglin`, the default start table is all ones; specify zeros in `start` only for impossible cells.",
+        "With `loglm` data-frame input, cell combinations absent from the data are treated as structural zeros. An explicitly present row with frequency zero is a sampling zero.",
+        "`loglin`'s df does not adjust for structural zeros, whereas `loglm` subtracts the structural-zero count. Use `loglm` when that adjustment is needed.",
+        "The default convergence tolerance eps = 0.1 is an absolute and relatively loose bound; the default iteration limit is 20 for `loglin` and 40 for `loglm`. Check warnings, iterations and final deviation.",
+        "The first row of `loglmAnova` has no comparison and a NaN p-value. Supply nested models fitted to the same table and cell structure.",
+        "If any fitted cell is zero, the returned zero-sum log-linear parameter arrays are NaN.",
+        "A significant overall fit test indicates lack of fit relative to the saturated model; it does not identify which interaction is responsible without model comparisons or residual diagnostics."
       ],
       "alternatives": [
-        "Use logistic or multinomial regression when one categorical variable is the response and predictors are explanatory.",
-        "Use a chi-square independence test for a simpler two-way table question."
+        "Use logistic or multinomial regression when one categorical variable is the outcome and predictors have a designated explanatory role.",
+        "Use a chi-square test of independence for a focused two-way table question.",
+        "Use Poisson regression with offsets when the cell counts have exposure or sampling-effort denominators."
       ]
     },
     {
