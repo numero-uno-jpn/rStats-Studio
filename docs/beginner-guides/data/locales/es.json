@@ -341,6 +341,173 @@
         "Use un diagrama de caja para resumir de forma compacta el centro, la dispersión y posibles valores atípicos.",
         "Use un gráfico Q-Q al comparar una muestra con una distribución de referencia especificada."
       ]
+    },
+    {
+      "id": "describe.frequency",
+      "title": "Tablas de frecuencias y proporciones",
+      "summary": "Cuenta cuántas veces aparece cada categoría o combinación de categorías y puede expresar esos recuentos como proporciones de un total definido.",
+      "question": "¿Cuántas observaciones hay en cada categoría y qué fracción de un total claramente definido representan?",
+      "whenToUse": [
+        "Úsela para variables nominales u ordinales y para clasificar conjuntamente dos o más variables categóricas.",
+        "Use recuentos para conservar la información del tamaño muestral; añada proporciones al comparar frecuencias relativas."
+      ],
+      "assumptions": [
+        "Las categorías deben ser mutuamente excluyentes en una tabla de frecuencias unidimensional.",
+        "Una proporción solo tiene sentido si se indica su denominador.",
+        "En tablas multidimensionales, el denominador elegido (fila, columna o total) cambia la interpretación.",
+        "table excluye por defecto los valores faltantes; xtabs omite filas con alguna variable de fórmula faltante salvo que addNA esté activado. tabulate es para intervalos enteros y trunca los valores hacia cero."
+      ],
+      "interpretation": [
+        "Un recuento es el número de observaciones de una categoría o celda.",
+        "Una tabla de proporciones divide los recuentos por un total especificado o por determinados totales marginales.",
+        "Los totales marginales resumen recuentos en una o más dimensiones; pueden ocultar diferencias dentro de estratos.",
+        "table excluye por defecto los faltantes; use useNA para añadirlos como última categoría. Los valores numéricos con el mismo texto de 15 cifras significativas se agrupan bajo el menor valor."
+      ],
+      "cautions": [
+        "No trate porcentajes como si fueran recuentos en una prueba posterior.",
+        "Indique siempre si los porcentajes corresponden a toda la muestra, a las filas, a las columnas o a otro subgrupo.",
+        "Un recuento cero significa que la categoría era posible pero no se observó; una categoría ausente puede significar que no estaba representada en los datos.",
+        "tabulate trunca los valores hacia cero y cuenta solo intervalos enteros 1..nbins; no es una tabla general de frecuencias categóricas. xtabs omite filas con variables de fórmula faltantes salvo que addNA esté activado y conserva niveles de factor no usados salvo que dropUnusedLevels sea true."
+      ],
+      "alternatives": [
+        "Para contrastar la asociación entre dos variables categóricas, use una prueba apropiada de tablas de contingencia.",
+        "Para comparar una o dos proporciones, use un procedimiento diseñado para el diseño de muestreo independiente o pareado correspondiente."
+      ]
+    },
+    {
+      "id": "describe.outliers",
+      "title": "Detección exploratoria de valores atípicos",
+      "summary": "Utiliza cuartiles y el rango intercuartílico para señalar observaciones alejadas de la parte central de una muestra.",
+      "question": "¿Qué valores observados están inusualmente alejados del grueso de los datos según una regla descriptiva?",
+      "whenToUse": [
+        "Use las estadísticas de un diagrama de caja como resumen exploratorio de una variable cuantitativa, opcionalmente por grupos.",
+        "Use las señales para orientar la revisión de datos y la investigación posterior, no como regla automática de eliminación."
+      ],
+      "assumptions": [
+        "La regla habitual de 1,5×IQR es una convención descriptiva, no una prueba basada en probabilidades.",
+        "El número de observaciones señaladas depende de la forma de la distribución, del tamaño muestral y de la regla utilizada.",
+        "boxplotStats usa por defecto coef=1.5, doConf=true y doOut=true; coef=0 extiende los bigotes hasta los extremos."
+      ],
+      "interpretation": [
+        "La caja va del primer al tercer cuartil; la línea marca la mediana.",
+        "El IQR es la distancia entre el tercer y el primer cuartil.",
+        "Los valores que superan la regla de los bigotes se señalan como posibles atípicos, pero pueden ser observaciones válidas."
+      ],
+      "cautions": [
+        "Los datos asimétricos o con colas pesadas pueden producir muchas señales incluso sin errores de datos.",
+        "Un valor de respuesta inusual no es necesariamente influyente en una regresión; la influencia también depende de los predictores y de la estructura del modelo.",
+        "No elimine observaciones señaladas sin una razón científica o de calidad de datos documentada.",
+        "boxplotStats elimina NaN, pero conserva los infinitos, que pueden aparecer como atípicos con la regla predeterminada de 1,5×IQR.",
+        "Se eliminan los valores NaN, pero se conservan los infinitos positivos y negativos y pueden señalarse como atípicos."
+      ],
+      "alternatives": [
+        "Use una prueba formal de valores atípicos solo cuando sus supuestos distributivos y el contexto de prueba sean adecuados.",
+        "Para evaluar la influencia específica de un modelo, examine el apalancamiento, los residuos y las medidas de influencia en vez de depender solo de un diagrama de caja."
+      ]
+    },
+    {
+      "id": "association.correlation",
+      "title": "Correlación entre dos variables",
+      "summary": "Cuantifica la dirección y la intensidad de la asociación entre mediciones emparejadas de dos variables.",
+      "question": "¿Los valores mayores de una variable tienden a aparecer junto con valores mayores o menores de la otra?",
+      "whenToUse": [
+        "Use la correlación de Pearson para una relación lineal entre variables cuantitativas.",
+        "Use la correlación de Spearman para una relación monótona evaluada mediante rangos.",
+        "Use tau-b de Kendall para una asociación por rangos con ajuste por empates.",
+        "Use cor para estimar una correlación o una matriz; use corTest cuando la pregunta inferencial sea si una correlación poblacional es cero."
+      ],
+      "assumptions": [
+        "Los dos valores de cada par deben pertenecer a la misma unidad de observación.",
+        "Para las pruebas inferenciales habituales, los pares deben ser independientes entre unidades.",
+        "La correlación de Pearson resume una asociación lineal; una relación no lineal fuerte puede tener un coeficiente de Pearson pequeño.",
+        "El valor p y el intervalo de confianza dependen del método y de sus supuestos.",
+        "Para Pearson, la prueba t habitual y el intervalo Fisher z usan aproximaciones de referencia especificadas; las muestras pequeñas y observaciones influyentes requieren especial cuidado. Kendall y Spearman usan procedimientos basados en rangos."
+      ],
+      "interpretation": [
+        "Un coeficiente positivo indica que los valores grandes tienden a aparecer juntos; uno negativo indica que los valores grandes de una variable suelen acompañar a valores pequeños de la otra.",
+        "La magnitud describe la asociación en una escala de −1 a 1; valores cercanos a cero indican poca asociación del tipo medido por ese coeficiente.",
+        "Una prueba de correlación evalúa evidencia contra el valor nulo especificado; no estima un efecto causal.",
+        "corTest contrasta que la correlación poblacional sea cero; Pearson, Spearman y Kendall usan pruebas e intervalos específicos de cada método.",
+        "La hipótesis nula de corTest es una correlación poblacional de cero. El intervalo de Pearson no se devuelve para las pruebas Kendall o Spearman."
+      ],
+      "cautions": [
+        "La correlación no demuestra causalidad.",
+        "Los valores atípicos y las mezclas de subgrupos pueden cambiar sustancialmente el coeficiente.",
+        "La eliminación por pares de datos faltantes puede hacer que las entradas de una matriz de correlación utilicen subconjuntos distintos.",
+        "Con el tratamiento por pares completos, distintas entradas pueden usar diferentes unidades; la matriz resultante puede no ser semidefinida positiva."
+      ],
+      "alternatives": [
+        "Use correlación parcial cuando la pregunta se refiera a la asociación tras ajustar linealmente por covariables especificadas.",
+        "Para variables ordinales con una pregunta de variable latente, considere la correlación policórica o poliserial y sus supuestos adicionales."
+      ]
+    },
+    {
+      "id": "association.partial-correlation",
+      "title": "Correlación parcial",
+      "summary": "Mide la asociación lineal entre dos variables después de eliminar sus relaciones lineales con una o más variables adicionales.",
+      "question": "¿Qué intensidad tiene la asociación entre dos variables después de tener en cuenta las covariables especificadas?",
+      "whenToUse": [
+        "Úsela cuando la pregunta se refiera a la asociación lineal entre dos variables cuantitativas tras ajustar por otras variables cuantitativas medidas.",
+        "Incluya como columnas adicionales solo las variables por las que desea condicionar; partialR ajusta por todas las columnas excepto el par seleccionado."
+      ],
+      "assumptions": [
+        "Todas las columnas deben describir las mismas unidades alineadas, y las filas deben ser independientes para la interpretación inferencial habitual.",
+        "El ajuste es lineal: cada variable seleccionada se ajusta por las asociaciones lineales con todas las demás columnas.",
+        "La matriz de entrada debe estar completa y contener valores finitos; los faltantes no se omiten ni imputan automáticamente."
+      ],
+      "interpretation": [
+        "El resultado es la correlación parcial entre las columnas seleccionadas después de eliminar sus asociaciones lineales con todas las columnas restantes.",
+        "Equivale a la correlación de Pearson entre los residuos obtenidos al regresionar por separado cada variable seleccionada sobre las variables de control.",
+        "Con solo dos columnas no hay variables de control y el resultado es la correlación de Pearson ordinaria.",
+        "El coeficiente va de −1 a 1 y describe la dirección e intensidad de la asociación lineal restante."
+      ],
+      "cautions": [
+        "partialR devuelve solo un coeficiente; no proporciona valor p ni intervalo de confianza.",
+        "Las variables de control colineales, una matriz de correlación singular o columnas de varianza cero pueden hacer que el cálculo no esté definido.",
+        "El resultado depende de las variables incluidas como controles y del ajuste lineal utilizado.",
+        "Ajustar por variables medidas no elimina por sí solo la confusión no medida ni establece un efecto causal."
+      ],
+      "alternatives": [
+        "Use correlación ordinaria cuando no se necesiten variables de ajuste.",
+        "Use un modelo de regresión cuando el objetivo sea estimar una asociación con ajuste por covariables y obtener errores estándar o intervalos de confianza."
+      ]
+    },
+    {
+      "id": "association.ordinal",
+      "title": "Asociación entre variables ordinales",
+      "summary": "Mide la asociación entre categorías ordenadas mediante concordancia de rangos o un modelo de variables continuas latentes.",
+      "question": "¿Las categorías más altas de una variable tienden a aparecer con categorías más altas o más bajas de la otra?",
+      "whenToUse": [
+        "Use correlación policórica para dos variables ordinales cuando sea plausible un modelo normal bivariado latente.",
+        "Use correlación poliserial para una variable continua y otra ordinal bajo el modelo normal bivariado latente correspondiente.",
+        "Use gamma de Goodman–Kruskal para asociación ordinal-ordinal cuando sea apropiada una medida por pares concordantes y discordantes y no se desee un modelo normal latente."
+      ],
+      "assumptions": [
+        "La correlación policórica supone que ambas variables ordinales se obtienen al aplicar umbrales a variables continuas subyacentes con distribución normal bivariada.",
+        "La correlación poliserial supone que la variable continua y la variable latente subyacente a las categorías ordinales siguen una distribución normal bivariada.",
+        "La estimación policórica/poliserial predeterminada es en dos etapas; ML=true estima conjuntamente umbrales y correlación. stdErr=true añade incertidumbre y una prueba chi-cuadrado de ajuste de normalidad bivariada.",
+        "Gamma de Goodman–Kruskal requiere un orden ordinal significativo en ambas dimensiones; se basa en pares concordantes y discordantes y excluye los pares empatados en cualquiera de las variables."
+      ],
+      "interpretation": [
+        "rho policórico y poliserial estima la correlación entre las variables continuas latentes, no la correlación de Pearson entre códigos de categorías observadas.",
+        "La estimación predeterminada calcula primero los umbrales marginales y luego estima la correlación condicionada a ellos. ML=true permite máxima verosimilitud conjunta.",
+        "Con stdErr=true, el resultado incluye varianzas, umbrales y una prueba chi-cuadrado de normalidad bivariada. Esa prueba evalúa el ajuste del modelo latente; no contrasta que la correlación sea cero.",
+        "Gamma de Goodman–Kruskal es (C−D)/(C+D), donde C y D cuentan pares concordantes y discordantes. Los valores positivos indican concordancia, los negativos discordancia y los cercanos a cero poca asociación ordinal neta entre pares comparables.",
+        "Gamma también devuelve un error estándar asintótico y un intervalo de Wald limitado a [−1, 1]; no devuelve un valor p."
+      ],
+      "cautions": [
+        "No use correlación policórica/poliserial solo porque las variables estén codificadas con números; el modelo de umbrales normal bivariado latente es un supuesto sustantivo.",
+        "La correlación policórica/poliserial no es la correlación de Pearson sobre códigos ordinales arbitrarios.",
+        "Con vectores, se omiten los pares faltantes en cualquiera de las variables. Las tablas policóricas con filas o columnas de margen cero eliminan esos márgenes y emiten advertencias.",
+        "La poliserial requiere una variable continua finita y no constante y al menos dos categorías ordinales. Si la correlación estimada alcanza ±0,9999, se limita y se emite una advertencia.",
+        "El chi-cuadrado devuelto con stdErr=true es una comprobación de ajuste del modelo normal bivariado, no una prueba de significación de la correlación.",
+        "Gamma ignora los pares empatados en cualquiera de las variables; puede diferir mucho de medidas que ajustan explícitamente los empates. Si no hay pares concordantes/discordantes comparables, la estimación y el intervalo no están definidos."
+      ],
+      "alternatives": [
+        "Use Spearman o Kendall para asociación por rangos sin un modelo de umbrales normal latente.",
+        "Use Pearson para dos variables cuantitativas cuando el objetivo sea una asociación lineal.",
+        "Use regresión ordinal cuando el objetivo sea explicar un resultado ordinal mediante predictores."
+      ]
     }
   ]
 }
