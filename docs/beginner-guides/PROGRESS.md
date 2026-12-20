@@ -195,3 +195,5 @@
 - Restricted `causal.mediation` to the potential-outcomes ACME/ADE procedure `mediate`.
 - Added separate concepts for the a×b product-of-coefficients helpers (Sobel/Monte Carlo) and moderated mediation (conditional ACME/ADE and index).
 - Updated English explanations, export mappings and inventory. The strong causal-identification assumptions remain explicit; all records remain draft.
+
+- Post-change structural/cross-reference check: **163 concepts**, **163 English entries**, **163 inventory rows**, **923 export records**, **161 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
