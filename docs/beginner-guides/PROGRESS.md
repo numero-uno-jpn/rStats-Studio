@@ -1746,3 +1746,9 @@
 - Preserved contrast-space `X: "~1"` requirement and Mauchly's limits; design-specific denominators and partial/generalized ANOVA distinctions; pooled versus paired standardized-mean denominators and noncentral-t intervals; and h/w probability-scale definitions, normalization and zero-margin behavior.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 46–50.
+## 2026-12-20 — French localization batch 10
+
+- French locale now contains **50/168** concepts. Concepts 46–50 cover risk/odds measures, diagnostic test accuracy, time-dependent diagnostic accuracy, linear regression, and ANOVA.
+- Preserved risk versus odds and case-control estimand distinctions; 2×2 orientation, prevalence dependence and method-specific intervals; competing-risk AUC1/AUC2 control definitions and iid requirements; regression coefficient/reference and weighted-least-squares interpretation; and ANOVA sums-of-squares types, contrast coding and repeated-measures error strata.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 51–55.
