@@ -2932,11 +2932,11 @@
         "entry": "root",
         "export": "cronbachAlpha",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "cronbachAlpha(itemsMatrix); rows are respondents and columns are items; all values must be present.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
