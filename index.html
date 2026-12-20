@@ -94,7 +94,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeFisherExact, executePearsonChiSquare } from "./navigator/method-execution.js";
+import { executeBoschloo, executeFisherExact, executePearsonChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -297,6 +297,19 @@ function renderFisherExecutionResult(execution){
  const missingNote=lang==="ja"?"欠測を含むペアは分割表の作成時に除外されます。":"Pairs with missing values are omitted when the contingency table is prepared.";
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(oddsLabel,result.estimate)+metric(intervalLabel,interval)+"</div>"+(observedTable?"<h4>"+esc(observedTitle)+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(orientation)+" "+esc(missingNote)+"</p>"+warnings+"</div>";
 }
+function renderBoschlooExecutionResult(execution){
+ const result=execution.result||{},rowLevels=execution.rowLevels||[],colLevels=execution.colLevels||[];
+ const observed=execution.table||[];
+ const observedTable=observed.length?table(["",...colLevels],observed.map((row,i)=>[rowLevels[i]??String(i+1),...row])):"";
+ const statisticLabel=result.statisticName||"Test statistic";
+ const nuisanceLabel=lang==="ja"?"帰無仮説下の共通割合":"Common proportion under the null";
+ const title=lang==="ja"?"Boschloo無条件正確検定の結果":"Boschloo unconditional exact test result";
+ const observedTitle=lang==="ja"?"観測度数":"Observed counts";
+ const alternativeText=execution.alternative==="less"?(lang==="ja"?"基準群のイベント割合が比較群より低い":"Event proportion lower in reference group"):(execution.alternative==="greater"?(lang==="ja"?"基準群のイベント割合が比較群より高い":"Event proportion higher in reference group"):(lang==="ja"?"両側対立仮説":"Two-sided alternative"));
+ const note=lang==="ja"?"第1行は基準群、第1列はイベントカテゴリーです。":"First row is the reference group; first column is the event category.";
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(statisticLabel,result.statistic)+metric(nuisanceLabel,result.nuisanceParameter)+"</div>"+(observedTable?"<h4>"+esc(observedTitle)+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(alternativeText)+". "+esc(note)+"</p>"+warnings+"</div>";
+}
 function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
@@ -305,6 +318,16 @@ function runNavigatorMethod(methodId){
    navExecutionResult=executePearsonChiSquare(data,columnName(a),columnName(b),tests.chisqTest);
   }else if(methodId==="fisher-exact-conditional-2x2"){
    navExecutionResult=executeFisherExact(data,columnName(a),columnName(b),tests.fisherTest);
+  }else if(methodId==="boschloo-unconditional-two-proportions"){
+   navExecutionResult=executeBoschloo(
+    data,
+    columnName(navContext.association?.groupColumnId),
+    columnName(navContext.association?.outcomeColumnId),
+    String(navContext.association?.eventLevel??""),
+    String(navContext.association?.referenceGroupLevel??""),
+    navContext.association?.alternative,
+    tests.boschlooTest
+   );
   }else return;
   navExecutionError=null;
  }catch(error){navExecutionResult=null;navExecutionError=error?.message||String(error);}
@@ -315,7 +338,11 @@ function renderNavigatorResults(state){
  const warnings=state.warnings.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
- const execution=navExecutionResult?(navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):renderPearsonExecutionResult(navExecutionResult)):"";
+ const execution=navExecutionResult?(
+  navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="boschloo-unconditional-two-proportions"?renderBoschlooExecutionResult(navExecutionResult):
+  renderPearsonExecutionResult(navExecutionResult)
+ ):"";
  const executionError=navExecutionError?"<div class='navigator-card navigator-error'>"+esc(navExecutionError)+"</div>":"";
  return "<div class='navigator-card'><div class='navigator-kicker'>"+esc(nt("recommendations"))+"</div><h3>"+esc(nt("recommendations"))+"</h3><p class='navigator-muted'>"+esc(navigatorCoverageNote())+"</p>"+(cards?"<div class='navigator-methods'>"+cards+"</div>":"<p class='navigator-muted'>"+esc(nt("noMethods"))+"</p>")+"<div class='navigator-actions'>"+(navHistory.length?"<button type='button' id='navBack'>"+esc(nt("back"))+"</button>":"")+"<button type='button' id='navRestart'>"+esc(nt("restart"))+"</button></div></div>"+execution+executionError+(warnings?"<div class='navigator-card'><h3>"+esc(nt("warnings"))+"</h3>"+warnings+"</div>":"")+(abstentions?"<div class='navigator-card'><h3>"+esc(nt("abstentions"))+"</h3>"+abstentions+"</div>":"")+(pending?"<div class='navigator-card'><h3>"+esc(nt("pending"))+"</h3>"+pending+"</div>":"");
 }
