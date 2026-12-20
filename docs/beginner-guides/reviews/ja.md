@@ -128,3 +128,9 @@ All eight fields and all array elements were checked. The statistical meaning is
 - **Existing:** 「Pearson相関の通常のt検定とFisherのz信頼区間は、明示された参照近似を使います。小標本や影響の大きい観測値には特に注意が必要です。KendallとSpearmanは順位ベースの方法を使います。」
 - **Suggested replacement:** 「Pearson相関の通常のt検定とFisherのz変換に基づく信頼区間は、それぞれ所定の近似分布に依存します。小標本や影響の大きい観測値には特に注意が必要です。KendallとSpearmanでは順位に基づく方法を使います。」
 - **Rationale:** 「明示された参照近似」は英語の直訳調で、どの近似を指すのか日本語では分かりにくくなっています。「所定の近似分布に依存」とすると、推測手順が近似に基づくことを自然に伝えられます。
+
+### `association.partial-correlation`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the linear-adjustment interpretation, the exact set of conditioning columns used by `partialR`, the residual-correlation equivalence, input completeness requirements, and the distinction between adjustment and causal identification. No correction proposed.
