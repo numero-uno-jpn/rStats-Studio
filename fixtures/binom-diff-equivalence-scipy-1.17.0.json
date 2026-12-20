@@ -1,0 +1,47 @@
+{
+  "reference": "Independent restricted-MLE score calculation using the published Miettinen–Nurminen variance correction and SciPy 1.17.0 normal tails; not an R oracle.",
+  "method": "binomDiffEquivalenceTest(x1, n1, x2, n2, { margin: 0.2, alpha: 0.05, method: 'mn' })",
+  "args": {
+    "group1": {
+      "label": "A",
+      "successes": 80,
+      "denominator": 100
+    },
+    "group2": {
+      "label": "B",
+      "successes": 78,
+      "denominator": 100
+    },
+    "eventLevel": "yes",
+    "margin": 0.2,
+    "alpha": 0.05
+  },
+  "expected": {
+    "method": "mn",
+    "estimate": 0.02,
+    "statistic": [
+      3.7227741168006823,
+      -3.068928659483817
+    ],
+    "statisticName": "z",
+    "pValues": [
+      0.000098522897823873,
+      0.0010741394260614882
+    ],
+    "pValue": 0.0010741394260614882,
+    "result": "rejected",
+    "confInt": [
+      -0.075576975336075,
+      0.11553638647685888
+    ],
+    "confLevel": 0.9
+  },
+  "tolerance": {
+    "statistic": 1e-8,
+    "pValue": 1e-8,
+    "estimate": 1e-12,
+    "confInt": 1e-7,
+    "browserStatistic": 0.00001,
+    "browserPValue": 0.000001
+  }
+}
