@@ -72,7 +72,7 @@ The first pilot review exposed two important one-export/multiple-concept cases:
 - `tTest` serves one-sample, paired and independent-sample t procedures; these are distinct designs and have separate concept IDs.
 - `chisqTest` and `gTest` can be used for both goodness-of-fit and contingency-table independence questions; the export audit maps them to both concepts.
 
-The current audit maps 383 method exports to 167 unique semantic concepts (plus two support-helper concepts, including `meta.robust`). The grouping has since been refined against public API contracts to separate materially different estimands and data contracts. Remaining review must confirm overload-specific mappings, method assumptions and English explanations.
+The current audit maps 383 method exports to 167 unique semantic method concepts (plus one support-helper concept, `meta.robust`). The grouping has since been refined against public API contracts to separate materially different estimands and data contracts. Remaining review must confirm overload-specific mappings, method assumptions and English explanations.
 
 
 ## English authoring progress
