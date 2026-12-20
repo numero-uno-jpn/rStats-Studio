@@ -4856,11 +4856,13 @@
         "The mediator model estimates the treatment-to-mediator path a.",
         "The outcome model estimates the mediator-to-outcome path b while adjusting for treatment.",
         "The product a × b is the indirect-effect estimate; causal interpretation requires strong no-unmeasured-confounding assumptions.",
-        "The Monte Carlo and Sobel methods use different uncertainty approximations."
+        "The Monte Carlo and Sobel methods use different uncertainty approximations.",
+        "For the Sobel calculation, both models must contain the required treatment and mediator coefficients; its standard error is sqrt(b² sa² + a² sb²) and its z statistic is ab divided by that standard error."
       ],
       "interpretation": [
         "The product a × b summarizes the indirect path through the mediator under the fitted models.",
-        "The Sobel test uses a normal approximation; the Monte Carlo helper propagates uncertainty in the path coefficients by simulation."
+        "The Sobel test uses a normal approximation; the Monte Carlo helper propagates uncertainty in the path coefficients by simulation.",
+        "The Sobel p-value uses a normal reference distribution for z; the Monte Carlo helper instead propagates uncertainty by drawing the path coefficients."
       ],
       "cautions": [
         "This is not the same procedure or estimand as the full mediate ACME/ADE analysis.",
@@ -4884,17 +4886,20 @@
       "assumptions": [
         "The moderator is numeric and the mediator/outcome models match the helper's supported model combinations.",
         "The causal identification assumptions for mediation still apply at the moderator values.",
-        "The moderator values and the index's direction must be interpreted on the scale used by the helper."
+        "The moderator values and the index's direction must be interpreted on the scale used by the helper.",
+        "By default, the moderator is evaluated at its mean minus and plus one standard deviation. For binary treatment, control and treatment default to the smaller and larger values; for numeric treatment, they default to mean minus and plus one standard deviation."
       ],
       "interpretation": [
         "The helper reports ACME, ADE and total effects at low and high moderator values.",
         "The index of moderated mediation is the difference in ACME between the high and low moderator values under the helper's convention.",
-        "The default method is Monte Carlo for two linear models and otherwise delegates to mediate."
+        "The default method is Monte Carlo for two linear models and otherwise delegates to mediate.",
+        "The index of moderated mediation is the ACME at the high moderator value minus the ACME at the low value."
       ],
       "cautions": [
         "Moderated mediation is not the same as a simple-slopes or Johnson–Neyman analysis of an outcome interaction.",
         "The causal assumptions are strong and cannot be verified from the fitted models alone.",
-        "The low/high values and index sign convention should be reported."
+        "The low/high values and index sign convention should be reported.",
+        "The default low/high values and index direction depend on the observed moderator and treatment coding; report them explicitly."
       ],
       "alternatives": [
         "Use ordinary mediation when the indirect effect is not hypothesized to vary with a moderator.",
