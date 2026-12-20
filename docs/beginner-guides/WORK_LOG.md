@@ -1416,3 +1416,10 @@
 - Preserved Mauchly's tested contrast space and API defaults, distinction between sphericity and compound symmetry, the special one-term non-partial ANOVA outputs, design-specific standardized-mean denominators, and probability-vector/matrix normalization requirements for categorical effect sizes.
 - Validated all 45 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. The terminology pass also replaced remaining English "many-to-one" wording in user-facing alternatives with clear German descriptions.
 - Result: zero structural issues and no placeholder/obvious wording-pattern findings. Next: translate concepts 46–50.
+
+## 2026-12-20 — Step 188: German translation batch 10
+
+- Translated concepts 46–50: risk differences/ratios/odds ratios, diagnostic test accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
+- Preserved risk-versus-odds interpretation and case-control sampling limits; sensitivity/specificity versus prevalence-dependent PPV/NPV; AUC1/AUC2 control definitions with competing risks; and linear-model/ANOVA assumptions, contrast coding, sums-of-squares types and error strata.
+- Validated all 50 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 51–55.
