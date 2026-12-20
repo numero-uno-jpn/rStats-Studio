@@ -669,6 +669,61 @@ async function testBlandAltman(page, directionLabel, expectedMean, expectedLower
   process.stdout.write("Bland–Altman browser check passed (" + directionLabel + "): mean bias=" + expectedMean + ", limits=" + expectedLower + " to " + expectedUpper + ", n=10, exact CIs displayed.\\n");
 }
 
+async function testCronbachAlpha(page) {
+  await page.route("**/method-knowledge.v0.json", async route => {
+    const response = await route.fetch();
+    const catalog = await response.json();
+    const method = catalog.methods.find(item => item.id === "cronbach-alpha-internal-consistency");
+    if (!method) throw new Error("Cronbach alpha method record is missing from the test catalog.");
+    method.implementation.status = "implemented";
+    method.implementation.studioExecutionStatus = "implemented-and-verified";
+    await route.fulfill({ response, body: JSON.stringify(catalog) });
+  });
+  const csv = [
+    "itemA,itemB,itemC",
+    "1,2,2",
+    "2,3,3",
+    "3,3,4",
+    "4,5,4",
+    "2,2,3"
+  ].join("\n") + "\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "cronbach-scale-items.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "cronbach-scale-items.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 3);
+  await answerQuestion(page, "What do you want to establish", "Assess internal consistency of a multi-item scale");
+  await page.locator("#navQuestionForm textarea").fill("Estimate internal consistency of the prespecified three-item scale.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await page.locator("#navQuestionForm .navigator-multi-select").waitFor();
+  const itemChecks = page.locator("#navQuestionForm .navigator-multi-select input[type=checkbox]");
+  if (await itemChecks.count() !== 3) throw new Error("Expected three numeric scale-item candidates.");
+  await itemChecks.nth(0).check();
+  await itemChecks.nth(1).check();
+  await itemChecks.nth(2).check();
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "Does each row represent one independent respondent", "Yes, one independent respondent per row");
+  await answerQuestion(page, "Were all selected items prespecified to contribute to the same scale score", "Yes, the items belong to one prespecified scale");
+  await answerQuestion(page, "Can the selected item scores reasonably be treated as numeric values", "Yes, numeric score interpretation is justified");
+  await answerQuestion(page, "What is the reverse-coding status of the selected items", "No reverse-keyed items; all items already point in the same direction");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Cronbach's alpha and item diagnostics" }).waitFor();
+  const runButton = page.locator('[data-navigator-run="cronbach-alpha-internal-consistency"]');
+  await runButton.waitFor();
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  for (const expected of [
+    "0.93548", "0.94724", "0.98168", "0.85684",
+    "Raw alpha", "Standardized alpha", "Guttman's lambda 6",
+    "Average inter-item correlation", "Alpha if item dropped",
+    "itemA", "itemB", "itemC", "0.81081", "0.94736", "0.94339",
+    "Do not delete items solely to increase alpha", "does not return a confidence interval"
+  ]) {
+    if (!resultText.includes(expected)) throw new Error("Cronbach alpha result is missing " + expected + ": " + resultText);
+  }
+  process.stdout.write("Cronbach alpha browser check passed: raw alpha 0.935483870967742, standardized alpha, G6, mean inter-item correlation, and all three alpha-drop diagnostics displayed.\\n");
+}
+
 async function testAgreementKappa(page) {
   const csv = "raterA,raterB\nlow,low\nmedium,medium\nhigh,medium\nlow,low\nmedium,high\nhigh,high\n";
   await page.goto(baseUrl);
@@ -898,6 +953,9 @@ try {
   await testBlandAltman(blandAltmanPage, "First method minus second method (x − y)", "-0.44", "-1.16281", "0.282812");
   await testBlandAltman(blandAltmanPage, "Second method minus first method (y − x)", "0.44", "-0.282812", "1.16281");
   await blandAltmanPage.close();
+  const cronbachPage = await browser.newPage();
+  await testCronbachAlpha(cronbachPage);
+  await cronbachPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
