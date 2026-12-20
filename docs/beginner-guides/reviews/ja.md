@@ -948,3 +948,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the CUSUM reference value and decision interval, EWMA lambda behavior, continuation with `newdata`, the distinction between smoothing and control-chart functions, and the limited interpretation and support of OC beta curves. No correction proposed.
+
+### `control.multivariate`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves T2 versus T2.single data structures, the F versus Beta phase-I limits, phase-II prediction limits, covariance positive-definiteness requirements, and the limitation that a T² signal does not identify the responsible variable. No correction proposed.
