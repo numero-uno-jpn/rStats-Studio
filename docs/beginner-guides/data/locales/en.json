@@ -3132,32 +3132,39 @@
       "summary": "Pools sparse binary comparative outcomes or rare-event study data using Mantel–Haenszel, Peto or binomial-normal models.",
       "question": "What is the pooled treatment effect when many studies have very few or zero events?",
       "whenToUse": [
-        "Use when two-arm binary outcomes are rare and study-level effect estimates may be unstable or undefined.",
-        "Choose the method according to event rarity, treatment effect size, allocation balance and the desired equal-effects or random-effects structure.",
-        "rmaMh is an equal-effects Mantel–Haenszel method for odds ratios, risk ratios, risk differences, incidence-rate ratios or differences; rmaPeto is an equal-effects odds-ratio method."
+        "Use Mantel–Haenszel or Peto methods for common-effect synthesis of sparse two-group binary data when their assumptions are appropriate.",
+        "Use `rmaGlmm` when a binomial/Poisson mixed model is desired to handle sparse counts directly and allow between-study heterogeneity or moderators.",
+        "Choose the measure to match the question: OR, RR, RD, IRR or a single-group proportion/rate."
       ],
       "assumptions": [
-        "The event and non-event counts for both arms must be correctly coded.",
-        "Mantel–Haenszel pools study tables directly; Peto uses an approximation that works best under particular conditions.",
-        "Binomial-normal models can analyze arm-level counts with study-level random effects.",
-        "Zero-event and double-zero studies are handled differently across methods; inspect the method's inclusion rules.",
-        "The binomial-normal/Poisson-normal rmaGlmm models have their own model and method options; the defaults are UM.FS and random-effects maximum likelihood."
+        "Studies are independent and use consistently defined treatment/control groups and outcome coding.",
+        "Mantel–Haenszel and Peto methods estimate a common effect; they do not model a distribution of true effects across studies.",
+        "Peto's one-step OR method is most suitable for small treatment effects and reasonably balanced allocation.",
+        "GLMM assumptions depend on model type: binomial or Poisson sampling with the specified study fixed/random effects and treatment-effect distribution."
       ],
       "interpretation": [
-        "The pooled result is usually reported as a risk ratio or odds ratio after back-transformation from the log scale.",
-        "The binomial-normal model estimates a study-level random effect on the logit scale.",
-        "The method and assumptions determine how zero-event studies contribute."
+        "`rmaMh` pools a common effect with Mantel–Haenszel weights. It supports OR/RR/RD and rate measures, but does not estimate tau².",
+        "`rmaPeto` pools a common-effect log odds ratio using the Peto one-step O−E/V method.",
+        "`rmaGlmm` fits binomial-normal or Poisson-normal mixed models. UM.FS uses fixed study intercepts; UM.RS uses random study intercepts; CM.EL and CM.AL are conditional likelihood alternatives for OR/IRR.",
+        "For `rmaGlmm`, ML estimates a random treatment effect; EE constrains the treatment effect to be common. UM.RS can also estimate study-intercept variance and correlation.",
+        "The GLMM reports coefficient estimates, heterogeneity components/tests and I²/H²; `add` corrections affect auxiliary study-level yi/vi for plots and I², not the raw-count likelihood."
       ],
       "cautions": [
-        "Peto's method can be biased when treatment effects are large or allocation is unbalanced.",
-        "A continuity correction can materially change rare-event results.",
-        "Different rare-event methods can yield different answers because they make different assumptions.",
-        "The Mantel–Haenszel implementation also supports incidence-rate measures using person-time; these are rates, not risks.",
-        "The rmaMh and rmaPeto public contracts disagree about the default continuity-correction amount. Do not assume a particular default without checking the effective option behavior."
+        "Do not describe `rmaMh` or `rmaPeto` as random-effects methods; neither estimates a between-study tau².",
+        "Peto can be biased when treatment effects are large or allocation is markedly imbalanced; use a different method when those conditions are present.",
+        "The runtime default for `add` in rmaMh/rmaPeto is 0.5 for study estimates and 0 for the pooled method, despite stale contract metadata saying 1. A two-value option can set them separately.",
+        "For rmaMh/rmaPeto, the default drop00 pair is [true, false]: zero-information studies are excluded from auxiliary yi/vi but retained in the pooled input, where they contribute no information. Report any explicit two-value override.",
+        "`rmaMh`'s `correct` option affects the CMH test; it is not the same as the pooled continuity correction controlled by the second add/to value.",
+        "`rmaGlmm` fits raw counts; its add/to correction is only for auxiliary yi/vi, plots and I². Do not interpret it as a continuity correction to the model likelihood.",
+        "UM.RS with ML uses Laplace (nAGQ = 1); a larger requested nAGQ is automatically reduced with a warning.",
+        "The `btt` option uses one-based coefficient positions at runtime, although the current contract constraint incorrectly describes zero-based indices.",
+        "GLMMs can be unstable with few studies, separation or variance components near zero. Check convergence, standard errors, Hessian diagnostics and sensitivity to model type.",
+        "RR/RD are marked experimental in rmaGlmm; conditional models CM.EL/CM.AL are not supported for them."
       ],
       "alternatives": [
-        "Use inverse-variance random-effects meta-analysis when study-level effect estimates are stable.",
-        "Use individual-participant data or a hierarchical model when study-level summaries are insufficient."
+        "Use `rma` with log effect sizes and sampling variances for conventional inverse-variance random-effects synthesis.",
+        "Use exact or Bayesian hierarchical models when sparse data and prior information warrant a more specialized analysis.",
+        "Use a network meta-analysis model when studies compare multiple treatments rather than one common treatment/control contrast."
       ]
     },
     {
