@@ -7717,7 +7717,19 @@
       "forbidden": [
         "bland-altman-method-agreement"
       ],
-      "rationale": "Bias or spread changes with measurement magnitude, so fixed limits are not the appropriate primary summary."
+      "rationale": "Bias or spread changes with measurement magnitude, so fixed limits are not the appropriate primary summary.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "one-pair-per-independent-unit",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 2,
+          "constantErrorStructureConfirmed": false
+        }
+      }
     },
     {
       "id": "bland-altman-independent-samples",
@@ -7810,7 +7822,19 @@
       "forbidden": [
         "bland-altman-method-agreement"
       ],
-      "rationale": "The constant-bias/constant-spread assumption has not been justified."
+      "rationale": "The constant-bias/constant-spread assumption has not been justified.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "one-pair-per-independent-unit",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 2,
+          "constantErrorStructureConfirmed": "unsure"
+        }
+      }
     },
     {
       "id": "cronbach-alpha-scale-items-complete",
