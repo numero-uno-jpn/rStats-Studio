@@ -794,3 +794,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Extended the one-sample binary browser scenario with a second run in which the user selects Not sure at the event/success-level question.
 - Verified that the unresolved event level remains visible as a pending issue and no one-sample proportion method is recommended. The app does not silently default to 1 or to the larger observed value.
 - Validation: GitHub Actions run [50563200934](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563200934) passed on commit 5476bb110cf1ffdbe3d654285fdef6b9ea718b43; Node.js suite and full Chromium smoke passed, including both explicit event-level selection and Not sure abstention.
+
+### Step 66 — Recommendation evidence and execution-status presentation (2026-12-20)
+- Added browser assertions for the one-sample exact-binomial recommendation card. The card must display the estimand, rationale, eligibility conditions, assumptions, cautions, verified references, and implementation status.
+- Verified the source evidence link is present and the method's `needs-integration` status is shown as not yet integrated. The card exposes no Run/execute button.
+- Validation: GitHub Actions run [50563445395](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563445395) passed on commit e7b9521e669e42633e745a789ab851d01d28b96f; Node.js suite **36/36 passed**, full Chromium smoke passed.
+- Scope limitation: this is a focused rendering/execution-gating check for the exact-binomial method card, not a completeness audit of every method record or a numerical validation of the underlying statistical API.
