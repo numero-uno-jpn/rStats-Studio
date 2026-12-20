@@ -158,7 +158,9 @@ export function getWelchGroupCandidates(profile) {
   (column.observedLevels||[]).every(level=>Number(column.categoryCounts?.[JSON.stringify(level)]||0)>=2)).map(column=>columnOption(column));
 }
 export function getPairedMeanColumnCandidates(profile, excludedColumnId) {
- return getWelchOutcomeCandidates(profile).filter(option=>option.value!==excludedColumnId);
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
+  ["continuous","positive-continuous","unknown"].includes(columnMeasurement(column))&&
+  !(column.possibleIdentifierSignals||[]).length&&column.id!==excludedColumnId).map(column=>columnOption(column));
 }
 
 export function getWelchGroupLevelCandidates(profile,studyContext={}) {
@@ -906,7 +908,7 @@ export function synchronizeContext(studyContext, profile) {
     const first = findColumn(profile, context.primaryOutcome?.columnId);
     const second = findColumn(profile, comparison.secondColumnId);
     const validMeasurement = column => column && column.storageType === "number" &&
-      ["continuous", "positive-continuous"].includes(columnMeasurement(column));
+      ["continuous", "positive-continuous", "unknown"].includes(columnMeasurement(column)) && !(column.possibleIdentifierSignals || []).length;
     if (!validMeasurement(first)) {
       if (context.primaryOutcome) {
         delete context.primaryOutcome.columnId;
