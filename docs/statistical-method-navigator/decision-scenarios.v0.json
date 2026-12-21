@@ -2048,7 +2048,7 @@
     },
     {
       "id": "unordered-nominal-three-category-outcome",
-      "purpose": "estimate",
+      "purpose": "model-nominal-outcome",
       "outcome": {
         "measurement": "nominal",
         "columnId": "diagnosis",
@@ -2065,7 +2065,11 @@
         },
         {
           "id": "exposure",
-          "measurement": "binary"
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
         }
       ],
       "design": {
@@ -2083,7 +2087,48 @@
         "impose-arbitrary-category-order",
         "choose-reference-by-smallest-p-value"
       ],
-      "rationale": "An unordered three-category outcome calls for multinomial regression; ordinal regression would impose an unsupported order."
+      "rationale": "An unordered three-category outcome calls for multinomial regression; ordinal regression would impose an unsupported order.",
+      "navigatorContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 3
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false
+        },
+        "design": {
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": true,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": true,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      }
     },
     {
       "id": "ordinal-not-nominal-outcome",
