@@ -3101,3 +3101,114 @@ test("fails closed for ordered outcomes, dependent units, sparse levels, separat
  assert.throws(()=>ok({...fit,warnings:["separated data"]})(),/non-converged/);
  assert.throws(()=>ok(fit,[[0.5,0.3,0.1],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5]])(),/predicted probabilities are invalid/);
 });
+
+
+const coxFixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/coxph-rstats-1.43.0.json",import.meta.url),"utf8"));
+const lungCoxCase=coxFixture.cases.find(item=>item.id==="guide04-lung-227-observation-reference");
+const coxContext={
+ timeColumn:"time",eventColumn:"status",predictorColumns:["age","sex","ecog"],
+ predictorMeasurementTypes:{age:"continuous",sex:"binary",ecog:"ordinal"},
+ predictorLevels:{sex:["1","2"],ecog:["0","1","2","3"]},
+ eventLevel:"2",censorLevel:"1",timeOriginConfirmed:true,timeOriginDescription:"Date of study enrollment",
+ timeUnit:"days",eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,independentUnitsConfirmed:true,
+ baselineCovariatesConfirmed:true,competingRisks:"none",target:"adjusted-association",
+ missingHandling:"no-missing-values",ties:"efron",confLevel:0.95
+};
+
+test("prepares the R 4.6.2 lung Cox fixture with explicit event and factor references",()=>{
+ const prepared=prepareCoxphInputs(lungCoxCase.data,coxContext);
+ assert.equal(prepared.formula,"Surv(rstats_col_1, rstats_col_2) ~ rstats_col_3 + factor(rstats_col_4) + factor(rstats_col_5)");
+ assert.equal(prepared.completeRows,227);
+ assert.equal(prepared.eventCount,164);
+ assert.equal(prepared.censorCount,63);
+ assert.equal(prepared.parameterCount,5);
+ assert.deepEqual(prepared.referenceLevels,{sex:"1",ecog:"0"});
+ assert.deepEqual(prepared.formulaData.rstats_col_2.slice(0,6),[1,1,0,1,1,0]);
+ assert.deepEqual(prepared.formulaData.rstats_col_4.slice(0,4),["L000","L000","L000","L000"]);
+ assert.deepEqual(prepared.formulaData.rstats_col_5.slice(0,4),["L001","L000","L000","L001"]);
+ assert.equal(prepared.timeSummary.min,5);
+ assert.equal(prepared.timeSummary.max,1022);
+ assert.equal(prepared.rowIndices.length,227);
+ assert.equal(prepared.ties,"efron");
+ assert.equal(prepared.control.timefix,true);
+ assert.equal(prepared.eventsPerParameter,164/5);
+ assert.deepEqual(lungCoxCase.data.status.slice(0,6),[2,2,1,2,2,1]);
+});
+
+test("prepares 0/1, 1/2, and logical Cox event encodings only from explicit event/censor values",()=>{
+ const data={time:[1,2,3,4,5,6],status:[1,0,1,0,1,0],x:[1,2,3,4,5,6]};
+ const base={...coxContext,timeColumn:"time",eventColumn:"status",predictorColumns:["x"],
+  predictorMeasurementTypes:{x:"continuous"},predictorLevels:{},missingHandling:"no-missing-values"};
+ const zeroOne=prepareCoxphInputs(data,{...base,eventLevel:"1",censorLevel:"0"});
+ assert.deepEqual(zeroOne.formulaData.rstats_col_2,[1,0,1,0,1,0]);
+ const oneTwo=prepareCoxphInputs({...data,status:[2,1,2,1,2,1]},{...base,eventLevel:"2",censorLevel:"1"});
+ assert.deepEqual(oneTwo.formulaData.rstats_col_2,[1,0,1,0,1,0]);
+ const logical=prepareCoxphInputs({...data,status:[true,false,true,false,true,false]},{...base,eventLevel:"true",censorLevel:"false"});
+ assert.deepEqual(logical.formulaData.rstats_col_2,[1,0,1,0,1,0]);
+});
+
+test("preserves complete-case source rows and rejects invalid Cox status, times, design, and predictors",()=>{
+ const base={...coxContext,timeColumn:"time",eventColumn:"status",predictorColumns:["x"],
+  predictorMeasurementTypes:{x:"continuous"},predictorLevels:{},eventLevel:"1",censorLevel:"0"};
+ const missing={time:[1,2,3,4,5,6],status:[1,0,1,0,1,0],x:[1,2,null,4,5,6]};
+ const prepared=prepareCoxphInputs(missing,{...base,missingHandling:"exclude-complete-cases-prespecified"});
+ assert.deepEqual(prepared.rowIndices,[0,1,3,4,5]);
+ assert.equal(prepared.excludedRows,1);
+ assert.throws(()=>prepareCoxphInputs(missing,{...base,missingHandling:"no-missing-values"}),/prespecified complete-case/);
+ assert.throws(()=>prepareCoxphInputs({...missing,time:[1,0,3,4,5,6]},{...base,missingHandling:"exclude-complete-cases-prespecified"}),/strictly positive/);
+ assert.throws(()=>prepareCoxphInputs({...missing,status:[1,0,2,0,1,0]},{...base,missingHandling:"exclude-complete-cases-prespecified"}),/more than two observed states/);
+ assert.throws(()=>prepareCoxphInputs(missing,{...base,competingRisks:"present",missingHandling:"exclude-complete-cases-prespecified"}),/Competing risks/);
+ assert.throws(()=>prepareCoxphInputs(missing,{...base,independentUnitsConfirmed:false,missingHandling:"exclude-complete-cases-prespecified"}),/independent subjects/);
+ assert.throws(()=>prepareCoxphInputs(missing,{...base,baselineCovariatesConfirmed:false,missingHandling:"exclude-complete-cases-prespecified"}),/baseline-only covariates/);
+ assert.throws(()=>prepareCoxphInputs(missing,{...base,target:"causal-effect",missingHandling:"exclude-complete-cases-prespecified"}),/does not identify a causal effect/);
+ assert.throws(()=>prepareCoxphInputs({time:[1,2,3,4,5,6],status:[1,0,1,0,1,0],x:[1,1,1,1,1,1]},
+  {...base,missingHandling:"no-missing-values"}),/constant after complete-case/);
+});
+
+test("executes Cox regression and validates proportional-hazards diagnostics",()=>{
+ const data={time:[1,2,3,4,5,6],status:[1,0,1,0,1,0],age:[20,30,40,50,60,70]};
+ const context={...coxContext,timeColumn:"time",eventColumn:"status",predictorColumns:["age"],
+  predictorMeasurementTypes:{age:"continuous"},predictorLevels:{},eventLevel:"1",censorLevel:"0",
+  missingHandling:"no-missing-values"};
+ const fit={coefNames:["rstats_col_3"],coefficients:[0.2],var:[[0.04]],loglik:[-8,-7],
+  score:2,wald:1,iter:4,means:[0],n:6,nevent:3,linearPredictors:[0,0,0,0,0,0],
+  se:[0.2],z:[1],p:[0.31731050786291415],lower:[0.9],upper:[1.5],
+  logtest:{statistic:2,df:1,pValue:0.15},sctest:{statistic:1.8,df:1,pValue:0.18},
+  waldtest:{statistic:1,df:1,pValue:0.31731050786291415},rsq:{rsq:0.1,maxrsq:0.5},
+  usedRobust:false,warnings:[],rows:[0,1,2,3,4,5]};
+ let formula,options;
+ const result=executeCoxphRegression(data,context,(f,d,o)=>{formula=f;options=o;return fit;},(f,o)=>({
+  rowNames:["age","GLOBAL"],chisq:[1.2,1.5],df:[1,1],p:[0.27,0.22],transform:o.transform,warnings:[]
+ }));
+ assert.equal(formula,"Surv(rstats_col_1, rstats_col_2) ~ rstats_col_3");
+ assert.equal(options.ties,"efron");
+ assert.equal(options.naAction,"fail");
+ assert.equal(options.control.iterMax,20);
+ assert.equal(result.methodId,"cox-proportional-hazards-regression");
+ assert.equal(result.fit,fit);
+ assert.deepEqual(result.phDiagnostics.rowNames,["age","GLOBAL"]);
+ assert.equal(result.phDiagnostics.p[1],0.22);
+ assert.equal(result.eventCount,3);
+ assert.equal(result.censorCount,3);
+ assert.equal(result.eventsPerParameter,3);
+});
+
+test("rejects non-converged or invalid Cox fits and records unavailable PH diagnostics",()=>{
+ const data={time:[1,2,3,4,5,6],status:[1,0,1,0,1,0],age:[20,30,40,50,60,70]};
+ const context={...coxContext,timeColumn:"time",eventColumn:"status",predictorColumns:["age"],
+  predictorMeasurementTypes:{age:"continuous"},predictorLevels:{},eventLevel:"1",censorLevel:"0",
+  missingHandling:"no-missing-values"};
+ const fit={coefNames:["rstats_col_3"],coefficients:[0.2],var:[[0.04]],loglik:[-8,-7],
+  score:2,wald:1,iter:4,means:[0],n:6,nevent:3,linearPredictors:[0,0,0,0,0,0],
+  se:[0.2],z:[1],p:[0.3],lower:[0.9],upper:[1.5],
+  logtest:{statistic:2,df:1,pValue:0.15},sctest:{statistic:1.8,df:1,pValue:0.18},
+  waldtest:{statistic:1,df:1,pValue:0.3},rsq:{rsq:0.1,maxrsq:0.5},
+  usedRobust:false,warnings:[],rows:[0,1,2,3,4,5]};
+ const run=(candidate,diagnostic=()=>({rowNames:["age","GLOBAL"],chisq:[1,1],df:[1,1],p:[0.3,0.4],warnings:[]}))=>
+  executeCoxphRegression(data,context,()=>candidate,diagnostic);
+ assert.throws(()=>run({...fit,warnings:["Ran out of iterations and did not converge"]}),/non-converged/);
+ assert.throws(()=>run({...fit,usedRobust:true}),/non-converged/);
+ const unavailable=run(fit,()=>{throw new Error("the test needs events at two or more distinct times");});
+ assert.equal(unavailable.phDiagnostics,null);
+ assert.match(unavailable.phDiagnosticError,/two or more distinct times/);
+});
