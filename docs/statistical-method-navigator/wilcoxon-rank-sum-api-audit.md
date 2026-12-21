@@ -59,3 +59,12 @@ This audit does not implement a Navigator route. Before enabling it, the Studio 
 5. How the route abstains for paired, repeated, clustered, or unclear sampling structures.
 
 No local inferential statistic is authorized; the test, p-value, estimate, and interval must come from the pinned rStats.js export.
+
+## Adapter checkpoint (2026-12-21)
+
+- Added `prepareWilcoxonRankSumInputs` and `executeWilcoxonRankSum` in `navigator/method-execution.js`.
+- The adapter requires exactly two explicit groups, explicit first-group orientation, confirmed independent units, a confirmed continuous or ordinal outcome, and a selected distributional or common-shape location-shift perspective.
+- Ordinal outcomes are encoded only from a user-confirmed order and are restricted to distributional inference; no interval-scale Hodges–Lehmann shift is reported from arbitrary ordinal codes.
+- Complete-case exclusion requires an explicit prespecified policy. Ambiguous mixed-type labels are rejected. All inferential results are delegated to the injected pinned `wilcoxTest` export, and its method/statistic/p-value/optional interval contract is checked.
+- Unit tests cover sample orientation, ordinal coding, missingness, ties, unsupported assumptions, ambiguous labels, and malformed API results.
+- The adapter is **not yet connected to Navigator questions/rules or the production run UI**. Do not mark the method runnable until those steps and an actual browser execution against the pinned package fixture pass.
