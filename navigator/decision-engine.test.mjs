@@ -707,7 +707,9 @@ test("supports boolean group/outcome columns and excludes explicitly nominal bin
     ["boolean-group", "boolean-outcome", "nominal-outcome"]
   );
   assert.deepEqual(
-    getIndependentProportionsOutcomeCandidates(profile).map(option => option.value),
+    getIndependentProportionsOutcomeCandidates(profile, {
+      independentProportions: { groupColumnId: "boolean-group" }
+    }).map(option => option.value),
     ["boolean-outcome"]
   );
   assert.deepEqual(
