@@ -1450,3 +1450,14 @@ test("Brunner-Munzel is routed for the relative-effect estimand, not a median ta
   const median = recommend("median-difference-target-does-not-select-brunner-munzel");
   assert.equal(median.recommendations.some(item => item.methodId === "brunner-munzel-relative-effect"), false);
 });
+test("paired Wilcoxon signed-rank is preferred only for a confirmed pseudomedian location-shift design", () => {
+  const valid = recommend("paired-signed-rank-pseudomedian-confirmed");
+  const method = valid.recommendations.find(item => item.methodId === "paired-wilcoxon-signed-rank");
+  assert.ok(method);
+  assert.equal(method.runnable, false);
+  for (const id of ["paired-signed-rank-mean-target-excluded","paired-signed-rank-symmetry-unconfirmed",
+    "paired-signed-rank-dependent-pairs","paired-signed-rank-missing-policy-unknown"]) {
+    const result = recommend(id);
+    assert.equal(result.recommendations.some(item => item.methodId === "paired-wilcoxon-signed-rank"), false, id);
+  }
+});
