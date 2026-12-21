@@ -2403,7 +2403,11 @@ async function testCoxphNavigatorFlow(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/coxph-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="guide04-lung-227-observation-reference");
  const columns=Object.keys(reference.data),rows=[columns.join(",")];
- for(let i=0;i<reference.data.time.length;i++)rows.push(columns.map(name=>String(reference.data[name][i])).join(","));
+ for(let i=0;i<reference.data.time.length;i++)rows.push(columns.map(name=>{
+  const value=reference.data[name][i];
+  // Keep the four-level ECOG factor explicit in the imported data; small integer codes are not silently typed as categories.
+  return name==="ecog"?"ecog_"+String(value):String(value);
+ }).join(","));
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:"cox-lung-survival.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("cox-lung-survival.csv"));
@@ -2454,7 +2458,7 @@ async function testCoxphNavigatorFlow(page){
 
  await page.locator("#navigatorFlow h3").filter({hasText:"Specify reference-first levels for every categorical Cox predictor"}).waitFor();
  const levels=page.locator("#navQuestionForm");
- await levels.locator('[data-answer-field="predictorLevelsText"]').fill("sex=1>2; ecog=0>1>2>3");
+ await levels.locator('[data-answer-field="predictorLevelsText"]').fill("sex=1>2; ecog=ecog_0>ecog_1>ecog_2>ecog_3");
  await levels.locator('button[type="submit"]').click();
 
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Cox proportional-hazards regression"});
