@@ -2165,6 +2165,129 @@ async function answerRatioEquivalenceBounds(page,lower,upper,source){
  await form.locator("button[type=submit]").click();
 }
 
+async function answerNumberQuestion(page,prompt,value){
+ await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
+ await page.locator("#navQuestionForm input[type=number]").first().fill(String(value));
+ await page.locator("#navQuestionForm button[type=submit]").click();
+}
+async function answerWilcoxMargin(page,margin,source){
+ await page.locator("#navigatorFlow h3").filter({hasText:"What equivalence margin or lower and upper bounds were justified and prespecified for this study"}).waitFor();
+ const form=page.locator("#navQuestionForm");
+ await form.locator("select").nth(0).selectOption({label:"Yes"});
+ await form.locator('input[type="number"]').nth(0).fill(String(margin));
+ await form.locator("select").nth(1).selectOption({label:"Rank-based location shift"});
+ await form.locator('input[type="text"]').fill(source);
+ await form.locator('button[type="submit"]').click();
+}
+async function testWilcoxTostLocationEquivalence(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/wilcox-tost-rstats-1.43.0.json"),"utf8"));
+ const independent=fixture.cases.find(item=>item.id==="r-oracle-22");
+ const rows=["score,group"];
+ independent.input.x.forEach(value=>rows.push(String(value)+",A"));
+ independent.input.y.forEach(value=>rows.push(String(value)+",B"));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"wilcox-tost-independent.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("wilcox-tost-independent.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the prespecified independent-group location shift lies within the scientifically justified equivalence interval.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","score (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerProfileOption(page,"Which observed group is Group 1 in the reported location shift (Group 1 minus Group 2)","A");
+ await answerQuestion(page,"What quantity matters scientifically","Location-shift equivalence");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerNumberQuestion(page,"What reference location shift μ₀ was prespecified for this Wilcoxon equivalence test",0);
+ await answerWilcoxMargin(page,0.5,"Protocol section 3.1; location-shift margin justified before outcome review.");
+ await answerQuestion(page,"Is a common location-shift interpretation scientifically appropriate for this comparison","Yes, the location-shift model is appropriate");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Wilcoxon-based TOST for location equivalence"});
+ await method.waitFor();
+ const run=page.locator('[data-navigator-run="wilcox-tost-location-equivalence"]');
+ await run.waitFor();
+ if(!(await run.isEnabled()))throw new Error("Independent Wilcoxon TOST run control is disabled: "+await page.locator("#navigatorFlow").innerText());
+ await run.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Independent Wilcoxon TOST browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Independent-samples Wilcoxon TOST","0.199946","[-0.5, 0.5]","0.0739587","0.0046008","0.0739587","Rank-biserial correlation","Group 1"])if(!result.includes(expected))throw new Error("Independent Wilcoxon TOST result missing "+expected+": "+result);
+ process.stdout.write("Wilcoxon location-equivalence TOST independent browser execution passed: R 4.6.2 TOSTER oracle, Group 1 direction, HL interval, and both one-sided tests.\n");
+
+ const paired=fixture.cases.find(item=>item.id==="r-oracle-24");
+ const pairedRows=["first,second"];
+ paired.input.x.forEach((value,index)=>pairedRows.push(String(value)+","+String(paired.input.y[index])));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"wilcox-tost-paired.csv",mimeType:"text/csv",buffer:Buffer.from(pairedRows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("wilcox-tost-paired.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the within-unit location shift lies inside the prespecified equivalence interval.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","first (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Paired measurements");
+ await answerProfileOption(page,"Which column contains the second measurement for the same units","second (");
+ await answerCompositeQuestion(page,"Does each row contain exactly one genuine pair of measurements from the same unit?",["One same-unit pair per row","Yes"]);
+ await answerQuestion(page,"Are different matched pairs independent of one another","Yes");
+ await answerQuestion(page,"Do both paired columns measure the same construct on a compatible quantitative scale","Yes");
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which column defines the groups or conditions to compare"}).waitFor();
+ await page.locator("#navNotSure").click();
+ await answerQuestion(page,"What quantity matters scientifically","Location-shift equivalence");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Paired observations","Yes"]);
+ await answerNumberQuestion(page,"What reference location shift μ₀ was prespecified for this Wilcoxon equivalence test",0);
+ await answerWilcoxMargin(page,2,"Protocol section 3.2; paired location-shift margin justified before outcome review.");
+ await answerQuestion(page,"Is the distribution of the analysis differences plausibly symmetric","Yes — defensible from design/scientific context");
+ await answerQuestion(page,"Is a common location-shift interpretation scientifically appropriate for this comparison","Yes, the location-shift model is appropriate");
+ const pairedMethod=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Wilcoxon-based TOST for location equivalence"});
+ await pairedMethod.waitFor();
+ const pairedRun=page.locator('[data-navigator-run="wilcox-tost-location-equivalence"]');
+ await pairedRun.waitFor();
+ if(!(await pairedRun.isEnabled()))throw new Error("Paired Wilcoxon TOST run control is disabled: "+await page.locator("#navigatorFlow").innerText());
+ await pairedRun.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const pairedErrors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(pairedErrors.length)throw new Error("Paired Wilcoxon TOST browser execution failed: "+pairedErrors.join(" | "));
+ const pairedResult=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Paired signed-rank TOST","-0.636987","[-2, 2]","0.0092105","0.0014327","Rank-biserial correlation","Equivalence supported"])if(!pairedResult.includes(expected))throw new Error("Paired Wilcoxon TOST result missing "+expected+": "+pairedResult);
+ process.stdout.write("Wilcoxon location-equivalence TOST paired browser execution passed: R 4.6.2 TOSTER oracle, same-unit pairing, symmetry, and independent-pair safeguards.\n");
+
+ const one=fixture.cases.find(item=>item.id==="r-oracle-42");
+ const oneRows=["score",...one.input.x.map(String)];
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"wilcox-tost-one-sample.csv",mimeType:"text/csv",buffer:Buffer.from(oneRows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("wilcox-tost-one-sample.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the outcome pseudomedian is equivalent to the prespecified reference within the stated bounds.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","score (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","One-sample vs reference");
+ await answerQuestion(page,"What quantity matters scientifically","Location-shift equivalence");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerNumberQuestion(page,"What reference location shift μ₀ was prespecified for this Wilcoxon equivalence test",0);
+ await answerWilcoxMargin(page,1,"Protocol section 3.3; one-sample location-shift margin justified before outcome review.");
+ await answerQuestion(page,"Is the distribution of the analysis differences plausibly symmetric","Yes — defensible from design/scientific context");
+ await answerQuestion(page,"Is a common location-shift interpretation scientifically appropriate for this comparison","Yes, the location-shift model is appropriate");
+ const oneMethod=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Wilcoxon-based TOST for location equivalence"});
+ await oneMethod.waitFor();
+ const oneRun=page.locator('[data-navigator-run="wilcox-tost-location-equivalence"]');
+ await oneRun.waitFor();
+ if(!(await oneRun.isEnabled()))throw new Error("One-sample Wilcoxon TOST run control is disabled: "+await page.locator("#navigatorFlow").innerText());
+ await oneRun.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const oneErrors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(oneErrors.length)throw new Error("One-sample Wilcoxon TOST browser execution failed: "+oneErrors.join(" | "));
+ const oneResult=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["One-sample signed-rank TOST","0.549976","[-1, 1]","0.101017","pseudomedian"])if(!oneResult.includes(expected))throw new Error("One-sample Wilcoxon TOST result missing "+expected+": "+oneResult);
+ process.stdout.write("Wilcoxon location-equivalence TOST one-sample browser execution passed: R 4.6.2 TOSTER oracle, pseudomedian, symmetry, and dual interval.\n");
+}
+
 async function testPoissonCountRegression(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/poisson-glm-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="guide13-quine-no-offset");
@@ -3129,6 +3252,9 @@ try {
   await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
     "Case-control or enriched sample selected by disease status", "unknown", "suppressed");
   await diagnosticAccuracyPage.close();
+  const wilcoxTostPage = await browser.newPage();
+  await testWilcoxTostLocationEquivalence(wilcoxTostPage);
+  await wilcoxTostPage.close();
   const poissonCountPage = await browser.newPage();
   await testPoissonCountRegression(poissonCountPage);
   await poissonCountPage.close();
