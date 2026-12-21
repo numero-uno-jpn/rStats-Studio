@@ -2299,3 +2299,21 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Documented single-curve vs grouped comparison, non-reached median behavior, no-RMST default, censoring/independence/competing-risk gates, and unsupported adjusted/stratified/clustered/start-stop designs.
 - Audit file: `kaplan-meier-survival-estimation-api-audit.md`; fixture: `fixtures/kaplan-meier-rstats-1.43.0.json`. Implementation remains pending until the actual browser adapter and R oracle checks pass.
 
+### Step 257 — Complete Kaplan–Meier/log-rank adapter oracle verification (2026-12-22)
+
+- Reconciled the existing production adapter and R 4.6.2 fixture test; corrected the browser oracle assertions to index the fixture's flattened group-major arrays rather than treating them as nested arrays.
+- Chromium executed the pinned rStats.js v1.43.0 root and plot APIs against the 228-observation lung fixture. It matched risk/event/censor counts, survival estimates, pointwise log-scale confidence limits at 0/180/365/730 days, group sizes, medians, and log-rank chi-square/df/p-value.
+- Commit: `5b443c19eaf965b835eae3148c5ed4610289b299`. GitHub Actions run [50906325156](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906325156) passed 413/413 Node.js tests and the complete Chromium smoke suite.
+
+### Step 258 — Harden confirmed Kaplan–Meier group and column mapping (2026-12-22)
+
+- The adapter now requires the confirmed comparison group levels to match the complete-case data exactly. It abstains if a confirmed group disappears after exclusions, an unconfirmed category appears, or group levels are duplicated.
+- Follow-up time, event status, and comparison group columns must be distinct. A group column selected in a descriptive-only context is ignored rather than affecting missingness or curve estimation.
+- Added regression tests for stale/extra/missing group levels and overlapping column roles.
+- Commit: `ab108a1b009d7c395896805f877bd11055d50ff3`. GitHub Actions run [50906684634](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906684634) passed 413/413 Node.js tests and the complete Chromium smoke suite.
+
+### Step 259 — Validate Kaplan–Meier public-API edge scenarios (2026-12-22)
+
+- Added production-browser execution checks for a descriptive single curve with no log-rank call, a three-group log-rank comparison with df=2 and user-confirmed group order, and a group with zero events whose median remains not reached.
+- Commit: `593548c9bb105b951e1a1b1a45b6341a700bd53e`. GitHub Actions run [50906886683](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906886683) passed 413/413 Node.js tests and the complete Chromium smoke suite.
+

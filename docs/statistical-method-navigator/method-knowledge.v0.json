@@ -5011,13 +5011,14 @@
         "entry": "root + plot",
         "export": "survfit + survdiff; plot: survPlotData + survTableData",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "The Studio array route calls survfit(time, status01, { group, confInt: 0.95, confType: 'log', rmean: 'none' }) and survdiff(time, status01, group, { rho: 0 }). status01 is explicitly normalized to 0=censored and 1=event. The plot entry supplies survPlotData(fit) and survTableData(fit). The public array APIs do not expose a timefix option.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/survival.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated",
+        "studioExecutionStatus": "implemented-and-verified",
         "verifiedPlotSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/plot/survival.ts",
-        "plotEntry": "plot"
+        "plotEntry": "plot",
+        "verification": "The bounded adapter executes the pinned rStats.js v1.43.0 public array APIs: survfit(time, status01, { group, confInt: 0.95, confType: 'log', rmean: 'none' }), survdiff(time, status01, group, { rho: 0 }), and the plot-entry helpers survPlotData(fit) / survTableData(fit). The selected event/censor values are explicitly mapped to 1/0, and the same prespecified complete-case rows are passed to both estimator and log-rank test. Production Chromium matched the R 4.6.2 228-subject lung fixture at days 0, 180, 365, and 730: group risk/event/censor counts, survival probabilities, pointwise log-scale confidence limits, group sizes, medians (270 and 426 days), and log-rank chi-square=10.3267419549, df=1, p=0.00131116452. Actual public-API edge tests also verify a descriptive single curve without log-rank, a three-group comparison with df=2 and confirmed group order, and a group with no events whose median remains not reached. Adapter tests cover 0/1, 1/2, and logical coding, event/censor recoding, identical complete-case rows, explicit missingness policy, zero follow-up, no-event/all-censored rejection, invalid times, extra status levels, distinct columns, exact confirmed group-level matching, and unsupported design abstentions. No survival statistic, confidence limit, risk table, or p-value is calculated locally."
       },
       "evidence": [
         {
@@ -5043,7 +5044,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-22",
         "confidence": "high",
-        "notes": "Public root and plot exports, array status coding, result shapes, plot/risk-table helpers, and R 4.6.2 guide fixture independently checked. Studio integration and browser verification remain pending."
+        "notes": "The exact pinned root and plot exports were checked against rStats.js v1.43.0 source/types and the R 4.6.2 survival guide fixture. The bounded adapter is now production-browser-verified. It is limited to independent subjects with right-censored single-event data, a descriptive curve or prespecified unadjusted group comparison, and no adjustment, weights, extra strata, start-stop/time-varying data, recurrent events, or competing-risk estimand."
       }
     },
     {

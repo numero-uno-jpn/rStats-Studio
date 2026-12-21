@@ -63,12 +63,22 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Source-check Quade's interval-scale requirement against NIST and R documentation; keep Friedman available for ordinal-only outcomes and prevent Quade routing on those outcomes.
 - [x] Independently recompute the published NIST/Conover Quade example using midranks and compare the F statistic / p-value with the published reference. This validates the formula arithmetic, not the rStats.js executable implementation.
 
-- [x] Pinned public export and source-path presence verified for all 86 catalog methods at rStats.js v1.43.0; no method is currently marked runnable.
+- [x] Pinned public export and source-path presence verified for all 86 catalog methods at rStats.js v1.43.0; 57 methods are marked implemented-and-verified for bounded routes, while 29 documented methods remain without candidate-producing rules.
 - [x] Pinned API/argument contract is accessible from the recommendation card.
-- [ ] Complete argument-contract and parameter-semantics audit before any method is enabled for Studio execution.
+- [x] Exact argument-contract and parameter-semantics audits are recorded for each of the 57 methods currently enabled; remaining methods are not enabled until their contracts are audited.
 - [ ] Compare representative outputs against independent reference values, including edge cases and missing-data behavior.
-- [x] Suitability (preferred/candidate), public API availability (verified export/version), and Studio execution status (not integrated) are displayed and gated separately.
-- [x] Statistical correctness is explicitly kept separate from catalog/schema and browser-render checks; independent numerical validation remains open.
+- [x] Suitability (preferred/candidate), public API availability (verified export/version), and Studio execution status are displayed and gated separately.
+- [x] Statistical correctness is explicitly kept separate from catalog/schema and browser-render checks; method-specific independent numerical validation is recorded, while exhaustive simulations and cross-method edge coverage remain open.
+
+## Kaplan–Meier and log-rank bounded route (2026-12-22)
+
+- [x] Execute the pinned rStats.js v1.43.0 public `survfit`, `survdiff`, `survPlotData`, and `survTableData` APIs through the adapter in Chromium.
+- [x] Compare the 228-observation lung fixture against R 4.6.2 at 0, 180, 365, and 730 days: survival, pointwise confidence limits, risk/event/censor counts, group sizes, medians, and log-rank statistic/df/p-value.
+- [x] Verify 0/1, 1/2, and logical event/censor coding, explicit event mapping, common complete-case row identity, and prespecified missingness handling.
+- [x] Verify actual-API descriptive mode (no log-rank), three-group comparison (df=2 and confirmed group order), and a group with no events (median not reached).
+- [x] Reject no-event/all-censored input, invalid follow-up times, extra status levels, overlapping column roles, duplicate or stale group levels, and unsupported dependent/competing-risk/recurrent/weighted/stratified/adjusted/start-stop designs.
+- [x] GitHub Actions runs [50906325156](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906325156), [50906684634](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906684634), and [50906886683](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906886683) passed 413/413 Node.js tests and the complete Chromium smoke suite.
+- Limitation: the browser tests validate actual package/plot-helper outputs, not final chart rendering or the full end-user UI walkthrough. Those application integration and presentation checks belong to the app-building agent.
 
 ## Execution record
 

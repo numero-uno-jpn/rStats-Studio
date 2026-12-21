@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-22  
 **Pinned statistical library:** rStats.js v1.43.0  
 **R reference:** R 4.6.2 (2026-10-29), `survival` package reference fixture  
-**Status:** API and reference behavior audited; Navigator implementation not yet started.
+**Status:** API audited; bounded adapter implemented and production-browser-verified against the R 4.6.2 reference fixture.
 
 ## Scope
 
@@ -26,7 +26,7 @@ The root package entry exports `survfit`:
 - Matrix/array interface: `survfit(time, status, options?)`.
 - Formula interface: `survfit("Surv(time, status) ~ group", data, options?)`.
 
-The initial Studio adapter should use the array interface after explicit event/censor recoding and one complete-case selection. This keeps the estimator and log-rank test on exactly the same rows and avoids relying on implicit status coding.
+The implemented Studio adapter uses the array interface after explicit event/censor recoding and one complete-case selection. This keeps the estimator and log-rank test on exactly the same rows and avoids relying on implicit status coding.
 
 Relevant `SurvfitOptions` include:
 
@@ -37,7 +37,7 @@ Relevant `SurvfitOptions` include:
 - `timefix`: near-tie handling (default enabled);
 - `rmean`: restricted-mean summary horizon control (default `"common"`).
 
-For the first Studio route, explicitly set `confInt: 0.95`, `confType: "log"`, and `rmean: "none"`. The public array API does not expose a `timefix` option; near-tied times are handled by the package implementation. Do not display a restricted mean unless a scientifically justified common truncation time is explicitly selected; the default common horizon must not be mistaken for a prespecified RMST estimand.
+The implemented first route explicitly sets `confInt: 0.95`, `confType: "log"`, and `rmean: "none"`. The public array API does not expose a `timefix` option; near-tied times are handled by the package implementation. Do not display a restricted mean unless a scientifically justified common truncation time is explicitly selected; the default common horizon must not be mistaken for a prespecified RMST estimand.
 
 ### Group comparison
 
@@ -68,13 +68,13 @@ The two API interfaces do not have identical status contracts:
 
 The guide's lung example demonstrates this distinction: `survfit("Surv(time, status) ~ sex", lung)` uses the original 1/2 status, while the `survdiff` call uses a 0/1 status vector derived from it.
 
-Therefore the Navigator must ask the user to identify the observed event value and the observed censor value, validate that both are distinct and present, then map the selected event to 1 and censor to 0. Logical values must be handled explicitly. A third observed status level indicates competing events/ambiguous event coding and must not be silently collapsed into censoring.
+The Navigator asks the user to identify the observed event value and the observed censor value, validates that both are distinct and present, then maps the selected event to 1 and censor to 0. Logical values must be handled explicitly. A third observed status level indicates competing events/ambiguous event coding and must not be silently collapsed into censoring.
 
 ## Missingness and row provenance
 
 The formula estimator supports its documented NA action. The array `survfit` and `survdiff` preparation paths omit incomplete rows, but the log-rank result does not provide the same detailed row-provenance object as the formula result.
 
-For the initial Studio route:
+For the implemented Studio route:
 
 1. identify complete rows across time, event status, and the optional grouping variable once;
 2. retain the original source-row indices;
@@ -130,17 +130,18 @@ Before implementation, the Navigator route must confirm:
 
 All-censored input has no observed event information and should be withheld from the initial route. Groups with no events may still be displayed if the overall comparison is otherwise defined; show their curve/risk table faithfully and surface any package warning. If the median is not reached, show that explicitly.
 
-## Validation required before executable status
+## Validation completed for the bounded executable route
 
-- Verify the 228-row lung reference against both `survfit` and `survdiff` through the actual browser adapter.
-- Verify event coding 0/1, 1/2, and logical values after explicit user mapping.
-- Verify one-group descriptive mode omits log-rank; two-group and three-group modes use the returned degrees of freedom and p-value.
-- Verify median-not-reached and group-with-no-events display behavior.
-- Verify complete-case row identity is identical for curve and comparison.
-- Verify no-event/all-censored, invalid time, competing-event, dependent-subject, adjustment-required, stratified, weighted, and start-stop inputs are blocked or routed away.
-- Verify the package’s automatic near-tie handling against the pinned R reference; there is no public `timefix` option in this API.
-- Add production Chromium tests for the descriptive and grouped workflows, including the chart, confidence band, censor marks, risk table, and log-rank panel.
+The following checks passed on the feature branch:
 
+- The production Chromium smoke test executed the pinned rStats.js v1.43.0 root and plot bundles through the actual adapter against the R 4.6.2 228-observation lung fixture.
+- At days 0, 180, 365, and 730, it compared both groups' number at risk, events, censor counts, survival estimates, and lower/upper pointwise log-scale confidence limits. It also compared group sizes, median survival (270 and 426 days), and log-rank chi-square=10.3267419549, df=1, p=0.00131116452.
+- Public-API edge tests verified that descriptive mode does not call `survdiff`; three groups preserve the explicitly confirmed order and return df=2; and a group with no events is retained with a not-reached median.
+- Adapter tests verified 0/1, 1/2, and logical event/censor coding; event/censor recoding; common complete-case row identity; explicit missingness policy; zero follow-up; and rejection of no-event/all-censored data, negative/non-finite time, extra status levels, duplicate/overlapping column roles, duplicate group levels, and group-level drift after complete-case filtering.
+- Design abstentions cover dependent subjects, recurrent events, competing risks, start-stop/time-varying data, case weights, additional strata, covariate adjustment, and causal targets.
+- GitHub Actions runs [50906325156](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906325156), [50906684634](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906684634), and [50906886683](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906886683) passed **413/413 Node.js tests** and the complete Chromium smoke suite.
+
+The method remains intentionally bounded. The browser test verifies actual package and plot-helper data, not the final chart's visual rendering or a complete end-user UI walkthrough; those application integration and presentation checks belong to the app-building agent. The route must not be extended to unsupported survival designs without a separate estimand/API audit and reference validation.
 ## Source links
 
 - [rStats.js v1.43.0 survival model source](https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/survival.ts)

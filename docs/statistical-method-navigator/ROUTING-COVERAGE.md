@@ -1,6 +1,6 @@
 # Statistical Method Navigator — Routing Coverage Inventory
 
-Updated: 2026-12-21  
+Updated: 2026-12-22  
 Branch: `feature/statistical-method-navigator`
 
 ## Verified catalog snapshot
@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **329** |
-| Question catalog entries | **238** |
-| Prespecified scenarios | **341** |
-| Candidate-producing rules (`prefer` + `include`) | **67** |
-| Methods connected to a candidate-producing rule | **56 (65.1%)** |
-| Documented methods not connected to a candidate-producing rule | **30** |
-| Methods marked `implemented-and-verified` | **50** |
-| Routed but not yet executable | **6** |
-| Not yet executable in total | **36** |
+| Decision rules | **372** |
+| Question catalog entries | **278** |
+| Prespecified scenarios | **343** |
+| Candidate-producing rules (`prefer` + `include`) | **70** |
+| Methods connected to a candidate-producing rule | **57 (66.3%)** |
+| Documented methods not connected to a candidate-producing rule | **29** |
+| Methods marked `implemented-and-verified` | **57** |
+| Routed but not yet executable | **0** |
+| Not yet executable in total | **29** |
 
-Decision-rule actions: 62 `prefer`, 5 `include`, 160 `abstain`, 99 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 65 `prefer`, 5 `include`, 197 `abstain`, 102 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 50 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 57 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -40,12 +40,13 @@ These 50 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `cochran-q-complete-block-binary-omnibus`
 - `cohen-kappa-two-raters`
 - `compare-two-roc-curves`
-- `conover-many-to-one-after-kruskal`
 - `conover-all-pairs-after-kruskal`
+- `conover-many-to-one-after-kruskal`
+- `cox-proportional-hazards-regression`
 - `cronbach-alpha-internal-consistency`
-- `dunn-many-to-one-after-kruskal`
-- `dunn-all-pairs-after-kruskal`
 - `dscf-all-pairs-after-kruskal`
+- `dunn-all-pairs-after-kruskal`
+- `dunn-many-to-one-after-kruskal`
 - `dunnett-many-to-one-means`
 - `exact-mcnemar-binomial`
 - `fisher-exact-conditional-2x2`
@@ -53,9 +54,12 @@ These 50 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `friedman-complete-block-omnibus`
 - `independent-proportions-test`
 - `intraclass-correlation-reliability`
+- `kaplan-meier-survival-estimation`
 - `kendall-tau-correlation`
 - `kruskal-wallis-independent-groups`
+- `log-tost-ratio-equivalence`
 - `mcnemar-paired-binary`
+- `multinomial-logistic-regression`
 - `nemenyi-all-pairs-after-kruskal`
 - `nemenyi-many-to-one-after-friedman`
 - `one-sample-exact-binomial`
@@ -63,10 +67,12 @@ These 50 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `one-sample-t-test`
 - `one-sample-wilcoxon-signed-rank`
 - `one-sample-z-test-known-sigma`
+- `ordinal-cumulative-link-regression`
 - `paired-t-mean-difference`
 - `paired-wilcoxon-signed-rank`
 - `pearson-chi-square-independence`
 - `pearson-correlation`
+- `poisson-count-regression`
 - `quade-complete-block-weighted-rank-omnibus`
 - `roc-auc-continuous-marker`
 - `spearman-rank-correlation`
@@ -76,20 +82,11 @@ These 50 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `tamhane-t2-all-pairs-unequal-variance-means`
 - `welch-one-way-means`
 - `welch-two-independent-means`
+- `wilcox-tost-location-equivalence`
 - `wilcoxon-rank-sum-two-independent-groups`
-
 ## Routed but not yet executable
 
-These 6 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
-
-- `cox-proportional-hazards-regression`
-- `log-tost-ratio-equivalence`
-- `multinomial-logistic-regression`
-- `ordinal-cumulative-link-regression`
-- `poisson-count-regression`
-- `wilcox-tost-location-equivalence`
-
-
+None at this snapshot: every method connected to a candidate-producing `prefer` or `include` rule is marked `implemented-and-verified`. This does not imply that the documented methods without a candidate-producing rule are available for recommendation.
 ### Nemenyi all-pairs rank comparison after Kruskal–Wallis — implemented and browser-verified
 
 - The pinned rStats.js v1.43.0 `kwAllPairsNemenyiTest` API is audited in `nemenyi-all-pairs-api-audit.md`. Its Tukey studentized-range approximation is explicitly uncorrected for ties and retains the warning; its Chisquare approximation applies Sachs's tie factor and retains the corresponding tie-correction warning.
@@ -172,7 +169,7 @@ These 6 methods are connected to at least one `prefer` or `include` rule, but mu
 
 ## Documented methods not yet routable
 
-The following 34 method records have no candidate-producing rule. Counts and IDs below are grouped by the catalog's `family` field.
+The following 29 method records have no candidate-producing rule. Counts and IDs are grouped by the catalog's `family` field.
 
 | Method family | Count | Method IDs |
 |---|---:|---|
@@ -188,27 +185,23 @@ The following 34 method records have no candidate-producing rule. Counts and IDs
 | multiple-comparisons | 2 | `games-howell-all-pairs`, `tukey-hsd-all-pairs` |
 | precision-planning | 2 | `precision-sample-size-mean`, `precision-sample-size-proportion` |
 | rank-based-blocked-posthoc-comparison | 2 | `conover-all-pairs-after-friedman`, `nemenyi-all-pairs-after-friedman` |
-| rank-based-posthoc-comparison | 4 | `conover-all-pairs-after-kruskal`, `dscf-all-pairs-after-kruskal`, `dunn-all-pairs-after-kruskal`, `nemenyi-all-pairs-after-kruskal` |
 | regression | 1 | `multiple-linear-regression` |
 | study-design-planning | 4 | `exact-mcnemar-power-sample-size`, `prospective-power-correlation`, `prospective-power-paired-mean`, `prospective-power-two-proportions` |
-| survival-descriptive | 1 | `kaplan-meier-survival-estimation` |
 | survival-diagnostic-accuracy | 1 | `time-dependent-roc` |
 | survival-estimation | 1 | `restricted-mean-survival-time` |
-
 ## Next work priorities
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Close the recommendation-only execution gap:** audit the 6 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
-2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
-3. **Complete rank-based comparisons and post-hoc procedures:** the paired Wilcoxon signed-rank route is now implemented; next assess all-pairs Dunn/Conover/Nemenyi/DSCF methods. Preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
+1. **Expand recommendation coverage for the 29 documented but unroutable methods.** Add a candidate-producing rule only after source evidence, required design context, positive/negative/boundary scenarios, and abstention behavior are registered. Do not optimize for rule count.
+2. **Complete remaining regression and survival routes:** multiple linear regression, binary logistic regression, negative-binomial regression, and restricted mean survival time. Keep each estimand, predictor/offset role, censoring definition, and dependence structure explicit.
+3. **Complete rank-based comparisons and post-hoc procedures:** prioritize documented methods not yet connected to a candidate rule, including the after-Friedman all-pairs procedures. Preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
 5. **Keep power and precision planning separate:** require a prespecified primary design, externally justified smallest meaningful effect, nuisance-parameter provenance, and a distinction between prospective power and precision-based sample size.
-6. **Address mixed/marginal models and time-dependent ROC only after their clustered/repeated and time-dependent data contracts are fully specified.**
-
+6. **Address mixed/marginal models and time-dependent ROC only after their clustered/repeated and time-dependent data contracts are fully specified.
 ## Integrity and safety rules
 
-- Reconciliation against the current catalogs found 0 duplicate method IDs, 0 duplicate question IDs, 0 unresolved method references in rules, and 0 unresolved question references in `ask` rules.
+- Reconciliation against the current catalogs found 0 duplicate method IDs, 0 duplicate question IDs, 0 unresolved method references in rules, and 0 unresolved question references in `ask` rules. A separate legacy audit still identifies 36 unresolved rule `testCaseIds` references across 31 unique scenario IDs in paired-mean, McNemar, ROC, and Welch rule families; those scenario links remain a tracked integrity task.
 - Do not add a generic candidate rule solely to increase the coverage percentage.
 - Each new route must collect the method's required outcome/predictor roles, measurement scale, estimand, dependence structure, and design-specific confirmations.
 - A hard constraint or unresolved essential fact must result in abstention or a pending clarification, not a forced recommendation.
