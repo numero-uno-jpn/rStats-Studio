@@ -2250,3 +2250,22 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Production Chromium tests passed for both the R 4.6.2 quine count model (coefficients, deviance, AIC, Pearson chi-square and dispersion) and an R 4.6.2 exposure-offset rate model (positive exposure selection, log-offset routing, coefficients, deviance and AIC).
 - GitHub Actions run 50759216304 passed: 369/369 Node tests and the full Chromium browser-smoke suite. The logs confirm both `Poisson count-regression browser execution passed` and `Poisson rate-regression browser execution passed`.
 - Poisson count/rate regression is now registered as implemented-and-verified. Overdispersion does not automatically switch the model; the diagnostic is shown and alternative variance models remain a separate, prespecified decision.
+
+
+### Step 252 — Implement and harden the multinomial regression execution adapter (2026-12-21)
+
+- Added `prepareMultinomialInputs` and `executeMultinomialRegression` for the pinned rStats.js v1.43.0 public exports: `multinom`, `multinomSummary`, `multinomConfint`, and `multinomPredict`.
+- Uses formula-safe aliases, explicit response reference category, explicit reference-first levels for categorical predictors, zero decay, and prespecified complete-case exclusion only. It preserves the original dataset and reports source-row mapping and complete-case category counts.
+- Fails closed for ordered outcomes, unconfirmed independence, causal targets, missing reference levels, incomplete factor levels, constant continuous predictors, outcome/factor levels lost after exclusion, insufficient expanded parameter count, non-convergence, separation/rank warnings, malformed coefficient/SE/interval matrices, and invalid fitted probabilities.
+- Added unit coverage for preparation, typed factor levels, missingness, parameter-count guards, output validation, and failure cases.
+
+### Step 253 — Integrate and verify the multinomial Navigator route end to end (2026-12-21)
+
+- Added nominal-outcome purpose discovery and profile-backed predictor/reference options. The intake explicitly confirms whether category order is meaningful, selected predictors, analysis target, independent observational units, reference category, categorical predictor levels, and missing-data policy.
+- Kept the default `categoryOrderConfirmed=false` distinct from an explicit user assessment via `meaningfulCategoryOrder`; this prevents an unanswered field from being mistaken for a confirmed unordered outcome.
+- Added schema, recommendation gates, and hard-stop explanations for ordered outcomes, fewer than three categories, dependent observations, unsupported causal targets, unconfirmed reference/factor levels, and unprespecified missingness.
+- Integrated the Run action and result display: category counts, category-specific coefficients, standard errors, Wald z/p values, odds ratios and confidence intervals, log-likelihood, deviance, AIC, McFadden pseudo-R², and in-sample fitted category probabilities. The UI explicitly warns about sparse categories, multiplicity, pseudo-R² interpretation, and causal limitations.
+- Verified the three-category baseline-category logit against the bundled R 4.6.2 / nnet reference fixture. The production Chromium run matched coefficients, standard errors, category counts (43/49/58), log-likelihood (-139.279), deviance (278.559), AIC (298.559), and fitted probabilities.
+- Promoted `multinomial-logistic-regression` to `implemented` / `implemented-and-verified`. GitHub Actions run **50796229996** passed: **390/390 Node tests** and the complete Chromium browser-smoke suite. The browser log explicitly reports `Multinomial Navigator end-to-end execution passed`.
+
+**Next integration target:** Cox proportional-hazards regression, using the already audited `coxph`/`coxZph` API and the R 4.6.2 survival fixtures. Start with right-censored single-event data; keep start-stop, time-dependent covariates, and clustered frailty outside the first supported route.
