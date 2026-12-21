@@ -712,11 +712,11 @@
         "entry": "root",
         "export": "brunnerMunzelTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "brunnerMunzelTest(x, y, options); accepts two sample arrays and returns estimate and confInt for relative effect.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts",
+        "status": "implemented",
+        "api": "brunnerMunzelTest(x, y, { alternative, confLevel }); x is the explicitly selected X group and y is the Y group. Returns the relative-effect estimate P(X<Y)+0.5P(X=Y), a two-sided approximate confidence interval (not clipped to [0,1]), the Brunner–Munzel statistic, Satterthwaite degrees of freedom, and p-value for H0: θ=0.5.",
+        "verifiedSource": "rStats.js v1.43.0 src/index.ts -> src/entries/tests.ts -> src/htest/brunnerMunzelTest.ts; R 4.6.2 test/fixtures/brunnerMunzelTest.json cases 153, 163, 166, and 168; Studio navigator/method-execution.js, decision-engine.js, index.html, and navigator/browser-smoke.mjs.",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -739,10 +739,10 @@
         }
       ],
       "review": {
-        "status": "source-checked",
-        "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "Target is explicitly relative effect, not median or mean difference. API checked against v1.43.0. Requires scenario tests for ties, unequal shapes, and complete separation."
+        "status": "implemented-and-verified",
+        "reviewedOn": "2026-12-21",
+        "confidence": "high",
+        "notes": "The pinned public brunnerMunzelTest export is used for all inferential calculations. R 4.6.2 fixtures cover unequal group shapes, ties, missing observations, and zero-placement-variance degeneracy. The adapter requires two independent groups, at least two complete observations per group, an explicit X/Y orientation, confirmed measurement scale and ordinal order when applicable, prespecified alternative and confidence level, and prespecified complete-case handling when data are missing. Degenerate non-finite inferential results remain explicitly unavailable rather than being interpreted as significance. The approximate two-sided interval is displayed without clipping to [0,1]."
       }
     },
     {
