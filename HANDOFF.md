@@ -4,6 +4,15 @@ Updated 2026-12-22
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 2026-12-22 — Plan (later): Table 1 with a wizard
+
+Not started; a later plan (user's decision 2026-12-22, option A). Details: `PROGRESS.md` (2026-12-22, Table 1).
+
+- The table goes into rStats.js: a `tableOne()` and its `format()` (eight languages), compared with R's tableone or gtsummary. To be requested from rStats.js; the request is not written yet
+- Its design comes from the user's own ReactiveStat Table One (`C:\Users\numer\dev\EMUYN\ReactiveStat\scripts\TableOne\`; Vue 2 / PHP with jStat and a cloud R, so only its design and rules carry over): grouping, filter, variable types, p and SMD (3+ groups: the mean of all pairs, as tableone), 2×2 tests (Fisher, mid-p), trend tests
+- The wizard is Studio's: per variable, rStats.js statistics (n, skewness, excess kurtosis, by group) and the distribution, then suggestions with reasons that the user can change (mean (SD) or median [IQR]; order and trend for 3+ levels). ReactiveStat sends these to a server AI (`TableOneAI_suggest.php`); Studio keeps data in the browser, so its criteria become rules in the browser (|skewness| > 1, n < 30, large excess kurtosis, judged by group)
+- Licences: ReactiveStat is the user's own. gtsummary (MIT, to confirm in its DESCRIPTION) could also be ported with its notice, but its statistics are in cards/cardx (licences to check); tableone is GPL-2, so not to be copied into MIT rStats.js (re-implement from its documents and outputs)
+
 ## 2026-12-22 — rstats-ui 0.3.0
 
 - `@numero-uno-jpn/rstats-ui` pinned to 0.3.0 (peer rStats.js `^1.47.0`). No Studio code change: metadata regenerated from rStats.js 1.47.0 (same format; `report` and `translateWarning` added, not shown as they have no binding), rewritten descriptions, `inferColumnScales` now treats 0/1 numeric columns as binary, count or nominal (low certainty), half-width punctuation in Simplified Chinese. Details: `PROGRESS.md` (2026-12-22, rstats-ui 0.3.0)

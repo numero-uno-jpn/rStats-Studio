@@ -3492,3 +3492,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - `formatAnalysisResult` が結果のすべての format() に選択肢を足すのをやめ、`options` を各分析の format と既定の `result.values` に渡す形にした。meta・サブグループ・ネットワーク (既定)、累積・影響分析 (format.js) は渡す。メタ回帰 (`meta-regression/format.js` を足した) と出版バイアスの metabias は渡さない (trimfill には渡す)。netmeta は 1.47.0 では無視され、1.48.0 で効く
 - 1.47.0 では metareg・metabias は選択肢を無視していたので、画面の出力は変わらない
 - テスト: 単体 459/459 (`tests/analysis-format-options.test.js` を、分析ごとに渡す先を確かめる形に)、E2E はメタ分析の 8 件が通過
+
+## 2026-12-22 — Table 1 と wizard (計画、少し先)
+
+- ユーザーとの相談で決めた (まだ作らない)。案 A: 表の組み立ては rStats.js に `tableOne()` と `format()` (8 言語) として入れてもらい、R の tableone か gtsummary と照合する。rStats.js への依頼はまだ書いていない
+- 設計の元: ユーザーのオリジナルの ReactiveStat の Table One (`C:\Users\numer\dev\EMUYN\ReactiveStat\scripts\TableOne\`)。Vue 2・PHP で、計算は jStat とクラウド R なので、コードではなく設計と決まりを使う。群分け、絞り込み、変数の型、p 値と SMD (3 群以上は全ペアの平均、tableone と同じ)、2×2 の検定 (Fisher・mid-p)、傾向の検定
+- wizard は Studio に作る。変数ごとに rStats.js で n・歪度・超過尖度 (群ごとも) と分布を見せ、平均 (SD) か中央値 [IQR] か、3 水準以上の順序と傾向の検定を、理由つきで提案し、利用者が変えられる。ReactiveStat はこれをサーバーの AI に送っている (`TableOneAI_suggest.php`) が、Studio はデータをブラウザ内に留めるので、その基準 (|歪度| > 1、n < 30、超過尖度が大きい、群ごとの値で判断) をブラウザ内の決まりにする。正規性で検定を切り替えることへの批判があるので、自動で決めず提案にとどめる
+- ライセンス: ReactiveStat はユーザーのもの。gtsummary は MIT (DESCRIPTION で要確認) で、表示を残せば移植できるが、計算は cards・cardx にある (ライセンス要確認)。tableone は GPL-2 なので MIT の rStats.js に写さない (文書と出力から書き起こす)
