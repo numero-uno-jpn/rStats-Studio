@@ -8324,11 +8324,12 @@
         "entry": "tests",
         "export": "kwAllPairsConoverTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "kwAllPairsConoverTest(x, g, { pAdjustMethod: \"holm\" }); default pAdjustMethod is \"single-step\" (studentized range, k means, N−k df). With another pAdjustMethod, two-sided t p-values on N−k df are adjusted.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "integrationNote": "Production dispatch, mutually exclusive prespecified rank-procedure selection, single-step and Holm paths, omnibus gating, and six-group Chromium execution are verified against the R 4.6.2 Guide 6 fixture."
       },
       "evidence": [
         {
