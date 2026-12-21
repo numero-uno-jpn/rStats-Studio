@@ -175,6 +175,34 @@ export function getMultinomialOutcomeLevels(profile,studyContext={}) {
   studyContext.measurementContext?.meaningfulCategoryOrder!==false||Number(column.nUnique)<3)return [];
  return (column.observedLevels||[]).map(level=>({value:String(level),label:{en:String(level),ja:String(level)}}));
 }
+export function getCoxTimeCandidates(profile) {
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
+  ["continuous","positive-continuous"].includes(columnMeasurement(column))&&
+  Number.isFinite(column.numericSummary?.min)&&column.numericSummary.min>0
+ ).map(column=>columnOption(column));
+}
+export function getCoxEventCandidates(profile) {
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&
+  ["number","string","boolean"].includes(column.storageType)&&columnMeasurement(column)==="binary"&&
+  Number(column.nUnique)===2&&(column.observedLevels||[]).length===2&&
+  !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+ ).map(column=>columnOption(column));
+}
+export function getCoxPredictorCandidates(profile,studyContext={}) {
+ const excluded=new Set([studyContext.coxph?.timeColumnId,studyContext.coxph?.eventColumnId].filter(Boolean));
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&
+  ["number","string","boolean"].includes(column.storageType)&&
+  ["continuous","positive-continuous","count","binary","nominal","ordinal"].includes(columnMeasurement(column))&&
+  !excluded.has(column.id)&&
+  !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+ ).map(column=>columnOption(column));
+}
+export function getCoxEventLevelCandidates(profile,studyContext={}) {
+ const column=findColumn(profile,studyContext.coxph?.eventColumnId);
+ if(!column)return [];
+ return (column.observedLevels||[]).map(level=>({value:String(level),label:{en:String(level),ja:String(level)}}));
+}
+
 export function parseMultinomialPredictorLevelsText(value) {
  return parseOrdinalPredictorLevelsText(value);
 }
