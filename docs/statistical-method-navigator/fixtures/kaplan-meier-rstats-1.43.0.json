@@ -32,7 +32,6 @@
       "options": {
         "confInt": 0.95,
         "confType": "log",
-        "timefix": true,
         "rmean": "none"
       },
       "data": {
