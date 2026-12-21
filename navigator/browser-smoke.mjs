@@ -2504,12 +2504,12 @@ async function testKaplanMeierROracle(page){
   const result=executeKaplanMeier(payload.data,context,rs.survfit,rs.survdiff,plots.survPlotData,plots.survTableData);
   const table=plots.survTableData(result.fit,{times:payload.expected.timepoints});
   const tableRows=table.layers.rows.map(row=>({group:row.group,time:row.x,nRisk:row.nRisk,nEvent:row.nEvent,nCensor:row.nCensor,surv:row.surv}));
-  const points=payload.expected.timepoints.map((time,index)=>{
-   const groups=["group=1","group=2"].map((label,groupIndex)=>{
-    let rowIndex=-1;
-    for(let i=0;i<result.fit.time.length;i++)if(result.fit.strata[i]===label&&result.fit.time[i]<=time)rowIndex=i;
-    if(rowIndex<0)throw new Error("No survival step found for "+label+" at "+time);
-    return {group:groupIndex+1,surv:result.fit.surv[rowIndex],lower:result.fit.lower[rowIndex],upper:result.fit.upper[rowIndex]};
+  const points=payload.expected.timepoints.map(time=>{
+   const groups=["1","2"].map((label,groupIndex)=>{
+    const rows=result.plotData.layers.steps.filter(row=>row.group===label&&row.x<=time).sort((a,b)=>a.x-b.x);
+    const row=rows.at(-1);
+    if(!row)throw new Error("No survival step found for group "+label+" at "+time);
+    return {group:groupIndex+1,surv:row.y,lower:row.ymin,upper:row.ymax};
    });
    return {time,groups};
   });
