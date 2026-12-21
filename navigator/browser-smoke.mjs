@@ -2549,6 +2549,56 @@ async function testKaplanMeierROracle(page){
  process.stdout.write("Kaplan-Meier and log-rank adapter matched the R 4.6.2 lung oracle: 228 observations, grouped survival estimates and confidence limits, risk/event/censor table, medians, and log-rank statistic/p-value.\\n");
 }
 
+async function testKaplanMeierPublicApiEdgeCases(page){
+ await page.goto(baseUrl);
+ const result=await page.evaluate(async()=>{
+  const {executeKaplanMeier}=await import(new URL("./navigator/method-execution.js",document.baseURI).href);
+  const [rs,plots]=await Promise.all([
+   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/rstats.js"),
+   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/plot.js")
+  ]);
+  const common={
+   eventCodingConfirmed:true,timeUnit:"days",timeOriginDescription:"Days since diagnosis",timeOriginConfirmed:true,
+   eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,unsupportedDesignFeatures:["none"],
+   unsupportedDesignConfirmed:true,competingRisks:"none",independentUnitsConfirmed:true,recurrentEvents:false,
+   timeVaryingOrStartStop:false,weightedDataRequired:false,additionalStrataRequired:false,adjustmentRequired:false,
+   causalTarget:false,missingHandling:"no-missing-values"
+  };
+  const descriptive=executeKaplanMeier(
+   {time:[1,2,3,4],status:[1,0,1,0]},
+   {...common,analysisPurpose:"describe-survival-function",timeColumn:"time",eventColumn:"status",groupColumn:null,
+    eventLevel:"1",censorLevel:"0",groupLevels:[]},
+   rs.survfit,undefined,plots.survPlotData,plots.survTableData
+  );
+  const grouped=executeKaplanMeier(
+   {time:[5,6,7,1,2,4,1.5,3,5.5],status:[0,0,0,1,1,0,0,1,0],
+    group:["C","C","C","A","A","A","B","B","B"]},
+   {...common,analysisPurpose:"compare-unadjusted-survival-curves",timeColumn:"time",eventColumn:"status",
+    groupColumn:"group",eventLevel:"1",censorLevel:"0",groupLevels:["C","A","B"],
+    groupPrespecified:true,groupCategoriesConfirmed:true},
+   rs.survfit,rs.survdiff,plots.survPlotData,plots.survTableData
+  );
+  return {
+   descriptive:{logrank:descriptive.logrank,groups:descriptive.plotData.meta.groups,
+    stepCount:descriptive.plotData.layers.steps.length,riskRows:descriptive.riskTable.layers.rows.length},
+   grouped:{groupLevels:grouped.groupLevels,groups:grouped.plotData.meta.groups,df:grouped.logrank.df,
+    summaries:grouped.groupSummaries.map(row=>({group:row.group,n:row.n,events:row.events,median:row.median})),
+    riskGroups:[...new Set(grouped.riskTable.layers.rows.map(row=>row.group))]}
+  };
+ });
+ if(result.descriptive.logrank!==null||result.descriptive.groups.join("|")!=="All subjects"||
+    result.descriptive.stepCount<2||result.descriptive.riskRows===0)
+  throw new Error("Kaplan-Meier descriptive public-API route failed: "+JSON.stringify(result.descriptive));
+ if(result.grouped.groupLevels.join("|")!=="C|A|B"||result.grouped.groups.join("|")!=="C|A|B"||result.grouped.df!==2)
+  throw new Error("Kaplan-Meier three-group order or log-rank degrees of freedom mismatch: "+JSON.stringify(result.grouped));
+ const noEventGroup=result.grouped.summaries.find(row=>row.group==="C");
+ if(!noEventGroup||noEventGroup.n!==3||noEventGroup.events!==0||!Number.isNaN(noEventGroup.median))
+  throw new Error("Kaplan-Meier group without events was not preserved as a not-reached median: "+JSON.stringify(noEventGroup));
+ if(result.grouped.riskGroups.join("|")!=="C|A|B")
+  throw new Error("Kaplan-Meier risk table lost the selected group order: "+JSON.stringify(result.grouped.riskGroups));
+ process.stdout.write("Kaplan-Meier public-API edge checks passed: descriptive curve without log-rank, three-group df=2, selected group order, and a group with no events / not-reached median.\\n");
+}
+
 async function testCoxphClusteredSubjectsBlocked(page){
  const rows=[
   "time,status,age,site",
@@ -3687,6 +3737,7 @@ try {
   await coxphDiagnosticsPage.close();
   const kaplanMeierOraclePage = await browser.newPage();
   await testKaplanMeierROracle(kaplanMeierOraclePage);
+  await testKaplanMeierPublicApiEdgeCases(kaplanMeierOraclePage);
   await kaplanMeierOraclePage.close();
   const poissonCountPage = await browser.newPage();
   await testPoissonCountRegression(poissonCountPage);
