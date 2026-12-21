@@ -1440,7 +1440,7 @@ test("mean all-pairs preparation rejects unconfirmed scales, variance mismatch, 
  assert.throws(()=>prepareTukeyInputs(...args.slice(0,7).concat([false,"all-pairs","yes"])),/common-variance/);
  assert.throws(()=>prepareGamesHowellInputs(...args.slice(0,7).concat([true,"all-pairs","yes"])),/common-variance/);
  assert.throws(()=>prepareTukeyInputs(...args.slice(0,8).concat(["many-to-one","yes"])),/prespecified all-pairs/);
- assert.throws(()=>prepareGamesHowellInputs(...args.slice(0,9).concat(["no"])),/prespecified all-pairs/);
+ assert.throws(()=>prepareGamesHowellInputs(...args.slice(0,7).concat([false,"all-pairs","no"]),/prespecified all-pairs/);
  assert.throws(()=>prepareTukeyInputs(data,"outcome","group",["A","B"],"no-missing-values","continuous",true,true,"all-pairs","yes"),/at least three/);
  assert.throws(()=>prepareGamesHowellInputs({...data,outcome:[1,2,3,4,5,null]},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,false,"all-pairs","yes"),/prespecified complete-case/);
  assert.throws(()=>prepareTukeyInputs({...data,outcome:["1","2",3,4,5,6]},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,true,"all-pairs","yes"),/non-finite/);
