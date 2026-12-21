@@ -47,11 +47,13 @@ The versioned Studio fixture extracts cases from rStats.js v1.43.0 `test/fixture
 | Source case | Coverage | Expected relative effect | Expected p-value |
 |---:|---|---:|---:|
 | 153 | Small unequal-shape samples, two-sided interval extending outside [0,1] | 0.5833333333 | 0.7691377374 |
+| 157 | One-sided alternative: X tends to be smaller than Y (θ > 0.5) | 0.5833333333 | 0.3845688687 |
+| 161 | One-sided alternative: X tends to be larger than Y (θ < 0.5) | 0.5833333333 | 0.6154311313 |
 | 166 | Ties / repeated values | 0.625 | 0.6376180914 |
 | 163 | Complete separation / zero placement variance | 1 | NaN |
 | 168 | Missing values in both samples, after complete-case handling | 0.8888888889 | 0.0685871056 |
 
-The production browser smoke test exercises source case 153 through the full Navigator intake and run button. Adapter tests additionally cover ordinal coding, ties, missingness, minimum sample sizes, group orientation, malformed API output, and zero-variance non-finite results.
+The production browser smoke tests exercise source cases 153, 157, 161, 166, and 163 through the full Navigator intake and run button, covering two-sided inference, both one-sided directions, ties, and zero-variance non-finite results. Adapter tests additionally cover ordinal coding, missingness, minimum sample sizes, group orientation, malformed API output, and zero-variance handling.
 
 ## Production integration
 
