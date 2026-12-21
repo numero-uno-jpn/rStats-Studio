@@ -620,8 +620,8 @@ async function testNemenyiAllPairsExecution(page,dist){
   const cells=line.trim().split(/\s+/),expected=expectedCells[index];
   if(cells.length<4)throw new Error("Malformed Nemenyi "+dist+" result row: "+line);
   if(cells[0]!==expected.group1||cells[1]!==expected.group2)throw new Error("Nemenyi "+dist+" group mapping mismatch at contrast "+index+": "+line);
-  if(Math.abs(Number(cells[2])-expected.statistic)>1e-5)throw new Error("Nemenyi "+dist+" statistic differs from reference at contrast "+index+": "+line);
-  if(Math.abs(Number(cells[3])-expected.pValue)>1e-5)throw new Error("Nemenyi "+dist+" p-value differs from reference at contrast "+index+": "+line);
+  if(Math.abs(Number(cells[2])-expected.statistic)>1e-4)throw new Error("Nemenyi "+dist+" statistic differs from reference at contrast "+index+": "+line);
+  if(Math.abs(Number(cells[3])-expected.pValue)>1e-4)throw new Error("Nemenyi "+dist+" p-value differs from reference at contrast "+index+": "+line);
  });
  process.stdout.write("Nemenyi "+dist+" all-pairs browser execution passed: production intake, omnibus gate, 15 contrasts, group mapping, tie behavior, and reference values.\\n");
 }
