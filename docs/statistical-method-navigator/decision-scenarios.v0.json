@@ -18896,6 +18896,9 @@
           "kruskalGatePrespecified": true,
           "pAdjustMethod": "holm",
           "alpha": 0.05
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
         }
       },
       "expectedIncluded": [
@@ -18955,6 +18958,9 @@
           "kruskalGatePrespecified": true,
           "pAdjustMethod": "holm",
           "alpha": 0.05
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
         }
       },
       "expectedIncluded": [],
@@ -19014,6 +19020,9 @@
           "kruskalGatePrespecified": true,
           "pAdjustMethod": "holm",
           "alpha": 0.05
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
         }
       },
       "expectedIncluded": [],
@@ -19073,6 +19082,9 @@
           "kruskalGatePrespecified": true,
           "pAdjustMethod": "holm",
           "alpha": 0.05
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
         }
       },
       "expectedIncluded": [],
@@ -19132,6 +19144,9 @@
           "kruskalGatePrespecified": "unsure",
           "pAdjustMethod": "holm",
           "alpha": 0.05
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
         }
       },
       "expectedIncluded": [],
@@ -19191,6 +19206,9 @@
           "kruskalGatePrespecified": true,
           "pAdjustMethod": "holm",
           "alpha": 0.05
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
         }
       },
       "expectedIncluded": [],
