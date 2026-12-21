@@ -310,3 +310,12 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - The R 4.6.2 reference bundle includes the 60-row matrix case, the 227-observation lung formula case (164 events), and the 137-observation veteran PH-diagnostic case.
 - Production Chromium matched the lung model's hazard ratios/intervals and the veteran `cox.zph` term/global chi-square, df, and p-values. A clustered-clinic flow verified that both recommendation and execution are blocked.
 - GitHub Actions run [50843890845](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50843890845) passed **402/402 Node tests** and the full Chromium smoke suite. The method is now `implemented` / `implemented-and-verified` for the bounded Studio route; unsupported Cox variants remain explicitly out of scope.
+
+
+### Kaplan–Meier survival estimation and log-rank comparison — API audited; implementation pending (2026-12-22)
+
+- Verified the rStats.js v1.43.0 `survfit`, `survdiff`, `survPlotData`, and `survTableData` public contracts from source and executable guide tests.
+- Added an R 4.6.2 fixture from the 228-observation `survival::lung` dataset, including sex-stratified survival estimates, pointwise confidence limits, risk/event/censor counts, median estimates, and the ordinary log-rank reference.
+- Critical adapter requirement: explicitly normalize the user-selected event/censor levels to 1/0 for the array APIs, and use identical complete-case rows for the estimator and log-rank test.
+- Initial route will be descriptive KM or unadjusted prespecified-group log-rank only; adjusted models route to Cox, and competing-risk, clustered, stratified, weighted, recurrent, and start-stop/time-varying designs must be withheld.
+- Audit: `kaplan-meier-survival-estimation-api-audit.md`; fixture: `fixtures/kaplan-meier-rstats-1.43.0.json`. No executable status is claimed yet.
