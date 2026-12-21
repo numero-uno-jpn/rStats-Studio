@@ -2331,7 +2331,7 @@ test("forwards both one-sided Brunner-Munzel alternatives with the documented X/
 
 test("delegates paired Wilcoxon inference to the paired rStats.js overload and preserves first-minus-second", () => {
   const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json", import.meta.url), "utf8"));
-  const reference = fixture.pairedCases.find(item => item.sourceCase === 1161);
+  const reference = fixture.pairedCases.find(item => item.sourceCase === 1196);
   const data = { first: reference.args.x, second: reference.args.y };
   let call;
   const execution = executePairedWilcoxon(
@@ -2366,7 +2366,7 @@ test("reports centered zero differences and tied absolute deviations for paired 
 
 test("supports a prespecified nonzero paired null and exact one-sided confidence bounds", () => {
   const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json", import.meta.url), "utf8"));
-  const reference = fixture.pairedCases.find(item => item.sourceCase === 1165);
+  const reference = fixture.pairedCases.find(item => item.sourceCase === 1200);
   const execution = executePairedWilcoxon(
     { first: reference.args.x, second: reference.args.y }, "first", "second",
     "no-missing-values", "continuous", true, true, true, true,
@@ -2405,4 +2405,31 @@ test("requires prespecified complete-pair handling and rejects invalid paired si
   assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, false, "signed-rank-location-shift", 0, "two.sided", 0.95, () => ({})), /symmetry assumption/);
   assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, true, "mean-difference", 0, "two.sided", 0.95, () => ({})), /pseudomedian\/location-shift estimand/);
   assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, true, "signed-rank-location-shift", 0, "two.sided", 0.95, null), /wilcoxTest export/);
+});
+test("forwards the paired signed-rank less alternative in first-minus-second direction", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.pairedCases.find(item => item.sourceCase === 1198);
+  const execution = executePairedWilcoxon(
+    { first: reference.args.x, second: reference.args.y }, "first", "second",
+    "no-missing-values", "continuous", true, true, true, true,
+    "signed-rank-location-shift", 0, "less", 0.95,
+    (x, y, options) => ({ ...reference.expected, alternative: "less" })
+  );
+  assert.equal(execution.result.pValue, reference.expected.pValue);
+  assert.equal(execution.result.confInt[0], -Infinity);
+  assert.equal(execution.result.confInt[1], reference.expected.confInt[1]);
+});
+
+test("uses the pinned normal-approximation branch when paired sample size reaches the API threshold", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.pairedCases.find(item => item.sourceCase === 1217);
+  const execution = executePairedWilcoxon(
+    { first: reference.args.x, second: reference.args.y }, "first", "second",
+    "no-missing-values", "continuous", true, true, true, true,
+    "signed-rank-location-shift", 0, "two.sided", 0.95,
+    (x, y, options) => ({ ...reference.expected, alternative: "two.sided" })
+  );
+  assert.equal(execution.result.method, "Wilcoxon signed rank test with continuity correction");
+  assert.equal(execution.result.pValue, reference.expected.pValue);
+  assert.equal(execution.completePairs, 50);
 });
