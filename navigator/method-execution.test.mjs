@@ -1282,7 +1282,7 @@ test("Welch one-way adapter applies only prespecified complete-case exclusion",(
 test("Welch one-way adapter rejects fewer than three groups, sparse groups, and unprofiled levels",()=>{
  const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
  assert.throws(()=>prepareWelchOneWayInputs(data,"outcome","group",["A","B"],"no-missing-values"),/at least three/);
- assert.throws(()=>prepareWelchOneWayInputs({outcome:[1,2,3,4,5],group:["A","A","B","B","C"]},"outcome","group",["A","B","C"],"no-missing-values"),/At least two complete observations/);
+ assert.throws(()=>prepareWelchOneWayInputs({outcome:[1,2,3,4,5],group:["A","A","B","B","C"]},"outcome","group",["A","B","C"],"no-missing-values"),/at least two complete observations/);
  assert.throws(()=>prepareWelchOneWayInputs({...data,group:["A","A","B","B","C","D"]},"outcome","group",["A","B","C"],"no-missing-values"),/do not match/);
 });
 
@@ -2304,7 +2304,7 @@ test("rejects unsupported Brunner-Munzel inputs and malformed API results", () =
   assert.throws(() => prepareBrunnerMunzelInputs(
     { group: ["A", "B", "B"], outcome: [1, 3, 4] },
     "group", "outcome", ["A", "B"], "A", "no-missing-values", "continuous", true, [], false, true, "two.sided", 0.95
-  ), /at least two complete observations/);
+  ), /At least two complete observations/);
   assert.throws(() => executeBrunnerMunzel(...args, null), /brunnerMunzelTest export/);
   assert.throws(() => executeBrunnerMunzel(...args, () => ({
     method: "wrong", statistic: 1, statisticName: "W", parameter: 2, parameterName: "df",
