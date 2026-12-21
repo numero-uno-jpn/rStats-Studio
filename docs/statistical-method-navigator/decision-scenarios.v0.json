@@ -2126,7 +2126,8 @@
           "referenceLevel": "A",
           "referenceLevelConfirmed": true,
           "hasMissingValues": false,
-          "missingHandling": "no-missing-values"
+          "missingHandling": "no-missing-values",
+          "target": "adjusted-association"
         }
       }
     },
