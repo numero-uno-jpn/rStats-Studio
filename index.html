@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression, executeWilcoxTOST } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -694,6 +694,37 @@ function renderTTOSTMeanEquivalenceResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.tTOST · one-sample / Welch / paired</div><h3>"+esc(lang==="ja"?"平均値の同等性検定（tTOST）":"Mean equivalence test (tTOST)")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(design)+" · "+esc(execution.outcomeColumn||execution.firstColumn||"")+"</p><div class='cards'>"+resultMetrics+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+tests+"</div><h4>"+esc(lang==="ja"?"解析対象数":"Analysis sample sizes")+"</h4><div class='cards'>"+sampleSizes+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"除外ペア・行数: ":"Excluded pairs/rows: ")+excluded+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+fmtNumber(r.confLevel))+"</p><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
 }
 
+
+
+
+function renderWilcoxTOSTResult(execution){
+ const r=execution.result||{},fmtValue=value=>Number.isFinite(value)?fmt(value):"—";
+ const decision=execution.equivalenceSupported?(lang==="ja"?"位置シフトは事前指定範囲内で同等と判断できる":"Evidence supports location-shift equivalence within the prespecified bounds"):(lang==="ja"?"位置シフトの同等性は確認できない":"Location-shift equivalence is not established");
+ const decisionClass=execution.equivalenceSupported?"navigator-success":"navigator-warning";
+ const design=execution.design==="one-sample-vs-reference"?(lang==="ja"?"1標本符号付順位TOST":"One-sample signed-rank TOST"):
+  execution.design==="paired-two-conditions"?(lang==="ja"?"対応あり符号付順位TOST":"Paired signed-rank TOST"):(lang==="ja"?"独立2群Wilcoxon TOST":"Independent-samples Wilcoxon TOST");
+ const metrics=metric(lang==="ja"?"Hodges–Lehmann位置推定":"Hodges–Lehmann location estimate",fmtValue(r.location?.estimate))+
+  metric(lang==="ja"?"位置推定の信頼区間":"Location confidence interval",Array.isArray(r.location?.confInt)?"["+fmtValue(r.location.confInt[0])+", "+fmtValue(r.location.confInt[1])+"]":"—")+
+  metric(lang==="ja"?"下限・上限":"Equivalence bounds","["+fmtValue(execution.lowerBound)+", "+fmtValue(execution.upperBound)+"]")+
+  metric(lang==="ja"?"基準位置シフト μ₀":"Reference location shift μ₀",fmtValue(execution.mu))+
+  metric(lang==="ja"?"ランク二系列相関":"Rank-biserial correlation",fmtValue(r.ses?.estimate))+
+  metric(lang==="ja"?"効果量の信頼区間":"Effect-size interval",Array.isArray(r.ses?.confInt)?"["+fmtValue(r.ses.confInt[0])+", "+fmtValue(r.ses.confInt[1])+"]":"—")+
+  metric(lang==="ja"?"TOST最大p値":"TOST maximum p-value",fmtValue(r.pValue))+
+  metric(lang==="ja"?"両側検定p値":"Two-sided test p-value",fmtValue(r.test?.pValue))+
+  metric(lang==="ja"?"信頼水準":"Confidence level",fmtValue(r.confLevel));
+ const tests=metric(lang==="ja"?"下限側検定統計量":"Lower-bound statistic",fmtValue(r.lower?.statistic))+
+  metric(lang==="ja"?"下限側p値":"Lower-bound p-value",fmtValue(r.lower?.pValue))+
+  metric(lang==="ja"?"上限側検定統計量":"Upper-bound statistic",fmtValue(r.upper?.statistic))+
+  metric(lang==="ja"?"上限側p値":"Upper-bound p-value",fmtValue(r.upper?.pValue));
+ const samples=metric(lang==="ja"?"第1標本":"First sample",execution.x.length)+
+  (execution.y?metric(lang==="ja"?"第2標本":"Second sample",execution.y.length):"")+
+  metric(lang==="ja"?"除外行・ペア":"Excluded rows/pairs",execution.excludedRows);
+ const caution=execution.design==="two-independent-groups"
+  ?"The location-shift interpretation assumes comparable distribution shapes. The Wilcoxon rank-sum test is not a generic median-difference test under arbitrary unequal shapes."
+  :"The signed-rank pseudomedian/location interpretation requires a scientifically defensible symmetry assumption for X−μ₀ or first−second−μ₀. It is not a generic median test under arbitrary asymmetry.";
+ const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.wilcoxTOST · normal approximation with continuity correction</div><h3>"+esc(lang==="ja"?"Wilcoxon位置同等性TOST":"Wilcoxon location-equivalence TOST")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(design)+" · "+esc(execution.formulaLabel)+"</p><div class='cards'>"+metrics+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+tests+"</div><h4>"+esc(lang==="ja"?"解析対象数":"Analysis sample sizes")+"</h4><div class='cards'>"+samples+"</div><p class='navigator-muted'>"+esc(caution)+"</p><p class='navigator-muted'>"+esc(execution.boundsSource||"")+"</p>"+warnings+"</div>";
+}
 
 
 function renderPoissonCountRegressionResult(execution){
@@ -1620,6 +1651,23 @@ function runNavigatorMethod(methodId){
     measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
     posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
    );
+  }else if(methodId==="wilcox-tost-location-equivalence"){
+   const wc=navContext.wilcoxTost||{},estimand=navContext.estimand||{},design=navContext.design||{};
+   const margin=Number(estimand.equivalenceMargin);
+   const lower=Number.isFinite(Number(estimand.equivalenceLowerBound))?Number(estimand.equivalenceLowerBound):-Math.abs(margin);
+   const upper=Number.isFinite(Number(estimand.equivalenceUpperBound))?Number(estimand.equivalenceUpperBound):Math.abs(margin);
+   const context={
+    design:design.comparisonStructure,outcomeColumn:columnName(navContext.primaryOutcome?.columnId),
+    secondColumn:columnName(wc.secondColumnId),groupColumn:columnName(design.groupColumnId),group1Level:wc.group1Level,
+    referenceValue:estimand.referenceValue,lowerBound:lower,upperBound:upper,alpha:navContext.analysisPlan?.alpha,
+    locationShiftModelConfirmed:estimand.locationShiftModelConfirmed===true,
+    independentUnitsConfirmed:design.dependenceConfirmed===true,
+    symmetryAssumptionConfirmed:navContext.measurementContext?.symmetryAssumptionConfirmed===true,
+    pairingStructure:wc.pairingStructure,pairingStructureConfirmed:wc.pairingStructureConfirmed===true,
+    independentPairsConfirmed:wc.independentPairsConfirmed===true,sameConstructConfirmed:wc.sameConstructConfirmed===true,
+    missingHandling:wc.missingHandling,boundsSource:estimand.equivalenceMarginSource
+   };
+   navExecutionResult=executeWilcoxTOST(data,context,tests.wilcoxTOST);
   }else if(methodId==="poisson-count-regression"){
    const pc=navContext.poissonCount||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
    const context={
@@ -1849,6 +1897,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="nemenyi-all-pairs-after-kruskal"?renderNemenyiAllPairsResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
+  navExecutionResult.methodId==="wilcox-tost-location-equivalence"?renderWilcoxTOSTResult(navExecutionResult):
   navExecutionResult.methodId==="poisson-count-regression"?renderPoissonCountRegressionResult(navExecutionResult):
   navExecutionResult.methodId==="log-tost-ratio-equivalence"?renderLogTOSTRatioEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
