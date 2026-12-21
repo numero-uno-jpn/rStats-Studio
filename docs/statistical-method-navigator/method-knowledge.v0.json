@@ -8169,7 +8169,7 @@
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "implemented-and-verified",
-        "integrationNote": "Production dispatch, bilingual renderer, adaptive question flow, and five-group Chromium execution are covered by navigator/browser-smoke.mjs; promotion is contingent on the current branch CI passing."
+        "integrationNote": "Production dispatch, bilingual renderer, adaptive question flow, and five-group Chromium execution are verified by GitHub Actions run 50723946354 against the R 4.6.2 oracle."
       },
       "evidence": [
         {
