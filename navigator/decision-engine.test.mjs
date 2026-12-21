@@ -1973,7 +1973,7 @@ test("asks the shared multi-group missingness policy before Dunn all-pairs assum
   const dunnProfile = {
     rowCount: 12,
     columns: [
-      { id: "column:outcome", name: "outcome", storageType: "number", inferredMeasurement: "continuous", nValid: 12, nMissing: 0, nUnique: 12, possibleRoleSignals: [], possibleIdentifierSignals: [] },
+      { id: "column:outcome", name: "outcome", storageType: "number", inferredMeasurement: "continuous", nValid: 11, nMissing: 1, nUnique: 11, possibleRoleSignals: [], possibleIdentifierSignals: [] },
       { id: "column:group", name: "group", storageType: "string", inferredMeasurement: "nominal", nValid: 12, nMissing: 0, nUnique: 3, observedLevels: ["A","B","C"], possibleRoleSignals: [], possibleIdentifierSignals: [] }
     ]
   };
