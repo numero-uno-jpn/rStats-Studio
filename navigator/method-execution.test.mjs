@@ -2243,7 +2243,7 @@ test("delegates Brunner-Munzel inference with explicit sample orientation and ve
   const execution = executeBrunnerMunzel(
     data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
     "continuous", true, [], false, true, reference.args.alternative, reference.args.confLevel,
-    (x, y, options) => { call = { x, y, options }; return reference.expected; }
+    (x, y, options) => { call = { x, y, options }; return { ...reference.expected, alternative: reference.args.alternative }; }
   );
   assert.deepEqual(call.x, reference.args.x);
   assert.deepEqual(call.y, reference.args.y);
