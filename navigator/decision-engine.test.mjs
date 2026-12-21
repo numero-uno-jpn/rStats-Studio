@@ -2180,6 +2180,8 @@ test("recommends ordinal CLM only after outcome order, independent units, propor
   measurementContext:{categoryOrderConfirmed:true,orderedLevels:["low","middle","high"]},
   ordinalClm:{predictorColumnIds:["dose"],independentUnitsConfirmed:true,proportionalOddsConfirmed:true,
    hasCategoricalPredictors:false,predictorLevelsConfirmed:true,missingHandling:"no-missing-values"}};
+ const ordinalRule=rules.rules.find(rule=>rule.id==="ordinal-outcome-cumulative-link");
+ assert.deepEqual(ordinalRule.when.all.filter(condition=>!evaluateExpression(condition,base)),[]);
  const recommend=context=>buildRecommendations(methods,rules.rules,context).recommendations.some(item=>item.methodId==="ordinal-cumulative-link-regression");
  assert.equal(recommend(base),true);
  assert.equal(recommend({...base,measurementContext:{...base.measurementContext,categoryOrderConfirmed:false}}),false);
