@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2473,6 +2473,46 @@ test("executes Nemenyi Tukey and tie-corrected Chisquare all-pairs against the g
  }
 });
 
+
+
+test("executes DSCF all-pairs against the R 4.6.2 PMCMRplus fixture without an omnibus gate",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/dscf-all-pairs-mcompPMCMR-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const data={outcome:fixture.data.x,group:fixture.data.g},levels=fixture.data.groupLevels;
+ const apiGroups=levels.map((_,index)=>"DSCF_GROUP_"+String(index+1).padStart(4,"0"));
+ let apiCall;
+ const execution=executeDscfAllPairs(data,"outcome","group",levels,"no-missing-values","continuous",true,[],false,
+  true,"pairwise-mann-whitney-distribution",true,true,
+  (x,g)=>{
+   apiCall={x,g};
+   return {method:fixture.expected.method,statistic:fixture.expected.statistic,pValue:fixture.expected.pValue,
+    rowNames:apiGroups.slice(1),colNames:apiGroups.slice(0,-1),pAdjustMethod:fixture.expected.pAdjustMethod,
+    warnings:fixture.expected.warnings};
+  });
+ assert.ok(apiCall,"DSCF API should execute directly without a Kruskal-Wallis callback.");
+ assert.equal(execution.numberOfContrasts,10);
+ assert.equal(execution.comparisons.length,10);
+ assert.equal(execution.pAdjustMethod,"single-step");
+ assert.equal(execution.result.pAdjustMethod,"single-step");
+ assert.deepEqual(execution.result.warnings,[]);
+ assert.equal(execution.comparisons.every(item=>item.statistic<=0),true);
+ assert.equal(execution.comparisons[0].group1,fixture.expected.colNames[0]);
+ assert.equal(execution.comparisons[0].group2,fixture.expected.rowNames[0]);
+ execution.result.statistic.forEach((row,rowIndex)=>row.forEach((value,columnIndex)=>{
+  if(columnIndex<=rowIndex)assert.ok(Math.abs(value-fixture.expected.statistic[rowIndex][columnIndex])<fixture.tolerance.statistic);
+ }));
+ execution.result.pValue.forEach((row,rowIndex)=>row.forEach((value,columnIndex)=>{
+  if(columnIndex<=rowIndex)assert.ok(Math.abs(value-fixture.expected.pValue[rowIndex][columnIndex])<fixture.tolerance.pValue);
+ }));
+});
+
+test("rejects DSCF when the target, family, method prespecification, or independence is unconfirmed",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["a","a","b","b","c","c"]};
+ const args=[data,"outcome","group",["a","b","c"],"no-missing-values","continuous",true,[],false];
+ assert.throws(()=>prepareDscfAllPairsInputs(...args,false,"pairwise-mann-whitney-distribution",true,true),/prespecified all-pairs family/);
+ assert.throws(()=>prepareDscfAllPairsInputs(...args,true,"other-estimand",true,true),/pairwise Mann-Whitney distribution target/);
+ assert.throws(()=>prepareDscfAllPairsInputs(...args,true,"pairwise-mann-whitney-distribution",false,true),/method choice/);
+ assert.throws(()=>prepareDscfAllPairsInputs(...args,true,"pairwise-mann-whitney-distribution",true,false),/independent groups/);
+});
 
 test("executes Conover single-step and Holm all-pairs against the R guide fixture",()=>{
  const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/conover-all-pairs-guide06-rstats-1.43.0.json",import.meta.url),"utf8"));

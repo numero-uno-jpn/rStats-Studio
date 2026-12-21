@@ -2005,6 +2005,65 @@ export function executeConoverAllPairs(
  return {methodId:"conover-all-pairs-after-kruskal",...prepared,omnibus,omnibusRejected:true,posthocStatus:"executed",comparisons,result};
 }
 
+
+/** Prepare a prespecified DSCF all-pairs family; unlike Dunn/Nemenyi/Conover, no omnibus gate is imposed. */
+export function prepareDscfAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,procedurePrespecified,independentGroupsConfirmed){
+ if(allPairsFamilyPrespecified!==true||targetConfirmation!=="pairwise-mann-whitney-distribution"||procedurePrespecified!==true){
+  throw new RangeError("DSCF requires a prespecified all-pairs family, pairwise Mann-Whitney distribution target, and method choice.");
+ }
+ if(independentGroupsConfirmed!==true)throw new RangeError("DSCF all-pairs requires confirmed independent groups.");
+ if(!Array.isArray(groupLevels)||groupLevels.length<3)throw new RangeError("DSCF all-pairs requires at least three independent groups.");
+ const prepared=prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiGroupOrder=prepared.groupLevels.map((_,index)=>"DSCF_GROUP_"+String(index+1).padStart(4,"0"));
+ const apiToUserLevel=Object.fromEntries(apiGroupOrder.map((label,index)=>[label,prepared.groupLevels[index]]));
+ const x=[],g=[];
+ prepared.groups.forEach((values,index)=>values.forEach(value=>{x.push(value);g.push(apiGroupOrder[index]);}));
+ const frequencies=new Map();
+ for(const value of x)frequencies.set(value,(frequencies.get(value)||0)+1);
+ const tiedGroups=[...frequencies.values()].filter(count=>count>1);
+ return {...prepared,x,g,apiGroupOrder,apiToUserLevel,allPairsFamilyPrespecified:true,targetConfirmation,
+  procedurePrespecified:true,independentGroupsConfirmed:true,pAdjustMethod:"single-step",
+  numberOfContrasts:prepared.numberOfGroups*(prepared.numberOfGroups-1)/2,
+  tiedValueGroups:tiedGroups.length,
+  tiedObservationPairs:tiedGroups.reduce((sum,count)=>sum+count*(count-1)/2,0)};
+}
+
+/** Execute the DSCF pairwise Mann-Whitney family; its API includes pairwise tie correction and single-step calibration. */
+export function executeDscfAllPairs(
+ data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,
+ orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,procedurePrespecified,
+ independentGroupsConfirmed,dscfAllPairsTest
+){
+ if(typeof dscfAllPairsTest!=="function")throw new TypeError("The pinned rStats.js dscfAllPairsTest export is required.");
+ const prepared=prepareDscfAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,
+  measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,
+  procedurePrespecified,independentGroupsConfirmed);
+ const apiResult=dscfAllPairsTest(prepared.x,prepared.g);
+ const k=prepared.numberOfGroups;
+ const matrixValid=(matrix,isPValue)=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every((row,rowIndex)=>
+  Array.isArray(row)&&row.length===k-1&&row.every((value,columnIndex)=>{
+   if(columnIndex>rowIndex)return Number.isNaN(value);
+   return Number.isFinite(value)&&(isPValue?value>=0&&value<=1:value<=0);
+  }));
+ if(!apiResult||apiResult.method!=="Dwass-Steel-Critchlow-Fligner all-pairs test"||
+  apiResult.pAdjustMethod!=="single-step"||!matrixValid(apiResult.statistic,false)||!matrixValid(apiResult.pValue,true)||
+  !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+  !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==k-1||
+  apiResult.rowNames.some((label,index)=>label!==prepared.apiGroupOrder[index+1])||
+  apiResult.colNames.some((label,index)=>label!==prepared.apiGroupOrder[index])||
+  !Array.isArray(apiResult.warnings)||apiResult.warnings.length!==0){
+  throw new TypeError("rStats.js dscfAllPairsTest returned an invalid all-pairs result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),
+  colNames:apiResult.colNames.map(label=>prepared.apiToUserLevel[label])};
+ const comparisons=[];
+ for(let rowIndex=0;rowIndex<k-1;rowIndex++)for(let columnIndex=0;columnIndex<=rowIndex;columnIndex++){
+  comparisons.push({group1:result.colNames[columnIndex],group2:result.rowNames[rowIndex],
+   statistic:result.statistic[rowIndex][columnIndex],pValue:result.pValue[rowIndex][columnIndex]});
+ }
+ return {methodId:"dscf-all-pairs",...prepared,posthocStatus:"executed",comparisons,result};
+}
+
 /** Prepare aligned, wide-format pairs for a prespecified within-unit mean-difference analysis. */
 export function preparePairedMeanInputs(data,firstColumn,secondColumn,missingHandling){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
