@@ -1700,9 +1700,9 @@ async function testTTOSTMeanEquivalence(page){
    reference.args.x.forEach(value=>rows.push(String(value)+",A"));
    reference.args.y.forEach(value=>rows.push(String(value)+",B"));
   }else{
-   rows=["first,second,arm"];
-   reference.args.x.forEach((value,index)=>rows.push(String(value)+","+String(reference.args.y[index])+",A"));
-   rows.push("1.03,,B");
+   rows=["first,second"];
+   reference.args.x.forEach((value,index)=>rows.push(String(value)+","+String(reference.args.y[index])));
+   rows.push("1.03,");
   }
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({name:item.filename,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
@@ -1717,7 +1717,7 @@ async function testTTOSTMeanEquivalence(page){
   await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
   await answerQuestion(page,"What is the comparison structure in the study",item.designLabel);
   if(item.id==="independent-welch")await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
-  if(item.id==="paired")await answerProfileOption(page,"Which column defines the groups or conditions to compare","arm (");
+
   await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
   if(item.id==="one-sample"){
    await answerQuestion(page,"Are the observations independent experimental or sampling units, without unmodeled clustering or repeated measurements?","Yes");
@@ -1771,8 +1771,8 @@ async function testTTOSTROracle(page){
    reference.args.x.forEach(value=>rows.push(String(value)+",A"));
    reference.args.y.forEach(value=>rows.push(String(value)+",B"));
   }else{
-   rows=["first,second,arm"];
-   reference.args.x.forEach((value,index)=>rows.push(String(value)+","+String(reference.args.y[index])+","+(index%2===0?"A":"B")));
+   rows=["first,second"];
+   reference.args.x.forEach((value,index)=>rows.push(String(value)+","+String(reference.args.y[index])));
   }
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({name:item.filename,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
@@ -1786,7 +1786,7 @@ async function testTTOSTROracle(page){
   await answerProfileOption(page,"Which column is the primary outcome for this question",item.primary);
   await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
   await answerQuestion(page,"What is the comparison structure in the study",item.designLabel);
-  await answerProfileOption(page,"Which column defines the groups or conditions to compare",item.id==="paired-equivalent"?"arm (":"group (");
+  if(item.id==="independent-welch-not-equivalent")await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
   await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
   if(item.id==="independent-welch-not-equivalent"){
    await answerProfileOption(page,"Which observed group should be Group 1 in the reported mean difference (Group 1 minus Group 2)?","A");
