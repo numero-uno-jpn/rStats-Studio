@@ -916,7 +916,7 @@ test("versioned navigator catalogs have unique IDs and closed cross-catalog refe
 
   const methodIds = uniqueIds(methods, "Method");
   const questionIds = uniqueIds(questions, "Question");
-  uniqueIds(rules, "Rule");
+  const ruleIds = uniqueIds(rules, "Rule");
   const scenarioIds = uniqueIds(scenarios, "Scenario");
   for (const rule of rules) {
     for (const scenarioId of rule.testCaseIds ?? []) {
@@ -940,6 +940,15 @@ test("versioned navigator catalogs have unique IDs and closed cross-catalog refe
   for (const scenario of scenarios) {
     for (const methodId of scenario.expectedIncluded ?? []) {
       assert.ok(methodIds.has(methodId), scenario.id + " expects unknown method " + methodId);
+    }
+    for (const methodId of scenario.expectedNotIncluded ?? []) {
+      assert.ok(methodIds.has(methodId), scenario.id + " excludes unknown method " + methodId);
+    }
+    for (const ruleId of scenario.expectedAbstentions ?? []) {
+      assert.ok(ruleIds.has(ruleId), scenario.id + " expects unknown abstention rule " + ruleId);
+    }
+    for (const questionId of scenario.expectedQuestions ?? []) {
+      assert.ok(questionIds.has(questionId), scenario.id + " expects unknown question " + questionId);
     }
   }
 

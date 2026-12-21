@@ -2323,3 +2323,8 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Removed only references absent from the versioned scenario catalog; preserved all 340 valid references. The resulting catalog has 249 rules with at least one linked scenario and 123 rules with no linked scenario; those untested rules remain an explicit coverage gap.
 - Added a catalog-integrity assertion so future dangling `testCaseIds` references fail the Node test suite.
 
+### Step 261 — Close bidirectional scenario-catalog references (2026-12-22)
+
+- Extended catalog integrity tests to validate scenario `expectedIncluded` / `expectedNotIncluded` method IDs, `expectedAbstentions` rule IDs, and `expectedQuestions` question IDs in addition to rule `testCaseIds`.
+- The current 343-scenario catalog has no dangling references in either direction; the 123 rules without scenario links remain a separately documented linkage gap, not a claim that no direct unit tests exist.
+

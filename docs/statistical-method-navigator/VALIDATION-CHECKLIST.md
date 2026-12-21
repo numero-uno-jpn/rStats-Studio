@@ -88,7 +88,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 
 ## Execution record
 
-No checks are marked passed in this document at creation time. Append dated records with environment, exact commands/actions, outcomes, and relevant commit SHA after actual execution.
+Dated records below capture the environment, exact commands/actions, outcomes, and relevant commit SHAs for completed checks.
 
 
 ## Execution record
