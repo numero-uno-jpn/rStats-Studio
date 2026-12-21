@@ -3474,10 +3474,12 @@ export function prepareMultinomialInputs(data,context){
  if(completeIndices.length<=predictorColumns.length+1)
   throw new RangeError("There are too few complete observations for the selected multinomial model.");
  const formula=responseAlias+" ~ "+predictorColumns.map((_,j)=>"rstats_col_"+(j+2)).join(" + ");
+ const categoryCounts=Object.fromEntries(usedLevels.map(level=>[level,formulaData[responseAlias].filter(value=>value===level).length]));
+ const minCategoryCount=Math.min(...Object.values(categoryCounts));
  const confLevel=Number(context.confLevel??0.95);
  if(!(Number.isFinite(confLevel)&&confLevel>0&&confLevel<1))throw new RangeError("A confidence level strictly between 0 and 1 is required.");
  return {outcomeColumn,predictorColumns,formula,formulaData,formulaColumnMap,levels,factorLevelNames,
-  responseLevels:levels[responseAlias],referenceLevel,completeRows:completeIndices.length,excludedRows,totalRows:rowCount,
+  responseLevels:levels[responseAlias],referenceLevel,categoryCounts,minCategoryCount,completeRows:completeIndices.length,excludedRows,totalRows:rowCount,
   rowIndices:completeIndices,missingHandling:context.missingHandling,confLevel,decay:0};
 }
 
