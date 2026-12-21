@@ -769,7 +769,10 @@ function renderOrdinalClmExecutionResult(execution){
  const intervalTable=intervalRows.length?table(
   [lang==="ja"?"説明変数":"Location term",lang==="ja"?"95%プロファイルCI下限":"95% profile CI lower",lang==="ja"?"95%プロファイルCI上限":"95% profile CI upper"],intervalRows
  ):"";
- const predictionRows=execution.predictedProbabilities.slice(0,Math.min(8,execution.predictedProbabilities.length)).map((row,index)=>[
+ const diagnosticTable=result=>table(["Term",...result.columns],result.rows.map((name,index)=>[name,...result.values[index].map(number)]));
+  const nominalTable=diagnosticTable(execution.nominalTest);
+  const scaleTable=diagnosticTable(execution.scaleTest);
+  const predictionRows=execution.predictedProbabilities.slice(0,Math.min(8,execution.predictedProbabilities.length)).map((row,index)=>[
   index+1,...row.map(number)
  ]);
  const predictionTable=table([lang==="ja"?"完全ケース行":"Complete-case row",...execution.categories],predictionRows);
@@ -782,7 +785,7 @@ function renderOrdinalClmExecutionResult(execution){
   ?"比例オッズモデルは、各累積閾値で共通の傾きを仮定します。オッズ比は累積確率の向きとカテゴリー順序に依存し、カテゴリーコードの平均差ではありません。比例オッズの妥当性を単一の検定だけで判断せず、予測カテゴリー確率と研究上の仮定を併せて確認してください。"
   :"The proportional-odds model assumes a common slope across cumulative thresholds. Odds-ratio direction depends on the cumulative-probability convention and the confirmed category order; this is not a mean difference in numeric category codes. Do not decide proportional-odds adequacy from a single test; review predicted category probabilities and substantive assumptions.";
  const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
- return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · regression.clm (link: "+esc(execution.link)+", threshold: "+esc(execution.threshold)+")</div><h3>"+esc(lang==="ja"?"順序累積リンク回帰（比例オッズ）":"Ordinal cumulative-link regression (proportional odds)")+"</h3><p class='navigator-muted'>"+esc(execution.displayFormula)+" · "+esc(execution.categories.join(" < ") )+"</p><div class='cards'>"+diagnostics+"</div><h4>"+esc(lang==="ja"?"回帰係数と閾値":"Regression coefficients and thresholds")+"</h4>"+coefficientTable+(intervalTable?"<h4>"+esc(lang==="ja"?"位置係数のプロファイル信頼区間":"Profile confidence intervals for location coefficients")+"</h4>"+intervalTable:"")+"<h4>"+esc(lang==="ja"?"予測カテゴリー確率（先頭8行）":"Predicted category probabilities (first 8 rows)")+"</h4>"+predictionTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · regression.clm (link: "+esc(execution.link)+", threshold: "+esc(execution.threshold)+")</div><h3>"+esc(lang==="ja"?"順序累積リンク回帰（比例オッズ）":"Ordinal cumulative-link regression (proportional odds)")+"</h3><p class='navigator-muted'>"+esc(execution.displayFormula)+" · "+esc(execution.categories.join(" < ") )+"</p><div class='cards'>"+diagnostics+"</div><h4>"+esc(lang==="ja"?"回帰係数と閾値":"Regression coefficients and thresholds")+"</h4>"+coefficientTable+(intervalTable?"<h4>"+esc(lang==="ja"?"位置係数のプロファイル信頼区間":"Profile confidence intervals for location coefficients")+"</h4>"+intervalTable:"")+"<h4>"+esc(lang==="ja"?"名義効果の診断":"Nominal-effects diagnostic")+"</h4>"+nominalTable+"<h4>"+esc(lang==="ja"?"尺度効果の診断":"Scale-effects diagnostic")+"</h4>"+scaleTable+"<h4>"+esc(lang==="ja"?"予測カテゴリー確率（先頭8行）":"Predicted category probabilities (first 8 rows)")+"</h4>"+predictionTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
 }
 
 
@@ -1725,7 +1728,7 @@ function runNavigatorMethod(methodId){
     predictorLevels:ordinal.predictorLevels||{},missingHandling:ordinal.missingHandling,
     link:ordinal.link,threshold:ordinal.threshold
    };
-   navExecutionResult=executeOrdinalClmRegression(data,context,regression.clm,regression.clmSummary,regression.clmConfint,regression.clmPredict);
+   navExecutionResult=executeOrdinalClmRegression(data,context,regression.clm,regression.clmSummary,regression.clmConfint,regression.clmPredict,regression.clmNominalTest,regression.clmScaleTest);
   }else if(methodId==="log-tost-ratio-equivalence"){
    const lr=navContext.logTostRatio||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{},estimand=navContext.estimand||{};
    const context={
