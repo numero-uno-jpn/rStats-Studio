@@ -2543,3 +2543,112 @@ export function executeWilcoxonRankSum(
  )throw new TypeError("rStats.js wilcoxTest returned an invalid two-sample rank-sum result.");
  return {methodId:"wilcoxon-rank-sum-two-independent-groups",...prepared,result,confIntRequested:confInt};
 }
+
+
+/**
+ * Prepare two independent samples for Brunner–Munzel relative-effect inference.
+ * Only role validation, explicit ordinal coding, and complete-case alignment
+ * occur here; all inferential calculations are delegated to rStats.js.
+ */
+export function prepareBrunnerMunzelInputs(
+ data,groupColumn,outcomeColumn,groupLevels,firstGroupLevel,missingHandling,
+ measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,
+ independentUnitsConfirmed,alternative,confLevel
+){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(typeof groupColumn!=="string"||!groupColumn||typeof outcomeColumn!=="string"||!outcomeColumn)throw new TypeError("Explicit group and outcome columns are required.");
+ if(groupColumn===outcomeColumn)throw new RangeError("Group and outcome columns must be distinct.");
+ const groups=data[groupColumn],outcomes=data[outcomeColumn];
+ if(!Array.isArray(groups)||!Array.isArray(outcomes))throw new Error("The selected group or outcome column is unavailable.");
+ if(groups.length!==outcomes.length)throw new RangeError("Group and outcome columns must have equal row counts.");
+ const validLevel=value=>["string","number","boolean"].includes(typeof value)&&!(typeof value==="number"&&!Number.isFinite(value))&&!(typeof value==="string"&&value.trim()==="");
+ if(!Array.isArray(groupLevels)||groupLevels.length!==2||groupLevels.some(value=>!validLevel(value))||new Set(groupLevels.map(String)).size!==2)throw new RangeError("Exactly two distinct, non-missing observed groups are required.");
+ const levels=groupLevels.map(String),first=String(firstGroupLevel);
+ if(!levels.includes(first))throw new RangeError("Choose the first group from the two observed group levels.");
+ const second=levels.find(level=>level!==first);
+ if(!["continuous","positive-continuous","ordinal"].includes(measurementType)||measurementTypeConfirmed!==true)throw new RangeError("A confirmed continuous or ordinal outcome scale is required.");
+ if(independentUnitsConfirmed!==true)throw new RangeError("The Brunner–Munzel test requires independent units in both groups.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Confidence level must be 0.90, 0.95, or 0.99.");
+ if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("Missing rows may be excluded only under an explicit prespecified complete-case policy.");
+ let ordinalMap=null,canonicalOrder=[];
+ if(measurementType==="ordinal"){
+  if(categoryOrderConfirmed!==true||!Array.isArray(orderedLevels)||orderedLevels.length<2||orderedLevels.some(value=>!validLevel(value))||new Set(orderedLevels.map(String)).size!==orderedLevels.length)throw new RangeError("A complete, confirmed ordinal category order is required.");
+  canonicalOrder=orderedLevels.map(String);
+  ordinalMap=new Map(canonicalOrder.map((level,index)=>[level,index+1]));
+ }
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ const samples=[[],[]],rowCounts=[0,0],missingOutcome=[0,0],groupTypes=new Map(),outcomeTypes=new Map();
+ let excludedGroupRows=0,missingOutcomeRows=0,completeRows=0;
+ const groupIndex=new Map(levels.map((level,index)=>[level,index]));
+ for(let i=0;i<groups.length;i++){
+  const rawGroup=groups[i];
+  if(missing(rawGroup)){excludedGroupRows++;continue;}
+  if(!validLevel(rawGroup))throw new TypeError("Group values must be non-missing strings, finite numbers, or booleans.");
+  const group=String(rawGroup),index=groupIndex.get(group),type=typeof rawGroup;
+  const previousType=groupTypes.get(group);
+  if(previousType&&previousType!==type)throw new TypeError("Mixed group storage types produce ambiguous labels.");
+  groupTypes.set(group,type);
+  if(index===undefined)throw new RangeError("Only the two selected observed groups may be present.");
+  rowCounts[index]++;
+  const raw=outcomes[i];
+  if(missing(raw)){
+   missingOutcome[index]++;missingOutcomeRows++;
+   continue;
+  }
+  let value;
+  if(measurementType==="ordinal"){
+   if(!validLevel(raw))throw new TypeError("Ordinal outcomes must use the confirmed category labels.");
+   const label=String(raw),previous=outcomeTypes.get(label);
+   if(previous&&previous!==typeof raw)throw new TypeError("Mixed ordinal storage types produce ambiguous labels.");
+   outcomeTypes.set(label,typeof raw);
+   value=ordinalMap.get(label);
+   if(value===undefined)throw new RangeError("An observed ordinal value is absent from the confirmed category order.");
+  }else{
+   if(typeof raw!=="number"||!Number.isFinite(raw))throw new TypeError("Continuous outcomes must contain finite numeric values; non-finite values are not valid for this relative-effect analysis.");
+   value=raw;
+  }
+  samples[index].push(value);completeRows++;
+ }
+ if(missingHandling==="no-missing-values"&&(excludedGroupRows>0||missingOutcomeRows>0))throw new RangeError("Missing observations require a prespecified complete-case policy.");
+ if(samples.some(sample=>sample.length<2))throw new RangeError("At least two complete observations are required in each group for the Brunner–Munzel test.");
+ const frequencies=new Map();
+ for(const value of samples.flat())frequencies.set(value,(frequencies.get(value)||0)+1);
+ const tiedValueGroups=[...frequencies.values()].filter(count=>count>1).length;
+ return {
+  groupColumn,outcomeColumn,groupLevels:levels,firstGroupLevel:first,secondGroupLevel:second,samples,
+  groupSummaries:levels.map((group,index)=>({group,totalRows:rowCounts[index],completeRows:samples[index].length,missingOutcome:missingOutcome[index]})),
+  totalRows:groups.length,completeRows,excludedGroupRows,missingOutcomeRows,excludedRows:groups.length-completeRows,
+  missingHandling,measurementType,orderedLevels:canonicalOrder,alternative,confLevel:Number(confLevel),
+  tiedValueGroups,hasTies:tiedValueGroups>0
+ };
+}
+
+export function executeBrunnerMunzel(
+ data,groupColumn,outcomeColumn,groupLevels,firstGroupLevel,missingHandling,
+ measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,
+ independentUnitsConfirmed,alternative,confLevel,brunnerMunzelTest
+){
+ if(typeof brunnerMunzelTest!=="function")throw new TypeError("The pinned rStats.js brunnerMunzelTest export is required.");
+ const prepared=prepareBrunnerMunzelInputs(
+  data,groupColumn,outcomeColumn,groupLevels,firstGroupLevel,missingHandling,
+  measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,
+  independentUnitsConfirmed,alternative,confLevel
+ );
+ const result=brunnerMunzelTest(prepared.samples[0],prepared.samples[1],{alternative,confLevel:Number(confLevel)});
+ const ci=result?.confInt;
+ if(!result||result.method!=="Brunner-Munzel Test"||result.statisticName!=="Brunner-Munzel Test Statistic"||
+  result.parameterName!=="df"||result.estimateNames!=="P(X<Y)+.5*P(X=Y)"||
+  typeof result.statistic!=="number"||typeof result.parameter!=="number"||
+  typeof result.pValue!=="number"||!Number.isFinite(result.estimate)||result.estimate<0||result.estimate>1||
+  !Array.isArray(ci)||ci.length!==2||ci.some(value=>typeof value!=="number")||
+  result.alternative!==alternative||result.confLevel!==Number(confLevel)||!Array.isArray(result.warnings)
+ )throw new TypeError("rStats.js brunnerMunzelTest returned an invalid relative-effect result.");
+ const inferentialStatus=Number.isFinite(result.statistic)&&Number.isFinite(result.parameter)&&
+  Number.isFinite(result.pValue)&&Number.isFinite(ci[0])&&Number.isFinite(ci[1])
+  ?"available":"degenerate-variance";
+ return {
+  methodId:"brunner-munzel-relative-effect",...prepared,result,inferentialStatus,
+  diagnostics:{degenerateVariance:inferentialStatus==="degenerate-variance"}
+ };
+}
