@@ -16284,6 +16284,32 @@
           ]
         },
         {
+          "id": "strataRequired",
+          "label": {
+            "en": "Does the model require separate baseline hazards for prespecified strata?",
+            "ja": "事前指定した層ごとに異なるベースラインハザードが必要ですか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.strataRequired",
+          "required": true,
+          "options": [
+            {
+              "value": false,
+              "label": {
+                "en": "No — one common baseline hazard is appropriate",
+                "ja": "いいえ — 共通のベースラインハザードでよい"
+              }
+            },
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — separate baseline hazards are required",
+                "ja": "はい — 層別ベースラインハザードが必要"
+              }
+            }
+          ]
+        },
+        {
           "id": "competingRisks",
           "label": {
             "en": "Are competing events relevant?",
