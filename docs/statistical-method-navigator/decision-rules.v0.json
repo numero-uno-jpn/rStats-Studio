@@ -559,57 +559,6 @@
       "status": "source-checked"
     },
     {
-      "id": "survival-event-data-cox",
-      "version": "0.1",
-      "action": "prefer",
-      "methodIds": [
-        "cox-proportional-hazards-regression"
-      ],
-      "when": {
-        "all": [
-          {
-            "path": "studyContext.roleBindings.timeColumnId",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "path": "studyContext.roleBindings.eventColumnId",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "path": "studyContext.analysisPurpose",
-            "op": "in",
-            "value": [
-              "estimate",
-              "test-hypothesis",
-              "predict",
-              "causal-effect"
-            ]
-          },
-          {
-            "path": "studyContext.design.dependenceConfirmed",
-            "op": "eq",
-            "value": true
-          }
-        ]
-      },
-      "reason": {
-        "en": "Right-censored time-to-event data with covariates can support Cox regression, after event/censoring and competing-risk coding are confirmed.",
-        "ja": "共変量を含む右打ち切り生存時間データではCox回帰を候補とする。イベント・打ち切り・競合リスクの定義を確認する。"
-      },
-      "severity": "warning",
-      "hardConstraint": false,
-      "priority": 90,
-      "evidenceRefs": [
-        "cox-proportional-hazards-regression"
-      ],
-      "testCaseIds": [
-        "right-censored-survival-adjusted-hazard"
-      ],
-      "status": "source-checked"
-    },
-    {
       "id": "count-with-exposure-poisson",
       "version": "0.1",
       "action": "prefer",
@@ -26383,7 +26332,8 @@
         "cox-proportional-hazards-regression"
       ],
       "testCaseIds": [
-        "coxph-lung-227"
+        "coxph-lung-227",
+        "right-censored-survival-adjusted-hazard"
       ],
       "status": "source-checked"
     },
