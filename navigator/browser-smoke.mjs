@@ -1660,6 +1660,96 @@ async function testBinomDifferenceEquivalence(page){
  process.stdout.write("Two-proportion risk-difference equivalence browser execution passed: both one-sided score tests, 90% dual interval, reference-group direction, and independent SciPy 1.17.0 cross-check.\n");
 }
 
+
+async function answerTTOSTReferenceAndBounds(page,mu,lower,upper,source){
+ const referencePrompt="What prespecified reference mean or reference mean difference (μ₀) should be subtracted from the observed effect?";
+ await page.locator("#navigatorFlow h3").filter({hasText:referencePrompt}).waitFor();
+ let form=page.locator("#navQuestionForm");
+ await form.locator('[data-answer-field="mu"]').fill(String(mu));
+ await form.locator('[data-answer-field="confirmed"]').selectOption({label:"Yes"});
+ await form.locator('[data-answer-field="source"]').fill(source);
+ await form.locator("button[type=submit]").click();
+ const boundsPrompt="What lower and upper raw-mean-difference equivalence bounds were justified and prespecified?";
+ await page.locator("#navigatorFlow h3").filter({hasText:boundsPrompt}).waitFor();
+ form=page.locator("#navQuestionForm");
+ await form.locator('[data-answer-field="lower"]').fill(String(lower));
+ await form.locator('[data-answer-field="upper"]').fill(String(upper));
+ await form.locator('[data-answer-field="confirmed"]').selectOption({label:"Yes"});
+ await form.locator('[data-answer-field="scale"]').selectOption({label:"Raw mean difference"});
+ await form.locator('[data-answer-field="source"]').fill(source);
+ await form.locator("button[type=submit]").click();
+}
+
+async function testTTOSTMeanEquivalence(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/t-tost-mean-equivalence-scipy-1.17.0.json"),"utf8"));
+ const source="Protocol section 4.2; equivalence bounds fixed before outcome review.";
+ const cases=[
+  {id:"one-sample",filename:"tost-one-sample.csv",primary:"outcome (",outcome:"outcome",designLabel:"One sample versus a reference value",mu:1,lower:-0.2,upper:0.2,expected:["One sample","TOST p-value (maximum)","0.000480627","6.9282","-6.9282","[-0.0581694, 0.058169]","Complete observations","6"]},
+  {id:"independent-welch",filename:"tost-independent.csv",primary:"outcome (",outcome:"outcome",group:"group",designLabel:"Two independent groups",mu:0,lower:-0.15,upper:0.15,expected:["Two independent groups (Welch)","A n","B n","TOST p-value (maximum)","0.00141301","4.94989","-4.63054","[-0.0549144, 0.0649144]"]},
+  {id:"paired",filename:"tost-paired.csv",primary:"first (",outcome:"first",second:"second",designLabel:"Two paired conditions",mu:0,lower:-0.15,upper:0.15,expected:["Paired","TOST p-value (maximum)","0.000726334","6.76475","-6.32832","[-0.0411706, 0.0511706]","Complete pairs","6","Excluded pairs/rows: 1"]}
+ ];
+ for(const item of cases){
+  const reference=fixture.cases.find(x=>x.id===item.id);
+  if(!reference)throw new Error("Missing independent tTOST fixture case "+item.id);
+  let rows;
+  if(item.id==="one-sample")rows=["outcome",...reference.args.x.map(String)];
+  else if(item.id==="independent-welch"){
+   rows=["outcome,group"];
+   reference.args.x.forEach(value=>rows.push(String(value)+",A"));
+   reference.args.y.forEach(value=>rows.push(String(value)+",B"));
+  }else{
+   rows=["first,second,arm"];
+   reference.args.x.forEach((value,index)=>rows.push(String(value)+","+String(reference.args.y[index])+",A"));
+   rows.push("1.03,,B");
+  }
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({name:item.filename,mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+  await page.waitForFunction(filename=>document.querySelector("#dataset")?.textContent===filename,item.filename);
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+  await page.locator("#navQuestionForm textarea").fill("Establish mean equivalence within raw-scale bounds fixed in the study protocol before reviewing the outcome data.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page,"Which column is the primary outcome for this question",item.primary);
+  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+  await answerQuestion(page,"What is the comparison structure in the study",item.designLabel);
+  if(item.id==="independent-welch")await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+  await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
+  if(item.id==="one-sample"){
+   await answerQuestion(page,"Are the observations independent experimental or sampling units, without unmodeled clustering or repeated measurements?","Yes");
+  }else if(item.id==="independent-welch"){
+   await answerProfileOption(page,"Which observed group should be Group 1 in the reported mean difference (Group 1 minus Group 2)?","A");
+   await answerQuestion(page,"Does each row represent one independent unit, with no pairing, repeated measurements, matching, or unmodeled clustering?","Yes");
+  }else{
+   await answerProfileOption(page,"Which column contains the second measurement for the same units?","second (");
+   await answerQuestion(page,"How are the two selected measurements paired?","The same unit has one pair of measurements on each row");
+   await answerQuestion(page,"Are different matched pairs independent of one another?","Yes");
+   await answerQuestion(page,"Do both columns measure the same construct in compatible units and on the same quantitative scale?","Yes");
+   await answerQuestion(page,"Incomplete measurement pairs are present. Was complete-pair exclusion prespecified?","Yes — complete-pair exclusion was prespecified");
+  }
+  await answerTTOSTReferenceAndBounds(page,item.mu,item.lower,item.upper,source);
+  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Two one-sided t-tests for mean equivalence (tTOST)"});
+  await method.waitFor();
+  const runButton=page.locator('[data-navigator-run="t-tost-mean-equivalence"]');
+  await runButton.waitFor();
+  if(!(await runButton.isEnabled()))throw new Error("tTOST execution was not enabled for "+item.id+": "+await page.locator("#navigatorFlow").innerText());
+  await runButton.click();
+  const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+  await rendered.waitFor();
+  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+  if(errors.length)throw new Error("tTOST "+item.id+" browser execution failed: "+errors.join(" | "));
+  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  for(const expected of item.expected)if(!result.includes(expected))throw new Error("tTOST "+item.id+" result missing "+expected+": "+result);
+  const pMatch=result.match(/TOST p-value \\(maximum\\)\\s+([0-9.]+)/);
+  if(!pMatch||Math.abs(Number(pMatch[1])-reference.expected.tostP)>fixture.tolerances.pValue)throw new Error("tTOST "+item.id+" maximum one-sided p-value differs from independent SciPy 1.17.0 reference: "+result);
+  const lowerMatch=result.match(/Lower-bound t statistic\\s+(-?[0-9.]+)/);
+  const upperMatch=result.match(/Upper-bound t statistic\\s+(-?[0-9.]+)/);
+  if(!lowerMatch||Math.abs(Number(lowerMatch[1])-reference.expected.lowerT)>fixture.tolerances.statistic||
+     !upperMatch||Math.abs(Number(upperMatch[1])-reference.expected.upperT)>fixture.tolerances.statistic)throw new Error("tTOST "+item.id+" one-sided statistics differ from independent SciPy 1.17.0 reference: "+result);
+  process.stdout.write("tTOST "+item.id+" browser execution passed: pinned rStats.js v1.43.0, independent SciPy 1.17.0 TOST statistics/p-values, dual 90% interval, and design-specific missingness.\\n");
+ }
+}
+
 async function testPairedMultiCategory(page, targetLabel, methodId, expectedStatistic, expectedDf, expectedP) {
   const counts = [[20, 3, 2], [4, 15, 6], [1, 5, 30]];
   const levels = ["A", "B", "C"];
@@ -2201,6 +2291,9 @@ try {
   const binomialEquivalencePage = await browser.newPage();
   await testBinomDifferenceEquivalence(binomialEquivalencePage);
   await binomialEquivalencePage.close();
+  const meanEquivalencePage = await browser.newPage();
+  await testTTOSTMeanEquivalence(meanEquivalencePage);
+  await meanEquivalencePage.close();
   const pairedCategoryPage = await browser.newPage();
   await testPairedMultiCategory(pairedCategoryPage, "Marginal homogeneity (Stuart–Maxwell)", "stuart-maxwell-marginal-homogeneity", "0.305344", "2", "0.858411");
   await testPairedMultiCategory(pairedCategoryPage, "Full transition-table symmetry (Bowker)", "bowker-symmetry-test", "0.5671", "3", "0.903921");
