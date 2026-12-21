@@ -22934,8 +22934,11 @@
               },
               {
                 "path": "studyContext.dunnAllPairs.missingHandling",
-                "op": "eq",
-                "value": "unsure"
+                "op": "in",
+                "value": [
+                  "unsure",
+                  "not-prespecified"
+                ]
               },
               {
                 "not": {
