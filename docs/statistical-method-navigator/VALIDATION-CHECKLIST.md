@@ -308,4 +308,6 @@ Dated records below capture the environment, exact commands/actions, outcomes, a
 - [x] Route Tukey only for prespecified all-pairs independent mean comparisons with a defensible common-variance model.
 - [x] Route Games–Howell only for prespecified all-pairs independent mean comparisons when a common-variance model is not defensible.
 - [x] Abstain on variance mismatch, unprespecified all-pairs family, and non-all-pairs comparison scope.
-- [ ] Keep both methods non-executable until guarded adapters, independent numerical oracles, and Chromium execution tests pass.
+- [x] Promote both methods to `implemented-and-verified` after guarded adapters, eight R 4.6.2 / PMCMRplus oracle cases, 429/429 Node tests, and Chromium execution tests passed.
+
+- [x] Record CI run `50914335761` as the successful end-to-end validation for both all-pairs mean adapters.

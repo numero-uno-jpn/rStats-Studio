@@ -19,12 +19,14 @@ const questions = readCatalog("../docs/statistical-method-navigator/question-cat
 const scenarios = readCatalog("../docs/statistical-method-navigator/decision-scenarios.v0.json").cases;
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
-test("Tukey and Games-Howell are recommendation candidates but remain non-executable until adapters are verified",()=>{
+test("Tukey and Games-Howell are executable after R-oracle and Chromium verification",()=>{
  for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
   const method=methods.find(item=>item.id===methodId);
   assert.ok(method,methodId+" must exist in the method catalog");
   assert.equal(method.implementation.apiAvailability,"verified-public-export",methodId);
-  assert.equal(method.implementation.studioExecutionStatus,"not-integrated",methodId);
+  assert.equal(method.implementation.status,"implemented",methodId);
+  assert.equal(method.implementation.verifiedVersion,"1.43.0",methodId);
+  assert.equal(method.implementation.studioExecutionStatus,"implemented-and-verified",methodId);
  }
 });
 

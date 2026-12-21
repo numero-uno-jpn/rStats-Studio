@@ -7873,13 +7873,14 @@
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
         "entry": "tests",
-        "export": "TukeyHSD, tukeyTest",
+        "export": "tukeyTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "TukeyHSD(groupSamples, groupLabels) or tukeyTest(values, groupLabels); `TukeyHSD` is the aov-style interface and `tukeyTest` returns the PMCMR-style all-pairs table.",
+        "status": "implemented",
+        "api": "tukeyTest(x, g)",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "integrationNote": "Guarded Navigator adapter verified against eight R 4.6.2 / PMCMRplus cases (balanced and unbalanced 3–5 group layouts); Node and Chromium execution pass. Maps the lower-triangular result back to original group labels and preserves single-step familywise p-values."
       },
       "evidence": [
         {
@@ -8017,11 +8018,12 @@
         "entry": "tests",
         "export": "gamesHowellTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "gamesHowellTest(values, groupLabels) returns an all-pairs result table with pair-specific Welch degrees of freedom and studentized-range p-values.",
+        "status": "implemented",
+        "api": "gamesHowellTest(x, g)",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "integrationNote": "Guarded Navigator adapter verified against eight R 4.6.2 / PMCMRplus cases (balanced and unbalanced 3–5 group layouts); Node and Chromium execution pass. Preserves pair-specific Welch/Satterthwaite inference and simultaneous studentized-range probabilities; pAdjustMethod='none' is not an unadjusted marginal-p interpretation."
       },
       "evidence": [
         {

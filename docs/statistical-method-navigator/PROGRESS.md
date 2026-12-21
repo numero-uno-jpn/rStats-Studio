@@ -2366,3 +2366,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The first CI run found that broad comparison-scope-only abstentions leaked into complete-block Friedman/Quade contexts. Narrowed all four mean all-pairs abstention rules to confirmed continuous mean-difference outcomes with at least three independent groups.
 - This preserves the Tukey/Games–Howell boundary while ensuring rank-based blocked procedures are not affected by unrelated mean-comparison safeguards.
 
+### Step 269 — Promote verified Tukey and Games–Howell methods (2026-12-22)
+
+- Promoted both method records to `implemented` / `implemented-and-verified` after eight R 4.6.2 / PMCMRplus oracle cases, 429/429 Node tests, and the eight-case Chromium browser oracle all passed.
+- The adapters preserve the public lower-triangular matrices and group labels; Games–Howell simultaneous studentized-range p-values are explicitly distinguished from unadjusted marginal p-values.
+- Current coverage: 59 executable methods, zero routed-but-not-executable methods, and 27 documented methods not yet connected to candidate rules.
+

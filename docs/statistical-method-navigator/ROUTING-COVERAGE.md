@@ -16,17 +16,17 @@ The following counts were recomputed from the four versioned catalog files on th
 | Candidate-producing rules (`prefer` + `include`) | **72** |
 | Methods connected to a candidate-producing rule | **59 (68.6%)** |
 | Documented methods not connected to a candidate-producing rule | **27** |
-| Methods marked `implemented-and-verified` | **57** |
-| Routed but not yet executable | **2** |
-| Not yet executable in total | **29** |
+| Methods marked `implemented-and-verified` | **59** |
+| Routed but not yet executable | **0** |
+| Not yet executable in total | **27** |
 
-Decision-rule actions: 65 `prefer`, 5 `include`, 197 `abstain`, 102 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 67 `prefer`, 5 `include`, 201 `abstain`, 103 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 57 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 59 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -52,6 +52,7 @@ These 57 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `fisher-exact-conditional-2x2`
 - `fleiss-kappa-multiple-raters`
 - `friedman-complete-block-omnibus`
+- `games-howell-all-pairs`
 - `independent-proportions-test`
 - `intraclass-correlation-reliability`
 - `kaplan-meier-survival-estimation`
@@ -80,15 +81,24 @@ These 57 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `stuart-maxwell-marginal-homogeneity`
 - `t-tost-mean-equivalence`
 - `tamhane-t2-all-pairs-unequal-variance-means`
+- `tukey-hsd-all-pairs`
 - `welch-one-way-means`
 - `welch-two-independent-means`
 - `wilcox-tost-location-equivalence`
 - `wilcoxon-rank-sum-two-independent-groups`
+### Tukey and Games–Howell all-pairs mean comparisons — implemented and browser-verified
+
+- The pinned rStats.js v1.43.0 public exports `tukeyTest(x, g)` and `gamesHowellTest(x, g)` are wrapped by strict Navigator adapters documented in `mean-all-pairs-api-audit.md`.
+- Tukey is routed only for confirmed common-variance independent-group mean comparisons; Games–Howell is routed only when that common-variance model is not defensible. Both require at least three groups and a prespecified all-pairs family. Variance mismatch, unprespecified families, and omnibus/many-to-one/selected-contrast targets abstain.
+- Eight R 4.6.2 / PMCMRplus oracle cases cover balanced and unbalanced three-, four-, and five-group layouts. Statistics, simultaneous p-values, result metadata, lower-triangle structure, and original group labels match the reference fixture.
+- The Node suite passed **429/429 tests**; Chromium passed all eight cases against the pinned public exports. GitHub Actions run [50914335761](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50914335761) passed the complete Navigator suite.
+- Games–Howell's `pAdjustMethod: "none"` metadata is preserved without misrepresenting its studentized-range probabilities as unadjusted marginal p-values.
+- Both methods are `implemented` / `implemented-and-verified` and included in the runnable catalog.
+
 ## Routed but not yet executable
 
-The following 2 methods have candidate-producing rules but no execution adapter yet. They may be recommended as method choices, but the app must display them as not runnable until adapter implementation and independent numerical/browser verification are complete:
-- `tukey-hsd-all-pairs` — common-variance independent-group all-pairs mean comparisons.
-- `games-howell-all-pairs` — unequal-variance independent-group all-pairs mean comparisons.
+None at this snapshot: every method connected to a candidate-producing rule is marked `implemented-and-verified`. The 27 documented methods without candidate-producing rules remain unroutable and non-executable.
+
 ### Nemenyi all-pairs rank comparison after Kruskal–Wallis — implemented and browser-verified
 
 - The pinned rStats.js v1.43.0 `kwAllPairsNemenyiTest` API is audited in `nemenyi-all-pairs-api-audit.md`. Its Tukey studentized-range approximation is explicitly uncorrected for ties and retains the warning; its Chisquare approximation applies Sachs's tie factor and retains the corresponding tie-correction warning.
