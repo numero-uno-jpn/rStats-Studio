@@ -2369,6 +2369,53 @@ async function testPoissonCountRegression(page){
  process.stdout.write("Poisson count-regression browser execution passed: R 4.6.2 quine oracle, categorical predictors, model diagnostics, and explicit overdispersion caution.\n");
 }
 
+async function testOrdinalClmRegression(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/ordinal-clm-rstats-1.43.0.json"),"utf8"));
+ const reference=fixture.cases.find(item=>item.id==="ordinal-wine-proportional-odds");
+ await page.goto(baseUrl);
+ const actual=await page.evaluate(async ({data,predictionData})=>{
+  const [execution,regression]=await Promise.all([
+   import("/navigator/method-execution.js"),
+   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/regression.js")
+  ]);
+  const context={
+   outcomeColumn:"rating",predictorColumns:["temp","contact"],orderedLevels:["1","2","3","4","5"],
+   categoryOrderConfirmed:true,independentUnitsConfirmed:true,proportionalOddsConfirmed:true,
+   predictorLevels:{temp:["cold","warm"],contact:["no","yes"]},missingHandling:"no-missing-values"
+  };
+  const result=execution.executeOrdinalClmRegression(data,context,regression.clm,regression.clmSummary,regression.clmConfint,regression.clmPredict);
+  const prediction=regression.clmPredict(result.fit,{newdata:predictionData,type:"prob"}).fit;
+  const nominal=regression.clmNominalTest(result.fit),scale=regression.clmScaleTest(result.fit);
+  return {
+   coefficients:result.fit.coefficients,summary:result.summary.values,
+   logLik:result.fit.logLik,aic:result.fit.aic,n:result.fit.n,
+   profileConfint:result.profileConfint.values,prediction,
+   nominalP:[nominal.values[1][4],nominal.values[2][4]],
+   scaleP:[scale.values[1][4],scale.values[2][4]],
+   predictedRows:result.predictedProbabilities.length,convergence:result.fit.convergence.code
+  };
+ },{data:reference.data,predictionData:reference.predictionData});
+ const close=(actual,expected,tolerance=1e-5)=>Math.abs(actual-expected)<=tolerance;
+ const compare=(actual,expected,label,tolerance=1e-5)=>{
+  if(!Array.isArray(actual)||actual.length!==expected.length)throw new Error("Ordinal CLM "+label+" dimensions differ.");
+  actual.forEach((value,index)=>{
+   if(Array.isArray(expected[index]))compare(value,expected[index],label+"["+index+"]",tolerance);
+   else if(!close(value,expected[index],tolerance))throw new Error("Ordinal CLM "+label+" differs from R 4.6.2: "+JSON.stringify({actual,expected}));
+  });
+ };
+ compare(actual.coefficients,reference.expected.coefficients,"coefficients");
+ compare(actual.summary,reference.expected.summary,"summary");
+ compare(actual.profileConfint,reference.expected.profileConfint,"profile confidence intervals",2e-4);
+ compare(actual.prediction,reference.expected.predictedProbabilities,"predicted probabilities",1e-6);
+ compare(actual.nominalP,[0.3654259435775326,0.9040023898242127],"nominal-test p-values",1e-6);
+ compare(actual.scaleP,[0.7460023344686694,0.601125762804066],"scale-test p-values",1e-6);
+ if(actual.n!==reference.expected.observations||actual.predictedRows!==reference.expected.observations||actual.convergence!==0)
+  throw new Error("Ordinal CLM sample size or convergence differs from the R 4.6.2 oracle: "+JSON.stringify(actual));
+ if(!close(actual.logLik,reference.expected.logLik)||!close(actual.aic,reference.expected.aic))
+  throw new Error("Ordinal CLM likelihood or AIC differs from the R 4.6.2 oracle.");
+ process.stdout.write("Ordinal CLM browser regression fixture passed: coefficients, profile intervals, predicted probabilities, nominal/scale diagnostics, and R 4.6.2 oracle. This fixture checks numerical API parity only, not Navigator independence eligibility.\\n");
+}
+
 async function testLogTostRatioEquivalence(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/log-tost-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="r-oracle-0");
@@ -3252,6 +3299,9 @@ try {
   const wilcoxTostPage = await browser.newPage();
   await testWilcoxTostLocationEquivalence(wilcoxTostPage);
   await wilcoxTostPage.close();
+  const ordinalClmPage = await browser.newPage();
+  await testOrdinalClmRegression(ordinalClmPage);
+  await ordinalClmPage.close();
   const poissonCountPage = await browser.newPage();
   await testPoissonCountRegression(poissonCountPage);
   await poissonCountPage.close();
