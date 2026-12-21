@@ -22134,6 +22134,31 @@
                 "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
                 "op": "eq",
                 "value": false
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+                "op": "neq",
+                "value": "meaningful-quantitative-scale"
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+                "op": "neq",
+                "value": "meaningful-quantitative-scale"
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.alternative",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.referenceValue",
+                "op": "exists",
+                "value": false
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.confLevel",
+                "op": "exists",
+                "value": false
               }
             ]
           }
