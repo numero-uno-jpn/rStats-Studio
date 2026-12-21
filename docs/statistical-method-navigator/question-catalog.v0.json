@@ -12782,6 +12782,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dunn"
           }
         ]
       }
@@ -12836,6 +12841,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dunn"
           }
         ]
       }
@@ -12890,6 +12900,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dunn"
           }
         ]
       }
@@ -12951,6 +12966,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dunn"
           }
         ]
       }
@@ -13004,6 +13024,476 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dunn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rank-all-pairs-procedure",
+      "stage": "adaptive",
+      "priority": 190,
+      "prompt": {
+        "en": "Which rank-based all-pairs procedure was specified in the analysis plan?",
+        "ja": "解析計画で事前に指定した順位ベースの全ペア比較法はどれですか？"
+      },
+      "help": {
+        "en": "Dunn and Nemenyi use different reference approximations. Select only the procedure specified before examining the outcomes; do not choose by comparing observed p-values.",
+        "ja": "Dunn法とNemenyi法では参照分布の近似が異なります。観測結果を見る前に指定した方法だけを選び、得られたp値を比較して選択してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rankAllPairs.procedure",
+      "options": [
+        {
+          "value": "dunn",
+          "label": {
+            "en": "Dunn (pooled mean ranks; adjusted normal p-values)",
+            "ja": "Dunn（プールした平均順位・正規近似とp値調整）"
+          }
+        },
+        {
+          "value": "nemenyi",
+          "label": {
+            "en": "Nemenyi (pooled mean ranks; studentized-range or chi-square approximation)",
+            "ja": "Nemenyi（プールした平均順位・studentized rangeまたはカイ二乗近似）"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure / no procedure was prespecified",
+            "ja": "不明／事前に方法を指定していない"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.rankAllPairs.procedure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "nemenyi-all-pairs-target",
+      "stage": "adaptive",
+      "priority": 180,
+      "prompt": {
+        "en": "Is the scientific target a pairwise comparison of pooled mean ranks?",
+        "ja": "科学的な推定対象は、プールした平均順位のペアごとの比較ですか？"
+      },
+      "help": {
+        "en": "Nemenyi compares pooled mean ranks. It is not a generic median-difference test or a raw-scale mean comparison.",
+        "ja": "Nemenyi検定はプールした平均順位を比較します。一般的な中央値差の検定や元尺度の平均差の検定ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.nemenyiAllPairs.targetConfirmation",
+      "options": [
+        {
+          "value": "pooled-mean-rank-comparison",
+          "label": {
+            "en": "Yes — pooled mean-rank comparisons",
+            "ja": "はい — プールした平均順位の比較"
+          }
+        },
+        {
+          "value": "other-estimand",
+          "label": {
+            "en": "No — another estimand",
+            "ja": "いいえ — 別の推定対象"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "nemenyi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nemenyi-all-pairs-family",
+      "stage": "adaptive",
+      "priority": 179,
+      "prompt": {
+        "en": "Was the family of all pairwise group contrasts prespecified?",
+        "ja": "全群ペアの比較ファミリーは事前に規定されていますか？"
+      },
+      "help": {
+        "en": "The family contains k(k−1)/2 contrasts. A data-driven family is not confirmatory merely because the p-values are simultaneous.",
+        "ja": "比較ファミリーにはk(k−1)/2個の対比が含まれます。同時確率を用いても、データを見て選んだ比較が確認的解析になるわけではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.nemenyiAllPairs.allPairsFamilyPrespecified",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — all pairs prespecified",
+            "ja": "はい — 全ペアを事前指定"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "nemenyi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nemenyi-all-pairs-omnibus-gate",
+      "stage": "adaptive",
+      "priority": 178,
+      "prompt": {
+        "en": "Was a Kruskal–Wallis omnibus gate prespecified before the Nemenyi all-pairs comparisons?",
+        "ja": "Nemenyi全ペア比較の前にKruskal–Wallis全体検定によるゲートを事前に規定しましたか？"
+      },
+      "help": {
+        "en": "The Navigator computes Kruskal–Wallis on the same complete-case data and withholds all Nemenyi contrasts unless its p-value is below the prespecified alpha.",
+        "ja": "ナビゲーターは同じ完全ケースデータでKruskal–Wallis検定を計算し、そのp値が事前指定α未満でない限りNemenyiの対比を表示しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.nemenyiAllPairs.kruskalGatePrespecified",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — omnibus gate prespecified",
+            "ja": "はい — 全体検定ゲートを事前指定"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "nemenyi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nemenyi-all-pairs-dist",
+      "stage": "adaptive",
+      "priority": 177,
+      "prompt": {
+        "en": "Which Nemenyi reference approximation was prespecified?",
+        "ja": "Nemenyi検定の参照分布の近似として何を事前指定しましたか？"
+      },
+      "help": {
+        "en": "Tukey uses the studentized range and does not correct for ties; the warning must remain visible. Chisquare uses Sachs's tie correction and k−1 degrees of freedom. The two approximations are not interchangeable after seeing results.",
+        "ja": "Tukeyはstudentized rangeを用い、同順位を補正しません（警告を必ず表示します）。ChisquareはSachsの同順位補正とk−1自由度を用います。結果を見て近似法を選び直してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.nemenyiAllPairs.dist",
+      "options": [
+        {
+          "value": "Tukey",
+          "label": {
+            "en": "Tukey studentized-range approximation (no tie correction)",
+            "ja": "Tukey studentized-range近似（同順位補正なし）"
+          }
+        },
+        {
+          "value": "Chisquare",
+          "label": {
+            "en": "Chi-square approximation (Sachs tie correction)",
+            "ja": "カイ二乗近似（Sachs同順位補正）"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "nemenyi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nemenyi-all-pairs-alpha",
+      "stage": "adaptive",
+      "priority": 176,
+      "prompt": {
+        "en": "Which significance level α was prespecified for the omnibus gate?",
+        "ja": "全体検定ゲートに事前指定した有意水準αはいくつですか？"
+      },
+      "help": {
+        "en": "Use the alpha stated in the analysis plan; do not select it after viewing the omnibus result.",
+        "ja": "解析計画に記載した有意水準を選択してください。全体検定の結果を見てから選んではいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.nemenyiAllPairs.alpha",
+      "options": [
+        {
+          "value": 0.01,
+          "label": {
+            "en": "0.01",
+            "ja": "0.01"
+          }
+        },
+        {
+          "value": 0.05,
+          "label": {
+            "en": "0.05",
+            "ja": "0.05"
+          }
+        },
+        {
+          "value": 0.1,
+          "label": {
+            "en": "0.10",
+            "ja": "0.10"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "nemenyi"
           }
         ]
       }

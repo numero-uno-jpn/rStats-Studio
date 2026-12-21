@@ -1490,6 +1490,8 @@ test("Dunn all-pairs adaptive intake confirms scope, target, family, omnibus gat
  step("estimand-kind","rank-based-comparison");
  step("study-design-dependence",{dependence:"independent-units",dependenceConfirmed:true});
  step("multi-group-comparison-scope","all-pairs");
+ step("rank-all-pairs-procedure","dunn");
+ step("rank-all-pairs-procedure","dunn");
  step("dunn-all-pairs-target","pooled-mean-rank-comparison");
  step("dunn-all-pairs-family",true);
  step("dunn-all-pairs-omnibus-gate",true);
@@ -1504,4 +1506,48 @@ test("Dunn all-pairs adaptive intake confirms scope, target, family, omnibus gat
  const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="dunn-all-pairs-after-kruskal");
  assert.ok(method);
  assert.equal(method.runnable,true,"Dunn all-pairs is runnable only after the production browser flow has been verified.");
+});
+
+test("Nemenyi all-pairs is recommended only when the procedure, family, target, gate, and approximation are prespecified",()=>{
+ const valid=recommend("nemenyi-all-pairs-prespecified-rank-family");
+ const method=valid.recommendations.find(item=>item.methodId==="nemenyi-all-pairs-after-kruskal");
+ assert.ok(method);
+ assert.equal(method.runnable,false,"Nemenyi remains non-runnable until production-browser verification.");
+ for(const id of ["nemenyi-all-pairs-median-target-excluded","nemenyi-all-pairs-family-not-prespecified",
+  "nemenyi-all-pairs-dependent-groups-excluded","nemenyi-all-pairs-gate-not-prespecified","nemenyi-all-pairs-missing-policy-unsure"]){
+  const result=recommend(id);
+  assert.equal(result.recommendations.some(item=>item.methodId==="nemenyi-all-pairs-after-kruskal"),false,id);
+ }
+});
+
+test("Nemenyi adaptive intake asks for the prespecified procedure and approximation",()=>{
+ const profile=welchOneWayProfile();let context={},answered=[];
+ const step=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id,"Expected "+id+" but got "+question?.id+"; context="+JSON.stringify(context)+"; answered="+JSON.stringify(answered));
+  const result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ };
+ step("analysis-purpose","test-hypothesis");
+ step("research-question","Compare every pair of independent groups using a prespecified Nemenyi mean-rank family.");
+ step("primary-outcome-column","column:outcome");
+ step("outcome-measurement-type-confirmation",{measurementType:"continuous",measurementTypeConfirmed:true});
+ step("comparison-structure","multiple-independent-groups");
+ step("grouping-variable","column:group");
+ step("estimand-kind","rank-based-comparison");
+ step("study-design-dependence",{dependence:"independent-units",dependenceConfirmed:true});
+ step("multi-group-comparison-scope","all-pairs");
+ step("rank-all-pairs-procedure","nemenyi");
+ step("nemenyi-all-pairs-target","pooled-mean-rank-comparison");
+ step("nemenyi-all-pairs-family",true);
+ step("nemenyi-all-pairs-omnibus-gate",true);
+ step("nemenyi-all-pairs-dist","Tukey");
+ step("nemenyi-all-pairs-alpha",0.05);
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ assert.equal(context.rankAllPairs.procedure,"nemenyi");
+ assert.equal(context.nemenyiAllPairs.dist,"Tukey");
+ assert.equal(context.nemenyiAllPairs.alpha,0.05);
+ const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="nemenyi-all-pairs-after-kruskal");
+ assert.ok(method);
+ assert.equal(method.runnable,false);
 });

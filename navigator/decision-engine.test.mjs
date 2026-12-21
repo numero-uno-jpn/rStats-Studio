@@ -1994,5 +1994,8 @@ test("asks the shared multi-group missingness policy before Dunn all-pairs assum
   assert.equal(next.id,"multi-group-missing-policy");
   applied=applyQuestionAnswer(applied.studyContext,next,"exclude-complete-cases-prespecified",dunnProfile,applied.answeredQuestionIds);
   next=getNextQuestion(questions,rules,dunnProfile,applied.studyContext,applied.answeredQuestionIds);
+  assert.equal(next.id,"rank-all-pairs-procedure");
+  applied=applyQuestionAnswer(applied.studyContext,next,"dunn",dunnProfile,applied.answeredQuestionIds);
+  next=getNextQuestion(questions,rules,dunnProfile,applied.studyContext,applied.answeredQuestionIds);
   assert.equal(next.id,"dunn-all-pairs-target");
 });

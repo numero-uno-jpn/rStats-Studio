@@ -1274,7 +1274,7 @@ export function synchronizeContext(studyContext, profile) {
   if (context.analysisPurpose === "test-hypothesis" &&
       context.estimand?.kind === "rank-based-comparison" &&
       context.design?.comparisonStructure === "multiple-independent-groups" &&
-      context.design?.dependence === "independent-units") {
+      context.design?.dependence === "independent-units" && context.rankAllPairs?.procedure === "dunn") {
     const comparison = context.dunnAllPairs || (context.dunnAllPairs = {});
     comparison.autoContextFor = "dunn-all-pairs";
     const outcome = findColumn(profile,context.primaryOutcome?.columnId);
@@ -1302,6 +1302,39 @@ export function synchronizeContext(studyContext, profile) {
     }
   } else if (context.dunnAllPairs?.autoContextFor === "dunn-all-pairs") {
     delete context.dunnAllPairs;
+  }
+
+  if (context.analysisPurpose === "test-hypothesis" &&
+      context.estimand?.kind === "rank-based-comparison" &&
+      context.design?.comparisonStructure === "multiple-independent-groups" &&
+      context.design?.dependence === "independent-units" && context.rankAllPairs?.procedure === "dunn") {
+    const comparison = context.nemenyiAllPairs || (context.nemenyiAllPairs = {});
+    comparison.autoContextFor = "nemenyi-all-pairs";
+    const outcome = findColumn(profile,context.primaryOutcome?.columnId);
+    const group = findColumn(profile,context.design?.groupColumnId);
+    if (outcome && group) {
+      comparison.outcomeColumnId=outcome.id;
+      comparison.groupColumnId=group.id;
+      comparison.groupLevels=(group.observedLevels||[]).map(String);
+      comparison.groupCount=comparison.groupLevels.length;
+      comparison.measurementType=context.primaryOutcome?.measurementType;
+      comparison.measurementTypeConfirmed=context.primaryOutcome?.measurementTypeConfirmed===true;
+      comparison.orderedLevels=context.measurementContext?.orderedLevels;
+      comparison.categoryOrderConfirmed=context.measurementContext?.categoryOrderConfirmed===true;
+      comparison.outcomeMissingCount=Math.max(0,Number(outcome.nMissing??(Number(profile?.rowCount||0)-Number(outcome.nValid||0)))||0);
+      comparison.groupMissingCount=Math.max(0,Number(group.nMissing??(Number(profile?.rowCount||0)-Number(group.nValid||0)))||0);
+      comparison.hasMissingValues=comparison.outcomeMissingCount>0||comparison.groupMissingCount>0;
+      if(!comparison.hasMissingValues)comparison.missingHandling="no-missing-values";
+      else if(context.multiGroupComparison?.missingHandling)comparison.missingHandling=context.multiGroupComparison.missingHandling;
+      else delete comparison.missingHandling;
+    } else {
+      delete comparison.groupLevels;
+      delete comparison.groupCount;
+      delete comparison.hasMissingValues;
+      delete comparison.missingHandling;
+    }
+  } else if (context.nemenyiAllPairs?.autoContextFor === "nemenyi-all-pairs") {
+    delete context.nemenyiAllPairs;
   }
 
   if (context.rocComparison) {
@@ -1922,9 +1955,11 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const dunnAllPairsFields = ["targetConfirmation","allPairsFamilyPrespecified","kruskalGatePrespecified","missingHandling","pAdjustMethod","alpha"];
   const dunnAllPairsQuestions = ["dunn-all-pairs-target","dunn-all-pairs-family","dunn-all-pairs-omnibus-gate",
     "dunn-all-pairs-adjustment","dunn-all-pairs-alpha"];
+  const nemenyiAllPairsFields = ["targetConfirmation","allPairsFamilyPrespecified","kruskalGatePrespecified","missingHandling","dist","alpha"];
+  const nemenyiAllPairsQuestions = ["nemenyi-all-pairs-target","nemenyi-all-pairs-family","nemenyi-all-pairs-omnibus-gate","nemenyi-all-pairs-dist","nemenyi-all-pairs-alpha"];
   const resetDunnAllPairsFields = fields => fields.forEach(field => delete context.dunnAllPairs?.[field]);
   if (["analysis-purpose","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure",
-      "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation","multi-group-comparison-scope"].includes(question.id)) {
+      "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation","multi-group-comparison-scope","rank-all-pairs-procedure"].includes(question.id)) {
     delete context.dunnAllPairs;
     dunnAllPairsResetIds.push(...dunnAllPairsQuestions);
   } else if(question.id==="dunn-all-pairs-target"){
@@ -1939,6 +1974,25 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   } else if(question.id==="dunn-all-pairs-adjustment"){
     resetDunnAllPairsFields(["alpha"]);
     dunnAllPairsResetIds.push("dunn-all-pairs-alpha");
+  }
+  const resetNemenyiFields = fields => fields.forEach(field => delete context.nemenyiAllPairs?.[field]);
+  const nemenyiResetIds = [];
+  if (["analysis-purpose","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure",
+      "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation","multi-group-comparison-scope","rank-all-pairs-procedure"].includes(question.id)) {
+    delete context.nemenyiAllPairs;
+    nemenyiResetIds.push(...nemenyiAllPairsQuestions);
+  } else if(question.id==="nemenyi-all-pairs-target"){
+    resetNemenyiFields(nemenyiAllPairsFields.slice(1));
+    nemenyiResetIds.push(...nemenyiAllPairsQuestions.slice(1));
+  } else if(question.id==="nemenyi-all-pairs-family"){
+    resetNemenyiFields(nemenyiAllPairsFields.slice(2));
+    nemenyiResetIds.push(...nemenyiAllPairsQuestions.slice(2));
+  } else if(question.id==="nemenyi-all-pairs-omnibus-gate"){
+    resetNemenyiFields(nemenyiAllPairsFields.slice(3));
+    nemenyiResetIds.push(...nemenyiAllPairsQuestions.slice(3));
+  } else if(question.id==="nemenyi-all-pairs-dist"){
+    resetNemenyiFields(["alpha"]);
+    nemenyiResetIds.push("nemenyi-all-pairs-alpha");
   }
 
   const pairedMeanResetIds = [];

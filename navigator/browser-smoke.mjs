@@ -488,6 +488,7 @@ async function testDunnAllPairsExecution(page){
  await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerQuestion(page,"Which comparisons are part of your research question?","Every pair of groups");
+ await answerQuestion(page,"Which rank-based all-pairs procedure was specified in the analysis plan?","Dunn (pooled mean ranks; adjusted normal p-values)");
  await answerQuestion(page,"Is the scientific target a pairwise comparison of pooled mean ranks?","Yes — pooled mean-rank comparisons");
  await answerQuestion(page,"Was the family of all pairwise group contrasts prespecified?","Yes — all pairs prespecified");
  await answerQuestion(page,"Was a Kruskal–Wallis omnibus gate prespecified before the all-pairs comparisons?","Yes — omnibus gate prespecified");
@@ -549,6 +550,7 @@ async function testDunnAllPairsOmnibusWithheld(page){
  await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerQuestion(page,"Which comparisons are part of your research question?","Every pair of groups");
+ await answerQuestion(page,"Which rank-based all-pairs procedure was specified in the analysis plan?","Dunn (pooled mean ranks; adjusted normal p-values)");
  await answerQuestion(page,"Is the scientific target a pairwise comparison of pooled mean ranks?","Yes — pooled mean-rank comparisons");
  await answerQuestion(page,"Was the family of all pairwise group contrasts prespecified?","Yes — all pairs prespecified");
  await answerQuestion(page,"Was a Kruskal–Wallis omnibus gate prespecified before the all-pairs comparisons?","Yes — omnibus gate prespecified");
