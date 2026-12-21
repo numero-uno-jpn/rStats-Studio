@@ -21,7 +21,7 @@ rStats.js を使ったブラウザ完結型の統計ワークベンチであり�
 - カタログに載っていることは「検証済みワークフローがある」ことを意味しない。実装状況は正確に表示する
 
 ## 技術スタック
-Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.47.0 / @numero-uno-jpn/rstats-ui 0.2.0 / Observable Plot 0.6.19 / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
+Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.47.0 / @numero-uno-jpn/rstats-ui 0.3.0 / Observable Plot 0.6.19 / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
 
 ## コマンド
 - `npm ci` 依存のインストール (lockfile どおり)

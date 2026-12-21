@@ -4,6 +4,11 @@ Updated 2026-12-22
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 2026-12-22 — rstats-ui 0.3.0
+
+- `@numero-uno-jpn/rstats-ui` pinned to 0.3.0 (peer rStats.js `^1.47.0`). No Studio code change: metadata regenerated from rStats.js 1.47.0 (same format; `report` and `translateWarning` added, not shown as they have no binding), rewritten descriptions, `inferColumnScales` now treats 0/1 numeric columns as binary, count or nominal (low certainty), half-width punctuation in Simplified Chinese. Details: `PROGRESS.md` (2026-12-22, rstats-ui 0.3.0)
+- Tests: unit 459/459; generated-form and preset E2E 23. Full E2E not run locally
+
 ## 2026-12-22 — To do when moving to rStats.js 1.48.0
 
 rStats.js answered `docs/rstats-ui/FEEDBACK_1.47.0.ja.md`: all three points go into 1.48.0. Their records (branch `dev/1.48` of rStats.js): `experiments/w148-log.md` ("rStats Studio の 1.47.0 への意見"), `experiments/w148/request-agent-b9.ja.md`, the R check `experiments/w148/studio/01-grubbs-two-sided.txt`.

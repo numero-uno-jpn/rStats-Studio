@@ -3470,3 +3470,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 1 grubbsTest: R の outliers 0.15 も両側の p が 0 (R の誤り)。1.48.0 から min(1, 2 × 片側)。Studio は値が変わるだけ
 - 2 cor・cov・covWt: データフレームを渡すと名前つきの行列が返る。相関行列を出すかは 1.48.0 のときに決める
 - 3 netmeta: netmeta・netleague・netsplit で `exponentiate` が効き、対応しない結果に渡すとエラーになる。今の Studio は指数変換のチェックがある結果のすべての format() に渡すので、metareg (メタ回帰) と metabias (出版バイアス) が壊れる。ユーザーの決定: Studio 側で直す (渡す先を対応する結果に絞る)。1.48.0 に上げるときに行う。HANDOFF の 2026-12-22 の節に手順
+
+## 2026-12-22 — rstats-ui 0.3.0 (`work/rstats-ui`)
+
+- `work/rstats-ui` を `work/vue3-dashboard-foundation` (4e275b4c) へ早送りしてから、`@numero-uno-jpn/rstats-ui` を 0.3.0 に固定 (peer は rStats.js `^1.47.0`、node_modules の rStats.js は 1.47.0 の 1 つだけ)
+- 0.3.0 は変更履歴を同梱していないので、0.2.0 とファイルを比べた: メタデータは rStats.js 1.47.0 から作り直し (形式 1.0.0 のまま、欄の形もほぼ同じ。関数は 923 → 925 で `report`・`translateWarning` が増えた。Studio はバインディングのある 711 関数だけを出すので画面には出ない)、説明の文の書き直し (8 言語)、`inferColumnScales` が 0/1 だけの数値の列を 2 値・個数・名義 (確かさ low) と見るようになった (生成フォームで 0/1 の列が名義の欄の候補にも出る)、簡体字の括弧とコロンが半角に。警告の多言語化は rStats.js 1.47.0 の format() に locale を渡す時点で効いているので、Studio の変更はない
+- Studio のコードの変更はなし。CLAUDE.md の技術スタックの版を 0.3.0 に
+- テスト: 単体 459/459 (全バインディングの呼び出しを含む)、E2E は生成フォームとプリセットの 23 件 (`generated`・`generated-areas`・`presets`) が通過。全件は流していない (push のときに CI)
