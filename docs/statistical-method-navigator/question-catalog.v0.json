@@ -13068,6 +13068,13 @@
             "en": "Not sure / no procedure was prespecified",
             "ja": "不明／事前に方法を指定していない"
           }
+        },
+        {
+          "value": "conover",
+          "label": {
+            "en": "Conover (mean-rank residual variance; single-step or Holm)",
+            "ja": "Conover（平均順位の群内残差分散・single-stepまたはHolm）"
+          }
         }
       ],
       "when": {
@@ -13494,6 +13501,384 @@
             "path": "studyContext.rankAllPairs.procedure",
             "op": "eq",
             "value": "nemenyi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "conover-all-pairs-target",
+      "stage": "adaptive",
+      "priority": 180,
+      "prompt": {
+        "en": "Is the scientific target a Conover mean-rank contrast using within-rank residual variation?",
+        "ja": "科学的な推定対象は、順位の群内残差変動を用いたConover平均順位対比ですか？"
+      },
+      "help": {
+        "en": "Conover scales pairwise mean-rank differences by pooled within-rank residual variation. It is not a generic median-difference or raw-scale mean test.",
+        "ja": "Conover法は平均順位差をプールした群内順位残差変動で標準化します。一般的な中央値差や元尺度の平均差の検定ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.conoverAllPairs.targetConfirmation",
+      "options": [
+        {
+          "value": "mean-rank-residual-contrast",
+          "label": {
+            "en": "Yes — Conover mean-rank residual contrasts",
+            "ja": "はい — Conover平均順位残差対比"
+          }
+        },
+        {
+          "value": "other-estimand",
+          "label": {
+            "en": "No — another estimand",
+            "ja": "いいえ — 別の推定対象"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "conover"
+          }
+        ]
+      }
+    },
+    {
+      "id": "conover-all-pairs-family",
+      "stage": "adaptive",
+      "priority": 179,
+      "prompt": {
+        "en": "Was the family of all pairwise group contrasts prespecified?",
+        "ja": "全群ペアの比較ファミリーは事前に規定されていますか？"
+      },
+      "help": {
+        "en": "The family contains k(k−1)/2 contrasts. A data-driven family is not confirmatory merely because p-values are simultaneous.",
+        "ja": "比較ファミリーにはk(k−1)/2個の対比が含まれます。同時確率を用いても、データを見て選んだ比較が確認的解析になるわけではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.conoverAllPairs.allPairsFamilyPrespecified",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — all pairs prespecified",
+            "ja": "はい — 全ペアを事前指定"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "conover"
+          }
+        ]
+      }
+    },
+    {
+      "id": "conover-all-pairs-omnibus-gate",
+      "stage": "adaptive",
+      "priority": 178,
+      "prompt": {
+        "en": "Was a Kruskal–Wallis omnibus gate prespecified before the Conover all-pairs comparisons?",
+        "ja": "Conover全ペア比較の前にKruskal–Wallis全体検定によるゲートを事前に規定しましたか？"
+      },
+      "help": {
+        "en": "The Navigator computes Kruskal–Wallis on the same complete-case data and withholds all Conover contrasts unless its p-value is below the prespecified alpha.",
+        "ja": "ナビゲーターは同じ完全ケースデータでKruskal–Wallis検定を計算し、そのp値が事前指定α未満でない限りConoverの対比を表示しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.conoverAllPairs.kruskalGatePrespecified",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — omnibus gate prespecified",
+            "ja": "はい — 全体検定ゲートを事前指定"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "conover"
+          }
+        ]
+      }
+    },
+    {
+      "id": "conover-all-pairs-adjustment",
+      "stage": "adaptive",
+      "priority": 177,
+      "prompt": {
+        "en": "Which Conover p-value procedure was prespecified?",
+        "ja": "Conover検定のp値の方法として何を事前指定しましたか？"
+      },
+      "help": {
+        "en": "Single-step uses the studentized range with q statistics; Holm uses two-sided t p-values adjusted across the family. Do not choose after inspecting significance.",
+        "ja": "Single-stepはq統計量とstudentized rangeを使います。Holmは両側t検定のp値をファミリー内で調整します。有意性を見てから選んではいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.conoverAllPairs.pAdjustMethod",
+      "options": [
+        {
+          "value": "single-step",
+          "label": {
+            "en": "Single-step studentized-range inference (q statistic)",
+            "ja": "Single-step studentized-range同時推論（q統計量）"
+          }
+        },
+        {
+          "value": "holm",
+          "label": {
+            "en": "Holm-adjusted two-sided t p-values",
+            "ja": "Holm調整した両側t検定p値"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "conover"
+          }
+        ]
+      }
+    },
+    {
+      "id": "conover-all-pairs-alpha",
+      "stage": "adaptive",
+      "priority": 176,
+      "prompt": {
+        "en": "Which significance level α was prespecified for the omnibus gate?",
+        "ja": "全体検定ゲートに事前指定した有意水準αはいくつですか？"
+      },
+      "help": {
+        "en": "Use the alpha stated in the analysis plan; do not select it after viewing the omnibus result.",
+        "ja": "解析計画に記載した有意水準を選択してください。全体検定の結果を見てから選んではいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.conoverAllPairs.alpha",
+      "options": [
+        {
+          "value": 0.01,
+          "label": {
+            "en": "0.01",
+            "ja": "0.01"
+          }
+        },
+        {
+          "value": 0.05,
+          "label": {
+            "en": "0.05",
+            "ja": "0.05"
+          }
+        },
+        {
+          "value": 0.1,
+          "label": {
+            "en": "0.10",
+            "ja": "0.10"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "conover"
           }
         ]
       }

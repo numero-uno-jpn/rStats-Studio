@@ -19630,6 +19630,396 @@
         "dunn-all-pairs-after-kruskal"
       ],
       "rationale": "Dunn requires independent observational units."
+    },
+    {
+      "id": "conover-all-pairs-prespecified-rank-family",
+      "purpose": "dunn-all-pairs",
+      "description": "Three independent groups, rank-based pooled mean-rank target, prespecified all-pairs family, Kruskal gate, Holm adjustment.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "conover"
+        },
+        "conoverAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "mean-rank-residual-contrast",
+          "allPairsFamilyPrespecified": true,
+          "kruskalGatePrespecified": true,
+          "pAdjustMethod": "single-step",
+          "alpha": 0.05
+        }
+      },
+      "expectedIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "forbidden": [],
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+    },
+    {
+      "id": "conover-all-pairs-median-target-excluded",
+      "purpose": "dunn-all-pairs",
+      "description": "The scientific target is a median difference, not pooled mean ranks.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "conover"
+        },
+        "conoverAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "other-estimand",
+          "allPairsFamilyPrespecified": true,
+          "kruskalGatePrespecified": true,
+          "pAdjustMethod": "single-step",
+          "alpha": 0.05
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "rationale": "Dunn is not a generic median-difference test."
+    },
+    {
+      "id": "conover-all-pairs-family-not-prespecified",
+      "purpose": "dunn-all-pairs",
+      "description": "All pairwise contrasts were selected after examining the observed outcomes.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "conover"
+        },
+        "conoverAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "mean-rank-residual-contrast",
+          "allPairsFamilyPrespecified": false,
+          "kruskalGatePrespecified": true,
+          "pAdjustMethod": "single-step",
+          "alpha": 0.05
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "rationale": "A post-hoc adjustment does not make a data-driven family confirmatory."
+    },
+    {
+      "id": "conover-all-pairs-gate-not-prespecified",
+      "purpose": "dunn-all-pairs",
+      "description": "The Kruskal-Wallis omnibus gate was not prespecified.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "conover"
+        },
+        "conoverAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "mean-rank-residual-contrast",
+          "allPairsFamilyPrespecified": true,
+          "kruskalGatePrespecified": "unsure",
+          "pAdjustMethod": "single-step",
+          "alpha": 0.05
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "rationale": "The post-hoc gate must be prespecified and is computed on the same data."
+    },
+    {
+      "id": "conover-all-pairs-missing-policy-unsure",
+      "purpose": "dunn-all-pairs",
+      "description": "Outcome or group labels are missing and complete-case handling was not prespecified.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "conover"
+        },
+        "conoverAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": true,
+          "missingHandling": "unsure",
+          "targetConfirmation": "mean-rank-residual-contrast",
+          "allPairsFamilyPrespecified": true,
+          "kruskalGatePrespecified": true,
+          "pAdjustMethod": "single-step",
+          "alpha": 0.05
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "rationale": "Missing rows are not silently excluded."
+    },
+    {
+      "id": "conover-all-pairs-dependent-groups-excluded",
+      "purpose": "dunn-all-pairs",
+      "description": "The groups are repeated measurements within the same units.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "repeated-within-unit",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "repeated-within-unit",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "conover"
+        },
+        "conoverAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "mean-rank-residual-contrast",
+          "allPairsFamilyPrespecified": true,
+          "kruskalGatePrespecified": true,
+          "pAdjustMethod": "single-step",
+          "alpha": 0.05
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "rationale": "Dunn requires independent observational units."
     }
   ]
 }

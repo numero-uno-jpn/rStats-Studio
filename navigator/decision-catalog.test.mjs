@@ -1550,3 +1550,45 @@ test("Nemenyi adaptive intake asks for the prespecified procedure and approximat
  assert.ok(method);
  assert.equal(method.runnable,true);
 });
+
+test("Conover all-pairs is recommended only for its prespecified rank-residual target and family",()=>{
+ const valid=recommend("conover-all-pairs-prespecified-rank-family");
+ const method=valid.recommendations.find(item=>item.methodId==="conover-all-pairs-after-kruskal");
+ assert.ok(method);
+ assert.equal(method.runnable,false);
+ for(const id of ["conover-all-pairs-median-target-excluded","conover-all-pairs-family-not-prespecified",
+  "conover-all-pairs-dependent-groups-excluded","conover-all-pairs-gate-not-prespecified","conover-all-pairs-missing-policy-unsure"]){
+  assert.equal(recommend(id).recommendations.some(item=>item.methodId==="conover-all-pairs-after-kruskal"),false,id);
+ }
+});
+
+test("Conover adaptive intake asks for the procedure, rank-residual target, and adjustment",()=>{
+ const profile=welchOneWayProfile();let context={},answered=[];
+ const step=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id,"Expected "+id+" but got "+question?.id+"; context="+JSON.stringify(context)+"; answered="+JSON.stringify(answered));
+  const result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ };
+ step("analysis-purpose","test-hypothesis");
+ step("research-question","Compare every pair of independent groups using a prespecified Conover rank-residual family.");
+ step("primary-outcome-column","column:outcome");
+ step("outcome-measurement-type-confirmation",{measurementType:"continuous",measurementTypeConfirmed:true});
+ step("comparison-structure","multiple-independent-groups");
+ step("grouping-variable","column:group");
+ step("estimand-kind","rank-based-comparison");
+ step("study-design-dependence",{dependence:"independent-units",dependenceConfirmed:true});
+ step("multi-group-comparison-scope","all-pairs");
+ step("rank-all-pairs-procedure","conover");
+ step("conover-all-pairs-target","mean-rank-residual-contrast");
+ step("conover-all-pairs-family",true);
+ step("conover-all-pairs-omnibus-gate",true);
+ step("conover-all-pairs-adjustment","single-step");
+ step("conover-all-pairs-alpha",0.05);
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ assert.equal(context.rankAllPairs.procedure,"conover");
+ assert.equal(context.conoverAllPairs.pAdjustMethod,"single-step");
+ const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="conover-all-pairs-after-kruskal");
+ assert.ok(method);
+ assert.equal(method.runnable,false);
+});
