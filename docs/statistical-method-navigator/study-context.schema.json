@@ -1526,6 +1526,12 @@
             "not-prespecified",
             "unsure"
           ]
+        },
+        "autoContextFor": {
+          "const": "wilcox-tost-location-equivalence"
+        },
+        "outcomeColumnId": {
+          "type": "string"
         }
       },
       "additionalProperties": false
