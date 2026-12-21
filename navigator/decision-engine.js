@@ -651,6 +651,14 @@ export function getAnalysisPurposeCandidates(profile) {
       "Use multinomial logistic regression only when the outcome has at least three categories with no scientifically meaningful order. Select an explicit reference category and prespecified predictors; ordinary models require independent observational units.",
       "アウトカムが3カテゴリー以上で科学的に意味のある順序を持たない場合に限り、多項ロジスティック回帰を検討します。参照カテゴリーと説明変数を明示・事前指定し、通常のモデルでは観測単位の独立性を確認します。"));
   }
+  const coxTimeCandidates=getCoxTimeCandidates(profile);
+  const coxEventCandidates=getCoxEventCandidates(profile);
+  if(coxTimeCandidates.length>0&&coxEventCandidates.length>0&&getCoxPredictorCandidates(profile).length>0){
+    purposes.push(purposeOption("model-survival-outcome","Model a time-to-event outcome with Cox regression",
+      "Cox回帰で生存時間アウトカムをモデル化する",
+      "Use for right-censored, single-event follow-up with an explicit event/censor code, a defined time origin, independent subjects, baseline covariates, and a defensible conditional independent-censoring assumption. Competing risks and time-varying covariates require separate methods.",
+      "明示されたイベント・打ち切りコード、定義済みの時間起点、独立した対象者、ベースライン共変量、条件付き独立打ち切りの妥当な仮定がある右打ち切り・単一イベント追跡に用います。競合リスクや時間依存共変量には別の手法が必要です。"));
+  }
   const countOutcomes = (profile?.columns || []).filter(column => {
     const min = column.numericSummary?.min, max = column.numericSummary?.max;
     return isUsableColumn(column) && column.storageType === "number" &&
