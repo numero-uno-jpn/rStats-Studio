@@ -814,6 +814,48 @@ async function testOneSampleWilcoxonExecution(page){
  process.stdout.write("One-sample Wilcoxon browser execution passed: R 4.6.2 exact V/p/Hodges–Lehmann interval, symmetry gate, and signed-difference diagnostics.\n");
 }
 
+
+async function testWilcoxonRankSumExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/wilcoxon-rank-sum-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.args.x.forEach(value=>rows.push(String(value)+",A"));
+ fixture.args.y.forEach(value=>rows.push(String(value)+",B"));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"wilcoxon-rank-sum.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="wilcoxon-rank-sum.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare the two independent outcome distributions using a prespecified Wilcoxon rank-sum analysis with a common-shape location-shift interpretation.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which interpretation is scientifically appropriate for this rank-based comparison","Common-shape location shift");
+ await answerQuestion(page,"Which group should be treated as the first group in the contrast","A");
+ await answerQuestion(page,"Which alternative hypothesis was prespecified for the first group relative to the second","Two-sided");
+ await answerQuestion(page,"Which confidence level was prespecified for the Hodges–Lehmann location-shift interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"Wilcoxon rank-sum test (Mann–Whitney)"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="wilcoxon-rank-sum-two-independent-groups"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Wilcoxon rank-sum execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ const normalizedResult=result.toLowerCase();
+ for(const expected of ["Wilcoxon rank sum exact test","W","35","0.2544","0.305","-0.15","0.76","96.004","Complete observations","15","Hodges–Lehmann location-shift estimate","common-shape location-shift"]){
+  if(!normalizedResult.includes(expected.toLowerCase()))throw new Error("Wilcoxon rank-sum result missing "+expected+": "+result);
+ }
+ process.stdout.write("Wilcoxon rank-sum browser execution passed: R 4.6.2 exact W/p/Hodges–Lehmann estimate and interval, explicit group orientation, and complete-case diagnostics.\n");
+}
+
+
 async function testKruskalWallis(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/kruskal-wallis-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -2494,6 +2536,9 @@ try {
   const oneSampleWilcoxonPage = await browser.newPage();
   await testOneSampleWilcoxonExecution(oneSampleWilcoxonPage);
   await oneSampleWilcoxonPage.close();
+  const wilcoxonRankSumPage = await browser.newPage();
+  await testWilcoxonRankSumExecution(wilcoxonRankSumPage);
+  await wilcoxonRankSumPage.close();
   const nemenyiPage = await browser.newPage();
   await testFriedmanNemenyiManyOneExecution(nemenyiPage);
   await nemenyiPage.close();
