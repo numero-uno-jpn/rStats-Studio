@@ -11670,46 +11670,6 @@
       }
     },
     {
-      "id": "wilcoxon-rank-sum-independent-units",
-      "stage": "adaptive",
-      "priority": 146,
-      "prompt": {
-        "en": "Does each row represent one independent unit, with each unit appearing in only one of the two groups?",
-        "ja": "各行は独立した1対象を表し、各対象は2群のうち一方にのみ含まれていますか？"
-      },
-      "help": {
-        "en": "Paired, matched, repeated, longitudinal, or clustered observations do not satisfy the ordinary two-sample rank-sum design.",
-        "ja": "対応あり、マッチング、反復、縦断、クラスター観測は通常の2標本順位和検定の独立性要件を満たしません。"
-      },
-      "answerType": "single-select",
-      "studyContextPath": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
-      "options": [
-        {
-          "value": true,
-          "label": {
-            "en": "Yes — independent units",
-            "ja": "はい — 独立した対象"
-          }
-        },
-        {
-          "value": false,
-          "label": {
-            "en": "No — paired, repeated, matched, or clustered",
-            "ja": "いいえ — 対応・反復・マッチング・クラスターあり"
-          }
-        },
-        {
-          "value": "unsure",
-          "label": {
-            "en": "Not sure",
-            "ja": "わからない"
-          }
-        }
-      ],
-      "allowNotSure": true,
-      "notSureBehavior": "store-unsure"
-    },
-    {
       "id": "wilcoxon-rank-sum-target-perspective",
       "stage": "adaptive",
       "priority": 145,
