@@ -2297,7 +2297,7 @@ test("discovers Cox-compatible time, event, and baseline predictor columns from 
   {id:"column:ecog",name:"ecog",storageType:"number",inferredMeasurement:"ordinal",nValid:12,nMissing:0,nUnique:4,observedLevels:[0,1,2,3],possibleIdentifierSignals:[],distributionSignals:[]}
  ]};
  assert.deepEqual(getCoxTimeCandidates(survivalProfile).map(x=>x.value),["column:time"]);
- assert.deepEqual(getCoxEventCandidates(survivalProfile).map(x=>x.value),["column:status"]);
+ assert.deepEqual(getCoxEventCandidates(survivalProfile).map(x=>x.value),["column:status","column:sex"]);
  assert.deepEqual(getCoxPredictorCandidates(survivalProfile,{coxph:{timeColumnId:"column:time",eventColumnId:"column:status"}}).map(x=>x.value),
   ["column:age","column:sex","column:ecog"]);
  assert.deepEqual(getCoxEventLevelCandidates(survivalProfile,{coxph:{eventColumnId:"column:status"}}).map(x=>x.value),["1","2"]);
@@ -2329,7 +2329,7 @@ test("synchronizes Cox event coding, categorical references, and missingness",()
 test("routes survival analysis to the Cox intake and resolves event levels from the selected status column",()=>{
  const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
  const survivalProfile={rowCount:12,columns:[
-  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:5,max:1022},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:5,max:1022},possibleTimeSignals:["time-like-column-name"],observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:12,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:30,max:80},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}
  ]};
