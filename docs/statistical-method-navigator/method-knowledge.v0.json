@@ -4420,11 +4420,12 @@
         "entry": "root",
         "export": "glm",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "glm(\"count ~ x + offset(log(exposure))\", data, { family: \"poisson\" }); quasipoisson is also available.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glm.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "verification": "Navigator intake explicitly confirms a genuine event count, independent observational units, the expected-count versus event-rate estimand, at least one prespecified predictor, and prespecification of the Poisson mean-variance model. Event-rate models require a positive exposure denominator and use a log-exposure offset. Complete-case exclusion is allowed only when prespecified. The pinned rStats.js v1.43.0 glm, glmSummary, and glmResiduals exports perform fitting, coefficient inference, and residual calculations. Production Chromium verification uses the R 4.6.2 MASS quine guide-13 fixture and checks coefficients, deviance, AIC, Pearson statistic, and the overdispersion caution. Repeated/clustered observations remain excluded."
       },
       "evidence": [
         {
