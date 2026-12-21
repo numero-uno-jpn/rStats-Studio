@@ -742,7 +742,7 @@
         "status": "implemented-and-verified",
         "reviewedOn": "2026-12-21",
         "confidence": "high",
-        "notes": "The pinned public brunnerMunzelTest export is used for all inferential calculations. R 4.6.2 fixtures cover unequal group shapes, ties, missing observations, and zero-placement-variance degeneracy. The adapter requires two independent groups, at least two complete observations per group, an explicit X/Y orientation, confirmed measurement scale and ordinal order when applicable, prespecified alternative and confidence level, and prespecified complete-case handling when data are missing. Degenerate non-finite inferential results remain explicitly unavailable rather than being interpreted as significance. The approximate two-sided interval is displayed without clipping to [0,1]."
+        "notes": "The pinned public brunnerMunzelTest export is used for all inferential calculations. R 4.6.2 fixtures cover unequal group shapes, both one-sided alternatives, ties, missing observations, and zero-placement-variance degeneracy. Production Chromium verified the two-sided, both one-sided, tied, and complete-separation paths end-to-end; GitHub Actions run 50716822282 passed 326/326 Node tests and the full browser suite. The adapter requires two independent groups, at least two complete observations per group, explicit X/Y orientation, confirmed scale and ordinal order when applicable, prespecified alternative and confidence level, and prespecified complete-case handling when missing. Non-finite inferential results remain unavailable, never significant. The approximate two-sided interval is displayed without clipping to [0,1]."
       }
     },
     {
