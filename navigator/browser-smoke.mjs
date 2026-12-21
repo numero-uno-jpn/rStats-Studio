@@ -820,8 +820,11 @@ async function runBrunnerMunzelFixture(page,sourceCase,fileName,expectedValues,d
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/brunner-munzel-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.sourceCase===sourceCase);
  const rows=["outcome,group"];
- reference.args.x.forEach(value=>rows.push(String(value)+",A"));
- reference.args.y.forEach(value=>rows.push(String(value)+",B"));
+ // A strictly increasing transform preserves every rank while avoiding a
+ // consecutive-integer outcome that the profile may classify as an identifier.
+ const encode=degenerate?value=>value*10+Math.sin(value):value=>value;
+ reference.args.x.forEach(value=>rows.push(String(encode(value))+",A"));
+ reference.args.y.forEach(value=>rows.push(String(encode(value))+",B"));
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:fileName,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
  await page.waitForFunction(name=>document.querySelector("#dataset")?.textContent===name,fileName);
