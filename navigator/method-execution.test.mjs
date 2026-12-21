@@ -2142,12 +2142,28 @@ test("tracks complete-case exclusions and per-group sample sizes for rank-sum in
   );
   assert.deepEqual(prepared.samples, [[2, 3], [1]]);
   assert.deepEqual(prepared.groupSummaries, [
-    { group: "B", totalRows: 2, completeRows: 2, missingOutcome: 0 },
-    { group: "A", totalRows: 2, completeRows: 1, missingOutcome: 1 }
+    { group: "B", totalRows: 2, completeRows: 2, missingOutcome: 0, infiniteOutcome: 0 },
+    { group: "A", totalRows: 2, completeRows: 1, missingOutcome: 1, infiniteOutcome: 0 }
   ]);
   assert.equal(prepared.excludedGroupRows, 1);
   assert.equal(prepared.missingOutcomeRows, 1);
   assert.equal(prepared.excludedRows, 2);
+});
+
+test("reports infinite quantitative outcomes and withholds location-shift intervals for them", () => {
+  const data = { group: ["A", "A", "B", "B"], outcome: [Infinity, 1, 2, 3] };
+  const prepared = prepareWilcoxonRankSumInputs(
+    data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, "distributional", false, "two.sided", 0.95
+  );
+  assert.equal(prepared.infiniteOutcomeRows, 1);
+  assert.equal(prepared.groupSummaries[0].infiniteOutcome, 1);
+  assert.equal(prepared.groupSummaries[1].infiniteOutcome, 0);
+  assert.throws(() => executeWilcoxonRankSum(
+    data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, "common-shape-location-shift", true,
+    "two.sided", 0.95, () => { throw new Error("API must not run for a non-finite location-shift interval"); }
+  ), /require finite quantitative outcomes/);
 });
 
 test("rejects unsupported rank-sum designs, unclear scales, and unprespecified missingness", () => {
