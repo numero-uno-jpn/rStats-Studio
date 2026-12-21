@@ -2459,7 +2459,7 @@ export function prepareWilcoxonRankSumInputs(
   ordinalMap=new Map(canonicalOrder.map((level,index)=>[level,index+1]));
  }
  const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
- const samples=[[],[]],rowCounts=[0,0],missingOutcome=[0,0];
+ const samples=[[],[]],rowCounts=[0,0],missingOutcome=[0,0],infiniteOutcome=[0,0];
  let excludedGroupRows=0,missingOutcomeRows=0,completeRows=0;
  const groupIndex=new Map(levels.map((level,index)=>[level,index]));
  const observedGroups=new Set(),groupValueTypes=new Map(),ordinalValueTypes=new Map();
@@ -2486,6 +2486,7 @@ export function prepareWilcoxonRankSumInputs(
   }else{
    if(typeof rawOutcome!=="number")throw new TypeError("Continuous outcomes must be stored as numbers; numeric-looking text is not coerced.");
    if(measurementType==="positive-continuous"&&rawOutcome<=0)throw new RangeError("A positive-continuous outcome must contain only positive observed values.");
+   if(!Number.isFinite(rawOutcome))infiniteOutcome[index]++;
    value=rawOutcome;
   }
   samples[index].push(value);completeRows++;
@@ -2519,6 +2520,7 @@ export function executeWilcoxonRankSum(
   independentUnitsConfirmed,targetPerspective,commonShapeConfirmed,alternative,confLevel
  );
  const confInt=targetPerspective==="common-shape-location-shift";
+ if(confInt&&prepared.infiniteOutcomeRows>0)throw new RangeError("A Hodges-Lehmann location-shift estimate and interval require finite quantitative outcomes.");
  const result=wilcoxTest(prepared.samples[0],prepared.samples[1],{
   alternative,mu:0,paired:false,exact:null,correct:true,confInt,confLevel:Number(confLevel)
  });
