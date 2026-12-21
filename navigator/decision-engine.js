@@ -1235,11 +1235,13 @@ export function synchronizeContext(studyContext, profile) {
       const currentGroupId = design === "two-independent-groups" ? context.design?.groupColumnId : undefined;
       if (retained.groupColumnId !== currentGroupId) delete retained.group1Level;
       const currentSecondId = design === "paired-two-conditions" ? retained.secondColumnId : undefined;
-      if (retained.secondColumnId !== currentSecondId) {
+      if (retained.pairedColumnIdForConfirmations !== currentSecondId) {
         delete retained.pairingStructure; delete retained.pairingStructureConfirmed;
         delete retained.independentPairsConfirmed; delete retained.sameConstructConfirmed;
       }
       context.wilcoxTost = {...retained, autoContextFor:"wilcox-tost-location-equivalence", outcomeColumnId:outcome.id};
+      if (currentSecondId) context.wilcoxTost.pairedColumnIdForConfirmations = currentSecondId;
+      else delete context.wilcoxTost.pairedColumnIdForConfirmations;
       if (currentGroupId) context.wilcoxTost.groupColumnId = currentGroupId;
       else delete context.wilcoxTost.groupColumnId;
       const group = currentGroupId ? findColumn(profile, currentGroupId) : null;
