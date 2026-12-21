@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2665,4 +2665,52 @@ test("rejects unprespecified Dunn families, incompatible targets, dependence and
   assert.throws(() => prepareDunnAllPairsInputs(...args,true,"pooled-mean-rank-comparison","BH",0.05,true), /Holm or Bonferroni/);
   assert.throws(() => prepareDunnAllPairsInputs(...args,true,"pooled-mean-rank-comparison","holm",0.05,false), /independent groups/);
   assert.throws(() => prepareDunnAllPairsInputs(...args.slice(0,3),["a","b"],...args.slice(4),true,"pooled-mean-rank-comparison","holm",0.05,true), /at least three independent groups/);
+});
+
+
+const logTostResult = {
+ method:"Log-transformed Welch Two Sample t-test",hypothesis:"EQU",pValue:0.02,null:1,confLevel:0.9,warnings:[],
+ tTest:{t:1,se:0.1,df:10,pValue:0.3},lower:{t:3,se:0.1,df:10,pValue:0.01},upper:{t:-2,se:0.1,df:10,pValue:0.02},
+ bounds:{ratio:[0.9,1.1],log:[Math.log(0.9),Math.log(1.1)]},
+ log:{estimate:0.01,se:0.1,confInt:[-0.15,0.17]},
+ ratio:{estimate:Math.exp(0.01),confInt:[Math.exp(-0.15),Math.exp(0.17)]}
+};
+
+test("executes prespecified positive two-group ratio equivalence through logTOST",()=>{
+ const data={value:[10,11,12,9,10,11],group:["A","A","A","B","B","B"]};
+ const context={measurementType:"positive-continuous",measurementTypeConfirmed:true,estimand:"geometric-mean-ratio",estimandConfirmed:true,
+  boundsConfirmed:true,boundsScale:"ratio",boundsSource:"protocol v1.2",ratioBounds:[0.9,1.1],alpha:0.05,nullRatio:1,
+  design:"two-independent-groups",independentUnitsConfirmed:true,groupLevels:["A","B"],group1Level:"A",
+  outcomeColumn:"value",groupColumn:"group",missingHandling:"no-missing-values",varEqual:false};
+ let call;
+ const result=executeLogTOSTRatioEquivalence(data,context,(x,y,options)=>{call={x,y,options};return logTostResult;});
+ assert.deepEqual(call.x,[10,11,12]);assert.deepEqual(call.y,[9,10,11]);
+ assert.deepEqual(call.options,{eqb:[0.9,1.1],alpha:0.05,null:1,paired:false,hypothesis:"EQU",varEqual:false});
+ assert.equal(result.methodId,"log-tost-ratio-equivalence");assert.equal(result.equivalenceSupported,true);
+});
+
+test("executes paired ratio equivalence with complete-pair handling and first/second orientation",()=>{
+ const data={before:[10,12,null,14],after:[11,12,13,14]};
+ let call;
+ const context={measurementType:"positive-continuous",measurementTypeConfirmed:true,estimand:"geometric-mean-ratio",estimandConfirmed:true,
+  boundsConfirmed:true,boundsScale:"ratio",boundsSource:"analysis plan",ratioBounds:[0.8,1.25],alpha:0.1,
+  design:"paired-two-conditions",pairingStructure:"same-unit-one-pair-per-row",independentPairsConfirmed:true,sameConstructConfirmed:true,
+  firstColumn:"before",secondColumn:"after",missingHandling:"exclude-complete-pairs-prespecified"};
+ const result=executeLogTOSTRatioEquivalence(data,context,(x,y,options)=>{call={x,y,options};return {...logTostResult,method:"Log-transformed Paired t-test",confLevel:0.8,bounds:{ratio:[0.8,1.25],log:[Math.log(0.8),Math.log(1.25)]}};});
+ assert.deepEqual(call.x,[10,12,14]);assert.deepEqual(call.y,[11,12,14]);
+ assert.equal(call.options.paired,true);assert.equal("varEqual" in call.options,false);
+ assert.equal(result.completePairs,3);assert.equal(result.excludedPairs,1);assert.equal(result.confLevel,0.8);
+});
+
+test("refuses unconfirmed ratio margins, nonpositive observations, unsupported designs, and malformed API results",()=>{
+ const base={measurementType:"positive-continuous",measurementTypeConfirmed:true,estimand:"geometric-mean-ratio",estimandConfirmed:true,
+  boundsConfirmed:true,boundsScale:"ratio",boundsSource:"protocol",ratioBounds:[0.8,1.25],alpha:0.05,
+  design:"two-independent-groups",independentUnitsConfirmed:true,groupLevels:["A","B"],group1Level:"A",
+  outcomeColumn:"value",groupColumn:"group",missingHandling:"no-missing-values"};
+ const data={value:[1,2,3,4],group:["A","A","B","B"]};
+ assert.throws(()=>executeLogTOSTRatioEquivalence(data,{...base,boundsConfirmed:false},()=>logTostResult),/bounds/);
+ assert.throws(()=>executeLogTOSTRatioEquivalence({value:[0,2,3,4],group:data.group},base,()=>logTostResult),/strictly positive/);
+ assert.throws(()=>executeLogTOSTRatioEquivalence(data,{...base,design:"one-sample-vs-reference"},()=>logTostResult),/supports two independent/);
+ assert.throws(()=>executeLogTOSTRatioEquivalence(data,base,()=>({...logTostResult,pValue:0.8})),/invalid ratio-equivalence result/);
+ assert.throws(()=>executeLogTOSTRatioEquivalence(data,base,null),/logTOST export/);
 });
