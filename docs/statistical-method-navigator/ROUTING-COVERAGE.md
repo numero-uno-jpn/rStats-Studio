@@ -16,9 +16,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Candidate-producing rules (`prefer` + `include`) | **64** |
 | Methods connected to a candidate-producing rule | **53 (61.6%)** |
 | Documented methods not connected to a candidate-producing rule | **33** |
-| Methods marked `implemented-and-verified` | **46** |
-| Routed but not yet executable | **7** |
-| Not yet executable in total | **40** |
+| Methods marked `implemented-and-verified` | **47** |
+| Routed but not yet executable | **6** |
+| Not yet executable in total | **39** |
 
 Decision-rule actions: 59 `prefer`, 5 `include`, 156 `abstain`, 85 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
@@ -26,7 +26,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 ## Methods currently marked executable
 
-These 46 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 47 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -76,7 +76,7 @@ These 46 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 7 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 6 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `cox-proportional-hazards-regression`
 - `dunn-all-pairs-after-kruskal`
@@ -325,10 +325,11 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The full API audit is `paired-wilcoxon-api-audit.md`.
 
 
-### Dunn all-pairs rank comparison after Kruskal–Wallis — adapter added; execution not yet verified
+### Dunn all-pairs rank comparison after Kruskal–Wallis — implemented and browser-verified
 
-- The pinned rStats.js v1.43.0 kwAllPairsDunnTest public export and its lower-triangular result contract are audited in dunn-all-pairs-api-audit.md; R 4.6.2 oracle cases and Holm/Bonferroni behavior are stored in fixtures/dunn-all-pairs-rstats-1.43.0.json.
-- The decision route requires an explicitly selected all-pairs scope, pooled mean-rank target, prespecified family, prespecified Kruskal–Wallis gate, Holm/Bonferroni adjustment, alpha, independent units, and a valid missingness policy. Changing the shared comparison scope resets the Dunn-specific answers.
-- prepareDunnAllPairsInputs and executeDunnAllPairs are connected to the production dispatch and bilingual result renderer. The adapter delegates the omnibus and all pairwise inference to rStats.js, validates the lower-triangle matrices, and withholds all contrasts unless the computed omnibus p-value is below the prespecified alpha.
-- Node.js tests cover rejected/non-rejected omnibus gates, all ten contrasts for five groups, group/order mapping, both supported adjustments, tie warnings, and invalid design/target/family inputs. The latest branch CI before this inventory update passed Node.js tests and the existing Chromium smoke suite; that browser suite does not yet exercise the Dunn all-pairs route.
-- The method remains not-integrated / non-runnable until a production-catalog Chromium flow verifies the actual question path, runner enablement, rendered contrasts, and R-oracle values. Do not promote it to executable based on adapter tests alone.
+- The pinned rStats.js v1.43.0 `kwAllPairsDunnTest` public export and its lower-triangular result contract are audited in `dunn-all-pairs-api-audit.md`; R 4.6.2 oracle cases and Holm/Bonferroni behavior are stored in `fixtures/dunn-all-pairs-rstats-1.43.0.json`.
+- The decision route requires an explicitly selected all-pairs scope, pooled mean-rank target, prespecified family, prespecified Kruskal–Wallis gate, Holm/Bonferroni adjustment, alpha, independent units, and a valid missingness policy. Changing the shared comparison scope resets Dunn-specific answers.
+- `prepareDunnAllPairsInputs` and `executeDunnAllPairs` are connected to the production dispatch and bilingual result renderer. All inferential calculations are delegated to rStats.js; the adapter validates the omnibus and lower-triangular pairwise result contracts and withholds all contrasts unless the computed omnibus p-value is below the prespecified alpha.
+- Production Chromium traversed the full intake and executed the five-group R 4.6.2 fixture: H=16.3218028142, df=4, p=0.0026163977, ten Holm-adjusted contrasts, correct group-label mapping, and the tie-correction warning. Every rendered statistic and adjusted p-value matched the R fixture within browser display tolerance.
+- GitHub Actions run [50723946354](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50723946354) passed Node.js tests and the complete Chromium smoke suite, including the new Dunn all-pairs production execution.
+- The method is `implemented` / `implemented-and-verified` and included in the runnable catalog. A separate browser regression for the non-rejected omnibus gate remains a useful follow-up; the adapter-level gate test already covers that branch.
