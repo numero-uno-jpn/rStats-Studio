@@ -33,6 +33,37 @@ test("Kaplan-Meier descriptive and prespecified group scenarios reach only the i
 });
 
 
+test("Kaplan-Meier group comparison intake asks for event coding and design confirmations in order",()=>{
+ const profile={rowCount:8,columns:[
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:8,nMissing:0,nUnique:8,
+   numericSummary:{min:0,max:21},nInfinite:0,possibleTimeSignals:["time-like-column-name"],possibleIdentifierSignals:[]},
+  {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,
+   observedLevels:[1,2],categoryCounts:{"1":4,"2":4},possibleIdentifierSignals:[]},
+  {id:"column:sex",name:"sex",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,
+   observedLevels:[1,2],categoryCounts:{"1":4,"2":4},possibleIdentifierSignals:[]}
+ ],dataQuality:{}};
+ let context={},answered=[];
+ const step=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id);
+  const next=applyQuestionAnswer(context,question,value,profile,answered);
+  context=next.studyContext;answered=next.answeredQuestionIds;
+ };
+ step("analysis-purpose","compare-unadjusted-survival-curves");
+ step("research-question","Compare time to event between two prespecified groups.");
+ step("km-time-event-setup",{timeColumnId:"column:time",eventColumnId:"column:status",timeUnit:"days",timeOriginDescription:"Days since diagnosis"});
+ step("km-group-selection","column:sex");
+ step("km-event-coding",{eventLevel:"2",censorLevel:"1"});
+ step("km-study-assumptions",{timeOriginConfirmed:true,eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,unsupportedDesignFeatures:["none"]});
+ step("km-group-assumptions",{groupPrespecified:true,groupCategoriesConfirmed:true});
+ assert.equal(context.kaplanMeier.eventCodingConfirmed,true);
+ assert.equal(context.kaplanMeier.eventCount,4);
+ assert.equal(context.kaplanMeier.groupCount,2);
+ assert.equal(context.kaplanMeier.unsupportedDesignConfirmed,true);
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),undefined);
+ assert.ok(buildRecommendations(methods,rules,context).recommendations.some(item=>item.methodId==="kaplan-meier-survival-estimation"));
+});
+
 test("paired tTOST asks its distinct missing-pair policy and then reaches reference and bounds questions",()=>{
  const context=JSON.parse(JSON.stringify(byScenario("mean-equivalence-paired-complete-pair-exclusion").studyContext));
  delete context.tostMean.missingHandling;
