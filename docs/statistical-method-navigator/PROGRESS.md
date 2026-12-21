@@ -2175,3 +2175,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Documented the critical interpretation limits: independent samples require a defensible common-shape location-shift interpretation; one-sample/paired interpretations require symmetry; this is not an exact Wilcoxon test and not a mean-equivalence test.
 - Added six R 4.6.2 TOSTER oracle cases (independent, paired, one-sample, nonzero `mu`, and alpha 0.10) to `fixtures/wilcox-tost-rstats-1.43.0.json` and wrote `wilcox-tost-location-equivalence-api-audit.md` with the result contract and validation gates.
 - Method remains non-runnable; next is to inspect multinomial and ordinal regression APIs and their data requirements.
+
+
+### Step 243 — Audit ordinal cumulative-link regression and add R oracle fixture (2026-12-21)
+
+- Audited `regression.clm` and its cumulative-link core: ordered factor response, explicit level order, five supported links, four threshold structures, proportional-odds default, nominal/scale extensions, convergence diagnostics, profile/Wald intervals, LR diagnostics, and predicted category probabilities.
+- Added the 72-row ordinal::wine R 4.6.2 fixture `fixtures/ordinal-clm-rstats-1.43.0.json` with coefficient/summary tables, log-likelihood/AIC, nominal/scale tests, profile intervals, and predicted probabilities.
+- Added `ordinal-cumulative-link-regression-api-audit.md` with the requirement to confirm order from the instrument/protocol, avoid numeric-code means, route clustered ratings away from ordinary CLM, and treat nominal/scale tests as diagnostics rather than automatic selection gates.
+- Method remains non-runnable; next: audit multinomial regression and Cox survival regression APIs.
