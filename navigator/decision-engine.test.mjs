@@ -2118,7 +2118,7 @@ test("offers measured continuous and categorical predictors for ordinal CLM whil
  const candidateProfile={rowCount:6,columns:[
   {id:"y",name:"rating",storageType:"string",inferredMeasurement:"ordinal",nValid:6,nMissing:0,observedLevels:["low","middle","high"]},
   {id:"x",name:"dose",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:1,max:6},possibleIdentifierSignals:[]},
-  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","B"]},
+  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","B"],possibleIdentifierSignals:["repeated-identifier-values"]},
   {id:"id",name:"subject_id",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:1,max:6},possibleIdentifierSignals:["identifier-like-column-name"]}
  ]};
  const context={primaryOutcome:{columnId:"y"}};
