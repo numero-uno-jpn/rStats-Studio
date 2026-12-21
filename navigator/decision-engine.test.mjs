@@ -710,6 +710,18 @@ test("supports boolean group/outcome columns and excludes explicitly nominal bin
     getIndependentProportionsOutcomeCandidates(profile).map(option => option.value),
     ["boolean-outcome"]
   );
+  assert.deepEqual(
+    getIndependentProportionsEventLevelCandidates(profile, {
+      independentProportions: { outcomeColumnId: "boolean-outcome" }
+    }).map(option => option.value),
+    ["false", "true"]
+  );
+  assert.deepEqual(
+    getIndependentProportionsEventLevelCandidates(profile, {
+      independentProportions: { outcomeColumnId: "nominal-outcome" }
+    }),
+    []
+  );
 });
 
 test("routes independent proportions by binary event, independent units, and group count", () => {
