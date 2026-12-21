@@ -2183,6 +2183,24 @@ test("rejects unsupported rank-sum designs, unclear scales, and unprespecified m
   ), /quantitative scale/);
 });
 
+test("rejects ambiguous group and ordinal labels created by mixed storage types", () => {
+  assert.throws(() => prepareWilcoxonRankSumInputs(
+    { group: [1, "1", 2, 2], outcome: [1, 2, 3, 4] },
+    "group", "outcome", ["1", "2"], "1", "no-missing-values",
+    "continuous", true, [], false, true, "distributional", false, "two.sided", 0.95
+  ), /Mixed group storage types/);
+  assert.throws(() => prepareWilcoxonRankSumInputs(
+    { group: ["A", "A", "B", "B"], outcome: [1, "1", 2, 2] },
+    "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "ordinal", true, ["1", "2"], true, true, "distributional", false, "two.sided", 0.95
+  ), /Mixed ordinal storage types/);
+  assert.throws(() => prepareWilcoxonRankSumInputs(
+    { group: ["A", "A", "B", "B"], outcome: [1, 2, 3, 4] },
+    "group", "outcome", ["A", null], "A", "no-missing-values",
+    "continuous", true, [], false, true, "distributional", false, "two.sided", 0.95
+  ), /non-missing observed groups/);
+});
+
 test("rejects malformed rank-sum API results and missing public exports", () => {
   const data = { group: ["A", "A", "B", "B"], outcome: [1, 2, 3, 4] };
   const args = [
