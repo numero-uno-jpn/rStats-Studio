@@ -2152,6 +2152,60 @@ async function answerTTOSTReferenceAndBounds(page,mu,lower,upper,source){
  await form.locator("button[type=submit]").click();
 }
 
+
+async function answerRatioEquivalenceBounds(page,lower,upper,source){
+ const prompt="What equivalence margin or lower and upper bounds were justified and prespecified for this study?";
+ await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
+ const form=page.locator("#navQuestionForm");
+ await form.locator('[data-answer-field="marginConfirmed"]').selectOption({label:"Yes"});
+ await form.locator('[data-answer-field="lowerBound"]').fill(String(lower));
+ await form.locator('[data-answer-field="upperBound"]').fill(String(upper));
+ await form.locator('[data-answer-field="scale"]').selectOption({label:"Ratio"});
+ await form.locator('[data-answer-field="source"]').fill(source);
+ await form.locator("button[type=submit]").click();
+}
+
+async function testLogTostRatioEquivalence(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/log-tost-ratio-equivalence-audit.json"),"utf8"));
+ const reference=fixture.cases.find(item=>item.id==="r-oracle-0");
+ const rows=["value,group"];
+ reference.input.x.forEach(value=>rows.push(String(value)+",A"));
+ reference.input.y.forEach(value=>rows.push(String(value)+",B"));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"log-tost-ratio.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("log-tost-ratio.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test protocol-defined equivalence of the geometric mean ratio, with ratio bounds fixed before outcome review.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","value (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Strictly positive continuous; ratios are meaningful","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Ratio equivalence");
+ await answerProfileOption(page,"Which group is Group 1 in the geometric-mean ratio (Group 1 / Group 2)","A");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which one-sided significance level α was prespecified for the equivalence test","0.05");
+ await answerRatioEquivalenceBounds(page,0.8,1.25,"Protocol section 4.2; ratio limits justified before outcome review.");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Log-scale ratio equivalence"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="log-tost-ratio-equivalence"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Log TOST method remained non-runnable after confirmed design and bounds: "+await page.locator("#navigatorFlow").innerText());
+ await runButton.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Log TOST ratio browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Equivalence supported","Geometric-mean ratio (first / second)","1.03294","0.969085","1.10101","0.8","1.25","0.0000594998","7.05249","-5.26365","Protocol section 4.2"]) {
+  if(!result.includes(expected))throw new Error("Log TOST ratio result missing "+expected+": "+result);
+ }
+ const p=result.match(/TOST p-value \(maximum\)\s+([0-9.eE+-]+)/);
+ if(!p||Math.abs(Number(p[1])-reference.expected.pValue)>1e-10)throw new Error("Log TOST p-value differs from the R 4.6.2 TOSTER oracle: "+result);
+ process.stdout.write("Log-scale ratio TOST browser execution passed: independent Welch design, prespecified ratio bounds, R 4.6.2 oracle, dual confidence interval, and first/second orientation.\n");
+}
+
 async function testTTOSTMeanEquivalence(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/t-tost-mean-equivalence-scipy-1.17.0.json"),"utf8"));
  const source="Protocol section 4.2; equivalence bounds fixed before outcome review.";
@@ -2946,6 +3000,9 @@ try {
   await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
     "Case-control or enriched sample selected by disease status", "unknown", "suppressed");
   await diagnosticAccuracyPage.close();
+  const logTostRatioPage = await browser.newPage();
+  await testLogTostRatioEquivalence(logTostRatioPage);
+  await logTostRatioPage.close();
   const oneSampleTPage = await browser.newPage();
   await testOneSampleT(oneSampleTPage);
   await oneSampleTPage.close();
