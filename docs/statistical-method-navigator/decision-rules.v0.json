@@ -23567,7 +23567,8 @@
       "methodIds": [
         "dunn-all-pairs-after-kruskal",
         "nemenyi-all-pairs-after-kruskal",
-        "conover-all-pairs-after-kruskal"
+        "conover-all-pairs-after-kruskal",
+        "dscf-all-pairs"
       ],
       "when": {
         "all": [
@@ -24975,6 +24976,360 @@
               "op": "exists",
               "value": true
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dscf-all-pairs-prespecified-family",
+      "action": "prefer",
+      "priority": 86,
+      "methodIds": [
+        "dscf-all-pairs"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dscf"
+          },
+          {
+            "path": "studyContext.dscfAllPairs.targetConfirmation",
+            "op": "eq",
+            "value": "pairwise-mann-whitney-distribution"
+          },
+          {
+            "path": "studyContext.dscfAllPairs.allPairsFamilyPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.dscfAllPairs.procedurePrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.dscfAllPairs.groupCount",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dscf-all-pairs-abstain-invalid-family-or-design",
+      "action": "abstain",
+      "priority": 86,
+      "methodIds": [
+        "dscf-all-pairs"
+      ],
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.dscfAllPairs.targetConfirmation",
+                "op": "neq",
+                "value": "pairwise-mann-whitney-distribution"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.dscfAllPairs.allPairsFamilyPrespecified",
+                "op": "neq",
+                "value": true
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.dscfAllPairs.procedurePrespecified",
+                "op": "neq",
+                "value": true
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.design.dependence",
+                "op": "neq",
+                "value": "independent-units"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.dscfAllPairs.groupCount",
+                "op": "lt",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.multiGroupComparison.missingHandling",
+                "op": "not-in",
+                "value": [
+                  "no-missing-values",
+                  "exclude-complete-cases-prespecified"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dscf-all-pairs-ask-target",
+      "action": "ask",
+      "priority": 180,
+      "questionId": "dscf-all-pairs-target",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dscf"
+          },
+          {
+            "not": {
+              "path": "studyContext.dscfAllPairs.targetConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dscf-all-pairs-ask-family",
+      "action": "ask",
+      "priority": 179,
+      "questionId": "dscf-all-pairs-family",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dscf"
+          },
+          {
+            "not": {
+              "path": "studyContext.dscfAllPairs.allPairsFamilyPrespecified",
+              "op": "exists",
+              "value": true
+            }
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dscf-all-pairs-ask-prespecified",
+      "action": "ask",
+      "priority": 178,
+      "questionId": "dscf-all-pairs-prespecified",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dscf"
+          },
+          {
+            "not": {
+              "path": "studyContext.dscfAllPairs.procedurePrespecified",
+              "op": "exists",
+              "value": true
+            }
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
           }
         ]
       }

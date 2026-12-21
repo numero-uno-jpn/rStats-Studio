@@ -1370,6 +1370,72 @@ export function synchronizeContext(studyContext, profile) {
     delete context.conoverAllPairs;
   }
 
+  if (context.analysisPurpose === "test-hypothesis" &&
+      context.estimand?.kind === "rank-based-comparison" &&
+      context.design?.comparisonStructure === "multiple-independent-groups" &&
+      context.design?.dependence === "independent-units" && context.rankAllPairs?.procedure === "dscf") {
+    const comparison = context.dscfAllPairs || (context.dscfAllPairs = {});
+    comparison.autoContextFor = "dscf-all-pairs";
+    const outcome = findColumn(profile,context.primaryOutcome?.columnId);
+    const group = findColumn(profile,context.design?.groupColumnId);
+    if (outcome && group) {
+      comparison.outcomeColumnId=outcome.id;
+      comparison.groupColumnId=group.id;
+      comparison.groupLevels=(group.observedLevels||[]).map(String);
+      comparison.groupCount=comparison.groupLevels.length;
+      comparison.measurementType=context.primaryOutcome?.measurementType;
+      comparison.measurementTypeConfirmed=context.primaryOutcome?.measurementTypeConfirmed===true;
+      comparison.orderedLevels=context.measurementContext?.orderedLevels;
+      comparison.categoryOrderConfirmed=context.measurementContext?.categoryOrderConfirmed===true;
+      comparison.outcomeMissingCount=Math.max(0,Number(outcome.nMissing??(Number(profile?.rowCount||0)-Number(outcome.nValid||0)))||0);
+      comparison.groupMissingCount=Math.max(0,Number(group.nMissing??(Number(profile?.rowCount||0)-Number(group.nValid||0)))||0);
+      comparison.hasMissingValues=comparison.outcomeMissingCount>0||comparison.groupMissingCount>0;
+      if(!comparison.hasMissingValues)comparison.missingHandling="no-missing-values";
+      else if(context.multiGroupComparison?.missingHandling)comparison.missingHandling=context.multiGroupComparison.missingHandling;
+      else delete comparison.missingHandling;
+    } else {
+      delete comparison.groupLevels;
+      delete comparison.groupCount;
+      delete comparison.hasMissingValues;
+      delete comparison.missingHandling;
+    }
+  } else if (context.dscfAllPairs?.autoContextFor === "dscf-all-pairs") {
+    delete context.dscfAllPairs;
+  }
+
+  if (context.analysisPurpose === "test-hypothesis" &&
+      context.estimand?.kind === "rank-based-comparison" &&
+      context.design?.comparisonStructure === "multiple-independent-groups" &&
+      context.design?.dependence === "independent-units" && context.rankAllPairs?.procedure === "conover") {
+    const comparison = context.conoverAllPairs || (context.conoverAllPairs = {});
+    comparison.autoContextFor = "conover-all-pairs";
+    const outcome = findColumn(profile,context.primaryOutcome?.columnId);
+    const group = findColumn(profile,context.design?.groupColumnId);
+    if (outcome && group) {
+      comparison.outcomeColumnId=outcome.id;
+      comparison.groupColumnId=group.id;
+      comparison.groupLevels=(group.observedLevels||[]).map(String);
+      comparison.groupCount=comparison.groupLevels.length;
+      comparison.measurementType=context.primaryOutcome?.measurementType;
+      comparison.measurementTypeConfirmed=context.primaryOutcome?.measurementTypeConfirmed===true;
+      comparison.orderedLevels=context.measurementContext?.orderedLevels;
+      comparison.categoryOrderConfirmed=context.measurementContext?.categoryOrderConfirmed===true;
+      comparison.outcomeMissingCount=Math.max(0,Number(outcome.nMissing??(Number(profile?.rowCount||0)-Number(outcome.nValid||0)))||0);
+      comparison.groupMissingCount=Math.max(0,Number(group.nMissing??(Number(profile?.rowCount||0)-Number(group.nValid||0)))||0);
+      comparison.hasMissingValues=comparison.outcomeMissingCount>0||comparison.groupMissingCount>0;
+      if(!comparison.hasMissingValues)comparison.missingHandling="no-missing-values";
+      else if(context.multiGroupComparison?.missingHandling)comparison.missingHandling=context.multiGroupComparison.missingHandling;
+      else delete comparison.missingHandling;
+    } else {
+      delete comparison.groupLevels;
+      delete comparison.groupCount;
+      delete comparison.hasMissingValues;
+      delete comparison.missingHandling;
+    }
+  } else if (context.conoverAllPairs?.autoContextFor === "conover-all-pairs") {
+    delete context.conoverAllPairs;
+  }
+
   if (context.rocComparison) {
     const comparison = context.rocComparison;
     const reference = findColumn(profile, comparison.referenceStandardColumnId);
@@ -1993,6 +2059,8 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const nemenyiAllPairsQuestions = ["nemenyi-all-pairs-target","nemenyi-all-pairs-family","nemenyi-all-pairs-omnibus-gate","nemenyi-all-pairs-dist","nemenyi-all-pairs-alpha"];
   const conoverAllPairsFields = ["targetConfirmation","allPairsFamilyPrespecified","kruskalGatePrespecified","missingHandling","pAdjustMethod","alpha"];
   const conoverAllPairsQuestions = ["conover-all-pairs-target","conover-all-pairs-family","conover-all-pairs-omnibus-gate","conover-all-pairs-adjustment","conover-all-pairs-alpha"];
+  const dscfAllPairsFields = ["targetConfirmation","allPairsFamilyPrespecified","procedurePrespecified","missingHandling"];
+  const dscfAllPairsQuestions = ["dscf-all-pairs-target","dscf-all-pairs-family","dscf-all-pairs-prespecified"];
   const resetDunnAllPairsFields = fields => fields.forEach(field => delete context.dunnAllPairs?.[field]);
   if (["analysis-purpose","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure",
       "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation","multi-group-comparison-scope","rank-all-pairs-procedure"].includes(question.id)) {
@@ -2014,6 +2082,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const resetNemenyiFields = fields => fields.forEach(field => delete context.nemenyiAllPairs?.[field]);
   const nemenyiResetIds = [];
   const conoverResetIds = [];
+  const dscfResetIds = [];
   if (["analysis-purpose","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure",
       "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation","multi-group-comparison-scope","rank-all-pairs-procedure"].includes(question.id)) {
     delete context.nemenyiAllPairs;
@@ -2047,6 +2116,17 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   } else if(question.id==="conover-all-pairs-adjustment"){
     resetConoverFields(["alpha"]);
     conoverResetIds.push("conover-all-pairs-alpha");
+  }
+  const resetDscfFields = fields => fields.forEach(field => delete context.dscfAllPairs?.[field]);
+  if (["analysis-purpose","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation","multi-group-comparison-scope","rank-all-pairs-procedure"].includes(question.id)) {
+    delete context.dscfAllPairs;
+    dscfResetIds.push(...dscfAllPairsQuestions);
+  } else if(question.id==="dscf-all-pairs-target"){
+    resetDscfFields(dscfAllPairsFields.slice(1));
+    dscfResetIds.push(...dscfAllPairsQuestions.slice(1));
+  } else if(question.id==="dscf-all-pairs-family"){
+    resetDscfFields(dscfAllPairsFields.slice(2));
+    dscfResetIds.push(...dscfAllPairsQuestions.slice(2));
   }
 
   const pairedMeanResetIds = [];
@@ -2305,6 +2385,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of dunnAllPairsResetIds) answered.delete(id);
   for (const id of nemenyiResetIds) answered.delete(id);
   for (const id of conoverResetIds) answered.delete(id);
+  for (const id of dscfResetIds) answered.delete(id);
   for (const id of oneSampleMeanResetIds) answered.delete(id);
   for (const id of oneSampleProportionResetIds) answered.delete(id);
   for (const id of oneSampleRankResetIds) answered.delete(id);

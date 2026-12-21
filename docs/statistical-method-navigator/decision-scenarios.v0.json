@@ -20020,6 +20020,390 @@
         "dunn-all-pairs-after-kruskal"
       ],
       "rationale": "Dunn requires independent observational units."
+    },
+    {
+      "id": "dscf-all-pairs-prespecified-family",
+      "purpose": "dunn-all-pairs",
+      "description": "Three independent groups, rank-based pooled mean-rank target, prespecified all-pairs family, Kruskal gate, Holm adjustment.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "dscf"
+        },
+        "dscfAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "pairwise-mann-whitney-distribution",
+          "allPairsFamilyPrespecified": true,
+          "pAdjustMethod": "holm",
+          "procedurePrespecified": true
+        }
+      },
+      "expectedIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "forbidden": [],
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+    },
+    {
+      "id": "dscf-all-pairs-other-estimand",
+      "purpose": "dunn-all-pairs",
+      "description": "Three independent groups, rank-based pooled mean-rank target, prespecified all-pairs family, Kruskal gate, Holm adjustment.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "dscf"
+        },
+        "dscfAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "other-estimand",
+          "allPairsFamilyPrespecified": true,
+          "pAdjustMethod": "holm",
+          "procedurePrespecified": true
+        }
+      },
+      "expectedIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "forbidden": [],
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+    },
+    {
+      "id": "dscf-all-pairs-family-not-prespecified",
+      "purpose": "dunn-all-pairs",
+      "description": "Three independent groups, rank-based pooled mean-rank target, prespecified all-pairs family, Kruskal gate, Holm adjustment.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "dscf"
+        },
+        "dscfAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "pairwise-mann-whitney-distribution",
+          "allPairsFamilyPrespecified": false,
+          "pAdjustMethod": "holm",
+          "procedurePrespecified": true
+        }
+      },
+      "expectedIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "forbidden": [],
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+    },
+    {
+      "id": "dscf-all-pairs-method-not-prespecified",
+      "purpose": "dunn-all-pairs",
+      "description": "Three independent groups, rank-based pooled mean-rank target, prespecified all-pairs family, Kruskal gate, Holm adjustment.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "dscf"
+        },
+        "dscfAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "pairwise-mann-whitney-distribution",
+          "allPairsFamilyPrespecified": true,
+          "pAdjustMethod": "holm",
+          "procedurePrespecified": false
+        }
+      },
+      "expectedIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "forbidden": [],
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+    },
+    {
+      "id": "dscf-all-pairs-missing-policy-unsure",
+      "purpose": "dunn-all-pairs",
+      "description": "Three independent groups, rank-based pooled mean-rank target, prespecified all-pairs family, Kruskal gate, Holm adjustment.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "dscf"
+        },
+        "dscfAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "unsure",
+          "targetConfirmation": "pairwise-mann-whitney-distribution",
+          "allPairsFamilyPrespecified": true,
+          "pAdjustMethod": "holm",
+          "procedurePrespecified": true
+        }
+      },
+      "expectedIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "forbidden": [],
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+    },
+    {
+      "id": "dscf-all-pairs-dependent-groups-excluded",
+      "purpose": "dunn-all-pairs",
+      "description": "Three independent groups, rank-based pooled mean-rank target, prespecified all-pairs family, Kruskal gate, Holm adjustment.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "comparisonStructure": "multiple-independent-groups",
+        "groupCount": 3
+      },
+      "estimand": {
+        "kind": "rank-based-comparison"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "dependence": "repeated-within-unit",
+          "dependenceConfirmed": true
+        },
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "dscf"
+        },
+        "dscfAllPairs": {
+          "autoContextFor": "dunn-all-pairs",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "groupLevels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "categoryOrderConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "targetConfirmation": "pairwise-mann-whitney-distribution",
+          "allPairsFamilyPrespecified": true,
+          "pAdjustMethod": "holm",
+          "procedurePrespecified": true
+        }
+      },
+      "expectedIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "forbidden": [],
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
     }
   ]
 }

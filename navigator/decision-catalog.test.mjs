@@ -1592,3 +1592,45 @@ test("Conover adaptive intake asks for the procedure, rank-residual target, and 
  assert.ok(method);
  assert.equal(method.runnable,true);
 });
+
+test("DSCF all-pairs is recommended only for a prespecified pairwise Mann-Whitney family",()=>{
+ const valid=recommend("dscf-all-pairs-prespecified-family");
+ const method=valid.recommendations.find(item=>item.methodId==="dscf-all-pairs");
+ assert.ok(method);
+ assert.equal(method.runnable,false);
+ for(const id of ["dscf-all-pairs-other-estimand","dscf-all-pairs-family-not-prespecified",
+  "dscf-all-pairs-method-not-prespecified","dscf-all-pairs-missing-policy-unsure","dscf-all-pairs-dependent-groups-excluded"]){
+  assert.equal(recommend(id).recommendations.some(item=>item.methodId==="dscf-all-pairs"),false,id);
+ }
+});
+
+test("DSCF adaptive intake does not invent a Kruskal-Wallis gate or alpha requirement",()=>{
+ const profile=welchOneWayProfile();let context={},answered=[];
+ const step=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id,"Expected "+id+" but got "+question?.id+"; context="+JSON.stringify(context)+"; answered="+JSON.stringify(answered));
+  const result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ };
+ step("analysis-purpose","test-hypothesis");
+ step("research-question","Compare every pair of independent groups using a prespecified DSCF Mann-Whitney family.");
+ step("primary-outcome-column","column:outcome");
+ step("outcome-measurement-type-confirmation",{measurementType:"continuous",measurementTypeConfirmed:true});
+ step("comparison-structure","multiple-independent-groups");
+ step("grouping-variable","column:group");
+ step("estimand-kind","rank-based-comparison");
+ step("study-design-dependence",{dependence:"independent-units",dependenceConfirmed:true});
+ step("multi-group-comparison-scope","all-pairs");
+ step("rank-all-pairs-procedure","dscf");
+ step("dscf-all-pairs-target","pairwise-mann-whitney-distribution");
+ step("dscf-all-pairs-family",true);
+ step("dscf-all-pairs-prespecified",true);
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ assert.equal(context.rankAllPairs.procedure,"dscf");
+ assert.equal(context.dscfAllPairs.procedurePrespecified,true);
+ assert.equal(Object.hasOwn(context.dscfAllPairs,"kruskalGatePrespecified"),false);
+ assert.equal(Object.hasOwn(context.dscfAllPairs,"alpha"),false);
+ const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="dscf-all-pairs");
+ assert.ok(method);
+ assert.equal(method.runnable,false);
+});

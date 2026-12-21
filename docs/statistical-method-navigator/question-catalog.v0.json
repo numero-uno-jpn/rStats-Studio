@@ -13042,8 +13042,8 @@
         "ja": "解析計画で事前に指定した順位ベースの全ペア比較法はどれですか？"
       },
       "help": {
-        "en": "Dunn and Nemenyi use different reference approximations. Select only the procedure specified before examining the outcomes; do not choose by comparing observed p-values.",
-        "ja": "Dunn法とNemenyi法では参照分布の近似が異なります。観測結果を見る前に指定した方法だけを選び、得られたp値を比較して選択してはいけません。"
+        "en": "Dunn, Nemenyi, Conover, and DSCF use distinct rank statistics and reference distributions. Select only the procedure specified before examining outcomes; do not choose by comparing observed p-values.",
+        "ja": "Dunn、Nemenyi、Conover、DSCFは異なる順位統計量と参照分布を使います。結果を見る前に指定した方法だけを選び、観測p値を比較して選んではいけません。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.rankAllPairs.procedure",
@@ -13074,6 +13074,13 @@
           "label": {
             "en": "Conover (mean-rank residual variance; single-step or Holm)",
             "ja": "Conover（平均順位の群内残差分散・single-stepまたはHolm）"
+          }
+        },
+        {
+          "value": "dscf",
+          "label": {
+            "en": "DSCF (pairwise Mann–Whitney; single-step studentized-range family)",
+            "ja": "DSCF（ペアごとのMann–Whitney・single-step studentized-rangeファミリー）"
           }
         }
       ],
@@ -13879,6 +13886,237 @@
             "path": "studyContext.rankAllPairs.procedure",
             "op": "eq",
             "value": "conover"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dscf-all-pairs-target",
+      "stage": "adaptive",
+      "priority": 180,
+      "prompt": {
+        "en": "Is the intended target pairwise Mann–Whitney rank-distribution comparisons?",
+        "ja": "意図する推定対象は、ペアごとのMann–Whitney順位分布比較ですか？"
+      },
+      "help": {
+        "en": "DSCF ranks each pair separately and calibrates the whole family with the studentized range. It is not a pooled mean-rank procedure or a median-difference test.",
+        "ja": "DSCFは各ペアを個別に順位付けし、ファミリー全体をstudentized rangeで較正します。プール平均順位法や中央値差の検定ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dscfAllPairs.targetConfirmation",
+      "options": [
+        {
+          "value": "pairwise-mann-whitney-distribution",
+          "label": {
+            "en": "Yes — pairwise Mann–Whitney distribution comparisons",
+            "ja": "はい — ペアごとのMann–Whitney分布比較"
+          }
+        },
+        {
+          "value": "other-estimand",
+          "label": {
+            "en": "No — another estimand",
+            "ja": "いいえ — 別の推定対象"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dscf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dscf-all-pairs-family",
+      "stage": "adaptive",
+      "priority": 179,
+      "prompt": {
+        "en": "Was the family of all pairwise group contrasts prespecified?",
+        "ja": "全群ペアの比較ファミリーは事前に規定されていますか？"
+      },
+      "help": {
+        "en": "DSCF returns simultaneous single-step p-values for the complete all-pairs family. Do not run separate unadjusted Mann–Whitney tests.",
+        "ja": "DSCFは全ペアの比較ファミリーに対するsingle-step同時p値を返します。未調整のMann–Whitney検定を個別に実行してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dscfAllPairs.allPairsFamilyPrespecified",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — all pairs prespecified",
+            "ja": "はい — 全ペアを事前指定"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dscf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dscf-all-pairs-prespecified",
+      "stage": "adaptive",
+      "priority": 178,
+      "prompt": {
+        "en": "Was DSCF specified before examining pairwise results?",
+        "ja": "ペア比較の結果を見る前にDSCF法を指定しましたか？"
+      },
+      "help": {
+        "en": "The method choice must not be made by comparing which rank procedure yields more significant pairs. DSCF has its own pairwise statistic and simultaneous calibration.",
+        "ja": "どの順位検定で有意なペアが多くなるかを比較して方法を選んではいけません。DSCFには固有のペア統計量と同時較正があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dscfAllPairs.procedurePrespecified",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — DSCF was prespecified",
+            "ja": "はい — DSCFを事前指定"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.rankAllPairs.procedure",
+            "op": "eq",
+            "value": "dscf"
           }
         ]
       }
