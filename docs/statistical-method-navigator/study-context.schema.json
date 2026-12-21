@@ -31,7 +31,8 @@
         "interpret-current-data",
         "roc-analysis",
         "roc-comparison",
-        "compare-two-independent-means"
+        "compare-two-independent-means",
+        "model-nominal-outcome"
       ]
     },
     "analysisMode": {
@@ -1538,6 +1539,79 @@
         },
         "pairedColumnIdForConfirmations": {
           "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "multinomial": {
+      "type": "object",
+      "properties": {
+        "autoContextFor": {
+          "const": "multinomial-logistic-regression"
+        },
+        "outcomeColumnId": {
+          "type": "string"
+        },
+        "predictorColumnIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "independentUnitsConfirmed": {
+          "type": "boolean"
+        },
+        "predictorMeasurementTypes": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "continuous",
+              "positive-continuous",
+              "binary",
+              "nominal",
+              "ordinal"
+            ]
+          }
+        },
+        "predictorLevelsText": {
+          "type": "string"
+        },
+        "predictorLevels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "predictorLevelsConfirmed": {
+          "type": "boolean"
+        },
+        "hasCategoricalPredictors": {
+          "type": "boolean"
+        },
+        "predictorLevelOrderError": {
+          "type": "string"
+        },
+        "referenceLevel": {
+          "type": "string"
+        },
+        "referenceLevelConfirmed": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-cases-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "hasMissingValues": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
