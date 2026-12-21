@@ -324,7 +324,7 @@ export function getIndependentProportionsOutcomeCandidates(profile, studyContext
 
 export function getIndependentProportionsEventLevelCandidates(profile, studyContext = {}) {
   const column = findColumn(profile, studyContext.independentProportions?.outcomeColumnId);
-  if ((column?.observedLevels || []).length !== 2) return [];
+  if (columnMeasurement(column) !== "binary" || (column?.observedLevels || []).length !== 2) return [];
   return column.observedLevels.map(level => ({
     value: String(level),
     label: { en: String(level), ja: String(level) }
