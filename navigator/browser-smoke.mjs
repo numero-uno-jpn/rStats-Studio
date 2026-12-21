@@ -1715,17 +1715,19 @@ async function testTTOSTMeanEquivalence(page){
   await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
   await answerQuestion(page,"What is the comparison structure in the study",item.designLabel);
   if(item.id==="independent-welch")await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
-  await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
   if(item.id==="one-sample"){
    await answerQuestion(page,"Are the observations independent experimental or sampling units, without unmodeled clustering or repeated measurements?","Yes");
+   await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
   }else if(item.id==="independent-welch"){
    await answerProfileOption(page,"Which observed group should be Group 1 in the reported mean difference (Group 1 minus Group 2)?","A");
    await answerQuestion(page,"Does each row represent one independent unit, with no pairing, repeated measurements, matching, or unmodeled clustering?","Yes");
+   await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
   }else{
    await answerProfileOption(page,"Which column contains the second measurement for the same units?","second (");
    await answerQuestion(page,"How are the two selected measurements paired?","The same unit has one pair of measurements on each row");
    await answerQuestion(page,"Are different matched pairs independent of one another?","Yes");
    await answerQuestion(page,"Do both columns measure the same construct in compatible units and on the same quantitative scale?","Yes");
+   await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
    await answerQuestion(page,"Incomplete measurement pairs are present. Was complete-pair exclusion prespecified?","Yes — complete-pair exclusion was prespecified");
   }
   await answerTTOSTReferenceAndBounds(page,item.mu,item.lower,item.upper,source);
