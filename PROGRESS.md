@@ -3499,3 +3499,8 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 設計の元: ユーザーのオリジナルの ReactiveStat の Table One (`C:\Users\numer\dev\EMUYN\ReactiveStat\scripts\TableOne\`)。Vue 2・PHP で、計算は jStat とクラウド R なので、コードではなく設計と決まりを使う。群分け、絞り込み、変数の型、p 値と SMD (3 群以上は全ペアの平均、tableone と同じ)、2×2 の検定 (Fisher・mid-p)、傾向の検定
 - wizard は Studio に作る。変数ごとに rStats.js で n・歪度・超過尖度 (群ごとも) と分布を見せ、平均 (SD) か中央値 [IQR] か、3 水準以上の順序と傾向の検定を、理由つきで提案し、利用者が変えられる。ReactiveStat はこれをサーバーの AI に送っている (`TableOneAI_suggest.php`) が、Studio はデータをブラウザ内に留めるので、その基準 (|歪度| > 1、n < 30、超過尖度が大きい、群ごとの値で判断) をブラウザ内の決まりにする。正規性で検定を切り替えることへの批判があるので、自動で決めず提案にとどめる
 - ライセンス: ReactiveStat はユーザーのもの。gtsummary は MIT (DESCRIPTION で要確認) で、表示を残せば移植できるが、計算は cards・cardx にある (ライセンス要確認)。tableone は GPL-2 なので MIT の rStats.js に写さない (文書と出力から書き起こす)
+
+## 2026-12-22 — rStats.js からの補足: netleague の exponentiate (1.48.0)
+
+- 1.48.0 では netleague 自身が選択肢 `exponentiate` を受ける (結果が文字の表なので `format(netleague(fit), { exponentiate })` はエラー)。netmeta と netsplit は `format(fit, { exponentiate })` のまま。1.48.0 の netmeta は `sm` も受ける (比の指標なら既定の "auto" でも比の尺度)
+- Studio: リーグ表は netleague の文字の表を画面に並べており format() に渡していないので、エラーにはならない。ただ今は、指数変換のチェックを入れてもリーグ表だけ対数の尺度のまま (netsplit の表は Studio が指数変換している)。1.48.0 に上げるときに `network-meta/run.js` の netleague の呼び出しに渡す (HANDOFF の 1.48.0 の節)。`sm` は渡していないので変わらない
