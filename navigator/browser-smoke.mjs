@@ -2488,7 +2488,7 @@ async function testCoxphPHDiagnosticsOracle(page){
  const reference=fixture.cases.find(item=>item.id==="veteran-proportional-hazards-diagnostic");
  const actual=await page.evaluate(async data=>{
   const [execution,tests]=await Promise.all([
-   import("/navigator/method-execution.js"),
+   import("./navigator/method-execution.js"),
    import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js")
   ]);
   const context={
