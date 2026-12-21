@@ -783,7 +783,6 @@
             "path": "studyContext.estimand.kind",
             "op": "in",
             "value": [
-              "equivalence-of-ratio",
               "equivalence-location-shift"
             ]
           },
@@ -14568,6 +14567,131 @@
             "not": {
               "path": "studyContext.logTostRatio.alpha",
               "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ratio-equivalence-bounds",
+      "stage": "adaptive",
+      "priority": 152,
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "prompt": {
+        "en": "What positive lower and upper ratio-equivalence bounds were justified and prespecified?",
+        "ja": "根拠を確認し事前指定した、正の比率同等性下限・上限はいくつですか？"
+      },
+      "help": {
+        "en": "The bounds must be on the geometric-mean ratio scale, strictly positive, and straddle 1. Do not use the API default (0.8–1.25) unless it is independently justified and prespecified. Record the protocol or scientific source.",
+        "ja": "限界は幾何平均比尺度で正の値とし、1をまたぐ必要があります。API既定値（0.8–1.25）は独立した根拠に基づき事前指定されている場合を除き使用しないでください。計画書または科学的根拠を記録してください。"
+      },
+      "fields": [
+        {
+          "id": "lowerBound",
+          "label": {
+            "en": "Lower ratio bound (0 < lower < 1)",
+            "ja": "比率下限（0 < 下限 < 1）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.estimand.equivalenceLowerBound",
+          "required": true,
+          "min": 1e-15
+        },
+        {
+          "id": "upperBound",
+          "label": {
+            "en": "Upper ratio bound (upper > 1)",
+            "ja": "比率上限（上限 > 1）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.estimand.equivalenceUpperBound",
+          "required": true,
+          "min": 1.000000000001
+        },
+        {
+          "id": "confirmed",
+          "label": {
+            "en": "Are these bounds justified and prespecified?",
+            "ja": "これらの限界は根拠があり、事前に定められていますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.estimand.equivalenceMarginConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No",
+                "ja": "いいえ"
+              }
+            }
+          ]
+        },
+        {
+          "id": "scale",
+          "label": {
+            "en": "Effect scale",
+            "ja": "効果量の尺度"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.estimand.equivalenceScale",
+          "required": true,
+          "options": [
+            {
+              "value": "ratio",
+              "label": {
+                "en": "Geometric-mean ratio",
+                "ja": "幾何平均比"
+              }
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "label": {
+            "en": "Protocol/scientific rationale or source",
+            "ja": "計画書・科学的根拠または出典"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.estimand.equivalenceMarginSource",
+          "required": true
+        }
+      ],
+      "validationNote": {
+        "en": "The lower bound must be strictly between 0 and 1; the upper bound must exceed 1. Both bounds and their rationale must be fixed before outcome review.",
+        "ja": "下限は0より大きく1未満、上限は1より大きくしてください。両方の限界と根拠はアウトカム確認前に定めてください。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "positive-continuous"
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.equivalenceMarginConfirmed",
+              "op": "eq",
               "value": true
             }
           }
