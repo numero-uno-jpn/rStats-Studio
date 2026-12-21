@@ -2318,6 +2318,8 @@ async function testOrdinalClmNavigatorFlow(page){
  await page.locator("#navigatorFlow h3").filter({hasText:"Which predictors and model assumptions were prespecified for this ordinal outcome"}).waitFor();
  const setup=page.locator("#navQuestionForm");
  await setup.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:"dose ("}).locator("input").check();
+ const predictorLabels=await setup.locator('[data-answer-field="predictorColumnIds"] label').allTextContents();
+ if(!predictorLabels.some(label=>label.includes("group")))throw new Error("Ordinal predictor candidate profile omitted group: "+JSON.stringify(predictorLabels));
  await setup.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:"group ("}).locator("input").check();
  await setup.locator('[data-answer-field="independentUnitsConfirmed"]').selectOption({label:"Yes — independent units"});
  await setup.locator('[data-answer-field="proportionalOddsConfirmed"]').selectOption({label:"Yes — proportional odds is plausible"});
