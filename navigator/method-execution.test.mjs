@@ -2733,8 +2733,8 @@ test("executes a confirmed Poisson rate model and delegates fit, summary, and re
   target:"event-rate",outcomeColumn:"events",predictorColumns:["arm"],exposureColumn:"personTime",missingHandling:"no-missing-values"};
  let call;
  const fit={family:"poisson",link:"log",converged:true,deviance:4,nullDeviance:6,dfResidual:4,aic:20,
-  coefficients:[0.1,0.2],coefNames:["(Intercept)","armB"],warnings:[]};
- const summary={estimate:[0.1,0.2],stdError:[0.3,0.4],statistic:[0.33,0.5],pValue:[0.74,0.62],warnings:[]};
+  coefficients:[0.1,0.2],coefNames:["(Intercept)","armB"],warnings:[],model:{hasOffset:true,offset:data.personTime.map(Math.log)}};
+ const summary={estimate:[0.1,0.2],stdError:[0.3,0.4],statistic:[0.33,0.5],pValue:[0.74,0.62],dispersion:1,statisticName:"z value",warnings:[]};
  const result=executePoissonCountRegression(data,context,(formula,used,options)=>{call={formula,used,options};return fit;},
   value=>{assert.equal(value,fit);return summary;},(value,options)=>{assert.equal(value,fit);assert.deepEqual(options,{type:"pearson"});return [1,-1,0.5,-0.5,0.25,-0.25];});
  assert.equal(call.formula,"`events` ~ `arm` + offset(log(`personTime`))");
