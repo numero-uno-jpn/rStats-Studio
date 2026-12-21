@@ -2130,3 +2130,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Audited the pinned rStats.js v1.43.0 `glm` formula API, Poisson family/link contract, formula and column/vector offset handling, result/summary fields, residual diagnostics, NA-action behavior, and convergence warnings against source and Analysis guide 13.
 - Added `poisson-count-regression-api-audit.md` with count-vs-score and count-vs-rate boundaries, offset interpretation, dependence/missingness gates, overdispersion caveats, and exact validation requirements. Explicitly prohibited automatic Poisson/quasi-Poisson/negative-binomial switching based on a single pretest.
 - Method remains non-runnable. Next: source-derived Poisson and unequal-exposure reference fixtures, then guarded adapter and production intake.
+
+
+### Step 237 — Add Poisson count/rate regression reference fixtures (2026-12-21)
+
+- Added `fixtures/poisson-glm-rstats-1.43.0.json` with three source-derived R 4.6.2 cases: the 146-observation Quine count model without an offset, a 60-observation Poisson regression with a log-exposure offset and predictors, and the corresponding intercept-only offset model.
+- Preserved exact source formula, family/offset settings, data columns, coefficients, fitted means, deviance/null deviance, residual df, AIC, and available dispersion/convergence references. This explicitly covers count and rate estimands without manufacturing a new oracle.
+- Method remains non-runnable. Next: add count-profile-aware input preparation and a guarded Poisson GLM adapter, with the API owning all model fitting and inference.
