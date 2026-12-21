@@ -653,7 +653,9 @@ export function getAnalysisPurposeCandidates(profile) {
   }
   const coxTimeCandidates=getCoxTimeCandidates(profile);
   const coxEventCandidates=getCoxEventCandidates(profile);
-  if(coxTimeCandidates.length>0&&coxEventCandidates.length>0&&getCoxPredictorCandidates(profile).length>0){
+  const excludedCoxOutcomes=new Set([...coxTimeCandidates,...coxEventCandidates].map(option=>option.value));
+  const coxPredictorCandidates=getCoxPredictorCandidates(profile).filter(option=>!excludedCoxOutcomes.has(option.value));
+  if(coxTimeCandidates.length>0&&coxEventCandidates.length>0&&coxPredictorCandidates.length>0){
     purposes.push(purposeOption("model-survival-outcome","Model a time-to-event outcome with Cox regression",
       "Cox回帰で生存時間アウトカムをモデル化する",
       "Use for right-censored, single-event follow-up with an explicit event/censor code, a defined time origin, independent subjects, baseline covariates, and a defensible conditional independent-censoring assumption. Competing risks and time-varying covariates require separate methods.",
