@@ -1939,7 +1939,7 @@ export function executeBootTTOSTMeanEquivalence(data,context,bootTTOST,rng){
   throw new RangeError("Bootstrap TOST supports one-sample, two-independent-group, or same-unit paired designs only.");
  }
  const alpha=0.05,eqb=[lowerBound,upperBound],options={mu:context.mu,eqb,alpha,hypothesis:"EQU",eqboundType:"raw",paired,varEqual:false,biasCorrection:true,rmCorrection:false,R,bootCi};
- const previousSeed=Array.from(rng.getRandomSeed());
+ const previousSeed=rng.getRandomSeed();
  let result;
  try{
   rng.setSeed(seed);
