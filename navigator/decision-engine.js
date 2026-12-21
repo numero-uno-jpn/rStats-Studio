@@ -1117,6 +1117,42 @@ export function synchronizeContext(studyContext, profile) {
     delete context.tostMean;
   }
 
+  const logTostDesign = context.design?.comparisonStructure;
+  if (outcome && context.analysisPurpose === "test-hypothesis" && context.estimand?.kind === "equivalence-of-ratio" &&
+      context.primaryOutcome?.measurementType === "positive-continuous" &&
+      ["two-independent-groups","paired-two-conditions"].includes(logTostDesign)) {
+    const previous = context.logTostRatio || {};
+    const selectedGroup = logTostDesign === "two-independent-groups" ? findColumn(profile, context.design?.groupColumnId) : null;
+    const selectedSecond = logTostDesign === "paired-two-conditions" ? findColumn(profile, previous.secondColumnId) : null;
+    const sameDesign = previous.autoContextFor === "ratio-equivalence" && previous.design === logTostDesign &&
+      previous.outcomeColumnId === outcome.id && previous.groupColumnId === (selectedGroup?.id ?? null);
+    const retained = sameDesign ? previous : {};
+    const missingCount = column => {
+      if (!column) return 0;
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0,reported);
+      const valid = Number(column.nValid), rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0,rows-valid) : 0;
+    };
+    const outcomeMissingCount = missingCount(outcome), groupMissingCount = missingCount(selectedGroup), secondMissingCount = missingCount(selectedSecond);
+    const hasMissingValues = outcomeMissingCount>0 || groupMissingCount>0 || secondMissingCount>0;
+    context.logTostRatio = {
+      ...retained,autoContextFor:"ratio-equivalence",design:logTostDesign,
+      outcomeColumnId:outcome.id,groupColumnId:selectedGroup?.id??null,
+      ...(selectedSecond?.id?{secondColumnId:selectedSecond.id}:{}),
+      groupLevels:(selectedGroup?.observedLevels||[]).map(String),
+      outcomeMissingCount,groupMissingCount,secondMissingCount,hasMissingValues,
+      validatedSecondColumnId:selectedSecond?.id??null
+    };
+    if (!hasMissingValues) context.logTostRatio.missingHandling="no-missing-values";
+    else {
+      const allowed=logTostDesign==="paired-two-conditions"?"exclude-complete-pairs-prespecified":"exclude-complete-cases-prespecified";
+      if (retained.missingHandling!==allowed) delete context.logTostRatio.missingHandling;
+    }
+  } else if (context.logTostRatio?.autoContextFor === "ratio-equivalence") {
+    delete context.logTostRatio;
+  }
+
   const diagnosticIndexTest = findColumn(profile, context.roleBindings?.indexTestColumnId);
   const diagnosticReference = findColumn(profile, context.roleBindings?.referenceStandardColumnId);
   if (diagnosticIndexTest || diagnosticReference || context.diagnosticAccuracy) {
