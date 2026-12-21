@@ -48,23 +48,21 @@ The existing method-knowledge entry is source-checked and defines the intended r
 - Do not choose this method solely because a normality test is significant, and do not choose between Welch and WMW by comparing observed p-values.
 - Brunner–Munzel is a distinct alternative when the target is the relative effect `P(X < Y) + 0.5 P(X = Y)` and unequal distribution shapes are allowed.
 
-## Integration decisions still required
+## Integration decisions resolved in the production route
 
-This audit does not implement a Navigator route. Before enabling it, the Studio must explicitly define:
-
-1. How the user confirms the rank/distributional versus common-shape location-shift target.
-2. How group order is selected for one-sided alternatives and the sign of the optional estimate.
-3. Whether exact mode is selectable or whether the app uses the API default; long exact conditional calculations must surface the API's `RangeError` without silently switching methods.
-4. How complete-case exclusions, per-group valid counts, ties, and infinities are displayed.
-5. How the route abstains for paired, repeated, clustered, or unclear sampling structures.
+1. The adaptive target question separates a rank/distributional comparison from a common-shape location-shift interpretation. The location-shift option is offered only for quantitative outcomes; ordinal outcomes are restricted to distributional inference.
+2. The first group is explicitly selected before the alternative. One-sided alternatives and the optional estimate are oriented as first group minus second group.
+3. The route forwards `exact: null`, preserving the pinned API's default exact/normal decision. API `RangeError` is surfaced through the execution error UI; the app does not silently switch inference modes.
+4. The result panel reports complete observations, excluded rows split by missing group/outcome, per-group valid counts, tied-value groups, and infinite-value counts. Distributional inference preserves the API's documented treatment of infinities; a Hodges–Lehmann interval is withheld when quantitative outcomes contain infinities.
+5. The existing shared study-dependence intake is reused. Paired, repeated, matched, clustered, and unclear structures do not satisfy the method rule; the route abstains unless independent units are explicitly confirmed.
 
 No local inferential statistic is authorized; the test, p-value, estimate, and interval must come from the pinned rStats.js export.
 
-## Adapter checkpoint (2026-12-21)
+## Production implementation and verification (2026-12-21)
 
-- Added `prepareWilcoxonRankSumInputs` and `executeWilcoxonRankSum` in `navigator/method-execution.js`.
-- The adapter requires exactly two explicit groups, explicit first-group orientation, confirmed independent units, a confirmed continuous or ordinal outcome, and a selected distributional or common-shape location-shift perspective.
+- Added `prepareWilcoxonRankSumInputs` and `executeWilcoxonRankSum` in `navigator/method-execution.js`, connected the adaptive question/rule path, and added the bilingual production result panel in `index.html`.
+- The adapter requires exactly two explicit groups, explicit first-group orientation, confirmed independent units, a confirmed continuous or ordinal outcome, a selected target perspective, and a prespecified alternative. Complete-case exclusion requires an explicit prespecified policy. Ambiguous mixed-type labels are rejected.
 - Ordinal outcomes are encoded only from a user-confirmed order and are restricted to distributional inference; no interval-scale Hodges–Lehmann shift is reported from arbitrary ordinal codes.
-- Complete-case exclusion requires an explicit prespecified policy. Ambiguous mixed-type labels are rejected. All inferential results are delegated to the injected pinned `wilcoxTest` export, and its method/statistic/p-value/optional interval contract is checked.
-- Unit tests cover sample orientation, ordinal coding, missingness, ties, unsupported assumptions, ambiguous labels, and malformed API results.
-- The adapter is **not yet connected to Navigator questions/rules or the production run UI**. Do not mark the method runnable until those steps and an actual browser execution against the pinned package fixture pass.
+- All inferential results are delegated to the injected pinned `wilcoxTest` export. The adapter validates the returned method, W statistic bounds, p-value, and optional interval contract.
+- Unit tests cover sample orientation, ordinal coding, missingness, ties, infinite values, unsupported assumptions, ambiguous labels, and malformed API results.
+- GitHub Actions run [50709485083](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50709485083) passed 317/317 Node.js tests and the full Chromium smoke suite, including the R 4.6.2 fixture case 1350 with exact W, p-value, Hodges–Lehmann estimate, and interval.
