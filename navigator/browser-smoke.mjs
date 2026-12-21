@@ -2312,7 +2312,7 @@ async function testOrdinalClmNavigatorFlow(page){
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Ordered categories / ordinal score","Yes"]);
  await page.locator("#navigatorFlow h3").filter({hasText:"What is the scientifically justified order of the observed outcome categories"}).waitFor();
  const order=page.locator("#navQuestionForm");
- await order.locator('[data-answer-field="orderedLevelsText"] input, [data-answer-field="orderedLevelsText"] textarea').fill("low > middle > high");
+ await order.locator('[data-answer-field="orderedLevelsText"]').fill("low > middle > high");
  await order.locator('[data-answer-field="categoryOrderConfirmed"]').selectOption({label:"Yes, this order is justified"});
  await order.locator('button[type="submit"]').click();
  await page.locator("#navigatorFlow h3").filter({hasText:"Which predictors and model assumptions were prespecified for this ordinal outcome"}).waitFor();
