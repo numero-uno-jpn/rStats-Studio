@@ -926,7 +926,7 @@ async function runPairedWilcoxonFixture(page,sourceCase,fileName,expectedValues)
  const altLabel=alt==="less"?"Less: first minus second is below μ₀":alt==="greater"?"Greater: first minus second is above μ₀":"Two-sided: differs from μ₀";
  await answerQuestion(page,"Which alternative hypothesis was prespecified for the first-minus-second pseudomedian?",altLabel);
  await answerQuestion(page,"Which confidence level was prespecified for the pseudomedian interval?","95%");
- const method=page.locator(".navigator-method").filter({hasText:"Paired Wilcoxon signed-rank test"});
+ const method=page.locator(".navigator-method").filter({hasText:"Wilcoxon signed-rank test for paired data"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="paired-wilcoxon-signed-rank"]');
  await runButton.waitFor();
