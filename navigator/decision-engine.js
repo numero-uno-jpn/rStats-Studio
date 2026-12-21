@@ -1126,7 +1126,10 @@ export function synchronizeContext(studyContext, profile) {
     const selectedSecond = logTostDesign === "paired-two-conditions" ? findColumn(profile, previous.secondColumnId) : null;
     const sameDesign = previous.autoContextFor === "ratio-equivalence" && previous.design === logTostDesign &&
       previous.outcomeColumnId === outcome.id && previous.groupColumnId === (selectedGroup?.id ?? null);
-    const retained = sameDesign ? previous : {};
+    const retained = sameDesign ? {...previous} : {};
+    if (logTostDesign === "two-independent-groups" &&
+        !(selectedGroup?.observedLevels || []).map(String).includes(String(retained.group1Level))) delete retained.group1Level;
+    if (logTostDesign === "paired-two-conditions" && !selectedSecond) delete retained.secondColumnId;
     const missingCount = column => {
       if (!column) return 0;
       const reported = Number(column.nMissing);
@@ -1147,7 +1150,7 @@ export function synchronizeContext(studyContext, profile) {
     if (!hasMissingValues) context.logTostRatio.missingHandling="no-missing-values";
     else {
       const allowed=logTostDesign==="paired-two-conditions"?"exclude-complete-pairs-prespecified":"exclude-complete-cases-prespecified";
-      if (retained.missingHandling!==allowed) delete context.logTostRatio.missingHandling;
+      if (retained.missingHandling!==allowed && !["not-prespecified","unsure"].includes(retained.missingHandling)) delete context.logTostRatio.missingHandling;
     }
   } else if (context.logTostRatio?.autoContextFor === "ratio-equivalence") {
     delete context.logTostRatio;
