@@ -1758,7 +1758,7 @@ function runNavigatorMethod(methodId){
     outcomeColumn:columnName(outcome.columnId),
     predictorColumns:(multi.predictorColumnIds||[]).map(columnName),
     predictorMeasurementTypes:multi.predictorMeasurementTypes||{},
-    predictorLevels:multi.predictorLevels||{},
+    predictorLevels:multi.predictorLevels||{},target:multi.target,
     measurementType:outcome.measurementType,
     measurementTypeConfirmed:outcome.measurementTypeConfirmed===true,
     categoryOrderConfirmed:navContext.measurementContext?.categoryOrderConfirmed,
