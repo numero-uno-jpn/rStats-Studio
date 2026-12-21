@@ -2097,7 +2097,8 @@
           "categoryCount": 3
         },
         "measurementContext": {
-          "categoryOrderConfirmed": false
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": false
         },
         "design": {
           "dependence": "independent-units",
