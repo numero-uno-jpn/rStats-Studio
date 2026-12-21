@@ -2492,7 +2492,7 @@ async function testCoxphClusteredSubjectsBlocked(page){
   "10,0,51,clinic_D","11,1,64,clinic_D","12,0,57,clinic_D"
  ];
  await page.goto(baseUrl);
- await page.locator("#csv").setInputFiles({name:"cox-clustered-sites.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+ await page.locator("#csv").setInputFiles({name:"cox-clustered-sites.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("cox-clustered-sites.csv"));
  await page.locator('[data-sheet="navigator"]').click();
  await page.locator("#navQuestionForm").waitFor();
