@@ -830,10 +830,10 @@ async function runBrunnerMunzelFixture(page,sourceCase,fileName,expectedValues,d
  await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
  await page.locator("#navQuestionForm textarea").fill("Estimate the relative effect between two independent groups and test the prespecified null that theta equals one half.");
  await page.locator("#navQuestionForm button[type=submit]").click();
- await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome");
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
  await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
- await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group");
  await answerQuestion(page,"What quantity matters scientifically","Relative effect / probabilistic superiority");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerQuestion(page,"Which group is X in the relative effect","A");
