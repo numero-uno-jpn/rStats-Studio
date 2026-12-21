@@ -2753,7 +2753,7 @@ test("executes a confirmed Poisson rate model and delegates fit, summary, and re
  const summary={estimate:[0.1,0.2],stdError:[0.3,0.4],statistic:[0.33,0.5],pValue:[0.74,0.62],dispersion:1,statisticName:"z value",warnings:[]};
  const result=executePoissonCountRegression(data,context,(formula,used,options)=>{call={formula,used,options};return fit;},
   value=>{assert.equal(value,fit);return summary;},(value,options)=>{assert.equal(value,fit);assert.deepEqual(options,{type:"pearson"});return [1,-1,0.5,-0.5,0.25,-0.25];});
- assert.equal(call.formula,"`events` ~ `arm` + offset(log(`personTime`))");
+ assert.equal(call.formula,"events ~ arm + offset(log(personTime))");
  assert.deepEqual(call.options,{family:"poisson",link:"log",naAction:"fail"});
  assert.equal(result.methodId,"poisson-count-regression");assert.equal(result.coefficients[1].ratio,Math.exp(0.2));
  assert.equal(result.pearsonChiSquare,2.625);assert.equal(result.dispersion,2.625/4);
