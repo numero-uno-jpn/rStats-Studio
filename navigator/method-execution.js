@@ -1699,6 +1699,77 @@ export function executeWelchOneWay(data,outcomeColumn,groupColumn,groupLevels,mi
  return {methodId:"welch-one-way-means",...prepared,result};
 }
 
+/** Prepare a confirmed independent-group mean all-pairs input for Tukey or Games–Howell. */
+function prepareMeanAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified,expectedCommonVariance,methodLabel,apiPrefix){
+ if(measurementType!=="continuous"||measurementTypeConfirmed!==true)throw new RangeError(methodLabel+" requires an explicitly confirmed continuous outcome.");
+ if(commonVarianceAssumed!==expectedCommonVariance)throw new RangeError(methodLabel+" requires the matching confirmed common-variance decision.");
+ if(comparisonScope!=="all-pairs"||familySpecified!=="yes")throw new RangeError(methodLabel+" requires a prespecified all-pairs family.");
+ if(!Array.isArray(groupLevels)||groupLevels.length<3)throw new RangeError(methodLabel+" requires at least three independent groups.");
+ const prepared=prepareIndependentGroupSamples(data,outcomeColumn,groupColumn,groupLevels,missingHandling,methodLabel,3,2,
+  raw=>typeof raw==="number"?raw:NaN);
+ const apiGroupOrder=prepared.groupLevels.map((_,index)=>apiPrefix+"_GROUP_"+String(index+1).padStart(4,"0"));
+ const apiToUserLevel=Object.fromEntries(apiGroupOrder.map((label,index)=>[label,prepared.groupLevels[index]]));
+ const x=[],g=[];
+ prepared.groups.forEach((values,index)=>values.forEach(value=>{x.push(value);g.push(apiGroupOrder[index]);}));
+ return {...prepared,x,g,apiGroupOrder,apiToUserLevel,commonVarianceAssumed,comparisonScope,familySpecified,
+  numberOfContrasts:prepared.numberOfGroups*(prepared.numberOfGroups-1)/2};
+}
+
+/** Prepare Tukey HSD/Tukey–Kramer inputs for a prespecified common-variance all-pairs family. */
+export function prepareTukeyInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified){
+ return prepareMeanAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,
+  commonVarianceAssumed,comparisonScope,familySpecified,true,"Tukey HSD","TUKEY");
+}
+
+/** Prepare Games–Howell inputs for a prespecified unequal-variance all-pairs family. */
+export function prepareGamesHowellInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified){
+ return prepareMeanAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,
+  commonVarianceAssumed,comparisonScope,familySpecified,false,"Games–Howell","GAMES_HOWELL");
+}
+
+function executeMeanAllPairs(prepared,apiFunction,methodId,expectedMethod,expectedAdjustment){
+ const apiResult=apiFunction(prepared.x,prepared.g);
+ const k=prepared.numberOfGroups;
+ const matrixValid=(matrix,isPValue)=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every((row,rowIndex)=>
+  Array.isArray(row)&&row.length===k-1&&row.every((value,columnIndex)=>{
+   if(columnIndex>rowIndex)return Number.isNaN(value);
+   return Number.isFinite(value)&&(isPValue?value>=0&&value<=1:true);
+  }));
+ if(!apiResult||apiResult.method!==expectedMethod||apiResult.pAdjustMethod!==expectedAdjustment||
+  !matrixValid(apiResult.statistic,false)||!matrixValid(apiResult.pValue,true)||
+  !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+  !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==k-1||
+  apiResult.rowNames.some((label,index)=>label!==prepared.apiGroupOrder[index+1])||
+  apiResult.colNames.some((label,index)=>label!==prepared.apiGroupOrder[index])||
+  !Array.isArray(apiResult.warnings)||apiResult.warnings.some(value=>typeof value!=="string")){
+  throw new TypeError("The pinned rStats.js all-pairs mean procedure returned an invalid result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),
+  colNames:apiResult.colNames.map(label=>prepared.apiToUserLevel[label])};
+ const comparisons=[];
+ for(let rowIndex=0;rowIndex<k-1;rowIndex++)for(let columnIndex=0;columnIndex<=rowIndex;columnIndex++){
+  comparisons.push({group1:result.colNames[columnIndex],group2:result.rowNames[rowIndex],
+   statistic:result.statistic[rowIndex][columnIndex],simultaneousPValue:result.pValue[rowIndex][columnIndex]});
+ }
+ return {methodId,...prepared,result,comparisons,pValueInterpretation:"simultaneous-all-pairs"};
+}
+
+/** Execute Tukey HSD/Tukey–Kramer; all inferential calculations remain in rStats.js. */
+export function executeTukey(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified,tukeyTest){
+ if(typeof tukeyTest!=="function")throw new TypeError("The pinned rStats.js tukeyTest export is required.");
+ const prepared=prepareTukeyInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,
+  commonVarianceAssumed,comparisonScope,familySpecified);
+ return executeMeanAllPairs(prepared,tukeyTest,"tukey-hsd-all-pairs","Tukey's test","single-step");
+}
+
+/** Execute Games–Howell; simultaneous studentized-range probabilities remain in rStats.js. */
+export function executeGamesHowell(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified,gamesHowellTest){
+ if(typeof gamesHowellTest!=="function")throw new TypeError("The pinned rStats.js gamesHowellTest export is required.");
+ const prepared=prepareGamesHowellInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,
+  commonVarianceAssumed,comparisonScope,familySpecified);
+ return executeMeanAllPairs(prepared,gamesHowellTest,"games-howell-all-pairs","Games-Howell test","none");
+}
+
 /** Prepare complete independent continuous groups for the prespecified all-pairs Tamhane T2 family. */
 export function prepareTamhaneT2Inputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified,requestedMeanPosthocProcedure){
  if(measurementType!=="continuous"||measurementTypeConfirmed!==true)throw new RangeError("Tamhane T2 requires an explicitly confirmed continuous outcome.");
