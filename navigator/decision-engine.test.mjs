@@ -1830,7 +1830,7 @@ test("asks for a confidence level only for a quantitative common-shape location-
   };
   const current = synchronizeContext(context, profile);
   const answered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind",
-    "wilcoxon-rank-sum-independent-units", "wilcoxon-rank-sum-target-perspective",
+    "study-design-dependence", "wilcoxon-rank-sum-target-perspective",
     "wilcoxon-rank-sum-first-group", "wilcoxon-rank-sum-alternative"];
   const next = getNextQuestion(questions, rules, profile, current, answered);
   assert.equal(next.id, "wilcoxon-rank-sum-confidence-level");
