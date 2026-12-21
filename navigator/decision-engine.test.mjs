@@ -2359,7 +2359,7 @@ test("Cox recommendation requires the complete right-censored design gate and ab
  const context={analysisPurpose:"model-survival-outcome",coxph:{
   timeColumnId:"column:time",eventColumnId:"column:status",eventCodingConfirmed:true,predictorColumnIds:["column:age"],
   timeOriginConfirmed:true,eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,independentUnitsConfirmed:true,
-  baselineCovariatesConfirmed:true,competingRisks:"none",target:"adjusted-association",
+  baselineCovariatesConfirmed:true,strataRequired:false,competingRisks:"none",target:"adjusted-association",
   predictorLevelsConfirmed:true,missingHandling:"no-missing-values",ties:"efron"
  }};
  const matched=evaluateRules(rules,context).map(rule=>rule.id);
