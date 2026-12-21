@@ -1898,3 +1898,68 @@ test("Brunner-Munzel does not route when independence is not confirmed", () => {
   assert.equal(decisions.recommendations.some(item => item.methodId === "brunner-munzel-relative-effect"), false);
   assert.equal(decisions.abstentions.some(item => item.id === "brunner-munzel-abstain-unconfirmed-independence"), true);
 });
+
+test("guides paired Wilcoxon from wide paired columns through target, symmetry, and null decisions", () => {
+  const pairedProfile = {
+    ...profile,
+    columnCount: 5,
+    columns: [...profile.columns,
+      { id: "column:before", name: "before", storageType: "number", inferredMeasurement: "continuous", nValid: 8, nMissing: 0, nUnique: 8, possibleRoleSignals: [], possibleIdentifierSignals: [] },
+      { id: "column:after", name: "after", storageType: "number", inferredMeasurement: "continuous", nValid: 8, nMissing: 0, nUnique: 8, possibleRoleSignals: [], possibleIdentifierSignals: [] }
+    ]
+  };
+  assert.equal(getAnalysisPurposeCandidates(pairedProfile).some(item => item.value === "compare-paired-location-shifts"), true);
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  let context = { analysisPurpose: "compare-paired-location-shifts" };
+  let answered = ["analysis-purpose"];
+  let next = getNextQuestion(questions, rules, pairedProfile, context, answered);
+  assert.equal(next.id, "paired-wilcoxon-first-column");
+  let applied = applyQuestionAnswer(context, next, "column:before", pairedProfile, answered);
+  context = applied.studyContext; answered = applied.answeredQuestionIds;
+  next = getNextQuestion(questions, rules, pairedProfile, context, answered);
+  assert.equal(next.id, "paired-wilcoxon-second-column");
+  applied = applyQuestionAnswer(context, next, "column:after", pairedProfile, answered);
+  context = applied.studyContext; answered = applied.answeredQuestionIds;
+  const answers = [
+    ["paired-wilcoxon-pairing-structure", "same-unit-one-pair-per-row"],
+    ["paired-wilcoxon-first-scale", "meaningful-quantitative-scale"],
+    ["paired-wilcoxon-second-scale", "meaningful-quantitative-scale"],
+    ["paired-wilcoxon-same-construct", true],
+    ["paired-wilcoxon-independent-pairs", true],
+    ["paired-wilcoxon-target", "signed-rank-location-shift"],
+    ["paired-wilcoxon-symmetry", true],
+    ["paired-wilcoxon-causal-intent", "descriptive-association"],
+    ["paired-wilcoxon-reference-value", 0],
+    ["paired-wilcoxon-alternative", "two.sided"],
+    ["paired-wilcoxon-confidence-level", 0.95]
+  ];
+  for (const [id, value] of answers) {
+    next = getNextQuestion(questions, rules, pairedProfile, context, answered);
+    assert.equal(next.id, id);
+    applied = applyQuestionAnswer(context, next, value, pairedProfile, answered);
+    context = applied.studyContext; answered = applied.answeredQuestionIds;
+  }
+  assert.equal(context.pairedWilcoxon.missingHandling, "no-missing-values");
+  assert.equal(context.pairedWilcoxon.measurementType, "continuous");
+  const recommendation = buildRecommendations(methods, rules, context).recommendations.find(item => item.methodId === "paired-wilcoxon-signed-rank");
+  assert.ok(recommendation);
+  assert.equal(recommendation.runnable, false);
+  const changed = applyQuestionAnswer(context, questions.find(q => q.id === "paired-wilcoxon-first-column"), "column:after", pairedProfile, answered);
+  assert.equal(changed.studyContext.pairedWilcoxon.secondColumnId, undefined);
+  assert.equal(changed.studyContext.pairedWilcoxon.alternative, undefined);
+});
+
+test("paired Wilcoxon abstains when symmetry or pair independence is not justified", () => {
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const context = {
+    analysisPurpose: "compare-paired-location-shifts",
+    pairedWilcoxon: { pairingStructure: "same-unit-one-pair-per-row", independentPairsConfirmed: false,
+      symmetryAssumptionConfirmed: "unsure", targetConfirmation: "signed-rank-location-shift" }
+  };
+  const result = buildRecommendations(methods, rules, context);
+  assert.equal(result.recommendations.some(item => item.methodId === "paired-wilcoxon-signed-rank"), false);
+  assert.equal(result.abstentions.some(item => item.id === "paired-wilcoxon-abstain-invalid-pairing-or-symmetry"), true);
+});
