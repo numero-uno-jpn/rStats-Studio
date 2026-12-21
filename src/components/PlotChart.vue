@@ -65,8 +65,10 @@ async function plotFor(width, colors, height = props.height) {
     style: { color: colors.text, background: colors.background, fontFamily: CHART_FONT, fontSize: '12px', ...(options.style || {}) },
     color: { range: colors.series, ...(options.color || {}) },
   });
-  // Plot draws tooltips (tip) on var(--plot-background), white by default.
+  // Plot draws tooltips (tip) on var(--plot-background), white by default; it sets it on its SVG, so a chart inside
+  // a <figure> (with a legend or title) needs it on the SVG too.
   chart.style.setProperty('--plot-background', colors.background);
+  chartSvg(chart)?.style.setProperty('--plot-background', colors.background);
   placeLegend(chart, legendPosition);
   return chart;
 }
