@@ -1931,6 +1931,80 @@ export function executeNemenyiAllPairs(
   posthocStatus:"executed",comparisons,result};
 }
 
+
+/** Prepare a prespecified Conover all-pairs mean-rank comparison after Kruskal-Wallis. */
+export function prepareConoverAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,pAdjustMethod,alpha,independentGroupsConfirmed){
+ if(allPairsFamilyPrespecified!==true||targetConfirmation!=="mean-rank-residual-contrast")throw new RangeError("Conover requires a prespecified all-pairs family and mean-rank residual contrast target.");
+ if(independentGroupsConfirmed!==true)throw new RangeError("Conover all-pairs requires confirmed independent groups.");
+ if(!["single-step","holm"].includes(pAdjustMethod))throw new RangeError("Choose the prespecified single-step or Holm Conover procedure.");
+ if(![0.01,0.05,0.1].includes(Number(alpha)))throw new RangeError("The Kruskal-Wallis omnibus alpha must be prespecified as 0.01, 0.05, or 0.10.");
+ if(!Array.isArray(groupLevels)||groupLevels.length<3)throw new RangeError("Conover all-pairs requires at least three independent groups.");
+ const prepared=prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiGroupOrder=prepared.groupLevels.map((_,index)=>"CONOVER_GROUP_"+String(index+1).padStart(4,"0"));
+ const apiToUserLevel=Object.fromEntries(apiGroupOrder.map((label,index)=>[label,prepared.groupLevels[index]]));
+ const x=[],g=[];
+ prepared.groups.forEach((values,index)=>values.forEach(value=>{x.push(value);g.push(apiGroupOrder[index]);}));
+ const frequencies=new Map();
+ for(const value of x)frequencies.set(value,(frequencies.get(value)||0)+1);
+ const tiedGroups=[...frequencies.values()].filter(count=>count>1);
+ return {...prepared,x,g,apiGroupOrder,apiToUserLevel,allPairsFamilyPrespecified:true,targetConfirmation,
+  pAdjustMethod,alpha:Number(alpha),independentGroupsConfirmed:true,
+  numberOfContrasts:prepared.numberOfGroups*(prepared.numberOfGroups-1)/2,
+  tiedValueGroups:tiedGroups.length,
+  tiedObservationPairs:tiedGroups.reduce((sum,count)=>sum+count*(count-1)/2,0)};
+}
+
+/** Compute the prespecified Kruskal-Wallis gate, then execute Conover all-pairs only if rejected. */
+export function executeConoverAllPairs(
+ data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,
+ orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,pAdjustMethod,alpha,
+ independentGroupsConfirmed,kruskalTest,kwAllPairsConoverTest
+){
+ if(typeof kruskalTest!=="function")throw new TypeError("The pinned rStats.js kruskalTest export is required for the omnibus gate.");
+ if(typeof kwAllPairsConoverTest!=="function")throw new TypeError("The pinned rStats.js kwAllPairsConoverTest export is required.");
+ const prepared=prepareConoverAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,
+  measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,
+  pAdjustMethod,alpha,independentGroupsConfirmed);
+ const omnibus=kruskalTest(prepared.groups);
+ if(!omnibus||omnibus.method!=="Kruskal-Wallis rank sum test"||!Number.isFinite(omnibus.statistic)||omnibus.statistic<0||
+  !Number.isFinite(omnibus.parameter)||omnibus.parameter!==prepared.numberOfGroups-1||
+  !Number.isFinite(omnibus.pValue)||omnibus.pValue<0||omnibus.pValue>1){
+  throw new TypeError("rStats.js kruskalTest returned an invalid Conover omnibus-gate result.");
+ }
+ if(omnibus.pValue>=prepared.alpha){
+  return {methodId:"conover-all-pairs-after-kruskal",...prepared,omnibus,omnibusRejected:false,
+   posthocStatus:"withheld-omnibus-not-rejected",comparisons:[],result:null};
+ }
+ const apiResult=kwAllPairsConoverTest(prepared.x,prepared.g,{pAdjustMethod:prepared.pAdjustMethod});
+ const k=prepared.numberOfGroups,df=prepared.completeRows-k;
+ const expectedDist=prepared.pAdjustMethod==="single-step"?"q":"t";
+ const expectedParameter=prepared.pAdjustMethod==="single-step"?[k,df]:[df];
+ const matrixValid=(matrix,isPValue)=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every((row,rowIndex)=>
+  Array.isArray(row)&&row.length===k-1&&row.every((value,columnIndex)=>{
+   if(columnIndex>rowIndex)return Number.isNaN(value);
+   return Number.isFinite(value)&&(isPValue?value>=0&&value<=1:true);
+  }));
+ if(!apiResult||apiResult.method!=="Conover's all-pairs test"||apiResult.pAdjustMethod!==prepared.pAdjustMethod||
+  apiResult.dist!==expectedDist||!Array.isArray(apiResult.parameter)||
+  apiResult.parameter.length!==expectedParameter.length||apiResult.parameter.some((value,index)=>value!==expectedParameter[index])||
+  !matrixValid(apiResult.statistic,false)||!matrixValid(apiResult.pValue,true)||
+  !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+  !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==k-1||
+  apiResult.rowNames.some((label,index)=>label!==prepared.apiGroupOrder[index+1])||
+  apiResult.colNames.some((label,index)=>label!==prepared.apiGroupOrder[index])||
+  !Array.isArray(apiResult.warnings)||apiResult.warnings.some(value=>typeof value!=="string")){
+  throw new TypeError("rStats.js kwAllPairsConoverTest returned an invalid all-pairs result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),
+  colNames:apiResult.colNames.map(label=>prepared.apiToUserLevel[label])};
+ const comparisons=[];
+ for(let rowIndex=0;rowIndex<k-1;rowIndex++)for(let columnIndex=0;columnIndex<=rowIndex;columnIndex++){
+  comparisons.push({group1:result.colNames[columnIndex],group2:result.rowNames[rowIndex],
+   statistic:result.statistic[rowIndex][columnIndex],pValue:result.pValue[rowIndex][columnIndex]});
+ }
+ return {methodId:"conover-all-pairs-after-kruskal",...prepared,omnibus,omnibusRejected:true,posthocStatus:"executed",comparisons,result};
+}
+
 /** Prepare aligned, wide-format pairs for a prespecified within-unit mean-difference analysis. */
 export function preparePairedMeanInputs(data,firstColumn,secondColumn,missingHandling){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");

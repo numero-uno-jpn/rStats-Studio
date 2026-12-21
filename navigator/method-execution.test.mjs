@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2471,6 +2471,61 @@ test("executes Nemenyi Tukey and tie-corrected Chisquare all-pairs against the g
    if(columnIndex<=rowIndex)assert.ok(Math.abs(value-reference.pValue[rowIndex][columnIndex])<fixture.tolerance[dist==="Tukey"?"tukeyPValue":"chisquarePValue"]);
   }));
  }
+});
+
+
+test("executes Conover single-step and Holm all-pairs against the R guide fixture",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/conover-all-pairs-guide06-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const data={outcome:fixture.data.x,group:fixture.data.g},levels=fixture.data.groupLevels;
+ const apiGroups=levels.map((_,index)=>"CONOVER_GROUP_"+String(index+1).padStart(4,"0"));
+ const decode=matrix=>matrix.map(row=>row.map(value=>value==="NA"?NaN:value));
+ for(const pAdjustMethod of ["single-step","holm"]){
+  const reference=fixture[pAdjustMethod==="single-step"?"singleStep":"holm"];
+  let apiCall;
+  const execution=executeConoverAllPairs(data,"outcome","group",levels,"no-missing-values","continuous",true,[],false,
+   true,"mean-rank-residual-contrast",pAdjustMethod,0.05,true,
+   ()=>({method:"Kruskal-Wallis rank sum test",statistic:fixture.kruskalWallis.statistic,parameter:5,pValue:fixture.kruskalWallis.pValue}),
+   (x,g,options)=>{
+    apiCall={x,g,options};
+    return {method:reference.method,statistic:decode(reference.statistic),pValue:decode(reference.pValue),
+     rowNames:apiGroups.slice(1),colNames:apiGroups.slice(0,-1),pAdjustMethod:reference.pAdjustMethod,
+     dist:reference.dist,parameter:reference.parameter,warnings:reference.warnings};
+   }
+  );
+  assert.deepEqual(apiCall.options,{pAdjustMethod});
+  assert.equal(execution.omnibusRejected,true);
+  assert.equal(execution.numberOfContrasts,15);
+  assert.equal(execution.comparisons.length,15);
+  assert.equal(execution.comparisons[0].group1,"A");
+  assert.equal(execution.comparisons[0].group2,"B");
+  assert.equal(execution.result.dist,reference.dist);
+  assert.deepEqual(execution.result.parameter,reference.parameter);
+  assert.equal(execution.result.pAdjustMethod,pAdjustMethod);
+  assert.deepEqual(execution.result.warnings,reference.warnings);
+  execution.result.statistic.forEach((row,rowIndex)=>row.forEach((value,columnIndex)=>{
+   if(columnIndex<=rowIndex)assert.ok(Math.abs(value-reference.statistic[rowIndex][columnIndex])<fixture.tolerance.statistic);
+  }));
+  execution.result.pValue.forEach((row,rowIndex)=>row.forEach((value,columnIndex)=>{
+   if(columnIndex<=rowIndex)assert.ok(Math.abs(value-reference.pValue[rowIndex][columnIndex])<fixture.tolerance.pValue);
+  }));
+ }
+});
+
+test("withholds Conover contrasts after a non-rejected omnibus and rejects unprespecified options",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["a","a","b","b","c","c"]};let apiCalled=false;
+ const withheld=executeConoverAllPairs(data,"outcome","group",["a","b","c"],"no-missing-values","continuous",true,[],false,
+  true,"mean-rank-residual-contrast","single-step",0.05,true,
+  ()=>({method:"Kruskal-Wallis rank sum test",statistic:1,parameter:2,pValue:0.25}),
+  ()=>{apiCalled=true;throw new Error("Conover must not run after a non-rejected omnibus gate");});
+ assert.equal(withheld.posthocStatus,"withheld-omnibus-not-rejected");
+ assert.equal(withheld.comparisons.length,0);
+ assert.equal(withheld.result,null);
+ assert.equal(apiCalled,false);
+ const args=[data,"outcome","group",["a","b","c"],"no-missing-values","continuous",true,[],false];
+ assert.throws(()=>prepareConoverAllPairsInputs(...args,false,"mean-rank-residual-contrast","single-step",0.05,true),/prespecified all-pairs family/);
+ assert.throws(()=>prepareConoverAllPairsInputs(...args,true,"other-estimand","single-step",0.05,true),/mean-rank residual contrast target/);
+ assert.throws(()=>prepareConoverAllPairsInputs(...args,true,"mean-rank-residual-contrast","invalid",0.05,true),/single-step or Holm/);
+ assert.throws(()=>prepareConoverAllPairsInputs(...args,true,"mean-rank-residual-contrast","single-step",0.05,false),/independent groups/);
 });
 
 test("withholds Nemenyi contrasts after a non-rejected omnibus and rejects unprespecified options",()=>{
