@@ -694,6 +694,34 @@ export function getEstimandCandidates(profile, studyContext = {}) {
   }));
 }
 
+export function getWilcoxonRankSumTargetPerspectiveCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
+  const measurement = studyContext.primaryOutcome?.measurementTypeConfirmed === true
+    ? studyContext.primaryOutcome.measurementType
+    : columnMeasurement(column);
+  const options = [
+    {
+      value: "distributional",
+      label: { en: "Rank/distributional comparison (no location-shift estimate)", ja: "順位・分布に基づく比較（位置シフト推定なし）" },
+      help: {
+        en: "Use the Wilcoxon–Mann–Whitney distributional null. Do not interpret this as a median difference or as the relative-effect null under arbitrary unequal shapes.",
+        ja: "Wilcoxon–Mann–Whitneyの分布に関する帰無仮説を評価します。任意に異なる分布形状の下で、中央値差や相対効果1/2の検定と解釈してはいけません。"
+      }
+    }
+  ];
+  if (["continuous", "positive-continuous"].includes(measurement)) {
+    options.push({
+      value: "common-shape-location-shift",
+      label: { en: "Common-shape location shift (Hodges–Lehmann estimate and interval)", ja: "共通形状の位置シフト（Hodges–Lehmann推定値・区間）" },
+      help: {
+        en: "Choose only when comparable distribution shapes and a location-shift interpretation are scientifically defensible.",
+        ja: "分布形状が比較可能で、位置シフトとして解釈することが科学的に妥当な場合に限って選択してください。"
+      }
+    });
+  }
+  return options;
+}
+
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
@@ -772,6 +800,7 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.repeatedYSubjectCandidates": return getRepeatedYSubjectCandidates(profile, studyContext);
     case "profile.comparisonStructureCandidates": return getComparisonStructureCandidates(profile, studyContext);
     case "profile.estimandCandidates": return getEstimandCandidates(profile, studyContext);
+    case "profile.wilcoxonRankSumTargetPerspectiveCandidates": return getWilcoxonRankSumTargetPerspectiveCandidates(profile, studyContext);
     case "profile.outcomeMeasurementOptions": return getOutcomeMeasurementOptions(profile, studyContext);
     case "profile.selectedGroupLevels": {
       const column = findColumn(profile, studyContext.design?.groupColumnId);
