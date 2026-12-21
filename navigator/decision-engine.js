@@ -162,7 +162,7 @@ export function getOrdinalPredictorCandidates(profile,studyContext={}) {
 export function parseOrdinalPredictorLevelsText(value) {
  if(typeof value!=="string"||!value.trim())return {};
  const parsed={};
- for(const entry of value.split(/[;\\n]+/).map(part=>part.trim()).filter(Boolean)){
+ for(const entry of value.split(/[;\n]+/).map(part=>part.trim()).filter(Boolean)){
   const separator=entry.indexOf("=");
   if(separator<=0)throw new RangeError("Use column=reference>level2 format for each categorical predictor.");
   const name=entry.slice(0,separator).trim();
