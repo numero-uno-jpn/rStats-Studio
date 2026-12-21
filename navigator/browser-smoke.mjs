@@ -2483,6 +2483,69 @@ async function testCoxphNavigatorFlow(page){
  process.stdout.write("Cox Navigator end-to-end execution passed: right-censored lung fixture, explicit event/time/design/factor coding, rStats.js v1.43.0 hazard ratios, confidence intervals, and coxZph diagnostics.\\n");
 }
 
+async function testCoxphClusteredSubjectsBlocked(page){
+ const rows=[
+  "time,status,age,site",
+  "1,1,42,clinic_A","2,0,55,clinic_A","3,1,61,clinic_A",
+  "4,0,48,clinic_B","5,1,67,clinic_B","6,0,53,clinic_B",
+  "7,1,59,clinic_C","8,0,46,clinic_C","9,1,72,clinic_C",
+  "10,0,51,clinic_D","11,1,64,clinic_D","12,0,57,clinic_D"
+ ];
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"cox-clustered-sites.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("cox-clustered-sites.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Model a time-to-event outcome with Cox regression");
+ await page.locator("#navQuestionForm textarea").fill("Estimate adjusted hazard-ratio associations with patients clustered within clinics.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which follow-up time and event-status columns define this survival outcome"}).waitFor();
+ const setup=page.locator("#navQuestionForm");
+ const choosePrefix=async(select,prefix)=>{
+  const value=await select.locator("option").evaluateAll((options,text)=>options.find(option=>option.textContent.trim().startsWith(text))?.value,prefix);
+  if(value===undefined)throw new Error("No clustered Cox column option begins with "+prefix);
+  await select.selectOption(value);
+ };
+ await choosePrefix(setup.locator('[data-answer-field="timeColumnId"]'),"time (");
+ await choosePrefix(setup.locator('[data-answer-field="eventColumnId"]'),"status (");
+ await setup.locator('[data-answer-field="timeUnit"]').fill("days");
+ await setup.locator('[data-answer-field="timeOriginDescription"]').fill("Days since clinic enrollment");
+ await setup.locator('[data-answer-field="ties"]').selectOption({label:"Efron (recommended default)"});
+ await setup.locator('button[type="submit"]').click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which baseline variables should be included as adjusted predictors"}).waitFor();
+ const predictors=page.locator("#navQuestionForm");
+ await predictors.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:"age ("}).locator("input").check();
+ await predictors.locator('button[type="submit"]').click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which observed status value means the event of interest, and which means right-censored"}).waitFor();
+ const coding=page.locator("#navQuestionForm");
+ await coding.locator('[data-answer-field="eventLevel"]').selectOption({label:"1"});
+ await coding.locator('[data-answer-field="censorLevel"]').selectOption({label:"0"});
+ await coding.locator('button[type="submit"]').click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Confirm the design assumptions required for this Cox model"}).waitFor();
+ const assumptions=page.locator("#navQuestionForm");
+ await assumptions.locator('[data-answer-field="timeOriginConfirmed"]').selectOption({label:"Yes"});
+ await assumptions.locator('[data-answer-field="eventDefinitionConfirmed"]').selectOption({label:"Yes"});
+ await assumptions.locator('[data-answer-field="censoringMechanismConfirmed"]').selectOption({label:"Yes"});
+ await assumptions.locator('[data-answer-field="independentUnitsConfirmed"]').selectOption({label:"No / repeated or clustered"});
+ await assumptions.locator('[data-answer-field="baselineCovariatesConfirmed"]').selectOption({label:"Yes"});
+ await assumptions.locator('[data-answer-field="competingRisks"]').selectOption({label:"No competing event for this estimand"});
+ await assumptions.locator('[data-answer-field="target"]').selectOption({label:"Adjusted hazard-ratio associations"});
+ await assumptions.locator('button[type="submit"]').click();
+
+ await page.locator("#navigatorFlow").waitFor();
+ const flow=await page.locator("#navigatorFlow").innerText();
+ if(!flow.includes("Rows are not independent subjects"))throw new Error("Clustered Cox design was not explained as an abstention: "+flow);
+ if(await page.locator("#navigatorFlow .navigator-method").filter({hasText:"Cox proportional-hazards regression"}).count()!==0)
+  throw new Error("Cox was recommended despite clustered subjects: "+flow);
+ if(await page.locator('[data-navigator-run="cox-proportional-hazards-regression"]').count()!==0)
+  throw new Error("Cox execution remained available for clustered subjects: "+flow);
+ process.stdout.write("Cox clustered-subject browser guard passed: ordinary Cox recommendation and execution are blocked.\\n");
+}
+
 async function testCoxphPHDiagnosticsOracle(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/coxph-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="veteran-proportional-hazards-diagnostic");
@@ -3550,6 +3613,9 @@ try {
   const coxphPage = await browser.newPage();
   await testCoxphNavigatorFlow(coxphPage);
   await coxphPage.close();
+  const coxphClusteredPage = await browser.newPage();
+  await testCoxphClusteredSubjectsBlocked(coxphClusteredPage);
+  await coxphClusteredPage.close();
   const coxphDiagnosticsPage = await browser.newPage();
   await testCoxphPHDiagnosticsOracle(coxphDiagnosticsPage);
   await coxphDiagnosticsPage.close();
