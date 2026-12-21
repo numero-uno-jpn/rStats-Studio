@@ -37,7 +37,7 @@ Relevant `SurvfitOptions` include:
 - `timefix`: near-tie handling (default enabled);
 - `rmean`: restricted-mean summary horizon control (default `"common"`).
 
-For the first Studio route, explicitly set `confInt: 0.95`, `confType: "log"`, `timefix: true`, and `rmean: "none"`. Do not display a restricted mean unless a scientifically justified common truncation time is explicitly selected; the default common horizon must not be mistaken for a prespecified RMST estimand.
+For the first Studio route, explicitly set `confInt: 0.95`, `confType: "log"`, and `rmean: "none"`. The public array API does not expose a `timefix` option; near-tied times are handled by the package implementation. Do not display a restricted mean unless a scientifically justified common truncation time is explicitly selected; the default common horizon must not be mistaken for a prespecified RMST estimand.
 
 ### Group comparison
 
@@ -138,7 +138,7 @@ All-censored input has no observed event information and should be withheld from
 - Verify median-not-reached and group-with-no-events display behavior.
 - Verify complete-case row identity is identical for curve and comparison.
 - Verify no-event/all-censored, invalid time, competing-event, dependent-subject, adjustment-required, stratified, weighted, and start-stop inputs are blocked or routed away.
-- Verify `timefix` behavior and near-tied times against the pinned R reference.
+- Verify the package’s automatic near-tie handling against the pinned R reference; there is no public `timefix` option in this API.
 - Add production Chromium tests for the descriptive and grouped workflows, including the chart, confidence band, censor marks, risk table, and log-rank panel.
 
 ## Source links
