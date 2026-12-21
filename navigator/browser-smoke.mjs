@@ -467,6 +467,67 @@ async function testConoverManyOneExecution(page){
  process.stdout.write("Conover many-to-one browser execution passed: pinned rStats.js example, independent SciPy cross-check, control order, single-step multivariate-t adjustment, and omnibus gate.\n");
 }
 
+async function testDunnAllPairsExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunn-all-pairs-rstats-1.43.0.json"),"utf8")).cases.find(item=>item.sourceCase===29);
+ if(!fixture)throw new Error("Five-group Dunn R-oracle fixture is missing.");
+ const rows=["outcome,group"];
+ fixture.args.x.forEach((value,index)=>rows.push(String(value)+","+fixture.args.g[index]));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"dunn-all-pairs.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="dunn-all-pairs.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare every pair of independent groups using a prespecified Dunn pooled mean-rank family.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question?","Every pair of groups");
+ await answerQuestion(page,"Is the scientific target a pairwise comparison of pooled mean ranks?","Yes — pooled mean-rank comparisons");
+ await answerQuestion(page,"Was the family of all pairwise group contrasts prespecified?","Yes — all pairs prespecified");
+ await answerQuestion(page,"Was a Kruskal–Wallis omnibus gate prespecified before the all-pairs comparisons?","Yes — omnibus gate prespecified");
+ await answerQuestion(page,"Which familywise-error adjustment was prespecified for all pairwise Dunn comparisons?","Holm (recommended)");
+ await answerQuestion(page,"Which significance level α was prespecified for the omnibus gate?","0.05");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Dunn all-pairs rank comparison after Kruskal–Wallis"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="dunn-all-pairs-after-kruskal"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Dunn all-pairs production metadata did not enable its execution button.");
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Dunn all-pairs browser execution failed: "+errors.join(" | "));
+ const result=page.locator("#navigatorFlow .navigator-execution-result");
+ const resultText=await result.innerText();
+ for(const expected of ["Dunn all-pairs rank comparison after Kruskal–Wallis","Kruskal–Wallis statistic","All-pairs contrasts","10","Holm","g1: n=10","g2: n=10","g3: n=10","g4: n=10","g5: n=10","Dunn compares pairwise pooled mean ranks","Ties are present"]){
+  if(!resultText.includes(expected))throw new Error("Dunn all-pairs result missing "+expected+": "+resultText);
+ }
+ const tableRows=await result.locator("tbody tr").allInnerTexts();
+ if(tableRows.length!==10)throw new Error("Dunn all-pairs result did not render ten contrasts: "+JSON.stringify(tableRows));
+ const expectedCells=[];
+ for(let row=0;row<fixture.expected.statistic.length;row++){
+  for(let column=0;column<=row;column++)expectedCells.push({
+   group1:fixture.expected.colNames[column],group2:fixture.expected.rowNames[row],
+   statistic:fixture.expected.statistic[row][column],pValue:fixture.expected.pValue[row][column]
+  });
+ }
+ tableRows.forEach((line,index)=>{
+  const cells=line.trim().split(/\s+/);
+  if(cells.length<4)throw new Error("Malformed Dunn all-pairs result row: "+line);
+  const expected=expectedCells[index];
+  if(cells[0]!==expected.group1||cells[1]!==expected.group2)throw new Error("Dunn all-pairs group mapping mismatch at contrast "+index+": "+line);
+  if(Math.abs(Number(cells[2])-expected.statistic)>1e-4)throw new Error("Dunn all-pairs |z| differs from R 4.6.2 fixture at contrast "+index+": "+line);
+  if(Math.abs(Number(cells[3])-expected.pValue)>1e-4)throw new Error("Dunn all-pairs adjusted p differs from R 4.6.2 fixture at contrast "+index+": "+line);
+ });
+ process.stdout.write("Dunn all-pairs browser execution passed: adaptive intake, runnable catalog entry, Kruskal–Wallis gate, five-group ten-contrast matrix, Holm adjustment, tie warning, label mapping, and R 4.6.2 oracle values.\\n");
+}
+
 async function testDunnManyOneExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunn-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -2721,6 +2782,9 @@ try {
   const conoverPage = await browser.newPage();
   await testConoverManyOneExecution(conoverPage);
   await conoverPage.close();
+  const dunnAllPairsPage = await browser.newPage();
+  await testDunnAllPairsExecution(dunnAllPairsPage);
+  await dunnAllPairsPage.close();
   const dunnPage = await browser.newPage();
   await testDunnManyOneExecution(dunnPage);
   await dunnPage.close();
