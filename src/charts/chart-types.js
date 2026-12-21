@@ -4,7 +4,7 @@
 
 export const CHART_TYPE_GROUPS = [
   { id: 'distribution', icon: '∿', kinds: ['histogram', 'density', 'ecdf', 'qq', 'box'] },
-  { id: 'compare', icon: '▥', kinds: ['bar', 'box'] },
+  { id: 'compare', icon: '▥', kinds: ['summary', 'bar', 'box'] },
   { id: 'relation', icon: '⋰', kinds: ['scatter', 'line'] },
   { id: 'time', icon: '↗', kinds: ['line', 'acf', 'pacf', 'ccf'] },
   { id: 'diagnostic', icon: '✓', kinds: ['roc', 'qq'] },

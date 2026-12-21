@@ -92,6 +92,30 @@ export function chartBuilderSpec(Plot, context, data) {
       xAxis = { domain: layers.order, type: 'band' };
       if (colourField && grouped) extra.color = { domain: layers.groups, legend: o.legend };
     }
+  } else if (kind === 'summary') {
+    // Categories at 0, 1, 2, …; groups side by side around them (the dodge); a line joins a group's centres.
+    const categories = layers.categories;
+    const groups = layers.groups ?? [null];
+    const k = groups.length;
+    const step = k > 1 ? o.dodge : 0;
+    const at = (d) => categories.indexOf(d.x) + (k > 1 ? (groups.indexOf(d.group) - (k - 1) / 2) * step : 0);
+    const colour = colourField ? { fill: 'group' } : { fill: ink };
+    const line = colourField ? { stroke: 'group' } : { stroke: ink };
+    const half = Math.max(0.06, Math.min(0.3, (k > 1 ? step : 0.5) * 0.4));
+    const withInterval = layers.cells.filter((d) => Number.isFinite(d.lower));
+    marks = [
+      ...(o.summaryElement === 'bar' ? [Plot.rectY(layers.cells, { x1: (d) => at(d) - half, x2: (d) => at(d) + half, y1: 0, y2: 'y', ...colour, fillOpacity: 0.85 * opacity, tip: true }), Plot.ruleY([0])] : []),
+      ...(o.summaryPoints && layers.points?.length ? [Plot.dot(layers.points, { x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...colour, fillOpacity: 0.35 * opacity })] : []),
+      ...(o.summaryElement === 'line' ? [Plot.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth, strokeOpacity: opacity })] : []),
+      ...(withInterval.length ? [
+        Plot.ruleX(withInterval, { x: at, y1: 'lower', y2: 'upper', ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
+        Plot.ruleY(withInterval, { y: 'lower', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
+        Plot.ruleY(withInterval, { y: 'upper', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
+      ] : []),
+      ...(o.summaryElement === 'bar' ? [] : [Plot.dot(layers.cells, { x: at, y: 'y', r: r + 1, ...colour, fillOpacity: opacity, tip: true })]),
+    ];
+    xAxis = { domain: [-0.6, categories.length - 0.4], ticks: categories.map((_, index) => index), tickFormat: (index) => categories[index] ?? '' };
+    if (colourField && groups[0] !== null) extra.color = { domain: groups, legend: o.legend };
   } else if (kind === 'box') {
     // Groups sit at 0, 1, 2, … on the x axis, so points can be spread across their box.
     const groups = layers.groups ?? [...new Set(layers.boxes.map((box) => box.group))];

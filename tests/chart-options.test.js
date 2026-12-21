@@ -209,3 +209,23 @@ test('a gradient palette spreads its steps over few groups', async () => {
   });
   assert.deepEqual(spec.color.range, [steps[0], steps[steps.length - 1]]);
 });
+
+test('summary plot: centres as points, lines or bars, intervals with caps, groups side by side', () => {
+  const layers = {
+    categories: ['a', 'b'],
+    groups: ['G1', 'G2'],
+    cells: [{ x: 'a', group: 'G1', y: 2, lower: 1, upper: 3, n: 4 }, { x: 'b', group: 'G2', y: 4, lower: 3, upper: 5, n: 4 }],
+    points: [],
+  };
+  const base = { kind: 'summary', xLabel: 'Cat', yLabel: 'Mean', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', groupField: 'g', layers };
+  const names = (options) => chartBuilderSpec(Plot, {}, { ...base, options }).marks.map((mark) => mark.mark);
+  assert.deepEqual(names({ summaryElement: 'point' }), ['ruleX', 'ruleY', 'ruleY', 'dot']);
+  assert.deepEqual(names({ summaryElement: 'line' }), ['line', 'ruleX', 'ruleY', 'ruleY', 'dot']);
+  assert.deepEqual(names({ summaryElement: 'bar' }), ['rectY', 'ruleY', 'ruleX', 'ruleY', 'ruleY']);
+  const spec = chartBuilderSpec(Plot, {}, { ...base, options: { dodge: 0.2 } });
+  const dot = spec.marks.find((mark) => mark.mark === 'dot').options;
+  assert.equal(dot.x(layers.cells[0]), -0.1, 'the first group sits left of its category');
+  assert.equal(dot.x(layers.cells[1]), 1.1);
+  assert.equal(spec.x.tickFormat(1), 'b');
+  assert.deepEqual(spec.color.domain, ['G1', 'G2']);
+});

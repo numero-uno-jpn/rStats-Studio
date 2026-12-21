@@ -56,7 +56,7 @@ const t = computed(() => createTranslator(props.locale));
 // The type picker: the analysis picker with the chart types' groups, names and needs.
 const typeCopy = computed(() => chartTypeMessages[props.locale] || chartTypeMessages.en);
 const typeSearch = ref('');
-const typeLabel = (kind) => t.value(CHART_TYPE_LABELS[kind] || kind);
+const typeLabel = (kind) => (CHART_TYPE_LABELS[kind] ? t.value(CHART_TYPE_LABELS[kind]) : typeCopy.value['label.' + kind] || kind);
 const typeNote = (kind) => typeCopy.value['note.' + kind] || '';
 const typeGroups = computed(() => chartTypeGroups({ search: typeSearch.value, label: typeLabel, note: typeNote, groupLabel: (id) => typeCopy.value['group.' + id] }));
 const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
@@ -75,8 +75,8 @@ onMounted(() => {
 onBeforeUnmount(() => themeObserver?.disconnect());
 const optionContext = computed(() => ({
   kind: chartType.value,
-  hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram', 'bar'].includes(chartType.value),
-  numericX: !['bar', 'box'].includes(chartType.value),
+  hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram', 'bar', 'summary'].includes(chartType.value),
+  numericX: !['bar', 'box', 'summary'].includes(chartType.value),
   numericColumns: numericVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
   colors: themeColors.value,
 }));
@@ -89,7 +89,7 @@ const responseLevels = computed(() => {
 });
 
 function initializeVariables() {
-  const allowedX = chartType.value === 'bar' ? barVariables.value : chartType.value === 'roc' ? categoricalVariables.value : numericVariables.value;
+  const allowedX = ['bar', 'summary'].includes(chartType.value) ? barVariables.value : chartType.value === 'roc' ? categoricalVariables.value : numericVariables.value;
   if (!allowedX.some((v) => v.id === xVariableId.value)) {
     xVariableId.value = allowedX[0]?.id || '';
   }
@@ -140,6 +140,7 @@ const chartTable = computed(() => {
   if (kind === 'qq') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.points };
   if (kind === 'roc') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
   if (['acf', 'pacf', 'ccf'].includes(kind)) return { columns: [{ key: 'lag', label: xLabel }, { key: 'acf', label: yLabel }], rows: layers.bars };
+  if (kind === 'summary') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: t.value('groupBy') }] : []), { key: 'y', label: yLabel }, { key: 'lower', label: '−' }, { key: 'upper', label: '+' }, { key: 'n', label: 'n' }], rows: layers.cells };
   if (kind === 'bar') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: t.value('groupBy') }] : []), { key: 'y', label: yLabel }, { key: 'n', label: 'n' }], rows: layers.bars };
   if (kind === 'box') return { columns: [{ key: 'group', label: xLabel }, { key: 'median', label: yLabel }], rows: layers.boxes };
   if (kind === 'scatter' || kind === 'line') return { columns: [{ key: xField, label: xLabel }, { key: yField, label: yLabel }], rows: layers.valid };
@@ -339,7 +340,8 @@ async function computeChart() {
           const ys = withValue ? cell.map((row) => Number(row[yVariable.value.name])) : [];
           const value = settings.barValue === 'mean' ? api.core.mean(ys) : settings.barValue === 'sum' ? api.core.sum(ys) : cell.length;
           const sd = settings.barValue === 'mean' && settings.errorBar !== 'none' && ys.length > 1 ? api.core.sd(ys) : NaN;
-          const spread = settings.errorBar === 'se' ? sd / Math.sqrt(ys.length) : sd;
+          const se = sd / Math.sqrt(ys.length);
+          const spread = settings.errorBar === 'ci' ? api.core.qt(1 - (1 - Number(settings.ciLevel)) / 2, ys.length - 1) * se : settings.errorBar === 'se' ? se : sd;
           bars.push({ x: category, group, y: value, n: cell.length, ...(Number.isFinite(spread) ? { lower: value - spread, upper: value + spread } : {}) });
         }
       }
@@ -357,6 +359,57 @@ async function computeChart() {
       const valueName = settings.barValue === 'count' ? t.value('count') : optionCopy['barValue.' + settings.barValue] + ': ' + (yVariable.value.label || yVariable.value.name);
       yLabel = percent ? valueName + ' (%)' : valueName;
       yScaleValues = bars.flatMap((item) => [item.y, item.lower, item.upper]).filter(Number.isFinite);
+      groupField = groupName ?? undefined;
+    } else if (chartType.value === 'summary') {
+      // A centre (mean or median) and an interval for each category (and group), all from rStats.js: mean, median,
+      // sd, quantile, and the t quantile for the confidence interval (n − 1 degrees of freedom).
+      if (!xVariable.value || !yVariable.value) throw new Error(t.value('chartNeedsX'));
+      const settings = options.value;
+      const xName = xVariable.value.name;
+      const yName = yVariable.value.name;
+      const groupName = groupVariable.value && groupVariable.value.id !== xVariable.value.id ? groupVariable.value.name : null;
+      const present = (value) => value !== null && value !== undefined && value !== '';
+      const rows = data.filter((row) => present(row[xName]) && Number.isFinite(Number(row[yName])) && present(row[yName]) && (!groupName || present(row[groupName])));
+      if (!rows.length) throw new Error(t.value('noNumeric'));
+      const api = await loadRStats();
+      const naturalOrder = (values) => [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      const categoryValues = [...new Set(rows.map((row) => String(row[xName])))];
+      const categories = categoryLevels(xVariable.value, categoryValues)?.filter((level) => categoryValues.includes(level)) ?? naturalOrder(categoryValues);
+      const groupValues = groupName ? [...new Set(rows.map((row) => String(row[groupName])))] : [];
+      const groups = groupName ? (categoryLevels(groupVariable.value, groupValues)?.filter((level) => groupValues.includes(level)) ?? naturalOrder(groupValues)) : [null];
+      const level = Number(settings.ciLevel);
+      const points = [];
+      const cells = [];
+      for (const category of categories) {
+        for (const group of groups) {
+          const cell = rows.filter((row) => String(row[xName]) === category && (group === null || String(row[groupName]) === group));
+          if (!cell.length) continue;
+          const ys = cell.map((row) => Number(row[yName]));
+          const centre = settings.summaryStat === 'median' ? api.core.median(ys) : api.core.mean(ys);
+          let lower;
+          let upper;
+          if (settings.summaryInterval === 'iqr') {
+            const [q1, q3] = api.core.quantile(ys, [0.25, 0.75]);
+            [lower, upper] = [q1, q3];
+          } else if (settings.summaryInterval !== 'none' && ys.length > 1) {
+            const sd = api.core.sd(ys);
+            const se = sd / Math.sqrt(ys.length);
+            const half = settings.summaryInterval === 'sd' ? sd : settings.summaryInterval === 'se' ? se : api.core.qt(1 - (1 - level) / 2, ys.length - 1) * se;
+            [lower, upper] = [centre - half, centre + half];
+          }
+          cells.push({ x: category, group, y: centre, n: ys.length, ...(Number.isFinite(lower) && Number.isFinite(upper) ? { lower, upper } : {}) });
+          if (settings.summaryPoints) {
+            const offsets = jitterOffsets(ys.length, 0.12);
+            ys.forEach((y, index) => points.push({ x: category, group, y, offset: offsets[index] }));
+          }
+        }
+      }
+      layers = { cells, points, categories, groups };
+      const optionCopy = chartOptionMessages[props.locale] || chartOptionMessages.en;
+      const intervalName = settings.summaryInterval === 'ci' ? Math.round(level * 100) + '% ' + optionCopy['summaryInterval.ci'] : optionCopy['summaryInterval.' + settings.summaryInterval];
+      yLabel = optionCopy['summaryStat.' + settings.summaryStat] + ': ' + (yVariable.value.label || yVariable.value.name) + (settings.summaryInterval === 'none' ? '' : ' (' + intervalName + ')');
+      xLabel = xVariable.value.label || xVariable.value.name;
+      yScaleValues = cells.flatMap((cell) => [cell.y, cell.lower, cell.upper]).concat(points.map((point) => point.y)).filter(Number.isFinite);
       groupField = groupName ?? undefined;
     } else if (chartType.value === 'box') {
       if (!yVariable.value) throw new Error(t.value('noNumeric'));
@@ -472,7 +525,7 @@ async function computeChart() {
     }
     if (version !== computeVersion) return;
     const fixedLinear = ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value);
-    chartTitle.value = t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : chartType.value === 'density' ? 'densityPlot' : chartType.value === 'ecdf' ? 'ecdfPlot' : chartType.value === 'qq' ? 'qqPlot' : chartType.value === 'roc' ? 'rocPlot' : chartType.value === 'acf' ? 'acfPlot' : chartType.value === 'pacf' ? 'pacfPlot' : chartType.value === 'ccf' ? 'ccfPlot' : 'histogram');
+    chartTitle.value = t.value('chartTitle') + ': ' + typeLabel(chartType.value);
     chartPayload.value = {
       kind: chartType.value,
       xLabel,
@@ -497,7 +550,7 @@ async function computeChart() {
   }
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>
@@ -511,9 +564,9 @@ onBeforeUnmount(() => { computeVersion += 1; });
       <!-- The type picker sits in the centre heading, right of the view switch (as the analysis picker). -->
       <Teleport v-if="typePicker" to="#centre-nav-picker" defer><AnalysisPicker v-model:search="typeSearch" :section="chartType" :groups="typeGroups" :locale="locale" :t="t" id-prefix="chart-type-picker" class-prefix="chart-type-picker"
         :texts="{ title: typeCopy.title, search: typeCopy.search, empty: typeCopy.empty }" :item-label="typeLabel" :item-note="typeNote" :current-label="typeLabel(chartType)" @select="(kind) => { chartType = kind; }" /></Teleport>
-      <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['scatter','line','box','roc','ccf'].includes(chartType) || (chartType === 'bar' && options.barValue !== 'count')"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['box', 'scatter', 'line', 'histogram', 'bar'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (['bar', 'summary'].includes(chartType) ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['scatter','line','box','roc','ccf','summary'].includes(chartType) || (chartType === 'bar' && options.barValue !== 'count')"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['box', 'scatter', 'line', 'histogram', 'bar', 'summary'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('lagMax') }}</span><input v-model.number="lagMax" type="number" min="1" :max="Math.max(1, dataset.rows.length - 1)" :placeholder="t('automatic')"></label>
       <label v-if="['acf','ccf'].includes(chartType)"><span>{{ t(chartType === 'ccf' ? 'ccfType' : 'acfType') }}</span><select v-model="acfType"><option value="correlation">{{ t('correlation') }}</option><option value="covariance">{{ t(chartType === 'ccf' ? 'crossCovariance' : 'autocovariance') }}</option></select></label>
       <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('missingValues') }}</span><select v-model="naAction"><option value="fail">{{ t('missingFail') }}</option><option value="pass">{{ t('missingPairwise') }}</option></select></label>

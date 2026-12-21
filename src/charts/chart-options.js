@@ -18,11 +18,18 @@ const allPoints = (context, options) => box(context) && options?.boxPoints === '
 
 const histogram = ({ kind }) => kind === 'histogram';
 const bar = ({ kind }) => kind === 'bar';
+const summary = ({ kind }) => kind === 'summary';
 
 /** "How to draw": the settings of one chart type. */
 export const DRAWING_OPTIONS = [
+  { key: 'summaryStat', type: 'select', default: 'mean', choices: ['mean', 'median'], label: 'summaryStat', when: summary },
+  { key: 'summaryElement', type: 'select', default: 'point', choices: ['point', 'line', 'bar'], label: 'summaryElement', when: summary },
+  { key: 'summaryInterval', type: 'select', default: 'ci', choices: ['none', 'sd', 'se', 'ci', 'iqr'], label: 'summaryInterval', when: summary },
+  { key: 'ciLevel', type: 'select', default: '0.95', choices: ['0.9', '0.95', '0.99'], label: 'ciLevel', when: (context, options) => (summary(context) && options?.summaryInterval === 'ci') || (bar(context) && options?.errorBar === 'ci') },
+  { key: 'summaryPoints', type: 'checkbox', default: false, label: 'summaryPoints', when: summary },
+  { key: 'dodge', type: 'range', default: 0.15, min: 0, max: 0.4, step: 0.05, label: 'dodge', when: (context) => summary(context) && context.hasGroup },
   { key: 'barValue', type: 'select', default: 'count', choices: ['count', 'mean', 'sum'], label: 'barValue', when: bar },
-  { key: 'errorBar', type: 'select', default: 'none', choices: ['none', 'sd', 'se'], label: 'errorBar', when: (context, options) => bar(context) && options?.barValue === 'mean' },
+  { key: 'errorBar', type: 'select', default: 'none', choices: ['none', 'sd', 'se', 'ci'], label: 'errorBar', when: (context, options) => bar(context) && options?.barValue === 'mean' },
   { key: 'barArrangement', type: 'select', default: 'dodge', choices: ['dodge', 'stack', 'percent'], label: 'barArrangement', when: (context) => bar(context) && context.hasGroup },
   { key: 'barSort', type: 'select', default: 'value', choices: ['value', 'level'], label: 'barSort', when: bar },
   { key: 'barLabels', type: 'checkbox', default: false, label: 'barLabels', when: (context, options) => bar(context) && !(context.hasGroup && ['stack', 'percent'].includes(options?.barArrangement)) },

@@ -1086,6 +1086,34 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 });
 
 
+test('summary plot: means with 95% confidence intervals by category, an interaction plot with a second factor', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const panel = chart.locator('.chart-options');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  await chartTypeChooser(page).selectOption('summary');
+  await expect(chart.locator('#chart-builder-title')).toHaveText(/Summary plot/);
+  await controls.locator('label').filter({ hasText: 'X variable' }).locator('select').selectOption('group');
+  await controls.locator('label').filter({ hasText: 'Y variable' }).locator('select').selectOption('score');
+  await expect(plot).toContainText('Mean: Outcome score (95% confidence interval)');
+  // The mean in the chart's data table is the mean of the column's values for the category.
+  await chart.getByRole('button', { name: /Chart options/ }).click();
+  await page.getByRole('menuitem', { name: 'Show data as a table' }).click();
+  const expected = await page.evaluate(() => {
+    const rows = window.__rStatsStudioTest.project().dataset.rows.filter((row) => row.Group === 'Control');
+    return rows.reduce((sum, row) => sum + Number(row.Score), 0) / rows.length;
+  });
+  const controlRow = chart.locator('.plot-chart-table tbody tr').filter({ hasText: 'Control' });
+  await expect(controlRow).toContainText(String(Math.trunc(expected * 1000) / 1000));
+  await panel.getByLabel('Draw as').selectOption('line');
+  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('event');
+  await expect(plot.locator('[aria-label="line"] path')).toHaveCount(2);
+  await panel.getByLabel('Interval', { exact: true }).selectOption('se');
+  await expect(plot).toContainText('(SE)');
+});
+
 test('colour palette: choose a set, reorder it by keyboard and by dragging; one colour uses the first', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');
