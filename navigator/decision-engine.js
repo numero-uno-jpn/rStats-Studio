@@ -1381,6 +1381,78 @@ export function synchronizeContext(studyContext, profile) {
     delete context.ordinalClm;
   }
 
+  if (context.analysisPurpose === "model-survival-outcome") {
+    const previous = context.coxph || {};
+    const firstSync = previous.autoContextFor === undefined;
+    const retained = previous.autoContextFor === "cox-proportional-hazards-regression" || firstSync ? {...previous} : {};
+    const allowedTimes = new Set(getCoxTimeCandidates(profile).map(option => option.value));
+    const allowedEvents = new Set(getCoxEventCandidates(profile).map(option => option.value));
+    const timeColumnId = allowedTimes.has(retained.timeColumnId) ? retained.timeColumnId : undefined;
+    const eventColumnId = allowedEvents.has(retained.eventColumnId) ? retained.eventColumnId : undefined;
+    if (timeColumnId !== retained.timeColumnId || eventColumnId !== retained.eventColumnId) {
+      delete retained.eventLevel; delete retained.censorLevel; delete retained.eventCodingConfirmed;
+      delete retained.predictorLevelsText; delete retained.predictorLevels; delete retained.predictorLevelsConfirmed;
+    }
+    const allowedPredictors = new Set(getCoxPredictorCandidates(profile,{coxph:{timeColumnId,eventColumnId}}).map(option => option.value));
+    const predictorColumnIds = (Array.isArray(retained.predictorColumnIds) ? retained.predictorColumnIds : []).filter(id => allowedPredictors.has(id));
+    context.coxph = {...retained,autoContextFor:"cox-proportional-hazards-regression"};
+    if (timeColumnId) context.coxph.timeColumnId=timeColumnId; else delete context.coxph.timeColumnId;
+    if (eventColumnId) context.coxph.eventColumnId=eventColumnId; else delete context.coxph.eventColumnId;
+    if (predictorColumnIds.length) context.coxph.predictorColumnIds=predictorColumnIds; else delete context.coxph.predictorColumnIds;
+    const selectedPredictors=predictorColumnIds.map(id=>findColumn(profile,id)).filter(Boolean);
+    const predictorMeasurementTypes=Object.fromEntries(selectedPredictors.map(column=>[column.name,columnMeasurement(column)]));
+    context.coxph.predictorMeasurementTypes=predictorMeasurementTypes;
+    const categoricalPredictors=selectedPredictors.filter(column=>!["continuous","positive-continuous","count"].includes(columnMeasurement(column)));
+    context.coxph.hasCategoricalPredictors=categoricalPredictors.length>0;
+    if (!categoricalPredictors.length) {
+      context.coxph.predictorLevels={};context.coxph.predictorLevelsConfirmed=true;
+      delete context.coxph.predictorLevelsText;delete context.coxph.predictorLevelOrderError;
+    } else if (typeof context.coxph.predictorLevelsText==="string"&&context.coxph.predictorLevelsText.trim()) {
+      try {
+        const parsed=parseOrdinalPredictorLevelsText(context.coxph.predictorLevelsText);
+        const selectedNames=new Set(categoricalPredictors.map(column=>column.name));
+        if(Object.keys(parsed).length!==selectedNames.size||Object.keys(parsed).some(name=>!selectedNames.has(name)))
+          throw new RangeError("Provide reference-first levels for every selected categorical Cox predictor and no other columns.");
+        for(const column of categoricalPredictors){
+          const observed=(column.observedLevels||[]).map(String),declared=parsed[column.name];
+          if(!Array.isArray(declared)||declared.length!==observed.length||declared.some(level=>!observed.includes(level)))
+            throw new RangeError("Declared levels must cover every observed category exactly once for "+column.name+".");
+        }
+        context.coxph.predictorLevels=parsed;context.coxph.predictorLevelsConfirmed=true;
+        delete context.coxph.predictorLevelOrderError;
+      } catch(error) {
+        context.coxph.predictorLevels={};context.coxph.predictorLevelsConfirmed=false;
+        context.coxph.predictorLevelOrderError=String(error?.message||error);
+      }
+    } else {
+      delete context.coxph.predictorLevels;context.coxph.predictorLevelsConfirmed=false;
+      delete context.coxph.predictorLevelOrderError;
+    }
+    const eventColumn=findColumn(profile,eventColumnId);
+    const eventLevels=(eventColumn?.observedLevels||[]).map(String);
+    if(context.coxph.eventLevel!==undefined&&context.coxph.censorLevel!==undefined&&
+      String(context.coxph.eventLevel)!==String(context.coxph.censorLevel)&&
+      eventLevels.includes(String(context.coxph.eventLevel))&&eventLevels.includes(String(context.coxph.censorLevel))){
+      context.coxph.eventLevel=String(context.coxph.eventLevel);context.coxph.censorLevel=String(context.coxph.censorLevel);
+      context.coxph.eventCodingConfirmed=true;delete context.coxph.eventCodingError;
+    }else{
+      delete context.coxph.eventCodingConfirmed;
+      if(eventLevels.length>2)context.coxph.eventCodingError="More than two event-status states were observed; ordinary right-censored Cox regression is not supported for competing or ambiguous event types.";
+    }
+    const selectedColumns=[findColumn(profile,timeColumnId),eventColumn,...selectedPredictors].filter(Boolean);
+    const missingCount=column=>{
+      const reported=Number(column.nMissing);
+      if(Number.isFinite(reported))return Math.max(0,reported);
+      const valid=Number(column.nValid),rows=Number(profile?.rowCount);
+      return Number.isFinite(valid)&&Number.isFinite(rows)?Math.max(0,rows-valid):0;
+    };
+    context.coxph.hasMissingValues=selectedColumns.some(column=>missingCount(column)>0);
+    if(!context.coxph.hasMissingValues)context.coxph.missingHandling="no-missing-values";
+    else if(context.coxph.missingHandling==="no-missing-values")delete context.coxph.missingHandling;
+  } else if (context.coxph?.autoContextFor === "cox-proportional-hazards-regression") {
+    delete context.coxph;
+  }
+
   const multinomialOutcome = findColumn(profile, context.primaryOutcome?.columnId);
   if (context.analysisPurpose === "model-nominal-outcome" && typeof context.measurementContext?.meaningfulCategoryOrder === "boolean") {
     context.measurementContext.categoryOrderConfirmed = context.measurementContext.meaningfulCategoryOrder;
