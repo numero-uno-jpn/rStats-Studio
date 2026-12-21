@@ -2249,7 +2249,7 @@ async function testWilcoxTostLocationEquivalence(page){
  const pairedErrors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(pairedErrors.length)throw new Error("Paired Wilcoxon TOST browser execution failed: "+pairedErrors.join(" | "));
  const pairedResult=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Paired signed-rank TOST","-0.636988","[-2, 2]","0.0092105","0.0014328","Rank-biserial correlation","Equivalence supported"])if(!pairedResult.includes(expected))throw new Error("Paired Wilcoxon TOST result missing "+expected+": "+pairedResult);
+ for(const expected of ["Paired signed-rank TOST","-0.636988","[-2, 2]","0.0092105","0.0014328","Rank-biserial correlation","Evidence supports location-shift equivalence"])if(!pairedResult.includes(expected))throw new Error("Paired Wilcoxon TOST result missing "+expected+": "+pairedResult);
  process.stdout.write("Wilcoxon location-equivalence TOST paired browser execution passed: R 4.6.2 TOSTER oracle, same-unit pairing, symmetry, and independent-pair safeguards.\n");
 
  const one=fixture.cases.find(item=>item.id==="r-oracle-42");
