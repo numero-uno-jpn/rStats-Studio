@@ -758,7 +758,7 @@ function renderMultinomialExecutionResult(execution){
  const number=value=>Number.isFinite(value)?fmt(value):"—";
  const displayTerm=name=>{
   if(name==="(Intercept)")return name;
-  const match=String(name).match(/^rstats_col_(\\d+)(.*)$/);
+  const match=String(name).match(/^rstats_col_(\d+)(.*)$/);
   if(!match)return name;
   const original=execution.formulaColumnMap["rstats_col_"+match[1]]||match[0];
   return original+(match[2]?" ["+match[2]+"]":"");
