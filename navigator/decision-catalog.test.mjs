@@ -19,6 +19,23 @@ const questions = readCatalog("../docs/statistical-method-navigator/question-cat
 const scenarios = readCatalog("../docs/statistical-method-navigator/decision-scenarios.v0.json").cases;
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
+
+test("paired tTOST asks its distinct missing-pair policy and then reaches reference and bounds questions",()=>{
+ const context=JSON.parse(JSON.stringify(byScenario("mean-equivalence-paired-complete-pair-exclusion").studyContext));
+ delete context.tostMean.missingHandling;
+ delete context.tostMean.muConfirmed;
+ delete context.tostMean.boundsConfirmed;
+ let asks=evaluateRules(rules.filter(rule=>rule.action==="ask"),context);
+ assert.equal(asks.some(rule=>rule.id==="tost-mean-paired-missing-policy-needs-confirmation"),true);
+ assert.equal(asks.some(rule=>rule.id==="tost-mean-missing-policy-needs-confirmation"),false);
+ context.tostMean.missingHandling="exclude-complete-pairs-prespecified";
+ asks=evaluateRules(rules.filter(rule=>rule.action==="ask"),context);
+ assert.equal(asks.some(rule=>rule.id==="tost-mean-reference-value-needs-confirmation"),true);
+ context.tostMean.muConfirmed=true;
+ asks=evaluateRules(rules.filter(rule=>rule.action==="ask"),context);
+ assert.equal(asks.some(rule=>rule.id==="tost-mean-bounds-needs-confirmation"),true);
+});
+
 test("paired tTOST accepts only the explicitly prespecified complete-pair exclusion policy",()=>{
  const result=recommend("mean-equivalence-paired-complete-pair-exclusion");
  assert.equal(result.recommendations.some(item=>item.methodId==="t-tost-mean-equivalence"&&item.runnable),true);
