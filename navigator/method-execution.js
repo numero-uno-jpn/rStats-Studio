@@ -3117,10 +3117,25 @@ export function preparePoissonCountInputs(data,context){
  if(excludedRows>0&&context.missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Rows with missing model values require a prespecified complete-case exclusion policy.");
  const parameterCount=1+predictorColumns.length;
  if(used[outcomeColumn].length<=parameterCount)throw new RangeError("There are too few complete observations for the selected Poisson model.");
- const quote=name=>{if(name.includes("`"))throw new RangeError("Column names containing backticks cannot be used in a formula.");return "`"+name+"`";};
- const formula=quote(outcomeColumn)+" ~ "+(predictorColumns.length?predictorColumns.map(quote).join(" + "):"1")+
-  (exposureColumn?" + offset(log("+quote(exposureColumn)+"))":"");
- return {outcomeColumn,predictorColumns,exposureColumn,target:context.target,formula,data:used,totalRows:n,
+ const selectedColumns=[outcomeColumn,...predictorColumns,...(exposureColumn?[exposureColumn]:[])];
+ const formulaColumnMap={};
+ const formulaData={};
+ const safeIdentifier=name=>/^[A-Za-z][A-Za-z0-9._]*$/.test(name)&&!["function","if","else","TRUE","FALSE","NULL","NA"].includes(name);
+ selectedColumns.forEach((name,index)=>{
+  const alias=safeIdentifier(name)?name:"rstats_col_"+(index+1);
+  formulaColumnMap[alias]=name;
+  formulaData[alias]=used[name];
+ });
+ const formulaName=name=>Object.keys(formulaColumnMap).find(alias=>formulaColumnMap[alias]===name);
+ const outcomeFormulaName=formulaName(outcomeColumn);
+ const predictorFormulaNames=predictorColumns.map(formulaName);
+ const exposureFormulaName=exposureColumn?formulaName(exposureColumn):null;
+ const formula=outcomeFormulaName+" ~ "+(predictorFormulaNames.length?predictorFormulaNames.join(" + "):"1")+
+  (exposureFormulaName?" + offset(log("+exposureFormulaName+"))":"");
+ const displayName=name=>/^[A-Za-z][A-Za-z0-9._]*$/.test(name)?name:"`"+name.replaceAll("`","")+"`";
+ const displayFormula=displayName(outcomeColumn)+" ~ "+(predictorColumns.length?predictorColumns.map(displayName).join(" + "):"1")+
+  (exposureColumn?" + offset(log("+displayName(exposureColumn)+"))":"");
+ return {outcomeColumn,predictorColumns,exposureColumn,target:context.target,formula,displayFormula,formulaData,formulaColumnMap,data:used,totalRows:n,
   completeRows:used[outcomeColumn].length,excludedRows,missingByColumn,parameterCount};
 }
 
@@ -3128,7 +3143,7 @@ export function preparePoissonCountInputs(data,context){
 export function executePoissonCountRegression(data,context,glm,glmSummary,glmResiduals){
  if(typeof glm!=="function"||typeof glmSummary!=="function"||typeof glmResiduals!=="function")throw new TypeError("The pinned rStats.js glm, glmSummary, and glmResiduals exports are required.");
  const prepared=preparePoissonCountInputs(data,context);
- const fit=glm(prepared.formula,prepared.data,{family:"poisson",link:"log",naAction:"fail"});
+ const fit=glm(prepared.formula,prepared.formulaData||prepared.data,{family:"poisson",link:"log",naAction:"fail"});
  if(!fit||fit.family!=="poisson"||fit.link!=="log"||fit.converged!==true||!fit.model||
   fit.model.hasOffset!==Boolean(prepared.exposureColumn)||!Number.isFinite(fit.deviance)||fit.deviance<0||
   !Number.isFinite(fit.nullDeviance)||fit.nullDeviance<0||!Number.isFinite(fit.dfResidual)||fit.dfResidual<=0||
@@ -3152,7 +3167,11 @@ export function executePoissonCountRegression(data,context,glm,glmSummary,glmRes
  const dispersion=fit.dfResidual>0?pearsonChiSquare/fit.dfResidual:null;
  const warnings=[...(fit.warnings||[]),...(summary.warnings||[])];
  return {methodId:"poisson-count-regression",...prepared,fit,summary,pearsonChiSquare,dispersion,
-  coefficients:fit.coefNames.map((name,index)=>({name,estimate:summary.estimate[index],standardError:summary.stdError[index],
-   statistic:summary.statistic[index],pValue:summary.pValue[index],ratio:Math.exp(summary.estimate[index])})),
+  coefficients:fit.coefNames.map((name,index)=>{
+   const alias=Object.keys(prepared.formulaColumnMap||{}).sort((a,b)=>b.length-a.length).find(key=>name===key||name.startsWith(key));
+   const displayName=alias?prepared.formulaColumnMap[alias]+name.slice(alias.length):name;
+   return {name:displayName,estimate:summary.estimate[index],standardError:summary.stdError[index],
+   statistic:summary.statistic[index],pValue:summary.pValue[index],ratio:Math.exp(summary.estimate[index])};
+  }),
   warnings};
 }
