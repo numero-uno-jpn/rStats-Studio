@@ -3293,8 +3293,12 @@ export function executeOrdinalClmRegression(data,context,clm,clmSummary,clmConfi
   probabilities.some(row=>!Array.isArray(row)||row.length!==prepared.orderedLevels.length||
    row.some(value=>!Number.isFinite(value)||value<0||value>1)||
    Math.abs(row.reduce((sum,value)=>sum+value,0)-1)>1e-8)||
-  !Array.isArray(prediction.warnings))
-  throw new TypeError("rStats.js clmPredict returned invalid category probabilities.");
+  !Array.isArray(prediction.warnings)) {
+  const diagnostic={fitIsArray:Array.isArray(probabilities),fitRows:probabilities?.length,
+   expectedRows:prepared.completeRows,firstRow:probabilities?.[0],firstRowSum:Array.isArray(probabilities?.[0])?probabilities[0].reduce((sum,value)=>sum+value,0):null,
+   warningType:Array.isArray(prediction?.warnings)?"array":typeof prediction?.warnings};
+  throw new TypeError("rStats.js clmPredict returned invalid category probabilities: "+JSON.stringify(diagnostic));
+ }
  const betaNames=Object.keys(fit.beta||{});
  const coefficients=fit.coefNames.map((name,index)=>{
   const values=summary.values[index];
