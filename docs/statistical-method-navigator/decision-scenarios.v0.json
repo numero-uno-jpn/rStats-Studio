@@ -17812,6 +17812,209 @@
       "expectedIncluded": [
         "t-tost-mean-equivalence"
       ]
+    },
+    {
+      "id": "mean-equivalence-paired-bootstrap-tost",
+      "description": "Paired mean equivalence with prespecified bootstrap TOST settings and complete-pair exclusion.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Paired mean-difference equivalence."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome1",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome1"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "comparisonStructure": "paired-two-conditions",
+          "numberOfGroups": 2,
+          "sampleSize": 36
+        },
+        "multiplicityContext": {
+          "requestedEquivalenceProcedure": "bootstrap-tost"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "paired-two-conditions",
+          "outcomeColumnId": "outcome1",
+          "groupColumnId": null,
+          "secondColumnId": "outcome2",
+          "groupLevels": [],
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "independentPairsConfirmed": true,
+          "sameConstructConfirmed": true,
+          "hasMissingValues": true,
+          "missingHandling": "exclude-complete-pairs-prespecified",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Protocol",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Protocol",
+          "validatedGroup1Level": null,
+          "validatedSecondColumnId": "outcome2",
+          "outcomeMissingCount": 1,
+          "secondMissingCount": 1
+        },
+        "bootstrapTost": {
+          "settingsConfirmed": true,
+          "R": 19,
+          "bootCi": "stud",
+          "seed": 11
+        }
+      },
+      "expectedIncluded": [
+        "boot-t-tost-mean-equivalence"
+      ]
+    },
+    {
+      "id": "mean-equivalence-paired-bootstrap-settings-unconfirmed",
+      "description": "Paired bootstrap TOST selected but its resampling settings were not confirmed.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Paired mean-difference equivalence."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome1",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome1"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "comparisonStructure": "paired-two-conditions",
+          "numberOfGroups": 2,
+          "sampleSize": 36
+        },
+        "multiplicityContext": {
+          "requestedEquivalenceProcedure": "bootstrap-tost"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "paired-two-conditions",
+          "outcomeColumnId": "outcome1",
+          "groupColumnId": null,
+          "secondColumnId": "outcome2",
+          "groupLevels": [],
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "independentPairsConfirmed": true,
+          "sameConstructConfirmed": true,
+          "hasMissingValues": true,
+          "missingHandling": "exclude-complete-pairs-prespecified",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Protocol",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Protocol",
+          "validatedGroup1Level": null,
+          "validatedSecondColumnId": "outcome2",
+          "outcomeMissingCount": 1,
+          "secondMissingCount": 1
+        },
+        "bootstrapTost": {
+          "settingsConfirmed": false,
+          "R": 19,
+          "bootCi": "stud",
+          "seed": 11
+        }
+      },
+      "expectedIncluded": [],
+      "expectedAbstain": [
+        "bootstrap-tost-settings-not-confirmed-abstain"
+      ]
+    },
+    {
+      "id": "mean-equivalence-procedure-not-prespecified",
+      "description": "Mean equivalence with no prespecified inference procedure.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Paired mean-difference equivalence."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome1",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome1"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "comparisonStructure": "paired-two-conditions",
+          "numberOfGroups": 2,
+          "sampleSize": 36
+        },
+        "multiplicityContext": {
+          "requestedEquivalenceProcedure": "not-prespecified"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "paired-two-conditions",
+          "outcomeColumnId": "outcome1",
+          "groupColumnId": null,
+          "secondColumnId": "outcome2",
+          "groupLevels": [],
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "independentPairsConfirmed": true,
+          "sameConstructConfirmed": true,
+          "hasMissingValues": true,
+          "missingHandling": "exclude-complete-pairs-prespecified",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Protocol",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Protocol",
+          "validatedGroup1Level": null,
+          "validatedSecondColumnId": "outcome2",
+          "outcomeMissingCount": 1,
+          "secondMissingCount": 1
+        }
+      },
+      "expectedIncluded": [],
+      "expectedAbstain": [
+        "mean-equivalence-procedure-not-prespecified"
+      ]
     }
   ]
 }
