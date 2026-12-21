@@ -2371,7 +2371,7 @@ test("supports a prespecified nonzero paired null and exact one-sided confidence
     { first: reference.args.x, second: reference.args.y }, "first", "second",
     "no-missing-values", "continuous", true, true, true, true,
     "signed-rank-location-shift", 0, "greater", 0.95,
-    (x, y, options) => ({ ...reference.expected, alternative: "greater" })
+    (x, y, options) => ({ ...reference.expected, confInt: reference.expected.confInt.map(value => value === "Inf" ? Infinity : value === "-Inf" ? -Infinity : value), alternative: "greater" })
   );
   assert.equal(execution.result.pValue, reference.expected.pValue);
   assert.equal(execution.shiftConfInt[0], reference.expected.confInt[0]);
@@ -2401,7 +2401,7 @@ test("requires prespecified complete-pair handling and rejects invalid paired si
   assert.equal(prepared.excludedPairs, 1);
   assert.equal(prepared.missingFirst, 1);
   assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, false, true, true, "signed-rank-location-shift", 0, "two.sided", 0.95, () => ({})), /same-unit pair/);
-  assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, false, true, "signed-rank-location-shift", 0, "two.sided", 0.95, () => ({})), /different pairs must be confirmed independent/);
+  assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, false, true, "signed-rank-location-shift", 0, "two.sided", 0.95, () => ({})), /Different pairs must be confirmed independent/);
   assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, false, "signed-rank-location-shift", 0, "two.sided", 0.95, () => ({})), /symmetry assumption/);
   assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, true, "mean-difference", 0, "two.sided", 0.95, () => ({})), /pseudomedian\/location-shift estimand/);
   assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, true, "signed-rank-location-shift", 0, "two.sided", 0.95, null), /wilcoxTest export/);
@@ -2413,7 +2413,7 @@ test("forwards the paired signed-rank less alternative in first-minus-second dir
     { first: reference.args.x, second: reference.args.y }, "first", "second",
     "no-missing-values", "continuous", true, true, true, true,
     "signed-rank-location-shift", 0, "less", 0.95,
-    (x, y, options) => ({ ...reference.expected, alternative: "less" })
+    (x, y, options) => ({ ...reference.expected, confInt: reference.expected.confInt.map(value => value === "Inf" ? Infinity : value === "-Inf" ? -Infinity : value), alternative: "less" })
   );
   assert.equal(execution.result.pValue, reference.expected.pValue);
   assert.equal(execution.result.confInt[0], -Infinity);
