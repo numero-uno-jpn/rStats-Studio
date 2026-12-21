@@ -15913,6 +15913,566 @@
           }
         ]
       }
+    },
+    {
+      "id": "coxph-time-event-setup",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 182,
+      "prompt": {
+        "en": "Which follow-up time and event-status columns define this survival outcome?",
+        "ja": "この生存時間アウトカムを定義する追跡時間列とイベント状態列はどれですか？"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "timeColumnId",
+          "label": {
+            "en": "Follow-up time",
+            "ja": "追跡時間"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.timeColumnId",
+          "optionsSource": "profile.coxTimeCandidates",
+          "required": true
+        },
+        {
+          "id": "eventColumnId",
+          "label": {
+            "en": "Event / censoring status",
+            "ja": "イベント／打ち切り状態"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.eventColumnId",
+          "optionsSource": "profile.coxEventCandidates",
+          "required": true
+        },
+        {
+          "id": "timeUnit",
+          "label": {
+            "en": "Time unit",
+            "ja": "時間単位"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.coxph.timeUnit",
+          "required": true,
+          "placeholder": {
+            "en": "e.g. days",
+            "ja": "例：日"
+          }
+        },
+        {
+          "id": "timeOriginDescription",
+          "label": {
+            "en": "Time origin and follow-up definition",
+            "ja": "時間起点と追跡期間の定義"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.coxph.timeOriginDescription",
+          "required": true,
+          "placeholder": {
+            "en": "e.g. days since randomization",
+            "ja": "例：無作為化からの日数"
+          }
+        },
+        {
+          "id": "ties",
+          "label": {
+            "en": "Handling of tied event times",
+            "ja": "同順位イベント時刻の処理"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.ties",
+          "required": true,
+          "options": [
+            {
+              "value": "efron",
+              "label": {
+                "en": "Efron (recommended default)",
+                "ja": "Efron（推奨デフォルト）"
+              }
+            },
+            {
+              "value": "breslow",
+              "label": {
+                "en": "Breslow",
+                "ja": "Breslow"
+              }
+            }
+          ]
+        }
+      ],
+      "help": {
+        "en": "This first route supports one right-censored event time per independent subject. Time must be numeric and strictly positive. Start-stop, recurrent-event, time-dependent-covariate, and competing-risk analyses are outside this route.",
+        "ja": "初期ルートは、独立した対象者ごとに1つの右打ち切りイベント時刻を扱います。時間は数値かつ正である必要があります。start-stop、反復イベント、時間依存共変量、競合リスク解析は対象外です。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "not": {
+              "path": "studyContext.coxph.timeColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "coxph-predictor-selection",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 181,
+      "prompt": {
+        "en": "Which baseline variables should be included as adjusted predictors?",
+        "ja": "調整用のベースライン変数として、どの列をモデルに含めますか？"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "predictorColumnIds",
+          "label": {
+            "en": "Baseline predictors",
+            "ja": "ベースライン予測変数"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.coxph.predictorColumnIds",
+          "optionsSource": "profile.coxPredictorCandidates",
+          "required": true,
+          "minSelections": 1
+        }
+      ],
+      "help": {
+        "en": "Choose variables measured at or before the defined time origin. Time-varying covariates and post-baseline measurements are not supported in this first route.",
+        "ja": "定義した時間起点以前または起点時点で測定された変数を選択してください。初期ルートでは時間依存共変量やベースライン後の測定値は扱いません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.timeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.eventColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.coxph.predictorColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "coxph-event-coding",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 180,
+      "prompt": {
+        "en": "Which observed status value means the event of interest, and which means right-censored?",
+        "ja": "観測された状態値のうち、どれが対象イベントで、どれが右打ち切りを意味しますか？"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "eventLevel",
+          "label": {
+            "en": "Event observed",
+            "ja": "イベント発生"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.eventLevel",
+          "optionsSource": "profile.coxEventLevelCandidates",
+          "required": true
+        },
+        {
+          "id": "censorLevel",
+          "label": {
+            "en": "Right-censored",
+            "ja": "右打ち切り"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.censorLevel",
+          "optionsSource": "profile.coxEventLevelCandidates",
+          "required": true
+        }
+      ],
+      "help": {
+        "en": "The selected values are explicitly recoded to 1=event and 0=censored. Additional status categories are not silently collapsed; competing events require a different method.",
+        "ja": "選択した値を明示的に1＝イベント、0＝打ち切りへ変換します。追加の状態カテゴリーを暗黙に統合しません。競合イベントには別の手法が必要です。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.eventColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.coxph.eventCodingConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "coxph-study-assumptions",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 179,
+      "prompt": {
+        "en": "Confirm the design assumptions required for this Cox model.",
+        "ja": "このCoxモデルに必要な研究デザイン上の仮定を確認してください。"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "timeOriginConfirmed",
+          "label": {
+            "en": "The time origin and event definition were prespecified",
+            "ja": "時間起点とイベント定義を事前に定めている"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.timeOriginConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ／不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "eventDefinitionConfirmed",
+          "label": {
+            "en": "The event is consistently ascertained",
+            "ja": "イベントが一貫した基準で判定されている"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.eventDefinitionConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ／不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "censoringMechanismConfirmed",
+          "label": {
+            "en": "Censoring is plausibly independent conditional on included covariates",
+            "ja": "共変量で条件付けた後、打ち切りは独立とみなせる"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.censoringMechanismConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ／不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "independentUnitsConfirmed",
+          "label": {
+            "en": "Each row is one independent subject",
+            "ja": "各行が独立した1対象者を表す"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.independentUnitsConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / repeated or clustered",
+                "ja": "いいえ／反復・クラスターあり"
+              }
+            }
+          ]
+        },
+        {
+          "id": "baselineCovariatesConfirmed",
+          "label": {
+            "en": "All predictors are baseline and fixed for this analysis",
+            "ja": "すべての説明変数がベースライン時点の固定共変量である"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.baselineCovariatesConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / time-varying",
+                "ja": "いいえ／時間依存あり"
+              }
+            }
+          ]
+        },
+        {
+          "id": "competingRisks",
+          "label": {
+            "en": "Are competing events relevant?",
+            "ja": "競合イベントはありますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.competingRisks",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "en": "No competing event for this estimand",
+                "ja": "この推定対象に競合イベントはない"
+              }
+            },
+            {
+              "value": "present",
+              "label": {
+                "en": "Yes / uncertain",
+                "ja": "ある／不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "target",
+          "label": {
+            "en": "Interpretation target",
+            "ja": "解釈の対象"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.coxph.target",
+          "required": true,
+          "options": [
+            {
+              "value": "adjusted-association",
+              "label": {
+                "en": "Adjusted hazard-ratio associations",
+                "ja": "調整済みハザード比による関連"
+              }
+            },
+            {
+              "value": "causal-effect",
+              "label": {
+                "en": "Causal effect",
+                "ja": "因果効果"
+              }
+            }
+          ]
+        }
+      ],
+      "help": {
+        "en": "The ordinary Cox model assumes independent subjects, baseline covariates, a well-defined event, and conditionally independent right-censoring. It is not a competing-risks, recurrent-event, frailty, or causal estimator.",
+        "ja": "通常のCoxモデルは独立した対象者、ベースライン共変量、明確なイベント、条件付き独立右打ち切りを仮定します。競合リスク、反復イベント、フレイルティ、因果推定の手法ではありません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.eventCodingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.coxph.timeOriginConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "coxph-predictor-factor-levels",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 178,
+      "prompt": {
+        "en": "Specify reference-first levels for every categorical Cox predictor.",
+        "ja": "Coxモデルのすべてのカテゴリー変数について、参照カテゴリーを先頭にした水準順を指定してください。"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "predictorLevelsText",
+          "label": {
+            "en": "One predictor per line: column = reference > level 2 > ...",
+            "ja": "1行に1変数：列名 = 参照 > 第2水準 > ..."
+          },
+          "type": "textarea",
+          "studyContextPath": "studyContext.coxph.predictorLevelsText",
+          "required": true,
+          "placeholder": {
+            "en": "sex = 1 > 2\\necog = 0 > 1 > 2 > 3",
+            "ja": "sex = 1 > 2\\necog = 0 > 1 > 2 > 3"
+          }
+        }
+      ],
+      "help": {
+        "en": "The first level is the reference category. Every observed level must be listed exactly once; levels removed by complete-case exclusion are not accepted.",
+        "ja": "最初の水準が参照カテゴリーです。観測された全水準をそれぞれ1回指定してください。完全ケース除外で消失した水準は受け付けません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.hasCategoricalPredictors",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.predictorLevelsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "coxph-missing-policy",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 177,
+      "prompt": {
+        "en": "How should missing Cox model rows be handled?",
+        "ja": "Coxモデルの欠測行をどのように扱いますか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.coxph.missingHandling",
+      "required": true,
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Exclude incomplete rows (prespecified complete-case analysis)",
+            "ja": "不完全行を除外（事前規定した完全ケース解析）"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "Not prespecified",
+            "ja": "事前規定なし"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "help": {
+        "en": "This first route supports only an explicitly prespecified complete-case analysis. It does not impute missing values.",
+        "ja": "初期ルートが対応するのは、明示的に事前規定された完全ケース解析のみです。欠測値の補完は行いません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.coxph.missingHandling",
+              "op": "eq",
+              "value": "exclude-complete-cases-prespecified"
+            }
+          }
+        ]
+      }
     }
   ]
 }
