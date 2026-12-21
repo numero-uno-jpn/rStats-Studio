@@ -96,7 +96,7 @@ import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import * as regression from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/regression.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression, executeWilcoxTOST, prepareOrdinalClmInputs, executeOrdinalClmRegression } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression, executeWilcoxTOST, prepareOrdinalClmInputs, executeOrdinalClmRegression, prepareMultinomialInputs, executeMultinomialRegression } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -753,6 +753,42 @@ function renderPoissonCountRegressionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · glm(family: poisson, link: log)</div><h3>"+esc(lang==="ja"?"Poissonカウント・発生率回帰":"Poisson count/rate regression")+"</h3><p class='navigator-muted'>"+esc(target)+" · "+esc(execution.displayFormula||execution.formula)+"</p><div class='cards'>"+diagnostics+exposure+"</div><h4>"+esc(lang==="ja"?"回帰係数":"Regression coefficients")+"</h4>"+coefficientTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
 }
 
+
+function renderMultinomialExecutionResult(execution){
+ const number=value=>Number.isFinite(value)?fmt(value):"—";
+ const displayTerm=name=>{
+  if(name==="(Intercept)")return name;
+  const match=String(name).match(/^rstats_col_(\\d+)(.*)$/);
+  if(!match)return name;
+  const original=execution.formulaColumnMap["rstats_col_"+match[1]]||match[0];
+  return original+(match[2]?" ["+match[2]+"]":"");
+ };
+ const rows=execution.fit.levels.slice(1).flatMap((level,k)=>execution.fit.columnNames.map((term,j)=>[
+  level+" vs "+execution.referenceLevel,displayTerm(term),number(execution.fit.coefficients[k][j]),
+  number(execution.fit.se[k][j]),number(execution.summary.zValue[k][j]),number(execution.summary.pValue[k][j]),
+  number(execution.summary.oddsRatios[k][j]),number(Math.exp(execution.interval.lower[k][j])),number(Math.exp(execution.interval.upper[k][j]))
+ ]));
+ const coefficientTable=table([
+  lang==="ja"?"アウトカムカテゴリー対参照":"Outcome category vs reference",
+  lang==="ja"?"説明変数":"Predictor",lang==="ja"?"係数":"Coefficient",lang==="ja"?"標準誤差":"Std. error","z",
+  lang==="ja"?"p値":"p-value",lang==="ja"?"オッズ比":"Odds ratio",
+  lang==="ja"?"OR CI下限":"OR CI lower",lang==="ja"?"OR CI上限":"OR CI upper"
+ ],rows);
+ const predictionRows=execution.probabilities.slice(0,Math.min(8,execution.probabilities.length)).map((row,index)=>[
+  execution.rowIndices[index]+1,...row.map(number)
+ ]);
+ const predictionTable=table([lang==="ja"?"元データ行":"Source row",...execution.fit.levels],predictionRows);
+ const fit=execution.fit,summary=execution.summary;
+ const diagnostics=metric("N",fit.n)+metric(lang==="ja"?"除外行数":"Excluded rows",execution.excludedRows)+
+  metric(lang==="ja"?"参照カテゴリー":"Reference category",execution.referenceLevel)+
+  metric("logLik",number(fit.logLik))+metric("Deviance",number(fit.deviance))+metric("AIC",number(fit.aic))+
+  metric("McFadden R²",number(summary.mcFadden));
+ const note=lang==="ja"
+  ?"各非参照カテゴリーの係数・オッズ比は、表示された参照カテゴリーとの比較です。カテゴリー別オッズ比を単一の全体効果として解釈しないでください。因果効果を示すものではなく、予測性能は独立データで検証する必要があります。"
+  :"Each coefficient and odds ratio compares one non-reference category with the displayed reference category. These are category-specific effects, not one global odds ratio. The model does not establish causality, and predictive performance requires validation on independent data.";
+ const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · regression.multinom (baseline-category logit)</div><h3>"+esc(lang==="ja"?"多項ロジスティック回帰":"Multinomial logistic regression")+"</h3><p class='navigator-muted'>"+esc(execution.predictorColumns.join(", "))+"</p><div class='cards'>"+diagnostics+"</div><h4>"+esc(lang==="ja"?"カテゴリー別回帰係数":"Category-specific regression coefficients")+"</h4>"+coefficientTable+"<h4>"+esc(lang==="ja"?"予測カテゴリー確率（先頭8行）":"Predicted category probabilities (first 8 rows)")+"</h4>"+predictionTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
+}
 
 function renderOrdinalClmExecutionResult(execution){
  const number=value=>Number.isFinite(value)?fmt(value):"—";
@@ -1716,6 +1752,21 @@ function runNavigatorMethod(methodId){
     missingHandling:pc.missingHandling
    };
    navExecutionResult=executePoissonCountRegression(data,context,rs.glm,rs.glmSummary,rs.glmResiduals);
+  }else if(methodId==="multinomial-logistic-regression"){
+   const multi=navContext.multinomial||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
+   const context={
+    outcomeColumn:columnName(outcome.columnId),
+    predictorColumns:(multi.predictorColumnIds||[]).map(columnName),
+    predictorMeasurementTypes:multi.predictorMeasurementTypes||{},
+    predictorLevels:multi.predictorLevels||{},
+    measurementType:outcome.measurementType,
+    measurementTypeConfirmed:outcome.measurementTypeConfirmed===true,
+    categoryOrderConfirmed:navContext.measurementContext?.categoryOrderConfirmed,
+    independentUnitsConfirmed:multi.independentUnitsConfirmed===true&&design.dependence==="independent-units"&&design.dependenceConfirmed===true,
+    referenceLevel:multi.referenceLevel,referenceLevelConfirmed:multi.referenceLevelConfirmed===true,
+    missingHandling:multi.missingHandling,confLevel:navContext.analysisPlan?.confLevel??0.95
+   };
+   navExecutionResult=executeMultinomialRegression(data,context,regression.multinom,regression.multinomSummary,regression.multinomConfint,regression.multinomPredict);
   }else if(methodId==="ordinal-cumulative-link-regression"){
    const ordinal=navContext.ordinalClm||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{},measurement=navContext.measurementContext||{};
    const context={
@@ -1948,6 +1999,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="wilcox-tost-location-equivalence"?renderWilcoxTOSTResult(navExecutionResult):
   navExecutionResult.methodId==="poisson-count-regression"?renderPoissonCountRegressionResult(navExecutionResult):
+  navExecutionResult.methodId==="multinomial-logistic-regression"?renderMultinomialExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="ordinal-cumulative-link-regression"?renderOrdinalClmExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="log-tost-ratio-equivalence"?renderLogTOSTRatioEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
