@@ -30,10 +30,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Navigator test and browser dependencies
+        run: npm install --no-save --package-lock=false playwright @numero-uno-jpn/rstats@1.43.0
       - name: Run navigator tests
         run: npm test
-      - name: Install Playwright for browser smoke
-        run: npm install --no-save --package-lock=false playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser smoke test
