@@ -1433,6 +1433,67 @@ export function synchronizeContext(studyContext, profile) {
     delete context.ordinalClm;
   }
 
+  const kaplanMeierPurpose=["describe-survival-function","compare-unadjusted-survival-curves"].includes(context.analysisPurpose);
+  if(kaplanMeierPurpose){
+    const previous=context.kaplanMeier||{};
+    const firstSync=previous.autoContextFor===undefined;
+    const retained=previous.autoContextFor==="kaplan-meier-survival-estimation"||firstSync?{...previous}:{};
+    const allowedTimes=new Set(getKaplanMeierTimeCandidates(profile).map(option=>option.value));
+    const allowedEvents=new Set(getKaplanMeierEventCandidates(profile).map(option=>option.value));
+    const timeColumnId=allowedTimes.has(retained.timeColumnId)?retained.timeColumnId:undefined;
+    const eventColumnId=allowedEvents.has(retained.eventColumnId)?retained.eventColumnId:undefined;
+    if(timeColumnId!==retained.timeColumnId||eventColumnId!==retained.eventColumnId){
+      delete retained.eventLevel;delete retained.censorLevel;delete retained.eventCodingConfirmed;delete retained.groupColumnId;
+      delete retained.groupPrespecified;delete retained.groupCategoriesConfirmed;
+    }
+    const groupCandidates=new Set(getKaplanMeierGroupCandidates(profile,{kaplanMeier:{timeColumnId,eventColumnId}}).map(option=>option.value));
+    const groupColumnId=context.analysisPurpose==="compare-unadjusted-survival-curves"&&groupCandidates.has(retained.groupColumnId)?retained.groupColumnId:undefined;
+    if(groupColumnId!==retained.groupColumnId){delete retained.groupPrespecified;delete retained.groupCategoriesConfirmed;}
+    context.kaplanMeier={...retained,autoContextFor:"kaplan-meier-survival-estimation"};
+    if(timeColumnId)context.kaplanMeier.timeColumnId=timeColumnId;else delete context.kaplanMeier.timeColumnId;
+    if(eventColumnId)context.kaplanMeier.eventColumnId=eventColumnId;else delete context.kaplanMeier.eventColumnId;
+    if(groupColumnId)context.kaplanMeier.groupColumnId=groupColumnId;else delete context.kaplanMeier.groupColumnId;
+    if(context.analysisPurpose!=="compare-unadjusted-survival-curves"){
+      delete context.kaplanMeier.groupPrespecified;delete context.kaplanMeier.groupCategoriesConfirmed;
+    }
+    const eventColumn=findColumn(profile,eventColumnId);
+    const eventLevels=(eventColumn?.observedLevels||[]).map(String);
+    if(context.kaplanMeier.eventLevel!==undefined&&context.kaplanMeier.censorLevel!==undefined&&
+      String(context.kaplanMeier.eventLevel)!==String(context.kaplanMeier.censorLevel)&&
+      eventLevels.includes(String(context.kaplanMeier.eventLevel))&&eventLevels.includes(String(context.kaplanMeier.censorLevel))&&eventLevels.length===2){
+      context.kaplanMeier.eventLevel=String(context.kaplanMeier.eventLevel);
+      context.kaplanMeier.censorLevel=String(context.kaplanMeier.censorLevel);
+      context.kaplanMeier.eventCodingConfirmed=true;delete context.kaplanMeier.eventCodingError;
+      const originalEventLevel=(eventColumn?.observedLevels||[]).find(level=>String(level)===String(context.kaplanMeier.eventLevel));
+      const eventCount=Number(eventColumn?.categoryCounts?.[JSON.stringify(originalEventLevel)]);
+      if(Number.isFinite(eventCount))context.kaplanMeier.eventCount=eventCount;else delete context.kaplanMeier.eventCount;
+    }else{
+      delete context.kaplanMeier.eventCodingConfirmed;delete context.kaplanMeier.eventCount;
+      if(context.kaplanMeier.eventLevel!==undefined&&context.kaplanMeier.censorLevel!==undefined){
+        context.kaplanMeier.eventCodingError=String(context.kaplanMeier.eventLevel)===String(context.kaplanMeier.censorLevel)?
+          "The event and censoring values must be different.":
+          "Both selected event and censoring values must occur in a binary event-status column.";
+      }else if(eventLevels.length>2){
+        context.kaplanMeier.eventCodingError="More than two event-status states were observed; competing events are not supported by ordinary Kaplan-Meier/log-rank analysis.";
+      }else delete context.kaplanMeier.eventCodingError;
+    }
+    const groupColumn=findColumn(profile,groupColumnId);
+    context.kaplanMeier.groupLevels=(groupColumn?.observedLevels||[]).map(String);
+    context.kaplanMeier.groupCount=groupColumn?.nUnique||0;
+    const selectedColumns=[findColumn(profile,timeColumnId),eventColumn,groupColumn].filter(Boolean);
+    const missingCount=column=>{
+      const reported=Number(column.nMissing);
+      if(Number.isFinite(reported))return Math.max(0,reported);
+      const valid=Number(column.nValid),rows=Number(profile?.rowCount);
+      return Number.isFinite(valid)&&Number.isFinite(rows)?Math.max(0,rows-valid):0;
+    };
+    context.kaplanMeier.hasMissingValues=selectedColumns.some(column=>missingCount(column)>0);
+    if(!context.kaplanMeier.hasMissingValues)context.kaplanMeier.missingHandling="no-missing-values";
+    else if(context.kaplanMeier.missingHandling==="no-missing-values")delete context.kaplanMeier.missingHandling;
+  }else if(context.kaplanMeier?.autoContextFor==="kaplan-meier-survival-estimation"){
+    delete context.kaplanMeier;
+  }
+
   if (context.analysisPurpose === "model-survival-outcome") {
     const previous = context.coxph || {};
     const firstSync = previous.autoContextFor === undefined;
