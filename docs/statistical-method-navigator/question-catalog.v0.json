@@ -14441,7 +14441,7 @@
     },
     {
       "id": "log-tost-ratio-missing-independent",
-      "stage": "adaptive",
+      "stage": "intake",
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
       "priority": 155,
@@ -14503,7 +14503,7 @@
     },
     {
       "id": "log-tost-ratio-missing-paired",
-      "stage": "adaptive",
+      "stage": "intake",
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
       "priority": 155,
@@ -14565,7 +14565,7 @@
     },
     {
       "id": "log-tost-ratio-alpha",
-      "stage": "adaptive",
+      "stage": "intake",
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
       "priority": 148,
