@@ -1912,7 +1912,7 @@ export function executeBootTTOSTMeanEquivalence(data,context,bootTTOST,rng){
  if(context.boundsConfirmed!==true||context.boundsScale!=="raw-difference"||typeof context.boundsSource!=="string"||!context.boundsSource.trim())throw new RangeError("Prespecified raw mean-difference bounds and their source are required.");
  const lowerBound=Number(context.lowerBound),upperBound=Number(context.upperBound);
  if(!Number.isFinite(lowerBound)||!Number.isFinite(upperBound)||!(lowerBound<0&&upperBound>0))throw new RangeError("The raw equivalence bounds must be finite and strictly straddle zero.");
- const R=context.R===undefined?1999:Number(context.R),bootCi=context.bootCi??"stud",seed=context.seed===undefined?2026:Number(context.seed);
+ const R=context.R===undefined||context.R===null||context.R===""?1999:Number(context.R),bootCi=context.bootCi===undefined||context.bootCi===null||context.bootCi===""?"stud":context.bootCi,seed=context.seed===undefined||context.seed===null||context.seed===""?2026:Number(context.seed);
  if(!Number.isInteger(R)||R<2||R>2**24)throw new RangeError("Bootstrap replicate count R must be an integer from 2 to 2^24.");
  if(!["stud","basic","perc"].includes(bootCi))throw new RangeError("Bootstrap interval method must be stud, basic, or perc.");
  if(!Number.isInteger(seed)||seed< -2147483647||seed>2147483647)throw new RangeError("Bootstrap seed must be a signed 32-bit integer.");
