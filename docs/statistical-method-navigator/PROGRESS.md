@@ -2205,3 +2205,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 
 - GitHub Actions run 50732817414 executed 366 Node tests: 365 passed and one failed only because the Poisson complete-case test expected a shorter error-message substring than the adapter actually throws. The implementation behavior was correct; the assertion was too narrow.
 - Corrected the assertion to match the full, accurate message `prespecified complete-case exclusion policy`. All preceding logTOST and Poisson adapter tests passed in that run. Awaiting the rerun for the corrected test commit; no method status was promoted.
+
+
+### Step 247 — Correct the Poisson test assertion and normalize reference fixtures (2026-12-21)
+
+- Fixed the sole failing assertion from Actions run 50732817414 (365/366 tests passed): the expected regex now matches the adapter's full prespecified complete-case exclusion error. The corrected commit has not yet received a new Actions run.
+- Adjusted the ratio TOST browser smoke to respect the current non-runnable gate: it verifies the live recommendation/question path and only attempts execution if a run control is later legitimately enabled. It no longer treats a deliberately withheld method as a browser failure.
+- Removed explicit null values for default Wilcoxon effect-size options in the oracle fixture and preserved matrix dimensions/dimnames for multinomial predicted probabilities and coefficient matrices.
+- Revalidated all modified JSON: 247 questions, no duplicate IDs, no broken ask-rule references, no null default SES values, and intact multinomial 4×3 prediction dimensions.
