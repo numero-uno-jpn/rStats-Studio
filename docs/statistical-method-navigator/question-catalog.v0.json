@@ -783,7 +783,7 @@
             "path": "studyContext.estimand.kind",
             "op": "in",
             "value": [
-              "equivalence-location-shift"
+              "test-hypothesis"
             ]
           },
           {
@@ -791,7 +791,10 @@
               "path": "studyContext.estimand.equivalenceMarginConfirmed",
               "op": "exists",
               "value": true
-            }
+            },
+            "value": [
+              "equivalence-location-shift"
+            ]
           }
         ]
       }
