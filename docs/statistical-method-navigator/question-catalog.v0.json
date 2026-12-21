@@ -14942,6 +14942,425 @@
           }
         ]
       }
+    },
+    {
+      "id": "wilcox-tost-reference-value",
+      "stage": "adaptive",
+      "priority": 148,
+      "prompt": {
+        "en": "What reference location shift μ₀ was prespecified for this Wilcoxon equivalence test?",
+        "ja": "このWilcoxon同等性検定で事前に指定した基準位置シフト μ₀ はいくつですか？"
+      },
+      "help": {
+        "en": "Enter the reference value in the original outcome units: X−μ₀ for one sample, Group 1−Group 2−μ₀ for independent groups, or first−second−μ₀ for paired data. Do not silently accept the API default of zero.",
+        "ja": "元のアウトカム単位で基準値を入力します。1標本ではX−μ₀、独立2群では第1群−第2群−μ₀、対応データでは第1−第2−μ₀です。APIの既定値0を暗黙に採用しないでください。"
+      },
+      "answerType": "number",
+      "studyContextPath": "studyContext.estimand.referenceValue",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.referenceValue",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilcox-tost-group1-level",
+      "stage": "intake",
+      "priority": 191,
+      "prompt": {
+        "en": "Which observed group is Group 1 in the reported location shift (Group 1 minus Group 2)?",
+        "ja": "報告する位置シフト（第1群−第2群）で、第1群とする観測群はどれですか？"
+      },
+      "help": {
+        "en": "The direction of the Hodges–Lehmann estimate follows this order. Group 2 is the other observed level.",
+        "ja": "Hodges–Lehmann推定値の方向はこの順序に従います。第2群はもう一方の観測水準です。"
+      },
+      "answerType": "single-select",
+      "optionsSource": "profile.selectedGroupLevels",
+      "studyContextPath": "studyContext.wilcoxTost.group1Level",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxTost.group1Level",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilcox-tost-paired-second-column",
+      "stage": "intake",
+      "priority": 189,
+      "prompt": {
+        "en": "Which column contains the second measurement for the same units?",
+        "ja": "同じ対象の第2測定値が入っている列はどれですか？"
+      },
+      "help": {
+        "en": "Select the actual second measurement column. Row order alone does not prove that observations are paired.",
+        "ja": "実際の第2測定値の列を選択します。行順だけでは対応関係を証明できません。"
+      },
+      "answerType": "single-select",
+      "optionsSource": "profile.pairedMeanSecondColumnCandidates",
+      "studyContextPath": "studyContext.wilcoxTost.secondColumnId",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxTost.secondColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilcox-tost-pairing-structure",
+      "stage": "intake",
+      "priority": 188,
+      "prompt": {
+        "en": "Does each row contain exactly one genuine pair of measurements from the same unit?",
+        "ja": "各行に同一対象の真の測定ペアが1組ずつ含まれていますか？"
+      },
+      "help": {
+        "en": "Do not pair by row order unless the data were deliberately arranged so each row is one matched unit. Confirm the pairing from the study design or subject identifiers.",
+        "ja": "各行が対応する1対象になるよう意図的に配置されたデータでない限り、行順で対応付けてはいけません。研究設計または対象者IDで確認してください。"
+      },
+      "answerType": "composite",
+      "fields": [
+        {
+          "id": "pairingStructure",
+          "label": {
+            "en": "Pairing structure",
+            "ja": "対応構造"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.wilcoxTost.pairingStructure",
+          "required": true,
+          "options": [
+            {
+              "value": "same-unit-one-pair-per-row",
+              "label": {
+                "en": "One same-unit pair per row",
+                "ja": "同一対象の1ペアが各行にある"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pairingStructureConfirmed",
+          "label": {
+            "en": "Is this pairing confirmed by the study design/data structure?",
+            "ja": "この対応関係は研究設計・データ構造で確認済みですか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.wilcoxTost.pairingStructureConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不明"
+              }
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.wilcoxTost.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxTost.pairingStructureConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilcox-tost-independent-pairs",
+      "stage": "intake",
+      "priority": 187,
+      "prompt": {
+        "en": "Are different matched pairs independent of one another?",
+        "ja": "異なる対応ペア同士は互いに独立していますか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxTost.independentPairsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / uncertain",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.wilcoxTost.pairingStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxTost.independentPairsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilcox-tost-same-construct",
+      "stage": "intake",
+      "priority": 186,
+      "prompt": {
+        "en": "Do both paired columns measure the same construct on a compatible quantitative scale?",
+        "ja": "対応する2列は、互換性のある量的尺度で同じ構成概念を測定していますか？"
+      },
+      "help": {
+        "en": "A within-unit location shift is meaningful only when both columns represent the same construct and units.",
+        "ja": "対象内の位置シフトを解釈するには、両列が同じ構成概念を同じ単位で測定している必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxTost.sameConstructConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / uncertain",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.wilcoxTost.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxTost.sameConstructConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilcox-tost-symmetry-confirmation",
+      "stage": "adaptive",
+      "priority": 143,
+      "prompt": {
+        "en": "Is the distribution of the analysis differences plausibly symmetric?",
+        "ja": "解析対象となる差の分布は、おおむね対称と考えられますか？"
+      },
+      "help": {
+        "en": "For one-sample data inspect X−μ₀; for paired data inspect first−second−μ₀. A signed-rank pseudomedian/location interpretation requires scientifically defensible symmetry. A non-significant symmetry test alone does not establish it.",
+        "ja": "1標本ではX−μ₀、対応データでは第1−第2−μ₀の分布を確認します。符号付順位による擬中央値・位置シフトの解釈には科学的に妥当な対称性の根拠が必要です。対称性検定が非有意というだけでは根拠になりません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — defensible from design/scientific context",
+            "ja": "はい — 研究設計・科学的背景から妥当"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No or not established",
+            "ja": "いいえ・根拠がない"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wilcox-tost-missing-policy",
+      "stage": "adaptive",
+      "priority": 141,
+      "prompt": {
+        "en": "Selected Wilcoxon TOST columns contain missing values. Was complete-case exclusion prespecified?",
+        "ja": "選択したWilcoxon TOSTの列に欠測があります。完全ケース除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "For paired data, a pair is excluded if either measurement is missing. For independent groups, only rows with a valid outcome and group are used. Exclusion is allowed only when prespecified.",
+        "ja": "対応データではどちらかの測定が欠測したペアを除外します。独立群ではアウトカムと群が有効な行だけを用います。除外は事前指定した場合に限ります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxTost.missingHandling",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion was prespecified",
+            "ja": "はい — 完全ケース除外を事前指定した"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — exclusion was not prespecified",
+            "ja": "いいえ — 事前指定していない"
+          }
+        }
+      ]
     }
   ]
 }
