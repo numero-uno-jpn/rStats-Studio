@@ -2213,4 +2213,8 @@ test("rejects malformed rank-sum API results and missing public exports", () => 
     method: "unexpected", statistic: 1, statisticName: "U", pValue: 0.5,
     nullValue: 0, alternative: "two.sided", warnings: []
   })), /invalid two-sample rank-sum result/);
+  assert.throws(() => executeWilcoxonRankSum(...args, () => ({
+    method: "Wilcoxon rank sum exact test", statistic: 5, statisticName: "W", pValue: 0.5,
+    nullValue: 0, alternative: "two.sided", warnings: []
+  })), /invalid two-sample rank-sum result/);
 });
