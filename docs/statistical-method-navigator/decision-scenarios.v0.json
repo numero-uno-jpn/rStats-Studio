@@ -20490,6 +20490,124 @@
       ],
       "forbidden": [],
       "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+    },
+    {
+      "id": "kaplan-meier-lung-descriptive-228",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "forbidden": [
+        "log-rank-comparison-without-groups"
+      ],
+      "rationale": "A single right-censored event-time curve is descriptive; no grouping variable is selected, so no log-rank test is returned."
+    },
+    {
+      "id": "kaplan-meier-lung-by-sex-228",
+      "purpose": "compare-unadjusted-survival-curves",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "1",
+          "2"
+        ],
+        "columnId": "column:sex"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-unadjusted-survival-curves",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "groupColumnId": "column:sex",
+          "groupLevels": [
+            "1",
+            "2"
+          ],
+          "groupCount": 2,
+          "groupPrespecified": true,
+          "groupCategoriesConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "forbidden": [
+        "adjusted-survival-model-as-default"
+      ],
+      "rationale": "The user prespecified two independent groups and requests an unadjusted survival comparison; use KM curves and the ordinary log-rank test."
     }
   ]
 }
