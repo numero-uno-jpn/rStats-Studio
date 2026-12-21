@@ -1978,7 +1978,45 @@
         "linear-regression-on-censored-time",
         "treat-censored-as-event-free-control"
       ],
-      "rationale": "Right-censored time-to-event data with covariates are modeled with Cox regression; PH is a model assumption to assess, not a normality question."
+      "rationale": "Right-censored time-to-event data with covariates are modeled with Cox regression; PH is a model assumption to assess, not a normality question.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron"
+        }
+      }
     },
     {
       "id": "unadjusted-survival-curves-two-groups",
