@@ -16363,8 +16363,8 @@
         }
       ],
       "help": {
-        "en": "The ordinary Cox model assumes independent subjects, baseline covariates, a well-defined event, and conditionally independent right-censoring. It is not a competing-risks, recurrent-event, frailty, or causal estimator.",
-        "ja": "通常のCoxモデルは独立した対象者、ベースライン共変量、明確なイベント、条件付き独立右打ち切りを仮定します。競合リスク、反復イベント、フレイルティ、因果推定の手法ではありません。"
+        "en": "The initial Studio Cox route assumes independent subjects, baseline covariates, one common baseline hazard, a well-defined single event, and conditionally independent right-censoring. It does not implement cluster-robust/frailty, stratified, competing-risks, recurrent-event, time-varying, or causal models; choose the corresponding 'Yes' or 'No' responses so unsupported designs are withheld.",
+        "ja": "Studioの初期Coxルートは、独立した対象者、ベースライン共変量、共通のベースラインハザード、明確な単一イベント、条件付き独立右打ち切りを仮定します。クラスター頑健分散・フレイルティ、層別、競合リスク、反復イベント、時間依存共変量、因果モデルには対応しません。未対応の設計を推薦しないよう、該当する選択肢を正確に回答してください。"
       },
       "when": {
         "all": [
