@@ -2123,3 +2123,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The adapter delegates all inferential calculations to the pinned `tests.logTOST` export; it validates the complete result contract, preserves first/second sample orientation, reports complete/excluded observations, and refuses zero/negative values, one-sample/clustered designs, unconfirmed margins, and malformed API results.
 - Added unit tests for independent Welch and paired paths, option forwarding, complete-pair exclusion, and key refusal boundaries. GitHub Actions run 50731116836 has passed the Node.js test step; the Chromium smoke step is still running. No method execution status was promoted.
 - Next: wire the adapter into the actual Navigator dispatch/result renderer and add the missing adaptive ratio-equivalence intake before production-browser verification.
+
+
+### Step 236 — Audit Poisson count/rate regression API (2026-12-21)
+
+- Audited the pinned rStats.js v1.43.0 `glm` formula API, Poisson family/link contract, formula and column/vector offset handling, result/summary fields, residual diagnostics, NA-action behavior, and convergence warnings against source and Analysis guide 13.
+- Added `poisson-count-regression-api-audit.md` with count-vs-score and count-vs-rate boundaries, offset interpretation, dependence/missingness gates, overdispersion caveats, and exact validation requirements. Explicitly prohibited automatic Poisson/quasi-Poisson/negative-binomial switching based on a single pretest.
+- Method remains non-runnable. Next: source-derived Poisson and unequal-exposure reference fixtures, then guarded adapter and production intake.
