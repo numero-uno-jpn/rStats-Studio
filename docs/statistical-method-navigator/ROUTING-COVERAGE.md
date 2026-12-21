@@ -12,7 +12,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Method knowledge records | **86** |
 | Decision rules | **372** |
 | Question catalog entries | **278** |
-| Prespecified scenarios | **343** |
+| Prespecified scenarios | **362** |
 | Candidate-producing rules (`prefer` + `include`) | **70** |
 | Methods connected to a candidate-producing rule | **57 (66.3%)** |
 | Documented methods not connected to a candidate-producing rule | **29** |
