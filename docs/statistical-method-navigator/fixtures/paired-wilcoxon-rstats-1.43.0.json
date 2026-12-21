@@ -1,0 +1,314 @@
+{
+  "method": "wilcoxTest",
+  "rVersion": "R version 4.6.2 (2026-10-29)",
+  "sourceVersion": "rStats.js v1.43.0",
+  "sourceFixture": "test/fixtures/wilcoxTest.json",
+  "pairedCases": [
+    {
+      "sourceCase": 1161,
+      "args": {
+        "x": [
+          1.83,
+          0.5,
+          1.62,
+          2.48,
+          1.68,
+          1.88,
+          1.55,
+          3.06,
+          1.3
+        ],
+        "y": [
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555
+        ],
+        "paired": true,
+        "alternative": "two.sided",
+        "confInt": true
+      },
+      "expected": {
+        "method": "Wilcoxon signed rank exact test",
+        "alternative": "two.sided",
+        "statistic": 40,
+        "statisticName": "V",
+        "pValue": 0.0390625,
+        "confInt": [
+          0.004719934075344545,
+          1.2097199340753444
+        ],
+        "confLevel": 0.9609375,
+        "estimate": 0.5647199340753446,
+        "estimateNames": "(pseudo)median",
+        "nullValue": 0,
+        "nullValueName": "location shift",
+        "warnings": []
+      }
+    },
+    {
+      "sourceCase": 1163,
+      "args": {
+        "x": [
+          1.83,
+          0.5,
+          1.62,
+          2.48,
+          1.68,
+          1.88,
+          1.55,
+          3.06,
+          1.3
+        ],
+        "y": [
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555
+        ],
+        "paired": true,
+        "alternative": "less",
+        "confInt": true
+      },
+      "expected": {
+        "method": "Wilcoxon signed rank exact test",
+        "alternative": "less",
+        "statistic": 40,
+        "statisticName": "V",
+        "pValue": 0.986328125,
+        "confInt": [
+          "-Inf",
+          1.0197199340753444
+        ],
+        "confLevel": 0.951171875,
+        "estimate": 0.5647199340753446,
+        "estimateNames": "(pseudo)median",
+        "nullValue": 0,
+        "nullValueName": "location shift",
+        "warnings": []
+      }
+    },
+    {
+      "sourceCase": 1165,
+      "args": {
+        "x": [
+          1.83,
+          0.5,
+          1.62,
+          2.48,
+          1.68,
+          1.88,
+          1.55,
+          3.06,
+          1.3
+        ],
+        "y": [
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555,
+          1.1602800659246555
+        ],
+        "paired": true,
+        "alternative": "greater",
+        "confInt": true
+      },
+      "expected": {
+        "method": "Wilcoxon signed rank exact test",
+        "alternative": "greater",
+        "statistic": 40,
+        "statisticName": "V",
+        "pValue": 0.01953125,
+        "confInt": [
+          0.26471993407534455,
+          "Inf"
+        ],
+        "confLevel": 0.951171875,
+        "estimate": 0.5647199340753446,
+        "estimateNames": "(pseudo)median",
+        "nullValue": 0,
+        "nullValueName": "location shift",
+        "warnings": []
+      }
+    },
+    {
+      "sourceCase": 1167,
+      "args": {
+        "x": [
+          1.83,
+          0.5,
+          1.62,
+          2.48,
+          1.68,
+          1.88,
+          1.55,
+          3.06,
+          1.3
+        ],
+        "y": [
+          1.8,
+          0.5,
+          1.6,
+          2.5,
+          1.7,
+          1.9,
+          1.6,
+          3.1,
+          1.3
+        ],
+        "paired": true,
+        "mu": 0.01,
+        "confInt": true
+      },
+      "expected": {
+        "method": "Wilcoxon signed rank exact test",
+        "alternative": "two.sided",
+        "statistic": 7,
+        "statisticName": "V",
+        "pValue": 0.0625,
+        "confInt": [
+          -0.030000000000000027,
+          0.010000000000000009
+        ],
+        "confLevel": 0.96484375,
+        "estimate": -0.010000000000000009,
+        "estimateNames": "(pseudo)median",
+        "nullValue": 0.01,
+        "nullValueName": "location shift",
+        "warnings": []
+      }
+    },
+    {
+      "sourceCase": 1238,
+      "args": {
+        "x": [
+          1,
+          1,
+          -1,
+          2,
+          2,
+          0,
+          -1,
+          0,
+          0,
+          1,
+          2,
+          1,
+          1,
+          0,
+          3
+        ],
+        "y": [
+          1.5,
+          -1.5,
+          0.1,
+          1.7,
+          -0.2,
+          1.8,
+          0.4,
+          -1.5,
+          -0.2,
+          0.1,
+          0.6,
+          -0.1,
+          -0.1,
+          -1,
+          0.4
+        ],
+        "paired": true,
+        "alternative": "two.sided",
+        "confInt": true
+      },
+      "expected": {
+        "method": "Wilcoxon signed rank exact test",
+        "alternative": "two.sided",
+        "statistic": 88.5,
+        "statisticName": "V",
+        "pValue": 0.109619140625,
+        "confInt": [
+          -0.1499999999999999,
+          1.45
+        ],
+        "confLevel": 0.953094482421875,
+        "estimate": 0.7000000000000001,
+        "estimateNames": "(pseudo)median",
+        "nullValue": 0,
+        "nullValueName": "location shift",
+        "warnings": []
+      }
+    },
+    {
+      "sourceCase": 1244,
+      "args": {
+        "x": [
+          1,
+          1,
+          -1,
+          2,
+          2,
+          0,
+          -1,
+          0,
+          0,
+          1,
+          2,
+          1,
+          1,
+          0,
+          3
+        ],
+        "y": [
+          1,
+          1,
+          -1,
+          2,
+          2,
+          0,
+          -1,
+          0,
+          0,
+          1,
+          2,
+          1,
+          1,
+          0,
+          3
+        ],
+        "paired": true,
+        "mu": 0.01,
+        "confInt": true
+      },
+      "expected": {
+        "method": "Wilcoxon signed rank exact test",
+        "alternative": "two.sided",
+        "statistic": 0,
+        "statisticName": "V",
+        "pValue": 0.00006103515625,
+        "confInt": [
+          0,
+          0
+        ],
+        "confLevel": 0.999969482421875,
+        "estimate": 0,
+        "estimateNames": "(pseudo)median",
+        "nullValue": 0.01,
+        "nullValueName": "location shift",
+        "warnings": []
+      }
+    }
+  ]
+}
