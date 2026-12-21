@@ -11962,6 +11962,753 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "paired-wilcoxon-first-column",
+      "stage": "intake",
+      "priority": 196,
+      "prompt": {
+        "en": "Which column contains the first measurement in each pair?",
+        "ja": "各ペアの第1測定値が入っている列はどれですか？"
+      },
+      "help": {
+        "en": "The signed-rank API forms first-column minus second-column differences. This order fixes the sign and the direction of one-sided alternatives.",
+        "ja": "符号付順位APIは第1列−第2列の差を作ります。この順序で差の符号と片側仮説の方向が決まります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.firstColumnId",
+      "optionsSource": "profile.pairedWilcoxonFirstColumnCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.firstColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-second-column",
+      "stage": "intake",
+      "priority": 195,
+      "prompt": {
+        "en": "Which column contains the second measurement for the same units?",
+        "ja": "同じ単位に対する第2測定値が入っている列はどれですか？"
+      },
+      "help": {
+        "en": "The second column must contain the matching measurement for the same unit on the same scale and in compatible units.",
+        "ja": "第2列には、同じ単位に対する対応測定値が、同じ尺度・互換性のある単位で格納されている必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.secondColumnId",
+      "optionsSource": "profile.pairedWilcoxonSecondColumnCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.secondColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-pairing-structure",
+      "stage": "intake",
+      "priority": 194,
+      "prompt": {
+        "en": "Do the two selected columns contain one genuine same-unit pair per row?",
+        "ja": "選択した2列は、各行が同一単位の真のペアを1組ずつ表していますか？"
+      },
+      "help": {
+        "en": "Pairing must come from the study design and data construction, not equal column lengths or row order alone.",
+        "ja": "対応関係は研究デザインとデータ構造に基づく必要があり、列長が同じことや行順だけから推測してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.pairingStructure",
+      "options": [
+        {
+          "value": "same-unit-one-pair-per-row",
+          "label": {
+            "en": "Yes — same unit, one pair per row",
+            "ja": "はい — 同一単位、1行1ペア"
+          }
+        },
+        {
+          "value": "not-paired",
+          "label": {
+            "en": "No — observations are not paired",
+            "ja": "いいえ — 対応していない"
+          }
+        },
+        {
+          "value": "repeated-or-clustered",
+          "label": {
+            "en": "Repeated or clustered structure",
+            "ja": "反復測定・クラスター構造"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.pairingStructure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-first-scale",
+      "stage": "intake",
+      "priority": 193,
+      "prompt": {
+        "en": "Is the first column a quantitative measurement with meaningful differences?",
+        "ja": "第1列は差を意味のある形で解釈できる量的測定値ですか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+      "options": [
+        {
+          "value": "meaningful-quantitative-scale",
+          "label": {
+            "en": "Yes — quantitative scale",
+            "ja": "はい — 量的尺度"
+          }
+        },
+        {
+          "value": "not-meaningful-or-unsure",
+          "label": {
+            "en": "No or unsure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-second-scale",
+      "stage": "intake",
+      "priority": 192,
+      "prompt": {
+        "en": "Is the second column on a compatible quantitative scale and in the same units?",
+        "ja": "第2列も互換性のある量的尺度で、同じ単位ですか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+      "options": [
+        {
+          "value": "meaningful-quantitative-scale",
+          "label": {
+            "en": "Yes — compatible quantitative scale",
+            "ja": "はい — 互換性のある量的尺度"
+          }
+        },
+        {
+          "value": "not-meaningful-or-unsure",
+          "label": {
+            "en": "No or unsure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-same-construct",
+      "stage": "intake",
+      "priority": 191,
+      "prompt": {
+        "en": "Do both columns measure the same construct in compatible units?",
+        "ja": "両列は互換性のある単位で同じ構成概念を測定していますか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No or unsure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-independent-pairs",
+      "stage": "intake",
+      "priority": 190,
+      "prompt": {
+        "en": "Are different pairs independent of one another?",
+        "ja": "異なるペア同士は互いに独立していますか？"
+      },
+      "help": {
+        "en": "Repeated pairs per participant, family, site, or cluster need a method that models that dependence.",
+        "ja": "参加者・家族・施設・クラスター内に複数ペアがある場合は、その依存構造をモデル化する手法が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — independent pairs",
+            "ja": "はい — ペア間は独立"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No or unsure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-target",
+      "stage": "adaptive",
+      "priority": 189,
+      "prompt": {
+        "en": "Is the pseudomedian/location shift of the first-minus-second differences the scientific target?",
+        "ja": "第1測定−第2測定の差の擬中央値・位置シフトが科学的な推定対象ですか？"
+      },
+      "help": {
+        "en": "The signed-rank test is not a test of the mean difference and is not a generic median test under arbitrary asymmetry.",
+        "ja": "符号付順位検定は平均差の検定ではなく、任意の非対称分布に対する一般的な中央値検定でもありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.targetConfirmation",
+      "options": [
+        {
+          "value": "signed-rank-location-shift",
+          "label": {
+            "en": "Yes — pseudomedian/location shift",
+            "ja": "はい — 擬中央値・位置シフト"
+          }
+        },
+        {
+          "value": "other-estimand",
+          "label": {
+            "en": "No — another estimand",
+            "ja": "いいえ — 別の推定対象"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.targetConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-symmetry",
+      "stage": "adaptive",
+      "priority": 188,
+      "prompt": {
+        "en": "Is a symmetric location-shift model for the within-pair differences scientifically defensible?",
+        "ja": "ペア内差に対する対称な位置シフトモデルを科学的に妥当と考えられますか？"
+      },
+      "help": {
+        "en": "Inspect the distribution of first-minus-second differences, not the two marginal columns. A non-significant symmetry test alone does not establish symmetry.",
+        "ja": "2つの周辺列ではなく、第1−第2の差の分布を確認してください。対称性検定が非有意であることだけでは対称性を証明できません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.symmetryAssumptionConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — defensible from design/scientific context",
+            "ja": "はい — 研究設計・科学的背景から妥当"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No or not established",
+            "ja": "いいえ・根拠がない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.targetConfirmation",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.symmetryAssumptionConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-causal-intent",
+      "stage": "adaptive",
+      "priority": 187,
+      "prompt": {
+        "en": "Are you interpreting this paired change as a causal intervention effect?",
+        "ja": "この対応差を介入の因果効果として解釈する予定ですか？"
+      },
+      "help": {
+        "en": "This signed-rank route describes a paired location shift; causal interpretation requires a separately justified intervention design and is not supplied by the test.",
+        "ja": "この符号付順位ルートは対応差の位置シフトを記述します。因果解釈には別途、妥当な介入研究デザインが必要で、この検定だけでは保証されません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.causalIntent",
+      "options": [
+        {
+          "value": "descriptive-association",
+          "label": {
+            "en": "No — descriptive paired comparison",
+            "ja": "いいえ — 記述的な対応比較"
+          }
+        },
+        {
+          "value": "causal-intervention-effect",
+          "label": {
+            "en": "Yes — causal intervention effect",
+            "ja": "はい — 介入の因果効果"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.symmetryAssumptionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.causalIntent",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-missing-policy",
+      "stage": "adaptive",
+      "priority": 186,
+      "prompt": {
+        "en": "Is exclusion of incomplete pairs prespecified?",
+        "ja": "不完全ペアの除外は事前に規定されていますか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-pairs-prespecified",
+          "label": {
+            "en": "Yes — exclude incomplete pairs as prespecified",
+            "ja": "はい — 事前規定どおり不完全ペアを除外"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未規定・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-reference-value",
+      "stage": "adaptive",
+      "priority": 185,
+      "prompt": {
+        "en": "What reference difference μ₀ was prespecified for first-minus-second?",
+        "ja": "第1測定−第2測定について、事前に指定した基準差μ₀はいくつですか？"
+      },
+      "help": {
+        "en": "Enter the null pseudomedian in the original difference units. Zero is common but must not be silently assumed.",
+        "ja": "差の元の単位で、帰無仮説の擬中央値を入力してください。0が一般的ですが、暗黙に仮定してはいけません。"
+      },
+      "answerType": "number",
+      "studyContextPath": "studyContext.pairedWilcoxon.referenceValue",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.pairedWilcoxon.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-pairs-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.referenceValue",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-alternative",
+      "stage": "adaptive",
+      "priority": 184,
+      "prompt": {
+        "en": "Which alternative hypothesis was prespecified for the first-minus-second pseudomedian?",
+        "ja": "第1測定−第2測定の擬中央値について、どの対立仮説を事前に指定しましたか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.alternative",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided: differs from μ₀",
+            "ja": "両側：μ₀と異なる"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "Greater: first minus second is above μ₀",
+            "ja": "greater：第1−第2がμ₀より大きい"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "Less: first minus second is below μ₀",
+            "ja": "less：第1−第2がμ₀より小さい"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未指定・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-wilcoxon-confidence-level",
+      "stage": "adaptive",
+      "priority": 183,
+      "prompt": {
+        "en": "Which confidence level was prespecified for the pseudomedian interval?",
+        "ja": "擬中央値の信頼区間について、どの信頼水準を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "Exact signed-rank intervals are discrete; the achieved confidence level can exceed the requested level and is reported by the API.",
+        "ja": "正確な符号付順位信頼区間は離散的で、実際の信頼水準が指定水準を上回ることがあります。APIが返す実際の水準を表示します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedWilcoxon.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
