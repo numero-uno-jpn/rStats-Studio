@@ -693,6 +693,25 @@ test("abstains from ordinary correlation for dependent pairs, adjustment, or a n
   assert.equal(nominal.abstentions.some(x => x.id === "correlation-abstain-nonquantitative-or-nominal-scale"), true);
 });
 
+test("supports boolean group/outcome columns and excludes explicitly nominal binary outcomes", () => {
+  const profile = {
+    rowCount: 8,
+    columns: [
+      { id: "boolean-group", name: "boolean_group", storageType: "boolean", inferredMeasurement: "binary", nValid: 8, nUnique: 2, observedLevels: [false, true] },
+      { id: "boolean-outcome", name: "boolean_outcome", storageType: "boolean", inferredMeasurement: "binary", nValid: 8, nUnique: 2, observedLevels: [false, true] },
+      { id: "nominal-outcome", name: "nominal_outcome", storageType: "string", inferredMeasurement: "nominal", nValid: 8, nUnique: 2, observedLevels: ["A", "B"] }
+    ]
+  };
+  assert.deepEqual(
+    getIndependentProportionsGroupCandidates(profile).map(option => option.value),
+    ["boolean-group", "boolean-outcome", "nominal-outcome"]
+  );
+  assert.deepEqual(
+    getIndependentProportionsOutcomeCandidates(profile).map(option => option.value),
+    ["boolean-outcome"]
+  );
+});
+
 test("routes independent proportions by binary event, independent units, and group count", () => {
   const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
   const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
