@@ -172,7 +172,7 @@ export function getMultinomialPredictorCandidates(profile,studyContext={}) {
 export function getMultinomialOutcomeLevels(profile,studyContext={}) {
  const column=findColumn(profile,studyContext.primaryOutcome?.columnId);
  if(!column||studyContext.primaryOutcome?.measurementType!=="nominal"||studyContext.primaryOutcome?.measurementTypeConfirmed!==true||
-  studyContext.measurementContext?.categoryOrderConfirmed!==false||Number(column.nUnique)<3)return [];
+  studyContext.measurementContext?.meaningfulCategoryOrder!==false||Number(column.nUnique)<3)return [];
  return (column.observedLevels||[]).map(level=>({value:String(level),label:{en:String(level),ja:String(level)}}));
 }
 export function parseMultinomialPredictorLevelsText(value) {
@@ -1346,9 +1346,12 @@ export function synchronizeContext(studyContext, profile) {
   }
 
   const multinomialOutcome = findColumn(profile, context.primaryOutcome?.columnId);
+  if (context.analysisPurpose === "model-nominal-outcome" && typeof context.measurementContext?.meaningfulCategoryOrder === "boolean") {
+    context.measurementContext.categoryOrderConfirmed = context.measurementContext.meaningfulCategoryOrder;
+  }
   const multinomialEligible = multinomialOutcome && context.analysisPurpose === "model-nominal-outcome" &&
     context.primaryOutcome?.measurementType === "nominal" && context.primaryOutcome?.measurementTypeConfirmed === true &&
-    context.measurementContext?.categoryOrderConfirmed === false && Number(multinomialOutcome.nUnique) >= 3;
+    context.measurementContext?.meaningfulCategoryOrder === false && Number(multinomialOutcome.nUnique) >= 3;
   if (multinomialEligible) {
     const previous = context.multinomial || {};
     const sameOutcome = previous.autoContextFor === "multinomial-logistic-regression" && previous.outcomeColumnId === multinomialOutcome.id;
