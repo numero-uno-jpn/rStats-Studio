@@ -1198,7 +1198,9 @@ export function synchronizeContext(studyContext, profile) {
     const exposure = findColumn(profile, retained.exposureColumnId);
     const predictors = (Array.isArray(retained.predictorColumnIds) ? retained.predictorColumnIds : [])
       .filter(id => id !== poissonOutcome.id && id !== exposure?.id && findColumn(profile, id));
-    context.poissonCount = {...retained, autoContextFor:"poisson-count-rate", outcomeColumnId:poissonOutcome.id, predictorColumnIds:predictors};
+    context.poissonCount = {...retained, autoContextFor:"poisson-count-rate", outcomeColumnId:poissonOutcome.id};
+    if (predictors.length) context.poissonCount.predictorColumnIds = predictors;
+    else delete context.poissonCount.predictorColumnIds;
     if (context.poissonCount.target === "expected-count") delete context.poissonCount.exposureColumnId;
     const selectedExposure = findColumn(profile, context.poissonCount.exposureColumnId);
     if (selectedExposure) {
