@@ -20319,6 +20319,767 @@
         "boot-t-tost-mean-equivalence"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "wilcoxon-rank-sum-independence-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "wilcoxon-rank-sum-independent-units",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The two-sample rank-sum test requires independent units. Ask explicitly before including it; paired, repeated, matched, or clustered observations are not eligible.",
+        "ja": "2標本順位和検定には独立した対象が必要です。候補に含める前に確認し、対応・反復・マッチング・クラスター観測は対象外にします。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 146,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://doi.org/10.1214/09-SS051",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "wilcoxon-rank-sum-target-perspective-needs-selection",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "wilcoxon-rank-sum-target-perspective",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxonRankSum.targetPerspective",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The WMW test's distributional null and a common-shape location-shift interpretation are not interchangeable. Ask which interpretation is scientifically defensible.",
+        "ja": "WMW検定の分布に関する帰無仮説と、共通形状の位置シフト解釈は同じではありません。科学的に妥当な解釈を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 145,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://doi.org/10.1214/09-SS051",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "wilcoxon-rank-sum-first-group-needs-selection",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "wilcoxon-rank-sum-first-group",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.targetPerspective",
+            "op": "in",
+            "value": [
+              "distributional",
+              "common-shape-location-shift"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxonRankSum.firstGroupLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The first-group order defines the direction of a one-sided alternative and the sign of the optional location-shift estimate. Ask before execution.",
+        "ja": "第1群の順序は片側対立仮説の方向と、位置シフト推定値の符号を決めます。実行前に確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 144,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://doi.org/10.1214/09-SS051",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "wilcoxon-rank-sum-alternative-needs-prespecification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "wilcoxon-rank-sum-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.targetPerspective",
+            "op": "in",
+            "value": [
+              "distributional",
+              "common-shape-location-shift"
+            ]
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.firstGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxonRankSum.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The alternative direction must be chosen independently of the observed group results. Do not infer a one-sided direction from the sample ordering.",
+        "ja": "対立仮説の方向は観測された群間結果とは独立に定める必要があります。標本の大小関係から片側方向を推測してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 143,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://doi.org/10.1214/09-SS051",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "wilcoxon-rank-sum-missing-policy-needs-prespecification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "wilcoxon-rank-sum-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxonRankSum.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "When group or outcome values are missing, complete-case exclusion is allowed only if prespecified. Ask for the missing-data policy before recommending execution.",
+        "ja": "群またはアウトカムに欠測がある場合、完全ケース除外は事前規定されている場合に限ります。実行を推薦する前に欠測処理を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 142,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://doi.org/10.1214/09-SS051",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "wilcoxon-rank-sum-confidence-level-needs-prespecification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "wilcoxon-rank-sum-confidence-level",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.targetPerspective",
+            "op": "eq",
+            "value": "common-shape-location-shift"
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxonRankSum.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "A confidence level is required for the optional Hodges–Lehmann location-shift interval.",
+        "ja": "任意のHodges–Lehmann位置シフト区間を報告するには、信頼水準を事前に指定する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 141,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://doi.org/10.1214/09-SS051",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "wilcoxon-rank-sum-two-independent-groups",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.targetPerspective",
+            "op": "in",
+            "value": [
+              "distributional",
+              "common-shape-location-shift"
+            ]
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.firstGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.wilcoxonRankSum.targetPerspective",
+                "op": "eq",
+                "value": "distributional"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "in",
+                    "value": [
+                      "continuous",
+                      "positive-continuous"
+                    ]
+                  },
+                  {
+                    "path": "studyContext.wilcoxonRankSum.confLevel",
+                    "op": "in",
+                    "value": [
+                      0.9,
+                      0.95,
+                      0.99
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Prefer the Wilcoxon rank-sum test only for two confirmed independent groups and an explicitly selected rank/distributional or common-shape location-shift target. The latter alone enables the Hodges–Lehmann estimate and interval.",
+        "ja": "独立2群が確認され、順位・分布比較または共通形状の位置シフトという推定対象が明示された場合に限り、Wilcoxon順位和検定を推薦します。Hodges–Lehmann推定値・区間は後者の場合のみ表示します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 84,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://doi.org/10.1214/09-SS051",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "wilcoxon-rank-sum-ordinal-distributional-only"
+      ],
+      "status": "source-checked",
+      "notes": "Do not select this method from a normality test, a smaller observed p-value, or a generic median target. For a relative-effect null under unequal shapes, the distinct Brunner–Munzel method is the relevant candidate."
+    },
+    {
+      "id": "wilcoxon-rank-sum-uncertain-independence-abstains",
+      "version": "0.1",
+      "action": "abstain",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "op": "in",
+            "value": [
+              false,
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Independence is not confirmed. Do not recommend the ordinary two-sample rank-sum test for paired, repeated, matched, clustered, or unclear unit structures.",
+        "ja": "独立性が確認されていません。対応・反復・マッチング・クラスター、または単位構造が不明なデータに通常の2標本順位和検定を推薦しません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 147,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://doi.org/10.1214/09-SS051",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-unsure-independence-abstains"
+      ],
+      "status": "source-checked",
+      "methodIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ]
     }
   ],
   "selectionPolicy": {
