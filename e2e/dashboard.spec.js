@@ -1086,6 +1086,37 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 });
 
 
+test('brush: points chosen by dragging over a scatter plot mark their rows in the worksheet; a click clears it', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  await chartTypeChooser(page).selectOption('scatter');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  await expect(plot.locator('circle').first()).toBeVisible();
+  const box = await plot.boundingBox();
+  // The whole plotting area: every point.
+  await page.mouse.move(box.x + 60, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 5, box.y + box.height - 50, { steps: 6 });
+  await page.mouse.up();
+  const status = chart.locator('.chart-brush-status');
+  await expect(status).toContainText('24 points chosen');
+  await expect(page.locator('.worksheet-host tr.worksheet-row-marked')).toHaveCount(24);
+  // The left half: fewer points.
+  await page.mouse.move(box.x + 60, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 50, { steps: 6 });
+  await page.mouse.up();
+  const count = Number((await status.textContent()).match(/[0-9]+/)[0]);
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThan(24);
+  await expect(page.locator('.worksheet-host tr.worksheet-row-marked')).toHaveCount(count);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(status).toHaveCount(0);
+  await expect(page.locator('.worksheet-host tr.worksheet-row-marked')).toHaveCount(0);
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

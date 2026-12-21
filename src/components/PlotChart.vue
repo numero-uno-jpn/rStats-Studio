@@ -10,8 +10,12 @@ import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme
 import { canCopyImage, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
 
+const emit = defineEmits(['brush']);
 const props = defineProps({
   spec: { type: Function, required: true },
+  // Drag a rectangle over the chart to choose points: emits "brush" with { x: [from, to], y: [from, to] } in data
+  // units, or null when the rectangle is cleared (a click without dragging).
+  brush: { type: Boolean, default: false },
   title: { type: String, required: true },
   summary: { type: String, default: '' },
   height: { type: Number, default: 360 },
@@ -73,6 +77,55 @@ async function drawInto(target, height = props.height) {
   return chart;
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function attachBrush(chart) {
+  if (!props.brush) return;
+  const svg = chart.matches?.('svg') ? chart : [...chart.querySelectorAll(':scope > svg')].pop() ?? [...chart.querySelectorAll('svg')].pop();
+  const xScale = chart.scale?.('x');
+  const yScale = chart.scale?.('y');
+  if (!svg || typeof xScale?.invert !== 'function' || typeof yScale?.invert !== 'function') return;
+  svg.classList.add('plot-chart-brushable');
+  let start = null;
+  let rect = null;
+  const at = (event) => {
+    const box = svg.getBoundingClientRect();
+    const k = (Number(svg.getAttribute('width')) || box.width) / (box.width || 1);
+    return [(event.clientX - box.left) * k, (event.clientY - box.top) * k];
+  };
+  const draw = (end) => {
+    rect.setAttribute('x', Math.min(start[0], end[0]));
+    rect.setAttribute('y', Math.min(start[1], end[1]));
+    rect.setAttribute('width', Math.abs(end[0] - start[0]));
+    rect.setAttribute('height', Math.abs(end[1] - start[1]));
+  };
+  svg.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    start = at(event);
+    rect?.remove();
+    rect = document.createElementNS(SVG_NS, 'rect');
+    rect.setAttribute('class', 'plot-chart-brush');
+    svg.append(rect);
+    draw(start);
+    svg.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  });
+  svg.addEventListener('pointermove', (event) => { if (start) draw(at(event)); });
+  svg.addEventListener('pointerup', (event) => {
+    if (!start) return;
+    const end = at(event);
+    const from = start;
+    start = null;
+    if (Math.abs(end[0] - from[0]) < 4 && Math.abs(end[1] - from[1]) < 4) {
+      rect?.remove();
+      rect = null;
+      emit('brush', null);
+      return;
+    }
+    const range = (scale, a, b) => [scale.invert(a), scale.invert(b)].sort((p, q) => p - q);
+    emit('brush', { x: range(xScale, from[0], end[0]), y: range(yScale, from[1], end[1]) });
+  });
+}
+
 async function render() {
   const version = ++renderVersion;
   const target = host.value;
@@ -82,6 +135,7 @@ async function render() {
     if (version !== renderVersion || !host.value) return;
     lastWidth = target.clientWidth;
     target.replaceChildren(chart);
+    attachBrush(chart);
     target.dataset.rendered = 'true';
     delete target.dataset.renderError;
     if (enlarged.value && dialogHost.value) dialogHost.value.replaceChildren(await drawInto(dialogHost.value, enlargedHeight()));

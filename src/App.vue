@@ -828,7 +828,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </section>
       </section>
       <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
-        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" />
+        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" @select-rows="(ids) => worksheetRef?.markRows(ids)" />
       </section>
       <template v-else>
       <details v-if="analysisMethodHelp" class="analysis-method-help">

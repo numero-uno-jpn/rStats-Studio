@@ -451,7 +451,30 @@ function revealCell(variableId, rowId = null) {
   selectAndScroll(column + 1, row);
 }
 
-defineExpose({ insertRow, revealCell });
+// Rows chosen on a chart (brush): their row is marked; the first is scrolled into view. An empty list clears them.
+let markedRows = [];
+function markRows(rowIds) {
+  for (const row of markedRows) row.classList.remove('worksheet-row-marked');
+  markedRows = [];
+  if (!worksheetInstance || !rowIds?.length) return;
+  const wanted = new Set(rowIds);
+  let first = null;
+  props.dataset.rows.forEach((row, index) => {
+    if (!wanted.has(row.__rowId)) return;
+    const tr = worksheetInstance.getCellFromCoords(1, index)?.closest('tr');
+    if (!tr) return;
+    tr.classList.add('worksheet-row-marked');
+    markedRows.push(tr);
+    if (first === null) first = index;
+  });
+  if (first !== null) {
+    const cell = worksheetInstance.getCellFromCoords(1, first);
+    const box = worksheetInstance.content;
+    if (cell && box) box.scrollTop += cell.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3;
+  }
+}
+
+defineExpose({ insertRow, revealCell, markRows });
 </script>
 
 <template>

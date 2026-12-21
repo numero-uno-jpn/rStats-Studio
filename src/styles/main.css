@@ -982,3 +982,9 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .chart-panels{display:grid;gap:12px 16px}
 .chart-panel{min-width:0;margin:0}
 .chart-panel>figcaption{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--theme-text-primary)}
+
+/* Brush: the rectangle dragged over a chart, and the worksheet rows of the chosen points. */
+.plot-chart-brushable{cursor:crosshair}
+.plot-chart-brush{fill:color-mix(in srgb,var(--theme-brand-primary) 14%,transparent);stroke:var(--theme-brand-primary);stroke-width:1;stroke-dasharray:4,3;pointer-events:none}
+.worksheet-host tr.worksheet-row-marked>td{background:color-mix(in srgb,var(--theme-brand-primary) 16%,var(--theme-bg-primary))}
+.chart-brush-status{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:14px}

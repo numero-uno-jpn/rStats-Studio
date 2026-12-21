@@ -13,6 +13,7 @@ import { beeswarmOffsets, histogramBreaks, jitterOffsets } from '../charts/chart
 import { chartOptionMessages, chartTypeMessages } from '../i18n/app-copy.js';
 import { categoryLevels } from '../services/frequencies.js';
 
+const emit = defineEmits(['select-rows']);
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -86,6 +87,24 @@ const sizeVariable = computed(() => (chartType.value === 'scatter' ? numericVari
 // The column the chart is split into panels by (one chart per value, in the column's order).
 const facetVariable = computed(() => categoricalVariables.value.find((v) => v.id === options.value.facetBy));
 const chartPanels = ref([]);
+// Points chosen by dragging a rectangle over a scatter or line chart (their rows are marked in the worksheet).
+const BRUSH_KINDS = ['scatter', 'line'];
+const brushable = computed(() => BRUSH_KINDS.includes(chartType.value));
+const brushedCount = ref(null);
+function onBrush(payload, range) {
+  if (!range || !payload?.layers?.valid) { clearBrush(); return; }
+  const inside = (value, [from, to]) => Number.isFinite(value) && value >= from && value <= to;
+  const ids = payload.layers.valid
+    .filter((row) => inside(Number(row[payload.xField]), range.x) && inside(Number(row[payload.yField]), range.y))
+    .map((row) => row.__rowId);
+  brushedCount.value = ids.length;
+  emit('select-rows', ids);
+}
+function clearBrush() {
+  if (brushedCount.value === null) return;
+  brushedCount.value = null;
+  emit('select-rows', []);
+}
 const panelColumns = computed(() => (options.value.facetColumns === 'auto' ? Math.min(Math.max(chartPanels.value.length, 1), 2) : Number(options.value.facetColumns)));
 const colorVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
 const responseLevels = computed(() => {
@@ -122,7 +141,8 @@ function validRows() {
     facetVariable.value?.name,
   ].filter(Boolean))];
   return props.dataset.rows.map((row) => {
-    const item = {};
+    // The row id: points chosen on the chart are shown in the worksheet (brush).
+    const item = { __rowId: row.__rowId };
     for (const name of names) {
       const value = row[name];
       item[name] = value === '' ? null : value;
@@ -193,6 +213,7 @@ async function computeChart() {
 
 /** The chart, or one panel per value of the panel column (a panel that cannot be drawn says why). */
 async function computePanels(data, version) {
+  clearBrush();
   const facet = facetVariable.value;
   let panels = [];
   if (!facet) {
@@ -648,14 +669,17 @@ onBeforeUnmount(() => { computeVersion += 1; });
         <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
           <figure v-for="panel in chartPanels" :key="panel.level" class="chart-panel">
             <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>
-            <PlotChart v-if="panel.payload" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
+            <PlotChart v-if="panel.payload" :brush="brushable" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
             <p v-else class="chart-error">{{ panel.error }}</p>
           </figure>
         </div>
-        <PlotChart v-else-if="chartPayload" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
+        <PlotChart v-else-if="chartPayload" :brush="brushable" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
       </div>
       <ChartOptionsPanel v-model="options" :context="optionContext" :locale="locale" :t="t" />
     </div>
+    <p v-if="brushedCount !== null" class="chart-brush-status" role="status">{{ (chartOptionMessages[locale] || chartOptionMessages.en).brushed.replace('{n}', brushedCount) }}
+      <button type="button" class="ui-button ui-button--text" @click="clearBrush">{{ (chartOptionMessages[locale] || chartOptionMessages.en).brushClear }}</button></p>
+    <p v-else-if="brushable && chartPayload" class="chart-hint">{{ (chartOptionMessages[locale] || chartOptionMessages.en).brushHint }}</p>
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
     <p v-else class="chart-hint">{{ ['acf','pacf','ccf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
   </section>
