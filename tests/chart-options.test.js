@@ -303,3 +303,27 @@ test('point shape: one shape for the points, a line-only × drawn with the fill 
   const box = chartBuilderSpec(Plot, {}, { kind: 'box', xLabel: 'G', yLabel: 'Y', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', layers: { groups: ['A'], boxes: [{ group: 'A', lower: 1, q1: 2, median: 3, q3: 4, upper: 5 }], outliers: [{ group: 'A', y: 9 }] }, options: { pointShape: 'square' } });
   assert.equal(box.marks.find((mark) => mark.mark === 'dot').options.symbol, 'square');
 });
+
+test('groups in density, ECDF and Q–Q charts: one curve, staircase or set of points per group, in the given order', () => {
+  const base = { xLabel: 'X', yLabel: 'Y', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', groupField: 'g' };
+  const curve = [{ x: 0, y: 0.1, group: 'Low' }, { x: 1, y: 0.2, group: 'Low' }, { x: 0, y: 0.3, group: 'High' }, { x: 1, y: 0.1, group: 'High' }];
+  const density = chartBuilderSpec(Plot, {}, { ...base, kind: 'density', layers: { curve, reference: curve, groups: ['Low', 'High'] } });
+  assert.deepEqual(density.marks.map((mark) => mark.mark), ['areaY', 'line', 'line']);
+  assert.equal(density.marks[1].options.z, 'group');
+  assert.equal(density.marks[1].options.stroke, 'group');
+  assert.equal(density.marks[2].options.strokeDasharray, '5,4', 'a normal reference per group');
+  assert.deepEqual(density.color.domain, ['Low', 'High']);
+  const single = chartBuilderSpec(Plot, {}, { ...base, kind: 'ecdf', layers: { steps: curve, groups: ['Low', 'High'] }, options: { colorMode: 'single' } });
+  assert.equal(single.marks[0].options.z, 'group', 'groups still split the staircases with one colour');
+  assert.equal(typeof single.marks[0].options.stroke, 'string');
+  assert.notEqual(single.marks[0].options.stroke, 'group');
+  const qq = chartBuilderSpec(Plot, {}, { ...base, kind: 'qq', layers: { points: curve, line: curve, groups: ['Low', 'High'] } });
+  assert.equal(qq.marks[0].options.fill, 'group');
+  assert.equal(qq.marks[1].options.z, 'group');
+  // Without groups, as before.
+  const plain = chartBuilderSpec(Plot, {}, { ...base, groupField: undefined, kind: 'density', layers: { curve } });
+  assert.equal(plain.marks[1].options.z, undefined);
+  // Scatter: the colour scale's domain is the groups' order (not the names' order).
+  const scatter = chartBuilderSpec(Plot, {}, { ...base, kind: 'scatter', xField: 'x', yField: 'y', layers: { valid: [{ x: 1, y: 2, g: 'Low' }], groups: ['Low', 'Medium', 'High'] } });
+  assert.deepEqual(scatter.color.domain, ['Low', 'Medium', 'High']);
+});

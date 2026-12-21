@@ -74,6 +74,23 @@ export function chartBuilderSpec(Plot, context, data) {
       ...(layers.kernel?.length ? [Plot.line(layers.kernel, { x: 'x', y: 'y', z: 'group', ...line, strokeWidth })] : []),
       Plot.ruleY([0]),
     ];
+  } else if (['density', 'ecdf', 'qq'].includes(kind) && groupField) {
+    // Groups (each point has its group): one curve, staircase or set of points (with its line) per group.
+    const z = { z: 'group' };
+    const stroke = colourField ? { stroke: 'group' } : { stroke: ink };
+    const fill = colourField ? { fill: 'group' } : { fill: ink };
+    if (kind === 'density') {
+      marks = [
+        Plot.areaY(layers.curve, { x: 'x', y: 'y', ...z, ...fill, fillOpacity: 0.08 * opacity }),
+        Plot.line(layers.curve, { x: 'x', y: 'y', ...z, tip: true, ...stroke, strokeWidth, strokeOpacity: opacity }),
+        ...(layers.reference ? [Plot.line(layers.reference, { x: 'x', y: 'y', ...z, ...(colourField ? stroke : { stroke: 'currentColor' }), strokeDasharray: '5,4', strokeOpacity: 0.7 * opacity, strokeWidth })] : []),
+      ];
+    } else if (kind === 'ecdf') {
+      marks = [Plot.line(layers.steps, { x: 'x', y: 'y', ...z, curve: 'step-after', tip: true, ...stroke, strokeWidth, strokeOpacity: opacity })];
+    } else {
+      marks = [Plot.dot(layers.points, shaped({ x: 'x', y: 'y', tip: true, r, ...fill, fillOpacity: opacity, strokeOpacity: opacity }, o.pointShape)), Plot.line(layers.line, { x: 'x', y: 'y', ...z, ...(colourField ? stroke : { stroke: 'currentColor' }), strokeWidth })];
+    }
+    if (colourField) extra.color = { domain: layers.groups, legend: o.legend };
   } else if (kind === 'density') {
     marks = [
       Plot.areaY(layers.curve, { x: 'x', y: 'y', fill: ink, fillOpacity: 0.12 * opacity }),
@@ -177,14 +194,16 @@ export function chartBuilderSpec(Plot, context, data) {
       points,
     ];
     if (data.sizeField) extra.r = { range: [2, r * 3] };
-    if (shapeColumn) extra.symbol = { legend: o.legend };
+    if (colourField && !valueColour && layers.groups) extra.color = { domain: layers.groups, legend: o.legend };
+    if (shapeColumn) extra.symbol = { legend: o.legend, ...(layers.groups ? { domain: layers.groups } : {}) };
     if (valueColour) extra.color = { type: 'linear', range: [context.colors?.orderedLow || '#bae2ff', context.colors?.categorical || '#1d4ed8'], legend: o.legend, label: data.colorLabel };
   } else if (kind === 'line') {
     marks = [
       Plot.line(layers.valid, { x: data.xField, y: data.yField, tip: true, strokeWidth, strokeOpacity: opacity, ...(groupField ? { z: groupField } : {}), ...(colourField ? { stroke: colourField } : { stroke: ink }) }),
       Plot.dot(layers.valid, shaped({ x: data.xField, y: data.yField, r, fillOpacity: opacity, ...(colourField ? { fill: colourField } : { fill: ink }) }, o.pointShape, o.shapeByGroup && groupField ? groupField : null)),
     ];
-    if (o.shapeByGroup && groupField) extra.symbol = { legend: o.legend };
+    if (colourField && layers.groups) extra.color = { domain: layers.groups, legend: o.legend };
+    if (o.shapeByGroup && groupField) extra.symbol = { legend: o.legend, ...(layers.groups ? { domain: layers.groups } : {}) };
   }
   // A gradient spreads its steps over the groups (end to end), so few groups still differ clearly.
   function groupRange() {

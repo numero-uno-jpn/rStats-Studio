@@ -1280,6 +1280,33 @@ test('the chart stays in view while the settings scroll (wide and narrow screens
   expect(await inView(chart.locator('.chart-options').getByLabel('Text size'))).toBe(true);
 });
 
+test('group comparison in density, ECDF and Q–Q charts; groups in the column\'s order in the legend', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const group = chart.locator('.chart-controls').getByLabel('Group comparison');
+  const legend = chart.locator('.chart-plot [class*="-swatches"]');
+  const severity = 'Synthetic ordinal response category';
+  await chartTypeChooser(page).selectOption('density');
+  await group.selectOption({ label: severity });
+  // One curve per group (Low, Medium, High), in the column's order, and a normal reference per group.
+  await expect(chart.locator('.chart-plot g[aria-label="line"]').first().locator('path')).toHaveCount(3);
+  await expect(chart.locator('.chart-plot g[aria-label="line"]').nth(1).locator('path')).toHaveCount(3);
+  await expect(legend).toHaveText(/Low\s*Medium\s*High/);
+  await chartTypeChooser(page).selectOption('ecdf');
+  await expect(chart.locator('.chart-plot g[aria-label="line"] path')).toHaveCount(3);
+  await chartTypeChooser(page).selectOption('qq');
+  await expect(chart.locator('.chart-plot g[aria-label="dot"] circle')).toHaveCount(24);
+  await expect(chart.locator('.chart-plot g[aria-label="line"] path')).toHaveCount(3);
+  // The data table has the group column.
+  await chart.locator('.plot-chart-menu-button').click();
+  await page.getByRole('menuitem', { name: 'Show data as a table' }).click();
+  await expect(chart.locator('.plot-chart-table thead th').first()).toHaveText(severity);
+  // Scatter plot: the legend follows the column's order too (it was the names' order: High, Low, Medium).
+  await chartTypeChooser(page).selectOption('scatter');
+  await expect(legend).toHaveText(/Low\s*Medium\s*High/);
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

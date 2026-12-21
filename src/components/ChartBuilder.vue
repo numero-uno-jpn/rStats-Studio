@@ -77,11 +77,13 @@ onMounted(() => {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 });
 onBeforeUnmount(() => themeObserver?.disconnect());
+// The chart types that compare groups in one chart (the "Group comparison" column).
+const GROUP_KINDS = ['box', 'scatter', 'line', 'histogram', 'bar', 'summary', 'density', 'ecdf', 'qq'];
 // A horizontal bar, box or summary chart: the values run along the horizontal axis (charts/chart-orientation.js).
 const horizontal = computed(() => HORIZONTAL_KINDS.includes(chartType.value) && options.value.orientation === 'horizontal');
 const optionContext = computed(() => ({
   kind: chartType.value,
-  hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram', 'bar', 'summary'].includes(chartType.value),
+  hasGroup: Boolean(groupVariable.value) && GROUP_KINDS.includes(chartType.value),
   numericX: horizontal.value || !['bar', 'box', 'summary'].includes(chartType.value),
   numericY: !horizontal.value,
   numericColumns: numericVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
@@ -240,9 +242,10 @@ function tableFor(payload) {
   if (!payload) return { columns: [], rows: [] };
   const { kind, xLabel, yLabel, xField, yField, layers } = payload;
   if (kind === 'histogram') return { columns: [...(payload.groupField ? [{ key: 'group', label: groupLabel(payload) }] : []), { key: 'x0', label: xLabel + ' >' }, { key: 'x1', label: xLabel + ' ≤' }, { key: 'y', label: yLabel }], rows: layers.bars };
-  if (kind === 'density') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
-  if (kind === 'ecdf') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.steps };
-  if (kind === 'qq') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.points };
+  const groupColumn = payload.groupField ? [{ key: 'group', label: groupLabel(payload) }] : [];
+  if (kind === 'density') return { columns: [...groupColumn, { key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
+  if (kind === 'ecdf') return { columns: [...groupColumn, { key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.steps };
+  if (kind === 'qq') return { columns: [...groupColumn, { key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.points };
   if (kind === 'roc') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
   if (['acf', 'pacf', 'ccf'].includes(kind)) return { columns: [{ key: 'lag', label: xLabel }, { key: 'acf', label: yLabel }], rows: layers.bars };
   if (kind === 'summary') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: groupLabel(payload) }] : []), { key: 'y', label: yLabel }, { key: 'lower', label: '−' }, { key: 'upper', label: '+' }, { key: 'n', label: 'n' }], rows: layers.cells };
@@ -324,6 +327,12 @@ async function computePanels(data, version) {
   chartStatus.value = 'ready';
 }
 
+/** The groups' values (as text) in the column's own order: an ordered column's levels, else natural order; only those in the rows. */
+function groupLevels(variable, rows) {
+  const values = [...new Set(rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))];
+  return categoryLevels(variable, values)?.filter((level) => values.includes(level)) ?? values.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
 /** One chart's data from rows (all the rows, or one panel's): computed with rStats.js, see each type below. */
 async function buildPayload(data) {
   {
@@ -342,6 +351,8 @@ async function buildPayload(data) {
     let targetRows = data;
     const targetColumns = {};
     const asColumn = (variable) => ({ name: variable.name, numeric: ['number', 'integer'].includes(variable.type) });
+    // The group column's own values (a number stays a number, as in the rows the points are drawn from) in its order.
+    const rawGroups = (rows) => groupLevels(groupVariable.value, rows).map((level) => rows.find((row) => String(row[groupVariable.value.name]) === level)[groupVariable.value.name]);
     let firstEdge;
     if (chartType.value === 'histogram') {
       if (!xVariable.value || !['number', 'integer'].includes(xVariable.value.type)) throw new Error(t.value('chartNeedsNumericX'));
@@ -357,14 +368,14 @@ async function buildPayload(data) {
       const overall = rStatsPlotModule.histPlotData(values, { breaks: histogramBreaks(values, settings) });
       const edges = [overall.layers.bars[0].x0, ...overall.layers.bars.map((bar) => bar.x1)];
       const groupName = groupVariable.value?.name;
-      const groupLevels = groupName ? [...new Set(rows.map((row) => row[groupName]).filter((value) => value !== null && value !== undefined && value !== '').map(String))] : [];
-      const sets = groupLevels.length
-        ? groupLevels.map((group) => ({ group, values: rows.filter((row) => String(row[groupName]) === group).map((row) => Number(row[xVariable.value.name])) }))
+      const levels = groupName ? groupLevels(groupVariable.value, rows) : [];
+      const sets = levels.length
+        ? levels.map((group) => ({ group, values: rows.filter((row) => String(row[groupName]) === group).map((row) => Number(row[xVariable.value.name])) }))
         : [{ group: null, values }];
       const cumulative = settings.cumulative && settings.yValue !== 'density';
       const heightOf = (bar, n) => (settings.yValue === 'density' ? bar.density : settings.yValue === 'proportion' ? bar.count / n : bar.count);
       const bars = sets.flatMap(({ group, values: groupValues }) => {
-        const cells = groupLevels.length ? rStatsPlotModule.histPlotData(groupValues, { breaks: edges }).layers.bars : overall.layers.bars;
+        const cells = levels.length ? rStatsPlotModule.histPlotData(groupValues, { breaks: edges }).layers.bars : overall.layers.bars;
         let total = 0;
         return cells.map((bar) => {
           total += heightOf(bar, groupValues.length);
@@ -396,49 +407,67 @@ async function buildPayload(data) {
       yScaleValues = bars.map((bar) => bar.y).concat((layers.normal ?? []).map((point) => point.y), (layers.kernel ?? []).map((point) => point.y));
       const optionCopy = chartOptionMessages[props.locale] || chartOptionMessages.en;
       yLabel = optionCopy['yValue.' + settings.yValue] + (cumulative ? ' (' + optionCopy.cumulative + ')' : '');
-      groupField = groupLevels.length ? groupName : undefined;
+      groupField = levels.length ? groupName : undefined;
       targetRows = rows;
       targetColumns.x = asColumn(xVariable.value);
       if (groupField) targetColumns.group = asColumn(groupVariable.value);
       firstEdge = edges[0];
     } else if (chartType.value === 'density' || chartType.value === 'ecdf' || chartType.value === 'qq') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsNumericX'));
-      const values = data.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))).map(Number);
+      // With groups, rStats.js computes each group's curve, steps or Q–Q points (groups of fewer than two values are
+      // left out); each point carries its group.
+      const xName = xVariable.value.name;
+      const groupName = groupVariable.value?.name;
+      const present = (value) => value !== null && value !== undefined && value !== '';
+      const usable = data.filter((row) => present(row[xName]) && Number.isFinite(Number(row[xName])) && (!groupName || present(row[groupName])));
+      const values = usable.map((row) => Number(row[xName]));
       if (values.length < 2) throw new Error(t.value('chartNeedsTwoObservations'));
-      xScaleValues = values;
+      const sets = groupName
+        ? groupLevels(groupVariable.value, usable).map((group) => ({ group, values: usable.filter((row) => String(row[groupName]) === group).map((row) => Number(row[xName])) })).filter((set) => set.values.length >= 2)
+        : [{ group: null, values }];
+      if (!sets.length) throw new Error(t.value('chartNeedsTwoObservations'));
+      xScaleValues = sets.flatMap((set) => set.values);
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
-      const plotData = chartType.value === 'density'
-        ? rStatsPlotModule.densityPlotData(values)
-        : chartType.value === 'ecdf'
-          ? rStatsPlotModule.ecdfPlotData(values)
-          : rStatsPlotModule.qqPlotData(values);
+      const compute = chartType.value === 'density' ? rStatsPlotModule.densityPlotData : chartType.value === 'ecdf' ? rStatsPlotModule.ecdfPlotData : rStatsPlotModule.qqPlotData;
+      const results = sets.map((set) => ({ ...set, plotData: compute(set.values) }));
+      const plotData = results[0].plotData;
+      const tagged = (layer) => results.flatMap(({ group, plotData: groupData }) => (group === null ? groupData.layers[layer] : groupData.layers[layer].map((point) => ({ ...point, group }))));
       if (chartType.value === 'density') {
-        yScaleValues = plotData.layers.curve.map((point) => Number(point.y));
-        layers = { curve: plotData.layers.curve };
+        layers = { curve: tagged('curve') };
+        yScaleValues = layers.curve.map((point) => Number(point.y));
         if (options.value.normalReference) {
           const api = await loadRStats();
-          const mean = api.core.mean(values);
-          const sd = api.core.sd(values);
-          if (Number.isFinite(mean) && Number.isFinite(sd) && sd > 0) {
-            const reference = plotData.layers.curve.map((point) => ({ x: point.x, y: api.core.dnorm(point.x, { mean, sd }) }));
-            yScaleValues.push(...reference.map((point) => point.y));
-            layers.reference = reference;
-            chartSummary.value = t.value('normalReferenceDescription') + ' (mean = ' + mean.toPrecision(4) + ', SD = ' + sd.toPrecision(4) + ')';
+          // The normal reference of each group, from its mean and SD (rStats.js mean / sd / dnorm).
+          const references = results.map(({ group, values: groupValues, plotData: groupData }) => {
+            const mean = api.core.mean(groupValues);
+            const sd = api.core.sd(groupValues);
+            if (!Number.isFinite(mean) || !Number.isFinite(sd) || !(sd > 0)) return null;
+            return { mean, sd, points: groupData.layers.curve.map((point) => ({ x: point.x, y: api.core.dnorm(point.x, { mean, sd }), ...(group === null ? {} : { group }) })) };
+          });
+          const drawn = references.filter(Boolean);
+          if (drawn.length) {
+            layers.reference = drawn.flatMap((reference) => reference.points);
+            yScaleValues.push(...layers.reference.map((point) => point.y));
+            chartSummary.value = t.value('normalReferenceDescription') + (results.length === 1 ? ' (mean = ' + drawn[0].mean.toPrecision(4) + ', SD = ' + drawn[0].sd.toPrecision(4) + ')' : '');
           } else {
             chartSummary.value = t.value('normalReferenceUnavailable');
           }
         }
         yLabel = plotData.meta?.yLabel || t.value('density');
       } else if (chartType.value === 'ecdf') {
-        yScaleValues = plotData.layers.steps.map((point) => Number(point.y));
-        layers = { steps: plotData.layers.steps };
+        layers = { steps: tagged('steps') };
+        yScaleValues = layers.steps.map((point) => Number(point.y));
         yLabel = plotData.meta?.yLabel || t.value('cumulativeProbability');
       } else {
-        xScaleValues = plotData.layers.points.map((point) => Number(point.x));
-        yScaleValues = plotData.layers.points.map((point) => Number(point.y));
-        layers = { points: plotData.layers.points, line: plotData.layers.line };
+        layers = { points: tagged('points'), line: tagged('line') };
+        xScaleValues = layers.points.map((point) => Number(point.x));
+        yScaleValues = layers.points.map((point) => Number(point.y));
         xLabel = t.value('theoreticalQuantile');
         yLabel = xVariable.value.label || xVariable.value.name;
+      }
+      if (groupName) {
+        layers.groups = results.map((result) => result.group);
+        groupField = groupName;
       }
       needsNumericX = true;
     } else if (chartType.value === 'roc') {
@@ -660,7 +689,7 @@ async function buildPayload(data) {
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
       xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
       yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
-      layers = { valid };
+      layers = { valid, ...(groupVariable.value ? { groups: rawGroups(valid) } : {}) };
       // Fits (rStats.js lm + predictionBandData) and smoothing curves (rStats.js lowess), for each group or for all.
       const settings = options.value;
       const byGroup = Boolean(groupVariable.value) && settings.fitByGroup;
@@ -707,7 +736,7 @@ async function buildPayload(data) {
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
       xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
       yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
-      layers = { valid };
+      layers = { valid, ...(groupVariable.value ? { groups: rawGroups(valid) } : {}) };
     }
     const validateScale = (values, scale, axis) => {
       if (scale === 'log' && values.some((value) => Number.isFinite(value) && value <= 0)) throw new Error(t.value('chartLogScalePositive').replace('{axis}', axis));
@@ -762,7 +791,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
             :texts="{ title: typeCopy.title, search: typeCopy.search, empty: typeCopy.empty }" :item-label="typeLabel" :item-note="typeNote" :current-label="typeLabel(chartType)" @select="(kind) => { chartType = kind; }" /></Teleport>
           <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (['bar', 'summary'].includes(chartType) ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
           <label v-if="['scatter','line','box','roc','ccf','summary'].includes(chartType) || (chartType === 'bar' && options.barValue !== 'count')"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-          <label v-if="['box', 'scatter', 'line', 'histogram', 'bar', 'summary'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+          <label v-if="GROUP_KINDS.includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
           <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('lagMax') }}</span><input v-model.number="lagMax" type="number" min="1" :max="Math.max(1, dataset.rows.length - 1)" :placeholder="t('automatic')"></label>
           <label v-if="['acf','ccf'].includes(chartType)"><span>{{ t(chartType === 'ccf' ? 'ccfType' : 'acfType') }}</span><select v-model="acfType"><option value="correlation">{{ t('correlation') }}</option><option value="covariance">{{ t(chartType === 'ccf' ? 'crossCovariance' : 'autocovariance') }}</option></select></label>
           <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('missingValues') }}</span><select v-model="naAction"><option value="fail">{{ t('missingFail') }}</option><option value="pass">{{ t('missingPairwise') }}</option></select></label>
