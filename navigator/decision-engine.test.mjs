@@ -2047,3 +2047,16 @@ test("offers the ratio-equivalence Group 1 question from the live profile and co
  assert.equal(next.id,"log-tost-ratio-group1-level");
  assert.deepEqual(next.options.map(option=>option.value),["A","B"]);
 });
+
+
+test("asks for complete positive ratio bounds and their source before ratio-equivalence recommendation",()=>{
+ const catalog=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8"));
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const ratioProfile={rowCount:6,columnCount:1,columns:[{id:"column:measure",name:"measure",storageType:"number",inferredMeasurement:"positive-continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:1,max:8}}]};
+ const context={analysisPurpose:"test-hypothesis",primaryOutcome:{columnId:"column:measure",roleConfirmed:true,measurementType:"positive-continuous",measurementTypeConfirmed:true},estimand:{kind:"equivalence-of-ratio"}};
+ const answered=catalog.questions.filter(q=>q.stage==="intake").map(q=>q.id);
+ const next=getNextQuestion(catalog.questions,rules,ratioProfile,context,answered);
+ assert.equal(next.id,"ratio-equivalence-bounds");
+ assert.deepEqual(next.fields.map(field=>field.required),[true,true,true,true,true]);
+ assert.equal(next.fields[3].options[0].value,"ratio");
+});
