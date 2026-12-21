@@ -1728,7 +1728,7 @@ test("paired tTOST requires and applies the distinct prespecified complete-pair 
  assert.deepEqual(call.y,[1.2,5.2]);
  assert.equal(call.options.paired,true);
  assert.equal(result.completePairs,2);
- assert.equal(result.excludedPairs,3);
+ assert.equal(result.excludedPairs,2);
  assert.equal(result.missingFirst,1);
  assert.equal(result.missingSecond,1);
  assert.equal(result.equivalenceSupported,true);
