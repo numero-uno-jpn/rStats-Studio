@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2432,4 +2432,84 @@ test("uses the pinned normal-approximation branch when paired sample size reache
   assert.equal(execution.result.method, "Wilcoxon signed rank test with continuity correction");
   assert.equal(execution.result.pValue, reference.expected.pValue);
   assert.equal(execution.completePairs, 50);
+});
+
+test("executes Dunn all-pairs only after the computed Kruskal-Wallis gate is rejected", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/dunn-all-pairs-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.cases.find(item => item.sourceCase === 29);
+  const data = { outcome: reference.args.x, group: reference.args.g };
+  const groupLevels = [...new Set(reference.args.g)];
+  const apiGroups = groupLevels.map((_, index) => "DUNN_GROUP_" + String(index + 1).padStart(4, "0"));
+  const decode = matrix => matrix.map(row => row.map(value => value === "NA" ? NaN : value));
+  let kwCall, dunnCall;
+  const execution = executeDunnAllPairs(
+    data, "outcome", "group", groupLevels, "no-missing-values", "continuous", true,
+    [], false, true, "pooled-mean-rank-comparison", "holm", 0.05, true,
+    groups => { kwCall = groups; return { method: "Kruskal-Wallis rank sum test", statistic: 14, parameter: 4, pValue: 0.006 }; },
+    (x, g, options) => {
+      dunnCall = { x, g, options };
+      return { method: "Dunn's all-pairs test", statistic: decode(reference.expected.statistic),
+        pValue: decode(reference.expected.pValue), rowNames: apiGroups.slice(1), colNames: apiGroups.slice(0, -1),
+        pAdjustMethod: "holm", warnings: reference.expected.warnings };
+    }
+  );
+  assert.equal(kwCall.length, 5);
+  assert.deepEqual(dunnCall.options, { pAdjustMethod: "holm" });
+  assert.equal(dunnCall.x.length, reference.args.x.length);
+  assert.equal(execution.omnibusRejected, true);
+  assert.equal(execution.numberOfContrasts, 10);
+  assert.equal(execution.comparisons.length, 10);
+  assert.equal(execution.comparisons[0].group1, "g1");
+  assert.equal(execution.comparisons[0].group2, "g2");
+  assert.equal(execution.comparisons[0].adjustedPValue, reference.expected.pValue[0][0]);
+  assert.deepEqual(execution.result.rowNames, ["g2","g3","g4","g5"]);
+  assert.deepEqual(execution.result.colNames, ["g1","g2","g3","g4"]);
+  assert.deepEqual(execution.result.warnings, reference.expected.warnings);
+});
+
+test("withholds Dunn contrasts when the computed Kruskal-Wallis omnibus is not rejected", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/dunn-all-pairs-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.cases.find(item => item.sourceCase === 1);
+  const data = { outcome: reference.args.x, group: reference.args.g };
+  let dunnCalled = false;
+  const execution = executeDunnAllPairs(
+    data, "outcome", "group", ["g1","g2","g3"], "no-missing-values", "continuous", true,
+    [], false, true, "pooled-mean-rank-comparison", "holm", 0.05, true,
+    groups => ({ method: "Kruskal-Wallis rank sum test", statistic: 1, parameter: 2, pValue: 0.25 }),
+    () => { dunnCalled = true; throw new Error("Dunn must not run after a non-rejected omnibus gate"); }
+  );
+  assert.equal(execution.posthocStatus, "withheld-omnibus-not-rejected");
+  assert.equal(execution.comparisons.length, 0);
+  assert.equal(execution.result, null);
+  assert.equal(dunnCalled, false);
+});
+
+test("supports the prespecified Bonferroni all-pairs adjustment and tie warnings", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/dunn-all-pairs-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.cases.find(item => item.sourceCase === 33);
+  const data = { outcome: reference.args.x, group: reference.args.g };
+  const groupLevels = [...new Set(reference.args.g)];
+  const apiGroups = groupLevels.map((_, index) => "DUNN_GROUP_" + String(index + 1).padStart(4, "0"));
+  const decode = matrix => matrix.map(row => row.map(value => value === "NA" ? NaN : value));
+  const execution = executeDunnAllPairs(
+    data, "outcome", "group", groupLevels, "no-missing-values", "continuous", true,
+    [], false, true, "pooled-mean-rank-comparison", "bonferroni", 0.05, true,
+    () => ({ method: "Kruskal-Wallis rank sum test", statistic: 20, parameter: 4, pValue: 0.001 }),
+    (x, g, options) => ({ method: "Dunn's all-pairs test", statistic: decode(reference.expected.statistic),
+      pValue: decode(reference.expected.pValue), rowNames: apiGroups.slice(1), colNames: apiGroups.slice(0, -1),
+      pAdjustMethod: "bonferroni", warnings: reference.expected.warnings })
+  );
+  assert.equal(execution.result.pAdjustMethod, "bonferroni");
+  assert.equal(execution.numberOfContrasts, 10);
+  assert.ok(execution.result.warnings.some(value => value.includes("Ties are present")));
+});
+
+test("rejects unprespecified Dunn families, incompatible targets, dependence and invalid adjustments", () => {
+  const data = { outcome: [1,2,3,4,5,6], group: ["a","a","b","b","c","c"] };
+  const args = [data,"outcome","group",["a","b","c"],"no-missing-values","continuous",true,[],false];
+  assert.throws(() => prepareDunnAllPairsInputs(...args,false,"pooled-mean-rank-comparison","holm",0.05,true), /prespecified all-pairs family/);
+  assert.throws(() => prepareDunnAllPairsInputs(...args,true,"median-difference","holm",0.05,true), /pooled mean-rank comparison target/);
+  assert.throws(() => prepareDunnAllPairsInputs(...args,true,"pooled-mean-rank-comparison","BH",0.05,true), /Holm or Bonferroni/);
+  assert.throws(() => prepareDunnAllPairsInputs(...args,true,"pooled-mean-rank-comparison","holm",0.05,false), /independent groups/);
+  assert.throws(() => prepareDunnAllPairsInputs(...args.slice(0,3),["a","b"],...args.slice(4),true,"pooled-mean-rank-comparison","holm",0.05,true), /at least three independent groups/);
 });
