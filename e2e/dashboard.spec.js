@@ -1117,6 +1117,57 @@ test('brush: points chosen by dragging over a scatter plot mark their rows in th
   await expect(page.locator('.worksheet-host tr.worksheet-row-marked')).toHaveCount(0);
 });
 
+test('right-click on a chart: a histogram cell marks as many rows as its count, a bar sets the row filter, a point shows its row', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  const menu = page.getByRole('menu', { name: 'Chart element' });
+  const marked = page.locator('.worksheet-host tr.worksheet-row-marked');
+  const rightClick = async (element) => {
+    const box = await element.boundingBox();
+    // Near the top: Plot points at the bar whose top (or the point whose centre) is nearest the pointer.
+    const [x, y] = [box.x + box.width / 2, box.y + Math.min(4, box.height / 2)];
+    await page.mouse.move(x - 2, y);
+    await page.mouse.move(x, y);
+    await page.mouse.click(x, y, { button: 'right' });
+  };
+  // Histogram: the first cell's rows are as many as its count (the chart's data table).
+  await chartTypeChooser(page).selectOption('histogram');
+  await expect(plot.locator('g[aria-label="rect"] rect').first()).toBeVisible();
+  await chart.locator('.plot-chart-menu-button').click();
+  await page.getByRole('menuitem', { name: 'Show data as a table' }).click();
+  const count = Number(await chart.locator('.plot-chart-table tbody tr').first().locator('td').last().textContent());
+  await rightClick(plot.locator('g[aria-label="rect"] rect').first());
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem').first()).toBeFocused();
+  await menu.getByRole('menuitem', { name: `Mark its ${count} rows in the worksheet` }).click();
+  await expect(chart.locator('.chart-brush-status')).toContainText(`${count} rows marked in the worksheet.`);
+  await expect(marked).toHaveCount(count);
+  // Bar: "use only these rows" puts the bar's condition in the row filter; Escape closes the menu.
+  await chartTypeChooser(page).selectOption('bar');
+  await expect(plot.locator('g[aria-label="bar"] rect').first()).toBeVisible();
+  await expect(marked).toHaveCount(0);
+  await rightClick(plot.locator('g[aria-label="bar"] rect').first());
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await rightClick(plot.locator('g[aria-label="bar"] rect').first());
+  const markItem = menu.getByRole('menuitem', { name: /^Mark its [0-9]+ rows/ });
+  const n = Number((await markItem.textContent()).match(/[0-9]+/)[0]);
+  await expect(menu.getByRole('menuitem', { name: 'Leave these rows out (row filter)' })).toBeVisible();
+  await menu.getByRole('menuitem', { name: 'Use only these rows (row filter)' }).click();
+  await expect(page.locator('.row-filter-active').first()).toContainText(`Filtered: ${n} of 24 rows`);
+  await expect(page.locator('#analysis-row-filter-input')).toHaveValue(/ == /);
+  // Scatter plot: the nearest point's row is shown and marked.
+  await chartTypeChooser(page).selectOption('scatter');
+  await expect(plot.locator('circle').first()).toBeVisible();
+  await rightClick(plot.locator('circle').nth(3));
+  await menu.getByRole('menuitem', { name: 'Show this row in the worksheet' }).click();
+  await expect(marked).toHaveCount(1);
+  await expect(chart.locator('.chart-brush-status')).toContainText('1 row marked in the worksheet.');
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

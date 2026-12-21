@@ -12,8 +12,11 @@ import { readChartColors } from '../charts/theme-colors.js';
 import { beeswarmOffsets, histogramBreaks, jitterOffsets } from '../charts/chart-layout.js';
 import { chartOptionMessages, chartTypeMessages } from '../i18n/app-copy.js';
 import { categoryLevels } from '../services/frequencies.js';
+import { chartTarget, equalsCondition } from '../charts/chart-targets.js';
+import { notify } from '../composables/useNotifications.js';
 
-const emit = defineEmits(['select-rows']);
+// select-rows: row ids to mark in the worksheet; reveal-row: a row to show there; row-filter: the new row filter.
+const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter']);
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -97,13 +100,47 @@ function onBrush(payload, range) {
   const ids = payload.layers.valid
     .filter((row) => inside(Number(row[payload.xField]), range.x) && inside(Number(row[payload.yField]), range.y))
     .map((row) => row.__rowId);
+  markRows(ids, 'brush');
+}
+// How many rows are marked, and whether by the brush (points) or the right-click menu (rows).
+const markedBy = ref('brush');
+function markRows(ids, by) {
   brushedCount.value = ids.length;
+  markedBy.value = by;
   emit('select-rows', ids);
 }
 function clearBrush() {
   if (brushedCount.value === null) return;
   brushedCount.value = null;
   emit('select-rows', []);
+}
+// The right-click menu on a bar, box, cell or point (charts/chart-targets.js): mark or show its rows, or use its
+// condition in the row filter (added to the filter there is; the change history undoes it).
+const optionCopy = computed(() => chartOptionMessages[props.locale] || chartOptionMessages.en);
+const CONTEXT_KINDS = ['scatter', 'line', 'bar', 'summary', 'histogram', 'box'];
+const contextMenuOn = computed(() => CONTEXT_KINDS.includes(chartType.value));
+function contextMenuFor(payload) {
+  return (datum) => {
+    const target = chartTarget(payload, datum);
+    if (!target?.rowIds.length) return null;
+    const copy = optionCopy.value;
+    const filterWith = (condition) => () => {
+      const current = props.dataset.rowFilter?.expression?.trim();
+      const expression = current ? `(${current}) & ${condition}` : condition;
+      emit('row-filter', expression);
+      notify(copy.filterApplied.replace('{expression}', expression), { tone: 'success' });
+    };
+    return [
+      target.single
+        ? { id: 'reveal', label: copy['context.reveal'], run: () => { markRows(target.rowIds, 'menu'); emit('reveal-row', { variableId: (xVariable.value ?? yVariable.value)?.id, rowId: target.rowIds[0] }); } }
+        : { id: 'mark', label: copy['context.mark'].replace('{n}', target.rowIds.length), run: () => markRows(target.rowIds, 'menu') },
+      ...(target.condition ? [
+        { id: 'keep', label: copy['context.keep'], run: filterWith(target.condition) },
+        { id: 'drop', label: copy['context.drop'], run: filterWith(`!(${target.condition})`) },
+      ] : []),
+      ...(brushedCount.value !== null ? [{ id: 'clear', label: copy['context.clear'], run: clearBrush }] : []),
+    ];
+  };
 }
 const panelColumns = computed(() => (options.value.facetColumns === 'auto' ? Math.min(Math.max(chartPanels.value.length, 1), 2) : Number(options.value.facetColumns)));
 const colorVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
@@ -224,9 +261,11 @@ async function computePanels(data, version) {
     const present = (value) => value !== null && value !== undefined && value !== '';
     const values = [...new Set(data.map((row) => row[facet.name]).filter(present).map(String))];
     const levels = categoryLevels(facet, values)?.filter((level) => values.includes(level)) ?? [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const facetColumn = { name: facet.name, numeric: ['number', 'integer'].includes(facet.type) };
     for (const level of levels) {
       try {
-        panels.push({ level, payload: await buildPayload(data.filter((row) => String(row[facet.name]) === level)) });
+        const payload = await buildPayload(data.filter((row) => String(row[facet.name]) === level));
+        panels.push({ level, payload: { ...payload, facetCondition: equalsCondition(facetColumn, level) } });
       } catch (error) {
         panels.push({ level, error: error.message || String(error) });
       }
@@ -255,6 +294,11 @@ async function buildPayload(data) {
     let groupField;
     let sizeField;
     let colorValueField;
+    // The rows behind each bar, box or cell, and their columns (charts/chart-targets.js, the right-click menu).
+    let targetRows = data;
+    const targetColumns = {};
+    const asColumn = (variable) => ({ name: variable.name, numeric: ['number', 'integer'].includes(variable.type) });
+    let firstEdge;
     if (chartType.value === 'histogram') {
       if (!xVariable.value || !['number', 'integer'].includes(xVariable.value.type)) throw new Error(t.value('chartNeedsNumericX'));
       needsNumericX = true;
@@ -309,6 +353,10 @@ async function buildPayload(data) {
       const optionCopy = chartOptionMessages[props.locale] || chartOptionMessages.en;
       yLabel = optionCopy['yValue.' + settings.yValue] + (cumulative ? ' (' + optionCopy.cumulative + ')' : '');
       groupField = groupLevels.length ? groupName : undefined;
+      targetRows = rows;
+      targetColumns.x = asColumn(xVariable.value);
+      if (groupField) targetColumns.group = asColumn(groupVariable.value);
+      firstEdge = edges[0];
     } else if (chartType.value === 'density' || chartType.value === 'ecdf' || chartType.value === 'qq') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsNumericX'));
       const values = data.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))).map(Number);
@@ -449,6 +497,9 @@ async function buildPayload(data) {
       yLabel = percent ? valueName + ' (%)' : valueName;
       yScaleValues = bars.flatMap((item) => [item.y, item.lower, item.upper]).filter(Number.isFinite);
       groupField = groupName ?? undefined;
+      targetRows = rows;
+      targetColumns.x = asColumn(xVariable.value);
+      if (groupName) targetColumns.group = asColumn(groupVariable.value);
     } else if (chartType.value === 'summary') {
       // A centre (mean or median) and an interval for each category (and group), all from rStats.js: mean, median,
       // sd, quantile, and the t quantile for the confidence interval (n − 1 degrees of freedom).
@@ -500,6 +551,9 @@ async function buildPayload(data) {
       xLabel = xVariable.value.label || xVariable.value.name;
       yScaleValues = cells.flatMap((cell) => [cell.y, cell.lower, cell.upper]).concat(points.map((point) => point.y)).filter(Number.isFinite);
       groupField = groupName ?? undefined;
+      targetRows = rows;
+      targetColumns.x = asColumn(xVariable.value);
+      if (groupName) targetColumns.group = asColumn(groupVariable.value);
     } else if (chartType.value === 'box') {
       if (!yVariable.value) throw new Error(t.value('noNumeric'));
       const valid = data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null);
@@ -550,6 +604,8 @@ async function buildPayload(data) {
         }
       }
       groupField = useGrouping ? groupVariable.value.name : undefined;
+      targetRows = valid;
+      if (useGrouping) targetColumns.group = asColumn(groupVariable.value);
       xLabel = useGrouping ? (groupVariable.value.label || groupVariable.value.name) : t.value('allObservations');
     } else if (chartType.value === 'scatter') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
@@ -632,6 +688,9 @@ async function buildPayload(data) {
       colorValueField,
       colorLabel: colorVariable.value ? colorVariable.value.label || colorVariable.value.name : undefined,
       layers,
+      rows: targetRows,
+      columns: targetColumns,
+      firstEdge,
       // For the panels' shared axes.
       xExtent: needsNumericX ? [Math.min(...extent(xScaleValues)), Math.max(...extent(xScaleValues))] : [],
       yExtent: extent(yScaleValues).length ? [Math.min(...extent(yScaleValues)), Math.max(...extent(yScaleValues))] : [],
@@ -669,17 +728,17 @@ onBeforeUnmount(() => { computeVersion += 1; });
         <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
           <figure v-for="panel in chartPanels" :key="panel.level" class="chart-panel">
             <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>
-            <PlotChart v-if="panel.payload" :brush="brushable" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
+            <PlotChart v-if="panel.payload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
             <p v-else class="chart-error">{{ panel.error }}</p>
           </figure>
         </div>
-        <PlotChart v-else-if="chartPayload" :brush="brushable" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
+        <PlotChart v-else-if="chartPayload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
       </div>
       <ChartOptionsPanel v-model="options" :context="optionContext" :locale="locale" :t="t" />
     </div>
-    <p v-if="brushedCount !== null" class="chart-brush-status" role="status">{{ (chartOptionMessages[locale] || chartOptionMessages.en).brushed.replace('{n}', brushedCount) }}
-      <button type="button" class="ui-button ui-button--text" @click="clearBrush">{{ (chartOptionMessages[locale] || chartOptionMessages.en).brushClear }}</button></p>
-    <p v-else-if="brushable && chartPayload" class="chart-hint">{{ (chartOptionMessages[locale] || chartOptionMessages.en).brushHint }}</p>
+    <p v-if="brushedCount !== null" class="chart-brush-status" role="status">{{ optionCopy[markedBy === 'brush' ? 'brushed' : brushedCount === 1 ? 'markedOne' : 'marked'].replace('{n}', brushedCount) }}
+      <button type="button" class="ui-button ui-button--text" @click="clearBrush">{{ optionCopy[markedBy === 'brush' ? 'brushClear' : 'context.clear'] }}</button></p>
+    <p v-else-if="contextMenuOn && chartPayload" class="chart-hint">{{ (brushable ? optionCopy.brushHint + ' ' : '') + optionCopy.contextHint }}</p>
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
     <p v-else class="chart-hint">{{ ['acf','pacf','ccf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
   </section>

@@ -16,6 +16,9 @@ const props = defineProps({
   // Drag a rectangle over the chart to choose points: emits "brush" with { x: [from, to], y: [from, to] } in data
   // units, or null when the rectangle is cleared (a click without dragging).
   brush: { type: Boolean, default: false },
+  // Right-click on a chart element (the one Plot's tip points at, the chart's `value`): contextMenu(value) gives the
+  // menu's items [{ id, label, run }], or nothing for an element without one (the browser's menu then shows).
+  contextMenu: { type: Function, default: null },
   title: { type: String, required: true },
   summary: { type: String, default: '' },
   height: { type: Number, default: 360 },
@@ -214,13 +217,14 @@ function place() {
   computePosition(menuButton.value, menu.value, { placement: 'bottom-end', strategy: 'fixed', middleware: [offset(4), flip(), shift({ padding: 8 })] })
     .then(({ x, y }) => Object.assign(menu.value?.style ?? {}, { left: `${x}px`, top: `${y}px` }));
 }
-const items = () => [...(menu.value?.querySelectorAll('[role="menuitem"]') ?? [])];
-function focusItem(index) {
-  const list = items();
+const items = (element = menu.value) => [...(element?.querySelectorAll('[role="menuitem"]') ?? [])];
+function focusItem(index, element = menu.value) {
+  const list = items(element);
   list[(index + list.length) % list.length]?.focus();
 }
 function onDocumentPointerDown(event) {
   if (!menuButton.value?.contains(event.target) && !menu.value?.contains(event.target)) closeMenu(false);
+  if (!contextMenuElement.value?.contains(event.target)) closeContextMenu(false);
 }
 async function openMenu(focusIndex = 0) {
   menuTarget.value = menuButton.value?.closest('dialog') ?? 'body';
@@ -235,24 +239,64 @@ function closeMenu(returnFocus = true) {
   menuOpen.value = false;
   stopAutoUpdate?.();
   stopAutoUpdate = null;
-  document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+  if (!contextOpen.value) document.removeEventListener('pointerdown', onDocumentPointerDown, true);
   if (returnFocus) menuButton.value?.focus();
 }
 function onButtonKeydown(event) {
   if (['ArrowDown', 'Enter', ' '].includes(event.key)) { event.preventDefault(); openMenu(0); }
   else if (event.key === 'ArrowUp') { event.preventDefault(); openMenu(-1); }
 }
-function onMenuKeydown(event) {
-  const index = items().indexOf(document.activeElement);
-  if (event.key === 'ArrowDown') { event.preventDefault(); focusItem(index + 1); }
-  else if (event.key === 'ArrowUp') { event.preventDefault(); focusItem(index - 1); }
-  else if (event.key === 'Home') { event.preventDefault(); focusItem(0); }
-  else if (event.key === 'End') { event.preventDefault(); focusItem(-1); }
-  else if (event.key === 'Escape') { event.preventDefault(); closeMenu(); }
-  else if (event.key === 'Tab') closeMenu(false);
+function onMenuKeydown(event, close = closeMenu) {
+  const element = event.currentTarget;
+  const index = items(element).indexOf(document.activeElement);
+  if (event.key === 'ArrowDown') { event.preventDefault(); focusItem(index + 1, element); }
+  else if (event.key === 'ArrowUp') { event.preventDefault(); focusItem(index - 1, element); }
+  else if (event.key === 'Home') { event.preventDefault(); focusItem(0, element); }
+  else if (event.key === 'End') { event.preventDefault(); focusItem(-1, element); }
+  else if (event.key === 'Escape') { event.preventDefault(); close(); }
+  else if (event.key === 'Tab') close(false);
 }
 function choose(item) {
   closeMenu(item.id !== 'enlarge');
+  item.run();
+}
+
+// The right-click menu, at the pointer; focus returns to where it was. Plot does not see the right button's
+// pointerdown: it would pin the tip, or unpin it and clear the chart's value, before the contextmenu event.
+function onHostPointerDown(event) {
+  if (props.contextMenu && event.button === 2) event.stopPropagation();
+}
+const contextOpen = ref(false);
+const contextItems = ref([]);
+const contextMenuElement = ref(null);
+let contextReturnFocus = null;
+async function onContextMenu(event) {
+  const value = host.value?.firstElementChild?.value;
+  const list = props.contextMenu && value !== null && value !== undefined ? props.contextMenu(value) : null;
+  if (!list?.length) return;
+  event.preventDefault();
+  closeMenu(false);
+  contextReturnFocus = document.activeElement;
+  contextItems.value = list;
+  menuTarget.value = host.value.closest('dialog') ?? 'body';
+  contextOpen.value = true;
+  await nextTick();
+  const [x, y] = [event.clientX, event.clientY];
+  const point = { getBoundingClientRect: () => ({ x, y, left: x, top: y, right: x, bottom: y, width: 0, height: 0 }) };
+  const { x: left, y: top } = await computePosition(point, contextMenuElement.value, { placement: 'bottom-start', strategy: 'fixed', middleware: [offset(2), flip(), shift({ padding: 8 })] });
+  Object.assign(contextMenuElement.value?.style ?? {}, { left: `${left}px`, top: `${top}px` });
+  focusItem(0, contextMenuElement.value);
+  document.addEventListener('pointerdown', onDocumentPointerDown, true);
+}
+function closeContextMenu(returnFocus = true) {
+  if (!contextOpen.value) return;
+  contextOpen.value = false;
+  if (!menuOpen.value) document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+  if (returnFocus) contextReturnFocus?.focus?.();
+  contextReturnFocus = null;
+}
+function chooseContext(item) {
+  closeContextMenu();
   item.run();
 }
 
@@ -290,7 +334,7 @@ onBeforeUnmount(() => {
         :aria-label="fill(copy.menu, { title })" :title="copy.menuLabel" @click="menuOpen ? closeMenu() : openMenu(0)" @keydown="onButtonKeydown">…</button>
     </div>
     <p v-if="summary" :id="id + '-summary'" class="sr-only">{{ summary }}</p>
-    <div ref="host" class="plot-chart-host" :class="hostClass"></div>
+    <div ref="host" class="plot-chart-host" :class="hostClass" @pointerdown.capture="onHostPointerDown" @contextmenu="onContextMenu"></div>
     <div v-if="tableOpen && table?.rows?.length" class="plot-chart-table-wrap">
       <table class="plot-chart-table">
         <caption>{{ fill(copy.tableCaption, { title }) }}</caption>
@@ -301,6 +345,9 @@ onBeforeUnmount(() => {
     <Teleport :to="menuTarget">
       <div v-show="menuOpen" ref="menu" class="plot-chart-menu" role="menu" :aria-label="copy.menuLabel" @keydown="onMenuKeydown">
         <button v-for="item in menuItems" :key="item.id" type="button" role="menuitem" tabindex="-1" class="plot-chart-menu-item" :data-action="item.id" @click="choose(item)">{{ item.label }}</button>
+      </div>
+      <div v-if="contextOpen" ref="contextMenuElement" class="plot-chart-menu plot-chart-context-menu" role="menu" :aria-label="copy.contextMenu" @keydown="onMenuKeydown($event, closeContextMenu)">
+        <button v-for="item in contextItems" :key="item.id" type="button" role="menuitem" tabindex="-1" class="plot-chart-menu-item" :data-action="item.id" @click="chooseContext(item)">{{ item.label }}</button>
       </div>
     </Teleport>
     <dialog ref="dialog" class="plot-chart-dialog" :aria-label="title" @cancel.prevent="closeEnlarged">
