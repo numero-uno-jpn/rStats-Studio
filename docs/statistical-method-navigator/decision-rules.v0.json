@@ -4193,7 +4193,6 @@
             "path": "studyContext.estimand.kind",
             "op": "in",
             "value": [
-              "equivalence-of-ratio",
               "equivalence-location-shift"
             ]
           },
@@ -25519,6 +25518,77 @@
           }
         ]
       }
+    },
+    {
+      "id": "ratio-equivalence-bounds",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "ratio-equivalence-bounds",
+      "priority": 152,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "path": "studyContext.estimand.equivalenceMarginConfirmed",
+                  "op": "eq",
+                  "value": true
+                },
+                {
+                  "path": "studyContext.estimand.equivalenceScale",
+                  "op": "eq",
+                  "value": "ratio"
+                },
+                {
+                  "path": "studyContext.estimand.equivalenceLowerBound",
+                  "op": "exists",
+                  "value": true
+                },
+                {
+                  "path": "studyContext.estimand.equivalenceUpperBound",
+                  "op": "exists",
+                  "value": true
+                },
+                {
+                  "path": "studyContext.estimand.equivalenceMarginSource",
+                  "op": "exists",
+                  "value": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "A ratio-equivalence test is defined by positive lower and upper bounds that straddle 1; require their protocol/scientific source and explicit prespecification.",
+        "ja": "比率同等性検定は1をまたぐ正の上下限で定義されます。計画書・科学的根拠と事前指定の明示を必須にします。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "log-tost-ratio-equivalence",
+        "https://doi.org/10.1177/1948550617697177"
+      ],
+      "testCaseIds": [
+        "ratio-equivalence-bounds-missing-ask"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
