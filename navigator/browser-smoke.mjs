@@ -2415,8 +2415,13 @@ async function testCoxphNavigatorFlow(page){
 
  await page.locator("#navigatorFlow h3").filter({hasText:"Which follow-up time and event-status columns define this survival outcome"}).waitFor();
  const setup=page.locator("#navQuestionForm");
- await setup.locator('[data-answer-field="timeColumnId"]').selectOption({label:/^time \(/});
- await setup.locator('[data-answer-field="eventColumnId"]').selectOption({label:/^status \(/});
+ const choosePrefix=async(select,prefix)=>{
+  const value=await select.locator("option").evaluateAll((options,text)=>options.find(option=>option.textContent.trim().startsWith(text))?.value,prefix);
+  if(value===undefined)throw new Error("No Cox column option begins with "+prefix);
+  await select.selectOption(value);
+ };
+ await choosePrefix(setup.locator('[data-answer-field="timeColumnId"]'),"time (");
+ await choosePrefix(setup.locator('[data-answer-field="eventColumnId"]'),"status (");
  await setup.locator('[data-answer-field="timeUnit"]').fill("days");
  await setup.locator('[data-answer-field="timeOriginDescription"]').fill("Days since study entry");
  await setup.locator('[data-answer-field="ties"]').selectOption("efron");
