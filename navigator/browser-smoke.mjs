@@ -2180,7 +2180,6 @@ async function testPoissonCountRegression(page){
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column is the primary outcome for this question","Days (");
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Non-negative event count","Yes"]);
- await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await page.locator("#navigatorFlow h3").filter({hasText:"How should this confirmed event-count outcome be modeled"}).waitFor();
  const setup=page.locator("#navQuestionForm");
  await setup.locator('[data-answer-field="countOutcomeConfirmed"]').selectOption({label:"Yes"});
@@ -2191,6 +2190,7 @@ async function testPoissonCountRegression(page){
  }
  await setup.locator('[data-answer-field="poissonModelPrespecified"]').selectOption({label:"Yes, prespecified"});
  await setup.locator('button[type="submit"]').click();
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Poisson regression for counts/rates"});
  await method.waitFor();
  const run=page.locator('[data-navigator-run="poisson-count-regression"]');
