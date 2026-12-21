@@ -1999,3 +1999,35 @@ test("asks the shared multi-group missingness policy before Dunn all-pairs assum
   next=getNextQuestion(questions,rules,dunnProfile,applied.studyContext,applied.answeredQuestionIds);
   assert.equal(next.id,"dunn-all-pairs-target");
 });
+
+
+test("synchronizes ratio-equivalence design and derives missingness without inferring pairing",()=>{
+ const ratioProfile={rowCount:6,columnCount:2,columns:[
+  {id:"column:measure",name:"measure",storageType:"number",inferredMeasurement:"positive-continuous",nValid:6,nMissing:0,nUnique:5,observedLevels:[],numericSummary:{min:1,max:8}},
+  {id:"column:arm",name:"arm",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","B"]}
+ ]};
+ const context=synchronizeContext({analysisPurpose:"test-hypothesis",
+  primaryOutcome:{columnId:"column:measure",measurementType:"positive-continuous",measurementTypeConfirmed:true},
+  estimand:{kind:"equivalence-of-ratio"},
+  design:{comparisonStructure:"two-independent-groups",dependence:"independent-units",dependenceConfirmed:true,groupColumnId:"column:arm"}},ratioProfile);
+ assert.equal(context.logTostRatio.design,"two-independent-groups");
+ assert.deepEqual(context.logTostRatio.groupLevels,["A","B"]);
+ assert.equal(context.logTostRatio.hasMissingValues,false);
+ assert.equal(context.logTostRatio.missingHandling,"no-missing-values");
+ assert.equal(context.logTostRatio.group1Level,undefined);
+});
+
+test("preserves explicit refusal of incomplete-pair exclusion in ratio-equivalence context",()=>{
+ const ratioProfile={rowCount:3,columnCount:2,columns:[
+  {id:"column:first",name:"first",storageType:"number",inferredMeasurement:"positive-continuous",nValid:2,nMissing:1,nUnique:2},
+  {id:"column:second",name:"second",storageType:"number",inferredMeasurement:"positive-continuous",nValid:2,nMissing:1,nUnique:2}
+ ]};
+ const context=synchronizeContext({analysisPurpose:"test-hypothesis",
+  primaryOutcome:{columnId:"column:first",measurementType:"positive-continuous",measurementTypeConfirmed:true},
+  estimand:{kind:"equivalence-of-ratio"},
+  design:{comparisonStructure:"paired-two-conditions",dependence:"paired",dependenceConfirmed:true},
+  logTostRatio:{autoContextFor:"ratio-equivalence",design:"paired-two-conditions",outcomeColumnId:"column:first",
+   secondColumnId:"column:second",missingHandling:"not-prespecified"}},ratioProfile);
+ assert.equal(context.logTostRatio.hasMissingValues,true);
+ assert.equal(context.logTostRatio.missingHandling,"not-prespecified");
+});
