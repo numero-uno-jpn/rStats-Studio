@@ -114,7 +114,6 @@ const navText={
 const nt=k=>navText[lang]?.[k]??navText.en[k]??k;
 const navLocal=v=>v&&typeof v==="object"?(v[lang]??v.en??""):String(v??"");
 let navContext=createInitialStudyContext(),navAnswered=[],navHistory=[],navKnowledge=null,navLoadError=null,navLoading=false,navCurrentQuestion=null,navCurrentState=null;
-if(new URLSearchParams(location.search).has("navigator-debug"))window.__navigatorDebug=()=>({context:JSON.parse(JSON.stringify(navContext)),answered:[...navAnswered],currentQuestion:navCurrentQuestion?.id});
 let dataRevision=0,profileRevision=-1,navExecutionResult=null,navExecutionError=null;
 function resetNavigatorState(){navContext=createInitialStudyContext();navAnswered=[];navHistory=[];navCurrentQuestion=null;navCurrentState=null;navExecutionResult=null;navExecutionError=null;}
 const sample=()=>({id:Array.from({length:24},(_,i)=>i+1),group:["Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment"],age:[42,51,37,46,55,39,61,48,33,57,44,52,49,41,63,35,46,58,39,54,47,43,60,38],score:[18,24,16,28,21,31,19,27,14,29,22,33,17,25,20,30,15,26,23,34,18,29,21,32],followup:[12,15,10,16,13,17,11,15,9,16,12,18,10,14,13,17,11,15,12,18,10,16,13,17]});
