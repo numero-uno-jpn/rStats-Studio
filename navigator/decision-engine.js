@@ -1490,6 +1490,25 @@ export function synchronizeContext(studyContext, profile) {
     context.kaplanMeier.hasMissingValues=selectedColumns.some(column=>missingCount(column)>0);
     if(!context.kaplanMeier.hasMissingValues)context.kaplanMeier.missingHandling="no-missing-values";
     else if(context.kaplanMeier.missingHandling==="no-missing-values")delete context.kaplanMeier.missingHandling;
+    const features=Array.isArray(context.kaplanMeier.unsupportedDesignFeatures)?context.kaplanMeier.unsupportedDesignFeatures:[];
+    const supportedFeatureValues=new Set(["none","clustered-repeated-subjects","competing-risks","recurrent-events","time-varying-start-stop","case-weights","additional-strata","covariate-adjustment","causal-target"]);
+    const invalidFeatures=features.filter(feature=>!supportedFeatureValues.has(feature));
+    const contradictoryNone=features.includes("none")&&features.length>1;
+    if(features.length>0&&!invalidFeatures.length&&!contradictoryNone){
+      context.kaplanMeier.unsupportedDesignConfirmed=true;delete context.kaplanMeier.unsupportedDesignError;
+      context.kaplanMeier.competingRisks=features.includes("competing-risks")?"present":"none";
+      context.kaplanMeier.independentUnitsConfirmed=!features.includes("clustered-repeated-subjects");
+      context.kaplanMeier.recurrentEvents=features.includes("recurrent-events");
+      context.kaplanMeier.timeVaryingOrStartStop=features.includes("time-varying-start-stop");
+      context.kaplanMeier.weightedDataRequired=features.includes("case-weights");
+      context.kaplanMeier.additionalStrataRequired=features.includes("additional-strata");
+      context.kaplanMeier.adjustmentRequired=features.includes("covariate-adjustment");
+      context.kaplanMeier.causalTarget=features.includes("causal-target");
+    }else{
+      delete context.kaplanMeier.unsupportedDesignConfirmed;
+      if(invalidFeatures.length||contradictoryNone)context.kaplanMeier.unsupportedDesignError="Select None by itself, or select one or more unsupported design features; do not combine None with another option.";
+      else delete context.kaplanMeier.unsupportedDesignError;
+    }
   }else if(context.kaplanMeier?.autoContextFor==="kaplan-meier-survival-estimation"){
     delete context.kaplanMeier;
   }
