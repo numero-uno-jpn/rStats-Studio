@@ -2337,7 +2337,8 @@ test("synchronizes Kaplan-Meier event coding, group levels, and selected-column 
  ]};
  const context={analysisPurpose:"compare-unadjusted-survival-curves",kaplanMeier:{
   timeColumnId:"column:time",eventColumnId:"column:status",groupColumnId:"column:sex",
-  eventLevel:"2",censorLevel:"1",timeUnit:"days",timeOriginDescription:"Since enrollment"
+  eventLevel:"2",censorLevel:"1",timeUnit:"days",timeOriginDescription:"Since enrollment",
+  timeOriginConfirmed:true,eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,unsupportedDesignFeatures:["none"]
  }};
  const synced=synchronizeContext(context,survivalProfile);
  assert.equal(synced.kaplanMeier.eventCodingConfirmed,true);
@@ -2346,6 +2347,23 @@ test("synchronizes Kaplan-Meier event coding, group levels, and selected-column 
  assert.equal(synced.kaplanMeier.groupCount,2);
  assert.equal(synced.kaplanMeier.hasMissingValues,true);
  assert.equal(synced.kaplanMeier.missingHandling,undefined);
+ assert.equal(synced.kaplanMeier.unsupportedDesignConfirmed,true);
+ assert.equal(synced.kaplanMeier.independentUnitsConfirmed,true);
+ assert.equal(synced.kaplanMeier.competingRisks,"none");
+});
+test("derives hard abstention flags from Kaplan-Meier unsupported design selections",()=>{
+ const survivalProfile={rowCount:4,columns:[
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:4,nMissing:0,nUnique:4,numericSummary:{min:0,max:3},nInfinite:0,possibleTimeSignals:["time-like-column-name"],possibleIdentifierSignals:[]},
+  {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:4,nMissing:0,nUnique:2,observedLevels:[0,1],categoryCounts:{"0":2,"1":2},possibleIdentifierSignals:[]}
+ ]};
+ const base={analysisPurpose:"describe-survival-function",kaplanMeier:{timeColumnId:"column:time",eventColumnId:"column:status",eventLevel:"1",censorLevel:"0"}};
+ const unsupported=synchronizeContext({...base,kaplanMeier:{...base.kaplanMeier,unsupportedDesignFeatures:["competing-risks","clustered-repeated-subjects"]}},survivalProfile).kaplanMeier;
+ assert.equal(unsupported.unsupportedDesignConfirmed,true);
+ assert.equal(unsupported.competingRisks,"present");
+ assert.equal(unsupported.independentUnitsConfirmed,false);
+ const contradictory=synchronizeContext({...base,kaplanMeier:{...base.kaplanMeier,unsupportedDesignFeatures:["none","case-weights"]}},survivalProfile).kaplanMeier;
+ assert.equal(contradictory.unsupportedDesignConfirmed,undefined);
+ assert.ok(contradictory.unsupportedDesignError);
 });
 test("Kaplan-Meier time candidates allow zero but reject negative or infinite follow-up",()=>{
  const base={id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:3,nMissing:0,nUnique:3,
