@@ -156,7 +156,7 @@ export function getOrdinalPredictorCandidates(profile,studyContext={}) {
   ((column.storageType==="number"&&["continuous","positive-continuous"].includes(columnMeasurement(column)))||
    (["string","boolean"].includes(column.storageType)&&["binary","nominal"].includes(columnMeasurement(column))))&&
   !excluded.has(column.id)&&
-  !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+  !(column.possibleIdentifierSignals||[]).includes("identifier-like-column-name")
  ).map(column=>columnOption(column));
 }
 export function parseOrdinalPredictorLevelsText(value) {
