@@ -271,3 +271,15 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Chromium expanded the exact-binomial card's Public API / argument contract and verified the pinned `binomTest(successes, trials, { p: p0 })` contract and reference probability parameter are visible.
 - This does not replace a complete argument/default/alias/edge-case audit.
 
+
+
+### Cox proportional-hazards regression — R oracle and production-browser verification (2026-12-22)
+
+- Branch: `feature/statistical-method-navigator`
+- Tested code commit: `cf923a3a05961ba11c7afea35da197d187a2506f`
+- Workflow run: [50843890845](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50843890845) — success.
+- Node suite: **402 passed, 0 failed, 0 skipped**.
+- Chromium matched the R 4.6.2 227-observation lung Cox fixture for the production Navigator route, including explicit time/event selection, event/censor coding, tie handling, baseline predictors, categorical reference levels, hazard ratios, confidence intervals, and PH diagnostic rendering.
+- Chromium independently matched the R 4.6.2 veteran fixture's term/global Schoenfeld tests (chi-square, df, and p-values).
+- A separate clustered-clinic flow verified that the ordinary Cox recommendation and Run action are withheld when subjects are not independent. A separate decision-rule test verifies abstention when stratified baseline hazards are prespecified.
+- The method is `implemented` / `implemented-and-verified` only for the documented right-censored, single-event, baseline-covariate, independent-subject, common-baseline-hazard route. Start-stop/time-varying, recurrent-event, cluster-robust/frailty, stratified, competing-risk, and causal variants remain out of scope.
