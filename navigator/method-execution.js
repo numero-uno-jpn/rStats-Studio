@@ -2460,7 +2460,6 @@ export function prepareWilcoxonRankSumInputs(
  const samples=[[],[]],rowCounts=[0,0],missingOutcome=[0,0],excludedGroupRows=0,missingOutcomeRows=0,completeRows=0;
  const groupIndex=new Map(levels.map((level,index)=>[level,index]));
  const observedGroups=new Set();
- const observedOrdinalLevels=new Set();
  for(let i=0;i<groups.length;i++){
   const rawGroup=groups[i];
   if(missing(rawGroup)){excludedGroupRows++;continue;}
@@ -2473,7 +2472,7 @@ export function prepareWilcoxonRankSumInputs(
   if(measurementType==="ordinal"){
    const key=String(rawOutcome);
    if(!ordinalMap.has(key))throw new RangeError("An observed outcome level is missing from the confirmed ordinal order.");
-   observedOrdinalLevels.add(key);value=ordinalMap.get(key);
+   value=ordinalMap.get(key);
   }else{
    if(typeof rawOutcome!=="number")throw new TypeError("Continuous outcomes must be stored as numbers; numeric-looking text is not coerced.");
    if(measurementType==="positive-continuous"&&rawOutcome<=0)throw new RangeError("A positive-continuous outcome must contain only positive observed values.");
@@ -2483,7 +2482,7 @@ export function prepareWilcoxonRankSumInputs(
  }
  if(observedGroups.size!==2)throw new RangeError("Both confirmed groups must have at least one observed row.");
  if(samples.some(sample=>sample.length===0))throw new RangeError("Each group must have at least one complete outcome.");
- if(measurementType==="ordinal"&&canonicalOrder.some(level=>!observedOrdinalLevels.has(level)))throw new RangeError("The confirmed ordinal order must contain only observed levels and cover every observed level.");
+ 
  const hasMissing=excludedGroupRows>0||missingOutcomeRows>0;
  if(hasMissing&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing group/outcome rows require a prespecified complete-case exclusion policy.");
  const tieCounts=new Map();
