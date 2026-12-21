@@ -505,7 +505,7 @@ async function testDunnAllPairsExecution(page){
  if(errors.length)throw new Error("Dunn all-pairs browser execution failed: "+errors.join(" | "));
  const result=page.locator("#navigatorFlow .navigator-execution-result");
  const resultText=await result.innerText();
- for(const expected of ["Dunn all-pairs rank comparison after Kruskal–Wallis","Kruskal–Wallis statistic","All-pairs contrasts","10","Holm","g1: n=10","g2: n=10","g3: n=10","g4: n=10","g5: n=10","Dunn compares pairwise pooled mean ranks","Ties are present"]){
+ for(const expected of ["Dunn all-pairs rank comparison after Kruskal–Wallis","Kruskal–Wallis statistic","All-pairs contrasts","10","holm","g1: n=10","g2: n=10","g3: n=10","g4: n=10","g5: n=10","Dunn compares pairwise pooled mean ranks","Ties are present"]){
   if(!resultText.includes(expected))throw new Error("Dunn all-pairs result missing "+expected+": "+resultText);
  }
  const tableRows=await result.locator("tbody tr").allInnerTexts();
