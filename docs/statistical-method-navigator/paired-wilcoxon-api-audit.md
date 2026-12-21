@@ -35,7 +35,7 @@ The scientific null is that the pseudomedian of the first-minus-second differenc
 
 ## R 4.6.2 fixtures
 
-The Studio fixture extracts seven cases from rStats.js v1.43.0 `test/fixtures/wilcoxTest.json`:
+The Studio fixture extracts seven cases from rStats.js v1.43.0 `test/fixtures/wilcoxTest.json`. Chromium exercises exact two-sided, both one-sided alternatives, nonzero-null/tied data, and the n=50 normal-approximation case through the production Navigator. GitHub Actions run [50719272515](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50719272515) passed 336/336 Node tests and the full Chromium smoke suite.
 
 | Source case | Coverage | n | μ₀ | Alternative | V | p-value |
 |---:|---|---:|---:|---|---:|---:|
