@@ -2479,6 +2479,39 @@ async function testCoxphNavigatorFlow(page){
  process.stdout.write("Cox Navigator end-to-end execution passed: right-censored lung fixture, explicit event/time/design/factor coding, rStats.js v1.43.0 hazard ratios, confidence intervals, and coxZph diagnostics.\\n");
 }
 
+async function testCoxphPHDiagnosticsOracle(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/coxph-rstats-1.43.0.json"),"utf8"));
+ const reference=fixture.cases.find(item=>item.id==="veteran-proportional-hazards-diagnostic");
+ const actual=await page.evaluate(async data=>{
+  const [execution,tests]=await Promise.all([
+   import("/navigator/method-execution.js"),
+   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js")
+  ]);
+  const context={
+   timeColumn:"time",eventColumn:"status",predictorColumns:["karno","age","trt"],
+   predictorMeasurementTypes:{karno:"continuous",age:"continuous",trt:"binary"},
+   predictorLevels:{trt:["1","2"]},eventLevel:"1",censorLevel:"0",
+   timeOriginConfirmed:true,timeOriginDescription:"Time since randomization",timeUnit:"days",
+   eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,independentUnitsConfirmed:true,
+   baselineCovariatesConfirmed:true,competingRisks:"none",target:"adjusted-association",
+   missingHandling:"no-missing-values",ties:"efron",confLevel:0.95
+  };
+  const result=execution.executeCoxphRegression(data,context,tests.coxph,tests.coxZph);
+  return {n:result.fit.n,nevent:result.fit.nevent,diagnostics:result.phDiagnostics,error:result.phDiagnosticError};
+ },reference.data);
+ if(actual.n!==reference.expected.n||actual.nevent!==reference.expected.nevent)throw new Error("Veteran Cox sample/event counts differ from R 4.6.2: "+JSON.stringify(actual));
+ if(!actual.diagnostics)throw new Error("Veteran coxZph diagnostics unavailable: "+actual.error);
+ const expected=reference.expected.phDiagnostics,observed=actual.diagnostics;
+ if(observed.rowNames.length!==expected.rowNames.length)throw new Error("Veteran coxZph row count differs from R 4.6.2.");
+ for(let i=0;i<expected.rowNames.length;i++){
+  if(!observed.rowNames[i].toLocaleLowerCase().includes(expected.rowNames[i].toLocaleLowerCase()))throw new Error("Veteran coxZph term mismatch at "+i+": "+JSON.stringify(observed.rowNames));
+  for(const key of ["chisq","df","p"]){
+   if(Math.abs(observed[key][i]-expected[key][i])>1e-5)throw new Error("Veteran coxZph "+key+" differs from R 4.6.2 at "+i+": "+JSON.stringify({actual:observed[key],expected:expected[key]}));
+  }
+ }
+ process.stdout.write("Cox proportional-hazards diagnostics matched the R 4.6.2 veteran oracle: term/global Schoenfeld tests, chi-square, df, and p-values.\\n");
+}
+
 async function testPoissonCountRegression(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/poisson-glm-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="guide13-quine-no-offset");
@@ -3505,6 +3538,9 @@ try {
   const coxphPage = await browser.newPage();
   await testCoxphNavigatorFlow(coxphPage);
   await coxphPage.close();
+  const coxphDiagnosticsPage = await browser.newPage();
+  await testCoxphPHDiagnosticsOracle(coxphDiagnosticsPage);
+  await coxphDiagnosticsPage.close();
   const poissonCountPage = await browser.newPage();
   await testPoissonCountRegression(poissonCountPage);
   await poissonCountPage.close();
