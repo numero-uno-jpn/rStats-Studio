@@ -23886,7 +23886,7 @@
           },
           {
             "path": "studyContext.nemenyiAllPairs.dist",
-            "op": "nin",
+            "op": "not-in",
             "value": [
               "Tukey",
               "Chisquare"

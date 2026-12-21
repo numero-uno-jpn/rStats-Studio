@@ -1307,7 +1307,7 @@ export function synchronizeContext(studyContext, profile) {
   if (context.analysisPurpose === "test-hypothesis" &&
       context.estimand?.kind === "rank-based-comparison" &&
       context.design?.comparisonStructure === "multiple-independent-groups" &&
-      context.design?.dependence === "independent-units" && context.rankAllPairs?.procedure === "dunn") {
+      context.design?.dependence === "independent-units" && context.rankAllPairs?.procedure === "nemenyi") {
     const comparison = context.nemenyiAllPairs || (context.nemenyiAllPairs = {});
     comparison.autoContextFor = "nemenyi-all-pairs";
     const outcome = findColumn(profile,context.primaryOutcome?.columnId);
@@ -1951,6 +1951,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     pairedWilcoxonResetIds.push("paired-wilcoxon-confidence-level");
   }
 
+  if (question.id === "multi-group-comparison-scope") delete context.rankAllPairs;
   const dunnAllPairsResetIds = [];
   const dunnAllPairsFields = ["targetConfirmation","allPairsFamilyPrespecified","kruskalGatePrespecified","missingHandling","pAdjustMethod","alpha"];
   const dunnAllPairsQuestions = ["dunn-all-pairs-target","dunn-all-pairs-family","dunn-all-pairs-omnibus-gate",
@@ -2249,6 +2250,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of pairedMeanResetIds) answered.delete(id);
   for (const id of pairedWilcoxonResetIds) answered.delete(id);
   for (const id of dunnAllPairsResetIds) answered.delete(id);
+  for (const id of nemenyiResetIds) answered.delete(id);
   for (const id of oneSampleMeanResetIds) answered.delete(id);
   for (const id of oneSampleProportionResetIds) answered.delete(id);
   for (const id of oneSampleRankResetIds) answered.delete(id);
