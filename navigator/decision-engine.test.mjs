@@ -41,6 +41,10 @@ import {
   getOrdinalPredictorCandidates,
   getMultinomialPredictorCandidates,
   getMultinomialOutcomeLevels,
+  getCoxTimeCandidates,
+  getCoxEventCandidates,
+  getCoxPredictorCandidates,
+  getCoxEventLevelCandidates,
   parseMultinomialPredictorLevelsText,
   parseOrdinalPredictorLevelsText,
   getPoissonPredictorCandidates,
@@ -2281,4 +2285,42 @@ test("recommends multinomial regression only after nominal, reference, predictor
  assert.ok(buildRecommendations(methods,rules,binary).abstentions.some(rule=>rule.id==="multinomial-too-few-categories-abstain"));
  const causal={...synced,multinomial:{...synced.multinomial,target:"causal-effect"}};
  assert.ok(buildRecommendations(methods,rules,causal).abstentions.some(rule=>rule.id==="multinomial-causal-target-abstain"));
+});
+
+
+test("discovers Cox-compatible time, event, and baseline predictor columns from the data profile",()=>{
+ const survivalProfile={rowCount:12,columns:[
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:5,max:1022},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:12,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:30,max:80},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:sex",name:"sex",storageType:"number",inferredMeasurement:"binary",nValid:12,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:ecog",name:"ecog",storageType:"number",inferredMeasurement:"ordinal",nValid:12,nMissing:0,nUnique:4,observedLevels:[0,1,2,3],possibleIdentifierSignals:[],distributionSignals:[]}
+ ]};
+ assert.deepEqual(getCoxTimeCandidates(survivalProfile).map(x=>x.value),["column:time"]);
+ assert.deepEqual(getCoxEventCandidates(survivalProfile).map(x=>x.value),["column:status"]);
+ assert.deepEqual(getCoxPredictorCandidates(survivalProfile,{coxph:{timeColumnId:"column:time",eventColumnId:"column:status"}}).map(x=>x.value),
+  ["column:age","column:sex","column:ecog"]);
+ assert.deepEqual(getCoxEventLevelCandidates(survivalProfile,{coxph:{eventColumnId:"column:status"}}).map(x=>x.value),["1","2"]);
+ assert.ok(getAnalysisPurposeCandidates(survivalProfile).some(x=>x.value==="model-survival-outcome"));
+});
+
+test("synchronizes Cox event coding, categorical references, and missingness",()=>{
+ const survivalProfile={rowCount:8,columns:[
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:8,nMissing:0,nUnique:8,numericSummary:{min:1,max:8},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:8,nMissing:0,nUnique:8,numericSummary:{min:20,max:70},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:sex",name:"sex",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]}
+ ]};
+ const context={analysisPurpose:"model-survival-outcome",coxph:{
+  timeColumnId:"column:time",eventColumnId:"column:status",predictorColumnIds:["column:age","column:sex"],
+  eventLevel:"2",censorLevel:"1",predictorLevelsText:"sex = 1 > 2",timeUnit:"days",timeOriginDescription:"Since enrollment",
+  timeOriginConfirmed:true,eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,independentUnitsConfirmed:true,
+  baselineCovariatesConfirmed:true,competingRisks:"none",target:"adjusted-association",ties:"efron"
+ }};
+ const synced=synchronizeContext(context,survivalProfile);
+ assert.equal(synced.coxph.eventCodingConfirmed,true);
+ assert.equal(synced.coxph.predictorLevelsConfirmed,true);
+ assert.deepEqual(synced.coxph.predictorLevels,{sex:["1","2"]});
+ assert.equal(synced.coxph.hasMissingValues,false);
+ assert.equal(synced.coxph.missingHandling,"no-missing-values");
 });
