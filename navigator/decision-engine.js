@@ -159,6 +159,20 @@ export function getOrdinalPredictorCandidates(profile,studyContext={}) {
   !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
  ).map(column=>columnOption(column));
 }
+export function parseOrdinalPredictorLevelsText(value) {
+ if(typeof value!=="string"||!value.trim())return {};
+ const parsed={};
+ for(const entry of value.split(/[;\\n]+/).map(part=>part.trim()).filter(Boolean)){
+  const separator=entry.indexOf("=");
+  if(separator<=0)throw new RangeError("Use column=reference>level2 format for each categorical predictor.");
+  const name=entry.slice(0,separator).trim();
+  const levels=entry.slice(separator+1).split(">").map(level=>level.trim());
+  if(!name||levels.length<2||levels.some(level=>!level)||new Set(levels).size!==levels.length||Object.hasOwn(parsed,name))
+   throw new RangeError("Each categorical predictor needs a unique column name and at least two distinct ordered levels.");
+  parsed[name]=levels;
+ }
+ return parsed;
+}
 export function getPoissonPredictorCandidates(profile,studyContext={}) {
  const excluded=new Set([studyContext.primaryOutcome?.columnId,studyContext.poissonCount?.exposureColumnId].filter(Boolean));
  return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&
@@ -1247,7 +1261,28 @@ export function synchronizeContext(studyContext, profile) {
     context.ordinalClm = {...retained, autoContextFor:"ordinal-cumulative-link-regression", outcomeColumnId:ordinalOutcome.id};
     if (predictors.length) context.ordinalClm.predictorColumnIds = predictors;
     else delete context.ordinalClm.predictorColumnIds;
-    const selectedColumns = [ordinalOutcome, ...predictors.map(id => findColumn(profile,id)).filter(Boolean)];
+    const selectedPredictorColumns = predictors.map(id => findColumn(profile,id)).filter(Boolean);
+    const categoricalPredictors = selectedPredictorColumns.filter(column => ["string","boolean"].includes(column.storageType));
+    context.ordinalClm.hasCategoricalPredictors = categoricalPredictors.length > 0;
+    if (!categoricalPredictors.length) {
+      context.ordinalClm.predictorLevels = {};
+      delete context.ordinalClm.predictorLevelOrderError;
+    } else if (typeof context.ordinalClm.predictorLevelsText === "string" && context.ordinalClm.predictorLevelsText.trim()) {
+      try {
+        const parsedLevels = parseOrdinalPredictorLevelsText(context.ordinalClm.predictorLevelsText);
+        const selectedNames = new Set(categoricalPredictors.map(column => column.name));
+        if (Object.keys(parsedLevels).some(name => !selectedNames.has(name))) throw new RangeError("Level orders must refer only to selected categorical predictors.");
+        context.ordinalClm.predictorLevels = parsedLevels;
+        delete context.ordinalClm.predictorLevelOrderError;
+      } catch (error) {
+        context.ordinalClm.predictorLevels = {};
+        context.ordinalClm.predictorLevelOrderError = String(error?.message || error);
+      }
+    } else {
+      delete context.ordinalClm.predictorLevels;
+      delete context.ordinalClm.predictorLevelOrderError;
+    }
+    const selectedColumns = [ordinalOutcome, ...selectedPredictorColumns];
     const missingCount = column => {
       const reported = Number(column.nMissing);
       if (Number.isFinite(reported)) return Math.max(0,reported);
