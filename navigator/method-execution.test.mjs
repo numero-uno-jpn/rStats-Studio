@@ -1270,7 +1270,7 @@ test("Welch one-way adapter delegates the omnibus test to rStats.js with varEqua
 
 test("Welch one-way adapter applies only prespecified complete-case exclusion",()=>{
  const data={outcome:[1,2,null,4,5,6,7,8,9],group:["A","A","A","B","B",null,"C","C","C"]};
- assert.throws(()=>prepareWelchOneWayInputs(data,"outcome","group",["A","B","C"],"not-prespecified"),/prespecified complete-case policy/);
+ assert.throws(()=>prepareWelchOneWayInputs(data,"outcome","group",["A","B","C"],"not-prespecified"),/prespecified complete-case exclusion policy/);
  const prepared=prepareWelchOneWayInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified");
  assert.deepEqual(prepared.groups,[[1,2],[4,5],[7,8,9]]);
  assert.equal(prepared.missingRows,2);
