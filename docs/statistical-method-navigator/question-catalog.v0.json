@@ -886,7 +886,8 @@
               "predict",
               "causal-effect",
               "explore",
-              "interpret-current-data"
+              "interpret-current-data",
+              "model-count-rate"
             ]
           },
           {
