@@ -1443,7 +1443,13 @@ export function synchronizeContext(studyContext, profile) {
       context.coxph.eventCodingConfirmed=true;delete context.coxph.eventCodingError;
     }else{
       delete context.coxph.eventCodingConfirmed;
-      if(eventLevels.length>2)context.coxph.eventCodingError="More than two event-status states were observed; ordinary right-censored Cox regression is not supported for competing or ambiguous event types.";
+      if(context.coxph.eventLevel!==undefined&&context.coxph.censorLevel!==undefined){
+        context.coxph.eventCodingError=String(context.coxph.eventLevel)===String(context.coxph.censorLevel)?
+          "The event and censoring values must be different.":
+          "Both selected event and censoring values must occur in the event-status column.";
+      }else if(eventLevels.length>2){
+        context.coxph.eventCodingError="More than two event-status states were observed; ordinary right-censored Cox regression is not supported for competing or ambiguous event types.";
+      }else delete context.coxph.eventCodingError;
     }
     const selectedColumns=[findColumn(profile,timeColumnId),eventColumn,...selectedPredictors].filter(Boolean);
     const missingCount=column=>{
