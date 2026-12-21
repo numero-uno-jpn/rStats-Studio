@@ -2101,3 +2101,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50729707185](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50729707185) passed **355/355 Node.js tests** and the complete Chromium smoke suite.
 - Recomputed coverage: **86 methods, 329 rules, 238 questions, 341 scenarios; 67 candidate-producing rules; 56 methods connected; 50 implemented-and-verified; 6 routed but not executable; 30 not yet routed**.
 - Next: audit remaining routed-but-not-executable methods and review overall navigator coverage for design gaps, then continue with any supported method families not yet connected.
+
+
+### Step 233 — Audit log-scale ratio-equivalence API (2026-12-21)
+
+- Audited the pinned rStats.js v1.43.0 `logTOST(x, y, options)` implementation, TSDoc, and public `/tests` export. Confirmed the geometric-mean-ratio estimand, independent Welch/Student and paired-log-ratio branches, reciprocal or explicit positive ratio bounds, one-sided alpha / dual-interval relation, positive-only inputs, NaN deletion, and explicit absence of a one-sample form.
+- Added `log-tost-ratio-equivalence-audit.md` with the exact result contract, design/intake safeguards, failure behavior, and reference/browser validation gates. The default 0.8–1.25 margin is explicitly prohibited as an unconfirmed silent default.
+- Method status remains non-runnable. Next: build independent reference fixtures for both designs before adding the adapter and production flow.
