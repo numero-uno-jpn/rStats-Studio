@@ -786,8 +786,8 @@ function renderMultinomialExecutionResult(execution){
   metric(lang==="ja"?"最少カテゴリー数":"Minimum category n",execution.minCategoryCount)+
   metric("McFadden R²",number(summary.mcFadden));
  const note=lang==="ja"
-  ?"各非参照カテゴリーの係数・オッズ比は、表示された参照カテゴリーとの比較です。カテゴリー別オッズ比を単一の全体効果として解釈しないでください。因果効果を示すものではなく、予測性能は独立データで検証する必要があります。"
-  :"Each coefficient and odds ratio compares one non-reference category with the displayed reference category. These are category-specific effects, not one global odds ratio. The model does not establish causality, and predictive performance requires validation on independent data.";
+  ?"各非参照カテゴリーの係数・オッズ比は、表示された参照カテゴリーとの比較です。カテゴリー別オッズ比を単一の全体効果として解釈しないでください。少数カテゴリーや分離は推定を不安定にするため、カテゴリー度数と不確実性を確認してください。因果効果を示すものではありません。"
+  :"Each coefficient and odds ratio compares one non-reference category with the displayed reference category. These are category-specific effects, not one global odds ratio. Sparse categories or separation can destabilize estimates; inspect category counts and uncertainty. No universal minimum-count threshold is imposed. The model does not establish causality.";
  const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · regression.multinom (baseline-category logit)</div><h3>"+esc(lang==="ja"?"多項ロジスティック回帰":"Multinomial logistic regression")+"</h3><p class='navigator-muted'>"+esc(execution.predictorColumns.join(", "))+"</p><div class='cards'>"+diagnostics+"</div><h4>"+esc(lang==="ja"?"アウトカムカテゴリー度数":"Outcome category counts")+"</h4>"+categoryCountTable+"<h4>"+esc(lang==="ja"?"カテゴリー別回帰係数":"Category-specific regression coefficients")+"</h4>"+coefficientTable+"<h4>"+esc(lang==="ja"?"当てはめカテゴリー確率（先頭8行）":"Fitted category probabilities (first 8 rows)")+"</h4>"+predictionTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
 }
