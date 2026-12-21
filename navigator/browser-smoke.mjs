@@ -2232,9 +2232,9 @@ async function testWilcoxTostLocationEquivalence(page){
  await answerQuestion(page,"Do both paired columns measure the same construct on a compatible quantitative scale","Yes");
  await page.locator("#navigatorFlow h3").filter({hasText:"How are the observations related within this study"}).waitFor();
  await answerCompositeQuestion(page,"How are the observations related within this study",["Paired observations","Yes"]);
+ await answerQuestion(page,"Is the distribution of the analysis differences plausibly symmetric","Yes — defensible from design/scientific context");
  await answerNumberQuestion(page,"What reference location shift μ₀ was prespecified for this Wilcoxon equivalence test",0);
  await answerWilcoxMargin(page,2,"Protocol section 3.2; paired location-shift margin justified before outcome review.");
- await answerQuestion(page,"Is the distribution of the analysis differences plausibly symmetric","Yes — defensible from design/scientific context");
  await answerQuestion(page,"Is a common location-shift interpretation scientifically appropriate for this comparison","Yes, the location-shift model is appropriate");
  const pairedMethod=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Wilcoxon-based TOST for location equivalence"});
  await pairedMethod.waitFor();
