@@ -2189,6 +2189,6 @@ test("recommends ordinal CLM only after outcome order, independent units, propor
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,proportionalOddsConfirmed:false}}),false);
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,predictorColumnIds:[]}}),false);
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,missingHandling:undefined}}),false);
- assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true}}),false);
+ assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true,predictorLevelsConfirmed:false}}),false);
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true,predictorLevelsText:"dose=A>B",predictorLevelsConfirmed:true}}),true);
 });
