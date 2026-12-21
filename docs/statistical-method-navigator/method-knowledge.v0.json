@@ -885,7 +885,7 @@
         "status": "implemented-and-verified",
         "reviewedOn": "2026-12-21",
         "confidence": "high",
-        "notes": "The paired array overload is used directly; Studio does not calculate inferential statistics. The route requires genuine same-unit wide-format pairs, independent pairs, quantitative compatible measurements, an explicitly selected pseudomedian/location-shift target, a defensible symmetry assumption, a prespecified null difference, alternative and confidence level, and prespecified complete-pair handling when missing. R 4.6.2 fixtures cover exact and approximate branches, both one-sided alternatives, nonzero nulls, ties, zero differences, and all-zero raw differences."
+        "notes": "The paired array overload is used directly; Studio does not calculate inferential statistics. The route requires genuine same-unit wide-format pairs, independent pairs, quantitative compatible measurements, an explicitly selected pseudomedian/location-shift target, a defensible symmetry assumption, a prespecified null difference, alternative and confidence level, and prespecified complete-pair handling when missing. R 4.6.2 fixtures cover exact and approximate branches, both one-sided alternatives, nonzero nulls, ties, zero differences, and all-zero raw differences. Chromium verified exact two-sided, both one-sided bounds, nonzero-null/tie diagnostics, and the n=50 normal-approximation branch; GitHub Actions run 50719272515 passed 336/336 Node tests and the full browser suite."
       }
     },
     {
