@@ -6,7 +6,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## 2026-12-21 — rStats.js 1.47.0 (`work/rstats-ui`)
 
-On `work/rstats-ui` (fast-forwarded to `0ab98a5b` first), not pushed and not yet merged into `work/vue3-dashboard-foundation`. Details: `PROGRESS.md` (2026-12-21, rStats.js 1.47.0).
+Committed on `work/rstats-ui` (fast-forwarded to `0ab98a5b` first) as `208fdcc7` and fast-forwarded into `work/vue3-dashboard-foundation`; not pushed. Details: `PROGRESS.md` (2026-12-21, rStats.js 1.47.0).
 
 - `@numero-uno-jpn/rstats` pinned to 1.47.0 (rstats-ui 0.2.0's peer `^1.46.0` is met; one copy in node_modules); version strings in `src/services/rstats.js`, `src/services/rstats-io.js` and four E2E expectations
 - GLM shows only `format(glmSummary(fit))`, which now has the deviances, AIC and iterations (`src/analyses/glm/format.js` removed)
