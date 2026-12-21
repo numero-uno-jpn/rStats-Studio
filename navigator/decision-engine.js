@@ -593,6 +593,9 @@ export function getComparisonStructureCandidates(profile, studyContext = {}) {
   const maxLevels = Math.max(0, ...candidates.map(c => c.nUnique || 0));
   if (maxLevels >= 2) {
     options.push({ value: "two-independent-groups", label: { en: "Two independent groups", ja: "独立2群" } });
+  }
+  const hasPairedMeasurementColumns=getPairedMeanColumnCandidates(profile,studyContext.primaryOutcome?.columnId).length>0;
+  if (hasRepeatedUnit || hasPairedMeasurementColumns) {
     options.push({ value: "paired-two-conditions", label: { en: "Two paired conditions", ja: "対応のある2条件" } });
   }
   if (maxLevels >= 3) {
