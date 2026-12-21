@@ -2312,3 +2312,19 @@ test("rejects unsupported Brunner-Munzel inputs and malformed API results", () =
     estimateNames: "wrong", alternative: "two.sided", warnings: []
   })), /invalid relative-effect result/);
 });
+test("forwards both one-sided Brunner-Munzel alternatives with the documented X/Y direction", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/brunner-munzel-rstats-1.43.0.json", import.meta.url), "utf8"));
+  for (const sourceCase of [157, 161]) {
+    const reference = fixture.cases.find(item => item.sourceCase === sourceCase);
+    const data = { group: [...reference.args.x.map(() => "A"), ...reference.args.y.map(() => "B")], outcome: [...reference.args.x, ...reference.args.y] };
+    let options;
+    const execution = executeBrunnerMunzel(
+      data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+      "continuous", true, [], false, true, reference.args.alternative, reference.args.confLevel,
+      (x, y, passed) => { options = passed; return { ...reference.expected, alternative: reference.args.alternative }; }
+    );
+    assert.deepEqual(options, { alternative: reference.args.alternative, confLevel: 0.95 });
+    assert.equal(execution.result.pValue, reference.expected.pValue);
+    assert.equal(execution.result.estimate, reference.expected.estimate);
+  }
+});
