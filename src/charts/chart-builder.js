@@ -7,6 +7,21 @@ import { axisDomain, defaultChartOptions } from './chart-options.js';
 import { paletteColors } from './palettes.js';
 import { orientedPlot, swapAxes, swapAxisSettings } from './chart-orientation.js';
 
+// Symbols drawn with a line only (no fill): their colour goes to the stroke.
+const STROKE_SYMBOLS = ['times'];
+
+/**
+ * A dot mark's channels with the points' shape (settings "pointShape"), or one shape per group (a column given as
+ * `byGroup`, Plot's symbol scale, filled shapes).
+ */
+function shaped(channels, shape, byGroup) {
+  if (byGroup) return { ...channels, symbol: byGroup };
+  if (!shape || shape === 'circle') return channels;
+  if (!STROKE_SYMBOLS.includes(shape)) return { ...channels, symbol: shape };
+  const { fill, fillOpacity, ...rest } = channels;
+  return { ...rest, symbol: shape, fill: 'none', stroke: fill, strokeOpacity: fillOpacity, strokeWidth: 1.5 };
+}
+
 /** The chart types that can be drawn horizontally (settings "orientation"). */
 export const HORIZONTAL_KINDS = ['bar', 'box', 'summary'];
 
@@ -68,7 +83,7 @@ export function chartBuilderSpec(Plot, context, data) {
   } else if (kind === 'ecdf') {
     marks = [Plot.line(layers.steps, { x: 'x', y: 'y', curve: 'step-after', tip: true, stroke: ink, strokeWidth, strokeOpacity: opacity })];
   } else if (kind === 'qq') {
-    marks = [Plot.dot(layers.points, { x: 'x', y: 'y', tip: true, r, fill: ink, fillOpacity: opacity, strokeOpacity: opacity }), Plot.line(layers.line, { x: 'x', y: 'y', stroke: 'currentColor', strokeWidth })];
+    marks = [Plot.dot(layers.points, shaped({ x: 'x', y: 'y', tip: true, r, fill: ink, fillOpacity: opacity, strokeOpacity: opacity }, o.pointShape)), Plot.line(layers.line, { x: 'x', y: 'y', stroke: 'currentColor', strokeWidth })];
   } else if (kind === 'roc') {
     marks = [
       Plot.line(layers.diagonal, { x: 'x', y: 'y', stroke: 'currentColor', strokeOpacity: 0.45, strokeDasharray: '4,4' }),
@@ -115,14 +130,14 @@ export function chartBuilderSpec(Plot, context, data) {
     const withInterval = layers.cells.filter((d) => Number.isFinite(d.lower));
     marks = [
       ...(o.summaryElement === 'bar' ? [P.rectY(layers.cells, { x1: (d) => at(d) - half, x2: (d) => at(d) + half, y1: 0, y2: 'y', ...colour, fillOpacity: 0.85 * opacity, tip: true }), P.ruleY([0])] : []),
-      ...(o.summaryPoints && layers.points?.length ? [P.dot(layers.points, { x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...colour, fillOpacity: 0.35 * opacity })] : []),
+      ...(o.summaryPoints && layers.points?.length ? [P.dot(layers.points, shaped({ x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...colour, fillOpacity: 0.35 * opacity }, o.pointShape))] : []),
       ...(o.summaryElement === 'line' ? [P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth, strokeOpacity: opacity })] : []),
       ...(withInterval.length ? [
         P.ruleX(withInterval, { x: at, y1: 'lower', y2: 'upper', ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
         P.ruleY(withInterval, { y: 'lower', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
         P.ruleY(withInterval, { y: 'upper', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
       ] : []),
-      ...(o.summaryElement === 'bar' ? [] : [P.dot(layers.cells, { x: at, y: 'y', r: r + 1, ...colour, fillOpacity: opacity, tip: true })]),
+      ...(o.summaryElement === 'bar' ? [] : [P.dot(layers.cells, shaped({ x: at, y: 'y', r: r + 1, ...colour, fillOpacity: opacity, tip: true }, o.pointShape))]),
     ];
     xAxis = { domain: [-0.6, categories.length - 0.4], ticks: categories.map((_, index) => index), tickFormat: (index) => categories[index] ?? '', ...(horizontal ? { reverse: true, labelArrow: 'none' } : {}) };
     if (colourField && groups[0] !== null) extra.color = { domain: groups, legend: o.legend };
@@ -140,8 +155,8 @@ export function chartBuilderSpec(Plot, context, data) {
       P.rect(boxes, { x1: (d) => d.xi - half, x2: (d) => d.xi + half, y1: 'q1', y2: 'q3', ...colour, fillOpacity: 0.16 * opacity, ...outline, strokeWidth, tip: true }),
       ...(o.notch ? [P.rect(boxes.filter((d) => Number.isFinite(d.notchLower) && Number.isFinite(d.notchUpper)), { x1: (d) => d.xi - half * 0.55, x2: (d) => d.xi + half * 0.55, y1: 'notchLower', y2: 'notchUpper', fill: 'currentColor', fillOpacity: 0.22 * opacity })] : []),
       P.ruleY(boxes, { y: 'median', x1: (d) => d.xi - half, x2: (d) => d.xi + half, stroke: 'currentColor', strokeWidth: strokeWidth + 1 }),
-      ...(o.boxPoints === 'all' && layers.points ? [P.dot(layers.points, { x: (d) => at(d.group) + d.offset, y: 'y', r, ...colour, fillOpacity: 0.55 * opacity })] : []),
-      ...(o.boxPoints === 'outliers' ? [P.dot(layers.outliers, { x: (d) => at(d.group), y: 'y', r, ...colour, fillOpacity: opacity })] : []),
+      ...(o.boxPoints === 'all' && layers.points ? [P.dot(layers.points, shaped({ x: (d) => at(d.group) + d.offset, y: 'y', r, ...colour, fillOpacity: 0.55 * opacity }, o.pointShape))] : []),
+      ...(o.boxPoints === 'outliers' ? [P.dot(layers.outliers, shaped({ x: (d) => at(d.group), y: 'y', r, ...colour, fillOpacity: opacity }, o.pointShape))] : []),
       ...(layers.means && o.boxMean !== 'none' ? [P.dot(layers.means, { x: (d) => at(d.group), y: 'mean', symbol: 'diamond', r: r + 2, fill: context.colors?.background || 'white', stroke: 'currentColor', strokeWidth: 1.5, tip: true })] : []),
       ...(layers.means && o.boxMean === 'meanSd' ? [P.ruleX(layers.means.filter((d) => Number.isFinite(d.sd)), { x: (d) => at(d.group) + half + 0.08, y1: (d) => d.mean - d.sd, y2: (d) => d.mean + d.sd, stroke: 'currentColor', strokeWidth })] : []),
     ];
@@ -151,7 +166,8 @@ export function chartBuilderSpec(Plot, context, data) {
     // the colour column takes over from the groups' colours.
     const valueColour = data.colorValueField;
     const fill = valueColour ? { fill: valueColour } : colourField ? { fill: colourField } : { fill: ink };
-    const points = Plot.dot(layers.valid, { x: data.xField, y: data.yField, tip: true, r: data.sizeField || r, fillOpacity: opacity, ...fill });
+    const shapeColumn = o.shapeByGroup && groupField ? groupField : null;
+    const points = Plot.dot(layers.valid, shaped({ x: data.xField, y: data.yField, tip: true, r: data.sizeField || r, fillOpacity: opacity, ...fill }, o.pointShape, shapeColumn));
     const byGroup = (rows) => rows?.some((row) => 'group' in row);
     const groupStyle = (rows, channel) => (byGroup(rows) ? { z: 'group', ...(colourField && !valueColour ? { [channel]: 'group' } : { [channel]: ink }) } : { [channel]: ink });
     marks = [
@@ -161,12 +177,14 @@ export function chartBuilderSpec(Plot, context, data) {
       points,
     ];
     if (data.sizeField) extra.r = { range: [2, r * 3] };
+    if (shapeColumn) extra.symbol = { legend: o.legend };
     if (valueColour) extra.color = { type: 'linear', range: [context.colors?.orderedLow || '#bae2ff', context.colors?.categorical || '#1d4ed8'], legend: o.legend, label: data.colorLabel };
   } else if (kind === 'line') {
     marks = [
       Plot.line(layers.valid, { x: data.xField, y: data.yField, tip: true, strokeWidth, strokeOpacity: opacity, ...(groupField ? { z: groupField } : {}), ...(colourField ? { stroke: colourField } : { stroke: ink }) }),
-      Plot.dot(layers.valid, { x: data.xField, y: data.yField, r, fillOpacity: opacity, ...(colourField ? { fill: colourField } : { fill: ink }) }),
+      Plot.dot(layers.valid, shaped({ x: data.xField, y: data.yField, r, fillOpacity: opacity, ...(colourField ? { fill: colourField } : { fill: ink }) }, o.pointShape, o.shapeByGroup && groupField ? groupField : null)),
     ];
+    if (o.shapeByGroup && groupField) extra.symbol = { legend: o.legend };
   }
   // A gradient spreads its steps over the groups (end to end), so few groups still differ clearly.
   function groupRange() {
@@ -191,9 +209,10 @@ export function chartBuilderSpec(Plot, context, data) {
     marks,
   };
   // The legend below or on the right (PlotChart moves it); on the right, one item per row (a ramp narrower).
-  if (spec.color?.legend && o.legendPosition !== 'top') {
+  if ((spec.color?.legend || spec.symbol?.legend) && o.legendPosition !== 'top') {
     spec.legendPosition = o.legendPosition;
-    if (o.legendPosition === 'right') spec.color = { ...spec.color, ...(spec.color.type === 'linear' ? { width: 140 } : { columns: 1 }) };
+    if (o.legendPosition === 'right' && spec.color) spec.color = { ...spec.color, ...(spec.color.type === 'linear' ? { width: 140 } : { columns: 1 }) };
+    if (o.legendPosition === 'right' && spec.symbol) spec.symbol = { ...spec.symbol, columns: 1 };
   }
   if (!horizontal) return spec;
   // The category names now sit on the left: room for the longest (within limits); a bar chart's categories of groups

@@ -12,6 +12,8 @@ import { PALETTE_IDS } from './palettes.js';
 const SCALES = ['linear', 'log', 'sqrt', 'symlog'];
 const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf'];
 const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc'];
+// The chart types whose data are drawn as points (their shape is a setting).
+const WITH_SHAPES = ['qq', 'scatter', 'line', 'box', 'summary'];
 const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'pacf', 'ccf'];
 
 const box = ({ kind }) => kind === 'box';
@@ -76,6 +78,8 @@ export const APPEARANCE_OPTIONS = [
   { key: 'legend', type: 'checkbox', default: true, label: 'legend', when: ({ hasGroup }) => hasGroup },
   { key: 'legendPosition', type: 'select', default: 'top', choices: ['top', 'bottom', 'right'], label: 'legendPosition', when: ({ hasGroup }, options) => hasGroup && options?.legend !== false },
   { key: 'opacity', type: 'range', default: 1, min: 0.1, max: 1, step: 0.05, label: 'opacity' },
+  { key: 'pointShape', type: 'select', default: 'circle', choices: ['circle', 'square', 'triangle', 'diamond', 'star', 'cross', 'times'], label: 'pointShape', when: ({ kind }) => WITH_SHAPES.includes(kind) },
+  { key: 'shapeByGroup', type: 'checkbox', default: false, label: 'shapeByGroup', when: ({ kind, hasGroup }) => hasGroup && ['scatter', 'line'].includes(kind) },
   { key: 'pointSize', type: 'range', default: 3, min: 1, max: 10, step: 0.5, label: 'pointSize', when: ({ kind }) => WITH_POINTS.includes(kind) },
   { key: 'lineWidth', type: 'range', default: 1.5, min: 0.5, max: 5, step: 0.5, label: 'lineWidth', when: ({ kind }) => WITH_LINES.includes(kind) },
   { key: 'xScale', type: 'select', default: 'linear', choices: SCALES, appLabel: 'xScale', when: ({ kind, numericX }) => numericX && !FIXED_LINEAR.includes(kind) },

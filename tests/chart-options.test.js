@@ -285,3 +285,21 @@ test('legend position: below or on the right (one item per row) only when a lege
   assert.equal(chartBuilderSpec(Plot, {}, { ...base, groupField: undefined, options: { legendPosition: 'right' } }).legendPosition, undefined, 'no legend without groups');
 });
 
+test('point shape: one shape for the points, a line-only × drawn with the fill colour, or a shape for each group', () => {
+  const base = { kind: 'scatter', xLabel: 'X', yLabel: 'Y', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', yField: 'y', groupField: 'g', layers: { valid: [{ x: 1, y: 2, g: 'a' }, { x: 2, y: 3, g: 'b' }] } };
+  const dot = (options) => chartBuilderSpec(Plot, {}, { ...base, options }).marks.find((mark) => mark.mark === 'dot').options;
+  assert.equal(dot({}).symbol, undefined, 'circles by default');
+  assert.equal(dot({ pointShape: 'triangle' }).symbol, 'triangle');
+  const times = dot({ pointShape: 'times', opacity: 0.5 });
+  assert.equal(times.fill, 'none');
+  assert.equal(times.stroke, 'g');
+  assert.equal(times.strokeOpacity, 0.5);
+  const byGroup = chartBuilderSpec(Plot, {}, { ...base, options: { shapeByGroup: true, legendPosition: 'right', colorMode: 'single' } });
+  assert.equal(byGroup.marks.find((mark) => mark.mark === 'dot').options.symbol, 'g');
+  assert.equal(byGroup.symbol.legend, true);
+  assert.equal(byGroup.legendPosition, 'right', 'a shape legend alone can move too');
+  assert.equal(byGroup.symbol.columns, 1);
+  // Box plot points and summary centres take the shape too.
+  const box = chartBuilderSpec(Plot, {}, { kind: 'box', xLabel: 'G', yLabel: 'Y', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', layers: { groups: ['A'], boxes: [{ group: 'A', lower: 1, q1: 2, median: 3, q3: 4, upper: 5 }], outliers: [{ group: 'A', y: 9 }] }, options: { pointShape: 'square' } });
+  assert.equal(box.marks.find((mark) => mark.mark === 'dot').options.symbol, 'square');
+});

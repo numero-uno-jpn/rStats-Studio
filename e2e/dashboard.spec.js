@@ -1233,6 +1233,26 @@ test('legend position: below the chart, on its right, and where it was in the sa
   expect(legendX).toBeGreaterThan(width - 200);
 });
 
+test('point shape: triangles instead of circles, then a shape for each group with its legend', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const panel = chart.locator('.chart-options');
+  await chartTypeChooser(page).selectOption('scatter');
+  const dots = chart.locator('.chart-plot g[aria-label="dot"]');
+  await expect(dots.locator('circle')).toHaveCount(24);
+  await panel.getByLabel('Point shape').selectOption('triangle');
+  await expect(dots.locator('circle')).toHaveCount(0);
+  await expect(dots.locator('path')).toHaveCount(24);
+  await expect(panel.getByLabel('A shape for each group')).toHaveCount(0);
+  await chart.locator('.chart-controls').getByLabel('Group by').selectOption({ label: 'Treatment group' });
+  await panel.getByLabel('A shape for each group').check();
+  const paths = await dots.locator('path').evaluateAll((elements) => [...new Set(elements.map((element) => element.getAttribute('d')))].length);
+  expect(paths).toBe(2);
+  await expect(chart.locator('.chart-plot [class*="-swatches"]')).toContainText('Control');
+  await expect(chart.locator('.chart-plot [class*="-swatches"] svg path').first()).toBeVisible();
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');
