@@ -772,7 +772,7 @@ function renderMultinomialExecutionResult(execution){
   lang==="ja"?"アウトカムカテゴリー対参照":"Outcome category vs reference",
   lang==="ja"?"説明変数":"Predictor",lang==="ja"?"係数":"Coefficient",lang==="ja"?"標準誤差":"Std. error","z",
   lang==="ja"?"p値":"p-value",lang==="ja"?"オッズ比":"Odds ratio",
-  lang==="ja"?"OR CI下限":"OR CI lower",lang==="ja"?"OR CI上限":"OR CI upper"
+  (lang==="ja"?"Wald OR CI下限":"Wald OR CI lower")+" ("+Math.round(execution.confLevel*100)+"%)",(lang==="ja"?"Wald OR CI上限":"Wald OR CI upper")+" ("+Math.round(execution.confLevel*100)+"%)"
  ],rows);
  const predictionRows=execution.probabilities.slice(0,Math.min(8,execution.probabilities.length)).map((row,index)=>[
   execution.rowIndices[index]+1,...row.map(number)
@@ -784,10 +784,10 @@ function renderMultinomialExecutionResult(execution){
   metric(lang==="ja"?"参照カテゴリー":"Reference category",execution.referenceLevel)+
   metric("logLik",number(fit.logLik))+metric("Deviance",number(fit.deviance))+metric("AIC",number(fit.aic))+
   metric(lang==="ja"?"最少カテゴリー数":"Minimum category n",execution.minCategoryCount)+
-  metric("McFadden R²",number(summary.mcFadden));
+  metric(lang==="ja"?"McFadden疑似R²":"McFadden pseudo-R²",number(summary.mcFadden));
  const note=lang==="ja"
-  ?"各非参照カテゴリーの係数・オッズ比は、表示された参照カテゴリーとの比較です。カテゴリー別オッズ比を単一の全体効果として解釈しないでください。少数カテゴリーや分離は推定を不安定にするため、カテゴリー度数と不確実性を確認してください。因果効果を示すものではありません。"
-  :"Each coefficient and odds ratio compares one non-reference category with the displayed reference category. These are category-specific effects, not one global odds ratio. Sparse categories or separation can destabilize estimates; inspect category counts and uncertainty. No universal minimum-count threshold is imposed. The model does not establish causality.";
+  ?"各非参照カテゴリーの係数・オッズ比は、表示された参照カテゴリーとの比較です。カテゴリー別オッズ比を単一の全体効果として解釈しないでください。McFadden疑似R²は分散説明率ではありません。Wald検定のp値は多重性調整前です。少数カテゴリーや分離は推定を不安定にするため、カテゴリー度数と不確実性を確認してください。因果効果を示すものではありません。"
+  :"Each coefficient and odds ratio compares one non-reference category with the displayed reference category. These are category-specific effects, not one global odds ratio. McFadden pseudo-R² is not variance explained. Wald p-values are unadjusted for multiplicity. Sparse categories or separation can destabilize estimates; inspect category counts and uncertainty. No universal minimum-count threshold is imposed. The model does not establish causality.";
  const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · regression.multinom (baseline-category logit)</div><h3>"+esc(lang==="ja"?"多項ロジスティック回帰":"Multinomial logistic regression")+"</h3><p class='navigator-muted'>"+esc(execution.predictorColumns.join(", "))+"</p><div class='cards'>"+diagnostics+"</div><h4>"+esc(lang==="ja"?"アウトカムカテゴリー度数":"Outcome category counts")+"</h4>"+categoryCountTable+"<h4>"+esc(lang==="ja"?"カテゴリー別回帰係数":"Category-specific regression coefficients")+"</h4>"+coefficientTable+"<h4>"+esc(lang==="ja"?"当てはめカテゴリー確率（先頭8行）":"Fitted category probabilities (first 8 rows)")+"</h4>"+predictionTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
 }
