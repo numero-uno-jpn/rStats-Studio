@@ -159,14 +159,14 @@ export function getPoissonPredictorCandidates(profile,studyContext={}) {
   !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
  ).map(column=>columnOption(column));
 }
-function getPositiveExposureCandidates(profile,studyContext={}) {
+export function getPositiveExposureCandidates(profile,studyContext={}) {
  const excluded=new Set([studyContext.primaryOutcome?.columnId,...(studyContext.poissonCount?.predictorColumnIds||[])].filter(Boolean));
  return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
   Number.isFinite(column.numericSummary?.min)&&column.numericSummary.min>0&&!excluded.has(column.id)
  ).map(column=>columnOption(column));
 }
 
-function getWelchOutcomeCandidates(profile) {
+export function getWelchOutcomeCandidates(profile) {
  return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&["continuous","positive-continuous"].includes(columnMeasurement(column))).map(column=>columnOption(column));
 }
 export function getWelchGroupCandidates(profile) {
