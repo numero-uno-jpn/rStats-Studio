@@ -1535,6 +1535,9 @@
         },
         "groupColumnId": {
           "type": "string"
+        },
+        "pairedColumnIdForConfirmations": {
+          "type": "string"
         }
       },
       "additionalProperties": false
