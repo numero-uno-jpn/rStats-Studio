@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -692,6 +692,38 @@ function renderTTOSTMeanEquivalenceResult(execution){
   metric(lang==="ja"?"上限側 t統計量":"Upper-bound t statistic",fmtNumber(r.upper?.t))+
   metric(lang==="ja"?"上限側 p値":"Upper-bound p-value",fmtNumber(r.upper?.pValue));
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.tTOST · one-sample / Welch / paired</div><h3>"+esc(lang==="ja"?"平均値の同等性検定（tTOST）":"Mean equivalence test (tTOST)")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(design)+" · "+esc(execution.outcomeColumn||execution.firstColumn||"")+"</p><div class='cards'>"+resultMetrics+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+tests+"</div><h4>"+esc(lang==="ja"?"解析対象数":"Analysis sample sizes")+"</h4><div class='cards'>"+sampleSizes+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"除外ペア・行数: ":"Excluded pairs/rows: ")+excluded+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+fmtNumber(r.confLevel))+"</p><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
+}
+
+
+function renderLogTOSTRatioEquivalenceResult(execution){
+ const r=execution.result||{},number=value=>Number.isFinite(value)?fmt(value):"—";
+ const interval=value=>Array.isArray(value)&&value.length===2?"["+number(value[0])+", "+number(value[1])+"]":"—";
+ const decision=execution.equivalenceSupported?(lang==="ja"?"同等性を支持する証拠があります":"Equivalence supported"):(lang==="ja"?"同等性は確認できません":"Equivalence not established");
+ const decisionClass=execution.equivalenceSupported?"navigator-status-good":"navigator-status-warning";
+ const design=execution.design==="two-independent-groups"?(lang==="ja"?"独立2群":"Two independent groups"):(lang==="ja"?"対応あり":"Paired");
+ const first=execution.design==="two-independent-groups"?execution.group1Level:execution.firstColumn;
+ const second=execution.design==="two-independent-groups"?execution.group2Level:execution.secondColumn;
+ const n1=execution.design==="two-independent-groups"?execution.n1:execution.completePairs;
+ const n2=execution.design==="two-independent-groups"?execution.n2:execution.completePairs;
+ const metrics=metric(lang==="ja"?"幾何平均比（第1／第2）":"Geometric-mean ratio (first / second)",number(r.ratio?.estimate))+
+  metric(lang==="ja"?"比率の信頼区間":"Ratio confidence interval",interval(r.ratio?.confInt))+
+  metric(lang==="ja"?"対数比の推定値":"Log-ratio estimate",number(r.log?.estimate))+
+  metric(lang==="ja"?"対数比の標準誤差":"Log-ratio standard error",number(r.log?.se))+
+  metric(lang==="ja"?"事前指定比率限界":"Prespecified ratio bounds",interval(r.bounds?.ratio))+
+  metric(lang==="ja"?"限界の根拠・出典":"Bounds rationale/source",execution.boundsSource)+
+  metric(lang==="ja"?"TOST p値（大きい方）":"TOST p-value (maximum)",number(r.pValue))+
+  metric(lang==="ja"?"信頼水準":"Confidence level",number(r.confLevel))+
+  metric(lang==="ja"?"帰無比率":"Null ratio",number(execution.nullRatio))+
+  metric(lang==="ja"?"下限側 p値":"Lower-bound p-value",number(r.lower?.pValue))+
+  metric(lang==="ja"?"上限側 p値":"Upper-bound p-value",number(r.upper?.pValue))+
+  metric(lang==="ja"?"第1標本":"First sample",String(first||"—")+" (n="+n1+")")+
+  metric(lang==="ja"?"第2標本":"Second sample",String(second||"—")+" (n="+n2+")")+
+  metric(lang==="ja"?"除外行・ペア":"Excluded rows/pairs",execution.excludedRows??execution.excludedPairs??0);
+ const notes=lang==="ja"
+  ?"これは算術平均差ではなく、正の測定値の幾何平均比を対数尺度で検定します。比率は第1標本／第2標本です。ゼロ・負値は補正せず解析を中止します。"
+  :"This tests a geometric-mean ratio on the log scale, not an arithmetic mean difference. The ratio is first sample / second sample. Zero and negative values are not shifted or imputed.";
+ const warnings=(r.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.logTOST · "+esc(r.method||"Log-scale TOST")+"</div><h3>"+esc(lang==="ja"?"比率の同等性検定（対数尺度TOST）":"Ratio equivalence test (log-scale TOST)")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(design)+" · "+esc(first||"")+" / "+esc(second||"")+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
 }
 
 function renderBootTTOSTMeanEquivalenceResult(execution){
@@ -1559,6 +1591,20 @@ function runNavigatorMethod(methodId){
     measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
     posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
    );
+  }else if(methodId==="log-tost-ratio-equivalence"){
+   const lr=navContext.logTostRatio||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{},estimand=navContext.estimand||{};
+   const context={
+    ...lr,design:lr.design,measurementType:outcome.measurementType,measurementTypeConfirmed:outcome.measurementTypeConfirmed===true,
+    estimand:"geometric-mean-ratio",estimandConfirmed:estimand.kind==="equivalence-of-ratio",
+    ratioBounds:[estimand.equivalenceLowerBound,estimand.equivalenceUpperBound],
+    boundsConfirmed:estimand.equivalenceMarginConfirmed===true,boundsScale:estimand.equivalenceScale,boundsSource:estimand.equivalenceMarginSource,
+    outcomeColumn:columnName(lr.outcomeColumnId||outcome.columnId),groupColumn:columnName(lr.groupColumnId||design.groupColumnId),
+    groupLevels:lr.groupLevels||design.groupLevelIds||[],independentUnitsConfirmed:lr.independentUnitsConfirmed===true,
+    firstColumn:columnName(lr.outcomeColumnId||outcome.columnId),secondColumn:columnName(lr.secondColumnId),
+    pairingStructure:lr.pairingStructure,independentPairsConfirmed:lr.independentPairsConfirmed===true,
+    sameConstructConfirmed:lr.sameConstructConfirmed===true,missingHandling:lr.missingHandling,alpha:lr.alpha,varEqual:false
+   };
+   navExecutionResult=executeLogTOSTRatioEquivalence(data,context,tests.logTOST);
   }else if(methodId==="t-tost-mean-equivalence"){
    const tost=navContext.tostMean||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
    const comparison=tost.design||design.comparisonStructure;
@@ -1762,6 +1808,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="nemenyi-all-pairs-after-kruskal"?renderNemenyiAllPairsResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
+  navExecutionResult.methodId==="log-tost-ratio-equivalence"?renderLogTOSTRatioEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="boot-t-tost-mean-equivalence"?renderBootTTOSTMeanEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="tamhane-t2-all-pairs-unequal-variance-means"?renderTamhaneT2ExecutionResult(navExecutionResult):
