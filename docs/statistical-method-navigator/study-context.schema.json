@@ -1449,6 +1449,45 @@
         }
       },
       "additionalProperties": false
+    },
+    "poissonCount": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "enum": [
+            "expected-count",
+            "event-rate"
+          ]
+        },
+        "countOutcomeConfirmed": {
+          "type": "boolean"
+        },
+        "predictorColumnIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "exposureColumnId": {
+          "type": "string"
+        },
+        "poissonModelPrespecified": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-cases-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
