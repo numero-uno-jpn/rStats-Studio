@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2713,4 +2713,45 @@ test("refuses unconfirmed ratio margins, nonpositive observations, unsupported d
  assert.throws(()=>executeLogTOSTRatioEquivalence(data,{...base,design:"one-sample-vs-reference"},()=>logTostResult),/supports two independent/);
  assert.throws(()=>executeLogTOSTRatioEquivalence(data,base,()=>({...logTostResult,pValue:0.8})),/invalid ratio-equivalence result/);
  assert.throws(()=>executeLogTOSTRatioEquivalence(data,base,null),/logTOST export/);
+});
+
+
+test("prepares independent Poisson counts and log-exposure rate models without changing source data",()=>{
+ const data={events:[0,1,2,3,4],arm:["A","A","B","B","B"],age:[20,30,40,50,60],personTime:[1,2,2,4,5]};
+ const count=preparePoissonCountInputs(data,{countOutcomeConfirmed:true,measurementType:"count",independentUnitsConfirmed:true,
+  poissonModelPrespecified:true,target:"expected-count",outcomeColumn:"events",predictorColumns:["arm","age"],missingHandling:"no-missing-values"});
+ assert.equal(count.formula,"`events` ~ `arm` + `age`");assert.equal(count.target,"expected-count");
+ const rate=preparePoissonCountInputs(data,{countOutcomeConfirmed:true,measurementType:"count",independentUnitsConfirmed:true,
+  poissonModelPrespecified:true,target:"event-rate",outcomeColumn:"events",predictorColumns:["arm"],exposureColumn:"personTime",missingHandling:"no-missing-values"});
+ assert.equal(rate.formula,"`events` ~ `arm` + offset(log(`personTime`))");
+ assert.deepEqual(data.events,[0,1,2,3,4]);
+});
+
+test("executes a confirmed Poisson rate model and delegates fit, summary, and residual inference",()=>{
+ const data={events:[0,1,2,3,4,5],arm:["A","A","B","B","A","B"],personTime:[1,2,2,4,3,5]};
+ const context={countOutcomeConfirmed:true,measurementType:"count",independentUnitsConfirmed:true,poissonModelPrespecified:true,
+  target:"event-rate",outcomeColumn:"events",predictorColumns:["arm"],exposureColumn:"personTime",missingHandling:"no-missing-values"};
+ let call;
+ const fit={family:"poisson",link:"log",converged:true,deviance:4,nullDeviance:6,dfResidual:4,aic:20,
+  coefficients:[0.1,0.2],coefNames:["(Intercept)","armB"],warnings:[]};
+ const summary={estimate:[0.1,0.2],stdError:[0.3,0.4],statistic:[0.33,0.5],pValue:[0.74,0.62],warnings:[]};
+ const result=executePoissonCountRegression(data,context,(formula,used,options)=>{call={formula,used,options};return fit;},
+  value=>{assert.equal(value,fit);return summary;},(value,options)=>{assert.equal(value,fit);assert.deepEqual(options,{type:"pearson"});return [1,-1,0.5,-0.5,0.25,-0.25];});
+ assert.equal(call.formula,"`events` ~ `arm` + offset(log(`personTime`))");
+ assert.deepEqual(call.options,{family:"poisson",link:"log",naAction:"fail"});
+ assert.equal(result.methodId,"poisson-count-regression");assert.equal(result.coefficients[1].ratio,Math.exp(0.2));
+ assert.equal(result.pearsonChiSquare,2.625);assert.equal(result.dispersion,2.625/4);
+});
+
+test("rejects unconfirmed counts, dependence, model selection, invalid counts, exposure, and nonconverged fits",()=>{
+ const base={countOutcomeConfirmed:true,measurementType:"count",independentUnitsConfirmed:true,poissonModelPrespecified:true,
+  target:"expected-count",outcomeColumn:"events",predictorColumns:[],missingHandling:"no-missing-values"};
+ const data={events:[0,1,2,3]};
+ assert.throws(()=>preparePoissonCountInputs(data,{...base,countOutcomeConfirmed:false}),/confirmed as an event count/);
+ assert.throws(()=>preparePoissonCountInputs(data,{...base,independentUnitsConfirmed:false}),/Independent observational units/);
+ assert.throws(()=>preparePoissonCountInputs(data,{...base,poissonModelPrespecified:false}),/prespecified/);
+ assert.throws(()=>preparePoissonCountInputs({events:[0,1,1.5,3]},base),/nonnegative safe integers/);
+ assert.throws(()=>preparePoissonCountInputs({events:[0,1,2,3],time:[1,0,2,3]},{...base,target:"event-rate",exposureColumn:"time"}),/strictly positive/);
+ const badFit={family:"poisson",link:"log",converged:false,deviance:4,nullDeviance:6,dfResidual:3,aic:20,coefficients:[0.1],coefNames:["(Intercept)"]};
+ assert.throws(()=>executePoissonCountRegression(data,base,()=>badFit,()=>({}),()=>[]),/non-converged or invalid Poisson fit/);
 });
