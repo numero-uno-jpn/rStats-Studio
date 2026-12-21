@@ -1270,7 +1270,7 @@ test("Welch one-way adapter delegates the omnibus test to rStats.js with varEqua
 
 test("Welch one-way adapter applies only prespecified complete-case exclusion",()=>{
  const data={outcome:[1,2,null,4,5,6,7,8,9],group:["A","A","A","B","B",null,"C","C","C"]};
- assert.throws(()=>prepareWelchOneWayInputs(data,"outcome","group",["A","B","C"],"not-prespecified"),/prespecified complete-case exclusion policy/);
+ assert.throws(()=>prepareWelchOneWayInputs(data,"outcome","group",["A","B","C"],"not-prespecified"),/prespecified complete-case policy/);
  const prepared=prepareWelchOneWayInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified");
  assert.deepEqual(prepared.groups,[[1,2],[4,5],[7,8,9]]);
  assert.equal(prepared.missingRows,2);
@@ -2766,5 +2766,5 @@ test("keeps Poisson outcome, predictors, and exposure aligned under prespecified
  assert.equal(prepared.totalRows,4);assert.equal(prepared.completeRows,3);assert.equal(prepared.excludedRows,1);
  assert.deepEqual(prepared.data.events,[0,1,3]);assert.deepEqual(prepared.data.arm,["A","A","B"]);
  assert.deepEqual(prepared.data.personTime,[1,2,4]);
- assert.throws(()=>preparePoissonCountInputs(data,{...context,missingHandling:"no-missing-values"}),/prespecified complete-case policy/);
+ assert.throws(()=>preparePoissonCountInputs(data,{...context,missingHandling:"no-missing-values"}),/prespecified complete-case exclusion policy/);
 });
