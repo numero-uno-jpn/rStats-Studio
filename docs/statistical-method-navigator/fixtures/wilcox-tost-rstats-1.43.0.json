@@ -1,0 +1,452 @@
+{
+  "method": "wilcoxTOST",
+  "package": "@numero-uno-jpn/rstats",
+  "packageVersion": "1.43.0",
+  "oracle": "TOSTER R output as recorded in rStats.js test/fixtures/tosterExtra.json",
+  "rVersion": "R version 4.6.2 (2026-10-29)",
+  "generatedFrom": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/test/fixtures/tosterExtra.json",
+  "cases": [
+    {
+      "id": "r-oracle-22",
+      "sourceCase": 22,
+      "input": {
+        "x": [
+          5.1,
+          4.9,
+          5.6,
+          5.8,
+          6,
+          5.4,
+          5.2,
+          6.1
+        ],
+        "y": [
+          5.3,
+          5,
+          5.5,
+          5.7,
+          5.9,
+          5.2,
+          4.8,
+          5.6,
+          5
+        ],
+        "options": {
+          "eqb": 0.5,
+          "ses": null
+        }
+      },
+      "expected": {
+        "test": {
+          "statistic": 45,
+          "pValue": 0.4125465107740285
+        },
+        "lower": {
+          "statistic": 63.5,
+          "pValue": 0.004600856670003819
+        },
+        "upper": {
+          "statistic": 20.5,
+          "pValue": 0.07395876659275491
+        },
+        "pValue": 0.07395876659275491,
+        "bounds": [
+          -0.5,
+          0.5
+        ],
+        "location": {
+          "label": "Median of Differences",
+          "estimate": 0.1999468860628165,
+          "confInt": [
+            -0.1999623754623816,
+            0.5999765028942342
+          ]
+        },
+        "ses": {
+          "label": "Rank-Biserial Correlation",
+          "estimate": 0.25,
+          "confInt": [
+            -0.21596092129993794,
+            0.62321286292649
+          ]
+        },
+        "confLevel": 0.9,
+        "method": "Wilcoxon rank sum test with continuity correction",
+        "warnings": []
+      }
+    },
+    {
+      "id": "r-oracle-24",
+      "sourceCase": 24,
+      "input": {
+        "x": [
+          15.7,
+          41.8,
+          28.73,
+          13.65,
+          19.55,
+          16.02,
+          9.3,
+          18.37,
+          25.61,
+          16.04,
+          22.45,
+          24.12,
+          15.39,
+          17.81,
+          17.22
+        ],
+        "y": [
+          15.19,
+          42.77,
+          31.06,
+          13.82,
+          16.68,
+          17.19,
+          11.03,
+          18.97,
+          21.73,
+          18.34,
+          20.63,
+          30.86,
+          16.13,
+          19.38,
+          16.86
+        ],
+        "options": {
+          "eqb": 2,
+          "paired": true,
+          "ses": null
+        }
+      },
+      "expected": {
+        "test": {
+          "statistic": 42,
+          "pValue": 0.3202553849449449
+        },
+        "lower": {
+          "statistic": 102,
+          "pValue": 0.00921059124291059
+        },
+        "upper": {
+          "statistic": 7,
+          "pValue": 0.0014327974039109132
+        },
+        "pValue": 0.00921059124291059,
+        "bounds": [
+          -2,
+          2
+        ],
+        "location": {
+          "label": "Median of Differences",
+          "estimate": -0.636987906875512,
+          "confInt": [
+            -1.4649615790767987,
+            0.5399664545048173
+          ]
+        },
+        "ses": {
+          "label": "Rank-Biserial Correlation",
+          "estimate": 0.3,
+          "confInt": [
+            -0.17144755039726856,
+            0.6596517637830444
+          ]
+        },
+        "confLevel": 0.9,
+        "method": "Wilcoxon signed rank test with continuity correction",
+        "warnings": []
+      }
+    },
+    {
+      "id": "r-oracle-38",
+      "sourceCase": 38,
+      "input": {
+        "x": [
+          3.1,
+          4.7,
+          2.9,
+          5.6,
+          4.2,
+          3.8,
+          6.1,
+          4.4,
+          3.3,
+          5,
+          4.9,
+          3.6
+        ],
+        "y": [
+          4,
+          5.2,
+          3.7,
+          6.3,
+          4.8,
+          5.5,
+          4.1,
+          5.9,
+          4.6,
+          3.95
+        ],
+        "options": {
+          "eqb": 1,
+          "mu": 0.5
+        }
+      },
+      "expected": {
+        "test": {
+          "statistic": 27.5,
+          "pValue": 0.03480554799235677
+        },
+        "lower": {
+          "statistic": 77.5,
+          "pValue": 0.1308180427048351
+        },
+        "upper": {
+          "statistic": 14.5,
+          "pValue": 0.0014903152726423365
+        },
+        "pValue": 0.1308180427048351,
+        "bounds": [
+          -1,
+          1
+        ],
+        "location": {
+          "label": "Median of Differences",
+          "estimate": -0.5,
+          "confInt": [
+            -1.200000553155957,
+            0.24995536500708312
+          ]
+        },
+        "ses": {
+          "label": "Rank-Biserial Correlation",
+          "estimate": -0.5416666666666667,
+          "confInt": [
+            -0.7707889606403626,
+            -0.1884735066774768
+          ]
+        },
+        "confLevel": 0.9,
+        "method": "Wilcoxon rank sum test with continuity correction",
+        "warnings": []
+      }
+    },
+    {
+      "id": "r-oracle-40",
+      "sourceCase": 40,
+      "input": {
+        "x": [
+          15.7,
+          41.8,
+          28.73,
+          13.65,
+          19.55,
+          16.02,
+          9.3,
+          18.37,
+          25.61,
+          16.04,
+          22.45,
+          24.12,
+          15.39,
+          17.81,
+          17.22
+        ],
+        "y": [
+          15.19,
+          42.77,
+          31.06,
+          13.82,
+          16.68,
+          17.19,
+          11.03,
+          18.97,
+          21.73,
+          18.34,
+          20.63,
+          30.86,
+          16.13,
+          19.38,
+          16.86
+        ],
+        "options": {
+          "eqb": 2,
+          "mu": 1,
+          "paired": true
+        }
+      },
+      "expected": {
+        "test": {
+          "statistic": 22,
+          "pValue": 0.033183431151094164
+        },
+        "lower": {
+          "statistic": 102,
+          "pValue": 0.00921059124291059
+        },
+        "upper": {
+          "statistic": 7,
+          "pValue": 0.0014327974039109132
+        },
+        "pValue": 0.00921059124291059,
+        "bounds": [
+          -2,
+          2
+        ],
+        "location": {
+          "label": "Median of Differences",
+          "estimate": -0.636987906875512,
+          "confInt": [
+            -1.4649615790767987,
+            0.5399664545048173
+          ]
+        },
+        "ses": {
+          "label": "Rank-Biserial Correlation",
+          "estimate": -0.25,
+          "confInt": [
+            -0.6279898509627991,
+            0.22343097240260332
+          ]
+        },
+        "confLevel": 0.9,
+        "method": "Wilcoxon signed rank test with continuity correction",
+        "warnings": []
+      }
+    },
+    {
+      "id": "r-oracle-42",
+      "sourceCase": 42,
+      "input": {
+        "x": [
+          1.2,
+          0,
+          0,
+          -0.4,
+          2.1,
+          0.8,
+          -1.1,
+          1.6,
+          0.3,
+          0.9
+        ],
+        "options": {
+          "eqb": 1
+        }
+      },
+      "expected": {
+        "test": {
+          "statistic": 29,
+          "pValue": 0.1414821214827935
+        },
+        "lower": {
+          "statistic": 54,
+          "pValue": 0.004002154881120288
+        },
+        "upper": {
+          "statistic": 14.5,
+          "pValue": 0.10101737322519817
+        },
+        "pValue": 0.10101737322519817,
+        "bounds": [
+          -1,
+          1
+        ],
+        "location": {
+          "label": "pseudomedian",
+          "estimate": 0.5499761041847633,
+          "confInt": [
+            -0.04995305024711959,
+            1.1999763557366605
+          ]
+        },
+        "ses": {
+          "label": "Rank-Biserial Correlation",
+          "estimate": -0.5454545454545454,
+          "confInt": [
+            -0.8332558896080576,
+            -0.02507593597830949
+          ]
+        },
+        "confLevel": 0.9,
+        "method": "Wilcoxon signed rank test with continuity correction",
+        "warnings": []
+      }
+    },
+    {
+      "id": "r-oracle-43",
+      "sourceCase": 43,
+      "input": {
+        "x": [
+          3.1,
+          4.7,
+          2.9,
+          5.6,
+          4.2,
+          3.8,
+          6.1,
+          4.4,
+          3.3,
+          5,
+          4.9,
+          3.6
+        ],
+        "y": [
+          4,
+          5.2,
+          3.7,
+          6.3,
+          4.8,
+          5.5,
+          4.1,
+          5.9,
+          4.6,
+          3.95
+        ],
+        "options": {
+          "eqb": 1,
+          "alpha": 0.1
+        }
+      },
+      "expected": {
+        "test": {
+          "statistic": 43,
+          "pValue": 0.27660491645109514
+        },
+        "lower": {
+          "statistic": 77.5,
+          "pValue": 0.1308180427048351
+        },
+        "upper": {
+          "statistic": 14.5,
+          "pValue": 0.0014903152726423365
+        },
+        "pValue": 0.1308180427048351,
+        "bounds": [
+          -1,
+          1
+        ],
+        "location": {
+          "label": "Median of Differences",
+          "estimate": -0.5,
+          "confInt": [
+            -1.000019116625412,
+            0.10000711501918405
+          ]
+        },
+        "ses": {
+          "label": "Rank-Biserial Correlation",
+          "estimate": -0.2833333333333334,
+          "confInt": [
+            -0.5477987444482213,
+            0.032613972575067554
+          ]
+        },
+        "confLevel": 0.8,
+        "method": "Wilcoxon rank sum test with continuity correction",
+        "warnings": []
+      }
+    }
+  ]
+}
