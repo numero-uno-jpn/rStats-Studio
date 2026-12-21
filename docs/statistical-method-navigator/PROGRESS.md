@@ -2018,3 +2018,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The last confirmed CI run before this continuation was run 50721541320 on ee979a47d47cd3eaab811cab1a9205058d195fe2; both the Node.js test step and the existing Chromium browser-smoke step succeeded. The existing browser smoke does not yet exercise Dunn all-pairs, so the method remains non-runnable and is not counted among verified execution methods.
 - Next: add a production-catalog Chromium flow for Dunn all-pairs using a fixture whose Kruskal–Wallis gate is rejected, verify the full question path and all rendered R-oracle contrasts, then promote its execution status only after that test passes. Continue with all-pairs Conover/Nemenyi/DSCF only after their exact APIs and design/estimand boundaries are separately audited.
 - No changes to main, no merge, and no deployment.
+
+
+### Continuation update — Dunn all-pairs intake test (2026-12-21)
+- Added a decision-catalog test that walks the actual adaptive question sequence from the loaded three-group profile through analysis purpose, outcome scale, independent-group design, all-pairs scope, pooled mean-rank target, family/gate prespecification, Holm adjustment, and alpha. It asserts that all required context is retained and the method remains non-runnable until production-browser verification.
+- Reconciled catalog totals in ROUTING-COVERAGE.md from the live branch JSON: 86 methods, 308 rules, 224 questions, 323 scenarios, 53 routed methods, 46 verified executable methods, 7 routed-but-not-executable methods.
+- The test addition is committed on the dedicated branch. It has not yet been executed in CI; therefore no execution-status promotion was made. The latest confirmed successful CI remains run 50721541320 at ee979a47d47cd3eaab811cab1a9205058d195fe2.
