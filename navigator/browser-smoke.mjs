@@ -2206,6 +2206,46 @@ async function testPoissonCountRegression(page){
  }
  const coefficient=result.match(/\(Intercept\)\s+([0-9.eE+-]+)/);
  if(!coefficient||Math.abs(Number(coefficient[1])-reference.expected.coefficients[0])>1e-5)throw new Error("Poisson intercept differs from the R 4.6.2 oracle: "+result);
+
+ const offsetReference=fixture.cases.find(item=>item.id==="glmformula-case-6-offset");
+ const offsetData={...offsetReference.data,exposure:offsetReference.data.loge.map(value=>Math.exp(value))};
+ const offsetColumns=Object.keys(offsetData),offsetRows=[offsetColumns.join(",")];
+ for(let i=0;i<offsetData.cnt.length;i++)offsetRows.push(offsetColumns.map(name=>String(offsetData[name][i])).join(","));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"poisson-rate-offset.csv",mimeType:"text/csv",buffer:Buffer.from(offsetRows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("poisson-rate-offset.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Model an event count or event rate");
+ await page.locator("#navQuestionForm textarea").fill("Model the event rate using the prespecified log-exposure offset.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","cnt (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Non-negative event count","Yes"]);
+ await page.locator("#navigatorFlow h3").filter({hasText:"How should this confirmed event-count outcome be modeled"}).waitFor();
+ const offsetSetup=page.locator("#navQuestionForm");
+ await offsetSetup.locator('[data-answer-field="countOutcomeConfirmed"]').selectOption({label:"Yes"});
+ await offsetSetup.locator('[data-answer-field="target"]').selectOption({label:"Event rate with an exposure denominator"});
+ for(const predictor of ["x1","f"]){
+  await offsetSetup.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:predictor}).locator("input").check();
+ }
+ await offsetSetup.locator('[data-answer-field="poissonModelPrespecified"]').selectOption({label:"Yes, prespecified"});
+ await offsetSetup.locator('button[type="submit"]').click();
+ await answerProfileOption(page,"Which column records the positive exposure or opportunity denominator","exposure (");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ const offsetMethod=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Poisson regression for counts/rates"});
+ await offsetMethod.waitFor();
+ const offsetRun=page.locator('[data-navigator-run="poisson-count-regression"]');
+ await offsetRun.waitFor();
+ if(!(await offsetRun.isEnabled()))throw new Error("Poisson offset run control is disabled: "+await page.locator("#navigatorFlow").innerText());
+ await offsetRun.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const offsetErrors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(offsetErrors.length)throw new Error("Poisson offset browser execution failed: "+offsetErrors.join(" | "));
+ const offsetResult=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Event rate","offset(log(exposure))","0.221682","0.47426","-0.157892","79.0001","226.725","Exposure offset"]) {
+  if(!offsetResult.includes(expected))throw new Error("Poisson offset result missing "+expected+": "+offsetResult);
+ }
+ process.stdout.write("Poisson rate-regression browser execution passed: positive exposure selection, log-offset routing, and R 4.6.2 offset oracle.\n");
  process.stdout.write("Poisson count-regression browser execution passed: R 4.6.2 quine oracle, categorical predictors, model diagnostics, and explicit overdispersion caution.\n");
 }
 
