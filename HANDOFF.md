@@ -17,6 +17,11 @@ rStats.js answered `docs/rstats-ui/FEEDBACK_1.47.0.ja.md`: all three points go i
 - grubbsTest: the two-sided p becomes min(1, 2 × one-sided) (R's outliers gives 0; an R error). Values change; fix any test that pins them
 - cor/cov/covWt accept a data frame and return a named matrix (`rowNames`, `colNames`, `values`) that format() labels. Whether Studio shows a correlation matrix is to be decided then
 - After the upgrade, restart a running dev server with `npm run dev -- --force` (its `.vite/deps` keeps the old version)
+- **Planned after 1.48.0 (user's decisions 2026-12-22): pairs grid in the Data overview.** Not started
+  - Every variable card (`src/components/ColumnOverviewItem.vue`) gets a checkbox, drawn over a corner of the card's button as its sibling (not inside the button); checking does not open the variable inspector and is reachable by keyboard on its own
+  - With two or more checked, a grid below the cards (like R's GGally `ggpairs`): numeric × numeric a scatter plot with the correlation and its p (`corTest`); categorical × categorical a cross-table heat map (`table` / `xtabs`) with the chi-squared p (`chisqTest`); numeric × categorical box plots by group with the SMD (`tableOneSmd`) and the p of a Welch t-test (2 levels) or Welch one-way ANOVA (3+); the diagonal the variable's distribution. With numeric variables only, also the correlation matrix from `format()` (a data frame to `cor`, named in 1.48.0). Method (Pearson / Spearman / Kendall) and missing values (pairwise by default) are `cor`'s options
+  - SMD with 3+ groups: Studio calls `tableOneSmd` for each pair of levels and shows their mean, as tableone's `average` (user's decision 2026-12-22: an exception to not computing statistics in Studio; no request to rStats.js)
+  - Not saved to the Notebook
 
 ## 2026-12-21 — rStats.js 1.47.0 (`work/rstats-ui`)
 
