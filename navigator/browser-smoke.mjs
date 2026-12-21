@@ -2347,7 +2347,7 @@ async function testMultinomialNavigatorFlow(page){
  const reference=fixture.cases.find(item=>item.id==="three-category-baseline-logit");
  const columns=Object.keys(reference.data),rows=[columns.join(",")];
  for(let i=0;i<reference.data.y.length;i++)rows.push(columns.map(name=>String(reference.data[name][i])).join(","));
- await page.goto(baseUrl);
+ await page.goto(baseUrl+"?navigator-debug=1");
  await page.locator("#csv").setInputFiles({name:"multinomial-nominal.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("multinomial-nominal.csv"));
  await page.locator('[data-sheet="navigator"]').click();
@@ -2357,7 +2357,7 @@ async function testMultinomialNavigatorFlow(page){
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column is the primary outcome for this question","y (");
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Unordered categories","Yes"]);
- await page.locator("#navigatorFlow h3").filter({hasText:"Do these outcome categories have a scientifically meaningful order"}).waitFor();
+ try{await page.locator("#navigatorFlow h3").filter({hasText:"Do these outcome categories have a scientifically meaningful order"}).waitFor({timeout:5000});}catch(error){const debug=await page.evaluate(()=>window.__navigatorDebug?.());throw new Error("Nominal order question missing; debug="+JSON.stringify(debug)+"; flow="+await page.locator("#navigatorFlow").innerText());}
  const order=page.locator("#navQuestionForm");
  await order.locator('[data-answer-field="meaningfulCategoryOrder"]').selectOption({label:"No — categories are unordered"});
  await order.locator('button[type="submit"]').click();
