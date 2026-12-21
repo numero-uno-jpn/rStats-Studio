@@ -1931,3 +1931,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added an adapter regression test for the distinct `exclude-complete-pairs-prespecified` response introduced by the paired-design intake question.
 - The test verifies that the default/no-missing declaration cannot silently discard incomplete pairs, that the prespecified policy passes only complete matched rows to rStats.js, and that excluded-pair and per-column missing counts are reported accurately.
 - GitHub Actions run `50698205207` passed: **295/295 Node.js tests** and the complete Chromium browser-smoke suite. The test confirms incomplete pairs are excluded pairwise only after the explicit prespecified policy.
+
+### Step 214 — Correct paired tTOST complete-pair routing (2026-12-21)
+- Corrected the paired-design candidate rule to accept only `no-missing-values` or the distinct `exclude-complete-pairs-prespecified` policy; it no longer accepts the independent-sample complete-case policy.
+- Updated the reference-value and equivalence-bound intake gates so the paired complete-pair policy can proceed to the required prespecified μ₀ and raw bounds.
+- Added a paired-missingness decision scenario and a regression test proving that explicitly prespecified complete-pair exclusion remains recommendable without triggering the missingness abstention.
+- Added an independent SciPy 1.17.0 reference fixture and a production Chromium test for one-sample, independent Welch, and paired tTOST. The browser suite is being debugged against the live CI runner before verification is claimed.
