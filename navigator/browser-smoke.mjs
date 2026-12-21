@@ -2427,9 +2427,9 @@ async function testOrdinalClmRegression(page){
    categoryOrderConfirmed:true,independentUnitsConfirmed:true,proportionalOddsConfirmed:true,
    predictorLevels:{temp:["cold","warm"],contact:["no","yes"]},missingHandling:"no-missing-values"
   };
-  const result=execution.executeOrdinalClmRegression(data,context,regression.clm,regression.clmSummary,regression.clmConfint,regression.clmPredict);
+  const result=execution.executeOrdinalClmRegression(data,context,regression.clm,regression.clmSummary,regression.clmConfint,regression.clmPredict,regression.clmNominalTest,regression.clmScaleTest);
   const prediction=regression.clmPredict(result.fit,{newdata:predictionData,type:"prob"}).fit;
-  const nominal=regression.clmNominalTest(result.fit),scale=regression.clmScaleTest(result.fit);
+  const nominal=result.nominalTest,scale=result.scaleTest;
   return {
    coefficients:result.fit.coefficients,summary:result.summary.values,
    logLik:result.fit.logLik,aic:result.fit.aic,n:result.fit.n,
