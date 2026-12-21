@@ -11468,6 +11468,206 @@
           }
         ]
       }
+    },
+    {
+      "id": "mean-equivalence-inference-procedure",
+      "stage": "adaptive",
+      "priority": 175,
+      "prompt": {
+        "en": "Which inferential procedure was prespecified for this mean-equivalence analysis?",
+        "ja": "この平均値同等性解析で事前指定された推測手法はどれですか？"
+      },
+      "help": {
+        "en": "Choose the procedure fixed in the analysis plan. Bootstrap TOST must not be selected merely because a normality test rejects.",
+        "ja": "解析計画で事前に定めた手法を選択してください。正規性検定が棄却されたという理由だけでブートストラップTOSTを選んではいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+      "options": [
+        {
+          "value": "parametric-tost",
+          "label": {
+            "en": "Parametric tTOST (t reference distribution)",
+            "ja": "パラメトリックtTOST（t分布）"
+          }
+        },
+        {
+          "value": "bootstrap-tost",
+          "label": {
+            "en": "Bootstrap TOST (resampling)",
+            "ja": "ブートストラップTOST（再標本化）"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No procedure was prespecified",
+            "ja": "手法は事前指定されていない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bootstrap-tost-settings",
+      "stage": "adaptive",
+      "priority": 165,
+      "prompt": {
+        "en": "Confirm the bootstrap TOST settings. Leave optional settings blank to use the documented defaults.",
+        "ja": "ブートストラップTOSTの設定を確認してください。任意項目を空欄にすると文書化された既定値を使用します。"
+      },
+      "help": {
+        "en": "Defaults: R = 1999 resamples, studentized interval, seed = 2026. Use an integer seed in the signed 32-bit range. The seed is saved with the result for exact reproducibility.",
+        "ja": "既定値は再標本化回数R=1999、studentized区間、seed=2026です。seedは符号付き32ビット整数を指定してください。結果にseedを記録し再現性を確保します。"
+      },
+      "answerType": "composite",
+      "fields": [
+        {
+          "id": "settingsConfirmed",
+          "label": {
+            "en": "Are these bootstrap settings prespecified and confirmed?",
+            "ja": "これらのブートストラップ設定は事前指定・確認済みですか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.bootstrapTost.settingsConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No",
+                "ja": "いいえ"
+              }
+            }
+          ]
+        },
+        {
+          "id": "R",
+          "label": {
+            "en": "Bootstrap replicates R (default 1999)",
+            "ja": "ブートストラップ反復数R（既定値1999）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.bootstrapTost.R",
+          "min": 2,
+          "max": 16777216,
+          "required": false
+        },
+        {
+          "id": "bootCi",
+          "label": {
+            "en": "Bootstrap interval method (default studentized)",
+            "ja": "ブートストラップ区間方式（既定値studentized）"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.bootstrapTost.bootCi",
+          "required": false,
+          "options": [
+            {
+              "value": "stud",
+              "label": {
+                "en": "Studentized",
+                "ja": "Studentized"
+              }
+            },
+            {
+              "value": "basic",
+              "label": {
+                "en": "Basic",
+                "ja": "Basic"
+              }
+            },
+            {
+              "value": "perc",
+              "label": {
+                "en": "Percentile",
+                "ja": "Percentile"
+              }
+            }
+          ]
+        },
+        {
+          "id": "seed",
+          "label": {
+            "en": "Random seed (default 2026)",
+            "ja": "乱数seed（既定値2026）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.bootstrapTost.seed",
+          "min": -2147483647,
+          "max": 2147483647,
+          "required": false
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "eq",
+            "value": "bootstrap-tost"
+          },
+          {
+            "not": {
+              "path": "studyContext.bootstrapTost.settingsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
