@@ -2440,7 +2440,7 @@ test("executes Nemenyi Tukey and tie-corrected Chisquare all-pairs against the g
  const data={outcome:fixture.data.x,group:fixture.data.g};
  const levels=fixture.data.groupLevels;
  const apiGroups=levels.map((_,index)=>"NEMENYI_GROUP_"+String(index+1).padStart(4,"0"));
- const decode=matrix=>matrix.map(row=>row.map(value=>value==="NA"?NaN:value));
+ const decode=matrix=>matrix.map(row=>row.map(value=>value==="NA"?NaN:Number(value)));
  for(const dist of ["Tukey","Chisquare"]){
   const reference=fixture[dist==="Tukey"?"tukey":"chisquare"];
   let apiCall;
