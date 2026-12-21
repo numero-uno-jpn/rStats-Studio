@@ -12077,11 +12077,11 @@
         "entry": "tests",
         "export": "bootTTOST",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "bootTTOST(x, y?, { eqb, alpha, R: 1999, bootCi: \"stud\"|\"basic\"|\"perc\", paired, varEqual }); one/two/paired samples. Returns bootstrap p-values and raw/SMD intervals; setSeed controls reproducibility.",
+        "status": "implemented",
+        "api": "bootTTOST(x, y?, { eqb, alpha, R, bootCi, paired, varEqual }); R defaults to 1999, bootCi to studentized. Reproducibility is controlled with setSeed; Studio snapshots getRandomSeed() and restores it with setRandomSeed() so the bootstrap does not consume the caller's global RNG stream.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
