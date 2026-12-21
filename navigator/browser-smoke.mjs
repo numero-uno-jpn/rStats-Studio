@@ -2171,7 +2171,7 @@ async function answerWilcoxMargin(page,margin,source){
  await form.locator("select").nth(0).selectOption({label:"Yes"});
  await form.locator('input[type="number"]').nth(0).fill(String(margin));
  await form.locator("select").nth(1).selectOption({label:"Rank-based location shift"});
- await form.locator('input[type="text"]').fill(source);
+ await form.locator("textarea").fill(source);
  await form.locator('button[type="submit"]').click();
 }
 async function testWilcoxTostLocationEquivalence(page){
