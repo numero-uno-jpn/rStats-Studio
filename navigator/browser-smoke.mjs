@@ -908,6 +908,9 @@ async function runPairedWilcoxonFixture(page,sourceCase,fileName,expectedValues)
  await page.locator('[data-sheet="navigator"]').click();
  await page.locator("#navQuestionForm").waitFor();
  await answerQuestion(page,"What do you want to establish from this dataset?","Compare paired measurements using a signed-rank location-shift target");
+ await page.locator("#navQuestionForm textarea").waitFor();
+ await page.locator("#navQuestionForm textarea").fill("Estimate the prespecified pseudomedian location shift of first-minus-second paired measurements.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column contains the first measurement in each pair?","before");
  await answerProfileOption(page,"Which column contains the second measurement for the same units?","after");
  await answerQuestion(page,"Do the two selected columns contain one genuine same-unit pair per row?","Yes — same unit, one pair per row");
