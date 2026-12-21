@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
 import PlotChart from './PlotChart.vue';
-import { chartBuilderSpec } from '../charts/chart-builder.js';
+import { chartBuilderSpec, HORIZONTAL_KINDS } from '../charts/chart-builder.js';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
 import AnalysisPicker from './AnalysisPicker.vue';
 import { CHART_TYPE_LABELS, chartTypeGroups } from '../charts/chart-types.js';
@@ -77,10 +77,13 @@ onMounted(() => {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 });
 onBeforeUnmount(() => themeObserver?.disconnect());
+// A horizontal bar, box or summary chart: the values run along the horizontal axis (charts/chart-orientation.js).
+const horizontal = computed(() => HORIZONTAL_KINDS.includes(chartType.value) && options.value.orientation === 'horizontal');
 const optionContext = computed(() => ({
   kind: chartType.value,
   hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram', 'bar', 'summary'].includes(chartType.value),
-  numericX: !['bar', 'box', 'summary'].includes(chartType.value),
+  numericX: horizontal.value || !['bar', 'box', 'summary'].includes(chartType.value),
+  numericY: !horizontal.value,
   numericColumns: numericVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
   categoryColumns: categoricalVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
   colors: themeColors.value,
@@ -226,7 +229,9 @@ const sharedExtents = computed(() => {
 function panelSpec(panel) {
   const settings = { ...options.value };
   const { x, y } = sharedExtents.value;
-  if (y && (settings.yMin === null || settings.yMax === null)) [settings.yMin, settings.yMax] = y;
+  // The values' axis is the horizontal one in a horizontal chart.
+  const [valueMin, valueMax] = horizontal.value ? ['xMin', 'xMax'] : ['yMin', 'yMax'];
+  if (y && (settings[valueMin] === null || settings[valueMax] === null)) [settings[valueMin], settings[valueMax]] = y;
   if (x && panel.payload.needsNumericX && (settings.xMin === null || settings.xMax === null)) [settings.xMin, settings.xMax] = x;
   return (Plot, context) => chartBuilderSpec(Plot, context, { ...panel.payload, options: settings });
 }
@@ -669,8 +674,9 @@ async function buildPayload(data) {
       if (scale === 'log' && values.some((value) => Number.isFinite(value) && value <= 0)) throw new Error(t.value('chartLogScalePositive').replace('{axis}', axis));
     };
     if (!['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value)) {
-      validateScale(xScaleValues, options.value.xScale, t.value('xAxis'));
-      validateScale(yScaleValues, options.value.yScale, t.value('yAxis'));
+      // A horizontal chart's values are on the horizontal axis.
+      validateScale(xScaleValues, horizontal.value ? 'linear' : options.value.xScale, t.value('xAxis'));
+      validateScale(yScaleValues, horizontal.value ? options.value.xScale : options.value.yScale, horizontal.value ? t.value('xAxis') : t.value('yAxis'));
     }
     const fixedLinear = ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value);
     const extent = (values) => values.filter(Number.isFinite);
@@ -699,7 +705,7 @@ async function buildPayload(data) {
   }
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>

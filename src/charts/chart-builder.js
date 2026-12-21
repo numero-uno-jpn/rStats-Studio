@@ -5,6 +5,10 @@
 // `data.options`) choose colours, sizes, axes and labels.
 import { axisDomain, defaultChartOptions } from './chart-options.js';
 import { paletteColors } from './palettes.js';
+import { orientedPlot, swapAxes, swapAxisSettings } from './chart-orientation.js';
+
+/** The chart types that can be drawn horizontally (settings "orientation"). */
+export const HORIZONTAL_KINDS = ['bar', 'box', 'summary'];
 
 /**
  * data: {
@@ -16,8 +20,14 @@ import { paletteColors } from './palettes.js';
  * }
  */
 export function chartBuilderSpec(Plot, context, data) {
-  const { kind, xLabel, yLabel, needsNumericX, xScaleType, yScaleType, xField, layers } = data;
-  const o = { ...defaultChartOptions(), ...(data.options || {}) };
+  const { kind, xLabel, yLabel, needsNumericX, xField, layers } = data;
+  const settings = { ...defaultChartOptions(), ...(data.options || {}) };
+  // A horizontal chart (charts/chart-orientation.js) is built upright with its x and y settings swapped, its marks
+  // turned by P, and its axes swapped at the end.
+  const horizontal = settings.orientation === 'horizontal' && HORIZONTAL_KINDS.includes(kind);
+  const o = horizontal ? swapAxisSettings(settings) : settings;
+  const [xScaleType, yScaleType] = horizontal ? [data.yScaleType, data.xScaleType] : [data.xScaleType, data.yScaleType];
+  const P = orientedPlot(Plot, horizontal);
   // Groups always split lines and fits; they are coloured only with "By group".
   const groupField = data.groupField;
   const colourField = groupField && o.colorMode === 'group' ? groupField : null;
@@ -79,10 +89,10 @@ export function chartBuilderSpec(Plot, context, data) {
     const side = grouped && o.barArrangement === 'dodge';
     const position = side ? { fx: 'x', x: 'group' } : { x: 'x' };
     marks = [
-      Plot.barY(layers.bars, { ...position, y: 'y', ...colour, fillOpacity: opacity, ...(grouped && !side ? {} : { y1: 0, y2: 'y' }), tip: true }),
-      ...(layers.bars.some((d) => Number.isFinite(d.lower)) ? [Plot.ruleX(layers.bars.filter((d) => Number.isFinite(d.lower)), { ...position, y1: 'lower', y2: 'upper', stroke: 'currentColor', strokeWidth })] : []),
-      ...(o.barLabels && (!grouped || side) ? [Plot.text(layers.bars, { ...position, y: (d) => (Number.isFinite(d.upper) ? Math.max(d.y, d.upper) : d.y), text: label, dy: -8, fill: 'currentColor' })] : []),
-      Plot.ruleY([0]),
+      P.barY(layers.bars, { ...position, y: 'y', ...colour, fillOpacity: opacity, ...(grouped && !side ? {} : { y1: 0, y2: 'y' }), tip: true }),
+      ...(layers.bars.some((d) => Number.isFinite(d.lower)) ? [P.ruleX(layers.bars.filter((d) => Number.isFinite(d.lower)), { ...position, y1: 'lower', y2: 'upper', stroke: 'currentColor', strokeWidth })] : []),
+      ...(o.barLabels && (!grouped || side) ? [P.text(layers.bars, { ...position, y: (d) => (Number.isFinite(d.upper) ? Math.max(d.y, d.upper) : d.y), text: label, dy: -8, fill: 'currentColor' })] : []),
+      P.ruleY([0]),
     ];
     if (side) {
       extra.fx = { domain: layers.order, label: xLabel };
@@ -104,17 +114,17 @@ export function chartBuilderSpec(Plot, context, data) {
     const half = Math.max(0.06, Math.min(0.3, (k > 1 ? step : 0.5) * 0.4));
     const withInterval = layers.cells.filter((d) => Number.isFinite(d.lower));
     marks = [
-      ...(o.summaryElement === 'bar' ? [Plot.rectY(layers.cells, { x1: (d) => at(d) - half, x2: (d) => at(d) + half, y1: 0, y2: 'y', ...colour, fillOpacity: 0.85 * opacity, tip: true }), Plot.ruleY([0])] : []),
-      ...(o.summaryPoints && layers.points?.length ? [Plot.dot(layers.points, { x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...colour, fillOpacity: 0.35 * opacity })] : []),
-      ...(o.summaryElement === 'line' ? [Plot.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth, strokeOpacity: opacity })] : []),
+      ...(o.summaryElement === 'bar' ? [P.rectY(layers.cells, { x1: (d) => at(d) - half, x2: (d) => at(d) + half, y1: 0, y2: 'y', ...colour, fillOpacity: 0.85 * opacity, tip: true }), P.ruleY([0])] : []),
+      ...(o.summaryPoints && layers.points?.length ? [P.dot(layers.points, { x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...colour, fillOpacity: 0.35 * opacity })] : []),
+      ...(o.summaryElement === 'line' ? [P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth, strokeOpacity: opacity })] : []),
       ...(withInterval.length ? [
-        Plot.ruleX(withInterval, { x: at, y1: 'lower', y2: 'upper', ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
-        Plot.ruleY(withInterval, { y: 'lower', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
-        Plot.ruleY(withInterval, { y: 'upper', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
+        P.ruleX(withInterval, { x: at, y1: 'lower', y2: 'upper', ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
+        P.ruleY(withInterval, { y: 'lower', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
+        P.ruleY(withInterval, { y: 'upper', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
       ] : []),
-      ...(o.summaryElement === 'bar' ? [] : [Plot.dot(layers.cells, { x: at, y: 'y', r: r + 1, ...colour, fillOpacity: opacity, tip: true })]),
+      ...(o.summaryElement === 'bar' ? [] : [P.dot(layers.cells, { x: at, y: 'y', r: r + 1, ...colour, fillOpacity: opacity, tip: true })]),
     ];
-    xAxis = { domain: [-0.6, categories.length - 0.4], ticks: categories.map((_, index) => index), tickFormat: (index) => categories[index] ?? '' };
+    xAxis = { domain: [-0.6, categories.length - 0.4], ticks: categories.map((_, index) => index), tickFormat: (index) => categories[index] ?? '', ...(horizontal ? { reverse: true, labelArrow: 'none' } : {}) };
     if (colourField && groups[0] !== null) extra.color = { domain: groups, legend: o.legend };
   } else if (kind === 'box') {
     // Groups sit at 0, 1, 2, … on the x axis, so points can be spread across their box.
@@ -125,17 +135,17 @@ export function chartBuilderSpec(Plot, context, data) {
     const outline = colourField ? { stroke: 'group' } : { stroke: ink };
     const boxes = layers.boxes.map((box) => ({ ...box, xi: at(box.group) }));
     marks = [
-      ...(layers.violin ? [Plot.areaX(layers.violin, { y: 'y', x1: (d) => at(d.group) - d.half, x2: (d) => at(d.group) + d.half, z: 'group', ...colour, fillOpacity: 0.18 * opacity, curve: 'basis' })] : []),
-      Plot.ruleX(boxes, { x: 'xi', y1: 'lower', y2: 'upper', ...outline, strokeWidth }),
-      Plot.rect(boxes, { x1: (d) => d.xi - half, x2: (d) => d.xi + half, y1: 'q1', y2: 'q3', ...colour, fillOpacity: 0.16 * opacity, ...outline, strokeWidth, tip: true }),
-      ...(o.notch ? [Plot.rect(boxes.filter((d) => Number.isFinite(d.notchLower) && Number.isFinite(d.notchUpper)), { x1: (d) => d.xi - half * 0.55, x2: (d) => d.xi + half * 0.55, y1: 'notchLower', y2: 'notchUpper', fill: 'currentColor', fillOpacity: 0.22 * opacity })] : []),
-      Plot.ruleY(boxes, { y: 'median', x1: (d) => d.xi - half, x2: (d) => d.xi + half, stroke: 'currentColor', strokeWidth: strokeWidth + 1 }),
-      ...(o.boxPoints === 'all' && layers.points ? [Plot.dot(layers.points, { x: (d) => at(d.group) + d.offset, y: 'y', r, ...colour, fillOpacity: 0.55 * opacity })] : []),
-      ...(o.boxPoints === 'outliers' ? [Plot.dot(layers.outliers, { x: (d) => at(d.group), y: 'y', r, ...colour, fillOpacity: opacity })] : []),
-      ...(layers.means && o.boxMean !== 'none' ? [Plot.dot(layers.means, { x: (d) => at(d.group), y: 'mean', symbol: 'diamond', r: r + 2, fill: context.colors?.background || 'white', stroke: 'currentColor', strokeWidth: 1.5, tip: true })] : []),
-      ...(layers.means && o.boxMean === 'meanSd' ? [Plot.ruleX(layers.means.filter((d) => Number.isFinite(d.sd)), { x: (d) => at(d.group) + half + 0.08, y1: (d) => d.mean - d.sd, y2: (d) => d.mean + d.sd, stroke: 'currentColor', strokeWidth })] : []),
+      ...(layers.violin ? [P.areaX(layers.violin, { y: 'y', x1: (d) => at(d.group) - d.half, x2: (d) => at(d.group) + d.half, z: 'group', ...colour, fillOpacity: 0.18 * opacity, curve: 'basis' })] : []),
+      P.ruleX(boxes, { x: 'xi', y1: 'lower', y2: 'upper', ...outline, strokeWidth }),
+      P.rect(boxes, { x1: (d) => d.xi - half, x2: (d) => d.xi + half, y1: 'q1', y2: 'q3', ...colour, fillOpacity: 0.16 * opacity, ...outline, strokeWidth, tip: true }),
+      ...(o.notch ? [P.rect(boxes.filter((d) => Number.isFinite(d.notchLower) && Number.isFinite(d.notchUpper)), { x1: (d) => d.xi - half * 0.55, x2: (d) => d.xi + half * 0.55, y1: 'notchLower', y2: 'notchUpper', fill: 'currentColor', fillOpacity: 0.22 * opacity })] : []),
+      P.ruleY(boxes, { y: 'median', x1: (d) => d.xi - half, x2: (d) => d.xi + half, stroke: 'currentColor', strokeWidth: strokeWidth + 1 }),
+      ...(o.boxPoints === 'all' && layers.points ? [P.dot(layers.points, { x: (d) => at(d.group) + d.offset, y: 'y', r, ...colour, fillOpacity: 0.55 * opacity })] : []),
+      ...(o.boxPoints === 'outliers' ? [P.dot(layers.outliers, { x: (d) => at(d.group), y: 'y', r, ...colour, fillOpacity: opacity })] : []),
+      ...(layers.means && o.boxMean !== 'none' ? [P.dot(layers.means, { x: (d) => at(d.group), y: 'mean', symbol: 'diamond', r: r + 2, fill: context.colors?.background || 'white', stroke: 'currentColor', strokeWidth: 1.5, tip: true })] : []),
+      ...(layers.means && o.boxMean === 'meanSd' ? [P.ruleX(layers.means.filter((d) => Number.isFinite(d.sd)), { x: (d) => at(d.group) + half + 0.08, y1: (d) => d.mean - d.sd, y2: (d) => d.mean + d.sd, stroke: 'currentColor', strokeWidth })] : []),
     ];
-    xAxis = { domain: [-0.6, groups.length - 0.4], ticks: groups.map((_, index) => index), tickFormat: (index) => groups[index] ?? '' };
+    xAxis = { domain: [-0.6, groups.length - 0.4], ticks: groups.map((_, index) => index), tickFormat: (index) => groups[index] ?? '', ...(horizontal ? { reverse: true, labelArrow: 'none' } : {}) };
   } else if (kind === 'scatter') {
     // A numeric column can set the points' size (area) and colour (from the theme's light to its categorical colour);
     // the colour column takes over from the groups' colours.
@@ -168,7 +178,7 @@ export function chartBuilderSpec(Plot, context, data) {
   }
   const xDomain = needsNumericX ? axisDomain(o.xMin, o.xMax) : undefined;
   const yDomain = axisDomain(o.yMin, o.yMax);
-  return {
+  const spec = {
     marginLeft: 58,
     marginBottom: 52,
     grid: o.grid,
@@ -180,4 +190,12 @@ export function chartBuilderSpec(Plot, context, data) {
     y: { label: o.yLabel || yLabel, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}) },
     marks,
   };
+  if (!horizontal) return spec;
+  // The category names now sit on the left: room for the longest (within limits); a bar chart's categories of groups
+  // side by side are the fy axis, put on the left too.
+  const names = (layers.order ?? layers.categories ?? layers.groups ?? []).map((name) => String(name ?? ''));
+  const longest = Math.max(0, ...names.map((name) => name.length));
+  const turned = swapAxes(spec);
+  if (turned.fy) turned.fy = { ...turned.fy, axis: 'left' };
+  return { ...turned, marginLeft: Math.round(Math.min(220, Math.max(58, 20 + longest * 0.6 * o.fontSize))) };
 }

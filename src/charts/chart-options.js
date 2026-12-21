@@ -3,7 +3,8 @@
 // Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox' | 'column': a numeric column of the data,
 // from context.numericColumns | 'categoryColumn': from context.categoryColumns), default, choices or min/max/step,
 // `label` (a key of chartOptionMessages, i18n/app-copy.js; or of the app messages with `appLabel`), and `when`
-// ({ kind, hasGroup, numericX }, settings) => whether it applies. Statistics never come from here: the values only choose what
+// ({ kind, hasGroup, numericX, numericY }, settings) => whether it applies (numericY is false only for a horizontal
+// chart, whose vertical axis holds the categories). Statistics never come from here: the values only choose what
 // rStats.js computes (a fit line, a reference curve) and how the result is drawn.
 
 import { PALETTE_IDS } from './palettes.js';
@@ -22,6 +23,7 @@ const summary = ({ kind }) => kind === 'summary';
 
 /** "How to draw": the settings of one chart type. */
 export const DRAWING_OPTIONS = [
+  { key: 'orientation', type: 'select', default: 'vertical', choices: ['vertical', 'horizontal'], label: 'orientation', when: ({ kind }) => ['bar', 'box', 'summary'].includes(kind) },
   { key: 'summaryStat', type: 'select', default: 'mean', choices: ['mean', 'median'], label: 'summaryStat', when: summary },
   { key: 'summaryElement', type: 'select', default: 'point', choices: ['point', 'line', 'bar'], label: 'summaryElement', when: summary },
   { key: 'summaryInterval', type: 'select', default: 'ci', choices: ['none', 'sd', 'se', 'ci', 'iqr'], label: 'summaryInterval', when: summary },
@@ -76,11 +78,11 @@ export const APPEARANCE_OPTIONS = [
   { key: 'pointSize', type: 'range', default: 3, min: 1, max: 10, step: 0.5, label: 'pointSize', when: ({ kind }) => WITH_POINTS.includes(kind) },
   { key: 'lineWidth', type: 'range', default: 1.5, min: 0.5, max: 5, step: 0.5, label: 'lineWidth', when: ({ kind }) => WITH_LINES.includes(kind) },
   { key: 'xScale', type: 'select', default: 'linear', choices: SCALES, appLabel: 'xScale', when: ({ kind, numericX }) => numericX && !FIXED_LINEAR.includes(kind) },
-  { key: 'yScale', type: 'select', default: 'linear', choices: SCALES, appLabel: 'yScale', when: ({ kind }) => !FIXED_LINEAR.includes(kind) },
+  { key: 'yScale', type: 'select', default: 'linear', choices: SCALES, appLabel: 'yScale', when: ({ kind, numericY }) => numericY !== false && !FIXED_LINEAR.includes(kind) },
   { key: 'xMin', type: 'number', default: null, label: 'xMin', when: ({ numericX }) => numericX },
   { key: 'xMax', type: 'number', default: null, label: 'xMax', when: ({ numericX }) => numericX },
-  { key: 'yMin', type: 'number', default: null, label: 'yMin' },
-  { key: 'yMax', type: 'number', default: null, label: 'yMax' },
+  { key: 'yMin', type: 'number', default: null, label: 'yMin', when: ({ numericY }) => numericY !== false },
+  { key: 'yMax', type: 'number', default: null, label: 'yMax', when: ({ numericY }) => numericY !== false },
   { key: 'grid', type: 'checkbox', default: true, label: 'grid' },
   { key: 'fontSize', type: 'range', default: 12, min: 9, max: 20, step: 1, label: 'fontSize' },
 ];

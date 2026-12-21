@@ -1168,6 +1168,39 @@ test('right-click on a chart: a histogram cell marks as many rows as its count, 
   await expect(chart.locator('.chart-brush-status')).toContainText('1 row marked in the worksheet.');
 });
 
+test('horizontal bar chart: bars run across, the horizontal range applies to the values, right-click still filters', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const panel = chart.locator('.chart-options');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  await chartTypeChooser(page).selectOption('bar');
+  await expect(panel.getByLabel('Y axis from')).toBeVisible();
+  await panel.getByLabel('Orientation').selectOption('horizontal');
+  await expect(panel.getByLabel('Y axis from')).toHaveCount(0);
+  await panel.getByLabel('X axis to').fill('20');
+  await panel.getByLabel('X axis to').press('Enter');
+  await panel.getByLabel('X axis from').fill('0');
+  await panel.getByLabel('X axis from').press('Enter');
+  const bars = plot.locator('g[aria-label="bar"] rect');
+  await expect(bars).toHaveCount(2);
+  await expect(plot.locator('[aria-label="x-axis tick label"] text').last()).toHaveText('20');
+  // Typing in the settings scrolled the page: bring the chart back before measuring and pointing.
+  await bars.first().scrollIntoViewIfNeeded();
+  const box = await bars.first().boundingBox();
+  expect(box.width).toBeGreaterThan(box.height);
+  await expect(plot.locator('[aria-label="y-axis tick label"] text')).toHaveText(['Control', 'Treatment']);
+  const menu = page.getByRole('menu', { name: 'Chart element' });
+  const [x, y] = [box.x + box.width - 4, box.y + box.height / 2];
+  await page.mouse.move(x - 2, y);
+  await page.mouse.move(x, y);
+  await expect(plot.locator('g[aria-label="tip"] text').first()).toContainText('Control');
+  await page.mouse.click(x, y, { button: 'right' });
+  await menu.getByRole('menuitem', { name: 'Use only these rows (row filter)' }).click();
+  await expect(page.locator('.row-filter-active').first()).toContainText('Filtered: 12 of 24 rows');
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

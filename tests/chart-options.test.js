@@ -229,3 +229,46 @@ test('summary plot: centres as points, lines or bars, intervals with caps, group
   assert.equal(spec.x.tickFormat(1), 'b');
   assert.deepEqual(spec.color.domain, ['G1', 'G2']);
 });
+
+test('horizontal bar, box and summary charts: marks turned, axes and settings swapped, category names on the left', () => {
+  const bars = { order: ['a long category', 'b'], groups: [null], bars: [{ x: 'a long category', group: null, y: 2, n: 2, lower: 1, upper: 3 }, { x: 'b', group: null, y: 4, n: 4 }] };
+  const base = { kind: 'bar', xLabel: 'Cat', yLabel: 'Count', needsNumericX: false, xScaleType: 'log', yScaleType: 'linear', layers: bars };
+  // The settings keep the screen's meaning: the X-axis title, range and scale go to the horizontal (values) axis.
+  const spec = chartBuilderSpec(Plot, {}, { ...base, options: { orientation: 'horizontal', barLabels: true, xLabel: 'Across', yLabel: 'Down', xMin: 0, xMax: 10 } });
+  assert.deepEqual(spec.marks.map((mark) => mark.mark), ['barX', 'ruleY', 'text', 'ruleX']);
+  assert.equal(spec.marks[0].options.y, 'x');
+  assert.equal(spec.marks[0].options.x2, 'y');
+  assert.equal(spec.marks[1].options.x1, 'lower', 'error bars across');
+  assert.equal(spec.marks[2].options.dx, 8, 'value labels right of the bar');
+  assert.equal(spec.marks[2].options.textAnchor, 'start');
+  assert.equal(spec.x.label, 'Across');
+  assert.equal(spec.x.type, 'log');
+  assert.deepEqual(spec.x.domain, [0, 10]);
+  assert.equal(spec.y.label, 'Down');
+  assert.deepEqual(spec.y.domain, ['a long category', 'b']);
+  assert.ok(spec.marginLeft > 58, 'room for the longest category name');
+  const upright = chartBuilderSpec(Plot, {}, { ...base, options: { orientation: 'vertical' } });
+  assert.equal(upright.marks[0].mark, 'barY');
+  // A bar chart with groups side by side: the categories are the fy axis, on the left.
+  const sideLayers = { order: ['a', 'b'], groups: ['G1', 'G2'], bars: [{ x: 'a', group: 'G1', y: 2, n: 2 }, { x: 'b', group: 'G2', y: 4, n: 4 }] };
+  const side = chartBuilderSpec(Plot, {}, { ...base, groupField: 'g', layers: sideLayers, options: { orientation: 'horizontal' } });
+  assert.equal(side.marks[0].options.fy, 'x');
+  assert.equal(side.fy.axis, 'left');
+  // Box and summary: groups from the top down, the whiskers and intervals across.
+  const box = chartBuilderSpec(Plot, {}, { kind: 'box', xLabel: 'Group', yLabel: 'Score', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', layers: { groups: ['A', 'B'], boxes: [{ group: 'A', lower: 1, q1: 2, median: 3, q3: 4, upper: 5 }], outliers: [] }, options: { orientation: 'horizontal' } });
+  assert.deepEqual(box.marks.map((mark) => mark.mark).slice(0, 3), ['ruleY', 'rect', 'ruleX']);
+  assert.equal(box.y.reverse, true);
+  assert.equal(box.y.tickFormat(1), 'B');
+  // Other chart types stay upright.
+  const histogram = chartBuilderSpec(Plot, {}, { kind: 'histogram', xLabel: 'X', yLabel: 'Count', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', layers: { bars: [{ x0: 0, x1: 1, y: 2 }] }, options: { orientation: 'horizontal' } });
+  assert.equal(histogram.marks[0].mark, 'rectY');
+});
+
+test('the axis fields follow the orientation: a horizontal chart has a horizontal range and scale, no vertical ones', () => {
+  const keys = (context, options) => chartOptionSections(context, { ...defaultChartOptions(), ...options }).flatMap((section) => section.fields.map((field) => field.key));
+  const upright = keys({ kind: 'bar', numericX: false });
+  assert.ok(upright.includes('orientation') && upright.includes('yMin') && !upright.includes('xMin'));
+  const across = keys({ kind: 'bar', numericX: true, numericY: false }, { orientation: 'horizontal' });
+  assert.ok(across.includes('xMin') && across.includes('xScale') && !across.includes('yMin') && !across.includes('yScale'));
+  assert.equal(keys({ kind: 'scatter', numericX: true }).includes('orientation'), false);
+});
