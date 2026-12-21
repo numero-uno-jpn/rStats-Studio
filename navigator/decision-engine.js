@@ -738,6 +738,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.welchOutcomeCandidates": return getWelchOutcomeCandidates(profile);
     case "profile.pairedMeanFirstColumnCandidates": return getPairedMeanColumnCandidates(profile);
     case "profile.pairedMeanSecondColumnCandidates": return getPairedMeanColumnCandidates(profile, studyContext.primaryOutcome?.columnId);
+    case "profile.pairedWilcoxonFirstColumnCandidates": return getPairedMeanColumnCandidates(profile);
+    case "profile.pairedWilcoxonSecondColumnCandidates": return getPairedMeanColumnCandidates(profile, studyContext.pairedWilcoxon?.firstColumnId);
     case "profile.welchGroupCandidates": return getWelchGroupCandidates(profile);
     case "profile.welchGroupLevelCandidates": return getWelchGroupLevelCandidates(profile, studyContext);
     case "profile.rocComparisonReferenceCandidates": return getRocComparisonReferenceCandidates(profile);
