@@ -1271,6 +1271,38 @@ export function synchronizeContext(studyContext, profile) {
     delete context.pairedWilcoxon;
   }
 
+  if (context.analysisPurpose === "test-hypothesis" &&
+      context.estimand?.kind === "rank-based-comparison" &&
+      context.design?.comparisonStructure === "multiple-independent-groups" &&
+      context.design?.dependence === "independent-units") {
+    const comparison = context.dunnAllPairs || (context.dunnAllPairs = {});
+    comparison.autoContextFor = "dunn-all-pairs";
+    const outcome = findColumn(profile,context.primaryOutcome?.columnId);
+    const group = findColumn(profile,context.design?.groupColumnId);
+    if (outcome && group) {
+      comparison.outcomeColumnId=outcome.id;
+      comparison.groupColumnId=group.id;
+      comparison.groupLevels=(group.observedLevels||[]).map(String);
+      comparison.groupCount=comparison.groupLevels.length;
+      comparison.measurementType=context.primaryOutcome?.measurementType;
+      comparison.measurementTypeConfirmed=context.primaryOutcome?.measurementTypeConfirmed===true;
+      comparison.orderedLevels=context.measurementContext?.orderedLevels;
+      comparison.categoryOrderConfirmed=context.measurementContext?.categoryOrderConfirmed===true;
+      comparison.outcomeMissingCount=Math.max(0,Number(outcome.nMissing??(Number(profile?.rowCount||0)-Number(outcome.nValid||0)))||0);
+      comparison.groupMissingCount=Math.max(0,Number(group.nMissing??(Number(profile?.rowCount||0)-Number(group.nValid||0)))||0);
+      comparison.hasMissingValues=comparison.outcomeMissingCount>0||comparison.groupMissingCount>0;
+      if(!comparison.hasMissingValues)comparison.missingHandling="no-missing-values";
+      else if(comparison.missingHandling==="no-missing-values")delete comparison.missingHandling;
+    } else {
+      delete comparison.groupLevels;
+      delete comparison.groupCount;
+      delete comparison.hasMissingValues;
+      delete comparison.missingHandling;
+    }
+  } else if (context.dunnAllPairs?.autoContextFor === "dunn-all-pairs") {
+    delete context.dunnAllPairs;
+  }
+
   if (context.rocComparison) {
     const comparison = context.rocComparison;
     const reference = findColumn(profile, comparison.referenceStandardColumnId);
