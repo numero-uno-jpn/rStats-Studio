@@ -1705,7 +1705,7 @@ function runNavigatorMethod(methodId){
    const pc=navContext.poissonCount||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
    const context={
     countOutcomeConfirmed:pc.countOutcomeConfirmed===true,measurementType:outcome.measurementType,
-    independentUnitsConfirmed:design.dependence==="independent-units"&&design.dependenceConfirmed===true,
+    independentUnitsConfirmed:ordinal.independentUnitsConfirmed===true,
     poissonModelPrespecified:pc.poissonModelPrespecified===true,target:pc.target,
     outcomeColumn:columnName(outcome.columnId),
     predictorColumns:(pc.predictorColumnIds||[]).map(columnName),
