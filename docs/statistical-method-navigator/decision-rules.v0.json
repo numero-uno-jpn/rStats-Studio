@@ -323,6 +323,22 @@
               "no-missing-values",
               "exclude-complete-cases-prespecified"
             ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.ordinalClm.hasCategoricalPredictors",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.ordinalClm.predictorLevelsText",
+                "op": "exists",
+                "value": true
+              }
+            ]
           }
         ]
       },
