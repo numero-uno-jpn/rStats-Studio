@@ -1266,20 +1266,25 @@ export function synchronizeContext(studyContext, profile) {
     context.ordinalClm.hasCategoricalPredictors = categoricalPredictors.length > 0;
     if (!categoricalPredictors.length) {
       context.ordinalClm.predictorLevels = {};
+      context.ordinalClm.predictorLevelsConfirmed = true;
       delete context.ordinalClm.predictorLevelOrderError;
     } else if (typeof context.ordinalClm.predictorLevelsText === "string" && context.ordinalClm.predictorLevelsText.trim()) {
       try {
         const parsedLevels = parseOrdinalPredictorLevelsText(context.ordinalClm.predictorLevelsText);
         const selectedNames = new Set(categoricalPredictors.map(column => column.name));
         if (Object.keys(parsedLevels).some(name => !selectedNames.has(name))) throw new RangeError("Level orders must refer only to selected categorical predictors.");
+        if (categoricalPredictors.some(column => !Array.isArray(parsedLevels[column.name]))) throw new RangeError("Provide a reference-first level order for every selected categorical predictor.");
         context.ordinalClm.predictorLevels = parsedLevels;
+        context.ordinalClm.predictorLevelsConfirmed = true;
         delete context.ordinalClm.predictorLevelOrderError;
       } catch (error) {
         context.ordinalClm.predictorLevels = {};
+        context.ordinalClm.predictorLevelsConfirmed = false;
         context.ordinalClm.predictorLevelOrderError = String(error?.message || error);
       }
     } else {
       delete context.ordinalClm.predictorLevels;
+      context.ordinalClm.predictorLevelsConfirmed = false;
       delete context.ordinalClm.predictorLevelOrderError;
     }
     const selectedColumns = [ordinalOutcome, ...selectedPredictorColumns];
