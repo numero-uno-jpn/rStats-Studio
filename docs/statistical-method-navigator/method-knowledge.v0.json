@@ -5296,11 +5296,11 @@
         "entry": "@numero-uno-jpn/rstats/regression",
         "export": "multinom",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "multinom(\"outcome ~ x1 + x2\", data, { levels: [\"reference\", \"other1\", \"other2\"] });",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/multinom.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
