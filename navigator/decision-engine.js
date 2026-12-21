@@ -868,6 +868,10 @@ export function getWilcoxonRankSumTargetPerspectiveCandidates(profile, studyCont
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
+    case "profile.coxTimeCandidates": return getCoxTimeCandidates(profile);
+    case "profile.coxEventCandidates": return getCoxEventCandidates(profile);
+    case "profile.coxPredictorCandidates": return getCoxPredictorCandidates(profile,studyContext);
+    case "profile.coxEventLevelCandidates": return getCoxEventLevelCandidates(profile,studyContext);
     case "profile.welchOutcomeCandidates": return getWelchOutcomeCandidates(profile);
     case "profile.pairedMeanFirstColumnCandidates": return getPairedMeanColumnCandidates(profile);
     case "profile.pairedMeanSecondColumnCandidates": return getPairedMeanColumnCandidates(profile, studyContext.primaryOutcome?.columnId);
