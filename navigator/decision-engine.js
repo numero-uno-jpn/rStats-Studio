@@ -1225,6 +1225,32 @@ export function synchronizeContext(studyContext, profile) {
     if (context.roleBindings) delete context.roleBindings.exposureDenominatorColumnId;
   }
 
+  if (context.analysisPurpose === "test-hypothesis" && context.estimand?.kind === "equivalence-location-shift") {
+    const outcome = findColumn(profile, context.primaryOutcome?.columnId);
+    if (outcome) {
+      const previous = context.wilcoxTost || {};
+      const sameOutcome = previous.autoContextFor === "wilcox-tost-location-equivalence" && previous.outcomeColumnId === outcome.id;
+      const retained = sameOutcome ? {...previous} : {};
+      context.wilcoxTost = {...retained, autoContextFor:"wilcox-tost-location-equivalence", outcomeColumnId:outcome.id};
+      const design = context.design?.comparisonStructure;
+      const group = design === "two-independent-groups" ? findColumn(profile, context.design?.groupColumnId) : null;
+      const second = design === "paired-two-conditions" ? findColumn(profile, context.wilcoxTost.secondColumnId) : null;
+      const selected = [outcome, group, second].filter(Boolean);
+      const missingCount = column => {
+        const reported = Number(column.nMissing);
+        if (Number.isFinite(reported)) return Math.max(0,reported);
+        const valid = Number(column.nValid), rows = Number(profile?.rowCount);
+        return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0,rows-valid) : 0;
+      };
+      const hasMissingValues = selected.some(column => missingCount(column)>0);
+      context.wilcoxTost.hasMissingValues = hasMissingValues;
+      if (!hasMissingValues) context.wilcoxTost.missingHandling = "no-missing-values";
+      else if (context.wilcoxTost.missingHandling === "no-missing-values") delete context.wilcoxTost.missingHandling;
+    }
+  } else if (context.wilcoxTost?.autoContextFor === "wilcox-tost-location-equivalence") {
+    delete context.wilcoxTost;
+  }
+
   const diagnosticIndexTest = findColumn(profile, context.roleBindings?.indexTestColumnId);
   const diagnosticReference = findColumn(profile, context.roleBindings?.referenceStandardColumnId);
   if (diagnosticIndexTest || diagnosticReference || context.diagnosticAccuracy) {
