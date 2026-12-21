@@ -5328,10 +5328,10 @@
         }
       ],
       "review": {
-        "status": "source-checked",
-        "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "Pinned v1.43.0 source confirms multinom formula/data/options and companion summary, Wald interval, and probability exports. Studio integration uses explicit response and factor-predictor level maps, decay fixed at zero, and refuses non-converged, separated, aliased, or invalid fits. Browser verification is tracked against the bundled R/nnet fixture."
+        "status": "verified",
+        "reviewedOn": "2026-12-21",
+        "confidence": "high",
+        "notes": "Pinned rStats.js v1.43.0 browser execution passed against the bundled R 4.6.2/nnet three-category baseline-logit fixture. Coefficients, standard errors, log-likelihood (-139.279), deviance (278.559), AIC (298.559), category counts (43/49/58), and fitted category probabilities match the reference. Navigator flow verifies unordered outcome semantics, explicit response/factor reference levels, prespecified predictors, independent units, non-causal association target, and missingness policy. Fit is rejected for non-convergence, separation/rank warnings, invalid matrices/probabilities, missing post-exclusion levels, constant continuous predictors, and insufficient expanded parameter count."
       }
     },
     {
