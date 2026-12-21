@@ -4559,12 +4559,97 @@
             "path": "studyContext.estimand.equivalenceUpperBound",
             "op": "gt",
             "value": 0
+          },
+          {
+            "path": "studyContext.estimand.equivalenceScale",
+            "op": "eq",
+            "value": "ratio"
+          },
+          {
+            "path": "studyContext.estimand.equivalenceLowerBound",
+            "op": "lt",
+            "value": 1
+          },
+          {
+            "path": "studyContext.estimand.equivalenceUpperBound",
+            "op": "gt",
+            "value": 1
+          },
+          {
+            "path": "studyContext.logTostRatio.alpha",
+            "op": "in",
+            "value": [
+              0.01,
+              0.05,
+              0.1
+            ]
+          },
+          {
+            "path": "studyContext.logTostRatio.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified",
+              "exclude-complete-pairs-prespecified"
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.logTostRatio.design",
+                    "op": "eq",
+                    "value": "two-independent-groups"
+                  },
+                  {
+                    "path": "studyContext.logTostRatio.group1Level",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.logTostRatio.independentUnitsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.logTostRatio.design",
+                    "op": "eq",
+                    "value": "paired-two-conditions"
+                  },
+                  {
+                    "path": "studyContext.logTostRatio.secondColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.logTostRatio.pairingStructure",
+                    "op": "eq",
+                    "value": "same-unit-one-pair-per-row"
+                  },
+                  {
+                    "path": "studyContext.logTostRatio.independentPairsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.logTostRatio.sameConstructConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "reason": {
-        "en": "The estimand is a ratio of geometric means, all observations are positive, and positive ratio bounds are prespecified. Use log-scale TOST; one-sample logTOST is not supported.",
-        "ja": "幾何平均比が対象で、全観測値が正、正の比率限界が事前指定されています。対数尺度TOSTを用います。1標本logTOSTはサポートされません。"
+        "en": "The estimand is a geometric-mean ratio, the positive ratio bounds straddle 1 and were prespecified, and the selected independent or same-unit paired design has explicit confirmations. Use log-scale TOST; one-sample and clustered designs are unsupported.",
+        "ja": "幾何平均比が推定対象で、1をまたぐ比率限界が事前指定され、独立2群または同一対象の対応デザインが明示的に確認されています。対数尺度TOSTを用います。1標本・クラスター化デザインは対象外です。"
       },
       "severity": "info",
       "hardConstraint": false,
@@ -4577,7 +4662,7 @@
         "ratio-equivalence-log-tost"
       ],
       "status": "source-checked",
-      "notes": "Do not silently accept the default 0.8–1.25."
+      "notes": "Requires positive observations at execution time; do not silently accept the API default 0.8–1.25. The margin source, design-specific pairing/independence confirmations, missingness policy, and alpha must be explicit."
     },
     {
       "id": "wilcox-tost-location-equivalence",
