@@ -1280,6 +1280,13 @@
               "op": "eq",
               "value": "compare-paired-means"
             }
+          },
+          {
+            "not": {
+              "path": "studyContext.analysisPurpose",
+              "op": "eq",
+              "value": "compare-paired-location-shifts"
+            }
           }
         ]
       }
