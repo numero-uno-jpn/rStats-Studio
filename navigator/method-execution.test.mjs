@@ -3257,13 +3257,13 @@ test("maps 0/1 and logical status values, including event level zero or false",(
 test("uses identical complete-case rows and rejects invalid KM event/time/group inputs",()=>{
  const base={...kmContext,timeColumn:"time",eventColumn:"status",groupColumn:"group",groupLevels:["A","B"],
   missingHandling:"exclude-complete-cases-prespecified"};
- const data={time:[0,1,2,3,4],status:[1,0,1,0,1],group:["A","A",null,"B","B"]};
+ const data={time:[0,1,2,3,4],status:[2,1,2,1,2],group:["A","A",null,"B","B"]};
  const prepared=prepareKaplanMeierInputs(data,base);
  assert.deepEqual(prepared.sourceRows,[1,2,4,5]);
  assert.deepEqual(prepared.excludedRows,[3]);
  assert.throws(()=>prepareKaplanMeierInputs({...data,time:[0,-1,2,3,4]},base),/finite and non-negative/);
- assert.throws(()=>prepareKaplanMeierInputs({...data,status:[1,0,2,0,1]},base),/additional level/);
- assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[1,1,1],group:["A","A","A"]},{...base,missingHandling:"no-missing-values"}),/No observed events/);
+ assert.throws(()=>prepareKaplanMeierInputs({...data,status:[2,1,2,3,2]},base),/additional level/);
+ assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[2,1,2],group:["A","A","A"]},{...base,missingHandling:"no-missing-values"}),/No observed events/);
  assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[1,0,1],group:["A","A",null]},base),/Fewer than two groups/);
  assert.throws(()=>prepareKaplanMeierInputs(data,{...base,unsupportedDesignFeatures:["competing-risks"],unsupportedDesignConfirmed:true}),/unsupported features/);
 });
