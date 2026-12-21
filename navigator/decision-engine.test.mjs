@@ -1844,3 +1844,57 @@ test("asks for a confidence level only for a quantitative common-shape location-
   assert.equal(next.id, "wilcoxon-rank-sum-confidence-level");
 });
 
+test("guides and gates Brunner-Munzel for an explicitly prespecified relative-effect target", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const context = {
+    analysisPurpose: "test-hypothesis",
+    estimand: { kind: "relative-effect" },
+    primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true },
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm", dependence: "independent-units", dependenceConfirmed: true }
+  };
+  const intakeAnswered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "study-design-dependence", "estimand-kind"];
+  let current = synchronizeContext(context, profile);
+  assert.equal(current.brunnerMunzel.hasMissingValues, false);
+  assert.equal(current.brunnerMunzel.missingHandling, "no-missing-values");
+  let answered = [...intakeAnswered];
+  let next = getNextQuestion(questions, rules, profile, current, answered);
+  assert.equal(next.id, "brunner-munzel-first-group");
+  let applied = applyQuestionAnswer(current, next, "control", profile, answered);
+  current = applied.studyContext; answered = applied.answeredQuestionIds;
+  next = getNextQuestion(questions, rules, profile, current, answered);
+  assert.equal(next.id, "brunner-munzel-alternative");
+  applied = applyQuestionAnswer(current, next, "less", profile, answered);
+  current = applied.studyContext; answered = applied.answeredQuestionIds;
+  next = getNextQuestion(questions, rules, profile, current, answered);
+  assert.equal(next.id, "brunner-munzel-confidence-level");
+  applied = applyQuestionAnswer(current, next, 0.95, profile, answered);
+  current = applied.studyContext; answered = applied.answeredQuestionIds;
+  const recommendation = buildRecommendations(methods, rules, current).recommendations.find(item => item.methodId === "brunner-munzel-relative-effect");
+  assert.ok(recommendation);
+  assert.equal(recommendation.runnable, false);
+  const changedProfile = {
+    ...profile,
+    columns: profile.columns.map(column => column.id === "column:arm"
+      ? { ...column, observedLevels: ["control", "placebo"] }
+      : column)
+  };
+  const changed = synchronizeContext(current, changedProfile);
+  assert.equal(changed.brunnerMunzel.firstGroupLevel, undefined);
+  assert.equal(changed.brunnerMunzel.alternative, undefined);
+});
+
+test("Brunner-Munzel does not route when independence is not confirmed", () => {
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const context = {
+    analysisPurpose: "test-hypothesis",
+    estimand: { kind: "relative-effect" },
+    primaryOutcome: { roleConfirmed: true, measurementType: "ordinal", measurementTypeConfirmed: true },
+    design: { comparisonStructure: "two-independent-groups", numberOfGroups: 2, dependence: "paired", dependenceConfirmed: true }
+  };
+  const decisions = buildRecommendations(methods, rules, context);
+  assert.equal(decisions.recommendations.some(item => item.methodId === "brunner-munzel-relative-effect"), false);
+  assert.equal(decisions.abstentions.some(item => item.id === "brunner-munzel-abstain-unconfirmed-independence"), true);
+});
