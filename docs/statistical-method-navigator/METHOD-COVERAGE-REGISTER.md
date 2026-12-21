@@ -300,3 +300,13 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - The adapter validates the returned F statistic and both degrees of freedom against the complete-block dimensions. The UI labels the approximate F reference and distinguishes Quade's weighting/assumptions from Friedman.
 - Chromium matched the pinned TSDoc example: F=0.20634920634920637, df=(2,8), p=0.8177464498805584. GitHub Actions run [50638945624](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50638945624) passed 254/254 Node.js tests and the full browser suite.
 - The method is now `implemented` / `implemented-and-verified`.
+
+
+### Cox proportional-hazards regression — integrated and verified (2026-12-22)
+
+- Integrated the pinned rStats.js v1.43.0 public `tests.coxph` and `tests.coxZph` APIs. Studio performs input validation, formula-safe column mapping, complete-case row tracking, and result rendering; all inferential calculations remain in rStats.js.
+- The supported route is explicitly bounded to right-censored, single-event data with baseline covariates, independent subjects, and one common baseline hazard. The intake confirms time origin/unit, event and censor coding, censoring assumptions, ties, factor references, missingness, competing risks, dependence, and whether stratified baseline hazards are required.
+- Hard abstentions prevent ordinary Cox from being offered for clustered/repeated subjects, competing-risk estimands, time-varying covariates, causal targets, or prespecified strata. The UI reports hazard ratios, confidence intervals, event/censor counts, and term/global `coxZph` diagnostics.
+- The R 4.6.2 reference bundle includes the 60-row matrix case, the 227-observation lung formula case (164 events), and the 137-observation veteran PH-diagnostic case.
+- Production Chromium matched the lung model's hazard ratios/intervals and the veteran `cox.zph` term/global chi-square, df, and p-values. A clustered-clinic flow verified that both recommendation and execution are blocked.
+- GitHub Actions run [50843890845](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50843890845) passed **402/402 Node tests** and the full Chromium smoke suite. The method is now `implemented` / `implemented-and-verified` for the bounded Studio route; unsupported Cox variants remain explicitly out of scope.
