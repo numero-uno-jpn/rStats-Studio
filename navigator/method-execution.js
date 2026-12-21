@@ -3287,18 +3287,16 @@ export function executeOrdinalClmRegression(data,context,clm,clmSummary,clmConfi
   profileConfint.values.some(row=>!Array.isArray(row)||row.length!==2)||
   !Array.isArray(profileConfint.warnings))
   throw new TypeError("rStats.js clmConfint returned an invalid profile-interval table.");
- const prediction=clmPredict(fit,{type:"prob"});
+ const responseAlias=Object.keys(prepared.formulaColumnMap).find(alias=>prepared.formulaColumnMap[alias]===prepared.outcomeColumn);
+ const predictionData=Object.fromEntries(Object.entries(prepared.formulaData).filter(([alias])=>alias!==responseAlias));
+ const prediction=clmPredict(fit,{type:"prob",newdata:predictionData});
  const probabilities=prediction?.fit;
  if(!Array.isArray(probabilities)||probabilities.length!==prepared.completeRows||
   probabilities.some(row=>!Array.isArray(row)||row.length!==prepared.orderedLevels.length||
    row.some(value=>!Number.isFinite(value)||value<0||value>1)||
    Math.abs(row.reduce((sum,value)=>sum+value,0)-1)>1e-8)||
-  !Array.isArray(prediction.warnings)) {
-  const diagnostic={fitIsArray:Array.isArray(probabilities),fitRows:probabilities?.length,
-   expectedRows:prepared.completeRows,firstRow:probabilities?.[0],firstRowSum:Array.isArray(probabilities?.[0])?probabilities[0].reduce((sum,value)=>sum+value,0):null,
-   warningType:Array.isArray(prediction?.warnings)?"array":typeof prediction?.warnings};
-  throw new TypeError("rStats.js clmPredict returned invalid category probabilities: "+JSON.stringify(diagnostic));
- }
+  !Array.isArray(prediction.warnings))
+  throw new TypeError("rStats.js clmPredict returned invalid category probabilities.");
  const betaNames=Object.keys(fit.beta||{});
  const coefficients=fit.coefNames.map((name,index)=>{
   const values=summary.values[index];
