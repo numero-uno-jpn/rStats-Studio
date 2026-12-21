@@ -528,13 +528,23 @@
       "when": {
         "all": [
           {
-            "path": "studyContext.primaryOutcome.columnId",
-            "op": "exists",
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-count-rate"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
             "value": true
           },
           {
-            "path": "studyContext.roleBindings.exposureDenominatorColumnId",
-            "op": "exists",
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "count"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
             "value": true
           },
           {
@@ -543,20 +553,48 @@
             "value": "independent-units"
           },
           {
-            "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "count"
-          },
-          {
             "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.countOutcomeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.target",
+            "op": "eq",
+            "value": "event-rate"
+          },
+          {
+            "path": "studyContext.poissonCount.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.poissonModelPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.exposureColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
           }
         ]
       },
       "reason": {
-        "en": "Count outcomes with differing exposure require a log-exposure offset; Poisson is a starting model, with overdispersion and dependence diagnostics.",
-        "ja": "曝露量が異なるカウントデータでは対数曝露量オフセットが必要。Poissonを候補とし、過分散と依存構造を診断する。"
+        "en": "A genuine count outcome, independent units, a prespecified predictor set and Poisson mean-variance model, and a positive exposure denominator support a Poisson rate model with a log-exposure offset. Review overdispersion and dependence diagnostics before interpreting model-based uncertainty.",
+        "ja": "真のカウントアウトカム、独立単位、事前指定した説明変数とPoisson平均・分散モデル、正の曝露量分母が確認されています。対数曝露量オフセットを用いたPoisson発生率モデルを候補とし、モデルベースの不確実性を解釈する前に過分散と依存性を確認します。"
       },
       "severity": "info",
       "hardConstraint": false,
@@ -568,7 +606,8 @@
       "testCaseIds": [
         "count-outcome-with-different-exposure"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "notes": "Requires an explicitly confirmed event count, independent observational units, at least one prespecified predictor, explicit Poisson model prespecification, positive exposure, and a prespecified missingness policy. Not a repeated/clustered-count model."
     },
     {
       "id": "analysis-formed-after-inspection-exploratory",
@@ -25589,6 +25628,92 @@
         "ratio-equivalence-bounds-missing-ask"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "count-without-exposure-poisson",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "poisson-count-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-count-rate"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "count"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.countOutcomeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.target",
+            "op": "eq",
+            "value": "expected-count"
+          },
+          {
+            "path": "studyContext.poissonCount.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.poissonModelPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.poissonCount.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A genuine count outcome, independent units, a prespecified predictor set, and a prespecified Poisson mean-variance model support modeling the conditional expected count. If exposure differs and a rate is the target, select an exposure offset instead.",
+        "ja": "真のカウントアウトカム、独立単位、事前指定した説明変数とPoisson平均・分散モデルが確認されています。条件付き期待カウントをモデル化します。曝露量が異なり発生率が対象なら曝露量オフセットを選択してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 132,
+      "evidenceRefs": [
+        "poisson-count-regression",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/13-counts-negative-binomial.md"
+      ],
+      "testCaseIds": [
+        "poisson-count-model"
+      ],
+      "status": "source-checked",
+      "notes": "No offset is appropriate only when expected counts, not rates under differing exposure, are the scientific target."
     }
   ],
   "selectionPolicy": {
