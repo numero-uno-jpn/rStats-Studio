@@ -2199,3 +2199,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `fixtures/coxph-rstats-1.43.0.json` with a 60-row matrix-interface reference and a 227-subject lung formula reference (164 events), including coefficient, HR, confidence-interval, likelihood, and test values.
 - Added `cox-proportional-hazards-regression-api-audit.md` with event/censoring, competing-risk, time-origin, independent-subject, time-varying-covariate, PH-assumption, and hazard-ratio interpretation safeguards.
 - Method remains non-runnable. Next: review the current catalog/rule coverage for the four audited methods and decide which can be integrated without inventing missing study-context data.
+
+
+### Step 246 — Diagnose and fix first post-audit CI failure (2026-12-21)
+
+- GitHub Actions run 50732817414 executed 366 Node tests: 365 passed and one failed only because the Poisson complete-case test expected a shorter error-message substring than the adapter actually throws. The implementation behavior was correct; the assertion was too narrow.
+- Corrected the assertion to match the full, accurate message `prespecified complete-case exclusion policy`. All preceding logTOST and Poisson adapter tests passed in that run. Awaiting the rerun for the corrected test commit; no method status was promoted.
