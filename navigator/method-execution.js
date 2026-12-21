@@ -3129,12 +3129,19 @@ export function executePoissonCountRegression(data,context,glm,glmSummary,glmRes
  if(typeof glm!=="function"||typeof glmSummary!=="function"||typeof glmResiduals!=="function")throw new TypeError("The pinned rStats.js glm, glmSummary, and glmResiduals exports are required.");
  const prepared=preparePoissonCountInputs(data,context);
  const fit=glm(prepared.formula,prepared.data,{family:"poisson",link:"log",naAction:"fail"});
- if(!fit||fit.family!=="poisson"||fit.link!=="log"||fit.converged!==true||!Number.isFinite(fit.deviance)||fit.deviance<0||
+ if(!fit||fit.family!=="poisson"||fit.link!=="log"||fit.converged!==true||!fit.model||
+  fit.model.hasOffset!==Boolean(prepared.exposureColumn)||!Number.isFinite(fit.deviance)||fit.deviance<0||
   !Number.isFinite(fit.nullDeviance)||fit.nullDeviance<0||!Number.isFinite(fit.dfResidual)||fit.dfResidual<0||
   !Number.isFinite(fit.aic)||!Array.isArray(fit.coefficients)||fit.coefficients.some(value=>!Number.isFinite(value))||
   !Array.isArray(fit.coefNames)||fit.coefNames.length!==fit.coefficients.length)throw new TypeError("rStats.js glm returned a non-converged or invalid Poisson fit.");
+ if(prepared.exposureColumn){
+  const expectedOffset=prepared.data[prepared.exposureColumn].map(value=>Math.log(value));
+  if(!Array.isArray(fit.model.offset)||fit.model.offset.length!==expectedOffset.length||
+   fit.model.offset.some((value,index)=>!Number.isFinite(value)||Math.abs(value-expectedOffset[index])>1e-12*Math.max(1,Math.abs(expectedOffset[index]))))
+   throw new TypeError("rStats.js glm did not preserve the selected log-exposure offset on the complete-case rows.");
+ }
  const summary=glmSummary(fit);
- if(!summary||!Array.isArray(summary.estimate)||!Array.isArray(summary.stdError)||!Array.isArray(summary.statistic)||!Array.isArray(summary.pValue)||
+ if(!summary||summary.dispersion!==1||summary.statisticName!=="z value"||!Array.isArray(summary.estimate)||!Array.isArray(summary.stdError)||!Array.isArray(summary.statistic)||!Array.isArray(summary.pValue)||
   summary.estimate.length!==fit.coefficients.length||summary.stdError.length!==fit.coefficients.length||
   summary.statistic.length!==fit.coefficients.length||summary.pValue.length!==fit.coefficients.length||
   summary.estimate.some(value=>!Number.isFinite(value))||summary.stdError.some(value=>!Number.isFinite(value)||value<=0)||
