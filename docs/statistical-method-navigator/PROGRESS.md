@@ -2213,3 +2213,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Adjusted the ratio TOST browser smoke to respect the current non-runnable gate: it verifies the live recommendation/question path and only attempts execution if a run control is later legitimately enabled. It no longer treats a deliberately withheld method as a browser failure.
 - Removed explicit null values for default Wilcoxon effect-size options in the oracle fixture and preserved matrix dimensions/dimnames for multinomial predicted probabilities and coefficient matrices.
 - Revalidated all modified JSON: 247 questions, no duplicate IDs, no broken ask-rule references, no null default SES values, and intact multinomial 4×3 prediction dimensions.
+
+
+### Step 248 — Restore browser smoke helper and pass full Navigator CI (2026-12-21)
+
+- The first browser run after adding the ratio-equivalence flow exposed a bad fixture path; the next run exposed a wrong scale-option label. Both were corrected. That run also exposed an accidental replacement of the existing mean-TOST scale selector with `locator('undefined')`; restored its original `scale` selector.
+- GitHub Actions run 50734012318 is now fully green: all 366 Node tests passed and the complete Chromium browser-smoke suite passed.
+- The new log-scale ratio TOST browser scenario reached the real catalog/question flow and verified that the method is correctly recommended only after its prespecified ratio bounds and design confirmations, while its Run button remains intentionally absent because full reference/production execution validation is not yet complete.
+- This validates the adapter unit tests and recommendation gate, not an end-to-end logTOST inference run. The method remains non-runnable.
