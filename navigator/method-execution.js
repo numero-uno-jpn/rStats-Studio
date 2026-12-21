@@ -3025,3 +3025,53 @@ export function executeBrunnerMunzel(
   diagnostics:{degenerateVariance:inferentialStatus==="degenerate-variance"}
  };
 }
+
+/** Execute log-scale ratio equivalence; rStats.js performs every inferential calculation. */
+export function executeLogTOSTRatioEquivalence(data,context,logTOST){
+ if(typeof logTOST!=="function")throw new TypeError("The pinned rStats.js logTOST export is required.");
+ if(!context||typeof context!=="object")throw new TypeError("A confirmed ratio-equivalence context is required.");
+ if(context.measurementType!=="positive-continuous"||context.measurementTypeConfirmed!==true)throw new RangeError("A confirmed positive ratio-scale outcome is required.");
+ if(context.estimand!=="geometric-mean-ratio"||context.estimandConfirmed!==true)throw new RangeError("A geometric-mean-ratio estimand must be explicitly confirmed.");
+ if(context.boundsConfirmed!==true||context.boundsScale!=="ratio"||typeof context.boundsSource!=="string"||!context.boundsSource.trim())throw new RangeError("Prespecified positive ratio bounds and their source are required.");
+ const bounds=Array.isArray(context.ratioBounds)?context.ratioBounds.map(Number):[];
+ if(bounds.length!==2||bounds.some(value=>!Number.isFinite(value)||value<=0)||!(bounds[0]<1&&bounds[1]>1))throw new RangeError("Ratio equivalence bounds must be finite, positive, ordered, and strictly straddle 1.");
+ const alpha=Number(context.alpha);
+ if(![0.01,0.05,0.1].includes(alpha))throw new RangeError("A prespecified alpha of 0.01, 0.05, or 0.10 is required.");
+ const nullRatio=context.nullRatio===undefined?1:Number(context.nullRatio);
+ if(!Number.isFinite(nullRatio)||nullRatio<=0)throw new RangeError("The null ratio must be positive and finite.");
+ let x,y,paired=false,prepared,design=context.design,methodContext={};
+ if(design==="two-independent-groups"){
+  if(context.independentUnitsConfirmed!==true)throw new RangeError("Independent units must be explicitly confirmed for ratio equivalence.");
+  const levels=(context.groupLevels||[]).map(String);
+  if(levels.length!==2||!levels.includes(String(context.group1Level)))throw new RangeError("Exactly two observed group levels and an explicit first group are required.");
+  const group2Level=levels.find(level=>level!==String(context.group1Level));
+  prepared=prepareWelchInputs(data,context.outcomeColumn,context.groupColumn,context.group1Level,group2Level,context.missingHandling);
+  x=prepared.sample1;y=prepared.sample2;
+  methodContext={outcomeColumn:context.outcomeColumn,groupColumn:context.groupColumn,group1Level:prepared.group1Level,group2Level:prepared.group2Level};
+ }else if(design==="paired-two-conditions"){
+  if(context.pairingStructure!=="same-unit-one-pair-per-row"||context.independentPairsConfirmed!==true||context.sameConstructConfirmed!==true)throw new RangeError("Paired ratio equivalence requires one genuine same-unit pair per row and independent pairs.");
+  prepared=preparePairedMeanInputs(data,context.firstColumn,context.secondColumn,context.missingHandling);
+  x=prepared.x;y=prepared.y;paired=true;
+  methodContext={firstColumn:context.firstColumn,secondColumn:context.secondColumn};
+ }else{
+  throw new RangeError("logTOST supports two independent groups or same-unit paired conditions only; one-sample and clustered designs are unsupported.");
+ }
+ if(x.some(value=>value<=0)||y.some(value=>value<=0))throw new RangeError("Every observed value must be strictly positive; zeros and negatives cannot be imputed or shifted.");
+ const options={eqb:bounds,alpha,null:nullRatio,paired,hypothesis:"EQU",...(paired?{}:{varEqual:context.varEqual===true})};
+ const result=logTOST(x,y,options);
+ const finite=value=>typeof value==="number"&&Number.isFinite(value);
+ const interval=value=>Array.isArray(value)&&value.length===2&&value.every(finite)&&value[0]<=value[1];
+ const oneSided=value=>value&&finite(value.t)&&finite(value.se)&&value.se>0&&finite(value.df)&&value.df>0&&finite(value.pValue)&&value.pValue>=0&&value.pValue<=1;
+ if(!result||result.hypothesis!=="EQU"||typeof result.method!=="string"||!result.method.startsWith("Log-transformed")||
+  !oneSided(result.tTest)||!oneSided(result.lower)||!oneSided(result.upper)||!finite(result.pValue)||result.pValue<0||result.pValue>1||
+  Math.abs(result.pValue-Math.max(result.lower.pValue,result.upper.pValue))>1e-12||
+  !result.bounds||!interval(result.bounds.ratio)||Math.abs(result.bounds.ratio[0]-bounds[0])>1e-12||Math.abs(result.bounds.ratio[1]-bounds[1])>1e-12||
+  !result.bounds||!interval(result.bounds.log)||!result.log||!finite(result.log.estimate)||!finite(result.log.se)||result.log.se<=0||!interval(result.log.confInt)||
+  !result.ratio||!finite(result.ratio.estimate)||result.ratio.estimate<=0||!interval(result.ratio.confInt)||result.ratio.confInt.some(value=>value<=0)||
+  !finite(result.confLevel)||Math.abs(result.confLevel-(1-2*alpha))>1e-12||result.null!==nullRatio||!Array.isArray(result.warnings)){
+  throw new TypeError("rStats.js logTOST returned an invalid ratio-equivalence result.");
+ }
+ return {methodId:"log-tost-ratio-equivalence",design,...methodContext,...prepared,ratioBounds:bounds,boundsSource:context.boundsSource,
+  alpha,nullRatio,paired,varEqual:paired?null:context.varEqual===true,confLevel:result.confLevel,
+  equivalenceSupported:result.pValue<alpha,result};
+}
