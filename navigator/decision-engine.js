@@ -1345,6 +1345,77 @@ export function synchronizeContext(studyContext, profile) {
     delete context.ordinalClm;
   }
 
+  const multinomialOutcome = findColumn(profile, context.primaryOutcome?.columnId);
+  const multinomialEligible = multinomialOutcome && context.analysisPurpose === "model-nominal-outcome" &&
+    context.primaryOutcome?.measurementType === "nominal" && context.primaryOutcome?.measurementTypeConfirmed === true &&
+    context.measurementContext?.categoryOrderConfirmed === false && Number(multinomialOutcome.nUnique) >= 3;
+  if (multinomialEligible) {
+    const previous = context.multinomial || {};
+    const sameOutcome = previous.autoContextFor === "multinomial-logistic-regression" && previous.outcomeColumnId === multinomialOutcome.id;
+    const retained = sameOutcome ? {...previous} : {};
+    const allowed = new Set(getMultinomialPredictorCandidates(profile, context).map(option => option.value));
+    const predictorColumnIds = (Array.isArray(retained.predictorColumnIds) ? retained.predictorColumnIds : [])
+      .filter(id => allowed.has(id));
+    context.multinomial = {...retained, autoContextFor:"multinomial-logistic-regression", outcomeColumnId:multinomialOutcome.id};
+    if (predictorColumnIds.length) context.multinomial.predictorColumnIds = predictorColumnIds;
+    else delete context.multinomial.predictorColumnIds;
+    const selectedPredictors = predictorColumnIds.map(id => findColumn(profile,id)).filter(Boolean);
+    const predictorMeasurementTypes = Object.fromEntries(selectedPredictors.map(column => [column.name,columnMeasurement(column)]));
+    context.multinomial.predictorMeasurementTypes = predictorMeasurementTypes;
+    const categoricalPredictors = selectedPredictors.filter(column => !["continuous","positive-continuous"].includes(columnMeasurement(column)));
+    context.multinomial.hasCategoricalPredictors = categoricalPredictors.length > 0;
+    if (!categoricalPredictors.length) {
+      context.multinomial.predictorLevels = {};
+      context.multinomial.predictorLevelsConfirmed = true;
+      delete context.multinomial.predictorLevelsText;
+      delete context.multinomial.predictorLevelOrderError;
+    } else if (typeof context.multinomial.predictorLevelsText === "string" && context.multinomial.predictorLevelsText.trim()) {
+      try {
+        const parsed = parseMultinomialPredictorLevelsText(context.multinomial.predictorLevelsText);
+        const selectedNames = new Set(categoricalPredictors.map(column => column.name));
+        if (Object.keys(parsed).length !== selectedNames.size || Object.keys(parsed).some(name => !selectedNames.has(name)))
+          throw new RangeError("Provide reference-first levels for every selected categorical predictor and no other columns.");
+        for (const column of categoricalPredictors) {
+          const observed = (column.observedLevels || []).map(String);
+          const declared = parsed[column.name];
+          if (!Array.isArray(declared) || declared.length !== observed.length || declared.some(level => !observed.includes(level)))
+            throw new RangeError("The declared levels must include every observed category exactly once for " + column.name + ".");
+        }
+        context.multinomial.predictorLevels = parsed;
+        context.multinomial.predictorLevelsConfirmed = true;
+        delete context.multinomial.predictorLevelOrderError;
+      } catch (error) {
+        context.multinomial.predictorLevels = {};
+        context.multinomial.predictorLevelsConfirmed = false;
+        context.multinomial.predictorLevelOrderError = String(error?.message || error);
+      }
+    } else {
+      delete context.multinomial.predictorLevels;
+      context.multinomial.predictorLevelsConfirmed = false;
+      delete context.multinomial.predictorLevelOrderError;
+    }
+    const outcomeLevels = (multinomialOutcome.observedLevels || []).map(String);
+    if (context.multinomial.referenceLevel !== undefined && !outcomeLevels.includes(String(context.multinomial.referenceLevel))) {
+      delete context.multinomial.referenceLevel;
+      delete context.multinomial.referenceLevelConfirmed;
+    } else if (context.multinomial.referenceLevel !== undefined) {
+      context.multinomial.referenceLevel = String(context.multinomial.referenceLevel);
+      context.multinomial.referenceLevelConfirmed = true;
+    }
+    const selectedColumns = [multinomialOutcome, ...selectedPredictors];
+    const missingCount = column => {
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0,reported);
+      const valid = Number(column.nValid), rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0,rows-valid) : 0;
+    };
+    context.multinomial.hasMissingValues = selectedColumns.some(column => missingCount(column) > 0);
+    if (!context.multinomial.hasMissingValues) context.multinomial.missingHandling = "no-missing-values";
+    else if (context.multinomial.missingHandling === "no-missing-values") delete context.multinomial.missingHandling;
+  } else if (context.multinomial?.autoContextFor === "multinomial-logistic-regression") {
+    delete context.multinomial;
+  }
+
   if (context.analysisPurpose === "test-hypothesis" && context.estimand?.kind === "equivalence-location-shift") {
     const outcome = findColumn(profile, context.primaryOutcome?.columnId);
     if (outcome) {
