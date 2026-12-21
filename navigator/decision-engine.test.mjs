@@ -2270,4 +2270,13 @@ test("recommends multinomial regression only after nominal, reference, predictor
  assert.ok(!buildRecommendations(methods,rules,dependent).recommendations.some(item=>item.methodId==="multinomial-logistic-regression"));
  const noReference={...synced,multinomial:{...synced.multinomial,referenceLevel:undefined,referenceLevelConfirmed:false}};
  assert.ok(!buildRecommendations(methods,rules,noReference).recommendations.some(item=>item.methodId==="multinomial-logistic-regression"));
+ assert.ok(buildRecommendations(methods,rules,noReference).abstentions.some(rule=>rule.id==="multinomial-reference-unconfirmed-abstain"));
+ const ordered={...synced,measurementContext:{categoryOrderConfirmed:true}};
+ assert.ok(buildRecommendations(methods,rules,ordered).abstentions.some(rule=>rule.id==="multinomial-ordered-outcome-abstain"));
+ const nonIndependent={...synced,multinomial:{...synced.multinomial,independentUnitsConfirmed:false}};
+ assert.ok(buildRecommendations(methods,rules,nonIndependent).abstentions.some(rule=>rule.id==="multinomial-non-independent-abstain"));
+ const invalidFactors={...synced,multinomial:{...synced.multinomial,hasCategoricalPredictors:true,predictorLevelsConfirmed:false}};
+ assert.ok(buildRecommendations(methods,rules,invalidFactors).abstentions.some(rule=>rule.id==="multinomial-factor-levels-unconfirmed-abstain"));
+ const binary={...synced,primaryOutcome:{...synced.primaryOutcome,categoryCount:2}};
+ assert.ok(buildRecommendations(methods,rules,binary).abstentions.some(rule=>rule.id==="multinomial-too-few-categories-abstain"));
 });
