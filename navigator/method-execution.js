@@ -3175,3 +3175,81 @@ export function executePoissonCountRegression(data,context,glm,glmSummary,glmRes
   }),
   warnings};
 }
+
+
+/** Validate and prepare one-sample, independent-group, or paired Wilcoxon TOST inputs. */
+export function prepareWilcoxTOSTInputs(data,context){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(!context||typeof context!=="object")throw new TypeError("A confirmed Wilcoxon TOST context is required.");
+ if(context.locationShiftModelConfirmed!==true)throw new RangeError("A common rank-based location-shift model must be scientifically confirmed.");
+ const design=context.design;
+ if(!["one-sample-vs-reference","two-independent-groups","paired-two-conditions"].includes(design))throw new RangeError("Choose a one-sample, independent two-group, or paired design.");
+ const alpha=context.alpha===undefined?0.05:Number(context.alpha);
+ if(!(Number.isFinite(alpha)&&alpha>0&&alpha<0.5))throw new RangeError("The one-sided significance level must be between 0 and 0.5.");
+ const mu=Number(context.referenceValue);
+ if(!Number.isFinite(mu))throw new RangeError("A finite prespecified reference location shift is required.");
+ const lower=Number(context.lowerBound),upper=Number(context.upperBound);
+ if(!(Number.isFinite(lower)&&Number.isFinite(upper)&&lower<upper))throw new RangeError("Distinct finite lower and upper equivalence bounds are required.");
+ if(context.independentUnitsConfirmed!==true)throw new RangeError("Independent observational units must be confirmed.");
+ const outcomeColumn=String(context.outcomeColumn||"");
+ if(!outcomeColumn||!Array.isArray(data[outcomeColumn]))throw new RangeError("A numeric outcome column is required.");
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&!Number.isFinite(value));
+ const numeric=(value,name)=>{if(typeof value!=="number"||!Number.isFinite(value))throw new TypeError(name+" values must be finite numbers.");return value;};
+ let x=[],y,group1=null,group2=null,secondColumn=null,excluded=0,totalRows=data[outcomeColumn].length;
+ const pushValue=(array,value,name)=>array.push(numeric(value,name));
+ if(design==="one-sample-vs-reference"){
+  for(const value of data[outcomeColumn]){if(missing(value)){excluded++;continue;}pushValue(x,value,outcomeColumn);}
+  if(context.symmetryAssumptionConfirmed!==true)throw new RangeError("Symmetry of the outcome minus the reference value must be scientifically confirmed.");
+ }else if(design==="two-independent-groups"){
+  const groupColumn=String(context.groupColumn||"");
+  if(!groupColumn||!Array.isArray(data[groupColumn])||data[groupColumn].length!==totalRows)throw new RangeError("A valid independent-group column is required.");
+  const levels=[...new Set(data[groupColumn].filter(value=>!missing(value)))];
+  if(levels.length!==2)throw new RangeError("The grouping column must contain exactly two observed groups.");
+  group1=context.group1Level;
+  if(!levels.some(value=>String(value)===String(group1)))throw new RangeError("Choose an observed Group 1 level.");
+  group2=levels.find(value=>String(value)!==String(group1));
+  for(let i=0;i<totalRows;i++){
+   const value=data[outcomeColumn][i],group=data[groupColumn][i];
+   if(missing(value)||missing(group)){excluded++;continue;}
+   if(String(group)===String(group1))pushValue(x,value,outcomeColumn);
+   else if(String(group)===String(group2))pushValue(y||(y=[]),value,outcomeColumn);
+  }
+  if(!y||x.length<1||y.length<1)throw new RangeError("Both independent groups must contain at least one complete observation.");
+ }else{
+  secondColumn=String(context.secondColumn||"");
+  if(!secondColumn||!Array.isArray(data[secondColumn])||data[secondColumn].length!==totalRows)throw new RangeError("A valid second measurement column is required.");
+  if(context.pairingStructureConfirmed!==true||context.pairingStructure!=="same-unit-one-pair-per-row")throw new RangeError("Confirm one genuine same-unit pair per row; row order alone does not establish pairing.");
+  if(context.independentPairsConfirmed!==true)throw new RangeError("Independence between matched pairs must be confirmed.");
+  if(context.sameConstructConfirmed!==true)throw new RangeError("Both paired columns must measure the same construct on a compatible scale.");
+  if(context.symmetryAssumptionConfirmed!==true)throw new RangeError("Symmetry of the within-pair differences must be scientifically confirmed.");
+  y=[];
+  for(let i=0;i<totalRows;i++){
+   const a=data[outcomeColumn][i],b=data[secondColumn][i];
+   if(missing(a)||missing(b)){excluded++;continue;}
+   pushValue(x,a,outcomeColumn);pushValue(y,b,secondColumn);
+  }
+ }
+ if(excluded>0&&context.missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing model values require a prespecified complete-case exclusion policy.");
+ if(excluded===0&&context.missingHandling!=="no-missing-values"&&context.missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("A missing-data handling policy must be explicit.");
+ if(x.length<2||(y&&y.length<2))throw new RangeError("At least two complete observations are required in each sample.");
+ const paired=design==="paired-two-conditions";
+ return {design,outcomeColumn,secondColumn,groupColumn:design==="two-independent-groups"?context.groupColumn:null,group1,group2,
+  x,y,paired,mu,lowerBound:lower,upperBound:upper,alpha,totalRows,completeRows:x.length,completeRowsY:y?.length??null,
+  excludedRows:excluded,missingHandling:context.missingHandling,formulaLabel:design==="one-sample-vs-reference"?outcomeColumn+" − μ₀":
+   design==="two-independent-groups"?String(group1)+" − "+String(group2):outcomeColumn+" − "+secondColumn};
+}
+
+/** Execute rank-based equivalence TOST using the pinned rStats.js public export. */
+export function executeWilcoxTOST(data,context,wilcoxTOST){
+ if(typeof wilcoxTOST!=="function")throw new TypeError("The pinned rStats.js tests.wilcoxTOST export is required.");
+ const prepared=prepareWilcoxTOSTInputs(data,context);
+ const result=wilcoxTOST(prepared.x,prepared.y,{eqb:[prepared.lowerBound,prepared.upperBound],alpha:prepared.alpha,
+  mu:prepared.mu,paired:prepared.paired,hypothesis:"EQU",ses:"rb"});
+ if(!result||!Number.isFinite(result.pValue)||!Number.isFinite(result.lower?.pValue)||!Number.isFinite(result.upper?.pValue))
+  throw new Error("rStats.js wilcoxTOST returned an invalid test result.");
+ const interval=result.location?.confInt;
+ const intervalInside=Array.isArray(interval)&&interval.length===2&&interval[0]>=prepared.lowerBound&&interval[1]<=prepared.upperBound;
+ return {methodId:"wilcox-tost-location-equivalence",...prepared,result,
+  intervalInsideBounds:intervalInside,equivalenceSupported:result.lower.pValue<prepared.alpha&&result.upper.pValue<prepared.alpha&&intervalInside,
+  warnings:result.warnings||[]};
+}
