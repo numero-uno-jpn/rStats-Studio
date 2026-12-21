@@ -2276,3 +2276,16 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Final CI run **50796229996** passed after the Navigator flow, coefficient-label mapping, category-count display, and R fixture checks were integrated.
 - Confirmed the end-to-end result panel includes all ten category-specific coefficient rows, standard errors, odds ratios, Wald intervals, and fitted probability rows; browser smoke checks the reference fixture values and the readable factor-term labels.
 - Recorded the completed adapter, decision gates, evidence, and validation outcome in the method catalog and this progress log. The next queued method is Cox proportional-hazards regression.
+
+
+### Step 255 — Integrate and verify the guarded Cox proportional-hazards route (2026-12-22)
+
+- Added the production adapter for pinned rStats.js v1.43.0 `tests.coxph` and `tests.coxZph`. The route uses explicit time/event columns, event/censor levels, time origin/unit, tie method, baseline predictors, reference-first categorical levels, and missingness policy.
+- Expanded the R 4.6.2 fixture bundle with a 137-observation veteran dataset and reference `cox.zph` term/global results. The existing 60-row matrix and 227-observation lung formula oracles remain in place.
+- Fixed profile-driven time candidate discovery for positive continuous/integer follow-up; kept small-integer coded factors explicitly unknown until they are represented/confirmed as categorical.
+- Removed the broad legacy Cox rule that could recommend an executable model from time/event role bindings alone. The only runnable path now requires the complete survival intake.
+- Added explicit abstention gates for clustered/repeated subjects and prespecified stratified baseline hazards, plus competing-risk, causal-target, and time-varying-covariate safeguards. The initial route assumes independent subjects and one common baseline hazard.
+- Added browser smoke flows for the lung Cox model, clustered-clinic rejection, and direct veteran `coxZph` oracle comparison. The result panel displays hazard ratios, confidence intervals, event/censor counts, and PH diagnostics.
+- GitHub Actions run **50843890845** passed **402/402 Node tests** and the full Chromium smoke suite. Browser logs confirm the Cox execution, clustered-subject guard, and veteran PH diagnostic match.
+- Updated the Cox API audit, method coverage register, and validation checklist. `cox-proportional-hazards-regression` is now `implemented` / `implemented-and-verified` for the bounded Studio route.
+
