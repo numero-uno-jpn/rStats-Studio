@@ -1684,7 +1684,7 @@ async function testTTOSTMeanEquivalence(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/t-tost-mean-equivalence-scipy-1.17.0.json"),"utf8"));
  const source="Protocol section 4.2; equivalence bounds fixed before outcome review.";
  const cases=[
-  {id:"one-sample",filename:"tost-one-sample.csv",primary:"outcome (",outcome:"outcome",designLabel:"One sample versus a reference value",mu:1,lower:-0.2,upper:0.2,expected:["One sample","TOST p-value (maximum)","0.000480627","6.9282","-6.9282","[-0.0581694, 0.058169]","Complete observations","6"]},
+  {id:"one-sample",filename:"tost-one-sample.csv",primary:"outcome (",outcome:"outcome",designLabel:"One sample versus a reference value",mu:1,lower:-0.2,upper:0.2,expected:["One sample","TOST p-value (maximum)","0.000480627","6.9282","-6.9282","[-0.0581694, 0.0581694]","Complete observations","6"]},
   {id:"independent-welch",filename:"tost-independent.csv",primary:"outcome (",outcome:"outcome",group:"group",designLabel:"Two independent groups",mu:0,lower:-0.15,upper:0.15,expected:["Two independent groups (Welch)","A n","B n","TOST p-value (maximum)","0.00141301","4.94989","-4.63054","[-0.0549144, 0.0649144]"]},
   {id:"paired",filename:"tost-paired.csv",primary:"first (",outcome:"first",second:"second",designLabel:"Two paired conditions",mu:0,lower:-0.15,upper:0.15,expected:["Paired","TOST p-value (maximum)","0.000726334","6.76475","-6.32832","[-0.0411706, 0.0511706]","Complete pairs","6","Excluded pairs/rows: 1"]}
  ];
