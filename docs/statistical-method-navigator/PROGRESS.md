@@ -2062,3 +2062,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50726496859](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50726496859) passed **347/347 Node.js tests** and the complete Chromium smoke suite.
 - Recomputed coverage: **86 methods, 317 rules, 230 questions, 329 scenarios; 65 candidate-producing rules; 54 methods connected; 48 implemented-and-verified; 6 routed but not executable; 32 not yet routed**.
 - Next: source-audit and integrate all-pairs Conover, then DSCF. Preserve their distinct variance/estimand behavior and only add procedures to the selector after their own browser and reference checks pass.
+
+
+### Step 229 — Audit the Conover all-pairs API and R reference fixture (2026-12-21)
+
+- Verified the pinned rStats.js v1.43.0 `kwAllPairsConoverTest` source contract: single-step returns signed q statistics with [k, N−k] parameters; Holm returns signed t statistics with [N−k] parameters. Both preserve lower-triangle group mapping and the tie-quantile warning.
+- Built an InsectSprays fixture using the R 4.6.2 / PMCMRplus 1.9.12 p-value matrices from the pinned rStats.js Guide 6 regression fixture. The signed t/q statistic matrices are independently reconstructed from the documented within-rank residual-variance formula.
+- The Navigator will expose only prespecified single-step and Holm options initially; broader p.adjust options are deferred until separately audited. The Conover estimand remains distinct from Dunn's pooled-rank normal approximation and Nemenyi's studentized-range/chi-square mean-rank procedure.
+- Next: add Conover to the mutually exclusive rank-all-pairs procedure selector, then integrate both supported p-adjustment paths and verify all 15 contrasts in Chromium against the R oracle.
