@@ -1488,6 +1488,47 @@
         }
       },
       "additionalProperties": false
+    },
+    "wilcoxTost": {
+      "type": "object",
+      "properties": {
+        "group1Level": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "secondColumnId": {
+          "type": "string"
+        },
+        "pairingStructure": {
+          "enum": [
+            "same-unit-one-pair-per-row"
+          ]
+        },
+        "pairingStructureConfirmed": {
+          "type": "boolean"
+        },
+        "independentPairsConfirmed": {
+          "type": "boolean"
+        },
+        "sameConstructConfirmed": {
+          "type": "boolean"
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-cases-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
