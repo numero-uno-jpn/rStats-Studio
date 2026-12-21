@@ -1416,10 +1416,10 @@ test("Dunnett requires an explicitly prespecified treatment-minus-control altern
 test("Wilcoxon rank-sum is preferred only for confirmed independent two-group rank targets", () => {
   const distributional = recommend("wilcoxon-rank-sum-two-independent-groups-distributional");
   assert.equal(distributional.recommendations.some(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups"), true);
-  assert.equal(distributional.recommendations[0]?.runnable, false);
+  assert.equal(distributional.recommendations.find(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups")?.runnable, true);
   const locationShift = recommend("wilcoxon-rank-sum-two-independent-groups-location-shift");
   assert.equal(locationShift.recommendations.some(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups"), true);
-  assert.equal(locationShift.recommendations[0]?.runnable, false);
+  assert.equal(locationShift.recommendations.find(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups")?.runnable, true);
 });
 
 test("Wilcoxon rank-sum requires confirmed ordinal order and never treats ordinal codes as a location shift", () => {
