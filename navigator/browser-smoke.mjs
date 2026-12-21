@@ -945,8 +945,8 @@ async function testPairedWilcoxonExecution(page){
 }
 
 async function testPairedWilcoxonOneSided(page){
- await runPairedWilcoxonFixture(page,1198,"paired-wilcoxon-less.csv",["0.422852","−∞","0.852943","first minus second is less than μ₀"]);
- await runPairedWilcoxonFixture(page,1200,"paired-wilcoxon-greater.csv",["0.615234","-0.898099","∞","first minus second is greater than μ₀"]);
+ await runPairedWilcoxonFixture(page,1198,"paired-wilcoxon-less.csv",["0.422852","−∞","0.852943","first minus second pseudomedian is less than μ₀"]);
+ await runPairedWilcoxonFixture(page,1200,"paired-wilcoxon-greater.csv",["0.615234","-0.898099","∞","first minus second pseudomedian is greater than μ₀"]);
  process.stdout.write("Paired Wilcoxon one-sided browser execution passed: both alternatives and unbounded confidence limits.\\n");
 }
 
