@@ -2206,14 +2206,14 @@ test("offers nominal multinomial analysis only as a candidate and exposes explic
  ]};
  const context={analysisPurpose:"model-nominal-outcome",
   primaryOutcome:{columnId:"outcome",measurementType:"nominal",measurementTypeConfirmed:true},
-  measurementContext:{categoryOrderConfirmed:false}};
+  measurementContext:{meaningfulCategoryOrder:false}};
  assert.ok(getAnalysisPurposeCandidates(nominalProfile).some(option=>option.value==="model-nominal-outcome"));
  assert.deepEqual(getMultinomialPredictorCandidates(nominalProfile,context).map(option=>option.value),["age","arm"]);
  assert.deepEqual(getMultinomialOutcomeLevels(nominalProfile,context).map(option=>option.value),["control","type A","type B"]);
  assert.deepEqual(resolveOptionsSource("profile.multinomialPredictorCandidates",nominalProfile,context).map(option=>option.value),["age","arm"]);
  assert.deepEqual(resolveOptionsSource("profile.multinomialOutcomeLevels",nominalProfile,context).map(option=>option.value),["control","type A","type B"]);
  assert.deepEqual(parseMultinomialPredictorLevelsText("arm=new>usual"),{arm:["new","usual"]});
- assert.deepEqual(getMultinomialOutcomeLevels(nominalProfile,{...context,measurementContext:{categoryOrderConfirmed:true}}),[]);
+ assert.deepEqual(getMultinomialOutcomeLevels(nominalProfile,{...context,measurementContext:{meaningfulCategoryOrder:true}}),[]);
 });
 
 
@@ -2225,7 +2225,7 @@ test("synchronizes multinomial predictors, explicit reference levels, and missin
  ]};
  const input={analysisPurpose:"model-nominal-outcome",
   primaryOutcome:{columnId:"outcome",measurementType:"nominal",measurementTypeConfirmed:true},
-  measurementContext:{categoryOrderConfirmed:false},
+  measurementContext:{meaningfulCategoryOrder:false},
   design:{dependence:"independent-units",dependenceConfirmed:true},
   multinomial:{predictorColumnIds:["age","arm"],independentUnitsConfirmed:true,referenceLevel:"control",predictorLevelsText:"arm=usual>new"}};
  const synced=synchronizeContext(input,profile);
@@ -2254,7 +2254,7 @@ test("recommends multinomial regression only after nominal, reference, predictor
  const methods=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods;
  const context={analysisPurpose:"model-nominal-outcome",
   primaryOutcome:{columnId:"outcome",measurementType:"nominal",measurementTypeConfirmed:true,categoryCount:3},
-  measurementContext:{categoryOrderConfirmed:false},
+  measurementContext:{meaningfulCategoryOrder:false},
   design:{dependence:"independent-units",dependenceConfirmed:true},
   multinomial:{autoContextFor:"multinomial-logistic-regression",outcomeColumnId:"outcome",predictorColumnIds:["age"],
    independentUnitsConfirmed:true,referenceLevel:"control",predictorLevelsConfirmed:true,hasMissingValues:false,target:"adjusted-association"}};
@@ -2271,7 +2271,7 @@ test("recommends multinomial regression only after nominal, reference, predictor
  const noReference={...synced,multinomial:{...synced.multinomial,referenceLevel:undefined,referenceLevelConfirmed:false}};
  assert.ok(!buildRecommendations(methods,rules,noReference).recommendations.some(item=>item.methodId==="multinomial-logistic-regression"));
  assert.ok(buildRecommendations(methods,rules,noReference).abstentions.some(rule=>rule.id==="multinomial-reference-unconfirmed-abstain"));
- const ordered={...synced,measurementContext:{categoryOrderConfirmed:true}};
+ const ordered={...synced,measurementContext:{meaningfulCategoryOrder:true}};
  assert.ok(buildRecommendations(methods,rules,ordered).abstentions.some(rule=>rule.id==="multinomial-ordered-outcome-abstain"));
  const nonIndependent={...synced,multinomial:{...synced.multinomial,independentUnitsConfirmed:false}};
  assert.ok(buildRecommendations(methods,rules,nonIndependent).abstentions.some(rule=>rule.id==="multinomial-non-independent-abstain"));
