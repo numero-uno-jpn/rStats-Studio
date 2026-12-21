@@ -887,7 +887,8 @@
               "causal-effect",
               "explore",
               "interpret-current-data",
-              "model-count-rate"
+              "model-count-rate",
+              "model-ordinal-outcome"
             ]
           },
           {
