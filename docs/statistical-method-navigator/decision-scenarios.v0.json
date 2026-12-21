@@ -421,7 +421,54 @@
         "wilcoxon-rank-sum-as-test-of-relative-effect-under-arbitrary-unequal-shapes",
         "mean-difference-test"
       ],
-      "rationale": "The stated target is θ=P(A<B)+0.5P(A=B), and Brunner–Munzel is the method in the current verified API that directly tests θ=0.5 without equal-shape assumptions."
+      "rationale": "The stated target is θ=P(A<B)+0.5P(A=B), and Brunner–Munzel is the method in the current verified API that directly tests θ=0.5 without equal-shape assumptions.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "estimand": {
+          "kind": "relative-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ],
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high",
+            "very-high"
+          ]
+        },
+        "brunnerMunzel": {
+          "autoContextFor": "brunner-munzel",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "measurementType": "ordinal",
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "firstGroupLevel": "A",
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "missingHandling": "no-missing-values",
+          "hasMissingValues": false
+        }
+      }
     },
     {
       "id": "ordinal-independent-groups-common-shape-location-shift",
@@ -18422,6 +18469,168 @@
         "wilcoxon-rank-sum-uncertain-independence-abstains"
       ],
       "rationale": "Independence is not confirmed; the ordinary two-sample rank-sum test must abstain."
+    },
+    {
+      "id": "continuous-independent-groups-relative-effect-unequal-shapes",
+      "purpose": "relative-effect",
+      "description": "Probability that an observation from X is lower than an independent observation from Y, with half weight for ties.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "relative-effect",
+        "description": "Probability that an observation from X is lower than an independent observation from Y, with half weight for ties."
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "relative-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ],
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "brunnerMunzel": {
+          "autoContextFor": "brunner-munzel",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "measurementType": "continuous",
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "firstGroupLevel": "A",
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "missingHandling": "no-missing-values",
+          "hasMissingValues": false
+        }
+      },
+      "expectedIncluded": [
+        "brunner-munzel-relative-effect"
+      ],
+      "forbidden": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "rationale": "The estimand is relative effect under potentially unequal distribution shapes, not a median difference."
+    },
+    {
+      "id": "paired-relative-effect-abstains-from-brunner-munzel",
+      "purpose": "relative-effect",
+      "description": "Relative ordering target with paired measurements.",
+      "outcome": {
+        "measurement": "ordinal"
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "relative-effect",
+        "description": "Relative ordering target with paired measurements."
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "relative-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "groupColumnId": "group",
+          "dependence": "paired",
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "brunner-munzel-relative-effect"
+      ],
+      "rationale": "The independent-samples Brunner–Munzel procedure is not valid for paired observations."
+    },
+    {
+      "id": "median-difference-target-does-not-select-brunner-munzel",
+      "purpose": "relative-effect",
+      "description": "Population median difference under unequal shapes.",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "median-or-quantile-difference",
+        "description": "Population median difference under unequal shapes."
+      },
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "estimand": {
+          "kind": "median-or-quantile-difference"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "groupColumnId": "group",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "brunner-munzel-relative-effect"
+      ],
+      "rationale": "A relative-effect test does not estimate a difference in medians."
     }
   ]
 }
