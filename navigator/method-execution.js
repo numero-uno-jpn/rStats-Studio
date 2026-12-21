@@ -2420,3 +2420,113 @@ export function executeFriedmanNemenyiManyOne(data,outcomeColumn,blockColumn,con
   throw new TypeError("rStats.js frdManyOneNemenyiTest returned an invalid many-to-one result.");
  return {methodId:"nemenyi-many-to-one-after-friedman",...prepared,friedmanOmnibusRejected:true,requestedRankPosthocProcedure,result};
 }
+
+
+/**
+ * Prepare and execute a two-independent-group Wilcoxon rank-sum analysis.
+ * The adapter performs only role validation, complete-case alignment, and
+ * optional ordinal rank coding; all inferential calculations are delegated
+ * to the pinned rStats.js wilcoxTest export.
+ */
+export function prepareWilcoxonRankSumInputs(
+ data,groupColumn,outcomeColumn,groupLevels,firstGroupLevel,missingHandling,
+ measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,
+ independentUnitsConfirmed,targetPerspective,commonShapeConfirmed,alternative,confLevel
+){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(typeof groupColumn!=="string"||!groupColumn||typeof outcomeColumn!=="string"||!outcomeColumn)throw new TypeError("Explicit group and outcome columns are required.");
+ if(groupColumn===outcomeColumn)throw new RangeError("Group and outcome columns must be distinct.");
+ const groups=data[groupColumn],outcomes=data[outcomeColumn];
+ if(!Array.isArray(groups)||!Array.isArray(outcomes))throw new Error("The selected group or outcome column is unavailable.");
+ if(groups.length!==outcomes.length)throw new RangeError("Group and outcome columns must have equal row counts.");
+ if(!Array.isArray(groupLevels)||groupLevels.length!==2||new Set(groupLevels.map(String)).size!==2)throw new RangeError("Exactly two distinct observed groups are required.");
+ const orderedGroups=groupLevels.map(String),first=String(firstGroupLevel);
+ if(!orderedGroups.includes(first))throw new RangeError("Choose the first group from the two observed group levels.");
+ const second=orderedGroups.find(level=>level!==first),levels=[first,second];
+ if(!["continuous","positive-continuous","ordinal"].includes(measurementType)||measurementTypeConfirmed!==true)throw new RangeError("A confirmed continuous or ordinal outcome scale is required.");
+ if(independentUnitsConfirmed!==true)throw new RangeError("The rank-sum test requires independent units in both groups.");
+ if(!["distributional","common-shape-location-shift"].includes(targetPerspective))throw new RangeError("Choose the rank/distributional target or a common-shape location-shift target explicitly.");
+ if(targetPerspective==="common-shape-location-shift"&&commonShapeConfirmed!==true)throw new RangeError("A common-shape location-shift interpretation must be confirmed before reporting a Hodges-Lehmann estimate or interval.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Confidence level must be 0.90, 0.95, or 0.99.");
+ if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("Missing rows may be excluded only under an explicit prespecified complete-case policy.");
+ let ordinalMap=null,canonicalOrder=[];
+ if(measurementType==="ordinal"){
+  if(categoryOrderConfirmed!==true||!Array.isArray(orderedLevels)||orderedLevels.length<2||new Set(orderedLevels.map(String)).size!==orderedLevels.length)throw new RangeError("A complete, confirmed ordinal category order is required.");
+  canonicalOrder=orderedLevels.map(String);
+  ordinalMap=new Map(canonicalOrder.map((level,index)=>[level,index+1]));
+ }
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ const samples=[[],[]],rowCounts=[0,0],missingOutcome=[0,0],excludedGroupRows=0,missingOutcomeRows=0,completeRows=0;
+ const groupIndex=new Map(levels.map((level,index)=>[level,index]));
+ const observedGroups=new Set();
+ const observedOrdinalLevels=new Set();
+ for(let i=0;i<groups.length;i++){
+  const rawGroup=groups[i];
+  if(missing(rawGroup)){excludedGroupRows++;continue;}
+  const group=String(rawGroup),index=groupIndex.get(group);
+  if(index===undefined)throw new RangeError("Observed group values do not match the two confirmed group levels.");
+  observedGroups.add(group);rowCounts[index]++;
+  const rawOutcome=outcomes[i];
+  if(missing(rawOutcome)){missingOutcome[index]++;missingOutcomeRows++;continue;}
+  let value;
+  if(measurementType==="ordinal"){
+   const key=String(rawOutcome);
+   if(!ordinalMap.has(key))throw new RangeError("An observed outcome level is missing from the confirmed ordinal order.");
+   observedOrdinalLevels.add(key);value=ordinalMap.get(key);
+  }else{
+   if(typeof rawOutcome!=="number")throw new TypeError("Continuous outcomes must be stored as numbers; numeric-looking text is not coerced.");
+   if(measurementType==="positive-continuous"&&rawOutcome<=0)throw new RangeError("A positive-continuous outcome must contain only positive observed values.");
+   value=rawOutcome;
+  }
+  samples[index].push(value);completeRows++;
+ }
+ if(observedGroups.size!==2)throw new RangeError("Both confirmed groups must have at least one observed row.");
+ if(samples.some(sample=>sample.length===0))throw new RangeError("Each group must have at least one complete outcome.");
+ if(measurementType==="ordinal"&&canonicalOrder.some(level=>!observedOrdinalLevels.has(level)))throw new RangeError("The confirmed ordinal order must contain only observed levels and cover every observed level.");
+ const hasMissing=excludedGroupRows>0||missingOutcomeRows>0;
+ if(hasMissing&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing group/outcome rows require a prespecified complete-case exclusion policy.");
+ const tieCounts=new Map();
+ for(const value of [...samples[0],...samples[1]])tieCounts.set(value,(tieCounts.get(value)||0)+1);
+ const tiedValueGroups=[...tieCounts.values()].filter(count=>count>1).length;
+ return {
+  groupColumn,outcomeColumn,groupLevels:levels,firstGroupLevel:first,secondGroupLevel:second,
+  samples,groupSummaries:levels.map((group,index)=>({group,totalRows:rowCounts[index],completeRows:samples[index].length,missingOutcome:missingOutcome[index]})),
+  totalRows:groups.length,completeRows,excludedGroupRows,missingOutcomeRows,excludedRows:groups.length-completeRows,
+  missingHandling,measurementType,orderedLevels:canonicalOrder,targetPerspective,alternative,confLevel:Number(confLevel),
+  tiedValueGroups,hasTies:tiedValueGroups>0
+ };
+}
+
+export function executeWilcoxonRankSum(
+ data,groupColumn,outcomeColumn,groupLevels,firstGroupLevel,missingHandling,
+ measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,
+ independentUnitsConfirmed,targetPerspective,commonShapeConfirmed,alternative,confLevel,wilcoxTest
+){
+ if(typeof wilcoxTest!=="function")throw new TypeError("The pinned rStats.js wilcoxTest export is required.");
+ const prepared=prepareWilcoxonRankSumInputs(
+  data,groupColumn,outcomeColumn,groupLevels,firstGroupLevel,missingHandling,
+  measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,
+  independentUnitsConfirmed,targetPerspective,commonShapeConfirmed,alternative,confLevel
+ );
+ const confInt=targetPerspective==="common-shape-location-shift";
+ const result=wilcoxTest(prepared.samples[0],prepared.samples[1],{
+  alternative,mu:0,paired:false,exact:null,correct:true,confInt,confLevel:Number(confLevel)
+ });
+ const validMethods=["Wilcoxon rank sum exact test","Wilcoxon rank sum test with continuity correction","Wilcoxon rank sum test"];
+ const ci=result?.confInt;
+ const validInterval=confInt&&Array.isArray(ci)&&ci.length===2&&ci[0]<=ci[1]&&(
+  (alternative==="two.sided"&&Number.isFinite(ci[0])&&Number.isFinite(ci[1]))||
+  (alternative==="less"&&ci[0]===-Infinity&&Number.isFinite(ci[1]))||
+  (alternative==="greater"&&Number.isFinite(ci[0])&&ci[1]===Infinity)
+ );
+ if(!result||!validMethods.includes(result.method)||result.statisticName!=="W"||
+  !Number.isFinite(result.statistic)||result.statistic<0||
+  !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||
+  result.nullValue!==0||result.alternative!==alternative||
+  !Array.isArray(result.warnings)||
+  (confInt&&(!validInterval||!Number.isFinite(result.estimate)||!Number.isFinite(result.confLevel)||result.confLevel<Number(confLevel)-1e-10||result.confLevel>1))||
+  (!confInt&&(result.estimate!==undefined||result.confInt!==undefined))
+ )throw new TypeError("rStats.js wilcoxTest returned an invalid two-sample rank-sum result.");
+ return {methodId:"wilcoxon-rank-sum-two-independent-groups",...prepared,result,confIntRequested:confInt};
+}
