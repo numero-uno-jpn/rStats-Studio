@@ -66,6 +66,7 @@ These 42 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `steel-many-to-one-rank-sum`
 - `stuart-maxwell-marginal-homogeneity`
 - `tamhane-t2-all-pairs-unequal-variance-means`
+- `t-tost-mean-equivalence`
 - `welch-one-way-means`
 - `welch-two-independent-means`
 
