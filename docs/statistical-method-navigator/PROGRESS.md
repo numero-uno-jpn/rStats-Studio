@@ -2269,3 +2269,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Promoted `multinomial-logistic-regression` to `implemented` / `implemented-and-verified`. GitHub Actions run **50796229996** passed: **390/390 Node tests** and the complete Chromium browser-smoke suite. The browser log explicitly reports `Multinomial Navigator end-to-end execution passed`.
 
 **Next integration target:** Cox proportional-hazards regression, using the already audited `coxph`/`coxZph` API and the R 4.6.2 survival fixtures. Start with right-censored single-event data; keep start-stop, time-dependent covariates, and clustered frailty outside the first supported route.
+
+
+### Step 254 — Confirm final multinomial regression verification and record handoff (2026-12-21)
+
+- Final CI run **50796229996** passed after the Navigator flow, coefficient-label mapping, category-count display, and R fixture checks were integrated.
+- Confirmed the end-to-end result panel includes all ten category-specific coefficient rows, standard errors, odds ratios, Wald intervals, and fitted probability rows; browser smoke checks the reference fixture values and the readable factor-term labels.
+- Recorded the completed adapter, decision gates, evidence, and validation outcome in the method catalog and this progress log. The next queued method is Cox proportional-hazards regression.
