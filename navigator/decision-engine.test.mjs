@@ -2122,6 +2122,7 @@ test("offers measured continuous and categorical predictors for ordinal CLM whil
   {id:"id",name:"subject_id",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:1,max:6},possibleIdentifierSignals:["identifier-like-column-name"]}
  ]};
  const context={primaryOutcome:{columnId:"y"}};
+ assert.ok(getAnalysisPurposeCandidates(candidateProfile).some(option=>option.value==="model-ordinal-outcome"));
  assert.deepEqual(getOrdinalPredictorCandidates(candidateProfile,context).map(option=>option.value),["x","arm"]);
  assert.deepEqual(resolveOptionsSource("profile.ordinalPredictorCandidates",candidateProfile,context).map(option=>option.value),["x","arm"]);
 });
