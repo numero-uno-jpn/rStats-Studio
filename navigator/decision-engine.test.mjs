@@ -45,6 +45,10 @@ import {
   getCoxEventCandidates,
   getCoxPredictorCandidates,
   getCoxEventLevelCandidates,
+  getKaplanMeierTimeCandidates,
+  getKaplanMeierEventCandidates,
+  getKaplanMeierGroupCandidates,
+  getKaplanMeierEventLevelCandidates,
   parseMultinomialPredictorLevelsText,
   parseOrdinalPredictorLevelsText,
   getPoissonPredictorCandidates,
@@ -2304,6 +2308,31 @@ test("discovers Cox-compatible time, event, and baseline predictor columns from 
  assert.ok(getAnalysisPurposeCandidates(survivalProfile).some(x=>x.value==="model-survival-outcome"));
 });
 
+test("discovers Kaplan-Meier time, event, and distinct grouping columns",()=>{
+ const survivalProfile={rowCount:8,columns:[
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:8,nMissing:0,nUnique:8,
+   numericSummary:{min:0,max:21},nInfinite:0,possibleTimeSignals:["time-like-column-name"],possibleIdentifierSignals:[]},
+  {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,
+   observedLevels:[1,2],categoryCounts:{"1":4,"2":4},possibleIdentifierSignals:[]},
+  {id:"column:sex",name:"sex",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,
+   observedLevels:[1,2],categoryCounts:{"1":4,"2":4},possibleIdentifierSignals:[]},
+  {id:"column:subject_id",name:"subject_id",storageType:"string",inferredMeasurement:"identifier",nValid:8,nMissing:0,nUnique:8,
+   observedLevels:["s1","s2","s3","s4","s5","s6","s7","s8"],possibleIdentifierSignals:["identifier-like-column-name"]}
+ ]};
+ assert.deepEqual(getKaplanMeierTimeCandidates(survivalProfile).map(x=>x.value),["column:time"]);
+ assert.deepEqual(getKaplanMeierEventCandidates(survivalProfile).map(x=>x.value),["column:status","column:sex"]);
+ assert.deepEqual(getKaplanMeierGroupCandidates(survivalProfile,{kaplanMeier:{timeColumnId:"column:time",eventColumnId:"column:status"}}).map(x=>x.value),["column:sex"]);
+ assert.deepEqual(getKaplanMeierEventLevelCandidates(survivalProfile,{kaplanMeier:{eventColumnId:"column:status"}}).map(x=>x.value),["1","2"]);
+ assert.ok(getAnalysisPurposeCandidates(survivalProfile).some(x=>x.value==="describe-survival-function"));
+ assert.ok(getAnalysisPurposeCandidates(survivalProfile).some(x=>x.value==="compare-unadjusted-survival-curves"));
+});
+test("Kaplan-Meier time candidates allow zero but reject negative or infinite follow-up",()=>{
+ const base={id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:3,nMissing:0,nUnique:3,
+  numericSummary:{min:0,max:2},nInfinite:0,possibleTimeSignals:["time-like-column-name"],possibleIdentifierSignals:[]};
+ assert.equal(getKaplanMeierTimeCandidates({columns:[base]}).length,1);
+ assert.equal(getKaplanMeierTimeCandidates({columns:[{...base,numericSummary:{min:-1,max:2}}]}).length,0);
+ assert.equal(getKaplanMeierTimeCandidates({columns:[{...base,nInfinite:1}]}).length,0);
+});
 test("accepts positive integer follow-up time when the column has a time-like signal",()=>{
  const profile={columns:[
   {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:0,nUnique:5,
