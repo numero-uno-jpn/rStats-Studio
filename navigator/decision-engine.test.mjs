@@ -24,6 +24,7 @@ import {
   getIndependentProportionsGroupCandidates,
   getIndependentProportionsOutcomeCandidates,
   getIndependentProportionsEventLevelCandidates,
+  getWilcoxonRankSumTargetPerspectiveCandidates,
   getIndependentProportionsReferenceGroupCandidates,
   getFleissRaterCandidates,
   getCronbachItemCandidates,
@@ -129,6 +130,33 @@ const diagnosticProfile = {
   ],
   dataQuality: { possibleIdColumns: ["subject_id"], possibleRepeatedUnitColumns: ["subject_id"] }
 };
+
+test("offers Wilcoxon location-shift interpretation only for confirmed quantitative outcomes", () => {
+  const continuousContext = {
+    primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true }
+  };
+  assert.deepEqual(
+    getWilcoxonRankSumTargetPerspectiveCandidates(profile, continuousContext).map(option => option.value),
+    ["distributional", "common-shape-location-shift"]
+  );
+  const ordinalProfile = {
+    ...profile,
+    columns: profile.columns.map(column => column.id === "column:score"
+      ? { ...column, storageType: "string", inferredMeasurement: "ordinal", observedLevels: ["low", "medium", "high"] }
+      : column)
+  };
+  const ordinalContext = {
+    primaryOutcome: { columnId: "column:score", measurementType: "ordinal", measurementTypeConfirmed: true }
+  };
+  assert.deepEqual(
+    getWilcoxonRankSumTargetPerspectiveCandidates(ordinalProfile, ordinalContext).map(option => option.value),
+    ["distributional"]
+  );
+  assert.deepEqual(
+    resolveOptionsSource("profile.wilcoxonRankSumTargetPerspectiveCandidates", ordinalProfile, ordinalContext).map(option => option.value),
+    ["distributional"]
+  );
+});
 
 test("diagnostic profile candidates expose only two-level binary non-identifier columns", () => {
   const candidates = getDiagnosticBinaryCandidates(diagnosticProfile);
