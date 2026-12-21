@@ -17,7 +17,7 @@ The scientific null is that the pseudomedian of the first-minus-second differenc
 - The API's paired formula overload is `wilcoxTest("Pair(first, second) ~ 1", data, options)`; the Navigator uses the paired array overload after aligning two explicitly selected wide-format columns.
 - The first array is the first measurement and the second array is the second measurement; the API forms first-minus-second differences.
 - The API requires at least one complete pair. The adapter requires equal row counts and removes an incomplete pair only when complete-pair exclusion was prespecified.
-- The statistic is V. The estimate is the pseudomedian of the paired differences on the original difference scale; the confidence interval is on that same scale. The null reference `mu` is tested but is not subtracted from the returned estimate/interval.
+- The statistic is V. The estimate is the pseudomedian of the paired differences on the original difference scale; the confidence interval is on that same scale. The null reference `mu` is tested but is not subtracted from the returned estimate/interval. Studio additionally reports the estimated shift and interval after subtracting the prespecified μ₀, while retaining the raw-scale estimate and interval.
 - With `exact: null`, the API selects exact conditional inference below its documented size threshold; ties and zero differences use the conditional mid-rank distribution. Otherwise it uses the normal approximation with the requested continuity correction.
 - Exact intervals are discrete and the achieved confidence level can exceed the nominal requested level. The UI reports the achieved level.
 - One-sided confidence intervals can have infinite endpoints; exact small-sample two-sided intervals may be unbounded. These are displayed rather than silently clipped.
@@ -35,16 +35,17 @@ The scientific null is that the pseudomedian of the first-minus-second differenc
 
 ## R 4.6.2 fixtures
 
-The Studio fixture extracts six cases from rStats.js v1.43.0 `test/fixtures/wilcoxTest.json`:
+The Studio fixture extracts seven cases from rStats.js v1.43.0 `test/fixtures/wilcoxTest.json`:
 
-| Source case | Coverage | n | mu | Alternative | V | p-value |
+| Source case | Coverage | n | μ₀ | Alternative | V | p-value |
 |---:|---|---:|---:|---|---:|---:|
-| 1161 | Two-sided exact paired result | 9 | 0 | two-sided | 40 | 0.0390625 |
-| 1163 | One-sided lower-tail result | 9 | 0 | less | 40 | 0.986328125 |
-| 1165 | One-sided upper-tail result | 9 | 0 | greater | 40 | 0.01953125 |
-| 1167 | Nonzero null and zero/tied differences | 9 | 0.01 | two-sided | 7 | 0.0625 |
+| 1196 | Two-sided exact paired result | 10 | 0 | two-sided | 25 | 0.845703125 |
+| 1198 | One-sided lower-tail exact result | 10 | 0 | less | 25 | 0.4228515625 |
+| 1200 | One-sided upper-tail exact result | 10 | 0 | greater | 25 | 0.615234375 |
+| 1167 | Nonzero null, zero paired differences and tied centered deviations | 9 | 0.01 | two-sided | 7 | 0.0625 |
 | 1238 | Tied absolute deviations | 15 | 0 | two-sided | 88.5 | 0.109619140625 |
-| 1244 | All observed paired differences zero under nonzero null | 15 | 0.01 | two-sided | 0 | 0.00006103515625 |
+| 1244 | All raw paired differences zero under nonzero null | 15 | 0.01 | two-sided | 0 | 0.00006103515625 |
+| 1217 | Normal approximation at n=50 | 50 | 0 | two-sided | 797 | 0.124815... |
 
 ## Sources
 
