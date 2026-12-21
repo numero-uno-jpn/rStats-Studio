@@ -15823,6 +15823,65 @@
           }
         ]
       }
+    },
+    {
+      "id": "nominal-category-order-confirmation",
+      "stage": "intake",
+      "priority": 185,
+      "prompt": {
+        "en": "Do these outcome categories have a scientifically meaningful order?",
+        "ja": "このアウトカムカテゴリーには、科学的に意味のある順序がありますか？"
+      },
+      "help": {
+        "en": "If categories have a defensible order (for example, mild, moderate, severe), confirm the outcome as ordinal and use an ordinal model. Multinomial logistic regression is for categories with no meaningful order. Numeric codes or alphabetical labels do not establish an order.",
+        "ja": "軽度・中等度・重度のように妥当な順序がある場合は、アウトカムを順序尺度として確認し、順序モデルを検討します。多項ロジスティック回帰は意味のある順序がないカテゴリーに用います。数値コードやアルファベット順は順序の根拠になりません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.measurementContext.categoryOrderConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "options": [
+        {
+          "value": false,
+          "label": {
+            "en": "No — categories are unordered",
+            "ja": "いいえ — カテゴリーに順序はない"
+          }
+        },
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — categories have a meaningful order",
+            "ja": "はい — カテゴリーに意味のある順序がある"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "nominal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.categoryOrderConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
