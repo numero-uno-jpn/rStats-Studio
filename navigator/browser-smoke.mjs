@@ -468,7 +468,7 @@ async function testConoverManyOneExecution(page){
 }
 
 async function testDunnAllPairsExecution(page){
- const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunn-all-pairs-rstats-1.43.0.json"),"utf8")).cases[0];
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunn-all-pairs-rstats-1.43.0.json"),"utf8")).cases.find(item=>item.sourceCase===29);
  const rows=["outcome,group"];
  fixture.args.x.forEach((value,index)=>rows.push(String(value)+","+fixture.args.g[index]));
  await page.goto(baseUrl);
@@ -503,13 +503,13 @@ async function testDunnAllPairsExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Dunn all-pairs browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Dunn all-pairs rank comparison after Kruskal–Wallis","Kruskal–Wallis statistic","All-pairs contrasts","3","Holm","g1","g2","g3","Dunn compares pairwise pooled mean ranks","not a generic median-difference test"]){
+ for(const expected of ["Dunn all-pairs rank comparison after Kruskal–Wallis","Kruskal–Wallis statistic","All-pairs contrasts","10","Holm","g1","g2","g3","g4","g5","Dunn compares pairwise pooled mean ranks","not a generic median-difference test","Ties are present"]){
   if(!result.includes(expected))throw new Error("Dunn all-pairs result missing "+expected+": "+result);
  }
- const observed=[...result.matchAll(/(g[1-3])\s+(g[1-3])\s+([0-9.]+)\s+([0-9.]+)/g)];
- if(observed.length!==3)throw new Error("Dunn all-pairs result did not render exactly three contrasts: "+result);
+ const observed=[...result.matchAll(/(g[1-5])\s+(g[1-5])\s+([0-9.]+)\s+([0-9.]+)/g)];
+ if(observed.length!==10)throw new Error("Dunn all-pairs result did not render exactly ten contrasts: "+result);
  const expected=fixture.expected;
- const expectedCells=[[expected.statistic[0][0],expected.pValue[0][0]],[expected.statistic[1][0],expected.pValue[1][0]],[expected.statistic[1][1],expected.pValue[1][1]]];
+ const expectedCells=[];for(let row=0;row<expected.statistic.length;row++)for(let column=0;column<=row;column++)expectedCells.push([expected.statistic[row][column],expected.pValue[row][column]]);
  observed.forEach((match,index)=>{
   if(Math.abs(Number(match[3])-expectedCells[index][0])>1e-4)throw new Error("Dunn all-pairs z statistic differs from R 4.6.2 fixture for contrast "+index);
   if(Math.abs(Number(match[4])-expectedCells[index][1])>1e-4)throw new Error("Dunn all-pairs adjusted p-value differs from R 4.6.2 fixture for contrast "+index);
