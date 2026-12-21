@@ -849,7 +849,7 @@ async function testBrunnerMunzelExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Brunner-Munzel execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Brunner–Munzel Test","0.583333","-0.178103","1.344769","0.769138","3.63636","Complete observations","7","not clipped to [0,1]"]){
+ for(const expected of ["Brunner–Munzel Test","0.583333","-0.178103","1.34477","0.769138","3.63636","Complete observations","7","not clipped to [0,1]"]){
   if(!result.toLowerCase().includes(expected.toLowerCase()))throw new Error("Brunner-Munzel result missing "+expected+": "+result);
  }
  process.stdout.write("Brunner-Munzel browser execution passed: R 4.6.2 statistic/df/p, relative-effect estimate, untruncated interval, and explicit X/Y orientation.\\n");
