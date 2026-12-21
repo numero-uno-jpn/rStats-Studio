@@ -1756,7 +1756,7 @@ test("guides and gates the two-independent-group Wilcoxon rank-sum route", () =>
     primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true },
     design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm" }
   };
-  const intakeAnswered = ["analysis-purpose", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind"];
+  const intakeAnswered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind"];
   let current = synchronizeContext(context, profile);
   assert.equal(current.wilcoxonRankSum.hasMissingValues, false);
   assert.equal(current.wilcoxonRankSum.missingHandling, "no-missing-values");
@@ -1804,7 +1804,7 @@ test("requires a prespecified missing-row policy and abstains when rank-sum inde
   let current = synchronizeContext(context, missingProfile);
   assert.equal(current.wilcoxonRankSum.hasMissingValues, true);
   assert.equal(current.wilcoxonRankSum.missingHandling, undefined);
-  let answered = ["analysis-purpose", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind",
+  let answered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind",
     "wilcoxon-rank-sum-independent-units", "wilcoxon-rank-sum-target-perspective",
     "wilcoxon-rank-sum-first-group", "wilcoxon-rank-sum-alternative"];
   const next = getNextQuestion(questions, rules, missingProfile, current, answered);
@@ -1832,7 +1832,7 @@ test("asks for a confidence level only for a quantitative common-shape location-
     }
   };
   const current = synchronizeContext(context, profile);
-  const answered = ["analysis-purpose", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind",
+  const answered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind",
     "wilcoxon-rank-sum-independent-units", "wilcoxon-rank-sum-target-perspective",
     "wilcoxon-rank-sum-first-group", "wilcoxon-rank-sum-alternative"];
   const next = getNextQuestion(questions, rules, profile, current, answered);
