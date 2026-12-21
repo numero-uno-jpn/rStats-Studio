@@ -1663,6 +1663,15 @@ async function testBinomDifferenceEquivalence(page){
 }
 
 
+async function answerBootstrapTostSettings(page,R,bootCi,seed){
+ await page.locator("#navigatorFlow h3").filter({hasText:"Confirm the bootstrap TOST settings"}).waitFor();
+ const form=page.locator("#navQuestionForm");
+ await form.locator('[data-answer-field="settingsConfirmed"]').selectOption({label:"Yes"});
+ await form.locator('[data-answer-field="R"]').fill(String(R));
+ await form.locator('[data-answer-field="bootCi"]').selectOption({label:bootCi==="stud"?"Studentized":bootCi==="basic"?"Basic":"Percentile"});
+ await form.locator('[data-answer-field="seed"]').fill(String(seed));
+ await form.locator("button[type=submit]").click();
+}
 async function answerTTOSTReferenceAndBounds(page,mu,lower,upper,source){
  const referencePrompt="What prespecified reference mean or reference mean difference (μ₀) should be subtracted from the observed effect?";
  await page.locator("#navigatorFlow h3").filter({hasText:referencePrompt}).waitFor();
@@ -1816,6 +1825,75 @@ async function testTTOSTROracle(page){
      !lowerMatch||Math.abs(Number(lowerMatch[1])-reference.expected.lower.t)>1e-5||
      !upperMatch||Math.abs(Number(upperMatch[1])-reference.expected.upper.t)>1e-5)throw new Error("R 4.6.2 TOSTER oracle mismatch for "+item.id+": "+result);
   process.stdout.write("tTOST "+item.id+" browser execution passed against R 4.6.2 TOSTER oracle: raw statistics, one-sided p-values, dual 90% CI, df, and standardized effect.\n");
+ }
+}
+
+
+async function testBootTTOST(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"fixtures/boot-t-tost-mean-equivalence-rstats-1.43.0.json"),"utf8"));
+ const source="Prespecified bootstrap TOST protocol; raw mean-difference bounds.";
+ const cases=[
+  {id:"one-sample-equivalent",primary:"outcome (",designLabel:"One sample versus a reference value",expected:["Bootstrapped One Sample t-test","Equivalence supported","0.02","3.3271","-3.16481","[-0.389206, 0.281391]","0.0125","0.148105","7","Hedges's g","0.0254829","50","12","Studentized","50","0"]},
+  {id:"independent-welch-not-equivalent",primary:"outcome (",designLabel:"Two independent groups",expected:["Bootstrapped Welch Two Sample t-test","Equivalence not established","0.0526316","3.45116","-1.6303","[-1.04932, 0.531557]","0.179167","0.244935","13.8165","Hedges's g(av)","0.420621","19","11","Studentized","19","0"]},
+  {id:"paired-equivalent",primary:"first (",designLabel:"Two paired conditions",expected:["Bootstrapped Paired t-test","Equivalence supported","0","7.75172","-4.40784","[-0.0872221, 0.220454]","0.1375","0.0673892","7","Hedges's g(z)","0.525034","19","11","Studentized","19","0"]}
+ ];
+ for(const item of cases){
+  const reference=fixture.cases.find(x=>x.id===item.id);
+  if(!reference)throw new Error("Missing bootTTOST fixture case "+item.id);
+  let rows;
+  if(item.id==="one-sample-equivalent")rows=["outcome",...reference.args.x.map(String)];
+  else if(item.id==="independent-welch-not-equivalent"){
+   rows=["outcome,group"];
+   reference.args.x.forEach(value=>rows.push(String(value)+",A"));
+   reference.args.y.forEach(value=>rows.push(String(value)+",B"));
+  }else{
+   rows=["first,second"];
+   reference.args.x.forEach((value,index)=>rows.push(String(value)+","+String(reference.args.y[index])));
+  }
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({name:"boot-tost-"+item.id+".csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+  try{await page.waitForFunction(filename=>document.querySelector("#dataset")?.textContent?.includes(filename),"boot-tost-"+item.id+".csv",{timeout:30000});}
+  catch(error){throw new Error("Bootstrap tTOST dataset upload failed for "+item.id+": "+JSON.stringify(await page.locator("#dataset").textContent().catch(()=>null))+"; "+error.message);}
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+  await page.locator("#navQuestionForm textarea").fill("Test whether the mean effect lies within protocol-defined equivalence bounds using prespecified bootstrap TOST.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page,"Which column is the primary outcome for this question",item.primary);
+  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+  await answerQuestion(page,"What is the comparison structure in the study",item.designLabel);
+  if(item.id==="independent-welch-not-equivalent")await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+  await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
+  if(item.id==="one-sample-equivalent"){
+   await answerQuestion(page,"Are the observations independent experimental or sampling units, without unmodeled clustering or repeated measurements?","Yes");
+  }else if(item.id==="independent-welch-not-equivalent"){
+   await answerProfileOption(page,"Which observed group should be Group 1 in the reported mean difference (Group 1 minus Group 2)?","A");
+   await answerQuestion(page,"Does each row represent one independent unit, with no pairing, repeated measurements, matching, or unmodeled clustering?","Yes");
+  }else{
+   await answerProfileOption(page,"Which column contains the second measurement for the same units?","second (");
+   await answerQuestion(page,"How are the two selected measurements paired?","The same unit has one pair of measurements on each row");
+   await answerQuestion(page,"Are different matched pairs independent of one another?","Yes");
+   await answerQuestion(page,"Do both columns measure the same construct in compatible units and on the same quantitative scale?","Yes");
+  }
+  await answerQuestion(page,"Which inferential procedure was prespecified for this mean-equivalence analysis?","Bootstrap TOST (resampling)");
+  await answerBootstrapTostSettings(page,reference.args.R,reference.args.bootCi,reference.args.seed);
+  await answerTTOSTReferenceAndBounds(page,reference.args.mu??0,-0.5,0.5,source);
+  const runButton=page.locator('[data-navigator-run="boot-t-tost-mean-equivalence"]');
+  await runButton.waitFor();
+  if(!(await runButton.isEnabled()))throw new Error("Bootstrap tTOST "+item.id+" was not runnable: "+await page.locator("#navigatorFlow").innerText());
+  await runButton.click();
+  await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+  if(errors.length)throw new Error("Bootstrap tTOST "+item.id+" failed: "+errors.join(" | "));
+  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  for(const expected of item.expected)if(!result.includes(expected))throw new Error("Bootstrap tTOST "+item.id+" result missing "+expected+": "+result);
+  const pMatch=result.match(/TOST p-value \(maximum\)\s+([0-9.]+)/);
+  const lowerMatch=result.match(/Lower-bound t statistic\s+(-?[0-9.]+)/);
+  const upperMatch=result.match(/Upper-bound t statistic\s+(-?[0-9.]+)/);
+  if(!pMatch||Math.abs(Number(pMatch[1])-reference.expected.pValue)>1e-12||
+     !lowerMatch||Math.abs(Number(lowerMatch[1])-reference.expected.lower.t)>1e-10||
+     !upperMatch||Math.abs(Number(upperMatch[1])-reference.expected.upper.t)>1e-10)throw new Error("bootTTOST R fixture mismatch for "+item.id+": "+result);
+  process.stdout.write("bootTTOST "+item.id+" browser execution passed with exact R-seeded bootstrap statistics, interval, p-values, and RNG restoration.\n");
  }
 }
 
@@ -2366,6 +2444,9 @@ try {
   const meanEquivalenceOraclePage = await browser.newPage();
   await testTTOSTROracle(meanEquivalenceOraclePage);
   await meanEquivalenceOraclePage.close();
+  const bootTTOSTPage = await browser.newPage();
+  await testBootTTOST(bootTTOSTPage);
+  await bootTTOSTPage.close();
   const pairedCategoryPage = await browser.newPage();
   await testPairedMultiCategory(pairedCategoryPage, "Marginal homogeneity (Stuart–Maxwell)", "stuart-maxwell-marginal-homogeneity", "0.305344", "2", "0.858411");
   await testPairedMultiCategory(pairedCategoryPage, "Full transition-table symmetry (Bowker)", "bowker-symmetry-test", "0.5671", "3", "0.903921");
