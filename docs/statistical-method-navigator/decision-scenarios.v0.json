@@ -21709,7 +21709,7 @@
           "censorLevel": "0",
           "eventCodingConfirmed": true,
           "predictorLevelsConfirmed": true,
-          "timeOriginConfirmed": true,
+          "timeOriginConfirmed": false,
           "timeOriginDescription": "Days since cohort entry",
           "timeUnit": "days",
           "eventDefinitionConfirmed": true,
@@ -21784,7 +21784,7 @@
           "timeOriginConfirmed": true,
           "timeOriginDescription": "Days since cohort entry",
           "timeUnit": "days",
-          "eventDefinitionConfirmed": true,
+          "eventDefinitionConfirmed": false,
           "censoringMechanismConfirmed": true,
           "independentUnitsConfirmed": true,
           "baselineCovariatesConfirmed": true,
@@ -21857,7 +21857,7 @@
           "timeOriginDescription": "Days since cohort entry",
           "timeUnit": "days",
           "eventDefinitionConfirmed": true,
-          "censoringMechanismConfirmed": true,
+          "censoringMechanismConfirmed": false,
           "independentUnitsConfirmed": true,
           "baselineCovariatesConfirmed": true,
           "competingRisks": "none",
@@ -21930,7 +21930,7 @@
           "timeUnit": "days",
           "eventDefinitionConfirmed": true,
           "censoringMechanismConfirmed": true,
-          "independentUnitsConfirmed": true,
+          "independentUnitsConfirmed": false,
           "baselineCovariatesConfirmed": true,
           "competingRisks": "none",
           "target": "adjusted-association",
@@ -22003,7 +22003,7 @@
           "eventDefinitionConfirmed": true,
           "censoringMechanismConfirmed": true,
           "independentUnitsConfirmed": true,
-          "baselineCovariatesConfirmed": true,
+          "baselineCovariatesConfirmed": false,
           "competingRisks": "none",
           "target": "adjusted-association",
           "missingHandling": "no-missing-values",
@@ -22076,7 +22076,7 @@
           "censoringMechanismConfirmed": true,
           "independentUnitsConfirmed": true,
           "baselineCovariatesConfirmed": true,
-          "competingRisks": "none",
+          "competingRisks": "present",
           "target": "adjusted-association",
           "missingHandling": "no-missing-values",
           "ties": "efron",
@@ -22149,7 +22149,7 @@
           "independentUnitsConfirmed": true,
           "baselineCovariatesConfirmed": true,
           "competingRisks": "none",
-          "target": "adjusted-association",
+          "target": "causal-effect",
           "missingHandling": "no-missing-values",
           "ties": "efron",
           "strataRequired": false
@@ -22211,7 +22211,7 @@
           },
           "eventLevel": "1",
           "censorLevel": "0",
-          "eventCodingConfirmed": true,
+          "eventCodingConfirmed": false,
           "predictorLevelsConfirmed": true,
           "timeOriginConfirmed": true,
           "timeOriginDescription": "Days since cohort entry",
@@ -22224,7 +22224,8 @@
           "target": "adjusted-association",
           "missingHandling": "no-missing-values",
           "ties": "efron",
-          "strataRequired": false
+          "strataRequired": false,
+          "eventCodingError": "Event and censor values are not distinct valid observed levels."
         },
         "eventCodingConfirmed": false,
         "eventCodingError": "Event and censor values are not distinct valid observed levels."
@@ -22295,9 +22296,10 @@
           "baselineCovariatesConfirmed": true,
           "competingRisks": "none",
           "target": "adjusted-association",
-          "missingHandling": "no-missing-values",
+          "missingHandling": "not-prespecified",
           "ties": "efron",
-          "strataRequired": false
+          "strataRequired": false,
+          "hasMissingValues": true
         },
         "hasMissingValues": true,
         "missingHandling": "not-prespecified"
@@ -22370,7 +22372,7 @@
           "target": "adjusted-association",
           "missingHandling": "no-missing-values",
           "ties": "efron",
-          "strataRequired": false
+          "strataRequired": true
         },
         "strataRequired": true
       },

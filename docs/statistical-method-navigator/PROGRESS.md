@@ -2341,3 +2341,8 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Linked each scenario to its exact hard-constraint rule and added tests asserting that the corresponding model is not recommended.
 - Scenario catalog count: 380; rules with at least one scenario link: 286; rules without a scenario link: 86.
 
+### Step 264 — Correct Cox abstention fixture context nesting (2026-12-22)
+
+- Pre-test rule evaluation found the first Cox scenario draft wrote altered fields at the study-context root instead of under `studyContext.coxph`; corrected all ten Cox fixtures to mutate the exact nested object read by the rules.
+- No rule conditions were weakened. The next CI run validates the corrected fixtures against the real decision engine.
+
