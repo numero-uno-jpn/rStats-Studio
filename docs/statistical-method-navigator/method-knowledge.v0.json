@@ -8477,11 +8477,12 @@
         "entry": "tests",
         "export": "kwAllPairsNemenyiTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "kwAllPairsNemenyiTest(x, g, { dist: \"Tukey\" }); default dist is \"Tukey\" (studentized range, infinite df, no tie correction). Use { dist: \"Chisquare\" } for the tie-corrected chi-square approximation.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "integrationNote": "Production dispatch, adaptive intake, Tukey and Chisquare approximations, omnibus gating, and six-group Chromium execution are verified against the R 4.6.2 guide fixture and independent Sachs-factor formula fixture."
       },
       "evidence": [
         {

@@ -570,6 +570,62 @@ async function testDunnAllPairsOmnibusWithheld(page){
  process.stdout.write("Dunn all-pairs non-rejected omnibus browser check passed: R 4.6.2 H/p reference, enabled prespecified method, and no post-hoc contrasts.\\n");
 }
 
+async function testNemenyiAllPairsExecution(page,dist){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/nemenyi-all-pairs-guide06-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.data.x.forEach((value,index)=>rows.push(String(value)+","+fixture.data.g[index]));
+ const filename="nemenyi-all-pairs-"+dist.toLowerCase()+".csv";
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:filename,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(name=>document.querySelector("#dataset")?.textContent===name,filename);
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare every pair of independent groups using a prespecified Nemenyi mean-rank family.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question?","Every pair of groups");
+ await answerQuestion(page,"Which rank-based all-pairs procedure was specified in the analysis plan?","Nemenyi (pooled mean ranks; studentized-range or chi-square approximation)");
+ await answerQuestion(page,"Is the scientific target a pairwise comparison of pooled mean ranks?","Yes — pooled mean-rank comparisons");
+ await answerQuestion(page,"Was the family of all pairwise group contrasts prespecified?","Yes — all pairs prespecified");
+ await answerQuestion(page,"Was a Kruskal–Wallis omnibus gate prespecified before the Nemenyi all-pairs comparisons?","Yes — omnibus gate prespecified");
+ await answerQuestion(page,"Which Nemenyi reference approximation was prespecified?",dist==="Tukey"?"Tukey studentized-range approximation (no tie correction)":"Chi-square approximation (Sachs tie correction)");
+ await answerQuestion(page,"Which significance level α was prespecified for the omnibus gate?","0.05");
+ const runButton=page.locator('[data-navigator-run="nemenyi-all-pairs-after-kruskal"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Nemenyi all-pairs production catalog did not enable the prespecified method.");
+ await runButton.click();
+ const result=page.locator("#navigatorFlow .navigator-execution-result");
+ await result.waitFor();
+ const resultText=await result.innerText();
+ const reference=fixture[dist==="Tukey"?"tukey":"chisquare"];
+ const warning=dist==="Tukey"?"Ties are present, p-values are not corrected.":"Ties are present. Chi-sq was corrected for ties.";
+ for(const expected of ["Nemenyi all-pairs rank comparison after Kruskal–Wallis","Kruskal–Wallis statistic","Kruskal–Wallis p","15","single-step","A: n=12","B: n=12","C: n=12","D: n=12","E: n=12","F: n=12",warning]){
+  if(!resultText.includes(expected))throw new Error("Nemenyi "+dist+" result missing "+expected+": "+resultText);
+ }
+ const tableRows=await result.locator("tbody tr").allInnerTexts();
+ if(tableRows.length!==15)throw new Error("Nemenyi "+dist+" result did not render 15 contrasts: "+JSON.stringify(tableRows));
+ const expectedCells=[];
+ for(let row=0;row<reference.statistic.length;row++)for(let column=0;column<=row;column++)expectedCells.push({
+  group1:reference.colNames[column],group2:reference.rowNames[row],
+  statistic:reference.statistic[row][column],pValue:reference.pValue[row][column]
+ });
+ tableRows.forEach((line,index)=>{
+  const cells=line.trim().split(/\s+/),expected=expectedCells[index];
+  if(cells.length<4)throw new Error("Malformed Nemenyi "+dist+" result row: "+line);
+  if(cells[0]!==expected.group1||cells[1]!==expected.group2)throw new Error("Nemenyi "+dist+" group mapping mismatch at contrast "+index+": "+line);
+  if(Math.abs(Number(cells[2])-expected.statistic)>fixture.tolerance[dist==="Tukey"?"tukeyStatistic":"chisquareStatistic"])throw new Error("Nemenyi "+dist+" statistic differs from reference at contrast "+index+": "+line);
+  if(Math.abs(Number(cells[3])-expected.pValue)>fixture.tolerance[dist==="Tukey"?"tukeyPValue":"chisquarePValue"])throw new Error("Nemenyi "+dist+" p-value differs from reference at contrast "+index+": "+line);
+ });
+ process.stdout.write("Nemenyi "+dist+" all-pairs browser execution passed: production intake, omnibus gate, 15 contrasts, group mapping, tie behavior, and reference values.\\n");
+}
+
 async function testDunnManyOneExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunn-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -2830,6 +2886,12 @@ try {
   const dunnAllPairsWithheldPage = await browser.newPage();
   await testDunnAllPairsOmnibusWithheld(dunnAllPairsWithheldPage);
   await dunnAllPairsWithheldPage.close();
+  const nemenyiTukeyPage = await browser.newPage();
+  await testNemenyiAllPairsExecution(nemenyiTukeyPage,"Tukey");
+  await nemenyiTukeyPage.close();
+  const nemenyiChisquarePage = await browser.newPage();
+  await testNemenyiAllPairsExecution(nemenyiChisquarePage,"Chisquare");
+  await nemenyiChisquarePage.close();
   const dunnPage = await browser.newPage();
   await testDunnManyOneExecution(dunnPage);
   await dunnPage.close();

@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -897,6 +897,33 @@ function renderDunnAllPairsResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kwAllPairsDunnTest · "+esc(execution.pAdjustMethod)+"</div><h3>Dunn all-pairs rank comparison after Kruskal–Wallis</h3><div class='cards'>"+metrics+"</div>"+groupText+table+"<p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
 }
 
+function renderNemenyiAllPairsResult(execution){
+ const omnibus=execution.omnibus||{},dist=execution.dist;
+ const statisticLabel=dist==="Tukey"?"q (studentized range)":"χ² (k−1 df)";
+ const groupSummary=(execution.groupCounts||[]).map(item=>esc(String(item.level))+": n="+fmt(item.n)).join(" · ");
+ const metrics=metric("Kruskal–Wallis statistic",fmt(omnibus.statistic))+
+  metric("Kruskal–Wallis df",fmt(omnibus.parameter))+
+  metric("Kruskal–Wallis p",fmt(omnibus.pValue))+
+  metric("Prespecified α",fmt(execution.alpha))+
+  metric("Groups",execution.numberOfGroups)+
+  metric("All-pairs contrasts",execution.numberOfContrasts)+
+  metric("Nemenyi approximation",dist)+
+  metric("Multiplicity",execution.result?.pAdjustMethod||"single-step")+
+  metric("Tied value groups",execution.tiedValueGroups)+
+  metric("Tied observation pairs",execution.tiedObservationPairs)+
+  metric("Complete observations",execution.completeRows)+
+  metric("Excluded rows",execution.excludedRows);
+ const warnings=(execution.result?.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
+ if(execution.posthocStatus!=="executed"){
+  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kruskalTest</div><h3>Nemenyi all-pairs post-hoc withheld</h3><div class='cards'>"+metrics+"</div><p class='navigator-muted'>The Kruskal–Wallis omnibus p-value was not below the prespecified α. No pairwise Nemenyi contrasts were executed.</p></div>";
+ }
+ const rows=(execution.comparisons||[]).map(item=>"<tr><td>"+esc(String(item.group1))+"</td><td>"+esc(String(item.group2))+"</td><td>"+fmt(item.statistic)+"</td><td>"+fmt(item.pValue)+"</td></tr>").join("");
+ const table="<div class='navigator-table-wrap'><table class='navigator-table'><thead><tr><th>Group 1</th><th>Group 2</th><th>"+statisticLabel+"</th><th>Single-step p</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+ const groupText="<p class='navigator-muted'>"+groupSummary+"</p>";
+ const caution="Nemenyi compares pairwise pooled mean ranks, not raw-scale means or medians. Tukey uses an uncorrected studentized-range approximation when ties are present; Chisquare applies Sachs's tie correction. The selected approximation was prespecified.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kwAllPairsNemenyiTest · "+esc(dist)+" · single-step</div><h3>Nemenyi all-pairs rank comparison after Kruskal–Wallis</h3><div class='cards'>"+metrics+"</div>"+groupText+table+"<p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
+
 function renderPairedWilcoxonResult(execution){
  const r=execution.result||{};
  const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
@@ -1432,6 +1459,16 @@ function runNavigatorMethod(methodId){
     navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
     tests.kruskalTest,tests.kwAllPairsDunnTest
    );
+
+  }else if(methodId==="nemenyi-all-pairs-after-kruskal"){
+   const na=navContext.nemenyiAllPairs||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
+   navExecutionResult=executeNemenyiAllPairs(
+    data,columnName(outcome.columnId),columnName(design.groupColumnId),
+    na.groupLevels,na.missingHandling,na.measurementType,na.measurementTypeConfirmed,na.orderedLevels,na.categoryOrderConfirmed,
+    na.allPairsFamilyPrespecified===true,na.targetConfirmation,na.dist,na.alpha,
+    design.dependence==="independent-units"&&design.dependenceConfirmed===true,
+    tests.kruskalTest,tests.kwAllPairsNemenyiTest
+   );
   }else if(methodId==="paired-wilcoxon-signed-rank"){
    const pw=navContext.pairedWilcoxon||{};
    navExecutionResult=executePairedWilcoxon(
@@ -1658,6 +1695,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="brunner-munzel-relative-effect"?renderBrunnerMunzelResult(navExecutionResult):
   navExecutionResult.methodId==="paired-wilcoxon-signed-rank"?renderPairedWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="dunn-all-pairs-after-kruskal"?renderDunnAllPairsResult(navExecutionResult):
+  navExecutionResult.methodId==="nemenyi-all-pairs-after-kruskal"?renderNemenyiAllPairsResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
