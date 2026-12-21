@@ -544,14 +544,14 @@ export const inputErrorMessages = {
 
 // The "Data" menu in the worksheet pane (components/DataMenu.vue) and the centre views it opens.
 export const dataMenuMessages = {
-  en: { menu: 'Data', menuLabel: 'Data menu', overview: 'Data overview', chart: 'Chart', files: 'Files', edit: 'Edit', view: 'View', variableDetails: 'Variable details' },
-  ja: { menu: 'データ', menuLabel: 'データのメニュー', overview: 'データの概要', chart: 'グラフ', files: 'ファイル', edit: '編集', view: '表示', variableDetails: '変数の詳細' },
-  zh: { menu: '数据', menuLabel: '数据菜单', overview: '数据概览', chart: '图表', files: '文件', edit: '编辑', view: '视图', variableDetails: '变量详情' },
-  ko: { menu: '데이터', menuLabel: '데이터 메뉴', overview: '데이터 개요', chart: '차트', files: '파일', edit: '편집', view: '보기', variableDetails: '변수 세부 정보' },
-  es: { menu: 'Datos', menuLabel: 'Menú de datos', overview: 'Resumen de los datos', chart: 'Gráfico', files: 'Archivos', edit: 'Editar', view: 'Ver', variableDetails: 'Detalles de la variable' },
-  de: { menu: 'Daten', menuLabel: 'Datenmenü', overview: 'Datenübersicht', chart: 'Diagramm', files: 'Dateien', edit: 'Bearbeiten', view: 'Ansicht', variableDetails: 'Variablendetails' },
-  fr: { menu: 'Données', menuLabel: 'Menu des données', overview: 'Aperçu des données', chart: 'Graphique', files: 'Fichiers', edit: 'Modifier', view: 'Affichage', variableDetails: 'Détails de la variable' },
-  'pt-BR': { menu: 'Dados', menuLabel: 'Menu de dados', overview: 'Visão geral dos dados', chart: 'Gráfico', files: 'Arquivos', edit: 'Editar', view: 'Exibir', variableDetails: 'Detalhes da variável' },
+  en: { menu: 'Data', menuLabel: 'Data menu', overview: 'Data overview', chart: 'Chart', tableOne: 'Table 1', files: 'Files', edit: 'Edit', view: 'View', variableDetails: 'Variable details' },
+  ja: { menu: 'データ', menuLabel: 'データのメニュー', overview: 'データの概要', chart: 'グラフ', tableOne: 'Table 1', files: 'ファイル', edit: '編集', view: '表示', variableDetails: '変数の詳細' },
+  zh: { menu: '数据', menuLabel: '数据菜单', overview: '数据概览', chart: '图表', tableOne: 'Table 1', files: '文件', edit: '编辑', view: '视图', variableDetails: '变量详情' },
+  ko: { menu: '데이터', menuLabel: '데이터 메뉴', overview: '데이터 개요', chart: '차트', tableOne: 'Table 1', files: '파일', edit: '편집', view: '보기', variableDetails: '변수 세부 정보' },
+  es: { menu: 'Datos', menuLabel: 'Menú de datos', overview: 'Resumen de los datos', chart: 'Gráfico', tableOne: 'Tabla 1', files: 'Archivos', edit: 'Editar', view: 'Ver', variableDetails: 'Detalles de la variable' },
+  de: { menu: 'Daten', menuLabel: 'Datenmenü', overview: 'Datenübersicht', chart: 'Diagramm', tableOne: 'Tabelle 1', files: 'Dateien', edit: 'Bearbeiten', view: 'Ansicht', variableDetails: 'Variablendetails' },
+  fr: { menu: 'Données', menuLabel: 'Menu des données', overview: 'Aperçu des données', chart: 'Graphique', tableOne: 'Tableau 1', files: 'Fichiers', edit: 'Modifier', view: 'Affichage', variableDetails: 'Détails de la variable' },
+  'pt-BR': { menu: 'Dados', menuLabel: 'Menu de dados', overview: 'Visão geral dos dados', chart: 'Gráfico', tableOne: 'Tabela 1', files: 'Arquivos', edit: 'Editar', view: 'Exibir', variableDetails: 'Detalhes da variável' },
 };
 
 // Settings > About: versions and links (the details developers need are on the rStats.js demo).

@@ -46,6 +46,7 @@ const groups = computed(() => [
   { label: copy.value.view, items: [
     { id: 'overview', label: copy.value.overview },
     { id: 'chart', label: copy.value.chart },
+    { id: 'table-one', label: copy.value.tableOne },
   ] },
 ]);
 

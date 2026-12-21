@@ -32,7 +32,7 @@ const searchInput = ref(null);
 const panel = ref(null);
 const needs = computed(() => analysisNeedMessages[props.locale] || analysisNeedMessages.en);
 const closeLabel = computed(() => (variableInspectorMessages[props.locale] || variableInspectorMessages.en).close);
-const triggerLabel = computed(() => props.currentLabel || (['data', 'variables', 'chart'].includes(props.section) ? props.t('chooseAnalysis') : props.t(props.section)));
+const triggerLabel = computed(() => props.currentLabel || (['data', 'variables', 'chart', 'table-one'].includes(props.section) ? props.t('chooseAnalysis') : props.t(props.section)));
 const text = computed(() => ({ title: props.t('analysisArea'), search: props.t('searchAnalyses'), empty: props.t('noAnalysisMatches'), ...(props.texts || {}) }));
 const labelOf = (id) => (props.itemLabel ? props.itemLabel(id) : props.t(id));
 const noteOf = (id) => (props.itemNote ? props.itemNote(id) : needs.value[id]);

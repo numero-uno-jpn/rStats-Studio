@@ -4163,6 +4163,8 @@ test('the Data menu works from the keyboard and switches the centre between over
   const menu = page.getByRole('menu', { name: 'Data menu' });
   await expect(menu.getByRole('menuitem', { name: 'Import data' })).toBeFocused();
   await page.keyboard.press('End');
+  await expect(menu.getByRole('menuitem', { name: 'Table 1' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
   await expect(menu.getByRole('menuitem', { name: 'Chart' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(menu).toBeHidden();

@@ -20,6 +20,7 @@ import DataMenu from './components/DataMenu.vue';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from './services/rstats.js';
 import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
+import TableOneBuilder from './components/TableOneBuilder.vue';
 import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
@@ -212,7 +213,7 @@ const analysisPickerRef = ref(null);
 const choosingAnalysis = ref(false);
 const lastAnalysisSection = ref('');
 watch(section, (id) => {
-  if (!['data', 'variables', 'chart'].includes(id)) { lastAnalysisSection.value = id; choosingAnalysis.value = false; }
+  if (!['data', 'variables', 'chart', 'table-one'].includes(id)) { lastAnalysisSection.value = id; choosingAnalysis.value = false; }
 });
 const analysisViewActive = computed(() => centerView.value === 'analysis' || choosingAnalysis.value);
 function showCentreView(view) {
@@ -223,7 +224,7 @@ function showCentreView(view) {
     return;
   }
   choosingAnalysis.value = false;
-  navigate(view === 'chart' ? 'chart' : 'data');
+  navigate(['chart', 'table-one'].includes(view) ? view : 'data');
 }
 const centrePaneToggleLabel = computed(() => paneToggleLabel(centrePaneToggleLabelMessages, centrePaneExpanded.value, 'Expand analysis area'));
 function togglePaneExpanded(pane) {
@@ -282,7 +283,7 @@ function showInspectedColumn(id) {
 }
 
 const navGroups = computed(() => [
-  { label:'workspace', items:[{id:'data',icon:'▦',label:dataMenuCopy.value.overview},{id:'chart',icon:'◩',label:dataMenuCopy.value.chart}] },
+  { label:'workspace', items:[{id:'data',icon:'▦',label:dataMenuCopy.value.overview},{id:'chart',icon:'◩',label:dataMenuCopy.value.chart},{id:'table-one',icon:'▤',label:dataMenuCopy.value.tableOne}] },
 ]);
 const visibleAnalysisGroups = computed(() => searchAnalysisCatalogue(
   catalogueWithGenerated(analysisCatalogue),
@@ -409,14 +410,14 @@ function applyRowFilter(expression) {
   commitDatasetChange(expression ? { ...rest, rowFilter: { expression } } : rest, { auditAction: 'row-filter' });
 }
 // The centre shows the chosen analysis, or (from the Data menu) the data overview or the chart.
-const centerView = computed(() => (['data', 'variables'].includes(section.value) ? 'overview' : section.value === 'chart' ? 'chart' : 'analysis'));
+const centerView = computed(() => (['data', 'variables'].includes(section.value) ? 'overview' : ['chart', 'table-one'].includes(section.value) ? section.value : 'analysis'));
 const dataMenuCopy = computed(() => dataMenuMessages[locale.value] || dataMenuMessages.en);
 function onDataMenuAction(id) {
   const actions = {
     'export-csv': exportCsv, 'export-tsv': exportTsv,
     'add-row': addRow, 'add-variable': addVariable,
     history: () => { historyPanelOpen.value = !historyPanelOpen.value; },
-    overview: () => navigate('data'), chart: () => navigate('chart'),
+    overview: () => navigate('data'), chart: () => navigate('chart'), 'table-one': () => navigate('table-one'),
     'sample-data': () => { sampleDialogOpen.value = true; },
   };
   actions[id]?.();
@@ -795,7 +796,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
     </section>
     <div class="page-heading">
-      <div><div class="eyebrow">{{ centerView==='analysis'?t('analyses'):t('workspace') }}</div><h1 tabindex="-1">{{ centerView==='overview'?dataMenuCopy.overview:centerView==='chart'?dataMenuCopy.chart:t(section) }}</h1><p>{{ centerView==='analysis'?t('analysisTitle'):t('dataSubtitle') }}</p></div>
+      <div><div class="eyebrow">{{ centerView==='analysis'?t('analyses'):t('workspace') }}</div><h1 tabindex="-1">{{ centerView==='overview'?dataMenuCopy.overview:centerView==='chart'?dataMenuCopy.chart:centerView==='table-one'?dataMenuCopy.tableOne:t(section) }}</h1><p>{{ centerView==='analysis'?t('analysisTitle'):t('dataSubtitle') }}</p></div>
     </div>
     <section class="analysis-layout" :aria-label="t('analyses')">
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
@@ -811,6 +812,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="centre-view-switch" role="group" :aria-label="centreViewCopy.view">
         <button type="button" data-view="overview" :aria-pressed="centerView==='overview' && !choosingAnalysis" @click="showCentreView('overview')">{{ dataMenuCopy.overview }}</button>
         <button type="button" data-view="chart" :aria-pressed="centerView==='chart' && !choosingAnalysis" @click="showCentreView('chart')">{{ dataMenuCopy.chart }}</button>
+        <button type="button" data-view="table-one" :aria-pressed="centerView==='table-one' && !choosingAnalysis" @click="showCentreView('table-one')">{{ dataMenuCopy.tableOne }}</button>
         <button type="button" data-view="analysis" :aria-pressed="analysisViewActive" @click="showCentreView('analysis')">{{ centreViewCopy.analysis }}</button>
       </div>
       <div id="centre-nav-picker" class="centre-nav-picker">
@@ -830,6 +832,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
         <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" @select-rows="(ids) => worksheetRef?.markRows(ids)"
           @reveal-row="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)" @row-filter="applyRowFilter" />
+      </section>
+      <section v-else-if="centerView==='table-one'" class="data-centre data-table-one" :aria-label="dataMenuCopy.tableOne">
+        <TableOneBuilder :dataset="analysisChoiceDataset" :locale="locale" />
       </section>
       <template v-else>
       <details v-if="analysisMethodHelp" class="analysis-method-help">

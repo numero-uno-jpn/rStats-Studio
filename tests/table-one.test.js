@@ -167,3 +167,14 @@ test('text: summaries with significant digits, p below the floor, marks per test
   assert.equal(tableOneClipboard(matrix, 'tsv').split('\n')[0].split('\t').length, matrix.header.length);
   assert.equal(createTableOneFormatter({ locale: 'de', label: (key) => key, options: model.options }).pValue(0.25), '0,250');
 });
+
+test('the words of Table 1 exist in every UI language, with the same placeholders', async () => {
+  const { tableOneMessages } = await import('../src/i18n/table-one.js');
+  const { supportedLocales } = await import('../src/i18n/messages.js');
+  const keys = Object.keys(tableOneMessages.en).sort();
+  const placeholders = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+  for (const { code } of supportedLocales) {
+    assert.deepEqual(Object.keys(tableOneMessages[code] ?? {}).sort(), keys, code);
+    for (const key of keys) assert.deepEqual(placeholders(tableOneMessages[code][key]), placeholders(tableOneMessages.en[key]), `${code} ${key}`);
+  }
+});
