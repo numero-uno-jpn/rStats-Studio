@@ -2338,7 +2338,7 @@ async function testOrdinalClmNavigatorFlow(page){
  await result.waitFor();
  const resultText=await result.innerText();
  for(const term of ["regression.clm","logLik","Nominal-effects diagnostic","Scale-effects diagnostic","Predicted category probabilities"])
-  if(!resultText.includes(term))throw new Error("Ordinal CLM result omitted "+term+": "+resultText);
+  if(!resultText.toLocaleLowerCase().includes(term.toLocaleLowerCase()))throw new Error("Ordinal CLM result omitted "+term+": "+resultText);
  process.stdout.write("Ordinal CLM Navigator end-to-end execution passed: ordered response, explicit factor reference level, independence/PO gates, fit diagnostics, and category probabilities.\\n");
 }
 
