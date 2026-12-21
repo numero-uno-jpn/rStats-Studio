@@ -1634,3 +1634,18 @@ test("DSCF adaptive intake does not invent a Kruskal-Wallis gate or alpha requir
  assert.ok(method);
  assert.equal(method.runnable,true);
 });
+
+
+test("Cox is recommended only through the fully confirmed survival intake",()=>{
+ const legacyContext={
+  analysisPurpose:"estimate",
+  roleBindings:{timeColumnId:"followup",eventColumnId:"event"},
+  design:{dependence:"independent-units",dependenceConfirmed:true}
+ };
+ const premature=buildRecommendations(methods,rules,legacyContext);
+ assert.equal(premature.recommendations.some(item=>item.methodId==="cox-proportional-hazards-regression"),false);
+ const confirmed=recommend("right-censored-survival-adjusted-hazard");
+ const cox=confirmed.recommendations.find(item=>item.methodId==="cox-proportional-hazards-regression");
+ assert.equal(cox?.runnable,true);
+ assert.ok(cox.ruleIds.includes("coxph-right-censored-single-event"));
+});
