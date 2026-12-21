@@ -22151,14 +22151,25 @@
                 "value": "unsure"
               },
               {
-                "path": "studyContext.pairedWilcoxon.referenceValue",
-                "op": "exists",
-                "value": false
+                "not": {
+                  "path": "studyContext.pairedWilcoxon.referenceValue",
+                  "op": "exists",
+                  "value": true
+                }
               },
               {
-                "path": "studyContext.pairedWilcoxon.confLevel",
-                "op": "exists",
-                "value": false
+                "not": {
+                  "path": "studyContext.pairedWilcoxon.confLevel",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "not": {
+                  "path": "studyContext.pairedWilcoxon.alternative",
+                  "op": "exists",
+                  "value": true
+                }
               }
             ]
           }
