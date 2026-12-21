@@ -2229,6 +2229,8 @@ async function testLogTostRatioEquivalence(page){
  await answerQuestion(page,"Do both columns measure the same positive quantity in compatible units and on the same scale","Yes");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Paired observations","Yes"]);
  await answerQuestion(page,"Are the paired observations genuinely linked to the same unit","Yes, the same units are linked");
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which column identifies the paired or repeated unit"}).waitFor();
+ await page.locator("#navNotSure").click();
  await answerQuestion(page,"Which one-sided significance level α was prespecified for the equivalence test","0.05");
  await answerRatioEquivalenceBounds(page,0.8,1.25,"Protocol section 4.2; ratio limits justified before outcome review.");
  const pairedMethod=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Log-scale TOST for ratio equivalence"});
