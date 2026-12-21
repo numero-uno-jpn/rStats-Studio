@@ -39,6 +39,74 @@
       }
     },
     {
+      "sourceCase": 157,
+      "args": {
+        "x": [
+          1.1,
+          2.3,
+          0.4
+        ],
+        "y": [
+          5.2,
+          -3.1,
+          7.7,
+          0.9
+        ],
+        "alternative": "less",
+        "confLevel": 0.95
+      },
+      "expected": {
+        "method": "Brunner-Munzel Test",
+        "statistic": 0.316227766016838,
+        "statisticName": "Brunner-Munzel Test Statistic",
+        "parameter": 3.6363636363636362,
+        "parameterName": "df",
+        "pValue": 0.3845688686828148,
+        "confInt": [
+          -0.17810264100739948,
+          1.344769307674066
+        ],
+        "confLevel": 0.95,
+        "estimate": 0.5833333333333334,
+        "estimateNames": "P(X<Y)+.5*P(X=Y)",
+        "warnings": []
+      }
+    },
+    {
+      "sourceCase": 161,
+      "args": {
+        "x": [
+          1.1,
+          2.3,
+          0.4
+        ],
+        "y": [
+          5.2,
+          -3.1,
+          7.7,
+          0.9
+        ],
+        "alternative": "greater",
+        "confLevel": 0.95
+      },
+      "expected": {
+        "method": "Brunner-Munzel Test",
+        "statistic": 0.316227766016838,
+        "statisticName": "Brunner-Munzel Test Statistic",
+        "parameter": 3.6363636363636362,
+        "parameterName": "df",
+        "pValue": 0.6154311313171852,
+        "confInt": [
+          -0.17810264100739948,
+          1.344769307674066
+        ],
+        "confLevel": 0.95,
+        "estimate": 0.5833333333333334,
+        "estimateNames": "P(X<Y)+.5*P(X=Y)",
+        "warnings": []
+      }
+    },
+    {
       "sourceCase": 166,
       "args": {
         "x": [
