@@ -145,6 +145,43 @@ function contextMenuFor(payload) {
     ];
   };
 }
+// The chart and its column choices stay in view while the settings beside (or, on a narrow screen, below) them
+// scroll — one scroll, the page's or the centre pane's —, when they fit there: within 90 % of the scrolling area,
+// 65 % on a narrow screen (room is left for the settings). On a narrow screen the chart is lower.
+const NARROW = '(max-width: 900px)';
+const figureElement = ref(null);
+const stickyFigure = ref(false);
+const stickyTop = ref(8);
+const narrowScreen = ref(typeof window !== 'undefined' && window.matchMedia?.(NARROW).matches);
+const chartHeight = computed(() => (narrowScreen.value ? Math.round(Math.min(330, Math.max(200, window.innerHeight * 0.3))) : 330));
+function scrollingParent(element) {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;
+  }
+  return null;
+}
+function updateSticky() {
+  const element = figureElement.value;
+  if (!element) return;
+  narrowScreen.value = window.matchMedia(NARROW).matches;
+  const parent = scrollingParent(element);
+  // Scrolling with the page: below a header fixed (or stuck) at its top.
+  const header = parent ? 0 : [...document.querySelectorAll('.topbar')].find((bar) => ['fixed', 'sticky'].includes(getComputedStyle(bar).position) && bar.getClientRects().length)?.offsetHeight ?? 0;
+  const room = (parent ? parent.clientHeight : window.innerHeight) - header;
+  // Right below the page's header (the figure has its own top padding there), or a little inside the pane.
+  stickyTop.value = parent ? 8 : header;
+  stickyFigure.value = element.offsetHeight <= room * (narrowScreen.value ? 0.65 : 0.9);
+}
+let figureObserver;
+onMounted(() => {
+  figureObserver = new ResizeObserver(updateSticky);
+  if (figureElement.value) figureObserver.observe(figureElement.value);
+  window.addEventListener('resize', updateSticky);
+});
+onBeforeUnmount(() => {
+  figureObserver?.disconnect();
+  window.removeEventListener('resize', updateSticky);
+});
 const panelColumns = computed(() => (options.value.facetColumns === 'auto' ? Math.min(Math.max(chartPanels.value.length, 1), 2) : Number(options.value.facetColumns)));
 const colorVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
 const responseLevels = computed(() => {
@@ -718,7 +755,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
       <div><h2 id="chart-builder-title">{{ typeLabel(chartType) }}</h2></div>
     </div>
     <div class="chart-builder-body">
-      <div class="chart-builder-figure">
+      <div ref="figureElement" class="chart-builder-figure" :class="{ 'chart-builder-figure--sticky': stickyFigure }" :style="{ '--chart-sticky-top': stickyTop + 'px' }">
         <div class="chart-controls">
           <!-- The type picker sits in the centre heading, right of the view switch (as the analysis picker). -->
           <Teleport v-if="typePicker" to="#centre-nav-picker" defer><AnalysisPicker v-model:search="typeSearch" :section="chartType" :groups="typeGroups" :locale="locale" :t="t" id-prefix="chart-type-picker" class-prefix="chart-type-picker"
@@ -740,7 +777,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
             <p v-else class="chart-error">{{ panel.error }}</p>
           </figure>
         </div>
-        <PlotChart v-else-if="chartPayload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
+        <PlotChart v-else-if="chartPayload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="chartHeight" host-class="chart-plot" filename="rstats-studio-chart" />
       </div>
       <ChartOptionsPanel v-model="options" :context="optionContext" :locale="locale" :t="t" />
     </div>

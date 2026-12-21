@@ -1253,6 +1253,33 @@ test('point shape: triangles instead of circles, then a shape for each group wit
   await expect(chart.locator('.chart-plot [class*="-swatches"] svg path').first()).toBeVisible();
 });
 
+test('the chart stays in view while the settings scroll (wide and narrow screens); narrow screens start with the sections closed', async ({ page }) => {
+  const inView = async (locator) => {
+    const box = await locator.boundingBox();
+    const height = page.viewportSize().height;
+    return box.y >= 0 && box.y + box.height <= height;
+  };
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const plot = chart.locator('.chart-plot');
+  await expect(plot.locator('svg').first()).toBeVisible();
+  await chart.locator('.chart-options').getByLabel('Text size').scrollIntoViewIfNeeded();
+  await expect(chart.locator('.chart-builder-figure')).toHaveClass(/chart-builder-figure--sticky/);
+  expect(await inView(plot)).toBe(true);
+  expect(await inView(chart.locator('.chart-options').getByLabel('Text size'))).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await dataMenu(page, 'Chart');
+  await expect(chart.locator('.chart-options-section[open]')).toHaveCount(0);
+  for (const summary of await chart.locator('.chart-options-section > summary').all()) await summary.click();
+  await chart.locator('.chart-options').getByLabel('Text size').scrollIntoViewIfNeeded();
+  expect(await inView(plot)).toBe(true);
+  expect(await inView(chart.locator('.chart-options').getByLabel('Text size'))).toBe(true);
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

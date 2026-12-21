@@ -966,6 +966,9 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 /* The chart builder: the figure and its settings side by side (3 : 1), one above the other on narrow screens. */
 .chart-builder-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(14rem,1fr);gap:16px;align-items:start}
 .chart-builder-figure{min-width:0}
+/* The chart stays in view while the settings scroll (ChartBuilder.vue decides when it fits). */
+.chart-builder-figure--sticky{position:sticky;top:var(--chart-sticky-top,8px);z-index:3;background:var(--surface)}
+@media(max-width:900px){.chart-builder-figure--sticky{padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--border);box-shadow:0 6px 8px -8px var(--theme-shadow)}}
 @media(max-width:900px){.chart-builder-body{grid-template-columns:minmax(0,1fr)}}
 
 /* The centre's view switch (segmented): the chosen view is filled, the others tonal. */

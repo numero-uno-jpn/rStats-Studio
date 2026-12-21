@@ -17,6 +17,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 const copy = computed(() => chartOptionMessages[props.locale] || chartOptionMessages.en);
 const sections = computed(() => chartOptionSections(props.context, props.modelValue));
+// On a narrow screen the sections start closed (the chart stays in view above them; open the one you need).
+const startOpen = typeof window === 'undefined' || !window.matchMedia?.('(max-width: 900px)').matches;
 const label = (field) => (field.appLabel ? props.t(field.appLabel) : copy.value[field.label]);
 const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`] ?? choice);
 const id = (field) => 'chart-option-' + field.key;
@@ -60,7 +62,7 @@ function reset() {
 
 <template>
   <aside class="chart-options" :aria-label="copy.panel">
-    <details v-for="section in sections" :key="section.id" class="chart-options-section" open>
+    <details v-for="section in sections" :key="section.id" class="chart-options-section" :open="startOpen">
       <summary>{{ copy[section.id] }}</summary>
       <div class="chart-options-fields">
         <template v-for="field in section.fields" :key="field.key">
