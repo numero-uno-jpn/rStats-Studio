@@ -1548,5 +1548,5 @@ test("Nemenyi adaptive intake asks for the prespecified procedure and approximat
  assert.equal(context.nemenyiAllPairs.alpha,0.05);
  const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="nemenyi-all-pairs-after-kruskal");
  assert.ok(method);
- assert.equal(method.runnable,false);
+ assert.equal(method.runnable,true);
 });
