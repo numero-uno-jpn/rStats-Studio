@@ -1,8 +1,20 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-16
+Updated 2026-12-21
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
+
+## 2026-12-21 — Chart builder: settings, group comparison, right-click menu
+
+All committed and pushed (head `43aae1fb` on `work/vue3-dashboard-foundation`). Details: `PROGRESS.md` (2026-12-20 / 12-21), spec `docs/UI_SPECIFICATION.ja.md` §26.
+
+- Code: `src/components/ChartBuilder.vue` (data per chart type, computed with rStats.js), `src/charts/chart-builder.js` (Plot options), `src/charts/chart-options.js` (setting definitions; the panel `ChartOptionsPanel.vue` is drawn from them), `src/components/PlotChart.vue` (drawing, "…" menu, right-click menu, legend placement, export), `src/services/chart-export.js`
+- Added: right-click menu on bars/boxes/cells/points (mark or show rows, use the element's condition in the row filter; `src/charts/chart-targets.js`), horizontal bar/box/summary (`src/charts/chart-orientation.js`; axis settings keep the screen's meaning), legend top/bottom/right (also in saved images), point shapes, reference lines, saved image size and PNG resolution, the chart kept in view while the settings scroll (sticky when it fits)
+- Group comparison: the column is named "Group comparison" (was "Group by") and sits above the chart; groups in the column's order in every type; density / ECDF / Q–Q compare groups; box plots take an X column (groups side by side within each category)
+- Fixed: tooltips were white in the dark theme when the chart is in a `<figure>` (legend or title)
+- Conventions found: a chart setting whose key ends in `Scale` is treated as an axis scale (its choices use `SCALE_LABELS`); Plot puts `stroke-dasharray` on the mark's `<g>`; a right-click must not reach Plot's pointerdown (it toggles the sticky tip and clears `value`)
+- Tests: unit 457/457; chart-related E2E 43 (`dashboard.spec.js` chart tests, `charts.spec.js`, `variable-inspector.spec.js`, `phase7-responsive-performance.spec.js`). The full E2E suite was not run locally (CI runs it on push)
+- Not yet: free-position text annotations; the common chart settings for the figures in analysis results (§26.3); manual check on a real phone (the sticky chart)
 
 ## 2026-12-18 — Generated forms from rstats-ui (Phase 5)
 
