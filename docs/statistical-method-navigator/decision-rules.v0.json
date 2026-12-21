@@ -21848,7 +21848,7 @@
         "brunner-munzel-relative-effect"
       ],
       "testCaseIds": [
-        "brunner-munzel-independence-not-confirmed"
+        "paired-relative-effect-abstains-from-brunner-munzel"
       ],
       "status": "source-checked"
     },
