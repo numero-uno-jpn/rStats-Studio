@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -951,6 +951,21 @@ function renderConoverAllPairsResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kwAllPairsConoverTest · "+esc(adjust)+" · "+esc(execution.result.dist)+"</div><h3>Conover all-pairs rank comparison after Kruskal–Wallis</h3><div class='cards'>"+metrics+"</div>"+groupText+table+"<p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
 }
 
+function renderDscfAllPairsResult(execution){
+ const groupSummary=(execution.groupCounts||[]).map(item=>esc(String(item.level))+": n="+fmt(item.n)).join(" · ");
+ const metrics=metric("Groups",execution.numberOfGroups)+
+  metric("All-pairs contrasts",execution.numberOfContrasts)+
+  metric("Familywise calibration","Single-step studentized range")+
+  metric("Tied value groups",execution.tiedValueGroups)+
+  metric("Tied observation pairs",execution.tiedObservationPairs)+
+  metric("Complete observations",execution.completeRows)+
+  metric("Excluded rows",execution.excludedRows);
+ const rows=(execution.comparisons||[]).map(item=>"<tr><td>"+esc(String(item.group1))+"</td><td>"+esc(String(item.group2))+"</td><td>"+fmt(item.statistic)+"</td><td>"+fmt(item.pValue)+"</td></tr>").join("");
+ const table="<div class='navigator-table-wrap'><table class='navigator-table'><thead><tr><th>Group 1</th><th>Group 2</th><th>DSCF q</th><th>Single-step p</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+ const caution="DSCF ranks each pair separately using the Mann–Whitney statistic and applies pair-specific tie correction in its variance. The statistic is non-positive. The API directly returns single-step familywise p-values; no omnibus gate, alpha, or separate p-adjustment is part of this procedure.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · dscfAllPairsTest · single-step</div><h3>Dwass–Steel–Critchlow–Fligner all-pairs rank comparison</h3><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+groupSummary+"</p>"+table+"<p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderPairedWilcoxonResult(execution){
  const r=execution.result||{};
  const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
@@ -1506,6 +1521,16 @@ function runNavigatorMethod(methodId){
     design.dependence==="independent-units"&&design.dependenceConfirmed===true,
     tests.kruskalTest,tests.kwAllPairsConoverTest
    );
+
+  }else if(methodId==="dscf-all-pairs-after-kruskal"){
+   const da=navContext.dscfAllPairs||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
+   navExecutionResult=executeDscfAllPairs(
+    data,columnName(outcome.columnId),columnName(design.groupColumnId),
+    da.groupLevels,da.missingHandling,da.measurementType,da.measurementTypeConfirmed,da.orderedLevels,da.categoryOrderConfirmed,
+    da.allPairsFamilyPrespecified===true,da.targetConfirmation,da.procedurePrespecified===true,
+    design.dependence==="independent-units"&&design.dependenceConfirmed===true,
+    tests.dscfAllPairsTest
+   );
   }else if(methodId==="paired-wilcoxon-signed-rank"){
    const pw=navContext.pairedWilcoxon||{};
    navExecutionResult=executePairedWilcoxon(
@@ -1732,6 +1757,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="brunner-munzel-relative-effect"?renderBrunnerMunzelResult(navExecutionResult):
   navExecutionResult.methodId==="paired-wilcoxon-signed-rank"?renderPairedWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="dunn-all-pairs-after-kruskal"?renderDunnAllPairsResult(navExecutionResult):
+  navExecutionResult.methodId==="dscf-all-pairs-after-kruskal"?renderDscfAllPairsResult(navExecutionResult):
   navExecutionResult.methodId==="conover-all-pairs-after-kruskal"?renderConoverAllPairsResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-all-pairs-after-kruskal"?renderNemenyiAllPairsResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):

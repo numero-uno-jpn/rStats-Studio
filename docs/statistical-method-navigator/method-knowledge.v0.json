@@ -8632,11 +8632,12 @@
         "entry": "tests",
         "export": "dscfAllPairsTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "dscfAllPairsTest(x, g); returns all pairwise Mann–Whitney statistics with simultaneous studentized-range p-values; there is no pAdjustMethod option.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "integrationNote": "Production dispatch uses the pinned pairwise Mann–Whitney DSCF API directly, with no invented omnibus gate or alpha. Five-group, ten-contrast Chromium execution is verified against the R 4.6.2 PMCMRplus fixture."
       },
       "evidence": [
         {

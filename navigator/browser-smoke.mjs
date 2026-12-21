@@ -681,6 +681,59 @@ async function testConoverAllPairsExecution(page,pAdjustMethod){
  process.stdout.write("Conover "+pAdjustMethod+" all-pairs browser execution passed: production intake, omnibus gate, 15 contrasts, group mapping, tie warning, and R 4.6.2 reference values.\\n");
 }
 
+async function testDscfAllPairsExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dscf-all-pairs-mcompPMCMR-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.data.x.forEach((value,index)=>rows.push(String(value)+","+fixture.data.g[index]));
+ const filename="dscf-all-pairs-five-groups.csv";
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:filename,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(name=>document.querySelector("#dataset")?.textContent===name,filename);
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare every pair of independent groups using a prespecified DSCF Mann-Whitney family.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question?","Every pair of groups");
+ await answerQuestion(page,"Which rank-based all-pairs procedure was specified in the analysis plan?","DSCF (pairwise Mann–Whitney; single-step studentized-range family)");
+ await answerQuestion(page,"Is the intended target pairwise Mann–Whitney rank-distribution comparisons?","Yes — pairwise Mann–Whitney distribution comparisons");
+ await answerQuestion(page,"Was the family of all pairwise group contrasts prespecified?","Yes — all pairs prespecified");
+ await answerQuestion(page,"Was DSCF specified before examining pairwise results?","Yes — DSCF was prespecified");
+ const runButton=page.locator('[data-navigator-run="dscf-all-pairs-after-kruskal"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("DSCF production catalog did not enable the prespecified method.");
+ await runButton.click();
+ const result=page.locator("#navigatorFlow .navigator-execution-result");
+ await result.waitFor();
+ const resultText=await result.innerText();
+ for(const expected of ["Dwass–Steel–Critchlow–Fligner all-pairs rank comparison","All-pairs contrasts","10","Single-step studentized range","g1: n=10","g2: n=10","g3: n=10","g4: n=10","g5: n=10"]){
+  if(!resultText.includes(expected))throw new Error("DSCF result missing "+expected+": "+resultText);
+ }
+ if(resultText.includes("Kruskal–Wallis"))throw new Error("DSCF route must not impose a Kruskal–Wallis gate or alpha.");
+ const tableRows=await result.locator("tbody tr").allInnerTexts();
+ if(tableRows.length!==10)throw new Error("DSCF result did not render ten contrasts: "+JSON.stringify(tableRows));
+ const expectedCells=[];
+ for(let row=0;row<fixture.expected.statistic.length;row++)for(let column=0;column<=row;column++)expectedCells.push({
+  group1:fixture.expected.colNames[column],group2:fixture.expected.rowNames[row],
+  statistic:fixture.expected.statistic[row][column],pValue:fixture.expected.pValue[row][column]
+ });
+ tableRows.forEach((line,index)=>{
+  const cells=line.trim().split(/\s+/),expected=expectedCells[index];
+  if(cells.length<4)throw new Error("Malformed DSCF result row: "+line);
+  if(cells[0]!==expected.group1||cells[1]!==expected.group2)throw new Error("DSCF group mapping mismatch at contrast "+index+": "+line);
+  if(Math.abs(Number(cells[2])-expected.statistic)>1e-4)throw new Error("DSCF statistic differs from reference at contrast "+index+": "+line);
+  if(Math.abs(Number(cells[3])-expected.pValue)>1e-4)throw new Error("DSCF p-value differs from R 4.6.2 reference at contrast "+index+": "+line);
+ });
+ process.stdout.write("DSCF all-pairs browser execution passed: prespecified intake without omnibus gate, ten contrasts, pairwise tie handling, and R 4.6.2 reference values.\\n");
+}
+
 async function testDunnManyOneExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunn-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -2953,6 +3006,9 @@ try {
   const conoverHolmPage = await browser.newPage();
   await testConoverAllPairsExecution(conoverHolmPage,"holm");
   await conoverHolmPage.close();
+  const dscfPage = await browser.newPage();
+  await testDscfAllPairsExecution(dscfPage);
+  await dscfPage.close();
   const dunnPage = await browser.newPage();
   await testDunnManyOneExecution(dunnPage);
   await dunnPage.close();

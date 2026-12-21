@@ -418,7 +418,7 @@ test("method metadata separates verified public API availability from Studio exe
   assert.ok(methods.length > 0);
   for (const method of methods) {
     assert.equal(method.implementation.apiAvailability, "verified-public-export", method.id);
-    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements", "binary-diagnostic-accuracy", "roc-auc-continuous-marker", "compare-two-roc-curves", "welch-two-independent-means", "paired-t-mean-difference", "welch-one-way-means", "one-sample-t-test", "classical-one-way-anova-equal-variance", "kruskal-wallis-independent-groups", "one-sample-exact-binomial", "one-sample-proportion-chi-square", "one-sample-z-test-known-sigma", "one-sample-wilcoxon-signed-rank", "cochran-q-complete-block-binary-omnibus", "friedman-complete-block-omnibus", "quade-complete-block-weighted-rank-omnibus", "nemenyi-many-to-one-after-friedman", "dunnett-many-to-one-means", "dunn-many-to-one-after-kruskal", "dunn-all-pairs-after-kruskal", "nemenyi-all-pairs-after-kruskal", "conover-all-pairs-after-kruskal", "conover-many-to-one-after-kruskal", "steel-many-to-one-rank-sum", "tamhane-t2-all-pairs-unequal-variance-means", "binom-difference-equivalence", "t-tost-mean-equivalence", "boot-t-tost-mean-equivalence", "wilcoxon-rank-sum-two-independent-groups", "brunner-munzel-relative-effect", "paired-wilcoxon-signed-rank"].includes(method.id);
+    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements", "binary-diagnostic-accuracy", "roc-auc-continuous-marker", "compare-two-roc-curves", "welch-two-independent-means", "paired-t-mean-difference", "welch-one-way-means", "one-sample-t-test", "classical-one-way-anova-equal-variance", "kruskal-wallis-independent-groups", "one-sample-exact-binomial", "one-sample-proportion-chi-square", "one-sample-z-test-known-sigma", "one-sample-wilcoxon-signed-rank", "cochran-q-complete-block-binary-omnibus", "friedman-complete-block-omnibus", "quade-complete-block-weighted-rank-omnibus", "nemenyi-many-to-one-after-friedman", "dunnett-many-to-one-means", "dunn-many-to-one-after-kruskal", "dunn-all-pairs-after-kruskal", "nemenyi-all-pairs-after-kruskal", "conover-all-pairs-after-kruskal", "dscf-all-pairs-after-kruskal", "conover-many-to-one-after-kruskal", "steel-many-to-one-rank-sum", "tamhane-t2-all-pairs-unequal-variance-means", "binom-difference-equivalence", "t-tost-mean-equivalence", "boot-t-tost-mean-equivalence", "wilcoxon-rank-sum-two-independent-groups", "brunner-munzel-relative-effect", "paired-wilcoxon-signed-rank"].includes(method.id);
     const expectedStudioStatus = isIntegrated ? "implemented-and-verified" :
       "not-integrated";
     assert.equal(method.implementation.studioExecutionStatus, expectedStudioStatus, method.id);
@@ -1597,7 +1597,7 @@ test("DSCF all-pairs is recommended only for a prespecified pairwise Mann-Whitne
  const valid=recommend("dscf-all-pairs-prespecified-family");
  const method=valid.recommendations.find(item=>item.methodId==="dscf-all-pairs-after-kruskal");
  assert.ok(method);
- assert.equal(method.runnable,false);
+ assert.equal(method.runnable,true);
  for(const id of ["dscf-all-pairs-other-estimand","dscf-all-pairs-family-not-prespecified",
   "dscf-all-pairs-method-not-prespecified","dscf-all-pairs-missing-policy-unsure","dscf-all-pairs-dependent-groups-excluded"]){
   assert.equal(recommend(id).recommendations.some(item=>item.methodId==="dscf-all-pairs-after-kruskal"),false,id);
@@ -1632,5 +1632,5 @@ test("DSCF adaptive intake does not invent a Kruskal-Wallis gate or alpha requir
  assert.equal(Object.hasOwn(context.dscfAllPairs,"alpha"),false);
  const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="dscf-all-pairs-after-kruskal");
  assert.ok(method);
- assert.equal(method.runnable,false);
+ assert.equal(method.runnable,true);
 });
