@@ -1930,4 +1930,4 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 ### Step 213 — Verify the paired tTOST missing-pair policy (2026-12-21)
 - Added an adapter regression test for the distinct `exclude-complete-pairs-prespecified` response introduced by the paired-design intake question.
 - The test verifies that the default/no-missing declaration cannot silently discard incomplete pairs, that the prespecified policy passes only complete matched rows to rStats.js, and that excluded-pair and per-column missing counts are reported accurately.
-- The full Node.js and Chromium workflow is being checked against the updated branch head.
+- GitHub Actions run `50698205207` passed: **295/295 Node.js tests** and the complete Chromium browser-smoke suite. The test confirms incomplete pairs are excluded pairwise only after the explicit prespecified policy.
