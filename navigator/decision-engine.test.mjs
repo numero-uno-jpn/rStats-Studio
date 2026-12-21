@@ -2150,18 +2150,21 @@ test("synchronizes ordinal CLM predictors, factor orders, and missingness withou
  assert.deepEqual(synchronized.ordinalClm.predictorColumnIds,["dose","arm"]);
  assert.equal(synchronized.ordinalClm.hasCategoricalPredictors,true);
  assert.equal(synchronized.ordinalClm.predictorLevels,undefined);
+ assert.equal(synchronized.ordinalClm.predictorLevelsConfirmed,false);
  assert.equal(synchronized.ordinalClm.hasMissingValues,true);
  assert.equal(synchronized.ordinalClm.missingHandling,undefined);
  synchronized.ordinalClm.predictorLevelsText="arm=A>B";
  synchronized.ordinalClm.missingHandling="exclude-complete-cases-prespecified";
  const retained=synchronizeContext(synchronized,ordinalProfile);
  assert.deepEqual(retained.ordinalClm.predictorLevels,{arm:["A","B"]});
+ assert.equal(retained.ordinalClm.predictorLevelsConfirmed,true);
  assert.equal(retained.ordinalClm.predictorLevelOrderError,undefined);
  assert.equal(retained.ordinalClm.missingHandling,"exclude-complete-cases-prespecified");
  const complete=synchronizeContext({...context,ordinalClm:{...context.ordinalClm,predictorColumnIds:["dose"]}},
   {...ordinalProfile,columns:ordinalProfile.columns.map(column=>column.id==="dose"?{...column,nValid:6,nMissing:0}:column)});
  assert.equal(complete.ordinalClm.hasCategoricalPredictors,false);
  assert.deepEqual(complete.ordinalClm.predictorLevels,{});
+ assert.equal(complete.ordinalClm.predictorLevelsConfirmed,true);
  assert.equal(complete.ordinalClm.hasMissingValues,false);
  assert.equal(complete.ordinalClm.missingHandling,"no-missing-values");
 });
@@ -2184,5 +2187,5 @@ test("recommends ordinal CLM only after outcome order, independent units, propor
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,predictorColumnIds:[]}}),false);
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,missingHandling:undefined}}),false);
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true}}),false);
- assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true,predictorLevelsText:"dose=A>B"}}),true);
+ assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true,predictorLevelsText:"dose=A>B",predictorLevelsConfirmed:true}}),true);
 });
