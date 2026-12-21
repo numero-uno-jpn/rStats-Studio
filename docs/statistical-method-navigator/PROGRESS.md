@@ -2115,3 +2115,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Extracted 14 valid `log_TOST` oracle cases from the pinned rStats.js v1.43.0 `tosterExtra.json` fixture (R 4.6.2 / TOSTER reference), retaining original inputs and source-case identifiers.
 - Covered independent Welch and pooled-variance tests, paired log-ratio tests, default and asymmetric ratio margins, non-unit null ratios, and alpha 0.01/0.10. Stored the complete t/SE/df/p-value triplets, log and ratio estimates/intervals, bounds, confidence level, method, and warnings in `fixtures/log-tost-rstats-1.43.0.json`.
 - This is a source-derived reference fixture, not yet a Studio execution test. Next: inspect the current navigator runner/adapter and add guarded logTOST execution without changing the method's non-runnable status until Chromium verification passes.
+
+
+### Step 235 — Add guarded logTOST adapter and unit tests (2026-12-21)
+
+- Added `executeLogTOSTRatioEquivalence` to the production method adapter module. It accepts only confirmed positive ratio-scale outcomes, an explicit geometric-mean-ratio estimand, prespecified positive bounds strictly bracketing 1 with a recorded source, a supported alpha, and either explicitly independent groups or one same-unit pair per row.
+- The adapter delegates all inferential calculations to the pinned `tests.logTOST` export; it validates the complete result contract, preserves first/second sample orientation, reports complete/excluded observations, and refuses zero/negative values, one-sample/clustered designs, unconfirmed margins, and malformed API results.
+- Added unit tests for independent Welch and paired paths, option forwarding, complete-pair exclusion, and key refusal boundaries. GitHub Actions run 50731116836 has passed the Node.js test step; the Chromium smoke step is still running. No method execution status was promoted.
+- Next: wire the adapter into the actual Navigator dispatch/result renderer and add the missing adaptive ratio-equivalence intake before production-browser verification.
