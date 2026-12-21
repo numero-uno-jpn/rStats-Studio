@@ -1924,7 +1924,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     "dunn-all-pairs-adjustment","dunn-all-pairs-alpha"];
   const resetDunnAllPairsFields = fields => fields.forEach(field => delete context.dunnAllPairs?.[field]);
   if (["analysis-purpose","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure",
-      "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation"].includes(question.id)) {
+      "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation","multi-group-comparison-scope"].includes(question.id)) {
     delete context.dunnAllPairs;
     dunnAllPairsResetIds.push(...dunnAllPairsQuestions);
   } else if(question.id==="dunn-all-pairs-target"){
