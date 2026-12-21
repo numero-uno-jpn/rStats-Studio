@@ -1612,6 +1612,13 @@
         },
         "hasMissingValues": {
           "type": "boolean"
+        },
+        "target": {
+          "enum": [
+            "adjusted-association",
+            "multiclass-prediction",
+            "causal-effect"
+          ]
         }
       },
       "additionalProperties": false
