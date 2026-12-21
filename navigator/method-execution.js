@@ -3487,7 +3487,8 @@ export function executeMultinomialRegression(data,context,multinom,multinomSumma
   throw new TypeError("The pinned rStats.js multinom, multinomSummary, multinomConfint, and multinomPredict exports are required.");
  const prepared=prepareMultinomialInputs(data,context);
  const fit=multinom(prepared.formula,prepared.formulaData,{levels:prepared.levels,decay:0,naAction:"fail"});
- const p=Array.isArray(fit?.columnNames)?fit.columnNames.length:0,k=prepared.responseLevels.length;\n const expectedColumns=1+prepared.predictorColumns.reduce((count,name)=>count+(prepared.factorLevelNames[name]?.length?prepared.factorLevelNames[name].length-1:1),0);
+ const p=Array.isArray(fit?.columnNames)?fit.columnNames.length:0,k=prepared.responseLevels.length;
+ const expectedColumns=1+prepared.predictorColumns.reduce((count,name)=>count+(prepared.factorLevelNames[name]?.length?prepared.factorLevelNames[name].length-1:1),0);
  const matrix=(value,rows,cols)=>Array.isArray(value)&&value.length===rows&&value.every(row=>Array.isArray(row)&&row.length===cols&&row.every(Number.isFinite));
  if(!fit||fit.converged!==true||fit.decay!==0||fit.n!==prepared.completeRows||
   !Array.isArray(fit.levels)||JSON.stringify(fit.levels)!==JSON.stringify(prepared.responseLevels)||
