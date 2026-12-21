@@ -2328,3 +2328,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Extended catalog integrity tests to validate scenario `expectedIncluded` / `expectedNotIncluded` method IDs, `expectedAbstentions` rule IDs, and `expectedQuestions` question IDs in addition to rule `testCaseIds`.
 - The current 343-scenario catalog has no dangling references in either direction; the 123 rules without scenario links remain a separately documented linkage gap, not a claim that no direct unit tests exist.
 
+### Step 262 — Add explicit Kaplan–Meier abstention scenarios (2026-12-22)
+
+- Added 19 targeted scenario fixtures for unconfirmed time origin/event/censoring, all-censored data, invalid event/design selections, competing risks, dependent/recurrent/time-varying data, weights, strata, adjustment, causal targets, and incomplete group-comparison context.
+- Linked each fixture to its exact abstention rule and added a test that verifies the rule fires and Kaplan–Meier is not recommended in each scenario.
+- The scenario catalog now contains 362 cases; 268 of 372 rules have scenario links, while 104 remain unlinked.
+

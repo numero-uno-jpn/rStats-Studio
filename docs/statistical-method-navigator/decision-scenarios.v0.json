@@ -20608,6 +20608,1058 @@
         "adjusted-survival-model-as-default"
       ],
       "rationale": "The user prespecified two independent groups and requests an unadjusted survival comparison; use KM curves and the ordinary log-rank test."
+    },
+    {
+      "id": "km-time-origin-unconfirmed",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": false,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-time-origin-unconfirmed"
+      ],
+      "rationale": "The time origin is not confirmed."
+    },
+    {
+      "id": "km-event-definition-unconfirmed",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": false,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-event-definition-unconfirmed"
+      ],
+      "rationale": "The event definition is not confirmed."
+    },
+    {
+      "id": "km-censoring-assumption-unconfirmed",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": false,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-censoring-assumption-unconfirmed"
+      ],
+      "rationale": "The independent censoring assumption is not confirmed."
+    },
+    {
+      "id": "km-all-censored",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 0
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-no-observed-events"
+      ],
+      "rationale": "No events were observed; a survival estimate cannot be identified from an all-censored sample."
+    },
+    {
+      "id": "km-event-coding-invalid",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": false,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "eventCodingError": "Selected event and censor values are not distinct observed levels."
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-invalid-event-coding"
+      ],
+      "rationale": "The selected event/censor coding is invalid."
+    },
+    {
+      "id": "km-unsupported-design-selection-invalid",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": false,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "unsupportedDesignError": "An unsupported survival design was selected."
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-invalid-design-selection"
+      ],
+      "rationale": "The unsupported-design selection is invalid or unconfirmed."
+    },
+    {
+      "id": "km-competing-risks",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "present",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-competing-risks"
+      ],
+      "rationale": "A competing-risk estimand is not a Kaplan–Meier event-free survival estimand."
+    },
+    {
+      "id": "km-dependent-subjects",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": false,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-dependent-subjects"
+      ],
+      "rationale": "Observations are not confirmed to be independent subjects."
+    },
+    {
+      "id": "km-recurrent-events",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": true,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-recurrent-events"
+      ],
+      "rationale": "The outcome contains recurrent events rather than one first event per subject."
+    },
+    {
+      "id": "km-time-varying-start-stop",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": true,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-time-varying-or-start-stop"
+      ],
+      "rationale": "The data use time-varying or start-stop records."
+    },
+    {
+      "id": "km-weighted-data",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": true,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-weighted-data"
+      ],
+      "rationale": "The analysis requires case weights not supported by this route."
+    },
+    {
+      "id": "km-additional-strata",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": true,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-additional-strata"
+      ],
+      "rationale": "The analysis requires additional strata."
+    },
+    {
+      "id": "km-adjustment-required",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": true,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-adjustment-required"
+      ],
+      "rationale": "The target requires covariate adjustment."
+    },
+    {
+      "id": "km-causal-target",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": true,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-causal-target"
+      ],
+      "rationale": "The target is causal rather than descriptive or an unadjusted group comparison."
+    },
+    {
+      "id": "km-group-not-selected",
+      "purpose": "compare-unadjusted-survival-curves",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "1",
+          "2"
+        ],
+        "columnId": "column:sex"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-unadjusted-survival-curves",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "groupLevels": [
+            "1",
+            "2"
+          ],
+          "groupCount": 2,
+          "groupPrespecified": true,
+          "groupCategoriesConfirmed": true
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-group-not-selected"
+      ],
+      "rationale": "The group-comparison purpose was selected without a grouping column."
+    },
+    {
+      "id": "km-group-count-insufficient",
+      "purpose": "compare-unadjusted-survival-curves",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "1",
+          "2"
+        ],
+        "columnId": "column:sex"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-unadjusted-survival-curves",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "groupColumnId": "column:sex",
+          "groupLevels": [
+            "1"
+          ],
+          "groupCount": 1,
+          "groupPrespecified": true,
+          "groupCategoriesConfirmed": true
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-group-count-insufficient"
+      ],
+      "rationale": "Fewer than two comparison groups remain."
+    },
+    {
+      "id": "km-group-not-prespecified",
+      "purpose": "compare-unadjusted-survival-curves",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "1",
+          "2"
+        ],
+        "columnId": "column:sex"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-unadjusted-survival-curves",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "groupColumnId": "column:sex",
+          "groupLevels": [
+            "1",
+            "2"
+          ],
+          "groupCount": 2,
+          "groupPrespecified": false,
+          "groupCategoriesConfirmed": true
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-group-not-prespecified"
+      ],
+      "rationale": "The comparison groups were not prespecified."
+    },
+    {
+      "id": "km-group-categories-unconfirmed",
+      "purpose": "compare-unadjusted-survival-curves",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "1",
+          "2"
+        ],
+        "columnId": "column:sex"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-unadjusted-survival-curves",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "groupColumnId": "column:sex",
+          "groupLevels": [
+            "1",
+            "2"
+          ],
+          "groupCount": 2,
+          "groupPrespecified": true,
+          "groupCategoriesConfirmed": false
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-group-categories-unconfirmed"
+      ],
+      "rationale": "The observed group categories have not been confirmed."
+    },
+    {
+      "id": "km-missing-policy",
+      "purpose": "describe-survival-function",
+      "outcome": {
+        "measurement": "time-to-event",
+        "nValid": 228,
+        "eventCount": 165
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "analysisPurpose": "describe-survival-function",
+        "kaplanMeier": {
+          "timeColumnId": "column:time",
+          "eventColumnId": "column:status",
+          "eventLevel": "2",
+          "censorLevel": "1",
+          "eventCodingConfirmed": true,
+          "timeUnit": "days",
+          "timeOriginDescription": "Days since diagnosis",
+          "timeOriginConfirmed": true,
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "unsupportedDesignFeatures": [
+            "none"
+          ],
+          "unsupportedDesignConfirmed": true,
+          "competingRisks": "none",
+          "independentUnitsConfirmed": true,
+          "recurrentEvents": false,
+          "timeVaryingOrStartStop": false,
+          "weightedDataRequired": false,
+          "additionalStrataRequired": false,
+          "adjustmentRequired": false,
+          "causalTarget": false,
+          "eventCount": 165,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "expectedAbstentions": [
+        "km-missing-policy-unprespecified"
+      ],
+      "rationale": "Missing survival records are present without a prespecified handling policy."
     }
   ]
 }

@@ -83,6 +83,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Verify 0/1, 1/2, and logical event/censor coding, explicit event mapping, common complete-case row identity, and prespecified missingness handling.
 - [x] Verify actual-API descriptive mode (no log-rank), three-group comparison (df=2 and confirmed group order), and a group with no events (median not reached).
 - [x] Reject no-event/all-censored input, invalid follow-up times, extra status levels, overlapping column roles, duplicate or stale group levels, and unsupported dependent/competing-risk/recurrent/weighted/stratified/adjusted/start-stop designs.
+- [x] Exercise all 19 Kaplan–Meier abstention rules with scenario fixtures and assert that none recommends the bounded method.
 - [x] GitHub Actions runs [50906325156](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906325156), [50906684634](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906684634), and [50906886683](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906886683) passed 413/413 Node.js tests and the complete Chromium smoke suite.
 - Limitation: the browser tests validate actual package/plot-helper outputs, not final chart rendering or the full end-user UI walkthrough. Those application integration and presentation checks belong to the app-building agent.
 

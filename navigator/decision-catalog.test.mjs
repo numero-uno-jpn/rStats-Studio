@@ -33,6 +33,37 @@ test("Kaplan-Meier descriptive and prespecified group scenarios reach only the i
 });
 
 
+test("Kaplan-Meier abstains for every unsupported or incomplete design scenario",()=>{
+ const cases=[
+  ["km-time-origin-unconfirmed","km-time-origin-unconfirmed"],
+  ["km-event-definition-unconfirmed","km-event-definition-unconfirmed"],
+  ["km-censoring-assumption-unconfirmed","km-censoring-assumption-unconfirmed"],
+  ["km-all-censored","km-no-observed-events"],
+  ["km-event-coding-invalid","km-invalid-event-coding"],
+  ["km-unsupported-design-selection-invalid","km-invalid-design-selection"],
+  ["km-competing-risks","km-competing-risks"],
+  ["km-dependent-subjects","km-dependent-subjects"],
+  ["km-recurrent-events","km-recurrent-events"],
+  ["km-time-varying-start-stop","km-time-varying-or-start-stop"],
+  ["km-weighted-data","km-weighted-data"],
+  ["km-additional-strata","km-additional-strata"],
+  ["km-adjustment-required","km-adjustment-required"],
+  ["km-causal-target","km-causal-target"],
+  ["km-group-not-selected","km-group-not-selected"],
+  ["km-group-count-insufficient","km-group-count-insufficient"],
+  ["km-group-not-prespecified","km-group-not-prespecified"],
+  ["km-group-categories-unconfirmed","km-group-categories-unconfirmed"],
+  ["km-missing-policy","km-missing-policy-unprespecified"],
+ ];
+ for(const [scenarioId,ruleId] of cases){
+  const scenario=byScenario(scenarioId);
+  assert.ok(scenario?.studyContext,scenarioId+" must provide an executable scenario context");
+  const decision=recommend(scenarioId);
+  assert.equal(decision.recommendations.some(item=>item.methodId==="kaplan-meier-survival-estimation"),false,scenarioId);
+  assert.ok(decision.abstentions.some(rule=>rule.id===ruleId),scenarioId+" must trigger "+ruleId);
+ }
+});
+
 test("Kaplan-Meier group comparison intake asks for event coding and design confirmations in order",()=>{
  const profile={rowCount:8,columns:[
   {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:8,nMissing:0,nUnique:8,

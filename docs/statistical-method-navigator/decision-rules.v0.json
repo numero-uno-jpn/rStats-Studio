@@ -26804,7 +26804,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-time-origin-unconfirmed"
+      ]
     },
     {
       "id": "km-event-definition-unconfirmed",
@@ -26840,7 +26843,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-event-definition-unconfirmed"
+      ]
     },
     {
       "id": "km-censoring-assumption-unconfirmed",
@@ -26876,7 +26882,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-censoring-assumption-unconfirmed"
+      ]
     },
     {
       "id": "km-no-observed-events",
@@ -26912,7 +26921,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-all-censored"
+      ]
     },
     {
       "id": "km-invalid-event-coding",
@@ -26948,7 +26960,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-event-coding-invalid"
+      ]
     },
     {
       "id": "km-invalid-design-selection",
@@ -26984,7 +26999,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-unsupported-design-selection-invalid"
+      ]
     },
     {
       "id": "km-competing-risks",
@@ -27020,7 +27038,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-competing-risks"
+      ]
     },
     {
       "id": "km-dependent-subjects",
@@ -27056,7 +27077,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-dependent-subjects"
+      ]
     },
     {
       "id": "km-recurrent-events",
@@ -27092,7 +27116,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-recurrent-events"
+      ]
     },
     {
       "id": "km-time-varying-or-start-stop",
@@ -27128,7 +27155,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-time-varying-start-stop"
+      ]
     },
     {
       "id": "km-weighted-data",
@@ -27164,7 +27194,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-weighted-data"
+      ]
     },
     {
       "id": "km-additional-strata",
@@ -27200,7 +27233,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-additional-strata"
+      ]
     },
     {
       "id": "km-adjustment-required",
@@ -27236,7 +27272,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-adjustment-required"
+      ]
     },
     {
       "id": "km-causal-target",
@@ -27272,7 +27311,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-causal-target"
+      ]
     },
     {
       "id": "km-group-not-selected",
@@ -27307,7 +27349,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-group-not-selected"
+      ]
     },
     {
       "id": "km-group-count-insufficient",
@@ -27340,7 +27385,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-group-count-insufficient"
+      ]
     },
     {
       "id": "km-group-not-prespecified",
@@ -27373,7 +27421,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-group-not-prespecified"
+      ]
     },
     {
       "id": "km-group-categories-unconfirmed",
@@ -27406,7 +27457,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-group-categories-unconfirmed"
+      ]
     },
     {
       "id": "km-missing-policy-unprespecified",
@@ -27449,7 +27503,10 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-missing-policy"
+      ]
     }
   ],
   "selectionPolicy": {
