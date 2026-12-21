@@ -837,7 +837,8 @@ async function runBrunnerMunzelFixture(page,sourceCase,fileName,expectedValues,d
  await answerQuestion(page,"What quantity matters scientifically","Relative effect / probabilistic superiority");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerQuestion(page,"Which group is X in the relative effect","A");
- await answerQuestion(page,"Which alternative was prespecified for the relative effect","Two-sided: θ differs from 0.5");
+ const alternativeOption=reference.args.alternative==="less"?"Less: X tends to be smaller than Y (θ > 0.5)":reference.args.alternative==="greater"?"Greater: X tends to be larger than Y (θ < 0.5)":"Two-sided: θ differs from 0.5";
+ await answerQuestion(page,"Which alternative was prespecified for the relative effect",alternativeOption);
  await answerQuestion(page,"Which confidence level was prespecified for the relative-effect interval","95%");
  const method=page.locator(".navigator-method").filter({hasText:"Brunner–Munzel test"});
  await method.waitFor();
@@ -864,6 +865,12 @@ async function testBrunnerMunzelExecution(page){
   "Complete observations","7","not clipped to [0,1]"
  ]);
  process.stdout.write("Brunner-Munzel browser execution passed: R 4.6.2 statistic/df/p, relative-effect estimate, untruncated interval, and explicit X/Y orientation.\n");
+}
+
+async function testBrunnerMunzelAlternativeDirections(page){
+ await runBrunnerMunzelFixture(page,157,"brunner-munzel-less.csv",["0.583333","0.384569","Less: X tends to be smaller than Y"]);
+ await runBrunnerMunzelFixture(page,161,"brunner-munzel-greater.csv",["0.583333","0.615431","Greater: X tends to be larger than Y"]);
+ process.stdout.write("Brunner-Munzel one-sided browser execution passed: both alternatives follow the documented X/Y direction.\\n");
 }
 
 async function testBrunnerMunzelTiesExecution(page){
@@ -2608,6 +2615,9 @@ try {
   const brunnerMunzelPage = await browser.newPage();
   await testBrunnerMunzelExecution(brunnerMunzelPage);
   await brunnerMunzelPage.close();
+  const brunnerMunzelDirectionPage = await browser.newPage();
+  await testBrunnerMunzelAlternativeDirections(brunnerMunzelDirectionPage);
+  await brunnerMunzelDirectionPage.close();
   const brunnerMunzelTiesPage = await browser.newPage();
   await testBrunnerMunzelTiesExecution(brunnerMunzelTiesPage);
   await brunnerMunzelTiesPage.close();
