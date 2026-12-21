@@ -2388,7 +2388,7 @@ async function testMultinomialNavigatorFlow(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Multinomial browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["regression.multinom","Multinomial logistic regression","150","Reference category","A","-139.279","278.559","298.559",
+ for(const expected of ["regression.multinom","Multinomial logistic regression","150","Reference category","A","x2 [1]","-139.279","278.559","298.559",
   "0.437572","0.799587","0.997817","-0.470561","-0.250665","-0.463767","-0.609423","-0.577473","-0.903152","-0.561357",
   "0.497248","0.460286","0.247983","0.232032","0.463416","0.420076","0.543892","0.501369","0.602652","0.532203",
   "43","49","58"]){
