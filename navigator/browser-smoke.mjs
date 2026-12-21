@@ -2224,7 +2224,7 @@ async function testWilcoxTostLocationEquivalence(page){
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column is the primary outcome for this question","first (");
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
- await answerQuestion(page,"What is the comparison structure in the study","Paired measurements");
+ await answerQuestion(page,"What is the comparison structure in the study","Two paired conditions");
  await answerProfileOption(page,"Which column contains the second measurement for the same units","second (");
  await answerCompositeQuestion(page,"Does each row contain exactly one genuine pair of measurements from the same unit?",["One same-unit pair per row","Yes"]);
  await answerQuestion(page,"Are different matched pairs independent of one another","Yes");
