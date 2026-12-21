@@ -21264,6 +21264,672 @@
         "wilcoxon-rank-sum-ordinal-location-shift-abstains"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "brunner-munzel-first-group-needs-selection",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "brunner-munzel-first-group",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "relative-effect"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.brunnerMunzel.firstGroupLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm the relative-effect analysis choice before running Brunner–Munzel; do not infer it from observed results.",
+        "ja": "Brunner–Munzelを実行する前に相対効果解析の選択を確認します。観測結果から推測してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 151,
+      "evidenceRefs": [
+        "brunner-munzel-relative-effect",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts"
+      ],
+      "testCaseIds": [
+        "ordinal-independent-groups-relative-effect-unequal-shapes"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "brunner-munzel-alternative-needs-prespecification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "brunner-munzel-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "relative-effect"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.brunnerMunzel.firstGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.brunnerMunzel.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm the relative-effect analysis choice before running Brunner–Munzel; do not infer it from observed results.",
+        "ja": "Brunner–Munzelを実行する前に相対効果解析の選択を確認します。観測結果から推測してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "brunner-munzel-relative-effect",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts"
+      ],
+      "testCaseIds": [
+        "ordinal-independent-groups-relative-effect-unequal-shapes"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "brunner-munzel-missing-policy-needs-prespecification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "brunner-munzel-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "relative-effect"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.brunnerMunzel.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.brunnerMunzel.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm the relative-effect analysis choice before running Brunner–Munzel; do not infer it from observed results.",
+        "ja": "Brunner–Munzelを実行する前に相対効果解析の選択を確認します。観測結果から推測してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 149,
+      "evidenceRefs": [
+        "brunner-munzel-relative-effect",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts"
+      ],
+      "testCaseIds": [
+        "ordinal-independent-groups-relative-effect-unequal-shapes"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "brunner-munzel-confidence-level-needs-prespecification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "brunner-munzel-confidence-level",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "relative-effect"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.brunnerMunzel.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm the relative-effect analysis choice before running Brunner–Munzel; do not infer it from observed results.",
+        "ja": "Brunner–Munzelを実行する前に相対効果解析の選択を確認します。観測結果から推測してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 148,
+      "evidenceRefs": [
+        "brunner-munzel-relative-effect",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts"
+      ],
+      "testCaseIds": [
+        "ordinal-independent-groups-relative-effect-unequal-shapes"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "brunner-munzel-relative-effect-independent-groups",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "brunner-munzel-relative-effect"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "relative-effect"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.brunnerMunzel.firstGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.brunnerMunzel.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.brunnerMunzel.confLevel",
+            "op": "in",
+            "value": [
+              0.9,
+              0.95,
+              0.99
+            ]
+          },
+          {
+            "path": "studyContext.brunnerMunzel.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The prespecified target is the relative effect θ=P(X<Y)+0.5P(X=Y) for two confirmed independent groups. Brunner–Munzel tests θ=0.5 without an equal-shape assumption.",
+        "ja": "事前指定された推定対象は、独立2群における相対効果 θ=P(X<Y)+0.5P(X=Y) です。Brunner–Munzel検定は等分布形状を仮定せずθ=0.5を検定します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 86,
+      "evidenceRefs": [
+        "brunner-munzel-relative-effect",
+        "https://doi.org/10.1002/(SICI)1521-4036(200001)42:1<17::AID-BIMJ17>3.0.CO;2-U",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts"
+      ],
+      "testCaseIds": [
+        "ordinal-independent-groups-relative-effect-unequal-shapes"
+      ],
+      "status": "source-checked",
+      "notes": "The estimate is P(X<Y)+0.5P(X=Y); greater means X tends to be larger and θ<0.5, less means X tends to be smaller and θ>0.5. Do not call this a median/mean difference or interpret θ=0.5 as equality of full distributions."
+    },
+    {
+      "id": "brunner-munzel-abstain-unconfirmed-independence",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "brunner-munzel-relative-effect"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "relative-effect"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.design.dependence",
+                "op": "neq",
+                "value": "independent-units"
+              },
+              {
+                "path": "studyContext.design.dependenceConfirmed",
+                "op": "eq",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Brunner–Munzel requires independent observational units in both groups; paired, repeated, matched, clustered, or unclear data are not eligible.",
+        "ja": "Brunner–Munzel検定には両群で独立した観測単位が必要です。対応・反復・マッチング・クラスター、または不明なデータには適用できません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "brunner-munzel-relative-effect"
+      ],
+      "testCaseIds": [
+        "brunner-munzel-independence-not-confirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "brunner-munzel-abstain-unresolved-relative-effect-plan",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "brunner-munzel-relative-effect"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "relative-effect"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.brunnerMunzel.alternative",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.brunnerMunzel.missingHandling",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.brunnerMunzel.confLevel",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The alternative, missing-data policy, or interval confidence level remains unresolved. Do not infer these choices from observed group results.",
+        "ja": "対立仮説、欠測処理、または信頼区間の信頼水準が未確定です。観測された群間結果から選択してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 181,
+      "evidenceRefs": [
+        "brunner-munzel-relative-effect"
+      ],
+      "testCaseIds": [
+        "ordinal-independent-groups-relative-effect-unequal-shapes"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
