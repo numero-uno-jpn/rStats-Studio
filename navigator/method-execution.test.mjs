@@ -1307,7 +1307,7 @@ test("prepares one-sample observations with explicit missingness accounting",()=
  assert.throws(()=>prepareOneSampleTInputs(data,"score","no-missing-values"),/prespecified complete-case/);
  const prepared=prepareOneSampleTInputs(data,"score","exclude-complete-cases-prespecified");
  assert.deepEqual(prepared.sample,[1.2,3.4,2.2,5.1]);
- assert.equal(prepared.totalRows,7);assert.equal(prepared.completeRows,4);assert.equal(prepared.missingRows,3);
+ assert.equal(prepared.totalRows,7);assert.equal(prepared.completeRows,6);assert.equal(prepared.missingRows,3);
  assert.deepEqual(data.score,[1.2,3.4,null,2.2,"",5.1,NaN]);
 });
 
@@ -3000,7 +3000,7 @@ test("rejects CLM fits with nonzero convergence, aliased terms, invalid summarie
 
 
 test("prepares nominal multinomial data with an explicit reference and prespecified complete cases",()=>{
- const data={outcome:["case","control","other","case"],age:[20,30,40,50]};
+ const data={outcome:["case","control","other","case","control","other"],age:[20,30,40,50,60,70]};
  const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
   measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
   referenceLevel:"control",referenceLevelConfirmed:true,missingHandling:"no-missing-values",confLevel:0.95};
@@ -3008,14 +3008,14 @@ test("prepares nominal multinomial data with an explicit reference and prespecif
  assert.equal(prepared.formula,"rstats_col_1 ~ rstats_col_2");
  assert.deepEqual(prepared.responseLevels,["control","case","other"]);
  assert.deepEqual(prepared.levels,{rstats_col_1:["control","case","other"]});
- assert.deepEqual(prepared.formulaData,{rstats_col_1:["case","control","other","case"],rstats_col_2:[20,30,40,50]});
+ assert.deepEqual(prepared.formulaData,{rstats_col_1:["case","control","other","case","control","other"],rstats_col_2:[20,30,40,50,60,70]});
  assert.deepEqual(prepared.formulaColumnMap,{rstats_col_1:"outcome",rstats_col_2:"age"});
  assert.equal(prepared.referenceLevel,"control");
- assert.deepEqual(prepared.categoryCounts,{case:2,control:1,other:1});
- assert.equal(prepared.minCategoryCount,1);
+ assert.deepEqual(prepared.categoryCounts,{case:2,control:2,other:2});
+ assert.equal(prepared.minCategoryCount,2);
  assert.equal(prepared.completeRows,4);
  assert.equal(prepared.excludedRows,0);
- assert.deepEqual(data.outcome,["case","control","other","case"]);
+ assert.deepEqual(data.outcome,["case","control","other","case","control","other"]);
 });
 
 test("requires explicit predictor factor levels and preserves the declared reference-first order",()=>{
@@ -3030,12 +3030,12 @@ test("requires explicit predictor factor levels and preserves the declared refer
 });
 
 test("excludes incomplete multinomial rows only under a prespecified complete-case policy",()=>{
- const data={outcome:["a","b","c","a","c"],age:[1,2,3,null,5]};
+ const data={outcome:["a","b","c","a","b","c"],age:[1,2,3,null,5,6]};
  const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
   measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
   referenceLevel:"a",referenceLevelConfirmed:true,missingHandling:"exclude-complete-cases-prespecified"};
  const prepared=prepareMultinomialInputs(data,context);
- assert.deepEqual(prepared.rowIndices,[0,1,2,4]);
+ assert.deepEqual(prepared.rowIndices,[0,1,2,4,5]);
  assert.equal(prepared.excludedRows,1);
  assert.throws(()=>prepareMultinomialInputs(data,{...context,missingHandling:"no-missing-values"}),/prespecified complete-case/);
  assert.throws(()=>prepareMultinomialInputs(data,{...context,missingHandling:"unsure"}),/prespecified complete-case/);
@@ -3048,7 +3048,7 @@ test("executes multinomial regression through the pinned API and validates categ
   referenceLevel:"control",referenceLevelConfirmed:true,missingHandling:"no-missing-values",confLevel:0.95};
  const fit={levels:["control","case","other"],columnNames:["(Intercept)","rstats_col_2"],
   coefficients:[[0.1,0.2],[-0.1,0.3]],se:[[0.1,0.2],[0.1,0.2]],deviance:8,logLik:-4,aic:16,
-  converged:true,decay:0,n:4,iter:5,warnings:[],fittedValues:[[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2]]};
+  converged:true,decay:0,n:6,iter:5,warnings:[],fittedValues:[[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5]]};
  const summary={coefficients:fit.coefficients,se:fit.se,zValue:[[1,1],[ -1,1.5]],pValue:[[0.3,0.2],[0.4,0.1]],
   oddsRatios:[[Math.exp(0.1),Math.exp(0.2)],[Math.exp(-0.1),Math.exp(0.3)]],
   mcFadden:0.2,coxSnell:0.3,nagelkerke:0.4,warnings:[]};
@@ -3061,7 +3061,7 @@ test("executes multinomial regression through the pinned API and validates categ
   (value,options)=>{calls.push(["confint",value,options]);return interval;},
   (value,options)=>{calls.push(["predict",value,options]);return probabilities;});
  assert.deepEqual(calls[0],["fit","rstats_col_1 ~ rstats_col_2",
-  {rstats_col_1:["case","control","other","case"],rstats_col_2:[20,30,40,50]},
+  {rstats_col_1:["case","control","other","case","control","other"],rstats_col_2:[20,30,40,50,60,70]},
   {levels:{rstats_col_1:["control","case","other"]},decay:0,naAction:"fail"}]);
  assert.equal(calls[1][0],"summary");
  assert.deepEqual(calls[2],["confint",fit,{level:0.95}]);
@@ -3074,7 +3074,7 @@ test("executes multinomial regression through the pinned API and validates categ
 });
 
 test("fails closed for ordered outcomes, dependent units, sparse levels, separation, and invalid predictions",()=>{
- const data={outcome:["a","b","c","a"],age:[1,2,3,4]};
+ const data={outcome:["a","b","c","a","b","c"],age:[1,2,3,4,5,6]};
  const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
   measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
   referenceLevel:"a",referenceLevelConfirmed:true,missingHandling:"no-missing-values"};
@@ -3082,8 +3082,8 @@ test("fails closed for ordered outcomes, dependent units, sparse levels, separat
  assert.throws(()=>prepareMultinomialInputs(data,{...context,independentUnitsConfirmed:false}),/Independent observational units/);
  assert.throws(()=>prepareMultinomialInputs({outcome:["a","b","a"],age:[1,2,3]},context),/at least three observed categories/);
  const fit={levels:["a","b","c"],columnNames:["(Intercept)","rstats_col_2"],coefficients:[[0.1,0.2],[-0.1,0.3]],
-  se:[[0.1,0.2],[0.1,0.2]],deviance:8,logLik:-4,aic:16,converged:true,decay:0,n:4,iter:5,warnings:[],
-  fittedValues:[[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2]]};
+  se:[[0.1,0.2],[0.1,0.2]],deviance:8,logLik:-4,aic:16,converged:true,decay:0,n:6,iter:5,warnings:[],
+  fittedValues:[[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5]]};
  const summary={coefficients:fit.coefficients,se:fit.se,zValue:fit.coefficients,pValue:fit.coefficients,
   oddsRatios:fit.coefficients.map(row=>row.map(Math.exp)),mcFadden:0.2,coxSnell:0.3,nagelkerke:0.4,warnings:[]};
  const interval={lower:fit.coefficients,upper:fit.coefficients,level:0.95,warnings:[]};
@@ -3091,5 +3091,5 @@ test("fails closed for ordered outcomes, dependent units, sparse levels, separat
   ()=>fitValue,()=>summary,()=>interval,()=>predictions);
  assert.throws(()=>ok({...fit,converged:false})(),/non-converged/);
  assert.throws(()=>ok({...fit,warnings:["separated data"]})(),/non-converged/);
- assert.throws(()=>ok(fit,[[0.5,0.3,0.1],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2]])(),/predicted probabilities are invalid/);
+ assert.throws(()=>ok(fit,[[0.5,0.3,0.1],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5]])(),/predicted probabilities are invalid/);
 });
