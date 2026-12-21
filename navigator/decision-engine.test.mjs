@@ -2118,8 +2118,8 @@ test("offers measured continuous and categorical predictors for ordinal CLM whil
  const candidateProfile={rowCount:6,columns:[
   {id:"y",name:"rating",storageType:"string",inferredMeasurement:"ordinal",nValid:6,nMissing:0,observedLevels:["low","middle","high"]},
   {id:"x",name:"dose",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:1,max:6},possibleIdentifierSignals:[]},
-  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,observedLevels:["A","B"]},
-  {id:"id",name:"subject_id",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,numericSummary:{min:1,max:6},possibleIdentifierSignals:["identifier-like-column-name"]}
+  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","B"]},
+  {id:"id",name:"subject_id",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:1,max:6},possibleIdentifierSignals:["identifier-like-column-name"]}
  ]};
  const context={primaryOutcome:{columnId:"y"}};
  assert.deepEqual(getOrdinalPredictorCandidates(candidateProfile,context).map(option=>option.value),["x","arm"]);
@@ -2179,7 +2179,7 @@ test("recommends ordinal CLM only after outcome order, independent units, propor
   measurementContext:{categoryOrderConfirmed:true,orderedLevels:["low","middle","high"]},
   ordinalClm:{predictorColumnIds:["dose"],independentUnitsConfirmed:true,proportionalOddsConfirmed:true,
    hasCategoricalPredictors:false,missingHandling:"no-missing-values"}};
- const recommend=context=>buildRecommendations(methods,rules,context).recommendations.some(item=>item.methodId==="ordinal-cumulative-link-regression");
+ const recommend=context=>buildRecommendations(methods,rules.rules,context).recommendations.some(item=>item.methodId==="ordinal-cumulative-link-regression");
  assert.equal(recommend(base),true);
  assert.equal(recommend({...base,measurementContext:{...base.measurementContext,categoryOrderConfirmed:false}}),false);
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,independentUnitsConfirmed:false}}),false);
