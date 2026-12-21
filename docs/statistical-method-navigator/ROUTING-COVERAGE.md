@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **308** |
-| Question catalog entries | **224** |
-| Prespecified scenarios | **323** |
-| Candidate-producing rules (`prefer` + `include`) | **64** |
-| Methods connected to a candidate-producing rule | **53 (61.6%)** |
-| Documented methods not connected to a candidate-producing rule | **33** |
-| Methods marked `implemented-and-verified` | **47** |
+| Decision rules | **317** |
+| Question catalog entries | **230** |
+| Prespecified scenarios | **329** |
+| Candidate-producing rules (`prefer` + `include`) | **65** |
+| Methods connected to a candidate-producing rule | **54 (62.8%)** |
+| Documented methods not connected to a candidate-producing rule | **32** |
+| Methods marked `implemented-and-verified` | **48** |
 | Routed but not yet executable | **6** |
-| Not yet executable in total | **39** |
+| Not yet executable in total | **38** |
 
-Decision-rule actions: 59 `prefer`, 5 `include`, 156 `abstain`, 85 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 60 `prefer`, 5 `include`, 158 `abstain`, 91 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 47 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 48 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -54,6 +54,7 @@ These 47 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `kendall-tau-correlation`
 - `kruskal-wallis-independent-groups`
 - `mcnemar-paired-binary`
+- `nemenyi-all-pairs-after-kruskal`
 - `nemenyi-many-to-one-after-friedman`
 - `one-sample-exact-binomial`
 - `one-sample-proportion-chi-square`
@@ -86,6 +87,15 @@ These 6 methods are connected to at least one `prefer` or `include` rule, but mu
 - `poisson-count-regression`
 - `wilcox-tost-location-equivalence`
 
+
+### Nemenyi all-pairs rank comparison after Kruskal–Wallis — implemented and browser-verified
+
+- The pinned rStats.js v1.43.0 `kwAllPairsNemenyiTest` API is audited in `nemenyi-all-pairs-api-audit.md`. Its Tukey studentized-range approximation is explicitly uncorrected for ties and retains the warning; its Chisquare approximation applies Sachs's tie factor and retains the corresponding tie-correction warning.
+- A prespecified rank-all-pairs procedure selector ensures Dunn and Nemenyi are not simultaneously offered as independent confirmatory choices. The Nemenyi route separately confirms pooled mean-rank target, all-pairs family, Kruskal–Wallis gate, approximation, alpha, independent units, and missingness policy.
+- The adapter validates the lower-triangular matrices, result method, distribution label, single-step familywise p-values, group mapping, warnings, and omnibus gate. The app computes the Kruskal–Wallis gate separately because the public Nemenyi API does not perform it.
+- Chromium executed the six-group InsectSprays fixture through both Tukey and Chisquare paths: 15 contrasts, exact group mapping, tie warnings, and reference values. Tukey p-values matched the R 4.6.2 / PMCMRplus guide oracle; Chisquare statistics and p-values matched the independently calculated Sachs-factor / chi-square fixture.
+- GitHub Actions run [50726496859](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50726496859) passed **347/347 Node.js tests** and the complete Chromium smoke suite, including both Nemenyi approximations.
+- The method is `implemented` / `implemented-and-verified` and is included in the runnable catalog.
 
 ### Newly verified paired mean comparison
 

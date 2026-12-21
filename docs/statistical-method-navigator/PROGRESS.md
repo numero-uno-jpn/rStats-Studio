@@ -2050,3 +2050,15 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Distinguished the default Tukey studentized-range approximation (single-step, no tie correction, warning on ties) from the Chisquare approximation (Sachs tie factor, k−1 df, tie-corrected warning). Both return lower-triangular all-pairs matrices and no median-difference interval.
 - Added a source audit and an InsectSprays fixture. The Tukey p-values are the R 4.6.2 / PMCMRplus 1.9.12 oracle values already checked by rStats.js Guide 6; Chisquare values are explicitly labelled as an independent SciPy 1.17.0 formula cross-check, not an R oracle.
 - Next: add a prespecified post-hoc procedure selector so Dunn and Nemenyi cannot both be presented as independently selected confirmatory analyses, then wire and verify Nemenyi's two approximation paths.
+
+
+### Step 228 — Complete Nemenyi all-pairs rank comparison after Kruskal–Wallis (2026-12-21)
+
+- Added a prespecified rank-based all-pairs procedure selector so Dunn and Nemenyi are mutually exclusive confirmatory procedures. The selector answer resets both methods' downstream answers when changed; the shared all-pairs scope resets the procedure choice.
+- Integrated the pinned rStats.js v1.43.0 `kwAllPairsNemenyiTest` API with a separate Kruskal–Wallis gate, lower-triangle validation, group-label remapping, and bilingual intake/result routing.
+- Implemented both public approximation paths: Tukey studentized range (no tie correction; warning retained) and Chisquare (Sachs tie correction; warning retained). No extra p-adjustment is applied; the API's single-step familywise p-values are displayed.
+- Added adapter tests for both approximations, the non-rejected omnibus gate, invalid options, and result contracts. Added a production Chromium flow for both approximations using the six-group InsectSprays dataset.
+- Tukey p-values matched the R 4.6.2 / PMCMRplus Guide 6 oracle; Chisquare statistics and p-values matched the independent Sachs-factor / SciPy 1.17.0 cross-check. Both browser paths rendered all 15 contrasts with correct group mapping and tie warnings.
+- GitHub Actions run [50726496859](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50726496859) passed **347/347 Node.js tests** and the complete Chromium smoke suite.
+- Recomputed coverage: **86 methods, 317 rules, 230 questions, 329 scenarios; 65 candidate-producing rules; 54 methods connected; 48 implemented-and-verified; 6 routed but not executable; 32 not yet routed**.
+- Next: source-audit and integrate all-pairs Conover, then DSCF. Preserve their distinct variance/estimand behavior and only add procedures to the selector after their own browser and reference checks pass.
