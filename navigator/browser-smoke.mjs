@@ -2348,7 +2348,7 @@ async function testMultinomialNavigatorFlow(page){
  const columns=Object.keys(reference.data),rows=[columns.join(",")];
  for(let i=0;i<reference.data.y.length;i++)rows.push(columns.map(name=>String(reference.data[name][i])).join(","));
  await page.goto(baseUrl);
- await page.locator("#csv").setInputFiles({name:"multinomial-nominal.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+ await page.locator("#csv").setInputFiles({name:"multinomial-nominal.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("multinomial-nominal.csv"));
  await page.locator('[data-sheet="navigator"]').click();
  await page.locator("#navQuestionForm").waitFor();
