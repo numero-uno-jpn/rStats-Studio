@@ -2014,7 +2014,8 @@
           "competingRisks": "none",
           "target": "adjusted-association",
           "missingHandling": "no-missing-values",
-          "ties": "efron"
+          "ties": "efron",
+          "strataRequired": false
         }
       }
     },
