@@ -3028,12 +3028,12 @@ test("requires explicit predictor factor levels and preserves the declared refer
 });
 
 test("excludes incomplete multinomial rows only under a prespecified complete-case policy",()=>{
- const data={outcome:["a","b","c","a"],age:[1,2,null,4]};
+ const data={outcome:["a","b","c","a","c"],age:[1,2,3,null,5]};
  const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
   measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
   referenceLevel:"a",referenceLevelConfirmed:true,missingHandling:"exclude-complete-cases-prespecified"};
  const prepared=prepareMultinomialInputs(data,context);
- assert.deepEqual(prepared.rowIndices,[0,1,3]);
+ assert.deepEqual(prepared.rowIndices,[0,1,2,4]);
  assert.equal(prepared.excludedRows,1);
  assert.throws(()=>prepareMultinomialInputs(data,{...context,missingHandling:"no-missing-values"}),/prespecified complete-case/);
  assert.throws(()=>prepareMultinomialInputs(data,{...context,missingHandling:"unsure"}),/prespecified complete-case/);
