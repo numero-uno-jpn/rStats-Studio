@@ -3675,3 +3675,106 @@ export function executeCoxphRegression(data,context,coxph,coxZph){
  return {methodId:"cox-proportional-hazards-regression",...prepared,fit,phDiagnostics,phDiagnosticError,
   warnings:[...new Set([...(fit.warnings||[]),...(phDiagnostics?.warnings||[]),...(phDiagnosticError?[phDiagnosticError]:[])])]};
 }
+
+
+function isMissingSurvivalValue(value){
+ return value===null||value===undefined||(typeof value==="number"&&Number.isNaN(value))||(typeof value==="string"&&value.trim()==="");
+}
+
+export function prepareKaplanMeierInputs(data,context){
+ const timeColumn=context.timeColumn||context.timeColumnName;
+ const eventColumn=context.eventColumn||context.eventColumnName;
+ const groupColumn=context.groupColumn||context.groupColumnName||null;
+ if(!timeColumn||!eventColumn)throw new Error("Select follow-up time and event-status columns.");
+ if(!data||!Array.isArray(data[timeColumn])||!Array.isArray(data[eventColumn]))throw new Error("The selected Kaplan-Meier columns are unavailable.");
+ if(data[timeColumn].length!==data[eventColumn].length)throw new Error("Follow-up time and event-status columns have different lengths.");
+ if(groupColumn&&(!Array.isArray(data[groupColumn])||data[groupColumn].length!==data[timeColumn].length))throw new Error("The selected group column is unavailable or has a different length.");
+ if(!context.timeUnit||!context.timeOriginDescription||context.timeOriginConfirmed!==true)throw new Error("Confirm the time origin and unit before fitting a survival curve.");
+ if(context.eventCodingConfirmed!==true||context.eventDefinitionConfirmed!==true)throw new Error("Confirm the event definition and event/censor coding before fitting a survival curve.");
+ if(context.censoringMechanismConfirmed!==true)throw new Error("The independent right-censoring assumption is not confirmed.");
+ if(context.unsupportedDesignConfirmed!==true||!Array.isArray(context.unsupportedDesignFeatures)||
+  context.unsupportedDesignFeatures.length!==1||context.unsupportedDesignFeatures[0]!=="none")throw new Error("The selected study design includes unsupported features for the initial Kaplan-Meier route.");
+ if(context.competingRisks!=="none"||context.independentUnitsConfirmed!==true||context.recurrentEvents!==false||
+  context.timeVaryingOrStartStop!==false||context.weightedDataRequired!==false||context.additionalStrataRequired!==false||
+  context.adjustmentRequired!==false||context.causalTarget!==false)throw new Error("The selected study design requires a method beyond the initial Kaplan-Meier/log-rank route.");
+ const mode=context.analysisPurpose;
+ const compare=mode==="compare-unadjusted-survival-curves";
+ if(!compare&&mode!=="describe-survival-function")throw new Error("The Kaplan-Meier route requires a descriptive curve or an unadjusted prespecified group comparison.");
+ if(compare&&(!groupColumn||context.groupPrespecified!==true||context.groupCategoriesConfirmed!==true))throw new Error("A prespecified categorical group variable with mutually exclusive independent groups is required for the log-rank comparison.");
+ if(!context.eventLevel||!context.censorLevel||String(context.eventLevel)===String(context.censorLevel))throw new Error("Select distinct event and right-censoring values.");
+ if(context.eventCodingError)throw new Error(context.eventCodingError);
+ const n=data[timeColumn].length;
+ const rows=[],excludedRows=[];
+ const eventLabel=String(context.eventLevel),censorLabel=String(context.censorLevel);
+ for(let i=0;i<n;i++){
+  const timeValue=data[timeColumn][i],eventValue=data[eventColumn][i],groupValue=groupColumn?data[groupColumn][i]:undefined;
+  const incomplete=isMissingSurvivalValue(timeValue)||isMissingSurvivalValue(eventValue)||(groupColumn&&isMissingSurvivalValue(groupValue));
+  if(incomplete){
+   if(context.missingHandling!=="exclude-complete-cases-prespecified")throw new Error("Missing values are present; prespecify complete-case exclusion before continuing.");
+   excludedRows.push(i+1);continue;
+  }
+  if(typeof timeValue!=="number"||!Number.isFinite(timeValue)||timeValue<0)throw new Error("Follow-up time must be finite and non-negative.");
+  const rawStatus=String(eventValue);
+  let event;
+  if(rawStatus===eventLabel)event=1;
+  else if(rawStatus===censorLabel)event=0;
+  else throw new Error("The event-status column contains an additional level beyond the selected event and censoring values; competing events are not supported.");
+  rows.push({sourceRow:i+1,time:timeValue,event,group:groupColumn?String(groupValue):null});
+ }
+ if(rows.length===0)throw new Error("No complete observations remain for the selected survival-analysis columns.");
+ const eventCount=rows.reduce((sum,row)=>sum+row.event,0);
+ if(eventCount===0)throw new Error("No observed events remain after applying the selected complete-case policy.");
+ let groupLevels=[];
+ if(compare){
+  const observed=[...new Set(rows.map(row=>row.group))];
+  const preferred=(context.groupLevels||[]).map(String);
+  groupLevels=[...preferred.filter(level=>observed.includes(level)),...observed.filter(level=>!preferred.includes(level))];
+  if(groupLevels.length<2)throw new Error("Fewer than two groups remain after complete-case selection; the log-rank comparison cannot be performed.");
+ }
+ const groupCode=new Map(groupLevels.map((level,index)=>[level,index+1]));
+ const time=rows.map(row=>row.time);
+ const status=rows.map(row=>row.event);
+ const group=compare?rows.map(row=>groupCode.get(row.group)):undefined;
+ const groupLabelMap=compare?Object.fromEntries(groupLevels.map((label,index)=>[`group=${index+1}`,label])):{all:"All subjects"};
+ return {
+  time,status,group,groupLevels,groupLabelMap,sourceRows:rows.map(row=>row.sourceRow),excludedRows,
+  n:rows.length,eventCount,censorCount:rows.length-eventCount,groupColumn:compare?groupColumn:null,
+  timeColumn,eventColumn,timeUnit:context.timeUnit,timeOriginDescription:context.timeOriginDescription,
+  analysisPurpose:mode,comparison:compare
+ };
+}
+
+export function executeKaplanMeier(data,context,survfit,survdiff,survPlotData,survTableData){
+ if(typeof survfit!=="function"||typeof survPlotData!=="function"||typeof survTableData!=="function")throw new TypeError("Kaplan-Meier execution requires survfit, survPlotData, and survTableData.");
+ if(context.analysisPurpose==="compare-unadjusted-survival-curves"&&typeof survdiff!=="function")throw new TypeError("The log-rank comparison requires survdiff.");
+ const prepared=prepareKaplanMeierInputs(data,context);
+ const options={confInt:0.95,confType:"log",timefix:true,rmean:"none"};
+ if(prepared.comparison)options.group=prepared.group;
+ const fit=survfit(prepared.time,prepared.status,options);
+ const plotData=survPlotData(fit);
+ const riskTable=survTableData(fit);
+ const logrank=prepared.comparison?survdiff(prepared.time,prepared.status,prepared.group,{rho:0}):null;
+ const stratumLabel=label=>prepared.groupLabelMap[label]||label;
+ const groupSummaries=(fit.medianRows||[]).map((row,index)=>{
+  let censored=0;
+  (fit.strata||[]).forEach((stratum,i)=>{if(stratum===row)censored+=fit.nCensor[i]||0;});
+  return {group:stratumLabel(row),n:fit.n?.[index]??0,events:fit.events?.[index]??0,censored,
+   median:fit.median?.[index]?.[0]??NaN,medianLower:fit.median?.[index]?.[1]??NaN,medianUpper:fit.median?.[index]?.[2]??NaN};
+ });
+ const mapRows=rows=>(rows||[]).map(row=>({...row,group:stratumLabel(row.group)}));
+ return {
+  methodId:"kaplan-meier-survival-estimation",fit,
+  plotData:{...plotData,meta:{...plotData.meta,groups:(plotData.meta?.groups||[]).map(stratumLabel)},layers:{
+   ...plotData.layers,steps:mapRows(plotData.layers?.steps),censor:mapRows(plotData.layers?.censor),riskTable:mapRows(plotData.layers?.riskTable)
+  }},
+  riskTable:{...riskTable,meta:{...riskTable.meta,groups:(riskTable.meta?.groups||[]).map(stratumLabel)},layers:{...riskTable.layers,rows:mapRows(riskTable.layers?.rows)}},
+  logrank:logrank?{...logrank,groups:(logrank.groups||[]).map(stratumLabel)}:null,
+  groupSummaries,n:prepared.n,eventCount:prepared.eventCount,censorCount:prepared.censorCount,
+  groupLevels:prepared.groupLevels,groupLabelMap:prepared.groupLabelMap,sourceRows:prepared.sourceRows,
+  excludedRows:prepared.excludedRows,excludedCount:prepared.excludedRows.length,
+  timeColumn:prepared.timeColumn,eventColumn:prepared.eventColumn,groupColumn:prepared.groupColumn,
+  timeUnit:prepared.timeUnit,timeOriginDescription:prepared.timeOriginDescription,
+  comparison:prepared.comparison,warnings:[...(fit.warnings||[]),...(logrank?.warnings||[])],
+  settings:{confInt:0.95,confType:"log",timefix:true,rmean:"none",logrankRho:prepared.comparison?0:null}
+ };
+}
