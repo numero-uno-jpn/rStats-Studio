@@ -418,7 +418,7 @@ test("method metadata separates verified public API availability from Studio exe
   assert.ok(methods.length > 0);
   for (const method of methods) {
     assert.equal(method.implementation.apiAvailability, "verified-public-export", method.id);
-    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements", "binary-diagnostic-accuracy", "roc-auc-continuous-marker", "compare-two-roc-curves", "welch-two-independent-means", "paired-t-mean-difference", "welch-one-way-means", "one-sample-t-test", "classical-one-way-anova-equal-variance", "kruskal-wallis-independent-groups", "one-sample-exact-binomial", "one-sample-proportion-chi-square", "one-sample-z-test-known-sigma", "one-sample-wilcoxon-signed-rank", "cochran-q-complete-block-binary-omnibus", "friedman-complete-block-omnibus", "quade-complete-block-weighted-rank-omnibus", "nemenyi-many-to-one-after-friedman", "dunnett-many-to-one-means", "dunn-many-to-one-after-kruskal", "conover-many-to-one-after-kruskal", "steel-many-to-one-rank-sum", "tamhane-t2-all-pairs-unequal-variance-means", "binom-difference-equivalence", "t-tost-mean-equivalence", "boot-t-tost-mean-equivalence", "wilcoxon-rank-sum-two-independent-groups", "brunner-munzel-relative-effect", "paired-wilcoxon-signed-rank"].includes(method.id);
+    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements", "binary-diagnostic-accuracy", "roc-auc-continuous-marker", "compare-two-roc-curves", "welch-two-independent-means", "paired-t-mean-difference", "welch-one-way-means", "one-sample-t-test", "classical-one-way-anova-equal-variance", "kruskal-wallis-independent-groups", "one-sample-exact-binomial", "one-sample-proportion-chi-square", "one-sample-z-test-known-sigma", "one-sample-wilcoxon-signed-rank", "cochran-q-complete-block-binary-omnibus", "friedman-complete-block-omnibus", "quade-complete-block-weighted-rank-omnibus", "nemenyi-many-to-one-after-friedman", "dunnett-many-to-one-means", "dunn-many-to-one-after-kruskal", "dunn-all-pairs-after-kruskal", "conover-many-to-one-after-kruskal", "steel-many-to-one-rank-sum", "tamhane-t2-all-pairs-unequal-variance-means", "binom-difference-equivalence", "t-tost-mean-equivalence", "boot-t-tost-mean-equivalence", "wilcoxon-rank-sum-two-independent-groups", "brunner-munzel-relative-effect", "paired-wilcoxon-signed-rank"].includes(method.id);
     const expectedStudioStatus = isIntegrated ? "implemented-and-verified" :
       "not-integrated";
     assert.equal(method.implementation.studioExecutionStatus, expectedStudioStatus, method.id);
@@ -1465,7 +1465,7 @@ test("Dunn all-pairs is recommended only for a prespecified pooled-rank family w
   const valid = recommend("dunn-all-pairs-prespecified-rank-family");
   const method = valid.recommendations.find(item => item.methodId === "dunn-all-pairs-after-kruskal");
   assert.ok(method);
-  assert.equal(method.runnable, false);
+  assert.equal(method.runnable, true);
   for (const id of ["dunn-all-pairs-median-target-excluded","dunn-all-pairs-family-not-prespecified",
     "dunn-all-pairs-dependent-groups-excluded","dunn-all-pairs-gate-not-prespecified","dunn-all-pairs-missing-policy-unsure"]) {
     const result = recommend(id);
@@ -1503,5 +1503,5 @@ test("Dunn all-pairs adaptive intake confirms scope, target, family, omnibus gat
  assert.deepEqual(context.dunnAllPairs.groupLevels,["A","B","C"]);
  const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="dunn-all-pairs-after-kruskal");
  assert.ok(method);
- assert.equal(method.runnable,false,"Dunn all-pairs must remain non-runnable until production-browser verification is complete.");
+ assert.equal(method.runnable,true,"Dunn all-pairs is runnable only after the production browser flow has been verified.");
 });
