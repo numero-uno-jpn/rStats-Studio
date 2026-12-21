@@ -2145,3 +2145,17 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The adapter builds a formula with a log-exposure offset only for an explicitly selected event-rate target, and delegates fitting, coefficient inference, and Pearson residuals to pinned rStats.js `glm`, `glmSummary`, and `glmResiduals`. It refuses non-converged or malformed fits and reports dispersion only as a diagnostic, never as an automatic model-selection switch.
 - Added unit tests for no-offset and offset formulas, rate-ratio interpretation, delegation, and key refusal boundaries. CI has not yet reported a run for this commit; method remains non-runnable pending automated and browser validation.
 - Next: add adaptive question intake and real Navigator dispatch/rendering for both audited methods; retain non-runnable status until Chromium tests exercise the actual catalog and controls.
+
+
+### Step 239 — Add ratio-equivalence adaptive intake and guarded recommendation gates (2026-12-21)
+
+- Added a synchronized `logTostRatio` context derived from the loaded profile and selected design. It tracks the second paired column, observed group levels, missingness counts, and only retains answers while the selected outcome/design/columns remain unchanged; explicit refusal/uncertainty about missing-data exclusion is preserved.
+- Added design-specific intake for Group 1 orientation, paired-column selection, one-pair-per-row confirmation, independent pairs, same-construct compatibility, missingness, and alpha. Reused the existing generic study-dependence and prespecified equivalence-margin questions instead of duplicating them.
+- Tightened the ratio TOST recommendation rule: explicit ratio scale, positive lower/upper bounds that strictly straddle 1, alpha, missingness policy, source/rationale, and design-specific independence/pairing confirmations are required. The default 0.8–1.25 is not inferred.
+- Added decision-engine tests for profile synchronization, refusal retention, and live group-option resolution. Method remains non-runnable until the browser flow passes.
+
+### Step 240 — Wire ratio TOST into Navigator execution and result display (2026-12-21)
+
+- Connected the guarded adapter to the real Navigator run dispatch using the pinned `tests.logTOST` export and the synchronized study context.
+- Added a bilingual result panel that labels the geometric-mean ratio orientation (first / second), displays the ratio interval, bounds and their source, both one-sided t statistics/p-values, sample sizes, exclusions, alpha-derived confidence level, and equivalence decision. The result explicitly distinguishes this estimand from arithmetic mean difference.
+- Added a Chromium smoke scenario driven by the R 4.6.2 reference fixture, including the actual question flow and run button. It is authored but not yet executed; no implementation status has been promoted because the latest commits have no reported Actions run.
