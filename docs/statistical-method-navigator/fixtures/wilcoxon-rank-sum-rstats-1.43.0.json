@@ -1,0 +1,49 @@
+{
+  "function": "wilcoxTest",
+  "r_version": "R version 4.6.2 (2026-10-29)",
+  "generated": "2026-11-06T05:50:58+0000",
+  "source": "rStats.js v1.43.0 test/fixtures/wilcoxTest.json, case index 1350; R oracle generated from oracle/wilcox.R two-sample list entry 1; numeric strings normalized to JSON numbers",
+  "args": {
+    "x": [
+      0.8,
+      0.83,
+      1.89,
+      1.04,
+      1.45,
+      1.38,
+      1.91,
+      1.64,
+      0.73,
+      1.46
+    ],
+    "y": [
+      1.15,
+      0.88,
+      0.9,
+      0.74,
+      1.21
+    ],
+    "alternative": "two.sided",
+    "exact": null,
+    "correct": true,
+    "confInt": true,
+    "confLevel": 0.95
+  },
+  "expected": {
+    "method": "Wilcoxon rank sum exact test",
+    "alternative": "two.sided",
+    "statistic": 35,
+    "statisticName": "W",
+    "pValue": 0.2544122544122544,
+    "confInt": [
+      -0.15000000000000002,
+      0.7599999999999999
+    ],
+    "confLevel": 0.9600399600399601,
+    "estimate": 0.30500000000000005,
+    "estimateNames": "difference in location",
+    "nullValue": 0,
+    "nullValueName": "location shift",
+    "warnings": []
+  }
+}
