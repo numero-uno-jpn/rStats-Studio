@@ -876,11 +876,13 @@ function renderWilcoxonRankSumResult(execution){
  const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
  const interval=Array.isArray(r.confInt)?"["+bound(r.confInt[0])+", "+bound(r.confInt[1])+"]":"";
  const methodLabel=String(r.method||"").includes("exact")?(lang==="ja"?"正確検定":"exact test"):(lang==="ja"?"正規近似":"normal approximation");
+ const targetLabel=execution.targetPerspective==="common-shape-location-shift"?(lang==="ja"?"共通形状の位置シフト":"Common-shape location shift"):(lang==="ja"?"順位・分布に基づく比較":"Rank/distributional comparison");
  const alternativeLabel=execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):execution.alternative==="greater"?(lang==="ja"?"第1群 > 第2群":"first group > second group"):(lang==="ja"?"第1群 < 第2群":"first group < second group");
  const groupMetrics=groups.map(item=>metric(
   (lang==="ja"?"群 ":"Group ")+String(item.group),
   (lang==="ja"?"完全観測 ":"complete ")+item.completeRows+" / "+item.totalRows+
-  (item.missingOutcome?" · "+(lang==="ja"?"アウトカム欠測 ":"missing outcome ")+item.missingOutcome:"")
+  (item.missingOutcome?" · "+(lang==="ja"?"アウトカム欠測 ":"missing outcome ")+item.missingOutcome:"")+
+  (item.infiniteOutcome?" · "+(lang==="ja"?"無限値 ":"infinite values ")+item.infiniteOutcome:"")
  )).join("");
  const locationMetrics=execution.confIntRequested
   ?metric(lang==="ja"?"Hodges–Lehmann位置シフト推定値":"Hodges–Lehmann location-shift estimate",fmt(r.estimate))+
@@ -888,9 +890,12 @@ function renderWilcoxonRankSumResult(execution){
   :"";
  const metrics=metric("W",fmt(r.statistic))+metric("p",fmt(r.pValue))+
   metric(lang==="ja"?"対立仮説":"Alternative",alternativeLabel)+
-  metric(lang==="ja"?"推定対象":"Target interpretation",execution.targetPerspective)+
+  metric(lang==="ja"?"推定対象":"Target interpretation",targetLabel)+
   metric(lang==="ja"?"完全観測数":"Complete observations",execution.completeRows)+
   metric(lang==="ja"?"除外行数":"Excluded rows",execution.excludedRows)+
+  metric(lang==="ja"?"群変数欠測による除外":"Rows excluded for missing group",execution.excludedGroupRows)+
+  metric(lang==="ja"?"アウトカム欠測による除外":"Rows excluded for missing outcome",execution.missingOutcomeRows)+
+  metric(lang==="ja"?"アウトカム無限値":"Infinite outcome values",execution.infiniteOutcomeRows)+
   metric(lang==="ja"?"同順位のある値群":"Tied value groups",execution.tiedValueGroups)+
   groupMetrics+locationMetrics;
  const caution=execution.measurementType==="ordinal"
