@@ -199,6 +199,20 @@ test("orders a two-group risk difference by the user-selected first group and tr
   assert.equal(prepared.missingOutcomeRows, 1);
 });
 
+test("prepares boolean group and outcome values as confirmed binary levels", () => {
+  const data = {
+    group: [false, false, true, true],
+    outcome: [true, false, true, false]
+  };
+  const prepared = buildIndependentProportionsTable(
+    data, "group", "outcome", "true", ["false", "true"], ["false", "true"], "false"
+  );
+  assert.deepEqual(prepared.groupLevels, ["false", "true"]);
+  assert.deepEqual(prepared.table, [[1, 1], [1, 1]]);
+  assert.equal(prepared.completeRows, 4);
+  assert.equal(prepared.missingRows, 0);
+});
+
 test("rejects invalid independent proportions roles and missing propTest export", () => {
   const fn = table => ({ estimate: table.map(row => row[0] / (row[0] + row[1])), statistic: 0, pValue: 1 });
   assert.throws(() => buildIndependentProportionsTable(null, "g", "y", "event", ["A", "B"], ["event", "none"]), /column-oriented dataset/);
