@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2049,4 +2049,128 @@ test("Steel many-to-one rejects unresolved interpretation, bad alternatives, and
  assert.throws(()=>executeSteelManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"unsure","yes",()=>({})),/prespecified/);
  assert.throws(()=>executeSteelManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","unknown",()=>({})),/Distribution-shape comparability/);
  assert.throws(()=>executeSteelManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","yes",()=>({method:"wrong",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["STEEL_CONTROL"],pAdjustMethod:"holm",warnings:[]})),/invalid Steel many-to-one result/);
+});
+
+
+test("executes the Wilcoxon rank-sum API with explicit first-group orientation and location-shift interval", () => {
+  const data = { group: ["A", "A", "A", "B", "B", "B"], outcome: [1, 2, 3, 4, 5, 6] };
+  let call;
+  const apiResult = {
+    method: "Wilcoxon rank sum exact test", alternative: "two.sided",
+    statistic: 6, statisticName: "W", pValue: 0.1,
+    estimate: -3, estimateNames: "difference in location",
+    confInt: [-4, -2], confLevel: 0.95, nullValue: 0, warnings: []
+  };
+  const execution = executeWilcoxonRankSum(
+    data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, "common-shape-location-shift", true,
+    "two.sided", 0.95,
+    (x, y, options) => { call = { x, y, options }; return apiResult; }
+  );
+  assert.deepEqual(call.x, [1, 2, 3]);
+  assert.deepEqual(call.y, [4, 5, 6]);
+  assert.deepEqual(call.options, {
+    alternative: "two.sided", mu: 0, paired: false, exact: null,
+    correct: true, confInt: true, confLevel: 0.95
+  });
+  assert.equal(execution.methodId, "wilcoxon-rank-sum-two-independent-groups");
+  assert.equal(execution.result, apiResult);
+  assert.equal(execution.confIntRequested, true);
+});
+
+test("keeps distributional rank-sum inference separate from a location-shift estimate", () => {
+  const data = { group: ["A", "A", "B", "B"], outcome: [1, 2, 3, 4] };
+  let options;
+  const result = {
+    method: "Wilcoxon rank sum exact test", alternative: "greater",
+    statistic: 3, statisticName: "W", pValue: 0.25, nullValue: 0, warnings: []
+  };
+  const execution = executeWilcoxonRankSum(
+    data, "group", "outcome", ["A", "B"], "B", "no-missing-values",
+    "continuous", true, [], false, true, "distributional", false,
+    "greater", 0.95,
+    (x, y, received) => { options = received; return result; }
+  );
+  assert.deepEqual(options, {
+    alternative: "greater", mu: 0, paired: false, exact: null,
+    correct: true, confInt: false, confLevel: 0.95
+  });
+  assert.equal(execution.confIntRequested, false);
+  assert.equal(execution.result, result);
+});
+
+test("uses only a user-confirmed ordinal order to encode rank outcomes", () => {
+  const data = {
+    group: ["A", "A", "B", "B"],
+    outcome: ["low", "high", "medium", "low"]
+  };
+  const prepared = prepareWilcoxonRankSumInputs(
+    data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "ordinal", true, ["low", "medium", "high"], true, true,
+    "distributional", false, "two.sided", 0.95
+  );
+  assert.deepEqual(prepared.samples, [[1, 3], [2, 1]]);
+  assert.deepEqual(prepared.orderedLevels, ["low", "medium", "high"]);
+  assert.equal(prepared.hasTies, true);
+});
+
+test("tracks complete-case exclusions and per-group sample sizes for rank-sum inputs", () => {
+  const data = {
+    group: ["A", "A", "B", "B", null],
+    outcome: [1, null, 2, 3, 4]
+  };
+  const prepared = prepareWilcoxonRankSumInputs(
+    data, "group", "outcome", ["A", "B"], "B",
+    "exclude-complete-cases-prespecified", "continuous", true,
+    [], false, true, "distributional", false, "two.sided", 0.95
+  );
+  assert.deepEqual(prepared.samples, [[2, 3], [1]]);
+  assert.deepEqual(prepared.groupSummaries, [
+    { group: "B", totalRows: 2, completeRows: 2, missingOutcome: 0 },
+    { group: "A", totalRows: 2, completeRows: 1, missingOutcome: 1 }
+  ]);
+  assert.equal(prepared.excludedGroupRows, 1);
+  assert.equal(prepared.missingOutcomeRows, 1);
+  assert.equal(prepared.excludedRows, 2);
+});
+
+test("rejects unsupported rank-sum designs, unclear scales, and unprespecified missingness", () => {
+  const data = { group: ["A", "A", "B", "B"], outcome: [1, 2, 3, 4] };
+  const args = [
+    data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, "distributional", false,
+    "two.sided", 0.95
+  ];
+  assert.throws(() => prepareWilcoxonRankSumInputs(...args.slice(0, 4), "C", ...args.slice(5)), /first group/);
+  assert.throws(() => prepareWilcoxonRankSumInputs(...args.slice(0, 6), "unknown", ...args.slice(7)), /confirmed continuous or ordinal/);
+  assert.throws(() => prepareWilcoxonRankSumInputs(...args.slice(0, 10), false, ...args.slice(11)), /independent units/);
+  assert.throws(() => prepareWilcoxonRankSumInputs(
+    { group: ["A", "A", "B", "B"], outcome: [1, null, 3, 4] },
+    "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, "distributional", false, "two.sided", 0.95
+  ), /prespecified complete-case/);
+  assert.throws(() => prepareWilcoxonRankSumInputs(
+    { group: ["A", "A", "B", "B"], outcome: ["low", "high", "medium", "low"] },
+    "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "ordinal", true, [], false, true, "distributional", false, "two.sided", 0.95
+  ), /confirmed ordinal category order/);
+  assert.throws(() => prepareWilcoxonRankSumInputs(
+    { group: ["A", "A", "B", "B"], outcome: [1, 2, 3, 4] },
+    "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, "common-shape-location-shift", false, "two.sided", 0.95
+  ), /common-shape location-shift/);
+});
+
+test("rejects malformed rank-sum API results and missing public exports", () => {
+  const data = { group: ["A", "A", "B", "B"], outcome: [1, 2, 3, 4] };
+  const args = [
+    data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, "distributional", false,
+    "two.sided", 0.95
+  ];
+  assert.throws(() => executeWilcoxonRankSum(...args, null), /wilcoxTest export/);
+  assert.throws(() => executeWilcoxonRankSum(...args, () => ({
+    method: "unexpected", statistic: 1, statisticName: "U", pValue: 0.5,
+    nullValue: 0, alternative: "two.sided", warnings: []
+  })), /invalid two-sample rank-sum result/);
 });
