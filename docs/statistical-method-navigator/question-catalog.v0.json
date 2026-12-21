@@ -12895,54 +12895,6 @@
       }
     },
     {
-      "id": "dunn-all-pairs-missing-policy",
-      "stage": "adaptive",
-      "priority": 167,
-      "prompt": {
-        "en": "Is complete-case exclusion of missing outcomes or group labels prespecified?",
-        "ja": "アウトカムまたは群ラベルの欠測行を完全ケースとして除外することは事前に規定されていますか？"
-      },
-      "answerType": "single-select",
-      "studyContextPath": "studyContext.dunnAllPairs.missingHandling",
-      "options": [
-        {
-          "value": "exclude-complete-cases-prespecified",
-          "label": {
-            "en": "Yes — exclude incomplete rows as prespecified",
-            "ja": "はい — 事前規定どおり不完全行を除外"
-          }
-        },
-        {
-          "value": "unsure",
-          "label": {
-            "en": "Not prespecified / unsure",
-            "ja": "未規定・不明"
-          }
-        }
-      ],
-      "when": {
-        "all": [
-          {
-            "path": "studyContext.dunnAllPairs.hasMissingValues",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.dunnAllPairs.kruskalGatePrespecified",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "not": {
-              "path": "studyContext.dunnAllPairs.missingHandling",
-              "op": "exists",
-              "value": true
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "dunn-all-pairs-adjustment",
       "stage": "adaptive",
       "priority": 166,
