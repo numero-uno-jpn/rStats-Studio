@@ -1811,6 +1811,85 @@ export function executePairedMeanDifference(data,firstColumn,secondColumn,altern
 }
 
 
+
+/** Prepare two wide-format quantitative columns as confirmed same-unit pairs. */
+export function preparePairedWilcoxonInputs(data,firstColumn,secondColumn,missingHandling,referenceValue){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(typeof firstColumn!=="string"||!firstColumn||typeof secondColumn!=="string"||!secondColumn||firstColumn===secondColumn)throw new Error("Two distinct paired measurement columns are required.");
+ const first=data[firstColumn],second=data[secondColumn];
+ if(!Array.isArray(first)||!Array.isArray(second))throw new Error("A selected paired measurement column is unavailable.");
+ if(first.length!==second.length)throw new RangeError("The paired measurement columns have different row counts.");
+ if(!["no-missing-values","exclude-complete-pairs-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-pair policy is required when values are missing.");
+ if(typeof referenceValue!=="number"||!Number.isFinite(referenceValue))throw new RangeError("The prespecified reference difference must be finite.");
+ const x=[],y=[];
+ let excludedPairs=0,missingFirst=0,missingSecond=0;
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ for(let i=0;i<first.length;i++){
+  const a=first[i],b=second[i],aMissing=missing(a),bMissing=missing(b);
+  if(aMissing||bMissing){excludedPairs++;if(aMissing)missingFirst++;if(bMissing)missingSecond++;continue;}
+  if(typeof a!=="number"||!Number.isFinite(a))throw new TypeError("The first paired measurement must contain finite numeric values.");
+  if(typeof b!=="number"||!Number.isFinite(b))throw new TypeError("The second paired measurement must contain finite numeric values.");
+  x.push(a);y.push(b);
+ }
+ if(excludedPairs>0&&missingHandling!=="exclude-complete-pairs-prespecified")throw new RangeError("Incomplete pairs require a prespecified complete-pair exclusion policy.");
+ if(x.length<1)throw new RangeError("At least one complete pair is required for the signed-rank API.");
+ const centered=x.map((value,index)=>value-y[index]-referenceValue);
+ const positiveDifferences=centered.filter(value=>value>0).length;
+ const negativeDifferences=centered.filter(value=>value<0).length;
+ const zeroDifferences=centered.length-positiveDifferences-negativeDifferences;
+ const frequencies=new Map();
+ for(const value of centered){if(value===0)continue;const absolute=Math.abs(value);frequencies.set(absolute,(frequencies.get(absolute)||0)+1);}
+ const tiedGroups=[...frequencies.values()].filter(count=>count>1);
+ return {
+  x,y,firstColumn,secondColumn,referenceValue,totalRows:first.length,completePairs:x.length,excludedPairs,
+  missingFirst,missingSecond,positiveDifferences,negativeDifferences,zeroDifferences,
+  tiedAbsoluteDeviationGroups:tiedGroups.length,
+  tiedAbsoluteDeviationPairs:tiedGroups.reduce((sum,count)=>sum+count*(count-1)/2,0)
+ };
+}
+
+/** Execute paired signed-rank inference; rStats.js owns all inferential calculations. */
+export function executePairedWilcoxon(
+ data,firstColumn,secondColumn,missingHandling,measurementType,measurementTypeConfirmed,
+ pairingConfirmed,independentPairsConfirmed,symmetryAssumptionConfirmed,estimandKind,
+ referenceValue,alternative,confLevel,wilcoxTest
+){
+ if(typeof wilcoxTest!=="function")throw new TypeError("The pinned rStats.js wilcoxTest export is required.");
+ if(!["continuous","positive-continuous"].includes(measurementType)||measurementTypeConfirmed!==true)throw new RangeError("Confirmed quantitative paired measurements are required.");
+ if(pairingConfirmed!==true)throw new RangeError("Each row must be confirmed as one genuine same-unit pair.");
+ if(independentPairsConfirmed!==true)throw new RangeError("Different pairs must be confirmed independent.");
+ if(symmetryAssumptionConfirmed!==true)throw new RangeError("A defensible symmetry assumption for within-pair differences must be confirmed.");
+ if(estimandKind!=="signed-rank-location-shift")throw new RangeError("The paired signed-rank procedure requires a pseudomedian/location-shift estimand.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Paired signed-rank confidence level must be 0.90, 0.95, or 0.99.");
+ const prepared=preparePairedWilcoxonInputs(data,firstColumn,secondColumn,missingHandling,referenceValue);
+ const result=wilcoxTest(prepared.x,prepared.y,{
+  paired:true,mu:referenceValue,alternative,exact:null,correct:true,confInt:true,confLevel:Number(confLevel)
+ });
+ const validMethods=["Wilcoxon signed rank exact test","Wilcoxon signed rank test with continuity correction","Wilcoxon signed rank test"];
+ const ci=result?.confInt;
+ const validInterval=Array.isArray(ci)&&ci.length===2&&!ci.some(Number.isNaN)&&ci[0]<=ci[1]&&(
+  alternative==="two.sided"||
+  (alternative==="less"&&ci[0]===-Infinity)||
+  (alternative==="greater"&&ci[1]===Infinity)
+ );
+ if(!result||!validMethods.includes(result.method)||result.statisticName!=="V"||
+  !Number.isFinite(result.statistic)||result.statistic<0||
+  !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||
+  !Number.isFinite(result.estimate)||result.nullValue!==referenceValue||
+  result.nullValueName!=="location shift"||result.estimateNames!=="(pseudo)median"||
+  result.alternative!==alternative||!Number.isFinite(result.confLevel)||
+  result.confLevel<Number(confLevel)-1e-10||result.confLevel>1||
+  !validInterval||!Array.isArray(result.warnings)
+ )throw new TypeError("rStats.js wilcoxTest returned an invalid paired signed-rank result.");
+ const shiftConfInt=ci.map(value=>Number.isFinite(value)?value-referenceValue:value);
+ return {
+  methodId:"paired-wilcoxon-signed-rank",...prepared,measurementType,
+  alternative,confLevel:Number(confLevel),shiftEstimate:result.estimate-referenceValue,
+  shiftConfInt,inferentialStatus:"available",result
+ };
+}
+
 /** Prepare one-sample quantitative observations under an explicit missingness policy. */
 export function prepareOneSampleTInputs(data,outcomeColumn,missingHandling){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
