@@ -2159,3 +2159,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Connected the guarded adapter to the real Navigator run dispatch using the pinned `tests.logTOST` export and the synchronized study context.
 - Added a bilingual result panel that labels the geometric-mean ratio orientation (first / second), displays the ratio interval, bounds and their source, both one-sided t statistics/p-values, sample sizes, exclusions, alpha-derived confidence level, and equivalence decision. The result explicitly distinguishes this estimand from arithmetic mean difference.
 - Added a Chromium smoke scenario driven by the R 4.6.2 reference fixture, including the actual question flow and run button. It is authored but not yet executed; no implementation status has been promoted because the latest commits have no reported Actions run.
+
+
+### Step 241 — Strengthen Poisson adapter validation and reference coverage (2026-12-21)
+
+- Added strict validation that the formula GLM actually retained the requested log-exposure offset on the same complete-case rows, that Poisson dispersion is fixed at 1 with z-based inference, and that residual degrees of freedom are positive. Aliased/non-finite coefficients and non-converged fits remain non-results.
+- Added complete-case alignment tests across count outcome, predictors, and exposure. The adapter reports Pearson chi-square/df only as a diagnostic and never auto-switches to quasi-Poisson or negative-binomial.
+- The three R 4.6.2 reference fixtures are registered. The Poisson adapter is not yet connected to a recommendation/question flow or production result renderer; it remains non-runnable.
+- Validation note: the earlier workflow run 50731116836 completed successfully for the logTOST adapter/unit-test commit, including Chromium smoke. Subsequent commits currently have no GitHub Actions runs or commit statuses reported, so the newly added tests and browser flow have not yet been executed. Do not promote either new method to runnable until CI can verify them.
