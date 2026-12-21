@@ -325,20 +325,9 @@
             ]
           },
           {
-            "any": [
-              {
-                "not": {
-                  "path": "studyContext.ordinalClm.hasCategoricalPredictors",
-                  "op": "eq",
-                  "value": true
-                }
-              },
-              {
-                "path": "studyContext.ordinalClm.predictorLevelsText",
-                "op": "exists",
-                "value": true
-              }
-            ]
+            "path": "studyContext.ordinalClm.predictorLevelsConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
