@@ -15639,13 +15639,6 @@
               }
             },
             {
-              "value": "multiclass-prediction",
-              "label": {
-                "en": "Predict category probabilities for new observations",
-                "ja": "新しい観測のカテゴリー確率を予測する"
-              }
-            },
-            {
               "value": "causal-effect",
               "label": {
                 "en": "Causal effect",
@@ -15654,8 +15647,8 @@
             }
           ],
           "help": {
-            "en": "Ordinary multinomial regression estimates conditional associations or predicted probabilities. It does not identify a causal effect by itself; causal targets require an explicit causal design and methods.",
-            "ja": "通常の多項ロジスティック回帰が推定するのは条件付き関連または予測確率です。それだけで因果効果は識別できません。因果対象には明示的な因果デザインと手法が必要です。"
+            "en": "This first implementation supports adjusted category-specific associations and in-sample fitted probabilities. It does not validate out-of-sample prediction or identify a causal effect; causal targets require a separate design and estimator.",
+            "ja": "初期実装で扱うのは、調整済みカテゴリー別関連と標本内の当てはめ確率です。標本外予測を検証せず、因果効果も識別しません。因果対象には別途デザインと推定量が必要です。"
           }
         },
         {
