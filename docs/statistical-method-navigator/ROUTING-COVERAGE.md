@@ -10,17 +10,17 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **301** |
-| Question catalog entries | **219** |
-| Prespecified scenarios | **317** |
-| Candidate-producing rules (`prefer` + `include`) | **63** |
-| Methods connected to a candidate-producing rule | **52 (60.5%)** |
-| Documented methods not connected to a candidate-producing rule | **34** |
+| Decision rules | **308** |
+| Question catalog entries | **224** |
+| Prespecified scenarios | **323** |
+| Candidate-producing rules (`prefer` + `include`) | **64** |
+| Methods connected to a candidate-producing rule | **53 (61.6%)** |
+| Documented methods not connected to a candidate-producing rule | **33** |
 | Methods marked `implemented-and-verified` | **46** |
-| Routed but not yet executable | **6** |
+| Routed but not yet executable | **7** |
 | Not yet executable in total | **40** |
 
-Decision-rule actions: 58 `prefer`, 5 `include`, 155 `abstain`, 80 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 59 `prefer`, 5 `include`, 156 `abstain`, 85 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
@@ -76,9 +76,10 @@ These 46 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 6 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 7 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `cox-proportional-hazards-regression`
+- `dunn-all-pairs-after-kruskal`
 - `log-tost-ratio-equivalence`
 - `multinomial-logistic-regression`
 - `ordinal-cumulative-link-regression`
@@ -322,3 +323,12 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - R 4.6.2 fixtures cover exact two-sided and both one-sided alternatives, nonzero nulls, ties/zero differences, all-zero raw differences, and the n=50 normal-approximation branch.
 - GitHub Actions run [50719272515](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50719272515) passed **336/336 Node.js tests** and the complete Chromium suite, including exact, one-sided, nonzero-null/tie, and normal-approximation executions.
 - The full API audit is `paired-wilcoxon-api-audit.md`.
+
+
+### Dunn all-pairs rank comparison after Kruskal–Wallis — adapter added; execution not yet verified
+
+- The pinned rStats.js v1.43.0 kwAllPairsDunnTest public export and its lower-triangular result contract are audited in dunn-all-pairs-api-audit.md; R 4.6.2 oracle cases and Holm/Bonferroni behavior are stored in fixtures/dunn-all-pairs-rstats-1.43.0.json.
+- The decision route requires an explicitly selected all-pairs scope, pooled mean-rank target, prespecified family, prespecified Kruskal–Wallis gate, Holm/Bonferroni adjustment, alpha, independent units, and a valid missingness policy. Changing the shared comparison scope resets the Dunn-specific answers.
+- prepareDunnAllPairsInputs and executeDunnAllPairs are connected to the production dispatch and bilingual result renderer. The adapter delegates the omnibus and all pairwise inference to rStats.js, validates the lower-triangle matrices, and withholds all contrasts unless the computed omnibus p-value is below the prespecified alpha.
+- Node.js tests cover rejected/non-rejected omnibus gates, all ten contrasts for five groups, group/order mapping, both supported adjustments, tie warnings, and invalid design/target/family inputs. The latest branch CI before this inventory update passed Node.js tests and the existing Chromium smoke suite; that browser suite does not yet exercise the Dunn all-pairs route.
+- The method remains not-integrated / non-runnable until a production-catalog Chromium flow verifies the actual question path, runner enablement, rendered contrasts, and R-oracle values. Do not promote it to executable based on adapter tests alone.
