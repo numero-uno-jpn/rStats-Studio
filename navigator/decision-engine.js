@@ -938,6 +938,61 @@ export function synchronizeContext(studyContext, profile) {
     delete context.wilcoxonRankSum;
   }
 
+  const brunnerMunzelDesign = outcome && group &&
+    ["estimate", "test-hypothesis"].includes(context.analysisPurpose) &&
+    context.estimand?.kind === "relative-effect" &&
+    context.design?.comparisonStructure === "two-independent-groups" &&
+    context.design?.dependence === "independent-units" &&
+    context.design?.dependenceConfirmed === true;
+  if (brunnerMunzelDesign) {
+    const previous = context.brunnerMunzel || {};
+    const currentGroupLevels = (group.observedLevels || []).map(String);
+    const selectionChanged =
+      (previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id) ||
+      (previous.groupColumnId && previous.groupColumnId !== group.id) ||
+      (previous.measurementType && previous.measurementType !== columnMeasurement(outcome)) ||
+      (previous.groupLevels && JSON.stringify(previous.groupLevels) !== JSON.stringify(currentGroupLevels));
+    const retained = selectionChanged ? {} : previous;
+    const missingCount = column => {
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0, reported);
+      const valid = Number(column.nValid);
+      const rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0, rows - valid) : 0;
+    };
+    const outcomeMissingCount = missingCount(outcome);
+    const groupMissingCount = missingCount(group);
+    const hasMissingValues = outcomeMissingCount > 0 || groupMissingCount > 0;
+    context.brunnerMunzel = {
+      ...retained,
+      autoContextFor: "brunner-munzel",
+      outcomeColumnId: outcome.id,
+      groupColumnId: group.id,
+      measurementType: columnMeasurement(outcome),
+      groupLevels: currentGroupLevels,
+      outcomeMissingCount,
+      groupMissingCount,
+      hasMissingValues
+    };
+    if (!hasMissingValues) {
+      context.brunnerMunzel.missingHandling = "no-missing-values";
+    } else if (context.brunnerMunzel.missingHandling === "no-missing-values") {
+      delete context.brunnerMunzel.missingHandling;
+    }
+    if (context.brunnerMunzel.firstGroupLevel &&
+        !currentGroupLevels.includes(String(context.brunnerMunzel.firstGroupLevel))) {
+      delete context.brunnerMunzel.firstGroupLevel;
+      delete context.brunnerMunzel.alternative;
+    }
+    if (retained.validatedFirstGroupLevel !== undefined &&
+        retained.validatedFirstGroupLevel !== context.brunnerMunzel.firstGroupLevel) {
+      delete context.brunnerMunzel.alternative;
+    }
+    context.brunnerMunzel.validatedFirstGroupLevel = context.brunnerMunzel.firstGroupLevel;
+  } else if (context.brunnerMunzel?.autoContextFor === "brunner-munzel") {
+    delete context.brunnerMunzel;
+  }
+
   if (outcome && group && context.design?.comparisonStructure === "multiple-independent-groups") {
     const previous = context.multiGroupComparison || {};
     const selectionChanged = (previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id) ||
