@@ -1086,6 +1086,26 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 });
 
 
+test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const panel = chart.locator('.chart-options');
+  await chartTypeChooser(page).selectOption('scatter');
+  await panel.getByLabel('Panels by').selectOption({ label: 'Treatment group' });
+  const panels = chart.locator('.chart-panel');
+  await expect(panels).toHaveCount(2);
+  await expect(panels.nth(0).locator('figcaption')).toHaveText('Treatment group: Control');
+  await expect(panels.nth(1).locator('figcaption')).toHaveText('Treatment group: Treatment');
+  const ticks = (n) => panels.nth(n).locator('[aria-label="y-axis tick label"] text').allTextContents();
+  await expect.poll(async () => JSON.stringify(await ticks(0))).toBe(JSON.stringify(await ticks(1)));
+  await panel.getByLabel('Panels per row').selectOption('1');
+  await expect(chart.locator('.chart-panels')).toHaveAttribute('style', /repeat[(]1,/);
+  await panel.getByLabel('Panels by').selectOption('');
+  await expect(panels).toHaveCount(0);
+  await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
+});
+
 test('summary plot: means with 95% confidence intervals by category, an interaction plot with a second factor', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

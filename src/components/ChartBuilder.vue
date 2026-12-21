@@ -78,10 +78,15 @@ const optionContext = computed(() => ({
   hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram', 'bar', 'summary'].includes(chartType.value),
   numericX: !['bar', 'box', 'summary'].includes(chartType.value),
   numericColumns: numericVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
+  categoryColumns: categoricalVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
   colors: themeColors.value,
 }));
 // The columns chosen in the settings that set the points' size and colour (scatter plot).
 const sizeVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.sizeBy) : undefined));
+// The column the chart is split into panels by (one chart per value, in the column's order).
+const facetVariable = computed(() => categoricalVariables.value.find((v) => v.id === options.value.facetBy));
+const chartPanels = ref([]);
+const panelColumns = computed(() => (options.value.facetColumns === 'auto' ? Math.min(Math.max(chartPanels.value.length, 1), 2) : Number(options.value.facetColumns)));
 const colorVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
 const responseLevels = computed(() => {
   if (!xVariable.value) return [];
@@ -114,6 +119,7 @@ function validRows() {
     groupVariable.value?.name,
     sizeVariable.value?.name,
     colorVariable.value?.name,
+    facetVariable.value?.name,
   ].filter(Boolean))];
   return props.dataset.rows.map((row) => {
     const item = {};
@@ -130,8 +136,8 @@ const chartSpec = computed(() => {
   const settings = { ...options.value };
   return (Plot, context) => chartBuilderSpec(Plot, context, { ...payload, options: settings });
 });
-const chartTable = computed(() => {
-  const payload = chartPayload.value;
+const chartTable = computed(() => tableFor(chartPayload.value));
+function tableFor(payload) {
   if (!payload) return { columns: [], rows: [] };
   const { kind, xLabel, yLabel, xField, yField, layers } = payload;
   if (kind === 'histogram') return { columns: [...(payload.groupField ? [{ key: 'group', label: t.value('groupBy') }] : []), { key: 'x0', label: xLabel + ' >' }, { key: 'x1', label: xLabel + ' ≤' }, { key: 'y', label: yLabel }], rows: layers.bars };
@@ -145,7 +151,28 @@ const chartTable = computed(() => {
   if (kind === 'box') return { columns: [{ key: 'group', label: xLabel }, { key: 'median', label: yLabel }], rows: layers.boxes };
   if (kind === 'scatter' || kind === 'line') return { columns: [{ key: xField, label: xLabel }, { key: yField, label: yLabel }], rows: layers.valid };
   return { columns: [], rows: [] };
+}
+// Panels share their axes (unless a range is set): the y range of all panels (from 0 for bars), and the x range for
+// numeric x axes, padded a little.
+const sharedExtents = computed(() => {
+  const payloads = chartPanels.value.map((panel) => panel.payload).filter(Boolean);
+  const join = (key) => {
+    const values = payloads.flatMap((payload) => payload[key] ?? []).filter(Number.isFinite);
+    if (!values.length) return null;
+    let [min, max] = [Math.min(...values), Math.max(...values)];
+    if (key === 'yExtent' && payloads.some((payload) => payload.zeroBased)) min = Math.min(0, min);
+    const pad = (max - min) * 0.04 || 1;
+    return [min - (key === 'yExtent' && min === 0 ? 0 : pad), max + pad];
+  };
+  return { x: join('xExtent'), y: join('yExtent') };
 });
+function panelSpec(panel) {
+  const settings = { ...options.value };
+  const { x, y } = sharedExtents.value;
+  if (y && (settings.yMin === null || settings.yMax === null)) [settings.yMin, settings.yMax] = y;
+  if (x && panel.payload.needsNumericX && (settings.xMin === null || settings.xMax === null)) [settings.xMin, settings.xMax] = x;
+  return (Plot, context) => chartBuilderSpec(Plot, context, { ...panel.payload, options: settings });
+}
 
 async function computeChart() {
   const version = ++computeVersion;
@@ -154,7 +181,48 @@ async function computeChart() {
   chartSummary.value = '';
   chartStatus.value = 'loading';
   try {
-    const data = validRows();
+    await computePanels(validRows(), version);
+  } catch (error) {
+    if (version !== computeVersion) return;
+    chartError.value = error.message || String(error);
+    chartStatus.value = 'error';
+    chartPayload.value = null;
+    chartPanels.value = [];
+  }
+}
+
+/** The chart, or one panel per value of the panel column (a panel that cannot be drawn says why). */
+async function computePanels(data, version) {
+  const facet = facetVariable.value;
+  let panels = [];
+  if (!facet) {
+    const payload = await buildPayload(data);
+    if (version !== computeVersion) return;
+    chartPayload.value = payload;
+  } else {
+    const present = (value) => value !== null && value !== undefined && value !== '';
+    const values = [...new Set(data.map((row) => row[facet.name]).filter(present).map(String))];
+    const levels = categoryLevels(facet, values)?.filter((level) => values.includes(level)) ?? [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    for (const level of levels) {
+      try {
+        panels.push({ level, payload: await buildPayload(data.filter((row) => String(row[facet.name]) === level)) });
+      } catch (error) {
+        panels.push({ level, error: error.message || String(error) });
+      }
+    }
+    if (version !== computeVersion) return;
+    const first = panels.find((panel) => panel.payload);
+    if (!first) throw new Error(panels[0]?.error || t.value('noNumeric'));
+    chartPayload.value = first.payload;
+  }
+  chartPanels.value = panels;
+  chartTitle.value = t.value('chartTitle') + ': ' + typeLabel(chartType.value);
+  chartStatus.value = 'ready';
+}
+
+/** One chart's data from rows (all the rows, or one panel's): computed with rStats.js, see each type below. */
+async function buildPayload(data) {
+  {
     let layers = {};
     let xLabel = xVariable.value?.label || xVariable.value?.name || '';
     let yLabel = yVariable.value?.label || yVariable.value?.name || '';
@@ -416,8 +484,12 @@ async function computeChart() {
       const valid = data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null);
       if (!valid.length) throw new Error(t.value('chartNeedsTwoObservations'));
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
-      const observedGroups = groupVariable.value
+      // Groups in the column's own order (so panels and legends agree), not in the order the rows show them.
+      const seenGroups = groupVariable.value
         ? [...new Set(valid.map((row) => String(row[groupVariable.value.name])).filter((value) => value !== 'null' && value !== 'undefined' && value !== ''))]
+        : [];
+      const observedGroups = groupVariable.value
+        ? (categoryLevels(groupVariable.value, seenGroups)?.filter((level) => seenGroups.includes(level)) ?? [...seenGroups].sort((x, y) => x.localeCompare(y, undefined, { numeric: true })))
         : [];
       const useGrouping = Boolean(groupVariable.value && observedGroups.length);
       const groups = useGrouping ? observedGroups : [t.value('allObservations')];
@@ -523,10 +595,9 @@ async function computeChart() {
       validateScale(xScaleValues, options.value.xScale, t.value('xAxis'));
       validateScale(yScaleValues, options.value.yScale, t.value('yAxis'));
     }
-    if (version !== computeVersion) return;
     const fixedLinear = ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value);
-    chartTitle.value = t.value('chartTitle') + ': ' + typeLabel(chartType.value);
-    chartPayload.value = {
+    const extent = (values) => values.filter(Number.isFinite);
+    return {
       kind: chartType.value,
       xLabel,
       yLabel,
@@ -540,17 +611,15 @@ async function computeChart() {
       colorValueField,
       colorLabel: colorVariable.value ? colorVariable.value.label || colorVariable.value.name : undefined,
       layers,
+      // For the panels' shared axes.
+      xExtent: needsNumericX ? [Math.min(...extent(xScaleValues)), Math.max(...extent(xScaleValues))] : [],
+      yExtent: extent(yScaleValues).length ? [Math.min(...extent(yScaleValues)), Math.max(...extent(yScaleValues))] : [],
+      zeroBased: ['histogram', 'bar', 'acf', 'pacf', 'ccf'].includes(chartType.value) || (chartType.value === 'summary' && options.value.summaryElement === 'bar'),
     };
-    chartStatus.value = 'ready';
-  } catch (error) {
-    if (version !== computeVersion) return;
-    chartError.value = error.message || String(error);
-    chartStatus.value = 'error';
-    chartPayload.value = null;
   }
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>
@@ -576,7 +645,14 @@ onBeforeUnmount(() => { computeVersion += 1; });
     <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
     <div class="chart-builder-body">
       <div class="chart-builder-figure">
-        <PlotChart v-if="chartPayload" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
+        <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
+          <figure v-for="panel in chartPanels" :key="panel.level" class="chart-panel">
+            <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>
+            <PlotChart v-if="panel.payload" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
+            <p v-else class="chart-error">{{ panel.error }}</p>
+          </figure>
+        </div>
+        <PlotChart v-else-if="chartPayload" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
       </div>
       <ChartOptionsPanel v-model="options" :context="optionContext" :locale="locale" :t="t" />
     </div>

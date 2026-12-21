@@ -1,7 +1,7 @@
 // The settings of the chart builder (components/ChartBuilder.vue), as definitions the settings panel is drawn from
 // (components/ChartOptionsPanel.vue): "how to draw" for each chart type and "appearance" common to every type.
 // Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox' | 'column': a numeric column of the data,
-// from context.numericColumns), default, choices or min/max/step,
+// from context.numericColumns | 'categoryColumn': from context.categoryColumns), default, choices or min/max/step,
 // `label` (a key of chartOptionMessages, i18n/app-copy.js; or of the app messages with `appLabel`), and `when`
 // ({ kind, hasGroup, numericX }, settings) => whether it applies. Statistics never come from here: the values only choose what
 // rStats.js computes (a fit line, a reference curve) and how the result is drawn.
@@ -61,6 +61,8 @@ export const DRAWING_OPTIONS = [
 
 /** "Appearance": common to every chart type. */
 export const APPEARANCE_OPTIONS = [
+  { key: 'facetBy', type: 'categoryColumn', default: '', label: 'facetBy' },
+  { key: 'facetColumns', type: 'select', default: 'auto', choices: ['auto', '1', '2', '3', '4'], label: 'facetColumns', when: (context, options) => Boolean(options?.facetBy) },
   { key: 'title', type: 'text', default: '', label: 'title' },
   { key: 'xLabel', type: 'text', default: '', label: 'xLabel' },
   { key: 'yLabel', type: 'text', default: '', label: 'yLabel' },
@@ -103,7 +105,7 @@ export function normalizeChartOptions(saved) {
     if (field.key === 'paletteOrder' && value !== null && !(Array.isArray(value) && value.every(Number.isInteger))) continue;
     if (field.key === 'gradientBase' && value !== null && !/^#[0-9a-f]{6}$/i.test(String(value))) continue;
     if (field.type === 'checkbox' && typeof value !== 'boolean') continue;
-    if ((field.type === 'text' || field.type === 'column') && typeof value !== 'string') continue;
+    if (['text', 'column', 'categoryColumn'].includes(field.type) && typeof value !== 'string') continue;
     if ((field.type === 'range' || field.type === 'number') && value !== null && !Number.isFinite(value)) continue;
     if (field.type === 'range' && (value < field.min || value > field.max)) continue;
     options[field.key] = value;

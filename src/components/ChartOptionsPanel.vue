@@ -18,7 +18,7 @@ const emit = defineEmits(['update:modelValue']);
 const copy = computed(() => chartOptionMessages[props.locale] || chartOptionMessages.en);
 const sections = computed(() => chartOptionSections(props.context, props.modelValue));
 const label = (field) => (field.appLabel ? props.t(field.appLabel) : copy.value[field.label]);
-const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`]);
+const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`] ?? choice);
 const id = (field) => 'chart-option-' + field.key;
 
 function set(field, raw) {
@@ -87,9 +87,9 @@ function reset() {
           </label>
           <div v-else class="chart-options-field">
             <span><label :for="id(field)">{{ label(field) }}</label><output v-if="field.type === 'range'" :for="id(field)">{{ modelValue[field.key] }}</output></span>
-            <select v-if="field.type === 'column'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+            <select v-if="field.type === 'column' || field.type === 'categoryColumn'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option value="">{{ t('none') }}</option>
-              <option v-for="column in context.numericColumns || []" :key="column.id" :value="column.id">{{ column.label }}</option>
+              <option v-for="column in (field.type === 'column' ? context.numericColumns : context.categoryColumns) || []" :key="column.id" :value="column.id">{{ column.label }}</option>
             </select>
             <select v-else-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option v-for="choice in field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>

@@ -977,3 +977,8 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 
 .centre-nav-picker{min-width:0}
 .analysis-top-nav:has(.chart-type-picker-panel),.chart-builder:has(.chart-type-picker-panel){z-index:50}
+
+/* Panels (small multiples) of the chart builder: one chart per value of the panel column. */
+.chart-panels{display:grid;gap:12px 16px}
+.chart-panel{min-width:0;margin:0}
+.chart-panel>figcaption{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--theme-text-primary)}
