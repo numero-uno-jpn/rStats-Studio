@@ -10,14 +10,14 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **373** |
+| Decision rules | **379** |
 | Question catalog entries | **279** |
-| Prespecified scenarios | **380** |
-| Candidate-producing rules (`prefer` + `include`) | **70** |
-| Methods connected to a candidate-producing rule | **57 (66.3%)** |
-| Documented methods not connected to a candidate-producing rule | **29** |
+| Prespecified scenarios | **383** |
+| Candidate-producing rules (`prefer` + `include`) | **72** |
+| Methods connected to a candidate-producing rule | **59 (68.6%)** |
+| Documented methods not connected to a candidate-producing rule | **27** |
 | Methods marked `implemented-and-verified` | **57** |
-| Routed but not yet executable | **0** |
+| Routed but not yet executable | **2** |
 | Not yet executable in total | **29** |
 
 Decision-rule actions: 65 `prefer`, 5 `include`, 197 `abstain`, 102 `ask`, 2 `warn`, and 1 `label-exploratory`.
@@ -86,7 +86,9 @@ These 57 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `wilcoxon-rank-sum-two-independent-groups`
 ## Routed but not yet executable
 
-None at this snapshot: every method connected to a candidate-producing `prefer` or `include` rule is marked `implemented-and-verified`. This does not imply that the documented methods without a candidate-producing rule are available for recommendation.
+The following 2 methods have candidate-producing rules but no execution adapter yet. They may be recommended as method choices, but the app must display them as not runnable until adapter implementation and independent numerical/browser verification are complete:
+- `tukey-hsd-all-pairs` — common-variance independent-group all-pairs mean comparisons.
+- `games-howell-all-pairs` — unequal-variance independent-group all-pairs mean comparisons.
 ### Nemenyi all-pairs rank comparison after Kruskal–Wallis — implemented and browser-verified
 
 - The pinned rStats.js v1.43.0 `kwAllPairsNemenyiTest` API is audited in `nemenyi-all-pairs-api-audit.md`. Its Tukey studentized-range approximation is explicitly uncorrected for ties and retains the warning; its Chisquare approximation applies Sachs's tie factor and retains the corresponding tie-correction warning.
@@ -169,7 +171,7 @@ None at this snapshot: every method connected to a candidate-producing `prefer` 
 
 ## Documented methods not yet routable
 
-The following 29 method records have no candidate-producing rule. Counts and IDs are grouped by the catalog's `family` field.
+The following 27 method records have no candidate-producing rule. Counts and IDs are grouped by the catalog's `family` field.
 
 | Method family | Count | Method IDs |
 |---|---:|---|
@@ -178,22 +180,22 @@ The following 29 method records have no candidate-producing rule. Counts and IDs
 | equivalence-testing-summary-data | 1 | `tsum-tost-summary-statistics-equivalence` |
 | generalized-linear-model | 1 | `binary-logistic-regression` |
 | marginal-models | 1 | `generalized-estimating-equations` |
-| meta-analysis | 6 | `binary-outcome-meta-analysis`, `continuous-outcome-meta-analysis`, `correlation-meta-analysis`, `generic-effect-size-meta-analysis`, `incidence-rate-meta-analysis`, `single-proportion-meta-analysis` |
+| meta-analysis | 6 | `generic-effect-size-meta-analysis`, `continuous-outcome-meta-analysis`, `binary-outcome-meta-analysis`, `single-proportion-meta-analysis`, `correlation-meta-analysis`, `incidence-rate-meta-analysis` |
 | meta-analysis-diagnostic | 2 | `funnel-asymmetry-diagnostic`, `trim-and-fill-sensitivity-analysis` |
 | meta-analysis-extension | 1 | `meta-regression-study-level-moderators` |
-| mixed-models | 2 | `generalized-linear-mixed-model`, `linear-mixed-effects-model` |
-| multiple-comparisons | 2 | `games-howell-all-pairs`, `tukey-hsd-all-pairs` |
+| mixed-models | 2 | `linear-mixed-effects-model`, `generalized-linear-mixed-model` |
 | precision-planning | 2 | `precision-sample-size-mean`, `precision-sample-size-proportion` |
 | rank-based-blocked-posthoc-comparison | 2 | `conover-all-pairs-after-friedman`, `nemenyi-all-pairs-after-friedman` |
 | regression | 1 | `multiple-linear-regression` |
-| study-design-planning | 4 | `exact-mcnemar-power-sample-size`, `prospective-power-correlation`, `prospective-power-paired-mean`, `prospective-power-two-proportions` |
+| study-design-planning | 4 | `prospective-power-paired-mean`, `prospective-power-two-proportions`, `prospective-power-correlation`, `exact-mcnemar-power-sample-size` |
 | survival-diagnostic-accuracy | 1 | `time-dependent-roc` |
 | survival-estimation | 1 | `restricted-mean-survival-time` |
+
 ## Next work priorities
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Expand recommendation coverage for the 29 documented but unroutable methods.** Add a candidate-producing rule only after source evidence, required design context, positive/negative/boundary scenarios, and abstention behavior are registered. Do not optimize for rule count.
+1. **Expand recommendation coverage for the 27 documented but unroutable methods.** Add a candidate-producing rule only after source evidence, required design context, positive/negative/boundary scenarios, and abstention behavior are registered. Do not optimize for rule count.
 2. **Complete remaining regression and survival routes:** multiple linear regression, binary logistic regression, negative-binomial regression, and restricted mean survival time. Keep each estimand, predictor/offset role, censoring definition, and dependence structure explicit.
 3. **Complete rank-based comparisons and post-hoc procedures:** prioritize documented methods not yet connected to a candidate rule, including the after-Friedman all-pairs procedures. Preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
@@ -201,7 +203,7 @@ The order below is a risk-aware work queue, not a promise that each method can b
 6. **Address mixed/marginal models and time-dependent ROC only after their clustered/repeated and time-dependent data contracts are fully specified.
 ## Integrity and safety rules
 
-- Reconciliation against the current catalogs found 0 duplicate method IDs, 0 duplicate question IDs, 0 unresolved method references in rules, and 0 unresolved question references in `ask` rules. The stale rule-to-scenario references were reconciled: 90 obsolete references across 80 IDs were removed, while 340 valid references were preserved. 287 of 373 rules currently have at least one linked scenario (378 rule-to-scenario references); 86 rules have no scenario link. This is a scenario-catalog linkage gap, not proof that no direct rule-level unit test exists. The catalog test checks rule-to-scenario references and scenario-to-method/rule/question references.
+- Reconciliation against the current catalogs found 0 duplicate method IDs, 0 duplicate question IDs, 0 unresolved method references in rules, and 0 unresolved question references in `ask` rules. The stale rule-to-scenario references were reconciled: 90 obsolete references across 80 IDs were removed, while 340 valid references were preserved. 293 of 379 rules currently have at least one linked scenario (384 rule-to-scenario references); 86 rules have no scenario link. This is a scenario-catalog linkage gap, not proof that no direct rule-level unit test exists. The catalog test checks rule-to-scenario references and scenario-to-method/rule/question references.
 - Do not add a generic candidate rule solely to increase the coverage percentage.
 - Each new route must collect the method's required outcome/predictor roles, measurement scale, estimand, dependence structure, and design-specific confirmations.
 - A hard constraint or unresolved essential fact must result in abstention or a pending clarification, not a forced recommendation.

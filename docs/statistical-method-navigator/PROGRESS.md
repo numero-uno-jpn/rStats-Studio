@@ -2353,3 +2353,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added a generic decision-engine regression test for all 190 study-context scenarios; pre-commit simulation found zero mismatches across declared inclusions, exclusions, abstentions, and questions.
 - Current counts: 373 rules, 279 questions, 380 scenarios; 287 rules have scenario links and 86 do not.
 
+### Step 266 — Route Tukey and Games–Howell all-pairs mean comparisons (2026-12-22)
+
+- Audited the pinned rStats.js v1.43.0 public exports `tukeyTest(x, g)` and `gamesHowellTest(x, g)` in `src/htest/multipleComparisons.ts`; added `mean-all-pairs-api-audit.md` with input/result contracts and inferential distinctions.
+- Added separate candidate rules for Tukey's pooled common-variance procedure and Games–Howell's pair-specific Welch/Satterthwaite procedure. Hard abstentions prevent variance mismatch, unprespecified comparison families, and using an all-pairs method for omnibus/many-to-one/selected-contrast targets.
+- Added three boundary scenarios: unprespecified family, unresolved common-variance assumption, and many-to-one scope (which correctly routes to Dunnett instead). Updated the two positive all-pairs scenarios.
+- Generic scenario regression now covers 193 contexts with zero pre-commit mismatches. The two newly routed methods remain explicitly `not-integrated` and are not executable until adapters and independent numerical verification are complete.
+- Current counts: 379 rules, 279 questions, 383 scenarios; 59 methods connected, 2 routed but not executable, and 27 not yet connected.
+

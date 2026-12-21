@@ -3038,7 +3038,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -3055,7 +3056,10 @@
           "dependence": "independent-units",
           "dependenceConfirmed": true,
           "numberOfGroups": 3,
-          "notes": "The scenario specifies a common-variance model justified by design and diagnostics."
+          "notes": "The scenario specifies a common-variance model justified by design and diagnostics.",
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "commonVarianceAssumed": true
         },
         "multiplicityContext": {
           "primaryComparisonFamilySpecified": "yes",
@@ -3065,20 +3069,28 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "missingHandling": "no-missing-values"
         }
       },
       "analysisPlan": {
         "primaryOutcomeTiming": "specified-before-outcome-inspection",
         "contrastFamilyTiming": "specified-before-outcome-inspection"
       },
-      "expectedIncluded": [],
+      "expectedIncluded": [
+        "tukey-hsd-all-pairs"
+      ],
       "forbidden": [
         "games-howell-selected-by-levene-p-value",
         "report-only-significant-pairs"
       ],
       "rationale": "The all-pairs method is documented but not yet connected to a candidate rule; the engine must not claim it is available.",
       "expectedNotIncluded": [
-        "tukey-hsd-all-pairs"
+        "games-howell-all-pairs"
+      ],
+      "expectedAbstentions": [
+        "games-howell-common-variance-assumed"
       ]
     },
     {
@@ -3129,7 +3141,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -3146,7 +3159,10 @@
           "dependence": "independent-units",
           "dependenceConfirmed": true,
           "numberOfGroups": 3,
-          "notes": "The scenario specifies that heterogeneous group variances are plausible."
+          "notes": "The scenario specifies that heterogeneous group variances are plausible.",
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "commonVarianceAssumed": false
         },
         "multiplicityContext": {
           "primaryComparisonFamilySpecified": "yes",
@@ -3156,20 +3172,28 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "missingHandling": "no-missing-values"
         }
       },
       "analysisPlan": {
         "primaryOutcomeTiming": "specified-before-outcome-inspection",
         "contrastFamilyTiming": "specified-before-outcome-inspection"
       },
-      "expectedIncluded": [],
+      "expectedIncluded": [
+        "games-howell-all-pairs"
+      ],
       "forbidden": [
         "tukey-default-despite-heterogeneous-variance",
         "choose-procedure-by-levene-or-bartlett-p-value"
       ],
       "rationale": "The Games–Howell all-pairs route is not yet connected to a candidate rule; the engine must not claim it is available.",
       "expectedNotIncluded": [
-        "games-howell-all-pairs"
+        "tukey-hsd-all-pairs"
+      ],
+      "expectedAbstentions": [
+        "tukey-common-variance-not-assumed"
       ]
     },
     {
@@ -23132,6 +23156,270 @@
         "multinomial-causal-target-abstain"
       ],
       "rationale": "The target is causal and requires a separate causal estimand/design/estimator."
+    },
+    {
+      "id": "mean-all-pairs-family-not-prespecified",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 75,
+        "groupedSummary": {
+          "control": {
+            "n": 25,
+            "mean": 10.2,
+            "sd": 2.1
+          },
+          "treatmentA": {
+            "n": 25,
+            "mean": 12,
+            "sd": 2
+          },
+          "treatmentB": {
+            "n": 25,
+            "mean": 13.1,
+            "sd": 2.2
+          }
+        }
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "randomized-parallel-groups"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise population mean differences across three independent groups; a common-variance model is justified by design and diagnostics."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "notes": "The scenario specifies a common-variance model justified by design and diagnostics.",
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "commonVarianceAssumed": true
+        },
+        "multiplicityContext": {
+          "primaryComparisonFamilySpecified": "no",
+          "requestedComparisonScope": "all-pairs"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "tukey-hsd-all-pairs",
+        "games-howell-all-pairs"
+      ],
+      "expectedAbstentions": [
+        "mean-all-pairs-family-not-prespecified"
+      ],
+      "expectedQuestions": [],
+      "rationale": "The all-pairs family was not specified before outcome inspection; neither all-pairs procedure should be recommended."
+    },
+    {
+      "id": "mean-all-pairs-common-variance-unspecified",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 75,
+        "groupedSummary": {
+          "control": {
+            "n": 25,
+            "mean": 10.2,
+            "sd": 2.1
+          },
+          "treatmentA": {
+            "n": 25,
+            "mean": 12,
+            "sd": 2
+          },
+          "treatmentB": {
+            "n": 25,
+            "mean": 13.1,
+            "sd": 2.2
+          }
+        }
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "randomized-parallel-groups"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise population mean differences across three independent groups; a common-variance model is justified by design and diagnostics."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "notes": "The scenario specifies a common-variance model justified by design and diagnostics.",
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group"
+        },
+        "multiplicityContext": {
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedComparisonScope": "all-pairs"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "tukey-hsd-all-pairs",
+        "games-howell-all-pairs"
+      ],
+      "expectedAbstentions": [],
+      "expectedQuestions": [
+        "dunnett-common-variance-assumption"
+      ],
+      "rationale": "The common-variance assumption is not yet specified; ask the design question before selecting Tukey or Games–Howell."
+    },
+    {
+      "id": "mean-comparison-scope-many-to-one",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 75,
+        "groupedSummary": {
+          "control": {
+            "n": 25,
+            "mean": 10.2,
+            "sd": 2.1
+          },
+          "treatmentA": {
+            "n": 25,
+            "mean": 12,
+            "sd": 2
+          },
+          "treatmentB": {
+            "n": 25,
+            "mean": 13.1,
+            "sd": 2.2
+          }
+        }
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "randomized-parallel-groups"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise population mean differences across three independent groups; a common-variance model is justified by design and diagnostics."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "notes": "The scenario specifies a common-variance model justified by design and diagnostics.",
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group",
+          "commonVarianceAssumed": true,
+          "controlGroupLevel": "control"
+        },
+        "multiplicityContext": {
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedComparisonScope": "many-to-one",
+          "manyToOneAlternative": "two.sided"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [
+        "dunnett-many-to-one-means"
+      ],
+      "expectedNotIncluded": [
+        "tukey-hsd-all-pairs",
+        "games-howell-all-pairs"
+      ],
+      "expectedAbstentions": [
+        "mean-all-pairs-scope-not-all-pairs"
+      ],
+      "expectedQuestions": [],
+      "rationale": "The target is each treatment versus one control, so use the many-to-one Dunnett route rather than an all-pairs procedure."
     }
   ]
 }

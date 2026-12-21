@@ -19,6 +19,15 @@ const questions = readCatalog("../docs/statistical-method-navigator/question-cat
 const scenarios = readCatalog("../docs/statistical-method-navigator/decision-scenarios.v0.json").cases;
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
+test("Tukey and Games-Howell are recommendation candidates but remain non-executable until adapters are verified",()=>{
+ for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
+  const method=methods.find(item=>item.id===methodId);
+  assert.ok(method,methodId+" must exist in the method catalog");
+  assert.equal(method.implementation.apiAvailability,"verified-public-export",methodId);
+  assert.equal(method.implementation.studioExecutionStatus,"not-integrated",methodId);
+ }
+});
+
 test("all study-context scenarios match their declared recommendations, abstentions, and questions",()=>{
  const checked=scenarios.filter(s=>s.studyContext&&((s.expectedIncluded??[]).length||(s.expectedNotIncluded??[]).length||(s.expectedAbstentions??[]).length||(s.expectedQuestions??[]).length));
  for(const scenario of checked){
@@ -31,7 +40,7 @@ test("all study-context scenarios match their declared recommendations, abstenti
   for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
   for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
  }
- assert.equal(checked.length,190,"update this count when adding/removing study-context scenario expectations");
+ assert.equal(checked.length,193,"update this count when adding/removing study-context scenario expectations");
 });
 
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{

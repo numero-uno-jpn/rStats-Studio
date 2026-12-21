@@ -27613,6 +27613,355 @@
       "testCaseIds": [
         "clustered-binary-target-not-yet-specified"
       ]
+    },
+    {
+      "id": "tukey-hsd-all-pairs-common-variance",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "tukey-hsd-all-pairs"
+      ],
+      "priority": 70,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Tukey HSD/Tukey–Kramer is a candidate for a prespecified all-pairs family of independent group mean differences when a common within-group variance model is defensible.",
+        "ja": "共通群内分散モデルが妥当で、独立群の平均差について全ペア比較族が事前指定されている場合、Tukey HSD／Tukey–Kramerを候補とします。"
+      },
+      "status": "source-checked",
+      "testCaseIds": [
+        "three-independent-means-common-variance-all-pairs"
+      ]
+    },
+    {
+      "id": "games-howell-all-pairs-unequal-variance",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "games-howell-all-pairs"
+      ],
+      "priority": 70,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Games–Howell is a candidate for a prespecified all-pairs family of independent group mean differences when a common within-group variance model is not defensible; do not choose it using a variance-pretest p-value.",
+        "ja": "共通群内分散モデルが妥当でない独立群の平均差について全ペア比較族が事前指定されている場合、Games–Howellを候補とします。分散の事前検定p値で機械的に選択してはいけません。"
+      },
+      "status": "source-checked",
+      "testCaseIds": [
+        "three-independent-means-unequal-variances-all-pairs"
+      ]
+    },
+    {
+      "id": "tukey-common-variance-not-assumed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "tukey-hsd-all-pairs"
+      ],
+      "hardConstraint": true,
+      "priority": 72,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Tukey's pooled standard error requires a defensible common within-group variance model; the stated design does not support it.",
+        "ja": "Tukey法のプール標準誤差には共通群内分散モデルが必要です。指定された設計ではその仮定が支持されていません。"
+      },
+      "status": "source-checked",
+      "testCaseIds": [
+        "three-independent-means-unequal-variances-all-pairs"
+      ]
+    },
+    {
+      "id": "games-howell-common-variance-assumed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "games-howell-all-pairs"
+      ],
+      "hardConstraint": true,
+      "priority": 72,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Games–Howell is the unequal-variance all-pairs procedure; the stated common-variance model points to a pooled-variance procedure instead.",
+        "ja": "Games–Howellは不等分散の全ペア比較法です。共通分散モデルが指定されている場合は、プール分散を用いる手法を検討します。"
+      },
+      "status": "source-checked",
+      "testCaseIds": [
+        "three-independent-means-common-variance-all-pairs"
+      ]
+    },
+    {
+      "id": "mean-all-pairs-family-not-prespecified",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "tukey-hsd-all-pairs",
+        "games-howell-all-pairs"
+      ],
+      "hardConstraint": true,
+      "priority": 73,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "in",
+            "value": [
+              "no",
+              "partly",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The all-pairs family must be specified before outcome inspection; do not select or redefine pairwise comparisons after seeing results.",
+        "ja": "全ペア比較族はアウトカムを確認する前に指定する必要があります。結果を見てから比較ペアを選択・再定義してはいけません。"
+      },
+      "status": "source-checked",
+      "testCaseIds": [
+        "mean-all-pairs-family-not-prespecified"
+      ]
+    },
+    {
+      "id": "mean-all-pairs-scope-not-all-pairs",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "tukey-hsd-all-pairs",
+        "games-howell-all-pairs"
+      ],
+      "hardConstraint": true,
+      "priority": 73,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "in",
+            "value": [
+              "omnibus",
+              "many-to-one",
+              "selected-contrasts"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Tukey and Games–Howell are all-pairs procedures; an omnibus-only, control-only, or selected-contrast target requires a different method.",
+        "ja": "Tukey法とGames–Howell法は全ペア比較法です。包括検定のみ、対照群との比較のみ、または指定対比が目的なら別の手法が必要です。"
+      },
+      "status": "source-checked",
+      "testCaseIds": [
+        "mean-comparison-scope-many-to-one"
+      ]
     }
   ],
   "selectionPolicy": {

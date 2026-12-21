@@ -302,3 +302,10 @@ Dated records below capture the environment, exact commands/actions, outcomes, a
 - Chromium independently matched the R 4.6.2 veteran fixture's term/global Schoenfeld tests (chi-square, df, and p-values).
 - A separate clustered-clinic flow verified that the ordinary Cox recommendation and Run action are withheld when subjects are not independent. A separate decision-rule test verifies abstention when stratified baseline hazards are prespecified.
 - The method is `implemented` / `implemented-and-verified` only for the documented right-censored, single-event, baseline-covariate, independent-subject, common-baseline-hazard route. Start-stop/time-varying, recurrent-event, cluster-robust/frailty, stratified, competing-risk, and causal variants remain out of scope.
+
+## Tukey and Games–Howell candidate routing (2026-12-22)
+
+- [x] Route Tukey only for prespecified all-pairs independent mean comparisons with a defensible common-variance model.
+- [x] Route Games–Howell only for prespecified all-pairs independent mean comparisons when a common-variance model is not defensible.
+- [x] Abstain on variance mismatch, unprespecified all-pairs family, and non-all-pairs comparison scope.
+- [ ] Keep both methods non-executable until guarded adapters, independent numerical oracles, and Chromium execution tests pass.
