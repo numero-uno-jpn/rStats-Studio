@@ -14714,7 +14714,7 @@
     },
     {
       "id": "poisson-count-model-setup",
-      "stage": "adaptive",
+      "stage": "intake",
       "priority": 176,
       "prompt": {
         "en": "How should this confirmed event-count outcome be modeled?",
@@ -14852,7 +14852,7 @@
     },
     {
       "id": "poisson-count-exposure-column",
-      "stage": "adaptive",
+      "stage": "intake",
       "priority": 174,
       "prompt": {
         "en": "Which column records the positive exposure or opportunity denominator?",
@@ -14891,7 +14891,7 @@
     },
     {
       "id": "poisson-count-missing-policy",
-      "stage": "adaptive",
+      "stage": "intake",
       "priority": 173,
       "prompt": {
         "en": "Selected count-model columns contain missing values. Was complete-case exclusion prespecified?",
