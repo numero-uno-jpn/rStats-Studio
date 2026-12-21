@@ -2326,6 +2326,27 @@ test("discovers Kaplan-Meier time, event, and distinct grouping columns",()=>{
  assert.ok(getAnalysisPurposeCandidates(survivalProfile).some(x=>x.value==="describe-survival-function"));
  assert.ok(getAnalysisPurposeCandidates(survivalProfile).some(x=>x.value==="compare-unadjusted-survival-curves"));
 });
+test("synchronizes Kaplan-Meier event coding, group levels, and selected-column missingness",()=>{
+ const survivalProfile={rowCount:8,columns:[
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:8,nMissing:0,nUnique:8,
+   numericSummary:{min:0,max:21},nInfinite:0,possibleTimeSignals:["time-like-column-name"],possibleIdentifierSignals:[]},
+  {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,
+   observedLevels:[1,2],categoryCounts:{"1":3,"2":5},possibleIdentifierSignals:[]},
+  {id:"column:sex",name:"sex",storageType:"string",inferredMeasurement:"binary",nValid:7,nMissing:1,nUnique:2,
+   observedLevels:["F","M"],categoryCounts:{'"F"':4,'"M"':3},possibleIdentifierSignals:[]}
+ ]};
+ const context={analysisPurpose:"compare-unadjusted-survival-curves",kaplanMeier:{
+  timeColumnId:"column:time",eventColumnId:"column:status",groupColumnId:"column:sex",
+  eventLevel:"2",censorLevel:"1",timeUnit:"days",timeOriginDescription:"Since enrollment"
+ }};
+ const synced=synchronizeContext(context,survivalProfile);
+ assert.equal(synced.kaplanMeier.eventCodingConfirmed,true);
+ assert.equal(synced.kaplanMeier.eventCount,5);
+ assert.deepEqual(synced.kaplanMeier.groupLevels,["F","M"]);
+ assert.equal(synced.kaplanMeier.groupCount,2);
+ assert.equal(synced.kaplanMeier.hasMissingValues,true);
+ assert.equal(synced.kaplanMeier.missingHandling,undefined);
+});
 test("Kaplan-Meier time candidates allow zero but reject negative or infinite follow-up",()=>{
  const base={id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:3,nMissing:0,nUnique:3,
   numericSummary:{min:0,max:2},nInfinite:0,possibleTimeSignals:["time-like-column-name"],possibleIdentifierSignals:[]};
