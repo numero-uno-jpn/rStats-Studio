@@ -4,6 +4,7 @@
 // PlotChart; this file does not compute any statistics itself. The settings (charts/chart-options.js, in
 // `data.options`) choose colours, sizes, axes and labels.
 import { axisDomain, defaultChartOptions } from './chart-options.js';
+import { paletteColors } from './palettes.js';
 
 /**
  * data: {
@@ -23,6 +24,9 @@ export function chartBuilderSpec(Plot, context, data) {
   const r = o.pointSize;
   const strokeWidth = o.lineWidth;
   const opacity = o.opacity;
+  // The palette (settings "palette", in the user's order): groups take its colours in order; one colour is its first.
+  const palette = paletteColors(o.palette, { series: context.colors?.series, base: o.gradientBase || context.colors?.categorical, background: context.colors?.background, order: o.paletteOrder });
+  const ink = palette[0] || 'currentColor';
   let marks = [];
   let xAxis = {};
   const extra = {};
@@ -30,8 +34,8 @@ export function chartBuilderSpec(Plot, context, data) {
     // Bars of groups: overlaid (from 0, see-through), stacked, or side by side within the cell.
     const groups = layers.groups ?? [null];
     const k = groups.length;
-    const colour = colourField ? { fill: 'group' } : { fill: 'currentColor' };
-    const line = colourField ? { stroke: 'group' } : { stroke: 'currentColor' };
+    const colour = colourField ? { fill: 'group' } : { fill: ink };
+    const line = colourField ? { stroke: 'group' } : { stroke: ink };
     const at = (group) => Math.max(0, groups.indexOf(group));
     const y = layers.bars[0] && 'y' in layers.bars[0] ? 'y' : 'count';
     const bars = o.arrangement === 'stack' && k > 1
@@ -47,30 +51,30 @@ export function chartBuilderSpec(Plot, context, data) {
     ];
   } else if (kind === 'density') {
     marks = [
-      Plot.areaY(layers.curve, { x: 'x', y: 'y', fill: 'currentColor', fillOpacity: 0.12 * opacity }),
-      Plot.line(layers.curve, { x: 'x', y: 'y', tip: true, strokeWidth, strokeOpacity: opacity }),
+      Plot.areaY(layers.curve, { x: 'x', y: 'y', fill: ink, fillOpacity: 0.12 * opacity }),
+      Plot.line(layers.curve, { x: 'x', y: 'y', tip: true, stroke: ink, strokeWidth, strokeOpacity: opacity }),
       ...(layers.reference ? [Plot.line(layers.reference, { x: 'x', y: 'y', stroke: 'currentColor', strokeDasharray: '5,4', strokeOpacity: 0.7 * opacity, strokeWidth })] : []),
     ];
   } else if (kind === 'ecdf') {
-    marks = [Plot.line(layers.steps, { x: 'x', y: 'y', curve: 'step-after', tip: true, strokeWidth, strokeOpacity: opacity })];
+    marks = [Plot.line(layers.steps, { x: 'x', y: 'y', curve: 'step-after', tip: true, stroke: ink, strokeWidth, strokeOpacity: opacity })];
   } else if (kind === 'qq') {
-    marks = [Plot.dot(layers.points, { x: 'x', y: 'y', tip: true, r, fillOpacity: opacity, strokeOpacity: opacity }), Plot.line(layers.line, { x: 'x', y: 'y', stroke: 'currentColor', strokeWidth })];
+    marks = [Plot.dot(layers.points, { x: 'x', y: 'y', tip: true, r, fill: ink, fillOpacity: opacity, strokeOpacity: opacity }), Plot.line(layers.line, { x: 'x', y: 'y', stroke: 'currentColor', strokeWidth })];
   } else if (kind === 'roc') {
     marks = [
       Plot.line(layers.diagonal, { x: 'x', y: 'y', stroke: 'currentColor', strokeOpacity: 0.45, strokeDasharray: '4,4' }),
-      Plot.line(layers.curve, { x: 'x', y: 'y', stroke: 'currentColor', strokeWidth, strokeOpacity: opacity, tip: true }),
-      Plot.dot(layers.best, { x: 'x', y: 'y', fill: 'currentColor', r: r + 1 }),
+      Plot.line(layers.curve, { x: 'x', y: 'y', stroke: ink, strokeWidth, strokeOpacity: opacity, tip: true }),
+      Plot.dot(layers.best, { x: 'x', y: 'y', fill: ink, r: r + 1 }),
     ];
   } else if (['acf', 'pacf', 'ccf'].includes(kind)) {
     marks = [
-      Plot.areaY(layers.band, { x: 'lag', y1: 'lower', y2: 'upper', fill: 'currentColor', fillOpacity: 0.12 }),
-      Plot.ruleX(layers.bars, { x: 'lag', y1: 0, y2: 'acf', stroke: 'currentColor', strokeWidth, strokeOpacity: opacity, tip: true }),
+      Plot.areaY(layers.band, { x: 'lag', y1: 'lower', y2: 'upper', fill: ink, fillOpacity: 0.12 }),
+      Plot.ruleX(layers.bars, { x: 'lag', y1: 0, y2: 'acf', stroke: ink, strokeWidth, strokeOpacity: opacity, tip: true }),
       Plot.ruleY([0]),
     ];
   } else if (kind === 'bar') {
     // Groups: side by side (a band of bars per category), stacked, or stacked to 100 %.
     const grouped = layers.groups?.length > 1 || (layers.groups?.[0] ?? null) !== null;
-    const colour = colourField ? { fill: 'group' } : { fill: 'currentColor' };
+    const colour = colourField ? { fill: 'group' } : { fill: ink };
     const label = (d) => (Number.isInteger(d.y) ? String(d.y) : Number(d.y).toPrecision(3));
     const side = grouped && o.barArrangement === 'dodge';
     const position = side ? { fx: 'x', x: 'group' } : { x: 'x' };
@@ -93,8 +97,8 @@ export function chartBuilderSpec(Plot, context, data) {
     const groups = layers.groups ?? [...new Set(layers.boxes.map((box) => box.group))];
     const at = (group) => groups.indexOf(group);
     const half = 0.3;
-    const colour = colourField ? { fill: 'group' } : { fill: 'currentColor' };
-    const outline = colourField ? { stroke: 'group' } : { stroke: 'currentColor' };
+    const colour = colourField ? { fill: 'group' } : { fill: ink };
+    const outline = colourField ? { stroke: 'group' } : { stroke: ink };
     const boxes = layers.boxes.map((box) => ({ ...box, xi: at(box.group) }));
     marks = [
       ...(layers.violin ? [Plot.areaX(layers.violin, { y: 'y', x1: (d) => at(d.group) - d.half, x2: (d) => at(d.group) + d.half, z: 'group', ...colour, fillOpacity: 0.18 * opacity, curve: 'basis' })] : []),
@@ -112,10 +116,10 @@ export function chartBuilderSpec(Plot, context, data) {
     // A numeric column can set the points' size (area) and colour (from the theme's light to its categorical colour);
     // the colour column takes over from the groups' colours.
     const valueColour = data.colorValueField;
-    const fill = valueColour ? { fill: valueColour } : colourField ? { fill: colourField } : {};
+    const fill = valueColour ? { fill: valueColour } : colourField ? { fill: colourField } : { fill: ink };
     const points = Plot.dot(layers.valid, { x: data.xField, y: data.yField, tip: true, r: data.sizeField || r, fillOpacity: opacity, ...fill });
     const byGroup = (rows) => rows?.some((row) => 'group' in row);
-    const groupStyle = (rows, channel) => (byGroup(rows) ? { z: 'group', ...(colourField && !valueColour ? { [channel]: 'group' } : { [channel]: 'currentColor' }) } : { [channel]: 'currentColor' });
+    const groupStyle = (rows, channel) => (byGroup(rows) ? { z: 'group', ...(colourField && !valueColour ? { [channel]: 'group' } : { [channel]: ink }) } : { [channel]: ink });
     marks = [
       ...(layers.bands?.length && o.band ? [Plot.areaY(layers.bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...groupStyle(layers.bands, 'fill'), fillOpacity: 0.14 * opacity })] : []),
       ...(layers.bands?.length ? [Plot.line(layers.bands, { x: 'x', y: 'fit', strokeWidth, ...groupStyle(layers.bands, 'stroke') })] : []),
@@ -126,9 +130,17 @@ export function chartBuilderSpec(Plot, context, data) {
     if (valueColour) extra.color = { type: 'linear', range: [context.colors?.orderedLow || '#bae2ff', context.colors?.categorical || '#1d4ed8'], legend: o.legend, label: data.colorLabel };
   } else if (kind === 'line') {
     marks = [
-      Plot.line(layers.valid, { x: data.xField, y: data.yField, tip: true, strokeWidth, strokeOpacity: opacity, ...(groupField ? { z: groupField } : {}), ...(colourField ? { stroke: colourField } : {}) }),
-      Plot.dot(layers.valid, { x: data.xField, y: data.yField, r, fillOpacity: opacity, ...(colourField ? { fill: colourField } : {}) }),
+      Plot.line(layers.valid, { x: data.xField, y: data.yField, tip: true, strokeWidth, strokeOpacity: opacity, ...(groupField ? { z: groupField } : {}), ...(colourField ? { stroke: colourField } : { stroke: ink }) }),
+      Plot.dot(layers.valid, { x: data.xField, y: data.yField, r, fillOpacity: opacity, ...(colourField ? { fill: colourField } : { fill: ink }) }),
     ];
+  }
+  // A gradient spreads its steps over the groups (end to end), so few groups still differ clearly.
+  function groupRange() {
+    if (o.palette !== 'gradient') return palette;
+    const values = layers.groups ?? layers.boxes?.map((d) => d.group) ?? layers.valid?.map((row) => row[groupField]) ?? [];
+    const count = new Set(values.filter((value) => value !== null && value !== undefined && value !== '')).size;
+    if (count < 2 || count >= palette.length) return palette;
+    return Array.from({ length: count }, (_, index) => palette[Math.round((index * (palette.length - 1)) / (count - 1))]);
   }
   const xDomain = needsNumericX ? axisDomain(o.xMin, o.xMax) : undefined;
   const yDomain = axisDomain(o.yMin, o.yMax);
@@ -138,8 +150,8 @@ export function chartBuilderSpec(Plot, context, data) {
     grid: o.grid,
     ...(o.title ? { title: o.title } : {}),
     style: { fontSize: o.fontSize + 'px' },
-    ...(colourField ? { color: { legend: o.legend } } : {}),
     ...extra,
+    ...(colourField && !data.colorValueField ? { color: { legend: o.legend, ...(extra.color || {}), ...(o.palette !== 'theme' || o.paletteOrder ? { range: groupRange() } : {}) } } : {}),
     x: { label: o.xLabel || xLabel, ...(needsNumericX ? { nice: !xDomain, type: xScaleType } : {}), ...(xDomain ? { domain: xDomain, clamp: true } : {}), ...xAxis },
     y: { label: o.yLabel || yLabel, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}) },
     marks,

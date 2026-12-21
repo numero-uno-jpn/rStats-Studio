@@ -6,6 +6,7 @@ import PlotChart from './PlotChart.vue';
 import { chartBuilderSpec } from '../charts/chart-builder.js';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
 import { normalizeChartOptions } from '../charts/chart-options.js';
+import { readChartColors } from '../charts/theme-colors.js';
 import { beeswarmOffsets, histogramBreaks, jitterOffsets } from '../charts/chart-layout.js';
 import { chartOptionMessages } from '../i18n/app-copy.js';
 import { categoryLevels } from '../services/frequencies.js';
@@ -54,11 +55,20 @@ const barVariables = computed(() => categoricalVariables.value.length ? categori
 const xVariable = computed(() => props.dataset.variables.find((v) => v.id === xVariableId.value));
 const yVariable = computed(() => props.dataset.variables.find((v) => v.id === yVariableId.value));
 const groupVariable = computed(() => props.dataset.variables.find((v) => v.id === groupVariableId.value));
+// The theme's colours for the palette's swatches, read again when the theme changes (data-theme on <html>).
+const themeColors = ref(typeof document !== 'undefined' ? readChartColors() : {});
+let themeObserver;
+onMounted(() => {
+  themeObserver = new MutationObserver(() => { themeColors.value = readChartColors(); });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+});
+onBeforeUnmount(() => themeObserver?.disconnect());
 const optionContext = computed(() => ({
   kind: chartType.value,
   hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram', 'bar'].includes(chartType.value),
   numericX: !['bar', 'box'].includes(chartType.value),
   numericColumns: numericVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
+  colors: themeColors.value,
 }));
 // The columns chosen in the settings that set the points' size and colour (scatter plot).
 const sizeVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.sizeBy) : undefined));

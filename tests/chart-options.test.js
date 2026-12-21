@@ -13,10 +13,10 @@ test('every chart setting has a label (and labelled choices) in the eight langua
     const t = createTranslator(locale);
     const copy = chartOptionMessages[locale];
     for (const key of ['panel', 'drawing', 'appearance', 'reset', 'auto']) if (!copy?.[key]) problems.push(`${locale} ${key}`);
-    for (const field of CHART_OPTIONS) {
+    for (const field of CHART_OPTIONS.filter((item) => item.type !== 'internal')) {
       const label = field.appLabel ? t(field.appLabel) : copy?.[field.label];
       if (!label || label === field.appLabel) problems.push(`${locale} ${field.key}`);
-      if (field.type !== 'select') continue;
+      if (field.type !== 'select' && field.type !== 'palette') continue;
       for (const choice of field.choices) {
         const text = field.key.endsWith('Scale') ? t(SCALE_LABELS[choice]) : copy?.[`${field.label}.${choice}`];
         if (!text) problems.push(`${locale} ${field.key}.${choice}`);
@@ -24,7 +24,7 @@ test('every chart setting has a label (and labelled choices) in the eight langua
     }
   }
   for (const field of CHART_OPTIONS) {
-    if (!['text', 'number', 'range', 'select', 'checkbox', 'column'].includes(field.type)) problems.push(`${field.key}: type`);
+    if (!['text', 'number', 'range', 'select', 'checkbox', 'column', 'palette', 'internal'].includes(field.type)) problems.push(`${field.key}: type`);
     if (!('default' in field)) problems.push(`${field.key}: default`);
   }
   assert.deepEqual(problems, []);
@@ -68,7 +68,7 @@ test('the settings reach the figure: title, axis names and ranges, grid, text si
   assert.equal(dots.options.fill, 'g');
   assert.deepEqual(spec.color, { legend: true });
   const single = chartBuilderSpec(Plot, {}, { ...payload, options: { colorMode: 'single' } });
-  assert.equal(single.marks.find((mark) => mark.mark === 'dot').options.fill, undefined);
+  assert.equal(single.marks.find((mark) => mark.mark === 'dot').options.fill, 'currentColor', 'no theme colours given: the text colour');
   assert.equal(single.color, undefined);
 });
 
@@ -170,4 +170,42 @@ test('bar settings: groups side by side (facets), stacked, error bars and value 
   assert.equal(stack.marks[0].options.y1, undefined, 'stacked bars');
   assert.deepEqual(stack.x.domain, ['b', 'a']);
   assert.equal(stack.marks.some((mark) => mark.mark === 'text'), false);
+});
+
+test('palettes: fixed sets, the theme, a gradient from a base colour; the user order; one colour is the first', async () => {
+  const { PALETTES, PALETTE_IDS, GRADIENT_STEPS, movePaletteColor, paletteColors } = await import('../src/charts/palettes.js');
+  for (const id of PALETTE_IDS) {
+    const colours = PALETTES[id];
+    if (!colours) continue;
+    assert.ok(colours.every((colour) => /^#[0-9a-f]{6}$/.test(colour)), id);
+    assert.equal(new Set(colours).size, colours.length, id + ' has no repeats');
+  }
+  const series = ['#111111', '#222222', '#333333'];
+  assert.deepEqual(paletteColors('theme', { series }), series);
+  const light = paletteColors('gradient', { base: '#1d4ed8', background: '#ffffff' });
+  const dark = paletteColors('gradient', { base: '#1d4ed8', background: '#0f172a' });
+  assert.equal(light.length, GRADIENT_STEPS);
+  assert.deepEqual(dark, [...light].reverse(), 'a dark background starts from the light end');
+  assert.deepEqual(paletteColors('theme', { series, order: [2, 0, 1] }), ['#333333', '#111111', '#222222']);
+  assert.deepEqual(paletteColors('theme', { series, order: [0, 0, 1] }), series, 'an order that does not fit is ignored');
+  assert.deepEqual(movePaletteColor(null, 3, 0, 2), [1, 2, 0]);
+  assert.deepEqual(movePaletteColor([1, 2, 0], 3, 2, 0), [0, 1, 2]);
+  const payload = { kind: 'histogram', xLabel: 'X', yLabel: 'Count', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', layers: { bars: [{ x0: 0, x1: 1, y: 1 }] } };
+  const one = chartBuilderSpec(Plot, { colors: { series } }, { ...payload, options: { palette: 'okabeIto', paletteOrder: [1, 0, 2, 3, 4, 5, 6] } });
+  assert.equal(one.marks[0].options.fill, PALETTES.okabeIto[1], 'one colour is the first in the user order');
+  const grouped = chartBuilderSpec(Plot, { colors: { series } }, { ...payload, groupField: 'g', layers: { groups: ['A', 'B'], bars: [{ x0: 0, x1: 1, y: 1, group: 'A' }] }, options: { palette: 'tableau' } });
+  assert.deepEqual(grouped.color.range, PALETTES.tableau);
+  const theme = chartBuilderSpec(Plot, { colors: { series } }, { ...payload, groupField: 'g', layers: { groups: ['A'], bars: [{ x0: 0, x1: 1, y: 1, group: 'A' }] }, options: {} });
+  assert.equal(theme.color.range, undefined, 'the theme palette in its own order is left to PlotChart');
+});
+
+test('a gradient palette spreads its steps over few groups', async () => {
+  const { paletteColors } = await import('../src/charts/palettes.js');
+  const steps = paletteColors('gradient', { base: '#1d4ed8', background: '#ffffff' });
+  const spec = chartBuilderSpec(Plot, { colors: { background: '#ffffff', categorical: '#1d4ed8' } }, {
+    kind: 'bar', xLabel: 'X', yLabel: 'Count', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', groupField: 'g',
+    layers: { order: ['a'], groups: ['A', 'B'], bars: [{ x: 'a', group: 'A', y: 1, n: 1 }, { x: 'a', group: 'B', y: 2, n: 2 }] },
+    options: { palette: 'gradient', gradientBase: '#1d4ed8' },
+  });
+  assert.deepEqual(spec.color.range, [steps[0], steps[steps.length - 1]]);
 });

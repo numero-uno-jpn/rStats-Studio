@@ -6,6 +6,8 @@
 // ({ kind, hasGroup, numericX }, settings) => whether it applies. Statistics never come from here: the values only choose what
 // rStats.js computes (a fit line, a reference curve) and how the result is drawn.
 
+import { PALETTE_IDS } from './palettes.js';
+
 const SCALES = ['linear', 'log', 'sqrt', 'symlog'];
 const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf'];
 const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc'];
@@ -55,6 +57,10 @@ export const APPEARANCE_OPTIONS = [
   { key: 'title', type: 'text', default: '', label: 'title' },
   { key: 'xLabel', type: 'text', default: '', label: 'xLabel' },
   { key: 'yLabel', type: 'text', default: '', label: 'yLabel' },
+  // The palette (charts/palettes.js) with its order (dragged in the panel) and, for "gradient", the base colour.
+  { key: 'palette', type: 'palette', default: 'theme', choices: PALETTE_IDS, label: 'palette' },
+  { key: 'paletteOrder', type: 'internal', default: null },
+  { key: 'gradientBase', type: 'internal', default: null },
   { key: 'colorMode', type: 'select', default: 'group', choices: ['group', 'single'], label: 'colorMode', when: ({ hasGroup }) => hasGroup },
   { key: 'legend', type: 'checkbox', default: true, label: 'legend', when: ({ hasGroup }) => hasGroup },
   { key: 'opacity', type: 'range', default: 1, min: 0.1, max: 1, step: 0.05, label: 'opacity' },
@@ -86,7 +92,9 @@ export function normalizeChartOptions(saved) {
   for (const field of CHART_OPTIONS) {
     const value = saved?.[field.key];
     if (value === undefined) continue;
-    if (field.type === 'select' && !field.choices.includes(value)) continue;
+    if ((field.type === 'select' || field.type === 'palette') && !field.choices.includes(value)) continue;
+    if (field.key === 'paletteOrder' && value !== null && !(Array.isArray(value) && value.every(Number.isInteger))) continue;
+    if (field.key === 'gradientBase' && value !== null && !/^#[0-9a-f]{6}$/i.test(String(value))) continue;
     if (field.type === 'checkbox' && typeof value !== 'boolean') continue;
     if ((field.type === 'text' || field.type === 'column') && typeof value !== 'string') continue;
     if ((field.type === 'range' || field.type === 'number') && value !== null && !Number.isFinite(value)) continue;
@@ -98,7 +106,7 @@ export function normalizeChartOptions(saved) {
 
 /** The fields that apply to a chart, in their sections. */
 export function chartOptionSections(context, options = defaultChartOptions()) {
-  const applies = (field) => !field.when || field.when(context, options);
+  const applies = (field) => field.type !== 'internal' && (!field.when || field.when(context, options));
   return [
     { id: 'drawing', fields: DRAWING_OPTIONS.filter(applies) },
     { id: 'appearance', fields: APPEARANCE_OPTIONS.filter(applies) },

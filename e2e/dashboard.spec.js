@@ -1071,6 +1071,27 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 });
 
 
+test('colour palette: choose a set, reorder it by keyboard and by dragging; one colour uses the first', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const panel = chart.locator('.chart-options');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  const barColour = () => plot.locator('[aria-label="rect"] rect').first().evaluate((rect) => getComputedStyle(rect).fill);
+  await expect(plot).toBeVisible();
+  await panel.getByLabel('Colour palette').selectOption('okabeIto');
+  await expect.poll(barColour).toBe('rgb(0, 114, 178)');
+  const swatch = (n) => panel.locator('#chart-palette-swatch-' + n);
+  await swatch(0).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(swatch(1)).toBeFocused();
+  await expect.poll(barColour).toBe('rgb(230, 159, 0)');
+  await swatch(2).dragTo(swatch(0));
+  await expect.poll(barColour).toBe('rgb(0, 158, 115)');
+  await panel.getByLabel('Colour palette').selectOption('gradient');
+  await expect(panel.getByLabel('Base colour')).toBeVisible();
+});
+
 test('bar settings: mean of a column with SE bars, groups side by side or stacked to 100 %', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');
