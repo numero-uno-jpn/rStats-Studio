@@ -834,7 +834,7 @@ async function testWilcoxonRankSumExecution(page){
  await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
  await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
- await answerQuestion(page,"Which interpretation is scientifically appropriate for this rank-based comparison","Common-shape location shift");
+ await answerQuestion(page,"Which interpretation is scientifically appropriate for this rank-based comparison","Common-shape location shift (Hodges–Lehmann estimate and interval)");
  await answerQuestion(page,"Which group should be treated as the first group in the contrast","A");
  await answerQuestion(page,"Which alternative hypothesis was prespecified for the first group relative to the second","Two-sided");
  await answerQuestion(page,"Which confidence level was prespecified for the Hodges–Lehmann location-shift interval","95%");
