@@ -3087,7 +3087,7 @@ export function preparePoissonCountInputs(data,context){
  const outcomeColumn=context.outcomeColumn;
  if(typeof outcomeColumn!=="string"||!outcomeColumn)throw new RangeError("A count outcome column is required.");
  const predictorColumns=Array.isArray(context.predictorColumns)?context.predictorColumns.map(String):[];
- if(new Set(predictorColumns).size!==predictorColumns.length||predictorColumns.includes(outcomeColumn))throw new RangeError("Predictor columns must be distinct from the outcome.");
+ if(predictorColumns.some(name=>!name)||new Set(predictorColumns).size!==predictorColumns.length||predictorColumns.includes(outcomeColumn))throw new RangeError("Predictor columns must be non-empty, distinct, and different from the outcome.");
  const exposureColumn=context.exposureColumn?String(context.exposureColumn):null;
  if(exposureColumn&&(exposureColumn===outcomeColumn||predictorColumns.includes(exposureColumn)))throw new RangeError("The exposure column must be distinct from the outcome and predictors.");
  if(context.target!=="expected-count"&&context.target!=="event-rate")throw new RangeError("Choose whether the target is an expected count or an event rate.");
@@ -3131,7 +3131,7 @@ export function executePoissonCountRegression(data,context,glm,glmSummary,glmRes
  const fit=glm(prepared.formula,prepared.data,{family:"poisson",link:"log",naAction:"fail"});
  if(!fit||fit.family!=="poisson"||fit.link!=="log"||fit.converged!==true||!fit.model||
   fit.model.hasOffset!==Boolean(prepared.exposureColumn)||!Number.isFinite(fit.deviance)||fit.deviance<0||
-  !Number.isFinite(fit.nullDeviance)||fit.nullDeviance<0||!Number.isFinite(fit.dfResidual)||fit.dfResidual<0||
+  !Number.isFinite(fit.nullDeviance)||fit.nullDeviance<0||!Number.isFinite(fit.dfResidual)||fit.dfResidual<=0||
   !Number.isFinite(fit.aic)||!Array.isArray(fit.coefficients)||fit.coefficients.some(value=>!Number.isFinite(value))||
   !Array.isArray(fit.coefNames)||fit.coefNames.length!==fit.coefficients.length)throw new TypeError("rStats.js glm returned a non-converged or invalid Poisson fit.");
  if(prepared.exposureColumn){
