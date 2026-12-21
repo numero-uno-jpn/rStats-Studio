@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -655,6 +655,40 @@ function renderBinomDifferenceEquivalenceResult(execution){
  const interval=Array.isArray(r.confInt)?"["+fmtNumber(r.confInt[0])+", "+fmtNumber(r.confInt[1])+"]":"—";
  const groupOrder=(execution.groupLevels||[]).join(" − ");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.binomDiffEquivalenceTest · Miettinen–Nurminen</div><h3>"+esc(lang==="ja"?"2群リスク差の同等性検定":"Two-proportion risk-difference equivalence")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+execution.groupColumn+" · "+(lang==="ja"?"イベント: ":"Event: ")+execution.eventLevel)+"</p><div class='cards'>"+summaries+"</div><div class='cards'>"+metric(lang==="ja"?"群順序（p₁ − p₂）":"Group order (p₁ − p₂)",groupOrder)+metric(lang==="ja"?"リスク差 p₁ − p₂":"Risk difference p₁ − p₂",fmtNumber(r.estimate))+metric(lang==="ja"?"事前指定マージン":"Prespecified margin","±"+fmtNumber(r.margin))+metric(lang==="ja"?"マージンの根拠・出典":"Margin rationale/source",execution.marginSource)+metric(lang==="ja"?"TOST p値（大きい方）":"TOST p-value (maximum)",fmtNumber(r.pValue))+metric(lang==="ja"?"90% 信頼区間":"90% confidence interval",interval)+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+metric(lang==="ja"?"下限側 z統計量":"Lower-bound z statistic",fmtNumber(r.statistic?.[0]))+metric(lang==="ja"?"下限側 p値":"Lower-bound p-value",fmtNumber(r.pValues?.[0]))+metric(lang==="ja"?"上限側 z統計量":"Upper-bound z statistic",fmtNumber(r.statistic?.[1]))+metric(lang==="ja"?"上限側 p値":"Upper-bound p-value",fmtNumber(r.pValues?.[1]))+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"除外行数: ":"Excluded rows: ")+excluded+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+fmtNumber(r.confLevel))+"</p><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
+}
+
+function renderTTOSTMeanEquivalenceResult(execution){
+ const r=execution.result||{},fmtNumber=value=>Number.isFinite(value)?fmt(value):"—";
+ const interval=value=>Array.isArray(value)&&value.length===2?"["+fmtNumber(value[0])+", "+fmtNumber(value[1])+"]":"—";
+ const decision=execution.equivalenceSupported
+  ?(lang==="ja"?"同等性を支持する証拠があります":"Equivalence supported")
+  :(lang==="ja"?"同等性は確認できません":"Equivalence not established");
+ const decisionClass=execution.equivalenceSupported?"navigator-status-good":"navigator-status-warning";
+ const design=execution.design==="one-sample-vs-reference"?(lang==="ja"?"1標本":"One sample"):
+  execution.design==="two-independent-groups"?(lang==="ja"?"独立2群（Welch）":"Two independent groups (Welch)"):(lang==="ja"?"対応あり":"Paired");
+ const sampleSizes=execution.design==="one-sample-vs-reference"
+  ?metric(lang==="ja"?"解析対象数":"Complete observations",execution.sample?.length??"—")
+  :execution.design==="two-independent-groups"
+   ?metric((execution.group1Level||"Group 1")+" n",execution.sample1?.length??"—")+metric((execution.group2Level||"Group 2")+" n",execution.sample2?.length??"—")
+   :metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs??execution.x?.length??"—");
+ const warnings=(r.warnings||[]).map(warning=>"<div class='navigator-alert'>"+esc(typeof warning==="string"?warning:(warning.message||JSON.stringify(warning)))+"</div>").join("");
+ const notes=lang==="ja"
+  ?"同等性は両方の片側検定が有意水準を下回る場合にのみ支持されます。TOST p値は2つの片側p値の大きい方です。通常の差の検定が非有意であることは同等性の証拠ではありません。"
+  :"Equivalence requires both one-sided tests to reject. The TOST p-value is the larger one-sided p-value. A non-significant ordinary difference test is not evidence of equivalence.";
+ const excluded=execution.excludedPairs??execution.excluded??execution.missingRows??0;
+ const resultMetrics=metric(lang==="ja"?"平均差（生尺度）":"Raw mean difference",fmtNumber(r.raw?.estimate))+
+  metric(lang==="ja"?"90% 信頼区間":"90% confidence interval",interval(r.raw?.confInt))+
+  metric(lang==="ja"?"TOST p値（大きい方）":"TOST p-value (maximum)",fmtNumber(r.pValue))+
+  metric(lang==="ja"?"事前指定下限":"Prespecified lower bound",fmtNumber(execution.lowerBound))+
+  metric(lang==="ja"?"事前指定上限":"Prespecified upper bound",fmtNumber(execution.upperBound))+
+  metric(lang==="ja"?"参照値 μ":"Reference value μ",fmtNumber(execution.mu))+
+  metric(lang==="ja"?"マージンの根拠・出典":"Bounds rationale/source",execution.boundsSource)+
+  metric(lang==="ja"?"標準化効果（Hedges' g）":"Standardized effect (Hedges' g)",fmtNumber(r.smd?.estimate));
+ const tests=metric(lang==="ja"?"下限側 t統計量":"Lower-bound t statistic",fmtNumber(r.lower?.t))+
+  metric(lang==="ja"?"下限側 p値":"Lower-bound p-value",fmtNumber(r.lower?.pValue))+
+  metric(lang==="ja"?"上限側 t統計量":"Upper-bound t statistic",fmtNumber(r.upper?.t))+
+  metric(lang==="ja"?"上限側 p値":"Upper-bound p-value",fmtNumber(r.upper?.pValue));
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.tTOST · Welch / paired tTOST</div><h3>"+esc(lang==="ja"?"平均値の同等性検定（tTOST）":"Mean equivalence test (tTOST)")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(design)+" · "+esc(execution.outcomeColumn||execution.firstColumn||"")+"</p><div class='cards'>"+resultMetrics+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+tests+"</div><h4>"+esc(lang==="ja"?"解析対象数":"Analysis sample sizes")+"</h4><div class='cards'>"+sampleSizes+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"除外ペア・行数: ":"Excluded pairs/rows: ")+excluded+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+fmtNumber(r.confLevel))+"</p><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
 }
 
 function renderTamhaneT2ExecutionResult(execution){
@@ -1218,6 +1252,21 @@ function runNavigatorMethod(methodId){
     measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
     posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
    );
+  }else if(methodId==="t-tost-mean-equivalence"){
+   const tost=navContext.tostMean||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
+   const comparison=tost.design||design.comparisonStructure;
+   const context={
+    ...tost,design:comparison,measurementType:outcome.measurementType,
+    measurementTypeConfirmed:outcome.measurementTypeConfirmed,
+    outcomeColumn:columnName(tost.outcomeColumnId||outcome.columnId),
+    groupColumn:columnName(tost.groupColumnId||design.groupColumnId),
+    groupLevels:tost.groupLevels||design.groupLevelIds||[],
+    group1Level:tost.group1Level,
+    firstColumn:columnName(tost.outcomeColumnId||outcome.columnId),
+    secondColumn:columnName(tost.secondColumnId),
+    independentUnitsConfirmed:tost.independentUnitsConfirmed??(design.dependence==="independent-units"&&design.dependenceConfirmed===true)
+   };
+   navExecutionResult=executeTTOSTMeanEquivalence(data,context,tests.tTOST);
   }else if(methodId==="tamhane-t2-all-pairs-unequal-variance-means"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},posthoc=navContext.multiplicityContext||{};
    navExecutionResult=executeTamhaneT2(
@@ -1381,6 +1430,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
+  navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="tamhane-t2-all-pairs-unequal-variance-means"?renderTamhaneT2ExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="steel-many-to-one-rank-sum"?renderSteelManyOneExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="conover-many-to-one-after-kruskal"?renderConoverManyOneExecutionResult(navExecutionResult):
