@@ -2233,6 +2233,8 @@ async function testWilcoxTostLocationEquivalence(page){
  await page.locator("#navigatorFlow h3").filter({hasText:"How are the observations related within this study"}).waitFor();
  await answerCompositeQuestion(page,"How are the observations related within this study",["Paired observations","Yes"]);
  await answerQuestion(page,"Are the paired observations genuinely linked to the same unit?","Yes, the same units are linked");
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which column identifies the paired or repeated unit"}).waitFor();
+ await page.locator("#navNotSure").click();
  await answerQuestion(page,"Is the distribution of the analysis differences plausibly symmetric","Yes — defensible from design/scientific context");
  await answerNumberQuestion(page,"What reference location shift μ₀ was prespecified for this Wilcoxon equivalence test",0);
  await answerWilcoxMargin(page,2,"Protocol section 3.2; paired location-shift margin justified before outcome review.");
