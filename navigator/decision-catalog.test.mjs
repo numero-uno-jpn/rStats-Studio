@@ -64,6 +64,36 @@ test("Kaplan-Meier abstains for every unsupported or incomplete design scenario"
  }
 });
 
+test("Cox and multinomial routes abstain for unsupported designs and incomplete context",()=>{
+ const cases=[
+  ["coxph-time-origin-unconfirmed","coxph-time-origin-unconfirmed","cox-proportional-hazards-regression"],
+  ["coxph-event-definition-unconfirmed","coxph-event-definition-unconfirmed","cox-proportional-hazards-regression"],
+  ["coxph-censoring-assumption-unconfirmed","coxph-censoring-assumption-unconfirmed","cox-proportional-hazards-regression"],
+  ["coxph-dependent-subjects","coxph-dependent-subjects","cox-proportional-hazards-regression"],
+  ["coxph-time-varying-covariates","coxph-time-varying-covariates","cox-proportional-hazards-regression"],
+  ["coxph-competing-risks","coxph-competing-risks","cox-proportional-hazards-regression"],
+  ["coxph-causal-target","coxph-causal-target","cox-proportional-hazards-regression"],
+  ["coxph-event-coding-invalid","coxph-event-coding-invalid","cox-proportional-hazards-regression"],
+  ["coxph-missing-policy","coxph-missing-policy-unprespecified","cox-proportional-hazards-regression"],
+  ["coxph-stratified-baseline-hazards","coxph-stratified-baseline-hazards","cox-proportional-hazards-regression"],
+  ["multinomial-dependent-outcome","multinomial-dependent-units-abstain","multinomial-logistic-regression"],
+  ["multinomial-non-independent-abstain","multinomial-non-independent-abstain","multinomial-logistic-regression"],
+  ["multinomial-missing-outcome-or-predictor","multinomial-missing-policy-abstain","multinomial-logistic-regression"],
+  ["multinomial-ordered-outcome-abstain","multinomial-ordered-outcome-abstain","multinomial-logistic-regression"],
+  ["multinomial-reference-unconfirmed-abstain","multinomial-reference-unconfirmed-abstain","multinomial-logistic-regression"],
+  ["multinomial-factor-levels-unconfirmed-abstain","multinomial-factor-levels-unconfirmed-abstain","multinomial-logistic-regression"],
+  ["multinomial-too-few-categories-abstain","multinomial-too-few-categories-abstain","multinomial-logistic-regression"],
+  ["multinomial-causal-target","multinomial-causal-target-abstain","multinomial-logistic-regression"],
+ ];
+ for(const [scenarioId,ruleId,methodId] of cases){
+  const scenario=byScenario(scenarioId);
+  assert.ok(scenario?.studyContext,scenarioId+" must provide a study-context fixture");
+  const decision=recommend(scenarioId);
+  assert.equal(decision.recommendations.some(item=>item.methodId===methodId),false,scenarioId);
+  assert.ok(decision.abstentions.some(rule=>rule.id===ruleId),scenarioId+" must trigger "+ruleId);
+ }
+});
+
 test("Kaplan-Meier group comparison intake asks for event coding and design confirmations in order",()=>{
  const profile={rowCount:8,columns:[
   {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"continuous",nValid:8,nMissing:0,nUnique:8,

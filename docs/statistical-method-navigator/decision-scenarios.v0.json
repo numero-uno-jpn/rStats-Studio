@@ -21660,6 +21660,1376 @@
         "km-missing-policy-unprespecified"
       ],
       "rationale": "Missing survival records are present without a prespecified handling policy."
+    },
+    {
+      "id": "coxph-time-origin-unconfirmed",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "timeOriginConfirmed": false
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-time-origin-unconfirmed"
+      ],
+      "rationale": "The follow-up time origin is not confirmed."
+    },
+    {
+      "id": "coxph-event-definition-unconfirmed",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "eventDefinitionConfirmed": false
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-event-definition-unconfirmed"
+      ],
+      "rationale": "The event definition is not confirmed."
+    },
+    {
+      "id": "coxph-censoring-assumption-unconfirmed",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "censoringMechanismConfirmed": false
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-censoring-assumption-unconfirmed"
+      ],
+      "rationale": "The conditional independent-censoring assumption is not confirmed."
+    },
+    {
+      "id": "coxph-dependent-subjects",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "independentUnitsConfirmed": false
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-dependent-subjects"
+      ],
+      "rationale": "The observations are not confirmed to be independent subjects."
+    },
+    {
+      "id": "coxph-time-varying-covariates",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "baselineCovariatesConfirmed": false
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-time-varying-covariates"
+      ],
+      "rationale": "The route is restricted to baseline covariates; time-varying or post-baseline covariates are not supported."
+    },
+    {
+      "id": "coxph-competing-risks",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "competingRisks": "present"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-competing-risks"
+      ],
+      "rationale": "Competing events require a separately defined competing-risks estimand."
+    },
+    {
+      "id": "coxph-causal-target",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "target": "causal-effect"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-causal-target"
+      ],
+      "rationale": "Ordinary Cox regression alone does not identify a causal effect."
+    },
+    {
+      "id": "coxph-event-coding-invalid",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "eventCodingConfirmed": false,
+        "eventCodingError": "Event and censor values are not distinct valid observed levels."
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-event-coding-invalid"
+      ],
+      "rationale": "The event and censor status values are not valid distinct observed levels."
+    },
+    {
+      "id": "coxph-missing-policy",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "hasMissingValues": true,
+        "missingHandling": "not-prespecified"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-missing-policy-unprespecified"
+      ],
+      "rationale": "Missing values are present without a prespecified complete-case policy."
+    },
+    {
+      "id": "coxph-stratified-baseline-hazards",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "model-survival-outcome",
+        "analysisMode": "confirmatory",
+        "coxph": {
+          "timeColumnId": "followup",
+          "eventColumnId": "event",
+          "predictorColumnIds": [
+            "treatment",
+            "age"
+          ],
+          "predictorMeasurementTypes": {
+            "treatment": "binary",
+            "age": "continuous"
+          },
+          "predictorLevels": {
+            "treatment": [
+              "0",
+              "1"
+            ]
+          },
+          "eventLevel": "1",
+          "censorLevel": "0",
+          "eventCodingConfirmed": true,
+          "predictorLevelsConfirmed": true,
+          "timeOriginConfirmed": true,
+          "timeOriginDescription": "Days since cohort entry",
+          "timeUnit": "days",
+          "eventDefinitionConfirmed": true,
+          "censoringMechanismConfirmed": true,
+          "independentUnitsConfirmed": true,
+          "baselineCovariatesConfirmed": true,
+          "competingRisks": "none",
+          "target": "adjusted-association",
+          "missingHandling": "no-missing-values",
+          "ties": "efron",
+          "strataRequired": false
+        },
+        "strataRequired": true
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "expectedAbstentions": [
+        "coxph-stratified-baseline-hazards"
+      ],
+      "rationale": "The target requires separate baseline hazards by stratum, which the initial route does not implement."
+    },
+    {
+      "id": "multinomial-dependent-outcome",
+      "purpose": "model-nominal-outcome",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "studyContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 3
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": false
+        },
+        "design": {
+          "dependence": "clustered",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": true,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": true,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "target": "adjusted-association"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "multinomial-dependent-units-abstain"
+      ],
+      "rationale": "The outcome observations are clustered, so ordinary multinomial regression is not appropriate."
+    },
+    {
+      "id": "multinomial-non-independent-abstain",
+      "purpose": "model-nominal-outcome",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "studyContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 3
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": false
+        },
+        "design": {
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": true,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": false,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "target": "adjusted-association"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "multinomial-non-independent-abstain"
+      ],
+      "rationale": "Independent observational units have not been confirmed."
+    },
+    {
+      "id": "multinomial-missing-outcome-or-predictor",
+      "purpose": "model-nominal-outcome",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "studyContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 3
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": false
+        },
+        "design": {
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": true,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": true,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": true,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified",
+          "target": "adjusted-association"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "multinomial-missing-policy-abstain"
+      ],
+      "rationale": "Outcome or predictor values are missing without a prespecified complete-case policy."
+    },
+    {
+      "id": "multinomial-ordered-outcome-abstain",
+      "purpose": "model-nominal-outcome",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "studyContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 3
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": true
+        },
+        "design": {
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": true,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": true,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "target": "adjusted-association"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "multinomial-ordered-outcome-abstain"
+      ],
+      "rationale": "The outcome categories have a meaningful order and require an ordinal model."
+    },
+    {
+      "id": "multinomial-reference-unconfirmed-abstain",
+      "purpose": "model-nominal-outcome",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "studyContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 3
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": false
+        },
+        "design": {
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": true,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": true,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "target": "adjusted-association"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "multinomial-reference-unconfirmed-abstain"
+      ],
+      "rationale": "A scientific reference category has not been confirmed."
+    },
+    {
+      "id": "multinomial-factor-levels-unconfirmed-abstain",
+      "purpose": "model-nominal-outcome",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "studyContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 3
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": false
+        },
+        "design": {
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": false,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": true,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "target": "adjusted-association"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "multinomial-factor-levels-unconfirmed-abstain"
+      ],
+      "rationale": "Reference-first levels for categorical predictors have not been confirmed."
+    },
+    {
+      "id": "multinomial-too-few-categories-abstain",
+      "purpose": "model-nominal-outcome",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "studyContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 2
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": false
+        },
+        "design": {
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": true,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": true,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "target": "adjusted-association"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "multinomial-too-few-categories-abstain"
+      ],
+      "rationale": "Fewer than three outcome categories remain."
+    },
+    {
+      "id": "multinomial-causal-target",
+      "purpose": "model-nominal-outcome",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "studyContext": {
+        "analysisPurpose": "model-nominal-outcome",
+        "primaryOutcome": {
+          "columnId": "diagnosis",
+          "measurementType": "nominal",
+          "measurementTypeConfirmed": true,
+          "categoryCount": 3
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false,
+          "meaningfulCategoryOrder": false
+        },
+        "design": {
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multinomial": {
+          "autoContextFor": "multinomial-logistic-regression",
+          "outcomeColumnId": "diagnosis",
+          "predictorColumnIds": [
+            "age",
+            "exposure"
+          ],
+          "predictorMeasurementTypes": {
+            "age": "continuous",
+            "exposure": "binary"
+          },
+          "predictorLevels": {
+            "exposure": [
+              "no",
+              "yes"
+            ]
+          },
+          "predictorLevelsConfirmed": true,
+          "hasCategoricalPredictors": true,
+          "independentUnitsConfirmed": true,
+          "referenceLevel": "A",
+          "referenceLevelConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "target": "causal-effect"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "multinomial-causal-target-abstain"
+      ],
+      "rationale": "The target is causal and requires a separate causal estimand/design/estimator."
     }
   ]
 }

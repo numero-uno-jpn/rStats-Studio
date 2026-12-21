@@ -2334,3 +2334,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Linked each fixture to its exact abstention rule and added a test that verifies the rule fires and Kaplan–Meier is not recommended in each scenario.
 - The scenario catalog now contains 362 cases; 268 of 372 rules have scenario links, while 104 remain unlinked.
 
+### Step 263 — Add Cox and multinomial abstention scenario coverage (2026-12-22)
+
+- Added 10 Cox scenarios for unconfirmed time origin/event/censoring, dependent subjects, non-baseline covariates, competing risks, causal targets, invalid event coding, unprespecified missingness, and required strata.
+- Added 8 multinomial scenarios for clustered/dependent observations, missingness, ordered outcomes, unconfirmed independence/reference/predictor levels, fewer than three categories, and causal targets.
+- Linked each scenario to its exact hard-constraint rule and added tests asserting that the corresponding model is not recommended.
+- Scenario catalog count: 380; rules with at least one scenario link: 286; rules without a scenario link: 86.
+

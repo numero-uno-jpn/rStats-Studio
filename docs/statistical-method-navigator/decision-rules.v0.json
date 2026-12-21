@@ -25799,7 +25799,10 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "multinomial-dependent-outcome"
+      ]
     },
     {
       "id": "multinomial-missing-policy-abstain",
@@ -25837,7 +25840,10 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "multinomial-missing-outcome-or-predictor"
+      ]
     },
     {
       "id": "multinomial-ordered-outcome-abstain",
@@ -25870,7 +25876,10 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "multinomial-ordered-outcome-abstain"
+      ]
     },
     {
       "id": "multinomial-non-independent-abstain",
@@ -25903,7 +25912,10 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "multinomial-non-independent-abstain"
+      ]
     },
     {
       "id": "multinomial-reference-unconfirmed-abstain",
@@ -25936,7 +25948,10 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "multinomial-reference-unconfirmed-abstain"
+      ]
     },
     {
       "id": "multinomial-factor-levels-unconfirmed-abstain",
@@ -25969,7 +25984,10 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "multinomial-factor-levels-unconfirmed-abstain"
+      ]
     },
     {
       "id": "multinomial-too-few-categories-abstain",
@@ -26002,7 +26020,10 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "multinomial-too-few-categories-abstain"
+      ]
     },
     {
       "id": "multinomial-causal-target-abstain",
@@ -26035,7 +26056,10 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "multinomial-causal-target"
+      ]
     },
     {
       "id": "coxph-right-censored-single-event",
@@ -26177,7 +26201,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-time-origin-unconfirmed"
+      ]
     },
     {
       "id": "coxph-event-definition-unconfirmed",
@@ -26210,7 +26237,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-event-definition-unconfirmed"
+      ]
     },
     {
       "id": "coxph-censoring-assumption-unconfirmed",
@@ -26243,7 +26273,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-censoring-assumption-unconfirmed"
+      ]
     },
     {
       "id": "coxph-dependent-subjects",
@@ -26276,7 +26309,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-dependent-subjects"
+      ]
     },
     {
       "id": "coxph-time-varying-covariates",
@@ -26309,7 +26345,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-time-varying-covariates"
+      ]
     },
     {
       "id": "coxph-competing-risks",
@@ -26342,7 +26381,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-competing-risks"
+      ]
     },
     {
       "id": "coxph-causal-target",
@@ -26375,7 +26417,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-causal-target"
+      ]
     },
     {
       "id": "coxph-event-coding-invalid",
@@ -26408,7 +26453,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-event-coding-invalid"
+      ]
     },
     {
       "id": "coxph-missing-policy-unprespecified",
@@ -26452,7 +26500,10 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "coxph-missing-policy"
+      ]
     },
     {
       "id": "coxph-stratified-baseline-hazards",
@@ -26478,7 +26529,10 @@
       "reason": {
         "en": "Prespecified strata require separate baseline hazards. This initial Cox route does not add strata() terms; use an explicitly stratified Cox model instead.",
         "ja": "事前指定した層ごとに異なるベースラインハザードが必要です。この初期Coxルートは strata() 項に対応しないため、層別Coxモデルを明示的に指定してください。"
-      }
+      },
+      "testCaseIds": [
+        "coxph-stratified-baseline-hazards"
+      ]
     },
     {
       "id": "km-descriptive-single-curve",
