@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "1.0",
+  "title": "tTOST raw-scale reference fixtures",
+  "provenance": "Independent calculations with SciPy 1.17.0 (Student t distribution); rStats.js v1.43.0 is exercised separately by the Chromium smoke test.",
+  "alpha": 0.05,
+  "cases": [
+    {
+      "id": "one-sample",
+      "design": "one-sample-vs-reference",
+      "args": {
+        "x": [
+          0.9,
+          1,
+          1.05,
+          0.95,
+          1.1,
+          1
+        ],
+        "mu": 1,
+        "eqb": [
+          -0.2,
+          0.2
+        ]
+      },
+      "expected": {
+        "estimate": 0,
+        "lowerT": 6.928203230275506,
+        "lowerP": 0.00048062653447497405,
+        "upperT": -6.928203230275506,
+        "upperP": 0.00048062653447497405,
+        "tostP": 0.00048062653447497405,
+        "confInt": [
+          -0.05816943603869695,
+          0.05816943603869695
+        ],
+        "df": 5
+      }
+    },
+    {
+      "id": "independent-welch",
+      "design": "two-independent-groups",
+      "args": {
+        "x": [
+          1,
+          1.1,
+          0.9,
+          1.05,
+          0.95,
+          1.02
+        ],
+        "y": [
+          0.98,
+          1.04,
+          0.96,
+          1,
+          1.02,
+          0.99
+        ],
+        "mu": 0,
+        "eqb": [
+          -0.15,
+          0.15
+        ]
+      },
+      "expected": {
+        "estimate": 0.004999999999999782,
+        "lowerT": 4.949890547334841,
+        "lowerP": 0.0009942817746754358,
+        "upperT": -4.6305427700874455,
+        "upperP": 0.0014130095066351392,
+        "tostP": 0.0014130095066351392,
+        "confInt": [
+          -0.05491439912711872,
+          0.06491439912711829
+        ],
+        "df": 6.571026292753409
+      }
+    },
+    {
+      "id": "paired",
+      "design": "paired-two-conditions",
+      "args": {
+        "x": [
+          1,
+          1.1,
+          0.9,
+          1.05,
+          0.95,
+          1.02
+        ],
+        "y": [
+          0.98,
+          1.04,
+          0.96,
+          1,
+          1.02,
+          0.99
+        ],
+        "mu": 0,
+        "eqb": [
+          -0.15,
+          0.15
+        ]
+      },
+      "expected": {
+        "estimate": 0.005000000000000023,
+        "lowerT": 6.764754597315762,
+        "lowerP": 0.0005362319857504608,
+        "upperT": -6.328318816843774,
+        "upperP": 0.0007263342659041625,
+        "tostP": 0.0007263342659041625,
+        "confInt": [
+          -0.04117055849898107,
+          0.05117055849898112
+        ],
+        "df": 5
+      }
+    }
+  ],
+  "tolerances": {
+    "statistic": 0.00001,
+    "pValue": 1e-7,
+    "interval": 0.00001
+  }
+}
