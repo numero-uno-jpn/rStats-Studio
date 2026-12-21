@@ -2895,7 +2895,9 @@ test("fails closed for unconfirmed ordinal order, dependence, and proportional o
   assert.throws(() => prepareOrdinalClmInputs(data, { ...context, categoryOrderConfirmed: false }), /scientific order/);
   assert.throws(() => prepareOrdinalClmInputs(data, { ...context, independentUnitsConfirmed: false }), /Independent observational units/);
   assert.throws(() => prepareOrdinalClmInputs(data, { ...context, proportionalOddsConfirmed: false }), /proportional-odds structure/);
-  assert.throws(() => prepareOrdinalClmInputs(data, { ...context, orderedLevels: ["middle", "low", "high"] }), /outside the confirmed category order/);
+  const userOrdered = prepareOrdinalClmInputs(data, { ...context, orderedLevels: ["middle", "low", "high"] });
+  assert.deepEqual(userOrdered.orderedLevels, ["middle", "low", "high"]);
+  assert.deepEqual(userOrdered.levels.y, ["middle", "low", "high"]);
   assert.throws(() => prepareOrdinalClmInputs(data, { ...context, orderedLevels: ["low", "middle"] }), /At least three distinct ordinal categories/);
 });
 
