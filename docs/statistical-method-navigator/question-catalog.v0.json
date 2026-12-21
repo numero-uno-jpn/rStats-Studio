@@ -11668,6 +11668,202 @@
           }
         ]
       }
+    },
+    {
+      "id": "wilcoxon-rank-sum-independent-units",
+      "stage": "adaptive",
+      "priority": 146,
+      "prompt": {
+        "en": "Does each row represent one independent unit, with each unit appearing in only one of the two groups?",
+        "ja": "各行は独立した1対象を表し、各対象は2群のうち一方にのみ含まれていますか？"
+      },
+      "help": {
+        "en": "Paired, matched, repeated, longitudinal, or clustered observations do not satisfy the ordinary two-sample rank-sum design.",
+        "ja": "対応あり、マッチング、反復、縦断、クラスター観測は通常の2標本順位和検定の独立性要件を満たしません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — independent units",
+            "ja": "はい — 独立した対象"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No — paired, repeated, matched, or clustered",
+            "ja": "いいえ — 対応・反復・マッチング・クラスターあり"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "wilcoxon-rank-sum-target-perspective",
+      "stage": "adaptive",
+      "priority": 145,
+      "prompt": {
+        "en": "Which interpretation is scientifically appropriate for this rank-based comparison?",
+        "ja": "この順位に基づく比較では、どの解釈が科学的に妥当ですか？"
+      },
+      "help": {
+        "en": "The distributional interpretation does not claim a median difference. A Hodges–Lehmann location-shift estimate requires a quantitative scale and defensible comparable distribution shapes.",
+        "ja": "分布に関する解釈は中央値差を主張しません。Hodges–Lehmann位置シフト推定には量的尺度と、比較可能な分布形状を説明できることが必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxonRankSum.targetPerspective",
+      "optionsSource": "profile.wilcoxonRankSumTargetPerspectiveCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "wilcoxon-rank-sum-first-group",
+      "stage": "adaptive",
+      "priority": 144,
+      "prompt": {
+        "en": "Which group should be treated as the first group in the contrast?",
+        "ja": "対比の第1群とするのはどちらですか？"
+      },
+      "help": {
+        "en": "The alternative direction and any location-shift estimate are expressed as first group minus second group.",
+        "ja": "対立仮説の方向と位置シフト推定値は、第1群−第2群として表します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxonRankSum.firstGroupLevel",
+      "optionsSource": "profile.selectedGroupLevels",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset"
+    },
+    {
+      "id": "wilcoxon-rank-sum-alternative",
+      "stage": "adaptive",
+      "priority": 143,
+      "prompt": {
+        "en": "Which alternative hypothesis was prespecified for the first group relative to the second?",
+        "ja": "第2群に対する第1群の対立仮説は、事前にどのように定めましたか？"
+      },
+      "help": {
+        "en": "Choose a one-sided direction only when it was specified independently of the observed group results.",
+        "ja": "片側方向は、観測された群間結果とは独立に事前規定されていた場合に限って選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxonRankSum.alternative",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided",
+            "ja": "両側"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "First group is greater than the second",
+            "ja": "第1群が第2群より大きい"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "First group is less than the second",
+            "ja": "第1群が第2群より小さい"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure / not prespecified",
+            "ja": "不明・事前規定なし"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "wilcoxon-rank-sum-missing-policy",
+      "stage": "adaptive",
+      "priority": 142,
+      "prompt": {
+        "en": "How were rows with missing group or outcome values handled in the analysis plan?",
+        "ja": "群またはアウトカムが欠測した行を、解析計画ではどのように扱うことにしましたか？"
+      },
+      "help": {
+        "en": "Complete-case exclusion is eligible only when it was prespecified. Do not select it after seeing how results change.",
+        "ja": "完全ケース除外を使えるのは事前規定されていた場合に限ります。結果の変化を見てから選択してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxonRankSum.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Exclude incomplete rows as prespecified",
+            "ja": "事前規定どおり不完全行を除外する"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / not sure",
+            "ja": "事前規定なし・不明"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "wilcoxon-rank-sum-confidence-level",
+      "stage": "adaptive",
+      "priority": 141,
+      "prompt": {
+        "en": "Which confidence level was prespecified for the Hodges–Lehmann location-shift interval?",
+        "ja": "Hodges–Lehmann位置シフト区間の信頼水準は、事前にどれを定めましたか？"
+      },
+      "help": {
+        "en": "This interval is available only for a confirmed quantitative common-shape location-shift interpretation.",
+        "ja": "この区間は、量的尺度で共通形状の位置シフト解釈が確認された場合にのみ表示されます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.wilcoxonRankSum.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset"
     }
   ]
 }
