@@ -22192,6 +22192,556 @@
         "paired-signed-rank-missing-policy-unknown"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-ask-target",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "paired-wilcoxon-target",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.targetConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm this paired signed-rank assumption or prespecified analysis choice before recommending or executing the method.",
+        "ja": "対応符号付順位法を推薦・実行する前に、仮定または事前指定された解析条件を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 189,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-pseudomedian-confirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-ask-symmetry",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "paired-wilcoxon-symmetry",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.targetConfirmation",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.symmetryAssumptionConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm this paired signed-rank assumption or prespecified analysis choice before recommending or executing the method.",
+        "ja": "対応符号付順位法を推薦・実行する前に、仮定または事前指定された解析条件を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 188,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-pseudomedian-confirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-ask-causal-intent",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "paired-wilcoxon-causal-intent",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.symmetryAssumptionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.causalIntent",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm this paired signed-rank assumption or prespecified analysis choice before recommending or executing the method.",
+        "ja": "対応符号付順位法を推薦・実行する前に、仮定または事前指定された解析条件を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 187,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-pseudomedian-confirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-ask-missing-policy",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "paired-wilcoxon-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm this paired signed-rank assumption or prespecified analysis choice before recommending or executing the method.",
+        "ja": "対応符号付順位法を推薦・実行する前に、仮定または事前指定された解析条件を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 186,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-pseudomedian-confirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-ask-reference-value",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "paired-wilcoxon-reference-value",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.pairedWilcoxon.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-pairs-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.referenceValue",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm this paired signed-rank assumption or prespecified analysis choice before recommending or executing the method.",
+        "ja": "対応符号付順位法を推薦・実行する前に、仮定または事前指定された解析条件を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 185,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-pseudomedian-confirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-ask-alternative",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "paired-wilcoxon-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm this paired signed-rank assumption or prespecified analysis choice before recommending or executing the method.",
+        "ja": "対応符号付順位法を推薦・実行する前に、仮定または事前指定された解析条件を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 184,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-pseudomedian-confirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-ask-confidence",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "paired-wilcoxon-confidence-level",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedWilcoxon.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm this paired signed-rank assumption or prespecified analysis choice before recommending or executing the method.",
+        "ja": "対応符号付順位法を推薦・実行する前に、仮定または事前指定された解析条件を確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 183,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-pseudomedian-confirmed"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
