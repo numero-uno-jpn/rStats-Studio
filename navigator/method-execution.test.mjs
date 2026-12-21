@@ -3284,7 +3284,7 @@ test("delegates KM, risk-table, plot, and log-rank calculations to rStats.js exp
   candidate=>{assert.equal(candidate,fit);return table;}
  );
  assert.deepEqual(fitCall.status,[1,0,1,0,1,0]);
- assert.deepEqual(fitCall.options,{confInt:0.95,confType:"log",timefix:true,rmean:"none",group:[1,1,1,2,2,2]});
+ assert.deepEqual(fitCall.options,{confInt:0.95,confType:"log",rmean:"none",group:[1,1,1,2,2,2]});
  assert.deepEqual(logrankCall.group,[1,1,1,2,2,2]);
  assert.deepEqual(logrankCall.options,{rho:0});
  assert.equal(result.methodId,"kaplan-meier-survival-estimation");
