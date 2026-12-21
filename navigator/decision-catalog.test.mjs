@@ -1461,3 +1461,14 @@ test("paired Wilcoxon signed-rank is preferred only for a confirmed pseudomedian
     assert.equal(result.recommendations.some(item => item.methodId === "paired-wilcoxon-signed-rank"), false, id);
   }
 });
+test("Dunn all-pairs is recommended only for a prespecified pooled-rank family with independent groups", () => {
+  const valid = recommend("dunn-all-pairs-prespecified-rank-family");
+  const method = valid.recommendations.find(item => item.methodId === "dunn-all-pairs-after-kruskal");
+  assert.ok(method);
+  assert.equal(method.runnable, false);
+  for (const id of ["dunn-all-pairs-median-target-excluded","dunn-all-pairs-family-not-prespecified",
+    "dunn-all-pairs-dependent-groups-excluded","dunn-all-pairs-gate-not-prespecified","dunn-all-pairs-missing-policy-unsure"]) {
+    const result = recommend(id);
+    assert.equal(result.recommendations.some(item => item.methodId === "dunn-all-pairs-after-kruskal"), false, id);
+  }
+});
