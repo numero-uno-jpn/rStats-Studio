@@ -7,19 +7,27 @@ function recordingApi() {
   return { calls, formatResult: (value, code, options = {}) => { calls.push({ value, code, options }); return 'out'; } };
 }
 
-test('the exponentiate box reaches every format() of a meta-analysis result as "always" or "never"', () => {
+const optionsOf = (section, result) => {
+  const api = recordingApi();
+  formatAnalysisResult(section, result, 'en', api);
+  return api.calls.map((call) => [call.value, call.options]);
+};
+
+test('the exponentiate box reaches format() as "always" or "never", only for the results that take it', () => {
   for (const [exponentiate, expected] of [[true, 'always'], [false, 'never']]) {
-    const api = recordingApi();
-    formatAnalysisResult('meta', { kind: 'meta', values: 'fit', exponentiate }, 'en', api);
-    assert.deepEqual(api.calls, [{ value: 'fit', code: 'en', options: { exponentiate: expected } }]);
-    const own = recordingApi();
-    formatAnalysisResult('publication-bias', { kind: 'publication-bias', values: 'bias', trimfill: 'tf', exponentiate }, 'ja', own);
-    assert.deepEqual(own.calls.map((call) => call.options), [{ exponentiate: expected }, { exponentiate: expected }]);
+    const options = { exponentiate: expected };
+    assert.deepEqual(optionsOf('meta', { kind: 'meta', values: 'fit', exponentiate }), [['fit', options]]);
+    assert.deepEqual(optionsOf('meta-cumulative', { kind: 'meta-cumulative', values: 'fit', cumulative: 'cum', exponentiate }), [['cum', options]]);
+    assert.deepEqual(optionsOf('meta-influence', { kind: 'meta-influence', values: 'fit', influence: 'inf', exponentiate }), [['inf', options]]);
+    assert.deepEqual(optionsOf('meta-subgroup', { kind: 'meta-subgroup', values: 'sub', exponentiate }), [['sub', options]]);
+    assert.deepEqual(optionsOf('network-meta', { kind: 'network-meta', values: 'net', exponentiate }), [['net', options]]);
+    // metareg and metabias have no values on the ratio scale; rStats.js 1.48.0 rejects the option on them.
+    assert.deepEqual(optionsOf('meta-regression', { kind: 'meta-regression', values: 'reg', exponentiate }), [['reg', {}]]);
+    assert.deepEqual(optionsOf('publication-bias', { kind: 'publication-bias', values: 'bias', trimfill: 'tf', exponentiate }), [['bias', {}], ['tf', options]]);
   }
 });
 
 test('results without the box are formatted without exponentiate', () => {
-  const api = recordingApi();
-  formatAnalysisResult('glm', { kind: 'glm', values: 'summary', fit: 'fit' }, 'en', api);
-  assert.deepEqual(api.calls, [{ value: 'summary', code: 'en', options: {} }]);
+  assert.deepEqual(optionsOf('glm', { kind: 'glm', values: 'summary', fit: 'fit' }), [['summary', {}]]);
+  assert.deepEqual(optionsOf('publication-bias', { kind: 'publication-bias', values: 'bias', trimfill: null, exponentiate: true }), [['bias', {}]]);
 });

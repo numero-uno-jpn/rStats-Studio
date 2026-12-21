@@ -23,6 +23,7 @@ import { format as metaCumulativeFormat } from './meta-cumulative/format.js';
 import { run as metaInfluenceRun } from './meta-influence/run.js';
 import { format as metaInfluenceFormat } from './meta-influence/format.js';
 import { run as metaRegressionRun } from './meta-regression/run.js';
+import { format as metaRegressionFormat } from './meta-regression/format.js';
 import { run as metaSubgroupRun } from './meta-subgroup/run.js';
 import { run as multivariateRun } from './multivariate/run.js';
 import { format as multivariateFormat } from './multivariate/format.js';
@@ -42,8 +43,9 @@ import { run as ttestsRun } from './ttests/run.js';
  *
  * - `run(ctx)` executes the analysis and returns the result object. `ctx` is built by
  *   runAnalysis in App.vue (execution dataset, options, rStats.js API, translator, locale).
- * - `format(result, code, { api })` (optional) returns the formatted output for one locale.
- *   Without it the rStats.js formatter is used on `result.values`.
+ * - `format(result, code, { api, options })` (optional) returns the formatted output for one locale;
+ *   `options` are the format() options of the result (formatOptionsFor), for the parts that take them.
+ *   Without it the rStats.js formatter is used on `result.values`, with `options`.
  *
  * anova/nonparametric share group-comparison/ and correlation/regression share
  * correlation-regression/, as they did in the original runAnalysis branches.
@@ -64,7 +66,7 @@ export const analysisRegistry = {
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },
   'meta-influence': { run: metaInfluenceRun, format: metaInfluenceFormat },
-  'meta-regression': { run: metaRegressionRun },
+  'meta-regression': { run: metaRegressionRun, format: metaRegressionFormat },
   'meta-subgroup': { run: metaSubgroupRun },
   'multivariate': { run: multivariateRun, format: multivariateFormat },
   'network-meta': { run: networkMetaRun },
@@ -88,8 +90,9 @@ export function analysisModuleFor(section) {
 }
 
 /**
- * The meta-analysis forms' "exponentiate" box goes to every rStats.js format() of the result:
- * checked, the estimates and limits on the ratio scale whatever `sm` ("always"); unchecked, as estimated ("never").
+ * The meta-analysis forms' "exponentiate" box as a format() option: checked, the estimates and limits on the ratio
+ * scale whatever `sm` ("always"); unchecked, as estimated ("never"). rStats.js rejects it on results without such
+ * values (metareg, metabias), so each analysis passes it only to the parts that take it.
  */
 function formatOptionsFor(result) {
   return typeof result.exponentiate === 'boolean' ? { exponentiate: result.exponentiate ? 'always' : 'never' } : {};
@@ -97,7 +100,6 @@ function formatOptionsFor(result) {
 
 export function formatAnalysisResult(section, result, code, api) {
   const options = formatOptionsFor(result);
-  const formatApi = { ...api, formatResult: (value, localeCode, extra = {}) => api.formatResult(value, localeCode, { ...options, ...extra }) };
   const format = analysisModuleFor(section)?.format;
-  return format ? format(result, code, { api: formatApi }) : formatApi.formatResult(result.values, code);
+  return format ? format(result, code, { api, options }) : api.formatResult(result.values, code, options);
 }

@@ -3485,3 +3485,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 関連の強さを 1 つの行列にまとめる案 (案 2) は、Cramér の V などが rStats.js にないので採らなかった
 - 3 群以上の SMD: 水準のペアごとに `tableOneSmd` を呼び、その平均を出す (tableone の `average` と同じ)。ユーザーの決定で、Studio で統計量を作らない方針の例外とする。rStats.js には頼まない (いったん頼む案 B にしたが取り消した)
 - Notebook には保存しない
+
+## 2026-12-22 — exponentiate を渡す先を絞った (1.48.0 への備え)
+
+- 1.48.0 では、対応しない結果に `exponentiate` を渡すとエラーになる。今のうちに、渡す先を対応する結果だけにした (ユーザーの指示)
+- `formatAnalysisResult` が結果のすべての format() に選択肢を足すのをやめ、`options` を各分析の format と既定の `result.values` に渡す形にした。meta・サブグループ・ネットワーク (既定)、累積・影響分析 (format.js) は渡す。メタ回帰 (`meta-regression/format.js` を足した) と出版バイアスの metabias は渡さない (trimfill には渡す)。netmeta は 1.47.0 では無視され、1.48.0 で効く
+- 1.47.0 では metareg・metabias は選択肢を無視していたので、画面の出力は変わらない
+- テスト: 単体 459/459 (`tests/analysis-format-options.test.js` を、分析ごとに渡す先を確かめる形に)、E2E はメタ分析の 8 件が通過
