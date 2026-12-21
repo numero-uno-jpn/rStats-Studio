@@ -2108,3 +2108,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Audited the pinned rStats.js v1.43.0 `logTOST(x, y, options)` implementation, TSDoc, and public `/tests` export. Confirmed the geometric-mean-ratio estimand, independent Welch/Student and paired-log-ratio branches, reciprocal or explicit positive ratio bounds, one-sided alpha / dual-interval relation, positive-only inputs, NaN deletion, and explicit absence of a one-sample form.
 - Added `log-tost-ratio-equivalence-audit.md` with the exact result contract, design/intake safeguards, failure behavior, and reference/browser validation gates. The default 0.8–1.25 margin is explicitly prohibited as an unconfirmed silent default.
 - Method status remains non-runnable. Next: build independent reference fixtures for both designs before adding the adapter and production flow.
+
+
+### Step 234 — Add logTOST reference fixture (2026-12-21)
+
+- Extracted 14 valid `log_TOST` oracle cases from the pinned rStats.js v1.43.0 `tosterExtra.json` fixture (R 4.6.2 / TOSTER reference), retaining original inputs and source-case identifiers.
+- Covered independent Welch and pooled-variance tests, paired log-ratio tests, default and asymmetric ratio margins, non-unit null ratios, and alpha 0.01/0.10. Stored the complete t/SE/df/p-value triplets, log and ratio estimates/intervals, bounds, confidence level, method, and warnings in `fixtures/log-tost-rstats-1.43.0.json`.
+- This is a source-derived reference fixture, not yet a Studio execution test. Next: inspect the current navigator runner/adapter and add guarded logTOST execution without changing the method's non-runnable status until Chromium verification passes.
