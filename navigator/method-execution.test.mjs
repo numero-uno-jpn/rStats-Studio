@@ -2755,3 +2755,16 @@ test("rejects unconfirmed counts, dependence, model selection, invalid counts, e
  const badFit={family:"poisson",link:"log",converged:false,deviance:4,nullDeviance:6,dfResidual:3,aic:20,coefficients:[0.1],coefNames:["(Intercept)"]};
  assert.throws(()=>executePoissonCountRegression(data,base,()=>badFit,()=>({}),()=>[]),/non-converged or invalid Poisson fit/);
 });
+
+
+test("keeps Poisson outcome, predictors, and exposure aligned under prespecified complete-case exclusion",()=>{
+ const data={events:[0,1,null,3],arm:["A","A","B","B"],personTime:[1,2,3,4]};
+ const context={countOutcomeConfirmed:true,measurementType:"count",independentUnitsConfirmed:true,poissonModelPrespecified:true,
+  target:"event-rate",outcomeColumn:"events",predictorColumns:["arm"],exposureColumn:"personTime",
+  missingHandling:"exclude-complete-cases-prespecified"};
+ const prepared=preparePoissonCountInputs(data,context);
+ assert.equal(prepared.totalRows,4);assert.equal(prepared.completeRows,3);assert.equal(prepared.excludedRows,1);
+ assert.deepEqual(prepared.data.events,[0,1,3]);assert.deepEqual(prepared.data.arm,["A","A","B"]);
+ assert.deepEqual(prepared.data.personTime,[1,2,4]);
+ assert.throws(()=>preparePoissonCountInputs(data,{...context,missingHandling:"no-missing-values"}),/prespecified complete-case policy/);
+});
