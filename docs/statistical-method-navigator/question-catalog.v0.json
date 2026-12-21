@@ -1117,18 +1117,28 @@
               "test-hypothesis",
               "estimate",
               "causal-effect",
-              "agreement"
+              "agreement",
+              "model-count-rate"
             ]
           },
           {
-            "path": "studyContext.design.comparisonStructure",
-            "op": "in",
-            "value": [
-              "one-sample-vs-reference",
-              "two-independent-groups",
-              "multiple-independent-groups",
-              "paired-two-conditions",
-              "complete-block"
+            "any": [
+              {
+                "path": "studyContext.design.comparisonStructure",
+                "op": "in",
+                "value": [
+                  "one-sample-vs-reference",
+                  "two-independent-groups",
+                  "multiple-independent-groups",
+                  "paired-two-conditions",
+                  "complete-block"
+                ]
+              },
+              {
+                "path": "studyContext.analysisPurpose",
+                "op": "eq",
+                "value": "model-count-rate"
+              }
             ]
           },
           {
