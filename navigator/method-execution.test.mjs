@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2327,4 +2327,82 @@ test("forwards both one-sided Brunner-Munzel alternatives with the documented X/
     assert.equal(execution.result.pValue, reference.expected.pValue);
     assert.equal(execution.result.estimate, reference.expected.estimate);
   }
+});
+
+test("delegates paired Wilcoxon inference to the paired rStats.js overload and preserves first-minus-second", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.pairedCases.find(item => item.sourceCase === 1161);
+  const data = { first: reference.args.x, second: reference.args.y };
+  let call;
+  const execution = executePairedWilcoxon(
+    data, "first", "second", "no-missing-values", "continuous", true,
+    true, true, true, "signed-rank-location-shift", 0, "two.sided", 0.95,
+    (x, y, options) => { call = { x, y, options }; return { ...reference.expected, alternative: "two.sided" }; }
+  );
+  assert.deepEqual(call.x, reference.args.x);
+  assert.deepEqual(call.y, reference.args.y);
+  assert.deepEqual(call.options, { paired: true, mu: 0, alternative: "two.sided", exact: null, correct: true, confInt: true, confLevel: 0.95 });
+  assert.equal(execution.result.statistic, reference.expected.statistic);
+  assert.equal(execution.result.pValue, reference.expected.pValue);
+  assert.equal(execution.result.estimate, reference.expected.estimate);
+  assert.equal(execution.shiftEstimate, reference.expected.estimate);
+  assert.deepEqual(execution.shiftConfInt, reference.expected.confInt);
+});
+
+test("reports centered zero differences and tied absolute deviations for paired signed-rank", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.pairedCases.find(item => item.sourceCase === 1167);
+  const prepared = preparePairedWilcoxonInputs(
+    { first: reference.args.x, second: reference.args.y }, "first", "second",
+    "no-missing-values", 0.01
+  );
+  assert.equal(prepared.completePairs, 9);
+  assert.equal(prepared.zeroDifferences, 0);
+  assert.equal(prepared.positiveDifferences, 2);
+  assert.equal(prepared.negativeDifferences, 7);
+  assert.equal(prepared.tiedAbsoluteDeviationGroups, 2);
+  assert.equal(prepared.tiedAbsoluteDeviationPairs, 4);
+});
+
+test("supports a prespecified nonzero paired null and exact one-sided confidence bounds", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.pairedCases.find(item => item.sourceCase === 1165);
+  const execution = executePairedWilcoxon(
+    { first: reference.args.x, second: reference.args.y }, "first", "second",
+    "no-missing-values", "continuous", true, true, true, true,
+    "signed-rank-location-shift", 0, "greater", 0.95,
+    (x, y, options) => ({ ...reference.expected, alternative: "greater" })
+  );
+  assert.equal(execution.result.pValue, reference.expected.pValue);
+  assert.equal(execution.shiftConfInt[0], reference.expected.confInt[0]);
+  assert.equal(execution.shiftConfInt[1], Infinity);
+});
+
+test("allows all-zero paired differences under a nonzero null and keeps exact API inference", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.pairedCases.find(item => item.sourceCase === 1244);
+  const execution = executePairedWilcoxon(
+    { first: reference.args.x, second: reference.args.y }, "first", "second",
+    "no-missing-values", "continuous", true, true, true, true,
+    "signed-rank-location-shift", 0.01, "two.sided", 0.95,
+    (x, y, options) => ({ ...reference.expected, alternative: "two.sided" })
+  );
+  assert.equal(execution.zeroDifferences, 0);
+  assert.equal(execution.result.statistic, 0);
+  assert.equal(execution.result.pValue, reference.expected.pValue);
+  assert.equal(execution.result.estimate, 0);
+});
+
+test("requires prespecified complete-pair handling and rejects invalid paired signed-rank designs", () => {
+  const data = { first: [1, 2, null, 4], second: [0, 1, 2, 2] };
+  assert.throws(() => preparePairedWilcoxonInputs(data, "first", "second", "no-missing-values", 0), /prespecified complete-pair exclusion/);
+  const prepared = preparePairedWilcoxonInputs(data, "first", "second", "exclude-complete-pairs-prespecified", 0);
+  assert.equal(prepared.completePairs, 3);
+  assert.equal(prepared.excludedPairs, 1);
+  assert.equal(prepared.missingFirst, 1);
+  assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, false, true, true, "signed-rank-location-shift", 0, "two.sided", 0.95, () => ({})), /same-unit pair/);
+  assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, false, true, "signed-rank-location-shift", 0, "two.sided", 0.95, () => ({})), /different pairs must be confirmed independent/);
+  assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, false, "signed-rank-location-shift", 0, "two.sided", 0.95, () => ({})), /symmetry assumption/);
+  assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, true, "mean-difference", 0, "two.sided", 0.95, () => ({})), /pseudomedian\/location-shift estimand/);
+  assert.throws(() => executePairedWilcoxon(data, "first", "second", "exclude-complete-pairs-prespecified", "continuous", true, true, true, true, "signed-rank-location-shift", 0, "two.sided", 0.95, null), /wilcoxTest export/);
 });
