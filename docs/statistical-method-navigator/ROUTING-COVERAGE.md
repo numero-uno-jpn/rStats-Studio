@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **263** |
-| Question catalog entries | **183** |
-| Prespecified scenarios | **293** |
-| Candidate-producing rules (`prefer` + `include`) | **58** |
+| Decision rules | **273** |
+| Question catalog entries | **194** |
+| Prespecified scenarios | **300** |
+| Candidate-producing rules (`prefer` + `include`) | **60** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **41** |
-| Routed but not yet executable | **8** |
-| Not yet executable in total | **45** |
+| Methods marked `implemented-and-verified` | **42** |
+| Routed but not yet executable | **7** |
+| Not yet executable in total | **44** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 144 `abstain`, 58 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 55 `prefer`, 5 `include`, 148 `abstain`, 62 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 41 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 42 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -71,7 +71,7 @@ These 41 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 8 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 7 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `boot-t-tost-mean-equivalence`
 - `cox-proportional-hazards-regression`
@@ -79,7 +79,6 @@ These 8 methods are connected to at least one `prefer` or `include` rule, but mu
 - `multinomial-logistic-regression`
 - `ordinal-cumulative-link-regression`
 - `poisson-count-regression`
-- `t-tost-mean-equivalence`
 - `wilcox-tost-location-equivalence`
 
 
@@ -109,7 +108,7 @@ These 8 methods are connected to at least one `prefer` or `include` rule, but mu
 - The bilingual result panel reports H, df, asymptotic p-value, group count, complete/excluded rows, and per-group n. It warns about sparse groups and explicitly avoids interpreting the result as a generic median test or as a pairwise conclusion.
 - Chromium matched the tied-data R 4.6.2 reference: H=11.3674426742, df=4, p=0.0227305279; group counts 27/11/7/12/14.
 - GitHub Actions run [50623919954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50623919954) passed 216/216 Node.js tests and the complete Chromium suite against the production method catalog, without a test-server metadata override.
-- Integrity check: 86 methods, 197 rules, 159 questions, 222 scenarios; zero duplicate IDs and zero unresolved method, ask-question, or scenario-abstention references.
+- Integrity check: 86 methods, 273 rules, 194 questions, 300 scenarios; zero duplicate IDs and zero unresolved method, ask-question, or scenario-abstention references.
 
 ### Newly verified classical one-way ANOVA
 
@@ -117,6 +116,14 @@ These 8 methods are connected to at least one `prefer` or `include` rule, but mu
 - The adapter calls the public rStats.js v1.43.0 `onewayTest(groups, { varEqual: true })` overload, validates the classical method label and df=(k−1,N−k), and reports per-group complete counts. It does not use variance-test p-values to select the model or fabricate post-hoc contrasts.
 - Chromium matched the R 4.6.2 one-factor `aov` reference (F=3.2439617537, df=(3,142), p=0.0239154499; group n=40/35/38/33) against production method metadata.
 - GitHub Actions run [50610959600](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610959600) passed 209/209 Node.js tests and the complete Chromium suite.
+
+### Newly verified mean-equivalence tTOST
+
+- `t-tost-mean-equivalence` is now executable for one-sample, independent Welch two-group, and same-unit paired designs. The adapter calls the pinned public `tests.tTOST` export from rStats.js v1.43.0; the result panel reports the effect minus μ₀, its SE and dual 90% interval, both one-sided statistics/p-values, maximum TOST p-value, df, bounds and their source, μ₀ and its source, sample sizes, exclusions, and the API's exact standardized-effect label.
+- The intake requires a confirmed continuous outcome, design-specific unit/pairing evidence, a prespecified μ₀, and justified prespecified raw-difference bounds that straddle zero. Independent and one-sample missingness uses complete-case exclusion only when prespecified; paired missingness uses a separate complete-pair policy only when prespecified.
+- A null second-column ID is no longer treated as an answered selection. The paired complete-pair policy is retained across context synchronization and is not interchangeable with independent complete-case exclusion.
+- Chromium matched independent SciPy 1.17.0 raw t statistics, one-sided p-values, and dual intervals for all three designs, including an incomplete paired row. The R 4.6.2 TOSTER oracle cross-check for μ₀=0 independent and paired cases is being added to the same browser suite.
+- GitHub Actions run [50702661572](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50702661572) passed the full Node.js and Chromium workflows.
 
 ### Newly verified one-sample mean execution
 
