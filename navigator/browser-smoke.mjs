@@ -2154,10 +2154,10 @@ async function answerTTOSTReferenceAndBounds(page,mu,lower,upper,source){
 
 
 async function answerRatioEquivalenceBounds(page,lower,upper,source){
- const prompt="What equivalence margin or lower and upper bounds were justified and prespecified for this study?";
+ const prompt="What positive lower and upper ratio-equivalence bounds were justified and prespecified?";
  await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
  const form=page.locator("#navQuestionForm");
- await form.locator('[data-answer-field="marginConfirmed"]').selectOption({label:"Yes"});
+ await form.locator('[data-answer-field="confirmed"]').selectOption({label:"Yes"});
  await form.locator('[data-answer-field="lowerBound"]').fill(String(lower));
  await form.locator('[data-answer-field="upperBound"]').fill(String(upper));
  await form.locator('[data-answer-field="scale"]').selectOption({label:"Ratio"});
