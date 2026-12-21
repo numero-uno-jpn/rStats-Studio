@@ -1915,12 +1915,12 @@ test("guides paired Wilcoxon from wide paired columns through target, symmetry, 
   let context = { analysisPurpose: "compare-paired-location-shifts" };
   let answered = ["analysis-purpose"];
   let next = getNextQuestion(questions, rules, pairedProfile, context, answered);
-  assert.equal(next.id, "research-question");
-  let applied = applyQuestionAnswer(context, next, "Estimate the prespecified paired pseudomedian location shift.", pairedProfile, answered);
+  assert.equal(next.id, "paired-wilcoxon-first-column");
+  let applied = applyQuestionAnswer(context, next, "column:before", pairedProfile, answered);
   context = applied.studyContext; answered = applied.answeredQuestionIds;
   next = getNextQuestion(questions, rules, pairedProfile, context, answered);
-  assert.equal(next.id, "paired-wilcoxon-first-column");
-  applied = applyQuestionAnswer(context, next, "column:before", pairedProfile, answered);
+  assert.equal(next.id, "research-question");
+  applied = applyQuestionAnswer(context, next, "Estimate the prespecified paired pseudomedian location shift.", pairedProfile, answered);
   context = applied.studyContext; answered = applied.answeredQuestionIds;
   next = getNextQuestion(questions, rules, pairedProfile, context, answered);
   assert.equal(next.id, "paired-wilcoxon-second-column");
