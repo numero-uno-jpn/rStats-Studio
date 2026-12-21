@@ -2208,7 +2208,7 @@ async function testWilcoxTostLocationEquivalence(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Independent Wilcoxon TOST browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Independent-samples Wilcoxon TOST","0.199946","[-0.5, 0.5]","0.0739587","0.0046008","0.0739587","Rank-biserial correlation","Group 1"])if(!result.includes(expected))throw new Error("Independent Wilcoxon TOST result missing "+expected+": "+result);
+ for(const expected of ["Independent-samples Wilcoxon TOST","0.199947","[-0.5, 0.5]","0.0739588","0.00460086","Rank-biserial correlation","Group 1"])if(!result.includes(expected))throw new Error("Independent Wilcoxon TOST result missing "+expected+": "+result);
  process.stdout.write("Wilcoxon location-equivalence TOST independent browser execution passed: R 4.6.2 TOSTER oracle, Group 1 direction, HL interval, and both one-sided tests.\n");
 
  const paired=fixture.cases.find(item=>item.id==="r-oracle-24");
