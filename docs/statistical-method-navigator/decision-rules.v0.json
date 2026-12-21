@@ -26319,6 +26319,11 @@
                 "value": "exclude-complete-cases-prespecified"
               }
             ]
+          },
+          {
+            "path": "studyContext.coxph.strataRequired",
+            "op": "eq",
+            "value": false
           }
         ]
       },
@@ -26671,6 +26676,32 @@
         "coxph-missing-policy"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "coxph-stratified-baseline-hazards",
+      "action": "abstain",
+      "hardConstraint": true,
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.strataRequired",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Prespecified strata require separate baseline hazards. This initial Cox route does not add strata() terms; use an explicitly stratified Cox model instead.",
+        "ja": "事前指定した層ごとに異なるベースラインハザードが必要です。この初期Coxルートは strata() 項に対応しないため、層別Coxモデルを明示的に指定してください。"
+      }
     }
   ],
   "selectionPolicy": {
