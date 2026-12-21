@@ -2165,6 +2165,50 @@ async function answerRatioEquivalenceBounds(page,lower,upper,source){
  await form.locator("button[type=submit]").click();
 }
 
+async function testPoissonCountRegression(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/poisson-glm-rstats-1.43.0.json"),"utf8"));
+ const reference=fixture.cases.find(item=>item.id==="guide13-quine-no-offset");
+ const columns=Object.keys(reference.data),rows=[columns.join(",")];
+ for(let i=0;i<reference.data.Days.length;i++)rows.push(columns.map(name=>String(reference.data[name][i])).join(","));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"quine-counts.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("quine-counts.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Model an event count or event rate");
+ await page.locator("#navQuestionForm textarea").fill("Model the expected number of days absent using the prespecified event-count predictors.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","Days (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Non-negative event count","Yes"]);
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await page.locator("#navigatorFlow h3").filter({hasText:"How should this confirmed event-count outcome be modeled"}).waitFor();
+ const setup=page.locator("#navQuestionForm");
+ await setup.locator('[data-answer-field="countOutcomeConfirmed"]').selectOption({label:"Yes"});
+ await setup.locator('[data-answer-field="target"]').selectOption({label:"Expected event count"});
+ for(const predictor of ["Eth","Sex","Age","Lrn"]){
+  const option=setup.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:predictor}).locator("input");
+  await option.check();
+ }
+ await setup.locator('[data-answer-field="poissonModelPrespecified"]').selectOption({label:"Yes, prespecified"});
+ await setup.locator('button[type="submit"]').click();
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Poisson regression for counts/rates"});
+ await method.waitFor();
+ const run=page.locator('[data-navigator-run="poisson-count-regression"]');
+ await run.waitFor();
+ if(!(await run.isEnabled()))throw new Error("Poisson run control is disabled: "+await page.locator("#navigatorFlow").innerText());
+ await run.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Poisson browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Expected event count","2.71538","-0.533604","13.1668","1696.71","2299.18","Pearson dispersion ratio","quasi-Poisson","negative-binomial"]) {
+  if(!result.includes(expected))throw new Error("Poisson result missing "+expected+": "+result);
+ }
+ const coefficient=result.match(/\(Intercept\)\s+([0-9.eE+-]+)/);
+ if(!coefficient||Math.abs(Number(coefficient[1])-reference.expected.coefficients[0])>1e-5)throw new Error("Poisson intercept differs from the R 4.6.2 oracle: "+result);
+ process.stdout.write("Poisson count-regression browser execution passed: R 4.6.2 quine oracle, categorical predictors, model diagnostics, and explicit overdispersion caution.\n");
+}
+
 async function testLogTostRatioEquivalence(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/log-tost-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="r-oracle-0");
@@ -3045,6 +3089,9 @@ try {
   await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
     "Case-control or enriched sample selected by disease status", "unknown", "suppressed");
   await diagnosticAccuracyPage.close();
+  const poissonCountPage = await browser.newPage();
+  await testPoissonCountRegression(poissonCountPage);
+  await poissonCountPage.close();
   const logTostRatioPage = await browser.newPage();
   await testLogTostRatioEquivalence(logTostRatioPage);
   await logTostRatioPage.close();
