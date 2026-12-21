@@ -2324,3 +2324,37 @@ test("synchronizes Cox event coding, categorical references, and missingness",()
  assert.equal(synced.coxph.hasMissingValues,false);
  assert.equal(synced.coxph.missingHandling,"no-missing-values");
 });
+
+
+test("routes survival analysis to the Cox intake and resolves event levels from the selected status column",()=>{
+ const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
+ const survivalProfile={rowCount:12,columns:[
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:5,max:1022},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:12,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:30,max:80},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}
+ ]};
+ const context={analysisPurpose:"model-survival-outcome",coxph:{eventColumnId:"column:status"}};
+ const coding=resolveQuestion(questions.find(q=>q.id==="coxph-event-coding"),survivalProfile,context);
+ assert.deepEqual(coding.fields.map(field=>field.options.map(option=>option.value)),[["1","2"],["1","2"]]);
+ const next=getNextQuestion(questions,[],survivalProfile,context,["research-question"]);
+ assert.equal(next.id,"coxph-time-event-setup");
+});
+
+test("Cox recommendation requires the complete right-censored design gate and abstains on unsupported assumptions",()=>{
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const context={analysisPurpose:"model-survival-outcome",coxph:{
+  timeColumnId:"column:time",eventColumnId:"column:status",eventCodingConfirmed:true,predictorColumnIds:["column:age"],
+  timeOriginConfirmed:true,eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,independentUnitsConfirmed:true,
+  baselineCovariatesConfirmed:true,competingRisks:"none",target:"adjusted-association",
+  predictorLevelsConfirmed:true,missingHandling:"no-missing-values",ties:"efron"
+ }};
+ const matched=evaluateRules(rules,context).map(rule=>rule.id);
+ assert.ok(matched.includes("coxph-right-censored-single-event"));
+ assert.ok(!matched.some(id=>id.startsWith("coxph-")&&id!=="coxph-right-censored-single-event"));
+ const competing=evaluateRules(rules,{...context,coxph:{...context.coxph,competingRisks:"present"}}).map(rule=>rule.id);
+ assert.ok(competing.includes("coxph-competing-risks"));
+ const causal=evaluateRules(rules,{...context,coxph:{...context.coxph,target:"causal-effect"}}).map(rule=>rule.id);
+ assert.ok(causal.includes("coxph-causal-target"));
+ const dependent=evaluateRules(rules,{...context,coxph:{...context.coxph,independentUnitsConfirmed:false}}).map(rule=>rule.id);
+ assert.ok(dependent.includes("coxph-dependent-subjects"));
+});
