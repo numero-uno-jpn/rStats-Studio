@@ -1954,3 +1954,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Fixed comparison-structure candidates: paired two-condition designs are now offered when the selected quantitative outcome has another usable quantitative measurement column, even when the dataset has no categorical grouping column or repeated-unit ID. Independent-group and complete-block options retain their group-level requirements.
 - Removed synthetic grouping columns from both SciPy and R-oracle paired browser fixtures. This verifies the intended wide format (two numeric columns, one row per unit) directly.
 - GitHub Actions run [50703338266](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50703338266) passed **298/298 Node.js tests** and the complete Chromium smoke suite. All three SciPy design cases and both μ₀=0 R 4.6.2 TOSTER cases passed.
+
+### Step 218 — Tighten independent-proportions binary-role boundaries (2026-12-21)
+- Audited the candidate and event-level helpers against the independent-proportions intake and execution contract. Fixed two omissions: Boolean-storage columns can now be selected as groups/outcomes, and explicitly nominal two-level columns are no longer accepted as binary outcomes. Event-level choices also re-check the current measurement role so stale nominal selections cannot continue.
+- Added decision-engine regressions for Boolean candidates, selected-group exclusion, nominal-role rejection, and stale event-level state; added execution coverage for Boolean-to-category normalization and 2×2 count preparation.
+- GitHub Actions run [50706792459](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50706792459) passed **302/302 Node.js tests** and the complete Chromium browser-smoke suite, including the existing tTOST, Steel, Tamhane, Quade, and legacy analysis flows.
+- Commits: decision tests `18836953`, candidate fix `59bdc88c`, event tests `ec34e341`, event guard `55c0c01b`, candidate-test correction `24abb15d`, Boolean execution test `758ed085`.
+
+### Step 219 — Record detailed Wilcoxon rank-sum API audit (2026-12-21)
+- Rechecked the public `wilcoxTest(x, y, options)` array overload and `tests` entry at rStats.js v1.43.0, plus the R 4.6.2 versioned fixture for the unpaired rank-sum case.
+- Recorded exact/normal mode selection, conditional exact handling with ties, optional Hodges–Lehmann estimate/interval, statistic name `W`, missing-value behavior, exact-computation guard, and the interpretation limits that prevent describing WMW as a generic median or relative-effect test.
+- Added `wilcoxon-rank-sum-api-audit.md` in commit `91a0b70e`. This is an API audit only; the method remains non-runnable until the Navigator's estimand, group-order, alternative, and exact-mode questions and adapter tests are implemented.
