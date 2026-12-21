@@ -152,8 +152,9 @@ export function getRocCaseLevelCandidates(profile, studyContext = {}) {
 
 export function getOrdinalPredictorCandidates(profile,studyContext={}) {
  const excluded=new Set([studyContext.primaryOutcome?.columnId].filter(Boolean));
- return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
-  ["continuous","positive-continuous"].includes(columnMeasurement(column))&&
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&
+  ((column.storageType==="number"&&["continuous","positive-continuous"].includes(columnMeasurement(column)))||
+   (["string","boolean"].includes(column.storageType)&&["binary","nominal"].includes(columnMeasurement(column))))&&
   !excluded.has(column.id)&&
   !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
  ).map(column=>columnOption(column));
