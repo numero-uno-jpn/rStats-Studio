@@ -3265,7 +3265,7 @@ test("uses identical complete-case rows and rejects invalid KM event/time/group 
  assert.throws(()=>prepareKaplanMeierInputs({...data,status:[2,1,2,3,2]},base),/additional level/);
  assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[1,1,1],group:["A","A","A"]},{...base,missingHandling:"no-missing-values"}),/No observed events/);
  assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[2,1,2],group:["A","A","A"]},{...base,missingHandling:"no-missing-values"}),/Fewer than two groups/);
- assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[1,0,1],group:["A","A",null]},base),/Fewer than two groups/);
+ assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[2,1,2],group:["A","A",null]},base),/Fewer than two groups/);
  assert.throws(()=>prepareKaplanMeierInputs(data,{...base,unsupportedDesignFeatures:["competing-risks"],unsupportedDesignConfirmed:true}),/unsupported features/);
 });
 
