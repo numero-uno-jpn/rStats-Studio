@@ -11824,6 +11824,144 @@
       ],
       "allowNotSure": false,
       "notSureBehavior": "leave-unset"
+    },
+    {
+      "id": "brunner-munzel-first-group",
+      "stage": "adaptive",
+      "priority": 151,
+      "prompt": {
+        "en": "Which group is X in the relative effect θ = P(X<Y)+0.5P(X=Y)?",
+        "ja": "相対効果 θ = P(X<Y)+0.5P(X=Y) におけるX群はどちらですか？"
+      },
+      "help": {
+        "en": "The estimate is the probability that an observation from X is lower than an independent observation from Y, with half weight for ties. This choice fixes the direction of the estimate and alternative.",
+        "ja": "推定値は、X群の観測値がY群の独立な観測値より小さい確率に、同値の半分を加えたものです。この選択で推定値と対立仮説の方向が決まります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.brunnerMunzel.firstGroupLevel",
+      "optionsSource": "profile.selectedGroupLevels",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset"
+    },
+    {
+      "id": "brunner-munzel-alternative",
+      "stage": "adaptive",
+      "priority": 150,
+      "prompt": {
+        "en": "Which alternative was prespecified for the relative effect θ?",
+        "ja": "相対効果θについて、どの対立仮説を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "For X as the selected first group, 'greater' means X tends to be larger than Y (θ<0.5); 'less' means X tends to be smaller than Y (θ>0.5). Choose direction only if prespecified independently of observed results.",
+        "ja": "Xを選択した第1群とすると、「greater」はXがYより大きい傾向（θ<0.5）、「less」はXがYより小さい傾向（θ>0.5）です。方向は観測結果とは独立に事前規定されている場合のみ選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.brunnerMunzel.alternative",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided: θ differs from 0.5",
+            "ja": "両側：θは0.5と異なる"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "Greater: X tends to be larger than Y (θ < 0.5)",
+            "ja": "greater：X群がY群より大きい傾向（θ < 0.5）"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "Less: X tends to be smaller than Y (θ > 0.5)",
+            "ja": "less：X群がY群より小さい傾向（θ > 0.5）"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未指定・不明"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "brunner-munzel-missing-policy",
+      "stage": "adaptive",
+      "priority": 149,
+      "prompt": {
+        "en": "How were rows with a missing group or outcome specified to be handled?",
+        "ja": "群またはアウトカムが欠測した行の扱いは、どのように事前規定されていましたか？"
+      },
+      "help": {
+        "en": "The pinned API drops NaN values. This Navigator requires complete-case exclusion to have been prespecified; it will not silently remove rows.",
+        "ja": "固定バージョンのAPIはNaNを除外します。このナビゲーターでは完全ケース除外が事前規定されていることを必須とし、黙って行を除外しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.brunnerMunzel.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Exclude incomplete rows as prespecified",
+            "ja": "事前規定どおり不完全行を除外する"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未指定・不明"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "brunner-munzel-confidence-level",
+      "stage": "adaptive",
+      "priority": 148,
+      "prompt": {
+        "en": "Which confidence level was prespecified for the relative-effect interval?",
+        "ja": "相対効果の信頼区間について、どの信頼水準を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "The Brunner–Munzel API always returns a two-sided interval. Its endpoints are not clipped to [0, 1], so values outside that range are possible for this approximation.",
+        "ja": "Brunner–Munzel APIは常に両側信頼区間を返します。この近似区間は[0,1]に切り詰めないため、端点が範囲外になる場合があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.brunnerMunzel.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure"
     }
   ]
 }
