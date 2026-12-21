@@ -2147,7 +2147,7 @@ async function answerTTOSTReferenceAndBounds(page,mu,lower,upper,source){
  await form.locator('[data-answer-field="lower"]').fill(String(lower));
  await form.locator('[data-answer-field="upper"]').fill(String(upper));
  await form.locator('[data-answer-field="confirmed"]').selectOption({label:"Yes"});
- await form.locator('undefined').selectOption({label:"Raw mean difference"});
+ await form.locator('[data-answer-field="scale"]').selectOption({label:"Raw mean difference"});
  await form.locator('[data-answer-field="source"]').fill(source);
  await form.locator("button[type=submit]").click();
 }
