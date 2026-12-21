@@ -14120,6 +14120,521 @@
           }
         ]
       }
+    },
+    {
+      "id": "log-tost-ratio-group1-level",
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 192,
+      "answerType": "single-select",
+      "optionsSource": "profile.selectedGroupLevels",
+      "studyContextPath": "studyContext.logTostRatio.group1Level",
+      "prompt": {
+        "en": "Which group is Group 1 in the geometric-mean ratio (Group 1 / Group 2)?",
+        "ja": "幾何平均比（第1群／第2群）で第1群とするのはどちらですか？"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.design",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.group1Level",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-tost-ratio-paired-second-column",
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 192,
+      "answerType": "single-select",
+      "optionsSource": "profile.pairedMeanSecondColumnCandidates",
+      "studyContextPath": "studyContext.logTostRatio.secondColumnId",
+      "prompt": {
+        "en": "Which column contains the second positive measurement for the same units?",
+        "ja": "同一対象の第2の正の測定値が入っている列はどれですか？"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.design",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.secondColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-tost-ratio-pairing-structure",
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.logTostRatio.pairingStructure",
+      "prompt": {
+        "en": "Does each row contain exactly one genuine pair from the same unit?",
+        "ja": "各行には、同一対象から得た真の測定ペアがちょうど1組ありますか？"
+      },
+      "options": [
+        {
+          "value": "same-unit-one-pair-per-row",
+          "label": {
+            "en": "Yes — one same-unit pair per row",
+            "ja": "はい — 各行に同一対象のペアが1組"
+          }
+        },
+        {
+          "value": "repeated-or-clustered",
+          "label": {
+            "en": "No — repeated or clustered pairs",
+            "ja": "いいえ — 反復またはクラスター化されたペア"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.design",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.logTostRatio.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.pairingStructure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-tost-ratio-independent-pairs",
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 190,
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.logTostRatio.independentPairsConfirmed",
+      "prompt": {
+        "en": "Are different matched pairs independent of one another?",
+        "ja": "異なる測定ペア同士は互いに独立していますか？"
+      },
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.independentPairsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-tost-ratio-same-construct",
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 189,
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.logTostRatio.sameConstructConfirmed",
+      "prompt": {
+        "en": "Do both columns measure the same positive quantity in compatible units and on the same scale?",
+        "ja": "両列は互換性のある単位・同一尺度で、同じ正の量を測定していますか？"
+      },
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.sameConstructConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-tost-ratio-independent-units",
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.logTostRatio.independentUnitsConfirmed",
+      "prompt": {
+        "en": "Does each row represent one independent unit, with no matching, repeated measures, or unmodeled clustering?",
+        "ja": "各行は独立した1対象を表し、マッチング、反復測定、未モデル化のクラスターはありませんか？"
+      },
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.design",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.logTostRatio.group1Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.independentUnitsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-tost-ratio-missing-independent",
+      "stage": "adaptive",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 155,
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.logTostRatio.missingHandling",
+      "prompt": {
+        "en": "Missing values occur in the outcome or group column. Was complete-case exclusion prespecified?",
+        "ja": "アウトカム列または群列に欠測があります。完全ケース除外は事前に定められていますか？"
+      },
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion was prespecified",
+            "ja": "はい — 完全ケース除外を事前指定"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — not prespecified",
+            "ja": "いいえ — 事前指定していない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.design",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.logTostRatio.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-tost-ratio-missing-paired",
+      "stage": "adaptive",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 155,
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.logTostRatio.missingHandling",
+      "prompt": {
+        "en": "Incomplete measurement pairs occur. Was complete-pair exclusion prespecified?",
+        "ja": "不完全な測定ペアがあります。完全ペア除外は事前に定められていますか？"
+      },
+      "options": [
+        {
+          "value": "exclude-complete-pairs-prespecified",
+          "label": {
+            "en": "Yes — complete-pair exclusion was prespecified",
+            "ja": "はい — 完全ペア除外を事前指定"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — not prespecified",
+            "ja": "いいえ — 事前指定していない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.design",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.logTostRatio.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-tost-ratio-alpha",
+      "stage": "adaptive",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 148,
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.logTostRatio.alpha",
+      "prompt": {
+        "en": "Which one-sided significance level α was prespecified for the equivalence test?",
+        "ja": "同等性検定の片側有意水準αとして何を事前指定しましたか？"
+      },
+      "options": [
+        {
+          "value": 0.01,
+          "label": {
+            "en": "0.01",
+            "ja": "0.01"
+          }
+        },
+        {
+          "value": 0.05,
+          "label": {
+            "en": "0.05",
+            "ja": "0.05"
+          }
+        },
+        {
+          "value": 0.1,
+          "label": {
+            "en": "0.1",
+            "ja": "0.1"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.logTostRatio.design",
+            "op": "in",
+            "value": [
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.logTostRatio.missingHandling",
+                "op": "in",
+                "value": [
+                  "no-missing-values",
+                  "exclude-complete-cases-prespecified",
+                  "exclude-complete-pairs-prespecified"
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.logTostRatio.alpha",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
