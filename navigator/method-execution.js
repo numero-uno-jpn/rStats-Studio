@@ -3193,7 +3193,7 @@ export function prepareWilcoxTOSTInputs(data,context){
  if(context.independentUnitsConfirmed!==true)throw new RangeError("Independent observational units must be confirmed.");
  const outcomeColumn=String(context.outcomeColumn||"");
  if(!outcomeColumn||!Array.isArray(data[outcomeColumn]))throw new RangeError("A numeric outcome column is required.");
- const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&!Number.isFinite(value));
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
  const numeric=(value,name)=>{if(typeof value!=="number"||!Number.isFinite(value))throw new TypeError(name+" values must be finite numbers.");return value;};
  let x=[],y,group1=null,group2=null,secondColumn=null,excluded=0,totalRows=data[outcomeColumn].length;
  const pushValue=(array,value,name)=>array.push(numeric(value,name));
