@@ -2497,7 +2497,15 @@ async function testCoxphPHDiagnosticsOracle(page){
    missingHandling:"no-missing-values",ties:"efron",confLevel:0.95
   };
   const result=execution.executeCoxphRegression(data,context,tests.coxph,tests.coxZph);
-  return {n:result.fit.n,nevent:result.fit.nevent,diagnostics:result.phDiagnostics,error:result.phDiagnosticError};
+  const displayTerm=name=>{
+   for(const [alias,original] of Object.entries(result.formulaColumnMap)){
+    if(name===alias||name.startsWith(alias)||name==="factor("+alias+")"||name.startsWith("factor("+alias+")"))return original;
+   }
+   return name;
+  };
+  return {n:result.fit.n,nevent:result.fit.nevent,
+   diagnostics:result.phDiagnostics&&{...result.phDiagnostics,rowNames:result.phDiagnostics.rowNames.map(displayTerm)},
+   error:result.phDiagnosticError};
  },reference.data);
  if(actual.n!==reference.expected.n||actual.nevent!==reference.expected.nevent)throw new Error("Veteran Cox sample/event counts differ from R 4.6.2: "+JSON.stringify(actual));
  if(!actual.diagnostics)throw new Error("Veteran coxZph diagnostics unavailable: "+actual.error);
