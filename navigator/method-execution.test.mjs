@@ -3156,6 +3156,11 @@ test("preserves complete-case source rows and rejects invalid Cox status, times,
  assert.equal(prepared.excludedRows,1);
  assert.throws(()=>prepareCoxphInputs(missing,{...base,missingHandling:"no-missing-values"}),/prespecified complete-case/);
  assert.throws(()=>prepareCoxphInputs({...missing,time:[1,0,3,4,5,6]},{...base,missingHandling:"exclude-complete-cases-prespecified"}),/strictly positive/);
+ assert.throws(()=>prepareCoxphInputs({...missing,time:[1,-1,3,4,5,6]},{...base,missingHandling:"exclude-complete-cases-prespecified"}),/strictly positive/);
+ assert.throws(()=>prepareCoxphInputs({...missing,time:[1,2,Infinity,4,5,6]},{...base,missingHandling:"exclude-complete-cases-prespecified"}),/strictly positive/);
+ assert.throws(()=>prepareCoxphInputs({...missing,status:[0,0,0,0,0,0]},{...base,missingHandling:"exclude-complete-cases-prespecified"}),/must both occur/);
+ const noCompleteEvents={time:[1,2,3,4,5,6],status:[1,0,1,0,1,0],x:[null,2,null,4,null,6]};
+ assert.throws(()=>prepareCoxphInputs(noCompleteEvents,{...base,missingHandling:"exclude-complete-cases-prespecified"}),/No observed events remain/);
  assert.throws(()=>prepareCoxphInputs({...missing,status:[1,0,2,0,1,0]},{...base,missingHandling:"exclude-complete-cases-prespecified"}),/more than two observed states/);
  assert.throws(()=>prepareCoxphInputs(missing,{...base,competingRisks:"present",missingHandling:"exclude-complete-cases-prespecified"}),/Competing risks/);
  assert.throws(()=>prepareCoxphInputs(missing,{...base,independentUnitsConfirmed:false,missingHandling:"exclude-complete-cases-prespecified"}),/independent subjects/);
