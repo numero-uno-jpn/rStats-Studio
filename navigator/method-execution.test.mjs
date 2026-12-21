@@ -3266,6 +3266,11 @@ test("uses identical complete-case rows and rejects invalid KM event/time/group 
  assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[1,1,1],group:["A","A","A"]},{...base,missingHandling:"no-missing-values"}),/No observed events/);
  assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[2,1,2],group:["A","A","A"]},{...base,missingHandling:"no-missing-values"}),/Fewer than two groups/);
  assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[2,1,2],group:["A","A",null]},base),/Fewer than two groups/);
+ assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3,4,5,6],status:[2,1,2,1,2,1],group:["A","A","A","B","B","C"]},{...base,groupLevels:["A","B"]}),/do not match the confirmed group levels/);
+ assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3,4,5,6],status:[2,1,2,1,2,1],group:["A","A","A","B","B","B"]},{...base,groupLevels:["A","B","C"]}),/prespecified group has no complete observations/);
+ assert.throws(()=>prepareKaplanMeierInputs(data,{...base,groupLevels:["A","A"]}),/must be distinct/);
+ assert.throws(()=>prepareKaplanMeierInputs(data,{...base,eventColumn:"time"}),/columns must be distinct/);
+ assert.throws(()=>prepareKaplanMeierInputs(data,{...base,groupColumn:"time"}),/columns must be distinct/);
  assert.throws(()=>prepareKaplanMeierInputs(data,{...base,unsupportedDesignFeatures:["competing-risks"],unsupportedDesignConfirmed:true}),/unsupported features/);
 });
 

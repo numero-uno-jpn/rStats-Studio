@@ -3684,8 +3684,12 @@ function isMissingSurvivalValue(value){
 export function prepareKaplanMeierInputs(data,context){
  const timeColumn=context.timeColumn||context.timeColumnName;
  const eventColumn=context.eventColumn||context.eventColumnName;
- const groupColumn=context.groupColumn||context.groupColumnName||null;
+ const selectedGroupColumn=context.groupColumn||context.groupColumnName||null;
+ const mode=context.analysisPurpose;
+ const compare=mode==="compare-unadjusted-survival-curves";
+ const groupColumn=compare?selectedGroupColumn:null;
  if(!timeColumn||!eventColumn)throw new Error("Select follow-up time and event-status columns.");
+ if(timeColumn===eventColumn||(groupColumn&&(groupColumn===timeColumn||groupColumn===eventColumn)))throw new Error("Follow-up time, event-status, and group columns must be distinct.");
  if(!data||!Array.isArray(data[timeColumn])||!Array.isArray(data[eventColumn]))throw new Error("The selected Kaplan-Meier columns are unavailable.");
  if(data[timeColumn].length!==data[eventColumn].length)throw new Error("Follow-up time and event-status columns have different lengths.");
  if(groupColumn&&(!Array.isArray(data[groupColumn])||data[groupColumn].length!==data[timeColumn].length))throw new Error("The selected group column is unavailable or has a different length.");
@@ -3697,8 +3701,6 @@ export function prepareKaplanMeierInputs(data,context){
  if(context.competingRisks!=="none"||context.independentUnitsConfirmed!==true||context.recurrentEvents!==false||
   context.timeVaryingOrStartStop!==false||context.weightedDataRequired!==false||context.additionalStrataRequired!==false||
   context.adjustmentRequired!==false||context.causalTarget!==false)throw new Error("The selected study design requires a method beyond the initial Kaplan-Meier/log-rank route.");
- const mode=context.analysisPurpose;
- const compare=mode==="compare-unadjusted-survival-curves";
  if(!compare&&mode!=="describe-survival-function")throw new Error("The Kaplan-Meier route requires a descriptive curve or an unadjusted prespecified group comparison.");
  if(compare&&(!groupColumn||context.groupPrespecified!==true||context.groupCategoriesConfirmed!==true))throw new Error("A prespecified categorical group variable with mutually exclusive independent groups is required for the log-rank comparison.");
  if(context.eventLevel===undefined||context.eventLevel===null||context.censorLevel===undefined||context.censorLevel===null||String(context.eventLevel)===String(context.censorLevel))throw new Error("Select distinct event and right-censoring values.");
@@ -3727,9 +3729,13 @@ export function prepareKaplanMeierInputs(data,context){
  let groupLevels=[];
  if(compare){
   const observed=[...new Set(rows.map(row=>row.group))];
-  const preferred=(context.groupLevels||[]).map(String);
-  groupLevels=[...preferred.filter(level=>observed.includes(level)),...observed.filter(level=>!preferred.includes(level))];
-  if(groupLevels.length<2)throw new Error("Fewer than two groups remain after complete-case selection; the log-rank comparison cannot be performed.");
+  if(observed.length<2)throw new Error("Fewer than two groups remain after complete-case selection; the log-rank comparison cannot be performed.");
+  if(!Array.isArray(context.groupLevels)||context.groupLevels.length<2)throw new Error("Confirm the complete prespecified set and order of comparison groups.");
+  const preferred=context.groupLevels.map(String);
+  if(new Set(preferred).size!==preferred.length)throw new RangeError("The confirmed comparison group levels must be distinct.");
+  if(preferred.some(level=>!observed.includes(level)))throw new Error("A prespecified group has no complete observations after the selected missing-data policy.");
+  if(observed.some(level=>!preferred.includes(level)))throw new Error("The observed group values do not match the confirmed group levels.");
+  groupLevels=preferred;
  }
  const groupCode=new Map(groupLevels.map((level,index)=>[level,index+1]));
  const time=rows.map(row=>row.time);
