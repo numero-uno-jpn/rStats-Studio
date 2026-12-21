@@ -22938,12 +22938,14 @@
                 "value": "unsure"
               },
               {
-                "path": "studyContext.dunnAllPairs.pAdjustMethod",
-                "op": "not-in",
-                "value": [
-                  "holm",
-                  "bonferroni"
-                ]
+                "not": {
+                  "path": "studyContext.dunnAllPairs.pAdjustMethod",
+                  "op": "in",
+                  "value": [
+                    "holm",
+                    "bonferroni"
+                  ]
+                }
               },
               {
                 "path": "studyContext.dunnAllPairs.groupCount",
