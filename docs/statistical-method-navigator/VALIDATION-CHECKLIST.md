@@ -85,6 +85,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Reject no-event/all-censored input, invalid follow-up times, extra status levels, overlapping column roles, duplicate or stale group levels, and unsupported dependent/competing-risk/recurrent/weighted/stratified/adjusted/start-stop designs.
 - [x] Exercise all 19 Kaplan–Meier abstention rules with scenario fixtures and assert that none recommends the bounded method.
 - [x] Exercise all 10 Cox and 8 multinomial abstention rules with targeted scenario fixtures and assert that the unsupported method is not recommended.
+- [x] Compare declared recommendation, abstention, and question expectations against the actual decision engine for all 190 study-context scenarios.
 - [x] GitHub Actions runs [50906325156](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906325156), [50906684634](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906684634), and [50906886683](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906886683) passed 413/413 Node.js tests and the complete Chromium smoke suite.
 - Limitation: the browser tests validate actual package/plot-helper outputs, not final chart rendering or the full end-user UI walkthrough. Those application integration and presentation checks belong to the app-building agent.
 

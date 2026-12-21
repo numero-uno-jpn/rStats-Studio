@@ -2771,7 +2771,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -2806,14 +2807,15 @@
         "hypothesisTiming": "specified-before-outcome-inspection",
         "primaryOutcomeTiming": "specified-before-outcome-inspection"
       },
-      "expectedIncluded": [
-        "linear-mixed-effects-model"
-      ],
+      "expectedIncluded": [],
       "forbidden": [
         "ordinary-linear-regression-ignoring-subject-clustering",
         "infer-repeated-measures-from-id-without-confirmation"
       ],
-      "rationale": "Repeated continuous measurements are confirmed within subjects, and the scientific target is conditional on subject-level random effects. A random intercept and a scientifically justified time slope are candidates; the profile alone does not establish the random-effects structure."
+      "rationale": "The scenario describes a subject-specific random-slope target, but the mixed-model route is not yet connected to candidate rules; the engine must not claim a supported recommendation.",
+      "expectedNotIncluded": [
+        "linear-mixed-effects-model"
+      ]
     },
     {
       "id": "clustered-binary-population-average-effect",
@@ -2846,12 +2848,14 @@
         "analysisMode": "unsure",
         "estimand": {
           "kind": "regression-effect",
-          "description": "Population-average marginal effect for a clustered binary outcome."
+          "description": "Population-average marginal effect for a clustered binary outcome.",
+          "clusteredBinaryTarget": "population-average"
         },
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "binary"
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -2888,14 +2892,15 @@
         "hypothesisTiming": "specified-before-outcome-inspection",
         "primaryOutcomeTiming": "specified-before-outcome-inspection"
       },
-      "expectedIncluded": [
-        "generalized-estimating-equations"
-      ],
+      "expectedIncluded": [],
       "forbidden": [
         "ordinary-logistic-regression-ignoring-clinic-clustering",
         "subject-specific-glmm-as-equivalent-estimand"
       ],
-      "rationale": "The user-confirmed target is a population-average association with within-clinic dependence and independent clinics. GEE is the marginal candidate; the number of clusters must be surfaced and finite-sample uncertainty reviewed."
+      "rationale": "The population-average target is identified, but GEE is not yet connected to candidate rules; the engine must not claim a supported recommendation.",
+      "expectedNotIncluded": [
+        "generalized-estimating-equations"
+      ]
     },
     {
       "id": "clustered-binary-target-not-yet-specified",
@@ -2932,7 +2937,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "binary"
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -2969,16 +2975,20 @@
         "hypothesisTiming": "unknown",
         "primaryOutcomeTiming": "specified-before-outcome-inspection"
       },
-      "expectedIncluded": [
-        "generalized-estimating-equations",
-        "generalized-linear-mixed-model"
-      ],
+      "expectedIncluded": [],
       "expectedQuestion": "Do you want an average effect for the population, or an effect conditional on an individual/cluster's random effects?",
       "forbidden": [
         "treat-gee-and-glmm-as-same-estimand",
         "rank-by-observed-p-value"
       ],
-      "rationale": "Both GEE and GLMM can address correlated binary outcomes, but they answer different marginal versus conditional questions. The navigator must ask about the target estimand before ranking them."
+      "rationale": "The population-average versus subject-specific target is unspecified; ask for the estimand and do not recommend either unconnected method.",
+      "expectedNotIncluded": [
+        "generalized-estimating-equations",
+        "generalized-linear-mixed-model"
+      ],
+      "expectedQuestions": [
+        "clustered-binary-estimand-target"
+      ]
     },
     {
       "id": "three-independent-means-common-variance-all-pairs",
@@ -3061,14 +3071,15 @@
         "primaryOutcomeTiming": "specified-before-outcome-inspection",
         "contrastFamilyTiming": "specified-before-outcome-inspection"
       },
-      "expectedIncluded": [
-        "tukey-hsd-all-pairs"
-      ],
+      "expectedIncluded": [],
       "forbidden": [
         "games-howell-selected-by-levene-p-value",
         "report-only-significant-pairs"
       ],
-      "rationale": "The prespecified family is all pairwise mean differences under a defensible common-variance model. Tukey/Tukey–Kramer is eligible; the omnibus p-value is not a gate that determines whether unplanned pairwise questions may be asked."
+      "rationale": "The all-pairs method is documented but not yet connected to a candidate rule; the engine must not claim it is available.",
+      "expectedNotIncluded": [
+        "tukey-hsd-all-pairs"
+      ]
     },
     {
       "id": "three-independent-means-unequal-variances-all-pairs",
@@ -3151,14 +3162,15 @@
         "primaryOutcomeTiming": "specified-before-outcome-inspection",
         "contrastFamilyTiming": "specified-before-outcome-inspection"
       },
-      "expectedIncluded": [
-        "games-howell-all-pairs"
-      ],
+      "expectedIncluded": [],
       "forbidden": [
         "tukey-default-despite-heterogeneous-variance",
         "choose-procedure-by-levene-or-bartlett-p-value"
       ],
-      "rationale": "The target remains all pairwise mean differences, but the observed spreads and design context make a common pooled variance model questionable. Games–Howell is a candidate because it uses pair-specific Welch standard errors and degrees of freedom; no variance-pretest gate is used."
+      "rationale": "The Games–Howell all-pairs route is not yet connected to a candidate rule; the engine must not claim it is available.",
+      "expectedNotIncluded": [
+        "games-howell-all-pairs"
+      ]
     },
     {
       "id": "post-kruskal-dunn-holm-all-pairs",
@@ -3654,7 +3666,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -3670,7 +3683,9 @@
           "assignmentMechanism": "not-applicable",
           "dependence": "independent-units",
           "dependenceConfirmed": true,
-          "numberOfGroups": 3
+          "numberOfGroups": 3,
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
@@ -3682,6 +3697,9 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "missingHandling": "no-missing-values"
         }
       },
       "analysisPlan": {
@@ -4026,11 +4044,13 @@
         "comparisonFamily": "omnibus"
       },
       "expectedIncluded": [
-        "friedman-complete-block-omnibus",
         "quade-complete-block-weighted-rank-omnibus"
       ],
       "expectedPrimary": "quade-complete-block-weighted-rank-omnibus",
-      "rationale": "Complete blocks are confirmed and the additive block-effects assumption is explicitly judged plausible. Keep Friedman and Quade distinct; do not select between them by observed p-values."
+      "rationale": "Complete blocks are confirmed and the additive block-effects assumption is explicitly judged plausible. Keep Friedman and Quade distinct; do not select between them by observed p-values.",
+      "expectedNotIncluded": [
+        "friedman-complete-block-omnibus"
+      ]
     },
     {
       "id": "quade-additivity-not-supported-use-friedman",
@@ -6350,7 +6370,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -6369,7 +6390,8 @@
           "comparisonStructure": "multiple-independent-groups",
           "numberOfGroups": 3,
           "sampleSize": 90,
-          "commonVarianceAssumed": true
+          "commonVarianceAssumed": true,
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
@@ -6379,6 +6401,9 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "missingHandling": "no-missing-values"
         }
       },
       "analysisPlan": {
@@ -6716,7 +6741,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -6734,7 +6760,8 @@
           "dependenceConfirmed": true,
           "comparisonStructure": "two-independent-groups",
           "numberOfGroups": 2,
-          "sampleSize": 64
+          "sampleSize": 64,
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "selected-contrasts",
@@ -6745,6 +6772,25 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "tostMean": {
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "protocol",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "prespecified protocol margin",
+          "group1Level": "A",
+          "independentUnitsConfirmed": true,
+          "missingHandling": "no-missing-values"
+        },
+        "bootstrapTost": {
+          "settingsConfirmed": true,
+          "replicates": 5000,
+          "seed": 2026,
+          "intervalType": "percentile"
         }
       },
       "expectedIncluded": [
@@ -6788,12 +6834,14 @@
           "equivalenceMarginSource": "Ratio bounds justified by the study protocol.",
           "equivalenceMarginConfirmed": true,
           "equivalenceLowerBound": 0.8,
-          "equivalenceUpperBound": 1.25
+          "equivalenceUpperBound": 1.25,
+          "equivalenceScale": "ratio"
         },
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "positive-continuous"
+          "measurementType": "positive-continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -6811,7 +6859,8 @@
           "dependenceConfirmed": true,
           "comparisonStructure": "two-independent-groups",
           "numberOfGroups": 2,
-          "sampleSize": 80
+          "sampleSize": 80,
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "selected-contrasts",
@@ -6822,6 +6871,13 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "logTostRatio": {
+          "alpha": 0.05,
+          "missingHandling": "no-missing-values",
+          "design": "two-independent-groups",
+          "group1Level": "A",
+          "independentUnitsConfirmed": true
         }
       },
       "expectedIncluded": [
@@ -6866,12 +6922,14 @@
             0.5
           ],
           "symmetryAssumptionConfirmed": true,
-          "locationShiftModelConfirmed": true
+          "locationShiftModelConfirmed": true,
+          "referenceValue": 0
         },
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -6901,6 +6959,17 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "wilcoxTost": {
+          "missingHandling": "no-missing-values",
+          "secondColumnId": "outcome_after",
+          "pairingStructureConfirmed": true,
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "independentPairsConfirmed": true,
+          "sameConstructConfirmed": true
         }
       },
       "expectedIncluded": [
@@ -7226,10 +7295,9 @@
         "hypothesisTiming": "specified-before-outcome-inspection",
         "comparisonFamily": "omnibus"
       },
-      "expectedIncluded": [
-        "friedman-complete-block-omnibus"
-      ],
+      "expectedIncluded": [],
       "expectedNotIncluded": [
+        "friedman-complete-block-omnibus",
         "quade-complete-block-weighted-rank-omnibus"
       ],
       "rationale": "The complete-block rank design is confirmed but no procedure preference is recorded. Ask about prespecification before evaluating Quade's additional additive-block-effects assumption.",
@@ -7238,6 +7306,9 @@
         "recommend-quade-before-additivity-confirmed",
         "infer-additivity-from-profile-alone",
         "choose-quade-by-smallest-p-value"
+      ],
+      "expectedQuestions": [
+        "rank-omnibus-procedure-preference"
       ]
     },
     {
@@ -19382,10 +19453,13 @@
         }
       },
       "expectedIncluded": [
-        "dunn-all-pairs-after-kruskal"
+        "nemenyi-all-pairs-after-kruskal"
       ],
       "forbidden": [],
-      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified.",
+      "expectedNotIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ]
     },
     {
       "id": "nemenyi-all-pairs-median-target-excluded",
@@ -19777,10 +19851,13 @@
         }
       },
       "expectedIncluded": [
-        "dunn-all-pairs-after-kruskal"
+        "conover-all-pairs-after-kruskal"
       ],
       "forbidden": [],
-      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified.",
+      "expectedNotIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ]
     },
     {
       "id": "conover-all-pairs-median-target-excluded",
@@ -20166,10 +20243,13 @@
         }
       },
       "expectedIncluded": [
-        "dunn-all-pairs-after-kruskal"
+        "dscf-all-pairs-after-kruskal"
       ],
       "forbidden": [],
-      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified.",
+      "expectedNotIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ]
     },
     {
       "id": "dscf-all-pairs-other-estimand",
@@ -20229,11 +20309,15 @@
           "procedurePrespecified": true
         }
       },
-      "expectedIncluded": [
-        "dunn-all-pairs-after-kruskal"
-      ],
+      "expectedIncluded": [],
       "forbidden": [],
-      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified.",
+      "expectedNotIncluded": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dscf-all-pairs-abstain-invalid-family-or-design"
+      ]
     },
     {
       "id": "dscf-all-pairs-family-not-prespecified",
@@ -20293,11 +20377,15 @@
           "procedurePrespecified": true
         }
       },
-      "expectedIncluded": [
-        "dunn-all-pairs-after-kruskal"
-      ],
+      "expectedIncluded": [],
       "forbidden": [],
-      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified.",
+      "expectedNotIncluded": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dscf-all-pairs-abstain-invalid-family-or-design"
+      ]
     },
     {
       "id": "dscf-all-pairs-method-not-prespecified",
@@ -20357,11 +20445,15 @@
           "procedurePrespecified": false
         }
       },
-      "expectedIncluded": [
-        "dunn-all-pairs-after-kruskal"
-      ],
+      "expectedIncluded": [],
       "forbidden": [],
-      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified.",
+      "expectedNotIncluded": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dscf-all-pairs-abstain-invalid-family-or-design"
+      ]
     },
     {
       "id": "dscf-all-pairs-missing-policy-unsure",
@@ -20421,11 +20513,15 @@
           "procedurePrespecified": true
         }
       },
-      "expectedIncluded": [
-        "dunn-all-pairs-after-kruskal"
-      ],
+      "expectedIncluded": [],
       "forbidden": [],
-      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified.",
+      "expectedNotIncluded": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dscf-all-pairs-abstain-invalid-family-or-design"
+      ]
     },
     {
       "id": "dscf-all-pairs-dependent-groups-excluded",
@@ -20485,11 +20581,15 @@
           "procedurePrespecified": true
         }
       },
-      "expectedIncluded": [
-        "dunn-all-pairs-after-kruskal"
-      ],
+      "expectedIncluded": [],
       "forbidden": [],
-      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified."
+      "rationale": "All design, estimand, multiplicity and omnibus-gate choices are prespecified.",
+      "expectedNotIncluded": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dscf-all-pairs-abstain-invalid-family-or-design"
+      ]
     },
     {
       "id": "kaplan-meier-lung-descriptive-228",

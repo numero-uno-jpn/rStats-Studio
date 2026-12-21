@@ -27561,6 +27561,58 @@
       "testCaseIds": [
         "km-missing-policy"
       ]
+    },
+    {
+      "id": "clustered-binary-estimand-target-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "clustered-binary-estimand-target",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "estimate"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "clustered"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.clusteredBinaryTarget",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "For a clustered binary outcome, distinguish a population-average marginal effect from a subject-specific conditional effect before choosing a model family.",
+        "ja": "クラスター化された二値アウトカムでは、モデル群を選ぶ前に母集団平均の周辺効果と対象者固有の条件付き効果を区別してください。"
+      },
+      "severity": "info",
+      "priority": 166,
+      "status": "source-checked",
+      "testCaseIds": [
+        "clustered-binary-target-not-yet-specified"
+      ]
     }
   ],
   "selectionPolicy": {

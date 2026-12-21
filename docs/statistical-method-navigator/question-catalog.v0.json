@@ -17040,6 +17040,82 @@
           }
         ]
       }
+    },
+    {
+      "id": "clustered-binary-estimand-target",
+      "prompt": {
+        "en": "For this clustered binary outcome, which effect is the scientific target?",
+        "ja": "クラスター化された二値アウトカムでは、どちらの効果を科学的な推定対象としますか？"
+      },
+      "help": {
+        "en": "A population-average marginal effect and a subject-specific conditional effect answer different questions and lead to different model families.",
+        "ja": "母集団平均の周辺効果と対象者固有の条件付き効果は異なる問いに答えるため、対応するモデル群も異なります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.estimand.clusteredBinaryTarget",
+      "options": [
+        {
+          "value": "population-average",
+          "label": {
+            "en": "Population-average marginal effect (GEE)",
+            "ja": "母集団平均の周辺効果（GEE）"
+          }
+        },
+        {
+          "value": "subject-specific",
+          "label": {
+            "en": "Subject-specific conditional effect (GLMM)",
+            "ja": "対象者固有の条件付き効果（GLMM）"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure yet",
+            "ja": "まだ決められない"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 166,
+      "stage": "analysis",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "estimate"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "clustered"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.clusteredBinaryTarget",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }

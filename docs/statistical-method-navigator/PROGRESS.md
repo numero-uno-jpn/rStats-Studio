@@ -2346,3 +2346,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Pre-test rule evaluation found the first Cox scenario draft wrote altered fields at the study-context root instead of under `studyContext.coxph`; corrected all ten Cox fixtures to mutate the exact nested object read by the rules.
 - No rule conditions were weakened. The next CI run validates the corrected fixtures against the real decision engine.
 
+### Step 265 — Reconcile scenario expectations with the decision engine (2026-12-22)
+
+- Corrected 21 scenario mismatches without weakening rule conditions: added explicit measurement-type confirmation, supplied the missing Welch/ANOVA/TOST parameters, corrected Quade versus Friedman and the Nemenyi/Conover/DSCF method IDs, and marked not-yet-routable GEE/GLMM/Tukey/Games–Howell/mixed-model cases as unavailable rather than falsely recommended.
+- Added a dedicated clustered-binary estimand question (population-average vs subject-specific) and an ask rule so the engine requests this distinction before any model-family choice.
+- Added a generic decision-engine regression test for all 190 study-context scenarios; pre-commit simulation found zero mismatches across declared inclusions, exclusions, abstentions, and questions.
+- Current counts: 373 rules, 279 questions, 380 scenarios; 287 rules have scenario links and 86 do not.
+

@@ -19,6 +19,21 @@ const questions = readCatalog("../docs/statistical-method-navigator/question-cat
 const scenarios = readCatalog("../docs/statistical-method-navigator/decision-scenarios.v0.json").cases;
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
+test("all study-context scenarios match their declared recommendations, abstentions, and questions",()=>{
+ const checked=scenarios.filter(s=>s.studyContext&&((s.expectedIncluded??[]).length||(s.expectedNotIncluded??[]).length||(s.expectedAbstentions??[]).length||(s.expectedQuestions??[]).length));
+ for(const scenario of checked){
+  const decision=buildRecommendations(methods,rules,scenario.studyContext);
+  const recommended=new Set(decision.recommendations.map(item=>item.methodId));
+  const abstained=new Set(decision.abstentions.map(rule=>rule.id));
+  const asked=new Set(evaluateRules(rules.filter(rule=>rule.action==="ask"),scenario.studyContext).map(rule=>rule.questionId).filter(Boolean));
+  for(const methodId of scenario.expectedIncluded??[])assert.ok(recommended.has(methodId),scenario.id+" must include "+methodId);
+  for(const methodId of scenario.expectedNotIncluded??[])assert.equal(recommended.has(methodId),false,scenario.id+" must not include "+methodId);
+  for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
+  for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
+ }
+ assert.equal(checked.length,190,"update this count when adding/removing study-context scenario expectations");
+});
+
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
  const descriptive=recommend("kaplan-meier-lung-descriptive-228");
  assert.ok(descriptive.recommendations.some(item=>item.methodId==="kaplan-meier-survival-estimation"));
