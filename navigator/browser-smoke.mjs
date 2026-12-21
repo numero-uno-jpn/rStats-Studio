@@ -2392,7 +2392,7 @@ async function testMultinomialNavigatorFlow(page){
   "0.437572","0.799587","0.997817","-0.470561","-0.250665","-0.463767","-0.609423","-0.577473","-0.903152","-0.561357"]){
   if(!result.includes(expected))throw new Error("Multinomial result missing "+expected+": "+result);
  }
- const coefficientRows=await page.locator("#navigatorFlow .navigator-execution-result table").first().locator("tbody tr").count();
+ const coefficientRows=await page.locator("#navigatorFlow .navigator-execution-result table").nth(1).locator("tbody tr").count();
  if(coefficientRows!==10)throw new Error("Multinomial result expected 10 category-specific coefficients, got "+coefficientRows+": "+result);
  process.stdout.write("Multinomial Navigator end-to-end execution passed: nominal outcome, explicit reference/factor levels, rStats.js v1.43.0 fit, coefficients, SEs, likelihood/AIC, and probabilities.\\n");
 }
