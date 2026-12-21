@@ -22793,6 +22793,11 @@
             "value": "rank-based-comparison"
           },
           {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
             "path": "studyContext.dunnAllPairs.groupCount",
             "op": "gte",
             "value": 3
@@ -22991,6 +22996,11 @@
                     "value": false
                   }
                 ]
+              },
+              {
+                "path": "studyContext.multiplicityContext.requestedComparisonScope",
+                "op": "neq",
+                "value": "all-pairs"
               }
             ]
           }
@@ -23061,6 +23071,11 @@
             "path": "studyContext.estimand.kind",
             "op": "eq",
             "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
           },
           {
             "not": {
@@ -23148,6 +23163,11 @@
             "value": "rank-based-comparison"
           },
           {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
             "path": "studyContext.dunnAllPairs.targetConfirmation",
             "op": "eq",
             "value": "pooled-mean-rank-comparison"
@@ -23224,6 +23244,11 @@
             "value": "rank-based-comparison"
           },
           {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
             "path": "studyContext.dunnAllPairs.allPairsFamilyPrespecified",
             "op": "eq",
             "value": true
@@ -23298,6 +23323,11 @@
             "path": "studyContext.estimand.kind",
             "op": "eq",
             "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
           },
           {
             "path": "studyContext.dunnAllPairs.kruskalGatePrespecified",
@@ -23402,6 +23432,11 @@
             "path": "studyContext.estimand.kind",
             "op": "eq",
             "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
           },
           {
             "path": "studyContext.dunnAllPairs.pAdjustMethod",
