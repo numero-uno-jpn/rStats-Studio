@@ -14378,68 +14378,6 @@
       }
     },
     {
-      "id": "log-tost-ratio-independent-units",
-      "stage": "intake",
-      "allowNotSure": true,
-      "notSureBehavior": "store-unsure",
-      "priority": 191,
-      "answerType": "single-select",
-      "studyContextPath": "studyContext.logTostRatio.independentUnitsConfirmed",
-      "prompt": {
-        "en": "Does each row represent one independent unit, with no matching, repeated measures, or unmodeled clustering?",
-        "ja": "各行は独立した1対象を表し、マッチング、反復測定、未モデル化のクラスターはありませんか？"
-      },
-      "options": [
-        {
-          "value": true,
-          "label": {
-            "en": "Yes",
-            "ja": "はい"
-          }
-        },
-        {
-          "value": false,
-          "label": {
-            "en": "No",
-            "ja": "いいえ"
-          }
-        },
-        {
-          "value": "unsure",
-          "label": {
-            "en": "Unsure",
-            "ja": "不明"
-          }
-        }
-      ],
-      "when": {
-        "all": [
-          {
-            "path": "studyContext.estimand.kind",
-            "op": "eq",
-            "value": "equivalence-of-ratio"
-          },
-          {
-            "path": "studyContext.logTostRatio.design",
-            "op": "eq",
-            "value": "two-independent-groups"
-          },
-          {
-            "path": "studyContext.logTostRatio.group1Level",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "not": {
-              "path": "studyContext.logTostRatio.independentUnitsConfirmed",
-              "op": "exists",
-              "value": true
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "log-tost-ratio-missing-independent",
       "stage": "intake",
       "allowNotSure": true,
