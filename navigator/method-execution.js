@@ -2501,8 +2501,9 @@ export function prepareWilcoxonRankSumInputs(
  const tiedValueGroups=[...tieCounts.values()].filter(count=>count>1).length;
  return {
   groupColumn,outcomeColumn,groupLevels:levels,firstGroupLevel:first,secondGroupLevel:second,
-  samples,groupSummaries:levels.map((group,index)=>({group,totalRows:rowCounts[index],completeRows:samples[index].length,missingOutcome:missingOutcome[index]})),
-  totalRows:groups.length,completeRows,excludedGroupRows,missingOutcomeRows,excludedRows:groups.length-completeRows,
+  samples,groupSummaries:levels.map((group,index)=>({group,totalRows:rowCounts[index],completeRows:samples[index].length,missingOutcome:missingOutcome[index],infiniteOutcome:infiniteOutcome[index]})),
+  totalRows:groups.length,completeRows,excludedGroupRows,missingOutcomeRows,
+  infiniteOutcomeRows:infiniteOutcome.reduce((sum,count)=>sum+count,0),excludedRows:groups.length-completeRows,
   missingHandling,measurementType,orderedLevels:canonicalOrder,targetPerspective,alternative,confLevel:Number(confLevel),
   tiedValueGroups,hasTies:tiedValueGroups>0
  };
