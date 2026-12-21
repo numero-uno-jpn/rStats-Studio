@@ -517,6 +517,7 @@ export function getAnalysisPurposeCandidates(profile) {
   ];
   if (pairedMeanCandidates.length >= 2) {
     purposes.push(purposeOption("compare-paired-means", "Compare two paired measurements", "対応のある2つの測定値を比較する", "Use only when the two selected columns are genuinely matched within the same unit, one pair per independently sampled unit. The target is the mean of first-column minus second-column differences; row order alone never establishes pairing.", "選択する2列が同一単位内で真に対応し、独立に抽出された各単位につき1組である場合に限ります。対象は第1列−第2列のペア差の平均です。行順だけでは対応関係を確定できません。"));
+    purposes.push(purposeOption("compare-paired-location-shifts", "Compare paired measurements using a signed-rank location-shift target", "対応測定の符号付順位による位置シフトを比較する", "Use only for one genuine first/second measurement pair per independent unit, a quantitative difference scale, a prespecified pseudomedian/location-shift target, and a defensible symmetry assumption for within-pair differences. Row order alone never establishes pairing.", "独立した各単位につき第1・第2測定の1組があり、差を量的に解釈でき、擬中央値・位置シフトを対象とし、ペア差の対称性に根拠がある場合に限ります。行順だけでは対応関係を確定できません。"));
   }
   if (methodComparisonColumns.length >= 2) {
     purposes.push(purposeOption("method-comparison-agreement", "Compare two measurement methods for agreement", "2つの測定法の一致性を評価する", "Both columns must measure the same quantitative quantity on the same units. This includes one independent pair per subject and repeated measurements within subjects; later questions establish the pairing and subject-ID structure, difference direction, and prespecified acceptable difference.", "同じ量的対象を同じ単位で測定した2列が必要です。対象者ごとの独立した1組の測定と、対象者内の反復測定を含みます。後続の質問で対応関係、対象者ID、差の方向、事前に定めた許容差を確認します。"));
@@ -1228,6 +1229,43 @@ export function synchronizeContext(studyContext, profile) {
       delete comparison.hasMissingValues;
       delete comparison.missingHandling;
     }
+  }
+
+  if (context.analysisPurpose === "compare-paired-location-shifts") {
+    const comparison = context.pairedWilcoxon || (context.pairedWilcoxon = {});
+    const first = findColumn(profile, comparison.firstColumnId);
+    const second = findColumn(profile, comparison.secondColumnId);
+    const validMeasurement = column => {
+      const signals = column?.possibleIdentifierSignals || [];
+      return column && column.storageType === "number" &&
+        ["continuous", "positive-continuous", "unknown"].includes(columnMeasurement(column)) &&
+        !signals.includes("identifier-like-column-name") && !signals.includes("repeated-identifier-values");
+    };
+    if (!validMeasurement(first)) {
+      delete comparison.firstColumnId;
+      delete comparison.secondColumnId;
+      delete comparison.measurementType;
+    } else if (second && (second.id === first.id || !validMeasurement(second))) {
+      delete comparison.secondColumnId;
+    }
+    const selectedFirst = validMeasurement(first) ? first : null;
+    const selectedSecond = findColumn(profile, comparison.secondColumnId);
+    if (selectedFirst && selectedSecond && selectedFirst.id !== selectedSecond.id) {
+      comparison.firstMissingCount = Math.max(0, Number(selectedFirst.nMissing ?? (Number(profile?.rowCount || 0) - Number(selectedFirst.nValid || 0))) || 0);
+      comparison.secondMissingCount = Math.max(0, Number(selectedSecond.nMissing ?? (Number(profile?.rowCount || 0) - Number(selectedSecond.nValid || 0))) || 0);
+      comparison.hasMissingValues = comparison.firstMissingCount > 0 || comparison.secondMissingCount > 0;
+      comparison.measurementType = ["continuous", "positive-continuous"].includes(columnMeasurement(selectedFirst))
+        ? columnMeasurement(selectedFirst) : comparison.measurementType || "unknown";
+      if (!comparison.hasMissingValues) comparison.missingHandling = "no-missing-values";
+      else if (comparison.missingHandling === "no-missing-values") delete comparison.missingHandling;
+    } else {
+      delete comparison.firstMissingCount;
+      delete comparison.secondMissingCount;
+      delete comparison.hasMissingValues;
+      delete comparison.missingHandling;
+    }
+  } else if (context.pairedWilcoxon?.autoContextFor === "paired-wilcoxon") {
+    delete context.pairedWilcoxon;
   }
 
   if (context.rocComparison) {
