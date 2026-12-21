@@ -15367,11 +15367,11 @@
       "stage": "intake",
       "priority": 186,
       "prompt": {
-        "en": "Which continuous predictors and model assumptions were prespecified for this ordinal outcome?",
+        "en": "Which predictors and model assumptions were prespecified for this ordinal outcome?",
         "ja": "この順序アウトカムについて、事前指定した連続説明変数とモデル仮定はどれですか？"
       },
       "help": {
-        "en": "Select scientifically justified continuous predictors only. Categorical predictors are temporarily withheld until their factor/reference-level order can be confirmed explicitly. Confirm that observational units are independent and that a common predictor effect across cumulative thresholds (proportional odds) is plausible. Repeated or clustered observations must not use ordinary CLM.",
+        "en": "Select scientifically justified continuous or categorical predictors. For each categorical predictor, explicitly enter every observed level in reference-first order in the next question. Confirm that observational units are independent and that a common predictor effect across cumulative thresholds (proportional odds) is plausible. Repeated or clustered observations must not use ordinary CLM.",
         "ja": "科学的根拠のある連続説明変数のみを選択してください。カテゴリー型説明変数は、因子・参照水準の順序を明示確認できるまで候補から除外します。観測単位の独立性と、累積閾値間で説明変数の効果が共通である比例オッズ仮定の妥当性を確認してください。反復・クラスター観測には通常のCLMを使いません。"
       },
       "answerType": "composite",
@@ -15381,7 +15381,7 @@
         {
           "id": "predictorColumnIds",
           "label": {
-            "en": "Prespecified continuous predictor column(s)",
+            "en": "Prespecified predictor column(s)",
             "ja": "事前指定した連続説明変数列"
           },
           "type": "multi-select",
@@ -15530,6 +15530,63 @@
           {
             "not": {
               "path": "studyContext.ordinalClm.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ordinal-clm-predictor-factor-levels",
+      "stage": "intake",
+      "priority": 184,
+      "prompt": {
+        "en": "What reference-first level order was prespecified for each selected categorical predictor?",
+        "ja": "選択した各カテゴリー型説明変数について、事前指定した参照水準からの順序はどれですか？"
+      },
+      "help": {
+        "en": "Enter every observed level exactly as shown in the data profile. Use one entry per column, separated by semicolons, in the form column=reference>level2>level3. Example: temp=cold>warm; contact=no>yes. The first level is the reference category; do not use alphabetical or first-occurrence order unless scientifically justified.",
+        "ja": "データプロファイルに表示されたすべての水準を正確に入力してください。列ごとに「列名=参照水準>第2水準>第3水準」の形式で記入し、セミコロンで区切ります。例：temp=cold>warm; contact=no>yes。最初の水準が参照カテゴリーです。科学的根拠がない限り、辞書順や最初の出現順を使わないでください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "predictorLevelsText",
+          "label": {
+            "en": "All selected categorical predictors and their ordered levels",
+            "ja": "選択したすべてのカテゴリー型説明変数と水準順序"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.ordinalClm.predictorLevelsText",
+          "required": true,
+          "help": {
+            "en": "Example: temp=cold>warm; contact=no>yes",
+            "ja": "例：temp=cold>warm; contact=no>yes"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "model-ordinal-outcome",
+              "adjusted-ordinal-association",
+              "ordinal-prediction"
+            ]
+          },
+          {
+            "path": "studyContext.ordinalClm.hasCategoricalPredictors",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.ordinalClm.predictorLevelsText",
               "op": "exists",
               "value": true
             }
