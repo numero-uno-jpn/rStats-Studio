@@ -24391,7 +24391,7 @@
           {
             "path": "studyContext.conoverAllPairs.targetConfirmation",
             "op": "eq",
-            "value": "pooled-mean-rank-comparison"
+            "value": "mean-rank-residual-contrast"
           },
           {
             "path": "studyContext.conoverAllPairs.allPairsFamilyPrespecified",
@@ -24745,7 +24745,7 @@
           {
             "path": "studyContext.conoverAllPairs.targetConfirmation",
             "op": "eq",
-            "value": "pooled-mean-rank-comparison"
+            "value": "mean-rank-residual-contrast"
           },
           {
             "not": {
