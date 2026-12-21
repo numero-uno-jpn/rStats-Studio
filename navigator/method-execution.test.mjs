@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2233,4 +2233,82 @@ test("rejects malformed rank-sum API results and missing public exports", () => 
     method: "Wilcoxon rank sum exact test", statistic: 5, statisticName: "W", pValue: 0.5,
     nullValue: 0, alternative: "two.sided", warnings: []
   })), /invalid two-sample rank-sum result/);
+});
+
+test("delegates Brunner-Munzel inference with explicit sample orientation and verified R fixture", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/brunner-munzel-rstats-1.43.0.json", import.meta.url), "utf8"));
+  const reference = fixture.cases.find(item => item.sourceCase === 153);
+  const data = { group: [...reference.args.x.map(() => "A"), ...reference.args.y.map(() => "B")], outcome: [...reference.args.x, ...reference.args.y] };
+  let call;
+  const execution = executeBrunnerMunzel(
+    data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, reference.args.alternative, reference.args.confLevel,
+    (x, y, options) => { call = { x, y, options }; return reference.expected; }
+  );
+  assert.deepEqual(call.x, reference.args.x);
+  assert.deepEqual(call.y, reference.args.y);
+  assert.deepEqual(call.options, { alternative: "two.sided", confLevel: 0.95 });
+  assert.equal(execution.methodId, "brunner-munzel-relative-effect");
+  assert.equal(execution.result.estimate, reference.expected.estimate);
+  assert.equal(execution.result.pValue, reference.expected.pValue);
+  assert.deepEqual(execution.result.confInt, reference.expected.confInt);
+  assert.equal(execution.inferentialStatus, "available");
+  assert.equal(execution.result.estimateNames, "P(X<Y)+.5*P(X=Y)");
+});
+
+test("preserves confirmed ordinal order, ties, and prespecified complete-case handling for Brunner-Munzel", () => {
+  const data = {
+    group: ["A", "B", "A", "B", "A", "B", "A", "B", "A"],
+    outcome: ["low", "medium", "medium", "high", "high", "low", "low", "high", null]
+  };
+  const prepared = prepareBrunnerMunzelInputs(
+    data, "group", "outcome", ["A", "B"], "A", "exclude-complete-cases-prespecified",
+    "ordinal", true, ["low", "medium", "high"], true, true, "two.sided", 0.95
+  );
+  assert.deepEqual(prepared.samples, [[1, 2, 3, 1], [2, 3, 1, 3]]);
+  assert.equal(prepared.hasTies, true);
+  assert.equal(prepared.missingOutcomeRows, 1);
+  assert.equal(prepared.groupSummaries[0].completeRows, 4);
+  assert.equal(prepared.groupSummaries[1].completeRows, 4);
+});
+
+test("reports Brunner-Munzel zero-variance results without converting NaN into significance", () => {
+  const data = { group: ["A", "A", "A", "B", "B", "B"], outcome: [1, 3, 2, 4, 6, 5] };
+  const expected = {
+    method: "Brunner-Munzel Test", statistic: Infinity, statisticName: "Brunner-Munzel Test Statistic",
+    parameter: NaN, parameterName: "df", pValue: NaN, confInt: [NaN, NaN], confLevel: 0.95,
+    estimate: 1, estimateNames: "P(X<Y)+.5*P(X=Y)", alternative: "two.sided", warnings: []
+  };
+  const result = executeBrunnerMunzel(
+    data, "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "continuous", true, [], false, true, "two.sided", 0.95, () => expected
+  );
+  assert.equal(result.inferentialStatus, "degenerate-variance");
+  assert.equal(result.diagnostics.degenerateVariance, true);
+  assert.equal(Number.isNaN(result.result.pValue), true);
+});
+
+test("rejects unsupported Brunner-Munzel inputs and malformed API results", () => {
+  const data = { group: ["A", "A", "B", "B"], outcome: [1, 2, 3, 4] };
+  const args = [data, "group", "outcome", ["A", "B"], "A", "no-missing-values", "continuous", true, [], false, true, "two.sided", 0.95];
+  assert.throws(() => prepareBrunnerMunzelInputs(...args.slice(0, 4), "C", ...args.slice(5)), /first group/);
+  assert.throws(() => prepareBrunnerMunzelInputs(...args.slice(0, 10), false, ...args.slice(11)), /independent units/);
+  assert.throws(() => prepareBrunnerMunzelInputs(
+    { group: ["A", "A", "B", "B"], outcome: ["low", "high", "low", "high"] },
+    "group", "outcome", ["A", "B"], "A", "no-missing-values", "ordinal", true, [], false, true, "two.sided", 0.95
+  ), /confirmed ordinal category order/);
+  assert.throws(() => prepareBrunnerMunzelInputs(
+    { group: ["A", "A", "B", "B"], outcome: [1, null, 3, 4] },
+    "group", "outcome", ["A", "B"], "A", "no-missing-values", "continuous", true, [], false, true, "two.sided", 0.95
+  ), /prespecified complete-case/);
+  assert.throws(() => prepareBrunnerMunzelInputs(
+    { group: ["A", "B", "B"], outcome: [1, 3, 4] },
+    "group", "outcome", ["A", "B"], "A", "no-missing-values", "continuous", true, [], false, true, "two.sided", 0.95
+  ), /at least two complete observations/);
+  assert.throws(() => executeBrunnerMunzel(...args, null), /brunnerMunzelTest export/);
+  assert.throws(() => executeBrunnerMunzel(...args, () => ({
+    method: "wrong", statistic: 1, statisticName: "W", parameter: 2, parameterName: "df",
+    pValue: 0.5, confInt: [0, 1], confLevel: 0.95, estimate: 0.5,
+    estimateNames: "wrong", alternative: "two.sided", warnings: []
+  })), /invalid relative-effect result/);
 });
