@@ -2165,11 +2165,6 @@ async function answerRatioEquivalenceBounds(page,lower,upper,source){
  await form.locator("button[type=submit]").click();
 }
 
-async function answerNumberQuestion(page,prompt,value){
- await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
- await page.locator("#navQuestionForm input[type=number]").first().fill(String(value));
- await page.locator("#navQuestionForm button[type=submit]").click();
-}
 async function answerWilcoxMargin(page,margin,source){
  await page.locator("#navigatorFlow h3").filter({hasText:"What equivalence margin or lower and upper bounds were justified and prespecified for this study"}).waitFor();
  const form=page.locator("#navQuestionForm");
