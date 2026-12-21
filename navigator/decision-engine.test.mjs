@@ -2179,7 +2179,7 @@ test("recommends ordinal CLM only after outcome order, independent units, propor
   roleBindings:{outcomeColumnIds:["rating"]},
   measurementContext:{categoryOrderConfirmed:true,orderedLevels:["low","middle","high"]},
   ordinalClm:{predictorColumnIds:["dose"],independentUnitsConfirmed:true,proportionalOddsConfirmed:true,
-   hasCategoricalPredictors:false,missingHandling:"no-missing-values"}};
+   hasCategoricalPredictors:false,predictorLevelsConfirmed:true,missingHandling:"no-missing-values"}};
  const recommend=context=>buildRecommendations(methods,rules.rules,context).recommendations.some(item=>item.methodId==="ordinal-cumulative-link-regression");
  assert.equal(recommend(base),true);
  assert.equal(recommend({...base,measurementContext:{...base.measurementContext,categoryOrderConfirmed:false}}),false);
