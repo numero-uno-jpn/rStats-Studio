@@ -4728,8 +4728,11 @@
           },
           {
             "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
           },
           {
             "path": "studyContext.roleBindings.outcomeColumnIds",
@@ -4748,6 +4751,11 @@
           {
             "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
             "value": true
           },
           {
@@ -4773,16 +4781,28 @@
                 "value": true
               },
               {
-                "path": "studyContext.estimand.equivalenceBounds",
-                "op": "exists",
-                "value": true
+                "all": [
+                  {
+                    "path": "studyContext.estimand.equivalenceLowerBound",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.estimand.equivalenceUpperBound",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
               }
             ]
           },
           {
-            "path": "studyContext.estimand.locationShiftModelConfirmed",
-            "op": "eq",
-            "value": true
+            "path": "studyContext.wilcoxTost.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
           },
           {
             "any": [
@@ -4795,15 +4815,82 @@
                 "all": [
                   {
                     "path": "studyContext.design.comparisonStructure",
-                    "op": "in",
-                    "value": [
-                      "one-sample-vs-reference",
-                      "paired-two-conditions"
-                    ]
+                    "op": "eq",
+                    "value": "one-sample-vs-reference"
                   },
                   {
                     "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
                     "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "paired-two-conditions"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.wilcoxTost.secondColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.wilcoxTost.pairingStructureConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.wilcoxTost.pairingStructure",
+                    "op": "eq",
+                    "value": "same-unit-one-pair-per-row"
+                  },
+                  {
+                    "path": "studyContext.wilcoxTost.independentPairsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.wilcoxTost.sameConstructConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.design.comparisonStructure",
+                "op": "in",
+                "value": [
+                  "one-sample-vs-reference",
+                  "paired-two-conditions"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "two-independent-groups"
+                  },
+                  {
+                    "path": "studyContext.design.groupColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.wilcoxTost.group1Level",
+                    "op": "exists",
                     "value": true
                   }
                 ]
@@ -4813,8 +4900,8 @@
         ]
       },
       "reason": {
-        "en": "The estimand is a rank-based location shift and the relevant symmetry assumption is explicitly confirmed for one/paired designs. wilcoxTOST uses Wilcoxon normal approximation and Hodges–Lehmann estimates.",
-        "ja": "順位に基づく位置シフトが対象で、1標本・対応デザインに必要な対称性仮定が明示的に確認されています。wilcoxTOSTはWilcoxon正規近似とHodges–Lehmann推定量を用います。"
+        "en": "The prespecified estimand is a rank-based location shift, the reference value and equivalence bounds are justified, and the design-specific common-shape/symmetry and dependence assumptions are confirmed. wilcoxTOST performs the three Wilcoxon tests with continuity correction and reports the Hodges–Lehmann location interval.",
+        "ja": "事前指定した推定対象は順位に基づく位置シフトであり、基準値と同等性限界に根拠があり、設計に応じた共通形状・対称性・依存構造の仮定が確認されています。wilcoxTOSTは連続性補正付きWilcoxon検定を3回実行し、Hodges–Lehmann位置区間を報告します。"
       },
       "severity": "info",
       "hardConstraint": false,
@@ -4826,7 +4913,7 @@
         "location-equivalence-wilcox-tost"
       ],
       "status": "source-checked",
-      "notes": "Do not present this as a generic median equivalence test under arbitrary asymmetry."
+      "notes": "The rule is intentionally design-specific: independent groups require a selected group column and Group 1 level; one-sample/paired designs require symmetry; paired designs additionally require explicit same-unit pairing, independent pairs, and same-construct confirmation. A prespecified reference location shift and margin source are mandatory."
     },
     {
       "id": "binom-difference-equivalence-independent",
@@ -5001,7 +5088,7 @@
       "id": "wilcox-tost-symmetry-needs-confirmation",
       "version": "0.1",
       "action": "ask",
-      "questionId": "one-sample-signed-rank-symmetry",
+      "questionId": "wilcox-tost-symmetry-confirmation",
       "when": {
         "all": [
           {
@@ -25714,6 +25801,96 @@
       ],
       "status": "source-checked",
       "notes": "No offset is appropriate only when expected counts, not rates under differing exposure, are the scientific target."
+    },
+    {
+      "id": "wilcox-tost-reference-value-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "wilcox-tost-reference-value",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.referenceValue",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The reference location shift must be explicit; do not silently use zero.",
+        "ja": "基準位置シフトを明示し、0を暗黙に使用しないでください。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 151,
+      "evidenceRefs": [
+        "wilcox-tost-location-equivalence"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "wilcox-tost-missing-policy-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "wilcox-tost-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.wilcoxTost.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.wilcoxTost.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Complete-case exclusion must be prespecified when selected outcome, group, or paired columns contain missing values.",
+        "ja": "選択したアウトカム・群・対応列に欠測がある場合、完全ケース除外は事前指定が必要です。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 142,
+      "evidenceRefs": [
+        "wilcox-tost-location-equivalence"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
