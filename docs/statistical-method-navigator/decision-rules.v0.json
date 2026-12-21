@@ -20380,6 +20380,37 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -20465,6 +20496,37 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -20558,6 +20620,37 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -20656,6 +20749,37 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -20746,6 +20870,37 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -20836,6 +20991,37 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -20976,6 +21162,37 @@
                 ]
               }
             ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -21058,6 +21275,37 @@
               false,
               "unsure"
             ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "in",
+                "value": [
+                  "continuous",
+                  "positive-continuous"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -21080,6 +21328,72 @@
       "methodIds": [
         "wilcoxon-rank-sum-two-independent-groups"
       ]
+    },
+    {
+      "id": "wilcoxon-rank-sum-unresolved-target-or-direction-abstains",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.wilcoxonRankSum.targetPerspective",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.wilcoxonRankSum.alternative",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.wilcoxonRankSum.missingHandling",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.wilcoxonRankSum.targetPerspective",
+                    "op": "eq",
+                    "value": "common-shape-location-shift"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The scientific target, direction, missing-data policy, or scale does not support a defensible rank-sum analysis. Do not infer these choices from the observed data.",
+        "ja": "科学的な推定対象、方向、欠測処理、または尺度が順位和検定の妥当な実施を支持していません。観測データからこれらを推測してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 148,
+      "evidenceRefs": [
+        "wilcoxon-rank-sum-two-independent-groups",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "wilcoxon-rank-sum-unresolved-target-abstains",
+        "wilcoxon-rank-sum-ordinal-location-shift-abstains"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
