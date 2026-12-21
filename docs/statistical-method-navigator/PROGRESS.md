@@ -2167,3 +2167,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added complete-case alignment tests across count outcome, predictors, and exposure. The adapter reports Pearson chi-square/df only as a diagnostic and never auto-switches to quasi-Poisson or negative-binomial.
 - The three R 4.6.2 reference fixtures are registered. The Poisson adapter is not yet connected to a recommendation/question flow or production result renderer; it remains non-runnable.
 - Validation note: the earlier workflow run 50731116836 completed successfully for the logTOST adapter/unit-test commit, including Chromium smoke. Subsequent commits currently have no GitHub Actions runs or commit statuses reported, so the newly added tests and browser flow have not yet been executed. Do not promote either new method to runnable until CI can verify them.
+
+
+### Step 242 — Audit Wilcoxon location-equivalence TOST and add R oracle fixtures (2026-12-21)
+
+- Audited the pinned `tests.wilcoxTOST` implementation and public export: one-sample, independent, and paired forms; required symmetric/asymmetric bounds; reference shift `mu`; normal approximation with continuity correction; NaN/complete-pair handling; Hodges–Lehmann interval; and rank-biserial / odds / log-odds / concordance effect sizes.
+- Documented the critical interpretation limits: independent samples require a defensible common-shape location-shift interpretation; one-sample/paired interpretations require symmetry; this is not an exact Wilcoxon test and not a mean-equivalence test.
+- Added six R 4.6.2 TOSTER oracle cases (independent, paired, one-sample, nonzero `mu`, and alpha 0.10) to `fixtures/wilcox-tost-rstats-1.43.0.json` and wrote `wilcox-tost-location-equivalence-api-audit.md` with the result contract and validation gates.
+- Method remains non-runnable; next is to inspect multinomial and ordinal regression APIs and their data requirements.
