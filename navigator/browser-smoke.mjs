@@ -2342,6 +2342,60 @@ async function testOrdinalClmNavigatorFlow(page){
  process.stdout.write("Ordinal CLM Navigator end-to-end execution passed: ordered response, explicit factor reference level, independence/PO gates, fit diagnostics, and category probabilities.\\n");
 }
 
+async function testMultinomialNavigatorFlow(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/multinomial-regression-rstats-1.43.0.json"),"utf8"));
+ const reference=fixture.cases.find(item=>item.id==="three-category-baseline-logit");
+ const columns=Object.keys(reference.data),rows=[columns.join(",")];
+ for(let i=0;i<reference.data.y.length;i++)rows.push(columns.map(name=>String(reference.data[name][i])).join(","));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"multinomial-nominal.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("multinomial-nominal.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Model an unordered categorical outcome");
+ await page.locator("#navQuestionForm textarea").fill("Estimate the prespecified category-specific adjusted associations for the unordered diagnosis outcome.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","y (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Unordered categories","Yes"]);
+ await page.locator("#navigatorFlow h3").filter({hasText:"Do these outcome categories have a scientifically meaningful order"}).waitFor();
+ const order=page.locator("#navQuestionForm");
+ await order.locator('[data-answer-field="categoryOrderConfirmed"]').selectOption({label:"No — categories are unordered"});
+ await order.locator('button[type="submit"]').click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which prespecified predictors should explain this unordered categorical outcome"}).waitFor();
+ const setup=page.locator("#navQuestionForm");
+ for(const predictor of ["x1","x2","f"]){
+  const option=setup.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:predictor+" ("}).locator("input");
+  await option.check();
+ }
+ await setup.locator('[data-answer-field="independentUnitsConfirmed"]').selectOption({label:"Yes — independent units"});
+ await setup.locator('button[type="submit"]').click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which outcome category is the scientifically justified reference category"}).waitFor();
+ const referenceQuestion=page.locator("#navQuestionForm");
+ await referenceQuestion.locator('[data-answer-field="referenceLevel"]').selectOption({label:"A"});
+ await referenceQuestion.locator('button[type="submit"]').click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"What reference-first level order was prespecified for each categorical predictor"}).waitFor();
+ const factor=page.locator("#navQuestionForm");
+ await factor.locator('[data-answer-field="predictorLevelsText"]').fill("x2=0>1; f=p>q>r");
+ await factor.locator('button[type="submit"]').click();
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Multinomial logistic regression"});
+ await method.waitFor();
+ const run=page.locator('[data-navigator-run="multinomial-logistic-regression"]');
+ await run.waitFor();
+ if(!(await run.isEnabled()))throw new Error("Multinomial run control is disabled: "+await page.locator("#navigatorFlow").innerText());
+ await run.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Multinomial browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["regression.multinom","Multinomial logistic regression","150","Reference category","A","-139.279","278.559","298.559",
+  "0.437572","0.799587","0.997817","-0.470561","-0.250665","-0.463767","-0.609423","-0.577473","-0.903152","-0.561357"]){
+  if(!result.includes(expected))throw new Error("Multinomial result missing "+expected+": "+result);
+ }
+ const coefficientRows=await page.locator("#navigatorFlow .navigator-execution-result table").first().locator("tbody tr").count();
+ if(coefficientRows!==10)throw new Error("Multinomial result expected 10 category-specific coefficients, got "+coefficientRows+": "+result);
+ process.stdout.write("Multinomial Navigator end-to-end execution passed: nominal outcome, explicit reference/factor levels, rStats.js v1.43.0 fit, coefficients, SEs, likelihood/AIC, and probabilities.\\n");
+}
+
 async function testPoissonCountRegression(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/poisson-glm-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="guide13-quine-no-offset");
@@ -3362,6 +3416,9 @@ try {
   const ordinalNavigatorPage = await browser.newPage();
   await testOrdinalClmNavigatorFlow(ordinalNavigatorPage);
   await ordinalNavigatorPage.close();
+  const multinomialNavigatorPage = await browser.newPage();
+  await testMultinomialNavigatorFlow(multinomialNavigatorPage);
+  await multinomialNavigatorPage.close();
   const poissonCountPage = await browser.newPage();
   await testPoissonCountRegression(poissonCountPage);
   await poissonCountPage.close();
