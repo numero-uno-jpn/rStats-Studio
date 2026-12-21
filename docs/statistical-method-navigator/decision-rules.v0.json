@@ -366,16 +366,6 @@
             "value": false
           },
           {
-            "path": "studyContext.design.dependence",
-            "op": "eq",
-            "value": "independent-units"
-          },
-          {
-            "path": "studyContext.design.dependenceConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
             "path": "studyContext.multinomial.independentUnitsConfirmed",
             "op": "eq",
             "value": true
