@@ -23,17 +23,17 @@
       },
       "expected": {
         "method": "Brunner-Munzel Test",
-        "statistic": 0.316227766016838,
+        "statistic": "0.316227766016838",
         "statisticName": "Brunner-Munzel Test Statistic",
-        "parameter": 3.6363636363636362,
+        "parameter": "3.6363636363636362",
         "parameterName": "df",
-        "pValue": 0.7691377373656296,
+        "pValue": "0.76913773736562963",
         "confInt": [
-          -0.17810264100739948,
-          1.344769307674066
+          "-0.17810264100739948",
+          "1.3447693076740661"
         ],
-        "confLevel": 0.95,
-        "estimate": 0.5833333333333334,
+        "confLevel": "0.94999999999999996",
+        "estimate": "0.58333333333333337",
         "estimateNames": "P(X<Y)+.5*P(X=Y)",
         "warnings": []
       }
@@ -57,17 +57,17 @@
       },
       "expected": {
         "method": "Brunner-Munzel Test",
-        "statistic": 0.5222329678670935,
+        "statistic": "0.5222329678670935",
         "statisticName": "Brunner-Munzel Test Statistic",
-        "parameter": 3,
+        "parameter": "3",
         "parameterName": "df",
-        "pValue": 0.6376180914006018,
+        "pValue": "0.63761809140060177",
         "confInt": [
-          -0.13674009041440616,
-          1.3867400904144063
+          "-0.13674009041440616",
+          "1.3867400904144063"
         ],
-        "confLevel": 0.95,
-        "estimate": 0.625,
+        "confLevel": "0.94999999999999996",
+        "estimate": "0.625",
         "estimateNames": "P(X<Y)+.5*P(X=Y)",
         "warnings": []
       }
@@ -96,11 +96,11 @@
         "parameterName": "df",
         "pValue": "NaN",
         "confInt": [
-          null,
-          null
+          "NaN",
+          "NaN"
         ],
-        "confLevel": 0.95,
-        "estimate": 1,
+        "confLevel": "0.94999999999999996",
+        "estimate": "1",
         "estimateNames": "P(X<Y)+.5*P(X=Y)",
         "warnings": []
       }
@@ -125,17 +125,17 @@
       },
       "expected": {
         "method": "Brunner-Munzel Test",
-        "statistic": 2.4748737341529163,
+        "statistic": "2.4748737341529163",
         "statisticName": "Brunner-Munzel Test Statistic",
-        "parameter": 4,
+        "parameter": "4",
         "parameterName": "df",
-        "pValue": 0.06858710562414272,
+        "pValue": "0.068587105624142719",
         "confInt": [
-          0.45261263078276515,
-          1.3251651469950128
+          "0.45261263078276515",
+          "1.3251651469950128"
         ],
-        "confLevel": 0.95,
-        "estimate": 0.888888888888889,
+        "confLevel": "0.94999999999999996",
+        "estimate": "0.88888888888888895",
         "estimateNames": "P(X<Y)+.5*P(X=Y)",
         "warnings": []
       }
