@@ -2462,7 +2462,7 @@ async function testCoxphNavigatorFlow(page){
  await levels.locator('button[type="submit"]').click();
 
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Cox proportional-hazards regression"});
- await method.waitFor();
+ try{await method.waitFor({timeout:5000});}catch(error){throw new Error("Cox recommendation missing after complete intake: "+await page.locator("#navigatorFlow").innerText());}
  const run=page.locator('[data-navigator-run="cox-proportional-hazards-regression"]');
  await run.waitFor();
  if(!(await run.isEnabled()))throw new Error("Cox run control is disabled after complete design confirmation: "+await page.locator("#navigatorFlow").innerText());
