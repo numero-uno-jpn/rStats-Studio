@@ -2285,6 +2285,51 @@ async function testWilcoxTostLocationEquivalence(page){
  process.stdout.write("Wilcoxon location-equivalence TOST one-sample browser execution passed: R 4.6.2 TOSTER oracle, pseudomedian, symmetry, and dual interval.\n");
 }
 
+function buildOrdinalClmNavigatorCsv(){
+ const rows=["rating,dose"];
+ const values=[
+  ["low",0],["low",1],["middle",2],["low",3],["middle",4],["middle",5],
+  ["low",6],["middle",7],["high",8],["middle",9],["high",10],["high",11],
+  ["low",0],["middle",1],["low",2],["middle",3],["middle",4],["high",5],
+  ["middle",6],["high",7],["middle",8],["high",9],["high",10],["high",11]
+ ];
+ for(const row of values)rows.push(row.join(","));
+ return rows.join("\n")+"\n";
+}
+
+async function testOrdinalClmNavigatorFlow(page){
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({
+  name:"ordinal-independent-units.csv",mimeType:"text/csv",buffer:Buffer.from(buildOrdinalClmNavigatorCsv())
+ });
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("ordinal-independent-units.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Model an ordered categorical outcome");
+ await page.locator("#navQuestionForm textarea").fill("Estimate the prespecified relationship between dose and an ordered three-category outcome.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","rating (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Ordered categories / ordinal score","Yes"]);
+ await page.locator("#navigatorFlow h3").filter({hasText:"What is the scientifically justified order of the observed outcome categories"}).waitFor();
+ const order=page.locator("#navQuestionForm");
+ await order.locator('[data-answer-field="orderedLevelsText"] input, [data-answer-field="orderedLevelsText"] textarea').fill("low > middle > high");
+ await order.locator('[data-answer-field="categoryOrderConfirmed"]').selectOption({label:"Yes, this order is justified"});
+ await order.locator('button[type="submit"]').click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which predictors and model assumptions were prespecified for this ordinal outcome"}).waitFor();
+ const setup=page.locator("#navQuestionForm");
+ await setup.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:"dose ("}).locator("input").check();
+ await setup.locator('[data-answer-field="independentUnitsConfirmed"]').selectOption({label:"Yes — independent units"});
+ await setup.locator('[data-answer-field="proportionalOddsConfirmed"]').selectOption({label:"Yes — proportional odds is plausible"});
+ await setup.locator('button[type="submit"]').click();
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Ordinal cumulative-link regression (proportional odds)"});
+ await method.waitFor();
+ const flow=await page.locator("#navigatorFlow").innerText();
+ if(!flow.includes("independent")&&!flow.includes("独立"))throw new Error("Ordinal CLM method recommendation omitted its independent-unit rationale: "+flow);
+ if(await page.locator('[data-navigator-run="ordinal-cumulative-link-regression"]').count()!==0)
+  throw new Error("Ordinal CLM was exposed as runnable before its implementation status was verified.");
+ process.stdout.write("Ordinal CLM Navigator intake passed: outcome order, predictor selection, independent-unit and proportional-odds confirmations gate the recommendation.\\n");
+}
+
 async function testPoissonCountRegression(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/poisson-glm-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="guide13-quine-no-offset");
@@ -3302,6 +3347,9 @@ try {
   const ordinalClmPage = await browser.newPage();
   await testOrdinalClmRegression(ordinalClmPage);
   await ordinalClmPage.close();
+  const ordinalNavigatorPage = await browser.newPage();
+  await testOrdinalClmNavigatorFlow(ordinalNavigatorPage);
+  await ordinalNavigatorPage.close();
   const poissonCountPage = await browser.newPage();
   await testPoissonCountRegression(poissonCountPage);
   await poissonCountPage.close();
