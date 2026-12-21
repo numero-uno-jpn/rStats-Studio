@@ -18631,6 +18631,219 @@
         "brunner-munzel-relative-effect"
       ],
       "rationale": "A relative-effect test does not estimate a difference in medians."
+    },
+    {
+      "id": "paired-signed-rank-pseudomedian-confirmed",
+      "purpose": "paired-location-shift",
+      "description": "Same-unit quantitative pairs, independent pairs, prespecified pseudomedian/location shift and defensible symmetry.",
+      "outcome": {
+        "measurement": "continuous-difference"
+      },
+      "design": {
+        "dependence": "paired",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "signed-rank-location-shift"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-paired-location-shifts",
+        "pairedWilcoxon": {
+          "autoContextFor": "paired-wilcoxon",
+          "firstColumnId": "before",
+          "secondColumnId": "after",
+          "measurementType": "continuous",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "targetConfirmation": "signed-rank-location-shift",
+          "symmetryAssumptionConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "missingHandling": "no-missing-values",
+          "referenceValue": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedIncluded": [
+        "paired-wilcoxon-signed-rank"
+      ],
+      "forbidden": [],
+      "rationale": "The signed-rank route is appropriate for a paired pseudomedian/location-shift target under a defensible symmetric difference model."
+    },
+    {
+      "id": "paired-signed-rank-mean-target-excluded",
+      "purpose": "paired-location-shift",
+      "description": "Paired quantitative data where the scientific target is the mean within-unit difference.",
+      "outcome": {
+        "measurement": "continuous-difference"
+      },
+      "design": {
+        "dependence": "paired",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "mean-difference"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-paired-location-shifts",
+        "pairedWilcoxon": {
+          "autoContextFor": "paired-wilcoxon",
+          "firstColumnId": "before",
+          "secondColumnId": "after",
+          "measurementType": "continuous",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "targetConfirmation": "other-estimand",
+          "symmetryAssumptionConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "missingHandling": "no-missing-values",
+          "referenceValue": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "paired-wilcoxon-signed-rank"
+      ],
+      "rationale": "The signed-rank pseudomedian is not the paired mean."
+    },
+    {
+      "id": "paired-signed-rank-symmetry-unconfirmed",
+      "purpose": "paired-location-shift",
+      "description": "Paired differences have no defensible symmetry/location-shift assumption.",
+      "outcome": {
+        "measurement": "continuous-difference"
+      },
+      "design": {
+        "dependence": "paired",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "signed-rank-location-shift"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-paired-location-shifts",
+        "pairedWilcoxon": {
+          "autoContextFor": "paired-wilcoxon",
+          "firstColumnId": "before",
+          "secondColumnId": "after",
+          "measurementType": "continuous",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "targetConfirmation": "signed-rank-location-shift",
+          "symmetryAssumptionConfirmed": "unsure",
+          "causalIntent": "descriptive-association",
+          "missingHandling": "no-missing-values",
+          "referenceValue": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "paired-wilcoxon-signed-rank"
+      ],
+      "rationale": "The signed-rank location-shift interpretation is not justified without a defensible symmetry assumption."
+    },
+    {
+      "id": "paired-signed-rank-dependent-pairs",
+      "purpose": "paired-location-shift",
+      "description": "Multiple paired observations per cluster or repeated units are not independent across pairs.",
+      "outcome": {
+        "measurement": "continuous-difference"
+      },
+      "design": {
+        "dependence": "paired",
+        "independenceConfirmed": false
+      },
+      "estimand": {
+        "kind": "signed-rank-location-shift"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-paired-location-shifts",
+        "pairedWilcoxon": {
+          "autoContextFor": "paired-wilcoxon",
+          "firstColumnId": "before",
+          "secondColumnId": "after",
+          "measurementType": "continuous",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": false,
+          "targetConfirmation": "signed-rank-location-shift",
+          "symmetryAssumptionConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "missingHandling": "no-missing-values",
+          "referenceValue": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "paired-wilcoxon-signed-rank"
+      ],
+      "rationale": "Ordinary signed-rank inference assumes independent pairs."
+    },
+    {
+      "id": "paired-signed-rank-missing-policy-unknown",
+      "purpose": "paired-location-shift",
+      "description": "Paired columns contain incomplete pairs but complete-pair exclusion was not prespecified.",
+      "outcome": {
+        "measurement": "continuous-difference"
+      },
+      "design": {
+        "dependence": "paired",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "signed-rank-location-shift"
+      },
+      "studyContext": {
+        "analysisPurpose": "compare-paired-location-shifts",
+        "pairedWilcoxon": {
+          "autoContextFor": "paired-wilcoxon",
+          "firstColumnId": "before",
+          "secondColumnId": "after",
+          "measurementType": "continuous",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "targetConfirmation": "signed-rank-location-shift",
+          "symmetryAssumptionConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "missingHandling": "unsure",
+          "referenceValue": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": true
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "paired-wilcoxon-signed-rank"
+      ],
+      "rationale": "Incomplete pairs must not be silently removed."
     }
   ]
 }
