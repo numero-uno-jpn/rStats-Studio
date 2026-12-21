@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs, executeOrdinalClmRegression, prepareMultinomialInputs, executeMultinomialRegression, prepareCoxphInputs, executeCoxphRegression, prepareKaplanMeierInputs, executeKaplanMeier } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareTukeyInputs, executeTukey, prepareGamesHowellInputs, executeGamesHowell, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs, executeOrdinalClmRegression, prepareMultinomialInputs, executeMultinomialRegression, prepareCoxphInputs, executeCoxphRegression, prepareKaplanMeierInputs, executeKaplanMeier } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1393,6 +1393,65 @@ test("two-proportion equivalence rejects unsupported design, scale, margin, and 
  assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,5).concat([["no","yes","maybe"],...args.slice(6)])),/exactly two observed binary levels/);
  assert.throws(()=>executeBinomDifferenceEquivalence(...args,null),/binomDiffEquivalenceTest export/);
  assert.throws(()=>executeBinomDifferenceEquivalence(...args,()=>({method:"mn",estimate:0,margin:0.2,alpha:0.05,statistic:[1,-1],statisticName:"z",pValues:[0.1,0.1],pValue:0.2,result:"not rejected",confInt:[-0.2,0.2],confLevel:0.9,warnings:[]})),/invalid risk-difference equivalence result/);
+});
+
+test("Tukey HSD adapter delegates the public all-pairs API and maps lower-triangle labels",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ let call;
+ const expected={method:"Tukey's test",statistic:[[1.2,NaN],[2.3,1.1]],pValue:[[0.3,NaN],[0.05,0.4]],
+  rowNames:["TUKEY_GROUP_0002","TUKEY_GROUP_0003"],colNames:["TUKEY_GROUP_0001","TUKEY_GROUP_0002"],pAdjustMethod:"single-step",warnings:[]};
+ const result=executeTukey(data,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,true,"all-pairs","yes",
+  (x,g)=>{call={x,g};return expected;});
+ assert.deepEqual(call.x,[1,2,3,4,5,6]);
+ assert.deepEqual(call.g,["TUKEY_GROUP_0001","TUKEY_GROUP_0001","TUKEY_GROUP_0002","TUKEY_GROUP_0002","TUKEY_GROUP_0003","TUKEY_GROUP_0003"]);
+ assert.equal(result.methodId,"tukey-hsd-all-pairs");
+ assert.deepEqual(result.result.rowNames,["B","C"]);
+ assert.deepEqual(result.result.colNames,["A","B"]);
+ assert.equal(result.result.pAdjustMethod,"single-step");
+ assert.equal(result.pValueInterpretation,"simultaneous-all-pairs");
+ assert.equal(result.comparisons.length,3);
+ assert.deepEqual(result.groupCounts.map(group=>group.n),[2,2,2]);
+ assert.equal(result.numberOfContrasts,3);
+});
+
+test("Games–Howell adapter delegates pair-specific inference and preserves simultaneous p-value meaning",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ let call;
+ const expected={method:"Games-Howell test",statistic:[[-1.2,NaN],[2.3,1.1]],pValue:[[0.3,NaN],[0.05,0.4]],
+  rowNames:["GAMES_HOWELL_GROUP_0002","GAMES_HOWELL_GROUP_0003"],colNames:["GAMES_HOWELL_GROUP_0001","GAMES_HOWELL_GROUP_0002"],pAdjustMethod:"none",warnings:[]};
+ const result=executeGamesHowell(data,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,false,"all-pairs","yes",
+  (x,g)=>{call={x,g};return expected;});
+ assert.deepEqual(call.x,[1,2,3,4,5,6]);
+ assert.deepEqual(call.g,["GAMES_HOWELL_GROUP_0001","GAMES_HOWELL_GROUP_0001","GAMES_HOWELL_GROUP_0002","GAMES_HOWELL_GROUP_0002","GAMES_HOWELL_GROUP_0003","GAMES_HOWELL_GROUP_0003"]);
+ assert.equal(result.methodId,"games-howell-all-pairs");
+ assert.deepEqual(result.result.rowNames,["B","C"]);
+ assert.deepEqual(result.result.colNames,["A","B"]);
+ assert.equal(result.result.pAdjustMethod,"none");
+ assert.equal(result.pValueInterpretation,"simultaneous-all-pairs");
+ assert.equal(result.comparisons.length,3);
+});
+
+test("mean all-pairs preparation rejects unconfirmed scales, variance mismatch, incomplete family, and malformed groups",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ const args=[data,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,true,"all-pairs","yes"];
+ assert.equal(prepareTukeyInputs(...args).numberOfContrasts,3);
+ assert.equal(prepareGamesHowellInputs(...args.slice(0,7).concat([false,"all-pairs","yes"])).numberOfContrasts,3);
+ assert.throws(()=>prepareTukeyInputs(...args.slice(0,5).concat(["ordinal",true,...args.slice(7)])),/confirmed continuous/);
+ assert.throws(()=>prepareTukeyInputs(...args.slice(0,7).concat([false,"all-pairs","yes"])),/common-variance/);
+ assert.throws(()=>prepareGamesHowellInputs(...args.slice(0,7).concat([true,"all-pairs","yes"])),/common-variance/);
+ assert.throws(()=>prepareTukeyInputs(...args.slice(0,8).concat(["many-to-one","yes"])),/prespecified all-pairs/);
+ assert.throws(()=>prepareGamesHowellInputs(...args.slice(0,9).concat(["no"])),/prespecified all-pairs/);
+ assert.throws(()=>prepareTukeyInputs(data,"outcome","group",["A","B"],"no-missing-values","continuous",true,true,"all-pairs","yes"),/at least three/);
+ assert.throws(()=>prepareGamesHowellInputs({...data,outcome:[1,2,3,4,5,null]},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,false,"all-pairs","yes"),/prespecified complete-case/);
+ assert.throws(()=>prepareTukeyInputs({...data,outcome:["1","2",3,4,5,6]},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,true,"all-pairs","yes"),/non-finite/);
+});
+
+test("mean all-pairs execution rejects missing public API and malformed result matrices",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ const args=[data,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,true,"all-pairs","yes"];
+ assert.throws(()=>executeTukey(...args,null),/tukeyTest export/);
+ assert.throws(()=>executeGamesHowell(...args.slice(0,7).concat([false,"all-pairs","yes",null]),/gamesHowellTest export/);
+ assert.throws(()=>executeTukey(...args,()=>({method:"Tukey's test",statistic:[[1,0],[2,3]],pValue:[[0.1,NaN],[0.2,0.3]],rowNames:["TUKEY_GROUP_0002","TUKEY_GROUP_0003"],colNames:["TUKEY_GROUP_0001","TUKEY_GROUP_0002"],pAdjustMethod:"single-step",warnings:[]})),/invalid result/);
 });
 
 test("Tamhane T2 adapter delegates all-pairs Welch inference and maps the lower-triangle labels",()=>{
