@@ -2941,12 +2941,18 @@ test("executes a confirmed proportional-odds CLM and validates summaries, profil
     fit: [[0.6, 0.3, 0.1], [0.4, 0.4, 0.2], [0.2, 0.5, 0.3], [0.5, 0.35, 0.15], [0.3, 0.45, 0.25], [0.1, 0.4, 0.5]],
     warnings: []
   };
+  const nominalTest = { rows: ["location", "dose"], columns: ["Df", "logLik", "AIC", "LRT", "Pr(>Chi)"],
+    values: [[NaN, -5.2, 16.4, NaN, NaN], [1, -4.9, 15.8, 0.6, 0.438]], warnings: [] };
+  const scaleTest = { rows: ["location", "dose"], columns: ["Df", "logLik", "AIC", "LRT", "Pr(>Chi)"],
+    values: [[NaN, -5.2, 16.4, NaN, NaN], [1, -5.1, 16.2, 0.2, 0.655]], warnings: [] };
   const calls = [];
   const result = executeOrdinalClmRegression(data, context,
     (...args) => { calls.push(["clm", ...args]); return fit; },
     value => { calls.push(["summary", value]); return summary; },
     (value, options) => { calls.push(["confint", value, options]); return confint; },
-    (value, options) => { calls.push(["predict", value, options]); return prediction; }
+    (value, options) => { calls.push(["predict", value, options]); return prediction; },
+    value => { calls.push(["nominal", value]); return nominalTest; },
+    value => { calls.push(["scale", value]); return scaleTest; }
   );
   assert.equal(calls[0][1], "rating ~ dose");
   assert.deepEqual(calls[0][3], {
@@ -2959,6 +2965,8 @@ test("executes a confirmed proportional-odds CLM and validates summaries, profil
   assert.equal(result.coefficients[2].oddsRatio, Math.exp(0.4));
   assert.deepEqual(result.confidenceIntervals, [{ name: "dose", lower: 0.01, upper: 0.79 }]);
   assert.equal(result.predictedProbabilities.length, 6);
+  assert.deepEqual(result.nominalTest.rows, ["location", "dose"]);
+  assert.deepEqual(result.scaleTest.rows, ["location", "dose"]);
 });
 
 test("rejects CLM fits with nonzero convergence, aliased terms, invalid summaries, or invalid probabilities", () => {
@@ -2978,10 +2986,14 @@ test("rejects CLM fits with nonzero convergence, aliased terms, invalid summarie
     values: [[-1, 0.5, -2, 0.04], [1, 0.5, 2, 0.04], [0.2, 0.1, 2, 0.04]], convergence: { code: 0 }, warnings: [] };
   const confint = { rows: ["x"], columns: ["2.5 %", "97.5 %"], values: [[0.01, 0.39]], warnings: [] };
   const prediction = { fit: Array.from({ length: 6 }, () => [0.5, 0.3, 0.2]), warnings: [] };
-  const run = (fitValue = fit, summaryValue = summary, confintValue = confint, predictionValue = prediction) =>
-    executeOrdinalClmRegression(data, context, () => fitValue, () => summaryValue, () => confintValue, () => predictionValue);
+  const diagnostic = { rows: ["location", "x"], columns: ["Df", "Pr(>Chi)"], values: [[NaN, NaN], [1, 0.4]], warnings: [] };
+  const run = (fitValue = fit, summaryValue = summary, confintValue = confint, predictionValue = prediction,
+    nominalValue = diagnostic, scaleValue = diagnostic) =>
+    executeOrdinalClmRegression(data, context, () => fitValue, () => summaryValue, () => confintValue,
+      () => predictionValue, () => nominalValue, () => scaleValue);
   assert.throws(() => run({ ...fit, convergence: { code: 1 } }), /non-converged, aliased, or invalid/);
   assert.throws(() => run({ ...fit, aliased: { alpha: [false, false], beta: [true], zeta: [] } }), /non-converged, aliased, or invalid/);
   assert.throws(() => run(fit, { ...summary, values: [[NaN, 1, 1, 0.1], ...summary.values.slice(1)] }), /invalid coefficient table/);
   assert.throws(() => run(fit, summary, confint, { ...prediction, fit: [[0.5, 0.3, 0.3], ...prediction.fit.slice(1)] }), /invalid category probabilities/);
+  assert.throws(() => run(fit, summary, confint, prediction, { rows: [], columns: [], values: [], warnings: null }), /invalid table/);
 });
