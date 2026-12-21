@@ -718,7 +718,8 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
-  await expect(chart).toContainText('Create a chart');
+  // The heading names the chart type.
+  await expect(chart.locator('#chart-builder-title')).toHaveText('Histogram');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   const typeSelect = chartTypeChooser(page);
   await expect(plot).toBeVisible({ timeout: 15000 });

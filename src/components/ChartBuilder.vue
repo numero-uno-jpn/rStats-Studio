@@ -505,7 +505,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
 <template>
   <section class="chart-builder" aria-labelledby="chart-builder-title" :data-chart-status="chartStatus">
     <div class="chart-builder-heading">
-      <div><span class="eyebrow">{{ t('workspace') }}</span><h2 id="chart-builder-title">{{ t('chartTitle') }}</h2></div>
+      <div><h2 id="chart-builder-title">{{ typeLabel(chartType) }}</h2></div>
     </div>
     <div class="chart-controls">
       <!-- The type picker sits in the centre heading, right of the view switch (as the analysis picker). -->
