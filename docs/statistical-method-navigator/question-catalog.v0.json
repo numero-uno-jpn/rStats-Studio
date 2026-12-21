@@ -14700,6 +14700,237 @@
           }
         ]
       }
+    },
+    {
+      "id": "poisson-count-model-setup",
+      "stage": "adaptive",
+      "priority": 176,
+      "prompt": {
+        "en": "How should this confirmed event-count outcome be modeled?",
+        "ja": "確認したイベントカウントのアウトカムをどのようにモデル化しますか？"
+      },
+      "help": {
+        "en": "Use this route only for genuine non-negative event counts, not integer-valued scores or category codes. Prespecify the count/rate target and predictors before inspecting model results. A Poisson model assumes conditional mean and variance equality; do not choose it from a dispersion pretest.",
+        "ja": "整数の得点やカテゴリーコードではなく、真の非負イベント数に限ります。モデル結果を見る前にカウント／発生率の対象と説明変数を定めてください。Poissonモデルは条件付き平均と分散の等しさを仮定します。分散検定の結果で事後選択しないでください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "countOutcomeConfirmed",
+          "label": {
+            "en": "This outcome is a genuine event count, not a score or category code",
+            "ja": "このアウトカムは得点・カテゴリコードではなく真のイベント数です"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.poissonCount.countOutcomeConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "target",
+          "label": {
+            "en": "Scientific target",
+            "ja": "科学的な推定対象"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.poissonCount.target",
+          "required": true,
+          "options": [
+            {
+              "value": "expected-count",
+              "label": {
+                "en": "Expected event count",
+                "ja": "期待イベント数"
+              }
+            },
+            {
+              "value": "event-rate",
+              "label": {
+                "en": "Event rate with an exposure denominator",
+                "ja": "曝露量分母を用いたイベント発生率"
+              }
+            }
+          ]
+        },
+        {
+          "id": "predictorColumnIds",
+          "label": {
+            "en": "Prespecified predictor column(s)",
+            "ja": "事前指定した説明変数列"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.poissonCount.predictorColumnIds",
+          "optionsSource": "profile.countPredictorCandidates",
+          "required": true,
+          "minSelections": 1,
+          "help": {
+            "en": "Select at least one scientifically justified predictor. Categorical columns are modeled as factors; identifiers and the outcome are excluded.",
+            "ja": "科学的根拠のある説明変数を1列以上選択します。カテゴリー列は因子として扱い、ID列とアウトカム列は候補から除外します。"
+          }
+        },
+        {
+          "id": "poissonModelPrespecified",
+          "label": {
+            "en": "Was the Poisson mean-variance model prespecified from the study rationale?",
+            "ja": "Poissonの平均・分散モデルを研究上の根拠に基づき事前指定しましたか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.poissonCount.poissonModelPrespecified",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes, prespecified",
+                "ja": "はい、事前指定した"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / selected after looking at results",
+                "ja": "いいえ・結果を見て選択した"
+              }
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-count-rate"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "count"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.poissonCount.predictorColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "poisson-count-exposure-column",
+      "stage": "adaptive",
+      "priority": 174,
+      "prompt": {
+        "en": "Which column records the positive exposure or opportunity denominator?",
+        "ja": "正の曝露量・観察機会の分母を記録した列はどれですか？"
+      },
+      "help": {
+        "en": "For a rate target, use person-time, observation time, population at risk, or another scientifically justified exposure measure. Values must be strictly positive. Do not use a group size or post-outcome quantity unless it is the actual exposure denominator.",
+        "ja": "発生率を対象とする場合、人時間、観察時間、リスク人口など科学的に正当化された曝露量を選択します。値はすべて正である必要があります。実際の曝露分母でない群サイズやアウトカム後の量は使いません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.poissonCount.exposureColumnId",
+      "optionsSource": "profile.positiveExposureCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-count-rate"
+          },
+          {
+            "path": "studyContext.poissonCount.target",
+            "op": "eq",
+            "value": "event-rate"
+          },
+          {
+            "not": {
+              "path": "studyContext.poissonCount.exposureColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "poisson-count-missing-policy",
+      "stage": "adaptive",
+      "priority": 173,
+      "prompt": {
+        "en": "Selected count-model columns contain missing values. Was complete-case exclusion prespecified?",
+        "ja": "選択したカウントモデル列に欠測があります。完全ケース除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "Rows with missing outcome, predictor, or exposure values are excluded only under a prespecified complete-case policy. Otherwise the method remains unavailable until the missing-data strategy is justified.",
+        "ja": "アウトカム、説明変数、曝露量に欠測がある行は、完全ケース除外を事前指定した場合に限り除外します。それ以外では欠測処理方針が正当化されるまで手法を実行できません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.poissonCount.missingHandling",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion was prespecified",
+            "ja": "はい — 完全ケース除外を事前指定した"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — exclusion was not prespecified",
+            "ja": "いいえ — 事前指定していない"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-count-rate"
+          },
+          {
+            "path": "studyContext.poissonCount.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.poissonCount.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
