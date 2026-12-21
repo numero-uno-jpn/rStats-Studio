@@ -5297,10 +5297,15 @@
         "export": "multinom",
         "verifiedVersion": "1.43.0",
         "status": "implemented",
-        "api": "multinom(\"outcome ~ x1 + x2\", data, { levels: [\"reference\", \"other1\", \"other2\"] });",
+        "api": "multinom(\"outcome ~ x1 + x2\", data, { levels: { outcome: [\"reference\", \"other1\", \"other2\"], factorPredictor: [\"reference\", \"other\"] }, decay: 0 });",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/multinom.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "implemented-and-verified"
+        "studioExecutionStatus": "implemented-and-verified",
+        "supportingExports": [
+          "multinomSummary",
+          "multinomConfint",
+          "multinomPredict"
+        ]
       },
       "evidence": [
         {
@@ -5326,7 +5331,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Exact API is in the regression subpath. Need scenarios for sparse categories, reference coding, and predicted probability calibration."
+        "notes": "Pinned v1.43.0 source confirms multinom formula/data/options and companion summary, Wald interval, and probability exports. Studio integration uses explicit response and factor-predictor level maps, decay fixed at zero, and refuses non-converged, separated, aliased, or invalid fits. Browser verification is tracked against the bundled R/nnet fixture."
       }
     },
     {
