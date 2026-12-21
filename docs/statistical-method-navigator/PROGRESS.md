@@ -1926,3 +1926,8 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Recomputed all four catalog counts from the branch: **86 methods, 263 rules, 183 questions, 293 scenarios**. There are **49** methods connected to candidate-producing rules, **41** executable methods, **8** routed but not executable, and **45** not executable overall.
 - Updated the executable/routed lists and added the audit/verification summary to `ROUTING-COVERAGE.md`.
 - Next target: audit `t-tost-mean-equivalence` against its pinned public API and exact R-oracle coverage before choosing a bounded implementation scope.
+
+### Step 213 — Verify the paired tTOST missing-pair policy (2026-12-21)
+- Added an adapter regression test for the distinct `exclude-complete-pairs-prespecified` response introduced by the paired-design intake question.
+- The test verifies that the default/no-missing declaration cannot silently discard incomplete pairs, that the prespecified policy passes only complete matched rows to rStats.js, and that excluded-pair and per-column missing counts are reported accurately.
+- The full Node.js and Chromium workflow is being checked against the updated branch head.
