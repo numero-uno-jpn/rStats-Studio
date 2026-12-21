@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2783,4 +2783,52 @@ test("keeps Poisson outcome, predictors, and exposure aligned under prespecified
  assert.deepEqual(prepared.data.events,[0,1,3]);assert.deepEqual(prepared.data.arm,["A","A","B"]);
  assert.deepEqual(prepared.data.personTime,[1,2,4]);
  assert.throws(()=>preparePoissonCountInputs(data,{...context,missingHandling:"no-missing-values"}),/prespecified complete-case exclusion policy/);
+});
+
+
+test("prepares independent, paired, and one-sample Wilcoxon TOST inputs with explicit location assumptions",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/wilcox-tost-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const independent=fixture.cases.find(item=>item.id==="r-oracle-22").input;
+ const data={score:[...independent.x,...independent.y],group:[...independent.x.map(()=>"A"),...independent.y.map(()=>"B")]};
+ const base={locationShiftModelConfirmed:true,independentUnitsConfirmed:true,referenceValue:0,lowerBound:-0.5,upperBound:0.5,alpha:0.05,missingHandling:"no-missing-values"};
+ const two=prepareWilcoxTOSTInputs(data,{...base,design:"two-independent-groups",outcomeColumn:"score",groupColumn:"group",group1Level:"A"});
+ assert.equal(two.x.length,8);assert.equal(two.y.length,9);assert.equal(two.group1,"A");assert.equal(two.group2,"B");
+ const paired=fixture.cases.find(item=>item.id==="r-oracle-24").input;
+ const pairedData={first:paired.x,second:paired.y};
+ const pair=prepareWilcoxTOSTInputs(pairedData,{...base,design:"paired-two-conditions",outcomeColumn:"first",secondColumn:"second",
+  lowerBound:-2,upperBound:2,pairingStructure:"same-unit-one-pair-per-row",pairingStructureConfirmed:true,
+  independentPairsConfirmed:true,sameConstructConfirmed:true,symmetryAssumptionConfirmed:true});
+ assert.equal(pair.x.length,15);assert.equal(pair.y.length,15);assert.equal(pair.paired,true);
+ const one=fixture.cases.find(item=>item.id==="r-oracle-42").input;
+ const single=prepareWilcoxTOSTInputs({score:one.x},{...base,design:"one-sample-vs-reference",outcomeColumn:"score",
+  lowerBound:-1,upperBound:1,symmetryAssumptionConfirmed:true});
+ assert.equal(single.x.length,10);assert.equal(single.y,undefined);assert.equal(single.mu,0);
+});
+
+test("delegates Wilcoxon TOST inference and applies both one-sided tests plus the dual interval",()=>{
+ const data={score:[5.1,4.9,5.6,5.8,6,5.4,5.2,6.1,5.3,5,5.5,5.7,5.9,5.2,4.8,5.6,5]};
+ const context={design:"two-independent-groups",outcomeColumn:"score",groupColumn:"group",group1Level:"A",
+  locationShiftModelConfirmed:true,independentUnitsConfirmed:true,referenceValue:0,lowerBound:-0.5,upperBound:0.5,
+  alpha:0.05,missingHandling:"no-missing-values"};
+ const grouped={score:data.score,group:["A","A","A","A","A","A","A","A","B","B","B","B","B","B","B","B","B"]};
+ const resultValue={test:{statistic:45,pValue:0.41},lower:{statistic:63.5,pValue:0.0046},upper:{statistic:20.5,pValue:0.07395},
+  pValue:0.07395,bounds:[-0.5,0.5],location:{label:"Median of Differences",estimate:0.2,confInt:[-0.2,0.6]},
+  ses:{label:"Rank-Biserial Correlation",estimate:0.25,confInt:[-0.2,0.6]},confLevel:0.9,method:"Wilcoxon rank sum test with continuity correction",warnings:[]};
+ let call;
+ const execution=executeWilcoxTOST(grouped,context,(x,y,options)=>{call={x,y,options};return resultValue;});
+ assert.equal(call.x.length,8);assert.equal(call.y.length,9);
+ assert.deepEqual(call.options,{eqb:[-0.5,0.5],alpha:0.05,mu:0,paired:false,hypothesis:"EQU",ses:"rb"});
+ assert.equal(execution.methodId,"wilcox-tost-location-equivalence");
+ assert.equal(execution.equivalenceSupported,false);
+ assert.equal(execution.intervalInsideBounds,false);
+});
+
+test("rejects Wilcoxon TOST without location, symmetry, pairing, or prespecified missing-data safeguards",()=>{
+ const data={x:[1,2,3,4],y:[2,3,4,5],group:["A","A","B","B"]};
+ const base={design:"two-independent-groups",outcomeColumn:"x",groupColumn:"group",group1Level:"A",locationShiftModelConfirmed:true,
+  independentUnitsConfirmed:true,referenceValue:0,lowerBound:-1,upperBound:1,alpha:0.05,missingHandling:"no-missing-values"};
+ assert.throws(()=>prepareWilcoxTOSTInputs(data,{...base,locationShiftModelConfirmed:false}),/location-shift model/);
+ assert.throws(()=>prepareWilcoxTOSTInputs({x:[1,2,null,4]},{...base,design:"one-sample-vs-reference",symmetryAssumptionConfirmed:true}),/prespecified complete-case/);
+ assert.throws(()=>prepareWilcoxTOSTInputs({x:[1,2,3,4],y:[2,3,4,5]},{...base,design:"paired-two-conditions",secondColumn:"y",
+  pairingStructureConfirmed:false,independentPairsConfirmed:true,sameConstructConfirmed:true,symmetryAssumptionConfirmed:true}),/same-unit pair/);
 });
