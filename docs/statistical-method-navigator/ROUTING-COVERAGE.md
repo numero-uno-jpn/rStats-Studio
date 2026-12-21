@@ -120,11 +120,11 @@ These 7 methods are connected to at least one `prefer` or `include` rule, but mu
 
 ### Newly verified mean-equivalence tTOST
 
-- `t-tost-mean-equivalence` is now executable for one-sample, independent Welch two-group, and same-unit paired designs. The adapter calls the pinned public `tests.tTOST` export from rStats.js v1.43.0; the result panel reports the effect minus μ₀, its SE and dual 90% interval, both one-sided statistics/p-values, maximum TOST p-value, df, bounds and their source, μ₀ and its source, sample sizes, exclusions, and the API's exact standardized-effect label.
+- `t-tost-mean-equivalence` is now executable for one-sample, independent Welch two-group, and same-unit paired designs; the paired option is available from two quantitative columns in wide format without a categorical grouping column. The adapter calls the pinned public `tests.tTOST` export from rStats.js v1.43.0; the result panel reports the effect minus μ₀, its SE and dual 90% interval, both one-sided statistics/p-values, maximum TOST p-value, df, bounds and their source, μ₀ and its source, sample sizes, exclusions, and the API's exact standardized-effect label.
 - The intake requires a confirmed continuous outcome, design-specific unit/pairing evidence, a prespecified μ₀, and justified prespecified raw-difference bounds that straddle zero. Independent and one-sample missingness uses complete-case exclusion only when prespecified; paired missingness uses a separate complete-pair policy only when prespecified.
 - A null second-column ID is no longer treated as an answered selection. The paired complete-pair policy is retained across context synchronization and is not interchangeable with independent complete-case exclusion.
-- Chromium matched independent SciPy 1.17.0 raw t statistics, one-sided p-values, and dual intervals for all three designs, including an incomplete paired row. The R 4.6.2 TOSTER oracle cross-check for μ₀=0 independent and paired cases is being added to the same browser suite.
-- GitHub Actions run [50702661572](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50702661572) passed the full Node.js and Chromium workflows.
+- Chromium matched independent SciPy 1.17.0 raw t statistics, one-sided p-values, and dual intervals for all three designs, including an incomplete paired row. The R 4.6.2 TOSTER oracle cross-check for μ₀=0 independent and paired cases also passed; the nonzero-μ one-sample case is checked against SciPy because rStats.js intentionally subtracts μ while TOSTER's one-sample bounds are applied to the unshifted sample mean.
+- GitHub Actions run [50703338266](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50703338266) passed **298/298 Node.js tests** and the complete Chromium smoke suite.
 
 ### Newly verified one-sample mean execution
 
