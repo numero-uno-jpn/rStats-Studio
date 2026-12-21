@@ -2953,7 +2953,7 @@ test("executes a confirmed proportional-odds CLM and validates summaries, profil
     levels: { rating: ["low", "middle", "high"] }, link: "logit", threshold: "flexible", naAction: "fail"
   });
   assert.deepEqual(calls[2][2], { method: "profile", level: 0.95 });
-  assert.deepEqual(calls[3][2], { type: "prob" });
+  assert.deepEqual(calls[3][2], { type: "prob", newdata: { dose: [1, 2, 3, 2, 3, 4] } });
   assert.equal(result.methodId, "ordinal-cumulative-link-regression");
   assert.deepEqual(result.categories, ["low", "middle", "high"]);
   assert.equal(result.coefficients[2].oddsRatio, Math.exp(0.4));
