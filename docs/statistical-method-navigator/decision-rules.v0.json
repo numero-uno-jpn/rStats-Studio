@@ -21612,6 +21612,29 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.brunnerMunzel.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.brunnerMunzel.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.brunnerMunzel.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
           }
         ]
       },
