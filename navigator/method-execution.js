@@ -3075,3 +3075,76 @@ export function executeLogTOSTRatioEquivalence(data,context,logTOST){
   alpha,nullRatio,paired,varEqual:paired?null:context.varEqual===true,confLevel:result.confLevel,
   equivalenceSupported:result.pValue<alpha,result};
 }
+
+/** Prepare a confirmed independent count/rate dataset; this does not calculate model statistics. */
+export function preparePoissonCountInputs(data,context){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(!context||typeof context!=="object")throw new TypeError("A confirmed Poisson count-model context is required.");
+ if(context.countOutcomeConfirmed!==true||context.measurementType!=="count")throw new RangeError("The outcome must be explicitly confirmed as an event count, not a score or category code.");
+ if(context.independentUnitsConfirmed!==true)throw new RangeError("Independent observational units must be explicitly confirmed; clustered or repeated counts are unsupported.");
+ if(context.poissonModelPrespecified!==true)throw new RangeError("The Poisson mean-variance model must be prespecified, not selected by a dispersion pretest.");
+ const outcomeColumn=context.outcomeColumn;
+ if(typeof outcomeColumn!=="string"||!outcomeColumn)throw new RangeError("A count outcome column is required.");
+ const predictorColumns=Array.isArray(context.predictorColumns)?context.predictorColumns.map(String):[];
+ if(new Set(predictorColumns).size!==predictorColumns.length||predictorColumns.includes(outcomeColumn))throw new RangeError("Predictor columns must be distinct from the outcome.");
+ const exposureColumn=context.exposureColumn?String(context.exposureColumn):null;
+ if(exposureColumn&&(exposureColumn===outcomeColumn||predictorColumns.includes(exposureColumn)))throw new RangeError("The exposure column must be distinct from the outcome and predictors.");
+ if(context.target!=="expected-count"&&context.target!=="event-rate")throw new RangeError("Choose whether the target is an expected count or an event rate.");
+ if(context.target==="event-rate"&&!exposureColumn)throw new RangeError("An event-rate model requires an explicit exposure/opportunity column.");
+ if(context.target==="expected-count"&&exposureColumn)throw new RangeError("An exposure offset changes the target to an event rate; choose the event-rate target explicitly.");
+ const columns=[outcomeColumn,...predictorColumns,...(exposureColumn?[exposureColumn]:[])];
+ for(const name of columns)if(!Array.isArray(data[name]))throw new RangeError("A selected model column is unavailable: "+name);
+ const n=data[outcomeColumn].length;
+ if(columns.some(name=>data[name].length!==n))throw new RangeError("Selected model columns have different row counts.");
+ if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(context.missingHandling))throw new RangeError("A prespecified complete-case policy is required when values are missing.");
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ const used=Object.fromEntries(columns.map(name=>[name,[]]));
+ let excludedRows=0,missingByColumn=Object.fromEntries(columns.map(name=>[name,0]));
+ for(let i=0;i<n;i++){
+  const row=columns.map(name=>data[name][i]);
+  if(row.some(missing)){excludedRows++;row.forEach((v,j)=>{if(missing(v))missingByColumn[columns[j]]++;});continue;}
+  const count=data[outcomeColumn][i];
+  if(typeof count!=="number"||!Number.isSafeInteger(count)||count<0)throw new RangeError("Count outcomes must be finite nonnegative safe integers.");
+  for(const name of predictorColumns){
+   const value=data[name][i];
+   if(typeof value==="number"&&!Number.isFinite(value))throw new TypeError("Numeric predictors must be finite.");
+   if(typeof value!=="number"&&typeof value!=="string"&&typeof value!=="boolean")throw new TypeError("Predictors must be numeric or categorical.");
+  }
+  if(exposureColumn){const exposure=data[exposureColumn][i];if(typeof exposure!=="number"||!Number.isFinite(exposure)||exposure<=0)throw new RangeError("Exposure must be finite and strictly positive for a log offset.");}
+  for(const name of columns)used[name].push(data[name][i]);
+ }
+ if(excludedRows>0&&context.missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Rows with missing model values require a prespecified complete-case exclusion policy.");
+ const parameterCount=1+predictorColumns.length;
+ if(used[outcomeColumn].length<=parameterCount)throw new RangeError("There are too few complete observations for the selected Poisson model.");
+ const quote=name=>{if(name.includes("`"))throw new RangeError("Column names containing backticks cannot be used in a formula.");return "`"+name+"`";};
+ const formula=quote(outcomeColumn)+" ~ "+(predictorColumns.length?predictorColumns.map(quote).join(" + "):"1")+
+  (exposureColumn?" + offset(log("+quote(exposureColumn)+"))":"");
+ return {outcomeColumn,predictorColumns,exposureColumn,target:context.target,formula,data:used,totalRows:n,
+  completeRows:used[outcomeColumn].length,excludedRows,missingByColumn,parameterCount};
+}
+
+/** Fit a prespecified Poisson count/rate GLM; rStats.js owns fitting, inference, and residual calculations. */
+export function executePoissonCountRegression(data,context,glm,glmSummary,glmResiduals){
+ if(typeof glm!=="function"||typeof glmSummary!=="function"||typeof glmResiduals!=="function")throw new TypeError("The pinned rStats.js glm, glmSummary, and glmResiduals exports are required.");
+ const prepared=preparePoissonCountInputs(data,context);
+ const fit=glm(prepared.formula,prepared.data,{family:"poisson",link:"log",naAction:"fail"});
+ if(!fit||fit.family!=="poisson"||fit.link!=="log"||fit.converged!==true||!Number.isFinite(fit.deviance)||fit.deviance<0||
+  !Number.isFinite(fit.nullDeviance)||fit.nullDeviance<0||!Number.isFinite(fit.dfResidual)||fit.dfResidual<0||
+  !Number.isFinite(fit.aic)||!Array.isArray(fit.coefficients)||fit.coefficients.some(value=>!Number.isFinite(value))||
+  !Array.isArray(fit.coefNames)||fit.coefNames.length!==fit.coefficients.length)throw new TypeError("rStats.js glm returned a non-converged or invalid Poisson fit.");
+ const summary=glmSummary(fit);
+ if(!summary||!Array.isArray(summary.estimate)||!Array.isArray(summary.stdError)||!Array.isArray(summary.statistic)||!Array.isArray(summary.pValue)||
+  summary.estimate.length!==fit.coefficients.length||summary.stdError.length!==fit.coefficients.length||
+  summary.statistic.length!==fit.coefficients.length||summary.pValue.length!==fit.coefficients.length||
+  summary.estimate.some(value=>!Number.isFinite(value))||summary.stdError.some(value=>!Number.isFinite(value)||value<=0)||
+  summary.statistic.some(value=>!Number.isFinite(value))||summary.pValue.some(value=>!Number.isFinite(value)||value<0||value>1))throw new TypeError("rStats.js glmSummary returned an invalid coefficient table.");
+ const pearsonResiduals=glmResiduals(fit,{type:"pearson"});
+ if(!Array.isArray(pearsonResiduals)||pearsonResiduals.length!==prepared.completeRows||pearsonResiduals.some(value=>!Number.isFinite(value)))throw new TypeError("rStats.js glmResiduals returned invalid Pearson residuals.");
+ const pearsonChiSquare=pearsonResiduals.reduce((sum,value)=>sum+value*value,0);
+ const dispersion=fit.dfResidual>0?pearsonChiSquare/fit.dfResidual:null;
+ const warnings=[...(fit.warnings||[]),...(summary.warnings||[])];
+ return {methodId:"poisson-count-regression",...prepared,fit,summary,pearsonChiSquare,dispersion,
+  coefficients:fit.coefNames.map((name,index)=>({name,estimate:summary.estimate[index],standardError:summary.stdError[index],
+   statistic:summary.statistic[index],pValue:summary.pValue[index],ratio:Math.exp(summary.estimate[index])})),
+  warnings};
+}
