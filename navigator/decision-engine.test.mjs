@@ -1949,7 +1949,7 @@ test("guides paired Wilcoxon from wide paired columns through target, symmetry, 
   assert.equal(context.pairedWilcoxon.measurementType, "continuous");
   const recommendation = buildRecommendations(methods, rules, context).recommendations.find(item => item.methodId === "paired-wilcoxon-signed-rank");
   assert.ok(recommendation);
-  assert.equal(recommendation.runnable, false);
+  assert.equal(recommendation.runnable, true);
   const changed = applyQuestionAnswer(context, questions.find(q => q.id === "paired-wilcoxon-first-column"), "column:after", pairedProfile, answered);
   assert.equal(changed.studyContext.pairedWilcoxon.secondColumnId, undefined);
   assert.equal(changed.studyContext.pairedWilcoxon.alternative, undefined);
