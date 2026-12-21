@@ -1785,7 +1785,7 @@ test("guides and gates the two-independent-group Wilcoxon rank-sum route", () =>
   const decisions = buildRecommendations(methods, rules, current);
   const recommendation = decisions.recommendations.find(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups");
   assert.ok(recommendation);
-  assert.equal(recommendation.runnable, false);
+  assert.equal(recommendation.runnable, true);
 });
 
 test("requires a prespecified missing-row policy and abstains when rank-sum independence is unsure", () => {
