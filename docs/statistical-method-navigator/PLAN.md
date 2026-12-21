@@ -541,3 +541,14 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Production-catalog Chromium matched case 215: n=10, μ₀=0, V=25, exact p=0.845703125, estimate=−0.13392499853775763, interval=[−0.7888015397148749, 0.8778977588831114], achieved confidence=0.951171875.
 - GitHub Actions run [50630417023](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50630417023) passed **243/243 Node.js tests** and the complete Chromium suite.
 - Method status is `implemented` / `implemented-and-verified`; source audit: `one-sample-wilcoxon-audit.md`; fixture: `fixtures/one-sample-wilcoxon-rstats-1.43.0.json`.
+
+
+### Thirty-second verified execution — Guarded Cox proportional-hazards regression (2026-12-22)
+
+- Audited the pinned rStats.js v1.43.0 `tests.coxph` and `tests.coxZph` public APIs and preserved R 4.6.2 references for the 60-row matrix case, the 227-observation lung model, and the 137-observation veteran Schoenfeld-residual diagnostics.
+- Added a guarded right-censored, single-event, baseline-covariate route. Time origin/unit, event/censor levels, tie method, factor references, missingness, independence, competing risks, and common-vs-stratified baseline hazard are explicit intake requirements.
+- The adapter delegates all model and PH-test calculations to rStats.js. It reports HRs, confidence intervals, event/censor counts, and term/global PH diagnostics; it does not reproduce statistical calculations locally.
+- Clustered/repeated subjects, competing-risk estimands, time-varying covariates, causal targets, and prespecified strata are explicitly withheld from this initial route.
+- Production Chromium matched the lung model and veteran `cox.zph` R 4.6.2 references, and verified the clustered-subject guard. GitHub Actions run [50843890845](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50843890845) passed **402/402 Node.js tests** and the complete browser suite.
+- Method status is `implemented` / `implemented-and-verified`; detailed source audit: `cox-proportional-hazards-regression-api-audit.md`; fixture: `fixtures/coxph-rstats-1.43.0.json`.
+
