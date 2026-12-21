@@ -181,7 +181,7 @@ function buildUnpairedRocComparisonCsv(){
   ["control","A",1.1,""],["case","A",2.8,""],["control","A",2.1,""],["case","A",4.1,""],["control","A",3.1,""],["case","A",5.1,""],
   ["control","B","",1.2],["case","B","",2.2],["control","B","",2.2],["case","B","",3.5],["control","B","",3.2],["case","B","",4.5]
  ];
- for(let index=0;index<values.length;index++)rows.push([...values[index],index<12?"A":"B"].join(","));
+ for(const row of values)rows.push(row.join(","));
  return rows.join("\n")+"\n";
 }
 async function testUnpairedRocComparison(page){
@@ -2293,7 +2293,7 @@ function buildOrdinalClmNavigatorCsv(){
   ["low",0],["middle",1],["low",2],["middle",3],["middle",4],["high",5],
   ["middle",6],["high",7],["middle",8],["high",9],["high",10],["high",11]
  ];
- for(const row of values)rows.push(row.join(","));
+ for(let index=0;index<values.length;index++)rows.push([...values[index],index<12?"A":"B"].join(","));
  return rows.join("\n")+"\n";
 }
 
