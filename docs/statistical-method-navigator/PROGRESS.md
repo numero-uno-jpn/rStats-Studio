@@ -2191,3 +2191,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `fixtures/multinomial-regression-rstats-1.43.0.json` with the 150-row, three-category R/nnet fixture, coefficient/SE matrices, deviance/log-likelihood/AIC, and predicted probabilities/classes for new data.
 - Added `multinomial-logistic-regression-api-audit.md` with safeguards for nominal-vs-ordinal-vs-binary routing, reference-category selection, sparse categories, repeated/clustered data, penalized inference, and causal interpretation.
 - Method remains non-runnable; next: audit Cox proportional hazards and inspect whether the two remaining model routes can be implemented safely from the current context model.
+
+
+### Step 245 — Audit Cox proportional-hazards regression and add R oracle fixtures (2026-12-21)
+
+- Audited the pinned `tests.coxph` formula/matrix APIs, right-censored and start-stop responses, event coding, Efron/Breslow ties, strata, cluster/robust variance, weights, time transforms, convergence controls, and `coxZph` proportional-hazards diagnostics.
+- Added `fixtures/coxph-rstats-1.43.0.json` with a 60-row matrix-interface reference and a 227-subject lung formula reference (164 events), including coefficient, HR, confidence-interval, likelihood, and test values.
+- Added `cox-proportional-hazards-regression-api-audit.md` with event/censoring, competing-risk, time-origin, independent-subject, time-varying-covariate, PH-assumption, and hazard-ratio interpretation safeguards.
+- Method remains non-runnable. Next: review the current catalog/rule coverage for the four audited methods and decide which can be integrated without inventing missing study-context data.
