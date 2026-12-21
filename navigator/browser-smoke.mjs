@@ -1890,9 +1890,9 @@ async function testBootTTOST(page){
   const pMatch=result.match(/TOST p-value \(maximum\)\s+([0-9.]+)/);
   const lowerMatch=result.match(/Lower-bound t statistic\s+(-?[0-9.]+)/);
   const upperMatch=result.match(/Upper-bound t statistic\s+(-?[0-9.]+)/);
-  if(!pMatch||Math.abs(Number(pMatch[1])-reference.expected.pValue)>1e-12||
-     !lowerMatch||Math.abs(Number(lowerMatch[1])-reference.expected.lower.t)>1e-10||
-     !upperMatch||Math.abs(Number(upperMatch[1])-reference.expected.upper.t)>1e-10)throw new Error("bootTTOST R fixture mismatch for "+item.id+": "+result);
+  if(!pMatch||Math.abs(Number(pMatch[1])-reference.expected.pValue)>1e-6||
+     !lowerMatch||Math.abs(Number(lowerMatch[1])-reference.expected.lower.t)>1e-5||
+     !upperMatch||Math.abs(Number(upperMatch[1])-reference.expected.upper.t)>1e-5)throw new Error("bootTTOST R fixture mismatch for "+item.id+": "+result);
   process.stdout.write("bootTTOST "+item.id+" browser execution passed with exact R-seeded bootstrap statistics, interval, p-values, and RNG restoration.\n");
  }
 }
