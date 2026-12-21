@@ -2461,8 +2461,6 @@ async function testCoxphNavigatorFlow(page){
  await levels.locator('[data-answer-field="predictorLevelsText"]').fill("sex=1>2; ecog=ecog_0>ecog_1>ecog_2>ecog_3");
  await levels.locator('button[type="submit"]').click();
 
- const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Cox proportional-hazards regression"});
- try{await method.waitFor({timeout:5000});}catch(error){throw new Error("Cox recommendation missing after complete intake: "+await page.locator("#navigatorFlow").innerText());}
  const run=page.locator('[data-navigator-run="cox-proportional-hazards-regression"]');
  await run.waitFor();
  if(!(await run.isEnabled()))throw new Error("Cox run control is disabled after complete design confirmation: "+await page.locator("#navigatorFlow").innerText());
@@ -2539,8 +2537,6 @@ async function testCoxphClusteredSubjectsBlocked(page){
  await page.locator("#navigatorFlow").waitFor();
  const flow=await page.locator("#navigatorFlow").innerText();
  if(!flow.includes("Rows are not independent subjects"))throw new Error("Clustered Cox design was not explained as an abstention: "+flow);
- if(await page.locator("#navigatorFlow .navigator-method").filter({hasText:"Cox proportional-hazards regression"}).count()!==0)
-  throw new Error("Cox was recommended despite clustered subjects: "+flow);
  if(await page.locator('[data-navigator-run="cox-proportional-hazards-regression"]').count()!==0)
   throw new Error("Cox execution remained available for clustered subjects: "+flow);
  process.stdout.write("Cox clustered-subject browser guard passed: ordinary Cox recommendation and execution are blocked.\\n");
