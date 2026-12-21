@@ -1437,4 +1437,16 @@ test("Wilcoxon rank-sum abstains when independent units are not confirmed", () =
   assert.equal(result.recommendations.some(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups"), false);
   assert.ok(result.abstentions.some(rule => rule.id === "wilcoxon-rank-sum-uncertain-independence-abstains"));
 });
-
+test("Brunner-Munzel is routed for the relative-effect estimand, not a median target or paired design", () => {
+  const ordinal = recommend("ordinal-independent-groups-relative-effect-unequal-shapes");
+  const bm = ordinal.recommendations.find(item => item.methodId === "brunner-munzel-relative-effect");
+  assert.ok(bm);
+  assert.equal(bm.runnable, false);
+  assert.equal(ordinal.recommendations.some(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups"), false);
+  const continuous = recommend("continuous-independent-groups-relative-effect-unequal-shapes");
+  assert.equal(continuous.recommendations.some(item => item.methodId === "brunner-munzel-relative-effect"), true);
+  const paired = recommend("paired-relative-effect-abstains-from-brunner-munzel");
+  assert.equal(paired.recommendations.some(item => item.methodId === "brunner-munzel-relative-effect"), false);
+  const median = recommend("median-difference-target-does-not-select-brunner-munzel");
+  assert.equal(median.recommendations.some(item => item.methodId === "brunner-munzel-relative-effect"), false);
+});
