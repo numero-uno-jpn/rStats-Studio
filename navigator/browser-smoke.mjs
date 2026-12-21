@@ -820,11 +820,17 @@ async function runBrunnerMunzelFixture(page,sourceCase,fileName,expectedValues,d
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/brunner-munzel-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.sourceCase===sourceCase);
  const rows=["outcome,group"];
- // A strictly increasing transform preserves every rank while avoiding a
- // consecutive-integer outcome that the profile may classify as an identifier.
+ // A strictly increasing transform plus interleaving preserves every rank
+ // while avoiding an identifier-like consecutive numeric sequence.
  const encode=degenerate?value=>value*10+Math.sin(value):value=>value;
- reference.args.x.forEach(value=>rows.push(String(encode(value))+",A"));
- reference.args.y.forEach(value=>rows.push(String(encode(value))+",B"));
+ const xRows=reference.args.x.map(value=>String(encode(value))+",A");
+ const yRows=reference.args.y.map(value=>String(encode(value))+",B");
+ if(degenerate){
+  for(let i=0;i<Math.max(xRows.length,yRows.length);i++){
+   if(xRows[i]!==undefined)rows.push(xRows[i]);
+   if(yRows[i]!==undefined)rows.push(yRows[i]);
+  }
+ }else rows.push(...xRows,...yRows);
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:fileName,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
  await page.waitForFunction(name=>document.querySelector("#dataset")?.textContent===name,fileName);
