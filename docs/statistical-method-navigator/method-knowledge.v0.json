@@ -11663,11 +11663,12 @@
         "entry": "tests",
         "export": "tTOST",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "tTOST(x, y?, { eqb: bounds, alpha: 0.05, paired, varEqual, mu, hypothesis: \"EQU\" }); y omitted for one sample. Bounds are required; two independent samples use Welch by default; paired:true selects paired t; default interval is 1−2α (90% at α=.05).",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTOST.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "verification": "Production Chromium smoke test covers one-sample, independent Welch, and paired designs using the pinned rStats.js v1.43.0 export; raw t statistics, maximum one-sided p-values, and dual 90% intervals are cross-checked against independent SciPy 1.17.0 calculations. Paired incomplete rows are excluded only after explicit prespecification."
       },
       "evidence": [
         {
