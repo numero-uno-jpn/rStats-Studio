@@ -1616,7 +1616,6 @@
         "target": {
           "enum": [
             "adjusted-association",
-            "multiclass-prediction",
             "causal-effect"
           ]
         }
