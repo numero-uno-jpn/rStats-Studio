@@ -60,7 +60,7 @@ test("Kaplan-Meier group comparison intake asks for event coding and design conf
  assert.equal(context.kaplanMeier.eventCount,4);
  assert.equal(context.kaplanMeier.groupCount,2);
  assert.equal(context.kaplanMeier.unsupportedDesignConfirmed,true);
- assert.equal(getNextQuestion(questions,rules,profile,context,answered),undefined);
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
  assert.ok(buildRecommendations(methods,rules,context).recommendations.some(item=>item.methodId==="kaplan-meier-survival-estimation"));
 });
 
