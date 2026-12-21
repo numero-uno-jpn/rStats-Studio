@@ -1231,9 +1231,18 @@ export function synchronizeContext(studyContext, profile) {
       const previous = context.wilcoxTost || {};
       const sameOutcome = previous.autoContextFor === "wilcox-tost-location-equivalence" && previous.outcomeColumnId === outcome.id;
       const retained = sameOutcome ? {...previous} : {};
-      context.wilcoxTost = {...retained, autoContextFor:"wilcox-tost-location-equivalence", outcomeColumnId:outcome.id};
       const design = context.design?.comparisonStructure;
-      const group = design === "two-independent-groups" ? findColumn(profile, context.design?.groupColumnId) : null;
+      const currentGroupId = design === "two-independent-groups" ? context.design?.groupColumnId : undefined;
+      if (retained.groupColumnId !== currentGroupId) delete retained.group1Level;
+      const currentSecondId = design === "paired-two-conditions" ? retained.secondColumnId : undefined;
+      if (retained.secondColumnId !== currentSecondId) {
+        delete retained.pairingStructure; delete retained.pairingStructureConfirmed;
+        delete retained.independentPairsConfirmed; delete retained.sameConstructConfirmed;
+      }
+      context.wilcoxTost = {...retained, autoContextFor:"wilcox-tost-location-equivalence", outcomeColumnId:outcome.id};
+      if (currentGroupId) context.wilcoxTost.groupColumnId = currentGroupId;
+      else delete context.wilcoxTost.groupColumnId;
+      const group = currentGroupId ? findColumn(profile, currentGroupId) : null;
       const second = design === "paired-two-conditions" ? findColumn(profile, context.wilcoxTost.secondColumnId) : null;
       const selected = [outcome, group, second].filter(Boolean);
       const missingCount = column => {
