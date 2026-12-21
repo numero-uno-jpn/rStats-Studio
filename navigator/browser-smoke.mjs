@@ -2359,7 +2359,7 @@ async function testMultinomialNavigatorFlow(page){
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Unordered categories","Yes"]);
  await page.locator("#navigatorFlow h3").filter({hasText:"Do these outcome categories have a scientifically meaningful order"}).waitFor();
  const order=page.locator("#navQuestionForm");
- await order.locator('[data-answer-field="categoryOrderConfirmed"]').selectOption({label:"No — categories are unordered"});
+ await order.locator('[data-answer-field="meaningfulCategoryOrder"]').selectOption({label:"No — categories are unordered"});
  await order.locator('button[type="submit"]').click();
  await page.locator("#navigatorFlow h3").filter({hasText:"Which prespecified predictors should explain this unordered categorical outcome"}).waitFor();
  const setup=page.locator("#navQuestionForm");
