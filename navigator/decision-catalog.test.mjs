@@ -19,6 +19,19 @@ const questions = readCatalog("../docs/statistical-method-navigator/question-cat
 const scenarios = readCatalog("../docs/statistical-method-navigator/decision-scenarios.v0.json").cases;
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
+test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
+ const descriptive=recommend("kaplan-meier-lung-descriptive-228");
+ assert.ok(descriptive.recommendations.some(item=>item.methodId==="kaplan-meier-survival-estimation"));
+ const grouped=recommend("kaplan-meier-lung-by-sex-228");
+ assert.ok(grouped.recommendations.some(item=>item.methodId==="kaplan-meier-survival-estimation"));
+ assert.equal(grouped.abstentions.some(rule=>rule.id==="km-group-not-prespecified"),false);
+ const allCensored={...byScenario("kaplan-meier-lung-descriptive-228").studyContext,
+  kaplanMeier:{...byScenario("kaplan-meier-lung-descriptive-228").studyContext.kaplanMeier,eventCount:0}};
+ const blocked=buildRecommendations(methods,rules,allCensored);
+ assert.equal(blocked.recommendations.some(item=>item.methodId==="kaplan-meier-survival-estimation"),false);
+ assert.ok(blocked.abstentions.some(rule=>rule.id==="km-no-observed-events"));
+});
+
 
 test("paired tTOST asks its distinct missing-pair policy and then reaches reference and bounds questions",()=>{
  const context=JSON.parse(JSON.stringify(byScenario("mean-equivalence-paired-complete-pair-exclusion").studyContext));
