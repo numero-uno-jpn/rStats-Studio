@@ -1755,7 +1755,7 @@ function runNavigatorMethod(methodId){
    };
    navExecutionResult=executePoissonCountRegression(data,context,rs.glm,rs.glmSummary,rs.glmResiduals);
   }else if(methodId==="multinomial-logistic-regression"){
-   const multi=navContext.multinomial||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
+   const multi=navContext.multinomial||{},outcome=navContext.primaryOutcome||{};
    const context={
     outcomeColumn:columnName(outcome.columnId),
     predictorColumns:(multi.predictorColumnIds||[]).map(columnName),
