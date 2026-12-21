@@ -39,13 +39,18 @@ The proportional-hazards assumption states that a covariate's hazard ratio is co
 8. Evaluate proportional hazards with `coxZph` and graphical residual checks. A significant test is not an automatic command to change models; inspect the term/time pattern and discuss a prespecified time-varying or stratified alternative.
 9. Report hazard ratios with confidence intervals and state the reference category, follow-up horizon, and conditional nature of the estimate. Avoid interpreting HR as risk ratio.
 
-## Validation required before executable status
+## Validation completed (2026-12-22)
 
-- Added `fixtures/coxph-rstats-1.43.0.json` with a 60-row R 4.6.2 matrix-interface oracle and a 227-subject lung dataset formula oracle (164 events), preserving coefficients, standard errors, z/p, HR intervals, likelihood and global tests.
-- Add tests for status coding 0/1 vs 1/2 vs logical, all-censored/no-event data, competing-event ambiguity, zero/negative/non-finite follow-up, near-tied times and `timefix`, robust cluster variance, strata, missing covariates, and aliased/infinite coefficients.
-- Validate hazard-ratio orientation and confidence intervals against both fixtures; validate `coxZph` global and term results against the veteran R 4.6.2 fixture.
-- Add production browser flows for right-censored data with explicit event coding, PH diagnostics, and clustered/repeated observations blocked or routed to a model with an explicit cluster/subject ID.
-- Keep `cox-proportional-hazards-regression` non-runnable until adapter, event/censor intake, reference, and production-browser gates pass.
+- `fixtures/coxph-rstats-1.43.0.json` now contains three pinned reference cases: the 60-row matrix-interface oracle, the 227-observation lung formula oracle (164 events), and the 137-observation veteran proportional-hazards oracle. The latter preserves the R 4.6.2 `cox.zph` term/global chi-square, degrees of freedom, and p-values.
+- The adapter delegates model fitting and PH testing to the pinned public rStats.js v1.43.0 `tests.coxph` and `tests.coxZph` APIs. Studio code only prepares validated columns/formulas, maps source rows and labels, and renders the returned statistics; it does not implement Cox likelihood, coefficient, interval, or Schoenfeld-test calculations locally.
+- The 402-test Node suite covers 0/1, 1/2, and logical event coding; all-censored/no-event and complete-case-no-event data; zero, negative, and non-finite follow-up; near-ties and `timefix`; robust-variance rejection; missingness; invalid/aliased/non-finite fit output; and explicit competing-risk, dependence, and stratification gates.
+- Production Chromium verified the full right-censored lung workflow with explicit time origin/unit, event/censor levels, Efron ties, selected baseline predictors, reference-first factor levels, and missingness policy. Hazard ratios, 95% intervals, event counts, and the PH diagnostic panel rendered against the R 4.6.2 fixture.
+- Production Chromium independently matched the veteran `cox.zph` oracle for each term and the global test (chi-square, df, and p-value). A separate clustered-clinic flow confirmed that ordinary Cox recommendation and execution are withheld when subjects are not independent.
+- The Navigator asks whether separate baseline hazards are required; the initial route only proceeds for a common baseline hazard and abstains for prespecified strata. It also abstains for competing risks, clustered/repeated subjects, unsupported causal targets, and post-baseline/time-varying covariates.
+- GitHub Actions run [50843890845](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50843890845) passed **402/402 Node tests** and the full Chromium browser-smoke suite. The browser log explicitly reports `Cox Navigator end-to-end execution passed`, `Cox clustered-subject browser guard passed`, and `Cox proportional-hazards diagnostics matched the R 4.6.2 veteran oracle`.
+- `cox-proportional-hazards-regression` is now `implemented` / `implemented-and-verified` for the explicitly bounded Studio route.
+
+**Current Studio-route limitations:** counting-process/start-stop input, time-varying covariates, recurrent events, cluster-robust/frailty models, stratified baseline hazards, and causal effect estimation are not exposed by this initial route. These designs are not silently approximated by ordinary right-censored Cox regression. Numerical `coxZph` tests are displayed; graphical Schoenfeld-residual inspection remains a separate diagnostic task.
 
 ## Source links
 
