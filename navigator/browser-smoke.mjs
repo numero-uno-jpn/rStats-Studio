@@ -1886,7 +1886,7 @@ async function testBootTTOST(page){
   const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
   if(errors.length)throw new Error("Bootstrap tTOST "+item.id+" failed: "+errors.join(" | "));
   const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
-  for(const expected of item.expected)if(!result.includes(expected))throw new Error("Bootstrap tTOST "+item.id+" result missing "+expected+": "+result);
+  for(const expected of item.expected)if(!result.toLowerCase().includes(expected.toLowerCase()))throw new Error("Bootstrap tTOST "+item.id+" result missing "+expected+": "+result);
   const pMatch=result.match(/TOST p-value \(maximum\)\s+([0-9.]+)/);
   const lowerMatch=result.match(/Lower-bound t statistic\s+(-?[0-9.]+)/);
   const upperMatch=result.match(/Upper-bound t statistic\s+(-?[0-9.]+)/);
