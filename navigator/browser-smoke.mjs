@@ -2225,13 +2225,13 @@ async function testWilcoxTostLocationEquivalence(page){
  await answerProfileOption(page,"Which column is the primary outcome for this question","first (");
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
  await answerQuestion(page,"What is the comparison structure in the study","Two paired conditions");
+ await answerQuestion(page,"What quantity matters scientifically","Location-shift equivalence");
  await answerProfileOption(page,"Which column contains the second measurement for the same units","second (");
  await answerCompositeQuestion(page,"Does each row contain exactly one genuine pair of measurements from the same unit?",["One same-unit pair per row","Yes"]);
  await answerQuestion(page,"Are different matched pairs independent of one another","Yes");
  await answerQuestion(page,"Do both paired columns measure the same construct on a compatible quantitative scale","Yes");
  await page.locator("#navigatorFlow h3").filter({hasText:"Which column defines the groups or conditions to compare"}).waitFor();
  await page.locator("#navNotSure").click();
- await answerQuestion(page,"What quantity matters scientifically","Location-shift equivalence");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Paired observations","Yes"]);
  await answerNumberQuestion(page,"What reference location shift μ₀ was prespecified for this Wilcoxon equivalence test",0);
  await answerWilcoxMargin(page,2,"Protocol section 3.2; paired location-shift margin justified before outcome review.");
