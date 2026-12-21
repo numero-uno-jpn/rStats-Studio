@@ -16499,6 +16499,547 @@
           }
         ]
       }
+    },
+    {
+      "id": "km-time-event-setup",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 182,
+      "prompt": {
+        "en": "Which follow-up time and event-status columns define this survival outcome?",
+        "ja": "この生存時間アウトカムを定義する追跡時間列とイベント状態列はどれですか？"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "timeColumnId",
+          "label": {
+            "en": "Follow-up time",
+            "ja": "追跡時間"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.timeColumnId",
+          "optionsSource": "profile.kmTimeCandidates",
+          "required": true
+        },
+        {
+          "id": "eventColumnId",
+          "label": {
+            "en": "Event / censoring status",
+            "ja": "イベント／打ち切り状態"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.eventColumnId",
+          "optionsSource": "profile.kmEventCandidates",
+          "required": true
+        },
+        {
+          "id": "timeUnit",
+          "label": {
+            "en": "Time unit",
+            "ja": "時間単位"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.kaplanMeier.timeUnit",
+          "required": true,
+          "placeholder": {
+            "en": "e.g. days",
+            "ja": "例：日"
+          }
+        },
+        {
+          "id": "timeOriginDescription",
+          "label": {
+            "en": "Time origin and follow-up definition",
+            "ja": "時間起点と追跡期間の定義"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.kaplanMeier.timeOriginDescription",
+          "required": true,
+          "placeholder": {
+            "en": "e.g. days since enrollment",
+            "ja": "例：登録からの日数"
+          }
+        }
+      ],
+      "help": {
+        "en": "Use one non-negative follow-up time and one binary event/censor status per independent subject. The initial route does not support start-stop or time-varying records.",
+        "ja": "独立した対象者ごとに、非負の追跡時間1つと二値のイベント／打ち切り状態1つを用います。初期ルートはstart-stop形式や時間依存レコードに対応しません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.kaplanMeier.timeColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "km-group-selection",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 181,
+      "prompt": {
+        "en": "Which prespecified categorical variable defines the groups to compare?",
+        "ja": "比較する群を定義する、事前指定されたカテゴリー変数はどれですか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.kaplanMeier.groupColumnId",
+      "required": true,
+      "optionsSource": "profile.kmGroupCandidates",
+      "help": {
+        "en": "Select one categorical grouping variable with mutually exclusive levels. The initial log-rank route is unadjusted and does not combine multiple grouping variables.",
+        "ja": "相互排他的な水準を持つカテゴリー型群変数を1つ選択してください。初期log-rankルートは未調整で、複数の群変数を組み合わせません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-unadjusted-survival-curves"
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.kaplanMeier.groupColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "km-event-coding",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 180,
+      "prompt": {
+        "en": "Which observed status value means the event of interest, and which means right-censored?",
+        "ja": "観測された状態値のうち、どれが対象イベントで、どれが右打ち切りを意味しますか？"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "eventLevel",
+          "label": {
+            "en": "Event observed",
+            "ja": "イベント発生"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.eventLevel",
+          "optionsSource": "profile.kmEventLevelCandidates",
+          "required": true
+        },
+        {
+          "id": "censorLevel",
+          "label": {
+            "en": "Right-censored",
+            "ja": "右打ち切り"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.censorLevel",
+          "optionsSource": "profile.kmEventLevelCandidates",
+          "required": true
+        }
+      ],
+      "help": {
+        "en": "The selected values are explicitly mapped to 1=event and 0=censored for both public array APIs. Additional status categories are not silently collapsed.",
+        "ja": "選択した値を両方の配列APIで1＝イベント、0＝打ち切りへ明示的に変換します。追加の状態カテゴリーを暗黙に統合しません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.kaplanMeier.eventCodingConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "km-study-assumptions",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 179,
+      "prompt": {
+        "en": "Confirm the assumptions and design features for this Kaplan–Meier analysis.",
+        "ja": "このKaplan–Meier解析の仮定と研究デザインを確認してください。"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "timeOriginConfirmed",
+          "label": {
+            "en": "The time origin and follow-up definition were prespecified",
+            "ja": "時間起点と追跡期間の定義を事前に定めている"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.timeOriginConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ／不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "eventDefinitionConfirmed",
+          "label": {
+            "en": "The event is consistently and completely ascertained",
+            "ja": "イベントが一貫した基準で完全に判定されている"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.eventDefinitionConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ／不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "censoringMechanismConfirmed",
+          "label": {
+            "en": "Right-censoring is plausibly independent of future event risk",
+            "ja": "右打ち切りは将来のイベントリスクから独立とみなせる"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.censoringMechanismConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ／不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "unsupportedDesignFeatures",
+          "label": {
+            "en": "Which unsupported features apply? Select all that apply; choose None only if none apply.",
+            "ja": "未対応の設計要素はありますか？該当するものをすべて選び、なければ「なし」を選択してください。"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.kaplanMeier.unsupportedDesignFeatures",
+          "required": true,
+          "minSelections": 1,
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "en": "None — one independent record per subject; ordinary right-censoring",
+                "ja": "なし — 対象者ごとに独立した1レコード、通常の右打ち切り"
+              }
+            },
+            {
+              "value": "clustered-repeated-subjects",
+              "label": {
+                "en": "Repeated or clustered subjects",
+                "ja": "反復測定またはクラスター化された対象者"
+              }
+            },
+            {
+              "value": "competing-risks",
+              "label": {
+                "en": "Competing-risk events",
+                "ja": "競合リスクイベント"
+              }
+            },
+            {
+              "value": "recurrent-events",
+              "label": {
+                "en": "Recurrent-event outcome",
+                "ja": "反復イベントアウトカム"
+              }
+            },
+            {
+              "value": "time-varying-start-stop",
+              "label": {
+                "en": "Time-varying covariates or start-stop records",
+                "ja": "時間依存共変量またはstart-stopレコード"
+              }
+            },
+            {
+              "value": "case-weights",
+              "label": {
+                "en": "Case or sampling weights are required",
+                "ja": "ケース重み・抽出重みが必要"
+              }
+            },
+            {
+              "value": "additional-strata",
+              "label": {
+                "en": "Additional stratification beyond the single selected group variable",
+                "ja": "選択する群変数以外の追加層別が必要"
+              }
+            },
+            {
+              "value": "covariate-adjustment",
+              "label": {
+                "en": "Covariate-adjusted effect is required",
+                "ja": "共変量調整効果が必要"
+              }
+            },
+            {
+              "value": "causal-target",
+              "label": {
+                "en": "Causal effect is the target",
+                "ja": "因果効果が対象"
+              }
+            }
+          ]
+        }
+      ],
+      "help": {
+        "en": "The initial route is descriptive KM or an unadjusted log-rank comparison only. It does not fit competing-risk, recurrent-event, clustered/frailty, weighted, stratified, start-stop, time-varying, adjusted, or causal models. Select all that apply; the Navigator will abstain when any unsupported feature is selected.",
+        "ja": "初期ルートは記述的KMまたは未調整log-rank比較のみです。競合リスク、反復イベント、クラスター／フレイルティ、重み付き、追加層別、start-stop、時間依存、調整済み、因果モデルには対応しません。該当するものをすべて選択すると、未対応の設計では推薦を停止します。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventCodingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.kaplanMeier.timeOriginConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "km-group-assumptions",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 178,
+      "prompt": {
+        "en": "Confirm the prespecified group-comparison design.",
+        "ja": "事前指定された群間比較の研究デザインを確認してください。"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "groupPrespecified",
+          "label": {
+            "en": "Were the groups and primary comparison prespecified?",
+            "ja": "群と主要比較は事前に規定されていますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.groupPrespecified",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / exploratory after inspecting outcomes",
+                "ja": "いいえ／アウトカムを見てから探索的に選択"
+              }
+            }
+          ]
+        },
+        {
+          "id": "groupCategoriesConfirmed",
+          "label": {
+            "en": "Are the selected levels mutually exclusive categories of independent groups?",
+            "ja": "選択した水準は、独立した群の相互排他的カテゴリーですか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.kaplanMeier.groupCategoriesConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ／不明"
+              }
+            }
+          ]
+        }
+      ],
+      "help": {
+        "en": "The ordinary log-rank test is an unadjusted comparison. It does not adjust for baseline covariates or account for paired/clustered group membership.",
+        "ja": "通常のlog-rank検定は未調整比較です。ベースライン共変量を調整せず、対応・クラスター化された群所属も扱いません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-unadjusted-survival-curves"
+          },
+          {
+            "path": "studyContext.kaplanMeier.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.kaplanMeier.groupPrespecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "km-missing-policy",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 177,
+      "prompt": {
+        "en": "How should incomplete survival-analysis rows be handled?",
+        "ja": "生存時間解析の不完全行をどのように扱いますか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.kaplanMeier.missingHandling",
+      "required": true,
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Exclude incomplete selected rows (prespecified complete-case analysis)",
+            "ja": "選択列の不完全行を除外（事前規定した完全ケース解析）"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "Not prespecified",
+            "ja": "事前規定なし"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "help": {
+        "en": "The first route supports only a prespecified complete-case analysis. The same complete rows must be used for the KM estimator and log-rank test; no imputation is performed.",
+        "ja": "初期ルートが対応するのは事前規定された完全ケース解析のみです。KM推定とlog-rank検定で同じ完全ケースを使用し、欠測値の補完は行いません。"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.kaplanMeier.missingHandling",
+              "op": "eq",
+              "value": "exclude-complete-cases-prespecified"
+            }
+          }
+        ]
+      }
     }
   ]
 }
