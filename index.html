@@ -1328,7 +1328,7 @@ function runNavigatorMethod(methodId){
     settingsConfirmed:bootstrap.settingsConfirmed,R:bootstrap.R,bootCi:bootstrap.bootCi,seed:bootstrap.seed
    };
    const rng={setSeed:rs.setSeed,getRandomSeed:rs.getRandomSeed,setRandomSeed:rs.setRandomSeed};
-   navExecutionResult=executeBootTTOSTMeanEquivalence(data,context,tests.bootTTOST,rng);
+   navExecutionResult=executeBootTTOSTMeanEquivalence(data,context,rs.bootTTOST,rng);
   }else if(methodId==="tamhane-t2-all-pairs-unequal-variance-means"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},posthoc=navContext.multiplicityContext||{};
    navExecutionResult=executeTamhaneT2(
