@@ -38,6 +38,7 @@ import {
   getNextQuestion,
   getOutcomeCandidates,
   getOutcomeMeasurementOptions,
+  getOrdinalPredictorCandidates,
   getPoissonPredictorCandidates,
   getPositiveExposureCandidates,
   getEstimandCandidates,
@@ -2110,4 +2111,16 @@ test("synchronizes Poisson missingness and only recommends the prespecified inde
  assert.ok(count.some(item=>item.methodId==="poisson-count-regression"));
  synchronized.design.dependence="repeated-within-unit";
  assert.ok(!buildRecommendations(methods,docs.rules,synchronized).recommendations.some(item=>item.methodId==="poisson-count-regression"));
+});
+
+test("offers only numeric continuous predictors for ordinal CLM and excludes outcome and identifiers", () => {
+ const candidateProfile={rowCount:6,columns:[
+  {id:"y",name:"rating",storageType:"string",inferredMeasurement:"ordinal",nValid:6,nMissing:0,observedLevels:["low","middle","high"]},
+  {id:"x",name:"dose",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,numericSummary:{min:1,max:6},possibleIdentifierSignals:[]},
+  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,observedLevels:["A","B"]},
+  {id:"id",name:"subject_id",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,numericSummary:{min:1,max:6},possibleIdentifierSignals:["identifier-like-column-name"]}
+ ]};
+ const context={primaryOutcome:{columnId:"y"}};
+ assert.deepEqual(getOrdinalPredictorCandidates(candidateProfile,context).map(option=>option.value),["x"]);
+ assert.deepEqual(resolveOptionsSource("profile.ordinalPredictorCandidates",candidateProfile,context).map(option=>option.value),["x"]);
 });
