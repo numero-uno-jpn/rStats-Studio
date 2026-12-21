@@ -203,6 +203,33 @@ export function getCoxEventLevelCandidates(profile,studyContext={}) {
  return (column.observedLevels||[]).map(level=>({value:String(level),label:{en:String(level),ja:String(level)}}));
 }
 
+export function getKaplanMeierTimeCandidates(profile) {
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
+  ["continuous","positive-continuous","count"].includes(columnMeasurement(column))&&
+  (column.possibleTimeSignals||[]).includes("time-like-column-name")&&
+  Number.isFinite(column.numericSummary?.min)&&column.numericSummary.min>=0&&
+  Number(column.nInfinite||0)===0
+ ).map(column=>columnOption(column));
+}
+export function getKaplanMeierEventCandidates(profile) {
+ return getCoxEventCandidates(profile);
+}
+export function getKaplanMeierGroupCandidates(profile,studyContext={}) {
+ const excluded=new Set([studyContext.kaplanMeier?.timeColumnId,studyContext.kaplanMeier?.eventColumnId].filter(Boolean));
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&
+  ["number","string","boolean"].includes(column.storageType)&&
+  ["binary","nominal","ordinal"].includes(columnMeasurement(column))&&
+  Number(column.nUnique)>=2&&(column.observedLevels||[]).length>=2&&
+  !excluded.has(column.id)&&
+  !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+ ).map(column=>columnOption(column));
+}
+export function getKaplanMeierEventLevelCandidates(profile,studyContext={}) {
+ const column=findColumn(profile,studyContext.kaplanMeier?.eventColumnId);
+ if(!column)return [];
+ return (column.observedLevels||[]).map(level=>({value:String(level),label:{en:String(level),ja:String(level)}}));
+}
+
 export function parseMultinomialPredictorLevelsText(value) {
  return parseOrdinalPredictorLevelsText(value);
 }
@@ -661,6 +688,21 @@ export function getAnalysisPurposeCandidates(profile) {
       "Use for right-censored, single-event follow-up with an explicit event/censor code, a defined time origin, independent subjects, baseline covariates, and a defensible conditional independent-censoring assumption. Competing risks and time-varying covariates require separate methods.",
       "明示されたイベント・打ち切りコード、定義済みの時間起点、独立した対象者、ベースライン共変量、条件付き独立打ち切りの妥当な仮定がある右打ち切り・単一イベント追跡に用います。競合リスクや時間依存共変量には別の手法が必要です。"));
   }
+  const kmTimeCandidates=getKaplanMeierTimeCandidates(profile);
+  const kmEventCandidates=getKaplanMeierEventCandidates(profile);
+  if(kmTimeCandidates.length>0&&kmEventCandidates.length>0){
+    purposes.push(purposeOption("describe-survival-function","Describe a time-to-event outcome with a Kaplan–Meier curve",
+      "Kaplan–Meier曲線で生存関数を記述する",
+      "Use for a descriptive right-censored, single-event survival curve. Confirm the event/censor coding, time origin, independent censoring, and independent subjects. This is not an adjusted model.",
+      "右打ち切り・単一イベントの生存曲線を記述する場合に用います。イベント・打ち切りコード、時間起点、独立打ち切り、対象者の独立性を確認します。共変量調整モデルではありません。"));
+    const hasDistinctGroup=kmEventCandidates.some(event=>getKaplanMeierGroupCandidates(profile,{kaplanMeier:{eventColumnId:event.value}}).length>0);
+    if(hasDistinctGroup){
+      purposes.push(purposeOption("compare-unadjusted-survival-curves","Compare prespecified groups with Kaplan–Meier curves and the log-rank test",
+        "Kaplan–Meier曲線とlog-rank検定で事前指定群を比較する",
+        "Use only for an unadjusted comparison of at least two prespecified independent groups. Select one categorical grouping variable; if covariate adjustment is required, use a suitable regression model instead.",
+        "事前指定された2群以上の独立群を未調整で比較する場合に限ります。カテゴリー型の群変数を1つ選択します。共変量調整が必要なら適切な回帰モデルを用います。"));
+    }
+  }
   const countOutcomes = (profile?.columns || []).filter(column => {
     const min = column.numericSummary?.min, max = column.numericSummary?.max;
     return isUsableColumn(column) && column.storageType === "number" &&
@@ -872,6 +914,10 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.coxEventCandidates": return getCoxEventCandidates(profile);
     case "profile.coxPredictorCandidates": return getCoxPredictorCandidates(profile,studyContext);
     case "profile.coxEventLevelCandidates": return getCoxEventLevelCandidates(profile,studyContext);
+    case "profile.kmTimeCandidates": return getKaplanMeierTimeCandidates(profile);
+    case "profile.kmEventCandidates": return getKaplanMeierEventCandidates(profile);
+    case "profile.kmEventLevelCandidates": return getKaplanMeierEventLevelCandidates(profile,studyContext);
+    case "profile.kmGroupCandidates": return getKaplanMeierGroupCandidates(profile,studyContext);
     case "profile.welchOutcomeCandidates": return getWelchOutcomeCandidates(profile);
     case "profile.pairedMeanFirstColumnCandidates": return getPairedMeanColumnCandidates(profile);
     case "profile.pairedMeanSecondColumnCandidates": return getPairedMeanColumnCandidates(profile, studyContext.primaryOutcome?.columnId);
