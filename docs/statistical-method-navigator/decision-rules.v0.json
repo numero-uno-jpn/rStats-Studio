@@ -422,6 +422,14 @@
                 ]
               }
             ]
+          },
+          {
+            "path": "studyContext.multinomial.target",
+            "op": "in",
+            "value": [
+              "adjusted-association",
+              "multiclass-prediction"
+            ]
           }
         ]
       },
@@ -26237,6 +26245,42 @@
       ],
       "testCaseIds": [
         "multinomial-too-few-categories-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "multinomial-causal-target-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.multinomial.target",
+            "op": "eq",
+            "value": "causal-effect"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected target is causal. Ordinary multinomial regression alone does not identify a causal effect; define a causal estimand, design, confounding strategy, and appropriate estimator.",
+        "ja": "選択された対象は因果効果です。通常の多項ロジスティック回帰だけでは因果効果を識別できません。因果推定対象、研究デザイン、交絡への対処、適切な推定量を定めてください。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 133,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multinomial-causal-target"
       ],
       "status": "source-checked"
     }
