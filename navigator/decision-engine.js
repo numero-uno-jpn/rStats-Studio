@@ -159,6 +159,25 @@ export function getOrdinalPredictorCandidates(profile,studyContext={}) {
   !(column.possibleIdentifierSignals||[]).includes("identifier-like-column-name")
  ).map(column=>columnOption(column));
 }
+
+export function getMultinomialPredictorCandidates(profile,studyContext={}) {
+ const excluded=new Set([studyContext.primaryOutcome?.columnId].filter(Boolean));
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&
+  ((column.storageType==="number"&&["continuous","positive-continuous"].includes(columnMeasurement(column)))||
+   (["number","string","boolean"].includes(column.storageType)&&["binary","nominal","ordinal"].includes(columnMeasurement(column))))&&
+  !excluded.has(column.id)&&
+  !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+ ).map(column=>columnOption(column));
+}
+export function getMultinomialOutcomeLevels(profile,studyContext={}) {
+ const column=findColumn(profile,studyContext.primaryOutcome?.columnId);
+ if(!column||studyContext.primaryOutcome?.measurementType!=="nominal"||studyContext.primaryOutcome?.measurementTypeConfirmed!==true||
+  studyContext.measurementContext?.categoryOrderConfirmed!==false||Number(column.nUnique)<3)return [];
+ return (column.observedLevels||[]).map(level=>({value:String(level),label:{en:String(level),ja:String(level)}}));
+}
+export function parseMultinomialPredictorLevelsText(value) {
+ return parseOrdinalPredictorLevelsText(value);
+}
 export function parseOrdinalPredictorLevelsText(value) {
  if(typeof value!=="string"||!value.trim())return {};
  const parsed={};
@@ -592,6 +611,17 @@ export function getAnalysisPurposeCandidates(profile) {
       "順序カテゴリーアウトカムをモデル化する",
       "Use only when the outcome's category order is scientifically justified. Ordinary cumulative-link regression requires independent units and a prespecified proportional-odds structure; category codes are not treated as equally spaced.",
       "カテゴリー順序に科学的根拠がある場合に限ります。通常の累積リンク回帰には独立した観測単位と事前指定された比例オッズ構造が必要です。カテゴリーコードの間隔が等しいとは仮定しません。"));
+  }
+  const possibleNominalOutcomes = (profile?.columns || []).filter(column =>
+    isUsableColumn(column) && ["number","string","boolean"].includes(column.storageType) && Number(column.nUnique) >= 3 &&
+    !["identifier","free-text","date-time","duration","count"].includes(columnMeasurement(column)) &&
+    !(column.possibleIdentifierSignals || []).some(signal => ["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+  );
+  if (possibleNominalOutcomes.some(outcome => getMultinomialPredictorCandidates(profile,{primaryOutcome:{columnId:outcome.id}}).length > 0)) {
+    purposes.push(purposeOption("model-nominal-outcome", "Model an unordered categorical outcome",
+      "順序のないカテゴリーアウトカムをモデル化する",
+      "Use multinomial logistic regression only when the outcome has at least three categories with no scientifically meaningful order. Select an explicit reference category and prespecified predictors; ordinary models require independent observational units.",
+      "アウトカムが3カテゴリー以上で科学的に意味のある順序を持たない場合に限り、多項ロジスティック回帰を検討します。参照カテゴリーと説明変数を明示・事前指定し、通常のモデルでは観測単位の独立性を確認します。"));
   }
   const countOutcomes = (profile?.columns || []).filter(column => {
     const min = column.numericSummary?.min, max = column.numericSummary?.max;
