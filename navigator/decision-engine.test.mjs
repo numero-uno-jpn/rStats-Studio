@@ -1968,3 +1968,28 @@ test("paired Wilcoxon abstains when symmetry or pair independence is not justifi
   assert.equal(result.recommendations.some(item => item.methodId === "paired-wilcoxon-signed-rank"), false);
   assert.equal(result.abstentions.some(item => item.id === "paired-wilcoxon-abstain-invalid-pairing-or-symmetry"), true);
 });
+
+test("asks the shared multi-group missingness policy before Dunn all-pairs assumptions", () => {
+  const dunnProfile = {
+    rowCount: 12,
+    columns: [
+      { id: "column:outcome", name: "outcome", storageType: "number", inferredMeasurement: "continuous", nValid: 12, nMissing: 0, nUnique: 12, possibleRoleSignals: [], possibleIdentifierSignals: [] },
+      { id: "column:group", name: "group", storageType: "string", inferredMeasurement: "nominal", nValid: 12, nMissing: 0, nUnique: 3, observedLevels: ["A","B","C"], possibleRoleSignals: [], possibleIdentifierSignals: [] }
+    ]
+  };
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const context = {
+    analysisPurpose:"test-hypothesis",primaryOutcome:{columnId:"column:outcome",measurementType:"continuous",measurementTypeConfirmed:true},
+    design:{comparisonStructure:"multiple-independent-groups",groupColumnId:"column:group",dependence:"independent-units",dependenceConfirmed:true},
+    estimand:{kind:"rank-based-comparison"},multiGroupComparison:{hasMissingValues:true}
+  };
+  const synchronized=synchronizeContext(context,dunnProfile);
+  const answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation",
+    "comparison-structure","grouping-variable","estimand-kind","study-design-dependence"];
+  let next=getNextQuestion(questions,rules,dunnProfile,synchronized,answered);
+  assert.equal(next.id,"multi-group-missing-policy");
+  const applied=applyQuestionAnswer(synchronized,next,"exclude-complete-cases-prespecified",dunnProfile,answered);
+  next=getNextQuestion(questions,rules,dunnProfile,applied.studyContext,applied.answeredQuestionIds);
+  assert.equal(next.id,"dunn-all-pairs-target");
+});
