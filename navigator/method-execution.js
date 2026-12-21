@@ -3071,7 +3071,8 @@ export function executeLogTOSTRatioEquivalence(data,context,logTOST){
   !finite(result.confLevel)||Math.abs(result.confLevel-(1-2*alpha))>1e-12||result.null!==nullRatio||!Array.isArray(result.warnings)){
   throw new TypeError("rStats.js logTOST returned an invalid ratio-equivalence result.");
  }
- return {methodId:"log-tost-ratio-equivalence",design,...methodContext,...prepared,ratioBounds:bounds,boundsSource:context.boundsSource,
+ return {methodId:"log-tost-ratio-equivalence",design,...methodContext,...prepared,
+  excludedRows:prepared.missingRows??0,ratioBounds:bounds,boundsSource:context.boundsSource,
   alpha,nullRatio,paired,varEqual:paired?null:context.varEqual===true,confLevel:result.confLevel,
   equivalenceSupported:result.pValue<alpha,result};
 }
