@@ -2405,7 +2405,7 @@ async function testOrdinalClmRegression(page){
  };
  compare(actual.coefficients,reference.expected.coefficients,"coefficients");
  compare(actual.summary,reference.expected.summary,"summary");
- compare(actual.profileConfint,reference.expected.profile,"profile confidence intervals",2e-4);
+ compare(actual.profileConfint,reference.expected.profileConfint,"profile confidence intervals",2e-4);
  compare(actual.prediction,reference.expected.predictedProbabilities,"predicted probabilities",1e-6);
  compare(actual.nominalP,reference.expected.nominalTest["Pr(>Chi)"].slice(1),"nominal-test p-values",1e-6);
  compare(actual.scaleP,reference.expected.scaleTest["Pr(>Chi)"].slice(1),"scale-test p-values",1e-6);
