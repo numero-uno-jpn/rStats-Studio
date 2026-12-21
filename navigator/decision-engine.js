@@ -150,7 +150,23 @@ export function getRocCaseLevelCandidates(profile, studyContext = {}) {
 
 
 
-export function getWelchOutcomeCandidates(profile) {
+export function getPoissonPredictorCandidates(profile,studyContext={}) {
+ const excluded=new Set([studyContext.primaryOutcome?.columnId,studyContext.poissonCount?.exposureColumnId].filter(Boolean));
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&
+  ["number","string"].includes(column.storageType)&&
+  ["continuous","positive-continuous","binary","nominal","ordinal","count"].includes(columnMeasurement(column))&&
+  !excluded.has(column.id)&&
+  !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+ ).map(column=>columnOption(column));
+}
+function getPositiveExposureCandidates(profile,studyContext={}) {
+ const excluded=new Set([studyContext.primaryOutcome?.columnId,...(studyContext.poissonCount?.predictorColumnIds||[])].filter(Boolean));
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
+  Number.isFinite(column.numericSummary?.min)&&column.numericSummary.min>0&&!excluded.has(column.id)
+ ).map(column=>columnOption(column));
+}
+
+function getWelchOutcomeCandidates(profile) {
  return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&["continuous","positive-continuous"].includes(columnMeasurement(column))).map(column=>columnOption(column));
 }
 export function getWelchGroupCandidates(profile) {
@@ -543,6 +559,16 @@ export function getAnalysisPurposeCandidates(profile) {
   if (correlationPurposeCandidates.length >= 2) {
     purposes.push(purposeOption("correlation", "Assess association between two quantitative or ordered variables", "2つの量的・順序尺度変数の関連を評価する", "Choose two distinct variables and confirm each measurement scale. If both are unordered nominal categories, use categorical association instead. Define whether the target is linear association, monotonic rank association, or pairwise concordance. Repeated or clustered pairs and adjusted associations are not handled by ordinary correlation.", "異なる2変数を選び、それぞれの測定尺度を確認したうえで、線形関連・単調な順位関連・ペアの一致度のどれを評価するか定めます。反復・クラスター構造や調整済み関連は通常の相関では扱いません。"));
   }
+  const countOutcomes = numeric.filter(column => columnMeasurement(column) === "count");
+  const possibleCountPredictors = (profile?.columns || []).filter(column => isUsableColumn(column) &&
+    ["number", "string"].includes(column.storageType) &&
+    ["continuous", "positive-continuous", "binary", "nominal", "ordinal", "count"].includes(columnMeasurement(column)) &&
+    !countOutcomes.some(outcome => outcome.id === column.id));
+  if (countOutcomes.length > 0 && possibleCountPredictors.length > 0) {
+    purposes.push(purposeOption("model-count-rate", "Model an event count or event rate", "イベント数または発生率をモデル化する",
+      "Use Poisson regression only for genuine non-negative event counts. Confirm independent observational units, a prespecified predictor set, and an exposure offset when the target is a rate. Review overdispersion; do not select the model by a post-hoc pretest.",
+      "真の非負イベント数に限りPoisson回帰を用います。独立観測単位、事前指定した説明変数、発生率を対象とする場合の曝露量オフセットを確認します。過分散を確認し、事後検定でモデルを選択しないでください。"));
+  }
   if (outcomes.length) {
     purposes.push(purposeOption("estimate", "Estimate an effect or difference", "効果・差を推定する", "Focus on an estimand and its uncertainty, not only a p-value.", "p値だけでなく、推定対象と不確実性を重視します。"));
     purposes.push(purposeOption("test-hypothesis", "Test a prespecified hypothesis", "事前に定めた仮説を検証する", "Confirm that the outcome and comparison family were specified before inspecting results.", "結果を見る前にアウトカムと比較ファミリーが定められていたか確認します。"));
@@ -814,6 +840,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.estimandCandidates": return getEstimandCandidates(profile, studyContext);
     case "profile.wilcoxonRankSumTargetPerspectiveCandidates": return getWilcoxonRankSumTargetPerspectiveCandidates(profile, studyContext);
     case "profile.outcomeMeasurementOptions": return getOutcomeMeasurementOptions(profile, studyContext);
+    case "profile.countPredictorCandidates": return getPoissonPredictorCandidates(profile, studyContext);
+    case "profile.positiveExposureCandidates": return getPositiveExposureCandidates(profile, studyContext);
     case "profile.selectedGroupLevels": {
       const column = findColumn(profile, studyContext.design?.groupColumnId);
       return (column?.observedLevels || []).map(level => ({
@@ -1155,6 +1183,39 @@ export function synchronizeContext(studyContext, profile) {
     }
   } else if (context.logTostRatio?.autoContextFor === "ratio-equivalence") {
     delete context.logTostRatio;
+  }
+
+  const poissonOutcome = findColumn(profile, context.primaryOutcome?.columnId);
+  if (poissonOutcome && context.analysisPurpose === "model-count-rate" && context.primaryOutcome?.measurementType === "count") {
+    const previous = context.poissonCount || {};
+    const sameOutcome = previous.autoContextFor === "poisson-count-rate" && previous.outcomeColumnId === poissonOutcome.id;
+    const retained = sameOutcome ? {...previous} : {};
+    const exposure = findColumn(profile, retained.exposureColumnId);
+    const predictors = (Array.isArray(retained.predictorColumnIds) ? retained.predictorColumnIds : [])
+      .filter(id => id !== poissonOutcome.id && id !== exposure?.id && findColumn(profile, id));
+    context.poissonCount = {...retained, autoContextFor:"poisson-count-rate", outcomeColumnId:poissonOutcome.id, predictorColumnIds:predictors};
+    if (context.poissonCount.target === "expected-count") delete context.poissonCount.exposureColumnId;
+    const selectedExposure = findColumn(profile, context.poissonCount.exposureColumnId);
+    if (selectedExposure) {
+      context.roleBindings ||= {};
+      context.roleBindings.exposureDenominatorColumnId = selectedExposure.id;
+    } else if (context.roleBindings) {
+      delete context.roleBindings.exposureDenominatorColumnId;
+    }
+    const selectedColumns = [poissonOutcome, ...predictors.map(id => findColumn(profile,id)).filter(Boolean), selectedExposure].filter(Boolean);
+    const missingCount = column => {
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0,reported);
+      const valid = Number(column.nValid), rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0,rows-valid) : 0;
+    };
+    const hasMissingValues = selectedColumns.some(column => missingCount(column) > 0);
+    context.poissonCount.hasMissingValues = hasMissingValues;
+    if (!hasMissingValues) context.poissonCount.missingHandling = "no-missing-values";
+    else if (context.poissonCount.missingHandling === "no-missing-values") delete context.poissonCount.missingHandling;
+  } else if (context.poissonCount?.autoContextFor === "poisson-count-rate") {
+    delete context.poissonCount;
+    if (context.roleBindings) delete context.roleBindings.exposureDenominatorColumnId;
   }
 
   const diagnosticIndexTest = findColumn(profile, context.roleBindings?.indexTestColumnId);
