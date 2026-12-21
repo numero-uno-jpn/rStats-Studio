@@ -1729,8 +1729,9 @@ async function testTTOSTMeanEquivalence(page){
    await answerQuestion(page,"How are the two selected measurements paired?","The same unit has one pair of measurements on each row");
    await answerQuestion(page,"Are different matched pairs independent of one another?","Yes");
    await answerQuestion(page,"Do both columns measure the same construct in compatible units and on the same quantitative scale?","Yes");
-   await answerQuestion(page,"Incomplete measurement pairs are present. Was complete-pair exclusion prespecified?","Yes — complete-pair exclusion was prespecified");
   }
+  await answerQuestion(page,"Which inferential procedure was prespecified for this mean-equivalence analysis?","Parametric tTOST (t reference distribution)");
+  if(item.id==="paired")await answerQuestion(page,"Incomplete measurement pairs are present. Was complete-pair exclusion prespecified?","Yes — complete-pair exclusion was prespecified");
   await answerTTOSTReferenceAndBounds(page,item.mu,item.lower,item.upper,source);
   const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Two one-sided t-tests for mean equivalence (tTOST)"});
   await method.waitFor();
@@ -1797,6 +1798,7 @@ async function testTTOSTROracle(page){
    await answerQuestion(page,"Are different matched pairs independent of one another?","Yes");
    await answerQuestion(page,"Do both columns measure the same construct in compatible units and on the same quantitative scale?","Yes");
   }
+  await answerQuestion(page,"Which inferential procedure was prespecified for this mean-equivalence analysis?","Parametric tTOST (t reference distribution)");
   await answerTTOSTReferenceAndBounds(page,reference.args.mu??0,reference.studioBounds[0],reference.studioBounds[1],source);
   const runButton=page.locator('[data-navigator-run="t-tost-mean-equivalence"]');
   await runButton.waitFor();
