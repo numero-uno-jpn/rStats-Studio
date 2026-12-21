@@ -974,3 +974,6 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .centre-view-switch button:hover{background:var(--theme-btn-secondary-hover)}
 .centre-view-switch button[aria-pressed="true"]{background:var(--theme-btn-primary-bg);color:var(--theme-btn-primary-text)}
 .centre-view-switch button:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
+
+.centre-nav-picker{min-width:0}
+.analysis-top-nav:has(.chart-type-picker-panel),.chart-builder:has(.chart-type-picker-panel){z-index:50}

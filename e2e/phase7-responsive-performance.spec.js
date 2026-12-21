@@ -56,6 +56,16 @@ async function expectDocumentFitsViewport(page, label) {
   expect(metrics.body, label + ': ' + JSON.stringify(metrics.offenders)).toBeLessThanOrEqual(metrics.viewport);
 }
 
+// The chart type is chosen in its picker (components/AnalysisPicker.vue with the chart types).
+function chartTypeChooser(page) {
+  return {
+    async selectOption(kind) {
+      await page.locator('.chart-type-picker-button:visible').first().click();
+      await page.locator('.chart-type-picker-panel:visible').first().locator('[data-section="' + kind + '"]').first().click();
+    },
+  };
+}
+
 test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook editing', async ({ page }) => {
   test.setTimeout(120000);
   await page.goto('/rStats-Studio/');
@@ -83,17 +93,17 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
 
   const chart = page.locator('.chart-builder');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
-  await expect(chart.locator('svg')).toBeVisible();
+  await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
 
   for (let edit = 1; edit <= 3; edit += 1) {
     await dataMenu(page, 'Add row');
     await expect(workspace).toContainText((2500 + edit) + ' rows');
     await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
   }
-  const chartType = chart.locator('.chart-controls select').first();
+  const chartType = chartTypeChooser(page);
   await chartType.selectOption('scatter');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
-  await expect(chart.locator('svg')).toBeVisible();
+  await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
   await chartType.selectOption('histogram');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
 

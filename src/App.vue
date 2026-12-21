@@ -813,7 +813,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button type="button" data-view="chart" :aria-pressed="centerView==='chart' && !choosingAnalysis" @click="showCentreView('chart')">{{ dataMenuCopy.chart }}</button>
         <button type="button" data-view="analysis" :aria-pressed="analysisViewActive" @click="showCentreView('analysis')">{{ centreViewCopy.analysis }}</button>
       </div>
-      <AnalysisPicker v-if="analysisViewActive" ref="analysisPickerRef" v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
+      <div id="centre-nav-picker" class="centre-nav-picker">
+        <AnalysisPicker v-if="analysisViewActive" ref="analysisPickerRef" v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
+      </div>
       <PaneExpandButton :expanded="centrePaneExpanded" :label="centrePaneToggleLabel" @toggle="togglePaneExpanded('centre')" />
       </nav>
       <section v-if="centerView==='overview'" class="data-centre data-overview" :aria-label="dataMenuCopy.overview">
@@ -826,7 +828,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </section>
       </section>
       <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
-        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" />
+        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" />
       </section>
       <template v-else>
       <details v-if="analysisMethodHelp" class="analysis-method-help">

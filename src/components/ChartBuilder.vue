@@ -5,15 +5,19 @@ import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../services/rstats.j
 import PlotChart from './PlotChart.vue';
 import { chartBuilderSpec } from '../charts/chart-builder.js';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
+import AnalysisPicker from './AnalysisPicker.vue';
+import { CHART_TYPE_LABELS, chartTypeGroups } from '../charts/chart-types.js';
 import { normalizeChartOptions } from '../charts/chart-options.js';
 import { readChartColors } from '../charts/theme-colors.js';
 import { beeswarmOffsets, histogramBreaks, jitterOffsets } from '../charts/chart-layout.js';
-import { chartOptionMessages } from '../i18n/app-copy.js';
+import { chartOptionMessages, chartTypeMessages } from '../i18n/app-copy.js';
 import { categoryLevels } from '../services/frequencies.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
+  // Whether the type picker shows in the centre heading (not while the analysis picker takes its place).
+  typePicker: { type: Boolean, default: true },
 });
 const chartType = ref('histogram');
 const xVariableId = ref('');
@@ -49,6 +53,12 @@ let rStatsTestModule = null;
 let rStatsTimeseriesModule = null;
 
 const t = computed(() => createTranslator(props.locale));
+// The type picker: the analysis picker with the chart types' groups, names and needs.
+const typeCopy = computed(() => chartTypeMessages[props.locale] || chartTypeMessages.en);
+const typeSearch = ref('');
+const typeLabel = (kind) => t.value(CHART_TYPE_LABELS[kind] || kind);
+const typeNote = (kind) => typeCopy.value['note.' + kind] || '';
+const typeGroups = computed(() => chartTypeGroups({ search: typeSearch.value, label: typeLabel, note: typeNote, groupLabel: (id) => typeCopy.value['group.' + id] }));
 const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 const categoricalVariables = computed(() => props.dataset.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const barVariables = computed(() => categoricalVariables.value.length ? categoricalVariables.value : props.dataset.variables.filter((v) => v.role !== 'id'));
@@ -498,7 +508,9 @@ onBeforeUnmount(() => { computeVersion += 1; });
       <div><span class="eyebrow">{{ t('workspace') }}</span><h2 id="chart-builder-title">{{ t('chartTitle') }}</h2></div>
     </div>
     <div class="chart-controls">
-      <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option><option value="roc">{{ t('rocPlot') }}</option><option value="acf">{{ t('acfPlot') }}</option><option value="pacf">{{ t('pacfPlot') }}</option><option value="ccf">{{ t('ccfPlot') }}</option></select></label>
+      <!-- The type picker sits in the centre heading, right of the view switch (as the analysis picker). -->
+      <Teleport v-if="typePicker" to="#centre-nav-picker" defer><AnalysisPicker v-model:search="typeSearch" :section="chartType" :groups="typeGroups" :locale="locale" :t="t" id-prefix="chart-type-picker" class-prefix="chart-type-picker"
+        :texts="{ title: typeCopy.title, search: typeCopy.search, empty: typeCopy.empty }" :item-label="typeLabel" :item-note="typeNote" :current-label="typeLabel(chartType)" @select="(kind) => { chartType = kind; }" /></Teleport>
       <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['scatter','line','box','roc','ccf'].includes(chartType) || (chartType === 'bar' && options.barValue !== 'count')"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['box', 'scatter', 'line', 'histogram', 'bar'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>

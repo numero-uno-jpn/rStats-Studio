@@ -106,6 +106,16 @@ async function expectNotebookLatest(notebook) {
   }
 }
 
+// The chart type is chosen in its picker (components/AnalysisPicker.vue with the chart types).
+function chartTypeChooser(page) {
+  return {
+    async selectOption(kind) {
+      await page.locator('.chart-type-picker-button:visible').first().click();
+      await page.locator('.chart-type-picker-panel:visible').first().locator('[data-section="' + kind + '"]').first().click();
+    },
+  };
+}
+
 test('dashboard renders three panes and initializes the worksheet', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -564,9 +574,11 @@ test('the centre view switch: Data overview, Chart and Analysis; the analysis pi
   await chart.click();
   await expect(page.locator('.chart-builder')).toBeVisible();
   await expect(chart).toHaveAttribute('aria-pressed', 'true');
-  // No analysis chosen yet: "Analysis" opens the picker.
+  await expect(page.locator('.chart-type-picker-button')).toHaveCount(1);
+  // No analysis chosen yet: "Analysis" opens the picker; the chart type picker gives way to it.
   await analysis.click();
   await expect(analysis).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.chart-type-picker-button')).toHaveCount(0);
   await expect(page.locator('.analysis-picker-panel:visible')).toHaveCount(1);
   await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="descriptives"]').click();
   await expect(page.locator('.options-card')).toBeVisible();
@@ -708,7 +720,7 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
   const chart = page.locator('.chart-builder');
   await expect(chart).toContainText('Create a chart');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
-  const typeSelect = chart.locator('.chart-controls select').first();
+  const typeSelect = chartTypeChooser(page);
   await expect(plot).toBeVisible({ timeout: 15000 });
   await expect(plot).toHaveAttribute('aria-label', /Histogram/);
   for (const [type, label] of [['scatter', /Scatter plot/], ['bar', /Bar chart/], ['box', /Box plot/], ['line', /Line chart/]]) {
@@ -1002,7 +1014,7 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
-  const typeSelect = chart.locator('.chart-controls select').first();
+  const typeSelect = chartTypeChooser(page);
   await expect(plot).toBeVisible({ timeout: 15000 });
   await typeSelect.selectOption('density');
   await expect(plot).toHaveAttribute('aria-label', /Density/);
@@ -1019,9 +1031,11 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
   }
   await setUiLocale(page, 'ja');
   await typeSelect.selectOption('density');
-  await expect(typeSelect.locator('option[value="density"]')).toHaveText('密度曲線');
+  await expect(page.locator('.chart-type-picker-button')).toContainText('密度曲線');
   await expect(chart.getByRole('checkbox', { name: '正規分布の参照曲線' })).toBeVisible();
-  await expect(typeSelect.locator('option[value="ecdf"]')).toHaveText('経験累積分布関数');
+  await page.locator('.chart-type-picker-button').click();
+  await expect(page.locator('.chart-type-picker-panel [data-section="ecdf"]').first()).toContainText('経験累積分布関数');
+  await page.keyboard.press('Escape');
 });
 
 
@@ -1029,7 +1043,7 @@ test('scatter and line charts can be grouped by a categorical variable', async (
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
-  const typeSelect = chart.locator('.chart-controls select').first();
+  const typeSelect = chartTypeChooser(page);
   const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group by' }).locator('select');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await typeSelect.selectOption('scatter');
@@ -1052,7 +1066,7 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
-  const typeSelect = controls.locator('select').first();
+  const typeSelect = chartTypeChooser(page);
   const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
   await typeSelect.selectOption('scatter');
   await groupSelect.selectOption('group');
@@ -1099,7 +1113,7 @@ test('bar settings: mean of a column with SE bars, groups side by side or stacke
   const controls = chart.locator('.chart-controls');
   const panel = chart.locator('.chart-options');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
-  await controls.locator('select').first().selectOption('bar');
+  await chartTypeChooser(page).selectOption('bar');
   await expect(plot).toBeVisible();
   await expect(controls.locator('label').filter({ hasText: 'Y variable' })).toHaveCount(0);
   await panel.getByLabel('Bar height').selectOption('mean');
@@ -1119,7 +1133,7 @@ test('scatter settings: a LOWESS curve, one line for all groups, size and colour
   const controls = chart.locator('.chart-controls');
   const panel = chart.locator('.chart-options');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
-  await controls.locator('select').first().selectOption('scatter');
+  await chartTypeChooser(page).selectOption('scatter');
   await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('group');
   await expect(plot.locator('[aria-label="line"]')).toHaveCount(0);
   await panel.getByLabel('Smoothing curve (LOWESS)').check();
@@ -1159,7 +1173,7 @@ test('box plot settings: all points spread across their box, mean ± SD and a vi
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
-  await controls.locator('select').first().selectOption('box');
+  await chartTypeChooser(page).selectOption('box');
   await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('group');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   const panel = chart.locator('.chart-options');
@@ -1179,7 +1193,7 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
-  const typeSelect = controls.locator('select').first();
+  const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('scatter');
   const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
   const toggle = chart.locator('.chart-options label').filter({ hasText: 'Show linear fit and confidence band' }).locator('input');
@@ -1200,7 +1214,7 @@ test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', 
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
-  const typeSelect = controls.locator('select').first();
+  const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('roc');
   const outcome = controls.locator('label').filter({ hasText: 'Binary outcome' }).locator('select');
   const predictor = controls.locator('label').filter({ hasText: 'Numeric predictor' }).locator('select');
@@ -1225,7 +1239,7 @@ test('ACF and PACF charts use rStats.js with explicit lag and missing-data polic
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
-  const typeSelect = controls.locator('select').first();
+  const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('acf');
   const series = controls.locator('label').filter({ hasText: 'Numeric series' }).locator('select');
   const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
@@ -1250,7 +1264,7 @@ test('CCF chart compares two numeric series with explicit lag and missing-data s
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
-  const typeSelect = controls.locator('select').first();
+  const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('ccf');
   const firstSeries = controls.locator('label').filter({ hasText: 'First numeric series' }).locator('select');
   const secondSeries = controls.locator('label').filter({ hasText: 'Second numeric series' }).locator('select');
@@ -3395,10 +3409,10 @@ test('large worksheet and chart workflows remain responsive with many columns', 
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
-  await expect(chart.locator('svg')).toBeVisible();
-  await chart.locator('.chart-controls select').first().selectOption('scatter');
+  await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
+  await chartTypeChooser(page).selectOption('scatter');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
-  await expect(chart.locator('svg')).toBeVisible();
+  await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
   const elapsed = Date.now() - startedAt;
   expect(elapsed, 'large worksheet import and two chart renders').toBeLessThan(45000);
 });
