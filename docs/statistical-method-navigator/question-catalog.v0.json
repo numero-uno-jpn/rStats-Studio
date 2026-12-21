@@ -15592,6 +15592,237 @@
           }
         ]
       }
+    },
+    {
+      "id": "multinomial-model-setup",
+      "stage": "intake",
+      "priority": 183,
+      "prompt": {
+        "en": "Which prespecified predictors should explain this unordered categorical outcome?",
+        "ja": "この順序のないカテゴリーアウトカムを説明するため、どの説明変数を事前指定しましたか？"
+      },
+      "help": {
+        "en": "Select predictors justified by the study question, not by their observed p-values. Confirm independent observational units. Repeated or clustered outcomes require a model that accounts for that structure; ordinary multinomial regression is not suitable.",
+        "ja": "観測されたp値ではなく、研究課題に根拠のある説明変数を選択してください。観測単位の独立性を確認します。反復・クラスター構造がある場合は、その構造を扱うモデルが必要で、通常の多項ロジスティック回帰は適しません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "predictorColumnIds",
+          "label": {
+            "en": "Prespecified predictor column(s)",
+            "ja": "事前指定した説明変数列"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.multinomial.predictorColumnIds",
+          "optionsSource": "profile.multinomialPredictorCandidates",
+          "required": true,
+          "minSelections": 1
+        },
+        {
+          "id": "independentUnitsConfirmed",
+          "label": {
+            "en": "Are observational units independent, without unmodeled repeated or clustered structure?",
+            "ja": "未モデル化の反復・クラスター構造がなく、観測単位は独立していますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.multinomial.independentUnitsConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — independent units",
+                "ja": "はい — 独立した観測単位"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不確か"
+              }
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "nominal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "not": {
+              "path": "studyContext.multinomial.predictorColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "multinomial-reference-category",
+      "stage": "intake",
+      "priority": 182,
+      "prompt": {
+        "en": "Which outcome category is the scientifically justified reference category?",
+        "ja": "科学的に妥当な参照カテゴリーはどれですか？"
+      },
+      "help": {
+        "en": "Every non-reference category will be compared with this category. Choose it from the research question or protocol, not because it gives more favorable coefficients or p-values. The fitted category probabilities do not depend on this choice, but coefficient interpretation does.",
+        "ja": "参照カテゴリー以外の各カテゴリーを、このカテゴリーと比較します。係数やp値が有利になるからではなく、研究課題や計画書に基づいて選択してください。予測カテゴリー確率はこの選択に依存しませんが、係数の解釈は変わります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multinomial.referenceLevel",
+      "optionsSource": "profile.multinomialOutcomeLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.multinomial.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multinomial.referenceLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "multinomial-predictor-factor-levels",
+      "stage": "intake",
+      "priority": 181,
+      "prompt": {
+        "en": "What reference-first level order was prespecified for each categorical predictor?",
+        "ja": "カテゴリー型説明変数ごとに、事前指定した参照水準からの順序を教えてください。"
+      },
+      "help": {
+        "en": "Enter every observed level exactly as shown in the data profile. Use one entry per column, separated by semicolons, in the form column=reference>level2>level3. Example: arm=usual>new; site=A>B>C. The first level is the treatment-contrast reference. Do not guess a level order.",
+        "ja": "データプロファイルに表示されたすべての水準を正確に入力します。列ごとに「列名=参照水準>水準2>水準3」の形式で記入し、セミコロンで区切ります。例：arm=usual>new; site=A>B>C。最初の水準が処置対比の参照水準です。水準順を推測してはいけません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "predictorLevelsText",
+          "label": {
+            "en": "Categorical predictors and reference-first levels",
+            "ja": "カテゴリー型説明変数と参照水準からの水準順"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.multinomial.predictorLevelsText",
+          "required": true,
+          "help": {
+            "en": "Example: arm=usual>new; site=A>B>C",
+            "ja": "例：arm=usual>new; site=A>B>C"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.multinomial.hasCategoricalPredictors",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multinomial.predictorLevelsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "multinomial-missing-policy",
+      "stage": "intake",
+      "priority": 180,
+      "prompt": {
+        "en": "The selected multinomial-model columns contain missing values. Was complete-case exclusion prespecified?",
+        "ja": "選択した多項ロジスティック回帰の列に欠測があります。完全ケース除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "Rows missing the outcome or any selected predictor are excluded only if complete-case analysis was prespecified. Otherwise the method remains unavailable until a defensible missing-data strategy is established.",
+        "ja": "アウトカムまたは選択した説明変数に欠測がある行は、完全ケース解析を事前指定した場合に限り除外します。それ以外では、妥当な欠測処理方針が定まるまで手法を実行できません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multinomial.missingHandling",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion was prespecified",
+            "ja": "はい — 完全ケース除外を事前指定した"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — exclusion was not prespecified",
+            "ja": "いいえ — 事前指定していない"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.multinomial.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multinomial.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
