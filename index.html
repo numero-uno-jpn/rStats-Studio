@@ -714,7 +714,9 @@ function renderLogTOSTRatioEquivalenceResult(execution){
   metric(lang==="ja"?"TOST p値（大きい方）":"TOST p-value (maximum)",number(r.pValue))+
   metric(lang==="ja"?"信頼水準":"Confidence level",number(r.confLevel))+
   metric(lang==="ja"?"帰無比率":"Null ratio",number(execution.nullRatio))+
+  metric(lang==="ja"?"下限側 t統計量":"Lower-bound t statistic",number(r.lower?.t))+
   metric(lang==="ja"?"下限側 p値":"Lower-bound p-value",number(r.lower?.pValue))+
+  metric(lang==="ja"?"上限側 t統計量":"Upper-bound t statistic",number(r.upper?.t))+
   metric(lang==="ja"?"上限側 p値":"Upper-bound p-value",number(r.upper?.pValue))+
   metric(lang==="ja"?"第1標本":"First sample",String(first||"—")+" (n="+n1+")")+
   metric(lang==="ja"?"第2標本":"Second sample",String(second||"—")+" (n="+n2+")")+
