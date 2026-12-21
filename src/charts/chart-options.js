@@ -74,6 +74,7 @@ export const APPEARANCE_OPTIONS = [
   { key: 'gradientBase', type: 'internal', default: null },
   { key: 'colorMode', type: 'select', default: 'group', choices: ['group', 'single'], label: 'colorMode', when: ({ hasGroup }) => hasGroup },
   { key: 'legend', type: 'checkbox', default: true, label: 'legend', when: ({ hasGroup }) => hasGroup },
+  { key: 'legendPosition', type: 'select', default: 'top', choices: ['top', 'bottom', 'right'], label: 'legendPosition', when: ({ hasGroup }, options) => hasGroup && options?.legend !== false },
   { key: 'opacity', type: 'range', default: 1, min: 0.1, max: 1, step: 0.05, label: 'opacity' },
   { key: 'pointSize', type: 'range', default: 3, min: 1, max: 10, step: 0.5, label: 'pointSize', when: ({ kind }) => WITH_POINTS.includes(kind) },
   { key: 'lineWidth', type: 'range', default: 1.5, min: 0.5, max: 5, step: 0.5, label: 'lineWidth', when: ({ kind }) => WITH_LINES.includes(kind) },

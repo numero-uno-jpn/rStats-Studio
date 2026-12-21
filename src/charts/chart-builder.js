@@ -190,6 +190,11 @@ export function chartBuilderSpec(Plot, context, data) {
     y: { label: o.yLabel || yLabel, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}) },
     marks,
   };
+  // The legend below or on the right (PlotChart moves it); on the right, one item per row (a ramp narrower).
+  if (spec.color?.legend && o.legendPosition !== 'top') {
+    spec.legendPosition = o.legendPosition;
+    if (o.legendPosition === 'right') spec.color = { ...spec.color, ...(spec.color.type === 'linear' ? { width: 140 } : { columns: 1 }) };
+  }
   if (!horizontal) return spec;
   // The category names now sit on the left: room for the longest (within limits); a bar chart's categories of groups
   // side by side are the fy axis, put on the left too.

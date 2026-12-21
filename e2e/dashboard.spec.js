@@ -1201,6 +1201,38 @@ test('horizontal bar chart: bars run across, the horizontal range applies to the
   await expect(page.locator('.row-filter-active').first()).toContainText('Filtered: 12 of 24 rows');
 });
 
+test('legend position: below the chart, on its right, and where it was in the saved SVG', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const panel = chart.locator('.chart-options');
+  await chartTypeChooser(page).selectOption('scatter');
+  await chart.locator('.chart-controls').getByLabel('Group by').selectOption({ label: 'Treatment group' });
+  const figure = chart.locator('.chart-plot > figure');
+  const plot = figure.locator(':scope > svg[role="img"]');
+  const swatches = figure.locator(':scope > [class*="-swatches"]');
+  await expect(swatches).toBeVisible();
+  // Above by default.
+  expect((await swatches.boundingBox()).y).toBeLessThan((await plot.boundingBox()).y);
+  await panel.getByLabel('Legend position').selectOption('bottom');
+  await expect(figure).toHaveAttribute('data-legend-position', 'bottom');
+  expect((await swatches.boundingBox()).y).toBeGreaterThan((await plot.boundingBox()).y + 100);
+  await panel.getByLabel('Legend position').selectOption('right');
+  await expect(figure).toHaveAttribute('data-legend-position', 'right');
+  const [plotBox, legendBox] = [await plot.boundingBox(), await swatches.boundingBox()];
+  expect(legendBox.x).toBeGreaterThan(plotBox.x + plotBox.width - 2);
+  expect(legendBox.x + legendBox.width).toBeLessThanOrEqual((await chart.locator('.chart-plot').boundingBox()).x + (await chart.locator('.chart-plot').boundingBox()).width + 1);
+  // The saved SVG draws the legend on the right of the chart: wider than the chart.
+  await chart.locator('.plot-chart-menu-button').click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('menu', { name: 'Chart options' }).getByRole('menuitem', { name: 'Save as SVG' }).click();
+  const svg = await (await (await download).createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString('utf8'));
+  const [width, legendX] = [Number(svg.match(/<svg[^>]* width="([0-9.]+)"/)[1]), Number(svg.match(/<rect x="([0-9.]+)" y="[0-9.-]+" width="12" height="12"/)[1])];
+  expect(svg).toContain('>Control<');
+  expect(legendX).toBeGreaterThan(width - 200);
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

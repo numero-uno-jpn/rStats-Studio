@@ -7,7 +7,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { chartMenuMessages } from '../i18n/app-copy.js';
 import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
-import { canCopyImage, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
+import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
 
 const emit = defineEmits(['brush']);
@@ -50,24 +50,41 @@ async function loadPlot() {
   return plotModule;
 }
 
-// Plot's options from the spec, with the theme's colours and font.
+// Room kept for a legend on the right of the chart.
+const LEGEND_SIDE_WIDTH = 160;
+
+// Plot's options from the spec, with the theme's colours and font. The spec may also give `legendPosition` ('top',
+// the default, 'bottom' or 'right'), which is not Plot's: the legend Plot puts above the chart is moved here.
 async function plotFor(width, colors, height = props.height) {
   const Plot = await loadPlot();
-  const options = props.spec(Plot, { width, height, colors, locale: props.locale });
+  const { legendPosition = 'top', ...options } = props.spec(Plot, { width, height, colors, locale: props.locale });
   const chart = Plot.plot({
     height,
     ...options,
-    width,
+    width: legendPosition === 'right' ? Math.max(200, width - LEGEND_SIDE_WIDTH) : width,
     style: { color: colors.text, background: colors.background, fontFamily: CHART_FONT, fontSize: '12px', ...(options.style || {}) },
     color: { range: colors.series, ...(options.color || {}) },
   });
   // Plot draws tooltips (tip) on var(--plot-background), white by default.
   chart.style.setProperty('--plot-background', colors.background);
+  placeLegend(chart, legendPosition);
   return chart;
 }
 
+// The legends (Plot's swatches or ramp, before the chart in its <figure>) moved below the chart, or beside it on the
+// right (styles below). The position is kept on the figure for the saved image (services/chart-export.js).
+function placeLegend(chart, position) {
+  if (position === 'top' || chart.matches?.('svg')) return;
+  const legends = [...chart.children].filter((element) => /-(swatches|ramp)(\s|$)/.test(element.getAttribute('class') ?? ''));
+  const svg = chartSvg(chart);
+  if (!legends.length || !svg) return;
+  svg.after(...legends);
+  chart.dataset.legendPosition = position;
+  chart.classList.add('plot-chart-legend-' + position);
+}
+
 function label(element) {
-  const svg = element.matches?.('svg') ? element : [...element.querySelectorAll('svg')].pop();
+  const svg = chartSvg(element);
   svg?.setAttribute('role', 'img');
   svg?.setAttribute('aria-label', props.title);
   if (props.summary) svg?.setAttribute('aria-describedby', id + '-summary');
@@ -83,7 +100,7 @@ async function drawInto(target, height = props.height) {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function attachBrush(chart) {
   if (!props.brush) return;
-  const svg = chart.matches?.('svg') ? chart : [...chart.querySelectorAll(':scope > svg')].pop() ?? [...chart.querySelectorAll('svg')].pop();
+  const svg = chartSvg(chart);
   const xScale = chart.scale?.('x');
   const yScale = chart.scale?.('y');
   if (!svg || typeof xScale?.invert !== 'function' || typeof yScale?.invert !== 'function') return;
@@ -369,6 +386,11 @@ onBeforeUnmount(() => {
 .plot-chart-menu-button:hover, .plot-chart-menu-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
 .plot-chart-host { min-height: 120px; }
 .plot-chart-host :deep(svg) { max-width: 100%; height: auto; }
+/* A legend on the right: the chart and its legend side by side, titles above both. */
+.plot-chart-host :deep(.plot-chart-legend-right), .plot-chart-dialog-host :deep(.plot-chart-legend-right) { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 12px; }
+.plot-chart-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)), .plot-chart-dialog-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)) { flex-basis: 100%; }
+.plot-chart-host :deep(.plot-chart-legend-right > svg:first-of-type), .plot-chart-dialog-host :deep(.plot-chart-legend-right > svg:first-of-type) { flex: 0 1 auto; min-width: 0; }
+.plot-chart-host :deep(.plot-chart-legend-bottom > :is([class$="-swatches"], [class*="-swatches "])) { margin-top: 4px; }
 .plot-chart-menu {
   position: fixed; z-index: 80; top: 0; left: 0; min-width: 13rem; padding: 6px; border: 1px solid var(--theme-border-hover);
   border-radius: 8px; background: var(--theme-bg-primary); box-shadow: 0 12px 28px var(--theme-shadow-large);

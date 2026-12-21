@@ -272,3 +272,16 @@ test('the axis fields follow the orientation: a horizontal chart has a horizonta
   assert.ok(across.includes('xMin') && across.includes('xScale') && !across.includes('yMin') && !across.includes('yScale'));
   assert.equal(keys({ kind: 'scatter', numericX: true }).includes('orientation'), false);
 });
+
+test('legend position: below or on the right (one item per row) only when a legend is shown', () => {
+  const base = { kind: 'scatter', xLabel: 'X', yLabel: 'Y', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', yField: 'y', groupField: 'g', layers: { valid: [{ x: 1, y: 2, g: 'a' }, { x: 2, y: 3, g: 'b' }] } };
+  const spec = (options) => chartBuilderSpec(Plot, {}, { ...base, options });
+  assert.equal(spec({}).legendPosition, undefined, 'above by default (Plot\'s own place)');
+  assert.equal(spec({ legendPosition: 'bottom' }).legendPosition, 'bottom');
+  const right = spec({ legendPosition: 'right' });
+  assert.equal(right.legendPosition, 'right');
+  assert.equal(right.color.columns, 1);
+  assert.equal(spec({ legendPosition: 'right', legend: false }).legendPosition, undefined);
+  assert.equal(chartBuilderSpec(Plot, {}, { ...base, groupField: undefined, options: { legendPosition: 'right' } }).legendPosition, undefined, 'no legend without groups');
+});
+

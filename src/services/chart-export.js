@@ -102,38 +102,56 @@ export async function copyPng(svg) {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
+ * The chart's own SVG in a rendered Plot chart: the chart itself, or the <figure>'s plot (not a legend's ramp or
+ * swatches, which can come after it when the legend is below or on the right).
+ */
+export function chartSvg(chart) {
+  if (chart?.matches?.('svg')) return chart;
+  return [...(chart?.children ?? [])].find((element) => element.matches('svg') && !/-ramp(\s|$)/.test(element.getAttribute('class') ?? '')) ?? null;
+}
+
+/**
  * The SVG of a rendered Plot chart as one image. Plot puts a colour legend beside the SVG as HTML
- * (a <figure>), which a saved SVG would lose; it is redrawn here inside the SVG, above the chart,
- * from the chart's colour scale. The element must be in the document (its styles are read later).
+ * (a <figure>), which a saved SVG would lose; it is redrawn here inside the SVG, where it was shown (above, below
+ * or on the right: the figure's data-legend-position), from the chart's colour scale. The element must be in the
+ * document (its styles are read later).
  */
 export function standaloneChartSvg(chart) {
-  const svg = chart.matches?.('svg') ? chart : [...chart.querySelectorAll('svg')].pop();
+  const svg = chartSvg(chart);
   const color = chart.scale?.('color');
   if (chart === svg || !color?.domain?.length || !['ordinal', 'categorical'].includes(color.type)) return svg;
   const width = Number(svg.getAttribute('width')) || svg.viewBox.baseVal.width || 640;
   const height = Number(svg.getAttribute('height')) || svg.viewBox.baseVal.height || 360;
+  const position = chart.dataset?.legendPosition || 'top';
+  const right = position === 'right';
   const rowHeight = 22;
   const legend = document.createElementNS(SVG_NS, 'g');
-  let x = 8;
+  // On the right: one item per row beside the chart; above or below: rows as wide as the chart.
+  let x = right ? width + 8 : 8;
   let y = 14;
+  let widest = 0;
   color.domain.forEach((value, index) => {
     const text = String(value);
     const itemWidth = 24 + text.length * 7 + 14;
-    if (x > 8 && x + itemWidth > width) { x = 8; y += rowHeight; }
+    if (right ? index > 0 : x > 8 && x + itemWidth > width) { x = right ? width + 8 : 8; y += rowHeight; }
     const swatch = document.createElementNS(SVG_NS, 'rect');
     Object.entries({ x, y: y - 9, width: 12, height: 12, fill: color.range[index % color.range.length] }).forEach(([k, v]) => swatch.setAttribute(k, String(v)));
     const label = document.createElementNS(SVG_NS, 'text');
     Object.entries({ x: x + 18, y, 'text-anchor': 'start', 'dominant-baseline': 'auto', fill: 'currentColor' }).forEach(([k, v]) => label.setAttribute(k, String(v)));
     label.textContent = text;
     legend.append(swatch, label);
-    x += itemWidth;
+    widest = Math.max(widest, itemWidth);
+    if (!right) x += itemWidth;
   });
   const legendHeight = y + 10;
   const body = document.createElementNS(SVG_NS, 'g');
-  body.setAttribute('transform', `translate(0,${legendHeight})`);
+  if (position === 'top') body.setAttribute('transform', `translate(0,${legendHeight})`);
+  if (position === 'bottom') legend.setAttribute('transform', `translate(0,${height})`);
   body.append(...svg.childNodes);
   svg.append(legend, body);
-  svg.setAttribute('height', String(height + legendHeight));
-  svg.setAttribute('viewBox', `0 0 ${width} ${height + legendHeight}`);
+  const [fullWidth, fullHeight] = right ? [width + 8 + widest, Math.max(height, legendHeight)] : [width, height + legendHeight];
+  svg.setAttribute('width', String(fullWidth));
+  svg.setAttribute('height', String(fullHeight));
+  svg.setAttribute('viewBox', `0 0 ${fullWidth} ${fullHeight}`);
   return svg;
 }
