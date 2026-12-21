@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -692,6 +692,33 @@ function renderTTOSTMeanEquivalenceResult(execution){
   metric(lang==="ja"?"上限側 t統計量":"Upper-bound t statistic",fmtNumber(r.upper?.t))+
   metric(lang==="ja"?"上限側 p値":"Upper-bound p-value",fmtNumber(r.upper?.pValue));
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.tTOST · one-sample / Welch / paired</div><h3>"+esc(lang==="ja"?"平均値の同等性検定（tTOST）":"Mean equivalence test (tTOST)")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(design)+" · "+esc(execution.outcomeColumn||execution.firstColumn||"")+"</p><div class='cards'>"+resultMetrics+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+tests+"</div><h4>"+esc(lang==="ja"?"解析対象数":"Analysis sample sizes")+"</h4><div class='cards'>"+sampleSizes+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"除外ペア・行数: ":"Excluded pairs/rows: ")+excluded+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+fmtNumber(r.confLevel))+"</p><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
+}
+
+
+
+function renderPoissonCountRegressionResult(execution){
+ const number=value=>Number.isFinite(value)?fmt(value):"—";
+ const rows=execution.coefficients.map(item=>[
+  item.name,number(item.estimate),number(item.standardError),number(item.statistic),number(item.pValue),number(item.ratio)
+ ]);
+ const coefficientTable=table([
+  lang==="ja"?"係数":"Term",lang==="ja"?"推定値":"Estimate",lang==="ja"?"標準誤差":"Std. error",
+  lang==="ja"?"z値":"z",lang==="ja"?"p値":"p-value",lang==="ja"?(execution.target==="event-rate"?"発生率比":"平均カウント比"):(execution.target==="event-rate"?"Rate ratio":"Mean-count ratio")
+ ],rows);
+ const target=execution.target==="event-rate"?(lang==="ja"?"イベント発生率":"Event rate"):(lang==="ja"?"期待イベント数":"Expected event count");
+ const exposure=execution.exposureColumn?metric(lang==="ja"?"曝露量オフセット":"Exposure offset",execution.exposureColumn):"";
+ const diagnostics=metric(lang==="ja"?"残差逸脱度":"Residual deviance",number(execution.fit.deviance))+
+  metric(lang==="ja"?"残差自由度":"Residual df",number(execution.fit.dfResidual))+
+  metric("AIC",number(execution.fit.aic))+
+  metric(lang==="ja"?"Pearsonカイ二乗":"Pearson chi-square",number(execution.pearsonChiSquare))+
+  metric(lang==="ja"?"Pearson分散比":"Pearson dispersion ratio",number(execution.dispersion))+
+  metric(lang==="ja"?"完全ケース数":"Complete rows",execution.completeRows)+
+  metric(lang==="ja"?"除外行数":"Excluded rows",execution.excludedRows);
+ const note=lang==="ja"
+  ?"Poissonモデルは条件付き平均と分散が等しいことを仮定します。Pearson分散比が1を大きく上回る場合は過分散の可能性があり、モデルベース標準誤差・p値に注意が必要です。分散比だけでモデルを自動選択せず、準Poisson・負の二項モデル等を研究上の根拠と診断に基づき検討してください。係数の指数は、曝露量オフセットがある場合は調整済み発生率比、ない場合は条件付き平均カウント比です。"
+  :"The Poisson model assumes conditional mean equals conditional variance. A Pearson dispersion ratio materially above 1 suggests possible overdispersion; interpret model-based standard errors and p-values cautiously. Do not select a model automatically from this ratio alone; consider quasi-Poisson or negative-binomial alternatives using substantive rationale and diagnostics. Exponentiated coefficients are adjusted rate ratios with an exposure offset, or conditional mean-count ratios without one.";
+ const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · glm(family: poisson, link: log)</div><h3>"+esc(lang==="ja"?"Poissonカウント・発生率回帰":"Poisson count/rate regression")+"</h3><p class='navigator-muted'>"+esc(target)+" · "+esc(execution.formula)+"</p><div class='cards'>"+diagnostics+exposure+"</div><h4>"+esc(lang==="ja"?"回帰係数":"Regression coefficients")+"</h4>"+coefficientTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
 }
 
 
@@ -1593,6 +1620,18 @@ function runNavigatorMethod(methodId){
     measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
     posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
    );
+  }else if(methodId==="poisson-count-regression"){
+   const pc=navContext.poissonCount||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
+   const context={
+    countOutcomeConfirmed:pc.countOutcomeConfirmed===true,measurementType:outcome.measurementType,
+    independentUnitsConfirmed:design.dependence==="independent-units"&&design.dependenceConfirmed===true,
+    poissonModelPrespecified:pc.poissonModelPrespecified===true,target:pc.target,
+    outcomeColumn:columnName(outcome.columnId),
+    predictorColumns:(pc.predictorColumnIds||[]).map(columnName),
+    exposureColumn:pc.target==="event-rate"?columnName(pc.exposureColumnId):null,
+    missingHandling:pc.missingHandling
+   };
+   navExecutionResult=executePoissonCountRegression(data,context,rs.glm,rs.glmSummary,rs.glmResiduals);
   }else if(methodId==="log-tost-ratio-equivalence"){
    const lr=navContext.logTostRatio||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{},estimand=navContext.estimand||{};
    const context={
@@ -1810,6 +1849,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="nemenyi-all-pairs-after-kruskal"?renderNemenyiAllPairsResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
+  navExecutionResult.methodId==="poisson-count-regression"?renderPoissonCountRegressionResult(navExecutionResult):
   navExecutionResult.methodId==="log-tost-ratio-equivalence"?renderLogTOSTRatioEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="boot-t-tost-mean-equivalence"?renderBootTTOSTMeanEquivalenceResult(navExecutionResult):
