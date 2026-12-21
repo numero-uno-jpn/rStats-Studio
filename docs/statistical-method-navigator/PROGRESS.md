@@ -2361,3 +2361,8 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Generic scenario regression now covers 193 contexts with zero pre-commit mismatches. The two newly routed methods remain explicitly `not-integrated` and are not executable until adapters and independent numerical verification are complete.
 - Current counts: 379 rules, 279 questions, 383 scenarios; 59 methods connected, 2 routed but not executable, and 27 not yet connected.
 
+### Step 267 — Scope mean all-pairs abstentions to their design family (2026-12-22)
+
+- The first CI run found that broad comparison-scope-only abstentions leaked into complete-block Friedman/Quade contexts. Narrowed all four mean all-pairs abstention rules to confirmed continuous mean-difference outcomes with at least three independent groups.
+- This preserves the Tukey/Games–Howell boundary while ensuring rank-based blocked procedures are not affected by unrelated mean-comparison safeguards.
+
