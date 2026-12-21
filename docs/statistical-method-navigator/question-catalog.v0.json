@@ -15361,6 +15361,181 @@
           }
         }
       ]
+    },
+    {
+      "id": "ordinal-clm-model-setup",
+      "stage": "intake",
+      "priority": 186,
+      "prompt": {
+        "en": "Which continuous predictors and model assumptions were prespecified for this ordinal outcome?",
+        "ja": "この順序アウトカムについて、事前指定した連続説明変数とモデル仮定はどれですか？"
+      },
+      "help": {
+        "en": "Select scientifically justified continuous predictors only. Categorical predictors are temporarily withheld until their factor/reference-level order can be confirmed explicitly. Confirm that observational units are independent and that a common predictor effect across cumulative thresholds (proportional odds) is plausible. Repeated or clustered observations must not use ordinary CLM.",
+        "ja": "科学的根拠のある連続説明変数のみを選択してください。カテゴリー型説明変数は、因子・参照水準の順序を明示確認できるまで候補から除外します。観測単位の独立性と、累積閾値間で説明変数の効果が共通である比例オッズ仮定の妥当性を確認してください。反復・クラスター観測には通常のCLMを使いません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "predictorColumnIds",
+          "label": {
+            "en": "Prespecified continuous predictor column(s)",
+            "ja": "事前指定した連続説明変数列"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.ordinalClm.predictorColumnIds",
+          "optionsSource": "profile.ordinalPredictorCandidates",
+          "required": true,
+          "minSelections": 1
+        },
+        {
+          "id": "independentUnitsConfirmed",
+          "label": {
+            "en": "Are observational units independent (no unmodeled repeated or clustered structure)?",
+            "ja": "観測単位は独立していますか（未モデル化の反復・クラスター構造はありませんか）？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.ordinalClm.independentUnitsConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — independent units",
+                "ja": "はい — 独立した対象"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不確か"
+              }
+            }
+          ]
+        },
+        {
+          "id": "proportionalOddsConfirmed",
+          "label": {
+            "en": "Is a common predictor effect across cumulative thresholds scientifically plausible?",
+            "ja": "累積閾値間で説明変数の効果が共通という仮定は科学的に妥当ですか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.ordinalClm.proportionalOddsConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — proportional odds is plausible",
+                "ja": "はい — 比例オッズは妥当"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / cannot justify proportional odds",
+                "ja": "いいえ・比例オッズを正当化できない"
+              }
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "model-ordinal-outcome",
+              "adjusted-ordinal-association",
+              "ordinal-prediction"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.ordinalClm.predictorColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ordinal-clm-missing-policy",
+      "stage": "intake",
+      "priority": 185,
+      "prompt": {
+        "en": "The selected ordinal-model columns contain missing values. Was complete-case exclusion prespecified?",
+        "ja": "選択した順序回帰の列に欠測があります。完全ケース除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "Rows with a missing ordinal outcome or selected predictor are excluded only when complete-case exclusion was specified before examining model results. Otherwise the method remains unavailable until a defensible missing-data strategy is established.",
+        "ja": "順序アウトカムまたは選択した説明変数に欠測がある行は、モデル結果を見る前に完全ケース除外を定めていた場合に限り除外します。それ以外では、妥当な欠測処理方針が定まるまで手法を利用できません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.ordinalClm.missingHandling",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion was prespecified",
+            "ja": "はい — 完全ケース除外を事前指定した"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — exclusion was not prespecified",
+            "ja": "いいえ — 事前指定していない"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "model-ordinal-outcome",
+              "adjusted-ordinal-association",
+              "ordinal-prediction"
+            ]
+          },
+          {
+            "path": "studyContext.ordinalClm.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.ordinalClm.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
