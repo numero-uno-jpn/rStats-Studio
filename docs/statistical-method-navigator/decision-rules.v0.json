@@ -22806,6 +22806,29 @@
             ]
           },
           {
+            "any": [
+              {
+                "path": "studyContext.dunnAllPairs.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.dunnAllPairs.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.dunnAllPairs.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "path": "studyContext.dunnAllPairs.measurementTypeConfirmed",
             "op": "eq",
             "value": true
@@ -22954,6 +22977,20 @@
                 "path": "studyContext.dunnAllPairs.groupCount",
                 "op": "lt",
                 "value": 3
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.dunnAllPairs.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.dunnAllPairs.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": false
+                  }
+                ]
               }
             ]
           }
