@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs, executeOrdinalClmRegression } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs, executeOrdinalClmRegression, prepareMultinomialInputs, executeMultinomialRegression } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2996,4 +2996,98 @@ test("rejects CLM fits with nonzero convergence, aliased terms, invalid summarie
   assert.throws(() => run(fit, { ...summary, values: [[NaN, 1, 1, 0.1], ...summary.values.slice(1)] }), /invalid coefficient table/);
   assert.throws(() => run(fit, summary, confint, { ...prediction, fit: [[0.5, 0.3, 0.3], ...prediction.fit.slice(1)] }), /invalid category probabilities/);
   assert.throws(() => run(fit, summary, confint, prediction, { rows: [], columns: [], values: [], warnings: null }), /invalid table/);
+});
+
+
+test("prepares nominal multinomial data with an explicit reference and prespecified complete cases",()=>{
+ const data={outcome:["case","control","other","case"],age:[20,30,40,50]};
+ const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
+  measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
+  referenceLevel:"control",referenceLevelConfirmed:true,missingHandling:"no-missing-values",confLevel:0.95};
+ const prepared=prepareMultinomialInputs(data,context);
+ assert.equal(prepared.formula,"rstats_col_1 ~ rstats_col_2");
+ assert.deepEqual(prepared.responseLevels,["control","case","other"]);
+ assert.deepEqual(prepared.levels,{rstats_col_1:["control","case","other"]});
+ assert.deepEqual(prepared.formulaData,{rstats_col_1:["case","control","other","case"],rstats_col_2:[20,30,40,50]});
+ assert.deepEqual(prepared.formulaColumnMap,{rstats_col_1:"outcome",rstats_col_2:"age"});
+ assert.equal(prepared.referenceLevel,"control");
+ assert.equal(prepared.completeRows,4);
+ assert.equal(prepared.excludedRows,0);
+ assert.deepEqual(data.outcome,["case","control","other","case"]);
+});
+
+test("requires explicit predictor factor levels and preserves the declared reference-first order",()=>{
+ const data={outcome:["a","b","c","a","b","c"],arm:["usual","new","usual","new","usual","new"]};
+ const base={outcomeColumn:"outcome",predictorColumns:["arm"],predictorMeasurementTypes:{arm:"nominal"},
+  measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
+  referenceLevel:"a",referenceLevelConfirmed:true,missingHandling:"no-missing-values"};
+ assert.throws(()=>prepareMultinomialInputs(data,base),/explicit reference-first level list/);
+ const prepared=prepareMultinomialInputs(data,{...base,predictorLevels:{arm:["new","usual"]}});
+ assert.deepEqual(prepared.levels,{rstats_col_1:["a","b","c"],rstats_col_2:["new","usual"]});
+ assert.deepEqual(prepared.factorLevelNames,{arm:["new","usual"]});
+});
+
+test("excludes incomplete multinomial rows only under a prespecified complete-case policy",()=>{
+ const data={outcome:["a","b","c","a"],age:[1,2,null,4]};
+ const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
+  measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
+  referenceLevel:"a",referenceLevelConfirmed:true,missingHandling:"exclude-complete-cases-prespecified"};
+ const prepared=prepareMultinomialInputs(data,context);
+ assert.deepEqual(prepared.rowIndices,[0,1,3]);
+ assert.equal(prepared.excludedRows,1);
+ assert.throws(()=>prepareMultinomialInputs(data,{...context,missingHandling:"no-missing-values"}),/prespecified complete-case/);
+ assert.throws(()=>prepareMultinomialInputs(data,{...context,missingHandling:"unsure"}),/prespecified complete-case/);
+});
+
+test("executes multinomial regression through the pinned API and validates category-specific outputs",()=>{
+ const data={outcome:["case","control","other","case"],age:[20,30,40,50]};
+ const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
+  measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
+  referenceLevel:"control",referenceLevelConfirmed:true,missingHandling:"no-missing-values",confLevel:0.95};
+ const fit={levels:["control","case","other"],columnNames:["(Intercept)","rstats_col_2"],
+  coefficients:[[0.1,0.2],[-0.1,0.3]],se:[[0.1,0.2],[0.1,0.2]],deviance:8,logLik:-4,aic:16,
+  converged:true,decay:0,n:4,iter:5,warnings:[],fittedValues:[[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2]]};
+ const summary={coefficients:fit.coefficients,se:fit.se,zValue:[[1,1],[ -1,1.5]],pValue:[[0.3,0.2],[0.4,0.1]],
+  oddsRatios:[[Math.exp(0.1),Math.exp(0.2)],[Math.exp(-0.1),Math.exp(0.3)]],
+  mcFadden:0.2,coxSnell:0.3,nagelkerke:0.4,warnings:[]};
+ const interval={lower:[[0, -0.2],[-0.3,-0.1]],upper:[[0.2,0.6],[0.1,0.7]],level:0.95,warnings:[]};
+ const probabilities=fit.fittedValues;
+ const calls=[];
+ const result=executeMultinomialRegression(data,context,
+  (formula,frame,options)=>{calls.push(["fit",formula,frame,options]);return fit;},
+  value=>{calls.push(["summary",value]);return summary;},
+  (value,options)=>{calls.push(["confint",value,options]);return interval;},
+  (value,options)=>{calls.push(["predict",value,options]);return probabilities;});
+ assert.deepEqual(calls[0],["fit","rstats_col_1 ~ rstats_col_2",
+  {rstats_col_1:["case","control","other","case"],rstats_col_2:[20,30,40,50]},
+  {levels:{rstats_col_1:["control","case","other"]},decay:0,naAction:"fail"}]);
+ assert.equal(calls[1][0],"summary");
+ assert.deepEqual(calls[2],["confint",fit,{level:0.95}]);
+ assert.deepEqual(calls[3],["predict",fit,{type:"probs"}]);
+ assert.equal(result.methodId,"multinomial-logistic-regression");
+ assert.equal(result.referenceLevel,"control");
+ assert.deepEqual(result.summary.oddsRatios,summary.oddsRatios);
+ assert.deepEqual(result.interval,interval);
+ assert.deepEqual(result.probabilities,probabilities);
+});
+
+test("fails closed for ordered outcomes, dependent units, sparse levels, separation, and invalid predictions",()=>{
+ const data={outcome:["a","b","c","a"],age:[1,2,3,4]};
+ const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
+  measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
+  referenceLevel:"a",referenceLevelConfirmed:true,missingHandling:"no-missing-values"};
+ assert.throws(()=>prepareMultinomialInputs(data,{...context,categoryOrderConfirmed:true}),/unordered nominal outcome/);
+ assert.throws(()=>prepareMultinomialInputs(data,{...context,independentUnitsConfirmed:false}),/Independent observational units/);
+ assert.throws(()=>prepareMultinomialInputs({outcome:["a","b","a"],age:[1,2,3]},context),/at least three observed categories/);
+ const fit={levels:["a","b","c"],columnNames:["(Intercept)","rstats_col_2"],coefficients:[[0.1,0.2],[-0.1,0.3]],
+  se:[[0.1,0.2],[0.1,0.2]],deviance:8,logLik:-4,aic:16,converged:true,decay:0,n:4,iter:5,warnings:[],
+  fittedValues:[[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2]]};
+ const summary={coefficients:fit.coefficients,se:fit.se,zValue:fit.coefficients,pValue:fit.coefficients,
+  oddsRatios:fit.coefficients.map(row=>row.map(Math.exp)),mcFadden:0.2,coxSnell:0.3,nagelkerke:0.4,warnings:[]};
+ const interval={lower:fit.coefficients,upper:fit.coefficients,level:0.95,warnings:[]};
+ const ok=(fitValue=fit,predictions=fit.fittedValues)=>()=>executeMultinomialRegression(data,context,
+  ()=>fitValue,()=>summary,()=>interval,()=>predictions);
+ assert.throws(()=>ok({...fit,converged:false})(),/non-converged/);
+ assert.throws(()=>ok({...fit,warnings:["separated data"]})(),/non-converged/);
+ assert.throws(()=>ok(fit,[[0.5,0.3,0.1],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2]])(),/predicted probabilities are invalid/);
 });
