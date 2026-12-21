@@ -2329,7 +2329,7 @@ test("synchronizes Cox event coding, categorical references, and missingness",()
   timeColumnId:"column:time",eventColumnId:"column:status",predictorColumnIds:["column:age","column:sex"],
   eventLevel:"2",censorLevel:"1",predictorLevelsText:"sex = 1 > 2",timeUnit:"days",timeOriginDescription:"Since enrollment",
   timeOriginConfirmed:true,eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,independentUnitsConfirmed:true,
-  baselineCovariatesConfirmed:true,competingRisks:"none",target:"adjusted-association",ties:"efron"
+  baselineCovariatesConfirmed:true,strataRequired:false,competingRisks:"none",target:"adjusted-association",ties:"efron"
  }};
  const synced=synchronizeContext(context,survivalProfile);
  assert.equal(synced.coxph.eventCodingConfirmed,true);
@@ -2365,6 +2365,8 @@ test("Cox recommendation requires the complete right-censored design gate and ab
  const matched=evaluateRules(rules,context).map(rule=>rule.id);
  assert.ok(matched.includes("coxph-right-censored-single-event"));
  assert.ok(!matched.some(id=>id.startsWith("coxph-")&&id!=="coxph-right-censored-single-event"));
+ const stratified=evaluateRules(rules,{...context,coxph:{...context.coxph,strataRequired:true}}).map(rule=>rule.id);
+ assert.ok(stratified.includes("coxph-stratified-baseline-hazards"));
  const competing=evaluateRules(rules,{...context,coxph:{...context.coxph,competingRisks:"present"}}).map(rule=>rule.id);
  assert.ok(competing.includes("coxph-competing-risks"));
  const causal=evaluateRules(rules,{...context,coxph:{...context.coxph,target:"causal-effect"}}).map(rule=>rule.id);
