@@ -2450,6 +2450,7 @@ async function testCoxphNavigatorFlow(page){
   ["timeOriginConfirmed","Yes"],["eventDefinitionConfirmed","Yes"],
   ["censoringMechanismConfirmed","Yes"],["independentUnitsConfirmed","Yes"],
   ["baselineCovariatesConfirmed","Yes"],
+  ["strataRequired","No — one common baseline hazard is appropriate"],
   ["competingRisks","No competing event for this estimand"],
   ["target","Adjusted hazard-ratio associations"]
  ];
@@ -2530,7 +2531,6 @@ async function testCoxphClusteredSubjectsBlocked(page){
  await assumptions.locator('[data-answer-field="censoringMechanismConfirmed"]').selectOption({label:"Yes"});
  await assumptions.locator('[data-answer-field="independentUnitsConfirmed"]').selectOption({label:"No / repeated or clustered"});
  await assumptions.locator('[data-answer-field="baselineCovariatesConfirmed"]').selectOption({label:"Yes"});
- await assumptions.locator('[data-answer-field="strataRequired"]').selectOption({label:"No — one common baseline hazard is appropriate"});
  await assumptions.locator('[data-answer-field="strataRequired"]').selectOption({label:"No — one common baseline hazard is appropriate"});
  await assumptions.locator('[data-answer-field="competingRisks"]').selectOption({label:"No competing event for this estimand"});
  await assumptions.locator('[data-answer-field="target"]').selectOption({label:"Adjusted hazard-ratio associations"});
