@@ -2206,7 +2206,46 @@ async function testLogTostRatioEquivalence(page){
  }
  const p=result.match(/TOST p-value \(maximum\)\s+([0-9.eE+-]+)/);
  if(!p||Math.abs(Number(p[1])-reference.expected.pValue)>1e-10)throw new Error("Log TOST p-value differs from the R 4.6.2 TOSTER oracle: "+result);
- process.stdout.write("Log-scale ratio TOST browser execution passed: independent Welch design, prespecified ratio bounds, R 4.6.2 oracle, dual confidence interval, and first/second orientation.\n");
+ process.stdout.write("Log-scale ratio TOST browser execution passed: independent Welch design, prespecified ratio bounds, R 4.6.2 oracle, dual confidence interval, and first/second orientation.
+
+ const pairedReference=fixture.cases.find(item=>item.id==="r-oracle-4");
+ const pairedRows=["first,second"];
+ pairedReference.input.x.forEach((value,index)=>pairedRows.push(String(value)+","+String(pairedReference.input.y[index])));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"log-tost-paired.csv",mimeType:"text/csv",buffer:Buffer.from(pairedRows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("log-tost-paired.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test protocol-defined equivalence of the within-unit geometric mean ratio using bounds fixed before outcome review.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","first (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Strictly positive continuous; ratios are meaningful","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Two paired conditions");
+ await answerQuestion(page,"What quantity matters scientifically","Ratio equivalence");
+ await answerProfileOption(page,"Which column contains the second positive measurement for the same units","second (");
+ await answerQuestion(page,"Does each row contain exactly one genuine pair from the same unit","Yes — one same-unit pair per row");
+ await answerQuestion(page,"Are different matched pairs independent of one another","Yes");
+ await answerQuestion(page,"Do both columns measure the same positive quantity in compatible units and on the same scale","Yes");
+ await answerQuestion(page,"Which one-sided significance level α was prespecified for the equivalence test","0.05");
+ await answerRatioEquivalenceBounds(page,0.8,1.25,"Protocol section 4.2; ratio limits justified before outcome review.");
+ const pairedMethod=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Log-scale TOST for ratio equivalence"});
+ await pairedMethod.waitFor();
+ const pairedRun=page.locator('[data-navigator-run="log-tost-ratio-equivalence"]');
+ await pairedRun.waitFor();
+ if(!(await pairedRun.isEnabled()))throw new Error("Paired logTOST run control is disabled: "+await page.locator("#navigatorFlow").innerText());
+ await pairedRun.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const pairedErrors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(pairedErrors.length)throw new Error("Paired logTOST browser execution failed: "+pairedErrors.join(" | "));
+ const pairedResult=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Equivalence supported","Geometric-mean ratio (first / second)","0.97131","0.92275","1.02243","0.8","1.25","0.00000536122","6.66353","-8.6629","Protocol section 4.2"]) {
+  if(!pairedResult.includes(expected))throw new Error("Paired logTOST result missing "+expected+": "+pairedResult);
+ }
+ const pairedP=pairedResult.match(/TOST p-value \(maximum\)\s+([0-9.eE+-]+)/);
+ if(!pairedP||Math.abs(Number(pairedP[1])-pairedReference.expected.pValue)>1e-10)throw new Error("Paired logTOST p-value differs from the R 4.6.2 TOSTER oracle: "+pairedResult);
+ process.stdout.write("Log-scale ratio TOST paired browser execution passed: same-unit pair routing, independent-pair confirmation, R 4.6.2 oracle, and ratio orientation.\n");
+\n");
 }
 
 async function testTTOSTMeanEquivalence(page){
