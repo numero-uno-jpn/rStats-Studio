@@ -3471,15 +3471,28 @@ export function prepareMultinomialInputs(data,context){
  const usedLevels=[...new Set(formulaData[responseAlias])];
  if(usedLevels.length!==originalLevels.length)
   throw new RangeError("Complete-case exclusion removed an outcome category; multinomial contrasts cannot be estimated for every observed category.");
- if(completeIndices.length<=predictorColumns.length+1)
-  throw new RangeError("There are too few complete observations for the selected multinomial model.");
+ for(let j=0;j<predictorColumns.length;j++){
+  const name=predictorColumns[j],alias="rstats_col_"+(j+2),declared=factorLevelNames[name];
+  const values=formulaData[alias];
+  if(declared){
+   const used=new Set(values);
+   if(used.size!==declared.length||declared.some(level=>!used.has(level)))
+    throw new RangeError("Complete-case exclusion removed a declared level from categorical predictor "+name+".");
+  }else if(new Set(values).size<2){
+   throw new RangeError("Continuous predictor "+name+" is constant after complete-case exclusion.");
+  }
+ }
+ const expectedColumns=1+predictorColumns.reduce((count,name)=>count+(factorLevelNames[name]?.length?factorLevelNames[name].length-1:1),0);
+ const parameterCount=(usedLevels.length-1)*expectedColumns;
+ if(completeIndices.length<=parameterCount)
+  throw new RangeError("There are too few complete observations for the expanded multinomial parameter count ("+parameterCount+").");
  const formula=responseAlias+" ~ "+predictorColumns.map((_,j)=>"rstats_col_"+(j+2)).join(" + ");
  const categoryCounts=Object.fromEntries(usedLevels.map(level=>[level,formulaData[responseAlias].filter(value=>value===level).length]));
  const minCategoryCount=Math.min(...Object.values(categoryCounts));
  const confLevel=Number(context.confLevel??0.95);
  if(!(Number.isFinite(confLevel)&&confLevel>0&&confLevel<1))throw new RangeError("A confidence level strictly between 0 and 1 is required.");
  return {outcomeColumn,predictorColumns,formula,formulaData,formulaColumnMap,levels,factorLevelNames,
-  responseLevels:levels[responseAlias],referenceLevel,categoryCounts,minCategoryCount,completeRows:completeIndices.length,excludedRows,totalRows:rowCount,
+  responseLevels:levels[responseAlias],referenceLevel,categoryCounts,minCategoryCount,expectedColumns,parameterCount,completeRows:completeIndices.length,excludedRows,totalRows:rowCount,
   rowIndices:completeIndices,missingHandling:context.missingHandling,confLevel,decay:0};
 }
 
@@ -3490,7 +3503,7 @@ export function executeMultinomialRegression(data,context,multinom,multinomSumma
  const prepared=prepareMultinomialInputs(data,context);
  const fit=multinom(prepared.formula,prepared.formulaData,{levels:prepared.levels,decay:0,naAction:"fail"});
  const p=Array.isArray(fit?.columnNames)?fit.columnNames.length:0,k=prepared.responseLevels.length;
- const expectedColumns=1+prepared.predictorColumns.reduce((count,name)=>count+(prepared.factorLevelNames[name]?.length?prepared.factorLevelNames[name].length-1:1),0);
+ const expectedColumns=prepared.expectedColumns;
  const matrix=(value,rows,cols)=>Array.isArray(value)&&value.length===rows&&value.every(row=>Array.isArray(row)&&row.length===cols&&row.every(Number.isFinite));
  if(!fit||fit.converged!==true||fit.decay!==0||fit.n!==prepared.completeRows||
   !Array.isArray(fit.levels)||JSON.stringify(fit.levels)!==JSON.stringify(prepared.responseLevels)||
