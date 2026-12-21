@@ -1532,6 +1532,9 @@
         },
         "outcomeColumnId": {
           "type": "string"
+        },
+        "groupColumnId": {
+          "type": "string"
         }
       },
       "additionalProperties": false
