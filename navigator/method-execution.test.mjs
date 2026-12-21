@@ -1307,7 +1307,7 @@ test("prepares one-sample observations with explicit missingness accounting",()=
  assert.throws(()=>prepareOneSampleTInputs(data,"score","no-missing-values"),/prespecified complete-case/);
  const prepared=prepareOneSampleTInputs(data,"score","exclude-complete-cases-prespecified");
  assert.deepEqual(prepared.sample,[1.2,3.4,2.2,5.1]);
- assert.equal(prepared.totalRows,7);assert.equal(prepared.completeRows,6);assert.equal(prepared.missingRows,3);
+ assert.equal(prepared.totalRows,7);assert.equal(prepared.completeRows,4);assert.equal(prepared.missingRows,3);
  assert.deepEqual(data.score,[1.2,3.4,null,2.2,"",5.1,NaN]);
 });
 
@@ -3013,7 +3013,7 @@ test("prepares nominal multinomial data with an explicit reference and prespecif
  assert.equal(prepared.referenceLevel,"control");
  assert.deepEqual(prepared.categoryCounts,{case:2,control:2,other:2});
  assert.equal(prepared.minCategoryCount,2);
- assert.equal(prepared.completeRows,4);
+ assert.equal(prepared.completeRows,6);
  assert.equal(prepared.excludedRows,0);
  assert.deepEqual(data.outcome,["case","control","other","case","control","other"]);
 });
@@ -3042,7 +3042,7 @@ test("excludes incomplete multinomial rows only under a prespecified complete-ca
 });
 
 test("executes multinomial regression through the pinned API and validates category-specific outputs",()=>{
- const data={outcome:["case","control","other","case"],age:[20,30,40,50]};
+ const data={outcome:["case","control","other","case","control","other"],age:[20,30,40,50,60,70]};
  const context={outcomeColumn:"outcome",predictorColumns:["age"],predictorMeasurementTypes:{age:"continuous"},
   measurementType:"nominal",measurementTypeConfirmed:true,categoryOrderConfirmed:false,independentUnitsConfirmed:true,
   referenceLevel:"control",referenceLevelConfirmed:true,missingHandling:"no-missing-values",confLevel:0.95};
