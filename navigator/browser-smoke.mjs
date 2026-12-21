@@ -136,7 +136,7 @@ function buildPairedRocComparisonCsv(){
   ["control",1.1,1.2],["control",2.1,2.2],["control",3.1,3.2],["control",4.1,4.2],["control",5.1,5.2],["control",6.1,6.2],
   ["case",5.5,4.5],["case",5.6,5.5],["case",6.5,6.5],["case",7.5,7.5],["case",8.5,8.5],["case",9.5,9.5]
  ];
- for(const row of values)rows.push(row.join(","));
+ for(let index=0;index<values.length;index++)rows.push([...values[index],index<12?"A":"B"].join(","));
  return rows.join("\n")+"\n";
 }
 async function testPairedRocComparison(page){
