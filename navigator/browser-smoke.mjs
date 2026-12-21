@@ -1813,7 +1813,7 @@ async function testTTOSTROracle(page){
   if(!pMatch||Math.abs(Number(pMatch[1])-reference.expected.pValue)>1e-7||
      !lowerMatch||Math.abs(Number(lowerMatch[1])-reference.expected.lower.t)>1e-5||
      !upperMatch||Math.abs(Number(upperMatch[1])-reference.expected.upper.t)>1e-5)throw new Error("R 4.6.2 TOSTER oracle mismatch for "+item.id+": "+result);
-  process.stdout.write("tTOST "+item.id+" browser execution passed against R 4.6.2 TOSTER oracle: raw statistics, one-sided p-values, dual 90% CI, df, and standardized effect.\\n");
+  process.stdout.write("tTOST "+item.id+" browser execution passed against R 4.6.2 TOSTER oracle: raw statistics, one-sided p-values, dual 90% CI, df, and standardized effect.\n");
  }
 }
 
