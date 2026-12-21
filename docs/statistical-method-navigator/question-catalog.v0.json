@@ -15697,7 +15697,7 @@
             "value": true
           },
           {
-            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "path": "studyContext.measurementContext.meaningfulCategoryOrder",
             "op": "eq",
             "value": false
           },
@@ -15868,22 +15868,22 @@
         "ja": "軽度・中等度・重度のように妥当な順序がある場合は、アウトカムを順序尺度として確認し、順序モデルを検討します。多項ロジスティック回帰は意味のある順序がないカテゴリーに用います。数値コードやアルファベット順は順序の根拠になりません。"
       },
       "answerType": "single-select",
-      "studyContextPath": "studyContext.measurementContext.categoryOrderConfirmed",
+      "studyContextPath": "studyContext.measurementContext.meaningfulCategoryOrder",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
       "options": [
-        {
-          "value": false,
-          "label": {
-            "en": "No — categories are unordered",
-            "ja": "いいえ — カテゴリーに順序はない"
-          }
-        },
         {
           "value": true,
           "label": {
             "en": "Yes — categories have a meaningful order",
             "ja": "はい — カテゴリーに意味のある順序がある"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No — categories are unordered",
+            "ja": "いいえ — カテゴリーに順序はない"
           }
         }
       ],
@@ -15906,7 +15906,7 @@
           },
           {
             "not": {
-              "path": "studyContext.measurementContext.categoryOrderConfirmed",
+              "path": "studyContext.measurementContext.meaningfulCategoryOrder",
               "op": "exists",
               "value": true
             }
