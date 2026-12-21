@@ -1705,7 +1705,7 @@ function runNavigatorMethod(methodId){
    const pc=navContext.poissonCount||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{};
    const context={
     countOutcomeConfirmed:pc.countOutcomeConfirmed===true,measurementType:outcome.measurementType,
-    independentUnitsConfirmed:ordinal.independentUnitsConfirmed===true,
+    independentUnitsConfirmed:design.dependence==="independent-units"&&design.dependenceConfirmed===true,
     poissonModelPrespecified:pc.poissonModelPrespecified===true,target:pc.target,
     outcomeColumn:columnName(outcome.columnId),
     predictorColumns:(pc.predictorColumnIds||[]).map(columnName),
@@ -1720,7 +1720,7 @@ function runNavigatorMethod(methodId){
     predictorColumns:(ordinal.predictorColumnIds||[]).map(columnName),
     orderedLevels:measurement.orderedLevels||[],
     categoryOrderConfirmed:measurement.categoryOrderConfirmed===true,
-    independentUnitsConfirmed:design.dependence==="independent-units"&&design.dependenceConfirmed===true,
+    independentUnitsConfirmed:ordinal.independentUnitsConfirmed===true,
     proportionalOddsConfirmed:ordinal.proportionalOddsConfirmed===true,
     predictorLevels:ordinal.predictorLevels||{},missingHandling:ordinal.missingHandling,
     link:ordinal.link,threshold:ordinal.threshold
