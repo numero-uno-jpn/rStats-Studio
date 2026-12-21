@@ -39,6 +39,9 @@ import {
   getOutcomeCandidates,
   getOutcomeMeasurementOptions,
   getOrdinalPredictorCandidates,
+  getMultinomialPredictorCandidates,
+  getMultinomialOutcomeLevels,
+  parseMultinomialPredictorLevelsText,
   parseOrdinalPredictorLevelsText,
   getPoissonPredictorCandidates,
   getPositiveExposureCandidates,
@@ -2191,4 +2194,24 @@ test("recommends ordinal CLM only after outcome order, independent units, propor
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,missingHandling:undefined}}),false);
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true,predictorLevelsConfirmed:false}}),false);
  assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true,predictorLevelsText:"dose=A>B",predictorLevelsConfirmed:true}}),true);
+});
+
+
+test("offers nominal multinomial analysis only as a candidate and exposes explicit predictor/reference options",()=>{
+ const nominalProfile={rowCount:6,columns:[
+  {id:"outcome",name:"diagnosis",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["control","type A","type B"],possibleIdentifierSignals:[]},
+  {id:"age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:20,max:70},possibleIdentifierSignals:[]},
+  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,nUnique:2,observedLevels:["usual","new"],possibleIdentifierSignals:[]},
+  {id:"id",name:"subject_id",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:1,max:6},possibleIdentifierSignals:["identifier-like-column-name"]}
+ ]};
+ const context={analysisPurpose:"model-nominal-outcome",
+  primaryOutcome:{columnId:"outcome",measurementType:"nominal",measurementTypeConfirmed:true},
+  measurementContext:{categoryOrderConfirmed:false}};
+ assert.ok(getAnalysisPurposeCandidates(nominalProfile).some(option=>option.value==="model-nominal-outcome"));
+ assert.deepEqual(getMultinomialPredictorCandidates(nominalProfile,context).map(option=>option.value),["age","arm"]);
+ assert.deepEqual(getMultinomialOutcomeLevels(nominalProfile,context).map(option=>option.value),["control","type A","type B"]);
+ assert.deepEqual(resolveOptionsSource("profile.multinomialPredictorCandidates",nominalProfile,context).map(option=>option.value),["age","arm"]);
+ assert.deepEqual(resolveOptionsSource("profile.multinomialOutcomeLevels",nominalProfile,context).map(option=>option.value),["control","type A","type B"]);
+ assert.deepEqual(parseMultinomialPredictorLevelsText("arm=new>usual"),{arm:["new","usual"]});
+ assert.deepEqual(getMultinomialOutcomeLevels(nominalProfile,{...context,measurementContext:{categoryOrderConfirmed:true}}),[]);
 });
