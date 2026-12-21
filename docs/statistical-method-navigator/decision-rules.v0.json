@@ -356,6 +356,11 @@
       "when": {
         "all": [
           {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
             "path": "studyContext.measurementContext.categoryOrderConfirmed",
             "op": "eq",
             "value": false
@@ -366,9 +371,24 @@
             "value": "independent-units"
           },
           {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multinomial.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "eq",
             "value": "nominal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           },
           {
             "path": "studyContext.primaryOutcome.categoryCount",
@@ -376,15 +396,48 @@
             "value": 3
           },
           {
-            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "path": "studyContext.multinomial.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multinomial.referenceLevelConfirmed",
             "op": "eq",
-            "value": false
+            "value": true
+          },
+          {
+            "path": "studyContext.multinomial.predictorLevelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.multinomial.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.multinomial.hasMissingValues",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.multinomial.missingHandling",
+                    "op": "eq",
+                    "value": "exclude-complete-cases-prespecified"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "reason": {
-        "en": "An unordered outcome with three or more categories calls for a nominal-category model, not an ordinal model.",
-        "ja": "3カテゴリー以上で順序がないアウトカムには名義カテゴリーのモデルを用い、順序モデルを強制しない。"
+        "en": "An unordered nominal outcome with at least three categories can use baseline-category multinomial logistic regression after the reference, prespecified predictors, independent-unit design, factor references, and missing-data policy are confirmed.",
+        "ja": "3カテゴリー以上で順序のない名義アウトカムには、参照カテゴリー、事前指定した説明変数、独立観測単位、因子の参照水準、欠測処理方針を確認した後に基準カテゴリー型多項ロジスティック回帰を使用できます。"
       },
       "severity": "info",
       "hardConstraint": false,
@@ -395,7 +448,16 @@
       "testCaseIds": [
         "unordered-nominal-three-category-outcome"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "requiredContext": [
+        "Nominal measurement and absence of meaningful category order confirmed.",
+        "At least three outcome categories remain in the analysis.",
+        "Independent observational units confirmed.",
+        "At least one prespecified predictor.",
+        "Explicit scientific reference category.",
+        "Reference-first levels for every categorical predictor.",
+        "No missing values or prespecified complete-case exclusion."
+      ]
     },
     {
       "id": "continuous-marker-binary-reference-roc",
@@ -25921,6 +25983,90 @@
       "priority": 142,
       "evidenceRefs": [
         "wilcox-tost-location-equivalence"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "multinomial-dependent-units-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "paired",
+              "repeated-within-unit",
+              "clustered",
+              "nested",
+              "time-series",
+              "multiple"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Ordinary multinomial regression does not account for repeated or clustered outcomes. Use a model that represents the dependence structure.",
+        "ja": "通常の多項ロジスティック回帰は反復・クラスター構造を扱いません。依存構造を表現するモデルが必要です。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 130,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multinomial-dependent-outcome"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "multinomial-missing-policy-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.multinomial.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multinomial.missingHandling",
+            "op": "neq",
+            "value": "exclude-complete-cases-prespecified"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Missing model values cannot be excluded without a prespecified complete-case strategy; establish a defensible missing-data plan first.",
+        "ja": "事前指定した完全ケース方針なしに欠測行を除外できません。先に妥当な欠測処理計画を定めてください。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 125,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multinomial-missing-outcome-or-predictor"
       ],
       "status": "source-checked"
     }
