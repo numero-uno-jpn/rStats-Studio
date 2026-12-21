@@ -2192,8 +2192,8 @@ async function testWilcoxTostLocationEquivalence(page){
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
  await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
  await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
- await answerProfileOption(page,"Which observed group is Group 1 in the reported location shift (Group 1 minus Group 2)","A");
  await answerQuestion(page,"What quantity matters scientifically","Location-shift equivalence");
+ await answerProfileOption(page,"Which observed group is Group 1 in the reported location shift (Group 1 minus Group 2)","A");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerNumberQuestion(page,"What reference location shift μ₀ was prespecified for this Wilcoxon equivalence test",0);
  await answerWilcoxMargin(page,0.5,"Protocol section 3.1; location-shift margin justified before outcome review.");
