@@ -582,6 +582,17 @@ export function getAnalysisPurposeCandidates(profile) {
   if (correlationPurposeCandidates.length >= 2) {
     purposes.push(purposeOption("correlation", "Assess association between two quantitative or ordered variables", "2つの量的・順序尺度変数の関連を評価する", "Choose two distinct variables and confirm each measurement scale. If both are unordered nominal categories, use categorical association instead. Define whether the target is linear association, monotonic rank association, or pairwise concordance. Repeated or clustered pairs and adjusted associations are not handled by ordinary correlation.", "異なる2変数を選び、それぞれの測定尺度を確認したうえで、線形関連・単調な順位関連・ペアの一致度のどれを評価するか定めます。反復・クラスター構造や調整済み関連は通常の相関では扱いません。"));
   }
+  const possibleOrdinalOutcomes = (profile?.columns || []).filter(column =>
+    isUsableColumn(column) && ["number","string"].includes(column.storageType) && Number(column.nUnique) >= 3 &&
+    !["identifier","free-text","date-time","duration","count"].includes(columnMeasurement(column)) &&
+    !(column.possibleIdentifierSignals || []).some(signal => ["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+  );
+  if (possibleOrdinalOutcomes.some(outcome => getOrdinalPredictorCandidates(profile,{primaryOutcome:{columnId:outcome.id}}).length > 0)) {
+    purposes.push(purposeOption("model-ordinal-outcome", "Model an ordered categorical outcome",
+      "順序カテゴリーアウトカムをモデル化する",
+      "Use only when the outcome's category order is scientifically justified. Ordinary cumulative-link regression requires independent units and a prespecified proportional-odds structure; category codes are not treated as equally spaced.",
+      "カテゴリー順序に科学的根拠がある場合に限ります。通常の累積リンク回帰には独立した観測単位と事前指定された比例オッズ構造が必要です。カテゴリーコードの間隔が等しいとは仮定しません。"));
+  }
   const countOutcomes = (profile?.columns || []).filter(column => {
     const min = column.numericSummary?.min, max = column.numericSummary?.max;
     return isUsableColumn(column) && column.storageType === "number" &&
