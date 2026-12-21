@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs, executeOrdinalClmRegression, prepareMultinomialInputs, executeMultinomialRegression, prepareCoxphInputs, executeCoxphRegression } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs, executeOrdinalClmRegression, prepareMultinomialInputs, executeMultinomialRegression, prepareCoxphInputs, executeCoxphRegression, prepareKaplanMeierInputs, executeKaplanMeier } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -3216,4 +3216,102 @@ test("rejects non-converged or invalid Cox fits and records unavailable PH diagn
  const unavailable=run(fit,()=>{throw new Error("the test needs events at two or more distinct times");});
  assert.equal(unavailable.phDiagnostics,null);
  assert.match(unavailable.phDiagnosticError,/two or more distinct times/);
+});
+
+
+const kaplanMeierFixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/kaplan-meier-rstats-1.43.0.json",import.meta.url),"utf8"));
+const lungKmCase=kaplanMeierFixture.cases.find(item=>item.id==="lung-kaplan-meier-by-sex-228");
+const kmContext={
+ analysisPurpose:"compare-unadjusted-survival-curves",timeColumn:"time",eventColumn:"status",groupColumn:"sex",
+ eventLevel:"2",censorLevel:"1",eventCodingConfirmed:true,timeUnit:"days",timeOriginDescription:"Days since diagnosis",
+ timeOriginConfirmed:true,eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,
+ unsupportedDesignFeatures:["none"],unsupportedDesignConfirmed:true,competingRisks:"none",independentUnitsConfirmed:true,
+ recurrentEvents:false,timeVaryingOrStartStop:false,weightedDataRequired:false,additionalStrataRequired:false,
+ adjustmentRequired:false,causalTarget:false,groupLevels:["1","2"],groupPrespecified:true,groupCategoriesConfirmed:true,
+ hasMissingValues:false,missingHandling:"no-missing-values"
+};
+
+test("prepares the R 4.6.2 lung KM fixture with explicit event coding and stable group codes",()=>{
+ const prepared=prepareKaplanMeierInputs(lungKmCase.data,kmContext);
+ assert.equal(prepared.n,228);
+ assert.equal(prepared.eventCount,lungKmCase.expected.logrank.chisq>0?lungKmCase.data.status.filter(value=>value===2).length:0);
+ assert.equal(prepared.censorCount,228-prepared.eventCount);
+ assert.deepEqual(prepared.status.slice(0,6),[1,1,0,1,1,0]);
+ assert.deepEqual([...new Set(prepared.group)], [1,2]);
+ assert.deepEqual(prepared.groupLevels,["1","2"]);
+ assert.deepEqual(prepared.sourceRows,[...Array(228)].map((_,i)=>i+1));
+ assert.equal(prepared.excludedRows.length,0);
+ assert.equal(prepared.comparison,true);
+});
+
+test("maps 0/1 and logical status values, including event level zero or false",()=>{
+ const base={...kmContext,timeColumn:"time",eventColumn:"status",groupColumn:null,analysisPurpose:"describe-survival-function",
+  groupPrespecified:undefined,groupCategoriesConfirmed:undefined,groupLevels:[],missingHandling:"no-missing-values"};
+ const numeric=prepareKaplanMeierInputs({time:[0,1,2,3],status:[0,1,0,1]}, {...base,eventLevel:0,censorLevel:1});
+ assert.deepEqual(numeric.status,[1,0,1,0]);
+ const logical=prepareKaplanMeierInputs({time:[0,1,2,3],status:[false,true,false,true]}, {...base,eventLevel:false,censorLevel:true});
+ assert.deepEqual(logical.status,[1,0,1,0]);
+ assert.equal(logical.comparison,false);
+});
+
+test("uses identical complete-case rows and rejects invalid KM event/time/group inputs",()=>{
+ const base={...kmContext,timeColumn:"time",eventColumn:"status",groupColumn:"group",groupLevels:["A","B"],
+  missingHandling:"exclude-complete-cases-prespecified"};
+ const data={time:[0,1,2,3,4],status:[1,0,1,0,1],group:["A","A",null,"B","B"]};
+ const prepared=prepareKaplanMeierInputs(data,base);
+ assert.deepEqual(prepared.sourceRows,[1,2,4,5]);
+ assert.deepEqual(prepared.excludedRows,[3]);
+ assert.throws(()=>prepareKaplanMeierInputs({...data,time:[0,-1,2,3,4]},base),/finite and non-negative/);
+ assert.throws(()=>prepareKaplanMeierInputs({...data,status:[1,0,2,0,1]},base),/additional level/);
+ assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[1,1,1],group:["A","A","A"]},{...base,missingHandling:"no-missing-values"}),/No observed events/);
+ assert.throws(()=>prepareKaplanMeierInputs({time:[1,2,3],status:[1,0,1],group:["A","A",null]},base),/Fewer than two groups/);
+ assert.throws(()=>prepareKaplanMeierInputs(data,{...base,unsupportedDesignFeatures:["competing-risks"],unsupportedDesignConfirmed:true}),/unsupported features/);
+});
+
+test("delegates KM, risk-table, plot, and log-rank calculations to rStats.js exports",()=>{
+ const data={time:[0,1,2,3,4,5],status:[2,1,2,1,2,1],sex:[1,1,1,2,2,2]};
+ const fit={strata:["group=1","group=1","group=2","group=2"],time:[0,2,0,2],nRisk:[3,2,3,2],
+  nEvent:[0,1,0,1],nCensor:[0,1,0,1],surv:[1,0.5,1,0.5],stdErr:[0,0.2,0,0.2],
+  lower:[1,0.2,1,0.2],upper:[1,0.8,1,0.8],cumhaz:[0,0.5,0,0.5],
+  median:[[2,1,3],[2,1,3]],medianRows:["group=1","group=2"],n:[3,3],events:[1,1],warnings:[]};
+ const plot={layers:{steps:[{x:0,y:1,ymin:1,ymax:1,group:"group=1"}],censor:[{x:1,y:0.5,group:"group=1",n:1}],riskTable:[{x:0,group:"group=1",nRisk:3}]},meta:{groups:["group=1","group=2"],xLabel:"Time",yLabel:"Survival probability"}};
+ const table={layers:{rows:[{x:0,group:"group=1",nRisk:3,nEvent:0,nCensor:0,surv:1}]},meta:{groups:["group=1","group=2"],times:[0]}};
+ let fitCall,logrankCall;
+ const result=executeKaplanMeier(data,kmContext,
+  (time,status,options)=>{fitCall={time,status,options};return fit;},
+  (time,status,group,options)=>{logrankCall={time,status,group,options};return {groups:["group=1","group=2"],n:[3,3],obs:[1,1],exp:[1,1],var:[[1,0],[0,1]],chisq:0,df:1,pvalue:1,pValue:1,warnings:[]};},
+  candidate=>{assert.equal(candidate,fit);return plot;},
+  candidate=>{assert.equal(candidate,fit);return table;}
+ );
+ assert.deepEqual(fitCall.status,[1,0,1,0,1,0]);
+ assert.deepEqual(fitCall.options,{confInt:0.95,confType:"log",timefix:true,rmean:"none",group:[1,1,1,2,2,2]});
+ assert.deepEqual(logrankCall.group,[1,1,1,2,2,2]);
+ assert.deepEqual(logrankCall.options,{rho:0});
+ assert.equal(result.methodId,"kaplan-meier-survival-estimation");
+ assert.deepEqual(result.plotData.meta.groups,["1","2"]);
+ assert.equal(result.plotData.layers.steps[0].group,"1");
+ assert.equal(result.riskTable.layers.rows[0].group,"1");
+ assert.deepEqual(result.logrank.groups,["1","2"]);
+ assert.deepEqual(result.groupSummaries.map(row=>row.group),["1","2"]);
+ assert.equal(result.groupSummaries[0].median,2);
+ assert.equal(result.n,6);
+ assert.equal(result.eventCount,3);
+ assert.equal(result.censorCount,3);
+});
+
+test("descriptive Kaplan-Meier execution omits log-rank and preserves a not-reached median",()=>{
+ const data={time:[1,2,3,4],status:[1,0,0,0]};
+ const context={...kmContext,analysisPurpose:"describe-survival-function",timeColumn:"time",eventColumn:"status",
+  groupColumn:null,groupLevels:[],eventLevel:"1",censorLevel:"0",groupPrespecified:undefined,groupCategoriesConfirmed:undefined};
+ const fit={strata:["all"],time:[1,2,3,4],nRisk:[4,3,2,1],nEvent:[1,0,0,0],nCensor:[0,1,1,1],
+  surv:[0.75,0.75,0.75,0.75],stdErr:[0.2,0.2,0.2,0.2],lower:[0.3,0.3,0.3,0.3],upper:[0.95,0.95,0.95,0.95],
+  cumhaz:[0.2,0.2,0.2,0.2],median:[[NaN,NaN,NaN]],medianRows:["all"],n:[4],events:[1],warnings:[]};
+ let logrankCalled=false;
+ const result=executeKaplanMeier(data,context,()=>fit,()=>{logrankCalled=true;throw new Error("must not run");},
+  ()=>({layers:{steps:[],censor:[],riskTable:[]},meta:{groups:["all"]}}),
+  ()=>({layers:{rows:[]},meta:{groups:["all"],times:[]}}));
+ assert.equal(logrankCalled,false);
+ assert.equal(result.logrank,null);
+ assert.equal(result.groupSummaries[0].median,NaN);
+ assert.equal(result.groupSummaries[0].group,"All subjects");
 });
