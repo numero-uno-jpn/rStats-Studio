@@ -427,8 +427,7 @@
             "path": "studyContext.multinomial.target",
             "op": "in",
             "value": [
-              "adjusted-association",
-              "multiclass-prediction"
+              "adjusted-association"
             ]
           }
         ]
