@@ -2482,6 +2482,71 @@ async function testCoxphNavigatorFlow(page){
  process.stdout.write("Cox Navigator end-to-end execution passed: right-censored lung fixture, explicit event/time/design/factor coding, rStats.js v1.43.0 hazard ratios, confidence intervals, and coxZph diagnostics.\\n");
 }
 
+async function testKaplanMeierROracle(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/kaplan-meier-rstats-1.43.0.json"),"utf8"));
+ const reference=fixture.cases.find(item=>item.id==="lung-kaplan-meier-by-sex-228");
+ await page.goto(baseUrl);
+ const actual=await page.evaluate(async payload=>{
+  const {executeKaplanMeier}=await import(new URL("./navigator/method-execution.js",document.baseURI).href);
+  const [rs,plots]=await Promise.all([
+   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/rstats.js"),
+   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/plot.js")
+  ]);
+  const context={
+   analysisPurpose:"compare-unadjusted-survival-curves",timeColumn:"time",eventColumn:"status",groupColumn:"sex",
+   eventLevel:"2",censorLevel:"1",eventCodingConfirmed:true,timeUnit:"days",timeOriginDescription:"Days since diagnosis",
+   timeOriginConfirmed:true,eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,
+   unsupportedDesignFeatures:["none"],unsupportedDesignConfirmed:true,competingRisks:"none",independentUnitsConfirmed:true,
+   recurrentEvents:false,timeVaryingOrStartStop:false,weightedDataRequired:false,additionalStrataRequired:false,
+   adjustmentRequired:false,causalTarget:false,groupLevels:["1","2"],groupPrespecified:true,groupCategoriesConfirmed:true,
+   missingHandling:"no-missing-values"
+  };
+  const result=executeKaplanMeier(payload.data,context,rs.survfit,rs.survdiff,plots.survPlotData,plots.survTableData);
+  const table=plots.survTableData(result.fit,{times:payload.expected.timepoints});
+  const tableRows=table.layers.rows.map(row=>({group:row.group,time:row.x,nRisk:row.nRisk,nEvent:row.nEvent,nCensor:row.nCensor,surv:row.surv}));
+  const points=payload.expected.timepoints.map((time,index)=>{
+   const groups=["group=1","group=2"].map((label,groupIndex)=>{
+    let rowIndex=-1;
+    for(let i=0;i<result.fit.time.length;i++)if(result.fit.strata[i]===label&&result.fit.time[i]<=time)rowIndex=i;
+    if(rowIndex<0)throw new Error("No survival step found for "+label+" at "+time);
+    return {group:groupIndex+1,surv:result.fit.surv[rowIndex],lower:result.fit.lower[rowIndex],upper:result.fit.upper[rowIndex]};
+   });
+   return {time,groups};
+  });
+  return {
+   n:result.n,eventCount:result.eventCount,censorCount:result.censorCount,
+   groups:result.plotData.meta.groups,tableRows,points,
+   medians:result.groupSummaries.map(row=>({group:row.group,n:row.n,events:row.events,median:row.median})),
+   logrank:{chisq:result.logrank.chisq,df:result.logrank.df,pValue:result.logrank.pValue??result.logrank.pvalue},
+   stepCount:result.plotData.layers.steps.length,censorMarkCount:result.plotData.layers.censor.length
+  };
+ },{data:reference.data,expected:reference.expected});
+ const close=(actualValue,expectedValue,tolerance=1e-7)=>Math.abs(actualValue-expectedValue)<=tolerance;
+ if(actual.n!==reference.expected.n)throw new Error("Kaplan-Meier R oracle N mismatch: "+actual.n);
+ if(actual.groups.join("|")!=="1|2")throw new Error("Kaplan-Meier group labels mismatch: "+JSON.stringify(actual.groups));
+ for(let group=0;group<2;group++){
+  const rows=actual.tableRows.filter(row=>row.group==="group="+(group+1)).sort((a,b)=>a.time-b.time);
+  if(rows.length!==reference.expected.timepoints.length)throw new Error("Kaplan-Meier risk table row count mismatch for group "+(group+1));
+  for(let j=0;j<rows.length;j++){
+   const expected=reference.expected;
+   for(const [key,expectedValue] of [["nRisk",expected.nRisk[group][j]],["nEvent",expected.nEvent[group][j]],["nCensor",expected.nCensor[group][j]],["surv",expected.survival[group][j]]]){
+    if(key==="surv"?!close(rows[j][key],expectedValue,1e-7):rows[j][key]!==expectedValue)throw new Error("Kaplan-Meier "+key+" mismatch for group "+(group+1)+" at "+rows[j].time+": "+rows[j][key]+" vs "+expectedValue);
+   }
+  }
+  for(let j=0;j<reference.expected.timepoints.length;j++){
+   const point=actual.points[j].groups[group],expected=reference.expected;
+   for(const [key,expectedValue] of [["surv",expected.survival[group][j]],["lower",expected.lower[group][j]],["upper",expected.upper[group][j]]]){
+    if(!close(point[key],expectedValue,2e-6))throw new Error("Kaplan-Meier "+key+" mismatch for group "+(group+1)+" at "+actual.points[j].time+": "+point[key]+" vs "+expectedValue);
+   }
+  }
+  if(actual.medians[group].n!==[138,90][group])throw new Error("Kaplan-Meier group N mismatch");
+  if(actual.medians[group].median!==reference.expected.median[group])throw new Error("Kaplan-Meier median mismatch for group "+(group+1));
+ }
+ if(!close(actual.logrank.chisq,reference.expected.logrank.chisq,1e-7)||actual.logrank.df!==reference.expected.logrank.df||!close(actual.logrank.pValue,reference.expected.logrank.pValue,1e-9))throw new Error("Kaplan-Meier log-rank R oracle mismatch: "+JSON.stringify(actual.logrank));
+ if(actual.stepCount<100||actual.censorMarkCount<20)throw new Error("Kaplan-Meier plot helpers returned incomplete step/censor layers: "+JSON.stringify({steps:actual.stepCount,censors:actual.censorMarkCount}));
+ process.stdout.write("Kaplan-Meier and log-rank adapter matched the R 4.6.2 lung oracle: 228 observations, grouped survival estimates and confidence limits, risk/event/censor table, medians, and log-rank statistic/p-value.\\n");
+}
+
 async function testCoxphClusteredSubjectsBlocked(page){
  const rows=[
   "time,status,age,site",
@@ -3618,6 +3683,9 @@ try {
   const coxphDiagnosticsPage = await browser.newPage();
   await testCoxphPHDiagnosticsOracle(coxphDiagnosticsPage);
   await coxphDiagnosticsPage.close();
+  const kaplanMeierOraclePage = await browser.newPage();
+  await testKaplanMeierROracle(kaplanMeierOraclePage);
+  await kaplanMeierOraclePage.close();
   const poissonCountPage = await browser.newPage();
   await testPoissonCountRegression(poissonCountPage);
   await poissonCountPage.close();
