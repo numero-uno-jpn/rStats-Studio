@@ -2529,8 +2529,9 @@ export function executeWilcoxonRankSum(
   (alternative==="less"&&ci[0]===-Infinity&&Number.isFinite(ci[1]))||
   (alternative==="greater"&&Number.isFinite(ci[0])&&ci[1]===Infinity)
  );
+ const maximumW=prepared.samples[0].length*prepared.samples[1].length;
  if(!result||!validMethods.includes(result.method)||result.statisticName!=="W"||
-  !Number.isFinite(result.statistic)||result.statistic<0||
+  !Number.isFinite(result.statistic)||result.statistic<0||result.statistic>maximumW||
   !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||
   result.nullValue!==0||result.alternative!==alternative||
   !Array.isArray(result.warnings)||
