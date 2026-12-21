@@ -8637,7 +8637,7 @@
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "implemented-and-verified",
-        "integrationNote": "Production dispatch uses the pinned pairwise Mann–Whitney DSCF API directly, with no invented omnibus gate or alpha. Five-group, ten-contrast Chromium execution is verified against the R 4.6.2 PMCMRplus fixture."
+        "integrationNote": "Production dispatch uses pairwise Mann–Whitney DSCF directly with pairwise tie correction and single-step studentized-range p-values; no omnibus gate or alpha is imposed. Five-group, ten-contrast Chromium execution matches the R 4.6.2 PMCMRplus fixture in GitHub Actions run 50729707185."
       },
       "evidence": [
         {

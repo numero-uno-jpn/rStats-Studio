@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **324** |
-| Question catalog entries | **235** |
-| Prespecified scenarios | **335** |
-| Candidate-producing rules (`prefer` + `include`) | **66** |
-| Methods connected to a candidate-producing rule | **55 (64.0%)** |
-| Documented methods not connected to a candidate-producing rule | **31** |
-| Methods marked `implemented-and-verified` | **49** |
+| Decision rules | **329** |
+| Question catalog entries | **238** |
+| Prespecified scenarios | **341** |
+| Candidate-producing rules (`prefer` + `include`) | **67** |
+| Methods connected to a candidate-producing rule | **56 (65.1%)** |
+| Documented methods not connected to a candidate-producing rule | **30** |
+| Methods marked `implemented-and-verified` | **50** |
 | Routed but not yet executable | **6** |
-| Not yet executable in total | **37** |
+| Not yet executable in total | **36** |
 
-Decision-rule actions: 61 `prefer`, 5 `include`, 159 `abstain`, 96 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 62 `prefer`, 5 `include`, 160 `abstain`, 99 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 49 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 50 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -45,6 +45,7 @@ These 49 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `cronbach-alpha-internal-consistency`
 - `dunn-many-to-one-after-kruskal`
 - `dunn-all-pairs-after-kruskal`
+- `dscf-all-pairs-after-kruskal`
 - `dunnett-many-to-one-means`
 - `exact-mcnemar-binomial`
 - `fisher-exact-conditional-2x2`
@@ -105,6 +106,15 @@ These 6 methods are connected to at least one `prefer` or `include` rule, but mu
 - The adapter validates the omnibus gate, method, adjustment, distribution, degrees-of-freedom parameters, signed lower-triangle matrices, group mapping, and tie warnings. It delegates inference to rStats.js.
 - Chromium executed the six-group InsectSprays fixture through both single-step and Holm paths: 15 contrasts each, signed q/t statistics, correct group mapping, tie warnings, and R 4.6.2 / PMCMRplus p-value oracle matching.
 - GitHub Actions run [50727832657](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50727832657) passed **351/351 Node.js tests** and the complete Chromium smoke suite, including both Conover adjustments.
+- The method is `implemented` / `implemented-and-verified` and included in the runnable catalog.
+
+### DSCF all-pairs rank comparison — implemented and browser-verified
+
+- The pinned rStats.js v1.43.0 `dscfAllPairsTest(x, g)` API is audited in `dscf-all-pairs-api-audit.md`. It performs pair-specific Mann–Whitney ranking, pair-specific tie correction in the variance, and single-step studentized-range familywise inference. The statistic is non-positive and the API has no adjustment option.
+- The mutually exclusive rank-all-pairs selector requires DSCF to be the prespecified procedure, confirms the pairwise Mann–Whitney distribution target and the complete all-pairs family, and enforces independent units, outcome scale/order, and explicit missingness handling.
+- Unlike Dunn, Nemenyi, and Conover, this route does **not** impose a Kruskal–Wallis gate or alpha question: neither is part of the pinned DSCF API contract or the method record's required context. The API itself performs the simultaneous family inference.
+- Chromium executed the five-group, ten-contrast fixture (source case 28) through the production intake and renderer. All statistic/p-value rows and group mappings matched the R 4.6.2 / PMCMRplus fixture; pairwise tie correction is retained without inventing a warning absent from the API.
+- GitHub Actions run [50729707185](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50729707185) passed **355/355 Node.js tests** and the complete Chromium smoke suite, including DSCF's no-omnibus path.
 - The method is `implemented` / `implemented-and-verified` and included in the runnable catalog.
 
 ### Newly verified paired mean comparison

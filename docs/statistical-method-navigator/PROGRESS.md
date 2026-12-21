@@ -2090,3 +2090,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Confirmed the method's required context does not include a Kruskal–Wallis gate or alpha. The Navigator will not impose either question on DSCF, unlike Dunn/Nemenyi/Conover; it will still require independent groups, a prespecified all-pairs family, confirmed outcome ordering, and explicit method prespecification.
 - Added a five-group, ten-contrast fixture from source case 28 of the pinned rStats.js `mcompPMCMR.json`; p-values use its R 4.6.2 / PMCMRplus 1.9.12 reference matrix.
 - Next: add DSCF to the mutually exclusive rank-all-pairs selector and implement its no-gate single-step execution path.
+
+
+### Step 232 — Complete DSCF all-pairs rank comparison (2026-12-21)
+
+- Added DSCF to the mutually exclusive prespecified rank-all-pairs procedure selector. Its intake confirms the pairwise Mann–Whitney distribution target, all-pairs family, method prespecification, independent units, outcome scale/order, and missingness policy.
+- Preserved the source contract: `dscfAllPairsTest(x, g)` uses pair-specific ranks and tie-corrected variance, returning single-step studentized-range familywise p-values. The adapter validates the non-positive statistic matrix, p-value matrix, lower-triangle group mapping, method label, and single-step adjustment.
+- Deliberately did not impose a Kruskal–Wallis gate or alpha question: these are not part of the pinned DSCF API or its method-record required context. This differs intentionally from the Dunn/Nemenyi/Conover routes.
+- Added a five-group, ten-contrast production Chromium flow using source case 28 from the pinned PMCMRplus fixture. The result matched the R 4.6.2 statistic/p-value oracle and preserved the API's no-warning behavior for pairwise tie correction.
+- GitHub Actions run [50729707185](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50729707185) passed **355/355 Node.js tests** and the complete Chromium smoke suite.
+- Recomputed coverage: **86 methods, 329 rules, 238 questions, 341 scenarios; 67 candidate-producing rules; 56 methods connected; 50 implemented-and-verified; 6 routed but not executable; 30 not yet routed**.
+- Next: audit remaining routed-but-not-executable methods and review overall navigator coverage for design gaps, then continue with any supported method families not yet connected.
