@@ -19,6 +19,16 @@ const questions = readCatalog("../docs/statistical-method-navigator/question-cat
 const scenarios = readCatalog("../docs/statistical-method-navigator/decision-scenarios.v0.json").cases;
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
+test("paired tTOST accepts only the explicitly prespecified complete-pair exclusion policy",()=>{
+ const result=recommend("mean-equivalence-paired-complete-pair-exclusion");
+ assert.equal(result.recommendations.some(item=>item.methodId==="t-tost-mean-equivalence"),true);
+ assert.equal(result.abstentions.some(item=>item.id==="tost-mean-missing-policy-abstain"),false);
+ const pairedRule=rules.find(rule=>rule.id==="t-tost-mean-equivalence-paired");
+ const allowed=pairedRule.when.all.find(condition=>condition.path==="studyContext.tostMean.missingHandling").value;
+ assert.deepEqual(allowed,["no-missing-values","exclude-complete-pairs-prespecified"]);
+});
+
+
 
 test("Cronbach alpha is preferred only for a complete, prespecified, independently sampled numeric scale", () => {
   const result = recommend("cronbach-alpha-scale-items-complete");
