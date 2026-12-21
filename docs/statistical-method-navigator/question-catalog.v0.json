@@ -15622,6 +15622,43 @@
           "minSelections": 1
         },
         {
+          "id": "target",
+          "label": {
+            "en": "Primary analysis target",
+            "ja": "主たる解析対象"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.multinomial.target",
+          "required": true,
+          "options": [
+            {
+              "value": "adjusted-association",
+              "label": {
+                "en": "Adjusted category-specific associations",
+                "ja": "調整済みのカテゴリー別関連"
+              }
+            },
+            {
+              "value": "multiclass-prediction",
+              "label": {
+                "en": "Predict category probabilities for new observations",
+                "ja": "新しい観測のカテゴリー確率を予測する"
+              }
+            },
+            {
+              "value": "causal-effect",
+              "label": {
+                "en": "Causal effect",
+                "ja": "因果効果"
+              }
+            }
+          ],
+          "help": {
+            "en": "Ordinary multinomial regression estimates conditional associations or predicted probabilities. It does not identify a causal effect by itself; causal targets require an explicit causal design and methods.",
+            "ja": "通常の多項ロジスティック回帰が推定するのは条件付き関連または予測確率です。それだけで因果効果は識別できません。因果対象には明示的な因果デザインと手法が必要です。"
+          }
+        },
+        {
           "id": "independentUnitsConfirmed",
           "label": {
             "en": "Are observational units independent, without unmodeled repeated or clustered structure?",
