@@ -2720,11 +2720,27 @@ test("prepares independent Poisson counts and log-exposure rate models without c
  const data={events:[0,1,2,3,4],arm:["A","A","B","B","B"],age:[20,30,40,50,60],personTime:[1,2,2,4,5]};
  const count=preparePoissonCountInputs(data,{countOutcomeConfirmed:true,measurementType:"count",independentUnitsConfirmed:true,
   poissonModelPrespecified:true,target:"expected-count",outcomeColumn:"events",predictorColumns:["arm","age"],missingHandling:"no-missing-values"});
- assert.equal(count.formula,"`events` ~ `arm` + `age`");assert.equal(count.target,"expected-count");
+ assert.equal(count.formula,"events ~ arm + age");assert.equal(count.target,"expected-count");
  const rate=preparePoissonCountInputs(data,{countOutcomeConfirmed:true,measurementType:"count",independentUnitsConfirmed:true,
   poissonModelPrespecified:true,target:"event-rate",outcomeColumn:"events",predictorColumns:["arm"],exposureColumn:"personTime",missingHandling:"no-missing-values"});
- assert.equal(rate.formula,"`events` ~ `arm` + offset(log(`personTime`))");
+ assert.equal(rate.formula,"events ~ arm + offset(log(personTime))");
  assert.deepEqual(data.events,[0,1,2,3,4]);
+});
+
+test("aliases formula-unsafe Poisson column names without losing original coefficient labels",()=>{
+ const data={"event count":[0,1,2,3,4,5],"group arm":["A","A","B","B","A","B"],"person time":[1,2,2,4,3,5]};
+ const context={countOutcomeConfirmed:true,measurementType:"count",independentUnitsConfirmed:true,poissonModelPrespecified:true,
+  target:"event-rate",outcomeColumn:"event count",predictorColumns:["group arm"],exposureColumn:"person time",missingHandling:"no-missing-values"};
+ const fit={family:"poisson",link:"log",converged:true,deviance:4,nullDeviance:6,dfResidual:4,aic:20,
+  coefficients:[0.1,0.2],coefNames:["(Intercept)","rstats_col_2B"],warnings:[],model:{hasOffset:true,offset:data["person time"].map(Math.log)}};
+ const summary={estimate:[0.1,0.2],stdError:[0.3,0.4],statistic:[0.33,0.5],pValue:[0.74,0.62],dispersion:1,statisticName:"z value",warnings:[]};
+ let formulaData;
+ const result=executePoissonCountRegression(data,context,(formula,used)=>{assert.equal(formula,"rstats_col_1 ~ rstats_col_2 + offset(log(rstats_col_3))");formulaData=used;return fit;},
+  ()=>summary,()=>[1,-1,0.5,-0.5,0.25,-0.25]);
+ assert.deepEqual(Object.keys(formulaData),["rstats_col_1","rstats_col_2","rstats_col_3"]);
+ assert.equal(result.coefficients[1].name,"group armB");
+ assert.equal(result.displayFormula,"`event count` ~ `group arm` + offset(log(`person time`))");
+ assert.deepEqual(data["event count"],[0,1,2,3,4,5]);
 });
 
 test("executes a confirmed Poisson rate model and delegates fit, summary, and residual inference",()=>{
