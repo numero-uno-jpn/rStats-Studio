@@ -2124,3 +2124,27 @@ test("offers only numeric continuous predictors for ordinal CLM and excludes out
  assert.deepEqual(getOrdinalPredictorCandidates(candidateProfile,context).map(option=>option.value),["x"]);
  assert.deepEqual(resolveOptionsSource("profile.ordinalPredictorCandidates",candidateProfile,context).map(option=>option.value),["x"]);
 });
+
+
+test("synchronizes ordinal CLM outcome, continuous predictors, and missingness without inferring assumptions", () => {
+ const ordinalProfile={rowCount:6,columns:[
+  {id:"rating",name:"rating",storageType:"string",inferredMeasurement:"ordinal",nValid:6,nMissing:0,nUnique:3,observedLevels:["low","middle","high"]},
+  {id:"dose",name:"dose",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:1,nUnique:5,numericSummary:{min:1,max:5},possibleIdentifierSignals:[]},
+  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","B"]}
+ ]};
+ const context={analysisPurpose:"model-ordinal-outcome",
+  primaryOutcome:{columnId:"rating",measurementType:"ordinal",measurementTypeConfirmed:true},
+  ordinalClm:{autoContextFor:"ordinal-cumulative-link-regression",outcomeColumnId:"rating",predictorColumnIds:["dose","arm"],
+   independentUnitsConfirmed:true,proportionalOddsConfirmed:true}};
+ const synchronized=synchronizeContext(context,ordinalProfile);
+ assert.deepEqual(synchronized.ordinalClm.predictorColumnIds,["dose"]);
+ assert.equal(synchronized.ordinalClm.hasMissingValues,true);
+ assert.equal(synchronized.ordinalClm.missingHandling,undefined);
+ synchronized.ordinalClm.missingHandling="exclude-complete-cases-prespecified";
+ const retained=synchronizeContext(synchronized,ordinalProfile);
+ assert.equal(retained.ordinalClm.missingHandling,"exclude-complete-cases-prespecified");
+ const complete=synchronizeContext({...context,ordinalClm:{...context.ordinalClm,predictorColumnIds:["dose"]}},
+  {...ordinalProfile,columns:ordinalProfile.columns.map(column=>column.id==="dose"?{...column,nValid:6,nMissing:0}:column)});
+ assert.equal(complete.ordinalClm.hasMissingValues,false);
+ assert.equal(complete.ordinalClm.missingHandling,"no-missing-values");
+});
