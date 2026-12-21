@@ -3262,9 +3262,9 @@ export function prepareOrdinalClmInputs(data,context){
 }
 
 /** Execute a confirmed proportional-odds CLM and fail closed on non-identifiable or non-converged fits. */
-export function executeOrdinalClmRegression(data,context,clm,clmSummary,clmConfint,clmPredict){
- if(typeof clm!=="function"||typeof clmSummary!=="function"||typeof clmConfint!=="function"||typeof clmPredict!=="function")
-  throw new TypeError("The pinned rStats.js clm, clmSummary, clmConfint, and clmPredict exports are required.");
+export function executeOrdinalClmRegression(data,context,clm,clmSummary,clmConfint,clmPredict,clmNominalTest,clmScaleTest){
+ if(typeof clm!=="function"||typeof clmSummary!=="function"||typeof clmConfint!=="function"||typeof clmPredict!=="function"||typeof clmNominalTest!=="function"||typeof clmScaleTest!=="function")
+  throw new TypeError("The pinned rStats.js clm, clmSummary, clmConfint, clmPredict, clmNominalTest, and clmScaleTest exports are required.");
  const prepared=prepareOrdinalClmInputs(data,context);
  const fit=clm(prepared.formula,prepared.formulaData,{levels:prepared.levels,link:prepared.link,threshold:prepared.threshold,naAction:"fail"});
  const aliased=fit?.aliased;
@@ -3297,6 +3297,14 @@ export function executeOrdinalClmRegression(data,context,clm,clmSummary,clmConfi
    Math.abs(row.reduce((sum,value)=>sum+value,0)-1)>1e-8)||
   !Array.isArray(prediction.warnings))
   throw new TypeError("rStats.js clmPredict returned invalid category probabilities.");
+ const nominalTest=clmNominalTest(fit);
+ const scaleTest=clmScaleTest(fit);
+ const validDiagnostic=(result)=>result&&Array.isArray(result.rows)&&Array.isArray(result.columns)&&
+  Array.isArray(result.values)&&result.values.length===result.rows.length&&
+  result.values.every(row=>Array.isArray(row)&&row.length===result.columns.length&&
+   row.every(value=>typeof value==="number"))&&Array.isArray(result.warnings);
+ if(!validDiagnostic(nominalTest)||!validDiagnostic(scaleTest))
+  throw new TypeError("rStats.js CLM nominal/scale diagnostics returned an invalid table.");
  const betaNames=Object.keys(fit.beta||{});
  const coefficients=fit.coefNames.map((name,index)=>{
   const values=summary.values[index];
@@ -3307,9 +3315,9 @@ export function executeOrdinalClmRegression(data,context,clm,clmSummary,clmConfi
  const confidenceIntervals=profileConfint.rows.map((name,index)=>({
   name,lower:profileConfint.values[index][0],upper:profileConfint.values[index][1]
  }));
- const warnings=[...(fit.warnings||[]),...summary.warnings,...profileConfint.warnings,...prediction.warnings];
+ const warnings=[...(fit.warnings||[]),...summary.warnings,...profileConfint.warnings,...prediction.warnings,...nominalTest.warnings,...scaleTest.warnings];
  return {methodId:"ordinal-cumulative-link-regression",...prepared,fit,summary,coefficients,
-  confidenceIntervals,profileConfint,predictedProbabilities:probabilities,categories:prepared.orderedLevels,warnings};
+  confidenceIntervals,profileConfint,nominalTest,scaleTest,predictedProbabilities:probabilities,categories:prepared.orderedLevels,warnings};
 }
 
 /** Validate and prepare one-sample, independent-group, or paired Wilcoxon TOST inputs. */
