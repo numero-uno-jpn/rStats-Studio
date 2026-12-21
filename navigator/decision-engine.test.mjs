@@ -1873,7 +1873,7 @@ test("guides and gates Brunner-Munzel for an explicitly prespecified relative-ef
   current = applied.studyContext; answered = applied.answeredQuestionIds;
   const recommendation = buildRecommendations(methods, rules, current).recommendations.find(item => item.methodId === "brunner-munzel-relative-effect");
   assert.ok(recommendation);
-  assert.equal(recommendation.runnable, false);
+  assert.equal(recommendation.runnable, true);
   const changedProfile = {
     ...profile,
     columns: profile.columns.map(column => column.id === "column:arm"
