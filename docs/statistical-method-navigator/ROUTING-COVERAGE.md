@@ -10,17 +10,17 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **273** |
-| Question catalog entries | **194** |
-| Prespecified scenarios | **300** |
-| Candidate-producing rules (`prefer` + `include`) | **60** |
-| Methods connected to a candidate-producing rule | **49 (57.0%)** |
-| Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **42** |
-| Routed but not yet executable | **7** |
-| Not yet executable in total | **44** |
+| Decision rules | **285** |
+| Question catalog entries | **201** |
+| Prespecified scenarios | **309** |
+| Candidate-producing rules (`prefer` + `include`) | **61** |
+| Methods connected to a candidate-producing rule | **50 (58.1%)** |
+| Documented methods not connected to a candidate-producing rule | **36** |
+| Methods marked `implemented-and-verified` | **44** |
+| Routed but not yet executable | **6** |
+| Not yet executable in total | **42** |
 
-Decision-rule actions: 55 `prefer`, 5 `include`, 148 `abstain`, 62 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 56 `prefer`, 5 `include`, 152 `abstain`, 69 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
@@ -32,6 +32,7 @@ These 42 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `bland-altman-method-agreement`
 - `bland-altman-regression-agreement`
 - `bland-altman-repeated-measurements`
+- `boot-t-tost-mean-equivalence`
 - `boschloo-unconditional-two-proportions`
 - `bowker-symmetry-test`
 - `classical-one-way-anova-equal-variance`
@@ -69,12 +70,12 @@ These 42 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `t-tost-mean-equivalence`
 - `welch-one-way-means`
 - `welch-two-independent-means`
+- `wilcoxon-rank-sum-two-independent-groups`
 
 ## Routed but not yet executable
 
 These 7 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
-- `boot-t-tost-mean-equivalence`
 - `cox-proportional-hazards-regression`
 - `log-tost-ratio-equivalence`
 - `multinomial-logistic-regression`
@@ -296,3 +297,11 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The result panel displays every pair's t statistic and Sidak-adjusted p-value, group sample sizes, and the API limitations (no pair-specific df or simultaneous confidence intervals). It does not invent estimates or intervals.
 - Chromium verified the production-catalog execution and all three pairwise contrasts against an independent SciPy 1.17.0 fixture in [GitHub Actions run 50684598524](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50684598524). The pinned rStats.js repository additionally carries an R 4.6.2 / PMCMRplus 1.9.12 oracle fixture and behavior audit; details are in `tamhane-t2-all-pairs-audit.md`.
 
+### Wilcoxon rank-sum two independent groups — implemented and production-browser-verified
+
+- The route uses the pinned rStats.js v1.43.0 public `tests.wilcoxTest(x, y, options)` array overload. The first sample is the explicitly selected first group; `paired: false`, `exact: null`, and continuity correction are forwarded. Studio does not calculate W, p-values, Hodges–Lehmann estimates, or intervals.
+- Shared study-dependence intake is reused. The adaptive route separately confirms the target perspective, first-group orientation, alternative, and (only when needed) missing-data policy and confidence level. No one-sided alternative is inferred from observed sample ordering.
+- Continuous outcomes can use either the distributional interpretation or a confirmed common-shape location-shift interpretation. Ordinal outcomes require confirmed category order and are restricted to distributional inference; arbitrary ordinal rank codes never produce a location-shift estimate or interval.
+- The R 4.6.2 fixture from rStats.js v1.43.0 `test/fixtures/wilcoxTest.json` case 1350 matched exactly: W=35, p=0.2544122544122544, Hodges–Lehmann estimate=0.305, interval approximately [-0.15, 0.76], achieved confidence level approximately 0.96004.
+- Adapter, question-flow, abstention, catalog, and production-browser tests passed. GitHub Actions run [50709485083](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50709485083) passed **317/317 Node.js tests** and the complete Chromium smoke suite.
+- The distinct Brunner–Munzel relative-effect route remains separate and unimplemented.
