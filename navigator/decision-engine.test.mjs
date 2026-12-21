@@ -1941,6 +1941,7 @@ test("guides paired Wilcoxon from wide paired columns through target, symmetry, 
   ];
   for (const [id, value] of answers) {
     next = getNextQuestion(questions, rules, pairedProfile, context, answered);
+    assert.ok(next, `No next question for ${id}; answered=${answered.join(",")}; context=${JSON.stringify(context.pairedWilcoxon)}`);
     assert.equal(next.id, id);
     applied = applyQuestionAnswer(context, next, value, pairedProfile, answered);
     context = applied.studyContext; answered = applied.answeredQuestionIds;
