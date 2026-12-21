@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -871,6 +871,38 @@ function renderOneSampleWilcoxonResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · "+esc(r.method)+" · "+methodLabel+"</div><h3>"+esc(lang==="ja"?"1標本Wilcoxon符号付順位検定":"One-sample Wilcoxon signed-rank test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · μ₀ = "+fmt(execution.referenceValue)+" · "+alternativeLabel)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderPairedWilcoxonResult(execution){
+ const r=execution.result||{};
+ const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
+ const interval=values=>"["+values.map(bound).join(", ")+"]";
+ const methodLabel=String(r.method||"").includes("exact")?(lang==="ja"?"正確検定":"exact test"):(lang==="ja"?"正規近似（連続性補正）":"normal approximation (continuity correction)");
+ const alternativeLabel=execution.alternative==="two.sided"?(lang==="ja"?"両側：擬中央値はμ₀と異なる":"two-sided: pseudomedian differs from μ₀"):
+  execution.alternative==="greater"?(lang==="ja"?"第1−第2の擬中央値はμ₀より大きい":"first minus second pseudomedian is greater than μ₀"):(lang==="ja"?"第1−第2の擬中央値はμ₀より小さい":"first minus second pseudomedian is less than μ₀");
+ const metrics=metric(lang==="ja"?"差の擬中央値（第1−第2）":"Pseudomedian of differences (first − second)",fmt(r.estimate))+
+  metric(lang==="ja"?"基準値μ₀からの位置シフト":"Location shift relative to μ₀",fmt(execution.shiftEstimate))+
+  metric(lang==="ja"?"擬中央値の信頼区間（元の差尺度）":"Pseudomedian interval (original difference scale)",interval(r.confInt))+
+  metric(lang==="ja"?"位置シフトの信頼区間":"Location-shift interval",interval(execution.shiftConfInt))+
+  metric("V",fmt(r.statistic))+metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"帰無基準値μ₀":"Null reference μ₀",fmt(execution.referenceValue))+
+  metric(lang==="ja"?"対立仮説":"Alternative",alternativeLabel)+
+  metric(lang==="ja"?"検定方式":"Test method",methodLabel)+
+  metric(lang==="ja"?"実際の信頼水準":"Achieved confidence level",fmt(r.confLevel*100)+"%")+
+  metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+
+  metric(lang==="ja"?"除外ペア数":"Excluded pairs",execution.excludedPairs)+
+  metric(lang==="ja"?"第1列欠測":"Missing first measurements",execution.missingFirst)+
+  metric(lang==="ja"?"第2列欠測":"Missing second measurements",execution.missingSecond)+
+  metric(lang==="ja"?"正の中心化差":"Positive centered differences",execution.positiveDifferences)+
+  metric(lang==="ja"?"負の中心化差":"Negative centered differences",execution.negativeDifferences)+
+  metric(lang==="ja"?"ゼロ中心化差":"Zero centered differences",execution.zeroDifferences)+
+  metric(lang==="ja"?"絶対偏差の同順位群":"Tied absolute-deviation groups",execution.tiedAbsoluteDeviationGroups)+
+  metric(lang==="ja"?"同順位ペア数":"Tied absolute-deviation pairs",execution.tiedAbsoluteDeviationPairs);
+ const caution=lang==="ja"
+  ?"符号付順位検定は平均差の検定ではありません。擬中央値・位置シフトとして解釈するには、ペア内差の対称性に科学的な根拠が必要です。正確区間は離散的なため、実際の信頼水準が指定水準を上回る場合があります。"
+  :"The signed-rank test does not test the mean difference. Its pseudomedian/location-shift interpretation requires a scientifically defensible symmetry assumption for within-pair differences. Exact intervals are discrete, so achieved coverage can exceed the requested level.";
+ const warnings=(r.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.wilcoxTest · "+esc(r.method||"Wilcoxon signed rank test")+"</div><h3>"+esc(lang==="ja"?"対応のあるWilcoxon符号付順位検定":"Paired Wilcoxon signed-rank test")+"</h3><p class='navigator-muted'>"+esc(execution.firstColumn+" − "+execution.secondColumn+" · one complete pair per row")+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
+
 function renderBrunnerMunzelResult(execution){
  const r=execution.result||{},groups=execution.groupSummaries||[];
  const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
@@ -1365,6 +1397,14 @@ function runNavigatorMethod(methodId){
     rank.targetPerspective,rank.targetPerspective==="common-shape-location-shift",
     rank.alternative,rank.confLevel??0.95,tests.wilcoxTest
    );
+  }else if(methodId==="paired-wilcoxon-signed-rank"){
+   const pw=navContext.pairedWilcoxon||{};
+   navExecutionResult=executePairedWilcoxon(
+    data,columnName(pw.firstColumnId),columnName(pw.secondColumnId),pw.missingHandling,pw.measurementType,
+    pw.firstScaleConfirmation==="meaningful-quantitative-scale"&&pw.secondScaleConfirmation==="meaningful-quantitative-scale",
+    pw.pairingStructure==="same-unit-one-pair-per-row",pw.independentPairsConfirmed===true,
+    pw.symmetryAssumptionConfirmed===true,pw.targetConfirmation,pw.referenceValue,pw.alternative,pw.confLevel,tests.wilcoxTest
+   );
   }else if(methodId==="brunner-munzel-relative-effect"){
    const bm=navContext.brunnerMunzel||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{},measurement=navContext.measurementContext||{};
    navExecutionResult=executeBrunnerMunzel(
@@ -1581,6 +1621,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="wilcoxon-rank-sum-two-independent-groups"?renderWilcoxonRankSumResult(navExecutionResult):
   navExecutionResult.methodId==="brunner-munzel-relative-effect"?renderBrunnerMunzelResult(navExecutionResult):
+  navExecutionResult.methodId==="paired-wilcoxon-signed-rank"?renderPairedWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
