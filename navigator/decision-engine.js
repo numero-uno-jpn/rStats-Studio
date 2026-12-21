@@ -1292,7 +1292,8 @@ export function synchronizeContext(studyContext, profile) {
       comparison.groupMissingCount=Math.max(0,Number(group.nMissing??(Number(profile?.rowCount||0)-Number(group.nValid||0)))||0);
       comparison.hasMissingValues=comparison.outcomeMissingCount>0||comparison.groupMissingCount>0;
       if(!comparison.hasMissingValues)comparison.missingHandling="no-missing-values";
-      else if(comparison.missingHandling==="no-missing-values")delete comparison.missingHandling;
+      else if(context.multiGroupComparison?.missingHandling)comparison.missingHandling=context.multiGroupComparison.missingHandling;
+      else delete comparison.missingHandling;
     } else {
       delete comparison.groupLevels;
       delete comparison.groupCount;
@@ -1920,7 +1921,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const dunnAllPairsResetIds = [];
   const dunnAllPairsFields = ["targetConfirmation","allPairsFamilyPrespecified","kruskalGatePrespecified","missingHandling","pAdjustMethod","alpha"];
   const dunnAllPairsQuestions = ["dunn-all-pairs-target","dunn-all-pairs-family","dunn-all-pairs-omnibus-gate",
-    "dunn-all-pairs-missing-policy","dunn-all-pairs-adjustment","dunn-all-pairs-alpha"];
+    "dunn-all-pairs-adjustment","dunn-all-pairs-alpha"];
   const resetDunnAllPairsFields = fields => fields.forEach(field => delete context.dunnAllPairs?.[field]);
   if (["analysis-purpose","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure",
       "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation"].includes(question.id)) {
@@ -1935,9 +1936,6 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   } else if(question.id==="dunn-all-pairs-omnibus-gate"){
     resetDunnAllPairsFields(dunnAllPairsFields.slice(3));
     dunnAllPairsResetIds.push(...dunnAllPairsQuestions.slice(3));
-  } else if(question.id==="dunn-all-pairs-missing-policy"){
-    resetDunnAllPairsFields(["pAdjustMethod","alpha"]);
-    dunnAllPairsResetIds.push("dunn-all-pairs-adjustment","dunn-all-pairs-alpha");
   } else if(question.id==="dunn-all-pairs-adjustment"){
     resetDunnAllPairsFields(["alpha"]);
     dunnAllPairsResetIds.push("dunn-all-pairs-alpha");
