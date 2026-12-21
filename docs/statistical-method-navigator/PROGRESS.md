@@ -2024,3 +2024,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added a decision-catalog test that walks the actual adaptive question sequence from the loaded three-group profile through analysis purpose, outcome scale, independent-group design, all-pairs scope, pooled mean-rank target, family/gate prespecification, Holm adjustment, and alpha. It asserts that all required context is retained and the method remains non-runnable until production-browser verification.
 - Reconciled catalog totals in ROUTING-COVERAGE.md from the live branch JSON: 86 methods, 308 rules, 224 questions, 323 scenarios, 53 routed methods, 46 verified executable methods, 7 routed-but-not-executable methods.
 - The test addition is committed on the dedicated branch. It has not yet been executed in CI; therefore no execution-status promotion was made. The latest confirmed successful CI remains run 50721541320 at ee979a47d47cd3eaab811cab1a9205058d195fe2.
+
+
+### Step 225 — Complete Dunn all-pairs rank comparison after Kruskal–Wallis (2026-12-21)
+
+- Added a production-catalog Chromium flow using the five-group R 4.6.2 fixture (source case 29). The flow answers the actual adaptive intake, requires an explicit pooled mean-rank target, prespecified all-pairs family and Kruskal–Wallis gate, Holm adjustment, and alpha, then invokes the real production run button.
+- Verified the computed omnibus result (H=16.3218028142, df=4, p=0.0026163977), all ten lower-triangle contrasts, group-label mapping, Holm-adjusted p-values, and the tie-correction warning. All rendered statistics and adjusted p-values match the R 4.6.2 oracle within the browser display tolerance.
+- The initial browser assertion expected title-case “Holm” while the renderer correctly displays the API's lowercase “holm”; corrected the assertion to match the actual method label. No production calculation change was needed.
+- GitHub Actions run [50723946354](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50723946354) passed **343/343 Node.js tests** and the complete Chromium smoke suite, including the Dunn all-pairs production execution.
+- Promoted `dunn-all-pairs-after-kruskal` to `implemented` / `implemented-and-verified`. Recomputed routing coverage: **86 methods, 308 rules, 224 questions, 323 scenarios; 53 methods connected to candidate-producing rules; 47 implemented-and-verified; 6 routed but not executable; 33 not yet routed**.
+- Next rank-based post-hoc candidates remain all-pairs Conover, Nemenyi, and DSCF. Their distinct estimands, multiplicity options, tie behavior, and source-backed fixtures must be audited before routing or execution.
