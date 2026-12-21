@@ -21953,6 +21953,209 @@
         "ordinal-independent-groups-relative-effect-unequal-shapes"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-signed-rank-confirmed-pairs",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "paired-wilcoxon-signed-rank"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.targetConfirmation",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.symmetryAssumptionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-pairs-prespecified"
+            ]
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.pairedWilcoxon.confLevel",
+            "op": "in",
+            "value": [
+              0.9,
+              0.95,
+              0.99
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The data contain one confirmed quantitative pair per independent unit, and the prespecified target is the pseudomedian/location shift of first-minus-second differences under a defensible symmetry model.",
+        "ja": "各独立単位につき量的測定の対応ペアが1組あり、対称性モデルに根拠がある第1−第2差の擬中央値・位置シフトが事前指定されています。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 87,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-pseudomedian-confirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-wilcoxon-abstain-invalid-pairing-or-symmetry",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-wilcoxon-signed-rank"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-location-shifts"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.pairedWilcoxon.pairingStructure",
+                "op": "neq",
+                "value": "same-unit-one-pair-per-row"
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.independentPairsConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.symmetryAssumptionConfirmed",
+                "op": "in",
+                "value": [
+                  false,
+                  "unsure"
+                ]
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.targetConfirmation",
+                "op": "in",
+                "value": [
+                  "other-estimand",
+                  "unsure"
+                ]
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.causalIntent",
+                "op": "in",
+                "value": [
+                  "causal-intervention-effect",
+                  "unsure"
+                ]
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.missingHandling",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.pairedWilcoxon.sameConstructConfirmed",
+                "op": "eq",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The paired signed-rank route requires genuine same-unit pairs, independent pairs, a pseudomedian/location-shift target, defensible symmetry, compatible quantitative scales, and prespecified missing handling.",
+        "ja": "対応符号付順位ルートには、真の同一単位ペア、ペア間独立性、擬中央値・位置シフトの推定対象、対称性の根拠、互換性のある量的尺度、事前規定された欠測処理が必要です。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 190,
+      "evidenceRefs": [
+        "paired-wilcoxon-api-audit"
+      ],
+      "testCaseIds": [
+        "paired-signed-rank-symmetry-unconfirmed",
+        "paired-signed-rank-dependent-pairs",
+        "paired-signed-rank-mean-target-excluded",
+        "paired-signed-rank-missing-policy-unknown"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
