@@ -3261,6 +3261,55 @@ export function prepareOrdinalClmInputs(data,context){
   totalRows:n,completeRows:used[outcomeColumn].length,excludedRows,missingByColumn};
 }
 
+/** Execute a confirmed proportional-odds CLM and fail closed on non-identifiable or non-converged fits. */
+export function executeOrdinalClmRegression(data,context,clm,clmSummary,clmConfint,clmPredict){
+ if(typeof clm!=="function"||typeof clmSummary!=="function"||typeof clmConfint!=="function"||typeof clmPredict!=="function")
+  throw new TypeError("The pinned rStats.js clm, clmSummary, clmConfint, and clmPredict exports are required.");
+ const prepared=prepareOrdinalClmInputs(data,context);
+ const fit=clm(prepared.formula,prepared.formulaData,{levels:prepared.levels,link:prepared.link,threshold:prepared.threshold,naAction:"fail"});
+ const aliased=fit?.aliased;
+ const aliasFlags=[...(aliased?.alpha||[]),...(aliased?.beta||[]),...(aliased?.zeta||[])];
+ if(!fit||fit.convergence?.code!==0||aliasFlags.some(Boolean)||!Array.isArray(fit.coefficients)||
+  !Array.isArray(fit.coefNames)||fit.coefficients.length!==fit.coefNames.length||
+  fit.coefficients.some(value=>!Number.isFinite(value))||!Array.isArray(fit.yLevels)||
+  fit.yLevels.length!==prepared.orderedLevels.length||fit.yLevels.some((level,index)=>level!==prepared.orderedLevels[index])||
+  fit.n!==prepared.completeRows||!Number.isFinite(fit.logLik)||!Number.isFinite(fit.aic)||!Number.isFinite(fit.bic))
+  throw new TypeError("rStats.js clm returned a non-converged, aliased, or invalid ordinal fit.");
+ const summary=clmSummary(fit);
+ if(!summary||!Array.isArray(summary.rows)||!Array.isArray(summary.columns)||!Array.isArray(summary.values)||
+  summary.rows.length!==fit.coefNames.length||summary.values.length!==fit.coefNames.length||
+  summary.values.some(row=>!Array.isArray(row)||row.length!==4||row.some(value=>!Number.isFinite(value)))||
+  summary.convergence?.code!==0||!Array.isArray(summary.warnings))
+  throw new TypeError("rStats.js clmSummary returned an invalid coefficient table.");
+ const profileConfint=clmConfint(fit,{method:"profile",level:0.95});
+ if(!profileConfint||!Array.isArray(profileConfint.rows)||!Array.isArray(profileConfint.columns)||
+  !Array.isArray(profileConfint.values)||profileConfint.rows.length!==profileConfint.values.length||
+  profileConfint.values.some(row=>!Array.isArray(row)||row.length!==2)||
+  !Array.isArray(profileConfint.warnings))
+  throw new TypeError("rStats.js clmConfint returned an invalid profile-interval table.");
+ const prediction=clmPredict(fit,{type:"prob"});
+ const probabilities=prediction?.fit;
+ if(!Array.isArray(probabilities)||probabilities.length!==prepared.completeRows||
+  probabilities.some(row=>!Array.isArray(row)||row.length!==prepared.orderedLevels.length||
+   row.some(value=>!Number.isFinite(value)||value<0||value>1)||
+   Math.abs(row.reduce((sum,value)=>sum+value,0)-1)>1e-8)||
+  !Array.isArray(prediction.warnings))
+  throw new TypeError("rStats.js clmPredict returned invalid category probabilities.");
+ const betaNames=Object.keys(fit.beta||{});
+ const coefficients=fit.coefNames.map((name,index)=>{
+  const values=summary.values[index];
+  const isLocationCoefficient=betaNames.includes(name);
+  return {name,estimate:values[0],standardError:values[1],statistic:values[2],pValue:values[3],
+   ...(isLocationCoefficient?{oddsRatio:Math.exp(values[0])}:{})};
+ });
+ const confidenceIntervals=profileConfint.rows.map((name,index)=>({
+  name,lower:profileConfint.values[index][0],upper:profileConfint.values[index][1]
+ }));
+ const warnings=[...(fit.warnings||[]),...summary.warnings,...profileConfint.warnings,...prediction.warnings];
+ return {methodId:"ordinal-cumulative-link-regression",...prepared,fit,summary,coefficients,
+  confidenceIntervals,profileConfint,predictedProbabilities:probabilities,categories:prepared.orderedLevels,warnings};
+}
+
 /** Validate and prepare one-sample, independent-group, or paired Wilcoxon TOST inputs. */
 export function prepareWilcoxTOSTInputs(data,context){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
