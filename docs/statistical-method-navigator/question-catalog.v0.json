@@ -12716,6 +12716,345 @@
           }
         ]
       }
+    },
+    {
+      "id": "dunn-all-pairs-target",
+      "stage": "adaptive",
+      "priority": 170,
+      "prompt": {
+        "en": "Is the scientific target a pairwise comparison of pooled mean ranks?",
+        "ja": "科学的な推定対象は、プールした平均順位のペアごとの比較ですか？"
+      },
+      "help": {
+        "en": "Dunn compares pooled mean ranks. It is not a generic median-difference test; a location-shift interpretation needs additional common-shape assumptions.",
+        "ja": "Dunn検定はプールした平均順位を比較します。一般的な中央値差の検定ではなく、位置シフトとして解釈するには分布形状に関する追加仮定が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dunnAllPairs.targetConfirmation",
+      "options": [
+        {
+          "value": "pooled-mean-rank-comparison",
+          "label": {
+            "en": "Yes — pooled mean-rank comparisons",
+            "ja": "はい — プールした平均順位の比較"
+          }
+        },
+        {
+          "value": "other-estimand",
+          "label": {
+            "en": "No — another estimand",
+            "ja": "いいえ — 別の推定対象"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "not": {
+              "path": "studyContext.dunnAllPairs.targetConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dunn-all-pairs-family",
+      "stage": "adaptive",
+      "priority": 169,
+      "prompt": {
+        "en": "Was the family of all pairwise group contrasts prespecified?",
+        "ja": "全群ペアの比較ファミリーは事前に規定されていますか？"
+      },
+      "help": {
+        "en": "The family contains k(k−1)/2 contrasts. A post-hoc adjustment does not make a data-driven family confirmatory.",
+        "ja": "比較ファミリーにはk(k−1)/2個の対比が含まれます。事後的な調整だけでは、データを見て選んだ比較が確認的解析になるわけではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dunnAllPairs.allPairsFamilyPrespecified",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — all pairs prespecified",
+            "ja": "はい — 全ペアを事前指定"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.dunnAllPairs.targetConfirmation",
+            "op": "eq",
+            "value": "pooled-mean-rank-comparison"
+          },
+          {
+            "not": {
+              "path": "studyContext.dunnAllPairs.allPairsFamilyPrespecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dunn-all-pairs-omnibus-gate",
+      "stage": "adaptive",
+      "priority": 168,
+      "prompt": {
+        "en": "Was a Kruskal–Wallis omnibus gate prespecified before the all-pairs comparisons?",
+        "ja": "全ペア比較の前にKruskal–Wallis全体検定によるゲートを事前に規定しましたか？"
+      },
+      "help": {
+        "en": "The Navigator computes the omnibus test from the same complete-case data and runs Dunn only if its p-value is below the prespecified alpha.",
+        "ja": "ナビゲーターは同じ完全ケースデータで全体検定を計算し、そのp値が事前指定α未満の場合に限りDunn検定を実行します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dunnAllPairs.kruskalGatePrespecified",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — omnibus gate prespecified",
+            "ja": "はい — 全体検定ゲートを事前指定"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.dunnAllPairs.allPairsFamilyPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.dunnAllPairs.kruskalGatePrespecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dunn-all-pairs-missing-policy",
+      "stage": "adaptive",
+      "priority": 167,
+      "prompt": {
+        "en": "Is complete-case exclusion of missing outcomes or group labels prespecified?",
+        "ja": "アウトカムまたは群ラベルの欠測行を完全ケースとして除外することは事前に規定されていますか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dunnAllPairs.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — exclude incomplete rows as prespecified",
+            "ja": "はい — 事前規定どおり不完全行を除外"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未規定・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.dunnAllPairs.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.dunnAllPairs.kruskalGatePrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.dunnAllPairs.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dunn-all-pairs-adjustment",
+      "stage": "adaptive",
+      "priority": 166,
+      "prompt": {
+        "en": "Which familywise-error adjustment was prespecified for all pairwise Dunn comparisons?",
+        "ja": "Dunn全ペア比較の家族内第I種過誤調整として何を事前指定しましたか？"
+      },
+      "help": {
+        "en": "Holm controls familywise error and is the recommended default. Bonferroni is valid but more conservative.",
+        "ja": "Holm法は家族内誤差率を制御し、推奨される既定法です。Bonferroni法も有効ですが、より保守的です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dunnAllPairs.pAdjustMethod",
+      "options": [
+        {
+          "value": "holm",
+          "label": {
+            "en": "Holm (recommended)",
+            "ja": "Holm（推奨）"
+          }
+        },
+        {
+          "value": "bonferroni",
+          "label": {
+            "en": "Bonferroni",
+            "ja": "Bonferroni"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.dunnAllPairs.kruskalGatePrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.dunnAllPairs.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.dunnAllPairs.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.dunnAllPairs.pAdjustMethod",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dunn-all-pairs-alpha",
+      "stage": "adaptive",
+      "priority": 165,
+      "prompt": {
+        "en": "Which significance level α was prespecified for the omnibus gate?",
+        "ja": "全体検定ゲートに事前指定した有意水準αはいくつですか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.dunnAllPairs.alpha",
+      "options": [
+        {
+          "value": 0.01,
+          "label": {
+            "en": "0.01",
+            "ja": "0.01"
+          }
+        },
+        {
+          "value": 0.05,
+          "label": {
+            "en": "0.05",
+            "ja": "0.05"
+          }
+        },
+        {
+          "value": 0.1,
+          "label": {
+            "en": "0.10",
+            "ja": "0.10"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.dunnAllPairs.pAdjustMethod",
+            "op": "in",
+            "value": [
+              "holm",
+              "bonferroni"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.dunnAllPairs.alpha",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
