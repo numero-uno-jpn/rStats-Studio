@@ -8164,11 +8164,12 @@
         "entry": "tests",
         "export": "kwAllPairsDunnTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "kwAllPairsDunnTest(x, g, { pAdjustMethod: \"holm\" }); the default adjustment is Holm. Returns all-pairs mean-rank comparisons with adjusted p-values; ties may produce a warning.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "integrationNote": "Production dispatch, bilingual renderer, adaptive question flow, and five-group Chromium execution are covered by navigator/browser-smoke.mjs; promotion is contingent on the current branch CI passing."
       },
       "evidence": [
         {
