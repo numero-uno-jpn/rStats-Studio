@@ -12230,11 +12230,12 @@
         "entry": "tests",
         "export": "logTOST",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "logTOST(x, y, { eqb: ratioBounds, alpha, null: 1, paired, varEqual }); y required; positive values only; default eqb=1.25 yields [0.8,1.25]; no one-sample form.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "verification": "Production Chromium smoke test executes the pinned rStats.js v1.43.0 tests.logTOST export on the R 4.6.2 TOSTER r-oracle-0 fixture. It verifies independent Welch sample routing, explicit positive ratio bounds and rationale, geometric-mean ratio orientation, both one-sided t statistics and p-values, maximum TOST p-value, and the dual 1−2α ratio confidence interval. The run control is exposed only after the prespecified ratio-equivalence context is confirmed."
       },
       "evidence": [
         {
