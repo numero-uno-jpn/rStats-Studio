@@ -43,6 +43,7 @@ These 47 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `conover-many-to-one-after-kruskal`
 - `cronbach-alpha-internal-consistency`
 - `dunn-many-to-one-after-kruskal`
+- `dunn-all-pairs-after-kruskal`
 - `dunnett-many-to-one-means`
 - `exact-mcnemar-binomial`
 - `fisher-exact-conditional-2x2`
@@ -79,7 +80,6 @@ These 47 records have `implementation.studioExecutionStatus = implemented-and-ve
 These 6 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `cox-proportional-hazards-regression`
-- `dunn-all-pairs-after-kruskal`
 - `log-tost-ratio-equivalence`
 - `multinomial-logistic-regression`
 - `ordinal-cumulative-link-regression`
