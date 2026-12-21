@@ -2082,3 +2082,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50727832657](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50727832657) passed **351/351 Node.js tests** and the complete Chromium smoke suite.
 - Recomputed coverage: **86 methods, 324 rules, 235 questions, 335 scenarios; 66 candidate-producing rules; 55 methods connected; 49 implemented-and-verified; 6 routed but not executable; 31 not yet routed**.
 - Next: audit and integrate DSCF all-pairs, whose pairwise Mann–Whitney statistic and simultaneous calibration differ from pooled mean-rank procedures.
+
+
+### Step 231 — Audit DSCF all-pairs API and R reference data (2026-12-21)
+
+- Verified the pinned rStats.js v1.43.0 `dscfAllPairsTest(x, g)` public API and exact source formula: pair-specific Mann–Whitney U statistics, pair-specific tie-corrected variance, and single-step studentized-range p-values. The statistic is never positive; the API has no adjustment option and emits no tie warning.
+- Confirmed the method's required context does not include a Kruskal–Wallis gate or alpha. The Navigator will not impose either question on DSCF, unlike Dunn/Nemenyi/Conover; it will still require independent groups, a prespecified all-pairs family, confirmed outcome ordering, and explicit method prespecification.
+- Added a five-group, ten-contrast fixture from source case 28 of the pinned rStats.js `mcompPMCMR.json`; p-values use its R 4.6.2 / PMCMRplus 1.9.12 reference matrix.
+- Next: add DSCF to the mutually exclusive rank-all-pairs selector and implement its no-gate single-step execution path.
