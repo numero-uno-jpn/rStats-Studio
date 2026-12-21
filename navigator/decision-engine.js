@@ -177,7 +177,7 @@ export function getMultinomialOutcomeLevels(profile,studyContext={}) {
 }
 export function getCoxTimeCandidates(profile) {
  return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
-  ["continuous","positive-continuous"].includes(columnMeasurement(column))&&
+  columnMeasurement(column)==="positive-continuous"&&
   Number.isFinite(column.numericSummary?.min)&&column.numericSummary.min>0
  ).map(column=>columnOption(column));
 }
