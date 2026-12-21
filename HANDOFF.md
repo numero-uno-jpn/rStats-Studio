@@ -1,8 +1,17 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-21
+Updated 2026-12-22
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
+
+## 2026-12-22 — To do when moving to rStats.js 1.48.0
+
+rStats.js answered `docs/rstats-ui/FEEDBACK_1.47.0.ja.md`: all three points go into 1.48.0. Their records (branch `dev/1.48` of rStats.js): `experiments/w148-log.md` ("rStats Studio の 1.47.0 への意見"), `experiments/w148/request-agent-b9.ja.md`, the R check `experiments/w148/studio/01-grubbs-two-sided.txt`.
+
+- **Must fix (user's decision 2026-12-22: Studio side):** 1.48.0 makes `exponentiate` an error on results that do not support it. `formatAnalysisResult` (`src/analyses/registry.js`) now passes it to every format() of a result with the box, so meta-regression (metareg) and publication bias (metabias) would fail with the box checked or not. Pass it only to supported results (meta results, metacum/metainf, subgroup, trimfill, and from 1.48.0 netmeta/netleague/netsplit); not to metareg or metabias
+- grubbsTest: the two-sided p becomes min(1, 2 × one-sided) (R's outliers gives 0; an R error). Values change; fix any test that pins them
+- cor/cov/covWt accept a data frame and return a named matrix (`rowNames`, `colNames`, `values`) that format() labels. Whether Studio shows a correlation matrix is to be decided then
+- After the upgrade, restart a running dev server with `npm run dev -- --force` (its `.vite/deps` keeps the old version)
 
 ## 2026-12-21 — rStats.js 1.47.0 (`work/rstats-ui`)
 

@@ -3463,3 +3463,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 ## 2026-12-21 — rStats.js への連絡 (1.47.0 の確認)
 
 - `docs/rstats-ui/FEEDBACK_1.47.0.ja.md` を書いた。前回の 6 (grubbsTest の両側の p 値) と 7 (cor・cov の列の名前、はじめて送る) が 1.47.0 でも同じことを Node で確かめて再掲し、netmeta の format() が `exponentiate` を受けても変換しないことを足した。渡すのはユーザー
+
+## 2026-12-22 — rStats.js からの返事 (1.47.0 の確認) と 1.48.0 への備え
+
+- 返事: 3 件とも 1.48.0 で対応する。記録は rStats.js の `dev/1.48` の `experiments/w148-log.md`、`experiments/w148/request-agent-b9.ja.md`、R で確かめた `experiments/w148/studio/01-grubbs-two-sided.txt`
+- 1 grubbsTest: R の outliers 0.15 も両側の p が 0 (R の誤り)。1.48.0 から min(1, 2 × 片側)。Studio は値が変わるだけ
+- 2 cor・cov・covWt: データフレームを渡すと名前つきの行列が返る。相関行列を出すかは 1.48.0 のときに決める
+- 3 netmeta: netmeta・netleague・netsplit で `exponentiate` が効き、対応しない結果に渡すとエラーになる。今の Studio は指数変換のチェックがある結果のすべての format() に渡すので、metareg (メタ回帰) と metabias (出版バイアス) が壊れる。ユーザーの決定: Studio 側で直す (渡す先を対応する結果に絞る)。1.48.0 に上げるときに行う。HANDOFF の 2026-12-22 の節に手順
