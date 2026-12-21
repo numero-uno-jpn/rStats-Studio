@@ -3396,3 +3396,118 @@ export function executeWilcoxTOST(data,context,wilcoxTOST){
   intervalInsideBounds:intervalInside,equivalenceSupported:result.lower.pValue<prepared.alpha&&result.upper.pValue<prepared.alpha&&intervalInside,
   warnings:result.warnings||[]};
 }
+
+
+/** Prepare a confirmed nominal-outcome dataset for the pinned multinom API. */
+export function prepareMultinomialInputs(data,context){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(!context||typeof context!=="object")throw new TypeError("A confirmed multinomial-regression context is required.");
+ if(context.measurementType!=="nominal"||context.measurementTypeConfirmed!==true||context.categoryOrderConfirmed!==false)
+  throw new RangeError("A confirmed unordered nominal outcome is required; ordered outcomes use ordinal regression.");
+ if(context.independentUnitsConfirmed!==true)throw new RangeError("Independent observational units must be explicitly confirmed.");
+ if(context.causalIntent===true||context.target==="causal-effect")throw new RangeError("Ordinary multinomial regression does not establish a causal effect.");
+ const outcomeColumn=String(context.outcomeColumn||"");
+ if(!outcomeColumn||!Array.isArray(data[outcomeColumn]))throw new RangeError("A valid nominal outcome column is required.");
+ const predictorColumns=Array.isArray(context.predictorColumns)?context.predictorColumns.map(String):[];
+ if(!predictorColumns.length||new Set(predictorColumns).size!==predictorColumns.length||predictorColumns.includes(outcomeColumn))
+  throw new RangeError("Select one or more distinct, prespecified predictors other than the outcome.");
+ const columns=[outcomeColumn,...predictorColumns];
+ const rowCount=data[outcomeColumn].length;
+ if(columns.some(name=>!Array.isArray(data[name])||data[name].length!==rowCount))
+  throw new RangeError("The selected outcome and predictor columns must exist and have equal row counts.");
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ const originalLevels=[...new Set(data[outcomeColumn].filter(value=>!missing(value)).map(String))];
+ if(originalLevels.length<3)throw new RangeError("The nominal outcome must contain at least three observed categories; binary and ordinal outcomes use different methods.");
+ const referenceLevel=String(context.referenceLevel??"");
+ if(context.referenceLevelConfirmed!==true||!originalLevels.includes(referenceLevel))
+  throw new RangeError("Choose and confirm an observed, scientifically justified reference category.");
+ const predictorTypes=context.predictorMeasurementTypes||{};
+ const predictorLevels=context.predictorLevels||{};
+ const formulaData={};
+ const formulaColumnMap={};
+ const levels={};
+ let aliasIndex=0;
+ for(const name of columns){
+  const alias="rstats_col_"+(++aliasIndex);
+  formulaColumnMap[alias]=name;
+  formulaData[alias]=[];
+ }
+ const responseAlias="rstats_col_1";
+ levels[responseAlias]=[referenceLevel,...originalLevels.filter(level=>level!==referenceLevel)];
+ const factorLevelNames={};
+ for(let j=0;j<predictorColumns.length;j++){
+  const name=predictorColumns[j],alias="rstats_col_"+(j+2),type=predictorTypes[name];
+  if(type==="continuous"){
+   if(data[name].some(value=>!missing(value)&&(typeof value!=="number"||!Number.isFinite(value))))
+    throw new TypeError("Continuous predictor "+name+" must contain finite numeric values; numeric text is not coerced.");
+  }else if(["binary","nominal","ordinal"].includes(type)){
+   const observed=[...new Set(data[name].filter(value=>!missing(value)).map(String))];
+   const declared=Array.isArray(predictorLevels[name])?predictorLevels[name].map(String):[];
+   if(declared.length<2||new Set(declared).size!==declared.length||declared.length!==observed.length||declared.some(level=>!observed.includes(level)))
+    throw new RangeError("Every categorical predictor requires an explicit reference-first level list covering all observed categories: "+name+".");
+   levels[alias]=declared;
+   factorLevelNames[name]=declared;
+  }else{
+   throw new RangeError("Confirm each predictor as continuous or categorical before fitting: "+name+".");
+  }
+ }
+ const completeIndices=[];
+ let excludedRows=0;
+ for(let i=0;i<rowCount;i++){
+  if(columns.some(name=>missing(data[name][i]))){excludedRows++;continue;}
+  completeIndices.push(i);
+ }
+ if(excludedRows>0&&context.missingHandling!=="exclude-complete-cases-prespecified")
+  throw new RangeError("Missing model values require a prespecified complete-case exclusion policy.");
+ if(excludedRows===0&&context.missingHandling!=="no-missing-values"&&context.missingHandling!=="exclude-complete-cases-prespecified")
+  throw new RangeError("A missing-data handling policy must be explicit.");
+ for(const i of completeIndices){
+  formulaData[responseAlias].push(String(data[outcomeColumn][i]));
+  for(let j=0;j<predictorColumns.length;j++){
+   const name=predictorColumns[j],alias="rstats_col_"+(j+2);
+   formulaData[alias].push(predictorTypes[name]==="continuous"?data[name][i]:String(data[name][i]));
+  }
+ }
+ const usedLevels=[...new Set(formulaData[responseAlias])];
+ if(usedLevels.length!==originalLevels.length)
+  throw new RangeError("Complete-case exclusion removed an outcome category; multinomial contrasts cannot be estimated for every observed category.");
+ if(completeIndices.length<=predictorColumns.length+1)
+  throw new RangeError("There are too few complete observations for the selected multinomial model.");
+ const formula=responseAlias+" ~ "+predictorColumns.map((_,j)=>"rstats_col_"+(j+2)).join(" + ");
+ const confLevel=Number(context.confLevel??0.95);
+ if(!(Number.isFinite(confLevel)&&confLevel>0&&confLevel<1))throw new RangeError("A confidence level strictly between 0 and 1 is required.");
+ return {outcomeColumn,predictorColumns,formula,formulaData,formulaColumnMap,levels,factorLevelNames,
+  responseLevels:levels[responseAlias],referenceLevel,completeRows:completeIndices.length,excludedRows,totalRows:rowCount,
+  rowIndices:completeIndices,missingHandling:context.missingHandling,confLevel,decay:0};
+}
+
+/** Fit a nominal multinomial logit and delegate summaries, intervals and probabilities to rStats.js. */
+export function executeMultinomialRegression(data,context,multinom,multinomSummary,multinomConfint,multinomPredict){
+ if(typeof multinom!=="function"||typeof multinomSummary!=="function"||typeof multinomConfint!=="function"||typeof multinomPredict!=="function")
+  throw new TypeError("The pinned rStats.js multinom, multinomSummary, multinomConfint, and multinomPredict exports are required.");
+ const prepared=prepareMultinomialInputs(data,context);
+ const fit=multinom(prepared.formula,prepared.formulaData,{levels:prepared.levels,decay:0,naAction:"fail"});
+ const p=Array.isArray(fit?.columnNames)?fit.columnNames.length:0,k=prepared.responseLevels.length;
+ const matrix=(value,rows,cols)=>Array.isArray(value)&&value.length===rows&&value.every(row=>Array.isArray(row)&&row.length===cols&&row.every(Number.isFinite));
+ if(!fit||fit.converged!==true||fit.decay!==0||fit.n!==prepared.completeRows||
+  !Array.isArray(fit.levels)||JSON.stringify(fit.levels)!==JSON.stringify(prepared.responseLevels)||
+  !Array.isArray(fit.columnNames)||p!==prepared.predictorColumns.length+1||
+  !matrix(fit.coefficients,k-1,p)||!matrix(fit.se,k-1,p)||fit.se.some(row=>row.some(value=>value<=0))||
+  !Array.isArray(fit.fittedValues)||fit.fittedValues.length!==prepared.completeRows||
+  fit.fittedValues.some(row=>!Array.isArray(row)||row.length!==k||row.some(value=>!Number.isFinite(value)||value<0||value>1)||Math.abs(row.reduce((a,b)=>a+b,0)-1)>1e-8)||
+  !Number.isFinite(fit.deviance)||!Number.isFinite(fit.logLik)||!Number.isFinite(fit.aic)||!Array.isArray(fit.warnings)||
+  fit.warnings.some(warning=>/separat|rank-deficient|empty|did not converge/i.test(String(warning))))
+  throw new TypeError("rStats.js multinom returned a non-converged, aliased, separated, or invalid fit.");
+ const summary=multinomSummary(fit);
+ const interval=multinomConfint(fit,{level:prepared.confLevel});
+ const probabilities=multinomPredict(fit,{type:"probs"});
+ if(!summary||!matrix(summary.coefficients,k-1,p)||!matrix(summary.se,k-1,p)||!matrix(summary.zValue,k-1,p)||
+  !matrix(summary.pValue,k-1,p)||!matrix(summary.oddsRatios,k-1,p)||
+  !Number.isFinite(summary.mcFadden)||!Number.isFinite(summary.coxSnell)||!Number.isFinite(summary.nagelkerke)||
+  !interval||interval.level!==prepared.confLevel||!matrix(interval.lower,k-1,p)||!matrix(interval.upper,k-1,p)||
+  !Array.isArray(probabilities)||probabilities.length!==prepared.completeRows||
+  probabilities.some(row=>!Array.isArray(row)||row.length!==k||row.some(value=>!Number.isFinite(value)||value<0||value>1)||Math.abs(row.reduce((a,b)=>a+b,0)-1)>1e-8))
+  throw new TypeError("rStats.js multinomial summary, confidence intervals, or predicted probabilities are invalid.");
+ return {methodId:"multinomial-logistic-regression",...prepared,fit,summary,interval,probabilities,
+  warnings:[...new Set([...(fit.warnings||[]),...(summary.warnings||[]),...(interval.warnings||[])])]};
+}
