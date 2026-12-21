@@ -154,7 +154,7 @@ test("offers Wilcoxon location-shift interpretation only for confirmed quantitat
   );
   assert.deepEqual(
     resolveOptionsSource("profile.wilcoxonRankSumTargetPerspectiveCandidates", ordinalProfile, ordinalContext).map(option => option.value),
-    ["distributional"]
+    ["distributional", "unsure"]
   );
 });
 
