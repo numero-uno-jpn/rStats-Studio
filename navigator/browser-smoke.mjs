@@ -528,6 +528,46 @@ async function testDunnAllPairsExecution(page){
  process.stdout.write("Dunn all-pairs browser execution passed: adaptive intake, runnable catalog entry, Kruskal–Wallis gate, five-group ten-contrast matrix, Holm adjustment, tie warning, label mapping, and R 4.6.2 oracle values.\\n");
 }
 
+async function testDunnAllPairsOmnibusWithheld(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunn-all-pairs-rstats-1.43.0.json"),"utf8")).cases.find(item=>item.sourceCase===1);
+ if(!fixture)throw new Error("Three-group non-rejected Dunn R-oracle fixture is missing.");
+ const rows=["outcome,group"];
+ fixture.args.x.forEach((value,index)=>rows.push(String(value)+","+fixture.args.g[index]));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"dunn-all-pairs-gate-not-rejected.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="dunn-all-pairs-gate-not-rejected.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare every pair of independent groups using a prespecified Dunn pooled mean-rank family.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question?","Every pair of groups");
+ await answerQuestion(page,"Is the scientific target a pairwise comparison of pooled mean ranks?","Yes — pooled mean-rank comparisons");
+ await answerQuestion(page,"Was the family of all pairwise group contrasts prespecified?","Yes — all pairs prespecified");
+ await answerQuestion(page,"Was a Kruskal–Wallis omnibus gate prespecified before the all-pairs comparisons?","Yes — omnibus gate prespecified");
+ await answerQuestion(page,"Which familywise-error adjustment was prespecified for all pairwise Dunn comparisons?","Holm (recommended)");
+ await answerQuestion(page,"Which significance level α was prespecified for the omnibus gate?","0.05");
+ const runButton=page.locator('[data-navigator-run="dunn-all-pairs-after-kruskal"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Dunn all-pairs run button should be enabled for a prespecified family even when the observed omnibus will not reject.");
+ await runButton.click();
+ const result=page.locator("#navigatorFlow .navigator-execution-result");
+ await result.waitFor();
+ const text=await result.innerText();
+ for(const expected of ["Dunn all-pairs post-hoc withheld","Kruskal–Wallis statistic","Kruskal–Wallis p","0.0822905","All-pairs contrasts","No pairwise Dunn contrasts were executed."]){
+  if(!text.includes(expected))throw new Error("Dunn non-rejected omnibus result missing "+expected+": "+text);
+ }
+ if(await result.locator("tbody tr").count()!==0)throw new Error("Dunn contrasts must be withheld when the computed omnibus p-value is not below alpha.");
+ process.stdout.write("Dunn all-pairs non-rejected omnibus browser check passed: R 4.6.2 H/p reference, enabled prespecified method, and no post-hoc contrasts.\\n");
+}
+
 async function testDunnManyOneExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunn-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -2785,6 +2825,9 @@ try {
   const dunnAllPairsPage = await browser.newPage();
   await testDunnAllPairsExecution(dunnAllPairsPage);
   await dunnAllPairsPage.close();
+  const dunnAllPairsWithheldPage = await browser.newPage();
+  await testDunnAllPairsOmnibusWithheld(dunnAllPairsWithheldPage);
+  await dunnAllPairsWithheldPage.close();
   const dunnPage = await browser.newPage();
   await testDunnManyOneExecution(dunnPage);
   await dunnPage.close();
