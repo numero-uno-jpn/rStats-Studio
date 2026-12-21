@@ -1233,6 +1233,7 @@ export function synchronizeContext(studyContext, profile) {
 
   if (context.analysisPurpose === "compare-paired-location-shifts") {
     const comparison = context.pairedWilcoxon || (context.pairedWilcoxon = {});
+    comparison.autoContextFor = "paired-wilcoxon";
     const first = findColumn(profile, comparison.firstColumnId);
     const second = findColumn(profile, comparison.secondColumnId);
     const validMeasurement = column => {
