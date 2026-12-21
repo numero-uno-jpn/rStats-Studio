@@ -2206,7 +2206,7 @@ async function testLogTostRatioEquivalence(page){
  }
  const p=result.match(/TOST p-value \(maximum\)\s+([0-9.eE+-]+)/);
  if(!p||Math.abs(Number(p[1])-reference.expected.pValue)>1e-10)throw new Error("Log TOST p-value differs from the R 4.6.2 TOSTER oracle: "+result);
- process.stdout.write("Log-scale ratio TOST browser execution passed: independent Welch design, prespecified ratio bounds, R 4.6.2 oracle, dual confidence interval, and first/second orientation.
+ process.stdout.write("Log-scale ratio TOST browser execution passed: independent Welch design, prespecified ratio bounds, R 4.6.2 oracle, dual confidence interval, and first/second orientation.\n");
 
  const pairedReference=fixture.cases.find(item=>item.id==="r-oracle-4");
  const pairedRows=["first,second"];
@@ -2245,7 +2245,6 @@ async function testLogTostRatioEquivalence(page){
  const pairedP=pairedResult.match(/TOST p-value \(maximum\)\s+([0-9.eE+-]+)/);
  if(!pairedP||Math.abs(Number(pairedP[1])-pairedReference.expected.pValue)>1e-10)throw new Error("Paired logTOST p-value differs from the R 4.6.2 TOSTER oracle: "+pairedResult);
  process.stdout.write("Log-scale ratio TOST paired browser execution passed: same-unit pair routing, independent-pair confirmation, R 4.6.2 oracle, and ratio orientation.\n");
-\n");
 }
 
 async function testTTOSTMeanEquivalence(page){
