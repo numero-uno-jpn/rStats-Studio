@@ -2290,7 +2290,7 @@ test("recommends multinomial regression only after nominal, reference, predictor
 
 test("discovers Cox-compatible time, event, and baseline predictor columns from the data profile",()=>{
  const survivalProfile={rowCount:12,columns:[
-  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:5,max:1022},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:5,max:1022},possibleTimeSignals:["time-like-column-name"],observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:12,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:12,nMissing:0,nUnique:12,numericSummary:{min:30,max:80},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:sex",name:"sex",storageType:"number",inferredMeasurement:"binary",nValid:12,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]},
@@ -2306,7 +2306,7 @@ test("discovers Cox-compatible time, event, and baseline predictor columns from 
 
 test("synchronizes Cox event coding, categorical references, and missingness",()=>{
  const survivalProfile={rowCount:8,columns:[
-  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:8,nMissing:0,nUnique:8,numericSummary:{min:1,max:8},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:8,nMissing:0,nUnique:8,numericSummary:{min:1,max:8},possibleTimeSignals:["time-like-column-name"],observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:8,nMissing:0,nUnique:8,numericSummary:{min:20,max:70},observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:sex",name:"sex",storageType:"number",inferredMeasurement:"binary",nValid:8,nMissing:0,nUnique:2,observedLevels:[1,2],possibleIdentifierSignals:[],distributionSignals:[]}
