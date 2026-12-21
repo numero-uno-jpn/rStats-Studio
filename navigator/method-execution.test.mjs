@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs, executeOrdinalClmRegression } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -2912,4 +2912,76 @@ test("requires explicit level order for categorical predictors and rejects absen
   assert.throws(() => prepareOrdinalClmInputs(data, context), /explicit scientific level\/reference order/);
   assert.throws(() => prepareOrdinalClmInputs(data, { ...context, predictorLevels: { arm: ["a", "b"] }, orderedLevels: ["low", "middle", "high", "very high"] }), /Every confirmed ordinal category must remain represented/);
   assert.throws(() => prepareOrdinalClmInputs(data, { ...context, predictorLevels: { arm: ["a", "b", "c"] } }), /Every explicitly ordered predictor level must be observed/);
+});
+
+
+test("executes a confirmed proportional-odds CLM and validates summaries, profile intervals, and category probabilities", () => {
+  const data = { rating: ["low", "middle", "high", "low", "middle", "high"], dose: [1, 2, 3, 2, 3, 4] };
+  const context = {
+    outcomeColumn: "rating", predictorColumns: ["dose"], orderedLevels: ["low", "middle", "high"],
+    categoryOrderConfirmed: true, independentUnitsConfirmed: true, proportionalOddsConfirmed: true,
+    missingHandling: "no-missing-values"
+  };
+  const fit = {
+    convergence: { code: 0, message: "successful convergence" },
+    aliased: { alpha: [false, false], beta: [false], zeta: [] },
+    coefficients: [-1, 1.2, 0.4], coefNames: ["low|middle", "middle|high", "dose"],
+    yLevels: ["low", "middle", "high"], n: 6, logLik: -5.2, aic: 16.4, bic: 17.0,
+    beta: { dose: 0.4 }, warnings: []
+  };
+  const summary = {
+    rows: fit.coefNames, columns: ["Estimate", "Std. Error", "z value", "Pr(>|z|)"],
+    values: [[-1, 0.5, -2, 0.0455], [1.2, 0.6, 2, 0.0455], [0.4, 0.2, 2, 0.0455]],
+    convergence: { code: 0 }, warnings: []
+  };
+  const confint = {
+    rows: ["dose"], columns: ["2.5 %", "97.5 %"], values: [[0.01, 0.79]], warnings: []
+  };
+  const prediction = {
+    fit: [[0.6, 0.3, 0.1], [0.4, 0.4, 0.2], [0.2, 0.5, 0.3], [0.5, 0.35, 0.15], [0.3, 0.45, 0.25], [0.1, 0.4, 0.5]],
+    warnings: []
+  };
+  const calls = [];
+  const result = executeOrdinalClmRegression(data, context,
+    (...args) => { calls.push(["clm", ...args]); return fit; },
+    value => { calls.push(["summary", value]); return summary; },
+    (value, options) => { calls.push(["confint", value, options]); return confint; },
+    (value, options) => { calls.push(["predict", value, options]); return prediction; }
+  );
+  assert.equal(calls[0][1], "rating ~ dose");
+  assert.deepEqual(calls[0][3], {
+    levels: { rating: ["low", "middle", "high"] }, link: "logit", threshold: "flexible", naAction: "fail"
+  });
+  assert.deepEqual(calls[2][2], { method: "profile", level: 0.95 });
+  assert.deepEqual(calls[3][2], { type: "prob" });
+  assert.equal(result.methodId, "ordinal-cumulative-link-regression");
+  assert.deepEqual(result.categories, ["low", "middle", "high"]);
+  assert.equal(result.coefficients[2].oddsRatio, Math.exp(0.4));
+  assert.deepEqual(result.confidenceIntervals, [{ name: "dose", lower: 0.01, upper: 0.79 }]);
+  assert.equal(result.predictedProbabilities.length, 6);
+});
+
+test("rejects CLM fits with nonzero convergence, aliased terms, invalid summaries, or invalid probabilities", () => {
+  const data = { y: ["low", "middle", "high", "low", "middle", "high"], x: [1, 2, 3, 4, 5, 6] };
+  const context = {
+    outcomeColumn: "y", predictorColumns: ["x"], orderedLevels: ["low", "middle", "high"],
+    categoryOrderConfirmed: true, independentUnitsConfirmed: true, proportionalOddsConfirmed: true,
+    missingHandling: "no-missing-values"
+  };
+  const fit = {
+    convergence: { code: 0 }, aliased: { alpha: [false, false], beta: [false], zeta: [] },
+    coefficients: [-1, 1, 0.2], coefNames: ["low|middle", "middle|high", "x"],
+    yLevels: ["low", "middle", "high"], n: 6, logLik: -5, aic: 16, bic: 17,
+    beta: { x: 0.2 }, warnings: []
+  };
+  const summary = { rows: fit.coefNames, columns: ["Estimate", "Std. Error", "z value", "Pr(>|z|)"],
+    values: [[-1, 0.5, -2, 0.04], [1, 0.5, 2, 0.04], [0.2, 0.1, 2, 0.04]], convergence: { code: 0 }, warnings: [] };
+  const confint = { rows: ["x"], columns: ["2.5 %", "97.5 %"], values: [[0.01, 0.39]], warnings: [] };
+  const prediction = { fit: Array.from({ length: 6 }, () => [0.5, 0.3, 0.2]), warnings: [] };
+  const run = (fitValue = fit, summaryValue = summary, confintValue = confint, predictionValue = prediction) =>
+    executeOrdinalClmRegression(data, context, () => fitValue, () => summaryValue, () => confintValue, () => predictionValue);
+  assert.throws(() => run({ ...fit, convergence: { code: 1 } }), /non-converged, aliased, or invalid/);
+  assert.throws(() => run({ ...fit, aliased: { alpha: [false, false], beta: [true], zeta: [] } }), /non-converged, aliased, or invalid/);
+  assert.throws(() => run(fit, { ...summary, values: [[NaN, 1, 1, 0.1], ...summary.values.slice(1)] }), /invalid coefficient table/);
+  assert.throws(() => run(fit, summary, confint, { ...prediction, fit: [[0.5, 0.3, 0.3], ...prediction.fit.slice(1)] }), /invalid category probabilities/);
 });
