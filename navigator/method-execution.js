@@ -2046,7 +2046,7 @@ export function executeDscfAllPairs(
    return Number.isFinite(value)&&(isPValue?value>=0&&value<=1:value<=0);
   }));
  const valid={
-  method:apiResult?.method==="Dwass-Steel-Critchlow-Fligner all-pairs test",
+  method:apiResult?.method==="Dwass-Steele-Critchlow-Fligner all-pairs test",
   adjustment:apiResult?.pAdjustMethod==="single-step",
   statisticMatrix:matrixValid(apiResult?.statistic,false),
   pValueMatrix:matrixValid(apiResult?.pValue,true),
