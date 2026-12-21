@@ -1234,6 +1234,33 @@ export function synchronizeContext(studyContext, profile) {
     if (context.roleBindings) delete context.roleBindings.exposureDenominatorColumnId;
   }
 
+  const ordinalPurposes = ["model-ordinal-outcome", "adjusted-ordinal-association", "ordinal-prediction"];
+  const ordinalOutcome = findColumn(profile, context.primaryOutcome?.columnId);
+  if (ordinalOutcome && ordinalPurposes.includes(context.analysisPurpose) && context.primaryOutcome?.measurementType === "ordinal") {
+    const previous = context.ordinalClm || {};
+    const sameOutcome = previous.autoContextFor === "ordinal-cumulative-link-regression" && previous.outcomeColumnId === ordinalOutcome.id;
+    const retained = sameOutcome ? {...previous} : {};
+    const allowed = new Set(getOrdinalPredictorCandidates(profile, context).map(option => option.value));
+    const predictors = (Array.isArray(retained.predictorColumnIds) ? retained.predictorColumnIds : [])
+      .filter(id => allowed.has(id));
+    context.ordinalClm = {...retained, autoContextFor:"ordinal-cumulative-link-regression", outcomeColumnId:ordinalOutcome.id};
+    if (predictors.length) context.ordinalClm.predictorColumnIds = predictors;
+    else delete context.ordinalClm.predictorColumnIds;
+    const selectedColumns = [ordinalOutcome, ...predictors.map(id => findColumn(profile,id)).filter(Boolean)];
+    const missingCount = column => {
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0,reported);
+      const valid = Number(column.nValid), rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0,rows-valid) : 0;
+    };
+    const hasMissingValues = selectedColumns.some(column => missingCount(column) > 0);
+    context.ordinalClm.hasMissingValues = hasMissingValues;
+    if (!hasMissingValues) context.ordinalClm.missingHandling = "no-missing-values";
+    else if (context.ordinalClm.missingHandling === "no-missing-values") delete context.ordinalClm.missingHandling;
+  } else if (context.ordinalClm?.autoContextFor === "ordinal-cumulative-link-regression") {
+    delete context.ordinalClm;
+  }
+
   if (context.analysisPurpose === "test-hypothesis" && context.estimand?.kind === "equivalence-location-shift") {
     const outcome = findColumn(profile, context.primaryOutcome?.columnId);
     if (outcome) {
