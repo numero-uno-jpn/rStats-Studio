@@ -19405,7 +19405,8 @@
             "op": "in",
             "value": [
               "no-missing-values",
-              "exclude-complete-cases-prespecified"
+              "exclude-complete-cases-prespecified",
+              "exclude-complete-pairs-prespecified"
             ]
           },
           {
