@@ -1710,6 +1710,30 @@ test("tTOST mean-equivalence adapter rejects unprespecified bounds, missingness,
  assert.throws(()=>executeTTOSTMeanEquivalence({outcome:[1,2],first:[1,2],second:[2,3]},{...base,design:"paired-two-conditions",firstColumn:"first",secondColumn:"second",pairingStructure:"repeated-measures-many-rows",independentPairsConfirmed:true,sameConstructConfirmed:true},api),/one same-unit pair per row/);
 });
 
+test("paired tTOST requires and applies the distinct prespecified complete-pair policy",()=>{
+ const data={first:[1,2,null,4,5],second:[1.2,2.1,3.1,null,5.2]};
+ const base={design:"paired-two-conditions",firstColumn:"first",secondColumn:"second",
+  pairingStructure:"same-unit-one-pair-per-row",independentPairsConfirmed:true,sameConstructConfirmed:true,
+  measurementType:"continuous",measurementTypeConfirmed:true,mu:0,muConfirmed:true,muSource:"Protocol",
+  lowerBound:-0.5,upperBound:0.5,boundsConfirmed:true,boundsScale:"raw-difference",boundsSource:"Protocol"};
+ const valid={method:"Paired t-test",hypothesis:"EQU",lower:{t:2,se:1,df:2,pValue:0.02},
+  upper:{t:-2,se:1,df:2,pValue:0.02},pValue:0.02,raw:{estimate:0,se:1,confInt:[-0.1,0.1]},
+  smd:{label:"Hedges's g",estimate:0,se:0.5,confInt:[-0.1,0.1]},
+  bounds:{raw:[-0.5,0.5]},confLevel:0.9,warnings:[]};
+ let call;
+ const api=(x,y,options)=>{call={x:[...x],y:[...y],options};return valid;};
+ assert.throws(()=>executeTTOSTMeanEquivalence(data,{...base,missingHandling:"no-missing-values"},api),/prespecified complete-pair policy/);
+ const result=executeTTOSTMeanEquivalence(data,{...base,missingHandling:"exclude-complete-pairs-prespecified"},api);
+ assert.deepEqual(call.x,[1,5]);
+ assert.deepEqual(call.y,[1.2,5.2]);
+ assert.equal(call.options.paired,true);
+ assert.equal(result.completePairs,2);
+ assert.equal(result.excludedPairs,3);
+ assert.equal(result.missingFirst,1);
+ assert.equal(result.missingSecond,1);
+ assert.equal(result.equivalenceSupported,true);
+});
+
 test("Cochran's Q builds only explicitly confirmed complete binary blocks and delegates inference",()=>{
  const data={event:[1,0,1,0,1,0,1,1,0],subject:["a","a","a","b","b","b","c","c","c"],condition:["A","B","C","A","B","C","A","B","C"]};
  let received;
