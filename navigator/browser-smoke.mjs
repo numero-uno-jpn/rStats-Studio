@@ -816,15 +816,15 @@ async function testOneSampleWilcoxonExecution(page){
 
 
 
-async function testBrunnerMunzelExecution(page){
+async function runBrunnerMunzelFixture(page,sourceCase,fileName,expectedValues,degenerate=false){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/brunner-munzel-rstats-1.43.0.json"),"utf8"));
- const reference=fixture.cases.find(item=>item.sourceCase===153);
+ const reference=fixture.cases.find(item=>item.sourceCase===sourceCase);
  const rows=["outcome,group"];
  reference.args.x.forEach(value=>rows.push(String(value)+",A"));
  reference.args.y.forEach(value=>rows.push(String(value)+",B"));
  await page.goto(baseUrl);
- await page.locator("#csv").setInputFiles({name:"brunner-munzel.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
- await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="brunner-munzel.csv");
+ await page.locator("#csv").setInputFiles({name:fileName,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(name=>document.querySelector("#dataset")?.textContent===name,fileName);
  await page.locator('[data-sheet="navigator"]').click();
  await page.locator("#navQuestionForm").waitFor();
  await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
@@ -849,10 +849,35 @@ async function testBrunnerMunzelExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Brunner-Munzel execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Brunner–Munzel Test","0.583333","-0.178103","1.34477","0.769138","3.63636","Complete observations","7","not clipped to [0,1]"]){
+ for(const expected of expectedValues){
   if(!result.toLowerCase().includes(expected.toLowerCase()))throw new Error("Brunner-Munzel result missing "+expected+": "+result);
  }
- process.stdout.write("Brunner-Munzel browser execution passed: R 4.6.2 statistic/df/p, relative-effect estimate, untruncated interval, and explicit X/Y orientation.\\n");
+ if(degenerate&&(!result.includes("NaN")||!result.includes("∞")||!result.toLowerCase().includes("do not interpret the p-value"))){
+  throw new Error("Brunner-Munzel zero-variance output was not clearly marked unavailable: "+result);
+ }
+ return result;
+}
+
+async function testBrunnerMunzelExecution(page){
+ await runBrunnerMunzelFixture(page,153,"brunner-munzel.csv",[
+  "Brunner–Munzel Test","0.583333","-0.178103","1.34477","0.769138","3.63636",
+  "Complete observations","7","not clipped to [0,1]"
+ ]);
+ process.stdout.write("Brunner-Munzel browser execution passed: R 4.6.2 statistic/df/p, relative-effect estimate, untruncated interval, and explicit X/Y orientation.\n");
+}
+
+async function testBrunnerMunzelTiesExecution(page){
+ await runBrunnerMunzelFixture(page,166,"brunner-munzel-ties.csv",[
+  "0.625","-0.13674","1.38674","0.637618","Tied value groups","1"
+ ]);
+ process.stdout.write("Brunner-Munzel tied-data browser execution passed: R 4.6.2 relative effect, p-value, and untruncated interval.\n");
+}
+
+async function testBrunnerMunzelDegenerateExecution(page){
+ await runBrunnerMunzelFixture(page,163,"brunner-munzel-separated.csv",[
+  "1","NaN","∞","placement variance estimate is zero"
+ ],true);
+ process.stdout.write("Brunner-Munzel zero-variance browser execution passed: non-finite inferential results are explicitly withheld.\n");
 }
 
 
@@ -2583,6 +2608,12 @@ try {
   const brunnerMunzelPage = await browser.newPage();
   await testBrunnerMunzelExecution(brunnerMunzelPage);
   await brunnerMunzelPage.close();
+  const brunnerMunzelTiesPage = await browser.newPage();
+  await testBrunnerMunzelTiesExecution(brunnerMunzelTiesPage);
+  await brunnerMunzelTiesPage.close();
+  const brunnerMunzelDegeneratePage = await browser.newPage();
+  await testBrunnerMunzelDegenerateExecution(brunnerMunzelDegeneratePage);
+  await brunnerMunzelDegeneratePage.close();
   const nemenyiPage = await browser.newPage();
   await testFriedmanNemenyiManyOneExecution(nemenyiPage);
   await nemenyiPage.close();
