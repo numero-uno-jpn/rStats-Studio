@@ -3081,6 +3081,12 @@ test("fails closed for ordered outcomes, dependent units, sparse levels, separat
  assert.throws(()=>prepareMultinomialInputs(data,{...context,categoryOrderConfirmed:true}),/unordered nominal outcome/);
  assert.throws(()=>prepareMultinomialInputs(data,{...context,independentUnitsConfirmed:false}),/Independent observational units/);
  assert.throws(()=>prepareMultinomialInputs({outcome:["a","b","a"],age:[1,2,3]},context),/at least three observed categories/);
+ assert.throws(()=>prepareMultinomialInputs({outcome:["a","b","c","a"],age:[1,2,3,4]},context),/expanded multinomial parameter count/);
+ assert.throws(()=>prepareMultinomialInputs({outcome:["a","b","c","a","b","c"],age:[1,1,1,1,1,1]},context),/constant after complete-case/);
+ const factorData={outcome:["a","b","c","a","b","c"],age:[1,null,3,4,5,6],arm:["usual","new","usual","usual","usual","usual"]};
+ assert.throws(()=>prepareMultinomialInputs(factorData,{...context,predictorColumns:["age","arm"],
+  predictorMeasurementTypes:{age:"continuous",arm:"nominal"},predictorLevels:{arm:["usual","new"]},
+  missingHandling:"exclude-complete-cases-prespecified"}),/removed a declared level from categorical predictor arm/);
  const fit={levels:["a","b","c"],columnNames:["(Intercept)","rstats_col_2"],coefficients:[[0.1,0.2],[-0.1,0.3]],
   se:[[0.1,0.2],[0.1,0.2]],deviance:8,logLik:-4,aic:16,converged:true,decay:0,n:6,iter:5,warnings:[],
   fittedValues:[[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5],[0.5,0.3,0.2],[0.4,0.4,0.2],[0.3,0.2,0.5]]};
