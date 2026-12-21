@@ -3235,16 +3235,6 @@ export function prepareOrdinalClmInputs(data,context){
   throw new RangeError("Every confirmed ordinal category must remain represented after the selected complete-case policy.");
  const counts=Object.fromEntries(rawOrder.map(level=>[level,0]));
  for(const value of used[outcomeColumn])counts[value]++;
- const levels={[outcomeColumn]:rawOrder.slice()};
- for(const name of predictorColumns){
-  if(Array.isArray(predictorLevels[name])){
-   const names=predictorLevels[name].map(String);
-   const observed=[...new Set(used[name])];
-   if(names.some(level=>!observed.includes(level))||observed.some(level=>!names.includes(level)))
-    throw new RangeError("Every explicitly ordered predictor level must be observed among complete cases: "+name);
-   levels[name]=names;
-  }
- }
  const formulaColumnMap={},formulaData={};
  const safeIdentifier=name=>/^[A-Za-z][A-Za-z0-9._]*$/.test(name)&&!["function","if","else","TRUE","FALSE","NULL","NA"].includes(name);
  columns.forEach((name,index)=>{
@@ -3253,6 +3243,16 @@ export function prepareOrdinalClmInputs(data,context){
   formulaData[alias]=used[name];
  });
  const formulaName=name=>Object.keys(formulaColumnMap).find(alias=>formulaColumnMap[alias]===name);
+ const levels={[formulaName(outcomeColumn)]:rawOrder.slice()};
+ for(const name of predictorColumns){
+  if(Array.isArray(predictorLevels[name])){
+   const names=predictorLevels[name].map(String);
+   const observed=[...new Set(used[name])];
+   if(names.some(level=>!observed.includes(level))||observed.some(level=>!names.includes(level)))
+    throw new RangeError("Every explicitly ordered predictor level must be observed among complete cases: "+name);
+   levels[formulaName(name)]=names;
+  }
+ }
  const formula=formulaName(outcomeColumn)+" ~ "+predictorColumns.map(formulaName).join(" + ");
  const displayName=name=>/^[A-Za-z][A-Za-z0-9._]*$/.test(name)?name:"`"+name.replaceAll("`","")+"`";
  const displayFormula=displayName(outcomeColumn)+" ~ "+predictorColumns.map(displayName).join(" + ");
