@@ -1450,7 +1450,7 @@ test("mean all-pairs execution rejects missing public API and malformed result m
  const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
  const args=[data,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,true,"all-pairs","yes"];
  assert.throws(()=>executeTukey(...args,null),/tukeyTest export/);
- assert.throws(()=>executeGamesHowell(...args.slice(0,7).concat([false,"all-pairs","yes",null]),/gamesHowellTest export/);
+ assert.throws(()=>executeGamesHowell(...args.slice(0,7).concat([false,"all-pairs","yes",null])),/gamesHowellTest export/);
  assert.throws(()=>executeTukey(...args,()=>({method:"Tukey's test",statistic:[[1,0],[2,3]],pValue:[[0.1,NaN],[0.2,0.3]],rowNames:["TUKEY_GROUP_0002","TUKEY_GROUP_0003"],colNames:["TUKEY_GROUP_0001","TUKEY_GROUP_0002"],pAdjustMethod:"single-step",warnings:[]})),/invalid result/);
 });
 
