@@ -4287,70 +4287,147 @@
       "when": {
         "all": [
           {
-            "path": "studyContext.analysisPurpose",
-            "op": "eq",
-            "value": "test-hypothesis"
-          },
-          {
-            "path": "studyContext.estimand.kind",
-            "op": "eq",
-            "value": "equivalence-of-means"
-          },
-          {
-            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "path": "studyContext.bootstrapTost.settingsConfirmed",
             "op": "eq",
             "value": true
           },
           {
-            "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
-          },
-          {
-            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "path": "studyContext.tostMean.mu",
             "op": "exists",
             "value": true
           },
           {
-            "path": "studyContext.design.comparisonStructure",
-            "op": "in",
-            "value": [
-              "one-sample-vs-reference",
-              "two-independent-groups",
-              "paired-two-conditions"
-            ]
-          },
-          {
-            "path": "studyContext.design.dependenceConfirmed",
+            "path": "studyContext.tostMean.muConfirmed",
             "op": "eq",
             "value": true
           },
           {
-            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
-            "op": "eq",
-            "value": "bootstrap-tost"
+            "path": "studyContext.tostMean.muSource",
+            "op": "exists",
+            "value": true
           },
           {
-            "path": "studyContext.estimand.equivalenceMarginConfirmed",
+            "path": "studyContext.tostMean.lowerBound",
+            "op": "lt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.tostMean.upperBound",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.tostMean.boundsConfirmed",
             "op": "eq",
             "value": true
           },
           {
-            "path": "studyContext.estimand.equivalenceMarginSource",
+            "path": "studyContext.tostMean.boundsScale",
+            "op": "eq",
+            "value": "raw-difference"
+          },
+          {
+            "path": "studyContext.tostMean.boundsSource",
             "op": "exists",
             "value": true
           },
           {
             "any": [
               {
-                "path": "studyContext.estimand.equivalenceMargin",
-                "op": "exists",
-                "value": true
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "one-sample-vs-reference"
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentUnitsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.missingHandling",
+                    "op": "in",
+                    "value": [
+                      "no-missing-values",
+                      "exclude-complete-cases-prespecified"
+                    ]
+                  }
+                ]
               },
               {
-                "path": "studyContext.estimand.equivalenceBounds",
-                "op": "exists",
-                "value": true
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "two-independent-groups"
+                  },
+                  {
+                    "path": "studyContext.design.groupColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.design.numberOfGroups",
+                    "op": "eq",
+                    "value": 2
+                  },
+                  {
+                    "path": "studyContext.tostMean.group1Level",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentUnitsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.missingHandling",
+                    "op": "in",
+                    "value": [
+                      "no-missing-values",
+                      "exclude-complete-cases-prespecified"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "paired-two-conditions"
+                  },
+                  {
+                    "path": "studyContext.tostMean.secondColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.pairingStructure",
+                    "op": "eq",
+                    "value": "same-unit-one-pair-per-row"
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentPairsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.sameConstructConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.missingHandling",
+                    "op": "in",
+                    "value": [
+                      "no-missing-values",
+                      "exclude-complete-pairs-prespecified"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -19139,8 +19216,7 @@
                 "op": "in",
                 "value": [
                   "parametric-tost",
-                  "either",
-                  "unsure"
+                  "either"
                 ]
               }
             ]
@@ -19273,8 +19349,7 @@
                 "op": "in",
                 "value": [
                   "parametric-tost",
-                  "either",
-                  "unsure"
+                  "either"
                 ]
               }
             ]
@@ -19422,8 +19497,7 @@
                 "op": "in",
                 "value": [
                   "parametric-tost",
-                  "either",
-                  "unsure"
+                  "either"
                 ]
               }
             ]
@@ -20044,6 +20118,161 @@
       ],
       "testCaseIds": [
         "mean-equivalence-paired-complete-pair-exclusion"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "mean-equivalence-inference-procedure-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "mean-equivalence-inference-procedure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The prespecified inference procedure determines whether parametric or bootstrap TOST is appropriate.",
+        "ja": "事前指定された推測手法により、パラメトリックTOSTかブートストラップTOSTかを選択します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 175,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence",
+        "boot-t-tost-mean-equivalence"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "bootstrap-tost-settings-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "bootstrap-tost-settings",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "eq",
+            "value": "bootstrap-tost"
+          },
+          {
+            "not": {
+              "path": "studyContext.bootstrapTost.settingsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Bootstrap replicate count, interval type, and seed must be explicit for reproducibility.",
+        "ja": "再現性のため、ブートストラップ反復数・区間方式・seedを確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 165,
+      "evidenceRefs": [
+        "boot-t-tost-mean-equivalence"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "mean-equivalence-procedure-not-prespecified",
+      "version": "0.1",
+      "action": "abstain",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The mean-equivalence inference procedure was not prespecified or is uncertain; the navigator will not choose parametric versus bootstrap inference after seeing the data.",
+        "ja": "平均値同等性の推測手法が事前指定されていないか不明なため、データ確認後にパラメトリック法とブートストラップ法を選びません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 175,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence",
+        "boot-t-tost-mean-equivalence"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "bootstrap-tost-settings-not-confirmed-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "eq",
+            "value": "bootstrap-tost"
+          },
+          {
+            "path": "studyContext.bootstrapTost.settingsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Bootstrap settings were not confirmed.",
+        "ja": "ブートストラップ設定が確認されていません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 175,
+      "evidenceRefs": [
+        "boot-t-tost-mean-equivalence"
       ],
       "status": "source-checked"
     }
