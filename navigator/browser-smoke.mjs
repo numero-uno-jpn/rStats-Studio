@@ -2188,7 +2188,7 @@ async function testLogTostRatioEquivalence(page){
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerQuestion(page,"Which one-sided significance level α was prespecified for the equivalence test","0.05");
  await answerRatioEquivalenceBounds(page,0.8,1.25,"Protocol section 4.2; ratio limits justified before outcome review.");
- const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Log-scale ratio equivalence"});
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Log-scale TOST for ratio equivalence"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="log-tost-ratio-equivalence"]');
  await runButton.waitFor();
