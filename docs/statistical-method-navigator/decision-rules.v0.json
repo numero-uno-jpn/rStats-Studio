@@ -26702,6 +26702,1034 @@
         "en": "Prespecified strata require separate baseline hazards. This initial Cox route does not add strata() terms; use an explicitly stratified Cox model instead.",
         "ja": "事前指定した層ごとに異なるベースラインハザードが必要です。この初期Coxルートは strata() 項に対応しないため、層別Coxモデルを明示的に指定してください。"
       }
+    },
+    {
+      "id": "km-descriptive-single-curve",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "describe-survival-function"
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventCodingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeUnit",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeOriginDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeOriginConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventDefinitionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.censoringMechanismConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.unsupportedDesignConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.competingRisks",
+            "op": "eq",
+            "value": "none"
+          },
+          {
+            "path": "studyContext.kaplanMeier.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.recurrentEvents",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeVaryingOrStartStop",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.weightedDataRequired",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.additionalStrataRequired",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.adjustmentRequired",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.causalTarget",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventCount",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.kaplanMeier.missingHandling",
+                "op": "eq",
+                "value": "no-missing-values"
+              },
+              {
+                "path": "studyContext.kaplanMeier.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A descriptive Kaplan–Meier curve is eligible: time origin, event/censor coding, independent censoring, independent subjects, and unsupported design features are confirmed. No log-rank test is added for a single curve.",
+        "ja": "A descriptive Kaplan–Meier curve is eligible: time origin, event/censor coding, independent censoring, independent subjects, and unsupported design features are confirmed. No log-rank test is added for a single curve."
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 140,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "kaplan-meier-lung-descriptive-228"
+      ]
+    },
+    {
+      "id": "km-unadjusted-group-logrank",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-unadjusted-survival-curves"
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventCodingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeUnit",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeOriginDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeOriginConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventDefinitionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.censoringMechanismConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.unsupportedDesignConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.competingRisks",
+            "op": "eq",
+            "value": "none"
+          },
+          {
+            "path": "studyContext.kaplanMeier.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.recurrentEvents",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeVaryingOrStartStop",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.weightedDataRequired",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.additionalStrataRequired",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.adjustmentRequired",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.causalTarget",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventCount",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.kaplanMeier.missingHandling",
+                "op": "eq",
+                "value": "no-missing-values"
+              },
+              {
+                "path": "studyContext.kaplanMeier.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.groupCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.kaplanMeier.groupPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.kaplanMeier.groupCategoriesConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "An unadjusted Kaplan–Meier comparison is eligible for the prespecified independent groups. The log-rank test is reported only for two or more observed groups.",
+        "ja": "An unadjusted Kaplan–Meier comparison is eligible for the prespecified independent groups. The log-rank test is reported only for two or more observed groups."
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 140,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "kaplan-meier-lung-by-sex-228"
+      ]
+    },
+    {
+      "id": "km-time-origin-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeOriginConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The time origin or follow-up definition is not confirmed. Specify when follow-up begins and the time unit.",
+        "ja": "The time origin or follow-up definition is not confirmed. Specify when follow-up begins and the time unit."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-time-origin-unconfirmed"
+      ]
+    },
+    {
+      "id": "km-event-definition-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventDefinitionConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The event of interest is not consistently defined or ascertained.",
+        "ja": "The event of interest is not consistently defined or ascertained."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-event-definition-unconfirmed"
+      ]
+    },
+    {
+      "id": "km-censoring-assumption-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.censoringMechanismConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Independent right-censoring is not defensible or remains uncertain; ordinary Kaplan–Meier estimates may be biased.",
+        "ja": "Independent right-censoring is not defensible or remains uncertain; ordinary Kaplan–Meier estimates may be biased."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-censoring-assumption-unconfirmed"
+      ]
+    },
+    {
+      "id": "km-no-observed-events",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventCount",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      },
+      "reason": {
+        "en": "No observed events remain in the selected event category. The initial route requires at least one observed event; an all-censored sample does not support the requested survival summary.",
+        "ja": "No observed events remain in the selected event category. The initial route requires at least one observed event; an all-censored sample does not support the requested survival summary."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-all-censored"
+      ]
+    },
+    {
+      "id": "km-invalid-event-coding",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.eventCodingError",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The event and censoring values are not distinct valid levels of a binary status column.",
+        "ja": "The event and censoring values are not distinct valid levels of a binary status column."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-event-coding-invalid"
+      ]
+    },
+    {
+      "id": "km-invalid-design-selection",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.unsupportedDesignError",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The unsupported-design selection is inconsistent. Select None by itself or select the applicable unsupported features.",
+        "ja": "The unsupported-design selection is inconsistent. Select None by itself or select the applicable unsupported features."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-unsupported-design-selection-invalid"
+      ]
+    },
+    {
+      "id": "km-competing-risks",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.competingRisks",
+            "op": "eq",
+            "value": "present"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Competing events are present or uncertain. A competing-risk estimand and estimator must be specified instead of treating other event types as ordinary censoring.",
+        "ja": "Competing events are present or uncertain. A competing-risk estimand and estimator must be specified instead of treating other event types as ordinary censoring."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-competing-risks"
+      ]
+    },
+    {
+      "id": "km-dependent-subjects",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.independentUnitsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Rows are not independent subjects. Repeated, clustered, or paired survival data require a method that accounts for that dependence.",
+        "ja": "Rows are not independent subjects. Repeated, clustered, or paired survival data require a method that accounts for that dependence."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-dependent-subjects"
+      ]
+    },
+    {
+      "id": "km-recurrent-events",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.recurrentEvents",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The outcome is recurrent rather than a single first event; ordinary Kaplan–Meier estimation is not the appropriate estimand.",
+        "ja": "The outcome is recurrent rather than a single first event; ordinary Kaplan–Meier estimation is not the appropriate estimand."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-recurrent-events"
+      ]
+    },
+    {
+      "id": "km-time-varying-or-start-stop",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.timeVaryingOrStartStop",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Time-varying covariates or start-stop records are required; this initial route accepts one right-censored time per subject.",
+        "ja": "Time-varying covariates or start-stop records are required; this initial route accepts one right-censored time per subject."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-time-varying-start-stop"
+      ]
+    },
+    {
+      "id": "km-weighted-data",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.weightedDataRequired",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Case or sampling weights are required but are not supported by the initial Kaplan–Meier route.",
+        "ja": "Case or sampling weights are required but are not supported by the initial Kaplan–Meier route."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-weighted-data"
+      ]
+    },
+    {
+      "id": "km-additional-strata",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.additionalStrataRequired",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Additional stratification beyond the single selected grouping variable is required; this initial route supports one grouping factor only.",
+        "ja": "Additional stratification beyond the single selected grouping variable is required; this initial route supports one grouping factor only."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-additional-strata"
+      ]
+    },
+    {
+      "id": "km-adjustment-required",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.adjustmentRequired",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Covariate adjustment is required. Kaplan–Meier/log-rank is unadjusted; use a suitable regression model such as Cox instead.",
+        "ja": "Covariate adjustment is required. Kaplan–Meier/log-rank is unadjusted; use a suitable regression model such as Cox instead."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-adjustment-required"
+      ]
+    },
+    {
+      "id": "km-causal-target",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.causalTarget",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The target is causal. Kaplan–Meier curves and the ordinary log-rank test alone do not identify a causal effect.",
+        "ja": "The target is causal. Kaplan–Meier curves and the ordinary log-rank test alone do not identify a causal effect."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-causal-target"
+      ]
+    },
+    {
+      "id": "km-group-not-selected",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-unadjusted-survival-curves"
+          },
+          {
+            "not": {
+              "path": "studyContext.kaplanMeier.groupColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "A group-comparison purpose was selected but no eligible categorical grouping variable is selected.",
+        "ja": "A group-comparison purpose was selected but no eligible categorical grouping variable is selected."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-group-not-selected"
+      ]
+    },
+    {
+      "id": "km-group-count-insufficient",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-unadjusted-survival-curves"
+          },
+          {
+            "path": "studyContext.kaplanMeier.groupCount",
+            "op": "lt",
+            "value": 2
+          }
+        ]
+      },
+      "reason": {
+        "en": "Fewer than two observed groups remain; a log-rank comparison cannot be performed.",
+        "ja": "Fewer than two observed groups remain; a log-rank comparison cannot be performed."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-group-count-insufficient"
+      ]
+    },
+    {
+      "id": "km-group-not-prespecified",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-unadjusted-survival-curves"
+          },
+          {
+            "path": "studyContext.kaplanMeier.groupPrespecified",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The group comparison was not prespecified and was selected after inspecting outcomes; do not present it as confirmatory.",
+        "ja": "The group comparison was not prespecified and was selected after inspecting outcomes; do not present it as confirmatory."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-group-not-prespecified"
+      ]
+    },
+    {
+      "id": "km-group-categories-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-unadjusted-survival-curves"
+          },
+          {
+            "path": "studyContext.kaplanMeier.groupCategoriesConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected group levels are not confirmed as mutually exclusive categories of independent groups.",
+        "ja": "The selected group levels are not confirmed as mutually exclusive categories of independent groups."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-group-categories-unconfirmed"
+      ]
+    },
+    {
+      "id": "km-missing-policy-unprespecified",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe-survival-function",
+              "compare-unadjusted-survival-curves"
+            ]
+          },
+          {
+            "path": "studyContext.kaplanMeier.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.kaplanMeier.missingHandling",
+              "op": "eq",
+              "value": "exclude-complete-cases-prespecified"
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Missing values are present but complete-case exclusion was not prespecified. The estimator and log-rank test must use the same explicit complete-case rows.",
+        "ja": "Missing values are present but complete-case exclusion was not prespecified. The estimator and log-rank test must use the same explicit complete-case rows."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 145,
+      "evidenceRefs": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "status": "source-checked",
+      "testCaseIds": [
+        "km-missing-policy"
+      ]
     }
   ],
   "selectionPolicy": {
