@@ -2114,6 +2114,22 @@ test("uses only a user-confirmed ordinal order to encode rank outcomes", () => {
   assert.equal(prepared.hasTies, true);
 });
 
+test("retains confirmed ordinal levels that occur only in rows excluded for missing group", () => {
+  const data = {
+    group: ["A", "B", "A", "B", null],
+    outcome: ["low", "high", "medium", "low", "very-high"]
+  };
+  const prepared = prepareWilcoxonRankSumInputs(
+    data, "group", "outcome", ["A", "B"], "A",
+    "exclude-complete-cases-prespecified", "ordinal", true,
+    ["low", "medium", "high", "very-high"], true, true,
+    "distributional", false, "two.sided", 0.95
+  );
+  assert.deepEqual(prepared.samples, [[1, 2], [3, 1]]);
+  assert.deepEqual(prepared.orderedLevels, ["low", "medium", "high", "very-high"]);
+  assert.equal(prepared.excludedGroupRows, 1);
+});
+
 test("tracks complete-case exclusions and per-group sample sizes for rank-sum inputs", () => {
   const data = {
     group: ["A", "A", "B", "B", null],
