@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **292** |
-| Question catalog entries | **205** |
-| Prespecified scenarios | **312** |
-| Candidate-producing rules (`prefer` + `include`) | **62** |
-| Methods connected to a candidate-producing rule | **51 (59.3%)** |
-| Documented methods not connected to a candidate-producing rule | **35** |
-| Methods marked `implemented-and-verified` | **45** |
+| Decision rules | **301** |
+| Question catalog entries | **219** |
+| Prespecified scenarios | **317** |
+| Candidate-producing rules (`prefer` + `include`) | **63** |
+| Methods connected to a candidate-producing rule | **52 (60.5%)** |
+| Documented methods not connected to a candidate-producing rule | **34** |
+| Methods marked `implemented-and-verified` | **46** |
 | Routed but not yet executable | **6** |
-| Not yet executable in total | **41** |
+| Not yet executable in total | **40** |
 
-Decision-rule actions: 57 `prefer`, 5 `include`, 154 `abstain`, 73 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 58 `prefer`, 5 `include`, 155 `abstain`, 80 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 45 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 46 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -60,6 +60,7 @@ These 45 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `one-sample-wilcoxon-signed-rank`
 - `one-sample-z-test-known-sigma`
 - `paired-t-mean-difference`
+- `paired-wilcoxon-signed-rank`
 - `pearson-chi-square-independence`
 - `pearson-correlation`
 - `quade-complete-block-weighted-rank-omnibus`
@@ -140,7 +141,7 @@ These 6 methods are connected to at least one `prefer` or `include` rule, but mu
 
 ## Documented methods not yet routable
 
-The following 35 method records have no candidate-producing rule. Counts and IDs below are grouped by the catalog's `family` field.
+The following 34 method records have no candidate-producing rule. Counts and IDs below are grouped by the catalog's `family` field.
 
 | Method family | Count | Method IDs |
 |---|---:|---|
@@ -156,7 +157,6 @@ The following 35 method records have no candidate-producing rule. Counts and IDs
 | multiple-comparisons | 2 | `games-howell-all-pairs`, `tukey-hsd-all-pairs` |
 | precision-planning | 2 | `precision-sample-size-mean`, `precision-sample-size-proportion` |
 | rank-based-blocked-posthoc-comparison | 2 | `conover-all-pairs-after-friedman`, `nemenyi-all-pairs-after-friedman` |
-| rank-based-paired-comparison | 1 | `paired-wilcoxon-signed-rank` |
 | rank-based-posthoc-comparison | 4 | `conover-all-pairs-after-kruskal`, `dscf-all-pairs-after-kruskal`, `dunn-all-pairs-after-kruskal`, `nemenyi-all-pairs-after-kruskal` |
 | regression | 1 | `multiple-linear-regression` |
 | study-design-planning | 4 | `exact-mcnemar-power-sample-size`, `prospective-power-correlation`, `prospective-power-paired-mean`, `prospective-power-two-proportions` |
@@ -170,7 +170,7 @@ The order below is a risk-aware work queue, not a promise that each method can b
 
 1. **Close the recommendation-only execution gap:** audit the 6 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
 2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
-3. **Complete rank-based comparisons and post-hoc procedures:** next assess the paired Wilcoxon signed-rank route, then remaining all-pairs post-hoc methods. Preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
+3. **Complete rank-based comparisons and post-hoc procedures:** the paired Wilcoxon signed-rank route is now implemented; next assess all-pairs Dunn/Conover/Nemenyi/DSCF methods. Preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
 5. **Keep power and precision planning separate:** require a prespecified primary design, externally justified smallest meaningful effect, nuisance-parameter provenance, and a distinction between prospective power and precision-based sample size.
 6. **Address mixed/marginal models and time-dependent ROC only after their clustered/repeated and time-dependent data contracts are fully specified.**
@@ -313,3 +313,12 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - Recommendation is limited to a confirmed relative-effect target in two independent groups. The route abstains for paired/repeated/matched/clustered/unclear units and does not compete with WMW as an interchangeable median test.
 - The result reports θ, the untruncated two-sided interval, statistic, Satterthwaite df, p-value, group counts, missingness, and ties. If placement variance is zero and the API returns non-finite inference, the result is explicitly marked unavailable rather than treated as significance. The complete-separation/zero-variance browser case was also exercised end-to-end.
 - R 4.6.2 oracle cases 153, 157, 161, 166, 163, and 168 are versioned in `fixtures/brunner-munzel-rstats-1.43.0.json`; the full audit is `brunner-munzel-api-audit.md`. GitHub Actions run [50716822282](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50716822282) passed **326/326 Node.js tests** and the complete Chromium suite, including both one-sided alternatives, ties, and zero-variance handling.
+
+### Paired Wilcoxon signed-rank for wide-format paired measurements — implemented and production-browser-verified
+
+- Added the separate `compare-paired-location-shifts` analysis purpose for wide-format data, one genuine same-unit pair per row. The adaptive intake selects first and second columns, confirms pairing, compatible quantitative scales, same construct/units, independent pairs, the pseudomedian/location-shift target, a defensible symmetry assumption, non-causal interpretation, the null reference difference, alternative, and confidence level. Missing pairs require prespecified complete-pair exclusion.
+- The adapter calls the pinned paired array overload `tests.wilcoxTest(x, y, { paired: true, mu, alternative, exact: null, correct: true, confInt: true, confLevel })`. All inferential statistics remain in rStats.js. Studio reports raw pseudomedian/interval and the shift relative to μ₀, while preserving infinite one-sided bounds and achieved confidence coverage.
+- The route does not test mean differences, does not infer pairing from row order, and abstains when pairs are dependent, symmetry is not defensible, or the target is not a signed-rank pseudomedian.
+- R 4.6.2 fixtures cover exact two-sided and both one-sided alternatives, nonzero nulls, ties/zero differences, all-zero raw differences, and the n=50 normal-approximation branch.
+- GitHub Actions run [50719272515](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50719272515) passed **336/336 Node.js tests** and the complete Chromium suite, including exact, one-sided, nonzero-null/tie, and normal-approximation executions.
+- The full API audit is `paired-wilcoxon-api-audit.md`.
