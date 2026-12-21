@@ -38,6 +38,8 @@ import {
   getNextQuestion,
   getOutcomeCandidates,
   getOutcomeMeasurementOptions,
+  getPoissonPredictorCandidates,
+  getPositiveExposureCandidates,
   getEstimandCandidates,
   getUnitIdCandidates,
   getRepeatedYSubjectCandidates,
@@ -2059,4 +2061,51 @@ test("asks for complete positive ratio bounds and their source before ratio-equi
  assert.equal(next.id,"ratio-equivalence-bounds");
  assert.deepEqual(next.fields.map(field=>field.required),[true,true,true,true,true]);
  assert.equal(next.fields[3].options[0].value,"ratio");
+});
+
+
+test("offers a count/rate modeling purpose and filters Poisson predictor and exposure candidates", () => {
+ const poissonProfile={rowCount:6,columnCount:5,columns:[
+  {id:"Days",name:"Days",storageType:"number",inferredMeasurement:"count",nValid:6,nMissing:0,nUnique:4,observedLevels:[0,1,2,3],numericSummary:{min:0,max:3},possibleIdentifierSignals:[]},
+  {id:"Eth",name:"Eth",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","N"],possibleIdentifierSignals:[]},
+  {id:"Age",name:"Age",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,observedLevels:[20,30,40,50,60,70],numericSummary:{min:20,max:70},possibleIdentifierSignals:[]},
+  {id:"personTime",name:"personTime",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,observedLevels:[1,2,3,4,5,6],numericSummary:{min:1,max:6},possibleIdentifierSignals:[]},
+  {id:"subject_id",name:"subject_id",storageType:"string",inferredMeasurement:"identifier",nValid:6,nMissing:0,nUnique:6,observedLevels:["a","b","c","d","e","f"],possibleIdentifierSignals:["identifier-like-column-name"]}
+ ]};
+ const purposes=getAnalysisPurposeCandidates(poissonProfile);
+ assert.ok(purposes.some(option=>option.value==="model-count-rate"));
+ const context={primaryOutcome:{columnId:"Days"},poissonCount:{predictorColumnIds:["Eth"]}};
+ assert.deepEqual(getPoissonPredictorCandidates(poissonProfile,context).map(x=>x.value),["Eth","Age","personTime"]);
+ assert.deepEqual(getPositiveExposureCandidates(poissonProfile,context).map(x=>x.value),["Age","personTime"]);
+ assert.deepEqual(resolveOptionsSource("profile.countPredictorCandidates",poissonProfile,context).map(x=>x.value),["Eth","Age","personTime"]);
+ assert.deepEqual(resolveOptionsSource("profile.positiveExposureCandidates",poissonProfile,context).map(x=>x.value),["Age","personTime"]);
+});
+
+test("synchronizes Poisson missingness and only recommends the prespecified independent count model", () => {
+ const poissonProfile={rowCount:5,columns:[
+  {id:"Days",name:"Days",storageType:"number",inferredMeasurement:"count",nValid:5,nMissing:0,nUnique:4,observedLevels:[0,1,2,3],numericSummary:{min:0,max:3}},
+  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:5,nMissing:0,nUnique:2,observedLevels:["A","B"]},
+  {id:"personTime",name:"personTime",storageType:"number",inferredMeasurement:"continuous",nValid:4,nMissing:1,nUnique:4,observedLevels:[1,2,3,4],numericSummary:{min:1,max:4}}
+ ]};
+ const docs=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8"));
+ const methods=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods;
+ const context={analysisPurpose:"model-count-rate",primaryOutcome:{columnId:"Days",roleConfirmed:true,measurementType:"count",measurementTypeConfirmed:true},
+  design:{dependence:"independent-units",dependenceConfirmed:true},
+  poissonCount:{autoContextFor:"poisson-count-rate",outcomeColumnId:"Days",target:"event-rate",countOutcomeConfirmed:true,
+   predictorColumnIds:["arm"],exposureColumnId:"personTime",poissonModelPrespecified:true}};
+ const synchronized=synchronizeContext(context,poissonProfile);
+ assert.equal(synchronized.poissonCount.hasMissingValues,true);
+ assert.equal(synchronized.poissonCount.missingHandling,undefined);
+ assert.equal(synchronized.roleBindings.exposureDenominatorColumnId,"personTime");
+ synchronized.poissonCount.missingHandling="exclude-complete-cases-prespecified";
+ const rate=buildRecommendations(methods,docs.rules,synchronized).recommendations;
+ assert.ok(rate.some(item=>item.methodId==="poisson-count-regression"));
+ synchronized.poissonCount.target="expected-count";
+ delete synchronized.poissonCount.exposureColumnId;
+ synchronized.poissonCount.hasMissingValues=false;
+ synchronized.poissonCount.missingHandling="no-missing-values";
+ const count=buildRecommendations(methods,docs.rules,synchronized).recommendations;
+ assert.ok(count.some(item=>item.methodId==="poisson-count-regression"));
+ synchronized.design.dependence="repeated-within-unit";
+ assert.ok(!buildRecommendations(methods,docs.rules,synchronized).recommendations.some(item=>item.methodId==="poisson-count-regression"));
 });
