@@ -2317,3 +2317,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added production-browser execution checks for a descriptive single curve with no log-rank call, a three-group log-rank comparison with df=2 and user-confirmed group order, and a group with zero events whose median remains not reached.
 - Commit: `593548c9bb105b951e1a1b1a45b6341a700bd53e`. GitHub Actions run [50906886683](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50906886683) passed 413/413 Node.js tests and the complete Chromium smoke suite.
 
+### Step 260 — Reconcile stale rule-to-scenario references (2026-12-22)
+
+- The audit found 90 dangling `testCaseIds` references across 80 unique IDs in 89 rules: 86 rules had only stale IDs and three had both valid and stale IDs.
+- Removed only references absent from the versioned scenario catalog; preserved all 340 valid references. The resulting catalog has 249 rules with at least one linked scenario and 123 rules with no linked scenario; those untested rules remain an explicit coverage gap.
+- Added a catalog-integrity assertion so future dangling `testCaseIds` references fail the Node test suite.
+

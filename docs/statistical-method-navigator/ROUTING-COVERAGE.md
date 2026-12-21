@@ -201,7 +201,7 @@ The order below is a risk-aware work queue, not a promise that each method can b
 6. **Address mixed/marginal models and time-dependent ROC only after their clustered/repeated and time-dependent data contracts are fully specified.
 ## Integrity and safety rules
 
-- Reconciliation against the current catalogs found 0 duplicate method IDs, 0 duplicate question IDs, 0 unresolved method references in rules, and 0 unresolved question references in `ask` rules. A separate legacy audit still identifies 36 unresolved rule `testCaseIds` references across 31 unique scenario IDs in paired-mean, McNemar, ROC, and Welch rule families; those scenario links remain a tracked integrity task.
+- Reconciliation against the current catalogs found 0 duplicate method IDs, 0 duplicate question IDs, 0 unresolved method references in rules, and 0 unresolved question references in `ask` rules. The stale rule-to-scenario references were reconciled: 90 obsolete references across 80 IDs were removed, while 340 valid references were preserved. 249 of 372 rules currently have at least one linked scenario; 123 rules have no linked scenario and remain a coverage gap. The catalog test now rejects any future dangling `testCaseIds` reference.
 - Do not add a generic candidate rule solely to increase the coverage percentage.
 - Each new route must collect the method's required outcome/predictor roles, measurement scale, estimand, dependence structure, and design-specific confirmations.
 - A hard constraint or unresolved essential fact must result in abstention or a pending clarification, not a forced recommendation.

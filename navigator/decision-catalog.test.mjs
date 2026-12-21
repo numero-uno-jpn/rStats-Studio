@@ -917,7 +917,12 @@ test("versioned navigator catalogs have unique IDs and closed cross-catalog refe
   const methodIds = uniqueIds(methods, "Method");
   const questionIds = uniqueIds(questions, "Question");
   uniqueIds(rules, "Rule");
-  uniqueIds(scenarios, "Scenario");
+  const scenarioIds = uniqueIds(scenarios, "Scenario");
+  for (const rule of rules) {
+    for (const scenarioId of rule.testCaseIds ?? []) {
+      assert.ok(scenarioIds.has(scenarioId), rule.id + " references unknown scenario " + scenarioId);
+    }
+  }
 
   for (const rule of rules) {
     if (rule.action === "prefer" || rule.action === "include") {

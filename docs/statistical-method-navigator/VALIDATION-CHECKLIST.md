@@ -70,6 +70,12 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Suitability (preferred/candidate), public API availability (verified export/version), and Studio execution status are displayed and gated separately.
 - [x] Statistical correctness is explicitly kept separate from catalog/schema and browser-render checks; method-specific independent numerical validation is recorded, while exhaustive simulations and cross-method edge coverage remain open.
 
+## Rule-to-scenario reference integrity (2026-12-22)
+
+- [x] Every rule `testCaseIds` entry resolves to a unique scenario in `decision-scenarios.v0.json`.
+- [x] Removed 90 stale references across 80 IDs; retained 340 valid references.
+- [ ] Add explicit scenario coverage for the 123 rules that currently have no linked scenario; do not treat an empty reference list as validation.
+
 ## Kaplan–Meier and log-rank bounded route (2026-12-22)
 
 - [x] Execute the pinned rStats.js v1.43.0 public `survfit`, `survdiff`, `survPlotData`, and `survTableData` APIs through the adapter in Chromium.

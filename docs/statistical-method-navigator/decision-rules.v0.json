@@ -209,7 +209,6 @@
       "testCaseIds": [
         "paired-two-timepoints-mean-change",
         "paired-mean-difference-confirmed",
-        "paired-mean-difference-nonpaired-abstain",
         "paired-mean-difference-clustered-abstain",
         "paired-mean-difference-causal-abstain"
       ],
@@ -5247,7 +5246,6 @@
       "hardConstraint": true,
       "priority": 190,
       "evidenceRefs": [],
-      "testCaseIds": [],
       "status": "source-checked",
       "notes": "Global gate: no method recommendation until the user confirms the scientific measurement scale."
     },
@@ -6714,9 +6712,6 @@
       "evidenceRefs": [
         "mcnemar-paired-binary"
       ],
-      "testCaseIds": [
-        "nominal-two-variable-mcnemar-paired"
-      ],
       "status": "source-checked",
       "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
     },
@@ -6773,9 +6768,6 @@
       "priority": 220,
       "evidenceRefs": [
         "mcnemar-paired-binary"
-      ],
-      "testCaseIds": [
-        "nominal-two-variable-mcnemar-paired"
       ],
       "status": "source-checked",
       "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
@@ -6836,9 +6828,6 @@
       "evidenceRefs": [
         "mcnemar-paired-binary"
       ],
-      "testCaseIds": [
-        "nominal-two-variable-mcnemar-paired"
-      ],
       "status": "source-checked",
       "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
     },
@@ -6897,9 +6886,6 @@
       "priority": 222,
       "evidenceRefs": [
         "mcnemar-paired-binary"
-      ],
-      "testCaseIds": [
-        "nominal-two-variable-mcnemar-paired"
       ],
       "status": "source-checked",
       "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
@@ -10389,7 +10375,6 @@
       "evidenceRefs": [
         "bland-altman-repeated-measurements"
       ],
-      "testCaseIds": [],
       "status": "source-checked",
       "notes": "Do not substitute another repeated-measures model or infer missing design information."
     },
@@ -10423,7 +10408,6 @@
       "evidenceRefs": [
         "bland-altman-repeated-measurements"
       ],
-      "testCaseIds": [],
       "status": "source-checked",
       "notes": "Do not substitute another repeated-measures model or infer missing design information."
     },
@@ -10462,7 +10446,6 @@
       "evidenceRefs": [
         "bland-altman-repeated-measurements"
       ],
-      "testCaseIds": [],
       "status": "source-checked",
       "notes": "Do not substitute another repeated-measures model or infer missing design information."
     },
@@ -10505,7 +10488,6 @@
       "evidenceRefs": [
         "bland-altman-repeated-measurements"
       ],
-      "testCaseIds": [],
       "status": "source-checked",
       "notes": "Do not substitute another repeated-measures model or infer missing design information."
     },
@@ -10566,7 +10548,6 @@
       "evidenceRefs": [
         "bland-altman-repeated-measurements"
       ],
-      "testCaseIds": [],
       "status": "source-checked",
       "notes": "Do not substitute another repeated-measures model or infer missing design information."
     },
@@ -10627,7 +10608,6 @@
       "evidenceRefs": [
         "bland-altman-repeated-measurements"
       ],
-      "testCaseIds": [],
       "status": "source-checked",
       "notes": "Do not substitute another repeated-measures model or infer missing design information."
     },
@@ -11172,9 +11152,6 @@
         "roc-auc-continuous-marker",
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-single-marker-eligible"
-      ],
       "status": "source-checked"
     },
     {
@@ -11207,9 +11184,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-direction-unknown"
       ],
       "status": "source-checked"
     },
@@ -11247,9 +11221,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-dependent-subjects-abstain"
-      ],
       "status": "source-checked"
     },
     {
@@ -11282,9 +11253,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-case-level-unknown"
       ],
       "status": "source-checked"
     },
@@ -11327,9 +11295,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-missing-policy-abstain"
-      ],
       "status": "source-checked"
     },
     {
@@ -11365,9 +11330,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-reference-undefined"
-      ],
       "status": "source-checked"
     },
     {
@@ -11400,9 +11362,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-mixed-design-abstain"
       ],
       "status": "source-checked"
     },
@@ -11446,9 +11405,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-direction-unknown"
-      ],
       "status": "source-checked"
     },
     {
@@ -11481,9 +11437,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-case-level-unknown"
       ],
       "status": "source-checked"
     },
@@ -11525,9 +11478,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-missing-policy-abstain"
       ],
       "status": "source-checked"
     },
@@ -11631,9 +11581,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-paired-eligible"
-      ],
       "status": "source-checked"
     },
     {
@@ -11736,9 +11683,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-paired-eligible"
-      ],
       "status": "source-checked"
     },
     {
@@ -11776,9 +11720,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-abstain-directions-lower-higher"
       ],
       "status": "source-checked"
     },
@@ -11818,9 +11759,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-abstain-directions-higher-lower"
-      ],
       "status": "source-checked"
     },
     {
@@ -11855,9 +11793,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-abstain-reference-undefined"
       ],
       "status": "source-checked"
     },
@@ -11967,9 +11902,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-unpaired-eligible"
-      ],
       "status": "source-checked"
     },
     {
@@ -12078,9 +12010,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-unpaired-eligible"
-      ],
       "status": "source-checked"
     },
     {
@@ -12113,9 +12042,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-cohort-overlap"
       ],
       "status": "source-checked"
     },
@@ -12158,9 +12084,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-unpaired-missing-policy"
-      ],
       "status": "source-checked"
     },
     {
@@ -12193,9 +12116,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-abstain-whole-curve"
       ],
       "status": "source-checked"
     },
@@ -12230,9 +12150,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-abstain-fixed-specificity"
-      ],
       "status": "source-checked"
     },
     {
@@ -12266,9 +12183,6 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "testCaseIds": [
-        "roc-comparison-abstain-fixed-sensitivity"
-      ],
       "status": "source-checked"
     },
     {
@@ -12301,9 +12215,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "roc-analysis-audit"
-      ],
-      "testCaseIds": [
-        "roc-comparison-abstain-partial-auc"
       ],
       "status": "source-checked"
     },
@@ -12406,9 +12317,6 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "testCaseIds": [
-        "welch-two-independent-means-eligible"
-      ],
       "status": "source-checked"
     },
     {
@@ -12444,9 +12352,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "welch-two-independent-means-audit"
-      ],
-      "testCaseIds": [
-        "welch-abstain-nonquantitative"
       ],
       "status": "source-checked"
     },
@@ -12484,9 +12389,6 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "testCaseIds": [
-        "welch-abstain-dependent-units"
-      ],
       "status": "source-checked"
     },
     {
@@ -12522,9 +12424,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "welch-two-independent-means-audit"
-      ],
-      "testCaseIds": [
-        "welch-abstain-other-estimand"
       ],
       "status": "source-checked"
     },
@@ -12562,9 +12461,6 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "testCaseIds": [
-        "welch-abstain-causal-intent"
-      ],
       "status": "source-checked"
     },
     {
@@ -12599,9 +12495,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "welch-two-independent-means-audit"
-      ],
-      "testCaseIds": [
-        "welch-abstain-nonzero-null"
       ],
       "status": "source-checked"
     },
@@ -12638,9 +12531,6 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "testCaseIds": [
-        "welch-abstain-alternative-unknown"
-      ],
       "status": "source-checked"
     },
     {
@@ -12676,9 +12566,6 @@
       "hardConstraint": true,
       "evidenceRefs": [
         "welch-two-independent-means-audit"
-      ],
-      "testCaseIds": [
-        "welch-abstain-missing-policy"
       ],
       "status": "source-checked"
     },
@@ -12727,7 +12614,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -12765,7 +12651,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -12803,7 +12688,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -12841,7 +12725,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -12879,7 +12762,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -12917,7 +12799,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -12964,7 +12845,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -13017,7 +12897,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -13055,7 +12934,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -13093,7 +12971,6 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -13138,7 +13015,6 @@
         "welch-oneway-audit.md",
         "welch-one-way-means"
       ],
-      "testCaseIds": [],
       "status": "source-checked"
     },
     {
@@ -19315,9 +19191,6 @@
       "evidenceRefs": [
         "binom-difference-equivalence"
       ],
-      "testCaseIds": [
-        "proportion-equivalence-missing-policy-ask"
-      ],
       "status": "source-checked"
     },
     {
@@ -19403,9 +19276,6 @@
       "priority": 145,
       "evidenceRefs": [
         "binom-difference-equivalence"
-      ],
-      "testCaseIds": [
-        "proportion-equivalence-margin-ask"
       ],
       "status": "source-checked"
     },
@@ -19685,9 +19555,6 @@
       "evidenceRefs": [
         "t-tost-mean-equivalence"
       ],
-      "testCaseIds": [
-        "mean-equivalence-independent-tost"
-      ],
       "status": "source-checked"
     },
     {
@@ -19887,9 +19754,6 @@
       "evidenceRefs": [
         "t-tost-mean-equivalence"
       ],
-      "testCaseIds": [
-        "mean-equivalence-missing-policy-ask"
-      ],
       "status": "source-checked"
     },
     {
@@ -20002,9 +19866,6 @@
       "priority": 150,
       "evidenceRefs": [
         "t-tost-mean-equivalence"
-      ],
-      "testCaseIds": [
-        "mean-equivalence-reference-value-ask"
       ],
       "status": "source-checked"
     },
@@ -20123,9 +19984,6 @@
       "priority": 145,
       "evidenceRefs": [
         "t-tost-mean-equivalence"
-      ],
-      "testCaseIds": [
-        "mean-equivalence-bounds-ask"
       ],
       "status": "source-checked"
     },
@@ -20686,9 +20544,6 @@
         "https://doi.org/10.1214/09-SS051",
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
       ],
-      "testCaseIds": [
-        "wilcoxon-rank-sum-two-independent-groups"
-      ],
       "status": "source-checked"
     },
     {
@@ -20814,9 +20669,6 @@
         "wilcoxon-rank-sum-two-independent-groups",
         "https://doi.org/10.1214/09-SS051",
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
-      ],
-      "testCaseIds": [
-        "wilcoxon-rank-sum-two-independent-groups"
       ],
       "status": "source-checked"
     },
@@ -20949,9 +20801,6 @@
         "https://doi.org/10.1214/09-SS051",
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
       ],
-      "testCaseIds": [
-        "wilcoxon-rank-sum-two-independent-groups"
-      ],
       "status": "source-checked"
     },
     {
@@ -21075,9 +20924,6 @@
         "https://doi.org/10.1214/09-SS051",
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
       ],
-      "testCaseIds": [
-        "wilcoxon-rank-sum-two-independent-groups"
-      ],
       "status": "source-checked"
     },
     {
@@ -21200,9 +21046,6 @@
         "wilcoxon-rank-sum-two-independent-groups",
         "https://doi.org/10.1214/09-SS051",
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
-      ],
-      "testCaseIds": [
-        "wilcoxon-rank-sum-two-independent-groups"
       ],
       "status": "source-checked"
     },
@@ -21378,7 +21221,6 @@
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
       ],
       "testCaseIds": [
-        "wilcoxon-rank-sum-two-independent-groups",
         "wilcoxon-rank-sum-ordinal-distributional-only"
       ],
       "status": "source-checked",
@@ -21435,9 +21277,6 @@
         "wilcoxon-rank-sum-two-independent-groups",
         "https://doi.org/10.1214/09-SS051",
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
-      ],
-      "testCaseIds": [
-        "wilcoxon-rank-sum-unsure-independence-abstains"
       ],
       "status": "source-checked",
       "methodIds": [
@@ -21508,10 +21347,6 @@
       "evidenceRefs": [
         "wilcoxon-rank-sum-two-independent-groups",
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
-      ],
-      "testCaseIds": [
-        "wilcoxon-rank-sum-unresolved-target-abstains",
-        "wilcoxon-rank-sum-ordinal-location-shift-abstains"
       ],
       "status": "source-checked"
     },
@@ -25751,9 +25586,6 @@
         "log-tost-ratio-equivalence",
         "https://doi.org/10.1177/1948550617697177"
       ],
-      "testCaseIds": [
-        "ratio-equivalence-bounds-missing-ask"
-      ],
       "status": "source-checked"
     },
     {
@@ -25835,9 +25667,6 @@
       "evidenceRefs": [
         "poisson-count-regression",
         "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/13-counts-negative-binomial.md"
-      ],
-      "testCaseIds": [
-        "poisson-count-model"
       ],
       "status": "source-checked",
       "notes": "No offset is appropriate only when expected counts, not rates under differing exposure, are the scientific target."
@@ -25970,9 +25799,6 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "testCaseIds": [
-        "multinomial-dependent-outcome"
-      ],
       "status": "source-checked"
     },
     {
@@ -26011,9 +25837,6 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "testCaseIds": [
-        "multinomial-missing-outcome-or-predictor"
-      ],
       "status": "source-checked"
     },
     {
@@ -26046,9 +25869,6 @@
       "priority": 132,
       "evidenceRefs": [
         "multinomial-logistic-regression"
-      ],
-      "testCaseIds": [
-        "multinomial-ordered-outcome-abstain"
       ],
       "status": "source-checked"
     },
@@ -26083,9 +25903,6 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "testCaseIds": [
-        "multinomial-non-independent-abstain"
-      ],
       "status": "source-checked"
     },
     {
@@ -26118,9 +25935,6 @@
       "priority": 132,
       "evidenceRefs": [
         "multinomial-logistic-regression"
-      ],
-      "testCaseIds": [
-        "multinomial-reference-unconfirmed-abstain"
       ],
       "status": "source-checked"
     },
@@ -26155,9 +25969,6 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "testCaseIds": [
-        "multinomial-factor-levels-unconfirmed-abstain"
-      ],
       "status": "source-checked"
     },
     {
@@ -26191,9 +26002,6 @@
       "evidenceRefs": [
         "multinomial-logistic-regression"
       ],
-      "testCaseIds": [
-        "multinomial-too-few-categories-abstain"
-      ],
       "status": "source-checked"
     },
     {
@@ -26226,9 +26034,6 @@
       "priority": 133,
       "evidenceRefs": [
         "multinomial-logistic-regression"
-      ],
-      "testCaseIds": [
-        "multinomial-causal-target"
       ],
       "status": "source-checked"
     },
@@ -26337,7 +26142,6 @@
         "cox-proportional-hazards-regression"
       ],
       "testCaseIds": [
-        "coxph-lung-227",
         "right-censored-survival-adjusted-hazard"
       ],
       "status": "source-checked"
@@ -26373,9 +26177,6 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "testCaseIds": [
-        "coxph-time-origin-unconfirmed"
-      ],
       "status": "source-checked"
     },
     {
@@ -26408,9 +26209,6 @@
       "priority": 143,
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
-      ],
-      "testCaseIds": [
-        "coxph-event-definition-unconfirmed"
       ],
       "status": "source-checked"
     },
@@ -26445,9 +26243,6 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "testCaseIds": [
-        "coxph-censoring-assumption-unconfirmed"
-      ],
       "status": "source-checked"
     },
     {
@@ -26480,9 +26275,6 @@
       "priority": 143,
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
-      ],
-      "testCaseIds": [
-        "coxph-dependent-subjects"
       ],
       "status": "source-checked"
     },
@@ -26517,9 +26309,6 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "testCaseIds": [
-        "coxph-time-varying-covariates"
-      ],
       "status": "source-checked"
     },
     {
@@ -26552,9 +26341,6 @@
       "priority": 143,
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
-      ],
-      "testCaseIds": [
-        "coxph-competing-risks"
       ],
       "status": "source-checked"
     },
@@ -26589,9 +26375,6 @@
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
       ],
-      "testCaseIds": [
-        "coxph-causal-target"
-      ],
       "status": "source-checked"
     },
     {
@@ -26624,9 +26407,6 @@
       "priority": 144,
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
-      ],
-      "testCaseIds": [
-        "coxph-event-coding-invalid"
       ],
       "status": "source-checked"
     },
@@ -26671,9 +26451,6 @@
       "priority": 144,
       "evidenceRefs": [
         "cox-proportional-hazards-regression"
-      ],
-      "testCaseIds": [
-        "coxph-missing-policy"
       ],
       "status": "source-checked"
     },
@@ -27027,10 +26804,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-time-origin-unconfirmed"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-event-definition-unconfirmed",
@@ -27066,10 +26840,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-event-definition-unconfirmed"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-censoring-assumption-unconfirmed",
@@ -27105,10 +26876,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-censoring-assumption-unconfirmed"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-no-observed-events",
@@ -27144,10 +26912,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-all-censored"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-invalid-event-coding",
@@ -27183,10 +26948,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-event-coding-invalid"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-invalid-design-selection",
@@ -27222,10 +26984,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-unsupported-design-selection-invalid"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-competing-risks",
@@ -27261,10 +27020,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-competing-risks"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-dependent-subjects",
@@ -27300,10 +27056,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-dependent-subjects"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-recurrent-events",
@@ -27339,10 +27092,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-recurrent-events"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-time-varying-or-start-stop",
@@ -27378,10 +27128,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-time-varying-start-stop"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-weighted-data",
@@ -27417,10 +27164,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-weighted-data"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-additional-strata",
@@ -27456,10 +27200,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-additional-strata"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-adjustment-required",
@@ -27495,10 +27236,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-adjustment-required"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-causal-target",
@@ -27534,10 +27272,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-causal-target"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-group-not-selected",
@@ -27572,10 +27307,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-group-not-selected"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-group-count-insufficient",
@@ -27608,10 +27340,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-group-count-insufficient"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-group-not-prespecified",
@@ -27644,10 +27373,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-group-not-prespecified"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-group-categories-unconfirmed",
@@ -27680,10 +27406,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-group-categories-unconfirmed"
-      ]
+      "status": "source-checked"
     },
     {
       "id": "km-missing-policy-unprespecified",
@@ -27726,10 +27449,7 @@
       "evidenceRefs": [
         "kaplan-meier-survival-estimation"
       ],
-      "status": "source-checked",
-      "testCaseIds": [
-        "km-missing-policy"
-      ]
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
