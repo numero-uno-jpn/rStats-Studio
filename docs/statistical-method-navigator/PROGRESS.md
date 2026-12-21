@@ -2034,3 +2034,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50723946354](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50723946354) passed **343/343 Node.js tests** and the complete Chromium smoke suite, including the Dunn all-pairs production execution.
 - Promoted `dunn-all-pairs-after-kruskal` to `implemented` / `implemented-and-verified`. Recomputed routing coverage: **86 methods, 308 rules, 224 questions, 323 scenarios; 53 methods connected to candidate-producing rules; 47 implemented-and-verified; 6 routed but not executable; 33 not yet routed**.
 - Next rank-based post-hoc candidates remain all-pairs Conover, Nemenyi, and DSCF. Their distinct estimands, multiplicity options, tie behavior, and source-backed fixtures must be audited before routing or execution.
+
+
+### Step 226 — Verify Dunn omnibus non-rejection in production Chromium (2026-12-21)
+
+- Added a second full production-catalog browser flow using the three-group R 4.6.2 fixture (source case 1), where Kruskal–Wallis H=4.995 and p=0.0822905 exceeds the prespecified α=0.05.
+- Confirmed the prespecified Dunn method remains available to run, but the actual computed omnibus gate returns the withheld-result panel and no pairwise rows. This verifies that the browser UI does not expose un-gated post-hoc contrasts.
+- GitHub Actions run [50724281528](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50724281528) passed **343/343 Node.js tests** and the complete Chromium smoke suite, including both the rejected and non-rejected Dunn omnibus branches.
+- Dunn all-pairs execution is fully verified for both omnibus outcomes; the next source-backed all-pairs work is Conover, Nemenyi, and DSCF.
