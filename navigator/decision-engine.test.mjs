@@ -2165,3 +2165,24 @@ test("synchronizes ordinal CLM predictors, factor orders, and missingness withou
  assert.equal(complete.ordinalClm.hasMissingValues,false);
  assert.equal(complete.ordinalClm.missingHandling,"no-missing-values");
 });
+
+
+test("recommends ordinal CLM only after outcome order, independent units, proportional odds, predictors, and missingness are confirmed", () => {
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8"));
+ const methods=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods;
+ const base={analysisPurpose:"model-ordinal-outcome",
+  primaryOutcome:{columnId:"rating",roleConfirmed:true,measurementType:"ordinal",measurementTypeConfirmed:true},
+  roleBindings:{outcomeColumnIds:["rating"]},
+  measurementContext:{categoryOrderConfirmed:true,orderedLevels:["low","middle","high"]},
+  ordinalClm:{predictorColumnIds:["dose"],independentUnitsConfirmed:true,proportionalOddsConfirmed:true,
+   hasCategoricalPredictors:false,missingHandling:"no-missing-values"}};
+ const recommend=context=>buildRecommendations(methods,rules,context).recommendations.some(item=>item.methodId==="ordinal-cumulative-link-regression");
+ assert.equal(recommend(base),true);
+ assert.equal(recommend({...base,measurementContext:{...base.measurementContext,categoryOrderConfirmed:false}}),false);
+ assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,independentUnitsConfirmed:false}}),false);
+ assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,proportionalOddsConfirmed:false}}),false);
+ assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,predictorColumnIds:[]}}),false);
+ assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,missingHandling:undefined}}),false);
+ assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true}}),false);
+ assert.equal(recommend({...base,ordinalClm:{...base.ordinalClm,hasCategoricalPredictors:true,predictorLevelsText:"dose=A>B"}}),true);
+});
