@@ -8,6 +8,7 @@ import {
   evaluateExpression,
   evaluateRules,
   getAnalysisPurposeCandidates,
+  getComparisonStructureCandidates,
   getPairedMeanColumnCandidates,
   getDiagnosticBinaryCandidates,
   getDiagnosticReferenceCandidates,
@@ -272,6 +273,17 @@ test("keeps ambiguous small-integer numeric columns available for semantic confi
   assert.equal(options.some(x => x.value === "nominal"), true);
 });
 
+
+
+test("paired comparison is offered from two quantitative columns without a categorical group column",()=>{
+  const wideProfile={rowCount:5,columns:[
+    {id:"column:first",name:"first",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:0,nUnique:5,observedLevels:[1,2,3,4,5],possibleIdentifierSignals:[],distributionSignals:[]},
+    {id:"column:second",name:"second",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:0,nUnique:5,observedLevels:[1.1,2.1,3.1,4.1,5.1],possibleIdentifierSignals:[],distributionSignals:[]}
+  ]};
+  const options=getComparisonStructureCandidates(wideProfile,{primaryOutcome:{columnId:"column:first"}});
+  assert.equal(options.some(option=>option.value==="paired-two-conditions"),true);
+  assert.equal(options.some(option=>option.value==="two-independent-groups"),false);
+});
 
 test("paired tTOST leaves the second measurement unset until the user selects it",()=>{
   const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
