@@ -559,7 +559,12 @@ export function getAnalysisPurposeCandidates(profile) {
   if (correlationPurposeCandidates.length >= 2) {
     purposes.push(purposeOption("correlation", "Assess association between two quantitative or ordered variables", "2つの量的・順序尺度変数の関連を評価する", "Choose two distinct variables and confirm each measurement scale. If both are unordered nominal categories, use categorical association instead. Define whether the target is linear association, monotonic rank association, or pairwise concordance. Repeated or clustered pairs and adjusted associations are not handled by ordinary correlation.", "異なる2変数を選び、それぞれの測定尺度を確認したうえで、線形関連・単調な順位関連・ペアの一致度のどれを評価するか定めます。反復・クラスター構造や調整済み関連は通常の相関では扱いません。"));
   }
-  const countOutcomes = numeric.filter(column => columnMeasurement(column) === "count");
+  const countOutcomes = (profile?.columns || []).filter(column => {
+    const min = column.numericSummary?.min, max = column.numericSummary?.max;
+    return isUsableColumn(column) && column.storageType === "number" &&
+      typeof min === "number" && typeof max === "number" && Number.isInteger(min) && Number.isInteger(max) &&
+      min >= 0 && column.nUnique > 2 && !(column.possibleIdentifierSignals || []).length;
+  });
   const possibleCountPredictors = (profile?.columns || []).filter(column => isUsableColumn(column) &&
     ["number", "string"].includes(column.storageType) &&
     ["continuous", "positive-continuous", "binary", "nominal", "ordinal", "count"].includes(columnMeasurement(column)) &&
@@ -658,7 +663,7 @@ export function getOutcomeMeasurementOptions(profile, studyContext = {}) {
       types.add("nominal");
       types.add("ordinal");
     }
-    if (inferred === "count") types.add("count");
+    if (inferred === "count" || (typeof min === "number" && typeof max === "number" && Number.isInteger(min) && Number.isInteger(max) && min >= 0 && column.nUnique > 2)) types.add("count");
     if (column.nUnique === 2) types.add("binary");
   } else if (column.storageType === "string") {
     types.add("nominal");
@@ -681,8 +686,8 @@ export function getOutcomeMeasurementOptions(profile, studyContext = {}) {
     value: type,
     label: { en: labels[type][0], ja: labels[type][1] },
     help: {
-      en: type === "positive-continuous" ? "Use only when values are strictly positive and ratios have a meaningful interpretation." : "Confirm this scale from the scientific meaning and measurement protocol.",
-      ja: type === "positive-continuous" ? "値がすべて正で、比率に科学的な意味がある場合に限り選択してください。" : "科学的な意味と測定手順に基づいて尺度を確認してください。"
+      en: type === "positive-continuous" ? "Use only when values are strictly positive and ratios have a meaningful interpretation." : type === "count" ? "Choose only if these are genuine non-negative event counts; integer scores and category codes are not counts." : "Confirm this scale from the scientific meaning and measurement protocol.",
+      ja: type === "positive-continuous" ? "値がすべて正で、比率に科学的な意味がある場合に限り選択してください。" : type === "count" ? "真の非負イベント数の場合に限ります。整数得点やカテゴリコードはカウントではありません。" : "科学的な意味と測定手順に基づいて尺度を確認してください。"
     }
   }));
 }
