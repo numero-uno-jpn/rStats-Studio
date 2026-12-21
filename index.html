@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -871,6 +871,32 @@ function renderOneSampleWilcoxonResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · "+esc(r.method)+" · "+methodLabel+"</div><h3>"+esc(lang==="ja"?"1標本Wilcoxon符号付順位検定":"One-sample Wilcoxon signed-rank test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · μ₀ = "+fmt(execution.referenceValue)+" · "+alternativeLabel)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderDunnAllPairsResult(execution){
+ const omnibus=execution.omnibus||{};
+ const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
+ const groupSummary=(execution.groupCounts||[]).map(item=>esc(String(item.level))+": n="+fmt(item.n)).join(" · ");
+ const metrics=metric("Kruskal–Wallis statistic",fmt(omnibus.statistic))+
+  metric("Kruskal–Wallis df",fmt(omnibus.parameter))+
+  metric("Kruskal–Wallis p",fmt(omnibus.pValue))+
+  metric("Prespecified α",fmt(execution.alpha))+
+  metric("Groups",execution.numberOfGroups)+
+  metric("All-pairs contrasts",execution.numberOfContrasts)+
+  metric("Multiplicity adjustment",execution.pAdjustMethod)+
+  metric("Tied value groups",execution.tiedValueGroups)+
+  metric("Tied observation pairs",execution.tiedObservationPairs)+
+  metric("Complete observations",execution.completeRows)+
+  metric("Excluded rows",execution.excludedRows);
+ const warnings=(execution.result?.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
+ if(execution.posthocStatus!=="executed"){
+  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kruskalTest</div><h3>Dunn all-pairs post-hoc withheld</h3><div class='cards'>"+metrics+"</div><p class='navigator-muted'>The Kruskal–Wallis omnibus p-value was not below the prespecified α. No pairwise Dunn contrasts were executed.</p></div>";
+ }
+ const rows=(execution.comparisons||[]).map(item=>"<tr><td>"+esc(String(item.group1))+"</td><td>"+esc(String(item.group2))+"</td><td>"+fmt(item.statistic)+"</td><td>"+fmt(item.adjustedPValue)+"</td></tr>").join("");
+ const table="<div class='navigator-table-wrap'><table class='navigator-table'><thead><tr><th>Group 1</th><th>Group 2</th><th>|z|</th><th>Adjusted p</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+ const groupText="<p class='navigator-muted'>"+groupSummary+"</p>";
+ const caution="Dunn compares pairwise pooled mean ranks; it is not a generic median-difference test. The full family contains k(k−1)/2 comparisons. Adjusted p-values use the prespecified familywise method.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kwAllPairsDunnTest · "+esc(execution.pAdjustMethod)+"</div><h3>Dunn all-pairs rank comparison after Kruskal–Wallis</h3><div class='cards'>"+metrics+"</div>"+groupText+table+"<p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
+
 function renderPairedWilcoxonResult(execution){
  const r=execution.result||{};
  const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
@@ -1397,6 +1423,15 @@ function runNavigatorMethod(methodId){
     rank.targetPerspective,rank.targetPerspective==="common-shape-location-shift",
     rank.alternative,rank.confLevel??0.95,tests.wilcoxTest
    );
+  }else if(methodId==="dunn-all-pairs-after-kruskal"){
+   const da=navContext.dunnAllPairs||{};
+   navExecutionResult=executeDunnAllPairs(
+    data,columnName(navContext.primaryOutcome?.columnId),columnName(navContext.design?.groupColumnId),
+    da.groupLevels,da.missingHandling,da.measurementType,da.measurementTypeConfirmed,da.orderedLevels,da.categoryOrderConfirmed,
+    da.allPairsFamilyPrespecified===true,da.targetConfirmation,da.pAdjustMethod,da.alpha,
+    navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
+    tests.kruskalTest,tests.kwAllPairsDunnTest
+   );
   }else if(methodId==="paired-wilcoxon-signed-rank"){
    const pw=navContext.pairedWilcoxon||{};
    navExecutionResult=executePairedWilcoxon(
@@ -1622,6 +1657,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="wilcoxon-rank-sum-two-independent-groups"?renderWilcoxonRankSumResult(navExecutionResult):
   navExecutionResult.methodId==="brunner-munzel-relative-effect"?renderBrunnerMunzelResult(navExecutionResult):
   navExecutionResult.methodId==="paired-wilcoxon-signed-rank"?renderPairedWilcoxonResult(navExecutionResult):
+  navExecutionResult.methodId==="dunn-all-pairs-after-kruskal"?renderDunnAllPairsResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
