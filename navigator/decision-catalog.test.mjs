@@ -1649,3 +1649,21 @@ test("Cox is recommended only through the fully confirmed survival intake",()=>{
  assert.equal(cox?.runnable,true);
  assert.ok(cox.ruleIds.includes("coxph-right-censored-single-event"));
 });
+
+ 
+test("stratified baseline hazards abstain from the initial Cox route",()=>{
+ const context={
+  analysisPurpose:"model-survival-outcome",
+  coxph:{
+   timeColumnId:"time",eventColumnId:"status",predictorColumnIds:["age"],
+   eventCodingConfirmed:true,eventLevel:"1",censorLevel:"0",
+   timeOriginConfirmed:true,timeOriginDescription:"Since enrollment",timeUnit:"days",
+   eventDefinitionConfirmed:true,censoringMechanismConfirmed:true,independentUnitsConfirmed:true,
+   baselineCovariatesConfirmed:true,strataRequired:true,competingRisks:"none",
+   target:"adjusted-association",predictorLevelsConfirmed:true,missingHandling:"no-missing-values"
+  }
+ };
+ const result=buildRecommendations(methods,rules,context);
+ assert.equal(result.recommendations.some(item=>item.methodId==="cox-proportional-hazards-regression"),false);
+ assert.ok(result.abstentions.some(rule=>rule.id==="coxph-stratified-baseline-hazards"));
+});
