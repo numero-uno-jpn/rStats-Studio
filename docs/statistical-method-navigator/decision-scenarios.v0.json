@@ -18015,6 +18015,422 @@
       "expectedAbstain": [
         "mean-equivalence-procedure-not-prespecified"
       ]
+    },
+    {
+      "id": "wilcoxon-rank-sum-two-independent-groups-distributional",
+      "description": "Two independent groups with a confirmed rank-based comparison target.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified two-group rank/distributional comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ],
+          "numberOfGroups": 2,
+          "sampleSize": 40
+        },
+        "wilcoxonRankSum": {
+          "autoContextFor": "wilcoxon-rank-sum",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "measurementType": "continuous",
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "independentUnitsConfirmed": true,
+          "targetPerspective": "distributional",
+          "firstGroupLevel": "A",
+          "validatedFirstGroupLevel": "A",
+          "alternative": "two.sided",
+          "validatedTargetPerspective": "distributional"
+        }
+      },
+      "expectedIncluded": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "The independent-unit structure, two-group design, rank-based estimand, distributional interpretation, contrast orientation, and alternative are all confirmed."
+    },
+    {
+      "id": "wilcoxon-rank-sum-two-independent-groups-location-shift",
+      "description": "Two independent groups with a confirmed rank-based comparison target.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified two-group rank/distributional comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ],
+          "numberOfGroups": 2,
+          "sampleSize": 40
+        },
+        "wilcoxonRankSum": {
+          "autoContextFor": "wilcoxon-rank-sum",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "measurementType": "continuous",
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "independentUnitsConfirmed": true,
+          "targetPerspective": "common-shape-location-shift",
+          "firstGroupLevel": "A",
+          "validatedFirstGroupLevel": "A",
+          "alternative": "two.sided",
+          "validatedTargetPerspective": "common-shape-location-shift",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "A quantitative outcome and confirmed common-shape location-shift interpretation allow the optional Hodges–Lehmann estimate and interval."
+    },
+    {
+      "id": "wilcoxon-rank-sum-ordinal-distributional-only",
+      "description": "Two independent groups with a confirmed rank-based comparison target.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified two-group rank/distributional comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ],
+          "numberOfGroups": 2,
+          "sampleSize": 40
+        },
+        "wilcoxonRankSum": {
+          "autoContextFor": "wilcoxon-rank-sum",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "measurementType": "ordinal",
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "independentUnitsConfirmed": true,
+          "targetPerspective": "distributional",
+          "firstGroupLevel": "A",
+          "validatedFirstGroupLevel": "A",
+          "alternative": "two.sided",
+          "validatedTargetPerspective": "distributional"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "expectedIncluded": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "Ordinal ranks are used only after a confirmed category order; the result is distributional and no interval-scale shift estimate is claimed."
+    },
+    {
+      "id": "wilcoxon-rank-sum-ordinal-order-unconfirmed",
+      "description": "Two independent groups with a confirmed rank-based comparison target.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified two-group rank/distributional comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ],
+          "numberOfGroups": 2,
+          "sampleSize": 40
+        },
+        "wilcoxonRankSum": {
+          "autoContextFor": "wilcoxon-rank-sum",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "measurementType": "ordinal",
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "independentUnitsConfirmed": true,
+          "targetPerspective": "distributional",
+          "firstGroupLevel": "A",
+          "validatedFirstGroupLevel": "A",
+          "alternative": "two.sided",
+          "validatedTargetPerspective": "distributional"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "rationale": "Without a confirmed category order, rank coding is not scientifically justified."
+    },
+    {
+      "id": "wilcoxon-rank-sum-ordinal-location-shift-not-supported",
+      "description": "Two independent groups with a confirmed rank-based comparison target.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified two-group rank/distributional comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ],
+          "numberOfGroups": 2,
+          "sampleSize": 40
+        },
+        "wilcoxonRankSum": {
+          "autoContextFor": "wilcoxon-rank-sum",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "measurementType": "ordinal",
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "independentUnitsConfirmed": true,
+          "targetPerspective": "common-shape-location-shift",
+          "firstGroupLevel": "A",
+          "validatedFirstGroupLevel": "A",
+          "alternative": "two.sided",
+          "validatedTargetPerspective": "common-shape-location-shift",
+          "confLevel": 0.95
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "expectedAbstentions": [
+        "wilcoxon-rank-sum-unresolved-target-or-direction-abstains"
+      ],
+      "rationale": "Arbitrary ordinal rank codes do not support a Hodges–Lehmann interval-scale location-shift estimate."
+    },
+    {
+      "id": "wilcoxon-rank-sum-independence-unsure",
+      "description": "Two independent groups with a confirmed rank-based comparison target.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified two-group rank/distributional comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "two-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ],
+          "numberOfGroups": 2,
+          "sampleSize": 40
+        },
+        "wilcoxonRankSum": {
+          "autoContextFor": "wilcoxon-rank-sum",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "measurementType": "continuous",
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "independentUnitsConfirmed": "unsure",
+          "targetPerspective": "distributional",
+          "firstGroupLevel": "A",
+          "validatedFirstGroupLevel": "A",
+          "alternative": "two.sided",
+          "validatedTargetPerspective": "distributional"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "expectedAbstentions": [
+        "wilcoxon-rank-sum-uncertain-independence-abstains"
+      ],
+      "rationale": "Independence is not confirmed; the ordinary two-sample rank-sum test must abstain."
     }
   ]
 }
