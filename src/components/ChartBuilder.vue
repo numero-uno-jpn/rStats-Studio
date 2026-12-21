@@ -197,17 +197,19 @@ const chartSpec = computed(() => {
   return (Plot, context) => chartBuilderSpec(Plot, context, { ...payload, options: settings });
 });
 const chartTable = computed(() => tableFor(chartPayload.value));
+// The group column's heading in a data table: the column's name.
+const groupLabel = (payload) => groupVariable.value?.label || payload.groupField;
 function tableFor(payload) {
   if (!payload) return { columns: [], rows: [] };
   const { kind, xLabel, yLabel, xField, yField, layers } = payload;
-  if (kind === 'histogram') return { columns: [...(payload.groupField ? [{ key: 'group', label: t.value('groupBy') }] : []), { key: 'x0', label: xLabel + ' >' }, { key: 'x1', label: xLabel + ' ≤' }, { key: 'y', label: yLabel }], rows: layers.bars };
+  if (kind === 'histogram') return { columns: [...(payload.groupField ? [{ key: 'group', label: groupLabel(payload) }] : []), { key: 'x0', label: xLabel + ' >' }, { key: 'x1', label: xLabel + ' ≤' }, { key: 'y', label: yLabel }], rows: layers.bars };
   if (kind === 'density') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
   if (kind === 'ecdf') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.steps };
   if (kind === 'qq') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.points };
   if (kind === 'roc') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
   if (['acf', 'pacf', 'ccf'].includes(kind)) return { columns: [{ key: 'lag', label: xLabel }, { key: 'acf', label: yLabel }], rows: layers.bars };
-  if (kind === 'summary') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: t.value('groupBy') }] : []), { key: 'y', label: yLabel }, { key: 'lower', label: '−' }, { key: 'upper', label: '+' }, { key: 'n', label: 'n' }], rows: layers.cells };
-  if (kind === 'bar') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: t.value('groupBy') }] : []), { key: 'y', label: yLabel }, { key: 'n', label: 'n' }], rows: layers.bars };
+  if (kind === 'summary') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: groupLabel(payload) }] : []), { key: 'y', label: yLabel }, { key: 'lower', label: '−' }, { key: 'upper', label: '+' }, { key: 'n', label: 'n' }], rows: layers.cells };
+  if (kind === 'bar') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: groupLabel(payload) }] : []), { key: 'y', label: yLabel }, { key: 'n', label: 'n' }], rows: layers.bars };
   if (kind === 'box') return { columns: [{ key: 'group', label: xLabel }, { key: 'median', label: yLabel }], rows: layers.boxes };
   if (kind === 'scatter' || kind === 'line') return { columns: [{ key: xField, label: xLabel }, { key: yField, label: yLabel }], rows: layers.valid };
   return { columns: [], rows: [] };
@@ -715,22 +717,22 @@ onBeforeUnmount(() => { computeVersion += 1; });
     <div class="chart-builder-heading">
       <div><h2 id="chart-builder-title">{{ typeLabel(chartType) }}</h2></div>
     </div>
-    <div class="chart-controls">
-      <!-- The type picker sits in the centre heading, right of the view switch (as the analysis picker). -->
-      <Teleport v-if="typePicker" to="#centre-nav-picker" defer><AnalysisPicker v-model:search="typeSearch" :section="chartType" :groups="typeGroups" :locale="locale" :t="t" id-prefix="chart-type-picker" class-prefix="chart-type-picker"
-        :texts="{ title: typeCopy.title, search: typeCopy.search, empty: typeCopy.empty }" :item-label="typeLabel" :item-note="typeNote" :current-label="typeLabel(chartType)" @select="(kind) => { chartType = kind; }" /></Teleport>
-      <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (['bar', 'summary'].includes(chartType) ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['scatter','line','box','roc','ccf','summary'].includes(chartType) || (chartType === 'bar' && options.barValue !== 'count')"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['box', 'scatter', 'line', 'histogram', 'bar', 'summary'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('lagMax') }}</span><input v-model.number="lagMax" type="number" min="1" :max="Math.max(1, dataset.rows.length - 1)" :placeholder="t('automatic')"></label>
-      <label v-if="['acf','ccf'].includes(chartType)"><span>{{ t(chartType === 'ccf' ? 'ccfType' : 'acfType') }}</span><select v-model="acfType"><option value="correlation">{{ t('correlation') }}</option><option value="covariance">{{ t(chartType === 'ccf' ? 'crossCovariance' : 'autocovariance') }}</option></select></label>
-      <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('missingValues') }}</span><select v-model="naAction"><option value="fail">{{ t('missingFail') }}</option><option value="pass">{{ t('missingPairwise') }}</option></select></label>
-      <label v-if="chartType === 'roc' && responseLevels.length"><span>{{ t('positiveClass') }}</span><select v-model="positiveLevel"><option v-for="level in responseLevels" :key="level" :value="level">{{ level }}</option></select></label>
-      <label v-if="chartType === 'roc'"><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="higher">{{ t('casesHigher') }}</option><option value="lower">{{ t('casesLower') }}</option></select></label>
-    </div>
-    <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
     <div class="chart-builder-body">
       <div class="chart-builder-figure">
+        <div class="chart-controls">
+          <!-- The type picker sits in the centre heading, right of the view switch (as the analysis picker). -->
+          <Teleport v-if="typePicker" to="#centre-nav-picker" defer><AnalysisPicker v-model:search="typeSearch" :section="chartType" :groups="typeGroups" :locale="locale" :t="t" id-prefix="chart-type-picker" class-prefix="chart-type-picker"
+            :texts="{ title: typeCopy.title, search: typeCopy.search, empty: typeCopy.empty }" :item-label="typeLabel" :item-note="typeNote" :current-label="typeLabel(chartType)" @select="(kind) => { chartType = kind; }" /></Teleport>
+          <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (['bar', 'summary'].includes(chartType) ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+          <label v-if="['scatter','line','box','roc','ccf','summary'].includes(chartType) || (chartType === 'bar' && options.barValue !== 'count')"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+          <label v-if="['box', 'scatter', 'line', 'histogram', 'bar', 'summary'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+          <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('lagMax') }}</span><input v-model.number="lagMax" type="number" min="1" :max="Math.max(1, dataset.rows.length - 1)" :placeholder="t('automatic')"></label>
+          <label v-if="['acf','ccf'].includes(chartType)"><span>{{ t(chartType === 'ccf' ? 'ccfType' : 'acfType') }}</span><select v-model="acfType"><option value="correlation">{{ t('correlation') }}</option><option value="covariance">{{ t(chartType === 'ccf' ? 'crossCovariance' : 'autocovariance') }}</option></select></label>
+          <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('missingValues') }}</span><select v-model="naAction"><option value="fail">{{ t('missingFail') }}</option><option value="pass">{{ t('missingPairwise') }}</option></select></label>
+          <label v-if="chartType === 'roc' && responseLevels.length"><span>{{ t('positiveClass') }}</span><select v-model="positiveLevel"><option v-for="level in responseLevels" :key="level" :value="level">{{ level }}</option></select></label>
+          <label v-if="chartType === 'roc'"><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="higher">{{ t('casesHigher') }}</option><option value="lower">{{ t('casesLower') }}</option></select></label>
+        </div>
+        <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
         <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
           <figure v-for="panel in chartPanels" :key="panel.level" class="chart-panel">
             <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>

@@ -1045,7 +1045,7 @@ test('scatter and line charts can be grouped by a categorical variable', async (
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const typeSelect = chartTypeChooser(page);
-  const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group by' }).locator('select');
+  const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group comparison' }).locator('select');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await typeSelect.selectOption('scatter');
   await expect(groupSelect).toBeVisible();
@@ -1068,7 +1068,7 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
-  const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
+  const groupSelect = controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select');
   await typeSelect.selectOption('scatter');
   await groupSelect.selectOption('group');
   await expect(groupSelect).toHaveValue('group');
@@ -1208,7 +1208,7 @@ test('legend position: below the chart, on its right, and where it was in the sa
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   await chartTypeChooser(page).selectOption('scatter');
-  await chart.locator('.chart-controls').getByLabel('Group by').selectOption({ label: 'Treatment group' });
+  await chart.locator('.chart-controls').getByLabel('Group comparison').selectOption({ label: 'Treatment group' });
   const figure = chart.locator('.chart-plot > figure');
   const plot = figure.locator(':scope > svg[role="img"]');
   const swatches = figure.locator(':scope > [class*="-swatches"]');
@@ -1245,7 +1245,7 @@ test('point shape: triangles instead of circles, then a shape for each group wit
   await expect(dots.locator('circle')).toHaveCount(0);
   await expect(dots.locator('path')).toHaveCount(24);
   await expect(panel.getByLabel('A shape for each group')).toHaveCount(0);
-  await chart.locator('.chart-controls').getByLabel('Group by').selectOption({ label: 'Treatment group' });
+  await chart.locator('.chart-controls').getByLabel('Group comparison').selectOption({ label: 'Treatment group' });
   await panel.getByLabel('A shape for each group').check();
   const paths = await dots.locator('path').evaluateAll((elements) => [...new Set(elements.map((element) => element.getAttribute('d')))].length);
   expect(paths).toBe(2);
@@ -1295,7 +1295,7 @@ test('summary plot: means with 95% confidence intervals by category, an interact
   const controlRow = chart.locator('.plot-chart-table tbody tr').filter({ hasText: 'Control' });
   await expect(controlRow).toContainText(String(Math.trunc(expected * 1000) / 1000));
   await panel.getByLabel('Draw as').selectOption('line');
-  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('event');
+  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('event');
   await expect(plot.locator('[aria-label="line"] path')).toHaveCount(2);
   await panel.getByLabel('Interval', { exact: true }).selectOption('se');
   await expect(plot).toContainText('(SE)');
@@ -1337,7 +1337,7 @@ test('bar settings: mean of a column with SE bars, groups side by side or stacke
   await panel.getByLabel('Error bars').selectOption('se');
   await expect(plot.locator('[aria-label="rule"]').first()).toBeVisible();
   await expect(plot).toContainText('Mean');
-  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('event');
+  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('event');
   await panel.getByLabel('Groups', { exact: true }).selectOption('percent');
   await expect(plot).toContainText('(%)');
 });
@@ -1350,7 +1350,7 @@ test('scatter settings: a LOWESS curve, one line for all groups, size and colour
   const panel = chart.locator('.chart-options');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await chartTypeChooser(page).selectOption('scatter');
-  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('group');
+  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('group');
   await expect(plot.locator('[aria-label="line"]')).toHaveCount(0);
   await panel.getByLabel('Smoothing curve (LOWESS)').check();
   await expect(plot.locator('[aria-label="line"] path')).toHaveCount(2);
@@ -1375,7 +1375,7 @@ test('histogram settings: bin width, groups side by side, proportions and a norm
   await panel.getByLabel('Bin width').blur();
   await expect.poll(() => plot.locator('[aria-label="rect"] rect').count()).toBeGreaterThan(3);
   const single = await plot.locator('[aria-label="rect"] rect').count();
-  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('group');
+  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('group');
   await panel.getByLabel('Groups', { exact: true }).selectOption('dodge');
   await expect.poll(() => plot.locator('[aria-label="rect"] rect').count()).toBeGreaterThan(single);
   await panel.getByLabel('Bar height').selectOption('proportion');
@@ -1390,7 +1390,7 @@ test('box plot settings: all points spread across their box, mean ± SD and a vi
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   await chartTypeChooser(page).selectOption('box');
-  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('group');
+  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('group');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   const panel = chart.locator('.chart-options');
   await expect(plot).toBeVisible();
@@ -1411,7 +1411,7 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('scatter');
-  const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
+  const groupSelect = controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select');
   const toggle = chart.locator('.chart-options label').filter({ hasText: 'Show linear fit and confidence band' }).locator('input');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await expect(plot).toBeVisible();
