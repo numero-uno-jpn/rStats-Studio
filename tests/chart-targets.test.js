@@ -59,3 +59,14 @@ test('a box, a summary cell, a point, and a panel', () => {
   assert.equal(chartTarget({ kind: 'density', rows }, { x: 1, y: 0.2 }), null);
   assert.equal(chartTarget({ kind: 'bar', rows, columns: { x: column('sex') } }, null), null);
 });
+
+test('a box of a plot with an X column and groups: the rows of its category and group', () => {
+  const payload = { kind: 'box', rows, columns: { x: column('sex'), group: column('site') } };
+  const target = chartTarget(payload, { x: 'F', group: 'B', median: 5 });
+  assert.deepEqual(target.rowIds, ['r4']);
+  assert.equal(target.condition, 'sex == "F" & site == "B"');
+  assert.deepEqual(filtered(target.condition), target.rowIds);
+  const byCategory = chartTarget({ kind: 'box', rows, columns: { x: column('sex') } }, { x: 'M', group: null, median: 6 });
+  assert.deepEqual(byCategory.rowIds, ['r2', 'r5']);
+  assert.equal(byCategory.condition, 'sex == "M"');
+});

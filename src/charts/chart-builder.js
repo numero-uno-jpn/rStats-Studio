@@ -159,25 +159,31 @@ export function chartBuilderSpec(Plot, context, data) {
     xAxis = { domain: [-0.6, categories.length - 0.4], ticks: categories.map((_, index) => index), tickFormat: (index) => categories[index] ?? '', ...(horizontal ? { reverse: true, labelArrow: 'none' } : {}) };
     if (colourField && groups[0] !== null) extra.color = { domain: groups, legend: o.legend };
   } else if (kind === 'box') {
-    // Groups sit at 0, 1, 2, … on the x axis, so points can be spread across their box.
-    const groups = layers.groups ?? [...new Set(layers.boxes.map((box) => box.group))];
-    const at = (group) => groups.indexOf(group);
-    const half = 0.3;
+    // Categories sit at 0, 1, 2, … on the x axis (the X column's, or the groups' without one); with both, the groups
+    // side by side within each category. Points (and violins) are spread across their box, scaled with its width.
+    const categories = layers.categories ?? layers.groups ?? [...new Set(layers.boxes.map((box) => box.group))];
+    const groups = layers.dodged ? layers.groups : [null];
+    const k = groups.length;
+    const slot = 0.8 / k;
+    const half = k > 1 ? slot * 0.38 : 0.3;
+    const spread = half / 0.3;
+    const at = (d) => categories.indexOf(d.x ?? d.group) + (k > 1 ? (groups.indexOf(d.group) - (k - 1) / 2) * slot : 0);
     const colour = colourField ? { fill: 'group' } : { fill: ink };
     const outline = colourField ? { stroke: 'group' } : { stroke: ink };
-    const boxes = layers.boxes.map((box) => ({ ...box, xi: at(box.group) }));
+    const boxes = layers.boxes.map((box) => ({ ...box, xi: at(box) }));
     marks = [
-      ...(layers.violin ? [P.areaX(layers.violin, { y: 'y', x1: (d) => at(d.group) - d.half, x2: (d) => at(d.group) + d.half, z: 'group', ...colour, fillOpacity: 0.18 * opacity, curve: 'basis' })] : []),
+      ...(layers.violin ? [P.areaX(layers.violin, { y: 'y', x1: (d) => at(d) - d.half * spread, x2: (d) => at(d) + d.half * spread, z: (d) => JSON.stringify([d.x, d.group]), ...colour, fillOpacity: 0.18 * opacity, curve: 'basis' })] : []),
       P.ruleX(boxes, { x: 'xi', y1: 'lower', y2: 'upper', ...outline, strokeWidth }),
       P.rect(boxes, { x1: (d) => d.xi - half, x2: (d) => d.xi + half, y1: 'q1', y2: 'q3', ...colour, fillOpacity: 0.16 * opacity, ...outline, strokeWidth, tip: true }),
       ...(o.notch ? [P.rect(boxes.filter((d) => Number.isFinite(d.notchLower) && Number.isFinite(d.notchUpper)), { x1: (d) => d.xi - half * 0.55, x2: (d) => d.xi + half * 0.55, y1: 'notchLower', y2: 'notchUpper', fill: 'currentColor', fillOpacity: 0.22 * opacity })] : []),
       P.ruleY(boxes, { y: 'median', x1: (d) => d.xi - half, x2: (d) => d.xi + half, stroke: 'currentColor', strokeWidth: strokeWidth + 1 }),
-      ...(o.boxPoints === 'all' && layers.points ? [P.dot(layers.points, shaped({ x: (d) => at(d.group) + d.offset, y: 'y', r, ...colour, fillOpacity: 0.55 * opacity }, o.pointShape))] : []),
-      ...(o.boxPoints === 'outliers' ? [P.dot(layers.outliers, shaped({ x: (d) => at(d.group), y: 'y', r, ...colour, fillOpacity: opacity }, o.pointShape))] : []),
-      ...(layers.means && o.boxMean !== 'none' ? [P.dot(layers.means, { x: (d) => at(d.group), y: 'mean', symbol: 'diamond', r: r + 2, fill: context.colors?.background || 'white', stroke: 'currentColor', strokeWidth: 1.5, tip: true })] : []),
-      ...(layers.means && o.boxMean === 'meanSd' ? [P.ruleX(layers.means.filter((d) => Number.isFinite(d.sd)), { x: (d) => at(d.group) + half + 0.08, y1: (d) => d.mean - d.sd, y2: (d) => d.mean + d.sd, stroke: 'currentColor', strokeWidth })] : []),
+      ...(o.boxPoints === 'all' && layers.points ? [P.dot(layers.points, shaped({ x: (d) => at(d) + d.offset * spread, y: 'y', r, ...colour, fillOpacity: 0.55 * opacity }, o.pointShape))] : []),
+      ...(o.boxPoints === 'outliers' ? [P.dot(layers.outliers, shaped({ x: at, y: 'y', r, ...colour, fillOpacity: opacity }, o.pointShape))] : []),
+      ...(layers.means && o.boxMean !== 'none' ? [P.dot(layers.means, { x: at, y: 'mean', symbol: 'diamond', r: r + 2, fill: context.colors?.background || 'white', stroke: 'currentColor', strokeWidth: 1.5, tip: true })] : []),
+      ...(layers.means && o.boxMean === 'meanSd' ? [P.ruleX(layers.means.filter((d) => Number.isFinite(d.sd)), { x: (d) => at(d) + half + 0.08 * spread, y1: (d) => d.mean - d.sd, y2: (d) => d.mean + d.sd, stroke: 'currentColor', strokeWidth })] : []),
     ];
-    xAxis = { domain: [-0.6, groups.length - 0.4], ticks: groups.map((_, index) => index), tickFormat: (index) => groups[index] ?? '', ...(horizontal ? { reverse: true, labelArrow: 'none' } : {}) };
+    xAxis = { domain: [-0.6, categories.length - 0.4], ticks: categories.map((_, index) => index), tickFormat: (index) => categories[index] ?? '', ...(horizontal ? { reverse: true, labelArrow: 'none' } : {}) };
+    if (colourField && layers.groups) extra.color = { domain: layers.groups, legend: o.legend };
   } else if (kind === 'scatter') {
     // A numeric column can set the points' size (area) and colour (from the theme's light to its categorical colour);
     // the colour column takes over from the groups' colours.

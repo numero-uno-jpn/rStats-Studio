@@ -327,3 +327,21 @@ test('groups in density, ECDF and Q–Q charts: one curve, staircase or set of p
   const scatter = chartBuilderSpec(Plot, {}, { ...base, kind: 'scatter', xField: 'x', yField: 'y', layers: { valid: [{ x: 1, y: 2, g: 'Low' }], groups: ['Low', 'Medium', 'High'] } });
   assert.deepEqual(scatter.color.domain, ['Low', 'Medium', 'High']);
 });
+
+test('box plot with an X column and groups: the groups side by side within each category, narrower boxes', () => {
+  const box = (x, group) => ({ x, group, lower: 1, q1: 2, median: 3, q3: 4, upper: 5 });
+  const layers = { categories: ['Low', 'High'], groups: ['C', 'T'], dodged: true, boxes: [box('Low', 'C'), box('Low', 'T'), box('High', 'C'), box('High', 'T')], outliers: [], points: [{ x: 'High', group: 'T', offset: 0.1, y: 3 }] };
+  const spec = chartBuilderSpec(Plot, {}, { kind: 'box', xLabel: 'Severity', yLabel: 'Score', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', groupField: 'g', layers, options: { boxPoints: 'all' } });
+  const whiskers = spec.marks.find((mark) => mark.mark === 'ruleX').data.map((d) => d.xi);
+  assert.deepEqual(whiskers.map((x) => Math.round(x * 100) / 100), [-0.2, 0.2, 0.8, 1.2]);
+  const rect = spec.marks.find((mark) => mark.mark === 'rect').options;
+  assert.ok(rect.x2({ xi: 0 }) - rect.x1({ xi: 0 }) < 0.6, 'narrower than an undodged box');
+  const dots = spec.marks.find((mark) => mark.mark === 'dot').options;
+  assert.ok(dots.x(layers.points[0]) > 1.2, 'a point beside its own box');
+  assert.equal(spec.x.tickFormat(1), 'High');
+  assert.deepEqual(spec.color.domain, ['C', 'T']);
+  // An X column without groups: one box per category, one colour.
+  const plain = chartBuilderSpec(Plot, {}, { kind: 'box', xLabel: 'Severity', yLabel: 'Score', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', layers: { categories: ['Low', 'High'], groups: null, dodged: false, boxes: [box('Low', null), box('High', null)], outliers: [] } });
+  assert.deepEqual(plain.marks.find((mark) => mark.mark === 'ruleX').data.map((d) => d.xi), [0, 1]);
+  assert.equal(plain.color, undefined);
+});

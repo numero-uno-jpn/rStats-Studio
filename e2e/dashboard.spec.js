@@ -1307,6 +1307,38 @@ test('group comparison in density, ECDF and Q–Q charts; groups in the column\'
   await expect(legend).toHaveText(/Low\s*Medium\s*High/);
 });
 
+test('box plot with an X column and group comparison: groups side by side in each category; right-click uses both', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  await chartTypeChooser(page).selectOption('box');
+  // No X column by default: the groups (or all observations) on the x axis, as before.
+  await expect(controls.getByLabel('X variable')).toHaveValue('');
+  await expect(plot.locator('g[aria-label="rect"] rect')).toHaveCount(1);
+  await controls.getByLabel('X variable').selectOption({ label: 'Synthetic ordinal response category' });
+  await expect(plot.locator('g[aria-label="rect"] rect')).toHaveCount(3);
+  await controls.getByLabel('Group comparison').selectOption({ label: 'Treatment group' });
+  await expect(plot.locator('g[aria-label="rect"] rect')).toHaveCount(6);
+  await expect(plot.locator('[aria-label="x-axis tick label"] text')).toHaveText(['Low', 'Medium', 'High']);
+  await expect(chart.locator('.chart-plot [class*="-swatches"]')).toHaveText(/Control\s*Treatment/);
+  // Right-click the first box (Low, Control): the condition names both columns.
+  const first = plot.locator('g[aria-label="rect"] rect').first();
+  await first.scrollIntoViewIfNeeded();
+  const box = await first.boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x - 2, y);
+  await page.mouse.move(x, y);
+  await page.mouse.click(x, y, { button: 'right' });
+  const menu = page.getByRole('menu', { name: 'Chart element' });
+  const n = Number((await menu.getByRole('menuitem', { name: /^Mark its [0-9]+ rows/ }).textContent()).match(/[0-9]+/)[0]);
+  await menu.getByRole('menuitem', { name: 'Use only these rows (row filter)' }).click();
+  await expect(page.locator('#analysis-row-filter-input')).toHaveValue('Severity == "Low" & Group == "Control"');
+  await expect(page.locator('.row-filter-active').first()).toContainText(`Filtered: ${n} of 24 rows`);
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

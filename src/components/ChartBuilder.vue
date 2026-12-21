@@ -192,9 +192,10 @@ const responseLevels = computed(() => {
 });
 
 function initializeVariables() {
-  const allowedX = ['bar', 'summary'].includes(chartType.value) ? barVariables.value : chartType.value === 'roc' ? categoricalVariables.value : numericVariables.value;
-  if (!allowedX.some((v) => v.id === xVariableId.value)) {
-    xVariableId.value = allowedX[0]?.id || '';
+  const allowedX = ['bar', 'summary'].includes(chartType.value) ? barVariables.value : ['roc', 'box'].includes(chartType.value) ? categoricalVariables.value : numericVariables.value;
+  // A box plot's X column (its categories) is optional: none by default.
+  if (!allowedX.some((v) => v.id === xVariableId.value) && !(chartType.value === 'box' && xVariableId.value === '')) {
+    xVariableId.value = chartType.value === 'box' ? '' : allowedX[0]?.id || '';
   }
   if (!yVariableId.value || !numericVariables.value.some((v) => v.id === yVariableId.value)) {
     yVariableId.value = numericVariables.value[1]?.id || numericVariables.value[0]?.id || '';
@@ -250,7 +251,7 @@ function tableFor(payload) {
   if (['acf', 'pacf', 'ccf'].includes(kind)) return { columns: [{ key: 'lag', label: xLabel }, { key: 'acf', label: yLabel }], rows: layers.bars };
   if (kind === 'summary') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: groupLabel(payload) }] : []), { key: 'y', label: yLabel }, { key: 'lower', label: '−' }, { key: 'upper', label: '+' }, { key: 'n', label: 'n' }], rows: layers.cells };
   if (kind === 'bar') return { columns: [{ key: 'x', label: xLabel }, ...(payload.groupField ? [{ key: 'group', label: groupLabel(payload) }] : []), { key: 'y', label: yLabel }, { key: 'n', label: 'n' }], rows: layers.bars };
-  if (kind === 'box') return { columns: [{ key: 'group', label: xLabel }, { key: 'median', label: yLabel }], rows: layers.boxes };
+  if (kind === 'box') return { columns: [{ key: 'x', label: xLabel }, ...(layers.dodged ? [{ key: 'group', label: groupLabel(payload) }] : []), { key: 'median', label: yLabel }], rows: layers.boxes };
   if (kind === 'scatter' || kind === 'line') return { columns: [{ key: xField, label: xLabel }, { key: yField, label: yLabel }], rows: layers.valid };
   return { columns: [], rows: [] };
 }
@@ -629,57 +630,61 @@ async function buildPayload(data) {
       if (groupName) targetColumns.group = asColumn(groupVariable.value);
     } else if (chartType.value === 'box') {
       if (!yVariable.value) throw new Error(t.value('noNumeric'));
-      const valid = data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null);
+      // The boxes: one per group (the group column on the x axis), one per category of the X column, or — with both —
+      // the groups side by side within each category. Categories and groups in the columns' own order.
+      const yName = yVariable.value.name;
+      const category = xVariable.value && categoricalVariables.value.some((v) => v.id === xVariable.value.id) && xVariable.value.id !== groupVariable.value?.id ? xVariable.value : null;
+      const present = (value) => value !== null && value !== undefined && value !== '';
+      const valid = data.filter((row) => row[yName] !== null && Number.isFinite(Number(row[yName])) && (!category || present(row[category.name])) && (!groupVariable.value || present(row[groupVariable.value.name])));
       if (!valid.length) throw new Error(t.value('chartNeedsTwoObservations'));
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
-      // Groups in the column's own order (so panels and legends agree), not in the order the rows show them.
-      const seenGroups = groupVariable.value
-        ? [...new Set(valid.map((row) => String(row[groupVariable.value.name])).filter((value) => value !== 'null' && value !== 'undefined' && value !== ''))]
-        : [];
-      const observedGroups = groupVariable.value
-        ? (categoryLevels(groupVariable.value, seenGroups)?.filter((level) => seenGroups.includes(level)) ?? [...seenGroups].sort((x, y) => x.localeCompare(y, undefined, { numeric: true })))
-        : [];
-      const useGrouping = Boolean(groupVariable.value && observedGroups.length);
-      const groups = useGrouping ? observedGroups : [t.value('allObservations')];
-      const groupedValues = Object.fromEntries(groups.map((group) => [
-        group,
-        valid.filter((row) => useGrouping ? String(row[groupVariable.value.name]) === group : true).map((row) => Number(row[yVariable.value.name])),
-      ]));
+      const groups = groupVariable.value ? groupLevels(groupVariable.value, valid) : [];
+      const categories = category ? groupLevels(category, valid) : groups.length ? groups : [t.value('allObservations')];
+      const dodged = Boolean(category && groups.length);
+      const cellOf = (row) => {
+        const group = groups.length ? String(row[groupVariable.value.name]) : null;
+        return { x: category ? String(row[category.name]) : group ?? categories[0], group };
+      };
+      const cells = categories.flatMap((x) => (dodged ? groups : [category ? null : groups.length ? x : null]).map((group) => ({ x, group, key: JSON.stringify([x, group]) })))
+        .map((cell) => ({ ...cell, values: valid.filter((row) => { const at = cellOf(row); return at.x === cell.x && at.group === cell.group; }).map((row) => Number(row[yName])) }))
+        .filter((cell) => cell.values.length);
+      const byKey = new Map(cells.map((cell) => [cell.key, cell]));
       // rStats.js computes the boxes (whiskers at 1.5 IQR, or coef 0 for minimum to maximum), notches, densities and
-      // means; Studio only places the points across their box (charts/chart-layout.js).
+      // means of each cell; Studio only places the points across their box (charts/chart-layout.js).
       const settings = options.value;
-      const boxData = rStatsPlotModule.boxplotData(groupedValues, { coef: settings.whisker === 'range' ? 0 : 1.5 });
-      const boxes = boxData.layers.boxes;
-      const outliers = boxData.layers.outliers;
+      const boxData = rStatsPlotModule.boxplotData(Object.fromEntries(cells.map((cell) => [cell.key, cell.values])), { coef: settings.whisker === 'range' ? 0 : 1.5 });
+      const place = (item) => { const cell = byKey.get(item.group); return { ...item, x: cell.x, group: cell.group }; };
+      const boxes = boxData.layers.boxes.map(place);
+      const outliers = boxData.layers.outliers.map(place);
       yScaleValues = boxes.flatMap((box) => [box.lower, box.q1, box.median, box.q3, box.upper]).concat(outliers.map((point) => point.y));
-      layers = { boxes, outliers, groups };
+      layers = { boxes, outliers, categories, groups: groups.length ? groups : null, dodged };
       if (settings.boxPoints === 'all') {
         const half = 0.28;
-        layers.points = groups.flatMap((group) => {
-          const values = groupedValues[group];
+        layers.points = cells.flatMap(({ x, group, values }) => {
           const offsets = settings.pointLayout === 'beeswarm' ? beeswarmOffsets(values, half) : jitterOffsets(values.length, half * settings.jitterWidth);
-          return values.map((y, index) => ({ group, offset: offsets[index], y }));
+          return values.map((y, index) => ({ x, group, offset: offsets[index], y }));
         });
       }
       if (settings.boxMean !== 'none') {
         const api = await loadRStats();
-        layers.means = groups.map((group) => ({ group, mean: api.core.mean(groupedValues[group]), sd: api.core.sd(groupedValues[group]) }))
+        layers.means = cells.map(({ x, group, values }) => ({ x, group, mean: api.core.mean(values), sd: api.core.sd(values) }))
           .filter((item) => Number.isFinite(item.mean));
         if (settings.boxMean === 'meanSd') yScaleValues.push(...layers.means.filter((item) => Number.isFinite(item.sd)).flatMap((item) => [item.mean - item.sd, item.mean + item.sd]));
       }
       if (settings.violin) {
-        const curves = groups.filter((group) => groupedValues[group].length >= 2)
-          .map((group) => ({ group, curve: rStatsPlotModule.densityPlotData(groupedValues[group]).layers.curve }));
+        const curves = cells.filter(({ values }) => values.length >= 2)
+          .map(({ x, group, values }) => ({ x, group, curve: rStatsPlotModule.densityPlotData(values).layers.curve }));
         const peak = Math.max(...curves.flatMap(({ curve }) => curve.map((point) => point.y)), 0);
         if (peak > 0) {
-          layers.violin = curves.flatMap(({ group, curve }) => curve.map((point) => ({ group, y: point.x, half: (point.y / peak) * 0.42 })));
+          layers.violin = curves.flatMap(({ x, group, curve }) => curve.map((point) => ({ x, group, y: point.x, half: (point.y / peak) * 0.42 })));
           yScaleValues.push(...layers.violin.map((point) => point.y));
         }
       }
-      groupField = useGrouping ? groupVariable.value.name : undefined;
+      groupField = groups.length ? groupVariable.value.name : undefined;
       targetRows = valid;
-      if (useGrouping) targetColumns.group = asColumn(groupVariable.value);
-      xLabel = useGrouping ? (groupVariable.value.label || groupVariable.value.name) : t.value('allObservations');
+      if (category) targetColumns.x = asColumn(category);
+      if (groups.length) targetColumns.group = asColumn(groupVariable.value);
+      xLabel = category ? (category.label || category.name) : groups.length ? (groupVariable.value.label || groupVariable.value.name) : t.value('allObservations');
     } else if (chartType.value === 'scatter') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
@@ -790,6 +795,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
           <Teleport v-if="typePicker" to="#centre-nav-picker" defer><AnalysisPicker v-model:search="typeSearch" :section="chartType" :groups="typeGroups" :locale="locale" :t="t" id-prefix="chart-type-picker" class-prefix="chart-type-picker"
             :texts="{ title: typeCopy.title, search: typeCopy.search, empty: typeCopy.empty }" :item-label="typeLabel" :item-note="typeNote" :current-label="typeLabel(chartType)" @select="(kind) => { chartType = kind; }" /></Teleport>
           <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (['bar', 'summary'].includes(chartType) ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+          <label v-if="chartType === 'box'"><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
           <label v-if="['scatter','line','box','roc','ccf','summary'].includes(chartType) || (chartType === 'bar' && options.barValue !== 'count')"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
           <label v-if="GROUP_KINDS.includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
           <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('lagMax') }}</span><input v-model.number="lagMax" type="number" min="1" :max="Math.max(1, dataset.rows.length - 1)" :placeholder="t('automatic')"></label>

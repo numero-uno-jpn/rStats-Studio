@@ -3,7 +3,7 @@
 //   scatter / line: the nearest point → its row (no condition: a row cannot be named in an expression)
 //   bar / summary: a bar or a centre → the rows of its category (and group)
 //   histogram: a bar → the rows in its cell (x0, x1], the first cell including its lower end, as R's hist does
-//   box: a box → the rows of its group (all rows when the plot is not grouped)
+//   box: a box → the rows of its category and group (all rows when the plot has neither)
 // A panel's condition (the panel column's value) is added. Other chart types (curves) do not point at rows.
 import { quoteColumnName } from '../services/row-filter.js';
 
@@ -47,9 +47,10 @@ export function chartTarget(payload, datum) {
     });
     const name = quoteColumnName(x.name);
     condition = and(`${name} ${first ? '>=' : '>'} ${datum.x0}`, `${name} <= ${datum.x1}`, groupCondition);
-  } else if (payload.kind === 'box' && datum.group !== undefined) {
-    picked = group ? rows.filter((row) => same(row, group, datum.group)) : rows;
-    condition = groupCondition;
+  } else if (payload.kind === 'box' && (datum.group !== undefined || datum.x !== undefined)) {
+    // The box's category (when the plot has an X column) and group.
+    picked = rows.filter((row) => (!x || same(row, x, datum.x)) && withGroup(row));
+    condition = and(x ? equalsCondition(x, datum.x) : null, groupCondition);
   } else {
     return null;
   }
