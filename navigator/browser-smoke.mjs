@@ -2424,7 +2424,7 @@ async function testCoxphNavigatorFlow(page){
  await choosePrefix(setup.locator('[data-answer-field="eventColumnId"]'),"status (");
  await setup.locator('[data-answer-field="timeUnit"]').fill("days");
  await setup.locator('[data-answer-field="timeOriginDescription"]').fill("Days since study entry");
- await setup.locator('[data-answer-field="ties"]').selectOption("efron");
+ await setup.locator('[data-answer-field="ties"]').selectOption({label:"Efron (recommended default)"});
  await setup.locator('button[type="submit"]').click();
 
  await page.locator("#navigatorFlow h3").filter({hasText:"Which baseline variables should be included as adjusted predictors"}).waitFor();
