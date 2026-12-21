@@ -17079,7 +17079,7 @@
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
       "priority": 166,
-      "stage": "analysis",
+      "stage": "adaptive",
       "when": {
         "all": [
           {
