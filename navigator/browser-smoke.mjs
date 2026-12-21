@@ -1703,7 +1703,7 @@ async function testTTOSTMeanEquivalence(page){
    rows.push("1.03,,B");
   }
   await page.goto(baseUrl);
-  await page.locator("#csv").setInputFiles({name:item.filename,mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+  await page.locator("#csv").setInputFiles({name:item.filename,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
   await page.waitForFunction(filename=>document.querySelector("#dataset")?.textContent===filename,item.filename);
   await page.locator('[data-sheet="navigator"]').click();
   await page.locator("#navQuestionForm").waitFor();
@@ -1740,13 +1740,13 @@ async function testTTOSTMeanEquivalence(page){
   if(errors.length)throw new Error("tTOST "+item.id+" browser execution failed: "+errors.join(" | "));
   const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
   for(const expected of item.expected)if(!result.includes(expected))throw new Error("tTOST "+item.id+" result missing "+expected+": "+result);
-  const pMatch=result.match(/TOST p-value \\(maximum\\)\\s+([0-9.]+)/);
+  const pMatch=result.match(/TOST p-value \(maximum\)\s+([0-9.]+)/);
   if(!pMatch||Math.abs(Number(pMatch[1])-reference.expected.tostP)>fixture.tolerances.pValue)throw new Error("tTOST "+item.id+" maximum one-sided p-value differs from independent SciPy 1.17.0 reference: "+result);
-  const lowerMatch=result.match(/Lower-bound t statistic\\s+(-?[0-9.]+)/);
-  const upperMatch=result.match(/Upper-bound t statistic\\s+(-?[0-9.]+)/);
+  const lowerMatch=result.match(/Lower-bound t statistic\s+(-?[0-9.]+)/);
+  const upperMatch=result.match(/Upper-bound t statistic\s+(-?[0-9.]+)/);
   if(!lowerMatch||Math.abs(Number(lowerMatch[1])-reference.expected.lowerT)>fixture.tolerances.statistic||
      !upperMatch||Math.abs(Number(upperMatch[1])-reference.expected.upperT)>fixture.tolerances.statistic)throw new Error("tTOST "+item.id+" one-sided statistics differ from independent SciPy 1.17.0 reference: "+result);
-  process.stdout.write("tTOST "+item.id+" browser execution passed: pinned rStats.js v1.43.0, independent SciPy 1.17.0 TOST statistics/p-values, dual 90% interval, and design-specific missingness.\\n");
+  process.stdout.write("tTOST "+item.id+" browser execution passed: pinned rStats.js v1.43.0, independent SciPy 1.17.0 TOST statistics/p-values, dual 90% interval, and design-specific missingness.\n");
  }
 }
 
