@@ -873,7 +873,9 @@ export function synchronizeContext(studyContext, profile) {
   const rankSumDesign = outcome && group &&
     ["estimate", "test-hypothesis"].includes(context.analysisPurpose) &&
     context.estimand?.kind === "rank-based-comparison" &&
-    context.design?.comparisonStructure === "two-independent-groups";
+    context.design?.comparisonStructure === "two-independent-groups" &&
+    context.design?.dependence === "independent-units" &&
+    context.design?.dependenceConfirmed === true;
   if (rankSumDesign) {
     const previous = context.wilcoxonRankSum || {};
     const currentGroupLevels = (group.observedLevels || []).map(String);
