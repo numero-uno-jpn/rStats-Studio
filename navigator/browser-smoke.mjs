@@ -815,6 +815,47 @@ async function testOneSampleWilcoxonExecution(page){
 }
 
 
+
+async function testBrunnerMunzelExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/brunner-munzel-rstats-1.43.0.json"),"utf8"));
+ const reference=fixture.cases.find(item=>item.sourceCase===153);
+ const rows=["outcome,group"];
+ reference.args.x.forEach(value=>rows.push(String(value)+",A"));
+ reference.args.y.forEach(value=>rows.push(String(value)+",B"));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"brunner-munzel.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="brunner-munzel.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Estimate the relative effect between two independent groups and test the prespecified null that theta equals one half.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Relative effect / probabilistic superiority");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which group is X in the relative effect","A");
+ await answerQuestion(page,"Which alternative was prespecified for the relative effect","Two-sided: θ differs from 0.5");
+ await answerQuestion(page,"Which confidence level was prespecified for the relative-effect interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"Brunner–Munzel test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="brunner-munzel-relative-effect"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Brunner-Munzel execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Brunner–Munzel Test","0.583333","-0.178103","1.344769","0.769138","3.63636","Complete observations","7","not clipped to [0,1]"]){
+  if(!result.toLowerCase().includes(expected.toLowerCase()))throw new Error("Brunner-Munzel result missing "+expected+": "+result);
+ }
+ process.stdout.write("Brunner-Munzel browser execution passed: R 4.6.2 statistic/df/p, relative-effect estimate, untruncated interval, and explicit X/Y orientation.\\n");
+}
+
+
 async function testWilcoxonRankSumExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/wilcoxon-rank-sum-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -2539,6 +2580,9 @@ try {
   const wilcoxonRankSumPage = await browser.newPage();
   await testWilcoxonRankSumExecution(wilcoxonRankSumPage);
   await wilcoxonRankSumPage.close();
+  const brunnerMunzelPage = await browser.newPage();
+  await testBrunnerMunzelExecution(brunnerMunzelPage);
+  await brunnerMunzelPage.close();
   const nemenyiPage = await browser.newPage();
   await testFriedmanNemenyiManyOneExecution(nemenyiPage);
   await nemenyiPage.close();
