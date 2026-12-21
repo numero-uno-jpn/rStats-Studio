@@ -2137,3 +2137,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `fixtures/poisson-glm-rstats-1.43.0.json` with three source-derived R 4.6.2 cases: the 146-observation Quine count model without an offset, a 60-observation Poisson regression with a log-exposure offset and predictors, and the corresponding intercept-only offset model.
 - Preserved exact source formula, family/offset settings, data columns, coefficients, fitted means, deviance/null deviance, residual df, AIC, and available dispersion/convergence references. This explicitly covers count and rate estimands without manufacturing a new oracle.
 - Method remains non-runnable. Next: add count-profile-aware input preparation and a guarded Poisson GLM adapter, with the API owning all model fitting and inference.
+
+
+### Step 238 — Add guarded Poisson count/rate adapter and unit tests (2026-12-21)
+
+- Added `preparePoissonCountInputs` and `executePoissonCountRegression`. Intake now explicitly distinguishes event counts from scores, expected counts from rates, requires independent units and a prespecified Poisson model, checks nonnegative integer outcomes and positive exposure, and aligns all model columns under an explicit complete-case policy.
+- The adapter builds a formula with a log-exposure offset only for an explicitly selected event-rate target, and delegates fitting, coefficient inference, and Pearson residuals to pinned rStats.js `glm`, `glmSummary`, and `glmResiduals`. It refuses non-converged or malformed fits and reports dispersion only as a diagnostic, never as an automatic model-selection switch.
+- Added unit tests for no-offset and offset formulas, rate-ratio interpretation, delegation, and key refusal boundaries. CI has not yet reported a run for this commit; method remains non-runnable pending automated and browser validation.
+- Next: add adaptive question intake and real Navigator dispatch/rendering for both audited methods; retain non-runnable status until Chromium tests exercise the actual catalog and controls.
