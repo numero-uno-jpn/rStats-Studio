@@ -162,7 +162,8 @@
                   "enum": [
                     "number",
                     "text",
-                    "single-select"
+                    "single-select",
+                    "multi-select"
                   ]
                 },
                 "studyContextPath": {
@@ -230,6 +231,14 @@
                     }
                   },
                   "additionalProperties": false
+                },
+                "minSelections": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "maxSelections": {
+                  "type": "integer",
+                  "minimum": 1
                 }
               },
               "additionalProperties": false
