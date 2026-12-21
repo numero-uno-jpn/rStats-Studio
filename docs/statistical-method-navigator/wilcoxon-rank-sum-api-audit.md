@@ -65,4 +65,4 @@ No local inferential statistic is authorized; the test, p-value, estimate, and i
 - Ordinal outcomes are encoded only from a user-confirmed order and are restricted to distributional inference; no interval-scale Hodges–Lehmann shift is reported from arbitrary ordinal codes.
 - All inferential results are delegated to the injected pinned `wilcoxTest` export. The adapter validates the returned method, W statistic bounds, p-value, and optional interval contract.
 - Unit tests cover sample orientation, ordinal coding, missingness, ties, infinite values, unsupported assumptions, ambiguous labels, and malformed API results.
-- GitHub Actions run [50709485083](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50709485083) passed 317/317 Node.js tests and the full Chromium smoke suite, including the R 4.6.2 fixture case 1350 with exact W, p-value, Hodges–Lehmann estimate, and interval.
+- GitHub Actions run [50710110872](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50710110872) passed 318/318 Node.js tests and the full Chromium smoke suite, including the R 4.6.2 fixture case 1350 with exact W, p-value, Hodges–Lehmann estimate, and interval.
