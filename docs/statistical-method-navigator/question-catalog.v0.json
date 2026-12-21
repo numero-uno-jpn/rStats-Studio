@@ -15585,11 +15585,9 @@
             "value": true
           },
           {
-            "not": {
-              "path": "studyContext.ordinalClm.predictorLevelsText",
-              "op": "exists",
-              "value": true
-            }
+            "path": "studyContext.ordinalClm.predictorLevelsConfirmed",
+            "op": "eq",
+            "value": false
           }
         ]
       }
