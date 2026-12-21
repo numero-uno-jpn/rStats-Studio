@@ -74,6 +74,43 @@ async function answerProfileOption(page, prompt, prefix) {
 }
 
 
+async function testMeanAllPairsROracle(page){
+ await page.goto(baseUrl);
+ const result=await page.evaluate(async()=>{
+  const [tests,adapter,fixture]=await Promise.all([
+   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js"),
+   import("/rStats-Studio/navigator/method-execution.js"),
+   fetch("/rStats-Studio/navigator/fixtures/mean-all-pairs-r462.json").then(response=>{if(!response.ok)throw new Error("R oracle fixture HTTP "+response.status);return response.json();})
+  ]);
+  const failures=[];
+  const close=(actual,expected,tol)=>Math.abs(actual-Number(expected))<=tol;
+  const checkMatrix=(actual,expected,tol,label)=>{
+   if(!Array.isArray(actual)||actual.length!==expected.length){failures.push(label+" row count");return;}
+   for(let i=0;i<expected.length;i++)for(let j=0;j<expected[i].length;j++){
+    const target=expected[i][j],value=actual[i]?.[j];
+    if(target==="NA"){if(!Number.isNaN(value))failures.push(label+" expected NA "+i+","+j);}
+    else if(!Number.isFinite(value)||!close(value,target,tol))failures.push(label+" mismatch "+i+","+j);
+   }
+  };
+  for(const c of fixture.cases){
+   const data={outcome:c.args.x,group:c.args.g},levels=[...new Set(c.args.g)].sort();
+   const result=c.methodId==="tukey-hsd-all-pairs"
+    ?adapter.executeTukey(data,"outcome","group",levels,"no-missing-values","continuous",true,true,"all-pairs","yes",tests.tukeyTest)
+    :adapter.executeGamesHowell(data,"outcome","group",levels,"no-missing-values","continuous",true,false,"all-pairs","yes",tests.gamesHowellTest);
+   if(result.result.method!==c.expected.method)failures.push(c.id+" method");
+   if(result.result.pAdjustMethod!==c.expected.pAdjustMethod)failures.push(c.id+" adjustment");
+   if(JSON.stringify(result.result.rowNames)!==JSON.stringify(c.expected.rowNames))failures.push(c.id+" row labels");
+   if(JSON.stringify(result.result.colNames)!==JSON.stringify(c.expected.colNames))failures.push(c.id+" column labels");
+   checkMatrix(result.result.statistic,c.expected.statistic,1e-10,c.id+" statistic");
+   checkMatrix(result.result.pValue,c.expected.pValue,1e-9,c.id+" p.value");
+   if(c.referencePValue)checkMatrix(result.result.pValue,c.referencePValue,1e-9,c.id+" reference p.value");
+  }
+  return {cases:fixture.cases.length,failures};
+ });
+ if(result.cases!==8||result.failures.length)throw new Error("Tukey/Games–Howell R 4.6.2 browser oracle failed: "+JSON.stringify(result));
+ process.stdout.write("Tukey/Games–Howell browser oracle passed: "+result.cases+" R 4.6.2 PMCMRplus cases, balanced/unbalanced groups, statistic/p-value matrices, and label mapping.\n");
+}
+
 function buildDiagnosticAccuracyCsv() {
   const rows = ["index_test,reference_standard"];
   for (let i = 0; i < 670; i++) rows.push("positive,disease");
@@ -3818,6 +3855,9 @@ try {
   const tamhanePage = await browser.newPage();
   await testTamhaneT2Execution(tamhanePage);
   await tamhanePage.close();
+  const meanAllPairsOraclePage = await browser.newPage();
+  await testMeanAllPairsROracle(meanAllPairsOraclePage);
+  await meanAllPairsOraclePage.close();
   const dunnettPage = await browser.newPage();
   await testDunnettExecution(dunnettPage);
   await dunnettPage.close();
