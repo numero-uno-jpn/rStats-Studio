@@ -754,6 +754,54 @@ function renderPoissonCountRegressionResult(execution){
 }
 
 
+function renderCoxphExecutionResult(execution){
+ const fit=execution.fit,number=value=>Number.isFinite(value)?fmt(value):"—";
+ const displayTerm=name=>{
+  for(const alias of Object.keys(execution.formulaColumnMap).sort((a,b)=>b.length-a.length)){
+   const original=execution.formulaColumnMap[alias],factorPrefix="factor("+alias+")";
+   if(String(name).startsWith(factorPrefix)){
+    const code=String(name).slice(factorPrefix.length),level=execution.factorLevelMap[alias]?.[code]??code;
+    return original+" ["+level+" vs "+(execution.referenceLevels[original]??"") +"]";
+   }
+   if(name===alias)return original;
+  }
+  return name;
+ };
+ const coefficientRows=fit.coefNames.map((term,j)=>[
+  displayTerm(term),number(fit.coefficients[j]),number(fit.se[j]),number(fit.z[j]),number(fit.p[j]),
+  number(Math.exp(fit.coefficients[j])),number(fit.lower[j]),number(fit.upper[j])
+ ]);
+ const coefficientTable=table([
+  lang==="ja"?"説明変数":"Predictor",lang==="ja"?"係数":"Coefficient",lang==="ja"?"標準誤差":"Std. error","z",
+  lang==="ja"?"Wald p値":"Wald p-value",lang==="ja"?"ハザード比":"Hazard ratio",
+  (lang==="ja"?"HR CI下限":"HR CI lower")+" ("+Math.round(execution.confLevel*100)+"%)",
+  (lang==="ja"?"HR CI上限":"HR CI upper")+" ("+Math.round(execution.confLevel*100)+"%)"
+ ],coefficientRows);
+ const test=fit.logtest||{};
+ const diagnostics=
+  metric("N",fit.n)+metric(lang==="ja"?"イベント":"Events",fit.nevent)+
+  metric(lang==="ja"?"打ち切り":"Censored",fit.n-fit.nevent)+
+  metric(lang==="ja"?"時間単位":"Time unit",execution.timeUnit)+
+  metric(lang==="ja"?"追跡時間 最小/中央値/最大":"Follow-up min / median / max",
+   number(execution.timeSummary.min)+" / "+number(execution.timeSummary.median)+" / "+number(execution.timeSummary.max))+
+  metric(lang==="ja"?"イベント数/係数":"Events / parameter",number(execution.eventsPerParameter))+
+  metric(lang==="ja"?"同順位処理":"Ties",execution.ties)+
+  metric("Log partial likelihood",number(fit.loglik[1]))+
+  metric(lang==="ja"?"尤度比検定 χ²":"Likelihood-ratio χ²",number(test.statistic))+
+  metric(lang==="ja"?"尤度比検定 p値":"Likelihood-ratio p-value",number(test.pValue))+
+  metric(lang==="ja"?"反復回数":"Iterations",fit.iter);
+ const ph=execution.phDiagnostics;
+ const phTable=ph?table([
+  lang==="ja"?"項":"Term",lang==="ja"?"χ²":"χ²","df",lang==="ja"?"p値":"p-value"
+ ],ph.rowNames.map((name,i)=>[name,number(ph.chisq[i]),number(ph.df[i]),number(ph.p[i])])):
+  "<div class='navigator-alert'>"+esc(lang==="ja"?"比例ハザード診断を計算できませんでした：":"Proportional-hazards diagnostics unavailable: ")+(esc(execution.phDiagnosticError||"unknown reason"))+"</div>";
+ const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(w)+"</div>").join("");
+ const note=lang==="ja"
+  ?"ハザード比は、共変量で条件付けた瞬間ハザードの比であり、リスク比や絶対生存確率ではありません。比例ハザード仮定はSchoenfeld残差診断と研究知識を併せて評価してください。イベント数/係数は参考指標であり、一律の適格基準ではありません。通常のCox回帰は因果効果を識別しません。"
+  :"Hazard ratios compare conditional instantaneous hazards; they are not risk ratios or absolute survival probabilities. Assess proportional hazards using Schoenfeld-residual diagnostics together with subject-matter knowledge. Events per parameter is descriptive, not a universal eligibility threshold. Ordinary Cox regression does not identify causal effects.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · coxph + coxZph</div><h3>"+esc(lang==="ja"?"Cox比例ハザード回帰":"Cox proportional-hazards regression")+"</h3><p class='navigator-muted'>"+esc(execution.formula)+" · "+esc(execution.timeOriginDescription)+"</p><div class='cards'>"+diagnostics+"</div><h4>"+esc(lang==="ja"?"ハザード比と信頼区間":"Hazard ratios and confidence intervals")+"</h4>"+coefficientTable+"<h4>"+esc(lang==="ja"?"比例ハザード仮定の診断（coxZph）":"Proportional-hazards diagnostics (coxZph)")+"</h4>"+phTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
+}
+
 function renderMultinomialExecutionResult(execution){
  const number=value=>Number.isFinite(value)?fmt(value):"—";
  const displayTerm=name=>{
@@ -2017,6 +2065,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="wilcox-tost-location-equivalence"?renderWilcoxTOSTResult(navExecutionResult):
   navExecutionResult.methodId==="poisson-count-regression"?renderPoissonCountRegressionResult(navExecutionResult):
   navExecutionResult.methodId==="multinomial-logistic-regression"?renderMultinomialExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="cox-proportional-hazards-regression"?renderCoxphExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="ordinal-cumulative-link-regression"?renderOrdinalClmExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="log-tost-ratio-equivalence"?renderLogTOSTRatioEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
