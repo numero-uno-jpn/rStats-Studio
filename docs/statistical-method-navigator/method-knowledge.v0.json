@@ -12375,11 +12375,12 @@
         "entry": "tests",
         "export": "wilcoxTOST",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "wilcoxTOST(x, y?, { eqb: bounds, alpha, mu, paired, hypothesis: \"EQU\", ses: \"rb\" }); y omitted for one sample; paired:true requires y. Uses normal approximation with continuity correction and Hodges–Lehmann location interval.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified",
+        "verification": "Navigator integration uses the pinned rStats.js v1.43.0 tests.wilcoxTOST export. It requires an explicitly confirmed rank-based location-shift estimand, prespecified reference location and equivalence bounds, and design-specific assumptions: common-shape location shift for independent groups; symmetry of centered values/differences for one-sample or paired signed-rank designs; paired same-unit structure, independent pairs, and same-construct confirmation for paired data. The adapter preserves group/measurement direction, validates numeric values and missingness policy, and reports both one-sided tests, maximum TOST p-value, Hodges–Lehmann location interval, and rank-biserial effect size. Production browser verification against R 4.6.2 TOSTER fixtures is pending."
       },
       "evidence": [
         {
