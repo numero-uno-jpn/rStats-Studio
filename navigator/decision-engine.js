@@ -926,7 +926,7 @@ export function synchronizeContext(studyContext, profile) {
       autoContextFor:"mean-equivalence",
       design:tostDesign,
       outcomeColumnId:outcome.id,
-      ...(selectedGroup?.id ? {groupColumnId:selectedGroup.id} : {}),
+      groupColumnId:selectedGroup?.id ?? null,
       ...(selectedSecond?.id ? {secondColumnId:selectedSecond.id} : selectedSecondId ? {secondColumnId:selectedSecondId} : {}),
       groupLevels:(selectedGroup?.observedLevels || []).map(String),
       outcomeMissingCount,
