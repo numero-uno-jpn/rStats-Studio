@@ -272,6 +272,28 @@ test("keeps ambiguous small-integer numeric columns available for semantic confi
   assert.equal(options.some(x => x.value === "nominal"), true);
 });
 
+
+test("paired tTOST leaves the second measurement unset until the user selects it",()=>{
+  const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
+  const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+  const pairedProfile={rowCount:4,columns:[
+    {id:"column:first",name:"first",storageType:"number",inferredMeasurement:"continuous",nValid:4,nMissing:0,nUnique:4,observedLevels:[1,2,3,4],possibleIdentifierSignals:[],distributionSignals:[]},
+    {id:"column:second",name:"second",storageType:"number",inferredMeasurement:"continuous",nValid:3,nMissing:1,nUnique:3,observedLevels:[1.1,2.1,3.1],possibleIdentifierSignals:[],distributionSignals:[]},
+    {id:"column:arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:4,nMissing:0,nUnique:2,observedLevels:["A","B"],possibleRoleSignals:["name-suggests-group-or-condition"],possibleIdentifierSignals:[],distributionSignals:[]}
+  ]};
+  const context=synchronizeContext({
+    analysisPurpose:"test-hypothesis",
+    estimand:{kind:"equivalence-of-means"},
+    primaryOutcome:{columnId:"column:first",measurementType:"continuous",measurementTypeConfirmed:true},
+    design:{comparisonStructure:"paired-two-conditions",groupColumnId:"column:arm"}
+  },pairedProfile);
+  assert.equal(Object.hasOwn(context.tostMean,"secondColumnId"),false);
+  assert.deepEqual(getPairedMeanColumnCandidates(pairedProfile,"column:first").map(option=>option.value),["column:second"]);
+  const answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","grouping-variable","estimand-kind"];
+  const next=getNextQuestion(questions,rules,pairedProfile,context,answered);
+  assert.equal(next.id,"tost-mean-paired-second-column");
+});
+
 test("does not use repeated rows as independent sample size without a verified unit ID", () => {
   const noId = synchronizeContext({
     primaryOutcome: { columnId: "column:score" },
