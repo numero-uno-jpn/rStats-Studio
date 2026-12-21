@@ -1144,6 +1144,7 @@ export function synchronizeContext(studyContext, profile) {
       outcomeColumnId:outcome.id,groupColumnId:selectedGroup?.id??null,
       ...(selectedSecond?.id?{secondColumnId:selectedSecond.id}:{}),
       groupLevels:(selectedGroup?.observedLevels||[]).map(String),
+      independentUnitsConfirmed:logTostDesign==="two-independent-groups"&&context.design?.dependence==="independent-units"&&context.design?.dependenceConfirmed===true,
       outcomeMissingCount,groupMissingCount,secondMissingCount,hasMissingValues,
       validatedSecondColumnId:selectedSecond?.id??null
     };
