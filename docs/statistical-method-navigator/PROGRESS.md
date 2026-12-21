@@ -2289,3 +2289,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run **50843890845** passed **402/402 Node tests** and the full Chromium smoke suite. Browser logs confirm the Cox execution, clustered-subject guard, and veteran PH diagnostic match.
 - Updated the Cox API audit, method coverage register, and validation checklist. `cox-proportional-hazards-regression` is now `implemented` / `implemented-and-verified` for the bounded Studio route.
 
+
+
+### Step 256 — Audit Kaplan–Meier and log-rank APIs (2026-12-22)
+
+- Audited rStats.js v1.43.0 root exports `survfit` / `survdiff` and plot-entry exports `survPlotData` / `survTableData` directly from source, types, guide, and executable tests.
+- Confirmed the critical coding distinction: the formula `Surv` parser accepts 0/1, 1/2, and logical coding, while the matrix estimator and log-rank interfaces require 0/1. The planned adapter will explicitly map the user-selected event/censor values and reuse one complete-case row set for both procedures.
+- Added the R 4.6.2 228-observation lung reference fixture with survival steps, pointwise confidence limits, risk/event/censor counts, medians, and log-rank statistic/p-value.
+- Documented single-curve vs grouped comparison, non-reached median behavior, no-RMST default, censoring/independence/competing-risk gates, and unsupported adjusted/stratified/clustered/start-stop designs.
+- Audit file: `kaplan-meier-survival-estimation-api-audit.md`; fixture: `fixtures/kaplan-meier-rstats-1.43.0.json`. Implementation remains pending until the actual browser adapter and R oracle checks pass.
+
