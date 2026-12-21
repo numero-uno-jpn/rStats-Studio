@@ -664,10 +664,10 @@ export function getEstimandCandidates(profile, studyContext = {}) {
   const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
   const measurement = studyContext.primaryOutcome?.measurementTypeConfirmed === true ? studyContext.primaryOutcome.measurementType : columnMeasurement(column);
   const values = {
-    continuous: ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "signed-rank-location-shift", "equivalence-of-means", "equivalence-location-shift"],
-    "positive-continuous": ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "signed-rank-location-shift", "equivalence-of-means", "equivalence-of-ratio", "equivalence-location-shift"],
+    continuous: ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "relative-effect", "signed-rank-location-shift", "equivalence-of-means", "equivalence-location-shift"],
+    "positive-continuous": ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "relative-effect", "signed-rank-location-shift", "equivalence-of-means", "equivalence-of-ratio", "equivalence-location-shift"],
     binary: ["proportion-difference", "risk-ratio", "odds-ratio", "equivalence-of-proportions"],
-    ordinal: ["rank-based-comparison", "median-or-quantile-difference", "equivalence-location-shift"],
+    ordinal: ["rank-based-comparison", "relative-effect", "median-or-quantile-difference", "equivalence-location-shift"],
     count: ["rate-ratio", "regression-effect"],
     "time-to-event": ["survival-effect"],
     duration: ["mean-difference", "median-or-quantile-difference", "survival-effect"]
@@ -676,6 +676,7 @@ export function getEstimandCandidates(profile, studyContext = {}) {
     "mean-difference": ["Mean difference", "平均差"],
     "median-or-quantile-difference": ["Median / quantile difference", "中央値・分位点の差"],
     "rank-based-comparison": ["Rank-based / distributional comparison", "順位・分布に基づく比較"],
+    "relative-effect": ["Relative effect / probabilistic superiority", "相対効果・確率的優越性"],
     "proportion-difference": ["Proportion / risk difference", "割合・リスク差"],
     "risk-ratio": ["Risk ratio", "リスク比"],
     "odds-ratio": ["Odds ratio", "オッズ比"],
