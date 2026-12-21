@@ -32,8 +32,7 @@
           5
         ],
         "options": {
-          "eqb": 0.5,
-          "ses": null
+          "eqb": 0.5
         }
       },
       "expected": {
@@ -115,8 +114,7 @@
         ],
         "options": {
           "eqb": 2,
-          "paired": true,
-          "ses": null
+          "paired": true
         }
       },
       "expected": {
