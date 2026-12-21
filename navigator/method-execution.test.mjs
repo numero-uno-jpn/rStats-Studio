@@ -2880,6 +2880,7 @@ test("preserves safe formula aliases and requires prespecified complete-case exc
   assert.equal(prepared.formula, "rstats_col_1 ~ rstats_col_2");
   assert.equal(prepared.displayFormula, "`ordinal rating` ~ `dose mg`");
   assert.deepEqual(prepared.formulaColumnMap, { rstats_col_1: "ordinal rating", rstats_col_2: "dose mg" });
+  assert.deepEqual(prepared.levels, { rstats_col_1: ["low", "middle", "high"] });
   assert.equal(prepared.completeRows, 8);
   assert.equal(prepared.excludedRows, 1);
   assert.equal(prepared.missingByColumn["dose mg"], 1);
