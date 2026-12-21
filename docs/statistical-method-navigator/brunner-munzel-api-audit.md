@@ -53,7 +53,7 @@ The versioned Studio fixture extracts cases from rStats.js v1.43.0 `test/fixture
 | 163 | Complete separation / zero placement variance | 1 | NaN |
 | 168 | Missing values in both samples, after complete-case handling | 0.8888888889 | 0.0685871056 |
 
-The production browser smoke tests exercise source cases 153, 157, 161, 166, and 163 through the full Navigator intake and run button, covering two-sided inference, both one-sided directions, ties, and zero-variance non-finite results. Adapter tests additionally cover ordinal coding, missingness, minimum sample sizes, group orientation, malformed API output, and zero-variance handling.
+The production browser smoke tests exercise source cases 153, 157, 161, and 166, plus a profile-safe complete-separation browser variant for source case 163, through the full Navigator intake and run button. This covers two-sided inference, both one-sided directions, ties, and zero-variance non-finite results. Adapter tests additionally cover ordinal coding, missingness, minimum sample sizes, group orientation, malformed API output, and zero-variance handling.
 
 ## Production integration
 
