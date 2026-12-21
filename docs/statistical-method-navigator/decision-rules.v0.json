@@ -26282,6 +26282,445 @@
         "multinomial-causal-target"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "coxph-right-censored-single-event",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.timeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.eventColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.eventCodingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.timeOriginConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.eventDefinitionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.censoringMechanismConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.baselineCovariatesConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.coxph.competingRisks",
+            "op": "eq",
+            "value": "none"
+          },
+          {
+            "path": "studyContext.coxph.target",
+            "op": "eq",
+            "value": "adjusted-association"
+          },
+          {
+            "path": "studyContext.coxph.predictorLevelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.coxph.missingHandling",
+                "op": "eq",
+                "value": "no-missing-values"
+              },
+              {
+                "path": "studyContext.coxph.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A right-censored single-event Cox model is eligible: time origin, event/censor coding, independent subjects, baseline covariates, conditional independent censoring, factor references, and missingness handling are confirmed.",
+        "ja": "右打ち切り・単一イベントのCoxモデルが候補です。時間起点、イベント／打ち切り符号化、独立対象者、ベースライン共変量、条件付き独立打ち切り、因子参照水準、欠測処理が確認されています。"
+      },
+      "priority": 140,
+      "severity": "info",
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-lung-227"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-time-origin-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.timeOriginConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The time origin or follow-up definition is not confirmed. Specify when follow-up begins and the time unit.",
+        "ja": "The time origin or follow-up definition is not confirmed. Specify when follow-up begins and the time unit."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 143,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-time-origin-unconfirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-event-definition-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.eventDefinitionConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The event of interest is not consistently defined or ascertained.",
+        "ja": "The event of interest is not consistently defined or ascertained."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 143,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-event-definition-unconfirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-censoring-assumption-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.censoringMechanismConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The conditional independent-censoring assumption is not supported. A conventional Cox model may be biased under informative censoring.",
+        "ja": "The conditional independent-censoring assumption is not supported. A conventional Cox model may be biased under informative censoring."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 143,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-censoring-assumption-unconfirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-dependent-subjects",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.independentUnitsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Rows are not independent subjects. Repeated, clustered, or paired survival data require a different variance or model structure.",
+        "ja": "Rows are not independent subjects. Repeated, clustered, or paired survival data require a different variance or model structure."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 143,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-dependent-subjects"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-time-varying-covariates",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.baselineCovariatesConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Time-varying or post-baseline covariates are present. This initial route supports baseline covariates only.",
+        "ja": "Time-varying or post-baseline covariates are present. This initial route supports baseline covariates only."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 143,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-time-varying-covariates"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-competing-risks",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.competingRisks",
+            "op": "eq",
+            "value": "present"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Competing events are present or uncertain. A cause-specific or subdistribution competing-risks estimand and method must be specified.",
+        "ja": "Competing events are present or uncertain. A cause-specific or subdistribution competing-risks estimand and method must be specified."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 143,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-competing-risks"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-causal-target",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.target",
+            "op": "eq",
+            "value": "causal-effect"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected target is causal. Ordinary Cox regression alone does not identify a causal effect.",
+        "ja": "The selected target is causal. Ordinary Cox regression alone does not identify a causal effect."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 143,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-causal-target"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-event-coding-invalid",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.eventCodingError",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Event and censoring values are not distinct and valid for the selected binary status column.",
+        "ja": "選択した二値状態列で、イベント値と打ち切り値が異なる有効な値として指定されていません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 144,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-event-coding-invalid"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "coxph-missing-policy-unprespecified",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-survival-outcome"
+          },
+          {
+            "path": "studyContext.coxph.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "path": "studyContext.coxph.missingHandling",
+                  "op": "eq",
+                  "value": "exclude-complete-cases-prespecified"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Missing values are present but complete-case exclusion was not prespecified. This route does not impute or choose a missing-data method automatically.",
+        "ja": "欠測値がありますが、完全ケース除外が事前規定されていません。このルートでは補完や欠測処理を自動選択しません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 144,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "coxph-missing-policy"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
