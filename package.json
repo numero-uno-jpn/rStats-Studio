@@ -5,5 +5,8 @@
   "scripts": {
     "test": "node --test navigator/*.test.mjs",
     "test:navigator": "node --test navigator/*.test.mjs"
+  },
+  "devDependencies": {
+    "@numero-uno-jpn/rstats": "1.43.0"
   }
 }
