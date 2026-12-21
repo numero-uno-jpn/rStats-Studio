@@ -4707,11 +4707,11 @@
         "entry": "@numero-uno-jpn/rstats/regression",
         "export": "clm",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented-and-verified",
         "api": "clm(\"ordinal_y ~ x1 + x2\", data); clmNominalTest(fit) and clmScaleTest(fit) assess nominal and scale effects.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/clm.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
