@@ -19498,6 +19498,14 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups"
+            ]
           }
         ]
       },
@@ -19538,7 +19546,8 @@
             "op": "in",
             "value": [
               "no-missing-values",
-              "exclude-complete-cases-prespecified"
+              "exclude-complete-cases-prespecified",
+              "exclude-complete-pairs-prespecified"
             ]
           },
           {
@@ -19658,7 +19667,8 @@
             "op": "in",
             "value": [
               "no-missing-values",
-              "exclude-complete-cases-prespecified"
+              "exclude-complete-cases-prespecified",
+              "exclude-complete-pairs-prespecified"
             ]
           },
           {
@@ -19983,6 +19993,57 @@
       ],
       "testCaseIds": [
         "mean-equivalence-reference-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tost-mean-paired-missing-policy-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "tost-mean-paired-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.tostMean.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Incomplete paired measurements require an explicit prespecified complete-pair exclusion policy.",
+        "ja": "対応測定に欠測がある場合、事前指定された完全ペア除外方針が必要です。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 160,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-paired-complete-pair-exclusion"
       ],
       "status": "source-checked"
     }
