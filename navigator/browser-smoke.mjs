@@ -2399,6 +2399,81 @@ async function testMultinomialNavigatorFlow(page){
  process.stdout.write("Multinomial Navigator end-to-end execution passed: nominal outcome, explicit reference/factor levels, rStats.js v1.43.0 fit, coefficients, SEs, likelihood/AIC, and probabilities.\\n");
 }
 
+async function testCoxphNavigatorFlow(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/coxph-rstats-1.43.0.json"),"utf8"));
+ const reference=fixture.cases.find(item=>item.id==="guide04-lung-227-observation-reference");
+ const columns=Object.keys(reference.data),rows=[columns.join(",")];
+ for(let i=0;i<reference.data.time.length;i++)rows.push(columns.map(name=>String(reference.data[name][i])).join(","));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"cox-lung-survival.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent?.includes("cox-lung-survival.csv"));
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Model a time-to-event outcome with Cox regression");
+ await page.locator("#navQuestionForm textarea").fill("Estimate adjusted hazard-ratio associations for the prespecified event after study entry.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which follow-up time and event-status columns define this survival outcome"}).waitFor();
+ const setup=page.locator("#navQuestionForm");
+ await setup.locator('[data-answer-field="timeColumnId"]').selectOption({label:/^time \(/});
+ await setup.locator('[data-answer-field="eventColumnId"]').selectOption({label:/^status \(/});
+ await setup.locator('[data-answer-field="timeUnit"]').fill("days");
+ await setup.locator('[data-answer-field="timeOriginDescription"]').fill("Days since study entry");
+ await setup.locator('[data-answer-field="ties"]').selectOption("efron");
+ await setup.locator('button[type="submit"]').click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which baseline variables should be included as adjusted predictors"}).waitFor();
+ const predictors=page.locator("#navQuestionForm");
+ for(const name of ["age","sex","ecog"]){
+  await predictors.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:name+" ("}).locator("input").check();
+ }
+ await predictors.locator('button[type="submit"]').click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which observed status value means the event of interest, and which means right-censored"}).waitFor();
+ const coding=page.locator("#navQuestionForm");
+ await coding.locator('[data-answer-field="eventLevel"]').selectOption({label:"2"});
+ await coding.locator('[data-answer-field="censorLevel"]').selectOption({label:"1"});
+ await coding.locator('button[type="submit"]').click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Confirm the design assumptions required for this Cox model"}).waitFor();
+ const assumptions=page.locator("#navQuestionForm");
+ const answers=[
+  ["timeOriginConfirmed","Yes"],["eventDefinitionConfirmed","Yes"],
+  ["censoringMechanismConfirmed","Yes"],["independentUnitsConfirmed","Yes"],
+  ["baselineCovariatesConfirmed","Yes"],
+  ["competingRisks","No competing event for this estimand"],
+  ["target","Adjusted hazard-ratio associations"]
+ ];
+ for(const [field,label] of answers)await assumptions.locator('[data-answer-field="'+field+'"]').selectOption({label});
+ await assumptions.locator('button[type="submit"]').click();
+
+ await page.locator("#navigatorFlow h3").filter({hasText:"Specify reference-first levels for every categorical Cox predictor"}).waitFor();
+ const levels=page.locator("#navQuestionForm");
+ await levels.locator('[data-answer-field="predictorLevelsText"]').fill("sex=1>2; ecog=0>1>2>3");
+ await levels.locator('button[type="submit"]').click();
+
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Cox proportional-hazards regression"});
+ await method.waitFor();
+ const run=page.locator('[data-navigator-run="cox-proportional-hazards-regression"]');
+ await run.waitFor();
+ if(!(await run.isEnabled()))throw new Error("Cox run control is disabled after complete design confirmation: "+await page.locator("#navigatorFlow").innerText());
+ await run.click();
+ await page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first().waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Cox browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of [
+  "Cox proportional-hazards regression","227","164","63","Hazard ratio","age","sex [2 vs 1]",
+  "1.01085","0.57936","1.50689","2.46774","7.06069","Proportional-hazards diagnostics",
+  "GLOBAL","0.246372","0.0011762","0.0399462"
+ ]){
+  if(!result.toLocaleLowerCase().includes(expected.toLocaleLowerCase()))throw new Error("Cox result missing "+expected+": "+result);
+ }
+ const coefficientRows=await page.locator("#navigatorFlow .navigator-execution-result table").nth(0).locator("tbody tr").count();
+ if(coefficientRows!==5)throw new Error("Cox result expected five predictor coefficients, got "+coefficientRows+": "+result);
+ process.stdout.write("Cox Navigator end-to-end execution passed: right-censored lung fixture, explicit event/time/design/factor coding, rStats.js v1.43.0 hazard ratios, confidence intervals, and coxZph diagnostics.\\n");
+}
+
 async function testPoissonCountRegression(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/poisson-glm-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="guide13-quine-no-offset");
@@ -3422,6 +3497,9 @@ try {
   const multinomialNavigatorPage = await browser.newPage();
   await testMultinomialNavigatorFlow(multinomialNavigatorPage);
   await multinomialNavigatorPage.close();
+  const coxphPage = await browser.newPage();
+  await testCoxphNavigatorFlow(coxphPage);
+  await coxphPage.close();
   const poissonCountPage = await browser.newPage();
   await testPoissonCountRegression(poissonCountPage);
   await poissonCountPage.close();
