@@ -304,7 +304,7 @@ const INDEPENDENT_PROPORTIONS_GROUP_TYPES = new Set(["nominal", "binary", "ordin
 export function getIndependentProportionsGroupCandidates(profile, excludedColumnId) {
   return (profile?.columns || [])
     .filter(column => isUsableColumn(column) &&
-      ["number", "string"].includes(column.storageType) &&
+      ["number", "string", "boolean"].includes(column.storageType) &&
       INDEPENDENT_PROPORTIONS_GROUP_TYPES.has(columnMeasurement(column)) &&
       (column.observedLevels || []).length >= 2 &&
       column.id !== excludedColumnId)
@@ -315,7 +315,8 @@ export function getIndependentProportionsOutcomeCandidates(profile, studyContext
   const excluded = studyContext.independentProportions?.groupColumnId;
   return (profile?.columns || [])
     .filter(column => isUsableColumn(column) &&
-      ["number", "string"].includes(column.storageType) &&
+      ["number", "string", "boolean"].includes(column.storageType) &&
+      columnMeasurement(column) === "binary" &&
       (column.observedLevels || []).length === 2 &&
       column.id !== excluded)
     .map(column => columnOption(column));
