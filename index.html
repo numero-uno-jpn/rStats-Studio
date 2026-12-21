@@ -676,19 +676,22 @@ function renderTTOSTMeanEquivalenceResult(execution){
   ?"同等性は両方の片側検定が有意水準を下回る場合にのみ支持されます。TOST p値は2つの片側p値の大きい方です。通常の差の検定が非有意であることは同等性の証拠ではありません。"
   :"Equivalence requires both one-sided tests to reject. The TOST p-value is the larger one-sided p-value. A non-significant ordinary difference test is not evidence of equivalence.";
  const excluded=execution.excludedPairs??execution.excluded??execution.missingRows??0;
- const resultMetrics=metric(lang==="ja"?"平均差（生尺度）":"Raw mean difference",fmtNumber(r.raw?.estimate))+
-  metric(lang==="ja"?"90% 信頼区間":"90% confidence interval",interval(r.raw?.confInt))+
+ const resultMetrics=metric(lang==="ja"?"平均効果 − μ₀（生尺度）":"Mean effect − μ₀ (raw scale)",fmtNumber(r.raw?.estimate))+
+  metric(lang==="ja"?"平均効果の標準誤差":"Raw-effect standard error",fmtNumber(r.raw?.se))+
+  metric(lang==="ja"?"90% 信頼区間（平均効果 − μ₀）":"90% CI for mean effect − μ₀",interval(r.raw?.confInt))+
   metric(lang==="ja"?"TOST p値（大きい方）":"TOST p-value (maximum)",fmtNumber(r.pValue))+
+  metric(lang==="ja"?"自由度":"Degrees of freedom",fmtNumber(r.lower?.df))+
   metric(lang==="ja"?"事前指定下限":"Prespecified lower bound",fmtNumber(execution.lowerBound))+
   metric(lang==="ja"?"事前指定上限":"Prespecified upper bound",fmtNumber(execution.upperBound))+
-  metric(lang==="ja"?"参照値 μ":"Reference value μ",fmtNumber(execution.mu))+
-  metric(lang==="ja"?"マージンの根拠・出典":"Bounds rationale/source",execution.boundsSource)+
-  metric(lang==="ja"?"標準化効果（Hedges' g）":"Standardized effect (Hedges' g)",fmtNumber(r.smd?.estimate));
+  metric(lang==="ja"?"参照値 μ₀":"Reference value μ₀",fmtNumber(execution.mu))+
+  metric(lang==="ja"?"参照値の根拠・出典":"Reference-value source",execution.muSource)+
+  metric(lang==="ja"?"限界の根拠・出典":"Bounds rationale/source",execution.boundsSource)+
+  metric(lang==="ja"?"標準化効果（"+(r.smd?.label||"SMD")+"）":"Standardized effect ("+(r.smd?.label||"SMD")+")",fmtNumber(r.smd?.estimate));
  const tests=metric(lang==="ja"?"下限側 t統計量":"Lower-bound t statistic",fmtNumber(r.lower?.t))+
   metric(lang==="ja"?"下限側 p値":"Lower-bound p-value",fmtNumber(r.lower?.pValue))+
   metric(lang==="ja"?"上限側 t統計量":"Upper-bound t statistic",fmtNumber(r.upper?.t))+
   metric(lang==="ja"?"上限側 p値":"Upper-bound p-value",fmtNumber(r.upper?.pValue));
- return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.tTOST · Welch / paired tTOST</div><h3>"+esc(lang==="ja"?"平均値の同等性検定（tTOST）":"Mean equivalence test (tTOST)")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(design)+" · "+esc(execution.outcomeColumn||execution.firstColumn||"")+"</p><div class='cards'>"+resultMetrics+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+tests+"</div><h4>"+esc(lang==="ja"?"解析対象数":"Analysis sample sizes")+"</h4><div class='cards'>"+sampleSizes+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"除外ペア・行数: ":"Excluded pairs/rows: ")+excluded+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+fmtNumber(r.confLevel))+"</p><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.tTOST · one-sample / Welch / paired</div><h3>"+esc(lang==="ja"?"平均値の同等性検定（tTOST）":"Mean equivalence test (tTOST)")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(design)+" · "+esc(execution.outcomeColumn||execution.firstColumn||"")+"</p><div class='cards'>"+resultMetrics+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+tests+"</div><h4>"+esc(lang==="ja"?"解析対象数":"Analysis sample sizes")+"</h4><div class='cards'>"+sampleSizes+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"除外ペア・行数: ":"Excluded pairs/rows: ")+excluded+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+fmtNumber(r.confLevel))+"</p><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
 }
 
 function renderTamhaneT2ExecutionResult(execution){
