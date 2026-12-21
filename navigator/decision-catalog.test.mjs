@@ -1441,7 +1441,7 @@ test("Brunner-Munzel is routed for the relative-effect estimand, not a median ta
   const ordinal = recommend("ordinal-independent-groups-relative-effect-unequal-shapes");
   const bm = ordinal.recommendations.find(item => item.methodId === "brunner-munzel-relative-effect");
   assert.ok(bm);
-  assert.equal(bm.runnable, false);
+  assert.equal(bm.runnable, true);
   assert.equal(ordinal.recommendations.some(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups"), false);
   const continuous = recommend("continuous-independent-groups-relative-effect-unequal-shapes");
   assert.equal(continuous.recommendations.some(item => item.methodId === "brunner-munzel-relative-effect"), true);
