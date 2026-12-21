@@ -3527,3 +3527,151 @@ export function executeMultinomialRegression(data,context,multinom,multinomSumma
  return {methodId:"multinomial-logistic-regression",...prepared,fit,summary,interval,probabilities,
   warnings:[...new Set([...(fit.warnings||[]),...(summary.warnings||[]),...(interval.warnings||[])])]};
 }
+
+
+/** Prepare a right-censored, single-event Cox model without mutating the uploaded dataset. */
+export function prepareCoxphInputs(data,context){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(!context||typeof context!=="object")throw new TypeError("A confirmed Cox-model context is required.");
+ if(context.timeOriginConfirmed!==true||!String(context.timeOriginDescription||"").trim()||!String(context.timeUnit||"").trim())
+  throw new RangeError("Confirm the scientific time origin, follow-up definition, and time unit.");
+ if(context.eventDefinitionConfirmed!==true||context.censoringMechanismConfirmed!==true)
+  throw new RangeError("Confirm the event definition and conditional independent-censoring assumption.");
+ if(context.independentUnitsConfirmed!==true||context.baselineCovariatesConfirmed!==true)
+  throw new RangeError("Confirm independent subjects and baseline-only covariates.");
+ if(context.competingRisks!=="none")throw new RangeError("Competing risks are not supported by this cause-specific Cox route; specify a competing-risks estimand and method.");
+ if(context.target==="causal-effect"||context.causalIntent===true)
+  throw new RangeError("A conventional Cox model does not identify a causal effect without a separate causal design.");
+ const timeColumn=String(context.timeColumn||""),eventColumn=String(context.eventColumn||"");
+ if(!timeColumn||!eventColumn||timeColumn===eventColumn||!Array.isArray(data[timeColumn])||!Array.isArray(data[eventColumn]))
+  throw new RangeError("Select distinct, valid follow-up-time and event-status columns.");
+ const predictorColumns=Array.isArray(context.predictorColumns)?context.predictorColumns.map(String):[];
+ if(!predictorColumns.length||new Set(predictorColumns).size!==predictorColumns.length||
+  predictorColumns.some(name=>!name||name===timeColumn||name===eventColumn))
+  throw new RangeError("Select one or more distinct, prespecified baseline predictors other than time and event status.");
+ const columns=[timeColumn,eventColumn,...predictorColumns],rowCount=data[timeColumn].length;
+ if(columns.some(name=>!Array.isArray(data[name])||data[name].length!==rowCount))
+  throw new RangeError("Selected Cox model columns must exist and have equal row counts.");
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ const eventLevel=String(context.eventLevel??""),censorLevel=String(context.censorLevel??"");
+ if(!eventLevel||!censorLevel||eventLevel===censorLevel)
+  throw new RangeError("Choose distinct, explicit event and right-censoring values.");
+ const observedEventLevels=[...new Set(data[eventColumn].filter(value=>!missing(value)).map(String))];
+ if(!observedEventLevels.includes(eventLevel)||!observedEventLevels.includes(censorLevel))
+  throw new RangeError("The chosen event and censoring values must both occur in the selected event column.");
+ if(observedEventLevels.some(level=>level!==eventLevel&&level!==censorLevel))
+  throw new RangeError("The event column has more than two observed states; competing or ambiguous event types need a separate analysis.");
+ const predictorTypes=context.predictorMeasurementTypes||{},predictorLevels=context.predictorLevels||{};
+ const formulaData={},formulaColumnMap={},factorLevelMap={},referenceLevels={},factorLevelNames={};
+ const timeAlias="rstats_col_1",statusAlias="rstats_col_2";
+ formulaColumnMap[timeAlias]=timeColumn;formulaColumnMap[statusAlias]=eventColumn;
+ formulaData[timeAlias]=[];formulaData[statusAlias]=[];
+ for(let j=0;j<predictorColumns.length;j++){
+  const name=predictorColumns[j],alias="rstats_col_"+(j+3),type=predictorTypes[name];
+  formulaColumnMap[alias]=name;formulaData[alias]=[];
+  if(["continuous","positive-continuous","count"].includes(type)){
+   if(data[name].some(value=>!missing(value)&&(typeof value!=="number"||!Number.isFinite(value))))
+    throw new TypeError("Continuous Cox predictor "+name+" must contain finite numeric values; numeric text is not coerced.");
+  }else if(["binary","nominal","ordinal"].includes(type)){
+   const observed=[...new Set(data[name].filter(value=>!missing(value)).map(String))];
+   const declared=Array.isArray(predictorLevels[name])?predictorLevels[name].map(String):[];
+   if(declared.length<2||new Set(declared).size!==declared.length||declared.length!==observed.length||declared.some(level=>!observed.includes(level)))
+    throw new RangeError("Every categorical Cox predictor requires explicit reference-first levels covering all observed categories: "+name+".");
+   const codes=declared.map((_,index)=>"L"+String(index).padStart(3,"0"));
+   factorLevelNames[name]=declared;
+   factorLevelMap[alias]=Object.fromEntries(codes.map((code,index)=>[code,declared[index]]));
+   referenceLevels[name]=declared[0];
+  }else{
+   throw new RangeError("Confirm each Cox predictor as continuous or categorical before fitting: "+name+".");
+  }
+ }
+ const completeIndices=[];let excludedRows=0;
+ for(let i=0;i<rowCount;i++){
+  const time=data[timeColumn][i],event=data[eventColumn][i];
+  if(!missing(time)&&(typeof time!=="number"||!Number.isFinite(time)||time<=0))
+   throw new RangeError("Follow-up times must be finite, numeric, and strictly positive; invalid time at source row "+(i+1)+".");
+  if(!missing(event)&&String(event)!==eventLevel&&String(event)!==censorLevel)
+   throw new RangeError("Unrecognized event-status value at source row "+(i+1)+".");
+  if(columns.some(name=>missing(data[name][i]))){excludedRows++;continue;}
+  completeIndices.push(i);
+ }
+ if(excludedRows>0&&context.missingHandling!=="exclude-complete-cases-prespecified")
+  throw new RangeError("Missing Cox model values require a prespecified complete-case exclusion policy.");
+ if(excludedRows===0&&context.missingHandling!=="no-missing-values"&&context.missingHandling!=="exclude-complete-cases-prespecified")
+  throw new RangeError("A missing-data handling policy must be explicit.");
+ for(const i of completeIndices){
+  formulaData[timeAlias].push(data[timeColumn][i]);
+  formulaData[statusAlias].push(String(data[eventColumn][i])===eventLevel?1:0);
+  for(let j=0;j<predictorColumns.length;j++){
+   const name=predictorColumns[j],alias="rstats_col_"+(j+3),declared=factorLevelNames[name];
+   if(declared){
+    const index=declared.indexOf(String(data[name][i]));
+    if(index<0)throw new RangeError("Unknown level in categorical Cox predictor "+name+".");
+    formulaData[alias].push("L"+String(index).padStart(3,"0"));
+   }else formulaData[alias].push(data[name][i]);
+  }
+ }
+ const eventCount=formulaData[statusAlias].filter(value=>value===1).length;
+ if(eventCount===0)throw new RangeError("No observed events remain after complete-case selection; a Cox model cannot be fitted.");
+ for(let j=0;j<predictorColumns.length;j++){
+  const name=predictorColumns[j],alias="rstats_col_"+(j+3),declared=factorLevelNames[name],values=formulaData[alias];
+  if(declared){
+   const codes=new Set(values),expected=declared.map((_,index)=>"L"+String(index).padStart(3,"0"));
+   if(codes.size!==expected.length||expected.some(code=>!codes.has(code)))
+    throw new RangeError("Complete-case exclusion removed a declared level from categorical Cox predictor "+name+".");
+  }else if(new Set(values).size<2){
+   throw new RangeError("Continuous Cox predictor "+name+" is constant after complete-case exclusion.");
+  }
+ }
+ const formulaTerms=predictorColumns.map((name,j)=>factorLevelNames[name]?"factor(rstats_col_"+(j+3)+")":"rstats_col_"+(j+3));
+ const formula="Surv("+timeAlias+", "+statusAlias+") ~ "+formulaTerms.join(" + ");
+ const sortedTimes=formulaData[timeAlias].slice().sort((a,b)=>a-b);
+ const middle=Math.floor(sortedTimes.length/2);
+ const medianTime=sortedTimes.length%2?sortedTimes[middle]:(sortedTimes[middle-1]+sortedTimes[middle])/2;
+ const confLevel=Number(context.confLevel??0.95),ties=context.ties??"efron";
+ if(!(Number.isFinite(confLevel)&&confLevel>0&&confLevel<1))throw new RangeError("A confidence level strictly between 0 and 1 is required.");
+ if(!["efron","breslow"].includes(ties))throw new RangeError("Cox ties handling must be Efron or Breslow.");
+ const parameterCount=predictorColumns.reduce((count,name)=>count+(factorLevelNames[name]?.length?factorLevelNames[name].length-1:1),0);
+ return {timeColumn,eventColumn,predictorColumns,formula,formulaData,formulaColumnMap,factorLevelMap,factorLevelNames,referenceLevels,
+  eventLevel,censorLevel,eventCount,censorCount:completeIndices.length-eventCount,completeRows:completeIndices.length,
+  excludedRows,totalRows:rowCount,rowIndices:completeIndices,missingHandling:context.missingHandling,
+  timeUnit:String(context.timeUnit).trim(),timeOriginDescription:String(context.timeOriginDescription).trim(),
+  ties,confLevel,parameterCount,timeSummary:{min:sortedTimes[0],median:medianTime,max:sortedTimes[sortedTimes.length-1]},
+  eventsPerParameter:eventCount/parameterCount,control:{eps:1e-9,iterMax:20,tolerChol:2**-39,tolerInf:Math.sqrt(1e-9),timefix:true}};
+}
+
+/** Fit a right-censored Cox model and evaluate proportional hazards with coxZph. */
+export function executeCoxphRegression(data,context,coxph,coxZph){
+ if(typeof coxph!=="function"||typeof coxZph!=="function")
+  throw new TypeError("The pinned rStats.js coxph and coxZph exports are required.");
+ const prepared=prepareCoxphInputs(data,context);
+ const fit=coxph(prepared.formula,prepared.formulaData,{ties:prepared.ties,confLevel:prepared.confLevel,control:prepared.control,naAction:"fail"});
+ const p=prepared.parameterCount;
+ const matrix=value=>Array.isArray(value)&&value.length===p&&value.every(row=>Array.isArray(row)&&row.length===p&&row.every(Number.isFinite));
+ const vector=value=>Array.isArray(value)&&value.length===p&&value.every(Number.isFinite);
+ const test=value=>value&&Number.isFinite(value.statistic)&&Number.isFinite(value.df)&&value.df>0&&Number.isFinite(value.pValue)&&value.pValue>=0&&value.pValue<=1;
+ const invalidWarning=(fit.warnings||[]).some(warning=>/ran out of iterations|may be infinite|loglik converged before|singular|rank-deficient|aliased/i.test(String(warning)));
+ if(!fit||fit.n!==prepared.completeRows||fit.nevent!==prepared.eventCount||fit.usedRobust!==false||
+  !Array.isArray(fit.coefNames)||fit.coefNames.length!==p||!vector(fit.coefficients)||!vector(fit.se)||fit.se.some(value=>value<=0)||
+  !vector(fit.z)||!vector(fit.p)||fit.p.some(value=>value<0||value>1)||!vector(fit.lower)||!vector(fit.upper)||
+  fit.lower.some(value=>value<=0)||fit.upper.some(value=>value<=0)||!matrix(fit.var)||
+  !Array.isArray(fit.loglik)||fit.loglik.length!==2||!fit.loglik.every(Number.isFinite)||
+  !test(fit.logtest)||!test(fit.sctest)||!test(fit.waldtest)||
+  !fit.rsq||!Number.isFinite(fit.rsq.rsq)||!Number.isFinite(fit.rsq.maxrsq)||
+  !Array.isArray(fit.rows)||fit.rows.length!==prepared.completeRows||
+  fit.rows.some((row,index)=>row!==index)||!Array.isArray(fit.warnings)||invalidWarning||fit.iter>prepared.control.iterMax)
+  throw new TypeError("rStats.js coxph returned a non-converged, aliased, robust, or invalid Cox fit.");
+ let phDiagnostics=null,phDiagnosticError=null;
+ try{
+  phDiagnostics=coxZph(fit,{transform:"km",global:true,collapseTerms:true});
+  const count=phDiagnostics?.rowNames?.length;
+  if(!count||!Array.isArray(phDiagnostics.chisq)||!Array.isArray(phDiagnostics.df)||!Array.isArray(phDiagnostics.p)||
+   phDiagnostics.chisq.length!==count||phDiagnostics.df.length!==count||phDiagnostics.p.length!==count||
+   phDiagnostics.chisq.some(value=>!Number.isFinite(value)||value<0)||
+   phDiagnostics.df.some(value=>!Number.isFinite(value)||value<=0)||
+   phDiagnostics.p.some(value=>!Number.isFinite(value)||value<0||value>1))
+   throw new TypeError("rStats.js coxZph returned invalid proportional-hazards diagnostics.");
+ }catch(error){phDiagnostics=null;phDiagnosticError=String(error?.message||error);}
+ return {methodId:"cox-proportional-hazards-regression",...prepared,fit,phDiagnostics,phDiagnosticError,
+  warnings:[...new Set([...(fit.warnings||[]),...(phDiagnostics?.warnings||[]),...(phDiagnosticError?[phDiagnosticError]:[])])]};
+}
