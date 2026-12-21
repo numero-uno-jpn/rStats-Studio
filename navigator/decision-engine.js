@@ -1917,6 +1917,32 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     pairedWilcoxonResetIds.push("paired-wilcoxon-confidence-level");
   }
 
+  const dunnAllPairsResetIds = [];
+  const dunnAllPairsFields = ["targetConfirmation","allPairsFamilyPrespecified","kruskalGatePrespecified","missingHandling","pAdjustMethod","alpha"];
+  const dunnAllPairsQuestions = ["dunn-all-pairs-target","dunn-all-pairs-family","dunn-all-pairs-omnibus-gate",
+    "dunn-all-pairs-missing-policy","dunn-all-pairs-adjustment","dunn-all-pairs-alpha"];
+  const resetDunnAllPairsFields = fields => fields.forEach(field => delete context.dunnAllPairs?.[field]);
+  if (["analysis-purpose","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure",
+      "grouping-variable","estimand-kind","study-design-dependence","ordinal-category-order-confirmation"].includes(question.id)) {
+    delete context.dunnAllPairs;
+    dunnAllPairsResetIds.push(...dunnAllPairsQuestions);
+  } else if(question.id==="dunn-all-pairs-target"){
+    resetDunnAllPairsFields(dunnAllPairsFields.slice(1));
+    dunnAllPairsResetIds.push(...dunnAllPairsQuestions.slice(1));
+  } else if(question.id==="dunn-all-pairs-family"){
+    resetDunnAllPairsFields(dunnAllPairsFields.slice(2));
+    dunnAllPairsResetIds.push(...dunnAllPairsQuestions.slice(2));
+  } else if(question.id==="dunn-all-pairs-omnibus-gate"){
+    resetDunnAllPairsFields(dunnAllPairsFields.slice(3));
+    dunnAllPairsResetIds.push(...dunnAllPairsQuestions.slice(3));
+  } else if(question.id==="dunn-all-pairs-missing-policy"){
+    resetDunnAllPairsFields(["pAdjustMethod","alpha"]);
+    dunnAllPairsResetIds.push("dunn-all-pairs-adjustment","dunn-all-pairs-alpha");
+  } else if(question.id==="dunn-all-pairs-adjustment"){
+    resetDunnAllPairsFields(["alpha"]);
+    dunnAllPairsResetIds.push("dunn-all-pairs-alpha");
+  }
+
   const pairedMeanResetIds = [];
   const resetPairedMeanFields = fields => fields.forEach(field => delete context.pairedMeanComparison?.[field]);
   const pairedMeanDownstreamFields = ["measurementsAreValuesConfirmed","pairingStructure","firstScaleConfirmation","secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed",
@@ -2170,6 +2196,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of multiGroupResetIds) answered.delete(id);
   for (const id of pairedMeanResetIds) answered.delete(id);
   for (const id of pairedWilcoxonResetIds) answered.delete(id);
+  for (const id of dunnAllPairsResetIds) answered.delete(id);
   for (const id of oneSampleMeanResetIds) answered.delete(id);
   for (const id of oneSampleProportionResetIds) answered.delete(id);
   for (const id of oneSampleRankResetIds) answered.delete(id);
