@@ -879,7 +879,7 @@ function renderKaplanMeierExecutionResult(execution){
  const bands=groups.map((group,index)=>{
   const rows=steps.filter(row=>row.group===group).sort((a,b)=>a.x-b.x);
   const upper=makeStepPoints(rows,"ymax"),lower=makeStepPoints(rows,"ymin").reverse();
-  if(upper.length&&lower.length&&rows.some(row=>Number.isFinite(row.ymin)&&Number.isFinite(row.ymax))){
+  if(upper.length&&lower.length&&rows.length>0&&rows.every(row=>Number.isFinite(row.ymin)&&Number.isFinite(row.ymax))){
    const polygon=pathFromPoints([...upper,...lower])+" Z";
    return "<path d='"+polygon+"' fill='"+colors[index%colors.length]+"' fill-opacity='0.13' stroke='none'/>";
   }
