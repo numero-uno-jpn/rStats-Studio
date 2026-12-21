@@ -1945,5 +1945,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Production Chromium verified all three designs against rStats.js v1.43.0 and independent SciPy 1.17.0 references, including pairwise exclusion of an incomplete pair. Result: **297/297 Node.js tests passed; complete Chromium smoke suite passed** (GitHub Actions run [50702661572](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50702661572)).
 - `t-tost-mean-equivalence` is marked `implemented-and-verified` and included in the executable catalog.
 
-### Step 216 — Add direct R 4.6.2 TOSTER browser parity cases (in progress)
-- Extending the production Chromium test with the existing R 4.6.2 TOSTER oracle for the μ₀=0 independent Welch and paired cases. The nonzero-μ one-sample case remains cross-checked against the independent SciPy fixture because rStats.js intentionally subtracts μ from the effect and TOSTER does not.
+### Step 216 — Verify tTOST against the R 4.6.2 TOSTER oracle (2026-12-21)
+- Added production Chromium cases for the μ₀=0 independent Welch and paired R-oracle fixtures. Both compare raw estimates/SEs, one-sided t statistics and p-values, dual 90% intervals, degrees of freedom, and standardized-effect labels/estimates.
+- The nonzero-μ one-sample case remains cross-checked against the independent SciPy fixture because rStats.js intentionally subtracts μ from the effect whereas TOSTER's one-sample bounds are applied to the unshifted sample mean.
+- GitHub Actions run [50703048034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50703048034) passed **297/297 Node.js tests** and the full Chromium suite, including both R-oracle cases.
+
+### Step 217 — Offer paired design from wide quantitative columns (2026-12-21)
+- Fixed comparison-structure candidates: paired two-condition designs are now offered when the selected quantitative outcome has another usable quantitative measurement column, even when the dataset has no categorical grouping column or repeated-unit ID. Independent-group and complete-block options retain their group-level requirements.
+- Removed synthetic grouping columns from both SciPy and R-oracle paired browser fixtures. This verifies the intended wide format (two numeric columns, one row per unit) directly.
+- GitHub Actions run [50703338266](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50703338266) passed **298/298 Node.js tests** and the complete Chromium smoke suite. All three SciPy design cases and both μ₀=0 R 4.6.2 TOSTER cases passed.
