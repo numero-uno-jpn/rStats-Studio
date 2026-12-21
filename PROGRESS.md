@@ -3452,3 +3452,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 4 forecastFromArima: Studio は `forecastArima` の当てはめを渡しているので変更なし
 - 1.47.0 で答えのなかった項目: 6 (grubbsTest の両側の p 値)、7 (cor・cov の列の名前、未送付)。netmeta の format() が `exponentiate` を受けても変換しないことも、次に送るときに書く
 - テスト: 単体 459/459 (format() に渡す選択肢の 2 件を足した、`tests/analysis-format-options.test.js`)。E2E は関係する 18 件 (GLM 4、メタ分析 8、競合リスク、版を確かめる 3 件 (結果の出所・プロジェクトの書き出し・設定の「このアプリについて」) など) が通過。全件は流していない (push のときに CI)。画面での目視は未確認
+
+## 2026-12-21 — CI の失敗: 凡例を右に置く図
+
+- 43aae1fb と f7a90d01 の CI で E2E が 1 件落ち (`dashboard.spec.js` の legend position、197 件中)、プレビューへのデプロイが止まっていた。凡例が図の右に入らず、下に折り返していた
+- 原因: Plot が図を包む `<figure>` に、ブラウザの既定の左右の余白 (40px ずつ) が付いていた。凡例のために 160px 空けても、残るのは 80px。手元 (Windows) は凡例が 64px で 4px 余って通り、CI (Linux) は文字が広く収まらなかった
+- 直したこと: 凡例を右に置くときだけ、figure の左右の余白を 0 に (`PlotChart.vue` の `.plot-chart-legend-right`)。凡例の横の余裕は 84px になった
+- テスト: グラフ関係の E2E 41 件が手元で通過

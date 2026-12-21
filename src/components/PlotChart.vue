@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
 .plot-chart-host { min-height: 120px; }
 .plot-chart-host :deep(svg) { max-width: 100%; height: auto; }
 /* A legend on the right: the chart and its legend side by side, titles above both. */
-.plot-chart-host :deep(.plot-chart-legend-right), .plot-chart-dialog-host :deep(.plot-chart-legend-right) { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 12px; }
+.plot-chart-host :deep(.plot-chart-legend-right), .plot-chart-dialog-host :deep(.plot-chart-legend-right) { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 12px; margin-inline: 0; }
 .plot-chart-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)), .plot-chart-dialog-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)) { flex-basis: 100%; }
 .plot-chart-host :deep(.plot-chart-legend-right > svg:first-of-type), .plot-chart-dialog-host :deep(.plot-chart-legend-right > svg:first-of-type) { flex: 0 1 auto; min-width: 0; }
 .plot-chart-host :deep(.plot-chart-legend-bottom > :is([class$="-swatches"], [class*="-swatches "])) { margin-top: 4px; }
