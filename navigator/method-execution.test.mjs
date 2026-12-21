@@ -2434,6 +2434,63 @@ test("uses the pinned normal-approximation branch when paired sample size reache
   assert.equal(execution.completePairs, 50);
 });
 
+
+test("executes Nemenyi Tukey and tie-corrected Chisquare all-pairs against the guide fixture",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/nemenyi-all-pairs-guide06-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const data={outcome:fixture.data.x,group:fixture.data.g};
+ const levels=fixture.data.groupLevels;
+ const apiGroups=levels.map((_,index)=>"NEMENYI_GROUP_"+String(index+1).padStart(4,"0"));
+ const decode=matrix=>matrix.map(row=>row.map(value=>value==="NA"?NaN:value));
+ for(const dist of ["Tukey","Chisquare"]){
+  const reference=fixture[dist==="Tukey"?"tukey":"chisquare"];
+  let apiCall;
+  const execution=executeNemenyiAllPairs(
+   data,"outcome","group",levels,"no-missing-values","continuous",true,[],false,true,
+   "pooled-mean-rank-comparison",dist,0.05,true,
+   groups=>({method:"Kruskal-Wallis rank sum test",statistic:fixture.kruskalWallis.statistic,parameter:5,pValue:fixture.kruskalWallis.pValue}),
+   (x,g,options)=>{
+    apiCall={x,g,options};
+    return {method:reference.method,statistic:decode(reference.statistic),pValue:decode(reference.pValue),
+     rowNames:apiGroups.slice(1),colNames:apiGroups.slice(0,-1),pAdjustMethod:"single-step",
+     dist:reference.resultDist,alternative:"two.sided",warnings:reference.warnings};
+   }
+  );
+  assert.deepEqual(apiCall.options,{dist});
+  assert.equal(execution.omnibusRejected,true);
+  assert.equal(execution.numberOfContrasts,15);
+  assert.equal(execution.comparisons.length,15);
+  assert.equal(execution.comparisons[0].group1,"A");
+  assert.equal(execution.comparisons[0].group2,"B");
+  assert.equal(execution.result.dist,reference.resultDist);
+  assert.equal(execution.result.pAdjustMethod,"single-step");
+  assert.deepEqual(execution.result.warnings,reference.warnings);
+  execution.result.statistic.forEach((row,rowIndex)=>row.forEach((value,columnIndex)=>{
+   if(columnIndex<=rowIndex)assert.ok(Math.abs(value-reference.statistic[rowIndex][columnIndex])<fixture.tolerance[dist==="Tukey"?"tukeyStatistic":"chisquareStatistic"]);
+  }));
+  execution.result.pValue.forEach((row,rowIndex)=>row.forEach((value,columnIndex)=>{
+   if(columnIndex<=rowIndex)assert.ok(Math.abs(value-reference.pValue[rowIndex][columnIndex])<fixture.tolerance[dist==="Tukey"?"tukeyPValue":"chisquarePValue"]);
+  }));
+ }
+});
+
+test("withholds Nemenyi contrasts after a non-rejected omnibus and rejects unprespecified options",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["a","a","b","b","c","c"]};
+ let apiCalled=false;
+ const withheld=executeNemenyiAllPairs(data,"outcome","group",["a","b","c"],"no-missing-values","continuous",true,[],false,
+  true,"pooled-mean-rank-comparison","Tukey",0.05,true,
+  ()=>({method:"Kruskal-Wallis rank sum test",statistic:1,parameter:2,pValue:0.25}),
+  ()=>{apiCalled=true;throw new Error("Nemenyi must not run after a non-rejected omnibus gate");});
+ assert.equal(withheld.posthocStatus,"withheld-omnibus-not-rejected");
+ assert.equal(withheld.comparisons.length,0);
+ assert.equal(withheld.result,null);
+ assert.equal(apiCalled,false);
+ const args=[data,"outcome","group",["a","b","c"],"no-missing-values","continuous",true,[],false];
+ assert.throws(()=>prepareNemenyiAllPairsInputs(...args,false,"pooled-mean-rank-comparison","Tukey",0.05,true),/prespecified all-pairs family/);
+ assert.throws(()=>prepareNemenyiAllPairsInputs(...args,true,"median-difference","Tukey",0.05,true),/pooled mean-rank comparison target/);
+ assert.throws(()=>prepareNemenyiAllPairsInputs(...args,true,"pooled-mean-rank-comparison","invalid",0.05,true),/Tukey or Chisquare/);
+ assert.throws(()=>prepareNemenyiAllPairsInputs(...args,true,"pooled-mean-rank-comparison","Tukey",0.05,false),/independent groups/);
+});
+
 test("executes Dunn all-pairs only after the computed Kruskal-Wallis gate is rejected", () => {
   const fixture = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/dunn-all-pairs-rstats-1.43.0.json", import.meta.url), "utf8"));
   const reference = fixture.cases.find(item => item.sourceCase === 29);

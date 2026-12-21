@@ -1849,6 +1849,88 @@ export function executeDunnAllPairs(
   posthocStatus:"executed",comparisons,result};
 }
 
+
+/** Prepare a prespecified Nemenyi all-pairs mean-rank comparison after Kruskal-Wallis. */
+export function prepareNemenyiAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,dist,alpha,independentGroupsConfirmed){
+ if(allPairsFamilyPrespecified!==true||targetConfirmation!=="pooled-mean-rank-comparison")throw new RangeError("Nemenyi requires a prespecified all-pairs family and pooled mean-rank comparison target.");
+ if(independentGroupsConfirmed!==true)throw new RangeError("Nemenyi all-pairs requires confirmed independent groups.");
+ if(!["Tukey","Chisquare"].includes(dist))throw new RangeError("Choose the prespecified Tukey or Chisquare Nemenyi approximation.");
+ if(![0.01,0.05,0.1].includes(Number(alpha)))throw new RangeError("The Kruskal-Wallis omnibus alpha must be prespecified as 0.01, 0.05, or 0.10.");
+ if(!Array.isArray(groupLevels)||groupLevels.length<3)throw new RangeError("Nemenyi all-pairs requires at least three independent groups.");
+ const prepared=prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiGroupOrder=prepared.groupLevels.map((_,index)=>"NEMENYI_GROUP_"+String(index+1).padStart(4,"0"));
+ const apiToUserLevel=Object.fromEntries(apiGroupOrder.map((label,index)=>[label,prepared.groupLevels[index]]));
+ const x=[],g=[];
+ prepared.groups.forEach((values,index)=>values.forEach(value=>{x.push(value);g.push(apiGroupOrder[index]);}));
+ const frequencies=new Map();
+ for(const value of x)frequencies.set(value,(frequencies.get(value)||0)+1);
+ const tiedGroups=[...frequencies.values()].filter(count=>count>1);
+ return {
+  ...prepared,x,g,apiGroupOrder,apiToUserLevel,allPairsFamilyPrespecified:true,targetConfirmation,
+  dist,alpha:Number(alpha),independentGroupsConfirmed:true,
+  numberOfContrasts:prepared.numberOfGroups*(prepared.numberOfGroups-1)/2,
+  tiedValueGroups:tiedGroups.length,
+  tiedObservationPairs:tiedGroups.reduce((sum,count)=>sum+count*(count-1)/2,0)
+ };
+}
+
+/** Compute the prespecified Kruskal-Wallis gate, then execute the selected Nemenyi approximation only if rejected. */
+export function executeNemenyiAllPairs(
+ data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,
+ orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,dist,alpha,
+ independentGroupsConfirmed,kruskalTest,kwAllPairsNemenyiTest
+){
+ if(typeof kruskalTest!=="function")throw new TypeError("The pinned rStats.js kruskalTest export is required for the omnibus gate.");
+ if(typeof kwAllPairsNemenyiTest!=="function")throw new TypeError("The pinned rStats.js kwAllPairsNemenyiTest export is required.");
+ const prepared=prepareNemenyiAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,
+  measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,
+  dist,alpha,independentGroupsConfirmed);
+ const omnibus=kruskalTest(prepared.groups);
+ if(!omnibus||omnibus.method!=="Kruskal-Wallis rank sum test"||!Number.isFinite(omnibus.statistic)||omnibus.statistic<0||
+  !Number.isFinite(omnibus.parameter)||omnibus.parameter!==prepared.numberOfGroups-1||
+  !Number.isFinite(omnibus.pValue)||omnibus.pValue<0||omnibus.pValue>1){
+  throw new TypeError("rStats.js kruskalTest returned an invalid Nemenyi omnibus-gate result.");
+ }
+ if(omnibus.pValue>=prepared.alpha){
+  return {methodId:"nemenyi-all-pairs-after-kruskal",...prepared,omnibus,omnibusRejected:false,
+   posthocStatus:"withheld-omnibus-not-rejected",comparisons:[],result:null};
+ }
+ const apiResult=kwAllPairsNemenyiTest(prepared.x,prepared.g,{dist:prepared.dist});
+ const k=prepared.numberOfGroups;
+ const expectedMethod=prepared.dist==="Tukey"
+  ?"Tukey-Kramer-Nemenyi all-pairs test with Tukey-Dist approximation"
+  :"Nemenyi's all-pairs test with chi-square approximation";
+ const expectedDist=prepared.dist==="Tukey"?"q":"X^2";
+ const matrixValid=(matrix,isPValue)=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every((row,rowIndex)=>
+  Array.isArray(row)&&row.length===k-1&&row.every((value,columnIndex)=>{
+   if(columnIndex>rowIndex)return Number.isNaN(value);
+   return Number.isFinite(value)&&(isPValue?value>=0&&value<=1:value>=0);
+  }));
+ if(!apiResult||apiResult.method!==expectedMethod||apiResult.pAdjustMethod!=="single-step"||
+  apiResult.dist!==expectedDist||apiResult.alternative!=="two.sided"||
+  !matrixValid(apiResult.statistic,false)||!matrixValid(apiResult.pValue,true)||
+  !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+  !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==k-1||
+  apiResult.rowNames.some((label,index)=>label!==prepared.apiGroupOrder[index+1])||
+  apiResult.colNames.some((label,index)=>label!==prepared.apiGroupOrder[index])||
+  !Array.isArray(apiResult.warnings)||apiResult.warnings.some(value=>typeof value!=="string")){
+  throw new TypeError("rStats.js kwAllPairsNemenyiTest returned an invalid all-pairs result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),
+  colNames:apiResult.colNames.map(label=>prepared.apiToUserLevel[label])};
+ const comparisons=[];
+ for(let rowIndex=0;rowIndex<k-1;rowIndex++){
+  for(let columnIndex=0;columnIndex<=rowIndex;columnIndex++){
+   comparisons.push({
+    group1:result.colNames[columnIndex],group2:result.rowNames[rowIndex],
+    statistic:result.statistic[rowIndex][columnIndex],pValue:result.pValue[rowIndex][columnIndex]
+   });
+  }
+ }
+ return {methodId:"nemenyi-all-pairs-after-kruskal",...prepared,omnibus,omnibusRejected:true,
+  posthocStatus:"executed",comparisons,result};
+}
+
 /** Prepare aligned, wide-format pairs for a prespecified within-unit mean-difference analysis. */
 export function preparePairedMeanInputs(data,firstColumn,secondColumn,missingHandling){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
