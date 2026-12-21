@@ -464,6 +464,16 @@
           "4",
           "5"
         ]
+      },
+      "predictionData": {
+        "temp": [
+          "cold",
+          "warm"
+        ],
+        "contact": [
+          "no",
+          "no"
+        ]
       }
     }
   ]
