@@ -2045,15 +2045,17 @@ export function executeDscfAllPairs(
    if(columnIndex>rowIndex)return Number.isNaN(value);
    return Number.isFinite(value)&&(isPValue?value>=0&&value<=1:value<=0);
   }));
- if(!apiResult||apiResult.method!=="Dwass-Steel-Critchlow-Fligner all-pairs test"||
-  apiResult.pAdjustMethod!=="single-step"||!matrixValid(apiResult.statistic,false)||!matrixValid(apiResult.pValue,true)||
-  !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
-  !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==k-1||
-  apiResult.rowNames.some((label,index)=>label!==prepared.apiGroupOrder[index+1])||
-  apiResult.colNames.some((label,index)=>label!==prepared.apiGroupOrder[index])||
-  !Array.isArray(apiResult.warnings)||apiResult.warnings.length!==0){
-  throw new TypeError("rStats.js dscfAllPairsTest returned an invalid all-pairs result.");
- }
+ const valid={
+  method:apiResult?.method==="Dwass-Steel-Critchlow-Fligner all-pairs test",
+  adjustment:apiResult?.pAdjustMethod==="single-step",
+  statisticMatrix:matrixValid(apiResult?.statistic,false),
+  pValueMatrix:matrixValid(apiResult?.pValue,true),
+  rowNames:Array.isArray(apiResult?.rowNames)&&apiResult.rowNames.length===k-1&&!apiResult.rowNames.some((label,index)=>label!==prepared.apiGroupOrder[index+1]),
+  colNames:Array.isArray(apiResult?.colNames)&&apiResult.colNames.length===k-1&&!apiResult.colNames.some((label,index)=>label!==prepared.apiGroupOrder[index]),
+  warnings:Array.isArray(apiResult?.warnings)&&apiResult.warnings.length===0
+ };
+ if(Object.values(valid).some(value=>!value))throw new TypeError("rStats.js dscfAllPairsTest returned an invalid all-pairs result: "+JSON.stringify(valid));
+
  const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),
   colNames:apiResult.colNames.map(label=>prepared.apiToUserLevel[label])};
  const comparisons=[];
