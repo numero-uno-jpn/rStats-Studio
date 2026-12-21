@@ -2061,7 +2061,7 @@ export function executeDscfAllPairs(
   comparisons.push({group1:result.colNames[columnIndex],group2:result.rowNames[rowIndex],
    statistic:result.statistic[rowIndex][columnIndex],pValue:result.pValue[rowIndex][columnIndex]});
  }
- return {methodId:"dscf-all-pairs",...prepared,posthocStatus:"executed",comparisons,result};
+ return {methodId:"dscf-all-pairs-after-kruskal",...prepared,posthocStatus:"executed",comparisons,result};
 }
 
 /** Prepare aligned, wide-format pairs for a prespecified within-unit mean-difference analysis. */

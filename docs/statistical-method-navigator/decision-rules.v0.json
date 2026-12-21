@@ -23568,7 +23568,7 @@
         "dunn-all-pairs-after-kruskal",
         "nemenyi-all-pairs-after-kruskal",
         "conover-all-pairs-after-kruskal",
-        "dscf-all-pairs"
+        "dscf-all-pairs-after-kruskal"
       ],
       "when": {
         "all": [
@@ -24985,7 +24985,7 @@
       "action": "prefer",
       "priority": 86,
       "methodIds": [
-        "dscf-all-pairs"
+        "dscf-all-pairs-after-kruskal"
       ],
       "when": {
         "all": [
@@ -25060,7 +25060,7 @@
       "action": "abstain",
       "priority": 86,
       "methodIds": [
-        "dscf-all-pairs"
+        "dscf-all-pairs-after-kruskal"
       ],
       "when": {
         "any": [

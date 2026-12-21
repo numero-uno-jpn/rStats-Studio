@@ -1595,12 +1595,12 @@ test("Conover adaptive intake asks for the procedure, rank-residual target, and 
 
 test("DSCF all-pairs is recommended only for a prespecified pairwise Mann-Whitney family",()=>{
  const valid=recommend("dscf-all-pairs-prespecified-family");
- const method=valid.recommendations.find(item=>item.methodId==="dscf-all-pairs");
+ const method=valid.recommendations.find(item=>item.methodId==="dscf-all-pairs-after-kruskal");
  assert.ok(method);
  assert.equal(method.runnable,false);
  for(const id of ["dscf-all-pairs-other-estimand","dscf-all-pairs-family-not-prespecified",
   "dscf-all-pairs-method-not-prespecified","dscf-all-pairs-missing-policy-unsure","dscf-all-pairs-dependent-groups-excluded"]){
-  assert.equal(recommend(id).recommendations.some(item=>item.methodId==="dscf-all-pairs"),false,id);
+  assert.equal(recommend(id).recommendations.some(item=>item.methodId==="dscf-all-pairs-after-kruskal"),false,id);
  }
 });
 
@@ -1630,7 +1630,7 @@ test("DSCF adaptive intake does not invent a Kruskal-Wallis gate or alpha requir
  assert.equal(context.dscfAllPairs.procedurePrespecified,true);
  assert.equal(Object.hasOwn(context.dscfAllPairs,"kruskalGatePrespecified"),false);
  assert.equal(Object.hasOwn(context.dscfAllPairs,"alpha"),false);
- const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="dscf-all-pairs");
+ const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="dscf-all-pairs-after-kruskal");
  assert.ok(method);
  assert.equal(method.runnable,false);
 });
