@@ -2547,6 +2547,7 @@ async function testCoxphClusteredSubjectsBlocked(page){
 async function testCoxphPHDiagnosticsOracle(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/coxph-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="veteran-proportional-hazards-diagnostic");
+ await page.goto(baseUrl);
  const actual=await page.evaluate(async data=>{
   const [execution,tests]=await Promise.all([
    import(new URL("./navigator/method-execution.js",document.baseURI).href),
