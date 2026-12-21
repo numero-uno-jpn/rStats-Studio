@@ -2457,7 +2457,8 @@ export function prepareWilcoxonRankSumInputs(
   ordinalMap=new Map(canonicalOrder.map((level,index)=>[level,index+1]));
  }
  const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
- const samples=[[],[]],rowCounts=[0,0],missingOutcome=[0,0],excludedGroupRows=0,missingOutcomeRows=0,completeRows=0;
+ const samples=[[],[]],rowCounts=[0,0],missingOutcome=[0,0];
+ let excludedGroupRows=0,missingOutcomeRows=0,completeRows=0;
  const groupIndex=new Map(levels.map((level,index)=>[level,index]));
  const observedGroups=new Set();
  for(let i=0;i<groups.length;i++){
