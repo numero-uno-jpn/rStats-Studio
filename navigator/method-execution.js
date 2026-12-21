@@ -1772,6 +1772,83 @@ export function executeKruskalWallis(data,outcomeColumn,groupColumn,groupLevels,
 }
 
 
+
+/** Prepare pooled ranks and stable API group labels for a prespecified Dunn all-pairs family. */
+export function prepareDunnAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,pAdjustMethod,alpha,independentGroupsConfirmed){
+ if(allPairsFamilyPrespecified!==true||targetConfirmation!=="pooled-mean-rank-comparison")throw new RangeError("Dunn requires a prespecified all-pairs family and pooled mean-rank comparison target.");
+ if(independentGroupsConfirmed!==true)throw new RangeError("Dunn all-pairs requires confirmed independent groups.");
+ if(!["holm","bonferroni"].includes(pAdjustMethod))throw new RangeError("Confirmatory Dunn all-pairs adjustment must be Holm or Bonferroni.");
+ if(![0.01,0.05,0.1].includes(Number(alpha)))throw new RangeError("The Kruskal-Wallis omnibus alpha must be prespecified as 0.01, 0.05, or 0.10.");
+ if(!Array.isArray(groupLevels)||groupLevels.length<3)throw new RangeError("Dunn all-pairs requires at least three independent groups.");
+ const prepared=prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiGroupOrder=prepared.groupLevels.map((_,index)=>"DUNN_GROUP_"+String(index+1).padStart(4,"0"));
+ const apiToUserLevel=Object.fromEntries(apiGroupOrder.map((label,index)=>[label,prepared.groupLevels[index]]));
+ const x=[],g=[];
+ prepared.groups.forEach((values,index)=>values.forEach(value=>{x.push(value);g.push(apiGroupOrder[index]);}));
+ const frequencies=new Map();
+ for(const value of x)frequencies.set(value,(frequencies.get(value)||0)+1);
+ const tiedGroups=[...frequencies.values()].filter(count=>count>1);
+ return {
+  ...prepared,x,g,apiGroupOrder,apiToUserLevel,allPairsFamilyPrespecified:true,targetConfirmation,
+  pAdjustMethod,alpha:Number(alpha),independentGroupsConfirmed:true,
+  numberOfContrasts:prepared.numberOfGroups*(prepared.numberOfGroups-1)/2,
+  tiedValueGroups:tiedGroups.length,
+  tiedObservationPairs:tiedGroups.reduce((sum,count)=>sum+count*(count-1)/2,0)
+ };
+}
+
+/** Compute the Kruskal-Wallis gate and, only when rejected, execute the pinned Dunn all-pairs API. */
+export function executeDunnAllPairs(
+ data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,
+ orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,pAdjustMethod,alpha,
+ independentGroupsConfirmed,kruskalTest,kwAllPairsDunnTest
+){
+ if(typeof kruskalTest!=="function")throw new TypeError("The pinned rStats.js kruskalTest export is required for the omnibus gate.");
+ if(typeof kwAllPairsDunnTest!=="function")throw new TypeError("The pinned rStats.js kwAllPairsDunnTest export is required.");
+ const prepared=prepareDunnAllPairsInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,
+  measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,allPairsFamilyPrespecified,targetConfirmation,
+  pAdjustMethod,alpha,independentGroupsConfirmed);
+ const omnibus=kruskalTest(prepared.groups);
+ if(!omnibus||omnibus.method!=="Kruskal-Wallis rank sum test"||!Number.isFinite(omnibus.statistic)||omnibus.statistic<0||
+  !Number.isFinite(omnibus.parameter)||omnibus.parameter!==prepared.numberOfGroups-1||
+  !Number.isFinite(omnibus.pValue)||omnibus.pValue<0||omnibus.pValue>1){
+  throw new TypeError("rStats.js kruskalTest returned an invalid Dunn omnibus-gate result.");
+ }
+ if(omnibus.pValue>=prepared.alpha){
+  return {methodId:"dunn-all-pairs-after-kruskal",...prepared,omnibus,omnibusRejected:false,
+   posthocStatus:"withheld-omnibus-not-rejected",comparisons:[],result:null};
+ }
+ const apiResult=kwAllPairsDunnTest(prepared.x,prepared.g,{pAdjustMethod:prepared.pAdjustMethod});
+ const k=prepared.numberOfGroups;
+ const matrixValid=(matrix,isPValue)=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every((row,rowIndex)=>
+  Array.isArray(row)&&row.length===k-1&&row.every((value,columnIndex)=>{
+   if(columnIndex>rowIndex)return Number.isNaN(value);
+   return Number.isFinite(value)&&(isPValue?value>=0&&value<=1:value>=0);
+  }));
+ if(!apiResult||apiResult.method!=="Dunn's all-pairs test"||apiResult.pAdjustMethod!==prepared.pAdjustMethod||
+  !matrixValid(apiResult.statistic,false)||!matrixValid(apiResult.pValue,true)||
+  !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+  !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==k-1||
+  apiResult.rowNames.some((label,index)=>label!==prepared.apiGroupOrder[index+1])||
+  apiResult.colNames.some((label,index)=>label!==prepared.apiGroupOrder[index])||
+  !Array.isArray(apiResult.warnings)||apiResult.warnings.some(value=>typeof value!=="string")){
+  throw new TypeError("rStats.js kwAllPairsDunnTest returned an invalid all-pairs result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),
+  colNames:apiResult.colNames.map(label=>prepared.apiToUserLevel[label])};
+ const comparisons=[];
+ for(let rowIndex=0;rowIndex<k-1;rowIndex++){
+  for(let columnIndex=0;columnIndex<=rowIndex;columnIndex++){
+   comparisons.push({
+    group1:result.colNames[columnIndex],group2:result.rowNames[rowIndex],
+    statistic:result.statistic[rowIndex][columnIndex],adjustedPValue:result.pValue[rowIndex][columnIndex]
+   });
+  }
+ }
+ return {methodId:"dunn-all-pairs-after-kruskal",...prepared,omnibus,omnibusRejected:true,
+  posthocStatus:"executed",comparisons,result};
+}
+
 /** Prepare aligned, wide-format pairs for a prespecified within-unit mean-difference analysis. */
 export function preparePairedMeanInputs(data,firstColumn,secondColumn,missingHandling){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
