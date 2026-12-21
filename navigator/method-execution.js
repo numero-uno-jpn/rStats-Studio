@@ -3748,7 +3748,7 @@ export function executeKaplanMeier(data,context,survfit,survdiff,survPlotData,su
  if(typeof survfit!=="function"||typeof survPlotData!=="function"||typeof survTableData!=="function")throw new TypeError("Kaplan-Meier execution requires survfit, survPlotData, and survTableData.");
  if(context.analysisPurpose==="compare-unadjusted-survival-curves"&&typeof survdiff!=="function")throw new TypeError("The log-rank comparison requires survdiff.");
  const prepared=prepareKaplanMeierInputs(data,context);
- const options={confInt:0.95,confType:"log",timefix:true,rmean:"none"};
+ const options={confInt:0.95,confType:"log",rmean:"none"};
  if(prepared.comparison)options.group=prepared.group;
  const fit=survfit(prepared.time,prepared.status,options);
  const plotData=survPlotData(fit);
@@ -3775,6 +3775,6 @@ export function executeKaplanMeier(data,context,survfit,survdiff,survPlotData,su
   timeColumn:prepared.timeColumn,eventColumn:prepared.eventColumn,groupColumn:prepared.groupColumn,
   timeUnit:prepared.timeUnit,timeOriginDescription:prepared.timeOriginDescription,
   comparison:prepared.comparison,warnings:[...(fit.warnings||[]),...(logrank?.warnings||[])],
-  settings:{confInt:0.95,confType:"log",timefix:true,rmean:"none",logrankRho:prepared.comparison?0:null}
+  settings:{confInt:0.95,confType:"log",rmean:"none",nearTies:"merged by the public API",logrankRho:prepared.comparison?0:null}
  };
 }
