@@ -2215,3 +2215,31 @@ test("offers nominal multinomial analysis only as a candidate and exposes explic
  assert.deepEqual(parseMultinomialPredictorLevelsText("arm=new>usual"),{arm:["new","usual"]});
  assert.deepEqual(getMultinomialOutcomeLevels(nominalProfile,{...context,measurementContext:{categoryOrderConfirmed:true}}),[]);
 });
+
+
+test("synchronizes multinomial predictors, explicit reference levels, and missingness without inferring design",()=>{
+ const profile={rowCount:6,columns:[
+  {id:"outcome",name:"diagnosis",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["control","type A","type B"],possibleIdentifierSignals:[]},
+  {id:"age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:1,nUnique:5,numericSummary:{min:20,max:70},possibleIdentifierSignals:[]},
+  {id:"arm",name:"arm",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,nUnique:2,observedLevels:["usual","new"],possibleIdentifierSignals:[]}
+ ]};
+ const input={analysisPurpose:"model-nominal-outcome",
+  primaryOutcome:{columnId:"outcome",measurementType:"nominal",measurementTypeConfirmed:true},
+  measurementContext:{categoryOrderConfirmed:false},
+  design:{dependence:"independent-units",dependenceConfirmed:true},
+  multinomial:{predictorColumnIds:["age","arm"],independentUnitsConfirmed:true,referenceLevel:"control",predictorLevelsText:"arm=usual>new"}};
+ const synced=synchronizeContext(input,profile);
+ assert.deepEqual(synced.multinomial.predictorMeasurementTypes,{age:"continuous",arm:"binary"});
+ assert.deepEqual(synced.multinomial.predictorLevels,{arm:["usual","new"]});
+ assert.equal(synced.multinomial.predictorLevelsConfirmed,true);
+ assert.equal(synced.multinomial.referenceLevelConfirmed,true);
+ assert.equal(synced.multinomial.hasCategoricalPredictors,true);
+ assert.equal(synced.multinomial.hasMissingValues,true);
+ assert.equal(synced.multinomial.missingHandling,undefined);
+ const changed=synchronizeContext({...synced,multinomial:{...synced.multinomial,referenceLevel:"not-a-category"}},profile);
+ assert.equal(changed.multinomial.referenceLevel,undefined);
+ assert.equal(changed.multinomial.referenceLevelConfirmed,undefined);
+ const noFactor=synchronizeContext({...input,multinomial:{predictorColumnIds:["age"],independentUnitsConfirmed:true}},profile);
+ assert.equal(noFactor.multinomial.predictorLevelsConfirmed,true);
+ assert.deepEqual(noFactor.multinomial.predictorLevels,{});
+});
