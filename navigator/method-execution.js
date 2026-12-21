@@ -2446,6 +2446,7 @@ export function prepareWilcoxonRankSumInputs(
  if(!["continuous","positive-continuous","ordinal"].includes(measurementType)||measurementTypeConfirmed!==true)throw new RangeError("A confirmed continuous or ordinal outcome scale is required.");
  if(independentUnitsConfirmed!==true)throw new RangeError("The rank-sum test requires independent units in both groups.");
  if(!["distributional","common-shape-location-shift"].includes(targetPerspective))throw new RangeError("Choose the rank/distributional target or a common-shape location-shift target explicitly.");
+ if(targetPerspective==="common-shape-location-shift"&&measurementType==="ordinal")throw new RangeError("A Hodges-Lehmann location-shift estimate requires a quantitative scale; ordinal outcomes support only the rank/distributional interpretation here.");
  if(targetPerspective==="common-shape-location-shift"&&commonShapeConfirmed!==true)throw new RangeError("A common-shape location-shift interpretation must be confirmed before reporting a Hodges-Lehmann estimate or interval.");
  if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
  if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Confidence level must be 0.90, 0.95, or 0.99.");
