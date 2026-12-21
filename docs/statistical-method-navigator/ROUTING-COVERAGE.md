@@ -26,7 +26,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 ## Methods currently marked executable
 
-These 42 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 44 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -74,7 +74,7 @@ These 42 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 7 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 6 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `cox-proportional-hazards-regression`
 - `log-tost-ratio-equivalence`
