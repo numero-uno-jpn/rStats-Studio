@@ -1511,7 +1511,7 @@ test("Nemenyi all-pairs is recommended only when the procedure, family, target, 
  const valid=recommend("nemenyi-all-pairs-prespecified-rank-family");
  const method=valid.recommendations.find(item=>item.methodId==="nemenyi-all-pairs-after-kruskal");
  assert.ok(method);
- assert.equal(method.runnable,false,"Nemenyi remains non-runnable until production-browser verification.");
+ assert.equal(method.runnable,true,"Nemenyi is runnable after production-browser verification.");
  for(const id of ["nemenyi-all-pairs-median-target-excluded","nemenyi-all-pairs-family-not-prespecified",
   "nemenyi-all-pairs-dependent-groups-excluded","nemenyi-all-pairs-gate-not-prespecified","nemenyi-all-pairs-missing-policy-unsure"]){
   const result=recommend(id);
