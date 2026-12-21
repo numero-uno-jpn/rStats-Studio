@@ -276,7 +276,8 @@ test("uses adaptive ask rules after intake and does not repeat an answered unsur
 
 test("offers measurement-scale alternatives and preserves a confirmed user interpretation", () => {
   const options = getOutcomeMeasurementOptions(profile, { primaryOutcome: { columnId: "column:score" } });
-  assert.deepEqual(options.map(x => x.value), ["continuous","positive-continuous","nominal","ordinal"]);
+  assert.deepEqual(options.map(x => x.value), ["continuous","positive-continuous","nominal","ordinal","count"]);
+  assert.match(options.find(x => x.value === "count").help.en, /integer-valued scores and category codes are not counts/i);
   const estimands = getEstimandCandidates(profile, { primaryOutcome: { columnId: "column:score", measurementType: "positive-continuous", measurementTypeConfirmed: true } });
   assert.equal(estimands.some(x => x.value === "equivalence-of-ratio"), true);
   const scaleQuestion = { id: "scale", answerType: "composite", fields: [
