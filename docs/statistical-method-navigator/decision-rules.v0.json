@@ -20321,117 +20321,6 @@
       "status": "source-checked"
     },
     {
-      "id": "wilcoxon-rank-sum-independence-needs-confirmation",
-      "version": "0.1",
-      "action": "ask",
-      "questionId": "wilcoxon-rank-sum-independent-units",
-      "when": {
-        "all": [
-          {
-            "path": "studyContext.analysisPurpose",
-            "op": "in",
-            "value": [
-              "estimate",
-              "test-hypothesis"
-            ]
-          },
-          {
-            "path": "studyContext.estimand.kind",
-            "op": "eq",
-            "value": "rank-based-comparison"
-          },
-          {
-            "path": "studyContext.primaryOutcome.roleConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.primaryOutcome.measurementType",
-            "op": "in",
-            "value": [
-              "continuous",
-              "positive-continuous",
-              "ordinal"
-            ]
-          },
-          {
-            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.design.comparisonStructure",
-            "op": "eq",
-            "value": "two-independent-groups"
-          },
-          {
-            "path": "studyContext.design.numberOfGroups",
-            "op": "eq",
-            "value": 2
-          },
-          {
-            "path": "studyContext.design.groupColumnId",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "not": {
-              "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
-              "op": "exists",
-              "value": true
-            }
-          },
-          {
-            "any": [
-              {
-                "path": "studyContext.primaryOutcome.measurementType",
-                "op": "in",
-                "value": [
-                  "continuous",
-                  "positive-continuous"
-                ]
-              },
-              {
-                "all": [
-                  {
-                    "path": "studyContext.primaryOutcome.measurementType",
-                    "op": "eq",
-                    "value": "ordinal"
-                  },
-                  {
-                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
-                    "op": "eq",
-                    "value": true
-                  },
-                  {
-                    "path": "studyContext.measurementContext.orderedLevels",
-                    "op": "exists",
-                    "value": true
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "reason": {
-        "en": "The two-sample rank-sum test requires independent units. Ask explicitly before including it; paired, repeated, matched, or clustered observations are not eligible.",
-        "ja": "2標本順位和検定には独立した対象が必要です。候補に含める前に確認し、対応・反復・マッチング・クラスター観測は対象外にします。"
-      },
-      "severity": "warning",
-      "hardConstraint": false,
-      "priority": 146,
-      "evidenceRefs": [
-        "wilcoxon-rank-sum-two-independent-groups",
-        "https://doi.org/10.1214/09-SS051",
-        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
-      ],
-      "testCaseIds": [
-        "wilcoxon-rank-sum-two-independent-groups"
-      ],
-      "status": "source-checked"
-    },
-    {
       "id": "wilcoxon-rank-sum-target-perspective-needs-selection",
       "version": "0.1",
       "action": "ask",
@@ -20486,7 +20375,12 @@
             "value": true
           },
           {
-            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
           },
@@ -20602,7 +20496,12 @@
             "value": true
           },
           {
-            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
           },
@@ -20726,7 +20625,12 @@
             "value": true
           },
           {
-            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
           },
@@ -20855,7 +20759,12 @@
             "value": true
           },
           {
-            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
           },
@@ -20976,7 +20885,12 @@
             "value": true
           },
           {
-            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
           },
@@ -21099,7 +21013,12 @@
             "value": true
           },
           {
-            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
           },
@@ -21235,75 +21154,21 @@
             "value": "rank-based-comparison"
           },
           {
-            "path": "studyContext.primaryOutcome.roleConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.primaryOutcome.measurementType",
-            "op": "in",
-            "value": [
-              "continuous",
-              "positive-continuous",
-              "ordinal"
-            ]
-          },
-          {
-            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
             "path": "studyContext.design.comparisonStructure",
             "op": "eq",
             "value": "two-independent-groups"
           },
           {
-            "path": "studyContext.design.numberOfGroups",
-            "op": "eq",
-            "value": 2
-          },
-          {
-            "path": "studyContext.design.groupColumnId",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
-            "op": "in",
-            "value": [
-              false,
-              "unsure"
-            ]
-          },
-          {
             "any": [
               {
-                "path": "studyContext.primaryOutcome.measurementType",
-                "op": "in",
-                "value": [
-                  "continuous",
-                  "positive-continuous"
-                ]
+                "path": "studyContext.design.dependence",
+                "op": "neq",
+                "value": "independent-units"
               },
               {
-                "all": [
-                  {
-                    "path": "studyContext.primaryOutcome.measurementType",
-                    "op": "eq",
-                    "value": "ordinal"
-                  },
-                  {
-                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
-                    "op": "eq",
-                    "value": true
-                  },
-                  {
-                    "path": "studyContext.measurementContext.orderedLevels",
-                    "op": "exists",
-                    "value": true
-                  }
-                ]
+                "path": "studyContext.design.dependenceConfirmed",
+                "op": "eq",
+                "value": false
               }
             ]
           }
@@ -21339,7 +21204,12 @@
       "when": {
         "all": [
           {
-            "path": "studyContext.wilcoxonRankSum.independentUnitsConfirmed",
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
           },
