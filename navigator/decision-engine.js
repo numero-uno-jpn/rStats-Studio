@@ -1814,6 +1814,75 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     delete context.design?.commonVarianceAssumed;
     multiGroupResetIds.push("multi-group-comparison-scope","dunnett-common-variance-assumption","multi-group-missing-policy");
   }
+  const pairedWilcoxonResetIds = [];
+  const resetPairedWilcoxonFields = fields => fields.forEach(field => delete context.pairedWilcoxon?.[field]);
+  const pairedWilcoxonDownstreamFields = ["pairingStructure","firstScaleConfirmation","secondScaleConfirmation","sameConstructConfirmed",
+    "independentPairsConfirmed","targetConfirmation","symmetryAssumptionConfirmed","causalIntent","missingHandling","referenceValue","alternative","confLevel"];
+  const pairedWilcoxonDownstreamQuestions = ["paired-wilcoxon-pairing-structure","paired-wilcoxon-first-scale","paired-wilcoxon-second-scale",
+    "paired-wilcoxon-same-construct","paired-wilcoxon-independent-pairs","paired-wilcoxon-target","paired-wilcoxon-symmetry",
+    "paired-wilcoxon-causal-intent","paired-wilcoxon-missing-policy","paired-wilcoxon-reference-value","paired-wilcoxon-alternative",
+    "paired-wilcoxon-confidence-level"];
+  if (question.id === "paired-wilcoxon-first-column") {
+    context.pairedWilcoxon = {autoContextFor:"paired-wilcoxon",firstColumnId:answer};
+    pairedWilcoxonResetIds.push("paired-wilcoxon-second-column",...pairedWilcoxonDownstreamQuestions);
+  } else if (question.id === "paired-wilcoxon-second-column") {
+    resetPairedWilcoxonFields(pairedWilcoxonDownstreamFields);
+    context.pairedWilcoxon.secondColumnId=answer;
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions);
+  } else if (question.id === "paired-wilcoxon-pairing-structure") {
+    resetPairedWilcoxonFields(pairedWilcoxonDownstreamFields.slice(1));
+    context.design ||= {};
+    if(answer==="same-unit-one-pair-per-row"){
+      context.design.comparisonStructure="paired-measurements";
+      context.design.dependence="paired";
+      context.design.pairingConfirmed=true;
+      context.design.dependenceConfirmed=true;
+    }else{
+      context.design.comparisonStructure="paired-measurements";
+      context.design.dependence=answer==="repeated-or-clustered"?"repeated-within-unit":"unknown";
+      context.design.pairingConfirmed=false;
+      context.design.dependenceConfirmed=answer!=="unsure";
+    }
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(1));
+  } else if(question.id==="paired-wilcoxon-first-scale"){
+    resetPairedWilcoxonFields(["secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed","targetConfirmation",
+      "symmetryAssumptionConfirmed","causalIntent","missingHandling","referenceValue","alternative","confLevel"]);
+    if(answer==="meaningful-quantitative-scale"){
+      const first=findColumn(profile,context.pairedWilcoxon?.firstColumnId);
+      context.pairedWilcoxon.measurementType=columnMeasurement(first)==="positive-continuous"?"positive-continuous":"continuous";
+    }else context.pairedWilcoxon.measurementType="unknown";
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(3));
+  } else if(question.id==="paired-wilcoxon-second-scale"){
+    resetPairedWilcoxonFields(["sameConstructConfirmed","independentPairsConfirmed","targetConfirmation","symmetryAssumptionConfirmed",
+      "causalIntent","missingHandling","referenceValue","alternative","confLevel"]);
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(4));
+  } else if(question.id==="paired-wilcoxon-same-construct"){
+    resetPairedWilcoxonFields(["independentPairsConfirmed","targetConfirmation","symmetryAssumptionConfirmed","causalIntent",
+      "missingHandling","referenceValue","alternative","confLevel"]);
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(5));
+  } else if(question.id==="paired-wilcoxon-independent-pairs"){
+    resetPairedWilcoxonFields(["targetConfirmation","symmetryAssumptionConfirmed","causalIntent","missingHandling","referenceValue","alternative","confLevel"]);
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(6));
+  } else if(question.id==="paired-wilcoxon-target"){
+    resetPairedWilcoxonFields(["symmetryAssumptionConfirmed","causalIntent","missingHandling","referenceValue","alternative","confLevel"]);
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(7));
+  } else if(question.id==="paired-wilcoxon-symmetry"){
+    resetPairedWilcoxonFields(["causalIntent","missingHandling","referenceValue","alternative","confLevel"]);
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(8));
+  } else if(question.id==="paired-wilcoxon-causal-intent"){
+    resetPairedWilcoxonFields(["missingHandling","referenceValue","alternative","confLevel"]);
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(9));
+  } else if(question.id==="paired-wilcoxon-missing-policy"){
+    resetPairedWilcoxonFields(["referenceValue","alternative","confLevel"]);
+    pairedWilcoxonResetIds.push(...pairedWilcoxonDownstreamQuestions.slice(10));
+  } else if(question.id==="paired-wilcoxon-reference-value"){
+    resetPairedWilcoxonFields(["alternative","confLevel"]);
+    pairedWilcoxonResetIds.push("paired-wilcoxon-alternative","paired-wilcoxon-confidence-level");
+  } else if(question.id==="paired-wilcoxon-alternative"){
+    resetPairedWilcoxonFields(["confLevel"]);
+    pairedWilcoxonResetIds.push("paired-wilcoxon-confidence-level");
+  }
+
   const pairedMeanResetIds = [];
   const resetPairedMeanFields = fields => fields.forEach(field => delete context.pairedMeanComparison?.[field]);
   const pairedMeanDownstreamFields = ["measurementsAreValuesConfirmed","pairingStructure","firstScaleConfirmation","secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed",
@@ -2066,6 +2135,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of rocComparisonResetIds) answered.delete(id);
   for (const id of multiGroupResetIds) answered.delete(id);
   for (const id of pairedMeanResetIds) answered.delete(id);
+  for (const id of pairedWilcoxonResetIds) answered.delete(id);
   for (const id of oneSampleMeanResetIds) answered.delete(id);
   for (const id of oneSampleProportionResetIds) answered.delete(id);
   for (const id of oneSampleRankResetIds) answered.delete(id);
