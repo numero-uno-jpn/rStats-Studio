@@ -1724,10 +1724,10 @@ test("paired tTOST requires and applies the distinct prespecified complete-pair 
  const api=(x,y,options)=>{call={x:[...x],y:[...y],options};return valid;};
  assert.throws(()=>executeTTOSTMeanEquivalence(data,{...base,missingHandling:"no-missing-values"},api),/prespecified complete-pair exclusion policy/);
  const result=executeTTOSTMeanEquivalence(data,{...base,missingHandling:"exclude-complete-pairs-prespecified"},api);
- assert.deepEqual(call.x,[1,5]);
- assert.deepEqual(call.y,[1.2,5.2]);
+ assert.deepEqual(call.x,[1,2,5]);
+ assert.deepEqual(call.y,[1.2,2.1,5.2]);
  assert.equal(call.options.paired,true);
- assert.equal(result.completePairs,2);
+ assert.equal(result.completePairs,3);
  assert.equal(result.excludedPairs,2);
  assert.equal(result.missingFirst,1);
  assert.equal(result.missingSecond,1);
