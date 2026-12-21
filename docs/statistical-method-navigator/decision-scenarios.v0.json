@@ -20059,7 +20059,7 @@
           "procedure": "dscf"
         },
         "dscfAllPairs": {
-          "autoContextFor": "dunn-all-pairs",
+          "autoContextFor": "dscf-all-pairs",
           "outcomeColumnId": "outcome",
           "groupColumnId": "group",
           "groupLevels": [
@@ -20123,7 +20123,7 @@
           "procedure": "dscf"
         },
         "dscfAllPairs": {
-          "autoContextFor": "dunn-all-pairs",
+          "autoContextFor": "dscf-all-pairs",
           "outcomeColumnId": "outcome",
           "groupColumnId": "group",
           "groupLevels": [
@@ -20187,7 +20187,7 @@
           "procedure": "dscf"
         },
         "dscfAllPairs": {
-          "autoContextFor": "dunn-all-pairs",
+          "autoContextFor": "dscf-all-pairs",
           "outcomeColumnId": "outcome",
           "groupColumnId": "group",
           "groupLevels": [
@@ -20251,7 +20251,7 @@
           "procedure": "dscf"
         },
         "dscfAllPairs": {
-          "autoContextFor": "dunn-all-pairs",
+          "autoContextFor": "dscf-all-pairs",
           "outcomeColumnId": "outcome",
           "groupColumnId": "group",
           "groupLevels": [
@@ -20315,7 +20315,7 @@
           "procedure": "dscf"
         },
         "dscfAllPairs": {
-          "autoContextFor": "dunn-all-pairs",
+          "autoContextFor": "dscf-all-pairs",
           "outcomeColumnId": "outcome",
           "groupColumnId": "group",
           "groupLevels": [
@@ -20379,7 +20379,7 @@
           "procedure": "dscf"
         },
         "dscfAllPairs": {
-          "autoContextFor": "dunn-all-pairs",
+          "autoContextFor": "dscf-all-pairs",
           "outcomeColumnId": "outcome",
           "groupColumnId": "group",
           "groupLevels": [

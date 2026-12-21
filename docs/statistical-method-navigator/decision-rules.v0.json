@@ -25045,12 +25045,63 @@
             "value": 3
           },
           {
-            "path": "studyContext.multiGroupComparison.missingHandling",
+            "path": "studyContext.dscfAllPairs.missingHandling",
             "op": "in",
             "value": [
               "no-missing-values",
               "exclude-complete-cases-prespecified"
             ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.dscfAllPairs.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.dscfAllPairs.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.dscfAllPairs.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.dscfAllPairs.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.dscfAllPairs.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       }
@@ -25142,12 +25193,62 @@
                 "value": "dscf"
               },
               {
-                "path": "studyContext.multiGroupComparison.missingHandling",
+                "path": "studyContext.dscfAllPairs.missingHandling",
                 "op": "not-in",
                 "value": [
                   "no-missing-values",
                   "exclude-complete-cases-prespecified"
                 ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.dscfAllPairs.measurementTypeConfirmed",
+                "op": "neq",
+                "value": true
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.dscfAllPairs.measurementType",
+                "op": "not-in",
+                "value": [
+                  "continuous",
+                  "ordinal"
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.rankAllPairs.procedure",
+                "op": "eq",
+                "value": "dscf"
+              },
+              {
+                "path": "studyContext.dscfAllPairs.measurementType",
+                "op": "eq",
+                "value": "ordinal"
+              },
+              {
+                "path": "studyContext.dscfAllPairs.categoryOrderConfirmed",
+                "op": "neq",
+                "value": true
               }
             ]
           }

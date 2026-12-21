@@ -2484,7 +2484,8 @@ test("executes DSCF all-pairs against the R 4.6.2 PMCMRplus fixture without an o
   true,"pairwise-mann-whitney-distribution",true,true,
   (x,g)=>{
    apiCall={x,g};
-   return {method:fixture.expected.method,statistic:fixture.expected.statistic,pValue:fixture.expected.pValue,
+   const decode=matrix=>matrix.map(row=>row.map(value=>value==="NA"?NaN:value));
+   return {method:fixture.expected.method,statistic:decode(fixture.expected.statistic),pValue:decode(fixture.expected.pValue),
     rowNames:apiGroups.slice(1),colNames:apiGroups.slice(0,-1),pAdjustMethod:fixture.expected.pAdjustMethod,
     warnings:fixture.expected.warnings};
   });
