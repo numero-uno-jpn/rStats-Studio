@@ -3011,6 +3011,8 @@ test("prepares nominal multinomial data with an explicit reference and prespecif
  assert.deepEqual(prepared.formulaData,{rstats_col_1:["case","control","other","case"],rstats_col_2:[20,30,40,50]});
  assert.deepEqual(prepared.formulaColumnMap,{rstats_col_1:"outcome",rstats_col_2:"age"});
  assert.equal(prepared.referenceLevel,"control");
+ assert.deepEqual(prepared.categoryCounts,{case:2,control:1,other:1});
+ assert.equal(prepared.minCategoryCount,1);
  assert.equal(prepared.completeRows,4);
  assert.equal(prepared.excludedRows,0);
  assert.deepEqual(data.outcome,["case","control","other","case"]);
