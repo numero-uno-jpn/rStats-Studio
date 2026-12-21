@@ -273,6 +273,15 @@
       "when": {
         "all": [
           {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "model-ordinal-outcome",
+              "adjusted-ordinal-association",
+              "ordinal-prediction"
+            ]
+          },
+          {
             "path": "studyContext.primaryOutcome.roleConfirmed",
             "op": "eq",
             "value": true
@@ -293,9 +302,27 @@
             "value": "ordinal"
           },
           {
-            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "path": "studyContext.ordinalClm.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.ordinalClm.independentUnitsConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.ordinalClm.proportionalOddsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.ordinalClm.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
           }
         ]
       },
