@@ -18275,19 +18275,16 @@
           "validatedTargetPerspective": "distributional"
         },
         "measurementContext": {
-          "categoryOrderConfirmed": true,
-          "orderedLevels": [
-            "low",
-            "medium",
-            "high"
-          ]
+          "categoryOrderConfirmed": false,
+          "categoryOrderValidationStatus": "not-confirmed"
         }
       },
       "expectedIncluded": [],
       "expectedNotIncluded": [
         "wilcoxon-rank-sum-two-independent-groups"
       ],
-      "rationale": "Without a confirmed category order, rank coding is not scientifically justified."
+      "rationale": "Without a confirmed category order, rank coding is not scientifically justified.",
+      "expectedQuestion": "ordinal-category-order-confirmation"
     },
     {
       "id": "wilcoxon-rank-sum-ordinal-location-shift-not-supported",
