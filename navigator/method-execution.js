@@ -3177,6 +3177,90 @@ export function executePoissonCountRegression(data,context,glm,glmSummary,glmRes
 }
 
 
+/** Prepare a confirmed independent ordinal outcome and explicit predictor coding for clm. */
+export function prepareOrdinalClmInputs(data,context){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(!context||typeof context!=="object")throw new TypeError("A confirmed ordinal-model context is required.");
+ if(context.categoryOrderConfirmed!==true)throw new RangeError("The scientific order of the ordinal response categories must be confirmed.");
+ if(context.independentUnitsConfirmed!==true)throw new RangeError("Independent observational units must be confirmed; clustered or repeated ordinal outcomes are unsupported.");
+ if(context.proportionalOddsConfirmed!==true)throw new RangeError("The proportional-odds structure must be scientifically confirmed before this model is prepared.");
+ const outcomeColumn=String(context.outcomeColumn||"");
+ if(!outcomeColumn||!Array.isArray(data[outcomeColumn]))throw new RangeError("A selected ordinal outcome column is required.");
+ const predictorColumns=Array.isArray(context.predictorColumns)?context.predictorColumns.map(String):[];
+ if(!predictorColumns.length||predictorColumns.some(name=>!name)||new Set(predictorColumns).size!==predictorColumns.length||
+  predictorColumns.includes(outcomeColumn))throw new RangeError("Choose one or more distinct predictors, separate from the ordinal outcome.");
+ const columns=[outcomeColumn,...predictorColumns];
+ for(const name of columns)if(!Array.isArray(data[name]))throw new RangeError("A selected model column is unavailable: "+name);
+ const n=data[outcomeColumn].length;
+ if(columns.some(name=>data[name].length!==n))throw new RangeError("Selected model columns have different row counts.");
+ const rawOrder=Array.isArray(context.orderedLevels)?context.orderedLevels.map(String):[];
+ if(rawOrder.length<3||rawOrder.some(level=>!level)||new Set(rawOrder).size!==rawOrder.length)
+  throw new RangeError("At least three distinct ordinal categories in an explicit scientific order are required.");
+ const link=context.link===undefined?"logit":String(context.link);
+ const threshold=context.threshold===undefined?"flexible":String(context.threshold);
+ if(!["logit","probit","cloglog","loglog","cauchit"].includes(link))throw new RangeError("Choose a supported cumulative-link function.");
+ if(!["flexible","symmetric","symmetric2","equidistant"].includes(threshold))throw new RangeError("Choose a supported threshold structure.");
+ const missing=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ const predictorLevels=context.predictorLevels&&typeof context.predictorLevels==="object"?context.predictorLevels:{};
+ const used=Object.fromEntries(columns.map(name=>[name,[]]));
+ let excludedRows=0;
+ const missingByColumn=Object.fromEntries(columns.map(name=>[name,0]));
+ for(let i=0;i<n;i++){
+  const row=columns.map(name=>data[name][i]);
+  if(row.some(missing)){excludedRows++;row.forEach((value,j)=>{if(missing(value))missingByColumn[columns[j]]++;});continue;}
+  const response=String(data[outcomeColumn][i]);
+  if(!rawOrder.includes(response))throw new RangeError("The ordinal outcome contains a value outside the confirmed category order: "+response);
+  used[outcomeColumn].push(response);
+  for(const name of predictorColumns){
+   const value=data[name][i],levels=predictorLevels[name];
+   if(Array.isArray(levels)){
+    const levelNames=levels.map(String);
+    if(levelNames.length<2||new Set(levelNames).size!==levelNames.length)throw new RangeError("Explicit predictor levels must contain at least two distinct values: "+name);
+    const label=String(value);
+    if(!levelNames.includes(label))throw new RangeError("Predictor values do not match the confirmed levels for "+name+".");
+    used[name].push(label);
+   }else{
+    if(typeof value!=="number"||!Number.isFinite(value))throw new RangeError("Categorical predictors require an explicit scientific level/reference order: "+name);
+    used[name].push(value);
+   }
+  }
+ }
+ if(excludedRows>0&&context.missingHandling!=="exclude-complete-cases-prespecified")
+  throw new RangeError("Rows with missing model values require a prespecified complete-case exclusion policy.");
+ if(excludedRows===0&&context.missingHandling!==undefined&&context.missingHandling!=="no-missing-values"&&context.missingHandling!=="exclude-complete-cases-prespecified")
+  throw new RangeError("The missing-data policy is not recognized.");
+ if(used[outcomeColumn].length===0)throw new RangeError("No complete observations remain for the ordinal model.");
+ const observedLevels=[...new Set(used[outcomeColumn])];
+ if(rawOrder.some(level=>!observedLevels.includes(level))||observedLevels.some(level=>!rawOrder.includes(level)))
+  throw new RangeError("Every confirmed ordinal category must remain represented after the selected complete-case policy.");
+ const counts=Object.fromEntries(rawOrder.map(level=>[level,0]));
+ for(const value of used[outcomeColumn])counts[value]++;
+ const levels={[outcomeColumn]:rawOrder.slice()};
+ for(const name of predictorColumns){
+  if(Array.isArray(predictorLevels[name])){
+   const names=predictorLevels[name].map(String);
+   const observed=[...new Set(used[name])];
+   if(names.some(level=>!observed.includes(level))||observed.some(level=>!names.includes(level)))
+    throw new RangeError("Every explicitly ordered predictor level must be observed among complete cases: "+name);
+   levels[name]=names;
+  }
+ }
+ const formulaColumnMap={},formulaData={};
+ const safeIdentifier=name=>/^[A-Za-z][A-Za-z0-9._]*$/.test(name)&&!["function","if","else","TRUE","FALSE","NULL","NA"].includes(name);
+ columns.forEach((name,index)=>{
+  const alias=safeIdentifier(name)?name:"rstats_col_"+(index+1);
+  formulaColumnMap[alias]=name;
+  formulaData[alias]=used[name];
+ });
+ const formulaName=name=>Object.keys(formulaColumnMap).find(alias=>formulaColumnMap[alias]===name);
+ const formula=formulaName(outcomeColumn)+" ~ "+predictorColumns.map(formulaName).join(" + ");
+ const displayName=name=>/^[A-Za-z][A-Za-z0-9._]*$/.test(name)?name:"`"+name.replaceAll("`","")+"`";
+ const displayFormula=displayName(outcomeColumn)+" ~ "+predictorColumns.map(displayName).join(" + ");
+ return {methodId:"ordinal-cumulative-link-regression",outcomeColumn,predictorColumns,orderedLevels:rawOrder,
+  categoryCounts:counts,link,threshold,formula,displayFormula,formulaData,formulaColumnMap,levels,
+  totalRows:n,completeRows:used[outcomeColumn].length,excludedRows,missingByColumn};
+}
+
 /** Validate and prepare one-sample, independent-group, or paired Wilcoxon TOST inputs. */
 export function prepareWilcoxTOSTInputs(data,context){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
