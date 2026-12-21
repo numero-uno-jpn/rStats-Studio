@@ -289,6 +289,13 @@ test("paired tTOST leaves the second measurement unset until the user selects it
   },pairedProfile);
   assert.equal(Object.hasOwn(context.tostMean,"secondColumnId"),false);
   assert.deepEqual(getPairedMeanColumnCandidates(pairedProfile,"column:first").map(option=>option.value),["column:second"]);
+  const selectedContext={...context,tostMean:{...context.tostMean,secondColumnId:"column:second",validatedSecondColumnId:"column:second",
+    pairingStructure:"same-unit-one-pair-per-row",independentPairsConfirmed:true,sameConstructConfirmed:true,
+    missingHandling:"exclude-complete-pairs-prespecified"}};
+  const retained=synchronizeContext(selectedContext,pairedProfile);
+  assert.equal(retained.tostMean.missingHandling,"exclude-complete-pairs-prespecified");
+  const wrongPolicy=synchronizeContext({...selectedContext,tostMean:{...selectedContext.tostMean,missingHandling:"exclude-complete-cases-prespecified"}},pairedProfile);
+  assert.equal(wrongPolicy.tostMean.missingHandling,undefined);
   const answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","grouping-variable","estimand-kind"];
   const next=getNextQuestion(questions,rules,pairedProfile,context,answered);
   assert.equal(next.id,"tost-mean-paired-second-column");
