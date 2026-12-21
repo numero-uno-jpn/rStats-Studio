@@ -910,6 +910,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.wilcoxonRankSumTargetPerspectiveCandidates": return getWilcoxonRankSumTargetPerspectiveCandidates(profile, studyContext);
     case "profile.outcomeMeasurementOptions": return getOutcomeMeasurementOptions(profile, studyContext);
     case "profile.ordinalPredictorCandidates": return getOrdinalPredictorCandidates(profile, studyContext);
+    case "profile.multinomialPredictorCandidates": return getMultinomialPredictorCandidates(profile, studyContext);
+    case "profile.multinomialOutcomeLevels": return getMultinomialOutcomeLevels(profile, studyContext);
     case "profile.countPredictorCandidates": return getPoissonPredictorCandidates(profile, studyContext);
     case "profile.positiveExposureCandidates": return getPositiveExposureCandidates(profile, studyContext);
     case "profile.selectedGroupLevels": {
