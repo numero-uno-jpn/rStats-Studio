@@ -12,11 +12,11 @@ The API supports three data designs:
 - Two independent samples: effect = mean(x) − mean(y) − μ; Welch is the default, with an optional pooled-variance path.
 - Paired samples: effect = mean(x − y) − μ; incomplete pairs are removed by the library.
 
-The equivalence bounds apply to the effect after subtracting μ. The public API accepts either a positive symmetric `eqb` margin or two finite lower/upper bounds. It validates finite bounds and their order. Studio will route only a strict interval containing zero (lower < 0 < upper); API-supported bounds that exclude zero are deliberately withheld because they do not represent the conventional equivalence region.
+The equivalence bounds apply to the effect after subtracting μ. The public API accepts either a positive symmetric `eqb` margin or two finite lower/upper bounds. It validates finite bounds and their order. Studio routes only a strict interval containing zero (lower < 0 < upper); API-supported bounds that exclude zero are deliberately withheld because they do not represent the conventional equivalence region.
 
 ## Fixed Studio contract
 
-The Navigator will expose equivalence only, not minimal-effect testing:
+The Navigator exposes equivalence only, not minimal-effect testing:
 
 - `hypothesis: "EQU"`
 - `eqboundType: "raw"`
@@ -27,15 +27,15 @@ The Navigator will expose equivalence only, not minimal-effect testing:
 - `rmCorrection: false`
 - `paired: true` only for the paired design
 
-The reference value μ must be explicitly confirmed and prespecified. The equivalence bounds and their rationale/source must also be explicit and prespecified. The route will not infer bounds from observed SDs, observed effects, or nonsignificant ordinary t tests.
+The reference value μ must be explicitly confirmed and prespecified. The equivalence bounds and their rationale/source must also be explicit and prespecified. The route does not infer bounds from observed SDs, observed effects, or nonsignificant ordinary t tests.
 
-Missing rows/pairs will be removed only under an explicit prespecified complete-case policy. The adapter will prepare complete numeric samples before calling rStats.js; the public API's implicit NaN dropping will not be used as the Navigator's missing-data policy.
+One-sample and independent-group missing rows are removed only under the explicit `exclude-complete-cases-prespecified` policy. Paired incomplete rows are removed only under the distinct `exclude-complete-pairs-prespecified` policy. The adapter prepares complete numeric samples/pairs before calling rStats.js; the public API's implicit NaN dropping is not used as the Navigator's missing-data policy.
 
 ## Result contract and interpretation
 
 The API returns the ordinary two-sided t-test row, lower- and upper-bound one-sided t tests, the maximum TOST p-value, raw effect/SE/interval, standardized effect/SE/interval, bounds, confidence level, method name, hypothesis, and warnings.
 
-For equivalence, both one-sided tests must reject; the reported TOST p-value is the larger one-sided p-value. With alpha .05 the dual interval is 90%. A nonsignificant ordinary t test is not evidence of equivalence. Studio will display the raw interval against the prespecified bounds and show Hedges' g as a secondary standardized summary.
+For equivalence, both one-sided tests must reject; the reported TOST p-value is the larger one-sided p-value. With alpha .05 the dual interval is 90%. A nonsignificant ordinary t test is not evidence of equivalence. Studio displays the raw interval against the prespecified bounds and uses the exact standardized-effect label returned by the API.
 
 ## R oracle
 
@@ -53,3 +53,11 @@ The source documents intentional differences from TOSTER: μ is subtracted throu
 - Do not treat paired rows as independent samples.
 - Do not run with fewer than two complete observations in any required sample/pair, nonfinite values, zero/invalid variance, invalid bounds, or unprespecified missingness.
 - Do not interpret a large ordinary t-test p-value as evidence of equivalence.
+
+## Studio integration (2026-12-21)
+
+- Adapter: `navigator/method-execution.js::executeTTOSTMeanEquivalence`.
+- Production dispatch and bilingual result panel: `index.html`. The panel identifies the effect as mean effect minus μ₀, reports its SE and dual 90% interval, TOST maximum p-value, degrees of freedom, both one-sided statistics/p-values, both bounds and their source, μ₀ and its source, sample sizes, exclusions, and the API's actual standardized-effect label.
+- The paired route's missingness rule accepts only `no-missing-values` or `exclude-complete-pairs-prespecified`; its μ₀ and bounds questions are also reachable after that policy is confirmed.
+- Independent SciPy 1.17.0 raw-statistic fixtures are in `docs/statistical-method-navigator/fixtures/t-tost-mean-equivalence-scipy-1.17.0.json`. The pre-existing compact R oracle is at `fixtures/t-tost-mean-equivalence-r-oracle.json` and retains the one-sample, Welch, and paired source cases from TOSTER.
+- Production Chromium verification for the newly wired Navigator route is in progress. The implementation status must remain subject to the full Node.js and Chromium workflow; the final verification record will be updated from the completed CI result.
