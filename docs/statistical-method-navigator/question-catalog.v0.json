@@ -888,7 +888,8 @@
               "explore",
               "interpret-current-data",
               "model-count-rate",
-              "model-ordinal-outcome"
+              "model-ordinal-outcome",
+              "model-nominal-outcome"
             ]
           },
           {
