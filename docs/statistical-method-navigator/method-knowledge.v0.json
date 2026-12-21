@@ -568,10 +568,10 @@
         "export": "wilcoxTest",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "wilcoxTest(\"outcome ~ group\", data, { confInt: true }); formula form performs the two-group rank-sum test.",
+        "api": "wilcoxTest(x, y, { alternative, mu: 0, exact: null, correct: true, confInt }); the first sample is the explicitly selected first group. confInt is enabled only for a confirmed continuous common-shape location-shift interpretation.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "adapter-added-not-routed"
       },
       "evidence": [
         {
