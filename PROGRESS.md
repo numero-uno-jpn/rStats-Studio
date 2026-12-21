@@ -3459,3 +3459,7 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 原因: Plot が図を包む `<figure>` に、ブラウザの既定の左右の余白 (40px ずつ) が付いていた。凡例のために 160px 空けても、残るのは 80px。手元 (Windows) は凡例が 64px で 4px 余って通り、CI (Linux) は文字が広く収まらなかった
 - 直したこと: 凡例を右に置くときだけ、figure の左右の余白を 0 に (`PlotChart.vue` の `.plot-chart-legend-right`)。凡例の横の余裕は 84px になった
 - テスト: グラフ関係の E2E 41 件が手元で通過
+
+## 2026-12-21 — rStats.js への連絡 (1.47.0 の確認)
+
+- `docs/rstats-ui/FEEDBACK_1.47.0.ja.md` を書いた。前回の 6 (grubbsTest の両側の p 値) と 7 (cor・cov の列の名前、はじめて送る) が 1.47.0 でも同じことを Node で確かめて再掲し、netmeta の format() が `exponentiate` を受けても変換しないことを足した。渡すのはユーザー
