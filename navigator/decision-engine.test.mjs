@@ -2066,7 +2066,7 @@ test("asks for complete positive ratio bounds and their source before ratio-equi
 
 test("offers a count/rate modeling purpose and filters Poisson predictor and exposure candidates", () => {
  const poissonProfile={rowCount:6,columnCount:5,columns:[
-  {id:"Days",name:"Days",storageType:"number",inferredMeasurement:"count",nValid:6,nMissing:0,nUnique:4,observedLevels:[0,1,2,3],numericSummary:{min:0,max:3},possibleIdentifierSignals:[]},
+  {id:"Days",name:"Days",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:4,observedLevels:[0,1,2,3],numericSummary:{min:0,max:3},possibleIdentifierSignals:[]},
   {id:"Eth",name:"Eth",storageType:"string",inferredMeasurement:"binary",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","N"],possibleIdentifierSignals:[]},
   {id:"Age",name:"Age",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,observedLevels:[20,30,40,50,60,70],numericSummary:{min:20,max:70},possibleIdentifierSignals:[]},
   {id:"personTime",name:"personTime",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,observedLevels:[1,2,3,4,5,6],numericSummary:{min:1,max:6},possibleIdentifierSignals:[]},
@@ -2074,6 +2074,7 @@ test("offers a count/rate modeling purpose and filters Poisson predictor and exp
  ]};
  const purposes=getAnalysisPurposeCandidates(poissonProfile);
  assert.ok(purposes.some(option=>option.value==="model-count-rate"));
+ assert.ok(getOutcomeMeasurementOptions(poissonProfile,{primaryOutcome:{columnId:"Days"}}).some(option=>option.value==="count"));
  const context={primaryOutcome:{columnId:"Days"},poissonCount:{predictorColumnIds:["Eth"]}};
  assert.deepEqual(getPoissonPredictorCandidates(poissonProfile,context).map(x=>x.value),["Eth","Age","personTime"]);
  assert.deepEqual(getPositiveExposureCandidates(poissonProfile,context).map(x=>x.value),["Age","personTime"]);
