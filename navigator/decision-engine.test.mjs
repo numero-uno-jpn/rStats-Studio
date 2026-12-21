@@ -2026,7 +2026,7 @@ test("preserves explicit refusal of incomplete-pair exclusion in ratio-equivalen
   primaryOutcome:{columnId:"column:first",measurementType:"positive-continuous",measurementTypeConfirmed:true},
   estimand:{kind:"equivalence-of-ratio"},
   design:{comparisonStructure:"paired-two-conditions",dependence:"paired",dependenceConfirmed:true},
-  logTostRatio:{autoContextFor:"ratio-equivalence",design:"paired-two-conditions",outcomeColumnId:"column:first",
+  logTostRatio:{autoContextFor:"ratio-equivalence",design:"paired-two-conditions",outcomeColumnId:"column:first",groupColumnId:null,
    secondColumnId:"column:second",missingHandling:"not-prespecified"}},ratioProfile);
  assert.equal(context.logTostRatio.hasMissingValues,true);
  assert.equal(context.logTostRatio.missingHandling,"not-prespecified");
