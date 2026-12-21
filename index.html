@@ -758,10 +758,11 @@ function renderMultinomialExecutionResult(execution){
  const number=value=>Number.isFinite(value)?fmt(value):"—";
  const displayTerm=name=>{
   if(name==="(Intercept)")return name;
-  const match=String(name).match(/^rstats_col_(\d+)(.*)$/);
-  if(!match)return name;
-  const original=execution.formulaColumnMap["rstats_col_"+match[1]]||match[0];
-  return original+(match[2]?" ["+match[2]+"]":"");
+  const aliases=Object.keys(execution.formulaColumnMap).sort((a,b)=>b.length-a.length);
+  const alias=aliases.find(candidate=>String(name).startsWith(candidate));
+  if(!alias)return name;
+  const suffix=String(name).slice(alias.length);
+  return execution.formulaColumnMap[alias]+(suffix?" ["+suffix+"]":"");
  };
  const rows=execution.fit.levels.slice(1).flatMap((level,k)=>execution.fit.columnNames.map((term,j)=>[
   level+" vs "+execution.referenceLevel,displayTerm(term),number(execution.fit.coefficients[k][j]),
