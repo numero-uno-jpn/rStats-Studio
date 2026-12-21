@@ -1988,8 +1988,11 @@ test("asks the shared multi-group missingness policy before Dunn all-pairs assum
   const answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation",
     "comparison-structure","grouping-variable","estimand-kind","study-design-dependence"];
   let next=getNextQuestion(questions,rules,dunnProfile,synchronized,answered);
+  assert.equal(next.id,"multi-group-comparison-scope");
+  let applied=applyQuestionAnswer(synchronized,next,"all-pairs",dunnProfile,answered);
+  next=getNextQuestion(questions,rules,dunnProfile,applied.studyContext,applied.answeredQuestionIds);
   assert.equal(next.id,"multi-group-missing-policy");
-  const applied=applyQuestionAnswer(synchronized,next,"exclude-complete-cases-prespecified",dunnProfile,answered);
+  applied=applyQuestionAnswer(applied.studyContext,next,"exclude-complete-cases-prespecified",dunnProfile,applied.answeredQuestionIds);
   next=getNextQuestion(questions,rules,dunnProfile,applied.studyContext,applied.answeredQuestionIds);
   assert.equal(next.id,"dunn-all-pairs-target");
 });
