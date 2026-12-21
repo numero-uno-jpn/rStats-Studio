@@ -32,7 +32,8 @@
         "roc-analysis",
         "roc-comparison",
         "compare-two-independent-means",
-        "model-nominal-outcome"
+        "model-nominal-outcome",
+        "model-survival-outcome"
       ]
     },
     "analysisMode": {
@@ -1621,6 +1622,125 @@
             "adjusted-association",
             "causal-effect"
           ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "coxph": {
+      "type": "object",
+      "properties": {
+        "autoContextFor": {
+          "const": "cox-proportional-hazards-regression"
+        },
+        "timeColumnId": {
+          "type": "string"
+        },
+        "eventColumnId": {
+          "type": "string"
+        },
+        "predictorColumnIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "eventLevel": {
+          "type": "string"
+        },
+        "censorLevel": {
+          "type": "string"
+        },
+        "eventCodingConfirmed": {
+          "type": "boolean"
+        },
+        "eventCodingError": {
+          "type": "string"
+        },
+        "predictorMeasurementTypes": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "continuous",
+              "positive-continuous",
+              "count",
+              "binary",
+              "nominal",
+              "ordinal"
+            ]
+          }
+        },
+        "predictorLevelsText": {
+          "type": "string"
+        },
+        "predictorLevels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "predictorLevelsConfirmed": {
+          "type": "boolean"
+        },
+        "hasCategoricalPredictors": {
+          "type": "boolean"
+        },
+        "predictorLevelOrderError": {
+          "type": "string"
+        },
+        "timeUnit": {
+          "type": "string"
+        },
+        "timeOriginDescription": {
+          "type": "string"
+        },
+        "timeOriginConfirmed": {
+          "type": "boolean"
+        },
+        "eventDefinitionConfirmed": {
+          "type": "boolean"
+        },
+        "censoringMechanismConfirmed": {
+          "type": "boolean"
+        },
+        "independentUnitsConfirmed": {
+          "type": "boolean"
+        },
+        "baselineCovariatesConfirmed": {
+          "type": "boolean"
+        },
+        "competingRisks": {
+          "enum": [
+            "none",
+            "present"
+          ]
+        },
+        "target": {
+          "enum": [
+            "adjusted-association",
+            "causal-effect"
+          ]
+        },
+        "ties": {
+          "enum": [
+            "efron",
+            "breslow"
+          ]
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-cases-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "hasMissingValues": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
