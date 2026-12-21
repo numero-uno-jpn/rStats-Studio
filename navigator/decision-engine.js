@@ -1352,7 +1352,8 @@ export function synchronizeContext(studyContext, profile) {
   if (multinomialEligible) {
     const previous = context.multinomial || {};
     const sameOutcome = previous.autoContextFor === "multinomial-logistic-regression" && previous.outcomeColumnId === multinomialOutcome.id;
-    const retained = sameOutcome ? {...previous} : {};
+    const firstSync = previous.autoContextFor === undefined;
+    const retained = sameOutcome || firstSync ? {...previous} : {};
     const allowed = new Set(getMultinomialPredictorCandidates(profile, context).map(option => option.value));
     const predictorColumnIds = (Array.isArray(retained.predictorColumnIds) ? retained.predictorColumnIds : [])
       .filter(id => allowed.has(id));
