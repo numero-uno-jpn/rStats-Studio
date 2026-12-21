@@ -2230,3 +2230,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Updated the decision-catalog integration allowlist to expect this method as runnable after the verified metadata gate.
 - GitHub Actions run 50752641049 passed: all 366 Node tests and the complete Chromium browser-smoke suite succeeded. Browser log explicitly reports: `Log-scale ratio TOST browser execution passed`.
 - Paired logTOST and its adapter validations remain covered at the unit-test level; the production browser oracle currently covers the independent Welch route. The method supports both only with explicit pairing confirmations; a paired production scenario remains a useful follow-up.
+
+
+### Step 250 — Verify both independent and paired log-scale ratio TOST routes in Chromium (2026-12-21)
+
+- Added a second production browser scenario using the R 4.6.2 TOSTER `r-oracle-4` paired-sample fixture, complementing the already passing independent Welch `r-oracle-0` case.
+- The paired flow explicitly confirms the second measurement column, one genuine same-unit pair per row, independence between pairs, compatible positive constructs, paired dependence, and the verified same-unit relationship. For wide data, it correctly uses the catalog's “Not sure” response for an absent explicit unit-ID column rather than fabricating an ID.
+- After correcting the smoke flow to include the Navigator's generic paired-dependence and same-unit linkage questions, both independent and paired production executions passed against their R oracle values, including ratio estimate/CI, both one-sided t/p results, maximum TOST p-value, and ratio orientation.
+- GitHub Actions run 50754672720 passed: all 366 Node tests and the complete Chromium suite succeeded. Browser log explicitly reports both `Log-scale ratio TOST browser execution passed` and `Log-scale ratio TOST paired browser execution passed`.
+- Updated the method knowledge verification evidence to document both supported designs. The method remains implemented-and-verified.
