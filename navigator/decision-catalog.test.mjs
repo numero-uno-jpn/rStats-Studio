@@ -1491,7 +1491,6 @@ test("Dunn all-pairs adaptive intake confirms scope, target, family, omnibus gat
  step("study-design-dependence",{dependence:"independent-units",dependenceConfirmed:true});
  step("multi-group-comparison-scope","all-pairs");
  step("rank-all-pairs-procedure","dunn");
- step("rank-all-pairs-procedure","dunn");
  step("dunn-all-pairs-target","pooled-mean-rank-comparison");
  step("dunn-all-pairs-family",true);
  step("dunn-all-pairs-omnibus-gate",true);

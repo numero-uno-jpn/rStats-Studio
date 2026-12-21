@@ -23736,11 +23736,6 @@
             ]
           },
           {
-            "path": "studyContext.rankAllPairs.procedure",
-            "op": "eq",
-            "value": "dunn"
-          },
-          {
             "path": "studyContext.nemenyiAllPairs.dist",
             "op": "in",
             "value": [
@@ -23878,11 +23873,6 @@
                 "value": "all-pairs"
               }
             ]
-          },
-          {
-            "path": "studyContext.rankAllPairs.procedure",
-            "op": "eq",
-            "value": "dunn"
           },
           {
             "path": "studyContext.nemenyiAllPairs.dist",
