@@ -97,8 +97,8 @@ function reset() {
               <option v-for="choice in field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
             </select>
             <input v-else-if="field.type === 'range'" :id="id(field)" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">
-            <input v-else-if="field.type === 'number'" :id="id(field)" type="number" step="any" :placeholder="copy.auto" :value="modelValue[field.key] ?? ''" @change="set(field, $event.target.value)">
-            <input v-else :id="id(field)" type="text" :placeholder="copy.auto" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+            <input v-else-if="field.type === 'number'" :id="id(field)" type="number" step="any" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key] ?? ''" @change="set(field, $event.target.value)">
+            <input v-else :id="id(field)" type="text" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
           </div>
         </template>
       </div>

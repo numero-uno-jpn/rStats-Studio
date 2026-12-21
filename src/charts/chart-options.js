@@ -88,6 +88,11 @@ export const APPEARANCE_OPTIONS = [
   { key: 'xMax', type: 'number', default: null, label: 'xMax', when: ({ numericX }) => numericX },
   { key: 'yMin', type: 'number', default: null, label: 'yMin', when: ({ numericY }) => numericY !== false },
   { key: 'yMax', type: 'number', default: null, label: 'yMax', when: ({ numericY }) => numericY !== false },
+  // Reference lines (annotations): one across at a y value, one up at an x value, each with an optional label.
+  { key: 'refY', type: 'number', default: null, label: 'refY', placeholder: 'refNone', when: ({ numericY }) => numericY !== false },
+  { key: 'refYLabel', type: 'text', default: '', label: 'refYLabel', placeholder: 'refNone', when: ({ numericY }, options) => numericY !== false && Number.isFinite(options?.refY) },
+  { key: 'refX', type: 'number', default: null, label: 'refX', placeholder: 'refNone', when: ({ numericX }) => numericX },
+  { key: 'refXLabel', type: 'text', default: '', label: 'refXLabel', placeholder: 'refNone', when: ({ numericX }, options) => numericX && Number.isFinite(options?.refX) },
   { key: 'grid', type: 'checkbox', default: true, label: 'grid' },
   { key: 'fontSize', type: 'range', default: 12, min: 9, max: 20, step: 1, label: 'fontSize' },
 ];

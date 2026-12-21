@@ -1339,6 +1339,33 @@ test('box plot with an X column and group comparison: groups side by side in eac
   await expect(page.locator('.row-filter-active').first()).toContainText(`Filtered: ${n} of 24 rows`);
 });
 
+test('reference lines: a horizontal and a vertical line with their labels; none on a bar chart\'s categories', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const panel = chart.locator('.chart-options');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  await chartTypeChooser(page).selectOption('scatter');
+  await expect(panel.getByLabel('Horizontal reference line (Y value)')).toHaveAttribute('placeholder', 'None');
+  await expect(panel.getByLabel('Horizontal line label')).toHaveCount(0);
+  await panel.getByLabel('Horizontal reference line (Y value)').fill('25');
+  await panel.getByLabel('Horizontal reference line (Y value)').press('Enter');
+  await panel.getByLabel('Horizontal line label').fill('Target');
+  await panel.getByLabel('Horizontal line label').press('Enter');
+  await panel.getByLabel('Vertical reference line (X value)').fill('50');
+  await panel.getByLabel('Vertical reference line (X value)').press('Enter');
+  await panel.getByLabel('Vertical line label').fill('Age 50');
+  await panel.getByLabel('Vertical line label').press('Enter');
+  await expect(plot.locator('g[aria-label="text"] text')).toHaveText(['Target', 'Age 50']);
+  await expect(plot.locator('g[aria-label="rule"][stroke-dasharray="5,4"]')).toHaveCount(2);
+  // A bar chart: only the horizontal line (the values); there is no vertical-line field over categories.
+  await chartTypeChooser(page).selectOption('bar');
+  await expect(panel.getByLabel('Vertical reference line (X value)')).toHaveCount(0);
+  await panel.getByLabel('Horizontal reference line (Y value)').fill('10');
+  await panel.getByLabel('Horizontal reference line (Y value)').press('Enter');
+  await expect(plot.locator('g[aria-label="rule"][stroke-dasharray="5,4"]')).toHaveCount(1);
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

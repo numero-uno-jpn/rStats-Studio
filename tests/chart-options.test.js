@@ -345,3 +345,25 @@ test('box plot with an X column and groups: the groups side by side within each 
   assert.deepEqual(plain.marks.find((mark) => mark.mark === 'ruleX').data.map((d) => d.xi), [0, 1]);
   assert.equal(plain.color, undefined);
 });
+
+test('reference lines: across at a y value and up at an x value, with labels; in the screen\'s directions; not on categories', () => {
+  const scatter = { kind: 'scatter', xLabel: 'X', yLabel: 'Y', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', yField: 'y', layers: { valid: [{ x: 1, y: 2 }] } };
+  const marks = (data, options) => chartBuilderSpec(Plot, {}, { ...data, options }).marks.slice(-4).map((mark) => [mark.mark, mark.data]);
+  assert.deepEqual(marks(scatter, { refY: 25, refYLabel: 'Target', refX: 3, refXLabel: 'Start' }), [['ruleY', [25]], ['text', [25]], ['ruleX', [3]], ['text', [3]]]);
+  const label = chartBuilderSpec(Plot, {}, { ...scatter, options: { refY: 25, refYLabel: 'Target' } }).marks.at(-1).options;
+  assert.equal(label.text(), 'Target');
+  assert.equal(label.frameAnchor, 'right');
+  const none = chartBuilderSpec(Plot, {}, { ...scatter, options: {} });
+  assert.equal(none.marks.some((mark) => ['ruleX', 'ruleY'].includes(mark.mark) && Array.isArray(mark.data) && mark.data.length === 1 && typeof mark.data[0] === 'number'), false);
+  // A log scale cannot show 0 or less.
+  assert.equal(chartBuilderSpec(Plot, {}, { ...scatter, yScaleType: 'log', options: { refY: 0 } }).marks.length, 1);
+  // A bar chart: the horizontal line is on the values; an x value is not drawn across the categories.
+  const bars = { kind: 'bar', xLabel: 'C', yLabel: 'Count', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', layers: { order: ['a'], groups: [null], bars: [{ x: 'a', group: null, y: 2, n: 2 }] } };
+  const upright = chartBuilderSpec(Plot, {}, { ...bars, options: { refY: 5, refX: 1 } }).marks;
+  assert.deepEqual(upright.filter((mark) => mark.data?.[0] === 5).map((mark) => mark.mark), ['ruleY']);
+  assert.equal(upright.some((mark) => mark.data?.[0] === 1 && mark.mark === 'ruleX'), false);
+  // Horizontal: the vertical line (an x value) is on the values, drawn up and down the screen.
+  const across = chartBuilderSpec(Plot, {}, { ...bars, options: { orientation: 'horizontal', refX: 5, refY: 1 } }).marks;
+  assert.deepEqual(across.filter((mark) => mark.data?.[0] === 5).map((mark) => mark.mark), ['ruleX']);
+  assert.equal(across.some((mark) => mark.data?.[0] === 1), false);
+});

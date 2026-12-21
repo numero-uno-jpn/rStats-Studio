@@ -221,6 +221,23 @@ export function chartBuilderSpec(Plot, context, data) {
   }
   const xDomain = needsNumericX ? axisDomain(o.xMin, o.xMax) : undefined;
   const yDomain = axisDomain(o.yMin, o.yMax);
+  // Reference lines, in the screen's directions (settings, not swapped for a horizontal chart): across at "refY",
+  // up at "refX", dashed, with their labels at the right end and the top; only on a numeric axis (not across bar or
+  // box categories). A value a log scale cannot show is skipped.
+  const shows = (value, scale) => Number.isFinite(value) && !(scale === 'log' && value <= 0);
+  // The labels have a halo of the background, so they read over points and bars.
+  const halo = { fill: 'currentColor', stroke: context.colors?.background || 'white', strokeWidth: 3, paintOrder: 'stroke' };
+  const [screenXScale, screenYScale] = horizontal ? [yScaleType, xScaleType] : [xScaleType, yScaleType];
+  const references = [
+    ...(!horizontal && shows(settings.refY, screenYScale) ? [
+      Plot.ruleY([settings.refY], { stroke: 'currentColor', strokeDasharray: '5,4', strokeOpacity: 0.8, strokeWidth: 1.2 }),
+      ...(settings.refYLabel ? [Plot.text([settings.refY], { y: (d) => d, text: () => settings.refYLabel, frameAnchor: 'right', textAnchor: 'end', dx: -4, dy: -7, ...halo })] : []),
+    ] : []),
+    ...((horizontal || needsNumericX) && shows(settings.refX, screenXScale) ? [
+      Plot.ruleX([settings.refX], { stroke: 'currentColor', strokeDasharray: '5,4', strokeOpacity: 0.8, strokeWidth: 1.2 }),
+      ...(settings.refXLabel ? [Plot.text([settings.refX], { x: (d) => d, text: () => settings.refXLabel, frameAnchor: 'top', textAnchor: 'start', dx: 5, dy: 8, ...halo })] : []),
+    ] : []),
+  ];
   const spec = {
     marginLeft: 58,
     marginBottom: 52,
@@ -239,12 +256,12 @@ export function chartBuilderSpec(Plot, context, data) {
     if (o.legendPosition === 'right' && spec.color) spec.color = { ...spec.color, ...(spec.color.type === 'linear' ? { width: 140 } : { columns: 1 }) };
     if (o.legendPosition === 'right' && spec.symbol) spec.symbol = { ...spec.symbol, columns: 1 };
   }
-  if (!horizontal) return spec;
+  if (!horizontal) return { ...spec, marks: [...spec.marks, ...references] };
   // The category names now sit on the left: room for the longest (within limits); a bar chart's categories of groups
   // side by side are the fy axis, put on the left too.
   const names = (layers.order ?? layers.categories ?? layers.groups ?? []).map((name) => String(name ?? ''));
   const longest = Math.max(0, ...names.map((name) => name.length));
   const turned = swapAxes(spec);
   if (turned.fy) turned.fy = { ...turned.fy, axis: 'left' };
-  return { ...turned, marginLeft: Math.round(Math.min(220, Math.max(58, 20 + longest * 0.6 * o.fontSize))) };
+  return { ...turned, marks: [...turned.marks, ...references], marginLeft: Math.round(Math.min(220, Math.max(58, 20 + longest * 0.6 * o.fontSize))) };
 }
