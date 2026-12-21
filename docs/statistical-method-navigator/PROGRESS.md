@@ -2183,3 +2183,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added the 72-row ordinal::wine R 4.6.2 fixture `fixtures/ordinal-clm-rstats-1.43.0.json` with coefficient/summary tables, log-likelihood/AIC, nominal/scale tests, profile intervals, and predicted probabilities.
 - Added `ordinal-cumulative-link-regression-api-audit.md` with the requirement to confirm order from the instrument/protocol, avoid numeric-code means, route clustered ratings away from ordinary CLM, and treat nominal/scale tests as diagnostics rather than automatic selection gates.
 - Method remains non-runnable; next: audit multinomial regression and Cox survival regression APIs.
+
+
+### Step 244 — Audit multinomial logistic regression and add R oracle fixture (2026-12-21)
+
+- Audited the pinned `regression.multinom` API: baseline-category logits, first response level as reference, category-specific coefficient/odds-ratio orientation, case weights, factor levels/contrasts, L2 decay, NA action, convergence, and the explicit lack of offset support.
+- Added `fixtures/multinomial-regression-rstats-1.43.0.json` with the 150-row, three-category R/nnet fixture, coefficient/SE matrices, deviance/log-likelihood/AIC, and predicted probabilities/classes for new data.
+- Added `multinomial-logistic-regression-api-audit.md` with safeguards for nominal-vs-ordinal-vs-binary routing, reference-category selection, sparse categories, repeated/clustered data, penalized inference, and causal interpretation.
+- Method remains non-runnable; next: audit Cox proportional hazards and inspect whether the two remaining model routes can be implemented safely from the current context model.
