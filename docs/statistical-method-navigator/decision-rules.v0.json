@@ -26059,6 +26059,186 @@
         "multinomial-missing-outcome-or-predictor"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "multinomial-ordered-outcome-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The categories have a scientifically meaningful order. Confirm the outcome as ordinal and use an ordinal model; multinomial regression would discard that ordering.",
+        "ja": "The categories have a scientifically meaningful order. Confirm the outcome as ordinal and use an ordinal model; multinomial regression would discard that ordering."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 132,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multinomial-ordered-outcome-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "multinomial-non-independent-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.multinomial.independentUnitsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Independent observational units are not confirmed. Ordinary multinomial regression does not account for repeated, paired, or clustered observations.",
+        "ja": "Independent observational units are not confirmed. Ordinary multinomial regression does not account for repeated, paired, or clustered observations."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 132,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multinomial-non-independent-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "multinomial-reference-unconfirmed-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.multinomial.referenceLevelConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "A scientific reference category has not been confirmed. Do not choose it from the observed coefficients or p-values.",
+        "ja": "A scientific reference category has not been confirmed. Do not choose it from the observed coefficients or p-values."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 132,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multinomial-reference-unconfirmed-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "multinomial-factor-levels-unconfirmed-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.multinomial.predictorLevelsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Reference-first levels are missing or invalid for one or more categorical predictors. Confirm every observed level before fitting.",
+        "ja": "Reference-first levels are missing or invalid for one or more categorical predictors. Confirm every observed level before fitting."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 132,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multinomial-factor-levels-unconfirmed-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "multinomial-too-few-categories-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "model-nominal-outcome"
+          },
+          {
+            "path": "studyContext.primaryOutcome.categoryCount",
+            "op": "lt",
+            "value": 3
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected outcome has fewer than three observed categories. Multinomial regression is not appropriate for this outcome.",
+        "ja": "The selected outcome has fewer than three observed categories. Multinomial regression is not appropriate for this outcome."
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 132,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multinomial-too-few-categories-abstain"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
