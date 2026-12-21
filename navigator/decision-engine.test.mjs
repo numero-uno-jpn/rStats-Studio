@@ -2243,3 +2243,31 @@ test("synchronizes multinomial predictors, explicit reference levels, and missin
  assert.equal(noFactor.multinomial.predictorLevelsConfirmed,true);
  assert.deepEqual(noFactor.multinomial.predictorLevels,{});
 });
+
+
+test("recommends multinomial regression only after nominal, reference, predictor, independence, and missingness gates",()=>{
+ const nominalProfile={rowCount:6,columns:[
+  {id:"outcome",name:"diagnosis",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["control","type A","type B"],possibleIdentifierSignals:[]},
+  {id:"age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,numericSummary:{min:20,max:70},possibleIdentifierSignals:[]}
+ ]};
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const methods=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods;
+ const context={analysisPurpose:"model-nominal-outcome",
+  primaryOutcome:{columnId:"outcome",measurementType:"nominal",measurementTypeConfirmed:true,categoryCount:3},
+  measurementContext:{categoryOrderConfirmed:false},
+  design:{dependence:"independent-units",dependenceConfirmed:true},
+  multinomial:{autoContextFor:"multinomial-logistic-regression",outcomeColumnId:"outcome",predictorColumnIds:["age"],
+   independentUnitsConfirmed:true,referenceLevel:"control",predictorLevelsConfirmed:true,hasMissingValues:false}};
+ const synced=synchronizeContext(context,nominalProfile);
+ assert.equal(synced.multinomial.referenceLevelConfirmed,true);
+ assert.equal(synced.multinomial.missingHandling,"no-missing-values");
+ assert.ok(buildRecommendations(methods,rules,synced).recommendations.some(item=>item.methodId==="multinomial-logistic-regression"));
+ const missing={...synced,multinomial:{...synced.multinomial,hasMissingValues:true,missingHandling:"not-prespecified"}};
+ assert.ok(!buildRecommendations(methods,rules,missing).recommendations.some(item=>item.methodId==="multinomial-logistic-regression"));
+ const allowedMissing={...missing,multinomial:{...missing.multinomial,missingHandling:"exclude-complete-cases-prespecified"}};
+ assert.ok(buildRecommendations(methods,rules,allowedMissing).recommendations.some(item=>item.methodId==="multinomial-logistic-regression"));
+ const dependent={...synced,design:{dependence:"clustered",dependenceConfirmed:true}};
+ assert.ok(!buildRecommendations(methods,rules,dependent).recommendations.some(item=>item.methodId==="multinomial-logistic-regression"));
+ const noReference={...synced,multinomial:{...synced.multinomial,referenceLevel:undefined,referenceLevelConfirmed:false}};
+ assert.ok(!buildRecommendations(methods,rules,noReference).recommendations.some(item=>item.methodId==="multinomial-logistic-regression"));
+});
