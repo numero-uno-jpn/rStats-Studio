@@ -1754,20 +1754,16 @@ test("guides and gates the two-independent-group Wilcoxon rank-sum route", () =>
     analysisPurpose: "test-hypothesis",
     estimand: { kind: "rank-based-comparison" },
     primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true },
-    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm" }
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm", dependence: "independent-units", dependenceConfirmed: true }
   };
-  const intakeAnswered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind"];
+  const intakeAnswered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "study-design-dependence", "estimand-kind"];
   let current = synchronizeContext(context, profile);
   assert.equal(current.wilcoxonRankSum.hasMissingValues, false);
   assert.equal(current.wilcoxonRankSum.missingHandling, "no-missing-values");
   let answered = [...intakeAnswered];
   let next = getNextQuestion(questions, rules, profile, current, answered);
-  assert.equal(next.id, "wilcoxon-rank-sum-independent-units");
-  let applied = applyQuestionAnswer(current, next, true, profile, answered);
-  current = applied.studyContext; answered = applied.answeredQuestionIds;
-  next = getNextQuestion(questions, rules, profile, current, answered);
   assert.equal(next.id, "wilcoxon-rank-sum-target-perspective");
-  applied = applyQuestionAnswer(current, next, "distributional", profile, answered);
+  let applied = applyQuestionAnswer(current, next, "distributional", profile, answered);
   current = applied.studyContext; answered = applied.answeredQuestionIds;
   next = getNextQuestion(questions, rules, profile, current, answered);
   assert.equal(next.id, "wilcoxon-rank-sum-first-group");
@@ -1798,20 +1794,21 @@ test("requires a prespecified missing-row policy and abstains when rank-sum inde
     analysisPurpose: "test-hypothesis",
     estimand: { kind: "rank-based-comparison" },
     primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true },
-    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm" },
-    wilcoxonRankSum: { independentUnitsConfirmed: true, targetPerspective: "distributional", firstGroupLevel: "control", alternative: "two.sided" }
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm", dependence: "independent-units", dependenceConfirmed: true },
+    wilcoxonRankSum: { targetPerspective: "distributional", firstGroupLevel: "control", alternative: "two.sided" }
   };
   let current = synchronizeContext(context, missingProfile);
   assert.equal(current.wilcoxonRankSum.hasMissingValues, true);
   assert.equal(current.wilcoxonRankSum.missingHandling, undefined);
   let answered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind",
-    "wilcoxon-rank-sum-independent-units", "wilcoxon-rank-sum-target-perspective",
+    "study-design-dependence", "wilcoxon-rank-sum-target-perspective",
     "wilcoxon-rank-sum-first-group", "wilcoxon-rank-sum-alternative"];
   const next = getNextQuestion(questions, rules, missingProfile, current, answered);
   assert.equal(next.id, "wilcoxon-rank-sum-missing-policy");
   const unsure = synchronizeContext({
     ...context,
-    wilcoxonRankSum: { independentUnitsConfirmed: "unsure", targetPerspective: "distributional", firstGroupLevel: "control", alternative: "two.sided" }
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm", dependence: "unknown", dependenceConfirmed: false },
+    wilcoxonRankSum: { targetPerspective: "distributional", firstGroupLevel: "control", alternative: "two.sided" }
   }, profile);
   const decisions = buildRecommendations(methods, rules, unsure);
   assert.equal(decisions.recommendations.some(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups"), false);
@@ -1825,9 +1822,9 @@ test("asks for a confidence level only for a quantitative common-shape location-
     analysisPurpose: "test-hypothesis",
     estimand: { kind: "rank-based-comparison" },
     primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true },
-    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm" },
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm", dependence: "independent-units", dependenceConfirmed: true },
     wilcoxonRankSum: {
-      independentUnitsConfirmed: true, targetPerspective: "common-shape-location-shift",
+      targetPerspective: "common-shape-location-shift",
       firstGroupLevel: "control", alternative: "two.sided"
     }
   };
