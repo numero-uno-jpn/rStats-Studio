@@ -881,6 +881,9 @@
         },
         "positiveReferenceStandardLevel": {
           "type": "string"
+        },
+        "meaningfulCategoryOrder": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
