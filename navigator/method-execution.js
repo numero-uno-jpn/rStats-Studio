@@ -3701,7 +3701,7 @@ export function prepareKaplanMeierInputs(data,context){
  const compare=mode==="compare-unadjusted-survival-curves";
  if(!compare&&mode!=="describe-survival-function")throw new Error("The Kaplan-Meier route requires a descriptive curve or an unadjusted prespecified group comparison.");
  if(compare&&(!groupColumn||context.groupPrespecified!==true||context.groupCategoriesConfirmed!==true))throw new Error("A prespecified categorical group variable with mutually exclusive independent groups is required for the log-rank comparison.");
- if(!context.eventLevel||!context.censorLevel||String(context.eventLevel)===String(context.censorLevel))throw new Error("Select distinct event and right-censoring values.");
+ if(context.eventLevel===undefined||context.eventLevel===null||context.censorLevel===undefined||context.censorLevel===null||String(context.eventLevel)===String(context.censorLevel))throw new Error("Select distinct event and right-censoring values.");
  if(context.eventCodingError)throw new Error(context.eventCodingError);
  const n=data[timeColumn].length;
  const rows=[],excludedRows=[];
