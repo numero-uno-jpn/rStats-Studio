@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1732,6 +1732,55 @@ test("paired tTOST requires and applies the distinct prespecified complete-pair 
  assert.equal(result.missingFirst,1);
  assert.equal(result.missingSecond,1);
  assert.equal(result.equivalenceSupported,true);
+});
+
+
+test("bootstrap tTOST uses the confirmed seed and restores the caller RNG state",()=>{
+ const data={outcome:[1.01,0.98,1.02,1.04,0.99,1.03]};
+ const context={design:"one-sample-vs-reference",outcomeColumn:"outcome",measurementType:"continuous",
+  measurementTypeConfirmed:true,independentUnitsConfirmed:true,missingHandling:"no-missing-values",
+  requestedEquivalenceProcedure:"bootstrap-tost",settingsConfirmed:true,R:19,bootCi:"stud",seed:11,
+  mu:1,muConfirmed:true,muSource:"Protocol",lowerBound:-0.1,upperBound:0.1,
+  boundsConfirmed:true,boundsScale:"raw-difference",boundsSource:"Protocol"};
+ const valid={method:"Bootstrapped One Sample t-test",hypothesis:"EQU",
+  lower:{t:2,se:0.1,df:5,pValue:0.02},upper:{t:-2,se:0.1,df:5,pValue:0.03},pValue:0.03,
+  raw:{estimate:0.01,se:0.02,confInt:[-0.04,0.06]},
+  smd:{label:"Hedges's g",estimate:0.1,se:0.2,confInt:[-0.3,0.4]},
+  bounds:{raw:[-0.1,0.1]},confLevel:0.9,warnings:[],R:19,bootCi:"stud",
+  boot:{raw:[...Array(18).fill(0.01),NaN],smd:Array(19).fill(0.1)}};
+ const original=new Int32Array([1,2,3,4]);let state=new Int32Array(original),seedCalls=[],call;
+ const rng={getRandomSeed:()=>new Int32Array(state),setSeed:seed=>{seedCalls.push(seed);state=new Int32Array([seed,0,0,0]);},
+  setRandomSeed:value=>{assert.ok(value instanceof Int32Array);state=new Int32Array(value);}};
+ const api=(x,y,options)=>{call={x:[...x],y,options,state:new Int32Array(state)};return valid;};
+ const result=executeBootTTOSTMeanEquivalence(data,context,api,rng);
+ assert.deepEqual(call.x,data.outcome);
+ assert.equal(call.y,undefined);
+ assert.equal(call.options.mu,1);
+ assert.deepEqual(call.options.eqb,[-0.1,0.1]);
+ assert.equal(call.options.R,19);
+ assert.equal(call.options.bootCi,"stud");
+ assert.equal(call.options.paired,false);
+ assert.equal(seedCalls[0],11);
+ assert.deepEqual(state,original);
+ assert.equal(result.validReplicates,18);
+ assert.equal(result.invalidReplicates,1);
+ assert.equal(result.seed,11);
+ assert.equal(result.equivalenceSupported,true);
+ assert.equal(result.methodId,"boot-t-tost-mean-equivalence");
+ assert.throws(()=>executeBootTTOSTMeanEquivalence(data,{...context,requestedEquivalenceProcedure:"parametric-tost"},api,rng),/prespecified and confirmed/);
+ assert.deepEqual(state,original);
+});
+
+test("bootstrap tTOST restores RNG state even when the bootstrap API throws",()=>{
+ const data={outcome:[1,2,3,4]};
+ const context={design:"one-sample-vs-reference",outcomeColumn:"outcome",measurementType:"continuous",
+  measurementTypeConfirmed:true,independentUnitsConfirmed:true,missingHandling:"no-missing-values",
+  requestedEquivalenceProcedure:"bootstrap-tost",settingsConfirmed:true,mu:0,muConfirmed:true,muSource:"Protocol",
+  lowerBound:-1,upperBound:1,boundsConfirmed:true,boundsScale:"raw-difference",boundsSource:"Protocol"};
+ const original=new Int32Array([5,6,7,8]);let state=new Int32Array(original);
+ const rng={getRandomSeed:()=>new Int32Array(state),setSeed:seed=>{state=new Int32Array([seed,0,0,0]);},setRandomSeed:value=>{state=new Int32Array(value);}};
+ assert.throws(()=>executeBootTTOSTMeanEquivalence(data,context,()=>{throw new Error("bootstrap failed");},rng),/bootstrap failed/);
+ assert.deepEqual(state,original);
 });
 
 test("Cochran's Q builds only explicitly confirmed complete binary blocks and delegates inference",()=>{
