@@ -2239,3 +2239,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - After correcting the smoke flow to include the Navigator's generic paired-dependence and same-unit linkage questions, both independent and paired production executions passed against their R oracle values, including ratio estimate/CI, both one-sided t/p results, maximum TOST p-value, and ratio orientation.
 - GitHub Actions run 50754672720 passed: all 366 Node tests and the complete Chromium suite succeeded. Browser log explicitly reports both `Log-scale ratio TOST browser execution passed` and `Log-scale ratio TOST paired browser execution passed`.
 - Updated the method knowledge verification evidence to document both supported designs. The method remains implemented-and-verified.
+
+
+### Step 251 — Integrate and verify Poisson count and rate regression end to end (2026-12-21)
+
+- Added an explicit count-model intake path: potential nonnegative-integer outcomes are surfaced only as candidates, then the user must confirm a genuine event count (not a score/code), select expected-count or event-rate target, select one or more prespecified predictors, and confirm Poisson mean-variance prespecification. Independent observational units are explicitly confirmed; clustered/repeated count data are not routed to this model.
+- Event-rate target requires a strictly positive exposure denominator and passes a log-exposure offset to rStats.js. Missing rows are excluded only when complete-case exclusion is explicitly prespecified; no-missing data are detected and handled without an unnecessary prompt.
+- Added predictor/exposure candidate filtering, role synchronization, two guarded recommendation rules (with and without offset), and intake-schema support for multi-select predictor fields.
+- Integrated the pinned `glm`, `glmSummary`, and `glmResiduals` APIs with coefficient/rate-ratio display, model fit diagnostics, Pearson dispersion, and an explicit overdispersion caution. Formula-safe aliases support source columns with spaces while preserving original labels.
+- Production Chromium tests passed for both the R 4.6.2 quine count model (coefficients, deviance, AIC, Pearson chi-square and dispersion) and an R 4.6.2 exposure-offset rate model (positive exposure selection, log-offset routing, coefficients, deviance and AIC).
+- GitHub Actions run 50759216304 passed: 369/369 Node tests and the full Chromium browser-smoke suite. The logs confirm both `Poisson count-regression browser execution passed` and `Poisson rate-regression browser execution passed`.
+- Poisson count/rate regression is now registered as implemented-and-verified. Overdispersion does not automatically switch the model; the diagnostic is shown and alternative variance models remain a separate, prespecified decision.
