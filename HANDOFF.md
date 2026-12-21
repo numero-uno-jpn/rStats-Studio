@@ -4,6 +4,17 @@ Updated 2026-12-21
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 2026-12-21 — rStats.js 1.47.0 (`work/rstats-ui`)
+
+On `work/rstats-ui` (fast-forwarded to `0ab98a5b` first), not pushed and not yet merged into `work/vue3-dashboard-foundation`. Details: `PROGRESS.md` (2026-12-21, rStats.js 1.47.0).
+
+- `@numero-uno-jpn/rstats` pinned to 1.47.0 (rstats-ui 0.2.0's peer `^1.46.0` is met; one copy in node_modules); version strings in `src/services/rstats.js`, `src/services/rstats-io.js` and four E2E expectations
+- GLM shows only `format(glmSummary(fit))`, which now has the deviances, AIC and iterations (`src/analyses/glm/format.js` removed)
+- The meta-analysis "exponentiate" box goes to format() as `exponentiate: "always"` / `"never"`: `formatAnalysisResult` in `src/analyses/registry.js` adds it to every format() of a result that has a boolean `exponentiate`. metareg, metabias and netmeta output does not change with it
+- No Studio change needed for timepoints tables, metacum/metainf k < 2, or `forecastFromArima` (Studio passes `forecastArima` fits)
+- Not answered in 1.47.0: items 6 (grubbsTest two-sided p) and 7 (cor/cov names, not sent) of `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md`; add that netmeta ignores `exponentiate` when writing next
+- Tests: unit 459/459; related E2E 18 (GLM, meta-analysis, competing risks, version checks). Full E2E not run locally; not checked by eye in the browser
+
 ## 2026-12-21 — Chart builder: settings, group comparison, right-click menu
 
 All committed and pushed (head `43aae1fb` on `work/vue3-dashboard-foundation`). Details: `PROGRESS.md` (2026-12-20 / 12-21), spec `docs/UI_SPECIFICATION.ja.md` §26.

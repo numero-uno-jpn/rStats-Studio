@@ -3441,3 +3441,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - テスト: 単体 1 件 (倍率と上限、既定)、E2E 1 件 (幅 800・高さ 500 で PNG 1× が 800×500、3× が 2400×1500、SVG の幅 800、画面の図は変わらない)。単体 457/457、グラフとスマホ幅の E2E 43 件通過
 - 手順 6 資料: 仕様書 §26.3「まだないもの」を今の状態に (残りは自由な位置の文字の注釈と、分析の結果の図への共通の見た目)
 
+
+## 2026-12-21 — rStats.js 1.47.0 (`work/rstats-ui`)
+
+- rStats.js から、1.46.0 の確認結果 (`docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` の 1〜5) への対応の知らせが来た。`work/rstats-ui` を `work/vue3-dashboard-foundation` (0ab98a5b) へ早送りしてから作業した
+- `@numero-uno-jpn/rstats` を 1.47.0 に固定。rstats-ui 0.2.0 の peer (`^1.46.0`) を満たし、node_modules の rStats.js は 1 つだけ。版の文字列 (`RSTATS_ENGINE_VERSION`、io の CDN、E2E の期待値 4 か所) も 1.47.0 に
+- 1 GLM: `glmSummary` の format() が逸脱度・AIC・反復回数を出すようになったので、`format(fit)` と並べるのをやめ、要約だけを出す (`src/analyses/glm/format.js` を消し、既定の `result.values` の format() に)。推定値が 2 回出なくなった。E2E の期待値を `Family:` から `Null deviance:` (quasi は `AIC: NA`) に
+- 5 指数変換: メタ分析の「指数変換して表示する」のチェックを format() に渡す。`formatAnalysisResult` (`src/analyses/registry.js`) が、結果に `exponentiate` (真偽) があれば、その結果のすべての format() に `exponentiate: "always"` / `"never"` を付ける。メタ分析 7 種 (meta・累積・影響・回帰・サブグループ・出版バイアス・ネットワーク) に効く。Node で確かめた範囲: metagen・metacum・metainf・metaSubgroup・trimfill は変わる。metareg・metabias・netmeta は変わらない (エラーにもならない)。図と Studio の表の指数変換は今までどおり
+- 2 timepoints、3 metacum・metainf の k < 2: format() をそのまま出しているので Studio の変更はなし。競合リスクの画面の Studio の表 (指定時点の推定値と分散) はそのまま
+- 4 forecastFromArima: Studio は `forecastArima` の当てはめを渡しているので変更なし
+- 1.47.0 で答えのなかった項目: 6 (grubbsTest の両側の p 値)、7 (cor・cov の列の名前、未送付)。netmeta の format() が `exponentiate` を受けても変換しないことも、次に送るときに書く
+- テスト: 単体 459/459 (format() に渡す選択肢の 2 件を足した、`tests/analysis-format-options.test.js`)。E2E は関係する 18 件 (GLM 4、メタ分析 8、競合リスク、版を確かめる 3 件 (結果の出所・プロジェクトの書き出し・設定の「このアプリについて」) など) が通過。全件は流していない (push のときに CI)。画面での目視は未確認

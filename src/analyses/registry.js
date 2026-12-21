@@ -16,7 +16,6 @@ import { format as etsFormat } from './ets/format.js';
 import { run as forecastComparisonRun } from './forecast-comparison/run.js';
 import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
-import { format as glmFormat } from './glm/format.js';
 import { run as groupComparisonRun } from './group-comparison/run.js';
 import { run as metaRun } from './meta/run.js';
 import { run as metaCumulativeRun } from './meta-cumulative/run.js';
@@ -61,7 +60,7 @@ export const analysisRegistry = {
   'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun },
   'frequencies': { run: frequenciesRun },
-  'glm': { run: glmRun, format: glmFormat },
+  'glm': { run: glmRun },
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },
   'meta-influence': { run: metaInfluenceRun, format: metaInfluenceFormat },
@@ -88,7 +87,17 @@ export function analysisModuleFor(section) {
   return analysisRegistry[section] ?? (bindingFor(section) ? generatedModule : undefined);
 }
 
+/**
+ * The meta-analysis forms' "exponentiate" box goes to every rStats.js format() of the result:
+ * checked, the estimates and limits on the ratio scale whatever `sm` ("always"); unchecked, as estimated ("never").
+ */
+function formatOptionsFor(result) {
+  return typeof result.exponentiate === 'boolean' ? { exponentiate: result.exponentiate ? 'always' : 'never' } : {};
+}
+
 export function formatAnalysisResult(section, result, code, api) {
+  const options = formatOptionsFor(result);
+  const formatApi = { ...api, formatResult: (value, localeCode, extra = {}) => api.formatResult(value, localeCode, { ...options, ...extra }) };
   const format = analysisModuleFor(section)?.format;
-  return format ? format(result, code, { api }) : api.formatResult(result.values, code);
+  return format ? format(result, code, { api: formatApi }) : formatApi.formatResult(result.values, code);
 }

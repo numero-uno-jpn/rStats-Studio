@@ -767,7 +767,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
   // Per-result details are folded; the versions are in Settings > About.
   await provenance.locator('summary').click();
-  await expect(provenance).not.toContainText('rStats.js 1.46.0');
+  await expect(provenance).not.toContainText('rStats.js 1.47.0');
   await expect(provenance).toContainText('Locale: en');
   await expect(provenance).toContainText('Dataset revision');
   await expect(provenance).toContainText('Run timestamp');
@@ -807,7 +807,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
   expect(bundle.exportSchemaVersion).toBe(1);
   expect(bundle.reproducibility.available).toBe(true);
-  expect(bundle.software.engine.version).toBe('1.46.0');
+  expect(bundle.software.engine.version).toBe('1.47.0');
   expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
   expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
   expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
@@ -2055,7 +2055,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   await selectAnalysis(page, 'glm');
   await expect(page.locator('#glm-formula')).toHaveValue('v4 ~ v3');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Null deviance:', { timeout: 15000 });
   const results = page.locator('.glm-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.glm-table').first().locator('tbody tr')).toHaveCount(2);
@@ -2098,7 +2098,7 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await page.locator('#glm-epsilon').fill('0.000001');
   await page.locator('#glm-maxit').fill('80');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Null deviance:', { timeout: 15000 });
   await expect(page.locator('.glm-results')).toBeVisible();
   await expect(page.locator('.glm-table').first().locator('thead th')).toHaveCount(7);
   expect(await page.locator('.glm-anova-table tbody tr').count()).toBeGreaterThan(1);
@@ -2115,7 +2115,7 @@ test('GLM exposes quasi and negative-binomial families with engine-defined optio
   await page.locator('#glm-family').selectOption('quasi');
   await page.locator('#glm-quasi-variance').selectOption('mu^2');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('AIC: NA', { timeout: 15000 });
   await page.locator('#glm-family').selectOption('negative.binomial');
   await page.locator('#glm-link').selectOption('log');
   await expect(page.locator('#glm-link')).toHaveValue('log');
@@ -2871,7 +2871,7 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.dataset.rows).toHaveLength(24);
   expect(project.dataset.variables.length).toBeGreaterThan(0);
   expect(project.notebook).toHaveLength(1);
-  expect(project.notebook[0].engineVersion).toBe('1.46.0');
+  expect(project.notebook[0].engineVersion).toBe('1.47.0');
   expect(project.notebook[0].inputSnapshot.schemaVersion).toBe(1);
   expect(project.notebook[0].inputSnapshot.dataset.rows).toHaveLength(24);
   expect(project.datasetHistory.redo).toHaveLength(1);
