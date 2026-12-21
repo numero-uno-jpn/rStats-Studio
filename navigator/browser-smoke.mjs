@@ -2166,7 +2166,7 @@ async function answerRatioEquivalenceBounds(page,lower,upper,source){
 }
 
 async function testLogTostRatioEquivalence(page){
- const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/log-tost-ratio-equivalence-audit.json"),"utf8"));
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/log-tost-rstats-1.43.0.json"),"utf8"));
  const reference=fixture.cases.find(item=>item.id==="r-oracle-0");
  const rows=["value,group"];
  reference.input.x.forEach(value=>rows.push(String(value)+",A"));
