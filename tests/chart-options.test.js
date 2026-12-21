@@ -367,3 +367,13 @@ test('reference lines: across at a y value and up at an x value, with labels; in
   assert.deepEqual(across.filter((mark) => mark.data?.[0] === 5).map((mark) => mark.mark), ['ruleX']);
   assert.equal(across.some((mark) => mark.data?.[0] === 1), false);
 });
+
+test('saved image: the PNG resolution (1×, 2×, 3×) within the pixel limit', async () => {
+  const { getPngExportDimensions, MAX_PNG_EXPORT_PIXELS } = await import('../src/services/chart-export.js');
+  assert.deepEqual(getPngExportDimensions(800, 500), { width: 1600, height: 1000, scale: 2 }, '2× by default (as before)');
+  assert.equal(getPngExportDimensions(800, 500, 1).width, 800);
+  assert.equal(getPngExportDimensions(800, 500, 3).height, 1500);
+  const huge = getPngExportDimensions(4000, 4000, 3);
+  assert.ok(huge.width * huge.height <= MAX_PNG_EXPORT_PIXELS);
+  assert.equal(defaultChartOptions().imageResolution, '2');
+});

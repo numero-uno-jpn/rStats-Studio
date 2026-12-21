@@ -1,22 +1,23 @@
 export const MAX_PNG_EXPORT_PIXELS = 16_000_000;
 export const MAX_PNG_EXPORT_DIMENSION = 16_384;
 
-export function getPngExportDimensions(width, height) {
+/** The PNG's size: the SVG's times `scale` (2 by default), within the pixel and side limits. */
+export function getPngExportDimensions(width, height, scale = 2) {
   const sourceWidth = Number(width);
   const sourceHeight = Number(height);
   if (!Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth <= 0 || sourceHeight <= 0) {
     throw new RangeError('Chart dimensions must be positive finite numbers.');
   }
 
-  const scale = Math.min(
-    2,
+  const fitted = Math.min(
+    Number(scale) > 0 ? Number(scale) : 2,
     Math.sqrt(MAX_PNG_EXPORT_PIXELS / (sourceWidth * sourceHeight)),
     MAX_PNG_EXPORT_DIMENSION / Math.max(sourceWidth, sourceHeight),
   );
   return {
-    width: Math.max(1, Math.floor(sourceWidth * scale)),
-    height: Math.max(1, Math.floor(sourceHeight * scale)),
-    scale,
+    width: Math.max(1, Math.floor(sourceWidth * fitted)),
+    height: Math.max(1, Math.floor(sourceHeight * fitted)),
+    scale: fitted,
   };
 }
 
@@ -64,7 +65,7 @@ export function svgBlob(svg) {
 }
 
 /** The SVG drawn on a white canvas (at most 2x, within the PNG size limits). */
-export async function svgToPngBlob(svg) {
+export async function svgToPngBlob(svg, { scale } = {}) {
   let svgUrl = '';
   try {
     const { source, width, height } = serializeChartSvg(svg);
@@ -75,7 +76,7 @@ export async function svgToPngBlob(svg) {
       image.onerror = () => reject(new Error('The chart could not be converted to PNG.'));
       image.src = svgUrl;
     });
-    const dimensions = getPngExportDimensions(width, height);
+    const dimensions = getPngExportDimensions(width, height, scale);
     const canvas = document.createElement('canvas');
     canvas.width = dimensions.width;
     canvas.height = dimensions.height;
@@ -94,8 +95,8 @@ export async function svgToPngBlob(svg) {
 
 export const canCopyImage = () => typeof window !== 'undefined' && typeof window.ClipboardItem === 'function' && Boolean(navigator.clipboard?.write);
 
-export async function copyPng(svg) {
-  const png = await svgToPngBlob(svg);
+export async function copyPng(svg, options) {
+  const png = await svgToPngBlob(svg, options);
   await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': png })]);
 }
 

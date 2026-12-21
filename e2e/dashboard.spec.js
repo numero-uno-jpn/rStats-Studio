@@ -1366,6 +1366,34 @@ test('reference lines: a horizontal and a vertical line with their labels; none 
   await expect(plot.locator('g[aria-label="rule"][stroke-dasharray="5,4"]')).toHaveCount(1);
 });
 
+test('saved image size: the width, height and PNG resolution from the settings (the chart on screen unchanged)', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const panel = chart.locator('.chart-options');
+  await chartTypeChooser(page).selectOption('scatter');
+  await expect(panel.getByLabel('Saved image width (px)')).toHaveAttribute('placeholder', 'As shown');
+  const shownWidth = await chart.locator('.chart-plot > svg').getAttribute('width');
+  for (const [label, value] of [['Saved image width (px)', '800'], ['Saved image height (px)', '500']]) {
+    await panel.getByLabel(label).fill(value);
+    await panel.getByLabel(label).press('Enter');
+  }
+  const save = async (item) => {
+    await chart.locator('.plot-chart-menu-button').click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('menu', { name: 'Chart options' }).getByRole('menuitem', { name: item }).click();
+    return Buffer.concat(await (await (await download).createReadStream()).toArray());
+  };
+  const pngSize = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)];
+  await panel.getByLabel('PNG resolution').selectOption('1');
+  expect(pngSize(await save('Save as PNG'))).toEqual([800, 500]);
+  await panel.getByLabel('PNG resolution').selectOption('3');
+  expect(pngSize(await save('Save as PNG'))).toEqual([2400, 1500]);
+  const svg = (await save('Save as SVG')).toString('utf8');
+  expect(svg).toMatch(/<svg[^>]* width="800"/);
+  expect(await chart.locator('.chart-plot > svg').getAttribute('width')).toBe(shownWidth);
+});
+
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

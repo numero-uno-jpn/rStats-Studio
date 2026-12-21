@@ -95,6 +95,10 @@ export const APPEARANCE_OPTIONS = [
   { key: 'refXLabel', type: 'text', default: '', label: 'refXLabel', placeholder: 'refNone', when: ({ numericX }, options) => numericX && Number.isFinite(options?.refX) },
   { key: 'grid', type: 'checkbox', default: true, label: 'grid' },
   { key: 'fontSize', type: 'range', default: 12, min: 9, max: 20, step: 1, label: 'fontSize' },
+  // The saved and copied image (PlotChart's menu): its size (empty: as shown) and the PNG's resolution.
+  { key: 'imageWidth', type: 'number', default: null, label: 'imageWidth', placeholder: 'imageAsShown' },
+  { key: 'imageHeight', type: 'number', default: null, label: 'imageHeight', placeholder: 'imageAsShown' },
+  { key: 'imageResolution', type: 'select', default: '2', choices: ['1', '2', '3'], label: 'imageResolution' },
 ];
 
 export const CHART_OPTIONS = [...DRAWING_OPTIONS, ...APPEARANCE_OPTIONS];

@@ -27,6 +27,8 @@ const props = defineProps({
   // { columns: [{ key, label, format? }], rows: [...] } for "Show data as a table"; null hides it.
   table: { type: Object, default: null },
   filename: { type: String, default: 'rstats-studio-chart' },
+  // The saved and copied image's size: { width, height } in px (missing or null: as shown) and the PNG's `scale`.
+  exportSize: { type: Object, default: null },
   locale: { type: String, default: 'en' },
 });
 
@@ -175,10 +177,11 @@ function scheduleRender() {
   frame = requestAnimationFrame(render);
 }
 
-// Saved images use the standard theme (white background), drawn off screen at the shown width.
+// Saved images use the standard theme (white background), drawn off screen at the shown width (or the one asked for).
+const sized = (value, fallback) => (Number(value) > 0 ? Math.round(Math.min(4000, Math.max(200, Number(value)))) : fallback);
 async function exportSvg() {
-  const width = Math.max(480, host.value?.clientWidth || 720);
-  const chart = await plotFor(width, readStandardColors());
+  const width = sized(props.exportSize?.width, Math.max(480, host.value?.clientWidth || 720));
+  const chart = await plotFor(width, readStandardColors(), sized(props.exportSize?.height, props.height));
   label(chart);
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + width + 'px';
@@ -194,11 +197,11 @@ async function saveSvg() {
 }
 async function savePng() {
   const { svg, done } = await exportSvg();
-  try { triggerChartDownload(await svgToPngBlob(svg), props.filename + '.png'); } catch { notify(copy.value.saveFailed, { tone: 'error' }); } finally { done(); }
+  try { triggerChartDownload(await svgToPngBlob(svg, { scale: props.exportSize?.scale }), props.filename + '.png'); } catch { notify(copy.value.saveFailed, { tone: 'error' }); } finally { done(); }
 }
 async function copyImage() {
   const { svg, done } = await exportSvg();
-  try { await copyPng(svg); notify(copy.value.copied, { tone: 'success' }); } catch { notify(copy.value.copyFailed, { tone: 'error' }); } finally { done(); }
+  try { await copyPng(svg, { scale: props.exportSize?.scale }); notify(copy.value.copied, { tone: 'success' }); } catch { notify(copy.value.copyFailed, { tone: 'error' }); } finally { done(); }
 }
 
 const enlargedHeight = () => Math.max(props.height, Math.min(window.innerHeight - 180, Math.round((dialogHost.value?.clientWidth || 900) * 0.6)));

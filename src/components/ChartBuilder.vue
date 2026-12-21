@@ -184,6 +184,8 @@ onBeforeUnmount(() => {
   figureObserver?.disconnect();
   window.removeEventListener('resize', updateSticky);
 });
+// The saved image's size and PNG resolution (settings "imageWidth", "imageHeight", "imageResolution").
+const exportSize = computed(() => ({ width: options.value.imageWidth, height: options.value.imageHeight, scale: Number(options.value.imageResolution) }));
 const panelColumns = computed(() => (options.value.facetColumns === 'auto' ? Math.min(Math.max(chartPanels.value.length, 1), 2) : Number(options.value.facetColumns)));
 const colorVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
 const responseLevels = computed(() => {
@@ -808,11 +810,11 @@ onBeforeUnmount(() => { computeVersion += 1; });
         <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
           <figure v-for="panel in chartPanels" :key="panel.level" class="chart-panel">
             <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>
-            <PlotChart v-if="panel.payload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
+            <PlotChart v-if="panel.payload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :export-size="exportSize" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
             <p v-else class="chart-error">{{ panel.error }}</p>
           </figure>
         </div>
-        <PlotChart v-else-if="chartPayload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="chartHeight" host-class="chart-plot" filename="rstats-studio-chart" />
+        <PlotChart v-else-if="chartPayload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="chartHeight" host-class="chart-plot" filename="rstats-studio-chart" />
       </div>
       <ChartOptionsPanel v-model="options" :context="optionContext" :locale="locale" :t="t" />
     </div>
