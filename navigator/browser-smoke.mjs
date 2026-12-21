@@ -34,6 +34,13 @@ async function answerQuestion(page, prompt, optionLabel) {
   await form.locator("button[type=submit]").click();
 }
 
+async function answerNumberQuestion(page,prompt,value){
+ await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
+ const form=page.locator("#navQuestionForm"),input=form.locator('input[type="number"]').first();
+ await input.fill(String(value));
+ await form.locator("button[type=submit]").click();
+}
+
 async function answerCompositeQuestion(page,prompt,values){
  await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
  const form=page.locator("#navQuestionForm"),selects=form.locator("select");
@@ -888,6 +895,74 @@ async function testBrunnerMunzelDegenerateExecution(page){
  process.stdout.write("Brunner-Munzel zero-variance browser execution passed: non-finite inferential results are explicitly withheld.\n");
 }
 
+
+
+async function runPairedWilcoxonFixture(page,sourceCase,fileName,expectedValues){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/paired-wilcoxon-rstats-1.43.0.json"),"utf8"));
+ const reference=fixture.pairedCases.find(item=>item.sourceCase===sourceCase);
+ const rows=["before,after"];
+ for(let i=0;i<reference.args.x.length;i++)rows.push(String(reference.args.x[i])+","+String(reference.args.y[i]));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:fileName,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(name=>document.querySelector("#dataset")?.textContent===name,fileName);
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset?","Compare paired measurements using a signed-rank location-shift target");
+ await answerProfileOption(page,"Which column contains the first measurement in each pair?","before");
+ await answerProfileOption(page,"Which column contains the second measurement for the same units?","after");
+ await answerQuestion(page,"Do the two selected columns contain one genuine same-unit pair per row?","Yes — same unit, one pair per row");
+ await answerQuestion(page,"Is the first column a quantitative measurement with meaningful differences?","Yes — quantitative scale");
+ await answerQuestion(page,"Is the second column on a compatible quantitative scale and in the same units?","Yes — compatible quantitative scale");
+ await answerQuestion(page,"Do both columns measure the same construct in compatible units?","Yes");
+ await answerQuestion(page,"Are different pairs independent of one another?","Yes — independent pairs");
+ await answerQuestion(page,"Is the pseudomedian/location shift of the first-minus-second differences the scientific target?","Yes — pseudomedian/location shift");
+ await answerQuestion(page,"Is a symmetric location-shift model for the within-pair differences scientifically defensible?","Yes — defensible from design/scientific context");
+ await answerQuestion(page,"Are you interpreting this paired change as a causal intervention effect?","No — descriptive paired comparison");
+ await answerNumberQuestion(page,"What reference difference μ₀ was prespecified for first-minus-second?",reference.args.mu??0);
+ const alt=reference.args.alternative||"two.sided";
+ const altLabel=alt==="less"?"Less: first minus second is below μ₀":alt==="greater"?"Greater: first minus second is above μ₀":"Two-sided: differs from μ₀";
+ await answerQuestion(page,"Which alternative hypothesis was prespecified for the first-minus-second pseudomedian?",altLabel);
+ await answerQuestion(page,"Which confidence level was prespecified for the pseudomedian interval?","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"Paired Wilcoxon signed-rank test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="paired-wilcoxon-signed-rank"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Paired Wilcoxon execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of expectedValues)if(!result.toLowerCase().includes(expected.toLowerCase()))throw new Error("Paired Wilcoxon result missing "+expected+": "+result);
+ return result;
+}
+
+async function testPairedWilcoxonExecution(page){
+ await runPairedWilcoxonFixture(page,1196,"paired-wilcoxon.csv",[
+  "Wilcoxon signed rank exact test","25","0.845703","-0.153842","-0.980518","0.909734","Complete pairs","10","95.1172"
+ ]);
+ process.stdout.write("Paired Wilcoxon browser execution passed: R 4.6.2 exact V/p/pseudomedian/interval and first-minus-second direction.\\n");
+}
+
+async function testPairedWilcoxonOneSided(page){
+ await runPairedWilcoxonFixture(page,1198,"paired-wilcoxon-less.csv",["0.422852","−∞","0.852943","first minus second is less than μ₀"]);
+ await runPairedWilcoxonFixture(page,1200,"paired-wilcoxon-greater.csv",["0.615234","-0.898099","∞","first minus second is greater than μ₀"]);
+ process.stdout.write("Paired Wilcoxon one-sided browser execution passed: both alternatives and unbounded confidence limits.\\n");
+}
+
+async function testPairedWilcoxonZerosAndNonzeroNull(page){
+ await runPairedWilcoxonFixture(page,1167,"paired-wilcoxon-nonzero-null.csv",[
+  "0.0625","-0.01","-0.02","-0.04","0","Tied absolute-deviation groups","2"
+ ]);
+ process.stdout.write("Paired Wilcoxon nonzero-null/tie browser execution passed: R 4.6.2 estimate, shifted interval and diagnostics.\\n");
+}
+
+async function testPairedWilcoxonApproximation(page){
+ await runPairedWilcoxonFixture(page,1217,"paired-wilcoxon-approx.csv",[
+  "normal approximation","797","0.124815","0.297956","Complete pairs","50"
+ ]);
+ process.stdout.write("Paired Wilcoxon normal-approximation browser execution passed at n=50.\\n");
+}
 
 async function testWilcoxonRankSumExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/wilcoxon-rank-sum-rstats-1.43.0.json"),"utf8"));
@@ -2610,6 +2685,18 @@ try {
   const oneSampleWilcoxonPage = await browser.newPage();
   await testOneSampleWilcoxonExecution(oneSampleWilcoxonPage);
   await oneSampleWilcoxonPage.close();
+  const pairedWilcoxonPage = await browser.newPage();
+  await testPairedWilcoxonExecution(pairedWilcoxonPage);
+  await pairedWilcoxonPage.close();
+  const pairedWilcoxonOneSidedPage = await browser.newPage();
+  await testPairedWilcoxonOneSided(pairedWilcoxonOneSidedPage);
+  await pairedWilcoxonOneSidedPage.close();
+  const pairedWilcoxonZerosPage = await browser.newPage();
+  await testPairedWilcoxonZerosAndNonzeroNull(pairedWilcoxonZerosPage);
+  await pairedWilcoxonZerosPage.close();
+  const pairedWilcoxonApproxPage = await browser.newPage();
+  await testPairedWilcoxonApproximation(pairedWilcoxonApproxPage);
+  await pairedWilcoxonApproxPage.close();
   const wilcoxonRankSumPage = await browser.newPage();
   await testWilcoxonRankSumExecution(wilcoxonRankSumPage);
   await wilcoxonRankSumPage.close();
