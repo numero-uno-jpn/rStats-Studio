@@ -2042,3 +2042,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Confirmed the prespecified Dunn method remains available to run, but the actual computed omnibus gate returns the withheld-result panel and no pairwise rows. This verifies that the browser UI does not expose un-gated post-hoc contrasts.
 - GitHub Actions run [50724281528](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50724281528) passed **343/343 Node.js tests** and the complete Chromium smoke suite, including both the rejected and non-rejected Dunn omnibus branches.
 - Dunn all-pairs execution is fully verified for both omnibus outcomes; the next source-backed all-pairs work is Conover, Nemenyi, and DSCF.
+
+
+### Step 227 — Audit the Nemenyi all-pairs API and reference data (2026-12-21)
+
+- Verified the pinned rStats.js v1.43.0 `kwAllPairsNemenyiTest` public export and exact `dist` choices from `src/htest/conoverNemenyi.ts` and `src/entries/tests.ts`.
+- Distinguished the default Tukey studentized-range approximation (single-step, no tie correction, warning on ties) from the Chisquare approximation (Sachs tie factor, k−1 df, tie-corrected warning). Both return lower-triangular all-pairs matrices and no median-difference interval.
+- Added a source audit and an InsectSprays fixture. The Tukey p-values are the R 4.6.2 / PMCMRplus 1.9.12 oracle values already checked by rStats.js Guide 6; Chisquare values are explicitly labelled as an independent SciPy 1.17.0 formula cross-check, not an R oracle.
+- Next: add a prespecified post-hoc procedure selector so Dunn and Nemenyi cannot both be presented as independently selected confirmatory analyses, then wire and verify Nemenyi's two approximation paths.
