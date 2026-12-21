@@ -2257,7 +2257,7 @@ test("recommends multinomial regression only after nominal, reference, predictor
   measurementContext:{categoryOrderConfirmed:false},
   design:{dependence:"independent-units",dependenceConfirmed:true},
   multinomial:{autoContextFor:"multinomial-logistic-regression",outcomeColumnId:"outcome",predictorColumnIds:["age"],
-   independentUnitsConfirmed:true,referenceLevel:"control",predictorLevelsConfirmed:true,hasMissingValues:false}};
+   independentUnitsConfirmed:true,referenceLevel:"control",predictorLevelsConfirmed:true,hasMissingValues:false,target:"adjusted-association"}};
  const synced=synchronizeContext(context,nominalProfile);
  assert.equal(synced.multinomial.referenceLevelConfirmed,true);
  assert.equal(synced.multinomial.missingHandling,"no-missing-values");
@@ -2279,4 +2279,6 @@ test("recommends multinomial regression only after nominal, reference, predictor
  assert.ok(buildRecommendations(methods,rules,invalidFactors).abstentions.some(rule=>rule.id==="multinomial-factor-levels-unconfirmed-abstain"));
  const binary={...synced,primaryOutcome:{...synced.primaryOutcome,categoryCount:2}};
  assert.ok(buildRecommendations(methods,rules,binary).abstentions.some(rule=>rule.id==="multinomial-too-few-categories-abstain"));
+ const causal={...synced,multinomial:{...synced.multinomial,target:"causal-effect"}};
+ assert.ok(buildRecommendations(methods,rules,causal).abstentions.some(rule=>rule.id==="multinomial-causal-target-abstain"));
 });
