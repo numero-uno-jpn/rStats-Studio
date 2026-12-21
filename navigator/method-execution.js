@@ -3437,7 +3437,7 @@ export function prepareMultinomialInputs(data,context){
  const factorLevelNames={};
  for(let j=0;j<predictorColumns.length;j++){
   const name=predictorColumns[j],alias="rstats_col_"+(j+2),type=predictorTypes[name];
-  if(type==="continuous"){
+  if(["continuous","positive-continuous"].includes(type)){
    if(data[name].some(value=>!missing(value)&&(typeof value!=="number"||!Number.isFinite(value))))
     throw new TypeError("Continuous predictor "+name+" must contain finite numeric values; numeric text is not coerced.");
   }else if(["binary","nominal","ordinal"].includes(type)){
@@ -3465,7 +3465,7 @@ export function prepareMultinomialInputs(data,context){
   formulaData[responseAlias].push(String(data[outcomeColumn][i]));
   for(let j=0;j<predictorColumns.length;j++){
    const name=predictorColumns[j],alias="rstats_col_"+(j+2);
-   formulaData[alias].push(predictorTypes[name]==="continuous"?data[name][i]:String(data[name][i]));
+   formulaData[alias].push(["continuous","positive-continuous"].includes(predictorTypes[name])?data[name][i]:String(data[name][i]));
   }
  }
  const usedLevels=[...new Set(formulaData[responseAlias])];
