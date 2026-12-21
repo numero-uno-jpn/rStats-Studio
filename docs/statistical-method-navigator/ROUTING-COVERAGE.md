@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **285** |
-| Question catalog entries | **201** |
-| Prespecified scenarios | **309** |
-| Candidate-producing rules (`prefer` + `include`) | **61** |
-| Methods connected to a candidate-producing rule | **50 (58.1%)** |
-| Documented methods not connected to a candidate-producing rule | **36** |
-| Methods marked `implemented-and-verified` | **44** |
+| Decision rules | **292** |
+| Question catalog entries | **205** |
+| Prespecified scenarios | **312** |
+| Candidate-producing rules (`prefer` + `include`) | **62** |
+| Methods connected to a candidate-producing rule | **51 (59.3%)** |
+| Documented methods not connected to a candidate-producing rule | **35** |
+| Methods marked `implemented-and-verified` | **45** |
 | Routed but not yet executable | **6** |
-| Not yet executable in total | **42** |
+| Not yet executable in total | **41** |
 
-Decision-rule actions: 56 `prefer`, 5 `include`, 152 `abstain`, 69 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 57 `prefer`, 5 `include`, 154 `abstain`, 73 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 44 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 45 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -35,6 +35,7 @@ These 44 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `boot-t-tost-mean-equivalence`
 - `boschloo-unconditional-two-proportions`
 - `bowker-symmetry-test`
+- `brunner-munzel-relative-effect`
 - `classical-one-way-anova-equal-variance`
 - `cochran-q-complete-block-binary-omnibus`
 - `cohen-kappa-two-raters`
@@ -66,8 +67,8 @@ These 44 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `spearman-rank-correlation`
 - `steel-many-to-one-rank-sum`
 - `stuart-maxwell-marginal-homogeneity`
-- `tamhane-t2-all-pairs-unequal-variance-means`
 - `t-tost-mean-equivalence`
+- `tamhane-t2-all-pairs-unequal-variance-means`
 - `welch-one-way-means`
 - `welch-two-independent-means`
 - `wilcoxon-rank-sum-two-independent-groups`
@@ -139,30 +140,29 @@ These 6 methods are connected to at least one `prefer` or `include` rule, but mu
 
 ## Documented methods not yet routable
 
-The following 37 method records have no candidate-producing rule. Counts and IDs below are grouped by the catalog's `family` field.
+The following 35 method records have no candidate-producing rule. Counts and IDs below are grouped by the catalog's `family` field.
 
 | Method family | Count | Method IDs |
 |---|---:|---|
-| rank-based-two-sample-comparison | 2 | `wilcoxon-rank-sum-two-independent-groups`, `brunner-munzel-relative-effect` |
-| rank-based-paired-comparison | 1 | `paired-wilcoxon-signed-rank` |
-| survival-diagnostic-accuracy | 1 | `time-dependent-roc` |
-| regression | 1 | `multiple-linear-regression` |
-| generalized-linear-model | 1 | `binary-logistic-regression` |
 | count-regression | 1 | `negative-binomial-regression` |
-| survival-descriptive | 1 | `kaplan-meier-survival-estimation` |
-| survival-estimation | 1 | `restricted-mean-survival-time` |
-| meta-analysis | 6 | `generic-effect-size-meta-analysis`, `continuous-outcome-meta-analysis`, `binary-outcome-meta-analysis`, `single-proportion-meta-analysis`, `correlation-meta-analysis`, `incidence-rate-meta-analysis` |
-| meta-analysis-extension | 1 | `meta-regression-study-level-moderators` |
-| meta-analysis-diagnostic | 2 | `funnel-asymmetry-diagnostic`, `trim-and-fill-sensitivity-analysis` |
-| study-design-planning | 4 | `prospective-power-paired-mean`, `prospective-power-two-proportions`, `prospective-power-correlation`, `exact-mcnemar-power-sample-size` |
-| precision-planning | 2 | `precision-sample-size-mean`, `precision-sample-size-proportion` |
-| mixed-models | 2 | `linear-mixed-effects-model`, `generalized-linear-mixed-model` |
-| marginal-models | 1 | `generalized-estimating-equations` |
-| multiple-comparisons | 2 | `tukey-hsd-all-pairs`, `games-howell-all-pairs` |
-| rank-based-posthoc-comparison | 4 | `dunn-all-pairs-after-kruskal`, `conover-all-pairs-after-kruskal`, `nemenyi-all-pairs-after-kruskal`, `dscf-all-pairs-after-kruskal` |
-| rank-based-blocked-posthoc-comparison | 2 | `conover-all-pairs-after-friedman`, `nemenyi-all-pairs-after-friedman` |
 | equivalence-testing | 1 | `tost-two-sample-raw-mean-equivalence` |
 | equivalence-testing-summary-data | 1 | `tsum-tost-summary-statistics-equivalence` |
+| generalized-linear-model | 1 | `binary-logistic-regression` |
+| marginal-models | 1 | `generalized-estimating-equations` |
+| meta-analysis | 6 | `binary-outcome-meta-analysis`, `continuous-outcome-meta-analysis`, `correlation-meta-analysis`, `generic-effect-size-meta-analysis`, `incidence-rate-meta-analysis`, `single-proportion-meta-analysis` |
+| meta-analysis-diagnostic | 2 | `funnel-asymmetry-diagnostic`, `trim-and-fill-sensitivity-analysis` |
+| meta-analysis-extension | 1 | `meta-regression-study-level-moderators` |
+| mixed-models | 2 | `generalized-linear-mixed-model`, `linear-mixed-effects-model` |
+| multiple-comparisons | 2 | `games-howell-all-pairs`, `tukey-hsd-all-pairs` |
+| precision-planning | 2 | `precision-sample-size-mean`, `precision-sample-size-proportion` |
+| rank-based-blocked-posthoc-comparison | 2 | `conover-all-pairs-after-friedman`, `nemenyi-all-pairs-after-friedman` |
+| rank-based-paired-comparison | 1 | `paired-wilcoxon-signed-rank` |
+| rank-based-posthoc-comparison | 4 | `conover-all-pairs-after-kruskal`, `dscf-all-pairs-after-kruskal`, `dunn-all-pairs-after-kruskal`, `nemenyi-all-pairs-after-kruskal` |
+| regression | 1 | `multiple-linear-regression` |
+| study-design-planning | 4 | `exact-mcnemar-power-sample-size`, `prospective-power-correlation`, `prospective-power-paired-mean`, `prospective-power-two-proportions` |
+| survival-descriptive | 1 | `kaplan-meier-survival-estimation` |
+| survival-diagnostic-accuracy | 1 | `time-dependent-roc` |
+| survival-estimation | 1 | `restricted-mean-survival-time` |
 
 ## Next work priorities
 
@@ -305,3 +305,11 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The R 4.6.2 fixture from rStats.js v1.43.0 `test/fixtures/wilcoxTest.json` case 1350 matched exactly: W=35, p=0.2544122544122544, Hodges–Lehmann estimate=0.305, interval approximately [-0.15, 0.76], achieved confidence level approximately 0.96004.
 - Adapter, question-flow, abstention, catalog, and production-browser tests passed. GitHub Actions run [50710110872](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50710110872) passed **318/318 Node.js tests** and the complete Chromium smoke suite.
 - The distinct Brunner–Munzel relative-effect route remains separate and unimplemented.
+
+### Brunner–Munzel relative-effect test — integrated; browser verification pending
+
+- Added a guarded adapter around the pinned rStats.js v1.43.0 public `tests.brunnerMunzelTest(x, y, { alternative, confLevel })` export. All inferential calculations remain in rStats.js; Studio validates the design, maps a confirmed ordinal order, and aligns complete cases only under a prespecified missing-data policy.
+- The route asks which group is X in θ=P(X<Y)+0.5P(X=Y), then asks the prespecified alternative and confidence level. The question text explains the API direction: `greater` means X tends to be larger (θ<0.5), while `less` means X tends to be smaller (θ>0.5).
+- Recommendation is limited to a confirmed relative-effect target in two independent groups. The route abstains for paired/repeated/matched/clustered/unclear units and does not compete with WMW as an interchangeable median test.
+- The result reports θ, the untruncated two-sided interval, statistic, Satterthwaite df, p-value, group counts, missingness, and ties. If placement variance is zero and the API returns non-finite inference, the result is explicitly marked unavailable rather than treated as significance.
+- R 4.6.2 oracle cases 153, 166, 163, and 168 are versioned in `fixtures/brunner-munzel-rstats-1.43.0.json`; the full audit is `brunner-munzel-api-audit.md`.
