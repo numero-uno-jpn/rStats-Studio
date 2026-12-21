@@ -52,3 +52,8 @@ The Navigator route must require:
 - [rStats.js v1.43.0 Analysis guide 13](https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/13-counts-negative-binomial.md)
 - [McCullagh & Nelder (1989), Generalized Linear Models](https://doi.org/10.1002/9780470689686)
 - [Cameron & Trivedi (2013), Regression Analysis of Count Data](https://doi.org/10.1017/CBO9781139013567)
+
+
+## Studio implementation status (2026-12-21)
+
+The method is integrated and browser-verified for both the expected-count/no-offset and event-rate/log-exposure-offset targets. The Navigator requires explicit event-count semantics, independent units, prespecified predictors, a prespecified Poisson mean-variance model, and a positive exposure denominator for rates. It refuses clustered/repeated data and missingness without a prespecified complete-case policy. Production Chromium verification uses the pinned rStats.js v1.43.0 APIs and R 4.6.2 reference fixtures; Actions run 50759216304 passed 369/369 Node tests and the full browser suite. The quine reference has Pearson dispersion approximately 13.17; this is surfaced as a material overdispersion caution, not used as an automatic model-selection rule.
