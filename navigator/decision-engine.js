@@ -150,6 +150,14 @@ export function getRocCaseLevelCandidates(profile, studyContext = {}) {
 
 
 
+export function getOrdinalPredictorCandidates(profile,studyContext={}) {
+ const excluded=new Set([studyContext.primaryOutcome?.columnId].filter(Boolean));
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
+  ["continuous","positive-continuous"].includes(columnMeasurement(column))&&
+  !excluded.has(column.id)&&
+  !(column.possibleIdentifierSignals||[]).some(signal=>["identifier-like-column-name","repeated-identifier-values"].includes(signal))
+ ).map(column=>columnOption(column));
+}
 export function getPoissonPredictorCandidates(profile,studyContext={}) {
  const excluded=new Set([studyContext.primaryOutcome?.columnId,studyContext.poissonCount?.exposureColumnId].filter(Boolean));
  return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&
@@ -845,6 +853,7 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.estimandCandidates": return getEstimandCandidates(profile, studyContext);
     case "profile.wilcoxonRankSumTargetPerspectiveCandidates": return getWilcoxonRankSumTargetPerspectiveCandidates(profile, studyContext);
     case "profile.outcomeMeasurementOptions": return getOutcomeMeasurementOptions(profile, studyContext);
+    case "profile.ordinalPredictorCandidates": return getOrdinalPredictorCandidates(profile, studyContext);
     case "profile.countPredictorCandidates": return getPoissonPredictorCandidates(profile, studyContext);
     case "profile.positiveExposureCandidates": return getPositiveExposureCandidates(profile, studyContext);
     case "profile.selectedGroupLevels": {
