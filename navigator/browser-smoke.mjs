@@ -1716,6 +1716,7 @@ async function testTTOSTMeanEquivalence(page){
   await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
   await answerQuestion(page,"What is the comparison structure in the study",item.designLabel);
   if(item.id==="independent-welch")await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+  if(item.id==="paired")await answerProfileOption(page,"Which column defines the groups or conditions to compare","arm (");
   await answerQuestion(page,"What quantity matters scientifically","Mean equivalence");
   if(item.id==="one-sample"){
    await answerQuestion(page,"Are the observations independent experimental or sampling units, without unmodeled clustering or repeated measurements?","Yes");
