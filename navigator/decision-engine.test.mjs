@@ -1757,6 +1757,14 @@ test("guides and gates the two-independent-group Wilcoxon rank-sum route", () =>
     design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm", dependence: "independent-units", dependenceConfirmed: true }
   };
   const intakeAnswered = ["analysis-purpose", "research-question", "primary-outcome-column", "comparison-structure", "grouping-variable", "study-design-dependence", "estimand-kind"];
+  const dependencePending = synchronizeContext({
+    ...context,
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm" }
+  }, profile);
+  assert.equal(
+    getNextQuestion(questions, rules, profile, dependencePending, intakeAnswered.filter(id => id !== "study-design-dependence")).id,
+    "study-design-dependence"
+  );
   let current = synchronizeContext(context, profile);
   assert.equal(current.wilcoxonRankSum.hasMissingValues, false);
   assert.equal(current.wilcoxonRankSum.missingHandling, "no-missing-values");
