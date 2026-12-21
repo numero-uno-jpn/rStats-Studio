@@ -868,8 +868,8 @@ async function testBrunnerMunzelExecution(page){
 }
 
 async function testBrunnerMunzelAlternativeDirections(page){
- await runBrunnerMunzelFixture(page,157,"brunner-munzel-less.csv",["0.583333","0.384569","Less: X tends to be smaller than Y"]);
- await runBrunnerMunzelFixture(page,161,"brunner-munzel-greater.csv",["0.583333","0.615431","Greater: X tends to be larger than Y"]);
+ await runBrunnerMunzelFixture(page,157,"brunner-munzel-less.csv",["0.583333","0.384569","X tends to be smaller than Y"]);
+ await runBrunnerMunzelFixture(page,161,"brunner-munzel-greater.csv",["0.583333","0.615431","X tends to be larger than Y"]);
  process.stdout.write("Brunner-Munzel one-sided browser execution passed: both alternatives follow the documented X/Y direction.\\n");
 }
 
