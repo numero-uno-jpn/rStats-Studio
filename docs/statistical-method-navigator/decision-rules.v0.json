@@ -361,7 +361,7 @@
             "value": "model-nominal-outcome"
           },
           {
-            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "path": "studyContext.measurementContext.meaningfulCategoryOrder",
             "op": "eq",
             "value": false
           },
@@ -26082,7 +26082,7 @@
             "value": "model-nominal-outcome"
           },
           {
-            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "path": "studyContext.measurementContext.meaningfulCategoryOrder",
             "op": "eq",
             "value": true
           }
