@@ -719,6 +719,14 @@ export function getWilcoxonRankSumTargetPerspectiveCandidates(profile, studyCont
       }
     });
   }
+  options.push({
+    value: "unsure",
+    label: { en: "Not sure", ja: "わからない" },
+    help: {
+      en: "Do not select a location-shift interpretation unless the scientific target and common-shape assumption can be justified.",
+      ja: "科学的な推定対象と共通形状の仮定を説明できない場合は、位置シフト解釈を選択しないでください。"
+    }
+  });
   return options;
 }
 
