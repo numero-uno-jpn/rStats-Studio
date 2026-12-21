@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **317** |
-| Question catalog entries | **230** |
-| Prespecified scenarios | **329** |
-| Candidate-producing rules (`prefer` + `include`) | **65** |
-| Methods connected to a candidate-producing rule | **54 (62.8%)** |
-| Documented methods not connected to a candidate-producing rule | **32** |
-| Methods marked `implemented-and-verified` | **48** |
+| Decision rules | **324** |
+| Question catalog entries | **235** |
+| Prespecified scenarios | **335** |
+| Candidate-producing rules (`prefer` + `include`) | **66** |
+| Methods connected to a candidate-producing rule | **55 (64.0%)** |
+| Documented methods not connected to a candidate-producing rule | **31** |
+| Methods marked `implemented-and-verified` | **49** |
 | Routed but not yet executable | **6** |
-| Not yet executable in total | **38** |
+| Not yet executable in total | **37** |
 
-Decision-rule actions: 60 `prefer`, 5 `include`, 158 `abstain`, 91 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 61 `prefer`, 5 `include`, 159 `abstain`, 96 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 48 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 49 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
 - `binom-difference-equivalence`
 - `bland-altman-method-agreement`
@@ -41,6 +41,7 @@ These 48 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `cohen-kappa-two-raters`
 - `compare-two-roc-curves`
 - `conover-many-to-one-after-kruskal`
+- `conover-all-pairs-after-kruskal`
 - `cronbach-alpha-internal-consistency`
 - `dunn-many-to-one-after-kruskal`
 - `dunn-all-pairs-after-kruskal`
@@ -96,6 +97,15 @@ These 6 methods are connected to at least one `prefer` or `include` rule, but mu
 - Chromium executed the six-group InsectSprays fixture through both Tukey and Chisquare paths: 15 contrasts, exact group mapping, tie warnings, and reference values. Tukey p-values matched the R 4.6.2 / PMCMRplus guide oracle; Chisquare statistics and p-values matched the independently calculated Sachs-factor / chi-square fixture.
 - GitHub Actions run [50726496859](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50726496859) passed **347/347 Node.js tests** and the complete Chromium smoke suite, including both Nemenyi approximations.
 - The method is `implemented` / `implemented-and-verified` and is included in the runnable catalog.
+
+### Conover all-pairs rank comparison after Kruskal–Wallis — implemented and browser-verified
+
+- The pinned rStats.js v1.43.0 `kwAllPairsConoverTest` API is audited in `conover-all-pairs-api-audit.md`. The implementation preserves the signed lower-triangular statistic and distinguishes single-step q inference ([k, N−k] parameters) from Holm-adjusted t inference ([N−k] parameters).
+- The mutually exclusive rank-all-pairs procedure selector now includes Conover. The route confirms the Conover within-rank residual estimand, all-pairs family, Kruskal–Wallis gate, single-step/Holm choice, alpha, independent units, and missingness policy.
+- The adapter validates the omnibus gate, method, adjustment, distribution, degrees-of-freedom parameters, signed lower-triangle matrices, group mapping, and tie warnings. It delegates inference to rStats.js.
+- Chromium executed the six-group InsectSprays fixture through both single-step and Holm paths: 15 contrasts each, signed q/t statistics, correct group mapping, tie warnings, and R 4.6.2 / PMCMRplus p-value oracle matching.
+- GitHub Actions run [50727832657](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50727832657) passed **351/351 Node.js tests** and the complete Chromium smoke suite, including both Conover adjustments.
+- The method is `implemented` / `implemented-and-verified` and included in the runnable catalog.
 
 ### Newly verified paired mean comparison
 

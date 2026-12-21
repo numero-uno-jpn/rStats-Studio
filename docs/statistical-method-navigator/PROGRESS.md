@@ -2070,3 +2070,15 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Built an InsectSprays fixture using the R 4.6.2 / PMCMRplus 1.9.12 p-value matrices from the pinned rStats.js Guide 6 regression fixture. The signed t/q statistic matrices are independently reconstructed from the documented within-rank residual-variance formula.
 - The Navigator will expose only prespecified single-step and Holm options initially; broader p.adjust options are deferred until separately audited. The Conover estimand remains distinct from Dunn's pooled-rank normal approximation and Nemenyi's studentized-range/chi-square mean-rank procedure.
 - Next: add Conover to the mutually exclusive rank-all-pairs procedure selector, then integrate both supported p-adjustment paths and verify all 15 contrasts in Chromium against the R oracle.
+
+
+### Step 230 — Complete Conover all-pairs rank comparison after Kruskal–Wallis (2026-12-21)
+
+- Added Conover to the mutually exclusive prespecified rank-all-pairs procedure selector. Its target confirmation is distinct from Dunn's pooled-rank normal target and Nemenyi's Tukey/Chisquare approximations: Conover uses mean-rank differences scaled by within-rank residual variance.
+- Integrated the pinned rStats.js v1.43.0 `kwAllPairsConoverTest` API with the separate Kruskal–Wallis gate, signed lower-triangle validation, parameter/df validation, group-label mapping, and tie-warning preservation.
+- Implemented the two supported prespecified p-value paths: single-step studentized-range q statistics and Holm-adjusted two-sided t statistics. Broader p.adjust options remain deferred.
+- Added adapter tests for both paths, omnibus withholding, invalid targets/options, and API result shape. Added production Chromium flows for both paths using the six-group InsectSprays reference dataset.
+- Both browser flows rendered all 15 signed contrasts, correct group labels, tie warnings, and p-values matching the R 4.6.2 / PMCMRplus Guide 6 fixture.
+- GitHub Actions run [50727832657](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50727832657) passed **351/351 Node.js tests** and the complete Chromium smoke suite.
+- Recomputed coverage: **86 methods, 324 rules, 235 questions, 335 scenarios; 66 candidate-producing rules; 55 methods connected; 49 implemented-and-verified; 6 routed but not executable; 31 not yet routed**.
+- Next: audit and integrate DSCF all-pairs, whose pairwise Mann–Whitney statistic and simultaneous calibration differ from pooled mean-rank procedures.

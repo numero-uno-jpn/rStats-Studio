@@ -8329,7 +8329,7 @@
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "implemented-and-verified",
-        "integrationNote": "Production dispatch, mutually exclusive prespecified rank-procedure selection, single-step and Holm paths, omnibus gating, and six-group Chromium execution are verified against the R 4.6.2 Guide 6 fixture."
+        "integrationNote": "Production dispatch, mutually exclusive prespecified procedure selection, single-step and Holm paths, omnibus gating, and six-group Chromium execution are verified against the R 4.6.2 Guide 6 fixture in GitHub Actions run 50727832657."
       },
       "evidence": [
         {
