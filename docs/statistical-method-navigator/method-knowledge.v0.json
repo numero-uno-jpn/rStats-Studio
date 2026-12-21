@@ -569,7 +569,7 @@
         "verifiedVersion": "1.43.0",
         "status": "implemented",
         "api": "wilcoxTest(x, y, { alternative, mu: 0, exact: null, correct: true, confInt }); the first sample is the explicitly selected first group. confInt is enabled only for a confirmed continuous common-shape location-shift interpretation.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts",
+        "verifiedSource": "rStats.js v1.43.0 src/index.ts -> src/entries/tests.ts -> src/htest/wilcoxTest.ts; R 4.6.2 test/fixtures/wilcoxTest.json case 1350; Studio navigator/method-execution.js, decision-engine.js, index.html, and navigator/browser-smoke.mjs.",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "implemented-and-verified"
       },
@@ -595,10 +595,10 @@
         }
       ],
       "review": {
-        "status": "source-checked",
-        "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "Null-perspective distinctions are based on Fay & Proschan (2010); API checked against v1.43.0. Requires scenario tests before production."
+        "status": "implemented-and-verified",
+        "reviewedOn": "2026-12-21",
+        "confidence": "high",
+        "notes": "The two-sample array overload was verified against R 4.6.2 fixture case 1350 (exact W, p-value, Hodges–Lehmann estimate, and achieved confidence interval). Adapter tests and production-catalog Chromium execution passed; ordinal inputs require confirmed order and are restricted to distributional inference. The route reuses the shared study-dependence intake and requires explicit group orientation, alternative, target perspective, and missing-data policy."
       }
     },
     {
