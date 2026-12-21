@@ -23028,6 +23028,20 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.dunnAllPairs.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.multiGroupComparison.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
           }
         ]
       },
@@ -23199,87 +23213,6 @@
       "status": "source-checked"
     },
     {
-      "id": "dunn-all-pairs-ask-missing-policy",
-      "version": "0.1",
-      "action": "ask",
-      "questionId": "dunn-all-pairs-missing-policy",
-      "when": {
-        "all": [
-          {
-            "path": "studyContext.analysisPurpose",
-            "op": "eq",
-            "value": "test-hypothesis"
-          },
-          {
-            "path": "studyContext.primaryOutcome.columnId",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.design.groupColumnId",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "path": "studyContext.design.comparisonStructure",
-            "op": "eq",
-            "value": "multiple-independent-groups"
-          },
-          {
-            "path": "studyContext.design.dependence",
-            "op": "eq",
-            "value": "independent-units"
-          },
-          {
-            "path": "studyContext.design.dependenceConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.estimand.kind",
-            "op": "eq",
-            "value": "rank-based-comparison"
-          },
-          {
-            "path": "studyContext.dunnAllPairs.kruskalGatePrespecified",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.dunnAllPairs.hasMissingValues",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "not": {
-              "path": "studyContext.dunnAllPairs.missingHandling",
-              "op": "exists",
-              "value": true
-            }
-          }
-        ]
-      },
-      "reason": {
-        "en": "Confirm the prespecified Dunn all-pairs estimand, comparison family, omnibus gate, missing policy and multiplicity adjustment before execution.",
-        "ja": "Dunn全ペア法の実行前に、推定対象、比較ファミリー、全体検定ゲート、欠測処理、多重性調整を確認します。"
-      },
-      "severity": "warning",
-      "hardConstraint": false,
-      "priority": 167,
-      "evidenceRefs": [
-        "dunn-all-pairs-api-audit"
-      ],
-      "testCaseIds": [
-        "dunn-all-pairs-prespecified-rank-family"
-      ],
-      "status": "source-checked"
-    },
-    {
       "id": "dunn-all-pairs-ask-adjustment",
       "version": "0.1",
       "action": "ask",
@@ -23351,6 +23284,20 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.dunnAllPairs.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.multiGroupComparison.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
           }
         ]
       },
