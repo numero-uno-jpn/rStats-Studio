@@ -1746,3 +1746,96 @@ test("synchronizes one-sample signed-rank profile and clears stale symmetry conf
  const changed=applyQuestionAnswer(synced,referenceQuestion,12,profile,["one-sample-signed-rank-symmetry"]);
  assert.equal(changed.studyContext.measurementContext.symmetryAssumptionConfirmed,undefined);assert.equal(changed.answeredQuestionIds.includes("one-sample-signed-rank-symmetry"),false);
 });
+test("guides and gates the two-independent-group Wilcoxon rank-sum route", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const context = {
+    analysisPurpose: "test-hypothesis",
+    estimand: { kind: "rank-based-comparison" },
+    primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true },
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm" }
+  };
+  const intakeAnswered = ["analysis-purpose", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind"];
+  let current = synchronizeContext(context, profile);
+  assert.equal(current.wilcoxonRankSum.hasMissingValues, false);
+  assert.equal(current.wilcoxonRankSum.missingHandling, "no-missing-values");
+  let answered = [...intakeAnswered];
+  let next = getNextQuestion(questions, rules, profile, current, answered);
+  assert.equal(next.id, "wilcoxon-rank-sum-independent-units");
+  let applied = applyQuestionAnswer(current, next, true, profile, answered);
+  current = applied.studyContext; answered = applied.answeredQuestionIds;
+  next = getNextQuestion(questions, rules, profile, current, answered);
+  assert.equal(next.id, "wilcoxon-rank-sum-target-perspective");
+  applied = applyQuestionAnswer(current, next, "distributional", profile, answered);
+  current = applied.studyContext; answered = applied.answeredQuestionIds;
+  next = getNextQuestion(questions, rules, profile, current, answered);
+  assert.equal(next.id, "wilcoxon-rank-sum-first-group");
+  applied = applyQuestionAnswer(current, next, "control", profile, answered);
+  current = applied.studyContext; answered = applied.answeredQuestionIds;
+  next = getNextQuestion(questions, rules, profile, current, answered);
+  assert.equal(next.id, "wilcoxon-rank-sum-alternative");
+  applied = applyQuestionAnswer(current, next, "two.sided", profile, answered);
+  current = applied.studyContext; answered = applied.answeredQuestionIds;
+  assert.equal(getNextQuestion(questions, rules, profile, current, answered), null);
+  const decisions = buildRecommendations(methods, rules, current);
+  const recommendation = decisions.recommendations.find(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups");
+  assert.ok(recommendation);
+  assert.equal(recommendation.runnable, false);
+});
+
+test("requires a prespecified missing-row policy and abstains when rank-sum independence is unsure", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const missingProfile = {
+    ...profile,
+    columns: profile.columns.map(column => column.id === "column:score" || column.id === "column:arm"
+      ? { ...column, nValid: 7, nMissing: 1 }
+      : column)
+  };
+  const context = {
+    analysisPurpose: "test-hypothesis",
+    estimand: { kind: "rank-based-comparison" },
+    primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true },
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm" },
+    wilcoxonRankSum: { independentUnitsConfirmed: true, targetPerspective: "distributional", firstGroupLevel: "control", alternative: "two.sided" }
+  };
+  let current = synchronizeContext(context, missingProfile);
+  assert.equal(current.wilcoxonRankSum.hasMissingValues, true);
+  assert.equal(current.wilcoxonRankSum.missingHandling, undefined);
+  let answered = ["analysis-purpose", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind",
+    "wilcoxon-rank-sum-independent-units", "wilcoxon-rank-sum-target-perspective",
+    "wilcoxon-rank-sum-first-group", "wilcoxon-rank-sum-alternative"];
+  const next = getNextQuestion(questions, rules, missingProfile, current, answered);
+  assert.equal(next.id, "wilcoxon-rank-sum-missing-policy");
+  const unsure = synchronizeContext({
+    ...context,
+    wilcoxonRankSum: { independentUnitsConfirmed: "unsure", targetPerspective: "distributional", firstGroupLevel: "control", alternative: "two.sided" }
+  }, profile);
+  const decisions = buildRecommendations(methods, rules, unsure);
+  assert.equal(decisions.recommendations.some(item => item.methodId === "wilcoxon-rank-sum-two-independent-groups"), false);
+  assert.ok(decisions.abstentions.some(rule => rule.id === "wilcoxon-rank-sum-uncertain-independence-abstains"));
+});
+
+test("asks for a confidence level only for a quantitative common-shape location-shift interval", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const context = {
+    analysisPurpose: "test-hypothesis",
+    estimand: { kind: "rank-based-comparison" },
+    primaryOutcome: { columnId: "column:score", measurementType: "continuous", measurementTypeConfirmed: true },
+    design: { comparisonStructure: "two-independent-groups", groupColumnId: "column:arm" },
+    wilcoxonRankSum: {
+      independentUnitsConfirmed: true, targetPerspective: "common-shape-location-shift",
+      firstGroupLevel: "control", alternative: "two.sided"
+    }
+  };
+  const current = synchronizeContext(context, profile);
+  const answered = ["analysis-purpose", "primary-outcome-column", "comparison-structure", "grouping-variable", "estimand-kind",
+    "wilcoxon-rank-sum-independent-units", "wilcoxon-rank-sum-target-perspective",
+    "wilcoxon-rank-sum-first-group", "wilcoxon-rank-sum-alternative"];
+  const next = getNextQuestion(questions, rules, profile, current, answered);
+  assert.equal(next.id, "wilcoxon-rank-sum-confidence-level");
+});
+
