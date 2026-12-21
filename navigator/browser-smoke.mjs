@@ -2529,17 +2529,19 @@ async function testKaplanMeierROracle(page){
   if(rows.length!==reference.expected.timepoints.length)throw new Error("Kaplan-Meier risk table row count mismatch for group "+(group+1));
   for(let j=0;j<rows.length;j++){
    const expected=reference.expected;
-   for(const [key,expectedValue] of [["nRisk",expected.nRisk[group][j]],["nEvent",expected.nEvent[group][j]],["nCensor",expected.nCensor[group][j]],["surv",expected.survival[group][j]]]){
+   const expectedIndex=group*reference.expected.timepoints.length+j;
+   for(const [key,expectedValue] of [["nRisk",expected.nRisk[expectedIndex]],["nEvent",expected.nEvent[expectedIndex]],["nCensor",expected.nCensor[expectedIndex]],["surv",expected.survival[expectedIndex]]]){
     if(key==="surv"?!close(rows[j][key],expectedValue,1e-7):rows[j][key]!==expectedValue)throw new Error("Kaplan-Meier "+key+" mismatch for group "+(group+1)+" at "+rows[j].time+": "+rows[j][key]+" vs "+expectedValue);
    }
   }
   for(let j=0;j<reference.expected.timepoints.length;j++){
    const point=actual.points[j].groups[group],expected=reference.expected;
-   for(const [key,expectedValue] of [["surv",expected.survival[group][j]],["lower",expected.lower[group][j]],["upper",expected.upper[group][j]]]){
+   const expectedIndex=group*reference.expected.timepoints.length+j;
+   for(const [key,expectedValue] of [["surv",expected.survival[expectedIndex]],["lower",expected.lower[expectedIndex]],["upper",expected.upper[expectedIndex]]]){
     if(!close(point[key],expectedValue,2e-6))throw new Error("Kaplan-Meier "+key+" mismatch for group "+(group+1)+" at "+actual.points[j].time+": "+point[key]+" vs "+expectedValue);
    }
   }
-  if(actual.medians[group].n!==[138,90][group])throw new Error("Kaplan-Meier group N mismatch");
+  if(actual.medians[group].n!==reference.expected.nRisk[group*reference.expected.timepoints.length])throw new Error("Kaplan-Meier group N mismatch");
   if(actual.medians[group].median!==reference.expected.median[group])throw new Error("Kaplan-Meier median mismatch for group "+(group+1));
  }
  if(!close(actual.logrank.chisq,reference.expected.logrank.chisq,1e-7)||actual.logrank.df!==reference.expected.logrank.df||!close(actual.logrank.pValue,reference.expected.logrank.pValue,1e-9))throw new Error("Kaplan-Meier log-rank R oracle mismatch: "+JSON.stringify(actual.logrank));
