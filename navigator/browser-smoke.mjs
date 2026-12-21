@@ -89,7 +89,7 @@ function buildContinuousRocCsv(){
   ["control",1.1],["control",2.1],["control",3.1],["control",4.1],["control",5.1],["control",6.1],
   ["case",5.5],["case",5.6],["case",6.5],["case",7.5],["case",8.5],["case",9.5]
  ];
- for(const row of values)rows.push(row.join(","));
+ for(let index=0;index<values.length;index++)rows.push([...values[index],index<12?"A":"B"].join(","));
  return rows.join("\n")+"\n";
 }
 async function testContinuousMarkerRocRouting(page){
@@ -2286,7 +2286,7 @@ async function testWilcoxTostLocationEquivalence(page){
 }
 
 function buildOrdinalClmNavigatorCsv(){
- const rows=["rating,dose"];
+ const rows=["rating,dose,group"];
  const values=[
   ["low",0],["low",1],["middle",2],["low",3],["middle",4],["middle",5],
   ["low",6],["middle",7],["high",8],["middle",9],["high",10],["high",11],
@@ -2318,15 +2318,26 @@ async function testOrdinalClmNavigatorFlow(page){
  await page.locator("#navigatorFlow h3").filter({hasText:"Which predictors and model assumptions were prespecified for this ordinal outcome"}).waitFor();
  const setup=page.locator("#navQuestionForm");
  await setup.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:"dose ("}).locator("input").check();
+ await setup.locator('[data-answer-field="predictorColumnIds"] label').filter({hasText:"group ("}).locator("input").check();
  await setup.locator('[data-answer-field="independentUnitsConfirmed"]').selectOption({label:"Yes — independent units"});
  await setup.locator('[data-answer-field="proportionalOddsConfirmed"]').selectOption({label:"Yes — proportional odds is plausible"});
  await setup.locator('button[type="submit"]').click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"What reference-first level order was prespecified for each selected categorical predictor"}).waitFor();
+ const factor=page.locator("#navQuestionForm");
+ await factor.locator('[data-answer-field="predictorLevelsText"]').fill("group=A>B");
+ await factor.locator('button[type="submit"]').click();
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Ordinal cumulative-link regression (proportional odds)"});
  await method.waitFor();
  const flow=await page.locator("#navigatorFlow").innerText();
- if(await page.locator('[data-navigator-run="ordinal-cumulative-link-regression"]').count()!==0)
-  throw new Error("Ordinal CLM was exposed as runnable before its implementation status was verified.");
- process.stdout.write("Ordinal CLM Navigator intake passed: outcome order, predictor selection, independent-unit and proportional-odds confirmations gate the recommendation.\\n");
+ const runButton=page.locator('[data-navigator-run="ordinal-cumulative-link-regression"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const result=page.locator(".navigator-execution-result");
+ await result.waitFor();
+ const resultText=await result.innerText();
+ for(const term of ["regression.clm","logLik","Nominal-effects diagnostic","Scale-effects diagnostic","Predicted category probabilities"])
+  if(!resultText.includes(term))throw new Error("Ordinal CLM result omitted "+term+": "+resultText);
+ process.stdout.write("Ordinal CLM Navigator end-to-end execution passed: ordered response, explicit factor reference level, independence/PO gates, fit diagnostics, and category probabilities.\\n");
 }
 
 async function testPoissonCountRegression(page){
