@@ -759,11 +759,16 @@ function renderCoxphExecutionResult(execution){
  const displayTerm=name=>{
   for(const alias of Object.keys(execution.formulaColumnMap).sort((a,b)=>b.length-a.length)){
    const original=execution.formulaColumnMap[alias],factorPrefix="factor("+alias+")";
+   if(name===factorPrefix)return original;
    if(String(name).startsWith(factorPrefix)){
     const code=String(name).slice(factorPrefix.length),level=execution.factorLevelMap[alias]?.[code]??code;
     return original+" ["+level+" vs "+(execution.referenceLevels[original]??"") +"]";
    }
    if(name===alias)return original;
+   if(String(name).startsWith(alias)){
+    const code=String(name).slice(alias.length),level=execution.factorLevelMap[alias]?.[code]??code;
+    return original+" ["+level+" vs "+(execution.referenceLevels[original]??"") +"]";
+   }
   }
   return name;
  };
@@ -793,7 +798,7 @@ function renderCoxphExecutionResult(execution){
  const ph=execution.phDiagnostics;
  const phTable=ph?table([
   lang==="ja"?"項":"Term",lang==="ja"?"χ²":"χ²","df",lang==="ja"?"p値":"p-value"
- ],ph.rowNames.map((name,i)=>[name,number(ph.chisq[i]),number(ph.df[i]),number(ph.p[i])])):
+ ],ph.rowNames.map((name,i)=>[name==="GLOBAL"?name:displayTerm(name),number(ph.chisq[i]),number(ph.df[i]),number(ph.p[i])])):
   "<div class='navigator-alert'>"+esc(lang==="ja"?"比例ハザード診断を計算できませんでした：":"Proportional-hazards diagnostics unavailable: ")+(esc(execution.phDiagnosticError||"unknown reason"))+"</div>";
  const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(w)+"</div>").join("");
  const note=lang==="ja"
