@@ -181,7 +181,7 @@ function buildUnpairedRocComparisonCsv(){
   ["control","A",1.1,""],["case","A",2.8,""],["control","A",2.1,""],["case","A",4.1,""],["control","A",3.1,""],["case","A",5.1,""],
   ["control","B","",1.2],["case","B","",2.2],["control","B","",2.2],["case","B","",3.5],["control","B","",3.2],["case","B","",4.5]
  ];
- for(const row of values)rows.push(row.join(","));
+ for(let index=0;index<values.length;index++)rows.push([...values[index],index<12?"A":"B"].join(","));
  return rows.join("\n")+"\n";
 }
 async function testUnpairedRocComparison(page){
