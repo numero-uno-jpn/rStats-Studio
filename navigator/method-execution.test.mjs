@@ -2175,6 +2175,12 @@ test("rejects unsupported rank-sum designs, unclear scales, and unprespecified m
     "group", "outcome", ["A", "B"], "A", "no-missing-values",
     "continuous", true, [], false, true, "common-shape-location-shift", false, "two.sided", 0.95
   ), /common-shape location-shift/);
+  assert.throws(() => prepareWilcoxonRankSumInputs(
+    { group: ["A", "A", "B", "B"], outcome: ["low", "high", "medium", "low"] },
+    "group", "outcome", ["A", "B"], "A", "no-missing-values",
+    "ordinal", true, ["low", "medium", "high"], true, true,
+    "common-shape-location-shift", true, "two.sided", 0.95
+  ), /quantitative scale/);
 });
 
 test("rejects malformed rank-sum API results and missing public exports", () => {
