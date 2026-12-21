@@ -862,6 +862,72 @@ export function synchronizeContext(studyContext, profile) {
       context.design.sampleSize = profile.rowCount;
     }
   }
+  const rankSumDesign = outcome && group &&
+    ["estimate", "test-hypothesis"].includes(context.analysisPurpose) &&
+    context.estimand?.kind === "rank-based-comparison" &&
+    context.design?.comparisonStructure === "two-independent-groups";
+  if (rankSumDesign) {
+    const previous = context.wilcoxonRankSum || {};
+    const currentGroupLevels = (group.observedLevels || []).map(String);
+    const selectionChanged =
+      (previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id) ||
+      (previous.groupColumnId && previous.groupColumnId !== group.id) ||
+      (previous.measurementType && previous.measurementType !== columnMeasurement(outcome)) ||
+      (previous.groupLevels && JSON.stringify(previous.groupLevels) !== JSON.stringify(currentGroupLevels));
+    const retained = selectionChanged ? {} : previous;
+    const missingCount = column => {
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0, reported);
+      const valid = Number(column.nValid);
+      const rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0, rows - valid) : 0;
+    };
+    const outcomeMissingCount = missingCount(outcome);
+    const groupMissingCount = missingCount(group);
+    const hasMissingValues = outcomeMissingCount > 0 || groupMissingCount > 0;
+    context.wilcoxonRankSum = {
+      ...retained,
+      autoContextFor: "wilcoxon-rank-sum",
+      outcomeColumnId: outcome.id,
+      groupColumnId: group.id,
+      measurementType: columnMeasurement(outcome),
+      groupLevels: currentGroupLevels,
+      outcomeMissingCount,
+      groupMissingCount,
+      hasMissingValues
+    };
+    if (!hasMissingValues) {
+      context.wilcoxonRankSum.missingHandling = "no-missing-values";
+    } else if (context.wilcoxonRankSum.missingHandling === "no-missing-values") {
+      delete context.wilcoxonRankSum.missingHandling;
+    }
+    if (columnMeasurement(outcome) === "ordinal" &&
+        context.wilcoxonRankSum.targetPerspective === "common-shape-location-shift") {
+      delete context.wilcoxonRankSum.targetPerspective;
+      delete context.wilcoxonRankSum.confLevel;
+    }
+    if (context.wilcoxonRankSum.targetPerspective !== "common-shape-location-shift") {
+      delete context.wilcoxonRankSum.confLevel;
+    }
+    if (context.wilcoxonRankSum.firstGroupLevel &&
+        !currentGroupLevels.includes(String(context.wilcoxonRankSum.firstGroupLevel))) {
+      delete context.wilcoxonRankSum.firstGroupLevel;
+      delete context.wilcoxonRankSum.alternative;
+    }
+    if (retained.validatedFirstGroupLevel !== undefined &&
+        retained.validatedFirstGroupLevel !== context.wilcoxonRankSum.firstGroupLevel) {
+      delete context.wilcoxonRankSum.alternative;
+    }
+    if (retained.validatedTargetPerspective !== undefined &&
+        retained.validatedTargetPerspective !== context.wilcoxonRankSum.targetPerspective) {
+      delete context.wilcoxonRankSum.confLevel;
+    }
+    context.wilcoxonRankSum.validatedFirstGroupLevel = context.wilcoxonRankSum.firstGroupLevel;
+    context.wilcoxonRankSum.validatedTargetPerspective = context.wilcoxonRankSum.targetPerspective;
+  } else if (context.wilcoxonRankSum?.autoContextFor === "wilcoxon-rank-sum") {
+    delete context.wilcoxonRankSum;
+  }
+
   if (outcome && group && context.design?.comparisonStructure === "multiple-independent-groups") {
     const previous = context.multiGroupComparison || {};
     const selectionChanged = (previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id) ||
