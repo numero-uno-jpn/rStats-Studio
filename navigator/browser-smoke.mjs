@@ -2405,10 +2405,10 @@ async function testOrdinalClmRegression(page){
  };
  compare(actual.coefficients,reference.expected.coefficients,"coefficients");
  compare(actual.summary,reference.expected.summary,"summary");
- compare(actual.profileConfint,reference.expected.profileConfint,"profile confidence intervals",2e-4);
+ compare(actual.profileConfint,reference.expected.profile,"profile confidence intervals",2e-4);
  compare(actual.prediction,reference.expected.predictedProbabilities,"predicted probabilities",1e-6);
- compare(actual.nominalP,[0.3654259435775326,0.9040023898242127],"nominal-test p-values",1e-6);
- compare(actual.scaleP,[0.7460023344686694,0.601125762804066],"scale-test p-values",1e-6);
+ compare(actual.nominalP,reference.expected.nominalTest["Pr(>Chi)"].slice(1),"nominal-test p-values",1e-6);
+ compare(actual.scaleP,reference.expected.scaleTest["Pr(>Chi)"].slice(1),"scale-test p-values",1e-6);
  if(actual.n!==reference.expected.observations||actual.predictedRows!==reference.expected.observations||actual.convergence!==0)
   throw new Error("Ordinal CLM sample size or convergence differs from the R 4.6.2 oracle: "+JSON.stringify(actual));
  if(!close(actual.logLik,reference.expected.logLik)||!close(actual.aic,reference.expected.aic))
