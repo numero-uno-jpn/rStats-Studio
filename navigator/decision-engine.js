@@ -937,9 +937,13 @@ export function synchronizeContext(studyContext, profile) {
       validatedSecondColumnId:selectedSecond?.id ?? null
     };
     if (!hasMissingValues) context.tostMean.missingHandling="no-missing-values";
-    else if (retained.missingHandling!=="exclude-complete-cases-prespecified" &&
-             retained.missingHandling!=="not-prespecified" && retained.missingHandling!=="unsure") {
-      delete context.tostMean.missingHandling;
+    else {
+      const allowedExclusion=tostDesign==="paired-two-conditions"
+        ?"exclude-complete-pairs-prespecified":"exclude-complete-cases-prespecified";
+      if (retained.missingHandling!==allowedExclusion &&
+          retained.missingHandling!=="not-prespecified" && retained.missingHandling!=="unsure") {
+        delete context.tostMean.missingHandling;
+      }
     }
   } else if (context.tostMean?.autoContextFor === "mean-equivalence") {
     delete context.tostMean;
