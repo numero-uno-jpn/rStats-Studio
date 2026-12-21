@@ -5008,14 +5008,16 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
-        "export": "survfit + survdiff",
+        "entry": "root + plot",
+        "export": "survfit + survdiff; plot: survPlotData + survTableData",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "survfit(\"Surv(time, status) ~ group\", data); survdiff(time, status, group, { rho: 0 }) is the log-rank test.",
+        "api": "The Studio array route calls survfit(time, status01, { group, confInt: 0.95, confType: 'log', rmean: 'none' }) and survdiff(time, status01, group, { rho: 0 }). status01 is explicitly normalized to 0=censored and 1=event. The plot entry supplies survPlotData(fit) and survTableData(fit). The public array APIs do not expose a timefix option.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/survival.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "not-integrated",
+        "verifiedPlotSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/plot/survival.ts",
+        "plotEntry": "plot"
       },
       "evidence": [
         {
@@ -5039,9 +5041,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "API verified. The method is descriptive/unadjusted and must be separated from Cox and RMST."
+        "reviewedOn": "2026-12-22",
+        "confidence": "high",
+        "notes": "Public root and plot exports, array status coding, result shapes, plot/risk-table helpers, and R 4.6.2 guide fixture independently checked. Studio integration and browser verification remain pending."
       }
     },
     {
