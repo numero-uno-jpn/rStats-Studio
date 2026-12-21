@@ -95,8 +95,9 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import * as regression from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/regression.js";
+import * as plots from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/plot.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression, executeWilcoxTOST, prepareOrdinalClmInputs, executeOrdinalClmRegression, executeMultinomialRegression, prepareCoxphInputs, executeCoxphRegression } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression, executeWilcoxTOST, prepareOrdinalClmInputs, executeOrdinalClmRegression, executeMultinomialRegression, prepareCoxphInputs, executeCoxphRegression, prepareKaplanMeierInputs, executeKaplanMeier } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -844,6 +845,91 @@ function renderMultinomialExecutionResult(execution){
   :"Each coefficient and odds ratio compares one non-reference category with the displayed reference category. These are category-specific effects, not one global odds ratio. McFadden pseudo-R² is not variance explained. Wald p-values are unadjusted for multiplicity. Sparse categories or separation can destabilize estimates; inspect category counts and uncertainty. No universal minimum-count threshold is imposed. The model does not establish causality.";
  const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · regression.multinom (baseline-category logit)</div><h3>"+esc(lang==="ja"?"多項ロジスティック回帰":"Multinomial logistic regression")+"</h3><p class='navigator-muted'>"+esc(execution.predictorColumns.join(", "))+"</p><div class='cards'>"+diagnostics+"</div><h4>"+esc(lang==="ja"?"アウトカムカテゴリー度数":"Outcome category counts")+"</h4>"+categoryCountTable+"<h4>"+esc(lang==="ja"?"カテゴリー別回帰係数":"Category-specific regression coefficients")+"</h4>"+coefficientTable+"<h4>"+esc(lang==="ja"?"当てはめカテゴリー確率（先頭8行）":"Fitted category probabilities (first 8 rows)")+"</h4>"+predictionTable+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
+}
+
+function renderKaplanMeierExecutionResult(execution){
+ const number=value=>Number.isFinite(value)?fmt(value):"—";
+ const groups=execution.plotData.meta.groups||["All subjects"];
+ const colors=["#0f766e","#e76f51","#1e3a8a","#8b5cf6","#64748b","#c2410c","#0891b2","#a16207"];
+ const steps=execution.plotData.layers.steps||[],censors=execution.plotData.layers.censor||[];
+ const width=760,height=410,left=64,right=24,top=28,bottom=62,plotWidth=width-left-right,plotHeight=height-top-bottom;
+ const finiteTimes=steps.map(row=>row.x).filter(Number.isFinite);
+ const minTime=Math.min(0,...finiteTimes),rawMax=Math.max(0,...finiteTimes),maxTime=rawMax>minTime?rawMax:minTime+1;
+ const xScale=value=>left+(value-minTime)/(maxTime-minTime)*plotWidth;
+ const yScale=value=>top+(1-Math.max(0,Math.min(1,value)))*plotHeight;
+ const makeStepPoints=(rows,key)=>{
+  if(!rows.length)return [];
+  const points=[[xScale(rows[0].x),yScale(rows[0][key])]];
+  for(let i=1;i<rows.length;i++){
+   points.push([xScale(rows[i].x),yScale(rows[i-1][key])]);
+   points.push([xScale(rows[i].x),yScale(rows[i][key])]);
+  }
+  return points;
+ };
+ const pathFromPoints=points=>points.map((point,i)=>(i?"L":"M")+point[0].toFixed(2)+" "+point[1].toFixed(2)).join(" ");
+ const yGrid=[0,0.25,0.5,0.75,1].map(value=>{
+  const y=yScale(value);
+  return "<line x1='"+left+"' y1='"+y+"' x2='"+(width-right)+"' y2='"+y+"' stroke='#e2e8f0' stroke-width='1'/><text x='"+(left-12)+"' y='"+(y+4)+"' text-anchor='end' font-size='12' fill='#475569'>"+value.toFixed(2)+"</text>";
+ }).join("");
+ const riskTimes=(execution.riskTable.meta.times||[]).filter(Number.isFinite);
+ const xTicks=(riskTimes.length?riskTimes:[minTime,(minTime+maxTime)/2,maxTime]).map(value=>{
+  const x=xScale(value);
+  return "<line x1='"+x+"' y1='"+top+"' x2='"+x+"' y2='"+(height-bottom)+"' stroke='#f1f5f9' stroke-width='1'/><text x='"+x+"' y='"+(height-bottom+22)+"' text-anchor='middle' font-size='12' fill='#475569'>"+esc(number(value))+"</text>";
+ }).join("");
+ const bands=groups.map((group,index)=>{
+  const rows=steps.filter(row=>row.group===group).sort((a,b)=>a.x-b.x);
+  const upper=makeStepPoints(rows,"ymax"),lower=makeStepPoints(rows,"ymin").reverse();
+  if(upper.length&&lower.length&&rows.some(row=>Number.isFinite(row.ymin)&&Number.isFinite(row.ymax))){
+   const polygon=pathFromPoints([...upper,...lower])+" Z";
+   return "<path d='"+polygon+"' fill='"+colors[index%colors.length]+"' fill-opacity='0.13' stroke='none'/>";
+  }
+  return "";
+ }).join("");
+ const curves=groups.map((group,index)=>{
+  const rows=steps.filter(row=>row.group===group).sort((a,b)=>a.x-b.x);
+  return "<path d='"+pathFromPoints(makeStepPoints(rows,"y"))+"' fill='none' stroke='"+colors[index%colors.length]+"' stroke-width='2.5' stroke-linejoin='round'/>";
+ }).join("");
+ const censorMarks=censors.map(row=>{
+  const x=xScale(row.x),y=yScale(row.y);
+  return "<line x1='"+x+"' y1='"+(y-5)+"' x2='"+x+"' y2='"+(y+5)+"' stroke='"+colors[Math.max(0,groups.indexOf(row.group))%colors.length]+"' stroke-width='2'/>";
+ }).join("");
+ const legend=groups.map((group,index)=>"<span style='display:inline-flex;align-items:center;gap:7px;margin:0 16px 6px 0'><span style='display:inline-block;width:22px;border-top:3px solid "+colors[index%colors.length]+"'></span><span>"+esc(group)+"</span></span>").join("");
+ const chart="<div style='overflow-x:auto'><svg viewBox='0 0 "+width+" "+height+"' role='img' aria-label='"+esc(lang==="ja"?"Kaplan–Meier生存曲線":"Kaplan–Meier survival curves")+"' style='width:100%;min-width:560px;height:auto'>"+
+  yGrid+xTicks+bands+curves+censorMarks+
+  "<line x1='"+left+"' y1='"+top+"' x2='"+left+"' y2='"+(height-bottom)+"' stroke='#64748b'/><line x1='"+left+"' y1='"+(height-bottom)+"' x2='"+(width-right)+"' y2='"+(height-bottom)+"' stroke='#64748b'/>"+
+  "<text x='"+(left+plotWidth/2)+"' y='"+(height-12)+"' text-anchor='middle' font-size='13' fill='#334155'>"+esc((lang==="ja"?"追跡時間（":"Follow-up time (")+execution.timeUnit+")")+"</text>"+
+  "<text x='17' y='"+(top+plotHeight/2)+"' transform='rotate(-90 17 "+(top+plotHeight/2)+")' text-anchor='middle' font-size='13' fill='#334155'>"+esc(lang==="ja"?"生存確率":"Survival probability")+"</text></svg></div><div style='margin:8px 0 14px'>"+legend+"</div>"+
+  "<p class='navigator-muted'>"+esc(lang==="ja"?"帯：点ごとの95%信頼区間（log変換）。短い目盛り：打ち切り時点。":"Band: pointwise 95% confidence interval (log transform). Short ticks: censoring times.")+"</p>";
+ const riskRows=(execution.riskTable.layers.rows||[]).map(row=>[
+  esc(row.group),number(row.x),number(row.nRisk),number(row.nEvent),number(row.nCensor),number(row.surv)
+ ]);
+ const riskTable=table([lang==="ja"?"群":"Group",lang==="ja"?"時間":"Time",lang==="ja"?"リスク集合":"At risk",lang==="ja"?"イベント":"Events",lang==="ja"?"打ち切り":"Censored","S(t)"],riskRows);
+ const summaryRows=(execution.groupSummaries||[]).map(row=>{
+  const median=Number.isFinite(row.median)?number(row.median)+(Number.isFinite(row.medianLower)&&Number.isFinite(row.medianUpper)?" ("+number(row.medianLower)+"–"+number(row.medianUpper)+")":""):(lang==="ja"?"未到達":"Not reached");
+  return [esc(row.group),number(row.n),number(row.events),number(row.censored),median];
+ });
+ const summaryTable=table([lang==="ja"?"群":"Group","N",lang==="ja"?"イベント":"Events",lang==="ja"?"打ち切り":"Censored",lang==="ja"?"中央値（95% CI）":"Median (95% CI)"],summaryRows);
+ let logrankPanel="";
+ if(execution.logrank){
+  const lr=execution.logrank,p=lr.pValue??lr.pvalue;
+  const pText=Number.isFinite(p)?number(p):(lang==="ja"?"推定不能（情報不足）":"Not estimable (insufficient information)");
+  const observedRows=(lr.groups||[]).map((group,index)=>[esc(group),number(lr.n?.[index]),number(lr.obs?.[index]),number(lr.exp?.[index])]);
+  logrankPanel="<h4>"+(lang==="ja"?"群間比較：log-rank検定（ρ = 0）":"Group comparison: log-rank test (ρ = 0)")+"</h4><div class='cards'>"+
+   metric("χ²",number(lr.chisq))+metric("df",number(lr.df))+metric("p",pText)+"</div>"+
+   table([lang==="ja"?"群":"Group","N",lang==="ja"?"観測イベント":"Observed events",lang==="ja"?"期待イベント":"Expected events"],observedRows)+
+   "<p class='navigator-muted'>"+esc(lang==="ja"?"未調整の群間検定です。ハザード比や共変量調整効果を推定するものではありません。":"This is an unadjusted group test; it does not estimate a hazard ratio or a covariate-adjusted effect.")+"</p>";
+ }
+ const warnings=(execution.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ const metrics=metric("N",execution.n)+metric(lang==="ja"?"イベント":"Events",execution.eventCount)+
+  metric(lang==="ja"?"打ち切り":"Censored",execution.censorCount)+
+  metric(lang==="ja"?"除外行":"Excluded rows",execution.excludedCount)+
+  metric(lang==="ja"?"時間単位":"Time unit",execution.timeUnit)+
+  metric(lang==="ja"?"時間起点":"Time origin",execution.timeOriginDescription);
+ const title=execution.comparison?(lang==="ja"?"Kaplan–Meier曲線とlog-rank検定":"Kaplan–Meier curves and log-rank test"):(lang==="ja"?"Kaplan–Meier生存曲線":"Kaplan–Meier survival curve");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · survfit / survdiff</div><h3>"+esc(title)+"</h3><div class='cards'>"+metrics+"</div>"+chart+
+  "<h4>"+esc(lang==="ja"?"生存時間の要約":"Survival summaries")+"</h4>"+summaryTable+
+  "<h4>"+esc(lang==="ja"?"リスク集合表":"Number-at-risk table")+"</h4>"+riskTable+logrankPanel+
+  "<p class='navigator-muted'>"+esc(lang==="ja"?"推定：Kaplan–Meier、点ごとの95% log変換信頼区間。RMSTは事前指定されたτがないため算出していません。":"Estimator: Kaplan–Meier with pointwise 95% log-transformed confidence intervals. RMST is not reported because no prespecified τ was supplied.")+"</p>"+warnings+"</div>";
 }
 
 function renderOrdinalClmExecutionResult(execution){
@@ -1808,6 +1894,24 @@ function runNavigatorMethod(methodId){
     missingHandling:pc.missingHandling
    };
    navExecutionResult=executePoissonCountRegression(data,context,rs.glm,rs.glmSummary,rs.glmResiduals);
+  }else if(methodId==="kaplan-meier-survival-estimation"){
+   const km=navContext.kaplanMeier||{};
+   const context={
+    analysisPurpose:navContext.analysisPurpose,
+    timeColumn:columnName(km.timeColumnId),eventColumn:columnName(km.eventColumnId),
+    groupColumn:km.groupColumnId?columnName(km.groupColumnId):null,
+    eventLevel:km.eventLevel,censorLevel:km.censorLevel,timeUnit:km.timeUnit,timeOriginDescription:km.timeOriginDescription,
+    timeOriginConfirmed:km.timeOriginConfirmed===true,eventDefinitionConfirmed:km.eventDefinitionConfirmed===true,
+    censoringMechanismConfirmed:km.censoringMechanismConfirmed===true,
+    unsupportedDesignFeatures:km.unsupportedDesignFeatures,unsupportedDesignConfirmed:km.unsupportedDesignConfirmed===true,
+    competingRisks:km.competingRisks,independentUnitsConfirmed:km.independentUnitsConfirmed===true,
+    recurrentEvents:km.recurrentEvents===true,timeVaryingOrStartStop:km.timeVaryingOrStartStop===true,
+    weightedDataRequired:km.weightedDataRequired===true,additionalStrataRequired:km.additionalStrataRequired===true,
+    adjustmentRequired:km.adjustmentRequired===true,causalTarget:km.causalTarget===true,
+    groupLevels:km.groupLevels||[],groupPrespecified:km.groupPrespecified===true,
+    groupCategoriesConfirmed:km.groupCategoriesConfirmed===true,missingHandling:km.missingHandling
+   };
+   navExecutionResult=executeKaplanMeier(data,context,rs.survfit,rs.survdiff,plots.survPlotData,plots.survTableData);
   }else if(methodId==="cox-proportional-hazards-regression"){
    const cox=navContext.coxph||{};
    const context={
@@ -2070,6 +2174,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="wilcox-tost-location-equivalence"?renderWilcoxTOSTResult(navExecutionResult):
   navExecutionResult.methodId==="poisson-count-regression"?renderPoissonCountRegressionResult(navExecutionResult):
   navExecutionResult.methodId==="multinomial-logistic-regression"?renderMultinomialExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="kaplan-meier-survival-estimation"?renderKaplanMeierExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="cox-proportional-hazards-regression"?renderCoxphExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="ordinal-cumulative-link-regression"?renderOrdinalClmExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="log-tost-ratio-equivalence"?renderLogTOSTRatioEquivalenceResult(navExecutionResult):
