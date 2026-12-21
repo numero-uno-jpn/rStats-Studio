@@ -1936,4 +1936,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Corrected the paired-design candidate rule to accept only `no-missing-values` or the distinct `exclude-complete-pairs-prespecified` policy; it no longer accepts the independent-sample complete-case policy.
 - Updated the reference-value and equivalence-bound intake gates so the paired complete-pair policy can proceed to the required prespecified μ₀ and raw bounds.
 - Added a paired-missingness decision scenario and a regression test proving that explicitly prespecified complete-pair exclusion remains recommendable without triggering the missingness abstention.
-- Added an independent SciPy 1.17.0 reference fixture and a production Chromium test for one-sample, independent Welch, and paired tTOST. The browser suite is being debugged against the live CI runner before verification is claimed.
+- Added an independent SciPy 1.17.0 reference fixture and production Chromium coverage for one-sample, independent Welch, and paired tTOST. Subsequent steps fixed the adaptive paired-missingness ask rule, null second-column state, and design-specific missing-policy retention.
+
+### Step 215 — Complete tTOST production browser integration (2026-12-21)
+- Fixed the auto-context so an unselected paired second column is absent (not `null`), allowing the required selection question to appear. Kept the stable null group-column marker so later paired answers survive context synchronization.
+- Added the paired-specific adaptive missingness ask rule, separated it from the independent/one-sample complete-case question, and allowed the paired policy through both the μ₀ and bounds questions.
+- Updated synchronization to retain `exclude-complete-pairs-prespecified` only for paired designs and reject the independent complete-case policy there; added decision-engine regression tests for the question path and policy retention.
+- Production Chromium verified all three designs against rStats.js v1.43.0 and independent SciPy 1.17.0 references, including pairwise exclusion of an incomplete pair. Result: **297/297 Node.js tests passed; complete Chromium smoke suite passed** (GitHub Actions run [50702661572](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50702661572)).
+- `t-tost-mean-equivalence` is marked `implemented-and-verified` and included in the executable catalog.
+
+### Step 216 — Add direct R 4.6.2 TOSTER browser parity cases (in progress)
+- Extending the production Chromium test with the existing R 4.6.2 TOSTER oracle for the μ₀=0 independent Welch and paired cases. The nonzero-μ one-sample case remains cross-checked against the independent SciPy fixture because rStats.js intentionally subtracts μ from the effect and TOSTER does not.
