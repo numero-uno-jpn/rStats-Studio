@@ -1472,3 +1472,36 @@ test("Dunn all-pairs is recommended only for a prespecified pooled-rank family w
     assert.equal(result.recommendations.some(item => item.methodId === "dunn-all-pairs-after-kruskal"), false, id);
   }
 });
+
+test("Dunn all-pairs adaptive intake confirms scope, target, family, omnibus gate, adjustment, and alpha",()=>{
+ const profile=welchOneWayProfile();let context={},answered=[];
+ const step=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id,"Expected "+id+" but got "+question?.id+"; context="+JSON.stringify(context)+"; answered="+JSON.stringify(answered));
+  const result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ };
+ step("analysis-purpose","test-hypothesis");
+ step("research-question","Compare every pair of independent groups using a prespecified pooled mean-rank family.");
+ step("primary-outcome-column","column:outcome");
+ step("outcome-measurement-type-confirmation",{measurementType:"continuous",measurementTypeConfirmed:true});
+ step("comparison-structure","multiple-independent-groups");
+ step("grouping-variable","column:group");
+ step("estimand-kind","rank-based-comparison");
+ step("study-design-dependence",{dependence:"independent-units",dependenceConfirmed:true});
+ step("multi-group-comparison-scope","all-pairs");
+ step("dunn-all-pairs-target","pooled-mean-rank-comparison");
+ step("dunn-all-pairs-family",true);
+ step("dunn-all-pairs-omnibus-gate",true);
+ step("dunn-all-pairs-adjustment","holm");
+ step("dunn-all-pairs-alpha",0.05);
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ assert.equal(context.dunnAllPairs.allPairsFamilyPrespecified,true);
+ assert.equal(context.dunnAllPairs.kruskalGatePrespecified,true);
+ assert.equal(context.dunnAllPairs.pAdjustMethod,"holm");
+ assert.equal(context.dunnAllPairs.alpha,0.05);
+ assert.deepEqual(context.dunnAllPairs.groupLevels,["A","B","C"]);
+ const method=buildRecommendations(methods,rules,context).recommendations.find(item=>item.methodId==="dunn-all-pairs-after-kruskal");
+ assert.ok(method);
+ assert.equal(method.runnable,false,"Dunn all-pairs must remain non-runnable until production-browser verification is complete.");
+});
