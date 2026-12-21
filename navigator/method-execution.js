@@ -2439,7 +2439,8 @@ export function prepareWilcoxonRankSumInputs(
  const groups=data[groupColumn],outcomes=data[outcomeColumn];
  if(!Array.isArray(groups)||!Array.isArray(outcomes))throw new Error("The selected group or outcome column is unavailable.");
  if(groups.length!==outcomes.length)throw new RangeError("Group and outcome columns must have equal row counts.");
- if(!Array.isArray(groupLevels)||groupLevels.length!==2||new Set(groupLevels.map(String)).size!==2)throw new RangeError("Exactly two distinct observed groups are required.");
+ const validLevel=value=>["string","number","boolean"].includes(typeof value)&&!(typeof value==="number"&&!Number.isFinite(value))&&!(typeof value==="string"&&value.trim()==="");
+ if(!Array.isArray(groupLevels)||groupLevels.length!==2||groupLevels.some(value=>!validLevel(value))||new Set(groupLevels.map(String)).size!==2)throw new RangeError("Exactly two distinct, non-missing observed groups are required.");
  const orderedGroups=groupLevels.map(String),first=String(firstGroupLevel);
  if(!orderedGroups.includes(first))throw new RangeError("Choose the first group from the two observed group levels.");
  const second=orderedGroups.find(level=>level!==first),levels=[first,second];
@@ -2453,7 +2454,7 @@ export function prepareWilcoxonRankSumInputs(
  if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("Missing rows may be excluded only under an explicit prespecified complete-case policy.");
  let ordinalMap=null,canonicalOrder=[];
  if(measurementType==="ordinal"){
-  if(categoryOrderConfirmed!==true||!Array.isArray(orderedLevels)||orderedLevels.length<2||new Set(orderedLevels.map(String)).size!==orderedLevels.length)throw new RangeError("A complete, confirmed ordinal category order is required.");
+  if(categoryOrderConfirmed!==true||!Array.isArray(orderedLevels)||orderedLevels.length<2||orderedLevels.some(value=>!validLevel(value))||new Set(orderedLevels.map(String)).size!==orderedLevels.length)throw new RangeError("A complete, confirmed ordinal category order is required.");
   canonicalOrder=orderedLevels.map(String);
   ordinalMap=new Map(canonicalOrder.map((level,index)=>[level,index+1]));
  }
@@ -2461,18 +2462,25 @@ export function prepareWilcoxonRankSumInputs(
  const samples=[[],[]],rowCounts=[0,0],missingOutcome=[0,0];
  let excludedGroupRows=0,missingOutcomeRows=0,completeRows=0;
  const groupIndex=new Map(levels.map((level,index)=>[level,index]));
- const observedGroups=new Set();
+ const observedGroups=new Set(),groupValueTypes=new Map(),ordinalValueTypes=new Map();
  for(let i=0;i<groups.length;i++){
   const rawGroup=groups[i];
   if(missing(rawGroup)){excludedGroupRows++;continue;}
-  const group=String(rawGroup),index=groupIndex.get(group);
+  if(!validLevel(rawGroup))throw new TypeError("Group values must be non-missing strings, finite numbers, or booleans.");
+  const group=String(rawGroup),index=groupIndex.get(group),groupType=typeof rawGroup;
+  const previousGroupType=groupValueTypes.get(group);
+  if(previousGroupType&&previousGroupType!==groupType)throw new RangeError("Mixed group storage types stringify to the same label and cannot be distinguished safely.");
+  groupValueTypes.set(group,groupType);
   if(index===undefined)throw new RangeError("Observed group values do not match the two confirmed group levels.");
   observedGroups.add(group);rowCounts[index]++;
   const rawOutcome=outcomes[i];
   if(missing(rawOutcome)){missingOutcome[index]++;missingOutcomeRows++;continue;}
   let value;
   if(measurementType==="ordinal"){
-   const key=String(rawOutcome);
+   if(!validLevel(rawOutcome))throw new TypeError("Ordinal outcomes must be non-missing strings, finite numbers, or booleans.");
+   const key=String(rawOutcome),outcomeType=typeof rawOutcome,previousOutcomeType=ordinalValueTypes.get(key);
+   if(previousOutcomeType&&previousOutcomeType!==outcomeType)throw new RangeError("Mixed ordinal storage types stringify to the same label and cannot be ordered safely.");
+   ordinalValueTypes.set(key,outcomeType);
    if(!ordinalMap.has(key))throw new RangeError("An observed outcome level is missing from the confirmed ordinal order.");
    value=ordinalMap.get(key);
   }else{
