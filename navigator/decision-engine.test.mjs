@@ -2304,6 +2304,20 @@ test("discovers Cox-compatible time, event, and baseline predictor columns from 
  assert.ok(getAnalysisPurposeCandidates(survivalProfile).some(x=>x.value==="model-survival-outcome"));
 });
 
+test("accepts positive integer follow-up time when the column has a time-like signal",()=>{
+ const profile={columns:[
+  {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"count",nValid:5,nMissing:0,nUnique:5,
+   numericSummary:{min:1,max:5},possibleTimeSignals:["time-like-column-name"],possibleIdentifierSignals:[]},
+  {id:"column:events",name:"events",storageType:"number",inferredMeasurement:"count",nValid:5,nMissing:0,nUnique:4,
+   numericSummary:{min:0,max:4},possibleTimeSignals:[],possibleIdentifierSignals:[]},
+  {id:"column:status",name:"status",storageType:"number",inferredMeasurement:"binary",nValid:5,nMissing:0,nUnique:2,
+   observedLevels:[0,1],possibleIdentifierSignals:[]},
+  {id:"column:age",name:"age",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:0,nUnique:5,
+   possibleIdentifierSignals:[]}
+ ]};
+ assert.deepEqual(getCoxTimeCandidates(profile).map(option=>option.value),["column:time"]);
+});
+
 test("synchronizes Cox event coding, categorical references, and missingness",()=>{
  const survivalProfile={rowCount:8,columns:[
   {id:"column:time",name:"time",storageType:"number",inferredMeasurement:"positive-continuous",nValid:8,nMissing:0,nUnique:8,numericSummary:{min:1,max:8},possibleTimeSignals:["time-like-column-name"],observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
