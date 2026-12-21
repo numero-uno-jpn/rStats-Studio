@@ -171,7 +171,20 @@
         "estimate": 1,
         "estimateNames": "P(X<Y)+.5*P(X=Y)",
         "warnings": []
-      }
+      },
+      "browserArgs": {
+        "x": [
+          1,
+          1,
+          2
+        ],
+        "y": [
+          4,
+          5,
+          5
+        ]
+      },
+      "browserNote": "Synthetic complete-separation case with ties, used in Chromium to avoid all-unique integer profile classification; preserves the zero-placement-variance behavior."
     },
     {
       "sourceCase": 168,
