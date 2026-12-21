@@ -4819,6 +4819,12 @@
           "kind": "design",
           "description": "Subjects are independent or robust cluster variance/frailty is used.",
           "checkLimit": "Repeated episodes or family/site clusters need explicit modeling."
+        },
+        {
+          "id": "common-baseline-hazard",
+          "kind": "model",
+          "description": "The initial Studio execution route assumes one common baseline hazard across subjects.",
+          "checkLimit": "If the analysis prespecifies separate baseline hazards by strata, the route abstains; do not omit the strata."
         }
       ],
       "diagnostics": [
@@ -4855,7 +4861,8 @@
         "Do not treat censored subjects as event-free controls.",
         "Do not ignore competing risks.",
         "Do not claim proportional hazards from a non-significant test alone.",
-        "Do not select time horizons or time-varying effects based on the most favourable p-value."
+        "Do not select time horizons or time-varying effects based on the most favourable p-value.",
+        "Do not omit prespecified strata when separate baseline hazards are required; the initial Studio route does not implement stratified Cox terms."
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
@@ -4863,7 +4870,7 @@
         "export": "coxph",
         "verifiedVersion": "1.43.0",
         "status": "implemented",
-        "api": "coxph(\"Surv(time, status) ~ x1 + x2\", data); status uses 0/1, 1/2, or logical coding; coxZph(fit) checks proportional hazards.",
+        "api": "coxph(\"Surv(time, status) ~ x1 + x2\", data); status uses 0/1, 1/2, or logical coding; coxZph(fit) checks proportional hazards. The initial Studio route is limited to right-censored single-event data, baseline covariates, independent subjects, and a common baseline hazard; it abstains for clustered subjects, competing risks, time-varying covariates, or prespecified strata.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/coxph.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "implemented-and-verified"
