@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -871,6 +871,37 @@ function renderOneSampleWilcoxonResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · "+esc(r.method)+" · "+methodLabel+"</div><h3>"+esc(lang==="ja"?"1標本Wilcoxon符号付順位検定":"One-sample Wilcoxon signed-rank test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · μ₀ = "+fmt(execution.referenceValue)+" · "+alternativeLabel)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderBrunnerMunzelResult(execution){
+ const r=execution.result||{},groups=execution.groupSummaries||[];
+ const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
+ const interval=Array.isArray(r.confInt)?"["+bound(r.confInt[0])+", "+bound(r.confInt[1])+"]":"";
+ const alternativeLabel=execution.alternative==="two.sided"?(lang==="ja"?"両側：θ ≠ 0.5":"two-sided: θ ≠ 0.5"):
+  execution.alternative==="greater"?(lang==="ja"?"X群がY群より大きい傾向（θ < 0.5）":"X tends to be larger than Y (θ < 0.5)"):(lang==="ja"?"X群がY群より小さい傾向（θ > 0.5）":"X tends to be smaller than Y (θ > 0.5)");
+ const groupMetrics=groups.map(item=>metric((lang==="ja"?"群 ":"Group ")+String(item.group),
+  (lang==="ja"?"完全観測 ":"complete ")+item.completeRows+" / "+item.totalRows+
+  (item.missingOutcome?" · "+(lang==="ja"?"アウトカム欠測 ":"missing outcome ")+item.missingOutcome:"")
+ )).join("");
+ const metrics=metric("θ = P(X<Y)+0.5P(X=Y)",fmt(r.estimate))+
+  metric(lang==="ja"?"相対効果の両側信頼区間":"Two-sided relative-effect interval",interval)+
+  metric(lang==="ja"?"Brunner–Munzel統計量":"Brunner–Munzel statistic",bound(r.statistic))+
+  metric(lang==="ja"?"自由度（Satterthwaite）":"Degrees of freedom (Satterthwaite)",bound(r.parameter))+
+  metric("p",bound(r.pValue))+
+  metric(lang==="ja"?"対立仮説":"Alternative",alternativeLabel)+
+  metric(lang==="ja"?"信頼水準":"Confidence level",fmt(r.confLevel*100)+"%")+
+  metric(lang==="ja"?"完全観測数":"Complete observations",execution.completeRows)+
+  metric(lang==="ja"?"除外行数":"Excluded rows",execution.excludedRows)+
+  metric(lang==="ja"?"群変数欠測による除外":"Rows excluded for missing group",execution.excludedGroupRows)+
+  metric(lang==="ja"?"アウトカム欠測による除外":"Rows excluded for missing outcome",execution.missingOutcomeRows)+
+  metric(lang==="ja"?"同順位のある値群":"Tied value groups",execution.tiedValueGroups)+groupMetrics;
+ const caution=execution.inferentialStatus==="degenerate-variance"
+  ?(lang==="ja"?"群内配置の分散推定値がゼロとなり、固定APIは統計量・自由度・p値・信頼区間に非有限値を返しました。p値を有意・非有意として解釈せず、推測統計は利用できないものとして扱ってください。":"A within-group placement variance estimate is zero. The pinned API returned non-finite statistic, degrees of freedom, p-value, and interval; do not interpret the p-value as significant or non-significant.")
+  :execution.measurementType==="ordinal"
+   ?(lang==="ja"?"確認済みのカテゴリー順序を順位に変換しました。等間隔は仮定していません。θは順序の確率的比較を表し、中央値差・平均差ではありません。":"The confirmed category order was encoded as ranks; equal spacing is not assumed. θ describes probabilistic ordering, not a difference in medians or means.")
+   :(lang==="ja"?"θ=0.5は相対効果の帰無仮説であり、2群の分布全体が同一であることを意味しません。信頼区間は近似区間で、[0,1]に切り詰めていません。":"θ=0.5 is the relative-effect null; it does not imply that the two full distributions are identical. The approximate interval is not clipped to [0,1].");
+ const warnings=(r.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(String(w))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.brunnerMunzelTest · "+esc(r.method||"Brunner–Munzel Test")+"</div><h3>"+esc(lang==="ja"?"独立2群Brunner–Munzel検定":"Brunner–Munzel test for two independent groups")+"</h3><p class='navigator-muted'>"+esc("X = "+execution.firstGroupLevel+" · Y = "+execution.secondGroupLevel+" · θ = P(X<Y)+0.5P(X=Y)")+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
+
 function renderWilcoxonRankSumResult(execution){
  const r=execution.result||{},groups=execution.groupSummaries||[];
  const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
@@ -1334,6 +1365,16 @@ function runNavigatorMethod(methodId){
     rank.targetPerspective,rank.targetPerspective==="common-shape-location-shift",
     rank.alternative,rank.confLevel??0.95,tests.wilcoxTest
    );
+  }else if(methodId==="brunner-munzel-relative-effect"){
+   const bm=navContext.brunnerMunzel||{},outcome=navContext.primaryOutcome||{},design=navContext.design||{},measurement=navContext.measurementContext||{};
+   navExecutionResult=executeBrunnerMunzel(
+    data,columnName(bm.groupColumnId||design.groupColumnId),columnName(bm.outcomeColumnId||outcome.columnId),
+    bm.groupLevels||design.groupLevelIds||[],bm.firstGroupLevel,bm.missingHandling,
+    outcome.measurementType,outcome.measurementTypeConfirmed,measurement.orderedLevels||[],
+    measurement.categoryOrderConfirmed===true,
+    design.dependence==="independent-units"&&design.dependenceConfirmed===true,
+    bm.alternative,bm.confLevel,tests.brunnerMunzelTest
+   );
   }else if(methodId==="nemenyi-many-to-one-after-friedman"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},measurement=navContext.measurementContext||{},posthoc=navContext.multiplicityContext||{};
    const blockColumnId=design.unitIdColumnId||(design.unitIdColumnIds||[])[0];
@@ -1539,6 +1580,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="wilcoxon-rank-sum-two-independent-groups"?renderWilcoxonRankSumResult(navExecutionResult):
+  navExecutionResult.methodId==="brunner-munzel-relative-effect"?renderBrunnerMunzelResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="t-tost-mean-equivalence"?renderTTOSTMeanEquivalenceResult(navExecutionResult):
