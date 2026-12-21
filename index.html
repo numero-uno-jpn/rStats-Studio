@@ -96,7 +96,7 @@ import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import * as regression from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/regression.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression, executeWilcoxTOST, prepareOrdinalClmInputs, executeOrdinalClmRegression, executeMultinomialRegression } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, executeWilcoxonRankSum, executeBrunnerMunzel, executePairedWilcoxon, executeDunnAllPairs, executeNemenyiAllPairs, executeConoverAllPairs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence, executeLogTOSTRatioEquivalence, executePoissonCountRegression, executeWilcoxTOST, prepareOrdinalClmInputs, executeOrdinalClmRegression, executeMultinomialRegression, prepareCoxphInputs, executeCoxphRegression } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -1755,6 +1755,20 @@ function runNavigatorMethod(methodId){
     missingHandling:pc.missingHandling
    };
    navExecutionResult=executePoissonCountRegression(data,context,rs.glm,rs.glmSummary,rs.glmResiduals);
+  }else if(methodId==="cox-proportional-hazards-regression"){
+   const cox=navContext.coxph||{};
+   const context={
+    timeColumn:columnName(cox.timeColumnId),eventColumn:columnName(cox.eventColumnId),
+    predictorColumns:(cox.predictorColumnIds||[]).map(columnName),
+    predictorMeasurementTypes:cox.predictorMeasurementTypes||{},predictorLevels:cox.predictorLevels||{},
+    eventLevel:cox.eventLevel,censorLevel:cox.censorLevel,
+    timeOriginConfirmed:cox.timeOriginConfirmed===true,timeOriginDescription:cox.timeOriginDescription,timeUnit:cox.timeUnit,
+    eventDefinitionConfirmed:cox.eventDefinitionConfirmed===true,censoringMechanismConfirmed:cox.censoringMechanismConfirmed===true,
+    independentUnitsConfirmed:cox.independentUnitsConfirmed===true,baselineCovariatesConfirmed:cox.baselineCovariatesConfirmed===true,
+    competingRisks:cox.competingRisks,target:cox.target,missingHandling:cox.missingHandling,ties:cox.ties,
+    confLevel:navContext.analysisPlan?.confLevel??0.95
+   };
+   navExecutionResult=executeCoxphRegression(data,context,tests.coxph,tests.coxZph);
   }else if(methodId==="multinomial-logistic-regression"){
    const multi=navContext.multinomial||{},outcome=navContext.primaryOutcome||{};
    const context={
