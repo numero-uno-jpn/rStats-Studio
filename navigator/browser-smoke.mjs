@@ -1704,7 +1704,8 @@ async function testTTOSTMeanEquivalence(page){
   }
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({name:item.filename,mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
-  await page.waitForFunction(filename=>document.querySelector("#dataset")?.textContent===filename,item.filename);
+  try{await page.waitForFunction(filename=>document.querySelector("#dataset")?.textContent?.includes(filename),item.filename,{timeout:30000});}
+  catch(error){throw new Error("tTOST "+item.id+" dataset upload did not complete; dataset label="+JSON.stringify(await page.locator("#dataset").textContent().catch(()=>null))+"; profile note="+JSON.stringify(await page.locator("#profileNote").textContent().catch(()=>null))+"; original="+error.message); }
   await page.locator('[data-sheet="navigator"]').click();
   await page.locator("#navQuestionForm").waitFor();
   await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
