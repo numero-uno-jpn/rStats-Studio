@@ -2221,3 +2221,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run 50734012318 is now fully green: all 366 Node tests passed and the complete Chromium browser-smoke suite passed.
 - The new log-scale ratio TOST browser scenario reached the real catalog/question flow and verified that the method is correctly recommended only after its prespecified ratio bounds and design confirmations, while its Run button remains intentionally absent because full reference/production execution validation is not yet complete.
 - This validates the adapter unit tests and recommendation gate, not an end-to-end logTOST inference run. The method remains non-runnable.
+
+
+### Step 249 — Promote log-scale ratio TOST after production browser oracle verification (2026-12-21)
+
+- Promoted `log-tost-ratio-equivalence` to `implemented` / `implemented-and-verified` only after the existing production Chromium scenario executed the pinned `tests.logTOST` export against the R 4.6.2 TOSTER `r-oracle-0` fixture.
+- The browser check passed: independent Welch samples, explicitly prespecified ratio limits and rationale, first/second geometric-mean ratio orientation, lower/upper one-sided t statistics and p-values, maximum TOST p-value, and the dual (1-2\alpha) confidence interval all matched the recorded oracle within tolerance.
+- Updated the decision-catalog integration allowlist to expect this method as runnable after the verified metadata gate.
+- GitHub Actions run 50752641049 passed: all 366 Node tests and the complete Chromium browser-smoke suite succeeded. Browser log explicitly reports: `Log-scale ratio TOST browser execution passed`.
+- Paired logTOST and its adapter validations remain covered at the unit-test level; the production browser oracle currently covers the independent Welch route. The method supports both only with explicit pairing confirmations; a paired production scenario remains a useful follow-up.
