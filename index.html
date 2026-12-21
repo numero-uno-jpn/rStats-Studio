@@ -1764,7 +1764,7 @@ function runNavigatorMethod(methodId){
     measurementType:outcome.measurementType,
     measurementTypeConfirmed:outcome.measurementTypeConfirmed===true,
     categoryOrderConfirmed:navContext.measurementContext?.categoryOrderConfirmed,
-    independentUnitsConfirmed:multi.independentUnitsConfirmed===true&&design.dependence==="independent-units"&&design.dependenceConfirmed===true,
+    independentUnitsConfirmed:multi.independentUnitsConfirmed===true,
     referenceLevel:multi.referenceLevel,referenceLevelConfirmed:multi.referenceLevelConfirmed===true,
     missingHandling:multi.missingHandling,confLevel:navContext.analysisPlan?.confLevel??0.95
    };
