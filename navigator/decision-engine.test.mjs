@@ -2031,3 +2031,19 @@ test("preserves explicit refusal of incomplete-pair exclusion in ratio-equivalen
  assert.equal(context.logTostRatio.hasMissingValues,true);
  assert.equal(context.logTostRatio.missingHandling,"not-prespecified");
 });
+
+
+test("offers the ratio-equivalence Group 1 question from the live profile and confirmed design",()=>{
+ const catalog=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8"));
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const ratioProfile={rowCount:6,columnCount:2,columns:[
+  {id:"column:measure",name:"measure",storageType:"number",inferredMeasurement:"positive-continuous",nValid:6,nMissing:0,nUnique:5,observedLevels:[],numericSummary:{min:1,max:8}},
+  {id:"column:arm",name:"arm",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","B"]}
+ ]};
+ const context={analysisPurpose:"test-hypothesis",primaryOutcome:{columnId:"column:measure",measurementType:"positive-continuous",measurementTypeConfirmed:true},
+  estimand:{kind:"equivalence-of-ratio"},design:{comparisonStructure:"two-independent-groups",dependence:"independent-units",dependenceConfirmed:true,groupColumnId:"column:arm"}};
+ const answered=catalog.questions.filter(q=>q.stage==="intake"&&q.id!=="log-tost-ratio-group1-level").map(q=>q.id);
+ const next=getNextQuestion(catalog.questions,rules,ratioProfile,context,answered);
+ assert.equal(next.id,"log-tost-ratio-group1-level");
+ assert.deepEqual(next.options.map(option=>option.value),["A","B"]);
+});
