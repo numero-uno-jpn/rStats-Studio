@@ -1,0 +1,76 @@
+# Priority method adapters
+
+This document describes the guarded adapter layer implemented by `priority-method-adapters.js`. It is an execution contract for continued validation, **not an instruction to expose a Run button**.
+
+## Entry point
+
+```js
+import * as tests from "@numero-uno-jpn/rstats/tests";
+import * as mixed from "@numero-uno-jpn/rstats/mixed";
+import * as regression from "@numero-uno-jpn/rstats/regression";
+import { executePriorityMethod } from "./priority-method-adapters.js";
+
+const api = { ...tests, ...mixed, ...regression };
+const execution = executePriorityMethod(methodId, inputs, api);
+```
+
+The function dispatches by the exact method ID below and calls the corresponding public rStats.js 1.47.0 export. It does not implement statistical formulas itself. Missing exports, malformed inputs, unconfirmed roles, or unsupported design branches fail closed.
+
+## Model data contract
+
+For formula-based model methods:
+
+- `data` is a column-oriented object accepted by rStats.js.
+- `columnAliases` must list exactly the keys in `data`; aliases must be safe identifiers.
+- Each column is an array or `Float64Array`; all columns have the same row count (at least two) and one storage type per column. Missing values may be represented by `null`, `undefined`, or numeric `NaN` where the underlying API supports them.
+- `formula` is generated from the aliases, never raw user-entered labels.
+- `outcomeAlias` identifies the response column.
+- Common confirmations: `designConfirmed`, `independentUnitsConfirmed`, `predictorStrategyPrespecified`, `missingDataPolicyConfirmed`, and `diagnosticsReviewed` must all be true.
+- The caller retains the mapping from generated aliases to original labels for display; the adapter does not rename or mutate the source dataset.
+
+## Model methods
+
+| Method ID | Public export | Additional required contract |
+|---|---|---|
+| `multiple-linear-regression` | `lm` | Continuous outcome; estimand is `conditional-association` or `prediction`. |
+| `binary-logistic-regression` | `glm` | Binary outcome; exactly two observed levels; explicit `eventLevel`; explicit `separationReviewConfirmed`, `sparseDataReviewConfirmed`, and `eventInformationReviewed`. For case-control sampling, do not interpret fitted values as population risks. |
+| `linear-mixed-effects-model` | `lmer` | Continuous outcome; `conditional-subject-specific` estimand; `groupingStructureConfirmed`; a `groupingAlias` present in the formula after `|`; at least two observed groups; non-empty `randomEffectsRationale`. |
+| `generalized-linear-mixed-model` | `glmer` | Binary/binomial or count/Poisson outcome; same grouping requirements as LMM. Binomial requires explicit event coding. Poisson requires `exposureHandling: "validated-offset"` with a row-aligned finite offset in `options.offset` (array, Float64Array, or alias), or `"equal-exposure"`. |
+| `generalized-estimating-equations` | `geeglm` | Gaussian family only; continuous outcome; `population-average` estimand; confirmed independent clusters and small-cluster review; row-aligned cluster IDs; explicit working correlation. AR(1) additionally requires confirmed within-cluster order and explicit row-aligned numeric waves or a validated wave-column alias. Robust standard errors use `"san.se"`. |
+
+Binomial `levels` is passed as a map keyed by `outcomeAlias`, ordered [failure, event]. This follows the v1.47.0 `LevelsOption` contract.
+
+## Meta-analysis common contract
+
+Every primary meta-analysis input has one row per unique study:
+
+- `studyIds`: unique, non-empty IDs aligned with all input arrays.
+- `studyIndependenceConfirmed: true`, `oneEffectPerStudyConfirmed: true`.
+- `duplicateCohortReview`: `"no-overlap"` or `"resolved"`.
+- `missingDataPolicyConfirmed: true` and `missingDataPolicy`: `"no-missing-values"` or `"omit-incomplete-studies-prespecified"`. Only numeric `NaN` may represent a missing study value. At least two complete studies must remain.
+- `poolingModel`: `"common"` or `"random"`. Random-effects additionally requires an explicit `methodTau` (REML, DL, PM, ML, SJ, HE, EB, HS) and `methodRandomCi` (classic or HK).
+
+rStats.js returns common- and random-effects results together. `poolingModel` is retained as Navigator interpretation metadata; unsupported `common`/`random` API flags are not passed. The adapter maps dropped row indices from `dataUsage` back to `includedStudyIds` and `omittedStudyIds`. If the API reports fewer used studies without dropped row indices, the adapter fails closed rather than guessing study identities. For a later meta-regression, pass the returned included study IDs as `metaStudyIds` and align moderator rows exactly to that order.
+
+| Method ID | Public export | Additional inputs / constraints |
+|---|---|---|
+| `generic-effect-size-meta-analysis` | `metagen` | `TE`, `seTE`, `effectScaleConfirmed`, `effectMeasure`. |
+| `continuous-outcome-meta-analysis` | `metacont` | `n1`, `m1`, `sd1`, `n2`, `m2`, `sd2`; measure MD, SMD, or ROM; ROM requires positive means. |
+| `binary-outcome-meta-analysis` | `metabin` | `e1`, `n1`, `e2`, `n2`; measure RR, OR, or RD; pooling method MH, Inverse, or Peto; Peto only with OR. |
+| `single-proportion-meta-analysis` | `metaprop` / `metapropGlmm` | `event`, `n`; optional `model: "glmm"`; GLMM options exclude unsupported `methodTau` and `methodTauCi`. |
+| `correlation-meta-analysis` | `metacor` | `cor`, `n`; explicit correlation-type and adjustment-status confirmation; correlations strictly inside (-1, 1), sample sizes greater than 3. |
+| `incidence-rate-meta-analysis` | `metarate` / `metainc` | Explicit `rateType: "single"` with event/time, or `"two-group"` with e1/t1/e2/t2; positive person-time. |
+
+## Secondary meta-analysis methods
+
+- `meta-regression-study-level-moderators` → `metareg`: requires the primary meta result, `metaStudyIds` (or study labels when all studies are included), one finite numeric moderator row per included study, `prespecifiedModeratorsConfirmed`, and `ecologicalLimitAcknowledged`. The output warns that study-level associations are ecological.
+- `funnel-asymmetry-diagnostic` → `metabias`: requires at least ten studies, an explicit supported method, and `lowPowerAcknowledged`. A non-significant test is not evidence that publication bias is absent.
+- `trim-and-fill-sensitivity-analysis` → `trimfill`: requires at least three studies and `sensitivityAnalysisOnly: true`. It is not a definitive publication-bias correction.
+
+## Result contract and safety boundary
+
+Model results preserve the complete rStats.js fit, warnings, messages, rows, and `dataUsage`. The adapter surfaces convergence, singularity, aliased coefficients, and `requiresReview`; a fit with warnings, non-convergence, singularity, or aliased coefficients is returned as `calculated-needs-review`.
+
+Meta results preserve the full package result and study inclusion/exclusion mapping. The adapter does not reinterpret or recompute statistical estimates.
+
+**All 14 priority methods remain non-runnable in the Navigator catalog.** These adapters are a tested calculation boundary, not production authorization. Do not wire them to a user-facing Run action or change method execution status until method-specific numerical oracles, diagnostics, missingness/edge cases, and browser execution paths have passed independent review.
