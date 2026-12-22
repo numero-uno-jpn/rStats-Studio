@@ -72,7 +72,7 @@ test("mixed-model summary must describe the same analyzed rows as its fit", () =
     randomEffectsRationale: "Repeated observations within subject.",
   };
   assert.throws(() => executePriorityMethod("linear-mixed-effects-model", inputs, {
-    lmer: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 4 }, warnings: [] }),
+    lmer: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 4 }, warnings: [], messages: [], singular: false }),
     lmerSummary: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3 }, warnings: [] }),
   }), /summary does not match the fitted model's data usage/);
 });
@@ -82,14 +82,14 @@ test("model result metadata rejects malformed diagnostics and mismatched omitted
   const malformedWarnings = executePriorityMethod.bind(null, "multiple-linear-regression", modelBase);
   assert.throws(() => malformedWarnings({ lm: () => ({ warnings: "convergence warning" }) }),
     /invalid fit warnings metadata/);
-  assert.throws(() => malformedWarnings({ lm: () => ({ converged: "yes" }) }),
+  assert.throws(() => malformedWarnings({ lm: () => ({ converged: "yes", warnings: [] }) }),
     /invalid convergence metadata/);
   assert.throws(() => executePriorityMethod("linear-mixed-effects-model", {
     ...modelBase, estimand: "conditional-subject-specific",
     formula: "outcome ~ age + (1 | subject)", groupingStructureConfirmed: true,
     groupingAlias: "subject", randomEffectsRationale: "Repeated observations within subject.",
   }, {
-    lmer: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3, dropped: [{ rows: [0] }] } }),
+    lmer: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3, dropped: [{ rows: [0] }] }, warnings: [], messages: [], singular: false }),
     lmerSummary: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3, dropped: [{ rows: [1] }] } }),
   }), /summary does not match the fitted model's data usage/);
 });
@@ -170,7 +170,7 @@ test("logistic regression requires an explicit observed event level and sets res
     eventInformationReviewed: true, options: { maxit: 50 },
   };
   executePriorityMethod("binary-logistic-regression", inputs, {
-    glm: (...args) => { call = args; return { rows: 20, warnings: [] }; },
+    glm: (...args) => { call = args; return { rows: 20, warnings: [], converged: true }; },
     glmSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.deepEqual(call[2], { maxit: 50, naAction: "omit", family: "binomial", levels: { outcome: ["No", "Yes"] } });
@@ -189,7 +189,7 @@ test("case-control logistic output is explicitly limited to odds-ratio interpret
     interpretRisk: false,
   };
   const result = executePriorityMethod("binary-logistic-regression", inputs, {
-    glm: () => ({ family: "binomial", warnings: [] }),
+    glm: () => ({ family: "binomial", warnings: [], converged: true }),
     glmSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.match(result.interpretationWarning, /odds ratios.*does not directly identify population risks/);
@@ -206,7 +206,7 @@ test("mixed models require justified grouping and conditional estimands", () => 
     formula: "outcome~age+(1|subject)",
   };
   const result = executePriorityMethod("linear-mixed-effects-model", inputs, {
-    lmer: () => { called = true; return { rows: 40, warnings: [] }; },
+    lmer: () => { called = true; return { rows: 40, warnings: [], messages: [], singular: false }; },
     lmerSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(called, true);
@@ -228,7 +228,7 @@ test("Poisson GLMM requires an explicit exposure policy and validated offset", (
     options: { offset: [0, 0.1, 0.2, 0.3] },
   };
   const result = executePriorityMethod("generalized-linear-mixed-model", inputs, {
-    glmer: (_formula, _data, options) => ({ family: options.family, warnings: [] }),
+    glmer: (_formula, _data, options) => ({ family: options.family, warnings: [], messages: [], singular: false }),
     glmerSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(result.fit.family, "poisson");
@@ -249,7 +249,7 @@ test("GEE requires population-average target, cluster IDs, and explicit AR(1) or
     withinClusterOrderConfirmed: true, waves: [1, 2, 1, 2],
   };
   executePriorityMethod("generalized-estimating-equations", inputs, {
-    geeglm: (...args) => { call = args; return { rows: 4, warnings: [] }; },
+    geeglm: (...args) => { call = args; return { rows: 4, warnings: [], converged: true }; },
     geeSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(call[2].id, inputs.clusterIds);
@@ -432,7 +432,7 @@ test("binary logistic regression rejects duplicate, unobserved, or non-binary de
     separationReviewConfirmed: true, sparseDataReviewConfirmed: true,
     eventInformationReviewed: true,
   };
-  const api = { glm: () => ({ coefficients: [0], warnings: [] }) };
+  const api = { glm: () => ({ coefficients: [0], warnings: [], converged: true }) };
   assert.throws(() => executePriorityMethod("binary-logistic-regression", {
     ...base, outcomeLevels: [0, 0],
   }, api), /exactly two distinct observed outcome levels/);
@@ -454,7 +454,7 @@ test("binomial GLMM sets the explicit event level and requires a random-effects 
     formula: "outcome ~ age + (1 | cluster)",
   };
   executePriorityMethod("generalized-linear-mixed-model", inputs, {
-    glmer: (...args) => { call = args; return { rows: 50, warnings: [] }; },
+    glmer: (...args) => { call = args; return { rows: 50, warnings: [], messages: [], singular: false }; },
     glmerSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(call[2].family, "binomial");
@@ -479,7 +479,7 @@ test("binomial GLMM rejects declared levels that do not match two observed outco
     groupingStructureConfirmed: true, groupingAlias: "cluster",
     randomEffectsRationale: "Repeated observations within cluster.",
   };
-  const api = { glmer: () => ({ warnings: [] }) };
+  const api = { glmer: () => ({ warnings: [], messages: [], singular: false }) };
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
     ...base, outcomeLevels: [0, 0],
   }, api), /exactly two distinct observed outcome levels/);
