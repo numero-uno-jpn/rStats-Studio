@@ -150,7 +150,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
         levels[alias] = definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
       }
     }
-    if (Object.keys(contrasts).length) lmOptions.contrasts = contrasts;
+    if (Object.keys(contrasts).length) lmOptions.contrasts = formulaLevels(formula, contrasts);
     if (Object.keys(levels).length) lmOptions.levels = formulaLevels(formula, levels);
     const values = rs.lm(formula, data, lmOptions);
     const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });

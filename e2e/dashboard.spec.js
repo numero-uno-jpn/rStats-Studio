@@ -812,6 +812,8 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.sidebar')).toHaveCSS('visibility', 'hidden');
   await expect(page.locator('.results-card')).toHaveCSS('visibility', 'visible');
+  // At the top of the first page: what is not printed takes no room.
+  expect(await page.locator('.results-card').evaluate((card) => card.getBoundingClientRect().top + window.scrollY)).toBeLessThan(80);
   await page.locator('.results-card').evaluate((card) => {
     const fixture = document.createElement('pre');
     fixture.className = 'rstats-formatted-output print-pagination-fixture';
@@ -3181,6 +3183,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(formulaRecord.options.regressionWeights).toBe('followup');
   expect(formulaRecord.options.regressionNaAction).toBe('exclude');
   expect(formulaRecord.options.regressionContrasts.group).toBe('contr.sum');
+  await expect(rows).toContainText(['切片', 'Age (years)', 'Treatment group: 対比 1']);
   expect(formulaRecord.options.regressionLevels.group).toBe('Treatment,Control');
   expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.result.values.weights).toHaveLength(24);

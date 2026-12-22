@@ -188,6 +188,9 @@
   .main-column { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
   .analysis-layout { display: block !important; grid-template-columns: none !important; }
   .analysis-layout > aside { display: none !important; }
+  /* What is only invisible still takes its room: a blank first page before the results. */
+  .topbar, .centre-pane:has(> .results-card) > :not(.results-card) { display: none !important; }
+  .centre-pane { display: block !important; }
   .results-card {
     position: static !important;
     display: block !important;

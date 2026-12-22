@@ -64,7 +64,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     family, link, naAction: getOption('glmNaAction'), epsilon, maxit,
     ...(getOption('glmWeights') ? { weights: analysisKeyFor(getOption('glmWeights')) } : {}),
     ...(getOption('glmOffset') ? { offset: analysisKeyFor(getOption('glmOffset')) } : {}),
-    ...(start ? { start } : {}), ...(Object.keys(contrasts).length ? { contrasts } : {}), ...(levels ? { levels } : {}),
+    ...(start ? { start } : {}), ...(Object.keys(contrasts).length ? { contrasts: formulaLevels(getOption('glmFormula'), contrasts) } : {}), ...(levels ? { levels } : {}),
   };
   const fit = rs.glm(getOption('glmFormula'), data, glmOptions);
   const summary = rs.glmSummary(fit);

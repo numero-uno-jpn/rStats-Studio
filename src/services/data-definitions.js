@@ -28,7 +28,10 @@ export function isUserMissing(variable, value) {
  * not listed: numbers by their size, words in order of first appearance. Levels that do not occur are kept only with
  * includeUnobserved (e.g. to show zero counts in a frequency table).
  */
-/** The level lists of a formula: `factor(v3)` takes them under the term as it is printed, a bare `v3` under the name. */
+/**
+ * The level lists of a formula, or its contrasts (anything given by column): `factor(v3)` takes them under the term as it is
+ * printed, a bare `v3` under the name.
+ */
 export function formulaLevels(formula, levels) {
   const terms = Object.entries(levels).filter(([name]) => new RegExp(`\\bfactor\\s*\\(\\s*${name}\\s*\\)`).test(formula)).map(([name, values]) => [`factor(${name})`, values]);
   return { ...levels, ...Object.fromEntries(terms) };

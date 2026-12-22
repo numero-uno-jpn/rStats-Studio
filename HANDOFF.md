@@ -16,8 +16,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - Spec §34. `src/analyses/<id>/table.js` (t-tests, ANOVA, linear regression) + `tables` in `registry.js`; how numbers are written: `src/services/result-table.js`; words: `src/i18n/result-tables.js`; screen: `ResultTable.vue`; the `format()` output is folded below. Tests: `tests/result-tables.test.js` (values from R), `e2e/result-tables.spec.js`
 - Next candidates: chi-square, nonparametric, logistic regression, Cox. Not decided: effect sizes, APA style
 - `columnPositions` in saved inputs: v1, v2, … count all columns, a saved input has only those used
-- Known and not fixed: printing a result starts with a blank page (also in production)
-- Known and not fixed: contrasts chosen for a linear regression are not used when the formula has `factor(v2)` (the key of `contrasts` in `correlation-regression/run.js` is `v2`)
+- **Wrong results in production up to `4eabd722`**, fixed here: the contrasts chosen for a linear or generalized linear model were not used when the formula has `factor(v2)`; printing a result began with a blank page
 
 ## 2026-12-23 — Shared fields for the analysis settings (on the work branch; `main` is still `4eabd722`)
 
