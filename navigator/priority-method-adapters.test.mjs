@@ -70,6 +70,17 @@ test("mixed-model summary must describe the same analyzed rows as its fit", () =
   }), /summary does not match the fitted model's data usage/);
 });
 
+
+test("clean model fits still require explicit post-fit diagnostic review", () => {
+  const result = executePriorityMethod("multiple-linear-regression", modelBase, {
+    lm: () => ({ coefficients: [1, 2], warnings: [], messages: [] }),
+  });
+  assert.equal(result.calculationStatus, "calculated-needs-review");
+  assert.equal(result.diagnostics.postFitReviewRequired, true);
+  assert.equal(result.diagnostics.requiresReview, true);
+  assert.deepEqual(result.diagnostics.automaticReviewReasons, []);
+});
+
 test("model results preserve data usage and require review for warnings or aliased terms", () => {
   const result = executePriorityMethod("multiple-linear-regression", modelBase, {
     lm: () => ({
