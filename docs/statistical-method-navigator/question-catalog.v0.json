@@ -18981,6 +18981,32 @@
               }
             }
           ]
+        },
+        {
+          "id": "withinClusterOrderConfirmed",
+          "label": {
+            "en": "Within-cluster time/order is confirmed when AR(1) is selected",
+            "ja": "AR(1)を選択する場合、クラスター内の時点・順序を確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.gee.withinClusterOrderConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
         }
       ],
       "stage": "intake",
