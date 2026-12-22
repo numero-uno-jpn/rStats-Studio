@@ -626,7 +626,8 @@ export function getAnalysisPurposeCandidates(profile) {
   const purposes = [
     purposeOption("describe", "Describe a variable or the dataset", "変数・データ全体を記述する", "Summarize distributions, missingness, and data quality.", "分布、欠測、データ品質を要約します。"),
     purposeOption("interpret-current-data", "Understand the current dataset", "現在のデータを理解する", "Inspect structure, patterns, and potential data issues before choosing an inferential question.", "推測統計の課題を選ぶ前に、構造・パターン・データ上の問題を確認します。"),
-    purposeOption("explore", "Explore patterns or associations", "パターン・関連を探索する", "Exploratory results must be labelled as exploratory and not presented as prespecified confirmation.", "探索的結果は探索的と明示し、事前規定された確認的結果として扱いません。")
+    purposeOption("explore", "Explore patterns or associations", "パターン・関連を探索する", "Exploratory results must be labelled as exploratory and not presented as prespecified confirmation.", "探索的結果は探索的と明示し、事前規定された確認的結果として扱いません。"),
+    purposeOption("plan-study-design", "Plan a study (sample size, power, or selection probability)", "研究を計画する（標本数・検出力・選択確率）", "Use prospective, prespecified effect and nuisance assumptions from external evidence, a pilot used only for nuisance parameters, or justified subject-matter knowledge. Never use post-hoc observed power.", "外部エビデンス、補助パラメータ推定に限ったパイロット、または妥当な専門的判断に基づく事前の効果量・仮定を使用します。事後的な観測検出力には使用しません。")
   ];
   if (pairedMeanCandidates.length >= 2) {
     purposes.push(purposeOption("compare-paired-means", "Compare two paired measurements", "対応のある2つの測定値を比較する", "Use only when the two selected columns are genuinely matched within the same unit, one pair per independently sampled unit. The target is the mean of first-column minus second-column differences; row order alone never establishes pairing.", "選択する2列が同一単位内で真に対応し、独立に抽出された各単位につき1組である場合に限ります。対象は第1列−第2列のペア差の平均です。行順だけでは対応関係を確定できません。"));
