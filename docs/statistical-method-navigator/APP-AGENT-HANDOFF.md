@@ -285,3 +285,22 @@ All eight are still `needs-integration` and non-runnable. Their rules require th
 
 Each of the 14 candidate methods needs its own adapter implementation, numerical oracle fixtures, missing-data and warning preservation, invalid-input tests, and browser execution tests. Only after all method-specific gates pass may its method record move from needs-integration / not-integrated to an integrated/runnable state. The 59 previously integrated methods are not part of this handoff's execution rewrite.
 
+## 12. Priority adapter foundation checkpoint (2026-12-22)
+
+A first guarded adapter layer is now available in:
+
+- `navigator/priority-method-adapters.js`
+- `navigator/priority-method-adapters.test.mjs`
+
+The exported `executePriorityMethod(methodId, inputs, api)` accepts only the 14 priority method IDs covered by the expansion audit: five regression/clustered-model families, six primary meta-analysis families, and three secondary meta-analysis procedures. It validates explicit role/design confirmations, formula aliases, event coding, cluster identity/order, study identity, aligned study-level inputs, pooling choices, and method-specific limits before delegating to the supplied public rStats.js export. It preserves the complete model fit or meta result and exposes warning/data-usage metadata where present.
+
+**Important: this is an adapter foundation, not permission to enable execution.** The tests currently include injected-function contract tests; they do not establish package DataFrame construction, actual v1.47.0 fit compatibility for every family, numerical equivalence, convergence/singularity handling, or browser execution. Keep all 14 candidates non-runnable and do not wire these adapters to a production Run action yet.
+
+The new test file is included automatically by `npm test` (`navigator/*.test.mjs`). On the initial adapter test commit, 5 failures were found; after correcting formula parsing and the Peto/effect-measure negative fixture, the Node test step passed on commit `5fae59a96562ee3c8e75efdab292cfb528de1f97`. Chromium smoke validation for that commit is still running at this checkpoint.
+
+Next execution work must be method-specific:
+1. Verify the actual v1.47.0 DataFrame construction and package subpath imports in the browser runtime.
+2. Add actual-package smoke tests for each export and its exact options/result fields.
+3. Add independent numerical oracle fixtures for regression, mixed models, GEE, and each primary meta-analysis family.
+4. Validate warnings, omitted rows, convergence, singularity, estimability, and edge cases before changing any catalog status.
+5. Add browser tests for valid, invalid, missing-data, and abstention paths.
