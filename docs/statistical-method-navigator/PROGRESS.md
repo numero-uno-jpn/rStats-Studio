@@ -2423,3 +2423,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50936631600](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50936631600) passed **434/434 Node tests** and the full Chromium browser-smoke suite; the Welch two-independent-means browser execution and ROC regression checks passed.
 - Commit: `9ae0d30` (scenario fixtures, hard-rule links, expectation count, and routing inventory).
 
+
+
+### Step 275 — Cover hard abstentions for two-rater agreement and bivariate correlation (2026-12-22)
+
+- Added six agreement scenarios covering mismatched units, category-label mismatch, unconfirmed category meaning, unknown measurement scale, unconfirmed ordinal order, and unspecified ordinal weighting.
+- Added six correlation scenarios covering dependent pairs, adjusted-correlation requests, unconfirmed ordinal order, linear targets with ordinal inputs, non-monotonic targets, and nominal-scale inputs.
+- Each case asserts the relevant hard-abstention rule and blocks the applicable Cohen kappa or Pearson/Spearman/Kendall methods. Existing high-level scenario links were preserved and supplemented with the new study-context case IDs.
+- The verified inventory is now **427 scenarios**, including **238** study-context expectation cases.
+- GitHub Actions run [50937208704](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50937208704) passed **434/434 Node tests** and the complete Chromium browser-smoke suite, including the Cohen kappa browser execution.
+- Commit: `01ed97e` (12 agreement/correlation scenarios, rule links, expectation count, and routing inventory).
+
