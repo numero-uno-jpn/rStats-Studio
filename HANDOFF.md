@@ -4,6 +4,13 @@ Updated 2026-12-22
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 2026-12-22 — Result language (outputs in English, screen in the UI language)
+
+- User's request and decisions: a toggle on the outputs ("日本語 | English"), reactive, one app-wide state remembered in the browser; not shown with an English UI. Spec §29
+- `src/composables/useResultLanguage.js` (provided by App.vue as 'resultLanguage'), `src/components/ResultLanguageToggle.vue`. Outputs following it: analysis results (text from `formattedByLocale`, headings, the 31 result components, numbers), copies, Table 1 (table, copies, wizard skeleton), chart texts, reports (preview, download, captured figures). UI chrome stays in the UI language (`AnalysisResultsPanels.vue` `uiT` for provenance and input snapshot)
+- Next: English labels for variables and categories (data names are shown as entered)
+- Also: report sections now use the shared SortableList (missed in the earlier replacement). SortableList has no auto-scroll while dragging
+
 ## 2026-12-22 — License: PolyForm Noncommercial 1.0.0 from 0.3.0; beta
 
 - User's decision: from the next push, rStats Studio 0.3.0+ is under PolyForm Noncommercial 1.0.0 (`LICENSE`: notices, then the official text). Free for personal use and noncommercial organizations; companies need a commercial license from EMUYN LLC <emuyn.llc@emuyn.net> (the product is managed by EMUYN LLC; the copyright holder stays numero-uno-jpn). Up to 0.2.0: MIT (tag `v0.2.0`). rStats.js and rstats-ui stay MIT. See CLAUDE.md "ライセンス"

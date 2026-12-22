@@ -3545,3 +3545,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 置き場所: 元の 1024px を `docs/brand/rstats-studio-icon-1024.png`。`public/` に favicon-16・favicon-32 (ブラウザのタブ)、logo-64 (見出しと横のメニューのロゴ。「r」の文字を置き換えた)、apple-touch-icon (180px、iPhone は角を自分で丸めるので角丸なしの正方形)、icon-192・icon-512 と `site.webmanifest` (Android のホーム画面。開き方は今と同じブラウザ)
 - `index.html` のリンクを差し替え (Vite が `/rStats-Studio/` を付ける)。テスト: 関係する E2E 7 件 (設定・ホーム・スマホ幅) が通過。写真で確認
 - Gemini の画像の自動保存 (`GenerativeAiExt/gemini-image.mjs`) は、Gemini の画面が変わってダウンロードのボタンが見つからず失敗した。直すには `codegen.mjs` で操作を記録し直す
+
+## 2026-12-22 — 結果の言語 (ユーザーの要望)
+
+- 画面は自国語のまま、投稿原稿に使う部分だけを英語にできるようにした。切り替えは出力の画面に置き、押すとすぐ変わる、「画面の言語 | English」の 2 択、アプリ全体で 1 つの状態 (ユーザーの決定)。仕様書 §29
+- 手順 1 (2f9a6cef): `composables/useResultLanguage.js`、`components/ResultLanguageToggle.vue` (文言 8 言語)、分析の結果 (文章・見出し・31 の結果の部品・数)、コピー。出所の情報と入力のデータは画面の言語のまま (`AnalysisResultsPanels.vue` の `uiT`)
+- 手順 2 (c00ba6ed): Table 1 (表とコピー・CSV・セルの説明、wizard の形だけの表) とグラフ (図の文字)。競合リスクの図の軸の名前は、もう訳す鍵を渡す形だった。`result.detail` は画面で使われていなかった
+- 手順 3 (f3852500): レポート (プレビュー・書き出し・取り込む図。図は取り込んだときの言語で残ることを画面に一言)
+- 見落としの修正 (並べ替え、§28): レポートの章の並べ替えが ↑↓ のボタンのまま残っていたので、共通の部品にした。ドラッグ中の自動のスクロールはない (縦に長い一覧で見えていない位置へは運べない)
+- テスト: 単体 477/477 (`tests/result-language.test.js` 2 件)。E2E `e2e/result-language.spec.js` 3 件 (英語の画面には出ない、日本語の画面で結果・コピー・読み込み直し・Table 1・グラフ・レポート)、レポートの章の並べ替え 1 件。日本語の結果を期待する既存の E2E (22 件)、Table 1・グラフ (48 件)、レポート (6 件) が通過。全件は流していない
+- 次の段階: 変数とカテゴリの英語名
