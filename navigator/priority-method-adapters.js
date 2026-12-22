@@ -261,6 +261,12 @@ function preserveModelResult(result, methodId, apiFunction, summaryFunction, sum
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new TypeError(`rStats.js ${apiFunction} returned an invalid model fit.`);
   }
+  if (summary?.dataUsage && result.dataUsage &&
+      (summary.dataUsage.unit !== result.dataUsage.unit ||
+       summary.dataUsage.nInput !== result.dataUsage.nInput ||
+       summary.dataUsage.nUsed !== result.dataUsage.nUsed)) {
+    throw new TypeError(`rStats.js ${summaryFunction} summary does not match the fitted model's data usage.`);
+  }
   const warnings = [
     ...(Array.isArray(result.warnings) ? result.warnings : []),
     ...(Array.isArray(summary?.warnings) ? summary.warnings : []),
