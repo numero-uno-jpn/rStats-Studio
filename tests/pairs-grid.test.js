@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as tests from '@numero-uno-jpn/rstats/tests';
+import * as causal from '@numero-uno-jpn/rstats/causal';
+import * as plot from '@numero-uno-jpn/rstats/plot';
+import { PAIRS_GRID_MAX, pairsGrid, variableKind } from '../src/services/pairs-grid.js';
+
+const rs = { tests, causal, plot };
+const variables = [
+  { id: 'a', name: 'age', type: 'number', role: 'continuous' },
+  { id: 'w', name: 'weight', type: 'number', role: 'continuous' },
+  { id: 'g', name: 'arm', type: 'string', role: 'nominal' },
+  { id: 's', name: 'stage', type: 'string', role: 'ordinal', levels: ['I', 'II', 'III'] },
+  { id: 'c', name: 'count', type: 'integer', role: 'ordinal' },
+];
+const age = [41, 55, 63, 38, 70, 52, 47, 66, 59, 44, 61, 50];
+const weight = [62, 71, 80, 58, null, 69, 66, 84, 77, 60, 79, 68];
+const arm = ['A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B'];
+const stage = ['I', 'II', 'III', 'I', 'II', 'III', 'I', 'II', 'III', 'I', 'II', null];
+const rows = age.map((value, i) => ({ age: value, weight: weight[i], arm: arm[i], stage: stage[i], count: i % 3 }));
+const dataset = { variables, rows };
+const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} vs ${b}`);
+const complete = (fields) => rows.filter((row) => fields.every((field) => row[field] !== null && row[field] !== undefined));
+
+test('kinds as the overview cards: a continuous number is numeric, the rest categorical', () => {
+  assert.deepEqual(variables.map(variableKind), ['numeric', 'numeric', 'categorical', 'categorical', 'categorical']);
+});
+
+test('layout: figures below the diagonal, numbers above, distributions on it', () => {
+  const grid = pairsGrid(dataset, ['a', 'w', 'g'], rs);
+  assert.deepEqual(grid.cells.map((row) => row.map((cell) => cell.place)), [
+    ['diagonal', 'numbers', 'numbers'],
+    ['figure', 'diagonal', 'numbers'],
+    ['figure', 'figure', 'diagonal'],
+  ]);
+  assert.deepEqual([grid.cells[1][0].kind, grid.cells[2][0].kind, grid.cells[0][0].kind, grid.cells[2][2].kind], ['scatter', 'box', 'histogram', 'bars']);
+  // Below the diagonal the column's variable is across: age (x) by weight (y).
+  assert.equal(grid.cells[1][0].x.id, 'a');
+  assert.equal(grid.cells[1][0].y.id, 'w');
+});
+
+test('numeric × numeric: Pearson r and p of the complete pairs', () => {
+  const grid = pairsGrid(dataset, ['a', 'w'], rs);
+  const used = complete(['age', 'weight']);
+  const expected = tests.corTest(used.map((row) => row.age), used.map((row) => row.weight), { method: 'pearson' });
+  const cell = grid.cells[0][1];
+  assert.equal(cell.n, 11);
+  close(cell.r, Array.isArray(expected.estimate) ? expected.estimate[0] : expected.estimate);
+  close(cell.p, expected.pValue);
+  assert.equal(grid.cells[1][0].points.length, 11);
+});
+
+test('numeric × categorical: SMD and Welch t for two groups, the mean of the pairs and Welch ANOVA for three', () => {
+  const two = pairsGrid(dataset, ['a', 'g'], rs).cells[0][1];
+  const a = rows.filter((row) => row.arm === 'A').map((row) => row.age);
+  const b = rows.filter((row) => row.arm === 'B').map((row) => row.age);
+  close(two.p, tests.tTest(a, b).pValue);
+  close(two.smd, causal.tableOneSmd([...a, ...b], [...a.map(() => 0), ...b.map(() => 1)]));
+  assert.equal(two.test, 'welch-t');
+
+  const three = pairsGrid(dataset, ['s', 'a'], rs);
+  const groups = ['I', 'II', 'III'].map((level) => rows.filter((row) => row.stage === level).map((row) => row.age));
+  close(three.cells[0][1].p, tests.onewayTest(groups).pValue);
+  const pair = (x, y) => causal.tableOneSmd([...x, ...y], [...x.map(() => 0), ...y.map(() => 1)]);
+  close(three.cells[0][1].smd, (pair(groups[0], groups[1]) + pair(groups[0], groups[2]) + pair(groups[1], groups[2])) / 3);
+  // The categorical variable is across (column 0), so the boxes stand upright, in the variable's level order.
+  const box = three.cells[1][0];
+  assert.equal(box.horizontal, false);
+  assert.deepEqual(box.levels, ['I', 'II', 'III']);
+  assert.equal(box.boxes.length, 3);
+  // With the numeric variable across, the boxes lie down.
+  assert.equal(pairsGrid(dataset, ['a', 's'], rs).cells[1][0].horizontal, true);
+});
+
+test('categorical × categorical: the counts and the chi-squared p', () => {
+  const grid = pairsGrid(dataset, ['g', 's'], rs);
+  const used = complete(['arm', 'stage']);
+  const table = ['I', 'II', 'III'].map((s) => ['A', 'B'].map((g) => used.filter((row) => row.arm === g && row.stage === s).length));
+  close(grid.cells[0][1].p, tests.chisqTest(table, { correct: false }).pValue);
+  assert.deepEqual(grid.cells[1][0].xLevels, ['A', 'B']);
+  assert.deepEqual(grid.cells[1][0].yLevels, ['I', 'II', 'III']);
+  assert.equal(grid.cells[1][0].cells.reduce((sum, cell) => sum + cell.n, 0), used.length);
+});
+
+test('failures are reported, and at most six variables', () => {
+  const one = { variables, rows: rows.map((row) => ({ ...row, arm: 'A' })) };
+  const cell = pairsGrid(one, ['a', 'g'], rs).cells[0][1];
+  assert.ok(cell.error);
+  assert.ok(Number.isNaN(cell.p));
+  const many = Array.from({ length: PAIRS_GRID_MAX + 2 }, (_, i) => ({ id: 'v' + i, name: 'v' + i, type: 'number', role: 'continuous' }));
+  const big = { variables: many, rows: Array.from({ length: 10 }, (_, r) => Object.fromEntries(many.map((v, i) => [v.name, r * (i + 1) + (r % 3)]))) };
+  assert.equal(pairsGrid(big, many.map((v) => v.id), rs).variables.length, PAIRS_GRID_MAX);
+});
+
+test('the words of the pairs grid exist in every UI language, with the same placeholders', async () => {
+  const { pairsGridMessages } = await import('../src/i18n/pairs-grid.js');
+  const { supportedLocales } = await import('../src/i18n/messages.js');
+  const keys = Object.keys(pairsGridMessages.en).sort();
+  const placeholders = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+  for (const { code } of supportedLocales) {
+    assert.deepEqual(Object.keys(pairsGridMessages[code] ?? {}).sort(), keys, code);
+    for (const key of keys) assert.deepEqual(placeholders(pairsGridMessages[code][key]), placeholders(pairsGridMessages.en[key]), `${code} ${key}`);
+  }
+});

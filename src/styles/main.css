@@ -469,17 +469,18 @@ img.brand-logo{display:block;padding:0;background:none;object-fit:contain}
 .column-overview-header span{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 .column-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;min-width:0}
 .column-overview-item{
-  display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:auto auto;
+  display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:auto auto auto;
   align-items:center;gap:5px 8px;min-width:0;padding:9px 10px;
   border:1px solid var(--theme-border);border-radius:7px;background:var(--theme-bg-primary);color:var(--ink);
   text-align:left;cursor:pointer;
 }
 .column-overview-item:hover{border-color:var(--theme-border-hover);background:var(--theme-btn-secondary-hover)}
 .column-overview-item:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
-.column-overview-heading{display:grid;gap:3px;min-width:0}
-.column-overview-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy);font-size:14px}
-.column-overview-heading small{color:var(--muted);font-size:14px}
-.column-overview-item .column-mini-distribution{grid-column:2;grid-row:1 / span 2;width:48px;max-width:100%}
+/* Line 1: the name across the card; line 2: the type, with the mini chart beside it; then the summary. */
+.column-overview-heading{grid-column:1 / -1;grid-row:1;min-width:0}
+.column-overview-heading strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy);font-size:14px}
+.column-overview-type{grid-column:1;grid-row:2;align-self:start;color:var(--muted);font-size:14px}
+.column-overview-item .column-mini-distribution{grid-column:2;grid-row:2;align-self:start;width:48px;max-width:100%}
 .column-overview-metrics{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:3px 9px;color:var(--theme-text-secondary);font-size:14px;line-height:1.4}
 .column-overview-metrics span{overflow-wrap:anywhere}
 .column-overview-status{grid-column:1 / -1;color:var(--muted);font-size:14px}
@@ -1000,3 +1001,11 @@ ol.notebook-block-list.sortable-list{display:flex;flex-direction:column;gap:0}
 .plot-chart-brush{fill:color-mix(in srgb,var(--theme-brand-primary) 14%,transparent);stroke:var(--theme-brand-primary);stroke-width:1;stroke-dasharray:4,3;pointer-events:none}
 .worksheet-host tr.worksheet-row-marked>td{background:color-mix(in srgb,var(--theme-brand-primary) 16%,var(--theme-bg-primary))}
 .chart-brush-status{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:14px}
+
+/* The data overview's pairs grid (§30): a checkbox on each card's corner, beside the card's button. */
+.column-overview-cell{position:relative;min-width:0;display:grid}
+.column-overview-cell .column-overview-heading{padding-right:26px}
+.pairs-grid-check{position:absolute;top:10px;right:10px;width:18px;height:18px;margin:0;accent-color:var(--theme-brand-primary);cursor:pointer}
+.pairs-grid-check:disabled{cursor:not-allowed;opacity:.4}
+.pairs-grid-check:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
+.pairs-grid-hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 8px;color:var(--theme-text-secondary);font-size:13px}

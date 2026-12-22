@@ -23,6 +23,9 @@ import ChartBuilder from './components/ChartBuilder.vue';
 import TableOneBuilder from './components/TableOneBuilder.vue';
 import SortableList from './components/SortableList.vue';
 import ResultLanguageToggle from './components/ResultLanguageToggle.vue';
+import PairsGrid from './components/PairsGrid.vue';
+import { PAIRS_GRID_MAX, selectableForPairs } from './services/pairs-grid.js';
+import { pairsGridLabel } from './i18n/pairs-grid.js';
 import { useResultLanguage } from './composables/useResultLanguage.js';
 // The app's icon (public/logo-64.png, from docs/brand/rstats-studio-icon-1024.png), shown next to its name.
 const logoUrl = import.meta.env.BASE_URL + 'logo-64.png';
@@ -168,6 +171,13 @@ const {
 const visibleVariables = computed(() => dataset.value.variables.filter((variable) => !variable.excluded));
 const analysisChoiceDataset = computed(() => visibleVariables.value.length === dataset.value.variables.length
   ? dataset.value : { ...dataset.value, variables: visibleVariables.value });
+// The data overview's pairs grid (§30): the checked cards, in the cards' order; only while the page is open.
+const pairsChecked = ref([]);
+const pairsIds = computed(() => visibleVariables.value.filter((variable) => pairsChecked.value.includes(variable.id) && selectableForPairs(variable)).map((variable) => variable.id));
+const pairsCopy = computed(() => pairsGridLabel(locale.value));
+function togglePairs(id) {
+  pairsChecked.value = pairsChecked.value.includes(id) ? pairsChecked.value.filter((item) => item !== id) : [...pairsIds.value, id];
+}
 const {
   numericVariables, cumincStatusLevels, numericColumnVariables, categoricalVariables,
   regressionFactorVariables, coxProfileFormulaSupported, coxProfileVariables, coxProfileLevels,
@@ -837,9 +847,17 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <h2 class="data-centre-title">{{ dataMenuCopy.overview }}</h2>
         <section class="column-overview" :aria-label="t('variables')">
           <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
+          <p class="pairs-grid-hint">{{ pairsIds.length >= PAIRS_GRID_MAX ? pairsCopy('max', { max: PAIRS_GRID_MAX }) : pairsCopy('hint', { max: PAIRS_GRID_MAX }) }}
+            <button v-if="pairsIds.length" type="button" class="ui-button ui-button--text pairs-grid-clear" @click="pairsChecked = []">{{ pairsCopy('clear') }}</button></p>
           <div class="column-overview-grid">
-            <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" @select="(id) => { onVariableSelect(id); openVariableInspector(id); }" />
+            <!-- The checkbox sits on the card's corner, beside its button (not inside it): checking does not open the details. -->
+            <div v-for="variable in visibleVariables" :key="variable.id" class="column-overview-cell">
+              <ColumnOverviewItem :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" @select="(id) => { onVariableSelect(id); openVariableInspector(id); }" />
+              <input v-if="selectableForPairs(variable)" type="checkbox" class="pairs-grid-check" :checked="pairsIds.includes(variable.id)"
+                :disabled="!pairsIds.includes(variable.id) && pairsIds.length >= PAIRS_GRID_MAX" :aria-label="pairsCopy('select', { name: variable.label || variable.name })" @change="togglePairs(variable.id)">
+            </div>
           </div>
+          <PairsGrid :dataset="analysisChoiceDataset" :ids="pairsIds" :locale="locale" />
         </section>
       </section>
       <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
