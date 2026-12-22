@@ -22,6 +22,8 @@ import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import TableOneBuilder from './components/TableOneBuilder.vue';
 import SortableList from './components/SortableList.vue';
+// The app's icon (public/logo-64.png, from docs/brand/rstats-studio-icon-1024.png), shown next to its name.
+const logoUrl = import.meta.env.BASE_URL + 'logo-64.png';
 import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
@@ -713,7 +715,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <div class="app-frame" :style="{ '--left-pane-width': leftPaneWidth + 'px' }" :class="{'app-frame-analysis':true,'data-pane-expanded':dataPaneExpanded,'centre-pane-expanded':centrePaneExpanded}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
   <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
-    <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
+    <div class="brand"><img class="brand-mark brand-logo" :src="logoUrl" alt="" width="32" height="32"><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
     <div class="sidebar-scroll">
       <section v-for="group in navGroups" :key="group.label" class="nav-group">
         <h2>{{ t(group.label) }}</h2>
@@ -742,7 +744,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="closeMobileNavigation(true)"></div>
   <main id="main-content" class="main-column" tabindex="-1" :aria-hidden="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen">
     <header class="topbar">
-      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation"><AppIcon name="menu" /></button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button><span class="beta-badge" tabindex="0" :title="aboutCopy.betaNote" :aria-label="aboutCopy.betaNote">{{ aboutCopy.beta }}</span></div>
+      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation"><AppIcon name="menu" /></button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><img class="topbar-brand-mark brand-logo" :src="logoUrl" alt="" width="29" height="29"><strong>rStats Studio</strong></button><span class="beta-badge" tabindex="0" :title="aboutCopy.betaNote" :aria-label="aboutCopy.betaNote">{{ aboutCopy.beta }}</span></div>
       <div class="topbar-right">
         <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy') + ' ' + sampleDataCopy.privacyNote"><template #trigger><i aria-hidden="true"></i></template></InfoTip><a class="topbar-icon api-lab-link" :href="RSTATS_DEMO_URL" target="_blank" rel="noopener" :aria-label="t('apiLab') + ' (' + uiCopy.newTab + ')'" :title="t('apiLab') + ' (' + uiCopy.newTab + ')'"><AppIcon name="apiLab" /></a><button ref="settingsButtonRef" type="button" class="topbar-icon settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><AppIcon name="settings" /></button>
         <button ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>

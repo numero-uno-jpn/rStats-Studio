@@ -319,6 +319,8 @@
 .settings-about-beta{margin:0 0 8px;font-size:14px}
 .settings-about-beta .beta-badge{margin:0 6px 0 0}
 .topbar-brand-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--navy);color:var(--dads-on-brand);font-size:20px;font-weight:750}
+/* The icon image in place of the letter: no tile behind it (the image is its own rounded square). */
+img.brand-logo{display:block;padding:0;background:none;object-fit:contain}
 .breadcrumb{display:inline-flex;align-items:center;gap:7px;min-width:0}
 .breadcrumb>span{margin:0;color:var(--theme-text-secondary)}
 .topbar-icon{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--theme-text-secondary);font-size:19px;text-decoration:none}

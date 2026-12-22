@@ -3538,3 +3538,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - β 版の表示: 上の見出しのアプリ名の横に「Beta / β 版」の印 (説明は title と aria-label)、設定の「このアプリについて」に β 版の説明・ライセンス・商用の窓口 (8 言語)、画面の下の行と README
 - CLAUDE.md にライセンスの節
 - テスト: 設定の E2E 5 件 (版 0.3.0、ライセンス、窓口)。写真で確認 (広い画面、幅 390、このアプリについて)
+
+## 2026-12-22 — アプリのアイコン
+
+- Gemini で作った案 (紺から紫の角丸の四角に、白い「r」と分布の曲線と棒) から、ユーザーが B を選んだ (図柄が幅の約 76% になるまで周りを切り、角丸を付け直したもの。外側だけ切る A、さらに切って縦に 1.2 倍の C と比べた)。元の画像はユーザーがダウンロードしたもの
+- 置き場所: 元の 1024px を `docs/brand/rstats-studio-icon-1024.png`。`public/` に favicon-16・favicon-32 (ブラウザのタブ)、logo-64 (見出しと横のメニューのロゴ。「r」の文字を置き換えた)、apple-touch-icon (180px、iPhone は角を自分で丸めるので角丸なしの正方形)、icon-192・icon-512 と `site.webmanifest` (Android のホーム画面。開き方は今と同じブラウザ)
+- `index.html` のリンクを差し替え (Vite が `/rStats-Studio/` を付ける)。テスト: 関係する E2E 7 件 (設定・ホーム・スマホ幅) が通過。写真で確認
+- Gemini の画像の自動保存 (`GenerativeAiExt/gemini-image.mjs`) は、Gemini の画面が変わってダウンロードのボタンが見つからず失敗した。直すには `codegen.mjs` で操作を記録し直す
