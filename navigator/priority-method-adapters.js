@@ -252,8 +252,8 @@ function requireConfirmedModelInputs(inputs, family) {
   if (inputs.designConfirmed !== true || inputs.independentUnitsConfirmed !== true ||
       inputs.predictorStrategyPrespecified !== true || inputs.missingDataPolicyConfirmed !== true ||
       !["omit", "exclude", "fail"].includes(inputs.missingDataPolicy) ||
-      inputs.diagnosticsReviewed !== true) {
-    throw new RangeError(`${family} requires confirmed design, independent units, prespecified predictors, missing-data policy, and diagnostic review.`);
+      inputs.diagnosticPlanConfirmed !== true) {
+    throw new RangeError(`${family} requires confirmed design, independent units, prespecified predictors, missing-data policy, and a plan to review post-fit diagnostics.`);
   }
   if (inputs.predictorSelection === "stepwise" || inputs.predictorSelection === "p-value-driven") {
     throw new RangeError("Post-hoc stepwise or p-value-driven predictor selection is not supported.");
