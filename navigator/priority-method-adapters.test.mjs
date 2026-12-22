@@ -93,6 +93,23 @@ test("logistic regression requires an explicit observed event level and sets res
   }, { glm: () => ({}) }), /explicitly selected event level/);
 });
 
+
+test("case-control logistic output is explicitly limited to odds-ratio interpretation", () => {
+  const inputs = {
+    ...modelBase, outcomeScale: "binary", outcomeLevels: [0, 1], eventLevel: 1,
+    samplingDesign: "case-control", separationReviewConfirmed: true,
+    sparseDataReviewConfirmed: true, eventInformationReviewed: true,
+    interpretRisk: false,
+  };
+  const result = executePriorityMethod("binary-logistic-regression", inputs, {
+    glm: () => ({ family: "binomial", warnings: [] }),
+  });
+  assert.match(result.interpretationWarning, /odds ratios, not risk ratios/);
+  assert.throws(() => executePriorityMethod("binary-logistic-regression", {
+    ...inputs, interpretRisk: true,
+  }, { glm: () => ({}) }), /does not directly estimate population risks/);
+});
+
 test("mixed models require justified grouping and conditional estimands", () => {
   let called = false;
   const inputs = {
