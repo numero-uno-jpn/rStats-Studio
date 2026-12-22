@@ -204,3 +204,18 @@ test('wizard: the answers give a summary with reasons; no answer gives mean (SD)
   assert.deepEqual(suggestCategorical({ ordered: true, ...small }), { test: 'auto', reasons: ['tableOneWizardReasonOrdered'] });
   assert.deepEqual(suggestCategorical({ ordered: false, cells: 6, smallCells: 0 }), { test: 'auto', reasons: ['tableOneWizardReasonExpectedOk'] });
 });
+
+test('the form of the table for the wizard: columns, row names with their summaries, cell patterns and tests, no numbers', async () => {
+  const { tableOneSkeleton } = await import('../src/services/table-one-format.js');
+  const label = (key) => key;
+  const skeleton = tableOneSkeleton(dataset, settings({ targets: [target('v2', { summary: 'median', dispersion: 'iqr' }), target('v3')] }), label);
+  assert.deepEqual(skeleton.columns.map((column) => column.key), [OVERALL, 'A', 'B', 'C']);
+  assert.deepEqual(skeleton.rows.map((row) => [row.kind, row.column ?? null]), [['n', null], ['continuous', 'v2'], ['categorical', 'v3'], ['level', 'v3'], ['level', 'v3'], ['level', 'v3']]);
+  assert.equal(skeleton.rows[1].label, 'age, tableOneSummaryMedianIqr');
+  assert.equal(skeleton.rows[1].test, 'kruskal-wallis');
+  assert.equal(skeleton.rows[2].test, 'chisq');
+  assert.equal(skeleton.rows[3].pattern, 'tableOneSummaryNPercent');
+  const none = tableOneSkeleton(dataset, { ...defaultTableOneSettings(), targets: [target('v2')] }, label);
+  assert.deepEqual(none.columns.map((column) => column.key), [OVERALL]);
+  assert.equal(none.showP, false);
+});

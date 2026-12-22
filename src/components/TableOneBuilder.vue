@@ -192,8 +192,8 @@ function downloadCsv() {
     </div>
     <div class="table-one-body">
       <div class="table-one-figure">
-        <div v-if="shownTargets.length && rs" class="table-one-actions">
-          <button type="button" class="table-one-wizard-open ui-button ui-button--primary" @click="wizardOpen = true">{{ L('tableOneWizard') }}</button>
+        <div v-if="rs" class="table-one-actions">
+          <button type="button" class="table-one-wizard-open ui-button" :class="shownTargets.length ? 'ui-button--secondary' : 'ui-button--primary'" @click="wizardOpen = true">{{ L('tableOneWizard') }}</button>
         </div>
         <div v-if="matrix" class="table-one-actions">
           <button type="button" class="ui-button ui-button--secondary" @click="copy('tsv')">{{ L('tableOneCopyTsv') }}</button>

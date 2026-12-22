@@ -1,6 +1,6 @@
 // The text of Table 1 (services/table-one.js): cells, headers and notes for the screen, and the same matrix for
 // copying (TSV, Markdown, HTML) and CSV. `label(key, params)` gives the translated words (i18n keys tableOne*).
-import { MISSING, OTHER, OVERALL } from './table-one.js';
+import { MISSING, OTHER, OVERALL, defaultTableOneOptions, mergeLevelItems, resolveTest } from './table-one.js';
 
 const MARKS = {
   asterisks: (index) => '*'.repeat(index + 1),
@@ -141,4 +141,46 @@ export function tableOneClipboard({ header, body, notes }, kind) {
     return `<table><thead>${tr(header, 'th')}</thead><tbody>${body.map((row) => tr(row, 'td')).join('')}</tbody></table>` + (notes.length ? `<p>${notes.map(escapeHtml).join('<br>')}</p>` : '');
   }
   return [header, ...body, ...notes.map((note) => [note])].map((cells) => cells.join('\t')).join('\n');
+}
+
+/**
+ * The form of the table without numbers, for the wizard (the person chooses from the data's nature, not from the
+ * results): the columns, and for each row its name, the pattern of its cells ("mean (SD)", "n (%)") and its test.
+ * Rows and columns carry the variable or group they belong to, for highlighting the current step.
+ */
+export function tableOneSkeleton(dataset, settings, label) {
+  const options = { ...defaultTableOneOptions(), ...(settings.options || {}) };
+  const format = createTableOneFormatter({ label, options });
+  const variableOf = (id) => dataset.variables.find((variable) => variable.id === id);
+  const valuesOf = (variable) => dataset.rows.map((row) => row[variable.name]);
+  const groupVariable = variableOf(settings.grouping?.column);
+  const groupLevels = groupVariable ? mergeLevelItems(settings.grouping.levels, groupVariable, valuesOf(groupVariable)).filter((item) => item.enabled).map((item) => item.value) : [];
+  const grouped = Boolean(groupVariable);
+  const overall = { key: OVERALL, label: label('tableOneOverall') };
+  const groupColumns = groupLevels.map((level) => ({ key: level, label: level, group: true }));
+  const columns = !grouped ? [overall]
+    : [...(options.showOverall && options.overallPosition !== 'right' ? [overall] : []), ...groupColumns, ...(options.showOverall && options.overallPosition === 'right' ? [overall] : [])];
+  const showP = grouped && options.showPValue;
+  const rows = [];
+  if (options.showGroupN) rows.push({ kind: 'n', label: 'N', pattern: 'n' });
+  for (const target of settings.targets || []) {
+    const variable = variableOf(target.column);
+    if (!variable) continue;
+    const name = variable.label || variable.name;
+    if (target.type === 'continuous') {
+      const test = showP ? resolveTest(target, { groupCount: groupLevels.length, groupOrdered: settings.grouping.ordered, levelCount: 0, options }) : null;
+      rows.push({ kind: 'continuous', column: target.column, label: `${name}, ${format.summaryName(target)}`, pattern: format.summaryName(target), test });
+      continue;
+    }
+    const levels = mergeLevelItems(target.levels, variable, valuesOf(variable)).filter((item) => item.enabled).map((item) => item.value);
+    const levelCount = levels.length === 1 ? 2 : levels.length;
+    const test = showP ? resolveTest(target, { groupCount: groupLevels.length, groupOrdered: settings.grouping.ordered, levelCount, options }) : null;
+    const pattern = format.summaryName(target);
+    rows.push({ kind: 'categorical', column: target.column, label: `${name}, ${pattern}`, test });
+    for (const level of levels) rows.push({ kind: 'level', column: target.column, label: '  ' + level, pattern });
+    // As in the table, the "Missing" row only when the variable has missing values.
+    const blank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
+    if (target.showMissing && valuesOf(variable).some(blank)) rows.push({ kind: 'level', column: target.column, label: '  ' + label('tableOneMissing'), pattern });
+  }
+  return { columns, rows, showP, testName: (test) => (test ? label('tableOneTest.' + test) : '') };
 }
