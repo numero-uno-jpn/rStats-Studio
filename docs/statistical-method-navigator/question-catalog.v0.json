@@ -18502,6 +18502,72 @@
               }
             }
           ]
+        },
+        {
+          "id": "effectTargetConfirmed",
+          "label": {
+            "en": "Conditional subject-/cluster-specific target is confirmed",
+            "ja": "対象者・クラスター固有の条件付き推定対象を確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.mixedModel.effectTargetConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "missingHandling",
+          "label": {
+            "en": "Missing-data handling",
+            "ja": "欠損データの扱い"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.mixedModel.missingHandling",
+          "required": true,
+          "options": [
+            {
+              "value": "no-missing-values",
+              "label": {
+                "en": "No missing values in analysis variables",
+                "ja": "解析変数に欠損なし"
+              }
+            },
+            {
+              "value": "complete-case-prespecified",
+              "label": {
+                "en": "Prespecified complete-case analysis",
+                "ja": "完全ケース解析を事前規定"
+              }
+            },
+            {
+              "value": "not-prespecified",
+              "label": {
+                "en": "Not prespecified",
+                "ja": "未規定"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
         }
       ],
       "stage": "intake",
@@ -18823,6 +18889,98 @@
               }
             }
           ]
+        },
+        {
+          "id": "effectTargetConfirmed",
+          "label": {
+            "en": "Population-average target is confirmed",
+            "ja": "集団平均の推定対象を確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.gee.effectTargetConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "clusterStructureConfirmed",
+          "label": {
+            "en": "Cluster IDs and cluster structure are confirmed",
+            "ja": "クラスターIDとクラスター構造を確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.gee.clusterStructureConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "missingHandling",
+          "label": {
+            "en": "Missing-data handling",
+            "ja": "欠損データの扱い"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.gee.missingHandling",
+          "required": true,
+          "options": [
+            {
+              "value": "no-missing-values",
+              "label": {
+                "en": "No missing values in analysis variables",
+                "ja": "解析変数に欠損なし"
+              }
+            },
+            {
+              "value": "complete-case-prespecified",
+              "label": {
+                "en": "Prespecified complete-case analysis",
+                "ja": "完全ケース解析を事前規定"
+              }
+            },
+            {
+              "value": "not-prespecified",
+              "label": {
+                "en": "Not prespecified",
+                "ja": "未規定"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
         }
       ],
       "stage": "intake",
@@ -18841,6 +18999,117 @@
             }
           }
         ]
+      }
+    },
+    {
+      "id": "mixed-model-family",
+      "prompt": {
+        "en": "Which outcome family is appropriate for the mixed model?",
+        "ja": "混合モデルに適したアウトカム分布を選択してください。"
+      },
+      "help": {
+        "en": "The response distribution and link must match the scientific outcome scale. This first guarded route supports only Gaussian continuous outcomes; other families remain withheld until their coding, offset, and numerical validation requirements are complete.",
+        "ja": "応答分布とリンクは科学的なアウトカム尺度に合致する必要があります。今回の初期ルートは正規分布の連続アウトカムのみを対象とし、他の分布は符号化・オフセット・数値検証が完了するまで候補にしません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.mixedModel.family",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 168,
+      "options": [
+        {
+          "value": "gaussian",
+          "label": {
+            "en": "Gaussian / continuous outcome",
+            "ja": "正規分布／連続アウトカム"
+          }
+        },
+        {
+          "value": "binomial",
+          "label": {
+            "en": "Binomial / binary outcome",
+            "ja": "二項分布／二値アウトカム"
+          }
+        },
+        {
+          "value": "poisson",
+          "label": {
+            "en": "Poisson / count outcome",
+            "ja": "Poisson分布／カウントアウトカム"
+          }
+        },
+        {
+          "value": "gamma",
+          "label": {
+            "en": "Gamma / positive continuous outcome",
+            "ja": "Gamma分布／正の連続アウトカム"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "path": "studyContext.mixedModel.effectTarget",
+        "op": "eq",
+        "value": "subject-or-cluster-specific"
+      }
+    },
+    {
+      "id": "gee-family",
+      "prompt": {
+        "en": "Which marginal outcome family is appropriate for GEE?",
+        "ja": "GEEに適した周辺アウトカム分布を選択してください。"
+      },
+      "help": {
+        "en": "The response distribution and link must match the scientific outcome scale. This first guarded route supports only Gaussian continuous outcomes; other families remain withheld until their coding, offset, and numerical validation requirements are complete.",
+        "ja": "応答分布とリンクは科学的なアウトカム尺度に合致する必要があります。今回の初期ルートは正規分布の連続アウトカムのみを対象とし、他の分布は符号化・オフセット・数値検証が完了するまで候補にしません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.gee.family",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 168,
+      "options": [
+        {
+          "value": "gaussian",
+          "label": {
+            "en": "Gaussian / continuous outcome",
+            "ja": "正規分布／連続アウトカム"
+          }
+        },
+        {
+          "value": "binomial",
+          "label": {
+            "en": "Binomial / binary outcome",
+            "ja": "二項分布／二値アウトカム"
+          }
+        },
+        {
+          "value": "poisson",
+          "label": {
+            "en": "Poisson / count outcome",
+            "ja": "Poisson分布／カウントアウトカム"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "path": "studyContext.gee.effectTarget",
+        "op": "eq",
+        "value": "population-average"
       }
     }
   ]
