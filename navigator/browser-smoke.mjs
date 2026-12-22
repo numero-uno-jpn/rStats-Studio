@@ -1517,7 +1517,7 @@ async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalenc
   process.stdout.write("Binary diagnostic accuracy browser check passed (" + expectedMode + "): R 4.6.2 2×2 reference table, sensitivity/specificity/LR/accuracy/DOR, and prevalence-aware PPV/NPV display.\n");
 }
 
-async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkLabel, expectedMethod, forbiddenMethods = []) {
+async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkLabel, expectedMethod, forbiddenMethods = [], pearsonExpected = null) {
   let importDialog = null;
   page.on("dialog", async dialog => { importDialog = dialog.message(); await dialog.dismiss(); });
   await page.goto(baseUrl);
@@ -1563,9 +1563,8 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
       await runButton.waitFor();
       await runButton.click();
       const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
-      if (!resultText.includes("18") || !resultText.includes("0.000123") ||
-          !resultText.includes("12.5") || !resultText.includes("Observed counts") ||
-          !resultText.includes("Expected counts")) {
+      const requiredPearsonText = pearsonExpected || ["18", "0.000123", "12.5", "Observed counts", "Expected counts"];
+      if (requiredPearsonText.some(fragment => !resultText.includes(fragment))) {
         throw new Error("Unexpected Pearson execution result: " + resultText);
       }
       process.stdout.write("Pearson execution passed: X-squared=18, df=2, p≈0.0001234098, expected counts include 12.5 and 5.\n");
@@ -3675,6 +3674,16 @@ try {
   await testCategoricalAssociation(pearsonAssociationPage, pearsonRows.join("\n") + "\n",
     "Independent observational units", null, "Pearson chi-square test of independence", ["Fisher", "Boschloo"]);
   await pearsonAssociationPage.close();
+  const pearson2x2AssociationPage = await browser.newPage();
+  const pearson2x2Rows = ["exposure,response"];
+  for (let i = 0; i < 20; i++) pearson2x2Rows.push("A,yes");
+  for (let i = 0; i < 5; i++) pearson2x2Rows.push("A,no");
+  for (let i = 0; i < 5; i++) pearson2x2Rows.push("B,yes");
+  for (let i = 0; i < 20; i++) pearson2x2Rows.push("B,no");
+  await testCategoricalAssociation(pearson2x2AssociationPage, pearson2x2Rows.join("\n") + "\n",
+    "Independent observational units", "One multinomial sample; total N fixed, neither margin fixed by design",
+    "Pearson chi-square test of independence", ["Fisher", "Boschloo"], ["16.96", "Observed counts", "Expected counts"]);
+  await pearson2x2AssociationPage.close();
   const mcnemarAssociationPage = await browser.newPage();
   const mcnemarRows = ["exposure,response"];
   for (let i = 0; i < 794; i++) mcnemarRows.push("no,no");
@@ -3690,7 +3699,7 @@ try {
     "Independent observational units", "Not sure / sampling scheme not established",
     null, ["Fisher", "Boschloo"]);
   await unknownFrameworkPage.close();
-  process.stdout.write("Categorical association browser checks passed: Fisher/Boschloo sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention for unknown 2×2 sampling.\n");
+  process.stdout.write("Categorical association browser checks passed: Fisher/Boschloo/Pearson 2×2 sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention for unknown 2×2 sampling.\n");
   const correlationPage = await browser.newPage();
   await testCorrelation(correlationPage, "Linear association (Pearson correlation)", "pearson-correlation", "0.90146", "0.0140868");
   await testCorrelation(correlationPage, "Monotonic rank association (Spearman correlation)", "spearman-rank-correlation", "0.885714", "0.0333333");
