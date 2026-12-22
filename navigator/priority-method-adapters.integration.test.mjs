@@ -86,7 +86,11 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
       binary.push(((s * 7 + j * 3 + (j > 2 ? 2 : 0)) % 7) < 3 ? 1 : 0);
     }
   }
-  const data = { y, binary, x, subject };
+  const counts = [];
+  for (let s = 0; s < offsets.length; s++) {
+    for (let j = 0; j < 5; j++) counts.push(Math.max(0, j + (s % 3) + (j % 2)));
+  }
+  const data = { y, binary, counts, x, subject };
   const aliases = ["y", "binary", "x", "subject"];
   const lmm = executePriorityMethod("linear-mixed-effects-model", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
@@ -106,6 +110,17 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   }, rstatsMixed);
   assert.equal(glmm.apiFunction, "glmer");
   assert.equal(glmm.fit.family, "binomial");
+
+  const poisson = executePriorityMethod("generalized-linear-mixed-model", {
+    ...modelConfirmations, data, columnAliases: aliases.concat("counts"), outcomeAlias: "counts",
+    formula: "counts ~ x + (1 | subject)", outcomeScale: "count",
+    estimand: "conditional-subject-specific", family: "poisson",
+    groupingStructureConfirmed: true, groupingAlias: "subject",
+    randomEffectsRationale: "Repeated event counts within participant.",
+    exposureHandling: "equal-exposure",
+  }, rstatsMixed);
+  assert.equal(poisson.apiFunction, "glmer");
+  assert.equal(poisson.fit.family, "poisson");
 });
 
 
