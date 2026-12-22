@@ -135,9 +135,10 @@ export function useAnalysisChoices(ctx) {
     return toAnalysisData({ ...dataset.value, rows: [] }).keyFor(variable.id);
   }
 
-  function buildGlmFormula() {
+  // The formula of the columns chosen in the form ('' while one that is needed is missing).
+  function glmFormulaOfChoice() {
     const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
-    if (!response) return;
+    if (!response) return '';
     const { keyFor } = toAnalysisData(dataset.value);
     const terms = glmPredictorVariables.value
       .filter((id) => id !== response.id)
@@ -147,24 +148,26 @@ export function useAnalysisChoices(ctx) {
         const alias = keyFor(variable.id);
         return ['factor', 'text'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role) ? 'factor(' + alias + ')' : alias;
       }).filter(Boolean);
-    glmFormula.value = keyFor(response.id) + ' ~ ' + (terms.length ? terms.join(' + ') : '1');
+    return keyFor(response.id) + ' ~ ' + (terms.length ? terms.join(' + ') : '1');
   }
+  function buildGlmFormula() { glmFormula.value = glmFormulaOfChoice() || glmFormula.value; }
 
-  function buildCoxFormula() {
+  function coxFormulaOfChoice() {
     const time = dataset.value.variables.find((v) => v.id === coxTimeVariable.value);
     const status = dataset.value.variables.find((v) => v.id === coxStatusVariable.value);
-    if (!time || !status) return;
+    if (!time || !status) return '';
     const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value)
       // Coded numbers are categories, not one slope (with two codes both are the same).
       .map((v) => (['number', 'integer'].includes(v.type) && ['nominal', 'ordinal'].includes(v.role) && orderedLevels(v, dataset.value.rows.map((row) => row[v.name])).length > 2 ? 'factor(' + formulaAlias(v) + ')' : formulaAlias(v)));
     const strata = dataset.value.variables.find((v) => v.id === coxStrataVariable.value);
     if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
-    coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
+    return 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
   }
+  function buildCoxFormula() { coxFormula.value = coxFormulaOfChoice() || coxFormula.value; }
   return {
     numericVariables, cumincStatusLevels, numericColumnVariables, categoricalVariables,
     regressionFactorVariables, coxProfileFormulaSupported, coxProfileVariables, coxProfileLevels,
     addCoxSurvivalProfile, removeCoxSurvivalProfile, nonparametricGroupCount, applyDatasetDefaults,
-    formulaAlias, buildGlmFormula, buildCoxFormula,
+    formulaAlias, buildGlmFormula, buildCoxFormula, glmFormulaOfChoice, coxFormulaOfChoice,
   };
 }

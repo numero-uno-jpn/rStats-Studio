@@ -184,7 +184,7 @@ const {
   numericVariables, cumincStatusLevels, numericColumnVariables, categoricalVariables,
   regressionFactorVariables, coxProfileFormulaSupported, coxProfileVariables, coxProfileLevels,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, nonparametricGroupCount, applyDatasetDefaults, formulaAlias,
-  buildGlmFormula, buildCoxFormula,
+  buildGlmFormula, buildCoxFormula, glmFormulaOfChoice, coxFormulaOfChoice,
 } = useAnalysisChoices({
   ...analysisOptionState, dataset: analysisChoiceDataset, locale, selectedVariableId,
 });
@@ -749,7 +749,7 @@ provide('analysisContext', {
   ...analysisOptionState,
   dataset: analysisChoiceDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
-  addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, section, analysisHistory,
+  addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, glmFormulaOfChoice, coxFormulaOfChoice, section, analysisHistory,
 });
 onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void workSession.start().then(()=>{if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);});});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});

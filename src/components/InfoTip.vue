@@ -13,6 +13,8 @@ const props = defineProps({
   label: { type: String, required: true },
   text: { type: String, default: '' },
   placement: { type: String, default: 'bottom' },
+  // Also opens while a mouse rests on the button (and stays open while it is on the panel); a click keeps it open.
+  hover: { type: Boolean, default: false },
 });
 const id = useId();
 const open = ref(false);
@@ -49,17 +51,24 @@ function close() {
   document.removeEventListener('pointerdown', onDocumentPointerDown, true);
   document.removeEventListener('keydown', onDocumentKeydown);
 }
-const toggle = () => (open.value ? close() : show());
-onBeforeUnmount(close);
+let kept = false;
+let timer = 0;
+const toggle = () => { clearTimeout(timer); if (open.value && kept) { kept = false; close(); } else { kept = true; if (!open.value) show(); } };
+function onPointer(event, entering) {
+  if (!props.hover || event.pointerType !== 'mouse') return;
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (entering) { if (!open.value) { kept = false; show(); } } else if (!kept) close(); }, entering ? 250 : 200);
+}
+onBeforeUnmount(() => { clearTimeout(timer); close(); });
 </script>
 
 <template>
   <span class="info-tip inline-flex align-middle">
-    <button ref="button" type="button" class="info-tip-button" :aria-label="label" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id" @click="toggle">
+    <button ref="button" type="button" class="info-tip-button" :aria-label="label" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id" @click="toggle" @pointerenter="onPointer($event, true)" @pointerleave="onPointer($event, false)">
       <slot name="trigger"><AppIcon name="info" class="info-tip-icon" /></slot>
     </button>
     <Teleport to="body">
-      <div :id="id" ref="panel" class="info-tip-panel" :class="{ 'is-open': open }" role="status">{{ shown }}</div>
+      <div :id="id" ref="panel" class="info-tip-panel" :class="{ 'is-open': open }" role="status" @pointerenter="onPointer($event, true)" @pointerleave="onPointer($event, false)"><slot v-if="open">{{ shown }}</slot></div>
     </Teleport>
   </span>
 </template>
@@ -79,6 +88,7 @@ onBeforeUnmount(close);
   padding: 10px 12px; border: 1px solid var(--theme-border-hover); border-radius: 8px;
   background: var(--theme-bg-primary); color: var(--theme-text-primary); box-shadow: 0 8px 24px var(--theme-shadow-large);
   font-family: var(--font-sans, inherit); font-size: 14px; line-height: 1.6; white-space: pre-line;
+  max-height: min(70vh, 32rem); overflow-y: auto;
 }
 .info-tip-panel.is-open { display: block; }
 </style>

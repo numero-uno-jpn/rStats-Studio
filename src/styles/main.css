@@ -1024,3 +1024,8 @@ ol.notebook-block-list.sortable-list{display:flex;flex-direction:column;gap:0}
 .pairs-grid-check:disabled{cursor:not-allowed;opacity:.4}
 .pairs-grid-check:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
 .pairs-grid-hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 8px;color:var(--theme-text-secondary);font-size:13px}
+
+/* Settings (components/fields): a remark about the data, and the last line of a list of columns. */
+.field-warning{margin:6px 0 0;padding:6px 10px;border:1px solid var(--theme-warning-border);border-radius:6px;background:var(--theme-warning-bg);color:var(--theme-warning-text);font-size:14px;line-height:1.6}
+.variable-combobox-footer{padding:8px 10px;border-top:1px solid var(--theme-border);color:var(--theme-text-secondary);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.options-card .form-hint{max-width:40rem}

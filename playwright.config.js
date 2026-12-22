@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+// E2E_PORT: another build served elsewhere (several at once).
+const origin = `http://127.0.0.1:${process.env.E2E_PORT || 4173}`;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
@@ -9,12 +12,12 @@ export default defineConfig({
   globalTimeout: 900_000,
   expect: { timeout: 10_000 },
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: origin,
     trace: 'retain-on-failure',
   },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1',
-    url: 'http://127.0.0.1:4173/rStats-Studio/',
+    url: origin + '/rStats-Studio/',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },

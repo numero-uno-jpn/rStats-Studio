@@ -753,6 +753,8 @@ export function useAnalysisOptions(dataset) {
     nonparametricAdjust,
     nonparametricNemenyiDist,
   };
+  // The settings as they start, for "back to the defaults" (components/fields/MoreOptions.vue). Not saved.
+  const analysisOptionDefaults = Object.fromEntries(Object.entries(analysisOptionRefs).map(([name, control]) => [name, JSON.parse(JSON.stringify(control.value ?? null))]));
   const analysisSpecRevision = ref(0);
   watch(
     () => Object.values(analysisOptionRefs).map((control) => control.value),
@@ -762,6 +764,7 @@ export function useAnalysisOptions(dataset) {
   return {
     ...analysisOptionRefs,
     analysisOptionRefs,
+    analysisOptionDefaults,
     analysisSpecRevision,
     forecastCompareDefaultMethods,
     forecastCompareAvailableMethods,

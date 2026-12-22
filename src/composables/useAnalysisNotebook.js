@@ -12,6 +12,7 @@ import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
 import { addVersion } from '../services/dataset-versions.js';
+import { settingsRestored } from '../services/settings-restored.js';
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
@@ -577,6 +578,7 @@ export function useAnalysisNotebook(ctx) {
     const originalDataset = structuredClone(toRaw(snapshot.dataset));
     const savedOptions = record.options || {};
     restoreAnalysisOptions(analysisOptionRefs, toRaw(savedOptions));
+    settingsRestored.value += 1;
     section.value = record.section;
     runAnalysis({
       datasetOverride: originalDataset,
@@ -607,6 +609,7 @@ export function useAnalysisNotebook(ctx) {
     const currentRecord = analysisHistory.value.find((item) => item.id === record.id) || record;
     executionState.analysisExecutionSequence += 1;
     restoreAnalysisOptions(analysisOptionRefs, toRaw(currentRecord.options));
+    settingsRestored.value += 1;
     section.value = currentRecord.section;
     analysisResult.value = currentRecord;
     analysisError.value = '';

@@ -1,21 +1,26 @@
 <script setup>
-import { inject } from 'vue';
+import { computed, inject } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import FormField from '../../components/fields/FormField.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  dataset, metaEffectVariable, metaSeVariable, metaStudyVariable, networkConfidence, networkExponentiate, networkReferenceGroup, networkSmallValues, networkTreatment1Variable, networkTreatment2Variable, networkTreatments, numericColumnVariables, t,
-} = inject('analysisContext');
+const { locale, metaEffectVariable, metaSeVariable, metaStudyVariable, networkTreatment1Variable, networkTreatment2Variable, networkTreatments, t } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
 </script>
 
 <template>
-    <div class="form-field"><label for="network-effect-variable">{{ t('metaEffectVariable') }}</label><select id="network-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="network-se-variable">{{ t('metaSeVariable') }}</label><select id="network-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="network-treatment1">{{ t('networkTreatment1Variable') }}</label><select id="network-treatment1" v-model="networkTreatment1Variable"><option v-for="v in dataset.variables.filter(v => v.id !== networkTreatment2Variable && v.id !== metaEffectVariable && v.id !== metaSeVariable && v.id !== metaStudyVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="network-treatment2">{{ t('networkTreatment2Variable') }}</label><select id="network-treatment2" v-model="networkTreatment2Variable"><option v-for="v in dataset.variables.filter(v => v.id !== networkTreatment1Variable && v.id !== metaEffectVariable && v.id !== metaSeVariable && v.id !== metaStudyVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="network-study-variable">{{ t('networkStudyLabel') }}</label><select id="network-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.id !== networkTreatment1Variable && v.id !== networkTreatment2Variable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="network-reference">{{ t('networkReferenceGroup') }}</label><select id="network-reference" v-model="networkReferenceGroup"><option v-for="treatment in networkTreatments" :key="treatment" :value="treatment">{{ treatment }}</option></select></div>
-    <div class="form-field"><label for="network-confidence">{{ t('networkConfidence') }}</label><input id="network-confidence" v-model.number="networkConfidence" type="number" min="0.5" max="0.999" step="0.01"></div>
-    <div class="form-field"><label for="network-ranking-direction">{{ t('networkRankingDirection') }}</label><select id="network-ranking-direction" v-model="networkSmallValues"><option value="desirable">{{ t('networkLowerDesirable') }}</option><option value="undesirable">{{ t('networkHigherDesirable') }}</option></select></div>
-    <label class="checkbox-field"><input v-model="networkExponentiate" type="checkbox"> {{ t('networkExponentiate') }}</label>
-    <p class="form-hint">{{ t('networkMissingHint') }}</p>
+  <p class="form-hint">{{ t('networkMissingHint') }}</p>
+  <ColumnField id="network-treatment1" name="networkTreatment1Variable" label="networkTreatment1Variable" required :exclude="[networkTreatment2Variable, metaEffectVariable, metaSeVariable, metaStudyVariable]" />
+  <ColumnField id="network-treatment2" name="networkTreatment2Variable" label="networkTreatment2Variable" required :exclude="[networkTreatment1Variable, metaEffectVariable, metaSeVariable, metaStudyVariable]" />
+  <ColumnField id="network-effect-variable" name="metaEffectVariable" label="metaEffectVariable" kind="numeric" required />
+  <ColumnField id="network-se-variable" name="metaSeVariable" label="metaSeVariable" kind="numeric" required :exclude="[metaEffectVariable]" />
+  <ColumnField id="network-study-variable" name="metaStudyVariable" label="networkStudyLabel" help="networkStudy" empty="automatic" :exclude="[metaEffectVariable, metaSeVariable, networkTreatment1Variable, networkTreatment2Variable]" />
+  <ChoiceField v-if="networkTreatments.length" id="network-reference" name="networkReferenceGroup" label="networkReferenceGroup" required :values="networkTreatments.map((value) => ({ value, name: value }))" />
+  <FormField v-else id="network-reference" :label="t('networkReferenceGroup')" help="networkReferenceGroup" :note="O('network.reference.wait')" />
+  <ChoiceField id="network-ranking-direction" name="networkSmallValues" label="networkRankingDirection" :values="[{ value: 'desirable', name: t('networkLowerDesirable') }, { value: 'undesirable', name: t('networkHigherDesirable') }]" />
+  <CheckField id="network-exponentiate" name="networkExponentiate" label="networkExponentiate" help="exponentiate" />
+  <NumberField id="network-confidence" name="networkConfidence" label="networkConfidence" help="confidence" :min="0.5" :max="0.999" :step="0.01" level />
 </template>

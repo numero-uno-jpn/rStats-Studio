@@ -2112,8 +2112,9 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
+  await page.locator('.formula-edit > summary').click();
   await page.locator('#glm-formula').fill('v4 ~ v3 + factor(v2)');
-  await page.locator('details.advanced-options summary').click();
+  await page.locator('.more-options > summary').click();
   await chooseVariable(page, 'glm-weights', 'age');
   await chooseVariable(page, 'glm-offset', 'followup');
   await page.locator('#glm-na-action').selectOption('exclude');
@@ -2132,7 +2133,6 @@ test('GLM exposes quasi and negative-binomial families with engine-defined optio
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
-  await page.locator('details.advanced-options summary').click();
   await page.locator('#glm-show-confint').uncheck();
   await page.locator('#glm-show-anova').uncheck();
   await page.locator('#glm-family').selectOption('quasi');
@@ -2179,8 +2179,8 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
   await searchAnalyses(page, 'network meta-analysis');
   await selectAnalysis(page, 'network-meta');
   await loadExample(page, 'Load synthetic treatment network');
-  await expect(page.locator('#network-treatment1')).toHaveValue('treatment1');
-  await expect(page.locator('#network-treatment2')).toHaveValue('treatment2');
+  await expectVariable(page, 'network-treatment1', 'treatment1');
+  await expectVariable(page, 'network-treatment2', 'treatment2');
   await expect(page.locator('#network-reference')).toHaveValue('A');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Q (inconsistency)', { timeout: 15000 });

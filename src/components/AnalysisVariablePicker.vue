@@ -19,6 +19,7 @@ const props = defineProps({
   allowEmpty: { type: Boolean, default: false },
   emptyDisabled: { type: Boolean, default: false },
   emptyLabel: { type: String, default: '' },
+  footer: { type: String, default: '' }, // a line at the end of the list: which columns are not offered
 });
 const emit = defineEmits(['update:modelValue']);
 const host = ref(null);
@@ -206,6 +207,7 @@ onBeforeUnmount(() => {
           <ColumnRow v-if="option.variable" :variable="option.variable" :dataset="dataset" :locale="locale" tag="span" :active="index === activeIndex" @inspect="closeList()" />
           <span v-else class="variable-combobox-option-name">{{ option.label }}</span>
         </li>
+        <li v-if="footer" role="presentation" class="variable-combobox-footer">{{ footer }}</li>
       </ul>
     </div>
     <p v-if="missingName" :id="id + '-missing'" class="analysis-variable-missing" role="note">{{ missingNote }}</p>
