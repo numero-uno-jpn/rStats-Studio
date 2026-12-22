@@ -28,6 +28,7 @@ const metaBase = {
   missingDataPolicy: "no-missing-values",
   poolingModel: "random",
   methodTau: "REML",
+  methodTauCi: "QP",
   methodRandomCi: "HK",
 };
 
