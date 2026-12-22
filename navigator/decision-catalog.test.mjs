@@ -7,6 +7,7 @@ import {
   getNextQuestion,
   evaluateRules,
   getAnalysisPurposeCandidates,
+  getPlanningTargetCandidates,
   getWelchOutcomeCandidates,
   getWelchGroupCandidates,
   getWelchGroupLevelCandidates
@@ -1943,4 +1944,14 @@ test("directional sample-size planning requires signed-margin confirmation while
  equality.planning.target="equality";
  delete equality.planning.marginDirectionConfirmed;
  assert.equal(buildRecommendations(methods,rules,equality).recommendations.some(item=>item.methodId==="trialsize-two-independent-means-planning"),true);
+});
+
+
+test("planning target choices are filtered to the selected design family",()=>{
+ const means=getPlanningTargetCandidates({planning:{methodFamily:"trialsize-two-independent-means-planning"}});
+ assert.deepEqual(means.map(x=>x.value),["equality","equivalence","non-inferiority","superiority"]);
+ const repeated=getPlanningTargetCandidates({planning:{methodFamily:"webpower-repeated-measures-anova-planning"}});
+ assert.deepEqual(repeated.map(x=>x.value),["repeated-between","repeated-within","repeated-interaction"]);
+ const unsure=getPlanningTargetCandidates({planning:{methodFamily:"unsure"}});
+ assert.deepEqual(unsure,[]);
 });
