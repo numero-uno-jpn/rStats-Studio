@@ -23420,6 +23420,207 @@
       ],
       "expectedQuestions": [],
       "rationale": "The target is each treatment versus one control, so use the many-to-one Dunnett route rather than an all-pairs procedure."
+    },
+    {
+      "id": "paired-binary-category-labels-mismatch",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        },
+        {
+          "id": "after",
+          "measurement": "binary",
+          "levels": [
+            "negative",
+            "positive"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "dependenceConfirmed": true,
+        "pairedRecordsConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 2,
+          "categoryCountB": 2,
+          "pairedRecordsConfirmed": true,
+          "pairedCategoryLevelsMatch": false
+        }
+      },
+      "expectedNotIncluded": [
+        "mcnemar-paired-binary",
+        "exact-mcnemar-binomial"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-mcnemar-category-labels-mismatch"
+      ],
+      "rationale": "Paired binary columns have different observed category labels. Their levels must not be aligned by position or inferred without a verified mapping."
+    },
+    {
+      "id": "paired-binary-category-meaning-unconfirmed",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        },
+        {
+          "id": "after",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "dependenceConfirmed": true,
+        "pairedRecordsConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 2,
+          "categoryCountB": 2,
+          "pairedRecordsConfirmed": true,
+          "pairedCategoryLevelsMatch": true,
+          "pairedCategoriesAligned": false
+        }
+      },
+      "expectedNotIncluded": [
+        "mcnemar-paired-binary",
+        "exact-mcnemar-binomial"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-mcnemar-category-meaning-unconfirmed"
+      ],
+      "rationale": "Matching labels alone do not prove that the categories have the same meaning in both measurements; explicit alignment confirmation is required."
+    },
+    {
+      "id": "paired-binary-baseline-unconfirmed",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        },
+        {
+          "id": "after",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "dependenceConfirmed": true,
+        "pairedRecordsConfirmed": true,
+        "pairedCategoriesAligned": true
+      },
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 2,
+          "categoryCountB": 2,
+          "pairedRecordsConfirmed": true,
+          "pairedCategoryLevelsMatch": true,
+          "pairedCategoriesAligned": true
+        }
+      },
+      "expectedNotIncluded": [
+        "mcnemar-paired-binary",
+        "exact-mcnemar-binomial"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-mcnemar-baseline-unconfirmed"
+      ],
+      "rationale": "The two columns are paired and categories are aligned, but measurement order is not known. The engine must not infer baseline from column order."
+    },
+    {
+      "id": "paired-binary-positive-level-unconfirmed",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        },
+        {
+          "id": "after",
+          "measurement": "binary",
+          "levels": [
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "dependenceConfirmed": true,
+        "pairedRecordsConfirmed": true,
+        "pairedCategoriesAligned": true,
+        "baselineColumnId": "before",
+        "followUpColumnId": "after"
+      },
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 2,
+          "categoryCountB": 2,
+          "pairedRecordsConfirmed": true,
+          "pairedCategoryLevelsMatch": true,
+          "pairedCategoriesAligned": true,
+          "baselineColumnId": "before",
+          "followUpColumnId": "after"
+        }
+      },
+      "expectedNotIncluded": [
+        "mcnemar-paired-binary",
+        "exact-mcnemar-binomial"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-mcnemar-positive-level-unconfirmed"
+      ],
+      "rationale": "Baseline and follow-up are known, but the positive/success category is not. Directional interpretation of the paired marginal difference must remain unavailable."
     }
   ]
 }
