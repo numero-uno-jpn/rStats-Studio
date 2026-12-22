@@ -20464,6 +20464,546 @@
           }
         ]
       }
+    },
+    {
+      "id": "meta-generic-effect-measure",
+      "prompt": {
+        "en": "Specify the exact effect measure and scale represented by TE.",
+        "ja": "TEが表す効果尺度と単位を具体的に指定してください。"
+      },
+      "help": {
+        "en": "Examples include log risk ratio, log odds ratio, mean difference in original units, Hedges' g, or Fisher z. All studies must use a compatible estimand, direction, and scale.",
+        "ja": "例：リスク比の対数、オッズ比の対数、元の単位の平均差、Hedgesのg、Fisherのz。すべての研究で推定対象、方向、尺度を整合させる必要があります。"
+      },
+      "answerType": "text",
+      "studyContextPath": "studyContext.metaAnalysis.effectMeasurePrespecified",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 176,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "generic-effect-se"
+          },
+          {
+            "path": "studyContext.roleBindings.effectSEColumnId",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-continuous-construct-confirmation",
+      "prompt": {
+        "en": "Confirm that the continuous outcome measures the same underlying construct across studies.",
+        "ja": "各研究の連続アウトカムが同じ基礎的構成概念を測定していることを確認してください。"
+      },
+      "help": {
+        "en": "For standardized mean differences, different instruments are appropriate only when they measure the same construct and standardization is defensible. Mean differences require compatible original units; ratio of means requires positive meaningful scales.",
+        "ja": "標準化平均差では、異なる尺度でも同じ構成概念を測り、標準化が妥当な場合に限り使用できます。平均差には互換性のある元単位、平均値比には正で意味のある尺度が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.sameConstructConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 174,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — confirmed",
+            "ja": "はい、確認済み"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not confirmed",
+            "ja": "いいえ／未確認"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "continuous-two-group"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.sameConstructConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-binary-pooling-review",
+      "prompt": {
+        "en": "Prespecify the binary pooling method and review zero-event handling.",
+        "ja": "二値アウトカムの統合方法を事前規定し、ゼロイベントの扱いを確認してください。"
+      },
+      "help": {
+        "en": "The available methods have different assumptions. Peto is restricted to odds ratios and can be biased with large treatment effects or imbalanced allocation. The continuity-correction strategy affects zero-cell studies; do not choose it after seeing which result is favorable.",
+        "ja": "各統合法には異なる仮定があります。Peto法はオッズ比に限定され、治療効果が大きい場合や割付不均衡で偏ることがあります。連続性補正はゼロセル研究に影響するため、結果を見て有利な方法を選んではいけません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 174,
+      "fields": [
+        {
+          "id": "poolingMethod",
+          "label": {
+            "en": "Pooling method",
+            "ja": "統合方法"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.poolingMethod",
+          "required": true,
+          "options": [
+            {
+              "value": "MH",
+              "label": {
+                "en": "Mantel–Haenszel",
+                "ja": "Mantel–Haenszel"
+              }
+            },
+            {
+              "value": "Inverse",
+              "label": {
+                "en": "Inverse variance",
+                "ja": "逆分散法"
+              }
+            },
+            {
+              "value": "Peto",
+              "label": {
+                "en": "Peto (OR only)",
+                "ja": "Peto法（ORのみ）"
+              }
+            }
+          ]
+        },
+        {
+          "id": "zeroEventHandlingReviewed",
+          "label": {
+            "en": "Zero-event and all-event study handling is prespecified and reviewed",
+            "ja": "ゼロイベント・全イベント研究の扱いを事前規定し確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.zeroEventHandlingReviewed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "eventDefinitionConfirmed",
+          "label": {
+            "en": "Event definition, follow-up, and group direction are comparable",
+            "ja": "イベント定義、追跡期間、群の方向が比較可能である"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.eventDefinitionConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "binary-two-group"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.poolingMethod",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-proportion-model-review",
+      "prompt": {
+        "en": "Choose the single-proportion pooling model and review boundary-event handling.",
+        "ja": "単群割合の統合モデルを選び、境界イベントの扱いを確認してください。"
+      },
+      "help": {
+        "en": "The transformed inverse-variance route and random-intercept logistic GLMM are different models. The GLMM does not use the same tau estimator settings. Zero/all-event studies and the target population must be considered.",
+        "ja": "変換逆分散法とランダム切片ロジスティックGLMMは異なるモデルです。GLMMでは同じτ推定設定を使用しません。ゼロ・全イベント研究と対象集団を検討してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 174,
+      "fields": [
+        {
+          "id": "proportionModel",
+          "label": {
+            "en": "Pooling model",
+            "ja": "統合モデル"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.proportionModel",
+          "required": true,
+          "options": [
+            {
+              "value": "inverse-variance-transformed",
+              "label": {
+                "en": "Transformed inverse-variance",
+                "ja": "変換逆分散法"
+              }
+            },
+            {
+              "value": "random-intercept-glmm",
+              "label": {
+                "en": "Random-intercept logistic GLMM",
+                "ja": "ランダム切片ロジスティックGLMM"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "zeroEventHandlingReviewed",
+          "label": {
+            "en": "Zero/all-event study handling is reviewed",
+            "ja": "ゼロ・全イベント研究の扱いを検討した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.zeroEventHandlingReviewed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "eventDefinitionConfirmed",
+          "label": {
+            "en": "Event definition and target population are comparable",
+            "ja": "イベント定義と対象集団が比較可能である"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.eventDefinitionConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "single-proportion"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.proportionModel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-correlation-comparability-review",
+      "prompt": {
+        "en": "Confirm the correlation type and adjustment status across studies.",
+        "ja": "研究間で相関の種類と調整状況を確認してください。"
+      },
+      "help": {
+        "en": "Pearson, Spearman, and adjusted correlations are not interchangeable. Pool only estimates for the same construct pair and compatible adjustment set; multiple correlations sharing participants are dependent.",
+        "ja": "Pearson、Spearman、調整済み相関は互換ではありません。同じ構成概念ペアと互換性のある調整セットの推定値のみを統合し、参加者を共有する複数相関は依存していると扱います。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 174,
+      "fields": [
+        {
+          "id": "correlationType",
+          "label": {
+            "en": "Correlation type",
+            "ja": "相関の種類"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.correlationType",
+          "required": true,
+          "options": [
+            {
+              "value": "pearson",
+              "label": {
+                "en": "Pearson",
+                "ja": "Pearson"
+              }
+            },
+            {
+              "value": "spearman",
+              "label": {
+                "en": "Spearman",
+                "ja": "Spearman"
+              }
+            },
+            {
+              "value": "other",
+              "label": {
+                "en": "Other (must be harmonized)",
+                "ja": "その他（統一が必要）"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "correlationAdjustment",
+          "label": {
+            "en": "Adjustment status",
+            "ja": "調整状況"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.correlationAdjustment",
+          "required": true,
+          "options": [
+            {
+              "value": "adjusted",
+              "label": {
+                "en": "Adjusted",
+                "ja": "調整済み"
+              }
+            },
+            {
+              "value": "unadjusted",
+              "label": {
+                "en": "Unadjusted",
+                "ja": "未調整"
+              }
+            },
+            {
+              "value": "mixed",
+              "label": {
+                "en": "Mixed / incompatible",
+                "ja": "混在／互換性なし"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sameConstructConfirmed",
+          "label": {
+            "en": "The same construct pair is measured across studies",
+            "ja": "研究間で同じ構成概念ペアを測定している"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.sameConstructConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.correlationType",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-rate-unit-review",
+      "prompt": {
+        "en": "Confirm that event definitions and person-time units are harmonized across studies.",
+        "ja": "研究間でイベント定義と人時間の単位が統一されていることを確認してください。"
+      },
+      "help": {
+        "en": "Incidence rates are not risks or proportions. Check person-time units, recurrent-event counting, follow-up definitions, and whether the comparison is single-arm or two-arm.",
+        "ja": "発生率はリスクや割合とは異なります。人時間の単位、再発イベントの数え方、追跡期間の定義、単群か2群比較かを確認してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.personTimeUnitsHarmonizedConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 174,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — confirmed",
+            "ja": "はい、確認済み"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not confirmed",
+            "ja": "いいえ／未確認"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "in",
+            "value": [
+              "single-incidence-rate",
+              "two-group-incidence-rate"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.personTimeUnitsHarmonizedConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
