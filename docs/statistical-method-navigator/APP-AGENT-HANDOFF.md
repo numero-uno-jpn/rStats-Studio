@@ -78,7 +78,7 @@ elastic-net-regularized-regression
 ### Method-selection policy
 
 - `docs/statistical-method-navigator/MODERN-METHOD-PREFERENCE-POLICY.md` records the modern-method preference contract and its qualifications. Preserve the deterministic routes and abstentions during UI integration; do not turn these preferences into unconditional bans or infer missing design facts.
-- The regression contract in `navigator/decision-catalog.test.mjs` protects Welch over pooled Student t for independent two-group mean differences, Brunner–Munzel for its relative-effect target, Fisher/Boschloo framework distinctions, and suppression of stepwise p-value selection.
+- The regression contract in `navigator/decision-catalog.test.mjs` protects Welch over pooled Student t for independent two-group mean differences, Brunner–Munzel for its relative-effect target, Pearson/Fisher/Boschloo categorical-association sampling-framework distinctions, and suppression of stepwise p-value selection.
 
 ### Additional modern-method audit
 
