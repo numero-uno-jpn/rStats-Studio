@@ -241,6 +241,12 @@ test("Poisson GLMM requires an explicit exposure policy and validated offset", (
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
     ...inputs, options: {},
   }, { glmer: () => ({}) }), /exposure offset must be supplied/);
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...inputs,
+    data: { ...inputs.data, exposureLabel: ["low", "high", "low", "high"] },
+    columnAliases: [...inputs.columnAliases, "exposureLabel"],
+    options: { offset: "exposureLabel" },
+  }, { glmer: () => ({}) }), /offset column must contain finite numeric values/);
 });
 
 test("GEE requires population-average target, cluster IDs, and explicit AR(1) order", () => {
