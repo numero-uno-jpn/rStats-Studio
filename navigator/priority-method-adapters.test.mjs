@@ -485,6 +485,22 @@ test("two-group incidence meta-analysis dispatches to metainc with aligned posit
   }, { metainc: () => ({}) }), /person-times must be strictly positive/);
 });
 
+test("meta-analysis rejects incomplete, duplicate, and spurious study omission maps", () => {
+  const inputs = {
+    ...metaBase, TE: [0.1, 0.2, 0.3], seTE: [0.1, 0.1, 0.1],
+    effectScaleConfirmed: true, effectMeasure: "OR",
+  };
+  const result = usage => executePriorityMethod("generic-effect-size-meta-analysis", inputs, {
+    metagen: () => ({ k: 2, warnings: [], dataUsage: usage }),
+  });
+  assert.throws(() => result({ unit: "study", nInput: 3, nUsed: 2, dropped: [] }),
+    /incomplete or inconsistent study omission map/);
+  assert.throws(() => result({ unit: "study", nInput: 3, nUsed: 2, dropped: [{ rows: [1, 1] }] }),
+    /incomplete or inconsistent study omission map/);
+  assert.throws(() => result({ unit: "study", nInput: 3, nUsed: 3, dropped: [{ rows: [1] }] }),
+    /incomplete or inconsistent study omission map/);
+});
+
 test("secondary meta-analysis procedures are guarded and carry interpretation limits", () => {
   const metaResult = { k: 12, studlab: Array.from({ length: 12 }, (_, i) => `S${i + 1}`), warnings: [] };
   const regression = executePriorityMethod("meta-regression-study-level-moderators", {
