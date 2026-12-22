@@ -27,7 +27,7 @@ This handoff does **not** claim that the target application's final UI integrati
 | Prespecified scenarios | 481 |
 | Study-context scenario expectations | 292 |
 | Hard-abstention coverage | 185/185 (169 scenario-backed, 16 direct engine tests) |
-| Node test suite | 434/434 passing |
+| Node test suite | 436/436 passing |
 | Chromium browser smoke suite | Passing in GitHub Actions |
 
 The 27 methods below are intentionally not recommendation candidates or runnable. Do not expose them as executable merely because their rStats.js public export is verified:
