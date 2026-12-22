@@ -31,6 +31,20 @@ const SECONDARY_EXPORTS = {
   "trim-and-fill-sensitivity-analysis": "trimfill",
 };
 
+const MODEL_METHODS = new Set([
+  "multiple-linear-regression",
+  "binary-logistic-regression",
+  "linear-mixed-effects-model",
+  "generalized-linear-mixed-model",
+  "generalized-estimating-equations",
+]);
+
+export const PRIORITY_METHOD_IDS = Object.freeze([
+  ...MODEL_METHODS,
+  ...META_METHODS,
+  ...Object.keys(SECONDARY_EXPORTS),
+]);
+
 function requireFunction(api, name) {
   if (!api || typeof api[name] !== "function") {
     throw new TypeError(`The pinned rStats.js public export is unavailable: ${name}`);
@@ -281,13 +295,7 @@ export function executePriorityMethod(methodId, inputs, api) {
     throw new TypeError("Explicit method inputs are required.");
   }
 
-  if ([
-    "multiple-linear-regression",
-    "binary-logistic-regression",
-    "linear-mixed-effects-model",
-    "generalized-linear-mixed-model",
-    "generalized-estimating-equations",
-  ].includes(methodId)) {
+  if (MODEL_METHODS.has(methodId)) {
     const data = requireColumnData(inputs.data, inputs.columnAliases);
     const mixed = methodId === "linear-mixed-effects-model" ||
       methodId === "generalized-linear-mixed-model";
