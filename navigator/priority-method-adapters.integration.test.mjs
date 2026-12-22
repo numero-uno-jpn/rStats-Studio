@@ -50,6 +50,40 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
   assert.equal(gee.fit.family, "gaussian");
 });
 
+
+test("priority LMM and binomial GLMM adapters call the actual mixed-model exports", () => {
+  const subject = [], x = [], y = [], binary = [];
+  const offsets = [-0.9, -0.5, -0.2, 0.1, 0.35, 0.6, 0.85, 1.1, -0.7, 0.25, 0.5, -0.1];
+  for (let s = 0; s < offsets.length; s++) {
+    for (let j = 0; j < 5; j++) {
+      subject.push(`S${s + 1}`);
+      x.push(j);
+      y.push(3 + 0.35 * j + offsets[s] + [0.04, -0.06, 0.03, -0.02, 0.01][j]);
+      binary.push(((s * 7 + j * 3 + (j > 2 ? 2 : 0)) % 7) < 3 ? 1 : 0);
+    }
+  }
+  const data = { y, binary, x, subject };
+  const aliases = ["y", "binary", "x", "subject"];
+  const lmm = executePriorityMethod("linear-mixed-effects-model", {
+    ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
+    formula: "y ~ x + (1 | subject)", outcomeScale: "continuous",
+    estimand: "conditional-subject-specific", groupingStructureConfirmed: true,
+    randomEffectsRationale: "Repeated observations within participant.",
+  }, rstatsMixed);
+  assert.equal(lmm.apiFunction, "lmer");
+  assert.ok(lmm.fit.varCorr);
+
+  const glmm = executePriorityMethod("generalized-linear-mixed-model", {
+    ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "binary",
+    formula: "binary ~ x + (1 | subject)", outcomeScale: "binary",
+    estimand: "conditional-subject-specific", family: "binomial",
+    outcomeLevels: [0, 1], eventLevel: 1,
+    groupingStructureConfirmed: true, randomEffectsRationale: "Repeated binary observations within participant.",
+  }, rstatsMixed);
+  assert.equal(glmm.apiFunction, "glmer");
+  assert.equal(glmm.fit.family, "binomial");
+});
+
 test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 exports", () => {
   const common = {
     studyIds: ["S1", "S2", "S3", "S4"],
