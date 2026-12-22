@@ -40,7 +40,7 @@ test("priority adapter IDs exactly match the intended catalog methods and remain
     assert.ok(methods.has(id), `catalog is missing adapter method ${id}`);
     assert.equal(methods.get(id).implementation.studioExecutionStatus, "not-integrated");
     assert.equal(methods.get(id).implementation.status, "needs-integration");
-    const declaredExports = methods.get(id).implementation.export.split(/[\\s/,]+/);
+    const declaredExports = methods.get(id).implementation.export.split(/[\s/,]+/);
     assert.ok(PRIORITY_METHOD_EXPORTS[id].some(name => declaredExports.includes(name)),
       `catalog export contract does not match adapter for ${id}`);
   }
