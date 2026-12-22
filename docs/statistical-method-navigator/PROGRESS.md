@@ -2468,3 +2468,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50939195036](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50939195036) passed **434/434 Node tests** and the full Chromium browser-smoke suite, including ICC, Cronbach alpha, and Cohen kappa execution checks.
 - Commit: `e1504e9` (17 method-comparison/reliability scenarios, rule links, expectation count, and routing inventory).
 
+
+
+### Step 279 — Cover post-hoc gates, planning misuse, and remaining hard-abstention rules (2026-12-22)
+
+- Added ten study-context scenarios for completed-study observed-power misuse, Dunnett common-variance assumptions, unsupported many-to-one DSCF, Quade ordinal/nonadditive block conditions, Nemenyi after a non-rejected Friedman omnibus, unprespecified many-to-one family, and invalid Dunn/Nemenyi/Conover all-pairs adjustments/distribution settings.
+- Linked each scenario to its hard-abstention rule and blocked the relevant Dunnett, DSCF, Quade, Nemenyi, Dunn, or Conover method where applicable.
+- The verified inventory is now **481 scenarios**, including **292** study-context expectation cases.
+- Final hard-abstention coverage audit: **185/185 hard-abstention rules** are covered by either an explicit scenario expectation (**169 rules**) or a direct engine test (**16 rules**); **zero hard-abstention rules remain without test coverage**.
+- GitHub Actions run [50939734850](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50939734850) passed **434/434 Node tests** and the complete Chromium browser-smoke suite, including Quade, Dunnett, Friedman–Nemenyi, Dunn, Conover, and DSCF execution checks.
+- Commit: `bbdd9d6` (ten post-hoc/planning scenarios, rule links, expectation count, and routing inventory).
+

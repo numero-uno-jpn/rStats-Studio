@@ -380,3 +380,5 @@ Eighteen additional study-context scenarios cover diagnostic-accuracy verificati
 Seventeen additional study-context scenarios cover Bland–Altman method-comparison assumptions, Cronbach alpha item/scale/respondent safeguards, and ICC rating-matrix/model/unit requirements.
 
 Ten additional study-context scenarios cover completed-study observed-power misuse, Dunnett/DSCF scope assumptions, Quade block assumptions, and Friedman/Kruskal post-hoc gating and multiplicity requirements.
+
+Hard-abstention coverage audit (2026-12-22): all 185 hard-abstention rules are covered by an explicit scenario expectation (169 rules) or a direct engine test (16 rules); no hard-abstention rule remains without test coverage.
