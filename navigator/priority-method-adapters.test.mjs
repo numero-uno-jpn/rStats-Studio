@@ -14,7 +14,7 @@ const modelBase = {
   predictorStrategyPrespecified: true,
   missingDataPolicyConfirmed: true,
   missingDataPolicy: "omit",
-  diagnosticsReviewed: true,
+  diagnosticPlanConfirmed: true,
   outcomeScale: "continuous",
   estimand: "conditional-association",
 };
