@@ -915,6 +915,10 @@ export function executePriorityMethod(methodId, inputs, api) {
     }
     if (inputs.sensitivityAnalysisOnly !== true) throw new RangeError("Trim-and-fill is available only as a sensitivity analysis.");
     if (inputs.metaResult.k < 3) throw new RangeError("Trim-and-fill requires at least three studies with usable weight.");
+    if (!Array.isArray(inputs.metaResult.seTE) ||
+        new Set(inputs.metaResult.seTE.filter(value => typeof value === "number" && Number.isFinite(value))).size < 2) {
+      throw new RangeError("Trim-and-fill requires variation in the included studies' standard errors for its asymmetry regression.");
+    }
     const result = requireFunction(api, "trimfill")(inputs.metaResult, { ...(inputs.options || {}) });
     return { methodId, apiFunction: "trimfill", result: validateMetaResult(result, "trimfill"), calculationStatus: "calculated",
       interpretationWarning: "Trim-and-fill is a sensitivity analysis, not a definitive correction for publication bias.",
