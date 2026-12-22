@@ -60,7 +60,8 @@ const steps = computed(() => {
   if (!draft.value) return [];
   return [
     { kind: 'setup' },
-    ...(groupVariable.value ? [{ kind: 'group' }] : []),
+    // The grouping's order matters only for trend tests, which need three or more groups (with two, no step).
+    ...(groupItems.value.filter((item) => item.enabled).length >= 3 ? [{ kind: 'group' }] : []),
     ...draft.value.targets.filter((target) => variableOf(target.column)).map((target) => ({ kind: target.type, target })),
   ];
 });
@@ -169,9 +170,12 @@ const countsSpec = computed(() => {
 });
 
 // The suggestion: put into the row as soon as the answers change; the person can change it afterwards.
+// Order matters for a categorical row only with three or more levels (trend tests); with two it is not asked.
+const askOrder = computed(() => levelItems.value.filter((item) => item.enabled).length >= 3);
+const orderedRow = computed(() => Boolean(target.value?.ordered) && askOrder.value);
 const suggestion = computed(() => {
   if (step.value?.kind === 'continuous') return suggestContinuous(answer.value);
-  if (step.value?.kind === 'categorical') return suggestCategorical({ ordered: target.value?.ordered, ...(expected.value ?? {}) });
+  if (step.value?.kind === 'categorical') return suggestCategorical({ ordered: orderedRow.value, ...(expected.value ?? {}) });
   return null;
 });
 function answerQuestion(key, value) {
@@ -186,7 +190,7 @@ function setOrdered(owner, value) {
   if (step.value?.kind === 'categorical') target.value.test = suggestCategorical({ ordered: value, ...(expected.value ?? {}) }).test;
 }
 watch(expected, (value) => {
-  if (step.value?.kind === 'categorical' && value && target.value.test === 'auto') target.value.test = suggestCategorical({ ordered: target.value.ordered, ...value }).test;
+  if (step.value?.kind === 'categorical' && value && target.value.test === 'auto') target.value.test = suggestCategorical({ ordered: orderedRow.value, ...value }).test;
 });
 function moveLevel(owner, items, at, change) {
   const to = at + change;
@@ -313,11 +317,11 @@ function apply() {
         <template v-else>
           <h3>{{ nameOf(variable) }}</h3>
           <PlotChart v-if="countsSpec" :spec="countsSpec" :title="nameOf(variable)" :height="Math.max(120, 34 * countTable.length + 50)" :locale="locale" />
-          <fieldset class="table-one-wizard-question"><legend>{{ L('tableOneWizardOrderedQuestion') }}</legend>
+          <fieldset v-if="askOrder" class="table-one-wizard-question"><legend>{{ L('tableOneWizardOrderedQuestion') }}</legend>
             <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="target.ordered" @change="setOrdered(target, true)"> {{ L('tableOneWizardYes') }}</label>
             <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="!target.ordered" @change="setOrdered(target, false)"> {{ L('tableOneWizardNo') }}</label>
           </fieldset>
-          <ol v-if="target.ordered" class="table-one-wizard-order" :aria-label="L('tableOneWizardOrder')">
+          <ol v-if="orderedRow" class="table-one-wizard-order" :aria-label="L('tableOneWizardOrder')">
             <li v-for="(item, at) in levelItems" :key="item.value"><span>{{ item.value }}</span>
               <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveUp') + ': ' + item.value" :disabled="at === 0" @click="moveLevel(target, levelItems, at, -1)">↑</button>
               <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveDown') + ': ' + item.value" :disabled="at === levelItems.length - 1" @click="moveLevel(target, levelItems, at, 1)">↓</button></li>

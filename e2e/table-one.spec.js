@@ -77,15 +77,10 @@ test('Table 1 wizard: the histogram, the questions and the suggestion; nothing c
   await page.locator('.table-one-wizard-open').click();
   const dialog = page.locator('dialog.table-one-wizard');
   await expect(dialog).toBeVisible();
-  // Step 1: the grouping.
-  // Step 1: the grouping and the rows (kept from the table).
-  await expect(dialog).toContainText('Step 1 of 4');
+  // Step 1: the grouping and the rows (kept from the table). Two groups: no step for their order.
+  await expect(dialog).toContainText('Step 1 of 3');
   await expect(dialog.getByRole('heading', { name: 'Groups and rows' })).toBeVisible();
   await expect(dialog.locator('#table-one-wizard-grouping')).toHaveValue(/.+/);
-  await dialog.locator('.table-one-wizard-next').click();
-  // Step 2: the grouping, its columns highlighted in the form of the table.
-  await expect(dialog.getByRole('heading', { name: 'Groups: Treatment group' })).toBeVisible();
-  await expect(dialog.locator('.table-one-skeleton thead th.is-current')).toHaveText(['Control', 'Treatment']);
   await dialog.locator('.table-one-wizard-next').click();
   // Step 2: a continuous variable, a histogram per group and no normality test.
   await expect(dialog.getByRole('heading', { name: 'Outcome score' })).toBeVisible();
@@ -105,8 +100,9 @@ test('Table 1 wizard: the histogram, the questions and the suggestion; nothing c
   await expect(dialog.locator('.table-one-wizard-suggestion')).toContainText('the mean and SD may mislead');
   await dialog.getByLabel('The median').check();
   await dialog.locator('.table-one-wizard-next').click();
-  // Step 3: a categorical variable, with its expected counts.
-  await expect(dialog).toContainText('Step 4 of 4');
+  // Step 3: a categorical variable with three levels: its order is asked; its expected counts.
+  await expect(dialog).toContainText('Step 3 of 3');
+  await expect(dialog.locator('.table-one-wizard-question')).toContainText('Do the levels have a natural order');
   await expect(dialog.locator('.table-one-wizard-expected')).toContainText('Expected counts below 5');
   // Cancel keeps the table as it was.
   await dialog.locator('.table-one-wizard-cancel').click();
@@ -114,7 +110,6 @@ test('Table 1 wizard: the histogram, the questions and the suggestion; nothing c
   await expect(page.locator('.table-one-table')).toContainText('Outcome score, mean (SD)');
   // Apply brings the choice into the table.
   await page.locator('.table-one-wizard-open').click();
-  await dialog.locator('.table-one-wizard-next').click();
   await dialog.locator('.table-one-wizard-next').click();
   await dialog.getByLabel('Points on a scale (e.g. pain 0–10, a questionnaire total)').check();
   await dialog.locator('.table-one-wizard-apply').click();
@@ -137,15 +132,33 @@ test('Table 1 wizard from an empty table: the first step chooses the grouping an
   await expect(dialog.locator('.table-one-wizard-rows')).not.toContainText('Treatment group');
   await dialog.getByRole('checkbox', { name: /Age \(years\)/ }).check();
   await dialog.getByRole('checkbox', { name: /Synthetic ordinal response category/ }).check();
-  await expect(dialog).toContainText('Step 1 of 4');
+  await expect(dialog).toContainText('Step 1 of 3');
   await expect(dialog.locator('.table-one-skeleton thead th')).toHaveText(['', 'Overall', 'Control', 'Treatment', 'p']);
   await expect(dialog.locator('.table-one-skeleton tbody th')).toHaveText(['N', 'Age (years), mean (SD)', /Synthetic ordinal response category, n \(%\)/, /Low/, /Medium/, /High/]);
   await dialog.getByRole('button', { name: 'Clear' }).click();
-  await expect(dialog).toContainText('Step 1 of 2');
+  await expect(dialog).toContainText('Step 1 of 1');
   await dialog.getByRole('button', { name: 'Select all' }).click();
   await dialog.locator('.table-one-wizard-apply').click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.table-one-table thead th')).toHaveText(['', 'Overall', 'Control', 'Treatment', 'p']);
   await expect(page.locator('.table-one-targets > li')).toHaveCount(5);
   await expect(page.locator('.table-one-wizard-open')).toHaveClass(/ui-button--secondary/);
+});
+
+test('Table 1 wizard: the order is asked only for three or more groups or levels', async ({ page }) => {
+  await openTableOne(page);
+  await page.locator('.table-one-wizard-open').click();
+  const dialog = page.locator('dialog.table-one-wizard');
+  await dialog.locator('#table-one-wizard-grouping').selectOption({ label: 'Synthetic ordinal response category (3 values)' });
+  await dialog.getByRole('checkbox', { name: /Event indicator/ }).check();
+  await expect(dialog).toContainText('Step 1 of 3');
+  await dialog.locator('.table-one-wizard-next').click();
+  // Three groups: their order is asked, their columns highlighted in the form of the table.
+  await expect(dialog.getByRole('heading', { name: 'Groups: Synthetic ordinal response category' })).toBeVisible();
+  await expect(dialog.locator('.table-one-wizard-question')).toContainText('Do the groups have a natural order');
+  await expect(dialog.locator('.table-one-skeleton thead th.is-current')).toHaveText(['Low', 'Medium', 'High']);
+  await dialog.locator('.table-one-wizard-next').click();
+  // A categorical row with two levels: no order question.
+  await expect(dialog.getByRole('heading', { name: /Event indicator/ })).toBeVisible();
+  await expect(dialog.locator('.table-one-wizard-question')).toHaveCount(0);
 });
