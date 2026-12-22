@@ -116,7 +116,6 @@ function requireFormula(formula, aliases, randomEffects = false) {
   // Only allow formula syntax and safe generated aliases; raw labels must never be interpolated.
   const allowed = /^[A-Za-z0-9_ .+*:/()|~\\-]+$/;
   if (!allowed.test(formula)) throw new SyntaxError("Formula contains unsupported syntax or an unsafe column label.");
-  if (!allowed.test(formula)) throw new SyntaxError("Formula contains unsupported syntax or an unsafe column label.");
   const aliasSet = Array.isArray(aliases) ? new Set(aliases) : null;
   if (!aliasSet || aliasSet.size === 0 || aliasSet.size !== aliases.length ||
       [...aliasSet].some(alias => typeof alias !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(alias))) {
