@@ -34,7 +34,9 @@ The worksheet uses **Jspreadsheet CE 5.0.4**, the MIT-licensed Community Edition
 - Jspreadsheet CE 5.0.4 (MIT)
 - jSuites 5.12.0 (MIT source license)
 - Material Icons 1.13.14 (Apache-2.0; self-hosted)
-- rStats.js 1.44.7 (MIT)
+- rStats.js 1.47.0 (MIT)
+- rstats-ui 0.3.0 (MIT)
+- Observable Plot 0.6.19 (ISC)
 - GitHub Pages static deployment
 
 ## Languages
@@ -59,9 +61,9 @@ Production assets are generated in `dist/`. Vite is configured with the GitHub P
 
 ## Data handling
 
-The core application is static and processes the working dataset in the browser. There is no application API or server-side dataset storage. The pinned rStats.js 1.44.7 package is imported through its ESM subpath entry points and bundled by Vite into lazy-loaded application chunks. Statistical execution is local to the browser; dataset rows and results are not sent to a remote analysis service. Local project saving is explicit and uses browser localStorage; it is not a backup. Do not enter identifiable patient information into the demonstration application.
+The core application is static and processes the working dataset in the browser. There is no application API or server-side dataset storage. The pinned rStats.js 1.47.0 package is imported through its ESM subpath entry points and bundled by Vite into lazy-loaded application chunks; only its `/io` file readers are loaded from jsDelivr when needed. Statistical execution is local to the browser; dataset rows and results are not sent to a remote analysis service. Local project saving is explicit and uses browser localStorage; it is not a backup. Do not enter identifiable patient information into the demonstration application.
 
-Data import is being expanded through the pinned rStats.js 1.44.7 `/io` readers: CSV/CSV2, TSV/TSV2, general delimited text, XLSX, SAS7BDAT, XPT, SPSS SAV/ZSAV/POR, and Stata DTA. Imported files are reviewed in a preview before replacing the active dataset; source warnings and available file/variable metadata are retained. The current application export remains CSV only because rStats.js provides readers, not file writers. Type inference and metadata mapping are under active development. Variables can be renamed, reordered, deleted, and assigned explicit data types and measurement levels. An in-session analysis history records dataset revision and options, and results can be copied or downloaded as JSON. A canonical schema validator checks row identities, variable metadata, and cell types before analysis or local save.
+Data import is being expanded through the pinned rStats.js 1.47.0 `/io` readers: CSV/CSV2, TSV/TSV2, general delimited text, XLSX, SAS7BDAT, XPT, SPSS SAV/ZSAV/POR, and Stata DTA. Imported files are reviewed in a preview before replacing the active dataset; source warnings and available file/variable metadata are retained. The current application export remains CSV only because rStats.js provides readers, not file writers. Type inference and metadata mapping are under active development. Variables can be renamed, reordered, deleted, and assigned explicit data types and measurement levels. An in-session analysis history records dataset revision and options, and results can be copied or downloaded as JSON. A canonical schema validator checks row identities, variable metadata, and cell types before analysis or local save.
 
 ## Statistical validation status
 

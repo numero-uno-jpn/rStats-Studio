@@ -3570,3 +3570,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 格子全体を 1 枚の画像に (`services/pairs-grid-export.js`): 画像のコピー、PNG (2 倍)、SVG (点が 20,000 を超えるときは出さない)
 - 直したこと: 正規分布の曲線で `dnorm` の引数の渡し方を誤っていた (`{ mean, sd }` で渡す)。単体テストで値まで確かめるようにした
 - テスト: 単体 487/487 (`pairs-grid.test.js` 10 件)、E2E `pairs-grid.spec.js` 3 件 (設定、Spearman、マスの大きさ、PNG の大きさ、SVG、コピー)、グラフの画面の E2E 24 件。写真で確認
+
+## 2026-12-22 — ライセンスと版の古い記載を修正
+
+- `THIRD_PARTY_NOTICES.md`: 冒頭に残っていた「Studio は MIT」を PolyForm Noncommercial 1.0.0 (0.2.0 までは MIT) に。rStats.js を 1.47.0 に。表に rstats-ui・Observable Plot・Font Awesome・Floating UI・@jspreadsheet/formula を足した。jsDelivr から読むのは rStats.js の `/io` だけと書き直した
+- `README.md`: rStats.js を 1.47.0 に、rstats-ui と Observable Plot を足し、`/io` の読み込み方を書き足した。API の棚卸し (`docs/RSTATS_API_INVENTORY.md`) は 1.44.7 で作ったものなので、その版の表示は残した
+- 文書だけの変更

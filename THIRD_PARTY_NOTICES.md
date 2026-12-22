@@ -1,6 +1,6 @@
 # Third-party notices
 
-rStats Studio is licensed under the MIT License. The application includes or loads the following third-party software.
+rStats Studio 0.3.0 and later are licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)); versions up to and including 0.2.0 were released under the MIT License. The application includes or loads the following third-party software, which keeps its own licenses.
 
 | Component | Pinned version | License | License/source |
 |---|---:|---|---|
@@ -10,9 +10,16 @@ rStats Studio is licensed under the MIT License. The application includes or loa
 | Tailwind CSS (tailwindcss, @tailwindcss/vite; build time) | 4.3.5 | MIT | https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE |
 | Colour themes adapted from Wasren (same author) | — | Used with the author's permission | src/styles/theme.css |
 | Jspreadsheet CE | 5.0.4 | MIT | https://github.com/jspreadsheet/ce/blob/master/LICENSE |
+| @jspreadsheet/formula (used by Jspreadsheet CE) | 2.0.2 | MIT (stated in the header of its source file) | https://github.com/jspreadsheet/formula |
 | jSuites | 5.12.0 | MIT | https://github.com/jsuites/jsuites/blob/master/LICENSE |
 | Material Icons | 1.13.14 | Apache-2.0 | https://github.com/marella/material-icons/blob/main/LICENSE |
-| rStats.js | 1.44.7 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/main/LICENSE |
+| Font Awesome Free (free-solid-svg-icons) | 7.3.1 | Icons CC BY 4.0, code MIT | https://fontawesome.com/license/free |
+| Font Awesome SVG core (fontawesome-svg-core) | 7.3.1 | MIT | https://fontawesome.com/license/free |
+| @fortawesome/vue-fontawesome | 3.3.3 | MIT | https://github.com/FortAwesome/vue-fontawesome |
+| Floating UI (@floating-ui/dom) | 1.8.0 | MIT | https://github.com/floating-ui/floating-ui |
+| Observable Plot | 0.6.19 | ISC | https://github.com/observablehq/plot |
+| rStats.js | 1.47.0 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/main/LICENSE |
+| rstats-ui (@numero-uno-jpn/rstats-ui) | 0.3.0 | MIT | LICENSE in the npm package |
 
 ## Jspreadsheet edition boundary
 
@@ -22,7 +29,7 @@ The separately published `@jspreadsheet-ce/vue` wrapper is not a runtime depende
 
 ## Distribution
 
-The Jspreadsheet CE and jSuites license notices are available in their upstream repositories. The Material Icons font files are bundled locally and remain subject to Apache-2.0. rStats.js is loaded as a pinned ESM bundle from jsDelivr at runtime; its dataset inputs are not transmitted to the CDN.
+The Jspreadsheet CE and jSuites license notices are available in their upstream repositories. The Material Icons font files are bundled locally and remain subject to Apache-2.0. rStats.js is bundled into the application, except its data file readers (`/io`), which are loaded as a pinned ESM module from jsDelivr at runtime; dataset inputs are not transmitted to the CDN.
 
 ## Build and formula-engine note
 
