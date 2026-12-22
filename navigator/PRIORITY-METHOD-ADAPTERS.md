@@ -41,6 +41,8 @@ For formula-based model methods:
 
 Binomial `levels` is passed as a map keyed by `outcomeAlias`, ordered [failure, event]. This follows the v1.47.0 `LevelsOption` contract.
 
+Before model fitting, continuous outcomes must have at least two finite numeric observations; Poisson GLMM outcomes must be finite non-negative integer counts. Non-finite numeric values are rejected in every input column. Fit results must expose the documented warnings array; logistic/GEE fits must expose a boolean convergence status; LMM/GLMM fits must expose boolean singularity plus messages. The v1.47.0 LMM/GLMM API does not expose the optimizer convergence status, so every such result carries the explicit automatic-review reason `optimizer-convergence-status-not-exposed-by-rstats-1.47.0`. Boundary fits are also flagged. Every fit remains pending post-fit diagnostic review.
+
 ## Meta-analysis common contract
 
 Every primary meta-analysis input has one row per unique study:
@@ -64,8 +66,8 @@ rStats.js returns common- and random-effects results together. `poolingModel` is
 
 ## Secondary meta-analysis methods
 
-- `meta-regression-study-level-moderators` → `metareg`: requires the primary meta result, `metaStudyIds` in the original input order, one finite numeric moderator row per original study (including studies omitted from the primary pooling), and `metaIncludedStudyIds` when primary omissions exist. A NaN moderator is allowed only on a study already omitted from the primary pooling; included studies require finite moderator values. Residual degrees of freedom must remain positive after primary omissions (`included k > moderators + 1`), `prespecifiedModeratorsConfirmed`, and `ecologicalLimitAcknowledged`. The output warns that study-level associations are ecological.
-- `funnel-asymmetry-diagnostic` → `metabias`: requires at least ten studies, an explicit supported method, and `lowPowerAcknowledged`. Harbord/Peters additionally require confirmed binary 2x2 counts, a `countsStudyIds` array exactly matching the primary result's original study order, and an OR/RR primary meta-analysis. A non-significant test is not evidence that publication bias is absent.
+- `meta-regression-study-level-moderators` → `metareg`: requires the primary meta result with complete `dataUsage` study-omission metadata, `metaStudyIds` in the original input order, one moderator row per original study (including studies omitted from the primary pooling), and `metaIncludedStudyIds` exactly matching the primary omission map and order. A NaN moderator is allowed only on a study already omitted from the primary pooling; included studies require finite moderator values. Residual degrees of freedom must remain positive after primary omissions (`included k > moderators + 1`), `prespecifiedModeratorsConfirmed`, and `ecologicalLimitAcknowledged`. The output warns that study-level associations are ecological.
+- `funnel-asymmetry-diagnostic` → `metabias`: requires at least ten studies, an explicit supported method, and `lowPowerAcknowledged`. Harbord/Peters additionally require confirmed binary 2x2 counts and counts aligned exactly to all primary-result study labels; the current adapter abstains if the primary analysis omitted any study rather than risk count-row misalignment. A non-significant test is not evidence that publication bias is absent.
 - `trim-and-fill-sensitivity-analysis` → `trimfill`: requires at least three studies and `sensitivityAnalysisOnly: true`. It is not a definitive publication-bias correction.
 
 ## Result contract and safety boundary
