@@ -127,6 +127,30 @@ test("generic effect-size meta-analysis validates study identity and delegates p
   }, { metagen: () => pooled }), /distinct study identifier/);
 });
 
+
+test("meta-analysis requires prespecified missing handling and maps omitted study IDs", () => {
+  const inputs = {
+    ...metaBase, TE: [0.1, NaN, 0.3], seTE: [0.1, 0.2, 0.1],
+    missingDataPolicy: "omit-incomplete-studies-prespecified",
+  };
+  let call;
+  const result = executePriorityMethod("generic-effect-size-meta-analysis", inputs, {
+    metagen: (...args) => {
+      call = args;
+      return {
+        k: 2, studlab: ["S1", "S3"], warnings: [],
+        dataUsage: { dropped: [{ reason: "missing", rows: [1], count: 1 }] },
+      };
+    },
+  });
+  assert.ok(Number.isNaN(call[0][1]));
+  assert.deepEqual(result.includedStudyIds, ["S1", "S3"]);
+  assert.deepEqual(result.omittedStudyIds, ["S2"]);
+  assert.throws(() => executePriorityMethod("generic-effect-size-meta-analysis", {
+    ...inputs, missingDataPolicy: "no-missing-values",
+  }, { metagen: () => ({}) }), /omitted only under a prespecified policy/);
+});
+
 test("continuous and binary meta-analysis reject invalid study summaries", () => {
   const continuous = {
     ...metaBase, n1: [10, 12, 14], m1: [2, 3, 4], sd1: [1, 1, 1],
