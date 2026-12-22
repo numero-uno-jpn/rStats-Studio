@@ -211,12 +211,20 @@ async function testPriorityMethodAdaptersInBrowser(page) {
     const proportion = run("single-proportion-meta-analysis", {
       ...meta, event: [4, 5, 6, 7], n: [40, 42, 44, 46], transformation: "PLOGIT",
     }, api);
+    const proportionGlmm = run("single-proportion-meta-analysis", {
+      ...meta, event: [4, 5, 6, 7], n: [40, 42, 44, 46], model: "glmm",
+    }, api);
     const correlation = run("correlation-meta-analysis", {
       ...meta, cor: [0.1, 0.2, 0.15, 0.3], n: [20, 22, 24, 26],
       correlationTypeConfirmed: true, adjustmentStatusConfirmed: true,
     }, api);
     const incidence = run("incidence-rate-meta-analysis", {
       ...meta, rateType: "single", event: [4, 5, 6, 7], time: [40, 42, 44, 46],
+    }, api);
+    const incidenceTwoGroup = run("incidence-rate-meta-analysis", {
+      ...meta, rateType: "two-group",
+      e1: [1, 2, 3, 4], t1: [10, 20, 30, 40],
+      e2: [2, 3, 4, 5], t2: [12, 22, 32, 42], effectMeasure: "IRR",
     }, api);
     const studies = Array.from({ length: 12 }, (_, i) => "M" + (i + 1));
     const primary = run("generic-effect-size-meta-analysis", {
@@ -235,13 +243,13 @@ async function testPriorityMethodAdaptersInBrowser(page) {
       metaResult: primary.result, sensitivityAnalysisOnly: true,
     }, api);
     const methods = [lm, logistic, lmm, glmmBinomial, glmmPoisson, gee, generic, continuous,
-      binaryMeta, proportion, correlation, incidence, metaRegression, funnel, trim];
-    if (methods.length !== 15 || methods.some(item => item.calculationStatus !== "calculated" &&
+      binaryMeta, proportion, proportionGlmm, correlation, incidence, incidenceTwoGroup, metaRegression, funnel, trim];
+    if (methods.length !== 17 || methods.some(item => item.calculationStatus !== "calculated" &&
         item.calculationStatus !== "calculated-needs-review")) throw new Error("priority adapter browser status");
     return { methodIds: methods.map(item => item.methodId), modelReview: methods.slice(0, 6).map(item => item.diagnostics?.requiresReview ?? item.interpretationReviewRequired ?? true) };
   });
-  if (result.methodIds.length !== 15) throw new Error("Priority adapter browser execution count mismatch.");
-  process.stdout.write("Priority adapters browser smoke passed: 15 execution branches (14 catalog methods including binomial/Poisson GLMM and Gaussian GEE AR(1)), real rStats.js 1.47.0 exports, and exact numerical model oracles.\n");
+  if (result.methodIds.length !== 17) throw new Error("Priority adapter browser execution count mismatch.");
+  process.stdout.write("Priority adapters browser smoke passed: 17 execution branches (14 catalog methods including GLMM and meta-analysis subtypes, plus Gaussian GEE AR(1)), real rStats.js 1.47.0 exports, and exact numerical model oracles.\n");
 }
 
 function buildDiagnosticAccuracyCsv() {
