@@ -166,6 +166,22 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
 
 
 
+
+test("actual binary meta-analysis retains sparse zero-cell studies with explicit correction", () => {
+  const result = executePriorityMethod("binary-outcome-meta-analysis", {
+    studyIds: ["Z1", "Z2", "Z3", "Z4"],
+    studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+    missingDataPolicy: "no-missing-values", poolingModel: "random",
+    methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
+    e1: [0, 1, 2, 0], n1: [40, 42, 44, 46],
+    e2: [2, 2, 1, 3], n2: [40, 42, 44, 46],
+    effectMeasure: "OR", poolingMethod: "MH", methodIncr: "only0", incr: 0.5,
+  }, rstatsTests);
+  assert.equal(result.result.k, 4);
+  assert.ok(Number.isFinite(result.result["TE.random"]));
+});
+
 test("primary meta-analysis families match exact null-effect and equal-rate oracles", () => {
   const run = (id, inputs) => executePriorityMethod(id, {
     studyIds: ["N1", "N2", "N3", "N4"],
