@@ -4262,3 +4262,27 @@ test('the report builder previews the exported HTML and follows the settings', a
   const frame = await dialog.locator('.report-preview').boundingBox();
   expect(frame.x).toBeGreaterThan(body.x + body.width - 2);
 });
+
+test('report sections are reordered with the handle (Alt+arrows or a drag), with no up/down buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1400 });
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.notebook-block')).toHaveCount(2);
+  await page.locator('.notebook-report-button').click();
+  const dialog = page.locator('.report-builder-dialog');
+  const titles = dialog.locator('.report-section-title input');
+  await expect(titles).toHaveCount(2);
+  const [first, second] = [await titles.nth(0).inputValue(), await titles.nth(1).inputValue()];
+  await expect(dialog.locator('.report-section-editor button[aria-label="Move up"]')).toHaveCount(0);
+  await dialog.getByRole('button', { name: first + ': drag to reorder' }).focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect(titles.nth(0)).toHaveValue(second);
+  await expect(dialog.getByRole('button', { name: first + ': drag to reorder' })).toBeFocused();
+  await dialog.locator('.report-section-handle').nth(1).scrollIntoViewIfNeeded();
+  await dragHandle(page, dialog.locator('.report-section-handle').nth(1), dialog.locator('.report-section-editor').nth(0));
+  await expect(titles.nth(0)).toHaveValue(first);
+});

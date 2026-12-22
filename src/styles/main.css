@@ -588,9 +588,10 @@ img.brand-logo{display:block;padding:0;background:none;object-fit:contain}
 .report-sections{display:grid;gap:10px;margin-top:12px}
 .report-section-editor{padding:12px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-bg-primary)}
 .report-section-editor>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.report-section-order{display:flex;gap:5px}
-.report-section-order button{width:28px;height:27px;border:1px solid var(--theme-border);border-radius:4px;background:var(--theme-bg-primary);color:var(--theme-text-primary)}
-.report-section-order button:disabled{opacity:.4;cursor:not-allowed}
+/* The sections are a SortableList; the handle sits where the ↑↓ buttons were. */
+ol.report-sections.sortable-list{gap:10px}
+.report-section-handle{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid var(--theme-border);border-radius:4px;background:var(--theme-bg-primary);color:var(--theme-text-secondary)}
+.report-section-handle:hover{color:var(--theme-text-primary);background:var(--theme-btn-secondary-hover)}
 .report-section-title{margin-bottom:8px}
 .report-comment{margin-top:8px}
 .report-section-options{margin:9px 0 4px}
