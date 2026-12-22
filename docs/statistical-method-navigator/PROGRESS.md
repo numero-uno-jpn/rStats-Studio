@@ -2403,3 +2403,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50935183153](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50935183153) passed **434/434 Node tests** and the complete Chromium browser-smoke suite; categorical-association and paired/unpaired ROC browser checks passed.
 - Commits: `1011bad` (four scenario fixtures), `1903a8e` (rule-to-scenario links), `7d44867` (catalog-wide expectation count), and `c4e3523` (routing inventory update).
 
+
+
+### Step 273 — Add hard-abstention scenario coverage for ROC analysis and ROC comparison (2026-12-22)
+
+- Added 18 study-context scenarios: five for continuous-marker ROC (unknown direction, dependent/clustered subjects, unknown case level, unprespecified missingness, and undefined reference standard) and 13 for two-curve comparison (mixed design, unknown direction/case, missingness, incompatible directions, undefined reference, cohort overlap, and unsupported whole-curve/fixed-point/partial-AUC targets).
+- Every scenario blocks the unsupported ROC method and asserts its corresponding hard-abstention rule. The shared missing-policy rule links to both paired and unpaired missingness scenarios.
+- Expanded the verified scenario inventory from 387 to **405** and the catalog-wide study-context expectation gate from 197 to **215**.
+- GitHub Actions run [50935762621](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50935762621) passed **434/434 Node tests** and the full Chromium browser-smoke suite, including continuous-marker ROC and paired/unpaired DeLong comparison checks. The subsequent test-case-link correction in `ef507db` also passed the Node test step.
+- Commits: `d904e41` (18 scenarios, rule links, and coverage count) and `ef507db` (link both missingness scenarios).
+
