@@ -29151,6 +29151,52 @@
             "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodTauPrespecified",
+            "op": "in",
+            "value": [
+              "REML",
+              "DL",
+              "PM",
+              "ML",
+              "SJ",
+              "HE",
+              "EB",
+              "HS"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
           }
         ]
       },
@@ -30145,6 +30191,1008 @@
       ],
       "testCaseIds": [
         "gee-ar1-order-unconfirmed-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "meta-continuous-two-group-pooling-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "continuous-outcome-meta-analysis"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "continuous-two-group"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "in",
+            "value": [
+              "MD",
+              "SMD",
+              "ROM"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.n1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.mean1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.sd1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.n2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.mean2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.sd2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodTauPrespecified",
+            "op": "in",
+            "value": [
+              "REML",
+              "DL",
+              "PM",
+              "ML",
+              "SJ",
+              "HE",
+              "EB",
+              "HS"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A continuous two-group meta-analysis is a candidate only when all six study-level n/mean/SD inputs are mapped, the effect measure is prespecified, and the same construct, target, direction, study independence, and pooling assumptions are confirmed.",
+        "ja": "連続アウトカム2群メタ解析は、各研究のn・平均・SDの6列、事前規定した効果尺度、同一構成概念、対象・方向、研究間独立性、統合仮定が確認された場合に限り候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 128,
+      "evidenceRefs": [
+        "continuous-outcome-meta-analysis",
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-continuous-two-group-eligible"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; do not enable execution until a method-specific v1.47.0 adapter and independent numerical/browser validation pass."
+    },
+    {
+      "id": "meta-binary-two-group-pooling-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "binary-outcome-meta-analysis"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "binary-two-group"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "in",
+            "value": [
+              "RR",
+              "OR",
+              "RD"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.eventCountGroup1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.totalCountGroup1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.eventCountGroup2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.totalCountGroup2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingMethod",
+            "op": "in",
+            "value": [
+              "MH",
+              "Inverse",
+              "Peto"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.zeroEventHandlingReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.eventDefinitionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.metaAnalysis.poolingMethod",
+                  "op": "eq",
+                  "value": "Peto"
+                }
+              },
+              {
+                "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+                "op": "eq",
+                "value": "OR"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A binary meta-analysis is a candidate only after both groups' event/total columns, event definition, effect measure, pooling method, zero-event handling, and study-level comparability are confirmed. Peto is permitted only for OR.",
+        "ja": "二値アウトカムのメタ解析は、両群のイベント数・総数、イベント定義、効果尺度、統合方法、ゼロイベント処理、研究間比較可能性が確認された場合に限り候補とします。Peto法はORの場合に限ります。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 128,
+      "evidenceRefs": [
+        "binary-outcome-meta-analysis",
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-binary-two-group-eligible"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; do not enable execution until a method-specific v1.47.0 adapter and independent numerical/browser validation pass."
+    },
+    {
+      "id": "meta-single-proportion-pooling-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "single-proportion-meta-analysis"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "single-proportion"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "in",
+            "value": [
+              "PLOGIT",
+              "PFT",
+              "PAS",
+              "PRAW",
+              "PLN"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.eventCountColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.sampleSizeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.proportionModel",
+            "op": "in",
+            "value": [
+              "inverse-variance-transformed",
+              "random-intercept-glmm"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.zeroEventHandlingReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.eventDefinitionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.metaAnalysis.proportionModel",
+                  "op": "eq",
+                  "value": "random-intercept-glmm"
+                }
+              },
+              {
+                "path": "studyContext.metaAnalysis.methodTauPrespecified",
+                "op": "eq",
+                "value": "not-applicable"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A single-proportion synthesis is a candidate only after event/denominator columns, transformation or GLMM choice, boundary-event handling, target population, and study comparability are confirmed.",
+        "ja": "単群割合の統合は、イベント数・分母、変換法またはGLMM選択、境界イベント処理、対象集団、研究間比較可能性が確認された場合に限り候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 128,
+      "evidenceRefs": [
+        "single-proportion-meta-analysis",
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-single-proportion-eligible"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; do not enable execution until a method-specific v1.47.0 adapter and independent numerical/browser validation pass."
+    },
+    {
+      "id": "meta-correlation-pooling-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "correlation-meta-analysis"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "in",
+            "value": [
+              "ZCOR",
+              "COR"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.correlationColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.sampleSizeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.correlationType",
+            "op": "in",
+            "value": [
+              "pearson",
+              "spearman",
+              "other"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.correlationAdjustment",
+            "op": "in",
+            "value": [
+              "adjusted",
+              "unadjusted"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodTauPrespecified",
+            "op": "in",
+            "value": [
+              "REML",
+              "DL",
+              "PM",
+              "ML",
+              "SJ",
+              "HE",
+              "EB",
+              "HS"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Correlation meta-analysis is a candidate only when correlation type, adjustment status, construct pair, sample sizes, and Fisher-z/raw scale are harmonized across independent studies.",
+        "ja": "相関メタ解析は、相関の種類、調整状況、構成概念ペア、サンプルサイズ、Fisherのz／生相関尺度が独立研究間で統一された場合に限り候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 128,
+      "evidenceRefs": [
+        "correlation-meta-analysis",
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-correlation-eligible"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; do not enable execution until a method-specific v1.47.0 adapter and independent numerical/browser validation pass."
+    },
+    {
+      "id": "meta-single-incidence-rate-pooling-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "incidence-rate-meta-analysis"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "single-incidence-rate"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "in",
+            "value": [
+              "IRLN",
+              "IR",
+              "IRS",
+              "IRFT"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.eventCountColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.personTimeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.personTimeUnitsHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodTauPrespecified",
+            "op": "in",
+            "value": [
+              "REML",
+              "DL",
+              "PM",
+              "ML",
+              "SJ",
+              "HE",
+              "EB",
+              "HS"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A single-arm incidence-rate synthesis is a candidate only when event counts, person-time, rate transformation, and common person-time units are confirmed; rates must not be confused with risks.",
+        "ja": "単群発生率の統合は、イベント数、人時間、発生率変換、共通の人時間単位が確認された場合に限り候補とします。発生率をリスクと混同してはいけません。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 128,
+      "evidenceRefs": [
+        "incidence-rate-meta-analysis",
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-single-incidence-rate-eligible"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; do not enable execution until a method-specific v1.47.0 adapter and independent numerical/browser validation pass."
+    },
+    {
+      "id": "meta-two-group-incidence-rate-pooling-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "incidence-rate-meta-analysis"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "two-group-incidence-rate"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "in",
+            "value": [
+              "IRR",
+              "IRD"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.eventCountGroup1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.personTimeGroup1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.eventCountGroup2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.personTimeGroup2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingMethod",
+            "op": "in",
+            "value": [
+              "MH",
+              "Inverse"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.personTimeUnitsHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "A two-group incidence-rate synthesis is a candidate only when both groups' event and person-time columns, the rate-ratio/difference estimand, pooling method, and common time units are confirmed.",
+        "ja": "2群発生率の統合は、両群のイベント数・人時間列、発生率比／差の推定対象、統合方法、時間単位が確認された場合に限り候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 128,
+      "evidenceRefs": [
+        "incidence-rate-meta-analysis",
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-two-group-incidence-rate-eligible"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; do not enable execution until a method-specific v1.47.0 adapter and independent numerical/browser validation pass."
+    },
+    {
+      "id": "meta-primary-pooling-unresolved-design-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "generic-effect-size-meta-analysis",
+        "continuous-outcome-meta-analysis",
+        "binary-outcome-meta-analysis",
+        "single-proportion-meta-analysis",
+        "correlation-meta-analysis",
+        "incidence-rate-meta-analysis"
+      ],
+      "when": {
+        "any": [
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The study-level input mapping, target, scale, or independence requirements are explicitly not confirmed. Do not pool until the data structure and estimand are resolved.",
+        "ja": "研究単位の入力列、推定対象、尺度、独立性の条件が明示的に確認されていません。データ構造と推定対象が解決するまで統合してはいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 165,
+      "evidenceRefs": [
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-primary-pooling-design-unconfirmed-abstain"
       ],
       "status": "source-checked"
     }
