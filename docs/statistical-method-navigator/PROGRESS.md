@@ -2434,3 +2434,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50937208704](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50937208704) passed **434/434 Node tests** and the complete Chromium browser-smoke suite, including the Cohen kappa browser execution.
 - Commit: `01ed97e` (12 agreement/correlation scenarios, rule links, expectation count, and routing inventory).
 
+
+
+### Step 276 — Cover independent-proportions and paired multicategory association abstentions (2026-12-22)
+
+- Added four independent-proportions scenarios for dependent units, unsupported exact framework, non-risk-difference estimand, and pairwise multi-group requests where only omnibus inference is supported.
+- Added five paired multicategory scenarios for category-set mismatch, unconfirmed category meaning, unknown baseline/follow-up, uncertain marginal-homogeneity-versus-symmetry target, and unconfirmed row-level pairing.
+- Each scenario asserts its hard-abstention rule and blocks the relevant proportions, Stuart–Maxwell, or Bowker method. Existing rule-to-scenario links were preserved and extended.
+- The verified inventory is now **436 scenarios**, including **247** study-context expectation cases.
+- GitHub Actions run [50937942921](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50937942921) passed **434/434 Node tests** and the complete Chromium browser-smoke suite, including Cohen kappa, Welch, Cochran's Q, paired/unpaired ROC, and the existing categorical execution checks.
+- Commit: `7933308` (nine independent-proportions/paired-multicategory scenarios, rule links, expectation count, and routing inventory).
+
