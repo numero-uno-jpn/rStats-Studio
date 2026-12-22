@@ -157,15 +157,18 @@ function requireStudyIdentity(inputs, count) {
   }
 }
 
-function requirePoolingChoices(inputs) {
+function requirePoolingChoices(inputs, { glmmProportion = false } = {}) {
   if (!["common", "random"].includes(inputs.poolingModel)) {
     throw new RangeError("Explicitly select the common-effect or random-effects pooling target.");
   }
-  if (inputs.poolingModel === "random") {
-    if (!["REML", "DL", "PM", "ML", "SJ", "HE", "EB", "HS"].includes(inputs.methodTau) ||
-        !["classic", "HK"].includes(inputs.methodRandomCi)) {
-      throw new RangeError("Random-effects pooling requires an explicit tau estimator and interval method.");
-    }
+  if (glmmProportion && inputs.poolingModel !== "random") {
+    throw new RangeError("The single-proportion GLMM route estimates a random-intercept model only.");
+  }
+  if (!["classic", "HK"].includes(inputs.methodRandomCi)) {
+    throw new RangeError("Meta-analysis requires an explicit random-effects interval method.");
+  }
+  if (!glmmProportion && !["REML", "DL", "PM", "ML", "SJ", "HE", "EB", "HS"].includes(inputs.methodTau)) {
+    throw new RangeError("Meta-analysis requires an explicit tau estimator because the public result includes random-effects estimates.");
   }
 }
 
@@ -480,15 +483,16 @@ export function executePriorityMethod(methodId, inputs, api) {
       (Array.isArray(inputs.event) ? inputs.event.length : undefined));
     if (!Number.isInteger(studyCount) || studyCount < 2) throw new RangeError("At least two identified studies are required.");
     requireStudyIdentity(inputs, studyCount);
-    requirePoolingChoices(inputs);
+    requirePoolingChoices(inputs, methodId === "single-proportion-meta-analysis" && inputs.model === "glmm"
+      ? { glmmProportion: true } : {});
     // rStats.js returns both common- and random-effects estimates; poolingModel
     // selects the prespecified estimand for downstream presentation, not an API flag.
     const options = {
       ...(inputs.options || {}),
-      ...(inputs.poolingModel === "random" ? {
+      ...(methodId === "single-proportion-meta-analysis" && inputs.model === "glmm" ? {} : {
         methodTau: inputs.methodTau,
-        methodRandomCi: inputs.methodRandomCi,
-      } : {}),
+      }),
+      methodRandomCi: inputs.methodRandomCi,
       studlab: inputs.studyIds.map(String),
     };
     let args;
