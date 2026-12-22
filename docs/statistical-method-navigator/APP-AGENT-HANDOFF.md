@@ -242,6 +242,8 @@ All eight are still `needs-integration` and non-runnable. Their rules require th
 
 ## 10. Priority regression, mixed-model, GEE, and meta-analysis routes (candidate-only)
 
+**Adapter call contracts:** see [PRIORITY-METHOD-ADAPTER-CONTRACTS.md](./PRIORITY-METHOD-ADAPTER-CONTRACTS.md) for confirmed rStats.js 1.47.0 imports, call signatures, input constraints, option handling, and result/warning contracts.
+
 - Fourteen priority method records carry per-method rStats.js v1.47.0 source provenance and corrected package subpaths. The catalog-wide source snapshot remains 1.43.0 until all 97 records are audited.
 - Ordinary multiple linear regression and binary logistic regression have guarded routes. They require prespecified predictors, reviewed functional form/collinearity/missingness, independent units, and (for logistic regression) explicit event coding plus separation/event-information review. Post-hoc predictor selection and dependent data abstain.
 - Gaussian LMM is a candidate only for a conditional subject-/cluster-specific target with explicit grouping IDs and a justified random-effects structure. Binomial/Poisson GLMM candidates additionally require event coding or a validated/equal-exposure offset decision.
