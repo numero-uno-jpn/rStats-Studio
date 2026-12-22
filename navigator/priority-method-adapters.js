@@ -286,19 +286,58 @@ function preserveModelResult(result, methodId, apiFunction, summaryFunction, sum
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new TypeError(`rStats.js ${apiFunction} returned an invalid model fit.`);
   }
-  if (summary?.dataUsage && result.dataUsage &&
-      (summary.dataUsage.unit !== result.dataUsage.unit ||
-       summary.dataUsage.nInput !== result.dataUsage.nInput ||
-       summary.dataUsage.nUsed !== result.dataUsage.nUsed)) {
-    throw new TypeError(`rStats.js ${summaryFunction} summary does not match the fitted model's data usage.`);
+  for (const [source, label] of [[result, "fit"], [summary, "summary"]]) {
+    if (!source) continue;
+    for (const key of ["warnings", "messages"]) {
+      if (source[key] !== undefined &&
+          (!Array.isArray(source[key]) || source[key].some(value => typeof value !== "string"))) {
+        throw new TypeError(`rStats.js ${apiFunction} returned invalid ${label} ${key} metadata.`);
+      }
+    }
+  }
+  if (result.converged !== undefined && typeof result.converged !== "boolean") {
+    throw new TypeError(`rStats.js ${apiFunction} returned invalid convergence metadata.`);
+  }
+  if (result.singular !== undefined && typeof result.singular !== "boolean") {
+    throw new TypeError(`rStats.js ${apiFunction} returned invalid singular-fit metadata.`);
+  }
+  for (const [usage, label] of [[result.dataUsage, "fit"], [summary?.dataUsage, "summary"]]) {
+    if (usage !== undefined && (!usage || typeof usage !== "object" || Array.isArray(usage) ||
+        typeof usage.unit !== "string" || !Number.isInteger(usage.nInput) || usage.nInput < 0 ||
+        !Number.isInteger(usage.nUsed) || usage.nUsed < 0 || usage.nUsed > usage.nInput)) {
+      throw new TypeError(`rStats.js ${apiFunction} returned invalid ${label} data-usage metadata.`);
+    }
+  }
+  if (summary?.dataUsage && result.dataUsage) {
+    const droppedRows = usage => {
+      if (usage.dropped === undefined) return null;
+      if (!Array.isArray(usage.dropped)) throw new TypeError(`rStats.js ${apiFunction} returned invalid dropped-row metadata.`);
+      const rows = usage.dropped.flatMap(item => {
+        if (!item || typeof item !== "object" || !Array.isArray(item.rows) ||
+            item.rows.some(index => !Number.isInteger(index) || index < 0 || index >= usage.nInput)) {
+          throw new TypeError(`rStats.js ${apiFunction} returned invalid dropped-row metadata.`);
+        }
+        return item.rows;
+      });
+      return [...new Set(rows)].sort((a, b) => a - b);
+    };
+    const fitDropped = droppedRows(result.dataUsage);
+    const summaryDropped = droppedRows(summary.dataUsage);
+    if (summary.dataUsage.unit !== result.dataUsage.unit ||
+        summary.dataUsage.nInput !== result.dataUsage.nInput ||
+        summary.dataUsage.nUsed !== result.dataUsage.nUsed ||
+        (fitDropped !== null && summaryDropped !== null &&
+          JSON.stringify(fitDropped) !== JSON.stringify(summaryDropped))) {
+      throw new TypeError(`rStats.js ${summaryFunction} summary does not match the fitted model's data usage.`);
+    }
   }
   const warnings = [
-    ...(Array.isArray(result.warnings) ? result.warnings : []),
-    ...(Array.isArray(summary?.warnings) ? summary.warnings : []),
+    ...(result.warnings ?? []),
+    ...(summary?.warnings ?? []),
   ];
   const messages = [
-    ...(Array.isArray(result.messages) ? result.messages : []),
-    ...(Array.isArray(summary?.messages) ? summary.messages : []),
+    ...(result.messages ?? []),
+    ...(summary?.messages ?? []),
   ];
   const coefficients = Array.isArray(result.coefficients) ? result.coefficients : [];
   const aliased = coefficients.map((value, index) =>
