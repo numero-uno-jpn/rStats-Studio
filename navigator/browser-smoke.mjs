@@ -177,7 +177,7 @@ async function testPriorityMethodAdaptersInBrowser(page) {
       outcomeLevels: [0, 1], eventLevel: 1, groupingStructureConfirmed: true,
       groupingAlias: "subject", randomEffectsRationale: "Repeated binary observations within participant.",
     }, api);
-    if (Math.abs(glmmBinomial.fit.fixef[0]) > 1e-6) throw new Error("binomial glmer browser oracle");
+    if (Math.abs(glmmBinomial.fit.fixef[0]) > 1e-6) throw new Error("binomial glmer browser oracle: fixef=" + JSON.stringify(glmmBinomial.fit.fixef));
     if (!glmmBinomial.diagnostics.smallClusterInferenceCaution ||
         glmmBinomial.diagnostics.independentClusterCount !== 12) throw new Error("GLMM small-cluster caution");
     const glmmPoisson = run("generalized-linear-mixed-model", {
@@ -187,7 +187,7 @@ async function testPriorityMethodAdaptersInBrowser(page) {
       groupingStructureConfirmed: true, groupingAlias: "subject",
       randomEffectsRationale: "Repeated count observations within participant.",
     }, api);
-    if (Math.abs(glmmPoisson.fit.fixef[0] - Math.log(1.5)) > 1e-5) throw new Error("Poisson glmer browser oracle");
+    if (Math.abs(glmmPoisson.fit.fixef[0] - Math.log(1.5)) > 1e-5) throw new Error("Poisson glmer browser oracle: fixef=" + JSON.stringify(glmmPoisson.fit.fixef));
     const gee = run("generalized-estimating-equations", {
       ...model, data: { y: geeY, x: geeX }, columnAliases: ["y", "x"],
       outcomeAlias: "y", formula: "y ~ x", outcomeScale: "continuous",
