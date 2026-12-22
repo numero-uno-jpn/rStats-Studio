@@ -252,4 +252,4 @@ Eight grouped knowledge records document all 16 new v1.44 planning exports. Dedi
 - WebPower: Pearson/partial-correlation planning.
 - Randomized phase-II multi-arm selection design.
 
-All eight are still `needs-integration` and non-runnable. Their rules require the planning family, target, design confirmation, prespecified assumptions, acceptable provenance, and availability of method-specific inputs. The app agent must build and validate API-specific forms/adapters before enabling Run.
+All eight are still `needs-integration` and non-runnable. Their rules require the planning family, target, design confirmation, prespecified assumptions, acceptable provenance, and availability of method-specific inputs. The calculation dispatch adapter is available in `navigator/method-execution.js` and has Node tests against the actual v1.47.0 package. The app agent owns the planning forms, application-state wiring, validation UX, and browser-level UI integration. Keep Run disabled until those per-method inputs are wired and browser-validated.
