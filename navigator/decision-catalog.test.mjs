@@ -41,6 +41,39 @@ test("source-checked modern regression extensions remain explicitly non-runnable
  const robust=methods.find(item=>item.id==="robust-m-estimation-regression");
  assert.ok(robust.antiMisuse.some(item=>/high-leverage/i.test(item)));
 });
+
+test("priority regression, mixed-model, GEE, and meta-analysis records match rStats.js 1.47.0 public subpaths",()=>{
+ const expected={
+  "multiple-linear-regression":["tests","lm"],
+  "binary-logistic-regression":["tests","glm"],
+  "linear-mixed-effects-model":["mixed","lmer, lmerSummary, lmerAnova"],
+  "generalized-linear-mixed-model":["mixed","glmer"],
+  "generalized-estimating-equations":["regression","geeglm, geeSummary, geeVcov, geeQIC"],
+  "generic-effect-size-meta-analysis":["tests","metagen"],
+  "continuous-outcome-meta-analysis":["tests","metacont"],
+  "binary-outcome-meta-analysis":["tests","metabin"],
+  "single-proportion-meta-analysis":["tests","metaprop / metapropGlmm"],
+  "correlation-meta-analysis":["tests","metacor"],
+  "incidence-rate-meta-analysis":["tests","metarate / metainc"],
+  "meta-regression-study-level-moderators":["tests","metareg"],
+  "funnel-asymmetry-diagnostic":["tests","metabias"],
+  "trim-and-fill-sensitivity-analysis":["tests","trimfill"]
+ };
+ for(const [id,[entry,exportName]] of Object.entries(expected)){
+  const method=methods.find(item=>item.id===id);
+  assert.ok(method,id+" method record must exist");
+  assert.equal(method.implementation.entry,entry,id+" must use the real package subpath");
+  assert.equal(method.implementation.export,exportName,id+" export contract must be explicit");
+  assert.equal(method.implementation.verifiedVersion,"1.47.0",id+" must be source-checked against the pinned version");
+  assert.match(method.implementation.verifiedSource,/blob\\/v1\\.47\\.0\\//,id+" source URL must pin v1.47.0");
+  assert.equal(method.implementation.apiAvailability,"verified-public-export");
+  assert.equal(method.implementation.status,"needs-integration");
+  assert.equal(method.implementation.studioExecutionStatus,"not-integrated");
+  assert.equal(rules.some(rule=>rule.methodIds?.includes(id)),false,
+   id+" must not be recommended until dedicated intake, rules, scenarios, and execution validation exist");
+ }
+});
+
 test("modern medical-statistics preferences are explicit and regression-protected",()=>{
  const welch=methods.find(item=>item.id==="welch-two-independent-means");
  assert.ok(welch,"Welch two-sample method must exist");
