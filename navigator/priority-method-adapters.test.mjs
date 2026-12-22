@@ -1,0 +1,174 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { executePriorityMethod } from "./priority-method-adapters.js";
+
+const modelBase = {
+  data: { marker: "rStats DataFrame placeholder" },
+  columnAliases: ["outcome", "age", "sex", "subject", "cluster"],
+  formula: "outcome ~ age + sex",
+  designConfirmed: true,
+  independentUnitsConfirmed: true,
+  predictorStrategyPrespecified: true,
+  missingDataPolicyConfirmed: true,
+  diagnosticsReviewed: true,
+  outcomeScale: "continuous",
+  estimand: "conditional-association",
+};
+
+const metaBase = {
+  studyIds: ["S1", "S2", "S3"],
+  studyIndependenceConfirmed: true,
+  oneEffectPerStudyConfirmed: true,
+  duplicateCohortReview: "no-overlap",
+  poolingModel: "random",
+  methodTau: "REML",
+  methodRandomCi: "HK",
+};
+
+test("linear regression delegates a safe formula and preserves the complete fit", () => {
+  let call;
+  const fit = { coefficients: [1, 2], rows: 30, warnings: [] };
+  const result = executePriorityMethod("multiple-linear-regression", modelBase, {
+    lm: (...args) => { call = args; return fit; },
+  });
+  assert.equal(call[0], "outcome ~ age + sex");
+  assert.equal(result.fit, fit);
+  assert.equal(result.apiFunction, "lm");
+});
+
+test("formula aliases reject raw user column labels before calling rStats.js", () => {
+  let called = false;
+  assert.throws(() => executePriorityMethod("multiple-linear-regression", {
+    ...modelBase, columnAliases: ["outcome", "age"], formula: "outcome ~ blood pressure",
+  }, { lm: () => { called = true; return {}; } }), /unsupported syntax|not a confirmed generated column alias/);
+  assert.equal(called, false);
+});
+
+test("logistic regression requires an explicit observed event level and sets response order", () => {
+  let call;
+  const inputs = {
+    ...modelBase, outcomeScale: "binary", outcomeLevels: ["No", "Yes"], eventLevel: "Yes",
+    samplingDesign: "cohort", options: { maxit: 50 },
+  };
+  executePriorityMethod("binary-logistic-regression", inputs, {
+    glm: (...args) => { call = args; return { rows: 20, warnings: [] }; },
+  });
+  assert.deepEqual(call[2], { maxit: 50, family: "binomial", levels: ["No", "Yes"] });
+  assert.throws(() => executePriorityMethod("binary-logistic-regression", {
+    ...inputs, eventLevel: undefined,
+  }, { glm: () => ({}) }), /explicitly selected event level/);
+});
+
+test("mixed models require justified grouping and conditional estimands", () => {
+  let called = false;
+  const inputs = {
+    ...modelBase, estimand: "conditional-subject-specific",
+    groupingStructureConfirmed: true, randomEffectsRationale: "Repeated measures within subject.",
+    formula: "outcome ~ age + (1 | subject)",
+  };
+  const result = executePriorityMethod("linear-mixed-effects-model", inputs, {
+    lmer: () => { called = true; return { rows: 40, warnings: [] }; },
+  });
+  assert.equal(called, true);
+  assert.equal(result.apiFunction, "lmer");
+  assert.throws(() => executePriorityMethod("linear-mixed-effects-model", {
+    ...inputs, randomEffectsRationale: "",
+  }, { lmer: () => ({}) }), /justified, confirmed grouping/);
+});
+
+test("GEE requires population-average target, cluster IDs, and explicit AR(1) order", () => {
+  let call;
+  const inputs = {
+    ...modelBase, estimand: "population-average", family: "gaussian",
+    clusterIndependenceConfirmed: true, smallClusterReviewConfirmed: true,
+    workingCorrelation: "ar1", clusterIds: ["A", "A", "B", "B"],
+    withinClusterOrderConfirmed: true, waves: [1, 2, 1, 2],
+  };
+  executePriorityMethod("generalized-estimating-equations", inputs, {
+    geeglm: (...args) => { call = args; return { rows: 4, warnings: [] }; },
+  });
+  assert.equal(call[2].id, inputs.clusterIds);
+  assert.equal(call[2].corstr, "ar1");
+  assert.equal(call[2]["std.err"], "san.se");
+  assert.throws(() => executePriorityMethod("generalized-estimating-equations", {
+    ...inputs, withinClusterOrderConfirmed: false,
+  }, { geeglm: () => ({}) }), /within-cluster ordering/);
+});
+
+test("generic effect-size meta-analysis validates study identity and delegates pooling", () => {
+  let call;
+  const inputs = {
+    ...metaBase, TE: [0.1, 0.2, 0.3], seTE: [0.05, 0.06, 0.07],
+    effectScaleConfirmed: true, effectMeasure: "logOR",
+  };
+  const pooled = { k: 3, warnings: [], dataUsage: { used: 3, omitted: 0 } };
+  const result = executePriorityMethod("generic-effect-size-meta-analysis", inputs, {
+    metagen: (...args) => { call = args; return pooled; },
+  });
+  assert.deepEqual(call[0], inputs.TE);
+  assert.equal(call[2].sm, "logOR");
+  assert.equal(result.result, pooled);
+  assert.throws(() => executePriorityMethod("generic-effect-size-meta-analysis", {
+    ...inputs, studyIds: ["S1", "S1", "S3"],
+  }, { metagen: () => pooled }), /distinct study identifier/);
+});
+
+test("continuous and binary meta-analysis reject invalid study summaries", () => {
+  const continuous = {
+    ...metaBase, n1: [10, 12, 14], m1: [2, 3, 4], sd1: [1, 1, 1],
+    n2: [10, 12, 14], m2: [1, 2, 3], sd2: [1, 1, 1], effectMeasure: "MD",
+  };
+  let continuousCalled = false;
+  executePriorityMethod("continuous-outcome-meta-analysis", continuous, {
+    metacont: () => { continuousCalled = true; return { k: 3, warnings: [] }; },
+  });
+  assert.equal(continuousCalled, true);
+
+  const binary = {
+    ...metaBase, e1: [2, 3, 4], n1: [10, 10, 10], e2: [1, 2, 3], n2: [10, 10, 10],
+    effectMeasure: "OR", poolingMethod: "Peto",
+  };
+  assert.throws(() => executePriorityMethod("binary-outcome-meta-analysis", binary, {
+    metabin: () => ({ k: 3 }),
+  }), /Peto is OR only|compatible, explicit/);
+});
+
+test("single-proportion, correlation, and incidence meta-analysis validate denominators", () => {
+  const prop = { ...metaBase, event: [2, 3, 4], n: [10, 12, 14] };
+  assert.equal(executePriorityMethod("single-proportion-meta-analysis", prop, {
+    metaprop: () => ({ k: 3, warnings: [] }),
+  }).apiFunction, "metaprop");
+  assert.throws(() => executePriorityMethod("single-proportion-meta-analysis", {
+    ...prop, event: [12, 3, 4],
+  }, { metaprop: () => ({}) }), /counts must satisfy/);
+
+  const corr = { ...metaBase, cor: [0.2, 0.3, 0.4], n: [20, 25, 30],
+    correlationTypeConfirmed: true, adjustmentStatusConfirmed: true };
+  assert.equal(executePriorityMethod("correlation-meta-analysis", corr, {
+    metacor: () => ({ k: 3, warnings: [] }),
+  }).apiFunction, "metacor");
+
+  const rate = { ...metaBase, rateType: "single", event: [1, 2, 3], time: [10, 12, 14] };
+  assert.equal(executePriorityMethod("incidence-rate-meta-analysis", rate, {
+    metarate: () => ({ k: 3, warnings: [] }),
+  }).apiFunction, "metarate");
+});
+
+test("secondary meta-analysis procedures are guarded and carry interpretation limits", () => {
+  const metaResult = { k: 12, warnings: [] };
+  const regression = executePriorityMethod("meta-regression-study-level-moderators", {
+    metaResult, moderators: Array.from({ length: 12 }, (_, i) => [i]),
+    prespecifiedModeratorsConfirmed: true, ecologicalLimitAcknowledged: true,
+  }, { metareg: () => ({ warnings: [] }) });
+  assert.match(regression.interpretationWarning, /ecological/);
+
+  const funnel = executePriorityMethod("funnel-asymmetry-diagnostic", {
+    metaResult, lowPowerAcknowledged: true, method: "Egger",
+  }, { metabias: () => ({ warnings: [] }) });
+  assert.match(funnel.interpretationWarning, /does not establish absence/);
+
+  const trim = executePriorityMethod("trim-and-fill-sensitivity-analysis", {
+    metaResult, sensitivityAnalysisOnly: true,
+  }, { trimfill: () => ({ warnings: [] }) });
+  assert.match(trim.interpretationWarning, /sensitivity analysis/);
+});
