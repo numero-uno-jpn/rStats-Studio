@@ -1,0 +1,106 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as rstatsTests from "@numero-uno-jpn/rstats/tests";
+import * as rstatsMixed from "@numero-uno-jpn/rstats/mixed";
+import * as rstatsRegression from "@numero-uno-jpn/rstats/regression";
+import { executePriorityMethod } from "./priority-method-adapters.js";
+
+const modelConfirmations = {
+  designConfirmed: true,
+  independentUnitsConfirmed: true,
+  predictorStrategyPrespecified: true,
+  missingDataPolicyConfirmed: true,
+  diagnosticsReviewed: true,
+};
+
+test("priority regression and clustered adapters call the actual rStats.js 1.47.0 public exports", () => {
+  const aliases = ["y", "x", "subject", "cluster"];
+  const data = {
+    y: [1.2, 2.1, 2.8, 4.2, 4.9, 6.1, 6.8, 8.2, 8.9, 10.1, 11.2, 12.1],
+    x: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    subject: ["A", "A", "A", "B", "B", "B", "C", "C", "C", "D", "D", "D"],
+    cluster: ["A", "A", "A", "B", "B", "B", "C", "C", "C", "D", "D", "D"],
+  };
+  const linear = executePriorityMethod("multiple-linear-regression", {
+    ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
+    formula: "y ~ x", outcomeScale: "continuous", estimand: "conditional-association",
+  }, rstatsTests);
+  assert.equal(linear.apiFunction, "lm");
+  assert.equal(typeof linear.fit.rSquared, "number");
+
+  const binaryData = {
+    ...data,
+    y: [0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1],
+  };
+  const logistic = executePriorityMethod("binary-logistic-regression", {
+    ...modelConfirmations, data: binaryData, columnAliases: aliases, outcomeAlias: "y",
+    formula: "y ~ x", outcomeScale: "binary", estimand: "conditional-association",
+    outcomeLevels: [0, 1], eventLevel: 1, samplingDesign: "cohort",
+  }, rstatsTests);
+  assert.equal(logistic.apiFunction, "glm");
+  assert.equal(logistic.fit.family, "binomial");
+
+  const gee = executePriorityMethod("generalized-estimating-equations", {
+    ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
+    formula: "y ~ x", estimand: "population-average", family: "gaussian",
+    clusterIndependenceConfirmed: true, smallClusterReviewConfirmed: true,
+    workingCorrelation: "exchangeable", clusterIds: data.cluster,
+  }, rstatsRegression);
+  assert.equal(gee.apiFunction, "geeglm");
+  assert.equal(gee.fit.family, "gaussian");
+});
+
+test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 exports", () => {
+  const common = {
+    studyIds: ["S1", "S2", "S3", "S4"],
+    studyIndependenceConfirmed: true,
+    oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap",
+    poolingModel: "random",
+    methodTau: "REML",
+    methodRandomCi: "HK",
+  };
+  const run = (id, inputs) => executePriorityMethod(id, { ...common, ...inputs }, rstatsTests);
+
+  const generic = run("generic-effect-size-meta-analysis", {
+    TE: [0.1, 0.2, 0.15, 0.3], seTE: [0.1, 0.12, 0.11, 0.13],
+    effectScaleConfirmed: true, effectMeasure: "OR",
+  });
+  assert.equal(generic.apiFunction, "metagen");
+  assert.equal(generic.result.k, 4);
+  assert.equal(generic.poolingModel, "random");
+
+  const continuous = run("continuous-outcome-meta-analysis", {
+    n1: [20, 22, 24, 26], m1: [4, 5, 6, 5], sd1: [1, 1.2, 1.1, 1.3],
+    n2: [20, 22, 24, 26], m2: [3, 4, 5, 4], sd2: [1, 1.1, 1.2, 1.2],
+    effectMeasure: "MD",
+  });
+  assert.equal(continuous.apiFunction, "metacont");
+  assert.equal(continuous.result.k, 4);
+
+  const binary = run("binary-outcome-meta-analysis", {
+    e1: [4, 5, 6, 7], n1: [40, 42, 44, 46], e2: [8, 9, 10, 11], n2: [40, 42, 44, 46],
+    effectMeasure: "RR", poolingMethod: "MH",
+  });
+  assert.equal(binary.apiFunction, "metabin");
+  assert.equal(binary.result.k, 4);
+
+  const proportion = run("single-proportion-meta-analysis", {
+    event: [4, 5, 6, 7], n: [40, 42, 44, 46], transformation: "PLOGIT",
+  });
+  assert.equal(proportion.apiFunction, "metaprop");
+  assert.equal(proportion.result.k, 4);
+
+  const correlation = run("correlation-meta-analysis", {
+    cor: [0.1, 0.2, 0.15, 0.3], n: [20, 22, 24, 26],
+    correlationTypeConfirmed: true, adjustmentStatusConfirmed: true,
+  });
+  assert.equal(correlation.apiFunction, "metacor");
+  assert.equal(correlation.result.k, 4);
+
+  const incidence = run("incidence-rate-meta-analysis", {
+    rateType: "single", event: [4, 5, 6, 7], time: [40, 42, 44, 46],
+  });
+  assert.equal(incidence.apiFunction, "metarate");
+  assert.equal(incidence.result.k, 4);
+});
