@@ -292,6 +292,7 @@ A guarded adapter layer is available in:
 - `navigator/priority-method-adapters.js`
 - `navigator/priority-method-adapters.test.mjs`
 - `navigator/priority-method-adapters.integration.test.mjs`
+- `navigator/PRIORITY-METHOD-ADAPTERS.md`
 
 The exported `executePriorityMethod(methodId, inputs, api)` covers the 14 priority method IDs in the expansion audit: five regression/clustered-model families, six primary meta-analysis families, and three secondary meta-analysis procedures. It validates explicit role/design confirmations, safe generated formula aliases, actual column-oriented DataFrame shape and storage types, event coding, cluster identity/order, study identity/order, aligned study-level inputs, pooling choices, and method-specific limits before delegating calculations to the supplied public rStats.js export. It retains complete model/meta fit objects and exposes warning/data-usage fields without recomputing statistical quantities.
 
@@ -309,7 +310,9 @@ The new tests are automatically included by `npm test` (`navigator/*.test.mjs`).
 - the separate `metapropGlmm` single-proportion random-intercept route;
 - a simple independent closed-form linear regression fixture and a common-effect meta-analysis fixture.
 
-The Node test step also passed on commit `ee3e2be467fa864f65021dc9d4fe331d7a09a06f`, which includes the actual `metapropGlmm` call and stricter logistic/mixed/GEE input gates. The Chromium browser smoke step for that run is still in progress. Model adapter results now expose warnings, messages, row/data-usage metadata, and a review-required status for non-convergence, singular fits, or aliased coefficients.
+The Node test step most recently passed on commit `5618a6cda98987b49f75d21c6ba30f6eae550059`. It includes the actual `metapropGlmm` call, an actual missing-study `metagen` fixture with study-ID reconciliation, and an actual AR(1) GEE call with explicit waves. Model adapter results expose warnings, messages, row/data-usage metadata, and a review-required status for non-convergence, singular fits, or aliased coefficients. The Chromium browser smoke step for that run is still in progress.
+
+The adapter contract and per-method required inputs are documented in `navigator/PRIORITY-METHOD-ADAPTERS.md`. Meta-analysis additionally requires an explicit missing-study policy; only numeric NaN is accepted as a missing study value, and the returned inclusion/exclusion IDs are mapped from rStats.js `dataUsage` row indices.
 
 **This adapter foundation is not permission to enable execution.** All 14 priority candidates remain `needs-integration` / `not-integrated` and must remain non-runnable. The current actual-package tests establish call compatibility for the listed cases, not exhaustive numerical equivalence, clinical/statistical suitability, convergence or singularity handling, missing-data behavior across all families, or production browser execution.
 
