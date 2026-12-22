@@ -27561,6 +27561,48 @@
         "conover-all-pairs-abstain-invalid-family-or-design"
       ],
       "rationale": "Conover all-pairs comparisons were requested without a supported multiplicity adjustment."
+    },
+    {
+      "id": "nominal-two-variable-pearson-2x2-multinomial",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "exposure",
+          "measurement": "binary"
+        },
+        {
+          "id": "outcome",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "samplingScheme": "one-multinomial-sample-total-fixed"
+      },
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "column:exposure",
+          "variableBColumnId": "column:outcome",
+          "variableMeasurementA": "binary",
+          "variableMeasurementB": "binary",
+          "categoryCountA": 2,
+          "categoryCountB": 2,
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "inferenceFramework": "independent-multinomial-sample"
+        }
+      },
+      "expectedIncluded": [
+        "pearson-chi-square-independence"
+      ],
+      "expectedNotIncluded": [
+        "fisher-exact-conditional-2x2",
+        "boschloo-unconditional-two-proportions",
+        "mcnemar-paired-binary"
+      ],
+      "rationale": "A single multinomial sample fixes the total N but not either margin by design. Pearson's asymptotic independence test is the matching 2×2 candidate; Fisher and Boschloo require different sampling frameworks."
     }
   ]
 }

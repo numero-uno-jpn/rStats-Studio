@@ -10,17 +10,17 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **89** |
-| Decision rules | **379** |
+| Decision rules | **380** |
 | Question catalog entries | **279** |
-| Prespecified scenarios | **481** |
-| Candidate-producing rules (`prefer` + `include`) | **72** |
+| Prespecified scenarios | **482** |
+| Candidate-producing rules (`prefer` + `include`) | **73** |
 | Methods connected to a candidate-producing rule | **59 (66.3%)** |
 | Documented methods not connected to a candidate-producing rule | **30** |
 | Methods marked `implemented-and-verified` | **59** |
 | Routed but not yet executable | **0** |
 | Not yet executable in total | **30** |
 
-Decision-rule actions: 67 `prefer`, 5 `include`, 201 `abstain`, 103 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 68 `prefer`, 5 `include`, 201 `abstain`, 103 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 

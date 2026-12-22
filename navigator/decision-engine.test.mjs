@@ -493,6 +493,12 @@ test("loads categorical association rules and routes 2x2 methods by design and s
   assert.equal(abstained.abstentions.some(x => x.id === "categorical-association-abstain-unknown-or-complex-dependence"), true);
   const general = ids(context("independent-units", undefined, 2, 3));
   assert.deepEqual(general, ["pearson-chi-square-independence"]);
+  const multinomial2x2 = context("independent-units", "independent-multinomial-sample");
+  multinomial2x2.association.variableMeasurementA = "binary";
+  multinomial2x2.association.variableMeasurementB = "binary";
+  assert.deepEqual(ids(multinomial2x2), ["pearson-chi-square-independence"]);
+  const missingMultinomialFramework = context("independent-units", undefined);
+  assert.equal(ids(missingMultinomialFramework).length, 0, "2x2 Pearson must not be inferred without an explicit sampling framework");
 });
 
 

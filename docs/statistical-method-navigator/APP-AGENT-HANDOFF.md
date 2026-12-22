@@ -20,12 +20,12 @@ This handoff does **not** claim that the target application's final UI integrati
 | Methods connected to candidate-producing rules | 59 |
 | Methods marked `implemented-and-verified` in the branch harness | 59 |
 | Methods still `needs-integration` and not candidate-routed | 30 |
-| Decision rules | 379 |
-| Candidate-producing rules | 72 |
+| Decision rules | 380 |
+| Candidate-producing rules | 73 |
 | Hard-abstention rules | 185 |
 | Questions | 279 |
-| Prespecified scenarios | 481 |
-| Study-context scenario expectations | 292 |
+| Prespecified scenarios | 482 |
+| Study-context scenario expectations | 293 |
 | Hard-abstention coverage | 185/185 (169 scenario-backed, 16 direct engine tests) |
 | Node test suite | 436/436 passing |
 | Chromium browser smoke suite | Passing in GitHub Actions |

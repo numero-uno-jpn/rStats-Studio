@@ -2498,3 +2498,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `MODERN-REGRESSION-CAUSAL-MISSINGNESS-AUDIT.md`, updated `METHOD-COVERAGE-REGISTER.md`, and expanded the app-agent handoff. Method inventory is now 89; 59 remain connected to verified executable routes and 30 are deliberately unrouted/non-executable. Decision rules (379), questions (279), and scenarios (481) are unchanged.
 - Added a regression test ensuring the three new knowledge records remain non-runnable and unrouted until integration and validation are complete.
 - GitHub Actions run [50945343515](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50945343515) completed successfully: **436/436 Node tests passed** and Chromium browser smoke passed (profile/render, answer progression, language re-render, CSV and cell-edit refresh, stale-answer reset, restart, and no-upload audit).
+
+
+### Step 282 — Route 2×2 multinomial categorical association without conflating exact-test frameworks (2026-12-22)
+
+- Added an explicit 2×2 sampling-framework choice for a single multinomial sample with fixed total N and neither margin fixed by design.
+- Added a narrowly scoped Pearson chi-square preference rule; Fisher remains conditional on both margins, while Boschloo remains for independent binomial samples with group sizes fixed by design.
+- Added a bilingual intake explanation, a positive 2×2 multinomial scenario, and regression assertions that prevent Pearson from being inferred when the framework is missing.
+- The catalog now contains 380 rules, 73 candidate-producing rules, and 482 scenarios (293 study-context expectation cases). Existing paired, clustered, and unknown-framework abstentions are unchanged.
+- Validation pending on the branch CI run triggered by this commit.

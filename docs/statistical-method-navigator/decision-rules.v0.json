@@ -28268,6 +28268,89 @@
       "testCaseIds": [
         "mean-comparison-scope-many-to-one"
       ]
+    },
+    {
+      "id": "categorical-association-pearson-2x2-multinomial",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "pearson-chi-square-independence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.variableMeasurementA",
+            "op": "in",
+            "value": [
+              "nominal",
+              "binary"
+            ]
+          },
+          {
+            "path": "studyContext.association.variableMeasurementB",
+            "op": "in",
+            "value": [
+              "nominal",
+              "binary"
+            ]
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-multinomial-sample"
+          }
+        ]
+      },
+      "reason": {
+        "en": "For a confirmed independent 2×2 table from one multinomial sample with a fixed total sample size and no margins fixed by design, Pearson's chi-square test of independence is an asymptotic candidate. Inspect expected counts and the approximation; do not substitute Fisher or Boschloo without matching their distinct sampling frameworks.",
+        "ja": "総標本サイズのみが固定され、行・列の周辺度数を設計上固定していない単一の多項分布標本から得た、独立性確認済みの2×2表では、Pearsonのカイ二乗独立性検定が漸近的な候補となる。期待度数と近似の妥当性を確認し、標本抽出枠組みが異なるFisher法やBoschloo法へ安易に置き換えてはならない。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "pearson-chi-square-independence"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-pearson-2x2-multinomial"
+      ],
+      "status": "source-checked",
+      "notes": "This is distinct from conditional-on-both-margins Fisher inference and fixed-group-size independent-binomial Boschloo inference. It does not use a universal expected-count cutoff."
     }
   ],
   "selectionPolicy": {

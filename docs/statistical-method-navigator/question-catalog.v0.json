@@ -1866,8 +1866,8 @@
         "ja": "この2×2分割表では、どの標本抽出・推測の枠組みが研究に合っていますか？"
       },
       "help": {
-        "en": "Fisher's exact test conditions on both margins and targets a conditional odds ratio. It is not automatically preferred just because a cell count is small. If only group sizes were fixed by design in two independent binomial samples, an unconditional procedure may better match the design. Consult the protocol; choose unsure if this cannot be established.",
-        "ja": "Fisher正確検定は両周辺度数に条件づけた条件付きオッズ比を対象とします。セル度数が小さいという理由だけで自動的に選ぶものではありません。独立2群の二項標本で群サイズのみが設計上固定されている場合、非条件付き手法の方が設計に合うことがあります。研究計画書を確認し、判断できなければ不明を選んでください。"
+        "en": "Fisher's exact test conditions on both margins. Boschloo's unconditional exact test matches two independent binomial samples when group sizes were fixed by design. Pearson's chi-square test is a candidate for one multinomial sample with a fixed total and no margins fixed by design. These are different sampling frameworks; consult the protocol and choose unsure if it cannot be established.",
+        "ja": "Fisher正確検定は両周辺度数に条件づけます。Boschlooの無条件正確検定は、群サイズを設計上固定した独立2群の二項標本に対応します。Pearsonのカイ二乗検定は、総標本サイズのみを固定し、周辺度数を設計上固定しない単一の多項分布標本の候補です。これらは異なる標本抽出枠組みです。研究計画を確認し、判断できなければ不明を選んでください。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.association.inferenceFramework",
@@ -1888,6 +1888,13 @@
           "label": {
             "en": "Two independent binomial samples; group sizes fixed by design",
             "ja": "独立2群の二項標本・群サイズを設計上固定"
+          }
+        },
+        {
+          "value": "independent-multinomial-sample",
+          "label": {
+            "en": "One multinomial sample; total N fixed, neither margin fixed by design",
+            "ja": "単一の多項分布標本・総数Nのみ固定、周辺度数は非固定"
           }
         },
         {
