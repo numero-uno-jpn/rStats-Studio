@@ -288,6 +288,7 @@ const reportButtonLabel = computed(() => reportButtonLabels[locale.value] || 'Cr
 const notebookCopy = computed(() => notebookCopyMessages[locale.value] || {});
 const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSettingMessages.en);
 const uiCopy = computed(() => uiMessages[locale.value] || uiMessages.en);
+const THIRD_PARTY_LICENSES_URL = import.meta.env.BASE_URL + 'third-party-licenses.txt';
 const aboutCopy = computed(() => aboutMessages[locale.value] || aboutMessages.en);
 // API Lab: the rStats.js demo, which calls every function from a generated form.
 const RSTATS_DEMO_URL = 'https://numero-uno-jpn.github.io/rStats.js/demo/';
@@ -1003,6 +1004,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <li><a :href="RSTATS_DEMO_URL" target="_blank" rel="noopener">{{ aboutCopy.demo }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
           <li><a href="https://github.com/numero-uno-jpn/rStats-Studio" target="_blank" rel="noopener">{{ aboutCopy.source }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a> · {{ aboutCopy.license }}</li>
           <li>{{ aboutCopy.commercial }} (<a href="mailto:emuyn.llc@emuyn.net">emuyn.llc@emuyn.net</a>)</li>
+          <li><a :href="THIRD_PARTY_LICENSES_URL" target="_blank" rel="noopener">{{ aboutCopy.thirdParty }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
           <li><a href="https://fontawesome.com/license/free" target="_blank" rel="noopener">{{ aboutCopy.icons }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
         </ul>
       </section>

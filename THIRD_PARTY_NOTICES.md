@@ -29,7 +29,7 @@ The separately published `@jspreadsheet-ce/vue` wrapper is not a runtime depende
 
 ## Distribution
 
-The Jspreadsheet CE and jSuites license notices are available in their upstream repositories. The Material Icons font files are bundled locally and remain subject to Apache-2.0. rStats.js is bundled into the application, except its data file readers (`/io`), which are loaded as a pinned ESM module from jsDelivr at runtime; dataset inputs are not transmitted to the CDN.
+The full license texts of the third-party software, including the notices of the code ported into rStats.js, are shipped with the application as `third-party-licenses.txt` (linked from Settings > About). The build generates it from the installed packages (`scripts/third-party-licenses.js`). The Material Icons font files are bundled locally and remain subject to Apache-2.0. rStats.js is bundled into the application, except its data file readers (`/io`), which are loaded as a pinned ESM module from jsDelivr at runtime; dataset inputs are not transmitted to the CDN.
 
 ## Build and formula-engine note
 

@@ -3576,3 +3576,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - `THIRD_PARTY_NOTICES.md`: 冒頭に残っていた「Studio は MIT」を PolyForm Noncommercial 1.0.0 (0.2.0 までは MIT) に。rStats.js を 1.47.0 に。表に rstats-ui・Observable Plot・Font Awesome・Floating UI・@jspreadsheet/formula を足した。jsDelivr から読むのは rStats.js の `/io` だけと書き直した
 - `README.md`: rStats.js を 1.47.0 に、rstats-ui と Observable Plot を足し、`/io` の読み込み方を書き足した。API の棚卸し (`docs/RSTATS_API_INVENTORY.md`) は 1.44.7 で作ったものなので、その版の表示は残した
 - 文書だけの変更
+
+## 2026-12-22 — 依存ライブラリのライセンス全文を同梱
+
+- 配布するアプリに MIT などの許諾文が入っていなかったので、ビルドのたびに `third-party-licenses.txt` (約 94 KB) を作り、設定の「このアプリについて」からリンクした (8 言語)。開発サーバーでも同じ URL で開ける
+- `scripts/third-party-licenses.js`: `package-lock.json` の本番用の依存 (間接も含む) と、出力に一部が入る Tailwind CSS・Vite の全文を `node_modules` から集める。rStats.js の `THIRD_PARTY_NOTICES.md` (SciPy・LAPACK などの移植分) も入る。全文が見つからない依存があるとビルドが止まる
+- `@jspreadsheet/formula` 2.0.2 はライセンスのファイルがなく、ソースの冒頭に MIT とだけある。その表示を引用し、同じ会社の Jspreadsheet CE の MIT の全文を添えた
+- 確認: ソースマップに出てくる 33 パッケージがすべて載っている。単体 491/491 (新しい 4 件を含む)、E2E は `settings-dialog.spec.js` 5 件。写真で確認 (広い画面、幅 390)。E2E の全件は流していない

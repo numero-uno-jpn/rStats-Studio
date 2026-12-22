@@ -86,4 +86,9 @@ test('Settings > About shows the versions and links to the rStats.js demo and th
   await expect(about).toContainText('emuyn.llc@emuyn.net');
   await expect(about.getByRole('link', { name: /rStats\.js demo/ })).toHaveAttribute('href', 'https://numero-uno-jpn.github.io/rStats.js/demo/');
   await expect(about.getByRole('link', { name: /Source code/ })).toHaveAttribute('href', 'https://github.com/numero-uno-jpn/rStats-Studio');
+  const licenses = about.getByRole('link', { name: /Licenses of the software used/ });
+  await expect(licenses).toHaveAttribute('href', '/rStats-Studio/third-party-licenses.txt');
+  const response = await page.request.get(await licenses.getAttribute('href'));
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain('Permission is hereby granted, free of charge');
 });
