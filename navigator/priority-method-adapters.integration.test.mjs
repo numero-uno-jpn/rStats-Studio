@@ -489,7 +489,7 @@ test("actual LMM and GEE preserve row omission mappings under the explicit missi
     clusterIds.push(`G${s + 1}`); waves.push(j + 1); geeX.push(j);
     geeY.push(2 + 1.5 * j + (s % 2 ? 0.1 : -0.1));
   }
-  geeY[5] = NaN;
+  geeY[0] = NaN; geeY[1] = NaN; geeY[2] = NaN;
   const gee = executePriorityMethod("generalized-estimating-equations", {
     ...modelConfirmations, data: { x: geeX, y: geeY },
     columnAliases: ["x", "y"], outcomeAlias: "y", formula: "y ~ x",
@@ -498,6 +498,7 @@ test("actual LMM and GEE preserve row omission mappings under the explicit missi
     workingCorrelation: "ar1", clusterIds, waves, withinClusterOrderConfirmed: true,
   }, rstatsRegression);
   assert.equal(gee.fit.dataUsage.nInput, 36);
-  assert.equal(gee.fit.dataUsage.nUsed, 35);
-  assert.equal(gee.fit.rows.length, 35);
+  assert.equal(gee.fit.dataUsage.nUsed, 33);
+  assert.equal(gee.fit.rows.length, 33);
+  assert.equal(gee.diagnostics.independentClusterCount, 11);
 });
