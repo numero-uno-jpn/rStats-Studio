@@ -2656,3 +2656,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added negative regression tests for invalid logistic/GLMM level declarations and AR(1) duplicate/non-numeric wave values. Updated older logistic/GLMM test fixtures to contain actual binary outcomes rather than continuous placeholder values.
 - Commits: logistic guard `6c98291`; logistic tests `1b2f1e8`; GLMM guard `95e94e5`; GLMM tests `01fe9c3`; AR(1) guard `0fed041`; AR(1) tests `3faa770`; fixture corrections `ea2ef80`, `7d2d107`.
 - GitHub Actions on `7d2d107` passed the complete Node.js navigator test step; Chromium browser smoke is still running at the time of this entry. Earlier failures on intermediate commits were caused by legacy fixtures that did not meet the newly enforced observed-binary-level contract; those fixtures have since been corrected. Do not treat the intermediate failures as passing runs.
+
+## 2026-12-22 — Step 300: Require exact GLMM grouping-term identity
+
+- Replaced the GLMM grouping-term substring check with the same token-boundary-aware grouping-alias matcher used by the LMM adapter. This prevents a declared grouping column such as `cluster` from being considered present merely because the formula uses a different alias such as `clusterExtra`.
+- Added a regression test with both aliases present in the DataFrame and confirmed that a random-effects term using the wrong alias is rejected.
+- Commits: implementation `a4b678f`; regression test `9866650`.
+- The preceding `7d2d107` workflow passed Node tests and reached Chromium browser smoke; its browser step had not completed when this entry was written. The new Step 300 commits require a fresh full workflow before validation can be claimed.
