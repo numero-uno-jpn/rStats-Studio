@@ -1929,3 +1929,18 @@ test("prospective planning routes require confirmed design, target, assumptions 
  const options=getAnalysisPurposeCandidates({columns:[]});
  assert.ok(options.some(option=>option.value==="plan-study-design"));
 });
+
+
+test("directional sample-size planning requires signed-margin confirmation while equality does not",()=>{
+ const scenario=byScenario("study-planning-trialsize-two-independent-means-planning");
+ const context=structuredClone(scenario.studyContext);
+ context.planning.target="non-inferiority";
+ delete context.planning.marginDirectionConfirmed;
+ assert.equal(buildRecommendations(methods,rules,context).recommendations.some(item=>item.methodId==="trialsize-two-independent-means-planning"),false);
+ context.planning.marginDirectionConfirmed=true;
+ assert.equal(buildRecommendations(methods,rules,context).recommendations.some(item=>item.methodId==="trialsize-two-independent-means-planning"),true);
+ const equality=structuredClone(scenario.studyContext);
+ equality.planning.target="equality";
+ delete equality.planning.marginDirectionConfirmed;
+ assert.equal(buildRecommendations(methods,rules,equality).recommendations.some(item=>item.methodId==="trialsize-two-independent-means-planning"),true);
+});
