@@ -4,6 +4,7 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } fr
 import { cardStatusMessages, variableInspectorMessages } from '../i18n/app-copy.js';
 import { openVariableInspector } from '../composables/useVariableInspector.js';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
+import ColumnRow from './ColumnRow.vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, summarize } from '../services/rstats.js';
 import { buildFrequencyTable } from '../services/frequencies.js';
@@ -97,7 +98,6 @@ function choose(option) {
 // Column details (components/VariableInspectorDialog.vue) of a candidate: the small button next to its mini
 // distribution, or "i" on the active candidate while the list is open.
 const inspectorCopy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
-const inspectLabel = (option) => inspectorCopy.value.openFor.replace('{name}', option.label);
 function inspect(option) {
   if (!option?.variable) return;
   closeList();
@@ -202,13 +202,9 @@ onBeforeUnmount(() => {
         <li v-for="(option, index) in options" :id="optionId(index)" :key="option.value || '__empty'" role="option"
           class="variable-combobox-option" :class="{ 'is-active': index === activeIndex }"
           :aria-selected="option.value === modelValue ? 'true' : 'false'" :aria-disabled="option.disabled ? 'true' : undefined"
-          :data-value="option.value" @pointerdown.prevent @click="choose(option)" @pointermove="activeIndex = option.disabled ? activeIndex : index">
-          <span class="variable-combobox-option-name">{{ option.label }}</span>
-          <ColumnMiniDistribution v-if="distributionKind(option.variable)" :variable="option.variable" :values="valuesOf(option.variable)"
-            :kind="distributionKind(option.variable)" :locale="locale" :label="option.label" />
-          <small v-else-if="option.variable" class="variable-combobox-option-type">{{ typeLabel(option.variable) }}</small>
-          <button v-if="option.variable" type="button" class="variable-combobox-inspect" tabindex="-1" :aria-label="inspectLabel(option)" :title="inspectLabel(option)"
-            @pointerdown.stop.prevent @click.stop="inspect(option)">ⓘ</button>
+          :data-value="option.value" @pointerdown.prevent @click="$event.target.closest('.variable-combobox-inspect') || choose(option)" @pointermove="activeIndex = option.disabled ? activeIndex : index">
+          <ColumnRow v-if="option.variable" :variable="option.variable" :dataset="dataset" :locale="locale" tag="span" :active="index === activeIndex" @inspect="closeList()" />
+          <span v-else class="variable-combobox-option-name">{{ option.label }}</span>
         </li>
       </ul>
     </div>

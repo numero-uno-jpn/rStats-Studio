@@ -17,7 +17,7 @@ export default {
         status: 'values',
         cov1: 'matrix',
         'options.cengroup': 'values',
-      },
+      }, columnKinds: { cov1: { kind: 'covariates' } },
       hidden: ['options.tf', 'options.cov2'],
       example: { data: { dataset: 'competing-risks-cohort' }, columns: { time: 'follow_up_time', status: 'status', cov1: ['treatment_score', 'age_years'] } },
     },

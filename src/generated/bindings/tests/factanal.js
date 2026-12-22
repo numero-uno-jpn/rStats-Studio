@@ -9,5 +9,5 @@ export default {
     ja: ['因子分析', '最尤法', '因子負荷量', '独自性', '因子得点'],
   },
   fits: true,
-  overloads: [{ id: 'sig-01', columns: { x: 'matrix' }, example: { data: { sample: 'iris' }, columns: { x: ['sepal.length', 'sepal.width', 'petal.length', 'petal.width'] }, values: { factors: 1 } } }],
+  overloads: [{ id: 'sig-01', columns: { x: 'matrix' }, columnKinds: { x: { kind: 'variables', min: 3, missing: 'leaveOut' } }, example: { data: { sample: 'iris' }, columns: { x: ['sepal.length', 'sepal.width', 'petal.length', 'petal.width'] }, values: { factors: 1 } } }],
 };

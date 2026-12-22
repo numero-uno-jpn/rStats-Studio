@@ -14,7 +14,7 @@ export default {
       id: 'sig-03',
       label: { en: 'Means of a fitted model', ja: '当てはめたモデルの平均' },
       models: { object: ['lm', 'aov', 'glm', 'manova', 'lmer', 'glmer', 'clm', 'clmm', 'polr', 'coxph', 'coxme', 'emmprep', 'refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] },
-      columns: { specs: 'names', 'options.by': 'names', 'options.nuisance': 'names' },
+      columns: { specs: 'names', 'options.by': 'names', 'options.nuisance': 'names' }, columnKinds: { specs: { kind: 'terms' }, 'options.by': { kind: 'terms' }, 'options.nuisance': { kind: 'terms' } },
       hidden: ['options.at', 'options.multLevs', 'options.counterfactuals', 'options.nesting'],
       example: { label: { en: 'Mean body mass by species, from linear model', ja: '線形モデルから種ごとの体重の平均' }, data: { sample: 'palmer-penguins' }, models: { object: 'lm' }, columns: { specs: ['species'] } },
     },

@@ -2,6 +2,7 @@
 import { formulaAliases } from '../../services/analysisData.js';
 import { inject } from 'vue';
 import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import ColumnListPicker from '../../components/ColumnListPicker.vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
@@ -13,7 +14,7 @@ const {
     <div class="form-field"><label for="regression-model-type">{{ t('regressionModelType') }}</label><select id="regression-model-type" v-model="regressionModelType"><option value="linear">{{ t('regressionLinearModel') }}</option><option value="ordinal">{{ t('regressionOrdinalLogistic') }}</option></select></div>
     <template v-if="regressionModelType==='ordinal'">
       <div class="form-field"><label for="ordinal-response">{{ t('ordinalResponseVariable') }}</label><AnalysisVariablePicker id="ordinal-response" v-model="ordinalResponseVariable" :variables="dataset.variables.filter(v => v.role !== 'id' && (v.role === 'nominal' || v.role === 'ordinal' || ['factor','text'].includes(v.type)))" :dataset="dataset" :locale="locale" /></div>
-      <div class="form-field"><label for="ordinal-predictors">{{ t('ordinalPredictorVariables') }}</label><select id="ordinal-predictors" v-model="ordinalPredictorVariables" multiple size="5"><option v-for="v in dataset.variables.filter(v => v.id !== ordinalResponseVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+      <ColumnListPicker id="ordinal-predictors" v-model="ordinalPredictorVariables" kind="predictors" required :min="1" :label="t('ordinalPredictorVariables')" :accepts="{ ids: dataset.variables.filter(v => v.id !== ordinalResponseVariable).map(v => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
       <div class="form-field"><label for="ordinal-method">{{ t('ordinalMethod') }}</label><select id="ordinal-method" v-model="ordinalMethod"><option value="logistic">logistic</option><option value="probit">probit</option><option value="cloglog">cloglog</option><option value="loglog">loglog</option><option value="cauchit">cauchit</option></select></div>
       <div class="form-field"><label for="ordinal-na-action">{{ t('ordinalNaAction') }}</label><select id="ordinal-na-action" v-model="ordinalNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select></div>
       <div class="form-field"><label for="ordinal-weights">{{ t('ordinalWeights') }}</label><AnalysisVariablePicker id="ordinal-weights" v-model="ordinalWeights" :variables="numericVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
@@ -55,7 +56,7 @@ const {
     <section class="regression-emm-options">
       <label class="checkbox-field"><input id="regression-emm-enabled" v-model="regressionEmmEnabled" type="checkbox"> {{ t('regressionEmmEnabled') }}</label>
       <template v-if="regressionEmmEnabled">
-        <div class="form-field"><label for="regression-emm-variables">{{ t('regressionEmmVariables') }}</label><select id="regression-emm-variables" v-model="regressionEmmVariables" multiple :size="Math.min(4, Math.max(2, regressionFactorVariables.length))"><option v-for="v in regressionFactorVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select><small>{{ t('regressionEmmVariablesHint') }}</small></div>
+        <ColumnListPicker id="regression-emm-variables" v-model="regressionEmmVariables" kind="terms" :label="t('regressionEmmVariables')" :accepts="{ ids: regressionFactorVariables.map(v => v.id), reason: 'scale' }" :dataset="dataset" :locale="locale"><template #help>{{ t('regressionEmmVariablesHint') }}</template></ColumnListPicker>
         <div class="form-field"><label for="regression-emm-by">{{ t('regressionEmmBy') }}</label><select id="regression-emm-by" v-model="regressionEmmByVariable"><option value="">{{ t('none') }}</option><option v-for="v in regressionFactorVariables.filter(v => !regressionEmmVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
         <div class="form-grid two-columns">
           <div class="form-field"><label for="regression-emm-weights">{{ t('regressionEmmWeights') }}</label><select id="regression-emm-weights" v-model="regressionEmmWeights"><option v-for="value in ['equal','proportional','outer','cells','flat']" :key="value" :value="value">{{ value }}</option></select></div>

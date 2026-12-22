@@ -456,12 +456,20 @@ const runStatusAnnouncement = computed(() => {
   if (analysisStatus.value === 'running') return copy.running;
   return analysisStatus.value === 'done' && analysisResult.value ? copy.done : '';
 });
+const failedRuns = ref(0);
+provide('analysisFailedRuns', failedRuns);
 // Run from the button: on success, bring the results heading into view and focus it.
 async function runAndShowResults() {
   await runAnalysis();
   if (analysisStatus.value === 'error') {
     await nextTick();
-    document.querySelector('.error-banner[role="alert"]')?.scrollIntoView({ block: 'center' });
+    failedRuns.value += 1;
+    // Too few columns chosen: the field to complete, otherwise the message.
+    const field = document.querySelector('.options-card .column-list-picker[data-short]');
+    if (field) {
+      field.scrollIntoView({ block: 'center' });
+      (field.querySelector('input[type="checkbox"]:not(:checked)') ?? field.querySelector('input, button'))?.focus({ preventScroll: true });
+    } else document.querySelector('.error-banner[role="alert"]')?.scrollIntoView({ block: 'center' });
     return;
   }
   if (analysisStatus.value !== 'done' || !analysisResult.value) return;

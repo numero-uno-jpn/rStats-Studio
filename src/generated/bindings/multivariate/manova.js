@@ -15,7 +15,7 @@ export default {
       slots: {
         response1: { label: { en: 'First response', ja: '第 1 応答変数' } },
         response2: { label: { en: 'Second response', ja: '第 2 応答変数' } },
-        predictors: { role: 'predictor', multiple: true, label: { en: 'Predictors', ja: '説明変数' } },
+        predictors: { role: 'predictor', multiple: true, order: 'sequential', label: { en: 'Predictors', ja: '説明変数' } },
       },
     },
     example: { data: { sample: 'iris' }, slots: { response1: 'sepal.length', response2: 'sepal.width', predictors: ['class'] } },

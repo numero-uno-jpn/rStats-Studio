@@ -11,7 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
-      columns: { 'options.id': 'name', 'options.dv': 'name', 'options.between': 'names', 'options.within': 'names', 'options.observed': 'names' },
+      columns: { 'options.id': 'name', 'options.dv': 'name', 'options.between': 'names', 'options.within': 'names', 'options.observed': 'names' }, columnKinds: { 'options.between': { kind: 'factors' }, 'options.within': { kind: 'factors' }, 'options.observed': { kind: 'factors' } },
       example: { data: { sample: 'longitudinal-mixed' }, columns: { 'options.id': 'subject_id', 'options.dv': 'outcome', 'options.between': ['treatment'], 'options.within': ['time'] } },
     }
   ],

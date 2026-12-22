@@ -6,7 +6,9 @@
 import { computed, inject, ref, toRaw, watch } from 'vue';
 import { getVisibleUiControls, resolveUiDefinition, splitUiInlineCode } from '@numero-uno-jpn/rstats-ui';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
+import ColumnListPicker from '../components/ColumnListPicker.vue';
 import GeneratedField from './GeneratedField.vue';
+import ModelListPicker from './ModelListPicker.vue';
 import SortableList from '../components/SortableList.vue';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
@@ -89,6 +91,14 @@ const optionControls = computed(() => controls.value.filter((control) => !mainCo
 
 const fieldId = (path) => 'generated-' + path.replace(/[^\w-]/g, '-');
 const help = (text) => splitUiInlineCode(text || '');
+// What a picker of several columns needs of the binding's `columnKinds`. Terms come from the columns of the chosen model.
+const accepts = (reason, variables) => ({ ids: variables.map((variable) => variable.id ?? variable), reason });
+function pickerProps(path) {
+  const { kind, min, max, order, square } = overload.value.columnKinds[path];
+  const first = state.value.values[Object.keys(overload.value.models ?? {})[0]];
+  const known = kind === 'terms' ? models.value.find((model) => model.id === first?.card)?.columnIds : null;
+  return { kind, min, max, order, square, accepts: known?.length ? accepts('notInModel', known) : null };
+}
 const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.value, accepted);
 
 </script>
@@ -110,15 +120,15 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         <fieldset v-if="controlKind(control, overload) === 'formula'" class="generated-formula">
           <legend>{{ control.label }}</legend>
           <template v-if="!formulaEdited">
-            <div v-for="(slot, name) in overload.formula.slots" :key="name" class="form-field">
+            <template v-for="(slot, name) in overload.formula.slots" :key="name">
+            <ColumnListPicker v-if="slot.multiple" :id="fieldId('slot-' + name)" :kind="slot.kind ?? 'predictors'" :order="slot.order" :accepts="accepts('scale', variablesFor(slotScales(overloadMetadata, slot)))"
+              :label="bindingText(slot.label, locale)" :model-value="state.slots[name] || []" :dataset="dataset" :locale="locale" @update:model-value="updateSlot(name, $event)" />
+            <div v-else class="form-field">
               <label :for="fieldId('slot-' + name)">{{ bindingText(slot.label, locale) }}</label>
-              <select v-if="slot.multiple" :id="fieldId('slot-' + name)" multiple :value="state.slots[name] || []"
-                @change="updateSlot(name, [...$event.target.selectedOptions].map((option) => option.value))">
-                <option v-for="variable in variablesFor(slotScales(overloadMetadata, slot))" :key="variable.id" :value="variable.id">{{ variable.label || variable.name }}</option>
-              </select>
-              <AnalysisVariablePicker v-else :id="fieldId('slot-' + name)" :model-value="state.slots[name] || ''" :variables="variablesFor(slotScales(overloadMetadata, slot))"
+              <AnalysisVariablePicker :id="fieldId('slot-' + name)" :model-value="state.slots[name] || ''" :variables="variablesFor(slotScales(overloadMetadata, slot))"
                 :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="updateSlot(name, $event)" />
             </div>
+            </template>
             <p class="form-hint generated-formula-preview"><code>{{ formula || copy.formulaIncomplete }}</code></p>
             <button type="button" class="button button-secondary" @click="setState({ ...state, formula: formula })">{{ copy.editFormula }}</button>
           </template>
@@ -135,23 +145,22 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         <!-- An argument the user types (a probability, a number of clusters, ...) -->
         <GeneratedField v-else-if="controlKind(control, overload) === 'form'" :control="control" :value="state.values[control.path]"
           :field-id="fieldId(control.path)" :engine-default="copy.engineDefault" @update="update(control.path, $event)" />
+        <!-- Several columns: what they are and how many the function needs come from the binding's `columnKinds` -->
+        <ColumnListPicker v-else-if="overload.columnKinds?.[control.path]" :id="fieldId(control.path)" v-bind="pickerProps(control.path)" :data-path="control.path" :label="control.label" :required="control.required"
+          :model-value="state.values[control.path]?.columns || []" :dataset="dataset" :locale="locale" @update:model-value="update(control.path, $event.length ? { columns: $event } : undefined)">
+          <template v-if="control.help" #help><template v-for="(part, index) in help(control.help)" :key="index"><code v-if="part.code">{{ part.text }}</code><template v-else>{{ part.text }}</template></template></template>
+        </ColumnListPicker>
         <div v-else class="form-field" :data-path="control.path">
           <label :for="fieldId(control.path)">{{ control.label }}<span v-if="control.required" aria-hidden="true"> *</span></label>
           <!-- A column's values or a column name -->
           <AnalysisVariablePicker v-if="['values', 'name'].includes(controlKind(control, overload))" :id="fieldId(control.path)"
             :model-value="state.values[control.path]?.column || ''" :variables="variablesFor(overload.scales?.[control.path] ?? control.acceptedScales)" :dataset="dataset" :locale="locale"
             :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="update(control.path, $event ? { column: $event } : undefined)" />
-          <select v-else-if="['names', 'matrix'].includes(controlKind(control, overload))" :id="fieldId(control.path)" multiple :value="state.values[control.path]?.columns || []"
-            @change="update(control.path, $event.target.selectedOptions.length ? { columns: [...$event.target.selectedOptions].map((option) => option.value) } : undefined)">
-            <option v-for="variable in dataset.variables" :key="variable.id" :value="variable.id">{{ variable.label || variable.name }}</option>
-          </select>
           <!-- The formula of an overload with no template is written in the text field from the start (see below). -->
           <p v-else-if="controlKind(control, overload) === 'data'" :id="fieldId(control.path)" class="generated-data">{{ copy.currentData }}</p>
           <template v-else-if="controlKind(control, overload) === 'model'">
-            <select v-if="modelSpec(overload, control.path).multiple" :id="fieldId(control.path)" multiple :value="state.values[control.path]?.cards || []"
-              @change="update(control.path, $event.target.selectedOptions.length ? { cards: [...$event.target.selectedOptions].map((option) => option.value) } : undefined)">
-              <option v-for="model in modelsFor(control.path)" :key="model.id" :value="model.id">{{ model.label }}</option>
-            </select>
+            <ModelListPicker v-if="modelSpec(overload, control.path).multiple" :id="fieldId(control.path)" :label="control.label" :model-value="state.values[control.path]?.cards || []" :models="modelsFor(control.path)" :locale="locale"
+              @update:model-value="update(control.path, $event.length ? { cards: $event } : undefined)" />
             <select v-else :id="fieldId(control.path)" :value="state.values[control.path]?.card || ''" @change="update(control.path, $event.target.value ? { card: $event.target.value } : undefined)">
               <option value="">{{ copy.chooseModel }}</option>
               <option v-for="model in modelsFor(control.path)" :key="model.id" :value="model.id">{{ model.label }}</option>

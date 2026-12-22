@@ -3672,3 +3672,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
   - Page 検定の「式」の形は、rStats.js 1.47.0 が処置の順序を受け取れないので外した (縦長の形で同じ検定ができる)
 - 残る点: 同順位のある Jonckheere–Terpstra は、生成フォームとウィザードが同順位を補正した値 (PMCMRplus と同じ)、Table 1 が補正しない値 (clinfun と同じ) で、p が少し違う
 - `main` のソースに同じ検査を当て、McNemar (並びで p = 0.0095 が 0.203)、Jonckheere (JT = 275 が 97)、生成フォームの回帰 12 種が誤ることを確かめた。公開中の画面での操作は確かめていない
+
+## 2026-12-23 — 複数の列を選ぶ欄を作り直した
+
+- ユーザーの指摘: クロンバックの α の「項目行列」が何を求めているか分からず、1 列だけ選んで実行すると英語のエラーになる。原因は `<select multiple>`。仕様書 §32
+- `ColumnListPicker.vue`・`ColumnRow.vue`・`ModelListPicker.vue`、`services/column-candidates.js` (候補の規則)、`services/column-distribution.js` (図と基礎統計量。同じデータの間は 1 回だけ計算)、`i18n/column-picker.js`。生成フォームの matrix・names の欄 97、式の説明変数の欄 28、モデルを選ぶ欄 12、回帰の画面の 2 欄を置き換えた
+- 最小の数、順序の影響、欠測の扱いは、各欄の列の数・並び・空欄を変えて rStats.js を動かし、その結果で決めた
+- 欠測を受け付けない関数では、欠測のある行を除き、結果の末尾に行数を書く (ユーザーの決定)
+- **直した誤り**: `spectrum` と `specPgram` の生成フォームは、1 行を 1 系列として渡していた。普通のデータ (1 列が 1 系列) では、意味のない結果が黙って出た (`main` にもある)。例のデータも 1 列 1 系列のものに替えた。専用の「スペクトル解析」の画面は別の処理で、影響しない
+- 期待値は R 4.5.2 (stats・psych・PMCMRplus)。テストは `tests/column-picker.test.js`・`tests/column-fields.test.js`・`e2e/column-picker.spec.js`

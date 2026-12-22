@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseColumns } from './helpers/choose-columns.js';
 import { readFile } from 'node:fs/promises';
 
 async function setUiLocale(page, locale) {
@@ -3068,7 +3069,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   await selectAnalysis(page, 'regression');
   await page.locator('#regression-model-type').selectOption('ordinal');
   await chooseVariable(page, 'ordinal-response', 'severity');
-  await page.locator('#ordinal-predictors').selectOption(['age','score']);
+  await chooseColumns(page, 'ordinal-predictors', ['age','score']);
   await page.locator('#ordinal-method').selectOption('logistic');
   await page.locator('#ordinal-plot-variable').selectOption('age');
   await page.locator('#ordinal-plot-n').fill('21');
@@ -3563,9 +3564,9 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   await selectAnalysis(page, 'regression');
   await page.locator('#regression-formula').fill('v4 ~ v3 + v2');
   await page.locator('#regression-emm-enabled').check();
-  await page.locator('#regression-emm-variables').selectOption(['group']);
+  await chooseColumns(page, 'regression-emm-variables', ['group']);
   await page.locator('#regression-emm-comparisons').check();
-  await page.locator('.regression-emm-options details summary').click();
+  await page.locator('.regression-emm-options .advanced-options summary').click();
   await page.locator('#regression-emm-advanced-options').fill('{"at":{"v3":[45]}}');
   await page.getByRole('button', { name:/Run analysis/ }).click();
 
@@ -3860,8 +3861,11 @@ test('variable picker lists variables with mini distributions and keyboard selec
   const age = list.locator('[role="option"][data-value="age"]');
   const histogram = age.locator('.column-mini-distribution.is-numeric svg');
   await expect(histogram).toBeVisible();
-  await expect(histogram.locator('title')).toContainText(/Mean .* SD/);
-  await expect(histogram.locator('title')).toContainText(/Minimum .* Median .* Maximum/);
+  // The basic statistics show beside the option.
+  await age.hover();
+  const tip = page.locator('.column-row-tip').filter({ hasText: 'Age (years)' });
+  await expect(tip).toContainText(/Mean .* SD/);
+  await expect(tip).toContainText(/Minimum .* Median .* Maximum/);
   const box = await age.locator('.column-mini-distribution').boundingBox();
   expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.05);
   await page.keyboard.press('Home');

@@ -4,6 +4,8 @@
 import { formatUiInputError, invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
 import { loadRStatsArea } from '../services/rstats-areas.js';
 import { generatedMessages } from '../i18n/app-copy.js';
+import { columnPickerLabel } from '../i18n/column-picker.js';
+import { columnCountProblem, columnLimits } from '../services/column-candidates.js';
 import { bindingFor, bindingText } from './catalog.js';
 import { overloadBinding, resolveCall } from './form-state.js';
 // ui-metadata.js uses Vite's import.meta.glob, so it is loaded only when a call is prepared (not under Node).
@@ -33,6 +35,22 @@ export function notebookModels(records, locale = 'en') {
   });
 }
 
+/** Fields with too few or too many columns, or with empty cells where none may be, in the words of the picker (components/ColumnListPicker.vue). */
+export function columnFieldMessages({ definition, overload, state, dataset, locale }) {
+  const L = columnPickerLabel(locale);
+  return Object.entries(overload.columnKinds ?? {}).flatMap(([path, spec]) => {
+    const control = definition.controls.find((item) => item.path === path);
+    if (!control) return [];
+    const ids = state.values?.[path]?.columns ?? [];
+    const problem = columnCountProblem(ids.length, { ...columnLimits(spec, dataset), required: control.required });
+    if (problem) return [L('inField', { field: control.label, problem: L(problem.code, { n: problem.count }) })];
+    if (spec.missing !== 'stop') return [];
+    const names = dataset.variables.filter((variable) => ids.includes(variable.id)).map((variable) => variable.name);
+    const blanks = dataset.rows.filter((row) => names.some((name) => row[name] === null || row[name] === undefined || row[name] === '' || Number.isNaN(row[name]))).length;
+    return blanks ? [L('inField', { field: control.label, problem: L('blanks', { n: blanks }) })] : [];
+  });
+}
+
 /** The form state, its definition and the call values of a generated section (shared by run and the dependencies). */
 export async function prepareCall({ section, options, dataset, records, locale }) {
   const binding = bindingFor(section);
@@ -48,7 +66,7 @@ export async function prepareCall({ section, options, dataset, records, locale }
   const definition = resolveUiDefinition(manifest, binding.fn, overload.id, translator);
   const overloadMetadata = metadata.overloads.find((item) => item.id === overload.id);
   const call = resolveCall({ definition, overloadMetadata, overload, state, dataset, models: notebookModels(records, locale) });
-  return { binding, metadata, definition, translator, call, copy };
+  return { binding, metadata, definition, overload, state, translator, call, copy };
 }
 
 // What R users look at next after fitting: the summary with p-values and the intervals, shown under the fit. The result
@@ -68,20 +86,23 @@ export async function furtherResults(fn, fit) {
   }
   return found;
 }
-/** rStats.js's text of the fit, then of its summary and intervals. */
+/** rStats.js's text of the fit, then of its summary and intervals, and a note where rows were left out before the call. */
 export function format(result, code, { api, options }) {
-  return [result.values, ...(result.further ?? [])].map((values) => api.formatResult(values, code, options)).join('\n\n');
+  const text = [result.values, ...(result.further ?? [])].map((values) => api.formatResult(values, code, options)).join('\n\n');
+  return result.leftOut ? `${text.trimEnd()}\n\n${columnPickerLabel(code)('leftOut', { n: result.leftOut, total: result.rowCount })}` : text;
 }
 
 export async function run({ executionDataset, executionOptions, executionSection, executionLocale, notebookRecords }) {
-  const { binding, metadata, definition, translator, call, copy } = await prepareCall({
+  const { binding, metadata, definition, overload, state, translator, call, copy } = await prepareCall({
     section: executionSection, options: executionOptions, dataset: executionDataset, records: notebookRecords, locale: executionLocale,
   });
+  const fields = columnFieldMessages({ definition, overload, state, dataset: executionDataset, locale: executionLocale });
+  if (fields.length) throw new Error(fields.join('\n'));
   if (call.problems.length) {
     throw new Error(call.problems.map((problem) => copy[problem.code].replace('{path}', definition.controls.find((control) => control.path === problem.path)?.label ?? problem.path)).join('\n'));
   }
   const api = await loadRStatsArea(entryPointOf(metadata));
   const outcome = invokeUiFunction(api[binding.fn], definition, call.values, call.context);
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
-  return { kind: 'generated', fn: binding.fn, overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value), leftOut: call.leftOut };
+  return { kind: 'generated', fn: binding.fn, overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

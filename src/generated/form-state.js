@@ -248,7 +248,9 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
   const samples = [...new Set(sampleIds)].map((id) => variableById.get(id));
   const lists = entries.filter((entry) => sampleIds.includes(entry.columnId)).flatMap((entry) => (entry.columnIds ?? [entry.columnId]).map((id) => ({ variable: variableById.get(id), known: new Set(entry.levels.map(String)) })));
   const isUnlisted = (row) => lists.some(({ variable, known }) => !isMissing(row[variable.name]) && !known.has(String(row[variable.name])));
-  const sampleRows = dataset.rows.filter((row) => isComplete(row, words) && !(isUnlisted(row) && !isComplete(row, samples)));
+  // A function that refuses missing values gets the rows complete in all the samples of the call (`missing: 'leaveOut'`).
+  const completeOnly = Object.entries(overload.columnKinds ?? {}).some(([path, spec]) => spec.missing === 'leaveOut' && state.values?.[path]?.columns?.length);
+  const sampleRows = dataset.rows.filter((row) => isComplete(row, completeOnly ? samples : words) && !(isUnlisted(row) && !isComplete(row, samples)));
   // A missing value is NaN in a numeric column (rStats.js samples are numbers) and null in other columns.
   const columnValues = (id, rows = sampleRows) => {
     const variable = variableById.get(id);
@@ -275,7 +277,8 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       ids.forEach((id) => columnIds.add(id));
       if (kind === 'matrix') {
         const columns = ids.map((id) => columnValues(id));
-        values[control.path] = sampleRows.map((_, row) => columns.map((column) => column[row]));
+        // rStats.js takes several time series as rows (`transpose`), everything else with the observations in rows.
+        values[control.path] = overload.columnKinds?.[control.path]?.transpose ? columns : sampleRows.map((_, row) => columns.map((column) => column[row]));
       } else {
         values[control.path] = kind === 'values' ? columnValues(ids[0]) : kind === 'name' ? names.get(ids[0]) : ids.map((id) => names.get(id));
       }

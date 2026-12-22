@@ -124,7 +124,6 @@ const names = computed(() => shortNames(props.analysisResult, outputText.value))
       <strong>{{ ui('reportInput') }}</strong>
       <p>{{ ui('reportDataset') }}: {{ analysisResult.inputSnapshot.dataset.name || '—' }} · {{ ui('reportRows') }}: {{ analysisResult.inputSnapshot.dataset.rows.length }}</p>
       <p>{{ ui('reportVariables') }}: {{ usedColumns(analysisResult, outputText).join(', ') }}</p>
-      <p v-if="analysisResult.result.leftOut" class="analysis-left-out">{{ ui('missing') }}: {{ analysisResult.result.leftOut }}</p>
       <template v-if="analysisResult.dataDefinitions">
         <p class="analysis-rows-used">{{ ui('analysisRowsUsed') }}: {{ analysisResult.dataDefinitions.includedRows }} / {{ analysisResult.dataDefinitions.totalRows }}</p>
         <p v-if="analysisResult.dataDefinitions.filterExpression" class="analysis-row-filter">{{ ui('analysisRowFilter') }}: <code>{{ analysisResult.dataDefinitions.filterExpression }}</code></p>

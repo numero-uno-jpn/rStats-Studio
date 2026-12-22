@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseColumns } from './helpers/choose-columns.js';
 
 // One or two generated analyses per rstats-ui area, run on the default clinical sample data (Group, Age, Score,
 // Follow-up, Event, Severity): a check that each kind of binding (column values, formula slots, column matrices,
@@ -54,7 +55,7 @@ test('descriptive: fivenum of one column', async ({ page }) => {
 test('regression: rlm (robust regression), then rlmSummary of its card', async ({ page }) => {
   await openGenerated(page, 'rlm');
   await chooseVariable(page, 'generated-slot-response', 'score');
-  await page.locator('#generated-slot-predictors').selectOption(['age']);
+  await chooseColumns(page, 'generated-slot-predictors', ['age']);
   await runAndExpect(page);
   await openGenerated(page, 'rlmSummary');
   await page.locator('#generated-fit').selectOption({ index: 1 });
@@ -64,14 +65,14 @@ test('regression: rlm (robust regression), then rlmSummary of its card', async (
 test('mixed: lmer with a random intercept', async ({ page }) => {
   await openGenerated(page, 'lmer');
   await chooseVariable(page, 'generated-slot-response', 'score');
-  await page.locator('#generated-slot-predictors').selectOption(['age']);
+  await chooseColumns(page, 'generated-slot-predictors', ['age']);
   await chooseVariable(page, 'generated-slot-group', 'severity');
   await runAndExpect(page, 'Random effects');
 });
 
 test('multivariate: kmeans of a column matrix', async ({ page }) => {
   await openGenerated(page, 'kmeans');
-  await page.locator('#generated-x').selectOption(['age', 'score', 'followup']);
+  await chooseColumns(page, 'generated-x', ['age', 'score', 'followup']);
   await page.locator('#generated-centersInput').fill('2');
   await page.locator('#generated-centersInput').dispatchEvent('change');
   await runAndExpect(page);
@@ -82,7 +83,7 @@ test('timeseries: acf of a column; smoothing: loess of y on x', async ({ page })
   await chooseVariable(page, 'generated-input', 'score');
   await runAndExpect(page);
   await openGenerated(page, 'loess');
-  await page.locator('#generated-x').selectOption(['age']);
+  await chooseColumns(page, 'generated-x', ['age']);
   await chooseVariable(page, 'generated-y', 'score');
   await runAndExpect(page);
 });

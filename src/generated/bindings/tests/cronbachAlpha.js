@@ -11,7 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
-      columns: { x: 'matrix' },
+      columns: { x: 'matrix' }, columnKinds: { x: { kind: 'items', min: 2, missing: 'leaveOut' } },
       example: { data: { sample: 'student-performance' }, columns: { x: ['G1', 'G2', 'G3'] } },
     },
   ],

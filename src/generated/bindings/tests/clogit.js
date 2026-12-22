@@ -12,7 +12,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
-      columns: { y: 'values', x: 'matrix', strata: 'values' },
+      columns: { y: 'values', x: 'matrix', strata: 'values' }, columnKinds: { x: { kind: 'covariates' } },
       example: { data: { dataset: 'matched-binary-tests' }, columns: { y: 'case', x: ['risk_score'], strata: 'matched_set' } },
     },
   ],

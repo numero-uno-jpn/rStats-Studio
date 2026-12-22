@@ -746,6 +746,7 @@ ol.report-sections.sortable-list{gap:10px}
 .variable-combobox-caret{color:var(--theme-text-secondary);font-size:14px;line-height:1}
 .variable-combobox-list{position:absolute;z-index:40;top:calc(100% + 4px);left:0;right:0;max-height:min(320px,50vh);margin:0;padding:4px;overflow-y:auto;list-style:none;border:1px solid var(--theme-input-border);border-radius:8px;background:var(--theme-bg-primary);box-shadow:0 10px 28px var(--theme-shadow-large)}
 .variable-combobox-option{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:6px;color:var(--theme-text-primary);font-size:14px;cursor:pointer}
+.variable-combobox-option:has(>.column-row){padding:0}
 .variable-combobox-option.is-active{background:color-mix(in srgb,var(--theme-brand-primary) 10%,var(--theme-bg-primary))}
 .variable-combobox-option[aria-selected=true]{font-weight:700}
 .variable-combobox-option[aria-disabled=true]{color:var(--muted);cursor:default}

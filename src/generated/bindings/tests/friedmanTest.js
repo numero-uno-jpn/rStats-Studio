@@ -9,7 +9,7 @@ export default {
     ja: ['フリードマン検定', '順位和', 'ブロック計画', '反復測定', 'ノンパラメトリック'],
   },
   overloads: [
-    { id: 'sig-01', label: { en: 'Blocks-by-treatments matrix', ja: 'ブロック×処置の行列' }, columns: { y: 'matrix' }, example: { data: { dataset: 'paired-measurements' }, columns: { y: ['method_a', 'method_b'] } } },
+    { id: 'sig-01', label: { en: 'Blocks-by-treatments matrix', ja: 'ブロック×処置の行列' }, columns: { y: 'matrix' }, columnKinds: { y: { kind: 'conditions', min: 2 } }, example: { data: { dataset: 'paired-measurements' }, columns: { y: ['method_a', 'method_b'] } } },
     {
       id: 'sig-02',
       label: { en: 'Formula', ja: '式' },

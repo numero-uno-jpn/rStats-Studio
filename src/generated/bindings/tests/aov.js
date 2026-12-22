@@ -17,7 +17,7 @@ export default {
         template: '{response} ~ {predictors}',
         slots: {
           response: { role: 'response', label: { en: 'Outcome', ja: '結果の列' } },
-          predictors: { role: 'predictor', multiple: true, label: { en: 'Predictors', ja: '説明変数' } },
+          predictors: { role: 'predictor', multiple: true, order: 'sequential', label: { en: 'Predictors', ja: '説明変数' } },
         },
       },
       example: { data: { sample: 'palmer-penguins' }, slots: { response: 'body_mass_g', predictors: ['bill_length_mm', 'flipper_length_mm', 'bill_depth_mm', 'species'] } },

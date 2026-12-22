@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseColumns } from './helpers/choose-columns.js';
 
 // Generated forms (src/generated/): the sample bindings tTest, coxph, lm and emmeans on the default
 // clinical sample data. SHOT_DIR (optional) saves a screenshot of each form for review.
@@ -57,7 +58,7 @@ test('coxph: Surv(time, event) ~ covariates from the slots, with the event value
   await openGenerated(page, 'coxph');
   await chooseVariable(page, 'generated-slot-time', 'followup');
   await chooseVariable(page, 'generated-slot-event', 'event');
-  await page.locator('#generated-slot-covariates').selectOption(['age', 'group']);
+  await chooseColumns(page, 'generated-slot-covariates', ['age', 'group']);
   await expect(page.locator('.generated-formula-preview')).toHaveText('Surv(Follow.up, Event) ~ Group + Age');
   await expect(page.locator('#generated-levels-event')).toHaveValue('1');
   await page.locator('.generated-options summary').click();
@@ -75,12 +76,12 @@ test('emmeans: means of an lm card from the Notebook', async ({ page }) => {
   await expect(page.locator('.generated-form')).toContainText('No fitted model in the analysis log yet');
   await openGenerated(page, 'lm');
   await chooseVariable(page, 'generated-slot-response', 'score');
-  await page.locator('#generated-slot-predictors').selectOption(['group', 'age']);
+  await chooseColumns(page, 'generated-slot-predictors', ['group', 'age']);
   await run(page);
   await openGenerated(page, 'emmeans');
   const model = page.locator('#generated-object');
   await model.selectOption({ index: 1 });
-  await page.locator('#generated-specs').selectOption(['group']);
+  await chooseColumns(page, 'generated-specs', ['group']);
   await shot(page, 'emmeans');
   await run(page);
   await expect(page.locator('.rstats-formatted-output')).toContainText('emmean');

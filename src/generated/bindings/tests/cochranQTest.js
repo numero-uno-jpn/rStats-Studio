@@ -11,7 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
-      columns: { y: 'matrix' },
+      columns: { y: 'matrix' }, columnKinds: { y: { kind: 'binaryConditions', min: 2 } },
       example: { data: { dataset: 'matched-binary-tests' }, columns: { y: ['response_a', 'response_b', 'response_c'] } },
     },
   ],

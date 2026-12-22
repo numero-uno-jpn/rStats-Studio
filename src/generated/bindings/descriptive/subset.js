@@ -3,5 +3,5 @@ export default {
   fn: 'subset', area: 'descriptive', category: 'describe',
   title: { en: "Subset rows of a data frame", ja: "データフレームの行抽出" },
   terms: { en: ["subset", "filter rows", "boolean mask", "data frame", "select columns"], ja: ["subset", "行抽出", "真偽マスク", "データフレーム", "列選択"] },
-  overloads: [{ id: 'sig-01', columns: { keep: 'values', 'options.select': 'names' } }],
+  overloads: [{ id: 'sig-01', columns: { keep: 'values', 'options.select': 'names' }, columnKinds: { 'options.select': { kind: 'columns', order: 'output' } } }],
 };

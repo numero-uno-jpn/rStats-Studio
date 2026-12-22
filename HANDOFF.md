@@ -1,6 +1,6 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-22
+Updated 2026-12-23
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
@@ -10,6 +10,14 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
 - `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
 - Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
+
+## 2026-12-23 — Fields that take several columns
+
+- Spec §32. `ColumnListPicker.vue` (several columns), `ColumnRow.vue` (one column in a list, also the options of `AnalysisVariablePicker.vue`), `generated/ModelListPicker.vue` (several fitted models). No `<select multiple>` is left
+- A new binding with a `matrix` or `names` column needs `columnKinds` (kind, min, max, square, order, missing, transpose); `tests/column-fields.test.js` fails without it. Kinds and candidate rules: `src/services/column-candidates.js`; words: `src/i18n/column-picker.js`
+- `missing: 'leaveOut'` drops the incomplete rows of the call and adds a note to the result text; `'stop'` (tables, distances, time series) refuses blanks
+- **Wrong results in production up to `4eabd722`**: the generated forms `spectrum` and `specPgram` took each row as a series. Fixed here (`transpose`), not in production yet
+- Not done: the 8 fields of the dedicated screens that list columns with plain checkboxes (coxph, glm, multivariate ×4, spectral-analysis, forecast-comparison), the drop-downs of the chart builder
 
 ## 2026-12-22 — Wizard that finds an analysis (built, all purposes)
 
