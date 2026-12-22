@@ -24755,6 +24755,427 @@
         "bootstrap-tost-settings-not-confirmed-abstain"
       ],
       "rationale": "Bootstrap TOST was requested, but its required bootstrap settings have not been confirmed."
+    },
+    {
+      "id": "agreement-raters-not-same-units-abstain",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater-a",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater-b",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "agreement",
+        "agreement": {
+          "raterAColumnId": "rater-a",
+          "raterBColumnId": "rater-b",
+          "sameUnitsConfirmed": false,
+          "categoryLevelsMatch": true,
+          "categoryLabelsConfirmed": true,
+          "measurementScale": "nominal",
+          "weight": "unweighted"
+        }
+      },
+      "expectedNotIncluded": [
+        "cohen-kappa-two-raters"
+      ],
+      "expectedAbstentions": [
+        "agreement-abstain-raters-not-same-units"
+      ],
+      "rationale": "The two ratings do not come from confirmed matching units."
+    },
+    {
+      "id": "agreement-category-labels-mismatch-abstain",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater-a",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater-b",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "agreement",
+        "agreement": {
+          "raterAColumnId": "rater-a",
+          "raterBColumnId": "rater-b",
+          "sameUnitsConfirmed": true,
+          "categoryLevelsMatch": false,
+          "categoryLabelsConfirmed": true,
+          "measurementScale": "nominal",
+          "weight": "unweighted"
+        }
+      },
+      "expectedNotIncluded": [
+        "cohen-kappa-two-raters"
+      ],
+      "expectedAbstentions": [
+        "agreement-abstain-category-labels-mismatch"
+      ],
+      "rationale": "The raters' observed category label sets do not match."
+    },
+    {
+      "id": "agreement-category-meaning-unconfirmed-abstain",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater-a",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater-b",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "agreement",
+        "agreement": {
+          "raterAColumnId": "rater-a",
+          "raterBColumnId": "rater-b",
+          "sameUnitsConfirmed": true,
+          "categoryLevelsMatch": true,
+          "categoryLabelsConfirmed": false,
+          "measurementScale": "nominal",
+          "weight": "unweighted"
+        }
+      },
+      "expectedNotIncluded": [
+        "cohen-kappa-two-raters"
+      ],
+      "expectedAbstentions": [
+        "agreement-abstain-category-meaning-unconfirmed"
+      ],
+      "rationale": "Matching labels have not been confirmed to represent the same categories."
+    },
+    {
+      "id": "agreement-measurement-scale-unknown-abstain",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater-a",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater-b",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "agreement",
+        "agreement": {
+          "raterAColumnId": "rater-a",
+          "raterBColumnId": "rater-b",
+          "sameUnitsConfirmed": true,
+          "categoryLevelsMatch": true,
+          "categoryLabelsConfirmed": true,
+          "weight": "unweighted"
+        }
+      },
+      "expectedNotIncluded": [
+        "cohen-kappa-two-raters"
+      ],
+      "expectedAbstentions": [
+        "agreement-abstain-scale-type-unknown"
+      ],
+      "rationale": "The agreement scale type has not been established."
+    },
+    {
+      "id": "agreement-ordinal-order-unconfirmed-abstain",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater-a",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater-b",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "agreement",
+        "agreement": {
+          "raterAColumnId": "rater-a",
+          "raterBColumnId": "rater-b",
+          "sameUnitsConfirmed": true,
+          "categoryLevelsMatch": true,
+          "categoryLabelsConfirmed": true,
+          "measurementScale": "ordinal",
+          "categoryOrderConfirmed": false
+        }
+      },
+      "expectedNotIncluded": [
+        "cohen-kappa-two-raters"
+      ],
+      "expectedAbstentions": [
+        "agreement-abstain-ordinal-order-unconfirmed"
+      ],
+      "rationale": "Ordinal agreement is requested, but the category order has not been confirmed."
+    },
+    {
+      "id": "agreement-ordinal-weight-unconfirmed-abstain",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater-a",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater-b",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "agreement",
+        "agreement": {
+          "raterAColumnId": "rater-a",
+          "raterBColumnId": "rater-b",
+          "sameUnitsConfirmed": true,
+          "categoryLevelsMatch": true,
+          "categoryLabelsConfirmed": true,
+          "measurementScale": "ordinal",
+          "categoryOrderConfirmed": true
+        }
+      },
+      "expectedNotIncluded": [
+        "cohen-kappa-two-raters"
+      ],
+      "expectedAbstentions": [
+        "agreement-abstain-ordinal-weight-unconfirmed"
+      ],
+      "rationale": "Ordinal agreement is requested, but the weighting scheme has not been specified."
+    },
+    {
+      "id": "correlation-dependent-pairs-abstain",
+      "purpose": "correlation",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "correlation",
+        "correlation": {
+          "measurementAConfirmed": true,
+          "measurementBConfirmed": true,
+          "variableAColumnId": "x",
+          "variableBColumnId": "y",
+          "target": "linear",
+          "independentPairsConfirmed": false,
+          "adjustmentTarget": "unadjusted",
+          "measurementA": "continuous",
+          "measurementB": "continuous"
+        }
+      },
+      "expectedNotIncluded": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "expectedAbstentions": [
+        "correlation-abstain-dependent-or-unknown-pairs"
+      ],
+      "rationale": "The row pairs are not confirmed to be independent."
+    },
+    {
+      "id": "correlation-adjustment-required-abstain",
+      "purpose": "correlation",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "correlation",
+        "correlation": {
+          "measurementAConfirmed": true,
+          "measurementBConfirmed": true,
+          "variableAColumnId": "x",
+          "variableBColumnId": "y",
+          "target": "linear",
+          "independentPairsConfirmed": true,
+          "adjustmentTarget": "adjusted",
+          "measurementA": "continuous",
+          "measurementB": "continuous"
+        }
+      },
+      "expectedNotIncluded": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "expectedAbstentions": [
+        "correlation-abstain-adjustment-required"
+      ],
+      "rationale": "The requested correlation requires covariate adjustment, which is not part of the supported bivariate route."
+    },
+    {
+      "id": "correlation-ordinal-order-unconfirmed-abstain",
+      "purpose": "correlation",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "correlation",
+        "correlation": {
+          "measurementAConfirmed": true,
+          "measurementBConfirmed": true,
+          "variableAColumnId": "x",
+          "variableBColumnId": "y",
+          "target": "monotonic",
+          "independentPairsConfirmed": true,
+          "adjustmentTarget": "unadjusted",
+          "measurementA": "ordinal",
+          "measurementB": "continuous",
+          "ordinalOrderAConfirmed": false,
+          "ordinalOrderBConfirmed": true
+        }
+      },
+      "expectedNotIncluded": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "expectedAbstentions": [
+        "correlation-abstain-unconfirmed-ordinal-order"
+      ],
+      "rationale": "A monotonic ordinal correlation is requested, but the ordinal category order is not confirmed."
+    },
+    {
+      "id": "correlation-linear-ordinal-abstain",
+      "purpose": "correlation",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "correlation",
+        "correlation": {
+          "measurementAConfirmed": true,
+          "measurementBConfirmed": true,
+          "variableAColumnId": "x",
+          "variableBColumnId": "y",
+          "target": "linear",
+          "independentPairsConfirmed": true,
+          "adjustmentTarget": "unadjusted",
+          "measurementA": "ordinal",
+          "measurementB": "continuous"
+        }
+      },
+      "expectedNotIncluded": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "expectedAbstentions": [
+        "correlation-abstain-linear-with-ordinal"
+      ],
+      "rationale": "A linear correlation is requested with an ordinal variable."
+    },
+    {
+      "id": "correlation-nonmonotonic-target-abstain",
+      "purpose": "correlation",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "correlation",
+        "correlation": {
+          "measurementAConfirmed": true,
+          "measurementBConfirmed": true,
+          "variableAColumnId": "x",
+          "variableBColumnId": "y",
+          "target": "non-monotonic",
+          "independentPairsConfirmed": true,
+          "adjustmentTarget": "unadjusted",
+          "measurementA": "continuous",
+          "measurementB": "continuous"
+        }
+      },
+      "expectedNotIncluded": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "expectedAbstentions": [
+        "correlation-abstain-nonmonotonic-target"
+      ],
+      "rationale": "The target relationship is non-monotonic, outside the supported Pearson/Spearman/Kendall routes."
+    },
+    {
+      "id": "correlation-nominal-scale-abstain",
+      "purpose": "correlation",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "correlation",
+        "correlation": {
+          "measurementAConfirmed": true,
+          "measurementBConfirmed": true,
+          "variableAColumnId": "x",
+          "variableBColumnId": "y",
+          "target": "linear",
+          "independentPairsConfirmed": true,
+          "adjustmentTarget": "unadjusted",
+          "measurementA": "nominal",
+          "measurementB": "continuous"
+        }
+      },
+      "expectedNotIncluded": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "expectedAbstentions": [
+        "correlation-abstain-nonquantitative-or-nominal-scale"
+      ],
+      "rationale": "A nominal variable cannot be used as a quantitative or ranked correlation input."
     }
   ]
 }

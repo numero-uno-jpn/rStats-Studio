@@ -12,7 +12,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Method knowledge records | **86** |
 | Decision rules | **379** |
 | Question catalog entries | **279** |
-| Prespecified scenarios | **415** |
+| Prespecified scenarios | **427** |
 | Candidate-producing rules (`prefer` + `include`) | **72** |
 | Methods connected to a candidate-producing rule | **59 (68.6%)** |
 | Documented methods not connected to a candidate-producing rule | **27** |
@@ -370,3 +370,5 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - Production Chromium traversed the full intake and executed the five-group R 4.6.2 fixture: H=16.3218028142, df=4, p=0.0026163977, ten Holm-adjusted contrasts, correct group-label mapping, and the tie-correction warning. Every rendered statistic and adjusted p-value matched the R fixture within browser display tolerance.
 - GitHub Actions run [50723946354](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50723946354) passed Node.js tests and the complete Chromium smoke suite, including the new Dunn all-pairs production execution.
 - The method is `implemented` / `implemented-and-verified` and included in the runnable catalog. A second production Chromium case used the three-group R 4.6.2 fixture with H=4.995 and p=0.0822905 at α=0.05; the method remained runnable as prespecified, but all post-hoc contrasts were correctly withheld.
+
+Twelve additional study-context scenarios cover two-rater agreement and bivariate-correlation hard stops: unit matching, category identity/scale/order/weight, independent pairs, adjustment, ordinal order, linearity, and quantitative measurement.

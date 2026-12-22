@@ -7177,7 +7177,8 @@
       ],
       "testCaseIds": [
         "two-raters-nominal-agreement",
-        "two-raters-ordinal-weighted-agreement"
+        "two-raters-ordinal-weighted-agreement",
+        "agreement-raters-not-same-units-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -7228,7 +7229,8 @@
       ],
       "testCaseIds": [
         "two-raters-nominal-agreement",
-        "two-raters-ordinal-weighted-agreement"
+        "two-raters-ordinal-weighted-agreement",
+        "agreement-category-labels-mismatch-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -7286,7 +7288,8 @@
       ],
       "testCaseIds": [
         "two-raters-nominal-agreement",
-        "two-raters-ordinal-weighted-agreement"
+        "two-raters-ordinal-weighted-agreement",
+        "agreement-category-meaning-unconfirmed-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -7347,7 +7350,8 @@
       ],
       "testCaseIds": [
         "two-raters-nominal-agreement",
-        "two-raters-ordinal-weighted-agreement"
+        "two-raters-ordinal-weighted-agreement",
+        "agreement-measurement-scale-unknown-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -7414,7 +7418,8 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "two-raters-ordinal-weighted-agreement"
+        "two-raters-ordinal-weighted-agreement",
+        "agreement-ordinal-order-unconfirmed-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -7484,7 +7489,8 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "two-raters-ordinal-weighted-agreement"
+        "two-raters-ordinal-weighted-agreement",
+        "agreement-ordinal-weight-unconfirmed-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -7803,7 +7809,8 @@
         "kendall-tau-correlation"
       ],
       "testCaseIds": [
-        "correlation-with-repeated-measures"
+        "correlation-with-repeated-measures",
+        "correlation-dependent-pairs-abstain"
       ],
       "status": "source-checked",
       "notes": "Never treat multiple rows from one unit as independent pairs."
@@ -7849,7 +7856,8 @@
         "kendall-tau-correlation"
       ],
       "testCaseIds": [
-        "correlation-with-confounder-adjustment"
+        "correlation-with-confounder-adjustment",
+        "correlation-adjustment-required-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not silently ignore requested confounder adjustment."
@@ -7921,7 +7929,8 @@
       ],
       "testCaseIds": [
         "ordinal-monotonic-association",
-        "ordinal-concordance-with-many-ties"
+        "ordinal-concordance-with-many-ties",
+        "correlation-ordinal-order-unconfirmed-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer ordinal order from labels, numeric codes, or storage order."
@@ -7970,7 +7979,8 @@
         "pearson-correlation"
       ],
       "testCaseIds": [
-        "ordinal-monotonic-association"
+        "ordinal-monotonic-association",
+        "correlation-linear-ordinal-abstain"
       ],
       "status": "source-checked",
       "notes": "Ordinal numeric codes do not become quantitative measurements merely because they are stored as numbers."
@@ -8007,7 +8017,8 @@
         "kendall-tau-correlation"
       ],
       "testCaseIds": [
-        "u-shaped-nonlinear-association"
+        "u-shaped-nonlinear-association",
+        "correlation-nonmonotonic-target-abstain"
       ],
       "status": "source-checked",
       "notes": "Direct the user to a descriptive plot and a prespecified nonlinear or flexible model rather than coefficient shopping."
@@ -8059,7 +8070,8 @@
         "kendall-tau-correlation"
       ],
       "testCaseIds": [
-        "nominal-nominal-association"
+        "nominal-nominal-association",
+        "correlation-nominal-scale-abstain"
       ],
       "status": "source-checked",
       "notes": "A nominal variable must not be treated as ordinal merely because labels or numeric codes can be sorted."
