@@ -462,7 +462,8 @@ export function executePriorityMethod(methodId, inputs, api) {
         missingPolicy = requireMetaMissingPolicy(inputs, ["cor", "n"]);
         requireAligned(inputs, ["cor", "n"], { min: 2, allowMissing: missingPolicy.allowMissing });
         if (inputs.correlationTypeConfirmed !== true || inputs.adjustmentStatusConfirmed !== true ||
-            inputs.cor.some(x => x <= -1 || x >= 1) || inputs.n.some(x => !Number.isInteger(x) || x <= 3)) {
+            inputs.cor.some(x => !Number.isNaN(x) && (x <= -1 || x >= 1)) ||
+            inputs.n.some(x => !Number.isNaN(x) && (!Number.isInteger(x) || x <= 3))) {
           throw new RangeError("Correlation meta-analysis requires harmonized correlations strictly inside (-1, 1), sample sizes > 3, and confirmed correlation/adjustment definitions.");
         }
         if (inputs.transformation !== undefined && !["ZCOR", "COR"].includes(inputs.transformation)) {
@@ -474,7 +475,7 @@ export function executePriorityMethod(methodId, inputs, api) {
         if (inputs.rateType === "single") {
           missingPolicy = requireMetaMissingPolicy(inputs, ["event", "time"]);
           requireAligned(inputs, ["event", "time"], { min: 2, nonnegative: true, allowMissing: missingPolicy.allowMissing });
-          if (inputs.event.some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
+          if (inputs.event.some(value => !Number.isNaN(value) && !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if (inputs.time.some(x => x <= 0)) throw new RangeError("Person-time must be strictly positive.");
           if (inputs.transformation !== undefined && !["IRLN", "IR", "IRS", "IRFT"].includes(inputs.transformation)) {
             throw new RangeError("Unsupported single-rate transformation.");
@@ -483,7 +484,7 @@ export function executePriorityMethod(methodId, inputs, api) {
         } else if (inputs.rateType === "two-group") {
           missingPolicy = requireMetaMissingPolicy(inputs, ["e1", "t1", "e2", "t2"]);
           requireAligned(inputs, ["e1", "t1", "e2", "t2"], { min: 2, nonnegative: true, allowMissing: missingPolicy.allowMissing });
-          if ([...inputs.e1, ...inputs.e2].some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
+          if ([...inputs.e1, ...inputs.e2].some(value => !Number.isNaN(value) && !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if ([...inputs.t1, ...inputs.t2].some(x => x <= 0)) throw new RangeError("Both group person-times must be strictly positive.");
           if (inputs.effectMeasure !== undefined && !["IRR", "IRD"].includes(inputs.effectMeasure)) {
             throw new RangeError("Unsupported two-group incidence-rate effect measure.");
