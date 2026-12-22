@@ -603,6 +603,117 @@ test("resets dependent categorical-association answers when either selected vari
   assert.ok(!changedSecond.answeredQuestionIds.includes("association-dependence-confirmation"));
 });
 
+
+test("resets categorical-association branch answers when dependence and sampling framework change", () => {
+  const answered = [
+    "association-inference-framework", "association-boschloo-variable-roles",
+    "association-boschloo-event-level", "association-boschloo-reference-group",
+    "association-boschloo-alternative", "association-paired-records-confirmation",
+    "association-mcnemar-category-alignment", "association-mcnemar-baseline-variable",
+    "association-mcnemar-positive-level"
+  ];
+  const dependentContext = {
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:exposure", variableBColumnId: "column:response",
+      dependence: "independent-units", dependenceConfirmed: true,
+      inferenceFramework: "independent-binomial-samples",
+      groupColumnId: "column:exposure", outcomeColumnId: "column:response",
+      eventLevel: "A", referenceGroupLevel: "no", alternative: "less",
+      pairedRecordsConfirmed: true, pairedCategoriesAligned: true,
+      baselineColumnId: "column:exposure", followUpColumnId: "column:response",
+      positiveLevel: "yes", pairedMultiCategoryTarget: "symmetry"
+    }
+  };
+  const dependenceQuestion = associationQuestions.find(question => question.id === "association-dependence-confirmation");
+  const changedDesign = applyQuestionAnswer(dependentContext, dependenceQuestion, {
+    dependence: "paired", dependenceConfirmed: true
+  }, associationProfile, answered);
+  assert.equal(changedDesign.studyContext.association.dependence, "paired");
+  for (const field of [
+    "inferenceFramework", "groupColumnId", "outcomeColumnId", "eventLevel",
+    "referenceGroupLevel", "alternative", "pairedRecordsConfirmed",
+    "pairedCategoriesAligned", "baselineColumnId", "followUpColumnId",
+    "positiveLevel", "pairedMultiCategoryTarget"
+  ]) assert.equal(changedDesign.studyContext.association[field], undefined, field);
+  assert.ok(!changedDesign.answeredQuestionIds.includes("association-inference-framework"));
+  assert.ok(!changedDesign.answeredQuestionIds.includes("association-paired-records-confirmation"));
+
+  const frameworkContext = {
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:exposure", variableBColumnId: "column:response",
+      dependence: "independent-units", dependenceConfirmed: true,
+      inferenceFramework: "independent-binomial-samples",
+      groupColumnId: "column:exposure", outcomeColumnId: "column:response",
+      eventLevel: "A", referenceGroupLevel: "no", alternative: "less"
+    }
+  };
+  const frameworkQuestion = associationQuestions.find(question => question.id === "association-inference-framework");
+  const changedFramework = applyQuestionAnswer(frameworkContext, frameworkQuestion,
+    "conditional-on-both-margins", associationProfile, answered);
+  assert.equal(changedFramework.studyContext.association.inferenceFramework, "conditional-on-both-margins");
+  for (const field of ["groupColumnId", "outcomeColumnId", "eventLevel", "referenceGroupLevel", "alternative"]) {
+    assert.equal(changedFramework.studyContext.association[field], undefined, field);
+  }
+  assert.ok(!changedFramework.answeredQuestionIds.includes("association-boschloo-variable-roles"));
+  assert.ok(!changedFramework.answeredQuestionIds.includes("association-boschloo-alternative"));
+});
+
+test("resets paired and Boschloo downstream choices when their parent answer changes", () => {
+  const answered = [
+    "association-mcnemar-category-alignment", "association-mcnemar-baseline-variable",
+    "association-mcnemar-positive-level", "association-boschloo-event-level",
+    "association-boschloo-reference-group", "association-boschloo-alternative"
+  ];
+  const pairedContext = {
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:exposure", variableBColumnId: "column:response",
+      dependence: "paired", dependenceConfirmed: true, pairedRecordsConfirmed: true,
+      pairedCategoriesAligned: true, baselineColumnId: "column:exposure",
+      followUpColumnId: "column:response", positiveLevel: "yes",
+      pairedMultiCategoryTarget: "symmetry"
+    }
+  };
+  const pairedRecordsQuestion = associationQuestions.find(question => question.id === "association-paired-records-confirmation");
+  const changedPairing = applyQuestionAnswer(pairedContext, pairedRecordsQuestion, false, associationProfile, answered);
+  for (const field of ["pairedCategoriesAligned", "baselineColumnId", "followUpColumnId", "positiveLevel", "pairedMultiCategoryTarget"]) {
+    assert.equal(changedPairing.studyContext.association[field], undefined, field);
+  }
+  assert.ok(!changedPairing.answeredQuestionIds.includes("association-mcnemar-category-alignment"));
+  assert.ok(!changedPairing.answeredQuestionIds.includes("association-mcnemar-positive-level"));
+
+  const baselineQuestion = associationQuestions.find(question => question.id === "association-mcnemar-baseline-variable");
+  const changedBaseline = applyQuestionAnswer({
+    ...pairedContext,
+    association: { ...pairedContext.association, positiveLevel: "yes" }
+  }, baselineQuestion, "column:response", associationProfile, answered);
+  assert.equal(changedBaseline.studyContext.association.baselineColumnId, "column:response");
+  assert.equal(changedBaseline.studyContext.association.followUpColumnId, "column:exposure");
+  assert.equal(changedBaseline.studyContext.association.positiveLevel, undefined);
+  assert.ok(!changedBaseline.answeredQuestionIds.includes("association-mcnemar-positive-level"));
+
+  const roleQuestion = associationQuestions.find(question => question.id === "association-boschloo-variable-roles");
+  const changedRoles = applyQuestionAnswer({
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:exposure", variableBColumnId: "column:response",
+      dependence: "independent-units", dependenceConfirmed: true,
+      inferenceFramework: "independent-binomial-samples",
+      groupColumnId: "column:exposure", outcomeColumnId: "column:response",
+      eventLevel: "A", referenceGroupLevel: "no", alternative: "less"
+    }
+  }, roleQuestion, "column:response", associationProfile, answered);
+  assert.equal(changedRoles.studyContext.association.groupColumnId, "column:response");
+  assert.equal(changedRoles.studyContext.association.outcomeColumnId, "column:exposure");
+  for (const field of ["eventLevel", "referenceGroupLevel", "alternative"]) {
+    assert.equal(changedRoles.studyContext.association[field], undefined, field);
+  }
+  assert.ok(!changedRoles.answeredQuestionIds.includes("association-boschloo-event-level"));
+  assert.ok(!changedRoles.answeredQuestionIds.includes("association-boschloo-alternative"));
+});
+
 test("synchronization rejects duplicate or stale categorical association columns and clears their design answers", () => {
   for (const variableBColumnId of ["column:exposure", "column:removed"]) {
     const context = synchronizeContext({
