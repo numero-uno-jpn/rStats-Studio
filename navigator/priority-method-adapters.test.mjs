@@ -407,6 +407,12 @@ test("binomial GLMM sets the explicit event level and requires a random-effects 
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
     ...inputs, formula: "outcome ~ age",
   }, { glmer: () => ({}) }), /GLMM requires.*grouping/);
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...inputs,
+    data: { ...inputs.data, clusterExtra: ["X1", "X1", "X2", "X2"] },
+    columnAliases: [...inputs.columnAliases, "clusterExtra"],
+    formula: "outcome ~ age + (1 | clusterExtra)",
+  }, { glmer: () => ({}) }), /GLMM requires.*grouping/);
 });
 
 test("binomial GLMM rejects declared levels that do not match two observed outcome levels", () => {
