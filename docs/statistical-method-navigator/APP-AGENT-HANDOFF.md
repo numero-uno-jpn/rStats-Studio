@@ -17,20 +17,20 @@ This handoff does **not** claim that the target application's final UI integrati
 |---|---:|
 | Method knowledge records | 97 (includes 8 grouped v1.44 planning records) |
 | Existing API records retained from v1.43.0 | 89 (59 integrated methods browser-validated on v1.47.0; 30 remain unrouted) |
-| Methods connected to candidate-producing rules | 67 |
+| Methods connected to candidate-producing rules | 68 |
 | Methods marked `implemented-and-verified` in the branch harness | 59 |
 | Methods still `needs-integration` and not yet integrated | 38 (8 are guarded planning candidates) |
-| Decision rules | 388 |
-| Candidate-producing rules | 81 |
-| Hard-abstention rules | 185 |
-| Questions | 282 |
-| Prespecified scenarios | 490 |
-| Study-context scenario expectations | 301 |
+| Decision rules | 391 |
+| Candidate-producing rules | 82 |
+| Hard-abstention rules | 187 |
+| Questions | 287 |
+| Prespecified scenarios | 493 |
+| Study-context scenario expectations | 304 |
 | Hard-abstention coverage | 185/185 (169 scenario-backed, 16 direct engine tests) |
-| Node test suite | 446/446 passing on rStats.js 1.47.0 |
-| Chromium browser smoke suite | Passing in GitHub Actions |
+| Node test suite | Previous baseline 446/446; rerun pending after the latest priority-method additions |
+| Chromium browser smoke suite | Previous baseline passed; rerun pending after the latest priority-method additions |
 
-The 27 methods listed below and the three source-checked modern-regression methods documented in section 3 remain unrouted. The eight v1.44 planning records are selectable as guarded, non-runnable candidates after explicit planning confirmation; all 38 remain non-runnable until integration. Do not expose them as executable merely because their rStats.js public export is verified:
+The 26 methods listed below and the three source-checked modern-regression methods documented in section 3 remain unrouted. generic-effect-size-meta-analysis now has one guarded candidate route for confirmed generic effect/SE inputs, but remains non-runnable. The eight v1.44 planning records are selectable as guarded, non-runnable candidates after explicit planning confirmation; all 38 methods still require integration or execution validation. Do not expose any of them as executable merely because their rStats.js public export is verified:
 
 ```text
 time-dependent-roc
@@ -38,7 +38,6 @@ multiple-linear-regression
 binary-logistic-regression
 negative-binomial-regression
 restricted-mean-survival-time
-generic-effect-size-meta-analysis
 continuous-outcome-meta-analysis
 binary-outcome-meta-analysis
 single-proportion-meta-analysis
@@ -237,7 +236,7 @@ Eight grouped knowledge records now document all 16 new v1.44 planning exports. 
 - WebPower: Pearson/partial-correlation planning.
 - Randomized phase-II multi-arm selection design.
 
-The method catalog has 97 records; the 59 previously routed methods and 30 prior unrouted methods are unchanged. The eight additions are documentation/API-verified only. Do not treat them as recommended until dedicated intake questions, decision rules, scenarios, and browser execution adapters have passed validation.
+The method catalog has 97 records. The 59 previously integrated methods remain verified; 29 prior methods remain unrouted, eight planning families remain guarded/non-runnable, and generic metagen is a newly guarded candidate only. Do not enable execution until method-specific adapters, independent numerical references, and browser tests pass.
 
 
 ## 8. rStats.js 1.44–1.47 planning additions (recommendation-only)
@@ -253,3 +252,12 @@ Eight grouped knowledge records document all 16 new v1.44 planning exports. Dedi
 - Randomized phase-II multi-arm selection design.
 
 All eight are still `needs-integration` and non-runnable. Their rules require the planning family, target, design confirmation, prespecified assumptions, acceptable provenance, and availability of method-specific inputs. The calculation dispatch adapter is available in `navigator/method-execution.js` and has Node tests against the actual v1.47.0 package. The app agent owns the planning forms, application-state wiring, validation UX, and browser-level UI integration. Keep Run disabled until those per-method inputs are wired and browser-validated.
+
+## 8. rStats.js 1.47.0 priority regression and meta-analysis expansion (candidate-only)
+
+- Fourteen priority records (multiple regression, binary logistic regression, LMM, GLMM, GEE, and eight meta-analysis procedures) now carry per-method v1.47.0 source provenance and corrected public subpaths. The catalog-wide source snapshot remains 1.43.0 until all 97 records are audited.
+- Generic inverse-variance meta-analysis (metagen) has a guarded candidate route only when effect/SE columns are explicitly mapped and study count, target comparability, effect scale/direction, independence, one-effect-per-study, and duplicate-cohort checks are confirmed.
+- Two hard abstention rules block generic pooling for dependent/multiple effects and incompatible effect scales/targets. Three prespecified scenarios cover eligible pooling and both abstention classes.
+- The new generic meta-analysis candidate is not runnable. No regression, mixed-model, GEE, or other meta-analysis route is enabled by this increment. The app agent must keep Run disabled and show the method's non-integrated status.
+- Automated Node and Chromium validation is pending after these additions; the previous 446/446 Node and Chromium baseline predates them.
+
