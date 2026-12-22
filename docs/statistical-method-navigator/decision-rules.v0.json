@@ -29752,6 +29752,22 @@
               "no-missing-values",
               "complete-case-prespecified"
             ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.gee.workingCorrelation",
+                  "op": "eq",
+                  "value": "ar1"
+                }
+              },
+              {
+                "path": "studyContext.gee.withinClusterOrderConfirmed",
+                "op": "eq",
+                "value": true
+              }
+            ]
           }
         ]
       },
@@ -30093,6 +30109,42 @@
       ],
       "testCaseIds": [
         "glmm-poisson-conditional-candidate"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "gee-ar1-without-order-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "generalized-estimating-equations"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.gee.workingCorrelation",
+            "op": "eq",
+            "value": "ar1"
+          },
+          {
+            "path": "studyContext.gee.withinClusterOrderConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "AR(1) working correlation requires a meaningful, confirmed within-cluster observation order. Do not use AR(1) based only on row order or an arbitrary index.",
+        "ja": "AR(1)作業相関には、意味のあるクラスター内観測順序の確認が必要です。行の並び順や任意のインデックスだけを根拠にAR(1)を使用してはいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 161,
+      "evidenceRefs": [
+        "generalized-estimating-equations"
+      ],
+      "testCaseIds": [
+        "gee-ar1-order-unconfirmed-abstain"
       ],
       "status": "source-checked"
     }
