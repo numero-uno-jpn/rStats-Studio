@@ -366,7 +366,6 @@ export function executePriorityMethod(methodId, inputs, api) {
           inputs.metaResult.studlab.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
         throw new RangeError("Moderator rows must follow the exact included-study order of the pooled result.");
       }
-      const k = inputs.metaResult.k;
       if (!Number.isInteger(k) || inputs.moderators.length !== k ||
           inputs.moderators.some(row => !Array.isArray(row) || row.length === 0 ||
             row.some(value => typeof value !== "number" || !Number.isFinite(value)))) {
