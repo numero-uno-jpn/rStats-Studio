@@ -166,6 +166,7 @@ test("mixed-model and GEE candidates preserve conditional versus marginal estima
  assert.equal(gee.runnable,false);
  assert.ok(recommend("mixed-model-population-average-abstain").abstentions.some(item=>item.id==="mixed-model-population-average-target-abstention"));
  assert.ok(recommend("gee-subject-specific-target-abstain").abstentions.some(item=>item.id==="gee-subject-specific-target-abstention"));
+ assert.ok(recommend("gee-ar1-order-unconfirmed-abstain").abstentions.some(item=>item.id==="gee-ar1-without-order-abstention"));
  for(const id of ["mixed-model-effect-target","mixed-model-grouping-columns","mixed-model-random-effects-review","mixed-model-family","gee-effect-target","gee-cluster-columns","gee-working-correlation","gee-cluster-adequacy-review","gee-family"])
   assert.ok(questions.some(item=>item.id===id));
 });
@@ -204,7 +205,7 @@ test("all study-context scenarios match their declared recommendations, abstenti
   for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
   for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
  }
- assert.equal(checked.length,314,"update this count when adding/removing study-context scenario expectations");
+ assert.equal(checked.length,315,"update this count when adding/removing study-context scenario expectations");
 });
 
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
