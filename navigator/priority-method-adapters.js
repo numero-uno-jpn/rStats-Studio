@@ -202,8 +202,11 @@ function validateMetaResult(result, exportName) {
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new TypeError(`rStats.js ${exportName} returned an invalid result object.`);
   }
-  if (result.warnings !== undefined && !Array.isArray(result.warnings)) {
-    throw new TypeError(`rStats.js ${exportName} returned invalid warnings metadata.`);
+  for (const key of ["warnings", "messages"]) {
+    if (result[key] !== undefined &&
+        (!Array.isArray(result[key]) || result[key].some(value => typeof value !== "string"))) {
+      throw new TypeError(`rStats.js ${exportName} returned invalid ${key} metadata.`);
+    }
   }
   if (result.dataUsage !== undefined && (result.dataUsage === null || typeof result.dataUsage !== "object")) {
     throw new TypeError(`rStats.js ${exportName} returned invalid data-usage metadata.`);
