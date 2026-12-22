@@ -57,7 +57,7 @@ rStats.js returns common- and random-effects results together. `poolingModel` is
 |---|---|---|
 | `generic-effect-size-meta-analysis` | `metagen` | `TE`, `seTE`, `effectScaleConfirmed`, `effectMeasure`. |
 | `continuous-outcome-meta-analysis` | `metacont` | `n1`, `m1`, `sd1`, `n2`, `m2`, `sd2`; measure MD, SMD, or ROM; ROM requires positive means. |
-| `binary-outcome-meta-analysis` | `metabin` | `e1`, `n1`, `e2`, `n2`; measure RR, OR, or RD; pooling method MH, Inverse, or Peto; Peto only with OR. |
+| `binary-outcome-meta-analysis` | `metabin` | `e1`, `n1`, `e2`, `n2`; measure RR, OR, or RD; pooling method MH, Inverse, or Peto; Peto only with OR. Continuity correction is explicit (`incr`, default 0.5) and zero-cell handling is explicit (`methodIncr`, default `only0`). |
 | `single-proportion-meta-analysis` | `metaprop` / `metapropGlmm` | `event`, `n`; optional `model: "glmm"`; GLMM options exclude unsupported `methodTau` and `methodTauCi`. |
 | `correlation-meta-analysis` | `metacor` | `cor`, `n`; explicit correlation-type and adjustment-status confirmation; correlations strictly inside (-1, 1), sample sizes greater than 3. |
 | `incidence-rate-meta-analysis` | `metarate` / `metainc` | Explicit `rateType: "single"` with event/time, or `"two-group"` with e1/t1/e2/t2; positive person-time. |
