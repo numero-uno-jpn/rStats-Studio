@@ -437,3 +437,24 @@ test("binomial and Poisson GLMM intercepts match balanced exact outcome oracles"
   }, rstatsMixed);
   assert.ok(Math.abs(poisson.fit.fixef[0] - Math.log(1.5)) < 1e-5);
 });
+
+
+test("actual meta-regression preserves primary-study omission identity", () => {
+  const studyIds = ["M1", "M2", "M3", "M4"];
+  const primary = executePriorityMethod("generic-effect-size-meta-analysis", {
+    studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+    missingDataPolicy: "omit-incomplete-studies-prespecified", poolingModel: "random",
+    methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
+    TE: [0.1, NaN, 0.3, 0.4], seTE: [0.1, 0.1, 0.1, 0.1],
+    effectScaleConfirmed: true, effectMeasure: "OR",
+  }, rstatsTests);
+  assert.deepEqual(primary.includedStudyIds, ["M1", "M3", "M4"]);
+  const regression = executePriorityMethod("meta-regression-study-level-moderators", {
+    metaResult: primary.result, metaStudyIds: studyIds,
+    moderators: [[0.1], [NaN], [0.3], [0.4]],
+    moderatorStudyIds: studyIds, metaIncludedStudyIds: primary.includedStudyIds,
+    prespecifiedModeratorsConfirmed: true, ecologicalLimitAcknowledged: true,
+  }, rstatsTests);
+  assert.equal(regression.result.k, 3);
+});
