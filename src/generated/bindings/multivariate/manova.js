@@ -8,6 +8,7 @@ export default {
   fits: true,
   overloads: [{
     id: 'sig-01',
+    factorTerms: true,
     formula: {
       path: 'formula',
       template: 'cbind({response1}, {response2}) ~ {predictors}',

@@ -1,4 +1,5 @@
 <script setup>
+import { formulaAliases } from '../../services/analysisData.js';
 import { inject } from 'vue';
 import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
 
@@ -17,7 +18,7 @@ const {
     <div v-if="glmFamily === 'negative.binomial'" class="form-field"><label for="glm-theta">{{ t('glmTheta') }}</label><input id="glm-theta" v-model.number="glmTheta" type="number" min="0.000000000001" step="any"></div>
     <div v-if="glmLink === 'power'" class="form-field"><label for="glm-power">{{ t('glmPower') }}</label><input id="glm-power" v-model.number="glmPower" type="number" step="any"></div>
     <button type="button" class="secondary-button" @click="buildGlmFormula">{{ t('glmBuildFormula') }}</button>
-    <div class="form-field"><label for="glm-formula">{{ t('formula') }}</label><textarea id="glm-formula" v-model="glmFormula" rows="3" spellcheck="false"></textarea><small>{{ t('glmFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
+    <div class="form-field"><label for="glm-formula">{{ t('formula') }}</label><textarea id="glm-formula" v-model="glmFormula" rows="3" spellcheck="false"></textarea><small>{{ t('glmFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="{ variable: v, alias } in formulaAliases(dataset)" :key="v.id">{{ alias }} = {{ v.name }}</span></div></div>
     <details class="advanced-options"><summary>{{ t('glmAdvanced') }}</summary>
       <div class="form-field"><label for="glm-weights">{{ t('regressionWeights') }}</label><AnalysisVariablePicker id="glm-weights" v-model="glmWeights" :variables="numericColumnVariables.filter(v => v.id !== glmResponseVariable && v.role !== 'id')" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
       <div class="form-field"><label for="glm-offset">{{ t('glmOffset') }}</label><AnalysisVariablePicker id="glm-offset" v-model="glmOffset" :variables="numericColumnVariables.filter(v => v.id !== glmResponseVariable && v.role !== 'id')" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>

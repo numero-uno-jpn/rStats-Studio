@@ -1,5 +1,6 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { toAnalysisData } from '../../services/analysisData.js';
+import { orderedLevels } from '../../services/data-definitions.js';
 import { eventLevels, storedEventValue } from '../../services/event-coding.js';
 
 export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
@@ -8,13 +9,19 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   const confLevel = Number(getOption('coxConfLevel'));
   if (!(confLevel > 0 && confLevel < 1)) throw new Error(t('coxConfLevelInvalid'));
   const analysisFrame = toAnalysisData(executionDataset);
-  const formulaData = Object.fromEntries(executionDataset.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
+  const formulaData = analysisFrame.data;
   const formula = getOption('coxFormula');
   // The status inside Surv(...) (its last argument): passed as observed, with levels [other value,
   // chosen event value] (services/event-coding.js); the data are not rewritten.
   const survArguments = formula.match(/\bSurv\s*\(([^)]*)\)/i)?.[1].split(',').map((part) => part.trim());
   const statusAlias = survArguments?.[survArguments.length - 1];
   const levels = {};
+  // Covariates in the order of their categories, the first one being the reference (strata have none).
+  const covariates = formula.replace(/\bSurv\s*\([^)]*\)|\bstrata\s*\([^)]*\)/gi, '');
+  for (const variable of executionDataset.variables) {
+    const alias = analysisFrame.keyFor(variable.id);
+    if (variable.levels?.length && variable.role !== 'continuous' && new RegExp(`\\b${alias}\\b`).test(covariates)) levels[alias] = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
+  }
   if (statusAlias && /^v\d+$/.test(statusAlias) && formulaData[statusAlias]) {
     try {
       levels[statusAlias] = eventLevels(formulaData[statusAlias], storedEventValue(executionOptions, 'coxEventValue'));
@@ -50,8 +57,8 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
       const responseNames = new Set(response ? [response[1], response[2]] : []);
       const referenced = new Set([...formula.matchAll(/\bv\d+\b/g)].map((match) => match[0]));
       const factorTerms = new Set([...formula.matchAll(/\bfactor\s*\(\s*(v\d+)\s*\)/gi)].map((match) => match[1]));
-      const profileVariables = executionDataset.variables.map((variable, index) => {
-        const formulaName = 'v' + (index + 1);
+      const profileVariables = executionDataset.variables.map((variable) => {
+        const formulaName = analysisFrame.keyFor(variable.id);
         const isCategorical = ['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type) || factorTerms.has(formulaName);
         return { variable, formulaName, isCategorical };
       }).filter(({ formulaName }) => referenced.has(formulaName) && !responseNames.has(formulaName));

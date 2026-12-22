@@ -93,3 +93,16 @@ test('distributions: pnorm of typed values', async ({ page }) => {
   await page.locator('#generated-q').dispatchEvent('change');
   await runAndExpect(page, '0.975');
 });
+
+test('the whole order of the groups is shown and can be changed (jonckheereTest)', async ({ page }) => {
+  await openGenerated(page, 'jonckheereTest');
+  await chooseVariable(page, 'generated-x', 'score');
+  await chooseVariable(page, 'generated-g', 'severity');
+  const order = page.locator('.generated-levels .sortable-item');
+  await expect(order.nth(2)).toBeVisible();
+  const before = await order.allInnerTexts();
+  await order.first().locator('.sortable-handle').focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect(order.nth(1)).toContainText(before[0].replace(/^\s*1\.\s*/, '').trim());
+  await runAndExpect(page, 'Jonckheere');
+});

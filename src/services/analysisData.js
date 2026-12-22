@@ -1,3 +1,9 @@
+/** [{ variable, alias }] of the columns shown; the numbers count all columns, as in toAnalysisData. */
+export function formulaAliases(dataset) {
+  const all = dataset.allVariables ?? dataset.variables;
+  return dataset.variables.map((variable) => ({ variable, alias: `v${all.findIndex((item) => item.id === variable.id) + 1}` }));
+}
+
 export function toAnalysisData(dataset) {
   const data = {};
   const keyByVariableId = {};

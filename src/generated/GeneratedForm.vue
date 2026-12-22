@@ -7,6 +7,7 @@ import { computed, inject, ref, toRaw, watch } from 'vue';
 import { getVisibleUiControls, resolveUiDefinition, splitUiInlineCode } from '@numero-uno-jpn/rstats-ui';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import GeneratedField from './GeneratedField.vue';
+import SortableList from '../components/SortableList.vue';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
@@ -56,10 +57,16 @@ function chooseOverload(id) {
 const update = (path, value) => setState({ ...state.value, values: { ...state.value.values, [path]: value } });
 const updateSlot = (slot, value) => setState({ ...state.value, slots: { ...state.value.slots, [slot]: value } });
 const updateLevels = (columnId, levels) => setState({ ...state.value, levels: { ...state.value.levels, [columnId]: levels } });
+const orderLabel = (entry) => copy.value.levelOrder.replace('{column}', entry.variable.label || entry.variable.name);
+function moveLevel(entry, from, to) {
+  const order = [...entry.levels];
+  order.splice(to, 0, ...order.splice(from, 1));
+  updateLevels(entry.columnId, order);
+}
 
-const names = computed(() => formulaNames(dataset.value.variables));
+const names = computed(() => formulaNames(dataset.value.allVariables ?? dataset.value.variables));
 const scales = computed(() => variableScales(dataset.value));
-const formula = computed(() => (state.value && overload.value ? stateFormula(state.value, overload.value, names.value) : ''));
+const formula = computed(() => (state.value && overload.value ? stateFormula(state.value, overload.value, names.value, dataset.value) : ''));
 const formulaEdited = computed(() => typeof state.value?.formula === 'string');
 const models = computed(() => notebookModels(analysisHistory.value, locale.value));
 const modelsFor = (path) => models.value.filter((item) => modelSpec(overload.value, path).kinds.includes(item.fitClass));
@@ -159,13 +166,22 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
       <fieldset v-if="levels.length" class="generated-levels">
         <legend>{{ copy.levels }}</legend>
         <div v-for="entry in levels.filter((item) => !item.linked)" :key="entry.columnId" class="form-field">
-          <label :for="fieldId('levels-' + entry.columnId)">{{ (entry.meaning === 'binary' ? copy.eventValue : copy.firstLevel).replace('{column}', entry.variable.label || entry.variable.name) }}</label>
-          <select :id="fieldId('levels-' + entry.columnId)" :value="String(entry.levels?.[entry.meaning === 'binary' ? 1 : 0] ?? '')"
-            @change="updateLevels(entry.columnId, entry.meaning === 'binary'
+          <!-- Where the whole order counts, every category is shown and can be moved. -->
+          <template v-if="entry.meaning === 'ordered' && entry.levels?.length > 2">
+            <p class="generated-level-order">{{ orderLabel(entry) }}</p>
+            <SortableList :items="entry.levels" :item-key="String" :item-label="String" :label="orderLabel(entry)" :locale="locale" @move="(from, to) => moveLevel(entry, from, to)">
+              <template #default="{ item: level, index }"><span>{{ index + 1 }}. {{ level }}</span></template>
+            </SortableList>
+          </template>
+          <template v-else>
+          <label :for="fieldId('levels-' + entry.columnId)">{{ (entry.event ? copy.eventValue : copy.firstLevel).replace('{column}', entry.variable.label || entry.variable.name) }}</label>
+          <select :id="fieldId('levels-' + entry.columnId)" :value="String(entry.levels?.[entry.event ? 1 : 0] ?? '')"
+            @change="updateLevels(entry.columnId, entry.event
               ? [entry.candidates.find((value) => String(value) !== $event.target.value), entry.candidates.find((value) => String(value) === $event.target.value)]
               : [entry.candidates.find((value) => String(value) === $event.target.value), ...entry.candidates.filter((value) => String(value) !== $event.target.value)])">
             <option v-for="value in entry.candidates" :key="String(value)" :value="String(value)">{{ value }}</option>
           </select>
+          </template>
         </div>
       </fieldset>
 

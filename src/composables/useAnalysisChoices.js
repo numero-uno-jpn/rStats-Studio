@@ -1,4 +1,5 @@
 import { computed, watch } from 'vue';
+import { orderedLevels } from '../services/data-definitions.js';
 import { createTranslator } from '../i18n/messages.js';
 import { toAnalysisData } from '../services/analysisData.js';
 
@@ -153,7 +154,9 @@ export function useAnalysisChoices(ctx) {
     const time = dataset.value.variables.find((v) => v.id === coxTimeVariable.value);
     const status = dataset.value.variables.find((v) => v.id === coxStatusVariable.value);
     if (!time || !status) return;
-    const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value).map(formulaAlias);
+    const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value)
+      // Coded numbers are categories, not one slope (with two codes both are the same).
+      .map((v) => (['number', 'integer'].includes(v.type) && ['nominal', 'ordinal'].includes(v.role) && orderedLevels(v, dataset.value.rows.map((row) => row[v.name])).length > 2 ? 'factor(' + formulaAlias(v) + ')' : formulaAlias(v)));
     const strata = dataset.value.variables.find((v) => v.id === coxStrataVariable.value);
     if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
     coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');

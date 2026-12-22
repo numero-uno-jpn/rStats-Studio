@@ -12,6 +12,7 @@ export default {
   overloads: [
     {
       id: 'sig-02',
+      levelSlots: ['covariates'],
       label: { en: 'Formula', ja: '式' },
       formula: {
         path: 'formula',
@@ -29,6 +30,7 @@ export default {
     {
       // The same overload with strata: a separate baseline hazard per stratum (not a covariate).
       id: 'sig-02',
+      levelSlots: ['covariates'],
       key: 'strata',
       label: { en: 'Formula with strata', ja: '層のある式' },
       formula: {

@@ -1,4 +1,5 @@
 <script setup>
+import { formulaAliases } from '../../services/analysisData.js';
 import { inject } from 'vue';
 import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
 
@@ -19,7 +20,7 @@ const {
       <div class="form-field"><label for="ordinal-offset">{{ t('ordinalOffset') }}</label><AnalysisVariablePicker id="ordinal-offset" v-model="ordinalOffset" :variables="numericVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
       <div class="form-grid two-columns"><div class="form-field"><label for="ordinal-maxit">{{ t('ordinalMaxit') }}</label><input id="ordinal-maxit" v-model.number="ordinalMaxit" type="number" min="1" step="1"></div><div class="form-field"><label for="ordinal-reltol">{{ t('ordinalReltol') }}</label><input id="ordinal-reltol" v-model.number="ordinalReltol" type="number" min="0.000000000000001" step="any"></div></div>
       <div class="form-field"><label for="ordinal-start">{{ t('ordinalStart') }}</label><input id="ordinal-start" v-model="ordinalStart" type="text" placeholder="comma-separated numbers"></div>
-      <div class="form-field"><label for="ordinal-formula">{{ t('ordinalFormula') }}</label><textarea id="ordinal-formula" v-model="ordinalFormula" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
+      <div class="form-field"><label for="ordinal-formula">{{ t('ordinalFormula') }}</label><textarea id="ordinal-formula" v-model="ordinalFormula" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="{ variable: v, alias } in formulaAliases(dataset)" :key="v.id">{{ alias }} = {{ v.label || v.name }}</span></div></div>
       <details class="advanced-options"><summary>{{ t('advancedOptions') }}</summary>
         <div class="form-field"><label for="ordinal-levels">{{ t('ordinalLevels') }}</label><textarea id="ordinal-levels" v-model="ordinalLevels" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalLevelsHint') }}</small></div>
         <div class="form-field"><label for="ordinal-contrasts">{{ t('ordinalContrasts') }}</label><textarea id="ordinal-contrasts" v-model="ordinalContrasts" rows="2" spellcheck="false"></textarea></div>
@@ -42,7 +43,7 @@ const {
       <strong>{{ t('regressionFactorOptions') }}</strong>
       <small>{{ t('regressionFactorOptionsHint') }}</small>
       <div v-for="v in regressionFactorVariables" :key="v.id" class="regression-factor-option">
-        <label :for="'regression-contrast-' + v.id">{{ v.label || v.name }} (v{{ dataset.variables.indexOf(v) + 1 }})</label>
+        <label :for="'regression-contrast-' + v.id">{{ v.label || v.name }} ({{ formulaAliases(dataset).find((item) => item.variable.id === v.id)?.alias }})</label>
         <select :id="'regression-contrast-' + v.id" v-model="regressionContrasts[v.id]"><option value="">{{ t('regressionDefaultContrast') }}</option><option value="contr.treatment">contr.treatment</option><option value="contr.sum">contr.sum</option><option value="contr.helmert">contr.helmert</option></select>
         <label :for="'regression-levels-' + v.id">{{ t('regressionLevels') }}</label>
         <input :id="'regression-levels-' + v.id" v-model="regressionLevels[v.id]" type="text" :placeholder="v.levels?.join(',') || ''">
@@ -50,7 +51,7 @@ const {
       </div>
     </div>
     <label class="checkbox-field"><input id="regression-intercept" v-model="regressionIntercept" type="checkbox" :disabled="Boolean(regressionFormula.trim())"> {{ t('regressionIntercept') }}</label>
-    <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
+    <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="{ variable: v, alias } in formulaAliases(dataset)" :key="v.id">{{ alias }} = {{ v.label || v.name }}</span></div></div>
     <section class="regression-emm-options">
       <label class="checkbox-field"><input id="regression-emm-enabled" v-model="regressionEmmEnabled" type="checkbox"> {{ t('regressionEmmEnabled') }}</label>
       <template v-if="regressionEmmEnabled">

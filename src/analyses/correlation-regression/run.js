@@ -1,4 +1,4 @@
-import { orderedLevels as definedLevelOrder } from '../../services/data-definitions.js';
+import { formulaLevels, orderedLevels as definedLevelOrder } from '../../services/data-definitions.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
@@ -16,9 +16,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const { data, keyFor } = toAnalysisData(executionDataset);
     const responseAlias = keyFor(response.id);
     const terms = predictors.map((variable) => {
-      const alias = keyFor(variable.id);
-      const categorical = ['nominal','ordinal'].includes(variable.role) || ['factor','text'].includes(variable.type);
-      return categorical ? 'factor(' + alias + ')' : alias;
+      return keyFor(variable.id);
     });
     const customFormula = String(getOption('ordinalFormula') || '').trim();
     const formula = customFormula || responseAlias + ' ~ ' + terms.join(' + ');
@@ -38,10 +36,16 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     if (!levels[responseAlias]) {
       levels[responseAlias] = definedLevelOrder(response, executionDataset.rows.map((row) => row[response.name]));
     }
+    // A list of levels makes categories of coded numbers, too (the probability plot reads no factor()).
+    for (const variable of predictors) {
+      const coded = ['nominal','ordinal'].includes(variable.role);
+      if (!coded && !(['factor','text'].includes(variable.type) && variable.levels?.length)) continue;
+      levels[keyFor(variable.id)] ??= definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
+    }
     if (Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string' || !value) || new Set(values).size !== values.length)) throw new Error(t('ordinalLevelsInvalid'));
     const contrasts = parseJsonObject(getOption('ordinalContrasts'), 'ordinalContrastsInvalid');
     if (Object.values(contrasts).some((value) => !['contr.treatment','contr.sum','contr.helmert'].includes(value))) throw new Error(t('ordinalContrastsInvalid'));
-    const polrOptions = { method:getOption('ordinalMethod'), naAction:getOption('ordinalNaAction'), maxit, reltol, levels,
+    const polrOptions = { method:getOption('ordinalMethod'), naAction:getOption('ordinalNaAction'), maxit, reltol, levels: formulaLevels(formula, levels),
       ...(Object.keys(contrasts).length ? { contrasts } : {}) };
     const weightId = getOption('ordinalWeights');
     if (weightId) {
@@ -145,7 +149,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       }
     }
     if (Object.keys(contrasts).length) lmOptions.contrasts = contrasts;
-    if (Object.keys(levels).length) lmOptions.levels = levels;
+    if (Object.keys(levels).length) lmOptions.levels = formulaLevels(formula, levels);
     const values = rs.lm(formula, data, lmOptions);
     const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
     const plotApi = await loadRStatsPlot();

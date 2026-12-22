@@ -3665,5 +3665,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - **結果の画面**: p 値・信頼区間・感度と特異度、短い名前の説明、使った列だけの一覧。取り込みで、列の元の名前をラベルに残す
 - 例のデータ「診断検査の精度」の行と列を `diagnosticTests` に合わせた (感度 0.90・特異度 0.80)
 - 期待値は R 4.5.2 で求めた固定の値にした。以前の二項検定のテストは、アプリと同じ誤った呼び方で期待値を作っていて見逃した
-- テスト: `npm test` 596/596。間違いやすいデータは 32/32。E2E は `test-wizard*`・`table-one`・`generated*`・`notebook-states`・`variable-inspector`・`dashboard`・`presets`・`result-language`・`work-session`・`phase7`・`home-entry`・`charts` を手元で通した (小さな手直しの後は `test-wizard*` だけ流し直した)。全件は CI。広い画面と幅 390 を日本語の画像で確認。日英以外の訳は母語話者の確認なし
+- テスト: `npm test` 604/604。間違いやすいデータは 32/32。E2E は `test-wizard*`・`table-one`・`generated*`・`notebook-states`・`variable-inspector`・`dashboard`・`presets`・`result-language`・`work-session`・`phase7`・`home-entry`・`charts` を手元で通した (小さな手直しの後は `test-wizard*` だけ流し直した)。全件は CI。広い画面と幅 390 を日本語の画像で確認。日英以外の訳は母語話者の確認なし
+- 直した後、別のエージェントが R と突き合わせ直した。ウィザードから開く検定は一致。生成フォームなどに残っていた誤りも直した (期待値は R。`tests/generated-level-orders.test.js`)
+  - Cox・rlm・tobit・betareg・manova・ppr で、数字のカテゴリが 1 本の傾きになった / 回帰の画面の `factor()` と Cox で、定義した順序の先頭が基準にならなかった / 順序のない言葉の並びが行の順で決まった (今は文字の順で固定) / κ が評価を文字の順に並べた / 計算に入らない行だけの値で McNemar の自由度が増えた / 使わない列があると、式の説明の v1、v2 がずれた
+  - 順序で結果が変わる生成フォームは、全部のカテゴリの順序を見せて並べ替えられるようにした
+  - Page 検定の「式」の形は、rStats.js 1.47.0 が処置の順序を受け取れないので外した (縦長の形で同じ検定ができる)
+- 残る点: 同順位のある Jonckheere–Terpstra は、生成フォームとウィザードが同順位を補正した値 (PMCMRplus と同じ)、Table 1 が補正しない値 (clinfun と同じ) で、p が少し違う
 - `main` のソースに同じ検査を当て、McNemar (並びで p = 0.0095 が 0.203)、Jonckheere (JT = 275 が 97)、生成フォームの回帰 12 種が誤ることを確かめた。公開中の画面での操作は確かめていない
