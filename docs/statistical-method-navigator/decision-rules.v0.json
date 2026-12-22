@@ -6713,7 +6713,10 @@
         "mcnemar-paired-binary"
       ],
       "status": "source-checked",
-      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
+      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering.",
+      "testCaseIds": [
+        "paired-binary-category-labels-mismatch"
+      ]
     },
     {
       "id": "categorical-association-abstain-mcnemar-category-meaning-unconfirmed",
@@ -6770,7 +6773,10 @@
         "mcnemar-paired-binary"
       ],
       "status": "source-checked",
-      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
+      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering.",
+      "testCaseIds": [
+        "paired-binary-category-meaning-unconfirmed"
+      ]
     },
     {
       "id": "categorical-association-abstain-mcnemar-baseline-unconfirmed",
@@ -6829,7 +6835,10 @@
         "mcnemar-paired-binary"
       ],
       "status": "source-checked",
-      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
+      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering.",
+      "testCaseIds": [
+        "paired-binary-baseline-unconfirmed"
+      ]
     },
     {
       "id": "categorical-association-abstain-mcnemar-positive-level-unconfirmed",
@@ -6888,7 +6897,10 @@
         "mcnemar-paired-binary"
       ],
       "status": "source-checked",
-      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
+      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering.",
+      "testCaseIds": [
+        "paired-binary-positive-level-unconfirmed"
+      ]
     },
     {
       "id": "categorical-association-exact-mcnemar-conditional-binomial",
