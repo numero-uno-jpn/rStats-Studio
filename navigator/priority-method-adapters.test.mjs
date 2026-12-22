@@ -61,7 +61,8 @@ test("logistic regression requires an explicit observed event level and sets res
   let call;
   const inputs = {
     ...modelBase, outcomeScale: "binary", outcomeLevels: ["No", "Yes"], eventLevel: "Yes",
-    samplingDesign: "cohort", options: { maxit: 50 },
+    samplingDesign: "cohort", separationReviewConfirmed: true, sparseDataReviewConfirmed: true,
+    eventInformationReviewed: true, options: { maxit: 50 },
   };
   executePriorityMethod("binary-logistic-regression", inputs, {
     glm: (...args) => { call = args; return { rows: 20, warnings: [] }; },
@@ -76,7 +77,7 @@ test("mixed models require justified grouping and conditional estimands", () => 
   let called = false;
   const inputs = {
     ...modelBase, estimand: "conditional-subject-specific",
-    groupingStructureConfirmed: true, randomEffectsRationale: "Repeated measures within subject.",
+    groupingStructureConfirmed: true, groupingAlias: "subject", randomEffectsRationale: "Repeated measures within subject.",
     formula: "outcome ~ age + (1 | subject)",
   };
   const result = executePriorityMethod("linear-mixed-effects-model", inputs, {
@@ -188,7 +189,7 @@ test("binomial GLMM sets the explicit event level and requires a random-effects 
   const inputs = {
     ...modelBase, estimand: "conditional-subject-specific", outcomeScale: "binary",
     family: "binomial", outcomeLevels: ["0", "1"], eventLevel: "1",
-    groupingStructureConfirmed: true, randomEffectsRationale: "Patients nested in clinics.",
+    groupingStructureConfirmed: true, groupingAlias: "cluster", randomEffectsRationale: "Patients nested in clinics.",
     formula: "outcome ~ age + (1 | cluster)",
   };
   executePriorityMethod("generalized-linear-mixed-model", inputs, {
