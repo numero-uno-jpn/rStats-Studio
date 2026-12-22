@@ -126,7 +126,7 @@ test("continuous and binary meta-analysis reject invalid study summaries", () =>
 
   const binary = {
     ...metaBase, e1: [2, 3, 4], n1: [10, 10, 10], e2: [1, 2, 3], n2: [10, 10, 10],
-    effectMeasure: "OR", poolingMethod: "Peto",
+    effectMeasure: "RR", poolingMethod: "Peto",
   };
   assert.throws(() => executePriorityMethod("binary-outcome-meta-analysis", binary, {
     metabin: () => ({ k: 3 }),
