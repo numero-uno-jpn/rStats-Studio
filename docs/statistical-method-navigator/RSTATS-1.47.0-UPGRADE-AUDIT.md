@@ -65,10 +65,13 @@ rStats-CS contracts add machine-readable descriptions of arguments, defaults, re
 | Inventory 16 new planning exports | Verified from declarations/changelog |
 | Add distinct method-knowledge records for all new planning families | Complete: 8 grouped records / 16 exports |
 | Add intake questions and scenario-backed rules for planning methods | Complete: 3 questions, 8 guarded rules, 8 scenarios |
-| Check continued public-export presence for the existing 89 methods | Complete at declaration level; signature/behavior audit pending |
+| Check continued public-export presence for the existing 89 methods | Complete at declaration level; the 59 integrated methods also passed browser smoke tests on 1.47.0 |
 | Update `levels` / `dataUsage` semantics in existing profiles | Pending |
-| Verify execution adapters and report formatting against 1.47.0 | Pending |
-| Full Node and Chromium CI on the latest 1.47.0 branch head | Node passed; Chromium run in progress |
+| Verify the 8 new planning adapters against actual 1.47.0 exports | Complete: 446 Node tests pass, including all 16 new exports |
+| Verify the 59 existing integrated methods on 1.47.0 | Complete: Chromium browser smoke passed |
+| Integrate `report()` / warning translation into result presentation | Pending; app-agent UI integration |
+| Finish `levels` / `dataUsage` metadata exposure in existing profiles | Pending; tracked as app integration follow-up |
+| Full Node and Chromium CI on the 1.47.0 browser/runtime pin | Passed: 446/446 Node tests and Chromium smoke on commit `65503660` |
 
 ## 5. Safety policy
 
@@ -86,3 +89,14 @@ The eight grouped planning families now have a single guarded dispatch adapter, 
 - These adapters do not make the methods app-runnable: the method records remain `needs-integration` until the app agent wires the planning UI and its per-method inputs.
 
 The previous 89 method exports were checked for continued presence across the v1.47.0 public declarations. This confirms export existence only; the original per-method v1.43.0 evidence labels remain historical until argument signatures, option semantics, and relevant behavior are audited individually.
+
+
+## 7. Final compatibility gate result (2026-12-22)
+
+The browser harness itself now imports all five rStats.js CDN entry points from v1.47.0; the prior 1.43.0 CDN pin in `index.html` was corrected. This was necessary because changing the npm test dependency alone did not upgrade the browser runtime.
+
+- GitHub Actions run 1851 on commit `65503660c7f632342d9c256051e1954a472d05ff`: 446/446 Node tests passed; Chromium browser smoke passed.
+- The Node suite calls the actual v1.47.0 exports for all 16 new planning functions, including equality, equivalence, directional-margin variants, repeated-measures ANOVA, correlation, McNemar approximation and phase-II selection.
+- The browser suite exercised the existing 59 integrated methods with actual v1.47.0 CDN imports.
+- The eight new planning families are ready for app integration as recommendation-only, non-runnable candidates with tested calculation adapters. The app agent must implement and validate their forms and UI state before enabling Run.
+- The remaining 30 catalogued methods remain intentionally unrouted and non-runnable; they are not blockers for integrating the current 67-method candidate catalog.
