@@ -116,6 +116,7 @@ test("case-control logistic output is explicitly limited to odds-ratio interpret
   };
   const result = executePriorityMethod("binary-logistic-regression", inputs, {
     glm: () => ({ family: "binomial", warnings: [] }),
+    glmSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.match(result.interpretationWarning, /odds ratios.*does not directly identify population risks/);
   assert.throws(() => executePriorityMethod("binary-logistic-regression", {
@@ -132,6 +133,7 @@ test("mixed models require justified grouping and conditional estimands", () => 
   };
   const result = executePriorityMethod("linear-mixed-effects-model", inputs, {
     lmer: () => { called = true; return { rows: 40, warnings: [] }; },
+    lmerSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(called, true);
   assert.equal(result.apiFunction, "lmer");
@@ -153,6 +155,7 @@ test("Poisson GLMM requires an explicit exposure policy and validated offset", (
   };
   const result = executePriorityMethod("generalized-linear-mixed-model", inputs, {
     glmer: (_formula, _data, options) => ({ family: options.family, warnings: [] }),
+    glmerSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(result.fit.family, "poisson");
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
@@ -173,6 +176,7 @@ test("GEE requires population-average target, cluster IDs, and explicit AR(1) or
   };
   executePriorityMethod("generalized-estimating-equations", inputs, {
     geeglm: (...args) => { call = args; return { rows: 4, warnings: [] }; },
+    geeSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(call[2].id, inputs.clusterIds);
   assert.equal(call[2].corstr, "ar1");
@@ -301,6 +305,7 @@ test("binomial GLMM sets the explicit event level and requires a random-effects 
   };
   executePriorityMethod("generalized-linear-mixed-model", inputs, {
     glmer: (...args) => { call = args; return { rows: 50, warnings: [] }; },
+    glmerSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(call[2].family, "binomial");
   assert.deepEqual(call[2].levels, { outcome: ["0", "1"] });
