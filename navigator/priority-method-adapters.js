@@ -97,6 +97,7 @@ function requireMetaMissingPolicy(inputs, keys) {
 }
 
 function metaExecutionResult(methodId, apiFunction, inputs, result) {
+  result = validateMetaResult(result, apiFunction);
   const dropped = Array.isArray(result.dataUsage?.dropped)
     ? result.dataUsage.dropped.flatMap(item => Array.isArray(item.rows) ? item.rows : [])
     : [];
