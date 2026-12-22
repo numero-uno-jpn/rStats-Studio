@@ -178,3 +178,29 @@ test('the words of Table 1 exist in every UI language, with the same placeholder
     for (const key of keys) assert.deepEqual(placeholders(tableOneMessages[code][key]), placeholders(tableOneMessages.en[key]), `${code} ${key}`);
   }
 });
+
+test('wizard: the answers give a summary with reasons; no answer gives mean (SD); a preference wins', async () => {
+  const { suggestContinuous, suggestCategorical, countSmallExpected } = await import('../src/services/table-one-wizard.js');
+  assert.deepEqual(suggestContinuous({}), { summary: 'mean', dispersion: 'sd', reasons: ['tableOneWizardReasonDefault'], notes: [] });
+  assert.equal(suggestContinuous({ kind: 'measured', shape: 'symmetric' }).summary, 'mean');
+  assert.equal(suggestContinuous({ shape: 'skewed' }).summary, 'median');
+  assert.equal(suggestContinuous({ shape: 'outliers' }).dispersion, 'iqr');
+  assert.equal(suggestContinuous({ kind: 'score', shape: 'symmetric' }).summary, 'median');
+  assert.ok(suggestContinuous({ kind: 'score' }).notes.includes('tableOneWizardNoteScore'));
+  const meanAnyway = suggestContinuous({ shape: 'skewed', preference: 'mean' });
+  assert.equal(meanAnyway.summary, 'mean');
+  assert.deepEqual(meanAnyway.notes, ['tableOneWizardNoteMeanSkewed']);
+  assert.equal(suggestContinuous({ shape: 'symmetric', preference: 'median' }).summary, 'median');
+  assert.ok(suggestContinuous({ shape: 'multimodal' }).notes.includes('tableOneWizardNoteMultimodal'));
+  assert.ok(suggestContinuous({ kind: 'count', shape: 'outliers', preference: 'mean' }).notes.includes('tableOneWizardNoteCount'));
+  // Expected counts come from rStats.js chisqTest; only the cells below 5 are counted here.
+  const expected = tests.chisqTest([[1, 4], [6, 2]], { correct: false }).expected;
+  const small = countSmallExpected(expected);
+  assert.equal(small.cells, 4);
+  assert.equal(small.smallCells, expected.flat().filter((value) => value < 5).length);
+  assert.ok(small.smallCells > 0);
+  assert.deepEqual(suggestCategorical({ ordered: false, ...small }), { test: 'fisher', reasons: ['tableOneWizardReasonSmallExpected'] });
+  // Ordered levels keep the trend test, whatever the expected counts.
+  assert.deepEqual(suggestCategorical({ ordered: true, ...small }), { test: 'auto', reasons: ['tableOneWizardReasonOrdered'] });
+  assert.deepEqual(suggestCategorical({ ordered: false, cells: 6, smallCells: 0 }), { test: 'auto', reasons: ['tableOneWizardReasonExpectedOk'] });
+});

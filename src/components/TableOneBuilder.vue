@@ -11,6 +11,7 @@ import {
 import { createTableOneFormatter, tableOneClipboard } from '../services/table-one-format.js';
 import { tableOneLabel } from '../i18n/table-one.js';
 import { notify } from '../composables/useNotifications.js';
+import TableOneWizard from './TableOneWizard.vue';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -87,6 +88,13 @@ function setSummary(target, summary) {
   target.test = 'auto';
 }
 const openDetails = ref('');
+
+// The wizard works on a copy of the settings; "Apply" brings back the grouping and the rows.
+const wizardOpen = ref(false);
+function applyWizard(draft) {
+  settings.value = { ...settings.value, grouping: draft.grouping, targets: draft.targets };
+  wizardOpen.value = false;
+}
 
 // Grouping: its levels kept up to date with the data (new levels at the end, removed ones dropped).
 const groupVariable = computed(() => variableOf(settings.value.grouping.column));
@@ -184,6 +192,9 @@ function downloadCsv() {
     </div>
     <div class="table-one-body">
       <div class="table-one-figure">
+        <div v-if="shownTargets.length && rs" class="table-one-actions">
+          <button type="button" class="table-one-wizard-open ui-button ui-button--primary" @click="wizardOpen = true">{{ L('tableOneWizard') }}</button>
+        </div>
         <div v-if="matrix" class="table-one-actions">
           <button type="button" class="ui-button ui-button--secondary" @click="copy('tsv')">{{ L('tableOneCopyTsv') }}</button>
           <button type="button" class="ui-button ui-button--secondary" @click="copy('markdown')">{{ L('tableOneCopyMarkdown') }}</button>
@@ -334,6 +345,7 @@ function downloadCsv() {
         </details>
       </aside>
     </div>
+    <TableOneWizard :open="wizardOpen" :dataset="data" :settings="settings" :rs="rs" :locale="locale" @close="wizardOpen = false" @apply="applyWizard" />
   </section>
 </template>
 

@@ -68,3 +68,45 @@ test('Table 1: copying and the settings kept for the dataset; the words follow t
   await expect(rowOf(page, 'Outcome score, 平均 (SD)')).toBeVisible();
   await expect(page.locator('.table-one-notes')).toContainText('Welch の t 検定');
 });
+
+test('Table 1 wizard: the histogram, the questions and the suggestion; nothing changes until Apply', async ({ page }) => {
+  await openTableOne(page);
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  await page.locator('#table-one-add').selectOption({ label: 'Synthetic ordinal response category' });
+  await page.locator('.table-one-wizard-open').click();
+  const dialog = page.locator('dialog.table-one-wizard');
+  await expect(dialog).toBeVisible();
+  // Step 1: the grouping.
+  await expect(dialog).toContainText('Step 1 of 3');
+  await expect(dialog.getByRole('heading', { name: 'Groups: Treatment group' })).toBeVisible();
+  await dialog.locator('.table-one-wizard-next').click();
+  // Step 2: a continuous variable, a histogram per group and no normality test.
+  await expect(dialog.getByRole('heading', { name: 'Outcome score' })).toBeVisible();
+  await expect(dialog.locator('.plot-chart-host svg[role="img"]')).toHaveCount(1);
+  await expect(dialog).toContainText('Control: n = 12, missing 0');
+  await expect(dialog.locator('.table-one-wizard-suggestion h4')).toHaveText('Suggestion: mean (SD)');
+  await dialog.getByLabel('A long tail to one side').check();
+  await expect(dialog.locator('.table-one-wizard-suggestion h4')).toHaveText('Suggestion: median [Q1, Q3]');
+  await expect(dialog.locator('.table-one-wizard-suggestion')).toContainText('the median and quartiles describe the middle');
+  await expect(dialog.locator('.table-one-wizard-decision').getByLabel('Summary')).toHaveValue('median');
+  await dialog.getByLabel('The mean (as usual in my field)').check();
+  await expect(dialog.locator('.table-one-wizard-suggestion')).toContainText('the mean and SD may mislead');
+  await dialog.getByLabel('The median').check();
+  await dialog.locator('.table-one-wizard-next').click();
+  // Step 3: a categorical variable, with its expected counts.
+  await expect(dialog).toContainText('Step 3 of 3');
+  await expect(dialog.locator('.table-one-wizard-expected')).toContainText('Expected counts below 5');
+  // Cancel keeps the table as it was.
+  await dialog.locator('.table-one-wizard-cancel').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.table-one-table')).toContainText('Outcome score, mean (SD)');
+  // Apply brings the choice into the table.
+  await page.locator('.table-one-wizard-open').click();
+  await dialog.locator('.table-one-wizard-next').click();
+  await dialog.getByLabel('Points on a scale (e.g. pain 0–10, a questionnaire total)').check();
+  await dialog.locator('.table-one-wizard-apply').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.table-one-table')).toContainText('Outcome score, median [Q1, Q3]');
+  await expect(page.locator('.table-one-notes')).toContainText('Brunner–Munzel test');
+});

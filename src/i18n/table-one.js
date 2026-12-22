@@ -1,5 +1,6 @@
 // Table 1 (components/TableOneBuilder.vue, services/table-one-format.js): the words in eight languages.
 // tableOneLabel(locale) returns label(key, params), with {name} placeholders filled from params.
+import { tableOneWizardWords } from './table-one-wizard.js';
 
 const testNames = {
   en: { 'welch-t': "Welch's t-test", 'welch-anova': "Welch's one-way ANOVA", 'brunner-munzel': 'Brunner–Munzel test', 'mann-whitney': 'Mann–Whitney U test (Wilcoxon rank-sum)', 'kruskal-wallis': 'Kruskal–Wallis test', jonckheere: 'Jonckheere–Terpstra trend test', 'linear-trend': 'Linear regression on group order (slope)', fisher: "Fisher's exact test", 'fisher-midp': "Fisher's exact test (mid-p)", chisq: 'Chi-squared test (no continuity correction)', 'chisq-yates': 'Chi-squared test with Yates continuity correction', boschloo: "Boschloo's exact test", binom: 'Exact binomial test (against 50%)', 'cochran-armitage': 'Cochran–Armitage trend test', spearman: "Spearman's rank correlation test", kendall: "Kendall's rank correlation test", 'linear-by-linear': 'Linear-by-linear association test' },
@@ -170,6 +171,7 @@ const words = {
 export const tableOneMessages = Object.fromEntries(Object.entries(words).map(([code, entries]) => [code, {
   ...entries,
   ...Object.fromEntries(Object.entries(testNames[code]).map(([test, name]) => ['tableOneTest.' + test, name])),
+  ...tableOneWizardWords[code],
 }]));
 
 export function tableOneLabel(locale) {
