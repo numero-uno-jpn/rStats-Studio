@@ -769,7 +769,21 @@ test("method metadata separates verified public API availability from Studio exe
       "trialsize-mcnemar-approximate-sample-size",
       "webpower-repeated-measures-anova-planning",
       "webpower-partial-correlation-planning",
-      "phase-ii-randomized-multiarm-selection-design"
+      "phase-ii-randomized-multiarm-selection-design",
+      "multiple-linear-regression",
+      "binary-logistic-regression",
+      "linear-mixed-effects-model",
+      "generalized-linear-mixed-model",
+      "generalized-estimating-equations",
+      "generic-effect-size-meta-analysis",
+      "continuous-outcome-meta-analysis",
+      "binary-outcome-meta-analysis",
+      "single-proportion-meta-analysis",
+      "correlation-meta-analysis",
+      "incidence-rate-meta-analysis",
+      "meta-regression-study-level-moderators",
+      "funnel-asymmetry-diagnostic",
+      "trim-and-fill-sensitivity-analysis"
     ].includes(method.id) ? "1.47.0" : "1.43.0";
     assert.equal(method.implementation.verifiedVersion, expectedApiVersion, method.id);
     assert.ok(method.implementation.export, method.id + " has no public export name");
