@@ -26,7 +26,7 @@ The following source files were fetched from the rStats.js repository at the exa
 | `src/meta/metaother.ts` | `7fd4383c48b85373fdb3678cc73cd29559082fe6` | Continuous, incidence, correlation, mean, rate and proportion pooling |
 | `src/meta/metaextra.ts` | `9915888a9e534b1fab94040fd9d305f282e785b0` | Meta-regression, bias diagnostics, trim-and-fill and influence/subgroup methods |
 
-The package manifest maps `./tests`, `./regression`, and `./mixed` to their corresponding distribution entry files. Meta-analysis exports are included in `src/entries/tests.ts` in this tag. The exact published export path and declaration availability must still be verified against the package tarball/browser build before an adapter is written.
+The v1.47.0 package manifest's `exports` map explicitly maps `./tests`, `./regression`, and `./mixed` to the corresponding `dist/entries/*.js` runtime files and `dist/entries/*.d.ts` declaration files. Meta-analysis exports are included in `src/entries/tests.ts` in this tag. The package tarball and Studio browser bundle have not yet been independently installed/executed; browser availability and adapter compatibility remain open.
 
 ## 2. Confirmed family-to-export map
 
