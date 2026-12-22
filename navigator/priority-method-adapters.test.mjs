@@ -92,6 +92,29 @@ test("mixed models require justified grouping and conditional estimands", () => 
   }, { lmer: () => ({}) }), /justified, confirmed grouping/);
 });
 
+
+test("Poisson GLMM requires an explicit exposure policy and validated offset", () => {
+  const inputs = {
+    ...modelBase, outcomeAlias: "outcome", outcomeScale: "count",
+    estimand: "conditional-subject-specific", family: "poisson",
+    groupingStructureConfirmed: true, groupingAlias: "subject",
+    randomEffectsRationale: "Repeated event counts within subject.",
+    formula: "outcome ~ age + (1 | subject)",
+    exposureHandling: "validated-offset",
+    options: { offset: [0, 0.1, 0.2, 0.3] },
+  };
+  const result = executePriorityMethod("generalized-linear-mixed-model", inputs, {
+    glmer: (_formula, _data, options) => ({ family: options.family, warnings: [] }),
+  });
+  assert.equal(result.fit.family, "poisson");
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...inputs, exposureHandling: "not-confirmed",
+  }, { glmer: () => ({}) }), /validated exposure offset or explicit equal-exposure/);
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...inputs, options: {},
+  }, { glmer: () => ({}) }), /exposure offset must be supplied/);
+});
+
 test("GEE requires population-average target, cluster IDs, and explicit AR(1) order", () => {
   let call;
   const inputs = {
