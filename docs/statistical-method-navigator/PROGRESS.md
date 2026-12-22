@@ -2641,3 +2641,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run 50959711861 on commit 4758d096 completed successfully: Node navigator tests passed and Chromium browser smoke passed. This run includes the final 518 scenario / 329 study-context expectation assertions. Documentation-only follow-up commits 832a82f and 9518f43 do not change executable code.
 - Current totals remain 97 methods; 414 rules (97 candidate-producing, 195 hard abstentions); 328 questions; 518 scenarios (329 study-context expectation cases); 81 methods connected to candidate-producing rules; 59 previously integrated-and-verified methods unchanged.
 
+## 2026-12-22 — Step 296: Finalize app-agent first-pass handoff
+
+- Added a concrete first-pass integration checklist to APP-AGENT-HANDOFF.md with the exact foundation file map and UI responsibilities: load the catalogs/schema/rules together, render conditional composite intake and dynamic column candidates, display rationales/abstentions, and keep all 14 new method candidates non-runnable.
+- Explicitly prohibited Run integration in the first pass, statistical calculations in UI code, and silent inference of event coding, cluster/study identity, independence, effect direction/scale, or missing-data policy.
+- Split follow-on execution work into method-specific adapters, independent numerical fixtures, warning/data-usage preservation, invalid-input checks, and browser execution tests. Existing 59 integrated methods are outside this rewrite.
+- The foundation is ready to hand off for recommendation/intake UI integration. All 14 priority routes remain needs-integration / not-integrated. CI remains green on the code-bearing commit 4758d096 (Node and Chromium both passed); the later changes are documentation-only.
+
