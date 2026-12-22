@@ -225,6 +225,24 @@ test("primary meta-analysis families match exact null-effect and equal-rate orac
 });
 
 
+test("actual metacont omits a prespecified incomplete study and preserves its identity", () => {
+  const studyIds = ["C1", "C2", "C3", "C4"];
+  const result = executePriorityMethod("continuous-outcome-meta-analysis", {
+    studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+    missingDataPolicy: "omit-incomplete-studies-prespecified", poolingModel: "random",
+    methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
+    n1: [20, 22, 24, NaN], m1: [4, 5, 6, 7], sd1: [1, 1.1, 1.2, 1.3],
+    n2: [20, 22, 24, 26], m2: [3, 4, 5, 6], sd2: [1, 1.1, 1.2, 1.3],
+    effectMeasure: "MD",
+  }, rstatsTests);
+  assert.equal(result.result.k, 3);
+  assert.deepEqual(result.includedStudyIds, ["C1", "C2", "C3"]);
+  assert.deepEqual(result.omittedStudyIds, ["C4"]);
+  assert.equal(result.result.dataUsage.nInput, 4);
+  assert.equal(result.result.dataUsage.nUsed, 3);
+});
+
 test("actual Harbord and Peters funnel tests use aligned binary study counts", () => {
   const studyIds = Array.from({ length: 12 }, (_, i) => `F${i + 1}`);
   const counts = {
