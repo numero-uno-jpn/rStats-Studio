@@ -133,6 +133,7 @@ test("generic effect-size meta-analysis validates study identity and delegates p
 test("meta-analysis requires prespecified missing handling and maps omitted study IDs", () => {
   const inputs = {
     ...metaBase, TE: [0.1, NaN, 0.3], seTE: [0.1, 0.2, 0.1],
+    effectScaleConfirmed: true, effectMeasure: "OR",
     missingDataPolicy: "omit-incomplete-studies-prespecified",
   };
   let call;
