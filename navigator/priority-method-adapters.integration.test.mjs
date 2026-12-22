@@ -11,7 +11,7 @@ const modelConfirmations = {
   predictorStrategyPrespecified: true,
   missingDataPolicyConfirmed: true,
   missingDataPolicy: "omit",
-  diagnosticsReviewed: true,
+  diagnosticPlanConfirmed: true,
 };
 
 
