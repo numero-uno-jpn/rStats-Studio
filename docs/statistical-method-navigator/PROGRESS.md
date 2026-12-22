@@ -2488,3 +2488,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Reconciled stale current-status statements in the implementation baseline, decision-engine spec, method register, routing coverage, and validation checklist.
 - Handoff baseline: 86 methods (59 implemented-and-verified, 27 not-integrated), 379 rules, 72 candidate-producing rules, 185 hard abstentions, 481 scenarios, 292 context expectations, 434/434 Node tests, and passing Chromium smoke.
 - Production UI integration and the remaining manual accessibility/numerical validation tasks are explicitly assigned to the app-building agent; the foundation itself remains on `feature/statistical-method-navigator`.
+
+### Step 281 — Audit modern regression, causal-workflow, and missing-data capabilities (2026-12-22)
+
+- Re-inspected the pinned rStats.js v1.43.0 public `regression`, `causal`, and descriptive missing-value exports and their TypeScript declarations; verified `rlm` (M/MM), `rq`, `glmnet`/`cvGlmnet`, `weightit`, `match`, balance summaries, and complete-case/`naAction` behavior.
+- Added three source-checked method-knowledge records: `robust-m-estimation-regression`, `quantile-regression`, and `elastic-net-regularized-regression`. All are explicitly `needs-integration` / `not-integrated`, with no candidate-producing rule.
+- Documented why propensity weighting/matching are not yet complete treatment-effect analyses in this branch: current APIs construct weights/matched indices and balance summaries but do not provide the complete outcome-effect estimator and design-valid uncertainty workflow.
+- Confirmed the inspected v1.43.0 repository tree has no imputation-specific API paths; `completeCases`, `naOmit`, and `naAction` are omission/row-handling tools, not multiple imputation. Added explicit safeguards against presenting them as MI or inferring MCAR/MAR/MNAR from profile summaries.
+- Added `MODERN-REGRESSION-CAUSAL-MISSINGNESS-AUDIT.md`, updated `METHOD-COVERAGE-REGISTER.md`, and expanded the app-agent handoff. Method inventory is now 89; 59 remain connected to verified executable routes and 30 are deliberately unrouted/non-executable. Decision rules (379), questions (279), and scenarios (481) are unchanged.
+- Added a regression test ensuring the three new knowledge records remain non-runnable and unrouted until integration and validation are complete.
+- GitHub Actions run [50945343515](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50945343515): Node tests passed; Chromium browser smoke was still running at the time of this entry.
