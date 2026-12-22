@@ -29,8 +29,8 @@ test("linear regression matches an exact independent closed-form fixture", () =>
 test("priority regression and clustered adapters call the actual rStats.js 1.47.0 public exports", () => {
   const aliases = ["y", "x", "subject", "cluster"];
   const data = {
-    y: [1.2, 2.1, 2.8, 4.2, 4.9, 6.1, 6.8, 8.2, 8.9, 10.1, 11.2, 12.1],
-    x: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    y: [3.9, 7.2, 9.9, 4.9, 8.2, 10.9, 5.9, 9.2, 11.9, 6.9, 10.2, 12.9],
+    x: [1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3],
     subject: ["A", "A", "A", "B", "B", "B", "C", "C", "C", "D", "D", "D"],
     cluster: ["A", "A", "A", "B", "B", "B", "C", "C", "C", "D", "D", "D"],
   };
@@ -62,6 +62,7 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
   }, rstatsRegression);
   assert.equal(gee.apiFunction, "geeglm");
   assert.equal(gee.fit.family, "gaussian");
+  assert.ok(Math.abs(gee.fit.coefficients[1] - 3) < 1e-6);
 
   const ar1 = executePriorityMethod("generalized-estimating-equations", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
@@ -72,6 +73,7 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
   }, rstatsRegression);
   assert.equal(ar1.apiFunction, "geeglm");
   assert.equal(ar1.fit.corstr, "ar1");
+  assert.ok(Math.abs(ar1.fit.coefficients[1] - 3) < 1e-6);
 });
 
 
