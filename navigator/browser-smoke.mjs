@@ -240,7 +240,7 @@ async function testPriorityMethodAdaptersInBrowser(page) {
     const studies = Array.from({ length: 12 }, (_, i) => "M" + (i + 1));
     const primary = run("generic-effect-size-meta-analysis", {
       ...meta, studyIds: studies, TE: Array.from({ length: 12 }, (_, i) => 0.25 + 0.02 * i),
-      seTE: Array(12).fill(0.1), effectScaleConfirmed: true, effectMeasure: "OR",
+      seTE: Array.from({ length: 12 }, (_, i) => 0.07 + 0.005 * i), effectScaleConfirmed: true, effectMeasure: "OR",
     }, api);
     const metaRegression = run("meta-regression-study-level-moderators", {
       metaResult: primary.result, metaStudyIds: studies,
