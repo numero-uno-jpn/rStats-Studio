@@ -18330,6 +18330,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
           }
         ]
       }
@@ -18493,6 +18498,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
           }
         ]
       }
@@ -18541,6 +18551,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
           }
         ]
       }
@@ -18657,6 +18672,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
           }
         ]
       }
@@ -18719,6 +18739,11 @@
               "estimate",
               "test-hypothesis"
             ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
           }
         ]
       }
@@ -19030,6 +19055,11 @@
               "estimate",
               "test-hypothesis"
             ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
           }
         ]
       }
