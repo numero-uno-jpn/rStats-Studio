@@ -1030,6 +1030,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getIccRatingCandidates(profile);
     case "profile.methodComparisonSecondCandidates":
       return getMethodComparisonSecondCandidates(profile, studyContext);
+    case "profile.metaAnalysisNumericCandidates":
+      return getMetaAnalysisNumericCandidates(profile);
     case "profile.metaAnalysisEffectCandidates":
       return getMetaAnalysisNumericCandidates(profile, studyContext.roleBindings?.effectSEColumnId);
     case "profile.metaAnalysisSeCandidates":
