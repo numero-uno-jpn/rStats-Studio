@@ -14,7 +14,7 @@ const api = { ...tests, ...mixed, ...regression };
 const execution = executePriorityMethod(methodId, inputs, api);
 ```
 
-The function dispatches by the exact method ID below and calls the corresponding public rStats.js 1.47.0 export. It does not implement statistical formulas itself. Missing exports, malformed inputs, unconfirmed roles, or unsupported design branches fail closed.
+The exported `PRIORITY_METHOD_IDS` constant lists the exact 14 supported IDs. The function dispatches by those IDs and calls the corresponding public rStats.js 1.47.0 export. It does not implement statistical formulas itself. Missing exports, malformed inputs, unconfirmed roles, or unsupported design branches fail closed.
 
 ## Model data contract
 
