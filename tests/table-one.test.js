@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as tests from '@numero-uno-jpn/rstats/tests';
 import * as descriptive from '@numero-uno-jpn/rstats/descriptive';
 import * as causal from '@numero-uno-jpn/rstats/causal';
-import { buildTableOne, defaultTableOneSettings, defaultTarget, mergeLevelItems, resolveTest, defaultTableOneOptions, MISSING, OTHER, OVERALL, TABLE_ONE_LIMITS } from '../src/services/table-one.js';
+import { choiceFor, describeShape, orderMatters, otherTests, suggestCategorical } from '../src/services/table-one-wizard.js';
+import { buildTableOne, expectedTooSmall, defaultTableOneSettings, defaultTarget, mergeLevelItems, resolveTest, defaultTableOneOptions, MISSING, OTHER, OVERALL, TABLE_ONE_LIMITS } from '../src/services/table-one.js';
 import { createTableOneFormatter, markFor, tableOneClipboard } from '../src/services/table-one-format.js';
 
 const rs = { tests, descriptive, causal };
@@ -66,7 +67,7 @@ test('continuous cells are rStats.js summaries; the test is Welch (2 groups), We
   close(mw.rows[1].result.pValue, tests.wilcoxTest(A, finite(B)).pValue);
 });
 
-test('categorical cells are n (%) of the non-missing values; 2×2 uses Fisher by default, larger tables χ²', () => {
+test('categorical cells are n (%) of the non-missing values; 2×2 uses the N − 1 χ² by default, larger tables χ²', () => {
   const model = buildTableOne(dataset, settings({ grouping: { levels: [{ value: 'A', enabled: true }, { value: 'B', enabled: true }, { value: 'C', enabled: false }] }, targets: [target('v3')] }), rs);
   const header = model.rows.find((row) => row.kind === 'categorical');
   const female = model.rows.find((row) => row.kind === 'level' && row.level === 'F');
@@ -74,12 +75,12 @@ test('categorical cells are n (%) of the non-missing values; 2×2 uses Fisher by
   const count = (arm, sex) => rows.filter((row) => row.arm === arm && row.sex === sex).length;
   assert.deepEqual(female.cells.B, { n: count('B', 'F'), denominator: 9 });
   assert.equal(missing.cells.B.n, 1);
-  assert.equal(header.test, 'fisher');
+  assert.equal(header.test, 'n-1-chisq');
   const table = [['F', 'M'].map((sex) => count('A', sex)), ['F', 'M'].map((sex) => count('B', sex))];
-  close(header.result.pValue, tests.fisherTest([[table[0][0], table[1][0]], [table[0][1], table[1][1]]]).pValue);
+  close(header.result.pValue, tests.chisqTest([[table[0][0], table[1][0]], [table[0][1], table[1][1]]], { nMinus1: true }).pValue);
   const chisq = buildTableOne(dataset, settings({ targets: [target('v3', { ordered: false }), target('v4', { ordered: false })] }), rs);
   assert.equal(chisq.rows.filter((row) => row.kind === 'categorical').every((row) => row.test === 'chisq'), true);
-  assert.ok(Number.isFinite(chisq.rows.find((row) => row.kind === 'categorical').result.minExpected));
+  assert.ok(Number.isFinite(chisq.rows.find((row) => row.kind === 'categorical').expected.min));
 });
 
 test('auto test choices follow the options: 2×2 test, binomial, Cochran–Armitage, ordinal association, Jonckheere, linear trend', () => {
@@ -179,30 +180,111 @@ test('the words of Table 1 exist in every UI language, with the same placeholder
   }
 });
 
-test('wizard: the answers give a summary with reasons; no answer gives mean (SD); a preference wins', async () => {
-  const { suggestContinuous, suggestCategorical, countSmallExpected } = await import('../src/services/table-one-wizard.js');
-  assert.deepEqual(suggestContinuous({}), { summary: 'mean', dispersion: 'sd', reasons: ['tableOneWizardReasonDefault'], notes: [] });
-  assert.equal(suggestContinuous({ kind: 'measured', shape: 'symmetric' }).summary, 'mean');
-  assert.equal(suggestContinuous({ shape: 'skewed' }).summary, 'median');
-  assert.equal(suggestContinuous({ shape: 'outliers' }).dispersion, 'iqr');
-  assert.equal(suggestContinuous({ kind: 'score', shape: 'symmetric' }).summary, 'median');
-  assert.ok(suggestContinuous({ kind: 'score' }).notes.includes('tableOneWizardNoteScore'));
-  const meanAnyway = suggestContinuous({ shape: 'skewed', preference: 'mean' });
-  assert.equal(meanAnyway.summary, 'mean');
-  assert.deepEqual(meanAnyway.notes, ['tableOneWizardNoteMeanSkewed']);
-  assert.equal(suggestContinuous({ shape: 'symmetric', preference: 'median' }).summary, 'median');
-  assert.ok(suggestContinuous({ shape: 'multimodal' }).notes.includes('tableOneWizardNoteMultimodal'));
-  assert.ok(suggestContinuous({ kind: 'count', shape: 'outliers', preference: 'mean' }).notes.includes('tableOneWizardNoteCount'));
-  // Expected counts come from rStats.js chisqTest; only the cells below 5 are counted here.
-  const expected = tests.chisqTest([[1, 4], [6, 2]], { correct: false }).expected;
-  const small = countSmallExpected(expected);
-  assert.equal(small.cells, 4);
-  assert.equal(small.smallCells, expected.flat().filter((value) => value < 5).length);
-  assert.ok(small.smallCells > 0);
-  assert.deepEqual(suggestCategorical({ ordered: false, ...small }), { test: 'fisher', reasons: ['tableOneWizardReasonSmallExpected'] });
-  // Ordered levels keep the trend test, whatever the expected counts.
-  assert.deepEqual(suggestCategorical({ ordered: true, ...small }), { test: 'auto', reasons: ['tableOneWizardReasonOrdered'] });
-  assert.deepEqual(suggestCategorical({ ordered: false, cells: 6, smallCells: 0 }), { test: 'auto', reasons: ['tableOneWizardReasonExpectedOk'] });
+// A data set of one categorical variable from its counts [level][group].
+function fromCounts(counts) {
+  const groupNames = counts[0].map((_, j) => 'g' + (j + 1));
+  const levelNames = counts.map((_, i) => 'l' + (i + 1));
+  const made = counts.flatMap((row, i) => row.flatMap((n, j) => Array.from({ length: n }, () => ({ g: groupNames[j], y: levelNames[i] }))));
+  const vars = [{ id: 'g', name: 'g', type: 'string', role: 'nominal', levels: groupNames }, { id: 'y', name: 'y', type: 'string', role: 'nominal', levels: levelNames }];
+  const base = defaultTableOneSettings();
+  return (patch = {}, options = {}) => buildTableOne({ variables: vars, rows: made }, { ...base, grouping: { ...base.grouping, column: 'g' }, targets: [{ ...defaultTarget(vars[1], made.map((row) => row.y)), ...patch }], options: { ...base.options, ...options } }, rs).rows.find((row) => row.kind === 'categorical');
+}
+
+test("2×2: 'N − 1' χ², and Fisher when an expected count is below 1; other choices are kept", () => {
+  const plenty = fromCounts([[12, 5], [7, 9]]);
+  close(plenty().result.pValue, tests.chisqTest([[12, 5], [7, 9]], { nMinus1: true }).pValue);
+  const sparse = [[1, 0], [9, 8]];
+  const row = fromCounts(sparse)();
+  assert.ok(row.expected.min < 1);
+  assert.equal(row.test, 'fisher');
+  close(row.result.pValue, tests.fisherTest(sparse).pValue);
+  assert.equal(fromCounts(sparse)({ test: 'chisq' }).test, 'chisq');
+  assert.equal(fromCounts(sparse)({}, { twoByTwoTest: 'boschloo' }).test, 'boschloo');
+  // Exactly 1 is not below 1: [[2, 0], [8, 10]] has expected counts 1 and 9.
+  const edge = fromCounts([[2, 0], [8, 10]])();
+  close(edge.expected.min, 1);
+  assert.equal(edge.test, 'n-1-chisq');
+});
+
+test('larger tables keep χ² and carry a hint when the expected counts are small; the hint is not copied', () => {
+  const counts = [[50, 4, 2], [950, 26, 8]];
+  const row = fromCounts(counts)();
+  assert.equal(row.test, 'chisq');
+  close(row.result.pValue, tests.chisqTest(counts, { correct: false }).pValue);
+  assert.equal(row.smallExpected, true);
+  assert.equal(fromCounts(counts)({ test: 'fisher' }).smallExpected, false);
+  assert.equal(fromCounts([[30, 30, 30], [20, 25, 30]])().smallExpected, false);
+  assert.equal(expectedTooSmall({ cells: 10, small: 2, min: 1 }), false); // exactly 20%, exactly 1
+  assert.equal(expectedTooSmall({ cells: 10, small: 3, min: 1 }), true);
+  assert.equal(expectedTooSmall({ cells: 10, small: 1, min: 0.99 }), true);
+  assert.equal(expectedTooSmall(null), false);
+});
+
+test('the expected counts keep the places of the table, with rows and columns of zeros left out', () => {
+  const sub = [[3, 6], [7, 4]];
+  const { expected } = fromCounts([[3, 0, 6], [7, 0, 4]])({}, { showPValue: false });
+  const reference = tests.chisqTest(sub, { correct: false }).expected;
+  // The empty group is not in the data at all here, so the table is the 2 × 2 one.
+  assert.deepEqual(expected.matrix.map((row) => row.filter(Number.isFinite)), reference.map((row) => [...row]));
+  assert.equal(expected.cells, 4);
+  const row = buildTableOne(dataset, settings({ targets: [target('v4', { levels: [{ value: 'I', enabled: true }, { value: 'II', enabled: true }, { value: 'III', enabled: true }] })], options: { showPValue: false } }), rs).rows.find((item) => item.kind === 'categorical');
+  assert.equal(row.result, null);
+  assert.equal(row.expected.matrix.length, 3);
+  assert.equal(row.expected.matrix[0].length, 3);
+});
+
+test('wizard: the shape is put into words from the deviations within the groups', () => {
+  const symmetric = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const tail = [1, 1, 2, 2, 2, 3, 3, 4, 5, 9, 14];
+  assert.deepEqual(describeShape(rs, [symmetric]), { form: 'symmetric', side: null, outliers: [], smallest: 9, small: true });
+  assert.deepEqual([describeShape(rs, [tail]).form, describeShape(rs, [tail]).side], ['clear', 'right']);
+  assert.deepEqual([describeShape(rs, [tail.map((v) => -v)]).form, describeShape(rs, [tail.map((v) => -v)]).side], ['clear', 'left']);
+  // Two symmetric groups far apart, of unequal size: no tail.
+  assert.equal(describeShape(rs, [[...symmetric, ...symmetric, ...symmetric], symmetric.map((v) => v + 100)]).form, 'symmetric');
+  const far = describeShape(rs, [[...symmetric, 61, 48], symmetric]);
+  assert.deepEqual(far.outliers, [48, 61]);
+  // Many equal values: the others are not outliers.
+  assert.deepEqual(describeShape(rs, [[0, 0, 0, 0, 0, 0, 0, 0, 1, 2]]).outliers, []);
+  assert.equal(describeShape(rs, [[1, 2]]).form, 'unclear');
+  assert.equal(describeShape(rs, [[5, 5, 5, 5, 5, 5]]).form, 'unclear');
+  assert.equal(describeShape(rs, []).form, 'unclear');
+  assert.equal(describeShape(rs, [Array.from({ length: 30 }, (_, i) => i)]).small, false);
+});
+
+test('wizard: only the answer decides the summary, never the shape', () => {
+  assert.equal(choiceFor({ belief: 'symmetric' }), 'mean');
+  assert.equal(choiceFor({ belief: 'skewed' }), 'median');
+  assert.equal(choiceFor({ belief: 'score' }), 'median');
+  assert.equal(choiceFor({ belief: 'unsure' }), null);
+  assert.equal(choiceFor({ belief: 'unsure', pick: 'mean' }), 'mean');
+  assert.equal(choiceFor(), null);
+  // The description names no method.
+  assert.deepEqual(Object.keys(describeShape(rs, [A])).sort(), ['form', 'outliers', 'side', 'small', 'smallest']);
+});
+
+test('wizard: the recommended test of a categorical row follows from the table', () => {
+  const ok = { cells: 6, small: 0, min: 8 };
+  const few = { cells: 6, small: 2, min: 1.5 };
+  const pick = (context) => suggestCategorical(context)?.test ?? null;
+  assert.equal(pick({ levelCount: 2, groupCount: 2, expected: { cells: 4, small: 2, min: 1 } }), 'n-1-chisq');
+  assert.equal(pick({ levelCount: 2, groupCount: 2, expected: { cells: 4, small: 2, min: 0.9 } }), 'fisher');
+  assert.equal(pick({ levelCount: 3, groupCount: 2, expected: ok }), 'chisq');
+  assert.equal(pick({ levelCount: 3, groupCount: 2, expected: few }), 'fisher');
+  assert.equal(pick({ levelCount: 2, groupCount: 3, expected: few }), 'fisher');
+  assert.equal(pick({ levelCount: 3, groupCount: 2, ordered: true, expected: few }), 'cochran-armitage');
+  assert.equal(pick({ levelCount: 2, groupCount: 3, groupOrdered: true, expected: ok }), 'cochran-armitage');
+  assert.equal(pick({ levelCount: 3, groupCount: 3, ordered: true, groupOrdered: true, expected: ok }), 'linear-by-linear');
+  assert.equal(pick({ levelCount: 3, groupCount: 3, ordered: true, expected: ok }), 'chisq');
+  assert.equal(pick({ levelCount: 3, groupCount: 1 }), null);
+  assert.equal(orderMatters({ levelCount: 2, groupCount: 2 }), false);
+  assert.equal(orderMatters({ levelCount: 3, groupCount: 3, groupOrdered: false }), false);
+  // The alternatives leave out what the lecture advises against.
+  for (const type of ['continuous', 'categorical']) {
+    for (const groupCount of [2, 3]) for (const levelCount of [2, 3]) {
+      const others = otherTests({ type, summary: 'median', groupCount, levelCount, groupOrdered: true, ordered: true });
+      assert.ok(!others.includes('mann-whitney') && !others.includes('chisq-yates'));
+    }
+  }
 });
 
 test('the form of the table for the wizard: columns, row names with their summaries, cell patterns and tests, no numbers', async () => {

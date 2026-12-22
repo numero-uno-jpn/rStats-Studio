@@ -1,17 +1,19 @@
 <script setup>
-// The Table 1 wizard: first the grouping and the rows, then one step per variable (the grouping first). The person
-// sees the histogram or the counts, answers questions about the data, reads the suggestion and its reasons
-// (services/table-one-wizard.js), and decides. No normality test (user's decision 2026-12-22). Above the steps, the form
-// of the table without numbers (tableOneSkeleton) with the current step's place highlighted, so that the choice is made
-// from the data's nature and not from the results. The changes go to the table only with "Apply".
+// The Table 1 wizard: whether p-values are wanted, the grouping and the rows, then the variables one by one. Every
+// question is a card (WizardCard) holding the data needed to answer it; an answer brings the next card up from below.
+// The app describes what the data look like and asks what they should be by nature; it does not choose the summary
+// (services/table-one-wizard.js; user's decision 2026-12-22). The answers are kept in the rows (`wizard`), so they are
+// there when the wizard is opened again. Above, the form of the table without numbers (tableOneSkeleton); no card shows
+// a p-value. The changes go to the table only with "Apply".
 import { computed, inject, nextTick, ref, watch } from 'vue';
 import PlotFigure from './PlotFigure.vue';
-import { loadRStatsPlot } from '../services/rstats.js';
-import { CATEGORICAL_TESTS, CONTINUOUS_TESTS, defaultTarget, levelItems as initialLevels, mergeLevelItems } from '../services/table-one.js';
-import { tableOneSkeleton } from '../services/table-one-format.js';
+import WizardCard from './WizardCard.vue';
+import WizardDataFigure from './WizardDataFigure.vue';
 import SortableList from './SortableList.vue';
+import { MISSING, OTHER, OVERALL, BOSCHLOO_MAX_N, buildTableOne, defaultTableOneOptions, defaultTarget, levelItems as initialLevels, mergeLevelItems, resolveTest, usedTest } from '../services/table-one.js';
+import { createTableOneFormatter, tableOneSkeleton } from '../services/table-one-format.js';
 import { moveItem } from '../services/sortable.js';
-import { PREFERENCES, SHAPES, VALUE_KINDS, countSmallExpected, suggestCategorical, suggestContinuous } from '../services/table-one-wizard.js';
+import { BELIEFS, choiceFor, describeShape, orderMatters, otherTests, suggestCategorical } from '../services/table-one-wizard.js';
 import { tableOneLabel } from '../i18n/table-one.js';
 
 const props = defineProps({
@@ -31,11 +33,11 @@ const resultLabel = computed(() => tableOneLabel(resultLanguage?.resultLocale.va
 const R = (key, params) => resultLabel.value(key, params);
 
 const element = ref(null);
+const body = ref(null);
 const draft = ref(null);
-const answers = ref({});
 const index = ref(0);
-const plot = ref(null);
-loadRStatsPlot().then((module) => { plot.value = module; }).catch(() => { /* the histogram is left out */ });
+// A table that already has rows has its p-value setting decided; an empty one is asked with nothing chosen.
+const purposeAnswered = ref(false);
 
 const variableOf = (id) => props.dataset.variables.find((variable) => variable.id === id);
 const nameOf = (variable) => variable?.label || variable?.name || '';
@@ -45,12 +47,13 @@ const isMissing = (value) => value === null || value === undefined || value === 
 watch(() => props.open, async (open) => {
   if (open) {
     draft.value = JSON.parse(JSON.stringify(props.settings));
-    answers.value = {};
+    draft.value.options = { ...defaultTableOneOptions(), ...draft.value.options };
+    purposeAnswered.value = draft.value.targets.length > 0;
     index.value = 0;
     await nextTick();
     if (!element.value?.open) element.value?.showModal();
     await nextTick();
-    element.value?.querySelector('.table-one-wizard-body')?.focus();
+    body.value?.focus();
   } else if (element.value?.open) {
     element.value.close();
   }
@@ -58,27 +61,33 @@ watch(() => props.open, async (open) => {
 
 const groupVariable = computed(() => (draft.value ? variableOf(draft.value.grouping.column) : null));
 const groupItems = computed(() => (groupVariable.value ? mergeLevelItems(draft.value.grouping.levels, groupVariable.value, props.dataset.rows.map((row) => row[groupVariable.value.name])) : []));
-const groups = computed(() => {
-  if (!groupVariable.value) return [{ key: null, rows: props.dataset.rows }];
-  return groupItems.value.filter((item) => item.enabled).map((item) => ({ key: item.value, rows: props.dataset.rows.filter((row) => !isMissing(row[groupVariable.value.name]) && String(row[groupVariable.value.name]) === item.value) }));
-});
+const groupCount = computed(() => groupItems.value.filter((item) => item.enabled).length);
+const grouped = computed(() => Boolean(groupVariable.value));
+const withTests = computed(() => grouped.value && Boolean(draft.value?.options.showPValue));
+const rowTargets = computed(() => (draft.value?.targets ?? []).filter((item) => variableOf(item.column)));
 const steps = computed(() => {
   if (!draft.value) return [];
   return [
+    { kind: 'purpose' },
     { kind: 'setup' },
-    // The grouping's order matters only for trend tests, which need three or more groups (with two, no step).
-    ...(groupItems.value.filter((item) => item.enabled).length >= 3 ? [{ kind: 'group' }] : []),
-    ...draft.value.targets.filter((target) => variableOf(target.column)).map((target) => ({ kind: target.type, target })),
+    // The grouping's order matters only for trend tests: three or more groups, and p-values wanted.
+    ...(withTests.value && groupCount.value >= 3 ? [{ kind: 'group' }] : []),
+    ...rowTargets.value.map((item) => ({ kind: item.type, target: item })),
   ];
 });
 const step = computed(() => steps.value[index.value] ?? null);
 const target = computed(() => step.value?.target ?? null);
-const variable = computed(() => (target.value ? variableOf(target.value.column) : step.value?.kind === 'group' ? groupVariable.value : null));
-const answer = computed(() => (variable.value ? answers.value[variable.value.id] ?? {} : {}));
+const variable = computed(() => (target.value ? variableOf(target.value.column) : null));
 
-// The first step: the grouping and the rows. Rows already in the table keep their settings; new ones start from the
-// defaults; the grouping column is not a row.
+function setPurpose(value) {
+  draft.value.options.showPValue = value;
+  purposeAnswered.value = true;
+}
+
+// The grouping and the rows. Rows already in the table keep their settings; new ones start from the defaults; the
+// grouping column is not a row.
 const valuesOf = (item) => props.dataset.rows.map((row) => row[item.name]);
+const missingCount = (item) => valuesOf(item).filter(isMissing).length;
 const candidates = computed(() => props.dataset.variables.filter((item) => item.role !== 'id'));
 const groupingCandidates = computed(() => candidates.value.filter((item) => !isNumeric(item) || item.role !== 'continuous'));
 const rowCandidates = computed(() => candidates.value.filter((item) => item.id !== draft.value?.grouping.column));
@@ -98,123 +107,183 @@ function selectAllRows() {
 }
 function clearRows() { draft.value.targets = []; }
 
+
+// The table's own model (services/table-one.js) without p-values and SMD: the numbers of the cards, the size and the
+// expected counts of each categorical row. The app calculates no test here.
+const model = computed(() => {
+  if (!draft.value || !props.rs || !rowTargets.value.length) return null;
+  const options = { ...draft.value.options, showPValue: false, showSMD: false, showOverall: true };
+  const built = buildTableOne(props.dataset, { ...draft.value, continuousColumns: [], targets: rowTargets.value, options }, props.rs);
+  return built.error ? null : built;
+});
+const headRow = (column) => model.value?.rows.find((row) => row.column === column && (row.kind === 'continuous' || row.kind === 'categorical')) ?? null;
+const row = computed(() => (target.value ? headRow(target.value.column) : null));
+const formatter = computed(() => createTableOneFormatter({ locale: props.locale, label: L, options: draft.value?.options ?? defaultTableOneOptions() }));
+
 // The form of the table, and the place of the current step in it.
-const skeleton = computed(() => (draft.value ? tableOneSkeleton(props.dataset, draft.value, R) : null));
-const highlightRow = (row) => Boolean(target.value) && row.column === target.value.column;
+const skeleton = computed(() => (draft.value ? tableOneSkeleton(props.dataset, draft.value, R, (column, test) => usedTest(test, headRow(column)?.expected)) : null));
+const highlightRow = (item) => Boolean(target.value) && item.column === target.value.column;
 const highlightColumn = (column) => step.value?.kind === 'group' && column.group;
 const preview = ref(null);
-watch(index, async () => {
-  await nextTick();
-  preview.value?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-});
 
-// Continuous: the values of each group, their histogram (rStats.js histPlotData, one set of cells for all groups).
-const groupValues = computed(() => {
-  if (!variable.value || step.value?.kind !== 'continuous') return [];
-  return groups.value.map((group) => {
-    const values = [];
-    let missing = 0;
-    for (const row of group.rows) {
-      const value = row[variable.value.name];
-      if (isMissing(value)) missing += 1; else if (Number.isFinite(Number(value))) values.push(Number(value));
-    }
-    return { key: group.key, values, missing };
-  });
+// The groups of the cards: the tested columns, or everything without a grouping.
+const columnName = (column) => (column.key === OVERALL ? L('tableOneOverall') : column.key === OTHER ? L('tableOneOther') : column.key === MISSING ? L('tableOneMissing') : column.label);
+const groupColumns = computed(() => {
+  const columns = (model.value?.columns ?? []).filter((column) => column.group);
+  return columns.length ? columns : (model.value?.columns ?? []).filter((column) => column.key === OVERALL);
 });
-const histogram = computed(() => {
-  if (!plot.value || !groupValues.value.length) return null;
-  const all = groupValues.value.flatMap((group) => group.values);
-  if (all.length < 2) return null;
-  try {
-    const overall = plot.value.histPlotData(all).layers.bars;
-    const edges = [overall[0].x0, ...overall.map((bar) => bar.x1)];
-    const bars = groupValues.value.flatMap((group) => (group.values.length ? plot.value.histPlotData(group.values, { breaks: edges }).layers.bars : []).map((bar) => ({ ...bar, group: group.key ?? '' })));
-    return { bars, panels: groupValues.value.length };
-  } catch { return null; }
+const numbersOf = (rows, name) => rows.map((item) => item[name]).filter((value) => !isMissing(value)).map(Number).filter(Number.isFinite);
+const groupData = computed(() => {
+  if (step.value?.kind !== 'continuous' || !row.value) return [];
+  return groupColumns.value.map((column) => ({ label: columnName(column), values: numbersOf(column.rows, variable.value.name), cell: row.value.cells[column.key] }));
 });
-const histogramSpec = computed(() => {
-  const data = histogram.value;
-  if (!data) return null;
-  return (Plot, { colors }) => ({
-    marginLeft: 44,
-    marginRight: data.panels > 1 ? 70 : 20,
-    x: { label: nameOf(variable.value) },
-    y: { label: L('tableOneWizardCounts'), grid: true },
-    ...(data.panels > 1 ? { fy: { label: null, domain: groupValues.value.map((group) => group.key ?? '') } } : {}),
-    marks: [
-      Plot.rectY(data.bars, { x1: 'x0', x2: 'x1', y: 'count', ...(data.panels > 1 ? { fy: 'group' } : {}), fill: colors.series[0], inset: 0.5 }),
-      Plot.ruleY([0]),
-    ],
-  });
-});
+const centreText = (cell, centre) => formatter.value.continuous(cell, { summary: centre, dispersion: centre === 'median' ? 'iqr' : 'sd' });
 
-// Categorical: counts of each level by group, and the expected counts of the table (rStats.js chisqTest).
-const levelItems = computed(() => (target.value && step.value?.kind === 'categorical' ? mergeLevelItems(target.value.levels, variable.value, props.dataset.rows.map((row) => row[variable.value.name])) : []));
-const countTable = computed(() => {
-  if (!levelItems.value.length) return [];
-  const levels = levelItems.value.filter((item) => item.enabled).map((item) => item.value);
-  return levels.map((level) => ({ level, counts: groups.value.map((group) => group.rows.filter((row) => !isMissing(row[variable.value.name]) && String(row[variable.value.name]) === level).length) }));
+// What the histograms show, in words.
+const shape = computed(() => (step.value?.kind === 'continuous' && props.rs && groupData.value.length ? describeShape(props.rs, groupData.value.map((group) => group.values)) : null));
+const numberText = (value) => new Intl.NumberFormat(props.locale, { maximumSignificantDigits: 6 }).format(value);
+const seen = computed(() => {
+  const data = shape.value;
+  if (!data) return [];
+  const right = data.side === 'right';
+  const form = { symmetric: 'SeeSymmetric', slight: right ? 'SeeSlightRight' : 'SeeSlightLeft', clear: right ? 'SeeRight' : 'SeeLeft', unclear: 'SeeUnclear' }[data.form];
+  const values = data.outliers.slice(0, 5).map(numberText).join(', ') + (data.outliers.length > 5 ? ', …' : '');
+  return [
+    L('tableOneWizard' + form),
+    ...(data.outliers.length ? [L('tableOneWizardSeeOutliers', { count: data.outliers.length, values })] : []),
+    ...(data.small && data.form !== 'unclear' ? [L('tableOneWizardSeeSmall', { n: data.smallest })] : []),
+  ];
 });
-const expected = computed(() => {
-  if (!props.rs || !groupVariable.value || countTable.value.length < 2 || groups.value.length < 2) return null;
-  const table = countTable.value.map((row) => row.counts);
-  const keepRows = table.filter((row) => row.some((count) => count > 0));
-  const keepColumns = (keepRows[0] ?? []).map((_, j) => keepRows.some((row) => row[j] > 0));
-  const trimmed = keepRows.map((row) => row.filter((_, j) => keepColumns[j]));
-  if (trimmed.length < 2 || (trimmed[0]?.length ?? 0) < 2) return null;
-  try { return countSmallExpected(props.rs.tests.chisqTest(trimmed, { correct: false }).expected); } catch { return null; }
-});
-const countsSpec = computed(() => {
-  const rows = (step.value?.kind === 'group' ? groups.value.map((group) => ({ level: group.key, n: group.rows.length })) : countTable.value.map((row) => ({ level: row.level, n: row.counts.reduce((sum, count) => sum + count, 0) })));
-  if (!rows.length) return null;
-  return (Plot, { colors }) => ({
-    marginLeft: 110,
-    x: { label: L('tableOneWizardCounts'), grid: true },
-    y: { label: null, domain: rows.map((row) => row.level) },
-    marks: [Plot.barX(rows, { y: 'level', x: 'n', fill: colors.series[0] }), Plot.text(rows, { y: 'level', x: 'n', text: 'n', dx: 4, textAnchor: 'start' }), Plot.ruleX([0])],
-  });
-});
+const looksSymmetric = computed(() => shape.value?.form === 'symmetric' && !shape.value.outliers.length);
+const beliefText = (belief) => L('tableOneWizardBelief' + { symmetric: looksSymmetric.value ? 'SymmetricSeen' : 'SymmetricAnyway', skewed: 'Skewed', score: 'Score', unsure: 'Unsure' }[belief]);
 
-// The suggestion: put into the row as soon as the answers change; the person can change it afterwards.
-// Order matters for a categorical row only with three or more levels (trend tests); with two it is not asked.
-const askOrder = computed(() => levelItems.value.filter((item) => item.enabled).length >= 3);
-const orderedRow = computed(() => Boolean(target.value?.ordered) && askOrder.value);
-const suggestion = computed(() => {
-  if (step.value?.kind === 'continuous') return suggestContinuous(answer.value);
-  if (step.value?.kind === 'categorical') return suggestCategorical({ ordered: orderedRow.value, ...(expected.value ?? {}) });
-  return null;
-});
-function answerQuestion(key, value) {
-  answers.value = { ...answers.value, [variable.value.id]: { ...answer.value, [key]: value } };
-  if (step.value?.kind === 'continuous') {
-    const next = suggestContinuous(answers.value[variable.value.id]);
-    Object.assign(target.value, { summary: next.summary, dispersion: next.dispersion, test: 'auto' });
-  }
+// The answers of a continuous row; its summary changes only with a decided answer.
+const answer = computed(() => target.value?.wizard ?? {});
+const choice = computed(() => choiceFor(answer.value));
+function answerContinuous(next) {
+  target.value.wizard = next;
+  const summary = choiceFor(next);
+  if (!summary) return;
+  if (target.value.summary !== summary) Object.assign(target.value, { summary, dispersion: summary === 'median' ? 'iqr' : 'sd' });
+  target.value.test = 'auto';
+  if (withTests.value) setTest(recommended.value?.test);
 }
-function setOrdered(owner, value) {
-  owner.ordered = value;
-  if (step.value?.kind === 'categorical') target.value.test = suggestCategorical({ ordered: value, ...(expected.value ?? {}) }).test;
+
+// The order of a categorical row's levels is asked only where it changes the test.
+const askOrder = computed(() => step.value?.kind === 'categorical' && withTests.value && Boolean(row.value)
+  && orderMatters({ levelCount: row.value.levelCount, groupCount: row.value.groupCount, groupOrdered: draft.value.grouping.ordered }));
+const orderAnswered = computed(() => Boolean(target.value?.ordered || target.value?.wizard?.order));
+function answerOrder(value) {
+  target.value.ordered = value;
+  target.value.wizard = { ...answer.value, order: true };
+  setTest(recommended.value?.test);
 }
-watch(expected, (value) => {
-  if (step.value?.kind === 'categorical' && value && target.value.test === 'auto') target.value.test = suggestCategorical({ ordered: orderedRow.value, ...value }).test;
+const levelItems = computed(() => (step.value?.kind === 'categorical' ? mergeLevelItems(target.value.levels, variable.value, valuesOf(variable.value)) : []));
+
+// The recommendation, the test the row uses now, and the sound alternatives.
+const context = computed(() => ({
+  groupCount: row.value?.groupCount ?? groupColumns.value.length, groupOrdered: draft.value.grouping.ordered,
+  levelCount: row.value?.levelCount ?? 0, options: draft.value.options,
+}));
+const testNow = (test) => usedTest(resolveTest({ ...target.value, test }, context.value), row.value?.expected);
+const recommended = computed(() => {
+  if (!withTests.value || !target.value || !row.value) return null;
+  if (target.value.type === 'categorical') return suggestCategorical({ ...context.value, ordered: target.value.ordered, expected: row.value.expected });
+  if (context.value.groupCount < 2) return null;
+  const two = context.value.groupCount === 2;
+  if (target.value.summary === 'median') return two ? { test: 'brunner-munzel', reason: 'tableOneWizardReasonBrunnerMunzel' } : { test: 'kruskal-wallis', reason: 'tableOneWizardReasonKruskal' };
+  return { test: two ? 'welch-t' : 'welch-anova', reason: 'tableOneWizardReasonWelch' };
 });
+const currentTest = computed(() => (target.value && row.value ? testNow(target.value.test) : null));
+// "Automatic" is kept while it means the same test, so that the row follows later changes of the table.
+function setTest(test) {
+  if (!test) return;
+  target.value.test = test === 'none' ? 'none' : testNow('auto') === test ? 'auto' : test;
+}
+const testChoices = computed(() => {
+  if (!recommended.value) return [];
+  const total = groupColumns.value.reduce((sum, column) => sum + column.rows.length, 0);
+  const others = otherTests({ ...context.value, type: target.value.type, summary: target.value.summary, ordered: target.value.ordered })
+    .filter((test) => (test !== 'boschloo' || total <= BOSCHLOO_MAX_N) && !(test === 'n-1-chisq' && row.value.expected?.min < 1));
+  return [...new Set([recommended.value.test, ...others, ...(currentTest.value ? [currentTest.value] : [])])];
+});
+// A categorical row has no question of its own unless the order matters: its recommendation is put in when it is shown,
+// unless a test was already chosen for the row.
+watch(() => [step.value?.kind === 'categorical' ? target.value?.column : null, recommended.value?.test], ([column]) => {
+  if (column && recommended.value && target.value.test === 'auto' && (!askOrder.value || orderAnswered.value)) setTest(recommended.value.test);
+});
+
 function moveLevel(owner, items, from, to) { owner.levels = moveItem(items.map((item) => ({ ...item })), from, to); }
 const levelKey = (item) => item.value;
 function setType(type) {
-  target.value.type = type;
-  target.value.test = 'auto';
-  if (type === 'categorical' && !target.value.levels?.length) target.value.levels = mergeLevelItems([], variable.value, props.dataset.rows.map((row) => row[variable.value.name]));
+  Object.assign(target.value, { type, test: 'auto', wizard: undefined });
+  if (type === 'categorical' && !target.value.levels?.length) target.value.levels = mergeLevelItems([], variable.value, valuesOf(variable.value));
 }
-function setSummary(summary) {
-  target.value.summary = summary;
-  target.value.dispersion = summary === 'median' ? 'iqr' : 'sd';
-}
-const testChoices = computed(() => (target.value?.type === 'continuous' ? CONTINUOUS_TESTS : CATEGORICAL_TESTS).filter((test) => test !== 'auto' && test !== 'none'));
-const summaryText = (summary) => L(summary === 'median' ? 'tableOneSummaryMedianIqr' : 'tableOneSummaryMeanSd');
-const groupLabel = (key) => key ?? L('tableOneOverall');
-// The charts of the wizard: one size, not the dialog's width (width = 1.5 × height; narrower on a small screen).
-const CHART_HEIGHT = 240;
-const CHART_WIDTH = CHART_HEIGHT * 1.5;
+
+// The counts of a categorical row by group, with the cells whose expected count is below 5.
+const countRows = computed(() => {
+  if (step.value?.kind !== 'categorical' || !row.value) return [];
+  const { expected, testedColumns } = row.value;
+  return model.value.rows.filter((item) => item.kind === 'level' && item.column === target.value.column && !item.missing).map((item, i) => ({
+    label: item.other ? L('tableOneOther') : item.label,
+    cells: groupColumns.value.map((column) => ({
+      text: formatter.value.count(item.cells[column.key]),
+      small: withTests.value && expected?.matrix[i]?.[testedColumns.indexOf(column.key)] < 5,
+    })),
+  }));
+});
+const barSpec = (rows) => (rows.length ? (Plot, { colors }) => ({
+  marginLeft: 110,
+  marginRight: 40,
+  x: { label: L('tableOneWizardCounts'), grid: true, ticks: 4 },
+  y: { label: null, domain: rows.map((item) => item.level) },
+  marks: [Plot.barX(rows, { y: 'level', x: 'n', fill: colors.series[0] }), Plot.text(rows, { y: 'level', x: 'n', text: 'n', dx: 4, textAnchor: 'start' }), Plot.ruleX([0])],
+}) : null);
+const barHeight = (rows) => Math.min(320, 50 + 26 * rows.length);
+const groupBars = computed(() => (step.value?.kind === 'group' ? groupItems.value.filter((item) => item.enabled).map((item) => ({ level: item.value, n: valuesOf(groupVariable.value).filter((value) => !isMissing(value) && String(value) === item.value).length })) : []));
+const levelBars = computed(() => (step.value?.kind === 'categorical' ? (model.value?.rows ?? []).filter((item) => item.kind === 'level' && item.column === target.value.column && !item.missing).map((item) => ({ level: item.label ?? L('tableOneOther'), n: groupColumns.value.reduce((sum, column) => sum + item.cells[column.key].n, 0) })) : []));
+const groupSpec = computed(() => barSpec(groupBars.value));
+const levelSpec = computed(() => barSpec(levelBars.value));
+
+// The cards of the current step, by name: an answer changes the names below it, so those cards come in anew.
+const cards = computed(() => {
+  const id = target.value?.column;
+  if (step.value?.kind === 'continuous') {
+    return [`shape-${id}`, ...(answer.value.belief === 'unsure' ? [`pick-${id}`] : []), ...(choice.value ? [`result-${id}-${answer.value.belief}-${choice.value}`] : [])];
+  }
+  if (step.value?.kind === 'categorical') {
+    return [...(askOrder.value ? [`order-${id}`] : []), ...(!askOrder.value || orderAnswered.value ? [`counts-${id}-${askOrder.value && target.value.ordered}`] : [])];
+  }
+  return step.value ? [step.value.kind] : [];
+});
+const card = (prefix) => cards.value.find((name) => name.startsWith(prefix + '-'));
+
+// A new card scrolls into view. The focus goes with it, except while the arrow keys walk through the choices (each step
+// is an answer): then Tab leads to the new card.
+let arrowed = false;
+function onKeydown(event) { arrowed = event.key.startsWith('Arrow'); }
+watch(cards, async (names, before) => {
+  const last = names.at(-1);
+  if (!last || !props.open || before?.includes(last) || !before?.length) return;
+  await nextTick();
+  const node = body.value?.querySelector(`[data-card="${CSS.escape(last)}"]`);
+  if (!node || names.length === 1) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!arrowed) node.focus({ preventScroll: true });
+  node.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+});
+watch(index, async () => {
+  await nextTick();
+  if (body.value) { body.value.scrollTop = 0; body.value.focus({ preventScroll: true }); }
+  preview.value?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+});
+
+// Rows without an answer keep their settings.
+const unanswered = computed(() => rowTargets.value.filter((item) => {
+  if (item.type === 'continuous') return !choiceFor(item.wizard);
+  const data = headRow(item.column);
+  return withTests.value && Boolean(data) && !item.ordered && !item.wizard?.order && orderMatters({ levelCount: data.levelCount, groupCount: data.groupCount, groupOrdered: draft.value.grouping.ordered });
+}).length);
 
 function apply() {
   emit('apply', draft.value);
@@ -222,13 +291,13 @@ function apply() {
 </script>
 
 <template>
-  <dialog ref="element" class="table-one-wizard m-auto w-[min(60rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg"
+  <dialog ref="element" class="table-one-wizard m-auto w-[min(72rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg"
     aria-labelledby="table-one-wizard-title" @cancel.prevent="emit('close')">
-    <div v-if="open && draft" class="flex h-[min(46rem,88vh)] flex-col gap-3 p-6">
+    <div v-if="open && draft" class="table-one-wizard-frame flex h-[min(50rem,90vh)] flex-col gap-3 p-6">
       <div class="table-one-wizard-head">
         <h2 id="table-one-wizard-title" class="m-0 text-xl font-bold leading-snug">{{ L('tableOneWizardTitle') }}</h2>
-        <p class="m-0 ui-help">{{ L('tableOneWizardIntro') }}</p>
-        <p v-if="steps.length" class="m-0 table-one-wizard-step" aria-live="polite">{{ L('tableOneWizardStep', { current: index + 1, total: steps.length }) }}</p>
+        <p v-if="index === 0" class="m-0 ui-help">{{ L('tableOneWizardIntro') }}</p>
+        <p v-if="steps.length" class="m-0 table-one-wizard-step" aria-live="polite">{{ L('tableOneWizardStep', { current: index + 1, total: steps.length }) }}<template v-if="variable">: {{ nameOf(variable) }}</template></p>
       </div>
 
       <!-- Only once something is chosen (a grouping or a row), so that the table appears with the first choice. -->
@@ -248,10 +317,18 @@ function apply() {
         </table>
       </div>
 
-      <section v-if="step" class="table-one-wizard-body min-h-0 flex-1 overflow-auto" tabindex="-1" :aria-label="variable ? nameOf(variable) : L('tableOneWizardSetupTitle')">
+      <section v-if="step" ref="body" class="table-one-wizard-body min-h-0 flex-1 overflow-auto" tabindex="-1" :aria-label="variable ? nameOf(variable) : L('tableOneWizardTitle')" @keydown.capture="onKeydown" @pointerdown.capture="arrowed = false">
+        <!-- Whether the table gets p-values: without them no test is asked about. -->
+        <WizardCard v-if="step.kind === 'purpose'" name="purpose" :title="L('tableOneWizardPurposeTitle')">
+          <fieldset class="table-one-wizard-question"><legend>{{ L('tableOneWizardPurposeQuestion') }}</legend>
+            <label><input type="radio" name="table-one-wizard-purpose" :checked="purposeAnswered && !draft.options.showPValue" @change="setPurpose(false)"> <span>{{ L('tableOneWizardPurposeNo') }}<small>{{ L('tableOneWizardPurposeNoHelp') }}</small></span></label>
+            <label><input type="radio" name="table-one-wizard-purpose" :checked="purposeAnswered && draft.options.showPValue" @change="setPurpose(true)"> <span>{{ L('tableOneWizardPurposeYes') }}<small>{{ L('tableOneWizardPurposeYesHelp') }}</small></span></label>
+          </fieldset>
+          <div class="table-one-wizard-question"><label><input v-model="draft.options.showSMD" type="checkbox"> <span>{{ L('tableOneWizardSmd') }}<small>{{ L('tableOneWizardSmdHelp') }}</small></span></label></div>
+        </WizardCard>
+
         <!-- The grouping and the rows. -->
-        <template v-if="step.kind === 'setup'">
-          <h3>{{ L('tableOneWizardSetupTitle') }}</h3>
+        <WizardCard v-else-if="step.kind === 'setup'" name="setup" :title="L('tableOneWizardSetupTitle')">
           <p class="m-0 ui-help">{{ L('tableOneWizardSetupHint') }}</p>
           <label class="table-one-wizard-field"><span>{{ L('tableOneGrouping') }}</span>
             <select id="table-one-wizard-grouping" :value="draft.grouping.column || ''" @change="setGrouping($event.target.value)">
@@ -264,86 +341,115 @@ function apply() {
               <button type="button" class="ui-button ui-button--text" @click="clearRows">{{ L('tableOneWizardSelectNone') }}</button>
             </div>
             <label v-for="item in rowCandidates" :key="item.id"><input type="checkbox" :checked="isRow(item.id)" @change="toggleRow(item)"> {{ nameOf(item) }}
-              <small>{{ L(isNumeric(item) && item.role === 'continuous' ? 'tableOneWizardKindNumber' : 'tableOneWizardKindCategory') }}</small></label>
+              <small>{{ L(isNumeric(item) && item.role === 'continuous' ? 'tableOneWizardKindNumber' : 'tableOneWizardKindCategory') }}, {{ L('tableOneWizardLevelCount', { count: levelCount(item) }) }}, {{ L('tableOneWizardMissingCount', { count: missingCount(item) }) }}</small></label>
           </fieldset>
-        </template>
+        </WizardCard>
 
-        <!-- The grouping. -->
-        <template v-else-if="step.kind === 'group'">
-          <h3>{{ L('tableOneWizardGroupTitle', { name: nameOf(groupVariable) }) }}</h3>
-          <div v-if="countsSpec" class="table-one-wizard-chart"><PlotFigure :spec="countsSpec" :title="nameOf(groupVariable)" :width="CHART_WIDTH" :height="CHART_HEIGHT" font-size="12px" /></div>
+        <!-- The order of the groups. -->
+        <WizardCard v-else-if="step.kind === 'group'" name="group" :title="L('tableOneWizardGroupTitle', { name: nameOf(groupVariable) })">
+          <template #data><div v-if="groupSpec" class="table-one-wizard-chart"><PlotFigure :spec="groupSpec" :title="nameOf(groupVariable)" :width="360" :height="barHeight(groupBars)" font-size="12px" /></div></template>
           <fieldset class="table-one-wizard-question"><legend>{{ L('tableOneWizardGroupQuestion') }}</legend>
-            <label><input type="radio" name="table-one-wizard-group-ordered" :checked="draft.grouping.ordered" @change="setOrdered(draft.grouping, true)"> {{ L('tableOneWizardYes') }}</label>
-            <label><input type="radio" name="table-one-wizard-group-ordered" :checked="!draft.grouping.ordered" @change="setOrdered(draft.grouping, false)"> {{ L('tableOneWizardNo') }}</label>
+            <label><input type="radio" name="table-one-wizard-group-ordered" :checked="draft.grouping.ordered" @change="draft.grouping.ordered = true"> {{ L('tableOneWizardYes') }}</label>
+            <label><input type="radio" name="table-one-wizard-group-ordered" :checked="!draft.grouping.ordered" @change="draft.grouping.ordered = false"> {{ L('tableOneWizardNo') }}</label>
           </fieldset>
           <SortableList v-if="draft.grouping.ordered" :items="groupItems" :item-key="levelKey" :item-label="levelKey" :label="L('tableOneWizardOrder')" :locale="locale"
             list-class="table-one-wizard-order" @move="(from, to) => moveLevel(draft.grouping, groupItems, from, to)">
             <template #default="{ item }"><span>{{ item.value }}</span></template>
           </SortableList>
-        </template>
+        </WizardCard>
 
-        <!-- A continuous variable: the histogram and three questions. -->
+        <!-- A continuous variable: how it looks and what it should be by nature, then what follows from the answer. -->
         <template v-else-if="step.kind === 'continuous'">
-          <h3>{{ nameOf(variable) }}</h3>
-          <p class="table-one-wizard-counts">
-            <span v-for="group in groupValues" :key="group.key ?? ''">{{ groupLabel(group.key) }}: {{ L('tableOneWizardNMissing', { n: group.values.length, missing: group.missing }) }}</span>
-          </p>
-          <div v-if="histogramSpec" class="table-one-wizard-chart"><PlotFigure :spec="histogramSpec" :title="nameOf(variable)" :width="CHART_WIDTH" :height="CHART_HEIGHT" font-size="12px" /></div>
-          <fieldset class="table-one-wizard-question" data-question="kind"><legend>{{ L('tableOneWizardKindQuestion') }}</legend>
-            <label v-for="kind in VALUE_KINDS" :key="kind"><input type="radio" :name="'table-one-wizard-kind-' + variable.id" :checked="answer.kind === kind" @change="answerQuestion('kind', kind)"> {{ L('tableOneWizardKind_' + kind) }}</label>
-          </fieldset>
-          <fieldset class="table-one-wizard-question" data-question="shape"><legend>{{ L('tableOneWizardShapeQuestion') }}</legend>
-            <label v-for="shape in SHAPES" :key="shape"><input type="radio" :name="'table-one-wizard-shape-' + variable.id" :checked="answer.shape === shape" @change="answerQuestion('shape', shape)"> {{ L('tableOneWizardShape_' + shape) }}</label>
-          </fieldset>
-          <fieldset class="table-one-wizard-question" data-question="preference"><legend>{{ L('tableOneWizardPreferenceQuestion') }}</legend>
-            <label v-for="preference in PREFERENCES" :key="preference"><input type="radio" :name="'table-one-wizard-preference-' + variable.id" :checked="answer.preference === preference" @change="answerQuestion('preference', preference)"> {{ L('tableOneWizardPreference_' + preference) }}</label>
-          </fieldset>
-          <div class="table-one-wizard-suggestion" aria-live="polite">
-            <h4>{{ L('tableOneWizardSuggestion') }}: {{ summaryText(suggestion.summary) }}</h4>
-            <p v-for="reason in suggestion.reasons" :key="reason">{{ L(reason) }}</p>
-            <p v-for="note in suggestion.notes" :key="note" class="table-one-wizard-note">{{ L(note) }}</p>
-          </div>
-          <fieldset class="table-one-wizard-decision"><legend>{{ L('tableOneWizardDecision') }}</legend>
-            <label><span>{{ L('tableOneType') }}</span>
-              <select :value="target.type" @change="setType($event.target.value)">
-                <option value="continuous">{{ L('tableOneTypeContinuous') }}</option><option value="categorical">{{ L('tableOneTypeCategorical') }}</option>
-              </select></label>
-            <label><span>{{ L('tableOneSummary') }}</span>
-              <select :value="target.summary" @change="setSummary($event.target.value)"><option value="mean">{{ L('tableOneSummaryMeanSd') }}</option><option value="median">{{ L('tableOneSummaryMedianIqr') }}</option></select></label>
-            <label v-if="groupVariable"><span>{{ L('tableOneTest') }}</span>
-              <select v-model="target.test"><option value="auto">{{ L('tableOneWizardAuto') }}</option><option v-for="test in testChoices" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option><option value="none">{{ L('tableOneTestNone') }}</option></select></label>
-            <p v-else class="ui-help">{{ L('tableOneWizardNoGroupTests') }}</p>
-          </fieldset>
+          <WizardCard :key="card('shape')" :name="card('shape')" :title="nameOf(variable)">
+            <template #data>
+              <WizardDataFigure :name="nameOf(variable)" :groups="groupData" :cell-text="centreText" :label="L" />
+            </template>
+            <div class="table-one-wizard-seen"><p v-for="line in seen" :key="line">{{ line }}</p></div>
+            <fieldset class="table-one-wizard-question" data-question="belief"><legend>{{ L('tableOneWizardBeliefQuestion') }}</legend>
+              <label v-for="belief in BELIEFS" :key="belief"><input type="radio" :name="'table-one-wizard-belief-' + variable.id" :value="belief" :checked="answer.belief === belief" @change="answerContinuous({ belief })"> <span>{{ beliefText(belief) }}</span></label>
+            </fieldset>
+          </WizardCard>
+          <WizardCard v-if="card('pick')" :key="card('pick')" :name="card('pick')" :title="nameOf(variable)">
+            <template #data>
+              <WizardDataFigure :name="nameOf(variable)" :groups="groupData" :centres="['mean', 'median']" :cell-text="centreText" :label="L" />
+            </template>
+            <div class="table-one-wizard-seen"><p v-for="line in seen" :key="line">{{ line }}</p></div>
+            <fieldset class="table-one-wizard-question" data-question="pick"><legend>{{ L('tableOneWizardPickQuestion') }}</legend>
+              <label v-for="pick in ['mean', 'median']" :key="pick"><input type="radio" :name="'table-one-wizard-pick-' + variable.id" :value="pick" :checked="answer.pick === pick" @change="answerContinuous({ belief: 'unsure', pick })"> {{ L(pick === 'mean' ? 'tableOneSummaryMeanSd' : 'tableOneSummaryMedianIqr') }}</label>
+            </fieldset>
+            <ul class="table-one-wizard-help"><li>{{ L('tableOneWizardPickHelpLiterature') }}</li><li>{{ L('tableOneWizardPickHelpRobust') }}</li></ul>
+          </WizardCard>
+          <WizardCard v-if="card('result')" :key="card('result')" :name="card('result')" :title="nameOf(variable) + ': ' + L('tableOneWizardResult', { summary: L(choice === 'mean' ? 'tableOneSummaryMeanSd' : 'tableOneSummaryMedianIqr') })">
+            <template #data><WizardDataFigure :name="nameOf(variable)" :groups="groupData" :centres="[choice]" :cell-text="centreText" :label="L" /></template>
+            <div class="table-one-wizard-result">
+              <p v-if="answer.belief !== 'unsure' || choice === 'median'">{{ L(answer.belief === 'score' ? 'tableOneWizardReasonScore' : choice === 'mean' ? 'tableOneWizardReasonMean' : 'tableOneWizardReasonMedian') }}</p>
+              <p v-if="choice === 'mean' && shape && (shape.form === 'clear' || shape.outliers.length)" class="table-one-wizard-note">{{ L('tableOneWizardNoteMeanPulled') }}</p>
+              <template v-if="recommended">
+                <p class="table-one-wizard-test">{{ L('tableOneWizardTestLine', { name: target.test === 'none' ? L('tableOneTestNone') : L('tableOneTest.' + currentTest) }) }}</p>
+                <p v-if="currentTest === recommended.test">{{ L(recommended.reason) }}</p>
+                <p v-if="currentTest === 'brunner-munzel' && shape?.smallest < 10" class="table-one-wizard-note">{{ L('tableOneWizardNoteSmallRank') }}</p>
+              </template>
+              <p v-else-if="!grouped" class="ui-help">{{ L('tableOneWizardNoGroupTests') }}</p>
+              <details class="table-one-wizard-other"><summary>{{ L('tableOneWizardOther') }}</summary>
+                <label v-if="isNumeric(variable)" class="table-one-wizard-field"><span>{{ L('tableOneType') }}</span>
+                  <select :value="target.type" data-choice="type" @change="setType($event.target.value)">
+                    <option value="continuous">{{ L('tableOneTypeContinuous') }}</option><option value="categorical">{{ L('tableOneTypeCategorical') }}</option>
+                  </select></label>
+                <label v-if="recommended" class="table-one-wizard-field"><span>{{ L('tableOneTest') }}</span>
+                  <select :value="target.test === 'none' ? 'none' : currentTest" data-choice="test" @change="setTest($event.target.value)">
+                    <option v-for="test in testChoices" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option><option value="none">{{ L('tableOneTestNone') }}</option>
+                  </select></label>
+              </details>
+            </div>
+          </WizardCard>
         </template>
 
-        <!-- A categorical variable: the counts, the order and the expected counts. -->
+        <!-- A categorical variable: the order where it matters, then the counts and the test that suits the table. -->
         <template v-else>
-          <h3>{{ nameOf(variable) }}</h3>
-          <div v-if="countsSpec" class="table-one-wizard-chart"><PlotFigure :spec="countsSpec" :title="nameOf(variable)" :width="CHART_WIDTH" :height="CHART_HEIGHT" font-size="12px" /></div>
-          <fieldset v-if="askOrder" class="table-one-wizard-question"><legend>{{ L('tableOneWizardOrderedQuestion') }}</legend>
-            <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="target.ordered" @change="setOrdered(target, true)"> {{ L('tableOneWizardYes') }}</label>
-            <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="!target.ordered" @change="setOrdered(target, false)"> {{ L('tableOneWizardNo') }}</label>
-          </fieldset>
-          <SortableList v-if="orderedRow" :items="levelItems" :item-key="levelKey" :item-label="levelKey" :label="L('tableOneWizardOrder')" :locale="locale"
-            list-class="table-one-wizard-order" @move="(from, to) => moveLevel(target, levelItems, from, to)">
-            <template #default="{ item }"><span>{{ item.value }}</span></template>
-          </SortableList>
-          <p v-if="expected" class="table-one-wizard-expected">{{ L('tableOneWizardExpected', { small: expected.smallCells, cells: expected.cells, min: expected.minExpected.toFixed(2) }) }}</p>
-          <div v-if="suggestion.reasons.length" class="table-one-wizard-suggestion" aria-live="polite">
-            <h4>{{ L('tableOneWizardSuggestion') }}: {{ suggestion.test === 'auto' ? L('tableOneWizardAuto') : L('tableOneTest.' + suggestion.test) }}</h4>
-            <p v-for="reason in suggestion.reasons" :key="reason">{{ L(reason) }}</p>
-          </div>
-          <fieldset class="table-one-wizard-decision"><legend>{{ L('tableOneWizardDecision') }}</legend>
-            <label v-if="groupVariable"><span>{{ L('tableOneTest') }}</span>
-              <select v-model="target.test"><option value="auto">{{ L('tableOneWizardAuto') }}</option><option v-for="test in testChoices" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option><option value="none">{{ L('tableOneTestNone') }}</option></select></label>
-            <p v-else class="ui-help">{{ L('tableOneWizardNoGroupTests') }}</p>
-          </fieldset>
+          <WizardCard v-if="card('order')" :key="card('order')" :name="card('order')" :title="nameOf(variable)">
+            <template #data><div v-if="levelSpec" class="table-one-wizard-chart"><PlotFigure :spec="levelSpec" :title="nameOf(variable)" :width="360" :height="barHeight(levelBars)" font-size="12px" /></div></template>
+            <fieldset class="table-one-wizard-question" data-question="order"><legend>{{ L('tableOneWizardOrderedQuestion') }}</legend>
+              <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="target.ordered" @change="answerOrder(true)"> {{ L('tableOneWizardYes') }}</label>
+              <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="orderAnswered && !target.ordered" @change="answerOrder(false)"> {{ L('tableOneWizardNo') }}</label>
+            </fieldset>
+            <SortableList v-if="target.ordered" :items="levelItems" :item-key="levelKey" :item-label="levelKey" :label="L('tableOneWizardOrder')" :locale="locale"
+              list-class="table-one-wizard-order" @move="(from, to) => moveLevel(target, levelItems, from, to)">
+              <template #default="{ item }"><span>{{ item.value }}</span></template>
+            </SortableList>
+          </WizardCard>
+          <WizardCard v-if="card('counts')" :key="card('counts')" :name="card('counts')" :title="nameOf(variable) + ': ' + L('tableOneWizardResult', { summary: formatter.summaryName(target) })">
+            <template #data>
+              <div class="table-one-wizard-count-scroll"><table class="table-one-wizard-count-table">
+                <thead><tr><td></td><th v-for="column in groupColumns" :key="column.key" scope="col">{{ columnName(column) }}</th></tr></thead>
+                <tbody><tr v-for="(line, at) in countRows" :key="at"><th scope="row">{{ line.label }}</th><td v-for="(cell, i) in line.cells" :key="i">{{ cell.text }}{{ cell.small ? ' †' : '' }}</td></tr></tbody>
+              </table></div>
+              <p v-if="recommended && row?.expected" class="table-one-wizard-expected">{{ L(row.expected.small ? 'tableOneWizardSmallLegend' : 'tableOneWizardExpectedOk', { min: formatter.number(row.expected.min, 2) }) }}</p>
+            </template>
+            <div class="table-one-wizard-result">
+              <template v-if="recommended">
+                <p class="table-one-wizard-test">{{ L('tableOneWizardTestLine', { name: target.test === 'none' ? L('tableOneTestNone') : L('tableOneTest.' + currentTest) }) }}</p>
+                <p v-if="currentTest === recommended.test">{{ L(recommended.reason) }}</p>
+              </template>
+              <p v-else-if="!grouped" class="ui-help">{{ L('tableOneWizardNoGroupTests') }}</p>
+              <details v-if="recommended || isNumeric(variable)" class="table-one-wizard-other"><summary>{{ L('tableOneWizardOther') }}</summary>
+                <label v-if="isNumeric(variable)" class="table-one-wizard-field"><span>{{ L('tableOneType') }}</span>
+                  <select :value="target.type" data-choice="type" @change="setType($event.target.value)">
+                    <option value="continuous">{{ L('tableOneTypeContinuous') }}</option><option value="categorical">{{ L('tableOneTypeCategorical') }}</option>
+                  </select></label>
+                <label v-if="recommended" class="table-one-wizard-field"><span>{{ L('tableOneTest') }}</span>
+                  <select :value="target.test === 'none' ? 'none' : currentTest" data-choice="test" @change="setTest($event.target.value)">
+                    <option v-for="test in testChoices" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option><option value="none">{{ L('tableOneTestNone') }}</option>
+                  </select></label>
+              </details>
+            </div>
+          </WizardCard>
         </template>
       </section>
 
-      <div class="flex flex-wrap justify-end gap-2">
+      <div class="table-one-wizard-foot flex flex-wrap items-center justify-end gap-2">
+        <p v-if="unanswered && step?.kind !== 'purpose'" class="table-one-wizard-unanswered m-0" :class="{ 'is-last': index === steps.length - 1 }" role="status">{{ L('tableOneWizardUnanswered', { count: unanswered }) }}</p>
         <button type="button" class="table-one-wizard-cancel ui-button ui-button--secondary" @click="emit('close')">{{ L('tableOneWizardCancel') }}</button>
-        <button type="button" class="ui-button ui-button--secondary" :disabled="index === 0" @click="index -= 1">{{ L('tableOneWizardBack') }}</button>
+        <button type="button" class="table-one-wizard-back ui-button ui-button--secondary" :disabled="index === 0" @click="index -= 1">{{ L('tableOneWizardBack') }}</button>
         <button v-if="index < steps.length - 1" type="button" class="table-one-wizard-next ui-button ui-button--primary" @click="index += 1">{{ L('tableOneWizardNext') }}</button>
         <button type="button" class="table-one-wizard-apply ui-button" :class="index < steps.length - 1 ? 'ui-button--secondary' : 'ui-button--primary'" @click="apply">{{ L('tableOneWizardApply') }}</button>
       </div>
@@ -359,33 +465,44 @@ function apply() {
 .table-one-wizard-step { color: var(--theme-text-secondary); font-size: 14px; }
 .table-one-wizard-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding-right: 4px; }
 .table-one-wizard-body:focus { outline: none; }
-.table-one-wizard-body h3 { margin: 0; font-size: 18px; }
-.table-one-wizard-body h4 { margin: 0 0 4px; font-size: 15px; }
-.table-one-wizard-counts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 14px; color: var(--theme-text-secondary); }
-.table-one-wizard-question, .table-one-wizard-decision { display: grid; gap: 6px; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
-.table-one-wizard-question legend, .table-one-wizard-decision legend { padding: 0 4px; font-weight: 700; }
+.table-one-wizard-question { display: grid; gap: 6px; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.table-one-wizard-question legend { padding: 0 4px; font-weight: 700; }
 .table-one-wizard-question label { display: flex; align-items: flex-start; gap: 8px; }
-.table-one-wizard-question input { margin-top: 4px; }
-.table-one-wizard-decision label { display: grid; gap: 4px; }
-.table-one-wizard-decision select {
-  min-height: 36px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px;
-  background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit;
-}
-.table-one-wizard-suggestion { padding: 10px 12px; border-left: 4px solid var(--theme-brand-primary); background: var(--theme-bg-secondary); border-radius: 4px; }
-.table-one-wizard-suggestion p { margin: 4px 0 0; }
+.table-one-wizard-question input { flex: none; margin-top: 4px; }
+.table-one-wizard-question small { display: block; color: var(--theme-text-secondary); font-size: 14px; }
+.table-one-wizard-seen { padding: 6px 10px; border-left: 4px solid var(--theme-brand-primary); background: var(--theme-bg-secondary); border-radius: 4px; }
+.table-one-wizard-seen p, .table-one-wizard-result p { margin: 0; }
+.table-one-wizard-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.table-one-wizard-test { font-weight: 700; }
 .table-one-wizard-note { color: var(--theme-text-secondary); }
-.table-one-wizard-expected { margin: 0; font-size: 14px; }
-/* A fixed-size figure (PlotFigure, no "…" menu) that shrinks with the dialog on a small screen. */
-.table-one-wizard-chart { max-width: 100%; }
+.table-one-wizard-help { margin: 0; padding-left: 1.4em; list-style: disc; color: var(--theme-text-secondary); }
+.table-one-wizard-expected, .table-one-wizard-unanswered { margin: 0; font-size: 14px; }
+.table-one-wizard-unanswered { flex: 1 1 14rem; color: var(--theme-text-secondary); }
+.table-one-wizard-other summary { width: fit-content; cursor: pointer; color: var(--theme-text-secondary); }
+.table-one-wizard-other label { margin-top: 8px; }
+.table-one-wizard-count-scroll { overflow: auto; max-height: 260px; }
+.table-one-wizard-count-table { border-collapse: collapse; font-size: 14px; }
+.table-one-wizard-count-table th, .table-one-wizard-count-table td { padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; white-space: nowrap; }
+.table-one-wizard-count-table thead th { font-weight: 700; }
+/* A fixed-size figure (PlotFigure, no "…" menu) that shrinks with the card on a small screen. */
 .table-one-wizard-chart :deep(.plot-figure) { max-width: 100%; height: auto !important; }
 .table-one-wizard-chart :deep(.plot-figure svg) { display: block; max-width: 100%; height: auto; }
 /* A fieldset is as wide as its content by default, and a select as its longest choice: both follow the dialog's width. */
 .table-one-wizard-body fieldset { min-width: 0; }
 .table-one-wizard-body select { width: 100%; min-width: 0; max-width: 100%; }
 :deep(.table-one-wizard-order) { max-width: 24rem; }
-/* The form of the table: about a third of the dialog, scrolled on its own; the current step's place highlighted. */
-.table-one-wizard-preview { flex: 0 0 auto; max-height: 32%; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
-@media (max-width: 640px) { .table-one-wizard-preview { max-height: 24%; } }
+@media (max-width: 640px), (max-height: 700px) { .table-one-wizard-frame { padding: 12px; gap: 8px; } }
+/* A narrow screen: as much of a card as possible at once; the unanswered variables are counted on the last step only. */
+@media (max-width: 640px) {
+  .table-one-wizard-body { font-size: 14px; line-height: 1.45; }
+  .table-one-wizard-question { padding: 6px 8px; }
+  .table-one-wizard-question small { font-size: 13px; }
+  .table-one-wizard-unanswered:not(.is-last) { display: none; }
+}
+/* The form of the table, scrolled on its own, the current step's place highlighted; low enough to leave a whole card in
+   view under it, and only a few rows on a low or narrow screen. */
+.table-one-wizard-preview { flex: 0 0 auto; max-height: 26%; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+@media (max-width: 640px), (max-height: 700px) { .table-one-wizard-preview { max-height: 5.5rem; } }
 .table-one-skeleton { font-size: 13px; }
 .table-one-skeleton caption { padding: 6px 10px; text-align: left; font-weight: 700; color: var(--theme-text-secondary); }
 .table-one-skeleton th, .table-one-skeleton td { padding: 4px 10px; white-space: pre; }

@@ -30,7 +30,7 @@ test('Table 1: group, add the variables, and read the cells, tests and notes', a
   await expect(rowOf(page, 'Age (years), mean (SD)').locator('td').first()).toHaveText(/^\d+\.\d \(\d+\.\d\)$/);
   await expect(rowOf(page, 'Age (years), mean (SD)').locator('td').last()).toHaveText(/^0\.\d{3}\*$/);
   await expect(page.locator('.table-one-notes')).toContainText("* Welch's t-test");
-  await expect(page.locator('.table-one-notes')).toContainText("Fisher's exact test");
+  await expect(page.locator('.table-one-notes')).toContainText("Chi-squared test ('N − 1')");
 
   // A median row: Brunner–Munzel for two groups, with its own mark.
   await page.locator('.table-one-target[data-column] .table-one-target-name', { hasText: 'Age (years)' }).click();
@@ -69,101 +69,197 @@ test('Table 1: copying and the settings kept for the dataset; the words follow t
   await expect(page.locator('.table-one-notes')).toContainText('Welch の t 検定');
 });
 
-test('Table 1 wizard: the histogram, the questions and the suggestion; nothing changes until Apply', async ({ page }) => {
+// The wizard: the dialog, one of its cards (by the beginning of its name), and whether a card is in view with its data
+// and its choices at once.
+const wizard = (page) => page.locator('dialog.table-one-wizard');
+const cardOf = (page, name) => wizard(page).locator(`.wizard-card[data-card^="${name}"]`);
+async function openWizard(page) {
+  await page.locator('.table-one-wizard-open').click();
+  await expect(wizard(page)).toBeVisible();
+}
+const next = (page) => wizard(page).locator('.table-one-wizard-next').click();
+
+test('Table 1 wizard: each card shows the data and asks; the answer decides, not the shape; nothing changes until Apply', async ({ page }) => {
   await openTableOne(page);
   await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
   await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
   await page.locator('#table-one-add').selectOption({ label: 'Synthetic ordinal response category' });
-  await page.locator('.table-one-wizard-open').click();
-  const dialog = page.locator('dialog.table-one-wizard');
-  await expect(dialog).toBeVisible();
-  // Step 1: the grouping and the rows (kept from the table). Two groups: no step for their order.
-  await expect(dialog).toContainText('Step 1 of 3');
-  await expect(dialog.getByRole('heading', { name: 'Groups and rows' })).toBeVisible();
+  await openWizard(page);
+  const dialog = wizard(page);
+  await expect(dialog).toContainText('Step 1 of 4');
+  // The table has rows already, so its choice about p-values is shown.
+  await expect(dialog.getByRole('radio', { name: /^With p-values/ })).toBeChecked();
+  await next(page);
   await expect(dialog.locator('#table-one-wizard-grouping')).toHaveValue(/.+/);
-  await dialog.locator('.table-one-wizard-next').click();
-  // Step 2: a continuous variable, a histogram per group and no normality test.
-  await expect(dialog.getByRole('heading', { name: 'Outcome score' })).toBeVisible();
-  await expect(dialog.locator('.plot-figure svg[role="img"]')).toHaveCount(1);
-  // One size for the wizard's charts: 240 high, 1.5 × as wide (not the dialog's width).
-  const chartBox = await dialog.locator('.plot-figure svg[role="img"]').boundingBox();
-  expect([Math.round(chartBox.width), Math.round(chartBox.height)]).toEqual([360, 240]);
-  await expect(dialog).toContainText('Control: n = 12, missing 0');
-  await expect(dialog.locator('.table-one-wizard-suggestion h4')).toHaveText('Suggestion: mean (SD)');
-  // The form of the table: the current row highlighted, no numbers.
+  await next(page);
+
+  // The first card of a variable: histogram, numbers, what is seen, and the question. Nothing is chosen.
+  const shape = cardOf(page, 'shape-');
+  await expect(shape.locator('.plot-figure svg[role="img"]')).toHaveCount(1);
+  await expect(shape.locator('.wizard-data-table tbody tr')).toHaveText([/Control\s*12\s*0/, /Treatment\s*12\s*0/]);
+  await expect(shape.locator('.table-one-wizard-seen')).toContainText('n = 12 in the smallest group');
+  await expect(shape.getByRole('radio')).toHaveCount(4);
+  await expect(shape.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(dialog.locator('.wizard-card')).toHaveCount(1);
+  // The other variable is defined as ordered, so its question counts as answered.
+  await expect(dialog.locator('.table-one-wizard-unanswered')).toContainText('not answered yet: 1');
   await expect(dialog.locator('.table-one-skeleton tr.is-current th')).toHaveText('Outcome score, mean (SD)');
-  await expect(dialog.locator('.table-one-skeleton tr.is-current td').first()).toHaveText('mean (SD)');
-  await dialog.getByLabel('A long tail to one side').check();
-  await expect(dialog.locator('.table-one-wizard-suggestion h4')).toHaveText('Suggestion: median [Q1, Q3]');
-  await expect(dialog.locator('.table-one-skeleton tr.is-current th')).toHaveText('Outcome score, median [Q1, Q3]');
+
+  // An answer brings the next card, with its own copy of the data, into view.
+  await shape.getByRole('radio', { name: /^Skewed/ }).check();
+  const result = cardOf(page, 'result-');
+  await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as median [Q1, Q3]');
+  await expect(result.locator('.plot-figure svg[role="img"]')).toHaveCount(1);
+  await expect(result.locator('.table-one-wizard-test')).toHaveText('Test: Brunner–Munzel test');
+  // The whole card, once it has come to rest: its data, the test and the way to another method.
+  await expect(result).toBeInViewport({ ratio: 0.99 });
+  await expect(shape).not.toBeInViewport({ ratio: 0.99 });
+  await expect(result.locator('.table-one-wizard-other summary')).toBeInViewport();
+  await expect(result).toBeFocused();
   await expect(dialog.locator('.table-one-skeleton tr.is-current td').last()).toHaveText('Brunner–Munzel test');
-  await expect(dialog.locator('.table-one-wizard-suggestion')).toContainText('the median and quartiles describe the middle');
-  await expect(dialog.locator('.table-one-wizard-decision').getByLabel('Summary')).toHaveValue('median');
-  await dialog.getByLabel('The mean (as usual in my field)').check();
-  await expect(dialog.locator('.table-one-wizard-suggestion')).toContainText('the mean and SD may mislead');
-  await dialog.getByLabel('The median').check();
-  await dialog.locator('.table-one-wizard-next').click();
-  // Step 3: a categorical variable with three levels: its order is asked; its expected counts.
-  await expect(dialog).toContainText('Step 3 of 3');
-  await expect(dialog.locator('.table-one-wizard-question')).toContainText('Do the levels have a natural order');
-  await expect(dialog.locator('.table-one-wizard-expected')).toContainText('Expected counts below 5');
-  // Cancel keeps the table as it was.
+  await expect(result).not.toContainText(/p [=<]/);
+
+  // Another answer on the first card replaces the card below it.
+  await shape.getByRole('radio', { name: /^Roughly symmetric/ }).check();
+  await expect(result).toHaveCount(1);
+  await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as mean (SD)');
+  await expect(result.locator('.table-one-wizard-test')).toHaveText("Test: Welch's t-test");
+  await shape.getByLabel('I am not sure').check();
+  await expect(result).toHaveCount(0);
+  const pick = cardOf(page, 'pick-');
+  await expect(pick.locator('.plot-figure svg[role="img"]')).toHaveCount(1);
+  await expect(pick.locator('.wizard-data-table thead th')).toHaveText(['n', 'Missing', 'mean (SD)', 'median [Q1, Q3]']);
+  await pick.getByLabel('median [Q1, Q3]').check();
+  await expect(result.locator('.table-one-wizard-test')).toHaveText('Test: Brunner–Munzel test');
+  await expect(dialog.locator('.table-one-wizard-unanswered')).toHaveCount(0);
+
+  // A categorical variable: its order first, then the counts and the test.
+  await next(page);
+  await expect(dialog).toContainText('Step 4 of 4');
+  await expect(cardOf(page, 'order-').locator('.plot-figure svg[role="img"]')).toHaveCount(1);
+  await expect(cardOf(page, 'counts-').locator('.table-one-wizard-test')).toHaveText('Test: Cochran–Armitage trend test');
+
+  // Cancel keeps the table as it was; Apply brings the answers in.
   await dialog.locator('.table-one-wizard-cancel').click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.table-one-table')).toContainText('Outcome score, mean (SD)');
-  // Apply brings the choice into the table.
-  await page.locator('.table-one-wizard-open').click();
-  await dialog.locator('.table-one-wizard-next').click();
-  await dialog.getByLabel('Points on a scale (e.g. pain 0–10, a questionnaire total)').check();
+  await openWizard(page);
+  await next(page);
+  await next(page);
+  await cardOf(page, 'shape-').getByRole('radio', { name: /^Points on a scale/ }).check();
   await dialog.locator('.table-one-wizard-apply').click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.table-one-table')).toContainText('Outcome score, median [Q1, Q3]');
   await expect(page.locator('.table-one-notes')).toContainText('Brunner–Munzel test');
+  // Opened again, the answer is still there.
+  await openWizard(page);
+  await next(page);
+  await next(page);
+  await expect(cardOf(page, 'shape-').getByRole('radio', { name: /^Points on a scale/ })).toBeChecked();
 });
 
-test('Table 1 wizard from an empty table: the first step chooses the grouping and the rows', async ({ page }) => {
+test('Table 1 wizard from an empty table: p-values are asked first; without them no test is asked about', async ({ page }) => {
   await openTableOne(page);
-  const open = page.locator('.table-one-wizard-open');
-  await expect(open).toHaveClass(/ui-button--primary/);
-  await open.click();
-  const dialog = page.locator('dialog.table-one-wizard');
-  await expect(dialog).toContainText('Step 1 of 1');
-  // Nothing chosen yet: no form of the table; it appears with the first choice.
+  await expect(page.locator('.table-one-wizard-open')).toHaveClass(/ui-button--primary/);
+  await openWizard(page);
+  const dialog = wizard(page);
+  await expect(dialog).toContainText('Step 1 of 2');
+  await expect(dialog.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(dialog.locator('.table-one-wizard-preview')).toHaveCount(0);
-  await dialog.locator('#table-one-wizard-grouping').selectOption({ label: 'Treatment group (2 values)' });
+  await dialog.getByRole('radio', { name: /^No p-values/ }).check();
+  await next(page);
+  await dialog.locator('#table-one-wizard-grouping').selectOption({ label: 'Synthetic ordinal response category (3 values)' });
   await expect(dialog.locator('.table-one-wizard-preview')).toBeVisible();
-  await expect(dialog.locator('.table-one-wizard-rows')).not.toContainText('Treatment group');
+  await expect(dialog.locator('.table-one-wizard-rows')).not.toContainText('Synthetic ordinal response category');
   await dialog.getByRole('checkbox', { name: /Age \(years\)/ }).check();
-  await dialog.getByRole('checkbox', { name: /Synthetic ordinal response category/ }).check();
-  await expect(dialog).toContainText('Step 1 of 3');
-  await expect(dialog.locator('.table-one-skeleton thead th')).toHaveText(['', 'Overall', 'Control', 'Treatment', 'p']);
-  await expect(dialog.locator('.table-one-skeleton tbody th')).toHaveText(['N', 'Age (years), mean (SD)', /Synthetic ordinal response category, n \(%\)/, /Low/, /Medium/, /High/]);
-  await dialog.getByRole('button', { name: 'Clear' }).click();
-  await expect(dialog).toContainText('Step 1 of 1');
-  await dialog.getByRole('button', { name: 'Select all' }).click();
+  await dialog.getByRole('checkbox', { name: /Event indicator/ }).check();
+  // Three groups, but no step for their order and no p column.
+  await expect(dialog).toContainText('Step 2 of 4');
+  await expect(dialog.locator('.table-one-skeleton thead th')).toHaveText(['', 'Overall', 'Low', 'Medium', 'High']);
+  await next(page);
+  await cardOf(page, 'shape-').getByRole('radio', { name: /^Roughly symmetric/ }).check();
+  await expect(cardOf(page, 'result-')).toBeVisible();
+  await expect(dialog.locator('.table-one-wizard-test')).toHaveCount(0);
+  await expect(dialog.locator('[data-choice="test"]')).toHaveCount(0);
+  await next(page);
+  await expect(cardOf(page, 'counts-').locator('.table-one-wizard-count-table tbody tr')).toHaveCount(2);
+  await expect(dialog.locator('.table-one-wizard-test, .table-one-wizard-expected')).toHaveCount(0);
   await dialog.locator('.table-one-wizard-apply').click();
-  await expect(dialog).toBeHidden();
-  await expect(page.locator('.table-one-table thead th')).toHaveText(['', 'Overall', 'Control', 'Treatment', 'p']);
-  await expect(page.locator('.table-one-targets > li')).toHaveCount(5);
+  await expect(page.locator('.table-one-table thead th')).toHaveText(['', 'Overall', 'Low', 'Medium', 'High']);
+  await expect(page.locator('.table-one-targets > li')).toHaveCount(2);
   await expect(page.locator('.table-one-wizard-open')).toHaveClass(/ui-button--secondary/);
 });
 
-test('Table 1 wizard: the order is asked only for three or more groups or levels', async ({ page }) => {
+test('Table 1 wizard: applied without answers the rows stay as they are; no grouping means no tests', async ({ page }) => {
   await openTableOne(page);
-  await page.locator('.table-one-wizard-open').click();
-  const dialog = page.locator('dialog.table-one-wizard');
+  await openWizard(page);
+  const dialog = wizard(page);
+  await dialog.getByRole('radio', { name: /^With p-values/ }).check();
+  await next(page);
+  await dialog.getByRole('button', { name: 'Select all' }).click();
+  await dialog.getByRole('button', { name: 'Clear' }).click();
+  await expect(dialog).toContainText('Step 2 of 2');
+  await dialog.getByRole('checkbox', { name: /Age \(years\)/ }).check();
+  await next(page);
+  await expect(cardOf(page, 'shape-').locator('.wizard-data-table tbody th')).toHaveText(['Overall']);
+  await expect(dialog.locator('.table-one-wizard-unanswered')).toContainText('1');
+  await dialog.locator('.table-one-wizard-apply').click();
+  await expect(page.locator('.table-one-table')).toContainText('Age (years), mean (SD)');
+});
+
+test('Table 1 wizard: the order is asked only where it changes the test; other methods are a short list', async ({ page }) => {
+  await openTableOne(page);
+  await openWizard(page);
+  const dialog = wizard(page);
+  await dialog.getByRole('radio', { name: /^With p-values/ }).check();
+  await next(page);
   await dialog.locator('#table-one-wizard-grouping').selectOption({ label: 'Synthetic ordinal response category (3 values)' });
   await dialog.getByRole('checkbox', { name: /Event indicator/ }).check();
-  await expect(dialog).toContainText('Step 1 of 3');
-  await dialog.locator('.table-one-wizard-next').click();
+  await expect(dialog).toContainText('Step 2 of 4');
+  await next(page);
   // Three groups: their order is asked, their columns highlighted in the form of the table.
   await expect(dialog.getByRole('heading', { name: 'Groups: Synthetic ordinal response category' })).toBeVisible();
-  await expect(dialog.locator('.table-one-wizard-question')).toContainText('Do the groups have a natural order');
+  await expect(cardOf(page, 'group').locator('.plot-figure svg[role="img"]')).toHaveCount(1);
   await expect(dialog.locator('.table-one-skeleton thead th.is-current')).toHaveText(['Low', 'Medium', 'High']);
-  await dialog.locator('.table-one-wizard-next').click();
-  // A categorical row with two levels: no order question.
-  await expect(dialog.getByRole('heading', { name: /Event indicator/ })).toBeVisible();
-  await expect(dialog.locator('.table-one-wizard-question')).toHaveCount(0);
+  await dialog.getByLabel('No', { exact: true }).check();
+  await next(page);
+  // Two levels: no order question; the counts, the expected counts and one test.
+  await expect(cardOf(page, 'order-')).toHaveCount(0);
+  const counts = cardOf(page, 'counts-');
+  await expect(counts.locator('.table-one-wizard-expected')).toContainText('expected count');
+  await expect(counts.locator('.table-one-wizard-test')).toHaveText(/^Test: (Fisher's exact test|Chi-squared test \(no continuity correction\))$/);
+  await counts.locator('summary').click();
+  await expect(counts.locator('[data-choice="test"] option')).toHaveCount(3);
+  await counts.locator('[data-choice="test"]').selectOption('none');
+  await expect(counts.locator('.table-one-wizard-test')).toHaveText('Test: No test');
+  await expect(dialog.locator('.table-one-skeleton tr.is-current td').last()).toHaveText('');
+});
+
+test('Table 1 wizard with the keyboard only; the arrow keys walk through the choices without losing the focus', async ({ page }) => {
+  await openTableOne(page);
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  await page.locator('.table-one-wizard-open').focus();
+  await page.keyboard.press('Enter');
+  const dialog = wizard(page);
+  for (const at of [2, 3]) {
+    await dialog.locator('.table-one-wizard-next').focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toContainText(`Step ${at} of 3`);
+  }
+  const radios = cardOf(page, 'shape-').getByRole('radio');
+  await page.keyboard.press('Tab');
+  await expect(radios.nth(0)).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(cardOf(page, 'result-')).toBeFocused();
+  await radios.nth(0).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(radios.nth(1)).toBeChecked();
+  await expect(cardOf(page, 'result-')).toContainText('median [Q1, Q3]');
+  await expect(radios.nth(1)).toBeFocused();
+  await dialog.locator('.table-one-wizard-apply').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.table-one-table')).toContainText('Outcome score, median [Q1, Q3]');
 });
 
 // Drags a sortable handle onto another item with the mouse, in small steps (Pointer Events).

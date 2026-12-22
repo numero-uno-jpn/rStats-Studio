@@ -89,13 +89,15 @@ function setSummary(target, summary) {
   target.summary = summary;
   target.dispersion = summary === 'median' ? 'iqr' : 'sd';
   target.test = 'auto';
+  // The wizard's answer no longer stands for this row.
+  delete target.wizard;
 }
 const openDetails = ref('');
 
-// The wizard works on a copy of the settings; "Apply" brings back the grouping and the rows.
+// The wizard works on a copy of the settings; "Apply" brings back the grouping, the rows, and whether p and SMD are shown.
 const wizardOpen = ref(false);
 function applyWizard(draft) {
-  settings.value = { ...settings.value, grouping: draft.grouping, targets: draft.targets };
+  settings.value = { ...settings.value, grouping: draft.grouping, targets: draft.targets, options: { ...settings.value.options, showPValue: draft.options.showPValue, showSMD: draft.options.showSMD } };
   wizardOpen.value = false;
 }
 
@@ -145,8 +147,10 @@ function pTitle(row) {
   if (!row.result) return '';
   const name = R('tableOneTest.' + row.test);
   if (row.result.error) return `${name}\n${R('tableOneTestFailed', { message: row.result.error })}`;
-  return [name, ...(row.result.warnings ?? [])].join('\n');
+  return [name, ...(row.smallExpected ? [R('tableOneSmallExpectedTitle')] : []), ...(row.result.warnings ?? [])].join('\n');
 }
+// Rows whose chi-squared test rests on small expected counts: a hint on the screen only (not in copies or the CSV).
+const smallExpectedNames = computed(() => (matrix.value?.showP ? model.value.rows.filter((row) => row.smallExpected).map((row) => row.label).join(', ') : ''));
 function smdTitle(row) {
   if (!row.smd) return '';
   const pairs = row.smd.pairs.map((pair) => `${formatter.value.columnLabel({ key: pair.a, label: pair.a })} vs ${formatter.value.columnLabel({ key: pair.b, label: pair.b })}: ${formatter.value.number(pair.value, 3)}`);
@@ -212,13 +216,14 @@ function downloadCsv() {
                 <tr v-for="(row, index) in model.rows" :key="index" :class="'table-one-row--' + row.kind">
                   <th scope="row">{{ matrix.body[index][0] }}</th>
                   <td v-for="column in model.columns" :key="column.key">{{ formatter.cellText(row, column) }}</td>
-                  <td v-if="matrix.showP" :title="pTitle(row)">{{ formatter.pText(row, model) }}</td>
+                  <td v-if="matrix.showP" :title="pTitle(row)">{{ formatter.pText(row, model) }}<span v-if="row.smallExpected" class="table-one-small-expected" role="img" :aria-label="R('tableOneSmallExpectedTitle')"> ⚠</span></td>
                   <td v-if="matrix.showSmd" :title="smdTitle(row)">{{ formatter.smdText(row) }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p v-if="matrix.notes.length" class="table-one-notes"><span v-for="note in matrix.notes" :key="note">{{ note }}</span></p>
+          <p v-if="smallExpectedNames" class="table-one-hint table-one-small-expected-note">{{ L('tableOneSmallExpected', { names: smallExpectedNames, test: L('tableOneTest') }) }}</p>
           <p class="table-one-hint">{{ L('tableOneMethodNote') }}</p>
         </template>
       </div>

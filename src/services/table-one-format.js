@@ -146,9 +146,10 @@ export function tableOneClipboard({ header, body, notes }, kind) {
 /**
  * The form of the table without numbers, for the wizard (the person chooses from the data's nature, not from the
  * results): the columns, and for each row its name, the pattern of its cells ("mean (SD)", "n (%)") and its test.
- * Rows and columns carry the variable or group they belong to, for highlighting the current step.
+ * Rows and columns carry the variable or group they belong to, for highlighting the current step. `testOf(column, test)`
+ * may replace a test by the one the data lead to (usedTest).
  */
-export function tableOneSkeleton(dataset, settings, label) {
+export function tableOneSkeleton(dataset, settings, label, testOf = (column, test) => test) {
   const options = { ...defaultTableOneOptions(), ...(settings.options || {}) };
   const format = createTableOneFormatter({ label, options });
   const variableOf = (id) => dataset.variables.find((variable) => variable.id === id);
@@ -176,7 +177,7 @@ export function tableOneSkeleton(dataset, settings, label) {
     const levelCount = levels.length === 1 ? 2 : levels.length;
     const test = showP ? resolveTest(target, { groupCount: groupLevels.length, groupOrdered: settings.grouping.ordered, levelCount, options }) : null;
     const pattern = format.summaryName(target);
-    rows.push({ kind: 'categorical', column: target.column, label: `${name}, ${pattern}`, test });
+    rows.push({ kind: 'categorical', column: target.column, label: `${name}, ${pattern}`, test: testOf(target.column, test) });
     for (const level of levels) rows.push({ kind: 'level', column: target.column, label: '  ' + level, pattern });
     // As in the table, the "Missing" row only when the variable has missing values.
     const blank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));

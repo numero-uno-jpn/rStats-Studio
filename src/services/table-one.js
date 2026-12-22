@@ -14,8 +14,8 @@ export const MISSING = '__missing__';
 
 /** The tests a row can use; `auto` chooses from the variable, the groups and the table options (resolveTest). */
 export const CONTINUOUS_TESTS = ['auto', 'welch-t', 'welch-anova', 'brunner-munzel', 'mann-whitney', 'kruskal-wallis', 'jonckheere', 'linear-trend', 'none'];
-export const CATEGORICAL_TESTS = ['auto', 'fisher', 'fisher-midp', 'chisq', 'chisq-yates', 'boschloo', 'binom', 'cochran-armitage', 'spearman', 'kendall', 'linear-by-linear', 'none'];
-export const TWO_BY_TWO_TESTS = ['fisher', 'fisher-midp', 'chisq', 'chisq-yates', 'boschloo'];
+export const CATEGORICAL_TESTS = ['auto', 'n-1-chisq', 'fisher', 'fisher-midp', 'chisq', 'chisq-yates', 'boschloo', 'binom', 'cochran-armitage', 'spearman', 'kendall', 'linear-by-linear', 'none'];
+export const TWO_BY_TWO_TESTS = ['n-1-chisq', 'fisher', 'fisher-midp', 'chisq', 'chisq-yates', 'boschloo'];
 export const BOSCHLOO_MAX_N = 300;
 
 export function defaultTableOneOptions() {
@@ -28,7 +28,7 @@ export function defaultTableOneOptions() {
     showSMD: false,
     categoryFormat: 'n-percent', // or 'percent-n-total'
     confidenceLevel: 0.95,
-    twoByTwoTest: 'fisher',
+    twoByTwoTest: 'n-1-chisq',
     twoGroupNonParametric: 'brunner-munzel', // or 'mann-whitney'
     useBinom: true,
     useCochranArmitage: true,
@@ -131,6 +131,40 @@ export function resolveTest(target, context) {
   return 'chisq';
 }
 
+/**
+ * The test really used: the 'N − 1' chi-squared test of a 2 × 2 table gives way to Fisher's test when an expected
+ * count is below 1 (Campbell 2007, as the original ReactiveStat); the notes name the test used.
+ */
+export function usedTest(test, expected) {
+  return test === 'n-1-chisq' && expected?.cells === 4 && expected.min < 1 ? 'fisher' : test;
+}
+
+/**
+ * The expected counts of a table [level][group] (rStats.js chisqTest): { matrix, cells, small (below 5), min }, with
+ * NaN in the matrix for the rows and columns of zeros; null when no test is possible.
+ */
+function expectedCounts(rs, table) {
+  const keepRows = table.map((row) => row.some((count) => count > 0));
+  const keepColumns = (table[0] ?? []).map((_, j) => table.some((row) => row[j] > 0));
+  const kept = table.filter((_, i) => keepRows[i]).map((row) => row.filter((_, j) => keepColumns[j]));
+  if (kept.length < 2 || kept[0].length < 2) return null;
+  try {
+    const values = rs.tests.chisqTest(kept, { correct: false }).expected.map((row) => [...row]);
+    const flat = values.flat();
+    const rest = values.map((row) => [...row]);
+    const matrix = table.map((row, i) => {
+      const source = keepRows[i] ? rest.shift() : null;
+      return row.map((_, j) => (source && keepColumns[j] ? source.shift() : NaN));
+    });
+    return { matrix, cells: flat.length, small: flat.filter((value) => value < 5).length, min: Math.min(...flat) };
+  } catch { return null; }
+}
+
+/** Expected counts too small for the chi-squared approximation: one below 1, or more than 20% below 5 (Cochran). */
+export function expectedTooSmall(expected) {
+  return Boolean(expected) && (expected.min < 1 || expected.small / expected.cells > 0.2);
+}
+
 function numbers(rows, name) {
   const out = [];
   let missing = 0;
@@ -214,6 +248,7 @@ function categoricalTest(rs, test, table, { levelScores, groupScores }) {
   switch (test) {
     case 'fisher': return attempt(() => t.fisherTest(counts));
     case 'fisher-midp': return attempt(() => t.fisherTest(counts, { midp: true }));
+    case 'n-1-chisq': return attempt(() => t.chisqTest(counts, { nMinus1: true }));
     case 'chisq': return attempt(() => t.chisqTest(counts, { correct: false }));
     case 'chisq-yates': return attempt(() => t.chisqTest(counts, { correct: true }));
     case 'boschloo':
@@ -370,7 +405,8 @@ export function buildTableOne(dataset, settings, rs) {
       const data = perColumn.get(column.key);
       return level === '__rest__' ? data.denominator - data.counts.get(levelRows[0].key) : data.counts.get(level);
     }));
-    const test = resolveTest(target, { groupCount: testColumns.length, groupOrdered, levelCount: testLevels.length, options });
+    const expected = grouped ? expectedCounts(rs, table) : null;
+    const test = usedTest(resolveTest(target, { groupCount: testColumns.length, groupOrdered, levelCount: testLevels.length, options }), expected);
     let result = null;
     if (test && options.showPValue) {
       // Trend tests: the ordered levels (never "Other") by the ordered groups (never "Other").
@@ -380,13 +416,12 @@ export function buildTableOne(dataset, settings, rs) {
         ? levelRows.filter((level) => !level.other).map((level) => trendColumns.map((column) => perColumn.get(column.key).counts.get(level.key)))
         : table;
       result = categoricalTest(rs, test, used, { levelScores: used.map((_, index) => index + 1), groupScores: (used[0] ?? []).map((_, index) => index + 1) });
-      if (test === 'chisq' || test === 'chisq-yates') {
-        try { result.minExpected = Math.min(...rs.tests.chisqTest(dropEmpty(used), { correct: false }).expected.flat()); } catch { /* not available */ }
-      }
       noteTest(test);
     }
     const smd = options.showSMD && !hasHidden ? smdOf(rs, smdGroups, (row) => textOf(row[variable.name]), true) : null;
-    rows.push({ kind: 'categorical', column: variable.id, label: variable.label || variable.name, target, test, result, smd, levelItems: items });
+    rows.push({ kind: 'categorical', column: variable.id, label: variable.label || variable.name, target, test, result, smd, levelItems: items, expected, levelCount: testLevels.length, groupCount: testColumns.length, testedColumns: testColumns.map((column) => column.key),
+      // The chi-squared approximation is doubtful: a hint next to p; the test itself is not changed.
+      smallExpected: Boolean(result) && test === 'chisq' && expectedTooSmall(expected) });
     for (const level of levelRows) {
       const cells = {};
       for (const column of columns) {
