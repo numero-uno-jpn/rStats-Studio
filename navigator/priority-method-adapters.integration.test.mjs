@@ -404,3 +404,36 @@ test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 expor
   assert.equal(incidence.apiFunction, "metarate");
   assert.equal(incidence.result.k, 4);
 });
+
+
+test("binomial and Poisson GLMM intercepts match balanced exact outcome oracles", () => {
+  const subject = [], binary = [], counts = [];
+  for (let s = 0; s < 12; s++) {
+    for (const value of [0, 1, 0, 1]) {
+      subject.push(`S${s + 1}`);
+      binary.push(value);
+    }
+    for (const value of [1, 2, 1, 2]) counts.push(value);
+  }
+  const common = {
+    ...modelConfirmations,
+    data: { subject, binary, counts },
+    columnAliases: ["subject", "binary", "counts"],
+    groupingStructureConfirmed: true, groupingAlias: "subject",
+    randomEffectsRationale: "Repeated observations within participant.",
+    estimand: "conditional-subject-specific",
+  };
+  const binomial = executePriorityMethod("generalized-linear-mixed-model", {
+    ...common, outcomeAlias: "binary",
+    formula: "binary ~ 1 + (1 | subject)", outcomeScale: "binary",
+    family: "binomial", outcomeLevels: [0, 1], eventLevel: 1,
+  }, rstatsMixed);
+  assert.ok(Math.abs(binomial.fit.beta[0]) < 1e-6);
+
+  const poisson = executePriorityMethod("generalized-linear-mixed-model", {
+    ...common, outcomeAlias: "counts",
+    formula: "counts ~ 1 + (1 | subject)", outcomeScale: "count",
+    family: "poisson", exposureHandling: "equal-exposure",
+  }, rstatsMixed);
+  assert.ok(Math.abs(poisson.fit.beta[0] - Math.log(1.5)) < 1e-5);
+});
