@@ -41,6 +41,8 @@ For formula-based model methods:
 
 Binomial `levels` is passed as a map keyed by `outcomeAlias`, ordered [failure, event]. This follows the v1.47.0 `LevelsOption` contract.
 
+GEE and GLMM results also report the observed independent-cluster count. Below 50 clusters for GEE or 40 for GLMM, the adapter adds a mandatory small-cluster inference review warning; it does not apply a small-sample correction. These are conservative review thresholds, not guarantees that inference is valid above the threshold. The warning is based on published guidance that robust GEE sandwich inference may be downward biased with fewer than roughly 40–50 clusters and GLMM asymptotic inference may be unreliable below roughly 30–40 clusters ([cluster-trial methods review](https://link.springer.com/article/10.1186/s13063-025-09395-4); [small-sample GEE variance review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8942127/)).
+
 Before model fitting, continuous outcomes must have at least two finite numeric observations; Poisson GLMM outcomes must be finite non-negative integer counts. Non-finite numeric values are rejected in every input column. Fit results must expose the documented warnings array; logistic/GEE fits must expose a boolean convergence status; LMM/GLMM fits must expose boolean singularity plus messages. The v1.47.0 LMM/GLMM API does not expose the optimizer convergence status, so every such result carries the explicit automatic-review reason `optimizer-convergence-status-not-exposed-by-rstats-1.47.0`. Boundary fits are also flagged. Every fit remains pending post-fit diagnostic review.
 
 ## Meta-analysis common contract
