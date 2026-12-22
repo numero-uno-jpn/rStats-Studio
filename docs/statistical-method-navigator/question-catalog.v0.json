@@ -17233,85 +17233,6 @@
       "answerType": "single-select",
       "studyContextPath": "studyContext.planning.target",
       "required": true,
-      "options": [
-        {
-          "value": "equality",
-          "label": {
-            "en": "Equality / difference from the null",
-            "ja": "等値・帰無仮説との差"
-          }
-        },
-        {
-          "value": "equivalence",
-          "label": {
-            "en": "Equivalence within a prespecified margin",
-            "ja": "事前規定した限界内の同等性"
-          }
-        },
-        {
-          "value": "non-inferiority",
-          "label": {
-            "en": "Non-inferiority",
-            "ja": "非劣性"
-          }
-        },
-        {
-          "value": "superiority",
-          "label": {
-            "en": "Superiority",
-            "ja": "優越性"
-          }
-        },
-        {
-          "value": "paired-binary-difference",
-          "label": {
-            "en": "Paired binary marginal difference",
-            "ja": "対応のある二値周辺比率差"
-          }
-        },
-        {
-          "value": "repeated-between",
-          "label": {
-            "en": "Repeated-measures ANOVA: between-subject effect",
-            "ja": "反復測定ANOVA：被験者間効果"
-          }
-        },
-        {
-          "value": "repeated-within",
-          "label": {
-            "en": "Repeated-measures ANOVA: within-subject effect",
-            "ja": "反復測定ANOVA：被験者内効果"
-          }
-        },
-        {
-          "value": "repeated-interaction",
-          "label": {
-            "en": "Repeated-measures ANOVA: interaction effect",
-            "ja": "反復測定ANOVA：交互作用"
-          }
-        },
-        {
-          "value": "pearson-correlation",
-          "label": {
-            "en": "Pearson correlation",
-            "ja": "Pearson相関"
-          }
-        },
-        {
-          "value": "partial-correlation",
-          "label": {
-            "en": "Partial correlation",
-            "ja": "偏相関"
-          }
-        },
-        {
-          "value": "best-arm-selection-probability",
-          "label": {
-            "en": "Probability of selecting the best arm",
-            "ja": "最良群を選択する確率"
-          }
-        }
-      ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
       "when": {
@@ -17323,8 +17244,17 @@
           },
           {
             "path": "studyContext.planning.methodFamily",
-            "op": "exists",
-            "value": true
+            "op": "in",
+            "value": [
+              "trialsize-two-independent-means-planning",
+              "trialsize-two-independent-proportions-planning",
+              "trialsize-exponential-survival-planning",
+              "trialsize-cox-ph-planning",
+              "trialsize-mcnemar-approximate-sample-size",
+              "webpower-repeated-measures-anova-planning",
+              "webpower-partial-correlation-planning",
+              "phase-ii-randomized-multiarm-selection-design"
+            ]
           },
           {
             "not": {
@@ -17334,7 +17264,8 @@
             }
           }
         ]
-      }
+      },
+      "optionsSource": "studyContext.planningTargetCandidates"
     },
     {
       "id": "planning-design-assumptions-confirmation",
@@ -17541,8 +17472,17 @@
           },
           {
             "path": "studyContext.planning.methodFamily",
-            "op": "exists",
-            "value": true
+            "op": "in",
+            "value": [
+              "trialsize-two-independent-means-planning",
+              "trialsize-two-independent-proportions-planning",
+              "trialsize-exponential-survival-planning",
+              "trialsize-cox-ph-planning",
+              "trialsize-mcnemar-approximate-sample-size",
+              "webpower-repeated-measures-anova-planning",
+              "webpower-partial-correlation-planning",
+              "phase-ii-randomized-multiarm-selection-design"
+            ]
           },
           {
             "path": "studyContext.planning.target",
