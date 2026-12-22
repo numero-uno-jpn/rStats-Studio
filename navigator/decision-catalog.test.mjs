@@ -69,8 +69,13 @@ test("priority regression, mixed-model, GEE, and meta-analysis records match rSt
   assert.equal(method.implementation.apiAvailability,"verified-public-export");
   assert.equal(method.implementation.status,"needs-integration");
   assert.equal(method.implementation.studioExecutionStatus,"not-integrated");
-  assert.equal(rules.some(rule=>rule.methodIds?.includes(id)),false,
-   id+" must not be recommended until dedicated intake, rules, scenarios, and execution validation exist");
+  if(id==="generic-effect-size-meta-analysis"){
+   assert.ok(rules.some(rule=>rule.id==="meta-generic-effect-se-pooling-eligible"&&rule.action==="prefer"&&rule.methodIds?.includes(id)),
+    "generic metagen may be a guarded candidate after its dedicated intake and abstention gates");
+  }else{
+   assert.equal(rules.some(rule=>rule.methodIds?.includes(id)),false,
+    id+" must not be recommended until dedicated intake, rules, scenarios, and execution validation exist");
+  }
  }
 });
 
