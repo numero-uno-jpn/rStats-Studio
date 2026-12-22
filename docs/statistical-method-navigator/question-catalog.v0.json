@@ -18032,6 +18032,13 @@
                 "en": "Not sure",
                 "ja": "わからない"
               }
+            },
+            {
+              "value": "not-applicable",
+              "label": {
+                "en": "Not applicable to selected model",
+                "ja": "選択したモデルには適用されない"
+              }
             }
           ]
         },
