@@ -501,6 +501,25 @@ test("meta-analysis rejects incomplete, duplicate, and spurious study omission m
     /incomplete or inconsistent study omission map/);
 });
 
+test("meta-regression enforces the exact primary-analysis included-study identities", () => {
+  const metaResult = {
+    k: 2, studlab: ["S1", "S2", "S3"],
+    dataUsage: { unit: "study", nInput: 3, nUsed: 2, dropped: [{ rows: [1] }] },
+  };
+  const base = {
+    metaResult, moderators: [[0.1], [NaN], [0.3]],
+    moderatorStudyIds: ["S1", "S2", "S3"],
+    prespecifiedModeratorsConfirmed: true, ecologicalLimitAcknowledged: true,
+  };
+  assert.throws(() => executePriorityMethod("meta-regression-study-level-moderators", {
+    ...base, metaIncludedStudyIds: ["S1", "S2"],
+  }, { metareg: () => ({}) }), /exactly match the primary meta-analysis omission map/);
+  const valid = executePriorityMethod("meta-regression-study-level-moderators", {
+    ...base, metaIncludedStudyIds: ["S1", "S3"],
+  }, { metareg: () => ({}) });
+  assert.equal(valid.apiFunction, "metareg");
+});
+
 test("secondary meta-analysis procedures are guarded and carry interpretation limits", () => {
   const metaResult = { k: 12, studlab: Array.from({ length: 12 }, (_, i) => `S${i + 1}`), warnings: [] };
   const regression = executePriorityMethod("meta-regression-study-level-moderators", {
