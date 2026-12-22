@@ -235,8 +235,9 @@ function requireColumnData(data, aliases) {
     let columnType = null;
     for (const value of column) {
       if (value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) continue;
-      if (!["number", "string", "boolean"].includes(typeof value)) {
-        throw new TypeError(`DataFrame column ${key} contains an unsupported value.`);
+      if (!["number", "string", "boolean"].includes(typeof value) ||
+          (typeof value === "number" && !Number.isFinite(value))) {
+        throw new TypeError(`DataFrame column ${key} contains an unsupported or non-finite value.`);
       }
       if (columnType === null) columnType = typeof value;
       if (typeof value !== columnType) throw new TypeError(`DataFrame column ${key} mixes storage types.`);
@@ -244,6 +245,22 @@ function requireColumnData(data, aliases) {
   }
   if (rowCount < 2) throw new RangeError("At least two observations are required for model fitting.");
   return data;
+}
+
+function requireNumericOutcome(data, alias, { count = false } = {}) {
+  const values = data[alias];
+  let observed = 0;
+  for (const value of values) {
+    if (value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) continue;
+    if (typeof value !== "number" || !Number.isFinite(value) ||
+        (count && (!Number.isInteger(value) || value < 0))) {
+      throw new RangeError(count
+        ? "Poisson count outcomes must be finite non-negative integers."
+        : "A continuous model outcome must contain only finite numeric values or missing values.");
+    }
+    observed++;
+  }
+  if (observed < 2) throw new RangeError("At least two non-missing numeric outcome observations are required.");
 }
 
 function formulaHasGroupingAlias(formula, alias) {
@@ -401,6 +418,7 @@ export function executePriorityMethod(methodId, inputs, api) {
       if (inputs.outcomeScale !== "continuous" || !["conditional-association", "prediction"].includes(inputs.estimand)) {
         throw new RangeError("Multiple linear regression requires a confirmed continuous outcome and explicit analysis target.");
       }
+      requireNumericOutcome(data, inputs.outcomeAlias);
       apiFunction = "lm";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
         ...(inputs.options || {}), naAction: inputs.missingDataPolicy,
@@ -444,6 +462,7 @@ export function executePriorityMethod(methodId, inputs, api) {
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("LMM requires a conditional estimand and a justified, confirmed grouping/random-effects structure.");
       }
+      requireNumericOutcome(data, inputs.outcomeAlias);
       apiFunction = "lmer";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
         ...(inputs.options || {}), naAction: inputs.missingDataPolicy,
@@ -476,6 +495,7 @@ export function executePriorityMethod(methodId, inputs, api) {
           throw new RangeError("Binomial GLMM requires exactly two distinct observed outcome levels and explicit event-level coding.");
         }
       }
+      if (inputs.family === "poisson") requireNumericOutcome(data, inputs.outcomeAlias, { count: true });
       if (inputs.family === "poisson" &&
           !["validated-offset", "equal-exposure"].includes(inputs.exposureHandling)) {
         throw new RangeError("Poisson GLMM requires a validated exposure offset or explicit equal-exposure confirmation.");
@@ -550,6 +570,7 @@ export function executePriorityMethod(methodId, inputs, api) {
           }
         }
       }
+      requireNumericOutcome(data, inputs.outcomeAlias);
       apiFunction = "geeglm";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
         ...(inputs.options || {}), naAction: inputs.missingDataPolicy, id: inputs.clusterIds,
