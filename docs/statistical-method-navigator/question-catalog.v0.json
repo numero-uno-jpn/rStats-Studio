@@ -17498,6 +17498,401 @@
           }
         ]
       }
+    },
+    {
+      "id": "meta-analysis-effect-type",
+      "prompt": {
+        "en": "What type of study-level effect are you synthesizing?",
+        "ja": "研究単位の効果量として何を統合しますか？"
+      },
+      "help": {
+        "en": "Choose the effect-data contract that matches the studies. Do not mix different effect measures or estimands in one generic pool.",
+        "ja": "各研究のデータ形式に合う効果量を選択してください。異なる効果尺度・推定対象を一つの統合に混在させないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.effectType",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 180,
+      "options": [
+        {
+          "value": "generic-effect-se",
+          "label": {
+            "en": "Precomputed effect estimate and standard error (TE, SE)",
+            "ja": "計算済み効果推定値と標準誤差（TE、SE）"
+          }
+        },
+        {
+          "value": "continuous-two-group",
+          "label": {
+            "en": "Continuous outcome: two-group n, mean, SD",
+            "ja": "連続アウトカム：2群のn・平均・SD"
+          }
+        },
+        {
+          "value": "binary-two-group",
+          "label": {
+            "en": "Binary outcome: two-group event counts and totals",
+            "ja": "二値アウトカム：2群のイベント数・総数"
+          }
+        },
+        {
+          "value": "single-proportion",
+          "label": {
+            "en": "Single-arm proportion / prevalence",
+            "ja": "単群割合・有病割合"
+          }
+        },
+        {
+          "value": "correlation",
+          "label": {
+            "en": "Correlation coefficient and sample size",
+            "ja": "相関係数とサンプルサイズ"
+          }
+        },
+        {
+          "value": "single-incidence-rate",
+          "label": {
+            "en": "Single-arm event rate and person-time",
+            "ja": "単群発生率と人時間"
+          }
+        },
+        {
+          "value": "two-group-incidence-rate",
+          "label": {
+            "en": "Two-group incidence-rate comparison",
+            "ja": "2群の発生率比較"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure yet",
+            "ja": "まだわからない"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "path": "studyContext.analysisPurpose",
+        "op": "eq",
+        "value": "synthesize-evidence"
+      }
+    },
+    {
+      "id": "meta-analysis-study-count",
+      "prompt": {
+        "en": "How many independent studies contribute data to this synthesis?",
+        "ja": "この統合にデータを提供する独立した研究はいくつありますか？"
+      },
+      "help": {
+        "en": "Count independent studies, not rows, outcomes, arms, reports, or time points. If multiple records come from one study, they are not independent studies.",
+        "ja": "行数、アウトカム数、群数、報告数、時点数ではなく独立した研究数を数えてください。同一研究の複数レコードは独立した研究ではありません。"
+      },
+      "answerType": "number",
+      "studyContextPath": "studyContext.metaAnalysis.studyCount",
+      "min": 2,
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 179,
+      "stage": "intake",
+      "when": {
+        "path": "studyContext.metaAnalysis.effectType",
+        "op": "exists",
+        "value": true
+      }
+    },
+    {
+      "id": "meta-analysis-effect-estimate-column",
+      "prompt": {
+        "en": "Which numeric column contains the study-level effect estimate (TE)?",
+        "ja": "研究単位の効果推定値（TE）が入っている数値列を選択してください。"
+      },
+      "help": {
+        "en": "Select the effect estimate on the same prespecified scale for every study (for example log RR, log OR, mean difference, or Fisher z). The profile only identifies numeric columns; it cannot determine their scientific meaning.",
+        "ja": "すべての研究で同じ事前規定尺度（例：log RR、log OR、平均差、Fisherのz）にそろえた効果推定値を選択してください。プロファイルは数値列を示すだけで、科学的な意味は判定できません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.roleBindings.effectEstimateColumnId",
+      "optionsSource": "profile.metaAnalysisEffectCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 178,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "generic-effect-se"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-effect-se-column",
+      "prompt": {
+        "en": "Which numeric column contains the standard error (SE) of each study effect estimate?",
+        "ja": "各研究の効果推定値の標準誤差（SE）が入っている数値列を選択してください。"
+      },
+      "help": {
+        "en": "Select standard errors, not standard deviations, confidence-interval limits, p-values, or sample sizes. Each SE must correspond to the effect estimate in the same row.",
+        "ja": "標準偏差、信頼区間の上下限、p値、サンプルサイズではなく標準誤差を選択してください。各行で効果推定値と対応している必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.roleBindings.effectSEColumnId",
+      "optionsSource": "profile.metaAnalysisSeCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 177,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "generic-effect-se"
+          },
+          {
+            "path": "studyContext.roleBindings.effectEstimateColumnId",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-design-confirmation",
+      "prompt": {
+        "en": "Confirm the study-level comparability and independence requirements before pooling.",
+        "ja": "統合前に、研究間の比較可能性と独立性に関する条件を確認してください。"
+      },
+      "help": {
+        "en": "A generic inverse-variance pool assumes commensurate study effects and independent study estimates. Multiple outcomes, arms, time points, or overlapping cohorts from one study require a prespecified selection rule or a dependence-aware model; they must not be treated as independent rows.",
+        "ja": "一般的な逆分散統合では、研究間で比較可能な効果量と研究推定値の独立性が必要です。同一研究の複数アウトカム・群・時点・重複コホートには、事前規定した選択規則または依存性を扱うモデルが必要であり、独立した行として扱ってはいけません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 176,
+      "fields": [
+        {
+          "id": "targetPopulationConfirmed",
+          "label": {
+            "en": "Target population and research question are sufficiently aligned",
+            "ja": "対象集団と研究課題が十分に整合している"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.targetPopulationConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "researchQuestionHomogeneousConfirmed",
+          "label": {
+            "en": "Outcome, comparator, follow-up, and study designs are sufficiently comparable",
+            "ja": "アウトカム、比較対象、追跡期間、研究デザインが十分に比較可能である"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "effectScaleHarmonizedConfirmed",
+          "label": {
+            "en": "All effects use the same direction and compatible effect scale",
+            "ja": "すべての効果量で方向と効果尺度が統一されている"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "studyEffectsIndependentConfirmed",
+          "label": {
+            "en": "Included study-level estimates are independent",
+            "ja": "含める研究単位の推定値は独立している"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "oneEffectPerStudyConfirmed",
+          "label": {
+            "en": "At most one independent effect estimate per study is included",
+            "ja": "各研究から独立した効果推定値を最大1つだけ含める"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "duplicateCohortsChecked",
+          "label": {
+            "en": "Duplicate or overlapping cohorts have been checked",
+            "ja": "重複・部分的に重なるコホートを確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.duplicateCohortsChecked",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "effectDirectionConfirmed",
+          "label": {
+            "en": "The sign/direction of each effect estimate has been harmonized",
+            "ja": "各効果推定値の符号・方向を統一した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.effectDirectionConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "validationNote": {
+        "en": "A No or Not sure answer must prevent automatic pooling. Resolve the study structure or use a dependence-aware method before proceeding.",
+        "ja": "「いいえ」または「わからない」の場合、自動統合してはいけません。研究構造を解決するか、依存性を扱う方法を検討してください。"
+      },
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "generic-effect-se"
+          },
+          {
+            "path": "studyContext.roleBindings.effectSEColumnId",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      }
     }
   ]
 }
