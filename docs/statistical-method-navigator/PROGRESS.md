@@ -2383,3 +2383,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50933990237](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50933990237) passed **432/432 Node tests** and the full Chromium browser-smoke suite. Existing categorical-association browser checks also passed for Fisher/Boschloo sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention when the 2×2 framework is unknown.
 - Commits: `8847b88` (engine hardening), `d9762ad` (selection regression tests), and `90ed672` (production question-catalog intake test).
 
+
+
+### Step 271 — Reset categorical-association downstream answers on design-branch changes (2026-12-22)
+
+- Changing the confirmed dependence structure now invalidates both the independent-sampling and paired-measurement branches, including their framework, role, event/reference level, pairing, baseline/follow-up, and target answers.
+- Changing the 2×2 sampling framework clears Boschloo-only group/outcome/event/reference/alternative selections. Changing paired-record confirmation, binary category alignment, multicategory alignment, baseline, or Boschloo role/event/reference selections clears the dependent downstream answers and reopens the corresponding questions.
+- Added regression coverage for dependence/framework changes, paired-record and category-alignment changes, baseline changes, Boschloo role/event/reference changes, and paired multicategory alignment.
+- GitHub Actions run [50934636518](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50934636518) passed **434/434 Node tests** and the complete Chromium browser-smoke suite, including paired/unpaired ROC, categorical association, and the existing statistical execution checks.
+- Commits: `69fd27f` (branch reset logic), `2a68eba` and `b6cfabc` (regression tests), `5c51a51` (multicategory alignment reset), `31aed38` and `841150b` (multicategory regression fixture/tests).
+
