@@ -45,8 +45,11 @@ const props = defineProps({
   notebookCopy: { required: true },
   percentageWidth: { required: true },
   regressionCoefficientRows: { required: true },
+  // The translator of the result language (result text) and of the UI (provenance, input snapshot).
   t: { required: true },
+  uiT: { type: Function, default: null },
 });
+const ui = (key) => (props.uiT ?? props.t)(key);
 // "Score 2, Severity 1": how many values each variable's missing codes turned into missing.
 const userMissingSummary = computed(() => {
   const counts = props.analysisResult?.dataDefinitions?.userMissingCounts || {};
@@ -111,19 +114,19 @@ const userMissingSummary = computed(() => {
       {{ analysisResult.result.randomness.simulationUsed ? notebookCopy.seedUsed : notebookCopy.seedUnused }}
     </p>
     <section v-if="analysisResult.inputSnapshot?.dataset" class="analysis-provenance-panel analysis-report-input-panel">
-      <strong>{{ t('reportInput') }}</strong>
-      <p>{{ t('reportDataset') }}: {{ analysisResult.inputSnapshot.dataset.name || '—' }} · {{ t('reportRows') }}: {{ analysisResult.inputSnapshot.dataset.rows.length }}</p>
-      <p>{{ t('reportVariables') }}: {{ analysisResult.inputSnapshot.dataset.variables.map((variable) => variable.label || variable.name).join(', ') }}</p>
+      <strong>{{ ui('reportInput') }}</strong>
+      <p>{{ ui('reportDataset') }}: {{ analysisResult.inputSnapshot.dataset.name || '—' }} · {{ ui('reportRows') }}: {{ analysisResult.inputSnapshot.dataset.rows.length }}</p>
+      <p>{{ ui('reportVariables') }}: {{ analysisResult.inputSnapshot.dataset.variables.map((variable) => variable.label || variable.name).join(', ') }}</p>
       <template v-if="analysisResult.dataDefinitions">
-        <p class="analysis-rows-used">{{ t('analysisRowsUsed') }}: {{ analysisResult.dataDefinitions.includedRows }} / {{ analysisResult.dataDefinitions.totalRows }}</p>
-        <p v-if="analysisResult.dataDefinitions.filterExpression" class="analysis-row-filter">{{ t('analysisRowFilter') }}: <code>{{ analysisResult.dataDefinitions.filterExpression }}</code></p>
-        <p v-if="userMissingSummary" class="analysis-user-missing">{{ t('analysisUserMissing') }}: {{ userMissingSummary }}</p>
+        <p class="analysis-rows-used">{{ ui('analysisRowsUsed') }}: {{ analysisResult.dataDefinitions.includedRows }} / {{ analysisResult.dataDefinitions.totalRows }}</p>
+        <p v-if="analysisResult.dataDefinitions.filterExpression" class="analysis-row-filter">{{ ui('analysisRowFilter') }}: <code>{{ analysisResult.dataDefinitions.filterExpression }}</code></p>
+        <p v-if="userMissingSummary" class="analysis-user-missing">{{ ui('analysisUserMissing') }}: {{ userMissingSummary }}</p>
       </template>
     </section>
     <!-- Per-result reproducibility details, folded; the app and engine versions are in Settings > About. -->
     <details v-if="analysisResult.engineVersion" class="analysis-provenance-panel">
-      <summary>{{ t('analysisProvenance') }}</summary>
-      <p>{{ t('analysisDatasetRevision') }}: {{ analysisResult.inputRevision ?? analysisResult.revision }} · {{ t('analysisTimestamp') }}: {{ formatDate(analysisResult.updatedAt || analysisResult.createdAt) }} · {{ t('analysisLocale') }}: {{ analysisResult.locale }}</p>
+      <summary>{{ ui('analysisProvenance') }}</summary>
+      <p>{{ ui('analysisDatasetRevision') }}: {{ analysisResult.inputRevision ?? analysisResult.revision }} · {{ ui('analysisTimestamp') }}: {{ formatDate(analysisResult.updatedAt || analysisResult.createdAt) }} · {{ ui('analysisLocale') }}: {{ analysisResult.locale }}</p>
     </details>
     <section v-if="analysisResult.result.kind==='anova'" class="ttest-info-panel">
       <strong>{{ t('anovaSampleInfo') }}</strong>

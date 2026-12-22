@@ -22,6 +22,8 @@ import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import TableOneBuilder from './components/TableOneBuilder.vue';
 import SortableList from './components/SortableList.vue';
+import ResultLanguageToggle from './components/ResultLanguageToggle.vue';
+import { useResultLanguage } from './composables/useResultLanguage.js';
 // The app's icon (public/logo-64.png, from docs/brand/rstats-studio-icon-1024.png), shown next to its name.
 const logoUrl = import.meta.env.BASE_URL + 'logo-64.png';
 import { createSampleDataset } from './data/sample.js';
@@ -58,6 +60,12 @@ const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
 const skipToMainLabel = computed(() => skipToMainLabels[locale.value] || 'Skip to main content');
 const locale = ref(readLocale());
+// The result language (§29): the outputs in the UI language or in English, one state for the app.
+const resultLanguage = useResultLanguage(locale);
+const resultLocale = resultLanguage.resultLocale;
+provide('resultLanguage', resultLanguage);
+const resultTx = computed(() => createTranslator(resultLocale.value));
+const rt = (key) => resultTx.value(key);
 const section = ref('data');
 const selectedVariableId = ref('score');
 const theme = useTheme();
@@ -356,7 +364,7 @@ const {
   rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
   formatDate, downloadResults, copyResults, printResults, datasetVersions,
 } = useAnalysisNotebook({
-  ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, notebookCopy,
+  ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, resultLocale, notebookCopy,
   numericColumnVariables, section, t,
 });
 const {
@@ -672,6 +680,10 @@ const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPre
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
+// Numbers in the results follow the result language.
+function formatResultNumber(value) {
+  return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(resultLocale.value,{maximumFractionDigits:4}).format(value);
+}
 function regressionCoefficientRows(fit, confidenceInterval, variables) {
   let tableIndex = 0;
   return (fit.coefNames || []).map((term, index) => {
@@ -857,7 +869,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
       <!-- The results area shows only once there is something in it: a result, an error, or a run under way. -->
       <div v-if="analysisResult || analysisError || analysisStatus==='running'" class="results-card">
-        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
+        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><ResultLanguageToggle /><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
         <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @rerun="rerunNotebookBlock()" @fix="toggleNotebookFixed()" @duplicate-run="duplicateAndRun(analysisResult)" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
         <div v-if="analysisResult" class="notebook-editor">
           <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
@@ -870,7 +882,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           </div>
         </div>
         <div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
-        <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatNumber" :format-pvalue="formatPValue" :locale="locale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="t" />
+        <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatResultNumber" :format-pvalue="formatPValue" :locale="resultLocale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="rt" :ui-t="t" />
         <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
           <h3>{{ notebookCopy.comparison }}</h3>
           <p>{{ analysisResult.comparison.equivalent ? notebookCopy.equivalent : notebookCopy.different }}</p>

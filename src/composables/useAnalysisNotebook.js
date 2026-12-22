@@ -31,6 +31,8 @@ export function useAnalysisNotebook(ctx) {
     analysisOptionRefs, analysisSpecRevision, closeMobileNavigation, closeNotebookPanel, dataset,
     forecastCompareAvailableMethods, locale, notebookCopy, numericColumnVariables, section, t,
   } = ctx;
+  // Copies follow the result language (§29); without one, the UI's.
+  const resultLocale = ctx.resultLocale ?? locale;
   const analysisResult = ref(null);
   const analysisHistory = ref([]);
   // The data each card was computed from, once per version (services/dataset-versions.js).
@@ -630,7 +632,7 @@ export function useAnalysisNotebook(ctx) {
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
+  function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[resultLocale.value] ?? analysisResult.value.result.formatted ?? '');}
   function printResults(){window.print();}
   return {
     datasetVersions,
