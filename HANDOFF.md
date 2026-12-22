@@ -8,6 +8,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 - Checkboxes on the overview cards (beside each card's button), up to 6 variables; `src/components/PairsGrid.vue` with `src/services/pairs-grid.js` (ggpairs layout; r/p, chi-squared p, SMD and Welch p from rStats.js). Spec §30. The named `format()` correlation matrix waits for rStats.js 1.48.0
 - `src/components/PlotFigure.vue`: a fixed-size Plot figure without PlotChart's menu, for small figures anywhere
+- Settings column (`src/charts/pairs-options.js`, drawn by `ChartOptionsPanel.vue` via its new `sections`/`defaults` props) and one-image export (`src/services/pairs-grid-export.js`: copy, PNG 2×, SVG up to 20,000 points); cell figures from `src/charts/pairs-grid-spec.js`
 
 ## 2026-12-22 — Result language (outputs in English, screen in the UI language)
 

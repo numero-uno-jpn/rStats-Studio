@@ -1169,3 +1169,16 @@ export const resultLanguageMessages = {
   fr: { label: 'Résultats en', hint: 'La langue des résultats, du tableau 1, des textes des graphiques, des rapports et des copies. L’écran garde sa langue.' },
   'pt-BR': { label: 'Resultados em', hint: 'O idioma dos resultados, da Tabela 1, dos textos dos gráficos, dos relatórios e das cópias. A tela mantém seu idioma.' },
 };
+
+// The pairs grid's own settings (charts/pairs-options.js); its other fields use the chart builder's words above.
+const pairsOptionWords = {
+  en: { pairsMethod: 'Correlation', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: 'Cross table cells', 'pairsHeatmap.count': 'Counts', 'pairsHeatmap.percent': 'Percent of all', pairsCellSize: 'Cell size (px)' },
+  ja: { pairsMethod: '相関', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: 'クロス表のマス', 'pairsHeatmap.count': '度数', 'pairsHeatmap.percent': '全体に対する %', pairsCellSize: 'マスの大きさ (px)' },
+  zh: { pairsMethod: '相关', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: '交叉表单元格', 'pairsHeatmap.count': '频数', 'pairsHeatmap.percent': '占总体 %', pairsCellSize: '单元格大小 (px)' },
+  ko: { pairsMethod: '상관', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: '교차표 칸', 'pairsHeatmap.count': '빈도', 'pairsHeatmap.percent': '전체 대비 %', pairsCellSize: '칸 크기 (px)' },
+  es: { pairsMethod: 'Correlación', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: 'Celdas de la tabla cruzada', 'pairsHeatmap.count': 'Recuentos', 'pairsHeatmap.percent': '% del total', pairsCellSize: 'Tamaño de celda (px)' },
+  de: { pairsMethod: 'Korrelation', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: 'Zellen der Kreuztabelle', 'pairsHeatmap.count': 'Häufigkeiten', 'pairsHeatmap.percent': '% des Gesamten', pairsCellSize: 'Zellengröße (px)' },
+  fr: { pairsMethod: 'Corrélation', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: 'Cellules du tableau croisé', 'pairsHeatmap.count': 'Effectifs', 'pairsHeatmap.percent': '% du total', pairsCellSize: 'Taille des cellules (px)' },
+  'pt-BR': { pairsMethod: 'Correlação', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: 'Células da tabela cruzada', 'pairsHeatmap.count': 'Contagens', 'pairsHeatmap.percent': '% do total', pairsCellSize: 'Tamanho da célula (px)' },
+};
+for (const [code, words] of Object.entries(pairsOptionWords)) Object.assign(chartOptionMessages[code], words);

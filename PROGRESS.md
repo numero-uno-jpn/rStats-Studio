@@ -3563,3 +3563,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 小さな図に PlotChart を使うと、幅を最低 280px で描いてから縮めるので縦が半分になり、ヒートマップの色の指定も PlotChart の色と衝突した。そこで決まった大きさで描く `components/PlotFigure.vue` を作った (「…」のメニューなし。ユーザーの提案で汎用の部品にした)
 - テスト: 単体 484/484 (`tests/pairs-grid.test.js` 7 件)、E2E `e2e/pairs-grid.spec.js` 2 件、データの概要に関係する既存の E2E 37 件が通過。写真で確認 (標準とダーク)
 - 続き (ユーザーの指示): Table 1 の wizard の図も `PlotFigure` に (メニューなし、狭い画面で縮む)。データの概要のカードを、1 行目に変数名だけ (右端にチェックボックス)、2 行目に種類・尺度とミニヒストグラム、の並びにした (名前が短く切られていたため)。E2E は Table 1 と格子の 9 件が通過
+
+## 2026-12-22 — 格子の設定の列と 1 枚の画像 (ユーザーの要望)
+
+- 格子の右に「描き方 / 見た目」の設定の列 (`charts/pairs-options.js`、`ChartOptionsPanel.vue` に定義を渡す props を足した。グラフの画面は今までどおり)。相関の手法、回帰直線と信頼帯、平滑化、箱ひげの点・平均・ひげ、ヒートマップの %、ヒストグラムの区間と曲線、パレット、マスの大きさ、点・不透明度・文字・格子線。計算は `pairs-grid.js` (すべて rStats.js、グラフの画面と同じ関数)、図は `charts/pairs-grid-spec.js`
+- 格子全体を 1 枚の画像に (`services/pairs-grid-export.js`): 画像のコピー、PNG (2 倍)、SVG (点が 20,000 を超えるときは出さない)
+- 直したこと: 正規分布の曲線で `dnorm` の引数の渡し方を誤っていた (`{ mean, sd }` で渡す)。単体テストで値まで確かめるようにした
+- テスト: 単体 487/487 (`pairs-grid.test.js` 10 件)、E2E `pairs-grid.spec.js` 3 件 (設定、Spearman、マスの大きさ、PNG の大きさ、SVG、コピー)、グラフの画面の E2E 24 件。写真で確認

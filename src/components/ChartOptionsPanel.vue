@@ -14,15 +14,20 @@ const props = defineProps({
   modelValue: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   t: { type: Function, required: true },
+  // Other definitions than the chart builder's (charts/chart-options.js), e.g. the pairs grid's (charts/pairs-options.js):
+  // sections(context, options) → [{ id, fields }] and defaults() → options. Without them, the chart builder's.
+  sections: { type: Function, default: null },
+  defaults: { type: Function, default: null },
+  idPrefix: { type: String, default: 'chart-option-' },
 });
 const emit = defineEmits(['update:modelValue']);
 const copy = computed(() => chartOptionMessages[props.locale] || chartOptionMessages.en);
-const sections = computed(() => chartOptionSections(props.context, props.modelValue));
+const sections = computed(() => (props.sections ?? chartOptionSections)(props.context, props.modelValue));
 // On a narrow screen the sections start closed (the chart stays in view above them; open the one you need).
 const startOpen = typeof window === 'undefined' || !window.matchMedia?.('(max-width: 900px)').matches;
 const label = (field) => (field.appLabel ? props.t(field.appLabel) : copy.value[field.label]);
 const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`] ?? choice);
-const id = (field) => 'chart-option-' + field.key;
+const id = (field) => props.idPrefix + field.key;
 
 function set(field, raw) {
   let value = raw;
@@ -49,7 +54,7 @@ function setGradientBase(value) {
   emit('update:modelValue', { ...props.modelValue, gradientBase: value, paletteOrder: null });
 }
 function reset() {
-  emit('update:modelValue', defaultChartOptions());
+  emit('update:modelValue', (props.defaults ?? defaultChartOptions)());
 }
 </script>
 

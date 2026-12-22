@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import * as tests from '@numero-uno-jpn/rstats/tests';
 import * as causal from '@numero-uno-jpn/rstats/causal';
 import * as plot from '@numero-uno-jpn/rstats/plot';
+import * as descriptive from '@numero-uno-jpn/rstats/descriptive';
+import * as distributions from '@numero-uno-jpn/rstats/distributions';
 import { PAIRS_GRID_MAX, pairsGrid, variableKind } from '../src/services/pairs-grid.js';
 
-const rs = { tests, causal, plot };
+const rs = { tests, causal, plot, descriptive, distributions };
 const variables = [
   { id: 'a', name: 'age', type: 'number', role: 'continuous' },
   { id: 'w', name: 'weight', type: 'number', role: 'continuous' },
@@ -101,4 +103,54 @@ test('the words of the pairs grid exist in every UI language, with the same plac
     assert.deepEqual(Object.keys(pairsGridMessages[code] ?? {}).sort(), keys, code);
     for (const key of keys) assert.deepEqual(placeholders(pairsGridMessages[code][key]), placeholders(pairsGridMessages.en[key]), `${code} ${key}`);
   }
+});
+
+test('settings: the correlation method, the fit and its band, the smoothing curve', async () => {
+  const used = complete(['age', 'weight']);
+  const x = used.map((row) => row.age);
+  const y = used.map((row) => row.weight);
+  for (const method of ['spearman', 'kendall']) {
+    const cell = pairsGrid(dataset, ['a', 'w'], rs, { method }).cells[0][1];
+    close(cell.p, tests.corTest(x, y, { method }).pValue);
+    assert.equal(cell.test, method);
+  }
+  const figure = pairsGrid(dataset, ['a', 'w'], rs, { trend: true, smooth: true, smoothSpan: 0.5 }).cells[1][0];
+  const min = Math.min(...x);
+  const max = Math.max(...x);
+  const band = plot.predictionBandData(tests.lm(x, y), Array.from({ length: 60 }, (_, i) => min + ((max - min) * i) / 59)).layers.band;
+  assert.deepEqual(figure.band, band);
+  const smooth = descriptive.lowess(x, y, { f: 0.5 });
+  assert.deepEqual(figure.smooth.map((point) => point.y), smooth.y);
+  assert.equal(pairsGrid(dataset, ['a', 'w'], rs).cells[1][0].band, undefined);
+});
+
+test('settings: box points and means, whiskers to the extremes, histogram bins and curves, heatmap shares', async () => {
+  const box = pairsGrid(dataset, ['g', 'a'], rs, { boxPoints: 'all', boxMean: 'mean', whisker: 'range' }).cells[1][0];
+  assert.equal(box.points.length, rows.length);
+  close(box.means.find((m) => m.group === 'A').y, descriptive.mean(rows.filter((row) => row.arm === 'A').map((row) => row.age)));
+  const a = rows.filter((row) => row.arm === 'A').map((row) => row.age);
+  assert.equal(box.boxes.find((item) => item.group === 'A').lower, Math.min(...a));
+  const histogram = pairsGrid(dataset, ['a', 'w'], rs, { breaks: 'Scott', normalCurve: true, densityCurve: true }).cells[0][0];
+  assert.equal(histogram.bars.length, plot.histPlotData(age, { breaks: 'Scott' }).layers.bars.length);
+  assert.equal(histogram.normal.length, 61);
+  // The normal curve with the sample's mean and SD, on the counts' scale (n × the cell width).
+  const bars = histogram.bars;
+  const width = (bars[bars.length - 1].x1 - bars[0].x0) / bars.length;
+  const point = histogram.normal[30];
+  close(point.y, distributions.dnorm(point.x, { mean: descriptive.mean(age), sd: descriptive.sd(age) }) * age.length * width);
+  assert.ok(histogram.density.length > 0);
+  const heat = pairsGrid(dataset, ['g', 's'], rs).cells[1][0];
+  close(heat.cells.reduce((sum, cell) => sum + cell.share, 0), 1);
+  assert.deepEqual(pairsGrid(dataset, ['a', 'w', 'g', 's'], rs).kinds.sort(), ['bars', 'box', 'heatmap', 'histogram', 'scatter']);
+});
+
+test('the settings are normalized and only those of present kinds are offered', async () => {
+  const { defaultPairsOptions, normalizePairsOptions, pairsOptionSections } = await import('../src/charts/pairs-options.js');
+  assert.equal(defaultPairsOptions().method, 'pearson');
+  assert.deepEqual(normalizePairsOptions({ method: 'nonsense', cellSize: 999, trend: 'yes', boxPoints: 'all' }), { ...defaultPairsOptions(), boxPoints: 'all' });
+  const keys = (kinds, options) => pairsOptionSections({ kinds }, { ...defaultPairsOptions(), ...options }).flatMap((section) => section.fields.map((field) => field.key));
+  assert.ok(!keys(['histogram']).includes('trend'));
+  assert.ok(keys(['scatter']).includes('trend'));
+  assert.ok(!keys(['scatter']).includes('band'));
+  assert.ok(keys(['scatter'], { trend: true }).includes('band'));
 });

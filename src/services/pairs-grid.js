@@ -2,8 +2,10 @@
 // variables against each other, as R's GGally::ggpairs lays them out: figures below the diagonal, numbers above it,
 // each variable's distribution on it. Every number and every figure's data come from rStats.js.
 //
-// pairsGrid(dataset, ids, rs) with rs = { tests, causal, plot } (rStats.js entry points).
+// pairsGrid(dataset, ids, rs, options) with rs = { tests, causal, plot, descriptive, distributions } (rStats.js entry
+// points) and the settings of charts/pairs-options.js (correlation method, fits, box points, histogram curves).
 import { orderedLevels } from './data-definitions.js';
+import { defaultPairsOptions } from '../charts/pairs-options.js';
 
 export const PAIRS_GRID_MAX = 6;
 
@@ -55,13 +57,29 @@ function smdOf(rs, groups) {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-function numericNumeric(rs, data) {
+function numericNumeric(rs, data, options) {
   const x = data.map((pair) => pair[0]);
   const y = data.map((pair) => pair[1]);
-  const result = attempt(() => rs.tests.corTest(x, y, { method: 'pearson' }));
+  const result = attempt(() => rs.tests.corTest(x, y, { method: options.method }));
+  const figure = { kind: 'scatter', points: data.map(([px, py]) => ({ x: px, y: py })) };
+  // The fit with its confidence band (rStats.js lm + predictionBandData) and the smoothing curve (lowess), as the
+  // chart builder draws them.
+  if (options.trend && data.length >= 3 && new Set(x).size >= 2) {
+    const fitted = attempt(() => {
+      const fit = rs.tests.lm(x, y);
+      const min = Math.min(...x);
+      const max = Math.max(...x);
+      return { band: rs.plot.predictionBandData(fit, Array.from({ length: 60 }, (_, i) => min + ((max - min) * i) / 59)).layers.band };
+    });
+    if (fitted.band) figure.band = fitted.band;
+  }
+  if (options.smooth && data.length >= 3) {
+    const curve = attempt(() => rs.descriptive.lowess(x, y, { f: options.smoothSpan }));
+    if (curve.x) figure.smooth = curve.x.map((value, index) => ({ x: value, y: curve.y[index] }));
+  }
   return {
-    figure: { kind: 'scatter', points: data.map(([px, py]) => ({ x: px, y: py })) },
-    stats: { kind: 'correlation', n: data.length, r: Array.isArray(result.estimate) ? result.estimate[0] : result.estimate, p: result.pValue, error: result.error, test: 'pearson' },
+    figure,
+    stats: { kind: 'correlation', n: data.length, r: Array.isArray(result.estimate) ? result.estimate[0] : result.estimate, p: result.pValue, error: result.error, test: options.method },
   };
 }
 
@@ -69,22 +87,24 @@ function categoricalCategorical(rs, data, a, b) {
   const xLevels = levelsOf(a, data.map((pair) => pair[0]));
   const yLevels = levelsOf(b, data.map((pair) => pair[1]));
   const counts = yLevels.map((y) => xLevels.map((x) => data.filter((pair) => pair[0] === x && pair[1] === y).length));
+  const total = data.length;
   const result = xLevels.length >= 2 && yLevels.length >= 2
     ? attempt(() => rs.tests.chisqTest(counts, { correct: false }))
     : { error: 'fewer than two levels' };
   return {
-    figure: { kind: 'heatmap', xLevels, yLevels, cells: yLevels.flatMap((y, i) => xLevels.map((x, j) => ({ x, y, n: counts[i][j] }))) },
+    figure: { kind: 'heatmap', xLevels, yLevels, cells: yLevels.flatMap((y, i) => xLevels.map((x, j) => ({ x, y, n: counts[i][j], share: total ? counts[i][j] / total : 0 }))) },
     stats: { kind: 'chisq', n: data.length, p: result.pValue, error: result.error, test: 'chisq' },
   };
 }
 
 // numeric × categorical: `numericOnX` when the numeric variable is on the horizontal axis (boxes drawn across).
-function numericCategorical(rs, data, numericOnX, categoryVariable) {
+function numericCategorical(rs, data, numericOnX, categoryVariable, options) {
   const values = data.map((pair) => (numericOnX ? pair[0] : pair[1]));
   const labels = data.map((pair) => (numericOnX ? pair[1] : pair[0]));
   const levels = levelsOf(categoryVariable, labels);
   const groups = levels.map((level) => ({ level, values: values.filter((_, index) => labels[index] === level) })).filter((group) => group.values.length);
-  const box = attempt(() => rs.plot.boxplotData(Object.fromEntries(groups.map((group) => [group.level, group.values]))).layers);
+  // Whiskers to 1.5 × IQR or to the extremes (boxplotData's coef 0).
+  const box = attempt(() => rs.plot.boxplotData(Object.fromEntries(groups.map((group) => [group.level, group.values])), { coef: options.whisker === 'range' ? 0 : 1.5 }).layers);
   let p = NaN;
   let test = null;
   let error;
@@ -97,17 +117,41 @@ function numericCategorical(rs, data, numericOnX, categoryVariable) {
   }
   const smd = groups.length >= 2 ? attempt(() => smdOf(rs, groups)) : NaN;
   return {
-    figure: { kind: 'box', horizontal: numericOnX, levels: groups.map((group) => group.level), boxes: box.boxes ?? [], outliers: box.outliers ?? [], error: box.error },
+    figure: {
+      kind: 'box', horizontal: numericOnX, levels: groups.map((group) => group.level), boxes: box.boxes ?? [], outliers: box.outliers ?? [], error: box.error,
+      ...(options.boxPoints === 'all' ? { points: groups.flatMap((group) => group.values.map((value) => ({ group: group.level, y: value }))) } : {}),
+      ...(options.boxMean === 'mean' ? { means: groups.map((group) => ({ group: group.level, y: rs.descriptive.mean(group.values) })) } : {}),
+    },
     stats: { kind: 'groups', n: data.length, groups: groups.length, smd: typeof smd === 'number' ? smd : NaN, p, error, test },
   };
 }
 
-function diagonal(rs, rows, variable) {
+function diagonal(rs, rows, variable, options) {
   const raw = rows.map((row) => row[variable.name]).filter((value) => !isBlank(value));
   if (variableKind(variable) === 'numeric') {
     const values = raw.map(Number).filter(Number.isFinite);
-    const bars = values.length >= 2 ? attempt(() => rs.plot.histPlotData(values).layers.bars) : [];
-    return { kind: 'histogram', n: values.length, bars: Array.isArray(bars) ? bars : [] };
+    const bars = values.length >= 2 ? attempt(() => rs.plot.histPlotData(values, { breaks: options.breaks }).layers.bars) : [];
+    const cell = { kind: 'histogram', n: values.length, bars: Array.isArray(bars) ? bars : [] };
+    // Curves on the counts' scale: n × the cell width (the chart builder's histogram does the same).
+    if (cell.bars.length && values.length >= 2) {
+      const lo = cell.bars[0].x0;
+      const hi = cell.bars[cell.bars.length - 1].x1;
+      const width = (hi - lo) / cell.bars.length;
+      const scale = values.length * width;
+      if (options.normalCurve) {
+        const curve = attempt(() => {
+          const mean = rs.descriptive.mean(values);
+          const sd = rs.descriptive.sd(values);
+          return { points: Array.from({ length: 61 }, (_, i) => { const x = lo + ((hi - lo) * i) / 60; return { x, y: rs.distributions.dnorm(x, { mean, sd }) * scale }; }) };
+        });
+        if (curve.points) cell.normal = curve.points;
+      }
+      if (options.densityCurve) {
+        const curve = attempt(() => ({ points: rs.plot.densityPlotData(values).layers.curve.map((point) => ({ x: point.x, y: point.y * scale })) }));
+        if (curve.points) cell.density = curve.points.filter((point) => point.x >= lo && point.x <= hi);
+      }
+    }
+    return cell;
   }
   const texts = raw.map(String);
   const levels = levelsOf(variable, texts);
@@ -118,7 +162,8 @@ function diagonal(rs, rows, variable) {
  * The grid: { variables, cells } with cells[i][j] for row i and column j. Below the diagonal (i > j) a figure with
  * the column's variable across and the row's up; above it (i < j) the numbers of the same pair; on it the distribution.
  */
-export function pairsGrid(dataset, ids, rs) {
+export function pairsGrid(dataset, ids, rs, settings = {}) {
+  const options = { ...defaultPairsOptions(), ...settings };
   const variables = ids.map((id) => dataset.variables.find((variable) => variable.id === id)).filter(Boolean).slice(0, PAIRS_GRID_MAX);
   const pairCache = new Map();
   const pairFor = (i, j) => {
@@ -131,19 +176,21 @@ export function pairsGrid(dataset, ids, rs) {
       const data = pairs(dataset.rows, a, b);
       const kinds = [variableKind(a), variableKind(b)];
       let cell;
-      if (kinds[0] === 'numeric' && kinds[1] === 'numeric') cell = numericNumeric(rs, data);
+      if (kinds[0] === 'numeric' && kinds[1] === 'numeric') cell = numericNumeric(rs, data, options);
       else if (kinds[0] === 'categorical' && kinds[1] === 'categorical') cell = categoricalCategorical(rs, data, a, b);
-      else cell = numericCategorical(rs, data, kinds[0] === 'numeric', kinds[0] === 'numeric' ? b : a);
+      else cell = numericCategorical(rs, data, kinds[0] === 'numeric', kinds[0] === 'numeric' ? b : a, options);
       pairCache.set(key, cell);
     }
     return pairCache.get(key);
   };
   const cells = variables.map((rowVariable, i) => variables.map((columnVariable, j) => {
-    if (i === j) return { place: 'diagonal', variable: rowVariable, ...diagonal(rs, dataset.rows, rowVariable) };
+    if (i === j) return { place: 'diagonal', variable: rowVariable, ...diagonal(rs, dataset.rows, rowVariable, options) };
     const pair = pairFor(i, j);
     return i > j
       ? { place: 'figure', x: columnVariable, y: rowVariable, ...pair.figure }
       : { place: 'numbers', x: rowVariable, y: columnVariable, ...pair.stats };
   }));
-  return { variables, cells };
+  // The figure kinds present, for the settings that apply (charts/pairs-options.js `context.kinds`).
+  const kinds = [...new Set(cells.flat().filter((cell) => cell.place !== 'numbers').map((cell) => cell.kind))];
+  return { variables, cells, kinds };
 }
