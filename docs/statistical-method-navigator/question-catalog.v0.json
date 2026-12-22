@@ -21065,6 +21065,556 @@
           }
         ]
       }
+    },
+    {
+      "id": "meta-analysis-primary-pooling-method",
+      "prompt": {
+        "en": "Which primary pooling method produced the meta-analysis result for this secondary analysis?",
+        "ja": "この二次解析の対象となるメタ解析結果は、どの主要統合法で作成しますか？"
+      },
+      "help": {
+        "en": "Choose the method that matches the selected study-level effect data. Meta-regression, funnel diagnostics, and trim-and-fill operate on a fitted meta-analysis result; they are not substitutes for primary pooling.",
+        "ja": "選択した研究単位の効果データに合う方法を選択してください。メタ回帰、ファンネル診断、trim-and-fillは適合済みメタ解析結果に対する二次解析であり、主要統合の代替ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.primaryPoolingMethod",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 170,
+      "options": [
+        {
+          "value": "metagen",
+          "label": {
+            "en": "Generic effect / SE (metagen)",
+            "ja": "一般的な効果量／SE（metagen）"
+          }
+        },
+        {
+          "value": "metacont",
+          "label": {
+            "en": "Continuous two-group (metacont)",
+            "ja": "連続2群（metacont）"
+          }
+        },
+        {
+          "value": "metabin",
+          "label": {
+            "en": "Binary two-group (metabin)",
+            "ja": "二値2群（metabin）"
+          }
+        },
+        {
+          "value": "metaprop",
+          "label": {
+            "en": "Single proportion (metaprop)",
+            "ja": "単群割合（metaprop）"
+          }
+        },
+        {
+          "value": "metapropGlmm",
+          "label": {
+            "en": "Single proportion GLMM (metapropGlmm)",
+            "ja": "単群割合GLMM（metapropGlmm）"
+          }
+        },
+        {
+          "value": "metacor",
+          "label": {
+            "en": "Correlation (metacor)",
+            "ja": "相関（metacor）"
+          }
+        },
+        {
+          "value": "metarate",
+          "label": {
+            "en": "Single incidence rate (metarate)",
+            "ja": "単群発生率（metarate）"
+          }
+        },
+        {
+          "value": "metainc",
+          "label": {
+            "en": "Two-group incidence rate (metainc)",
+            "ja": "2群発生率（metainc）"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-secondary-purpose",
+      "prompt": {
+        "en": "Which secondary meta-analysis procedure are you planning?",
+        "ja": "どの二次メタ解析手法を行う予定ですか？"
+      },
+      "help": {
+        "en": "Meta-regression explores study-level moderators and is vulnerable to ecological bias. Funnel asymmetry tests have low power and do not prove publication bias. Trim-and-fill is a sensitivity analysis, not a correction.",
+        "ja": "メタ回帰は研究レベルの調整因子を探索し、生態学的バイアスの影響を受けます。ファンネル非対称性検定は検出力が低く、出版バイアスを証明しません。trim-and-fillは感度分析であり補正法ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 169,
+      "options": [
+        {
+          "value": "meta-regression",
+          "label": {
+            "en": "Study-level meta-regression",
+            "ja": "研究レベルのメタ回帰"
+          }
+        },
+        {
+          "value": "funnel-asymmetry",
+          "label": {
+            "en": "Funnel asymmetry diagnostic",
+            "ja": "ファンネル非対称性診断"
+          }
+        },
+        {
+          "value": "trim-and-fill",
+          "label": {
+            "en": "Trim-and-fill sensitivity analysis",
+            "ja": "trim-and-fill感度分析"
+          }
+        },
+        {
+          "value": "influence-or-sensitivity",
+          "label": {
+            "en": "Other influence / sensitivity analysis",
+            "ja": "その他の影響度・感度分析"
+          }
+        },
+        {
+          "value": "primary-pooling",
+          "label": {
+            "en": "Primary pooling only",
+            "ja": "主要統合のみ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+        "op": "exists",
+        "value": true
+      }
+    },
+    {
+      "id": "meta-regression-moderator-columns",
+      "prompt": {
+        "en": "Which prespecified study-level moderators will be examined?",
+        "ja": "事前規定した研究レベルの調整因子を選択してください。"
+      },
+      "help": {
+        "en": "Meta-regression uses study-level moderators, not individual-participant predictors. Do not select moderators by the strongest observed association; each moderator reduces the information available for estimation.",
+        "ja": "メタ回帰では個人レベルの説明変数ではなく研究レベルの調整因子を使用します。観測された関連が最も強い変数を選んではいけません。調整因子が増えるほど推定に使える情報は減少します。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 168,
+      "fields": [
+        {
+          "id": "moderatorColumnIds",
+          "label": {
+            "en": "Study-level moderator columns",
+            "ja": "研究レベルの調整因子列"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.roleBindings.moderatorColumnIds",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true,
+          "minSelections": 1
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "meta-regression"
+          },
+          {
+            "not": {
+              "path": "studyContext.roleBindings.moderatorColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-regression-interpretation-review",
+      "prompt": {
+        "en": "Confirm prespecification, study-count adequacy, and ecological interpretation limits for meta-regression.",
+        "ja": "メタ回帰の事前規定、研究数の十分性、生態学的解釈の限界を確認してください。"
+      },
+      "help": {
+        "en": "Study-level associations cannot establish individual-level relationships or causal effects. There is no universal studies-per-moderator cutoff; the number of studies, moderator prevalence/range, collinearity, and model complexity must be justified.",
+        "ja": "研究レベルの関連から個人レベルの関係や因果効果を確立することはできません。調整因子あたりの普遍的な必要研究数はなく、研究数、調整因子の分布・範囲、多重共線性、モデル複雑度を根拠づける必要があります。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 167,
+      "fields": [
+        {
+          "id": "moderatorsPrespecified",
+          "label": {
+            "en": "Moderators were prespecified",
+            "ja": "調整因子を事前規定した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.moderatorsPrespecified",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "moderatorCount",
+          "label": {
+            "en": "Number of moderators",
+            "ja": "調整因子の数"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.metaAnalysis.moderatorCount",
+          "required": true,
+          "min": 1
+        },
+        {
+          "id": "metaRegressionStudyCountAdequacyConfirmed",
+          "label": {
+            "en": "Study count and moderator information are adequate for the planned model",
+            "ja": "予定モデルに対して研究数と調整因子情報が十分である"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.metaRegressionStudyCountAdequacyConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ecologicalLimitAcknowledged",
+          "label": {
+            "en": "Ecological fallacy and non-causal interpretation are acknowledged",
+            "ja": "生態学的誤謬と非因果的解釈の限界を理解した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.ecologicalLimitAcknowledged",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "meta-regression"
+          },
+          {
+            "path": "studyContext.roleBindings.moderatorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.moderatorsPrespecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-funnel-diagnostic-review",
+      "prompt": {
+        "en": "Choose the funnel-asymmetry test and acknowledge its limitations.",
+        "ja": "ファンネル非対称性検定を選び、その限界を確認してください。"
+      },
+      "help": {
+        "en": "These tests have low power with few studies and can be affected by heterogeneity, effect-size/precision relationships, and other small-study effects. A non-significant result does not rule out bias; a significant result does not prove publication bias.",
+        "ja": "研究数が少ない場合は検出力が低く、異質性、効果量と精度の関係、その他の小規模研究効果の影響を受けます。非有意でもバイアスを否定できず、有意でも出版バイアスを証明しません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 167,
+      "fields": [
+        {
+          "id": "funnelTestMethod",
+          "label": {
+            "en": "Funnel asymmetry test",
+            "ja": "ファンネル非対称性検定"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.funnelTestMethod",
+          "required": true,
+          "options": [
+            {
+              "value": "Egger",
+              "label": {
+                "en": "Egger regression",
+                "ja": "Egger回帰"
+              }
+            },
+            {
+              "value": "Begg",
+              "label": {
+                "en": "Begg rank test",
+                "ja": "Begg順位検定"
+              }
+            },
+            {
+              "value": "Thompson",
+              "label": {
+                "en": "Thompson",
+                "ja": "Thompson"
+              }
+            },
+            {
+              "value": "Harbord",
+              "label": {
+                "en": "Harbord (binary counts)",
+                "ja": "Harbord（二値カウント）"
+              }
+            },
+            {
+              "value": "Peters",
+              "label": {
+                "en": "Peters (binary counts)",
+                "ja": "Peters（二値カウント）"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "funnelDiagnosticLimitAcknowledged",
+          "label": {
+            "en": "Low power and non-diagnostic nature are acknowledged",
+            "ja": "検出力の低さと診断限界を理解した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.funnelDiagnosticLimitAcknowledged",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "funnel-asymmetry"
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.funnelTestMethod",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-trimfill-sensitivity-review",
+      "prompt": {
+        "en": "Confirm that trim-and-fill will be reported only as a sensitivity analysis.",
+        "ja": "trim-and-fillを感度分析としてのみ報告することを確認してください。"
+      },
+      "help": {
+        "en": "Trim-and-fill imputes hypothetical studies under strong symmetry assumptions. It does not identify the true missing studies and does not correct publication bias. Present it alongside, not instead of, the primary analysis.",
+        "ja": "trim-and-fillは強い対称性仮定のもとで仮想的な研究を補完します。真に欠落した研究を特定するものでも出版バイアスを補正するものでもありません。主要解析の代替ではなく併記してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 167,
+      "fields": [
+        {
+          "id": "trimfillSide",
+          "label": {
+            "en": "Side of funnel to fill",
+            "ja": "補完するファンネル側"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.trimfillSide",
+          "required": true,
+          "options": [
+            {
+              "value": "left",
+              "label": {
+                "en": "Left",
+                "ja": "左"
+              }
+            },
+            {
+              "value": "right",
+              "label": {
+                "en": "Right",
+                "ja": "右"
+              }
+            },
+            {
+              "value": "automatic",
+              "label": {
+                "en": "Automatic / data-derived",
+                "ja": "自動／データに基づく"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "trimfillSensitivityOnlyAcknowledged",
+          "label": {
+            "en": "Trim-and-fill is understood as sensitivity analysis only",
+            "ja": "trim-and-fillは感度分析のみと理解した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.trimfillSensitivityOnlyAcknowledged",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "trim-and-fill"
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.trimfillSide",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
