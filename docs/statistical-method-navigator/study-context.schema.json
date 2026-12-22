@@ -816,6 +816,33 @@
         },
         "personTimeColumnId": {
           "type": "string"
+        },
+        "n1ColumnId": {
+          "type": "string"
+        },
+        "mean1ColumnId": {
+          "type": "string"
+        },
+        "sd1ColumnId": {
+          "type": "string"
+        },
+        "n2ColumnId": {
+          "type": "string"
+        },
+        "mean2ColumnId": {
+          "type": "string"
+        },
+        "sd2ColumnId": {
+          "type": "string"
+        },
+        "personTimeGroup1ColumnId": {
+          "type": "string"
+        },
+        "personTimeGroup2ColumnId": {
+          "type": "string"
+        },
+        "eventCountColumnId": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -1862,6 +1889,34 @@
           "type": "boolean"
         },
         "trimfillSensitivityOnlyAcknowledged": {
+          "type": "boolean"
+        },
+        "inputColumnsValidated": {
+          "type": "boolean"
+        },
+        "sameConstructConfirmed": {
+          "type": "boolean"
+        },
+        "zeroEventHandlingReviewed": {
+          "type": "boolean"
+        },
+        "correlationType": {
+          "enum": [
+            "pearson",
+            "spearman",
+            "other",
+            "unsure"
+          ]
+        },
+        "correlationAdjustment": {
+          "enum": [
+            "adjusted",
+            "unadjusted",
+            "mixed",
+            "unsure"
+          ]
+        },
+        "personTimeUnitsHarmonizedConfirmed": {
           "type": "boolean"
         }
       },
