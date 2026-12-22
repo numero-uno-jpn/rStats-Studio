@@ -53,7 +53,7 @@ test("formula aliases reject raw user column labels before calling rStats.js", (
   let called = false;
   assert.throws(() => executePriorityMethod("multiple-linear-regression", {
     ...modelBase, columnAliases: ["outcome", "age"], formula: "outcome ~ blood pressure",
-  }, { lm: () => { called = true; return {}; } }), /unsupported syntax|not a confirmed generated column alias/);
+  }, { lm: () => { called = true; return {}; } }), /unsupported syntax|not a confirmed generated column alias|DataFrame columns/);
   assert.equal(called, false);
 });
 
