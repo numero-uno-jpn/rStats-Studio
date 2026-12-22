@@ -11,10 +11,9 @@ import {
   BOSCHLOO_MAX_N, TWO_BY_TWO_TESTS,
   buildTableOne, defaultTableOneSettings, defaultTarget, levelItems, mergeLevelItems,
 } from '../services/table-one.js';
-import { MARK_PRESETS, NAME_COLUMN, P_COLUMN, SMD_COLUMN, createTableOneFormatter, isRaised, tableOneClipboard, tableOneFile } from '../services/table-one-format.js';
-import { MIN_COLUMN_WIDTH, buildTableOneSvg, columnWidths, measureText, svgSource } from '../services/table-one-image.js';
-import { canCopyImage, copyPng, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
-import { mountOffscreen } from '../services/pairs-grid-export.js';
+import { MARK_PRESETS, NAME_COLUMN, P_COLUMN, SMD_COLUMN, createTableOneFormatter, isRaised } from '../services/table-one-format.js';
+import { MIN_COLUMN_WIDTH, buildTableOneSvg, columnWidths, measureText } from '../services/table-one-image.js';
+import { copyTable, saveTable } from '../services/table-export.js';
 import { discouragedReason, testContext, testOptions, testSetting } from '../services/table-one-wizard.js';
 import { tableOneLabel } from '../i18n/table-one.js';
 import { notify } from '../composables/useNotifications.js';
@@ -192,37 +191,17 @@ const errorText = computed(() => {
 
 // Copying and saving, in six formats (TableOneExportMenu). The images are drawn from the same matrix, with the widths
 // of the screen.
-const FILE = 'rstats-studio-table-1';
-const buildSvg = () => buildTableOneSvg(matrix.value, imageWidths(), R('tableOneTitle'));
-async function pngOf(run) {
-  const svg = buildSvg();
-  const unmount = mountOffscreen(svg);
-  try { return await run(svg); } finally { unmount(); }
-}
+const exported = () => ({
+  matrix: matrix.value, svg: () => buildTableOneSvg(matrix.value, imageWidths(), R('tableOneTitle')),
+  name: 'rstats-studio-table-1', title: R('tableOneTitle'), lang: resultLocale.value,
+});
 async function copy(kind) {
   if (!matrix.value) return;
-  try {
-    if (kind === 'png') await pngOf((svg) => copyPng(svg, { scale: 2 }));
-    else if (kind === 'svg') await navigator.clipboard.writeText(svgSource(buildSvg()));
-    else {
-      const text = tableOneClipboard(matrix.value, kind);
-      // As HTML for word processors (a table is pasted), and as its source for text editors.
-      if (kind === 'html' && canCopyImage()) await navigator.clipboard.write([new window.ClipboardItem({ 'text/html': new Blob([text], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]);
-      else await navigator.clipboard.writeText(text);
-    }
-    notify(L('tableOneCopied'), { tone: 'success' });
-  } catch { notify(L('tableOneCopyFailed'), { tone: 'error' }); }
+  try { await copyTable(kind, exported()); notify(L('tableOneCopied'), { tone: 'success' }); } catch { notify(L('tableOneCopyFailed'), { tone: 'error' }); }
 }
 async function save(kind) {
   if (!matrix.value) return;
-  try {
-    if (kind === 'png') triggerChartDownload(await pngOf((svg) => svgToPngBlob(svg, { scale: 2 })), FILE + '.png');
-    else if (kind === 'svg') triggerChartDownload(new Blob([svgSource(buildSvg())], { type: 'image/svg+xml;charset=utf-8' }), FILE + '.svg');
-    else {
-      const { text, type, extension } = tableOneFile(matrix.value, kind, { title: R('tableOneTitle'), lang: resultLocale.value });
-      triggerChartDownload(new Blob([text], { type: type + ';charset=utf-8' }), `${FILE}.${extension}`);
-    }
-  } catch { notify(L('tableOneSaveFailed'), { tone: 'error' }); }
+  try { await saveTable(kind, exported()); } catch { notify(L('tableOneSaveFailed'), { tone: 'error' }); }
 }
 
 // The widths of the columns, by the column's name. Until one is moved the table lays itself out; then every column has a

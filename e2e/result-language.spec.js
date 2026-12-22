@@ -23,7 +23,7 @@ test('results: a Japanese screen with the results switched to English, at once a
   // An English screen has nothing to switch.
   await selectAnalysis(page, 'ttests');
   await page.locator('.run-button').click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.result-language-toggle')).toHaveCount(0);
 
   await setUiLocale(page, 'ja');
@@ -37,6 +37,7 @@ test('results: a Japanese screen with the results switched to English, at once a
   await expect(toggle.locator('[data-result-language="en"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(output).not.toContainText(japanese);
   await expect(output).toContainText(/t-test|t =/);
+  await expect(page.locator('.paper-table').first()).not.toContainText(japanese);
   // The screen keeps its language: the run button and the output's action buttons stay Japanese.
   await expect(page.locator('.run-button')).toContainText(japanese);
   await expect(page.locator('.results-actions')).toContainText(japanese);
@@ -50,7 +51,7 @@ test('results: a Japanese screen with the results switched to English, at once a
   await setUiLocale(page, 'ja').catch(() => {});
   await selectAnalysis(page, 'ttests');
   await page.locator('.run-button').click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.result-language-toggle [data-result-language="en"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.rstats-formatted-output')).not.toContainText(japanese);
 
@@ -97,7 +98,7 @@ test('the report is written in the result language; its dialog keeps the UI lang
   await setUiLocale(page, 'ja');
   await selectAnalysis(page, 'ttests');
   await page.locator('.run-button').click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   await page.locator('.notebook-report-button').click();
   const dialog = page.locator('.report-builder-dialog');
   await expect(dialog).toBeVisible();

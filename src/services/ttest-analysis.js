@@ -18,6 +18,9 @@ function cleanSample(values) {
   return { clean, missing, invalid };
 }
 
+// n, mean and standard deviation of each sample; left out when rStats.js's functions are not passed.
+const summaryOf = (samples, descriptive) => (descriptive ? { summary: samples.map((values) => ({ n: values.length, mean: descriptive.mean(values), sd: values.length > 1 ? descriptive.sd(values) : null })) } : {});
+
 export function runTTestAnalysis({
   mode = 'independent',
   firstValues,
@@ -26,7 +29,7 @@ export function runTTestAnalysis({
   alternative = 'two.sided',
   confLevel = 0.95,
   varEqual = false,
-}, tTest) {
+}, tTest, descriptive) {
   if (typeof tTest !== 'function') throw new TypeError('The t-test API is not available.');
   if (mu === null || mu === undefined || (typeof mu === 'string' && mu.trim() === '') || !Number.isFinite(Number(mu))) {
     throw new RangeError('The null mean or difference must be finite.');
@@ -46,6 +49,7 @@ export function runTTestAnalysis({
       values,
       mode,
       sampleSizes: [sample.clean.length],
+      ...summaryOf([sample.clean], descriptive),
       missing: sample.missing,
       invalid: sample.invalid,
     };
@@ -82,6 +86,7 @@ export function runTTestAnalysis({
       values,
       mode,
       sampleSizes: [x.length, y.length],
+      ...summaryOf([x, y], descriptive),
       missingPairs,
       invalidPairs,
       excludedPairs: missingPairs + invalidPairs,
@@ -111,6 +116,7 @@ export function runTTestAnalysis({
       values,
       mode,
       sampleSizes: [first.clean.length, second.clean.length],
+      ...summaryOf([first.clean, second.clean], descriptive),
       missing: first.missing + second.missing,
       invalid: first.invalid + second.invalid,
     };

@@ -35,6 +35,9 @@ import SurvivalComparison from './SurvivalComparison.vue';
 import { computed } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
 import { shortNames, usedColumns } from '../services/result-names.js';
+import { analysisTables } from '../analyses/registry.js';
+import { resultTableText } from '../i18n/result-tables.js';
+import ResultTable from './ResultTable.vue';
 
 // Results area moved unchanged from App.vue. Props keep the names the template used there.
 const props = defineProps({
@@ -50,6 +53,7 @@ const props = defineProps({
   // The translator of the result language (result text) and of the UI (provenance, input snapshot).
   t: { required: true },
   uiT: { type: Function, default: null },
+  uiLocale: { type: String, default: '' },
 });
 const ui = (key) => (props.uiT ?? props.t)(key);
 // "Score 2, Severity 1": how many values each variable's missing codes turned into missing.
@@ -61,11 +65,17 @@ const userMissingSummary = computed(() => {
 });
 const outputText = computed(() => props.analysisResult.result?.formattedByLocale?.[props.locale] ?? props.analysisResult.result?.formatted ?? '');
 const names = computed(() => shortNames(props.analysisResult, outputText.value));
+// The result as tables for an article (three analyses so far); the output of rStats.js is then folded below them.
+const tables = computed(() => analysisTables(props.analysisResult, props.locale, props.dataset.variables));
 </script>
 
 <template>
-    <p v-if="names.length" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
-    <pre class="rstats-formatted-output">{{ outputText }}</pre>
+    <ResultTable v-for="table in tables" :key="analysisResult.id + table.id" :table="table" :locale="locale" :ui-locale="uiLocale || locale" :file-name="'rstats-studio-' + analysisResult.section" />
+    <component :is="tables.length ? 'details' : 'div'" class="rstats-output">
+      <summary v-if="tables.length">{{ resultTableText(uiLocale || locale)('output') }}</summary>
+      <p v-if="names.length" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
+      <pre class="rstats-formatted-output">{{ outputText }}</pre>
+    </component>
     <ManovaResults v-if="analysisResult.result.kind==='multivariate-manova'" :result="analysisResult.result" :locale="locale" />
     <LdaResults v-if="analysisResult.result.kind==='multivariate-lda'" :result="analysisResult.result" :locale="locale" />
     <CorrespondenceAnalysisResults v-if="analysisResult.result.kind==='multivariate-ca'" :result="analysisResult.result" :locale="locale" />
@@ -202,7 +212,7 @@ const names = computed(() => shortNames(props.analysisResult, outputText.value))
         <tbody><tr v-for="(pair,index) in analysisResult.result.pairwise" :key="index"><td>{{ pair.group1 }}</td><td>{{ pair.group2 }}</td><td>{{ formatNumber(pair.statistic) }}</td><td>{{ formatPValue(pair.pValue, locale) }}</td></tr></tbody>
       </table>
     </section>
-    <section v-if="analysisResult.result.kind==='test' && analysisResult.result.testInfo" class="ttest-info-panel">
+    <section v-if="analysisResult.result.kind==='test' && analysisResult.result.testInfo && !tables.length" class="ttest-info-panel">
       <strong>{{ t('ttestSampleInfo') }}</strong>
       <p v-if="analysisResult.result.testInfo.mode==='oneSample'">{{ t('n') }} = {{ analysisResult.result.testInfo.sampleSizes[0] }} · {{ t('missing') }} = {{ analysisResult.result.testInfo.missing }} · {{ t('invalid') }} = {{ analysisResult.result.testInfo.invalid }}</p>
       <p v-else-if="analysisResult.result.testInfo.mode==='independent'">{{ t('ttestGroup1') }} ({{ analysisResult.result.groups[0] }}): n = {{ analysisResult.result.testInfo.sampleSizes[0] }} · {{ t('ttestGroup2') }} ({{ analysisResult.result.groups[1] }}): n = {{ analysisResult.result.testInfo.sampleSizes[1] }} · {{ t('missing') }} = {{ analysisResult.result.testInfo.missing }} · {{ t('invalid') }} = {{ analysisResult.result.testInfo.invalid }} · {{ t('ttestMissingGroupRows') }} = {{ analysisResult.result.testInfo.missingGroupRows }}</p>

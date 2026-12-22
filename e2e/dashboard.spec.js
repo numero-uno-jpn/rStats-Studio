@@ -784,7 +784,11 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const results = page.locator('.results-card .rstats-formatted-output').first();
-  await expect(results).toBeVisible({ timeout: 15000 });
+  // Folded below the tables of the t-test.
+  await expect(page.locator('.result-figure-table')).toHaveCount(2, { timeout: 15000 });
+  await expect(results).toBeHidden();
+  await page.locator('.rstats-output > summary').click();
+  await expect(results).toBeVisible();
   await expect(results).toContainText(/Welch|t-test/i);
   await expect(results).toContainText(/p-value/i);
   const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
@@ -843,11 +847,11 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await page.locator('#ttest-mode').selectOption('oneSample');
   await page.locator('#ttest-mu').fill('20');
   await page.locator('.run-button').click();
-  await expect(page.locator('.ttest-info-panel')).toContainText('件数 = 24');
+  await expect(page.locator('[data-table="summary"] tbody [data-column="n"]')).toHaveText(['24']);
   await page.locator('#ttest-mode').selectOption('paired');
   await chooseVariable(page, 'paired-variable', 'age');
   await page.locator('.run-button').click();
-  await expect(page.locator('.ttest-info-panel')).toContainText('完全ペア数 = 24');
+  await expect(page.locator('[data-table="summary"] tbody [data-column="n"]')).toHaveText(['24', '24']);
 });
 
 
@@ -3024,7 +3028,7 @@ test('fixed Notebook results retain their exact original input snapshot after wo
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
@@ -3054,7 +3058,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
 
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
@@ -4336,7 +4340,7 @@ test('report sections are reordered with the handle (Alt+arrows or a drag), with
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.notebook-block')).toHaveCount(2);

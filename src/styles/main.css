@@ -1029,3 +1029,7 @@ ol.notebook-block-list.sortable-list{display:flex;flex-direction:column;gap:0}
 .field-warning{margin:6px 0 0;padding:6px 10px;border:1px solid var(--theme-warning-border);border-radius:6px;background:var(--theme-warning-bg);color:var(--theme-warning-text);font-size:14px;line-height:1.6}
 .variable-combobox-footer{padding:8px 10px;border-top:1px solid var(--theme-border);color:var(--theme-text-secondary);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .options-card .form-hint{max-width:40rem}
+
+/* The output of rStats.js, folded below the result tables. */
+details.rstats-output{margin:14px 0}
+details.rstats-output>summary{width:fit-content;min-height:32px;padding:4px 0;color:var(--theme-text-secondary);font-size:14px;font-weight:700;cursor:pointer}

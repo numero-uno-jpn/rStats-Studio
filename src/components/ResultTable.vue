@@ -1,0 +1,99 @@
+<script setup>
+// One result table in the form of a printed article: three rules, no colours, as wide as its content. Its text comes from
+// services/result-table.js; copying, saving and the widths of the columns work as in Table 1.
+import { computed, ref } from 'vue';
+import ColumnResizer from './ColumnResizer.vue';
+import TableOneExportMenu from './TableOneExportMenu.vue';
+import { notify } from '../composables/useNotifications.js';
+import { tableOneLabel } from '../i18n/table-one.js';
+import { imageMatrix, resultMatrix } from '../services/result-table.js';
+import { copyTable, saveTable } from '../services/table-export.js';
+import { MIN_COLUMN_WIDTH, buildTableOneSvg, columnWidths, measureText } from '../services/table-one-image.js';
+
+const props = defineProps({
+  table: { type: Object, required: true },
+  // The language of the result, and of the screen (the menu).
+  locale: { type: String, required: true },
+  uiLocale: { type: String, required: true },
+  fileName: { type: String, default: 'rstats-studio-result' },
+});
+const L = computed(() => tableOneLabel(props.uiLocale));
+const matrix = computed(() => resultMatrix(props.table, props.locale));
+// Spreadsheets and other programs read "-", not the typographic minus.
+const plainMatrix = computed(() => resultMatrix(props.table, props.locale, { minus: '-' }));
+
+// Until a column is moved the table lays itself out; then every column has a width of its own.
+const element = ref(null);
+const kept = ref({});
+const contentWidth = (index) => {
+  const font = element.value ? getComputedStyle(element.value).fontFamily : undefined;
+  return Math.ceil(Math.max(...[matrix.value.header[index], ...matrix.value.body.map((row, at) => row[index] + matrix.value.pads[at][index])].map((text) => measureText(text, { bold: true, font })))) + 26;
+};
+const widths = computed(() => columnWidths(matrix.value.columnKeys, kept.value, contentWidth));
+function resize(key, width) {
+  const now = Object.fromEntries([...element.value.querySelectorAll('thead th')].map((th, index) => [matrix.value.columnKeys[index], Math.ceil(th.getBoundingClientRect().width)]));
+  kept.value = { ...now, ...kept.value, [key]: width };
+}
+
+const svg = () => buildTableOneSvg(imageMatrix(matrix.value), widths.value, props.table.title);
+const source = (kind) => ({ matrix: ['html', 'png', 'svg'].includes(kind) ? matrix.value : plainMatrix.value, svg, name: `${props.fileName}-${props.table.id}`, title: props.table.title, lang: props.locale });
+async function copy(kind) {
+  try { await copyTable(kind, source(kind)); notify(L.value('tableOneCopied'), { tone: 'success' }); } catch { notify(L.value('tableOneCopyFailed'), { tone: 'error' }); }
+}
+async function save(kind) {
+  try { await saveTable(kind, source(kind)); } catch { notify(L.value('tableOneSaveFailed'), { tone: 'error' }); }
+}
+</script>
+
+<template>
+  <figure class="result-figure-table" :data-table="table.id">
+    <div class="paper-table-head">
+      <figcaption :id="`result-table-${table.id}`">{{ table.title }}</figcaption>
+      <TableOneExportMenu :label="L" @copy="copy" @save="save" />
+    </div>
+    <div class="paper-table-scroll">
+      <table ref="element" class="paper-table" :class="{ 'has-widths': widths }" :aria-labelledby="`result-table-${table.id}`" :style="widths ? { width: widths.reduce((sum, width) => sum + width, 0) + 'px' } : null">
+        <colgroup v-if="widths"><col v-for="(width, index) in widths" :key="matrix.columnKeys[index]" :style="{ width: width + 'px' }"></colgroup>
+        <thead><tr>
+          <th v-for="(column, index) in table.columns" :key="column.key" scope="col" :class="{ 'is-text': column.type === 'text' }">{{ matrix.header[index] }}<ColumnResizer :label="L('tableOneColumnWidth', { name: matrix.header[index] })" :min="MIN_COLUMN_WIDTH" @resize="resize(column.key, $event)" @fit="resize(column.key, Math.max(MIN_COLUMN_WIDTH, contentWidth(index)))" /></th>
+        </tr></thead>
+        <tbody>
+          <tr v-for="(row, at) in matrix.body" :key="at">
+            <component :is="table.columns[index].type === 'text' && index === 0 ? 'th' : 'td'" v-for="(text, index) in row" :key="table.columns[index].key" :scope="table.columns[index].type === 'text' && index === 0 ? 'row' : undefined"
+              :class="{ 'is-text': table.columns[index].type === 'text' }" :data-column="table.columns[index].key"><span class="paper-table-value" :data-pad="matrix.pads[at][index] || null">{{ text }}</span></component>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p v-for="note in matrix.notes" :key="note" class="paper-table-note">{{ note }}</p>
+    <button v-if="widths" type="button" class="ui-button ui-button--text" @click="kept = {}">{{ L('tableOneResetWidths') }}</button>
+  </figure>
+</template>
+
+<style scoped>
+/* As wide as its table, so that the menu stands at the table's side; a wider table scrolls in its frame. */
+.result-figure-table { width: fit-content; min-width: min(100%, 24rem); max-width: 100%; margin: 14px 0 24px; }
+.paper-table-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 16px; margin-bottom: 6px; }
+.paper-table-head figcaption { min-width: 0; overflow-wrap: anywhere; color: var(--theme-text-primary); font-size: 16px; font-weight: 700; }
+.paper-table-head :deep(.table-one-export) { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+.paper-table-scroll { max-width: 100%; overflow-x: auto; }
+.paper-table { border-collapse: collapse; border-block: 2px solid var(--theme-text-primary); color: var(--theme-text-primary); font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.paper-table th, .paper-table td { padding: 8px 14px; text-align: right; vertical-align: top; white-space: nowrap; }
+.paper-table .is-text { text-align: left; }
+.paper-table thead th { position: relative; border-bottom: 1px solid var(--theme-text-primary); font-weight: 700; vertical-align: bottom; }
+/* A long heading breaks between its words before the table has to scroll. */
+.paper-table thead th { white-space: normal; word-break: keep-all; }
+.paper-table tbody th { font-weight: 400; }
+/* The handles of the column widths would look like vertical rules: only while the headings are pointed at or in use. */
+@media (hover: hover) {
+  .paper-table thead :deep(.column-resizer) { opacity: 0; }
+  .paper-table thead:hover :deep(.column-resizer), .paper-table thead:focus-within :deep(.column-resizer) { opacity: 1; }
+}
+/* The room of the missing digits: seen by nobody and not copied with a selection. */
+.paper-table-value[data-pad]::after { content: attr(data-pad); visibility: hidden; }
+.paper-table.has-widths { table-layout: fixed; }
+.paper-table.has-widths th, .paper-table.has-widths td { white-space: normal; overflow-wrap: anywhere; }
+.paper-table-note { margin: 6px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
+@media (max-width: 600px) { .paper-table th, .paper-table td { padding-inline: 9px; } }
+@media print { .paper-table-head :deep(button) { display: none; } .result-figure-table { break-inside: avoid; } }
+</style>

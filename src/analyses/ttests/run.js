@@ -22,20 +22,20 @@ export async function run({ executionDataset, executionLocale, getOption, rs, t 
       mode: 'independent', firstValues: vectors[0], secondValues: vectors[1],
       mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
       varEqual: getOption('method') === 'student',
-    }, rs.tTest);
+    }, rs.tTest, rs);
     testInfo.missingGroupRows = missingGroupRows;
   } else if (getOption('ttestMode') === 'oneSample') {
     testInfo = runTTestAnalysis({
       mode: 'oneSample', firstValues,
       mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
-    }, rs.tTest);
+    }, rs.tTest, rs);
   } else {
     const paired = check.variable('pairedVariable', 'pairedWith', { numeric: true });
     const secondValues = executionDataset.rows.map((row) => row[paired.name]);
     testInfo = runTTestAnalysis({
       mode: 'paired', firstValues, secondValues,
       mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
-    }, rs.tTest);
+    }, rs.tTest, rs);
   }
   result = { kind: 'test', groups, values: testInfo.values, testInfo };
   return result;

@@ -39,6 +39,10 @@ import { run as survivalRun } from './survival/run.js';
 import { format as survivalFormat } from './survival/format.js';
 import { run as tscvRun } from './tscv/run.js';
 import { run as ttestsRun } from './ttests/run.js';
+import { tables as ttestsTables } from './ttests/table.js';
+import { createTranslator } from '../i18n/messages.js';
+import { resultTableText } from '../i18n/result-tables.js';
+import { createResultFormatter } from '../services/result-table.js';
 
 /**
  * Analysis modules by section id.
@@ -48,6 +52,8 @@ import { run as ttestsRun } from './ttests/run.js';
  * - `format(result, code, { api, options })` (optional) returns the formatted output for one locale;
  *   `options` are the format() options of the result (formatOptionsFor), for the parts that take them.
  *   Without it the rStats.js formatter is used on `result.values`, with `options`.
+ * - `tables(record, { T, t, format })` (optional) returns the result as tables for an article (services/result-table.js),
+ *   shown above the formatted output, which is then folded.
  *
  * anova/nonparametric share group-comparison/ and correlation/regression share
  * correlation-regression/, as they did in the original runAnalysis branches.
@@ -81,7 +87,7 @@ export const analysisRegistry = {
   'stationarity': { run: stationarityRun },
   'survival': { run: survivalRun, format: survivalFormat },
   'tscv': { run: tscvRun },
-  'ttests': { run: ttestsRun },
+  'ttests': { run: ttestsRun, tables: ttestsTables },
 };
 
 // Generated analyses (sections `rs:<function name>`, src/generated/) share one module.
@@ -99,6 +105,18 @@ export function analysisModuleFor(section) {
  */
 function formatOptionsFor(result) {
   return typeof result.exponentiate === 'boolean' ? { exponentiate: result.exponentiate ? 'always' : 'never' } : {};
+}
+
+/** The tables of a Notebook record in one language; [] for an analysis without them, or a result they cannot be read from. */
+export function analysisTables(record, locale, variables = []) {
+  const tables = analysisRegistry[record?.section]?.tables;
+  if (!tables || !record.result?.values) return [];
+  try {
+    return tables({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) });
+  } catch (error) {
+    console.warn('The result tables could not be made; the output of rStats.js is shown instead.', error);
+    return [];
+  }
 }
 
 export function formatAnalysisResult(section, result, code, api) {

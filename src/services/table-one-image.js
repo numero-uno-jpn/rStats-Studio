@@ -52,19 +52,19 @@ export function columnWidths(keys, kept, contentWidth) {
   return keys.map((key, index) => Math.max(MIN_COLUMN_WIDTH, Math.round(valid(key) ? kept[key] : contentWidth(index))));
 }
 
-/** What the image shows of a matrix (createTableOneFormatter): the header and the rows as cells { text, mark, bold, indent }. */
-function cellsOf({ header, body, marked, strong }) {
+/** What the image shows of a matrix (createTableOneFormatter): the header and the rows as cells { text, mark, bold, indent, pad }. */
+function cellsOf({ header, body, marked, strong, pads }) {
   const plain = (text, bold) => ({ text: text.trimStart(), mark: '', bold, indent: (text.length - text.trimStart().length) * INDENT });
   return {
     head: header.map((text) => plain(text, true)),
     rows: body.map((row, at) => row.map((text, index) => {
       if (index === marked.column && marked.cells[at]) return { ...plain(marked.cells[at].value, false), mark: marked.cells[at].mark };
-      return plain(text, index === 0 && strong[at]);
+      return { ...plain(text, index === 0 && strong[at]), pad: pads?.[at][index] ?? '' };
     })),
   };
 }
 const markSize = (raised) => (raised ? 10 : SIZE);
-const cellWidth = (cell, raised, measure) => cell.indent + measure(cell.text, { bold: cell.bold }) + (cell.mark ? measure(cell.mark, { size: markSize(raised) }) : 0);
+const cellWidth = (cell, raised, measure) => cell.indent + measure(cell.text, { bold: cell.bold }) + (cell.mark ? measure(cell.mark, { size: markSize(raised) }) : 0) + (cell.pad ? measure(cell.pad) : 0);
 
 /** The places of everything in the image, from the matrix and the widths (null: as wide as the content). */
 export function layoutImage(matrix, widths, measure = measureText) {
@@ -74,8 +74,9 @@ export function layoutImage(matrix, widths, measure = measureText) {
   const lay = (cells) => {
     const placed = cells.map((cell, index) => {
       const mark = cell.mark ? measure(cell.mark, { size: markSize(raised) }) : 0;
-      const room = Math.max(10, columns[index] - 2 * PAD_X - cell.indent - mark);
-      return { ...cell, markWidth: mark, lines: wrapText(cell.text, room, (text) => measure(text, { bold: cell.bold })) };
+      const padWidth = cell.pad ? measure(cell.pad) : 0;
+      const room = Math.max(10, columns[index] - 2 * PAD_X - cell.indent - mark - padWidth);
+      return { ...cell, markWidth: mark, padWidth, lines: wrapText(cell.text, room, (text) => measure(text, { bold: cell.bold })) };
     });
     return { cells: placed, height: Math.max(...placed.map((cell) => cell.lines.length)) * LINE + 2 * PAD_Y };
   };
@@ -109,7 +110,7 @@ export function buildTableOneSvg(matrix, widths, title) {
       cell.lines.forEach((line, at) => {
         const baseline = y + PAD_Y + at * LINE + 15;
         const mark = cell.mark && at === cell.lines.length - 1 ? cell.markWidth : 0;
-        const right = x + columns[index] - PAD_X;
+        const right = x + columns[index] - PAD_X - cell.padWidth;
         if (line) body.append(element('text', { ...(index === 0 ? { x: x + PAD_X + cell.indent } : { x: right - mark, 'text-anchor': 'end' }), y: baseline, ...(cell.bold ? { 'font-weight': 700 } : {}) }, line));
         if (mark) body.append(markText(right - mark, baseline, cell.mark));
       });

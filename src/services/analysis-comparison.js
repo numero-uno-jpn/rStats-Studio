@@ -1,3 +1,6 @@
+// Fields that results saved by earlier versions do not have.
+const ADDED_LATER = new Set(['result.testInfo.summary']);
+
 export function compareAnalysisResults(savedResult, currentResult, {
   maxDifferences = 100,
   comparedAt = new Date().toISOString(),
@@ -43,6 +46,7 @@ export function compareAnalysisResults(savedResult, currentResult, {
       for (const key of keys) {
         const hasBefore = Object.hasOwn(before, key);
         const hasAfter = Object.hasOwn(after, key);
+        if (!hasBefore && ADDED_LATER.has(path + '.' + key)) continue;
         if (!hasBefore || !hasAfter) record(path ? path + '.' + key : key, hasBefore ? before[key] : undefined, hasAfter ? after[key] : undefined, 'presence');
         else visit(before[key], after[key], path ? path + '.' + key : key);
       }

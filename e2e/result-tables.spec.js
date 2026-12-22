@@ -1,0 +1,49 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+
+// The results as tables for an article (docs/UI_SPECIFICATION.ja.md §34).
+async function run(page, section) {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
+  await page.locator(`.analysis-picker-panel [data-section="${section}"]`).first().click();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
+}
+
+test('a t-test: its tables are copied and saved, its output is folded, a column can be made wider', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await run(page, 'ttests');
+  const table = page.locator('[data-table="test"]');
+  await expect(table.locator('thead th').first()).toContainText('Mean difference (Control − Treatment)');
+  await expect(table.locator('tbody [data-column="p"]')).toHaveText('< 0.001');
+  await expect(page.locator('.rstats-formatted-output')).toBeHidden();
+  await page.locator('.rstats-output > summary').click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('t = -8.423');
+
+  // Programs get a plain minus sign.
+  await table.locator('.table-one-export').click();
+  await page.locator('[data-format="tsv"] [data-action="copy"]').click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('-10.33\t[-12.88, -7.79]\t-8.42\t21.7\t< 0.001');
+  for (const [format, extension] of [['csv', 'csv'], ['png', 'png'], ['svg', 'svg']]) {
+    await table.locator('.table-one-export').click();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator(`[data-format="${format}"] [data-action="save"]`).click()]);
+    expect(download.suggestedFilename()).toBe(`rstats-studio-ttests-test.${extension}`);
+    const bytes = await readFile(await download.path());
+    if (format === 'png') expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+    else expect(bytes.toString('utf8')).toContain('Welch’s t-test');
+  }
+
+  const heading = table.locator('thead th').first();
+  const before = (await heading.boundingBox()).width;
+  await heading.locator('.column-resizer').focus();
+  for (let i = 0; i < 4; i += 1) await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await heading.boundingBox()).width).toBeGreaterThan(before + 10);
+  await table.getByRole('button', { name: 'Reset the column widths' }).click();
+  await expect.poll(async () => Math.abs((await heading.boundingBox()).width - before)).toBeLessThan(2);
+});
+
+test('the tables fit a phone: only their own frame scrolls sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await run(page, 'ttests');
+  expect(await page.locator('.results-card').evaluate((card) => card.scrollWidth - card.clientWidth)).toBeLessThanOrEqual(1);
+});

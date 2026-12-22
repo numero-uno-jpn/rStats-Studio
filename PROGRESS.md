@@ -3698,3 +3698,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 残る点: 推定周辺平均の比較の矢印は計算されるが、図に描いていない。区間の多重性調整は図だけに効き、表には効かない。rStats.js の `trimfill` の side の説明が実際と逆
 - 日英以外の訳は母語話者の確認なし
 - ノンパラメトリックの 2 群の既定を Wilcoxon から Brunner–Munzel に変えた (ユーザーの決定)。検定の記録がない古い保存は、今までどおり Wilcoxon で開く (`ADDED_LATER`、`src/services/notebook.js`)
+
+## 2026-12-23 — 結果を論文向けの表で見せる: 第 1 段 (t 検定)
+
+- ユーザーの決定: よく使う分析の結果は、整った表を一番上に出し、rStats.js の `format()` の出力は下に折りたたむ。まず t 検定・分散分析・線形回帰。`toBlocks()` は使わない
+- 表の値は結果オブジェクトの数のまま持ち (`src/analyses/ttests/table.js`)、桁・小数点・p・∞ は `src/services/result-table.js` だけで決める。画面は `ResultTable.vue`。コピーと保存は `src/services/table-export.js` にまとめ、Table 1 と共用
+- t 検定の結果に n・平均・標準偏差 (`testInfo.summary`、rStats.js の `mean` / `sd`) を足した。以前の保存は標準偏差なしの表になり、「前の結果と比較」で差として出さない
+- 確認: R 4.5.2 の `t.test` の値と一致 (3 種、両側・片側、基準の値あり)。単体テスト全件と、関係する E2E (Table 1・結果の言語・Notebook・レポート・新しい表) が通過
+- 残り: 見た目の確認 (ユーザー)、分散分析と線形回帰、レポートへの表、方針の文書

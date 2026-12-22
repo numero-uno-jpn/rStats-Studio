@@ -30,7 +30,7 @@ test('a t test set up and run with the keyboard alone; the (i) opens and closes 
   await expect(about).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: /Run analysis/ }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.rstats-formatted-output').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
 });
 
 test('a number outside its range is said at the field; the usual levels are one press away', async ({ page }) => {
