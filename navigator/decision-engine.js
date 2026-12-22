@@ -2431,6 +2431,11 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     } else if (question.id === "association-mcnemar-baseline-variable") {
       clearAssociationFields(["positiveLevel"]);
       resetAssociationQuestions(["association-mcnemar-positive-level"]);
+    } else if (question.id === "association-paired-multicategory-alignment") {
+      clearAssociationFields(["baselineColumnId", "followUpColumnId", "pairedMultiCategoryTarget"]);
+      resetAssociationQuestions([
+        "association-mcnemar-baseline-variable", "association-paired-multicategory-target"
+      ]);
     } else if (question.id === "association-boschloo-variable-roles") {
       clearAssociationFields(["eventLevel", "referenceGroupLevel", "alternative"]);
       resetAssociationQuestions([
