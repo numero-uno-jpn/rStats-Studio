@@ -75,7 +75,12 @@ test("priority regression, mixed-model, GEE, and meta-analysis records match rSt
    "binary-logistic-regression":"binary-logistic-regression-confirmed-independent-model",
    "linear-mixed-effects-model":"linear-mixed-model-conditional-gaussian-candidate",
    "generalized-linear-mixed-model":"glmm-binomial-conditional-candidate",
-   "generalized-estimating-equations":"gee-gaussian-population-average-candidate"
+   "generalized-estimating-equations":"gee-gaussian-population-average-candidate",
+   "continuous-outcome-meta-analysis":"meta-continuous-two-group-pooling-candidate",
+   "binary-outcome-meta-analysis":"meta-binary-two-group-pooling-candidate",
+   "single-proportion-meta-analysis":"meta-single-proportion-pooling-candidate",
+   "correlation-meta-analysis":"meta-correlation-pooling-candidate",
+   "incidence-rate-meta-analysis":"meta-single-incidence-rate-pooling-candidate"
   };
   if(guardedCandidateRules[id]){
    assert.ok(rules.some(rule=>rule.id===guardedCandidateRules[id]&&rule.action==="prefer"&&rule.methodIds?.includes(id)),
@@ -182,6 +187,25 @@ test("GLMM candidates require explicit binary event coding or Poisson exposure h
   assert.ok(questions.some(item=>item.id===id));
 });
 
+
+test("typed meta-analysis methods require their own summary-statistic contracts and remain non-runnable",()=>{
+ const routes=[
+  ["meta-continuous-two-group-eligible","continuous-outcome-meta-analysis"],
+  ["meta-binary-two-group-eligible","binary-outcome-meta-analysis"],
+  ["meta-single-proportion-eligible","single-proportion-meta-analysis"],
+  ["meta-correlation-eligible","correlation-meta-analysis"],
+  ["meta-single-incidence-rate-eligible","incidence-rate-meta-analysis"],
+  ["meta-two-group-incidence-rate-eligible","incidence-rate-meta-analysis"]
+ ];
+ for(const [scenarioId,methodId] of routes){
+  const candidate=recommend(scenarioId).recommendations.find(item=>item.methodId===methodId);
+  assert.ok(candidate,scenarioId+" should identify "+methodId);
+  assert.equal(candidate.runnable,false,scenarioId+" must remain non-runnable until its adapter and reference validation pass");
+ }
+ for(const id of ["meta-continuous-summary-inputs","meta-binary-summary-inputs","meta-single-proportion-summary-inputs","meta-correlation-summary-inputs","meta-single-rate-summary-inputs","meta-two-group-rate-summary-inputs","meta-generic-effect-measure","meta-binary-pooling-review","meta-proportion-model-review","meta-correlation-comparability-review","meta-rate-unit-review"])
+  assert.ok(questions.some(item=>item.id===id),"typed meta-analysis intake "+id+" must exist");
+});
+
 test("Tukey and Games-Howell are executable after R-oracle and Chromium verification",()=>{
  for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
   const method=methods.find(item=>item.id===methodId);
@@ -205,7 +229,7 @@ test("all study-context scenarios match their declared recommendations, abstenti
   for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
   for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
  }
- assert.equal(checked.length,315,"update this count when adding/removing study-context scenario expectations");
+ assert.equal(checked.length,321,"update this count when adding/removing study-context scenario expectations");
 });
 
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
