@@ -29521,16 +29521,25 @@
         "binary-logistic-regression"
       ],
       "when": {
-        "path": "studyContext.design.dependence",
-        "op": "in",
-        "value": [
-          "paired",
-          "repeated-within-unit",
-          "clustered",
-          "nested",
-          "multiple",
-          "time-series",
-          "unknown"
+        "all": [
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "paired",
+              "repeated-within-unit",
+              "clustered",
+              "nested",
+              "multiple",
+              "time-series",
+              "unknown"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
+          }
         ]
       },
       "reason": {
@@ -29559,9 +29568,18 @@
         "binary-logistic-regression"
       ],
       "when": {
-        "path": "studyContext.regressionModel.predictorsPrespecified",
-        "op": "eq",
-        "value": false
+        "all": [
+          {
+            "path": "studyContext.regressionModel.predictorsPrespecified",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
+          }
+        ]
       },
       "reason": {
         "en": "The predictor set was selected after inspecting outcome associations or by an automated significance search. Do not present the resulting model as confirmatory; prespecify a scientifically justified model or label the analysis exploratory.",
