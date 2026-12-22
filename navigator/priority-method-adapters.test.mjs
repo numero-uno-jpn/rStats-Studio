@@ -97,7 +97,7 @@ test("mixed models require justified grouping and conditional estimands", () => 
   const inputs = {
     ...modelBase, estimand: "conditional-subject-specific",
     groupingStructureConfirmed: true, groupingAlias: "subject", randomEffectsRationale: "Repeated measures within subject.",
-    formula: "outcome ~ age + (1 | subject)",
+    formula: "outcome~age+(1|subject)",
   };
   const result = executePriorityMethod("linear-mixed-effects-model", inputs, {
     lmer: () => { called = true; return { rows: 40, warnings: [] }; },
