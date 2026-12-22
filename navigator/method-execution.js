@@ -3997,9 +3997,9 @@ export function executeStudyPlanningMethod(methodId, inputs, api) {
     }
     case "phase-ii-randomized-multiarm-selection-design": {
       if (target!=="best-arm-selection-probability") break;
-      const options={p:number("inferiorArmResponseRate",{min:0,max:1}),D:number("bestArmImprovement",{min:0,max:1}),k:number("armCount",{min:2,minInclusive:true}),n:inputs.n??undefined,probability:inputs.targetSelectionProbability??0.9,nMax:inputs.nMax??10000};
-      if (inputs.n!==undefined) number("n",{min:1,minInclusive:true});
-      else number("targetSelectionProbability",{min:0,max:1});
+      const options={p:number("inferiorArmResponseRate",{min:0,max:1}),D:number("bestArmImprovement",{min:0,max:1}),k:number("armCount",{min:2,minInclusive:true}),nMax:inputs.nMax??10000};
+      if (inputs.n!==undefined) options.n=number("n",{min:1,minInclusive:true});
+      else options.probability=inputs.targetSelectionProbability===undefined?0.9:number("targetSelectionProbability",{min:0,max:1});
       if (typeof api.selectionDesign!=="function") throw new TypeError("The public rStats.js export is unavailable: selectionDesign");
       const result=api.selectionDesign(options);
       return {methodId,target,apiFunction:"selectionDesign",result,calculationStatus:"calculated",assumptionsSource:inputs.assumptionSource,prospective:true};
