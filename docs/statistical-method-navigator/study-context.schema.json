@@ -1940,7 +1940,8 @@
             "HE",
             "EB",
             "HS",
-            "unsure"
+            "unsure",
+            "not-applicable"
           ]
         },
         "methodRandomCiPrespecified": {
