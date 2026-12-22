@@ -169,7 +169,7 @@ Known catalog IDs to audit first:
 - `funnel-asymmetry-diagnostic`
 - `trim-and-fill-sensitivity-analysis`
 
-The above IDs are an audit starting point, not confirmation that every one has a complete v1.47.0 implementation. As of this checkpoint, six IDs have guarded candidate routes only: multiple linear regression, binary logistic regression, LMM, GLMM (binomial/Poisson), Gaussian GEE, and generic effect/SE meta-analysis. All six remain needs-integration / not-integrated and non-runnable. The other meta-analysis subtypes remain unrouted.
+The above IDs are an audit starting point, not confirmation that every one has a complete v1.47.0 implementation. As of this checkpoint, 14 IDs have guarded candidate routes only: multiple linear regression, binary logistic regression, LMM, GLMM (binomial/Poisson), Gaussian GEE, six primary meta-analysis data types (generic effect/SE, continuous two-group, binary two-group, single proportion, correlation, incidence rate), study-level meta-regression, funnel asymmetry, and trim-and-fill. All 14 remain needs-integration / not-integrated and non-runnable.
 
 ## 5. Acceptance gates
 
@@ -191,6 +191,6 @@ Until then, retain `needs-integration` / `not-integrated` or a more precise non-
 - Fourteen priority records have per-method v1.47.0 source provenance and corrected public package subpaths. The catalog-wide sourceSnapshot remains 1.43.0 pending the audit of all 97 records.
 - Six method records have guarded recommendation candidates. Regression candidates require explicit predictor/model assumptions; mixed-model candidates distinguish conditional from population-average estimands; GEE is currently Gaussian-only and requires independent cluster/small-cluster review; generic meta-analysis requires confirmed effect/SE mapping and one independent effect per study.
 - Hard abstentions block ordinary regression for dependent observations/post-hoc predictor selection, mixed/GEE estimand mismatches, meta-analysis dependence/scale incompatibility, and AR(1) GEE without confirmed within-cluster order.
-- Current catalogs: 97 methods, 402 rules (88 candidate-producing), 303 questions, 504 scenarios (315 study-context expectations). 59 existing methods remain integrated-and-verified; the six new candidate families remain non-runnable.
+- Current catalogs: 97 methods, 414 rules (97 candidate-producing; 195 hard abstentions), 328 questions, 515 scenarios (326 study-context expectations), and 81 methods connected to candidate-producing rules. 59 existing methods remain integrated-and-verified; all 14 new priority candidate routes remain non-runnable.
 - The latest scenario evaluator check reports no mismatches across all 315 study-context scenarios and no missing method/rule/question references. JSON syntax and the new scenario contexts pass structural checks. Full Node and Chromium execution is still pending.
 
