@@ -2587,3 +2587,15 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Commits: API metadata 4ab6dd0; API audit note bdb3885; API contract regression test ea8c5ef; meta-analysis schema 4579f77; meta-analysis intake 150ceff; numeric column candidate engine 65cef1d; candidate unit test 9ad4b57; guarded rules 569aafb; scenarios 0c1099d; catalog tests 8b3199e, 64fbd89; handoff baf8c35.
 - JSON files parse successfully. Full Node/Chromium rerun is still pending; the prior 446/446 and browser baseline predates this increment.
 
+## 2026-12-22 — Step 291: Add guarded regression, mixed-model, and GEE decision routes
+
+- Added explicit regression model context and intake for prespecified predictors, functional form, collinearity, missingness, and the binary logistic event level/separation review.
+- Added candidate-only ordinary multiple linear regression and binary logistic routes. Dependent observations and post-hoc predictor selection trigger hard method-specific abstention.
+- Added distinct conditional versus population-average model-target questions. Gaussian LMM requires confirmed grouping IDs and a justified random-effects structure; Gaussian GEE requires independent cluster IDs, cluster-count/small-sample review, and justified working correlation.
+- Added binomial and Poisson GLMM candidates with explicit event-level confirmation or a validated exposure-offset/equal-exposure decision. Gaussian-only GEE is enabled in this increment; binary/count GEE remains withheld.
+- Added an AR(1) GEE hard abstention unless within-cluster order is explicitly confirmed.
+- Added seven scenarios covering linear/logistic regression, clustered/post-hoc abstention, LMM, GEE, binomial/Poisson GLMM, and AR(1) order abstention. All six new method families remain needs-integration / not-integrated and non-runnable.
+- Current catalog totals: 97 methods; 402 rules (88 candidate-producing; 192 hard abstentions); 303 questions; 504 scenarios (315 study-context expectations); 73 methods connected to candidate-producing rules; 59 integrated-and-verified methods unchanged.
+- Key commits: regression schema dff68f5; regression intake 0ebd5d9; regression rules 64dad86; regression scenarios eec91f8; regression tests b294c7f; mixed/GEE schema 5a04ff5; mixed/GEE intake dde9bb7 and 19d8565; LMM/GEE rules 3d608c3; LMM/GEE scenarios 9a5b4d1; GLMM offset schema c45d587; GLMM intake 53a1090 and 38b4f06; GLMM rules 54b7769; GLMM scenarios de48cde; GLMM tests 00c9348; GEE AR1 order question 5edfe3e, rule 3db9260, scenario 8e4849f, test f71cfd8; handoff b57ff9b.
+- All changed JSON catalogs parse successfully. Node/Chromium execution remains pending; no passing CI result is claimed for these latest changes.
+
