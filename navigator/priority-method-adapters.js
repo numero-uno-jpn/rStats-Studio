@@ -627,18 +627,43 @@ export function executePriorityMethod(methodId, inputs, api) {
       const clusterValues = methodId === "generalized-estimating-equations"
         ? inputs.clusterIds
         : data[inputs.groupingAlias];
-      const clusterCount = new Set(clusterValues
-        .filter(value => value !== null && value !== undefined)
-        .map(value => JSON.stringify([typeof value, value]))).size;
+      const usage = result.dataUsage;
+      let usedClusterValues = clusterValues;
+      let clusterCount = null;
+      if (usage && usage.unit === "row" && usage.nInput === clusterValues.length &&
+          Number.isInteger(usage.nUsed) && usage.nUsed >= 0 && usage.nUsed <= usage.nInput &&
+          Array.isArray(usage.dropped)) {
+        const droppedRows = usage.dropped.flatMap(item => {
+          if (!item || typeof item !== "object" || !Array.isArray(item.rows)) {
+            throw new TypeError(`rStats.js ${apiFunction} returned an invalid cluster omission map.`);
+          }
+          return item.rows;
+        });
+        const droppedSet = new Set(droppedRows);
+        if (droppedRows.some(index => !Number.isInteger(index) || index < 0 || index >= usage.nInput) ||
+            droppedSet.size !== droppedRows.length || droppedSet.size !== usage.nInput - usage.nUsed) {
+          throw new TypeError(`rStats.js ${apiFunction} returned an inconsistent cluster omission map.`);
+        }
+        usedClusterValues = clusterValues.filter((_, index) => !droppedSet.has(index));
+        clusterCount = new Set(usedClusterValues
+          .filter(value => value !== null && value !== undefined)
+          .map(value => JSON.stringify([typeof value, value]))).size;
+      } else if (usage && usage.nUsed === usage.nInput && usage.nInput === clusterValues.length) {
+        clusterCount = new Set(clusterValues
+          .filter(value => value !== null && value !== undefined)
+          .map(value => JSON.stringify([typeof value, value]))).size;
+      }
       const cautionThreshold = methodId === "generalized-estimating-equations" ? 50 : 40;
       modelResult.diagnostics.independentClusterCount = clusterCount;
       modelResult.diagnostics.smallClusterCautionThreshold = cautionThreshold;
-      modelResult.diagnostics.smallClusterInferenceCaution = clusterCount < cautionThreshold;
-      if (clusterCount < cautionThreshold) {
+      modelResult.diagnostics.smallClusterInferenceCaution =
+        clusterCount === null || clusterCount < cautionThreshold;
+      if (clusterCount === null) modelResult.diagnostics.automaticReviewReasons.push("cluster-count-unavailable");
+      if (clusterCount === null || clusterCount < cautionThreshold) {
         modelResult.diagnostics.automaticReviewReasons.push("small-cluster-inference-review");
         modelResult.interpretationWarning = methodId === "generalized-estimating-equations"
-          ? "Fewer than 50 independent clusters: the uncorrected sandwich standard errors may be biased downward; small-sample corrected inference is not supplied by this adapter."
-          : "Fewer than 40 independent clusters: asymptotic GLMM inference may be unreliable; small-sample corrected inference is not supplied by this adapter.";
+          ? "Fewer than 50 independent clusters, or the effective cluster count is unavailable: uncorrected sandwich standard errors may be biased downward; small-sample corrected inference is not supplied by this adapter."
+          : "Fewer than 40 independent clusters, or the effective cluster count is unavailable: asymptotic GLMM inference may be unreliable; small-sample corrected inference is not supplied by this adapter.";
       }
     }
     if (methodId === "binary-logistic-regression") {
