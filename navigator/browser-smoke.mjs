@@ -78,7 +78,7 @@ async function testMeanAllPairsROracle(page){
  await page.goto(baseUrl);
  const result=await page.evaluate(async()=>{
   const [tests,adapter,fixture]=await Promise.all([
-   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js"),
+   import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.47.0/dist/entries/tests.js"),
    import("/rStats-Studio/navigator/method-execution.js"),
    fetch("/rStats-Studio/navigator/fixtures/mean-all-pairs-r462.json").then(response=>{if(!response.ok)throw new Error("R oracle fixture HTTP "+response.status);return response.json();})
   ]);
@@ -452,7 +452,7 @@ async function testFriedmanNemenyiManyOneExecution(page){
  for(const expected of ["00-Control","01-A vs 00-Control","02-B vs 00-Control","0.00853","0.104232","single-step","Two-sided single-step"]){
   if(!result.includes(expected))throw new Error("Friedman Nemenyi result missing "+expected+": "+result);
  }
- process.stdout.write("Friedman Nemenyi many-to-one browser execution passed: rStats.js v1.43.0 TSDoc p-values, explicit control-first ordering, single-step adjustment, and post-omnibus gate.\n");
+ process.stdout.write("Friedman Nemenyi many-to-one browser execution passed: rStats.js v1.47.0 TSDoc p-values, explicit control-first ordering, single-step adjustment, and post-omnibus gate.\n");
 }
 
 async function testConoverManyOneExecution(page){
@@ -867,7 +867,7 @@ async function testSteelManyOneExecution(page){
   if(Math.abs(Number(match[1])-independent.expected.statistic[index])>independent.tolerance.statisticBrowserDisplay)throw new Error("Steel z statistic differs from independent SciPy reference for contrast "+index);
   if(Math.abs(Number(match[2])-independent.expected.pValue[index])>independent.tolerance.browserDisplay)throw new Error("Steel simultaneous p-value differs from independent SciPy reference beyond display tolerance for contrast "+index);
  });
- process.stdout.write("Steel many-to-one browser execution passed: pinned rStats.js v1.43.0 example, independent SciPy cross-check, control order, single-step adjustment, and shape interpretation.\\n");
+ process.stdout.write("Steel many-to-one browser execution passed: pinned rStats.js v1.47.0 example, independent SciPy cross-check, control order, single-step adjustment, and shape interpretation.\\n");
 }
 
 async function testTamhaneT2Execution(page){
@@ -962,7 +962,7 @@ async function testDunnettExecution(page){
   if(Math.abs(statistic-independent.expected.statistic[index])>1e-5)throw new Error("Dunnett statistic differs from the independent SciPy reference for contrast "+index);
   if(Math.abs(pValue-independent.expected.pValue[index])>independent.tolerance.pValueAbsolute)throw new Error("Dunnett simultaneous p-value differs from the independent SciPy reference beyond tolerance for contrast "+index);
  });
- process.stdout.write("Dunnett browser execution passed: pinned rStats.js v1.43.0 values, independent SciPy cross-check, control order, counts, and assumption display.\n");
+ process.stdout.write("Dunnett browser execution passed: pinned rStats.js v1.47.0 values, independent SciPy cross-check, control order, counts, and assumption display.\n");
 }
 
 async function testQuadeExecution(page){
@@ -1003,7 +1003,7 @@ async function testQuadeExecution(page){
  for(const expected of ["0.206349","Numerator df","2","Denominator df","8","0.817746","Complete blocks","5","Additive block-effects assumption: confirmed"]){
   if(!result.includes(expected))throw new Error("Quade result missing "+expected+": "+result);
  }
- process.stdout.write("Quade browser execution passed: rStats.js v1.43.0 TSDoc example, F=0.206349, df=(2,8), p≈0.817746, additive block-effects confirmation, and five complete blocks.\n");
+ process.stdout.write("Quade browser execution passed: rStats.js v1.47.0 TSDoc example, F=0.206349, df=(2,8), p≈0.817746, additive block-effects confirmation, and five complete blocks.\n");
 }
 
 async function testFriedmanExecution(page){
@@ -1043,7 +1043,7 @@ async function testFriedmanExecution(page){
  for(const expected of ["0.4","0.818731","Complete blocks","5","Informative blocks","5","Blocks containing within-block ties","0"]){
   if(!result.includes(expected))throw new Error("Friedman result missing "+expected+": "+result);
  }
- process.stdout.write("Friedman browser execution passed: rStats.js v1.43.0 TSDoc example, chi-square=0.4, df=2, p≈0.818731, five complete blocks, and tie diagnostics.\n");
+ process.stdout.write("Friedman browser execution passed: rStats.js v1.47.0 TSDoc example, chi-square=0.4, df=2, p≈0.818731, five complete blocks, and tie diagnostics.\n");
 }
 
 async function testCochranQExecution(page){
@@ -1083,7 +1083,7 @@ async function testCochranQExecution(page){
  for(const expected of ["3.5","0.173774","Complete blocks","6","Informative blocks","4","Success proportion · A","5/6"]){
   if(!result.includes(expected))throw new Error("Cochran's Q result missing "+expected+": "+result);
  }
- process.stdout.write("Cochran's Q browser execution passed: rStats.js v1.43.0 TSDoc example, Q=3.5, df=2, p≈0.173774, six complete blocks, and explicit condition-level success summaries.\n");
+ process.stdout.write("Cochran's Q browser execution passed: rStats.js v1.47.0 TSDoc example, Q=3.5, df=2, p≈0.173774, six complete blocks, and explicit condition-level success summaries.\n");
 }
 
 async function testOneSampleWilcoxonExecution(page){
@@ -1664,7 +1664,7 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
   const methodCard = page.locator("#navigatorFlow .navigator-method").filter({ hasText: "Exact one-sample binomial test" });
   const methodText = await methodCard.innerText();
-  for (const expected of ["Estimand:", "Why this method is suggested", "Eligibility conditions", "Assumptions and limitations", "Important cautions", "Verified references", "Public API verified", "rStats.js v1.43.0", "binomTest", "Public API / argument contract"]) {
+  for (const expected of ["Estimand:", "Why this method is suggested", "Eligibility conditions", "Assumptions and limitations", "Important cautions", "Verified references", "Public API verified", "rStats.js v1.47.0", "binomTest", "Public API / argument contract"]) {
     if (!methodText.includes(expected)) throw new Error("Recommendation card is missing " + expected + ": " + methodText);
   }
   await methodCard.locator("details.navigator-api-contract summary").click();
@@ -2432,7 +2432,7 @@ async function testMultinomialNavigatorFlow(page){
  }
  const coefficientRows=await page.locator("#navigatorFlow .navigator-execution-result table").nth(1).locator("tbody tr").count();
  if(coefficientRows!==10)throw new Error("Multinomial result expected 10 category-specific coefficients, got "+coefficientRows+": "+result);
- process.stdout.write("Multinomial Navigator end-to-end execution passed: nominal outcome, explicit reference/factor levels, rStats.js v1.43.0 fit, coefficients, SEs, likelihood/AIC, and probabilities.\\n");
+ process.stdout.write("Multinomial Navigator end-to-end execution passed: nominal outcome, explicit reference/factor levels, rStats.js v1.47.0 fit, coefficients, SEs, likelihood/AIC, and probabilities.\\n");
 }
 
 async function testCoxphNavigatorFlow(page){
@@ -2515,7 +2515,7 @@ async function testCoxphNavigatorFlow(page){
  }
  const coefficientRows=await page.locator("#navigatorFlow .navigator-execution-result table").nth(0).locator("tbody tr").count();
  if(coefficientRows!==5)throw new Error("Cox result expected five predictor coefficients, got "+coefficientRows+": "+result);
- process.stdout.write("Cox Navigator end-to-end execution passed: right-censored lung fixture, explicit event/time/design/factor coding, rStats.js v1.43.0 hazard ratios, confidence intervals, and coxZph diagnostics.\\n");
+ process.stdout.write("Cox Navigator end-to-end execution passed: right-censored lung fixture, explicit event/time/design/factor coding, rStats.js v1.47.0 hazard ratios, confidence intervals, and coxZph diagnostics.\\n");
 }
 
 async function testKaplanMeierROracle(page){
@@ -3025,7 +3025,7 @@ async function testTTOSTMeanEquivalence(page){
   const upperMatch=result.match(/Upper-bound t statistic\s+(-?[0-9.]+)/);
   if(!lowerMatch||Math.abs(Number(lowerMatch[1])-reference.expected.lowerT)>fixture.tolerances.statistic||
      !upperMatch||Math.abs(Number(upperMatch[1])-reference.expected.upperT)>fixture.tolerances.statistic)throw new Error("tTOST "+item.id+" one-sided statistics differ from independent SciPy 1.17.0 reference: "+result);
-  process.stdout.write("tTOST "+item.id+" browser execution passed: pinned rStats.js v1.43.0, independent SciPy 1.17.0 TOST statistics/p-values, dual 90% interval, and design-specific missingness.\n");
+  process.stdout.write("tTOST "+item.id+" browser execution passed: pinned rStats.js v1.47.0, independent SciPy 1.17.0 TOST statistics/p-values, dual 90% interval, and design-specific missingness.\n");
  }
 }
 
