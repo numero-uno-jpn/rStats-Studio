@@ -381,9 +381,15 @@ function preserveModelResult(result, methodId, apiFunction, summaryFunction, sum
   ).filter(value => value !== null);
   const converged = result.converged ?? null;
   const singular = result.singular ?? null;
+  const boundary = result.boundary ?? null;
+  const convergenceStatusAvailable = typeof result.converged === "boolean";
   const automaticReviewReasons = [];
   if (converged === false) automaticReviewReasons.push("non-convergence");
   if (singular === true) automaticReviewReasons.push("singular-fit");
+  if (boundary === true) automaticReviewReasons.push("boundary-fit");
+  if (["linear-mixed-effects-model", "generalized-linear-mixed-model"].includes(methodId)) {
+    automaticReviewReasons.push("optimizer-convergence-status-not-exposed-by-rstats-1.47.0");
+  }
   if (aliased.length > 0) automaticReviewReasons.push("aliased-coefficients");
   if (warnings.length > 0) automaticReviewReasons.push("fit-or-summary-warnings");
   if (messages.length > 0) automaticReviewReasons.push("fit-or-summary-messages");
@@ -398,7 +404,9 @@ function preserveModelResult(result, methodId, apiFunction, summaryFunction, sum
     summaryDataUsage: summary?.dataUsage ?? null,
     diagnostics: {
       convergence: converged,
+      convergenceStatusAvailable,
       singular,
+      boundary,
       aliased,
       requiresReview,
       automaticReviewReasons,
