@@ -308,6 +308,24 @@ test("secondary meta-analysis adapters call the actual rStats.js diagnostics and
   assert.equal(metaRegression.apiFunction, "metareg");
   assert.match(metaRegression.interpretationWarning, /ecological/);
 
+  const linearEffects = Array.from({ length: 12 }, (_, i) => 0.25 + 0.02 * i);
+  const linearPrimary = executePriorityMethod("generic-effect-size-meta-analysis", {
+    studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+    missingDataPolicy: "no-missing-values", poolingModel: "random",
+    methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
+    TE: linearEffects, seTE: Array(12).fill(0.1),
+    effectScaleConfirmed: true, effectMeasure: "OR",
+  }, rstatsTests).result;
+  const exactMetaRegression = executePriorityMethod("meta-regression-study-level-moderators", {
+    metaResult: linearPrimary,
+    moderators: Array.from({ length: 12 }, (_, i) => [i]),
+    moderatorStudyIds: studyIds,
+    prespecifiedModeratorsConfirmed: true, ecologicalLimitAcknowledged: true,
+  }, rstatsTests);
+  assert.ok(Math.abs(exactMetaRegression.result.beta.rows[0][0] - 0.25) < 1e-8);
+  assert.ok(Math.abs(exactMetaRegression.result.beta.rows[1][0] - 0.02) < 1e-8);
+
   const funnel = executePriorityMethod("funnel-asymmetry-diagnostic", {
     metaResult: primary, lowPowerAcknowledged: true, method: "Egger",
   }, rstatsTests);
