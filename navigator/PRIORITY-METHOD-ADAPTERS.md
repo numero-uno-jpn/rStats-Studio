@@ -78,6 +78,8 @@ Meta results preserve the full package result and study inclusion/exclusion mapp
 
 ## Current test coverage checkpoint
 
+The Node test suite also verifies that all 14 adapter IDs exist in `method-knowledge.v0.json`, remain `needs-integration` / `not-integrated`, match the catalog's public export declaration, and have at least one preferred candidate route in `decision-rules.v0.json`.
+
 The Node test suite includes actual rStats.js 1.47.0 package calls for `lm`, `glm`, `lmer`, `glmer` (binomial and Poisson equal-exposure), `geeglm` (exchangeable and AR(1) with explicit waves), all six primary meta-analysis families including `metapropGlmm`, and the secondary `metareg`, `metabias`, and `trimfill` exports. It also exercises an actual missing-study `metagen` run and checks the returned data-usage row mapping. Independent arithmetic fixtures currently cover an exact linear regression, a balanced random-intercept LMM with a known fixed slope, balanced exchangeable and AR(1) GEE fits with a known population-average slope, a common-effect estimate with equal study effects, and a continuous mean-difference meta-analysis with identical study differences.
 
 GitHub Actions Node test step passed on `fb4592d5f6eb8cc337388b755ee1116e9da12582`, including actual model-summary calls and fit/summary data-usage consistency checks. The Chromium smoke step for that commit is still in progress. The validated-offset Poisson GLMM branch, broader independent numeric oracles, and exhaustive diagnostic/edge-case coverage remain open.
