@@ -4,14 +4,19 @@ Updated 2026-12-23
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## State at the end of 2026-12-22
+## State on 2026-12-23 (start here)
 
-- `work/vue3-dashboard-foundation` = `main` = origin = `4eabd722`, CI passed and deployed to production on 2026-12-22 (Table 1 rework, analysis wizard, corrected statistics, license texts). Only this handoff update came after it
+- `work/vue3-dashboard-foundation` is pushed up to `3612183d`; its CI (run 51187070400) was still running when this was written. Check it first: `gh run view 51187070400`. It covers all E2E tests; locally only the related ones were run
+- `main` = production = `4eabd722`. **It still calculates wrong results** in `spectrum` / `specPgram` and with contrasts chosen for (generalized) linear models (sections below)
+- Next step: once CI has passed, the user looks at the preview; then ask whether to fast-forward `main` (production). Every push needs the user's OK
+- Waiting for the user's answer:
+  - `jamovi-format-info` (reviewed 2026-12-23): do not merge. Proposed: rewrite only its reading policy for the present license (PolyForm Noncommercial + commercial) and put it in `docs/`. Whoever implements here does not read jamovi / jmv / JASP source, nor the branch's other documents except `ANALYSIS-PIPELINE.md` and `format-blocks-poc.html`
+  - Which analyses get article tables next (candidates in the next section)
+- Other open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 - Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
-- `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
-- Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
+- `work/rstats-ui` is local at `28ce0b00` (behind; fast-forward it before the next rStats.js work)
 
-## 2026-12-23 — Results as tables for an article (local commits after `42437bab`)
+## 2026-12-23 — Results as tables for an article (`456e80e3`..`3612183d`, pushed)
 
 - Spec §34. `src/analyses/<id>/table.js` (t-tests, ANOVA, linear regression) + `tables` in `registry.js`; how numbers are written: `src/services/result-table.js`; words: `src/i18n/result-tables.js`; screen: `ResultTable.vue`; the `format()` output is folded below. Tests: `tests/result-tables.test.js` (values from R), `e2e/result-tables.spec.js`
 - Next candidates: chi-square, nonparametric, logistic regression, Cox. Not decided: effect sizes, APA style
