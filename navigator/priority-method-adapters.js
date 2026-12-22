@@ -539,6 +539,10 @@ export function executePriorityMethod(methodId, inputs, api) {
           !["validated-offset", "equal-exposure"].includes(inputs.exposureHandling)) {
         throw new RangeError("Poisson GLMM requires a validated exposure offset or explicit equal-exposure confirmation.");
       }
+      if (inputs.family === "poisson" && inputs.exposureHandling === "equal-exposure" &&
+          inputs.options?.offset !== undefined) {
+        throw new RangeError("Equal-exposure confirmation cannot be combined with an offset; choose one exposure specification.");
+      }
       if (inputs.family === "poisson" && inputs.exposureHandling === "validated-offset") {
         if (inputs.offsetScale !== "log-exposure") {
           throw new RangeError("The Poisson offset must be explicitly confirmed as log-exposure, not raw exposure.");
