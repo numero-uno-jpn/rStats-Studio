@@ -428,12 +428,12 @@ test("binomial and Poisson GLMM intercepts match balanced exact outcome oracles"
     formula: "binary ~ 1 + (1 | subject)", outcomeScale: "binary",
     family: "binomial", outcomeLevels: [0, 1], eventLevel: 1,
   }, rstatsMixed);
-  assert.ok(Math.abs(binomial.fit.beta[0]) < 1e-6);
+  assert.ok(Math.abs(binomial.fit.fixef[0]) < 1e-6);
 
   const poisson = executePriorityMethod("generalized-linear-mixed-model", {
     ...common, outcomeAlias: "counts",
     formula: "counts ~ 1 + (1 | subject)", outcomeScale: "count",
     family: "poisson", exposureHandling: "equal-exposure",
   }, rstatsMixed);
-  assert.ok(Math.abs(poisson.fit.beta[0] - Math.log(1.5)) < 1e-5);
+  assert.ok(Math.abs(poisson.fit.fixef[0] - Math.log(1.5)) < 1e-5);
 });
