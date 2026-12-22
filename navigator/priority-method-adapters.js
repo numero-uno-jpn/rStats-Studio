@@ -73,6 +73,9 @@ function requireMetaMissingPolicy(inputs, keys) {
     throw new RangeError("All study-level arrays must be supplied before missing-study validation.");
   }
   const count = arrays[0].length;
+  if (!Array.isArray(inputs.studyIds) || inputs.studyIds.length !== count) {
+    throw new RangeError("Study identifiers must align one-to-one with every study-level input row.");
+  }
   if (arrays.some(values => values.length !== count)) {
     throw new RangeError("Study-level arrays must have identical lengths before missing-study validation.");
   }
