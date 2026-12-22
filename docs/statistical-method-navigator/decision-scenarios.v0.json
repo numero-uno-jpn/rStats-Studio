@@ -27931,7 +27931,13 @@
           "oneEffectPerStudyConfirmed": true,
           "duplicateCohortsChecked": true,
           "effectDirectionConfirmed": true,
-          "multipleEffectsHandling": "one-prespecified-effect-per-study"
+          "multipleEffectsHandling": "one-prespecified-effect-per-study",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK"
         }
       }
     },
@@ -27998,7 +28004,13 @@
           "oneEffectPerStudyConfirmed": false,
           "duplicateCohortsChecked": true,
           "effectDirectionConfirmed": true,
-          "multipleEffectsHandling": "not-addressed"
+          "multipleEffectsHandling": "not-addressed",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK"
         }
       }
     },
@@ -28065,7 +28077,13 @@
           "oneEffectPerStudyConfirmed": true,
           "duplicateCohortsChecked": true,
           "effectDirectionConfirmed": true,
-          "multipleEffectsHandling": "one-prespecified-effect-per-study"
+          "multipleEffectsHandling": "one-prespecified-effect-per-study",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK"
         }
       }
     },
@@ -28785,6 +28803,423 @@
           "workingCorrelationJustified": true,
           "missingHandling": "complete-case-prespecified",
           "withinClusterOrderConfirmed": false
+        }
+      }
+    },
+    {
+      "id": "meta-continuous-two-group-eligible",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 12
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "continuous-outcome-meta-analysis"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "The effect-type-specific study summary inputs, effect scale, pooling assumptions, and independent-study structure are explicitly confirmed. This is a candidate only, not a runnable analysis.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Synthesize comparable independent studies.",
+        "estimand": {
+          "kind": "other",
+          "description": "Prespecified study-level meta-analysis estimand."
+        },
+        "primaryOutcome": {
+          "columnId": "column:effect",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level summary",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "metaAnalysis": {
+          "studyCount": 12,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "effectType": "continuous-two-group",
+          "effectTypeConfirmed": true,
+          "effectMeasurePrespecified": "MD",
+          "sameConstructConfirmed": true
+        },
+        "roleBindings": {
+          "n1ColumnId": "column:n1ColumnId",
+          "mean1ColumnId": "column:mean1ColumnId",
+          "sd1ColumnId": "column:sd1ColumnId",
+          "n2ColumnId": "column:n2ColumnId",
+          "mean2ColumnId": "column:mean2ColumnId",
+          "sd2ColumnId": "column:sd2ColumnId"
+        }
+      }
+    },
+    {
+      "id": "meta-binary-two-group-eligible",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 12
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "binary-outcome-meta-analysis"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "The effect-type-specific study summary inputs, effect scale, pooling assumptions, and independent-study structure are explicitly confirmed. This is a candidate only, not a runnable analysis.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Synthesize comparable independent studies.",
+        "estimand": {
+          "kind": "other",
+          "description": "Prespecified study-level meta-analysis estimand."
+        },
+        "primaryOutcome": {
+          "columnId": "column:effect",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level summary",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "metaAnalysis": {
+          "studyCount": 12,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "effectType": "binary-two-group",
+          "effectTypeConfirmed": true,
+          "effectMeasurePrespecified": "RR",
+          "poolingMethod": "MH",
+          "zeroEventHandlingReviewed": true,
+          "eventDefinitionConfirmed": true
+        },
+        "roleBindings": {
+          "eventCountGroup1ColumnId": "column:eventCountGroup1ColumnId",
+          "totalCountGroup1ColumnId": "column:totalCountGroup1ColumnId",
+          "eventCountGroup2ColumnId": "column:eventCountGroup2ColumnId",
+          "totalCountGroup2ColumnId": "column:totalCountGroup2ColumnId"
+        }
+      }
+    },
+    {
+      "id": "meta-single-proportion-eligible",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 12
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "single-proportion-meta-analysis"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "The effect-type-specific study summary inputs, effect scale, pooling assumptions, and independent-study structure are explicitly confirmed. This is a candidate only, not a runnable analysis.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Synthesize comparable independent studies.",
+        "estimand": {
+          "kind": "other",
+          "description": "Prespecified study-level meta-analysis estimand."
+        },
+        "primaryOutcome": {
+          "columnId": "column:effect",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level summary",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "metaAnalysis": {
+          "studyCount": 12,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "effectType": "single-proportion",
+          "effectTypeConfirmed": true,
+          "effectMeasurePrespecified": "PLOGIT",
+          "proportionModel": "inverse-variance-transformed",
+          "zeroEventHandlingReviewed": true,
+          "eventDefinitionConfirmed": true
+        },
+        "roleBindings": {
+          "eventCountColumnId": "column:eventCountColumnId",
+          "sampleSizeColumnId": "column:sampleSizeColumnId"
+        }
+      }
+    },
+    {
+      "id": "meta-correlation-eligible",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 12
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "correlation-meta-analysis"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "The effect-type-specific study summary inputs, effect scale, pooling assumptions, and independent-study structure are explicitly confirmed. This is a candidate only, not a runnable analysis.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Synthesize comparable independent studies.",
+        "estimand": {
+          "kind": "other",
+          "description": "Prespecified study-level meta-analysis estimand."
+        },
+        "primaryOutcome": {
+          "columnId": "column:effect",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level summary",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "metaAnalysis": {
+          "studyCount": 12,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "effectType": "correlation",
+          "effectTypeConfirmed": true,
+          "effectMeasurePrespecified": "ZCOR",
+          "correlationType": "pearson",
+          "correlationAdjustment": "unadjusted",
+          "sameConstructConfirmed": true
+        },
+        "roleBindings": {
+          "correlationColumnId": "column:correlationColumnId",
+          "sampleSizeColumnId": "column:sampleSizeColumnId"
+        }
+      }
+    },
+    {
+      "id": "meta-single-incidence-rate-eligible",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 12
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "incidence-rate-meta-analysis"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "The effect-type-specific study summary inputs, effect scale, pooling assumptions, and independent-study structure are explicitly confirmed. This is a candidate only, not a runnable analysis.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Synthesize comparable independent studies.",
+        "estimand": {
+          "kind": "other",
+          "description": "Prespecified study-level meta-analysis estimand."
+        },
+        "primaryOutcome": {
+          "columnId": "column:effect",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level summary",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "metaAnalysis": {
+          "studyCount": 12,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "effectType": "single-incidence-rate",
+          "effectTypeConfirmed": true,
+          "effectMeasurePrespecified": "IRLN",
+          "personTimeUnitsHarmonizedConfirmed": true
+        },
+        "roleBindings": {
+          "eventCountColumnId": "column:eventCountColumnId",
+          "personTimeColumnId": "column:personTimeColumnId"
+        }
+      }
+    },
+    {
+      "id": "meta-two-group-incidence-rate-eligible",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 12
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "incidence-rate-meta-analysis"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "The effect-type-specific study summary inputs, effect scale, pooling assumptions, and independent-study structure are explicitly confirmed. This is a candidate only, not a runnable analysis.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Synthesize comparable independent studies.",
+        "estimand": {
+          "kind": "other",
+          "description": "Prespecified study-level meta-analysis estimand."
+        },
+        "primaryOutcome": {
+          "columnId": "column:effect",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level summary",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "metaAnalysis": {
+          "studyCount": 12,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "effectType": "two-group-incidence-rate",
+          "effectTypeConfirmed": true,
+          "effectMeasurePrespecified": "IRR",
+          "poolingMethod": "MH",
+          "personTimeUnitsHarmonizedConfirmed": true
+        },
+        "roleBindings": {
+          "eventCountGroup1ColumnId": "column:eventCountGroup1ColumnId",
+          "personTimeGroup1ColumnId": "column:personTimeGroup1ColumnId",
+          "eventCountGroup2ColumnId": "column:eventCountGroup2ColumnId",
+          "personTimeGroup2ColumnId": "column:personTimeGroup2ColumnId"
         }
       }
     }
