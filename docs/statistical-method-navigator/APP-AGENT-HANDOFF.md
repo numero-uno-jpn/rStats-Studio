@@ -26,7 +26,7 @@ This handoff does **not** claim that the target application's final UI integrati
 | Questions | 328 |
 | Prespecified scenarios | 515 |
 | Study-context scenario expectations | 326 |
-| Hard-abstention coverage | 185/185 (169 scenario-backed, 16 direct engine tests) |
+| Hard-abstention coverage | 195/195 (179 scenario-backed, 16 direct engine tests) |
 | Node test suite | Previous baseline 446/446; rerun pending after the latest priority-method additions |
 | Chromium browser smoke suite | Previous baseline passed; rerun pending after the latest priority-method additions |
 
