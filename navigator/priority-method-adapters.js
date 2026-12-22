@@ -101,12 +101,18 @@ function requireMetaMissingPolicy(inputs, keys) {
 
 function metaExecutionResult(methodId, apiFunction, inputs, result) {
   result = validateMetaResult(result, apiFunction);
-  const dropped = Array.isArray(result.dataUsage?.dropped)
-    ? result.dataUsage.dropped.flatMap(item => Array.isArray(item.rows) ? item.rows : [])
-    : [];
+  const usage = result.dataUsage;
+  if (!usage || usage.unit !== "study" || usage.nInput !== inputs.studyIds.length ||
+      usage.nUsed !== result.k || !Array.isArray(usage.dropped)) {
+    throw new TypeError(`rStats.js ${apiFunction} returned missing or inconsistent study data-usage metadata.`);
+  }
+  const dropped = usage.dropped.flatMap(item => Array.isArray(item.rows) ? item.rows : []);
   const droppedSet = new Set(dropped);
-  if (result.dataUsage && result.dataUsage.nInput > result.dataUsage.nUsed && dropped.length === 0) {
-    throw new TypeError(`rStats.js ${apiFunction} omitted studies without reporting their input row indices.`);
+  if (usage.nInput > usage.nUsed && droppedSet.size !== usage.nInput - usage.nUsed) {
+    throw new TypeError(`rStats.js ${apiFunction} did not provide a complete study omission map.`);
+  }
+  if ([...droppedSet].some(index => !Number.isInteger(index) || index < 0 || index >= inputs.studyIds.length)) {
+    throw new TypeError(`rStats.js ${apiFunction} returned an invalid omitted-study row index.`);
   }
   const includedStudyIds = inputs.studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
   return {
