@@ -25,7 +25,7 @@ For formula-based model methods:
 - Each column is an array or `Float64Array`; all columns have the same row count (at least two) and one storage type per column. Missing values may be represented by `null`, `undefined`, or numeric `NaN` where the underlying API supports them.
 - `formula` is generated from the aliases, never raw user-entered labels.
 - `outcomeAlias` identifies the response column.
-- Common confirmations: `designConfirmed`, `independentUnitsConfirmed`, `predictorStrategyPrespecified`, `missingDataPolicyConfirmed`, and `diagnosticsReviewed` must all be true.
+- Common confirmations: `designConfirmed`, `independentUnitsConfirmed`, `predictorStrategyPrespecified`, `missingDataPolicyConfirmed`, and `diagnosticPlanConfirmed` must all be true. The latter confirms that post-fit diagnostics will be reviewed; it does not claim that diagnostics have already been reviewed.
 - `missingDataPolicy` must explicitly be `"omit"`, `"exclude"`, or `"fail"`; it is forwarded as rStats.js `naAction`, never left to an implicit default.
 - The caller retains the mapping from generated aliases to original labels for display; the adapter does not rename or mutate the source dataset.
 
