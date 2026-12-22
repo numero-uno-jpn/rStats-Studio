@@ -517,12 +517,20 @@ export function executePriorityMethod(methodId, inputs, api) {
       ? { glmmProportion: true } : {});
     // rStats.js returns both common- and random-effects estimates; poolingModel
     // selects the prespecified estimand for downstream presentation, not an API flag.
+    const level = inputs.options?.level ?? 0.95;
+    const levelMa = inputs.options?.levelMa ?? level;
+    const levelPredict = inputs.options?.levelPredict ?? levelMa;
+    if ([level, levelMa, levelPredict].some(value =>
+      typeof value !== "number" || !Number.isFinite(value) || value <= 0 || value >= 1)) {
+      throw new RangeError("Meta-analysis confidence and prediction levels must be finite probabilities between 0 and 1.");
+    }
     const options = {
       ...(inputs.options || {}),
       ...(methodId === "single-proportion-meta-analysis" && inputs.model === "glmm" ? {} : {
         methodTau: inputs.methodTau, methodTauCi: inputs.methodTauCi,
       }),
       methodRandomCi: inputs.methodRandomCi,
+      level, levelMa, levelPredict,
       studlab: inputs.studyIds.map(String),
     };
     let args;
