@@ -775,8 +775,9 @@ export function executePriorityMethod(methodId, inputs, api) {
       if (["Harbord", "Peters"].includes(inputs.method)) {
         if (inputs.binaryCountsConfirmed !== true || !inputs.counts ||
             !Array.isArray(inputs.metaResult.studlab) || !Array.isArray(inputs.countsStudyIds) ||
+            inputs.metaResult.k !== inputs.metaResult.studlab.length ||
             inputs.countsStudyIds.map(String).join("\\0") !== inputs.metaResult.studlab.map(String).join("\\0")) {
-          throw new RangeError("Harbord/Peters require confirmed binary 2x2 counts aligned to every original study.");
+          throw new RangeError("Harbord/Peters require confirmed binary 2x2 counts aligned to every included study; primary-analysis omissions must be resolved first.");
         }
         const countKeys = ["e1", "n1", "e2", "n2"];
         const arrays = countKeys.map(key => inputs.counts[key]);
