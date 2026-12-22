@@ -102,10 +102,28 @@ function validateMetaResult(result, exportName) {
   return result;
 }
 
-function requireColumnData(data) {
+function requireColumnData(data, aliases) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new TypeError("A validated rStats.js DataFrame is required.");
   }
+  if (!Array.isArray(aliases) || aliases.length === 0 ||
+      aliases.some(alias => typeof alias !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(alias))) {
+    throw new RangeError("A complete generated column-alias list is required.");
+  }
+  const keys = Object.keys(data);
+  if (keys.length === 0 || keys.some(key => !aliases.includes(key))) {
+    throw new RangeError("DataFrame columns must use only the confirmed generated aliases.");
+  }
+  let rowCount = null;
+  for (const key of keys) {
+    const column = data[key];
+    if (!Array.isArray(column) && !(column instanceof Float64Array)) {
+      throw new TypeError(`DataFrame column ${key} must be an array or Float64Array.`);
+    }
+    if (rowCount === null) rowCount = column.length;
+    if (column.length !== rowCount) throw new RangeError("All DataFrame columns must have the same row count.");
+  }
+  if (rowCount < 2) throw new RangeError("At least two observations are required for model fitting.");
   return data;
 }
 
@@ -114,7 +132,9 @@ function requireFormula(formula, aliases, randomEffects = false) {
     throw new TypeError("A formula generated from confirmed variable roles is required.");
   }
   // Only allow formula syntax and safe generated aliases; raw labels must never be interpolated.
-  const allowed = /^[A-Za-z0-9_ .+*:/()|~\\-]+$/;
+  const allowed = randomEffects
+    ? /^[A-Za-z0-9_ .+*:/()|~\\-]+$/
+    : /^[A-Za-z0-9_ .+*:/()~\\-]+$/;
   if (!allowed.test(formula)) throw new SyntaxError("Formula contains unsupported syntax or an unsafe column label.");
   const aliasSet = Array.isArray(aliases) ? new Set(aliases) : null;
   if (!aliasSet || aliasSet.size === 0 || aliasSet.size !== aliases.length ||
@@ -174,11 +194,14 @@ export function executePriorityMethod(methodId, inputs, api) {
     "generalized-linear-mixed-model",
     "generalized-estimating-equations",
   ].includes(methodId)) {
-    const data = requireColumnData(inputs.data);
+    const data = requireColumnData(inputs.data, inputs.columnAliases);
     const mixed = methodId === "linear-mixed-effects-model" ||
       methodId === "generalized-linear-mixed-model";
-    const gee = methodId === "generalized-estimating-equations";
     requireFormula(inputs.formula, inputs.columnAliases, mixed);
+    if (typeof inputs.outcomeAlias !== "string" || !inputs.columnAliases.includes(inputs.outcomeAlias) ||
+        !Object.hasOwn(data, inputs.outcomeAlias)) {
+      throw new RangeError("The outcome must be bound to a confirmed DataFrame alias.");
+    }
     requireConfirmedModelInputs(inputs, methodId);
     let result, apiFunction;
 
@@ -199,7 +222,9 @@ export function executePriorityMethod(methodId, inputs, api) {
       apiFunction = "glm";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
         ...(inputs.options || {}), family: "binomial",
-        levels: [String(inputs.outcomeLevels.find(x => String(x) !== String(inputs.eventLevel))), String(inputs.eventLevel)],
+        levels: { [inputs.outcomeAlias]: [
+          String(inputs.outcomeLevels.find(x => String(x) !== String(inputs.eventLevel))), String(inputs.eventLevel),
+        ] },
       });
     } else if (methodId === "linear-mixed-effects-model") {
       if (inputs.estimand !== "conditional-subject-specific" ||
@@ -228,7 +253,9 @@ export function executePriorityMethod(methodId, inputs, api) {
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
         ...(inputs.options || {}), family: inputs.family,
         ...(inputs.family === "binomial" ? {
-          levels: [String(inputs.outcomeLevels.find(x => String(x) !== String(inputs.eventLevel))), String(inputs.eventLevel)],
+          levels: { [inputs.outcomeAlias]: [
+            String(inputs.outcomeLevels.find(x => String(x) !== String(inputs.eventLevel))), String(inputs.eventLevel),
+          ] },
         } : {}),
       });
     } else {
