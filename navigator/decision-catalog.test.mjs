@@ -19,6 +19,45 @@ const questions = readCatalog("../docs/statistical-method-navigator/question-cat
 const scenarios = readCatalog("../docs/statistical-method-navigator/decision-scenarios.v0.json").cases;
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
+
+test("modern medical-statistics preferences are explicit and regression-protected",()=>{
+ const welch=methods.find(item=>item.id==="welch-two-independent-means");
+ assert.ok(welch,"Welch two-sample method must exist");
+ assert.ok(welch.antiMisuse.some(item=>/Student's pooled-variance t-test as the default/i.test(item)),
+  "pooled Student t must not be presented as the default");
+ assert.equal(methods.some(item=>item.id==="student-pooled-t-as-default"),false,
+  "the pooled Student two-sample test must not be an enabled recommendation method");
+ assert.ok(rules.some(rule=>rule.id==="welch-independent-two-group-mean"&&rule.action==="prefer"&&
+  rule.methodIds?.includes("welch-two-independent-means")),
+  "the independent two-group mean route must prefer Welch");
+ const eligibleWelchContext=structuredClone(byScenario("welch-mean-nonquantitative-scale").studyContext);
+ eligibleWelchContext.welchMeanComparison.scaleConfirmation="meaningful-quantitative-scale";
+ const eligibleWelch=buildRecommendations(methods,rules,eligibleWelchContext);
+ assert.ok(eligibleWelch.recommendations.some(item=>item.methodId==="welch-two-independent-means"),
+  "a confirmed independent two-group mean estimand must reach Welch");
+ assert.equal(eligibleWelch.recommendations.some(item=>item.methodId==="student-pooled-t-as-default"),false);
+
+ const rankSum=methods.find(item=>item.id==="wilcoxon-rank-sum-two-independent-groups");
+ assert.ok(rankSum.antiMisuse.some(item=>/generic test of medians/i.test(item)));
+ assert.ok(rankSum.alternatives.some(item=>item.methodId==="brunner-munzel-relative-effect"),
+  "Brunner-Munzel must be available for its explicitly different relative-effect estimand");
+ const brunnerScenario=byScenario("ordinal-independent-groups-relative-effect-unequal-shapes");
+ assert.ok(brunnerScenario.expectedIncluded.includes("brunner-munzel-relative-effect"));
+
+ const fisher=methods.find(item=>item.id==="fisher-exact-conditional-2x2");
+ assert.ok(fisher.antiMisuse.some(item=>/universal small-sample replacement/i.test(item)));
+ assert.ok(fisher.alternatives.some(item=>item.methodId==="boschloo-unconditional-two-proportions"));
+ assert.ok(byScenario("nominal-two-variable-boschloo-binomial").expectedIncluded.includes("boschloo-unconditional-two-proportions"));
+ assert.ok(byScenario("case-control-2x2-conditional-odds-ratio").expectedIncluded.includes("fisher-exact-conditional-2x2"));
+
+ for(const id of ["multiple-linear-regression","binary-logistic-regression"]){
+  const method=methods.find(item=>item.id===id);
+  assert.ok(method?.antiMisuse.some(item=>/stepwise/i.test(item)),
+   id+" must explicitly warn against stepwise p-value selection");
+ }
+ assert.equal(methods.some(item=>/stepwise/i.test(item.id)),false,
+  "stepwise selection must not be an executable method recommendation");
+});
 test("Tukey and Games-Howell are executable after R-oracle and Chromium verification",()=>{
  for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
   const method=methods.find(item=>item.id===methodId);
