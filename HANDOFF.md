@@ -4,6 +4,13 @@ Updated 2026-12-22
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## State at the end of 2026-12-22
+
+- `work/vue3-dashboard-foundation` is 3 commits ahead of origin, **not pushed**: `52814dff` (pairs grid, PlotFigure), `6098efd4` (overview card layout, wizard charts on PlotFigure), `a3ddfcb3` (pairs grid settings and one-image export). Next: push, wait for CI, then fast-forward `main` (ask the user first)
+- `main` = origin = `3d36659b` (result language), deployed. Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
+- `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
+- Open items: English labels for variables and categories (result language, next stage); auto-scroll while dragging in SortableList; rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
+
 ## 2026-12-22 — Data overview pairs grid
 
 - Checkboxes on the overview cards (beside each card's button), up to 6 variables; `src/components/PairsGrid.vue` with `src/services/pairs-grid.js` (ggpairs layout; r/p, chi-squared p, SMD and Welch p from rStats.js). Spec §30. The named `format()` correlation matrix waits for rStats.js 1.48.0
