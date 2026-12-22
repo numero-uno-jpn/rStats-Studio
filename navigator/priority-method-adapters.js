@@ -310,6 +310,18 @@ function preserveModelResult(result, methodId, apiFunction, summaryFunction, sum
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new TypeError(`rStats.js ${apiFunction} returned an invalid model fit.`);
   }
+  if (!Array.isArray(result.warnings) || result.warnings.some(value => typeof value !== "string")) {
+    throw new TypeError(`rStats.js ${apiFunction} omitted or malformed required fit warnings.`);
+  }
+  if (["binary-logistic-regression", "generalized-estimating-equations"].includes(methodId) &&
+      typeof result.converged !== "boolean") {
+    throw new TypeError(`rStats.js ${apiFunction} omitted its required convergence status.`);
+  }
+  if (["linear-mixed-effects-model", "generalized-linear-mixed-model"].includes(methodId) &&
+      (typeof result.singular !== "boolean" || !Array.isArray(result.messages) ||
+       result.messages.some(value => typeof value !== "string"))) {
+    throw new TypeError(`rStats.js ${apiFunction} omitted or malformed required singular-fit diagnostics.`);
+  }
   for (const [source, label] of [[result, "fit"], [summary, "summary"]]) {
     if (!source) continue;
     for (const key of ["warnings", "messages"]) {
