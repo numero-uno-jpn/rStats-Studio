@@ -29532,6 +29532,301 @@
         "regression-posthoc-predictor-selection-abstain"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "linear-mixed-model-conditional-gaussian-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "linear-mixed-effects-model"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "repeated-within-unit",
+              "clustered",
+              "nested"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.effectTarget",
+            "op": "eq",
+            "value": "subject-or-cluster-specific"
+          },
+          {
+            "path": "studyContext.mixedModel.effectTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.family",
+            "op": "eq",
+            "value": "gaussian"
+          },
+          {
+            "path": "studyContext.roleBindings.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.groupingStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.randomEffectsStructure",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.randomEffectsStructureJustified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.convergenceAndSingularityReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "complete-case-prespecified"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A Gaussian linear mixed model is a candidate for a confirmed repeated/clustered continuous outcome when the target is conditional, grouping IDs and random-effects structure are user-confirmed and justified, and missingness and convergence diagnostics are reviewed.",
+        "ja": "反復・クラスター化された連続アウトカムで、条件付き推定対象、グループID、正当化されたランダム効果構造、欠損方針、収束診断が明示的に確認された場合に、正規線形混合モデルを候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 130,
+      "evidenceRefs": [
+        "linear-mixed-effects-model"
+      ],
+      "testCaseIds": [
+        "linear-mixed-model-conditional-candidate"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "gee-gaussian-population-average-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "generalized-estimating-equations"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "repeated-within-unit",
+              "clustered",
+              "nested"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.gee.effectTarget",
+            "op": "eq",
+            "value": "population-average"
+          },
+          {
+            "path": "studyContext.gee.effectTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.gee.family",
+            "op": "eq",
+            "value": "gaussian"
+          },
+          {
+            "path": "studyContext.roleBindings.clusterIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.gee.clusterStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.gee.independentClustersConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.gee.independentClusterCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.gee.fewClusterRiskReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.gee.workingCorrelation",
+            "op": "in",
+            "value": [
+              "independence",
+              "exchangeable",
+              "ar1",
+              "unstructured"
+            ]
+          },
+          {
+            "path": "studyContext.gee.workingCorrelationJustified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.gee.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "complete-case-prespecified"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Gaussian GEE is a candidate only for a confirmed population-average target with explicitly mapped independent clusters, reviewed cluster-count/small-sample risk, justified working correlation, and a prespecified missing-data policy. Two clusters is only a structural minimum, not an adequacy threshold.",
+        "ja": "正規GEEは、集団平均の推定対象、明示された独立クラスター、クラスター数・小標本リスクの検討、正当化された作業相関、事前規定の欠損方針が確認された場合に限り候補とします。2クラスターは構造上の最低条件にすぎず、十分性の基準ではありません。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 131,
+      "evidenceRefs": [
+        "generalized-estimating-equations"
+      ],
+      "testCaseIds": [
+        "gee-gaussian-population-average-candidate"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "mixed-model-population-average-target-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "linear-mixed-effects-model",
+        "generalized-linear-mixed-model"
+      ],
+      "when": {
+        "path": "studyContext.mixedModel.effectTarget",
+        "op": "eq",
+        "value": "population-average"
+      },
+      "reason": {
+        "en": "A random-effects mixed model estimates conditional subject-/cluster-specific effects, not the population-average marginal estimand. Consider GEE or another marginal model when that is the scientific target.",
+        "ja": "ランダム効果を含む混合モデルは条件付きの対象者・クラスター固有効果を推定し、集団平均の周辺推定対象とは異なります。科学的対象が集団平均ならGEEなどの周辺モデルを検討してください。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 160,
+      "evidenceRefs": [
+        "linear-mixed-effects-model",
+        "generalized-linear-mixed-model",
+        "generalized-estimating-equations"
+      ],
+      "testCaseIds": [
+        "mixed-model-population-average-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "gee-subject-specific-target-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "generalized-estimating-equations"
+      ],
+      "when": {
+        "path": "studyContext.gee.effectTarget",
+        "op": "eq",
+        "value": "subject-or-cluster-specific"
+      },
+      "reason": {
+        "en": "GEE estimates population-average marginal effects, not subject-specific conditional effects. Consider a mixed-effects model when the conditional estimand is intended.",
+        "ja": "GEEは集団平均の周辺効果を推定し、対象者固有の条件付き効果は推定しません。条件付き推定対象が目的なら混合効果モデルを検討してください。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 160,
+      "evidenceRefs": [
+        "generalized-estimating-equations",
+        "linear-mixed-effects-model"
+      ],
+      "testCaseIds": [
+        "gee-subject-specific-target-abstain"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
