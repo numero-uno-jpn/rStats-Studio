@@ -11,13 +11,20 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
 - Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 
+## 2026-12-23 — Shared fields for the analysis settings (local commits, not pushed)
+
+- Spec §33. Components in `src/components/fields/`; words in `src/i18n/options/<group>.js` (one line per entry, 8 languages) and `src/i18n/setting-tips.js` (Table 1, charts). `tests/option-texts.test.js` fails on a plain `<select>`/`<input>` in a dedicated screen, a missing explanation or an unnamed choice; `tests/generated-choice-names.test.js` on an unnamed choice of a generated form
+- Values, setting names and saved JSON are unchanged. Linear regression: one number as predictor stays in `predictorVariable`; several columns or categories go into `regressionFormula`, which is read back into the choice (`src/services/linear-formula.js`)
+- A new dataset clears every column setting that names a column it does not have (`COLUMN_SETTINGS` in `useAnalysisChoices.js`)
+- Wrong in production up to `4eabd722`, fixed here: the side named for trim and fill; tau² settings used unseen in five meta-analysis screens; see PROGRESS.md
+- Open: comparison arrows of the marginal means are calculated but not drawn (`src/charts/emm.js`); the interval adjustment of the marginal means applies to the figure, not to the table; the languages other than Japanese and English have not been read by native speakers
+
 ## 2026-12-23 — Fields that take several columns
 
 - Spec §32. `ColumnListPicker.vue` (several columns), `ColumnRow.vue` (one column in a list, also the options of `AnalysisVariablePicker.vue`), `generated/ModelListPicker.vue` (several fitted models). No `<select multiple>` is left
 - A new binding with a `matrix` or `names` column needs `columnKinds` (kind, min, max, square, order, missing, transpose); `tests/column-fields.test.js` fails without it. Kinds and candidate rules: `src/services/column-candidates.js`; words: `src/i18n/column-picker.js`
 - `missing: 'leaveOut'` drops the incomplete rows of the call and adds a note to the result text; `'stop'` (tables, distances, time series) refuses blanks
 - **Wrong results in production up to `4eabd722`**: the generated forms `spectrum` and `specPgram` took each row as a series. Fixed here (`transpose`), not in production yet
-- Not done: the 8 fields of the dedicated screens that list columns with plain checkboxes (coxph, glm, multivariate ×4, spectral-analysis, forecast-comparison), the drop-downs of the chart builder
 
 ## 2026-12-22 — Wizard that finds an analysis (built, all purposes)
 

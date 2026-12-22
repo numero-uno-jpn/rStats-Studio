@@ -3,6 +3,8 @@ import { orderedLevels } from '../services/data-definitions.js';
 import { createTranslator } from '../i18n/messages.js';
 import { toAnalysisData } from '../services/analysisData.js';
 
+const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns)$|^regressionWeights$/;
+
 /**
  * Dataset-derived choices for the analysis forms (variable lists by type, levels, Cox survival
  * profiles), the GLM and Cox formula builders, and applyDatasetDefaults, which resets variable
@@ -130,6 +132,14 @@ export function useAnalysisChoices(ctx) {
     coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);
     coxStrataVariable.value = categorical?.id ?? '';
     buildCoxFormula();
+    // The columns that are left to choose do not keep the name of a column of the data before.
+    const ids = new Set(imported.variables.map((variable) => variable.id));
+    for (const [name, option] of Object.entries(ctx.analysisOptionRefs)) {
+      if (!COLUMN_SETTINGS.test(name)) continue;
+      if (Array.isArray(option.value)) {
+        if (option.value.some((id) => !ids.has(id))) option.value = option.value.filter((id) => ids.has(id));
+      } else if (option.value && !ids.has(option.value)) option.value = '';
+    }
   }
 
   function formulaAlias(variable) {

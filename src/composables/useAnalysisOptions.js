@@ -168,7 +168,7 @@ export function useAnalysisOptions(dataset) {
   const decompTWindow = ref(''), decompLWindow = ref(''), decompSJump = ref(''), decompTJump = ref(''), decompLJump = ref('');
   const decompInner = ref(''), decompOuter = ref('');
   const tscvFamily = ref('ets');
-  const spectrumSeriesVariables = ref(['signalA','signalB']);
+  const spectrumSeriesVariables = ref([]);
   const spectrumMethod = ref('pgram'), spectrumFrequency = ref(12), spectrumTaper = ref(0.1), spectrumPad = ref(0), spectrumFast = ref(true), spectrumDemean = ref(false), spectrumDetrend = ref(true);
   const spectrumNaAction = ref('fail'), spectrumLogY = ref(false), spectrumCpgramEnabled = ref(true);
   const spectrumSmoothingMode = ref('spans'), spectrumSpans = ref('3,3'), spectrumKernelType = ref('modified.daniell'), spectrumKernelM = ref('1,1'), spectrumKernelR = ref(2), spectrumKernelCoefficients = ref('0.5,0.25');

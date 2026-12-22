@@ -1585,3 +1585,17 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - **欠測 (ユーザーの決定 12-23)**: 欠測を受け付けない関数では、選んだ列のどれかが空欄の行を除いて計算し、結果の末尾に「注: 欠測のある n 行を除いて計算しました」と書く (コピーと書き出しにも入る)。件数の表・距離の表・時系列は、行を除くと意味が変わるので除かず、空欄があることを知らせて止める。自分で欠測を扱う関数 (Friedman、ICC、omega など) には、そのまま渡す
 - **定義**: 生成フォームのバインディングの `columnKinds: { x: { kind, min, max, square, order, missing, transpose } }`。式の欄は `slots` の `kind`・`order`。文言は `i18n/column-picker.js` (8 言語)。最小・最大の数と欠測の扱いは、rStats.js を実際に動かして決めた。定義の漏れは `tests/column-fields.test.js` で止める
 - 当てはめたモデルを複数選ぶ欄 (anova など) は `generated/ModelListPicker.vue`。比べる順に並べ替えられる
+
+## 33. 分析の設定の欄 (2026-12-23、ユーザーの指示)
+
+「使いにくいもの、意味の分からないものをなくし、利用者が迷わないようにする」。専用の画面 29、生成フォーム、グラフ、Table 1、ウィザードの欄を共通の部品にそろえた。
+
+- **部品** (`src/components/fields/`): 1 列 `ColumnField`、複数の列 `ColumnListPicker` (§32)、選択肢 `ChoiceField`、数 `NumberField`、数の並び `NumberListField`、番号の並び `IndexListField`、はい・いいえ `CheckField`、文字 `TextField`、モデル式 `FormulaField`、カテゴリの順序 `FactorOrderField`、折りたたみ `MoreOptions`。枠は `FormField`
+- **(i)**: 何を決めるか、選択肢ごとの意味、「迷ったら」の順に書く。マウスを乗せるか、押すと開く。Esc で閉じる
+- **選択肢**: 訳した名前に R の名前を添え、選んだものの説明を下に出す。プルダウンはブラウザ標準のまま
+- **列**: 使えない列は候補に出さず、理由を一覧の末尾に書く
+- **モデル式**: 選んだ列に合わせて変わり、列の名前で見せる。手で書いた式は上書きせず、知らせと戻すボタンを出す。線形回帰も、複数の説明変数とカテゴリを列で選べる (1 列だけなら `predictorVariable`、それ以外は `regressionFormula` に保存する)
+- **細かい設定**: 既定のままで正しく計算できるものだけを折りたたむ。変えた設定の名前を見出しに出す。対立仮説、推定法、向きなど、結果の意味が変わるものは外に置く
+- **範囲外の値**は、実行する前に欄の下で知らせる
+- **文言**: `src/i18n/options/<まとまり>.js` (1 項目に 8 言語)。グラフと Table 1 の設定の説明は `src/i18n/setting-tips.js`。生成フォームの選択肢の名前は `options/generated.js` と `generated/choice-names.js` (rstats-ui に訳があればそちら)
+- 値と保存形式、欄の `id` は変えていない (手で JSON を書く欄だった一部は、個別の欄になった)

@@ -18,7 +18,7 @@ export async function run({ executionDataset, getOption, locale, t }) {
   const frequency = Number(getOption('arimaFrequency'));
   const orders = [getOption('arimaP'), getOption('arimaD'), getOption('arimaQ'), getOption('arimaSeasonalP'), getOption('arimaSeasonalD'), getOption('arimaSeasonalQ')].map(Number);
   if (!Number.isInteger(frequency) || frequency < 1 || orders.some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('arimaInvalidOrders'));
-  if (frequency === 1 && orders.slice(3).some((v) => v > 0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
+  if (getOption('arimaMode') !== 'auto' && frequency === 1 && orders.slice(3).some((v) => v > 0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
   if (Number(getOption('arimaHorizon')) < 1 || !Number.isInteger(Number(getOption('arimaHorizon')))) throw new Error(t('arimaInvalidHorizon'));
   if (getOption('arimaLambda') === 'auto' && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('arimaLambdaNeedsPositive'));
   const timeSeriesApi = await loadRStatsTimeSeries();

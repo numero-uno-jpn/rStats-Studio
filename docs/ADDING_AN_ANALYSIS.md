@@ -53,19 +53,20 @@ export function format(result, code, { api }) {
 
 ```vue
 <script setup>
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
-
-const { chisqRowVariable, categoricalVariables, dataset, locale, t } = inject('analysisContext');
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
 </script>
 
 <template>
-  <div class="form-field">
-    <label for="chisq-row-variable">{{ t('rowVariable') }}</label>
-    <AnalysisVariablePicker id="chisq-row-variable" v-model="chisqRowVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" />
-  </div>
+  <ColumnField id="chisq-row-variable" name="chisqRowVariable" label="rowVariable" kind="category" required />
+  <ChoiceField id="chisq-method" name="chisqMethod" label="chisqMethod" :values="['pearson', 'yates']" code />
+  <MoreOptions><!-- 既定のままで正しく計算できる設定だけ --></MoreOptions>
 </template>
 ```
+
+- `name` は設定の ref の名前、`label` は `messages.js` のキー。普通の `<select>` や `<input>` は使わない (`tests/option-texts.test.js` が止める)
+- (i) の説明と選択肢の名前は `src/i18n/options/<まとまり>.js` に 8 言語で書く (`field.<name>`、`.tip`、`choice.<name>.<値>`、`.note`)。rStats.js の説明と実際の動きで確かめてから書く。部品の一覧は仕様書 §33
 
 - `analysisContext` には、全設定値と、App.vue の `provide('analysisContext', …)` に並べたもの (変数の一覧、式の組み立て、サンプル読み込みなど) が入っている。新しく必要なものは、その `provide` に足す
 - 要素の id は e2e が使うので、分析 ID を接頭辞にした一意な名前にする

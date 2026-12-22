@@ -1,33 +1,47 @@
 <script setup>
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import { computed, inject } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  dataset, decompFrequency, decompInner, decompLDegree, decompLJump, decompLWindow, decompMethod, decompOrderVariable, decompOuter, decompRobust, decompSDegree, decompSJump, decompSWindow, decompTDegree, decompTJump, decompTWindow, decompValueVariable, locale, numericColumnVariables, t,
-} = inject('analysisContext');
+const { decompFrequency, decompMethod, decompOrderVariable, decompSWindow, decompValueVariable, locale } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+// The setting is one text: a width, or "periodic".
+const pattern = computed({
+  get: () => (String(decompSWindow.value).trim().toLowerCase() === 'periodic' ? 'periodic' : 'changing'),
+  set: (next) => { decompSWindow.value = next === 'periodic' ? 'periodic' : '11'; },
+});
 </script>
 
 <template>
-    <div class="form-field"><label for="decomp-value-variable">{{ t('etsSeriesVariable') }}</label><AnalysisVariablePicker id="decomp-value-variable" v-model="decompValueVariable" :variables="numericColumnVariables.filter(v => v.role !== 'id')" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="decomp-order-variable">{{ t('arimaOrder') }}</label><select id="decomp-order-variable" v-model="decompOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== decompValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="decomp-method">{{ t('decompMethod') }}</label><select id="decomp-method" v-model="decompMethod"><option value="mstl">MSTL</option><option value="stl">STL</option></select></div>
-    <div class="form-field"><label for="decomp-frequency">{{ t('etsFrequency') }}</label><input id="decomp-frequency" v-model.number="decompFrequency" type="number" min="1" step="1"></div>
-    <div class="form-field"><label for="decomp-s-window">{{ t('decompSeasonalWindow') }}</label><input id="decomp-s-window" v-model="decompSWindow" type="text" placeholder="11 or periodic"></div>
-    <label class="checkbox-field"><input v-model="decompRobust" type="checkbox"> {{ t('decompRobust') }}</label>
-    <template v-if="decompMethod==='stl'">
-      <div class="form-field"><label for="decomp-s-degree">{{ t('decompSeasonalDegree') }}</label><select id="decomp-s-degree" v-model.number="decompSDegree"><option :value="0">0</option><option :value="1">1</option></select></div>
-      <div class="form-field"><label for="decomp-t-degree">{{ t('decompTrendDegree') }}</label><select id="decomp-t-degree" v-model.number="decompTDegree"><option :value="0">0</option><option :value="1">1</option></select></div>
-      <div class="form-field"><label for="decomp-l-degree">{{ t('decompLowpassDegree') }}</label><select id="decomp-l-degree" v-model="decompLDegree"><option value="auto">{{ t('automatic') }}</option><option value="0">0</option><option value="1">1</option></select></div>
-      <div class="form-grid two-columns">
-        <div class="form-field"><label for="decomp-t-window">{{ t('decompTrendWindow') }}</label><input id="decomp-t-window" v-model="decompTWindow" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
-        <div class="form-field"><label for="decomp-l-window">{{ t('decompLowpassWindow') }}</label><input id="decomp-l-window" v-model="decompLWindow" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
-        <div class="form-field"><label for="decomp-s-jump">{{ t('decompSeasonalJump') }}</label><input id="decomp-s-jump" v-model="decompSJump" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
-        <div class="form-field"><label for="decomp-t-jump">{{ t('decompTrendJump') }}</label><input id="decomp-t-jump" v-model="decompTJump" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
-        <div class="form-field"><label for="decomp-l-jump">{{ t('decompLowpassJump') }}</label><input id="decomp-l-jump" v-model="decompLJump" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
-        <div class="form-field"><label for="decomp-inner">{{ t('decompInnerIterations') }}</label><input id="decomp-inner" v-model="decompInner" type="number" min="0" step="1" :placeholder="t('decompEngineDefault')"></div>
-        <div class="form-field"><label for="decomp-outer">{{ t('decompOuterIterations') }}</label><input id="decomp-outer" v-model="decompOuter" type="number" min="0" step="1" :placeholder="t('decompEngineDefault')"></div>
-      </div>
-    </template>
-    <p class="form-hint">{{ t('decompHint') }}</p>
+  <ColumnField id="decomp-value-variable" name="decompValueVariable" label="etsSeriesVariable" help="seriesValue" kind="numeric" required :exclude="[decompOrderVariable]" />
+  <ColumnField id="decomp-order-variable" name="decompOrderVariable" label="arimaOrder" help="seriesOrder" empty="arimaWorksheetOrder" :exclude="[decompValueVariable]" />
+  <NumberField id="decomp-frequency" name="decompFrequency" label="etsFrequency" help="seriesFrequency" :min="1" :step="1">
+    <p v-if="decompMethod === 'stl' && decompFrequency < 2" class="field-warning" role="status">{{ O('decomp.problem.frequency') }}</p>
+  </NumberField>
+  <ChoiceField id="decomp-method" name="decompMethod" label="decompMethod" :values="['mstl', 'stl']" />
+  <template v-if="decompMethod === 'stl' || decompFrequency > 1">
+    <ChoiceField id="decomp-s-pattern" v-model="pattern" help="decompPattern" set="decompPattern" :label-text="O('label.decompPattern')" :values="['changing', 'periodic']" />
+    <NumberField v-if="pattern === 'changing'" id="decomp-s-window" name="decompSWindow" :model-value="decompSWindow" @update:model-value="decompSWindow = String($event)" :label-text="O('label.decompSWindow')" :min="1" />
+    <CheckField id="decomp-robust" name="decompRobust" :label-text="O('label.decompRobust')" />
+  </template>
+  <MoreOptions v-if="decompMethod === 'stl'">
+    <div class="option-grid">
+      <NumberField id="decomp-t-window" name="decompTWindow" :label-text="O('label.decompTWindow')" :min="1" :step="1" empty="automatic" />
+      <NumberField id="decomp-l-window" name="decompLWindow" :label-text="O('label.decompLWindow')" :min="1" :step="1" empty="automatic" />
+    </div>
+    <ChoiceField v-if="pattern === 'changing'" id="decomp-s-degree" name="decompSDegree" help="loessDegree" set="loessDegree" :label-text="O('label.decompSDegree')" :values="[0, 1]" />
+    <ChoiceField id="decomp-t-degree" name="decompTDegree" help="loessDegree" set="loessDegree" :label-text="O('label.decompTDegree')" :values="[0, 1]" />
+    <ChoiceField id="decomp-l-degree" name="decompLDegree" help="loessDegree" set="loessDegree" :label-text="O('label.decompLDegree')" :values="['auto', '0', '1']" />
+    <div class="option-grid">
+      <NumberField id="decomp-s-jump" name="decompSJump" help="loessJump" :label-text="O('label.decompSJump')" :min="1" :step="1" empty="automatic" />
+      <NumberField id="decomp-t-jump" name="decompTJump" help="loessJump" :label-text="O('label.decompTJump')" :min="1" :step="1" empty="automatic" />
+      <NumberField id="decomp-l-jump" name="decompLJump" help="loessJump" :label-text="O('label.decompLJump')" :min="1" :step="1" empty="automatic" />
+      <NumberField id="decomp-inner" name="decompInner" label="decompInnerIterations" :min="1" :step="1" empty="automatic" />
+      <NumberField id="decomp-outer" name="decompOuter" label="decompOuterIterations" :min="0" :step="1" empty="automatic" />
+    </div>
+  </MoreOptions>
 </template>

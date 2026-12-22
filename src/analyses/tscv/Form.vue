@@ -1,64 +1,119 @@
 <script setup>
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import { computed, inject, ref } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import { optionText } from '../../i18n/options/index.js';
+import { etsModelProblem, etsModelValues, notPositive, seriesValues } from '../ets/model-choice.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, etsModelChoices, locale, numericColumnVariables, t, tscvAdditiveOnly, tscvArimaD, tscvArimaMethod, tscvArimaMode, tscvArimaP, tscvArimaQ, tscvArimaSeasonalD, tscvArimaSeasonalP, tscvArimaSeasonalQ, tscvAutoAllowDrift, tscvAutoAllowMean, tscvAutoAlpha, tscvAutoApproximation, tscvAutoIc, tscvAutoMaxD, tscvAutoMaxOrder, tscvAutoMaxP, tscvAutoMaxQ, tscvAutoMaxSeasonalD, tscvAutoMaxSeasonalP, tscvAutoMaxSeasonalQ, tscvAutoNmodels, tscvAutoSeasonalTest, tscvAutoStationary, tscvAutoStepwise, tscvAutoTest, tscvDamped, tscvFamily, tscvFrequency, tscvHorizon, tscvIc, tscvIncludeDrift, tscvIncludeMean, tscvInitialWindow, tscvLambda, tscvModel, tscvOrderVariable, tscvRestrict, tscvValueVariable,
+  dataset, locale, tscvAdditiveOnly, tscvArimaD, tscvArimaMode, tscvArimaSeasonalD, tscvArimaSeasonalP, tscvArimaSeasonalQ, tscvAutoStationary, tscvAutoStepwise, tscvDamped, tscvFamily, tscvFrequency, tscvLambda, tscvModel, tscvOrderVariable, tscvRestrict, tscvValueVariable,
 } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+const values = computed(() => seriesValues(dataset.value, tscvValueVariable.value));
+
+const limits = computed(() => ({ restrict: tscvRestrict.value, additiveOnly: tscvAdditiveOnly.value }));
+const models = computed(() => etsModelValues(O.value, tscvModel.value, limits.value));
+const modelProblem = computed(() => etsModelProblem(tscvModel.value, limits.value, tscvFrequency.value, values.value));
+const trend = computed(() => tscvModel.value[1] !== 'N');
+
+const seasonal = computed(() => tscvFrequency.value > 1);
+const seasonalLeft = computed(() => !seasonal.value && [tscvArimaSeasonalP, tscvArimaSeasonalD, tscvArimaSeasonalQ].some((order) => order.value > 0));
+const dropSeasonal = () => { for (const order of [tscvArimaSeasonalP, tscvArimaSeasonalD, tscvArimaSeasonalQ]) order.value = 0; };
+const differences = computed(() => Number(tscvArimaD.value) + Number(tscvArimaSeasonalD.value));
+
+// The setting is one text: '' (none), "auto" (ARIMA only) or a number.
+const entering = ref(false);
+const lambdaMode = computed({
+  get: () => (String(tscvLambda.value).trim().toLowerCase() === 'auto' ? 'auto' : tscvLambda.value !== '' || entering.value ? 'number' : 'none'),
+  set: (next) => { entering.value = next === 'number'; tscvLambda.value = { none: '', auto: 'auto', number: '0' }[next]; },
+});
+// Emptied while typing, the field stays.
+const setLambda = (next) => { entering.value = true; tscvLambda.value = String(next); };
+const lambdaModes = computed(() => ['none', ...(tscvFamily.value === 'arima' || lambdaMode.value === 'auto' ? ['auto'] : []), 'number']);
+const lambdaProblem = computed(() => (lambdaMode.value === 'auto' && tscvFamily.value === 'ets' ? 'series.problem.lambdaAuto' : lambdaMode.value !== 'none' && notPositive(values.value) ? 'series.problem.positive' : ''));
 </script>
 
 <template>
-    <div class="form-field"><label for="tscv-value-variable">{{ t('etsSeriesVariable') }}</label><AnalysisVariablePicker id="tscv-value-variable" v-model="tscvValueVariable" :variables="numericColumnVariables.filter(v => v.role !== 'id')" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="tscv-order-variable">{{ t('arimaOrder') }}</label><select id="tscv-order-variable" v-model="tscvOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== tscvValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="tscv-frequency">{{ t('etsFrequency') }}</label><input id="tscv-frequency" v-model.number="tscvFrequency" type="number" min="1" step="1"></div>
-    <div class="form-field"><label for="tscv-horizon">{{ t('etsForecastHorizon') }}</label><input id="tscv-horizon" v-model.number="tscvHorizon" type="number" min="1" step="1"></div>
-    <div class="form-field"><label for="tscv-initial-window">{{ t('tscvInitialWindow') }}</label><input id="tscv-initial-window" v-model.number="tscvInitialWindow" type="number" min="2" step="1"></div>
-    <div class="form-field"><label for="tscv-family">{{ t('tscvModelFamily') }}</label><select id="tscv-family" v-model="tscvFamily"><option value="ets">ETS</option><option value="arima">ARIMA</option></select></div>
-    <template v-if="tscvFamily==='ets'">
-      <div class="form-field"><label for="tscv-model">{{ t('etsModel') }}</label><select id="tscv-model" v-model="tscvModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option v-for="model in etsModelChoices.filter((value) => value !== 'ZZZ')" :key="model" :value="model">{{ model }}</option></select></div>
-      <div class="form-field"><label for="tscv-damped">{{ t('etsDamped') }}</label><select id="tscv-damped" v-model="tscvDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
-      <div class="form-field"><label for="tscv-ic">{{ t('etsInformationCriterion') }}</label><select id="tscv-ic" v-model="tscvIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
-      <label class="checkbox-field"><input v-model="tscvAdditiveOnly" type="checkbox"> {{ t('etsAdditiveOnly') }}</label>
-      <label class="checkbox-field"><input v-model="tscvRestrict" type="checkbox"> {{ t('etsRestrictModels') }}</label>
+  <ColumnField id="tscv-value-variable" name="tscvValueVariable" label="etsSeriesVariable" help="seriesValue" kind="numeric" required :exclude="[tscvOrderVariable]" />
+  <ColumnField id="tscv-order-variable" name="tscvOrderVariable" label="arimaOrder" help="seriesOrder" empty="arimaWorksheetOrder" :exclude="[tscvValueVariable]" />
+  <div class="option-grid">
+    <NumberField id="tscv-frequency" name="tscvFrequency" label="etsFrequency" help="seriesFrequency" :min="1" :step="1" />
+    <NumberField id="tscv-horizon" name="tscvHorizon" label="etsForecastHorizon" help="validationHorizon" :min="1" :step="1" />
+    <NumberField id="tscv-initial-window" name="tscvInitialWindow" label="tscvInitialWindow" help="validationWindow" :min="2" :step="1" />
+  </div>
+  <ChoiceField id="tscv-family" name="tscvFamily" label="tscvModelFamily" :values="['ets', 'arima']" />
+  <template v-if="tscvFamily === 'ets'">
+    <ChoiceField id="tscv-model" name="tscvModel" label="etsModel" help="etsModel" :values="models">
+      <p v-if="modelProblem" class="field-warning" role="status">{{ O(modelProblem) }}</p>
+    </ChoiceField>
+    <ChoiceField v-if="trend || tscvDamped === 'yes'" id="tscv-damped" name="tscvDamped" label="etsDamped" help="etsDamped" set="etsDamped" :values="['auto', 'yes', 'no']">
+      <p v-if="!trend" class="field-warning" role="status">{{ O('ets.problem.damped') }}</p>
+    </ChoiceField>
+  </template>
+  <template v-else>
+    <ChoiceField id="tscv-arima-mode" name="tscvArimaMode" label="tscvArimaMode" help="arimaMode" set="arimaMode" :values="['auto', 'manual']" />
+    <template v-if="tscvArimaMode === 'manual'">
+      <div class="option-grid arima-orders">
+        <NumberField id="tscv-arima-p" name="tscvArimaP" help="arimaP" :label-text="O('label.arimaP')" :min="0" :step="1" />
+        <NumberField id="tscv-arima-d" name="tscvArimaD" help="arimaD" :label-text="O('label.arimaD')" :min="0" :step="1" />
+        <NumberField id="tscv-arima-q" name="tscvArimaQ" help="arimaQ" :label-text="O('label.arimaQ')" :min="0" :step="1" />
+      </div>
+      <p v-if="seasonalLeft" class="field-warning tscv-warning" role="status">{{ O('arima.problem.seasonal') }} <button type="button" class="ui-button ui-button--text" @click="dropSeasonal">{{ O('arima.use.nonseasonal') }}</button></p>
+      <div v-if="seasonal || seasonalLeft" class="option-grid arima-orders">
+        <NumberField id="tscv-seasonal-p" name="tscvArimaSeasonalP" help="arimaSP" :label-text="O('label.arimaSP')" :min="0" :step="1" />
+        <NumberField id="tscv-seasonal-d" name="tscvArimaSeasonalD" help="arimaSD" :label-text="O('label.arimaSD')" :min="0" :step="1" />
+        <NumberField id="tscv-seasonal-q" name="tscvArimaSeasonalQ" help="arimaSQ" :label-text="O('label.arimaSQ')" :min="0" :step="1" />
+      </div>
+      <CheckField v-if="differences === 0" id="tscv-include-mean" name="tscvIncludeMean" label="arimaIncludeMean" help="arimaIncludeMean" />
+      <CheckField v-if="differences < 2" id="tscv-include-drift" name="tscvIncludeDrift" label="arimaIncludeDrift" help="arimaIncludeDrift" />
     </template>
-    <template v-else>
-      <div class="form-field"><label for="tscv-arima-mode">{{ t('tscvArimaMode') }}</label><select id="tscv-arima-mode" v-model="tscvArimaMode"><option value="manual">{{ t('tscvManualArima') }}</option><option value="auto">{{ t('tscvAutomaticArima') }}</option></select></div>
-      <template v-if="tscvArimaMode==='manual'">
-        <div class="form-grid two-columns">
-          <div class="form-field"><label for="tscv-arima-p">p</label><input id="tscv-arima-p" v-model.number="tscvArimaP" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-arima-d">d</label><input id="tscv-arima-d" v-model.number="tscvArimaD" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-arima-q">q</label><input id="tscv-arima-q" v-model.number="tscvArimaQ" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-seasonal-p">P</label><input id="tscv-seasonal-p" v-model.number="tscvArimaSeasonalP" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-seasonal-d">D</label><input id="tscv-seasonal-d" v-model.number="tscvArimaSeasonalD" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-seasonal-q">Q</label><input id="tscv-seasonal-q" v-model.number="tscvArimaSeasonalQ" type="number" min="0" step="1"></div>
-        </div>
-        <div class="form-field"><label for="tscv-arima-method">{{ t('arimaMethod') }}</label><select id="tscv-arima-method" v-model="tscvArimaMethod"><option value="CSS-ML">CSS-ML</option><option value="ML">ML</option><option value="CSS">CSS</option></select></div>
-        <label class="checkbox-field"><input v-model="tscvIncludeMean" type="checkbox"> {{ t('arimaIncludeMean') }}</label>
-        <label class="checkbox-field"><input v-model="tscvIncludeDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label>
+  </template>
+  <ChoiceField id="tscv-lambda-mode" v-model="lambdaMode" label="arimaBoxCox" help="arimaLambda" set="tscvLambdaMode" :values="lambdaModes">
+    <p v-if="lambdaProblem" class="field-warning" role="status">{{ O(lambdaProblem) }}</p>
+  </ChoiceField>
+  <NumberField v-if="lambdaMode === 'number'" id="tscv-lambda" name="tscvLambda" :model-value="tscvLambda" @update:model-value="setLambda" help="boxCoxLambda" :label-text="O('label.boxCoxLambda')" empty="etsNoTransform" />
+  <MoreOptions v-if="tscvFamily === 'ets'">
+    <ChoiceField id="tscv-ic" name="tscvIc" label="etsInformationCriterion" help="modelCriterion" set="modelCriterion" :values="['aicc', 'aic', 'bic']" />
+    <CheckField id="tscv-restrict" name="tscvRestrict" help="etsRestrict" :label-text="O('label.etsRestrict')" />
+    <CheckField id="tscv-additive-only" name="tscvAdditiveOnly" help="etsAdditiveOnly" :label-text="O('label.etsAdditiveOnly')" />
+  </MoreOptions>
+  <MoreOptions v-else-if="tscvArimaMode === 'manual'">
+    <ChoiceField id="tscv-arima-method" name="tscvArimaMethod" label="arimaMethod" help="arimaMethod" set="arimaMethod" :values="['CSS-ML', 'ML', 'CSS']" code />
+  </MoreOptions>
+  <MoreOptions v-else>
+    <ChoiceField id="tscv-auto-ic" name="tscvAutoIc" label="arimaInformationCriterion" help="modelCriterion" set="modelCriterion" :values="['aicc', 'aic', 'bic']" />
+    <CheckField id="tscv-auto-stepwise" name="tscvAutoStepwise" label="arimaStepwise" help="arimaStepwise" />
+    <CheckField id="tscv-auto-approximation" name="tscvAutoApproximation" label="arimaApproximation" help="arimaApproximation" />
+    <NumberField v-if="tscvAutoStepwise" id="tscv-auto-nmodels" name="tscvAutoNmodels" label="arimaNmodels" help="arimaNmodels" :min="4" :step="1" />
+    <NumberField v-else id="tscv-auto-max-order" name="tscvAutoMaxOrder" label="arimaMaxOrder" help="arimaMaxOrder" :min="0" :step="1" />
+    <div class="option-grid">
+      <NumberField id="tscv-auto-max-p" name="tscvAutoMaxP" help="arimaMax" :label-text="O('label.arimaMax', { name: 'p' })" :min="0" :step="1" />
+      <NumberField id="tscv-auto-max-q" name="tscvAutoMaxQ" help="arimaMax" :label-text="O('label.arimaMax', { name: 'q' })" :min="0" :step="1" />
+      <template v-if="seasonal">
+        <NumberField id="tscv-auto-max-sp" name="tscvAutoMaxSeasonalP" help="arimaMax" :label-text="O('label.arimaMax', { name: 'P' })" :min="0" :step="1" />
+        <NumberField id="tscv-auto-max-sq" name="tscvAutoMaxSeasonalQ" help="arimaMax" :label-text="O('label.arimaMax', { name: 'Q' })" :min="0" :step="1" />
       </template>
-      <template v-else>
-        <div class="form-field"><label for="tscv-auto-ic">{{ t('arimaInformationCriterion') }}</label><select id="tscv-auto-ic" v-model="tscvAutoIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
-        <label class="checkbox-field"><input v-model="tscvAutoStepwise" type="checkbox"> {{ t('arimaStepwise') }}</label>
-        <label class="checkbox-field"><input v-model="tscvAutoApproximation" type="checkbox"> {{ t('arimaApproximation') }}</label>
-        <div class="form-grid two-columns">
-          <div class="form-field"><label for="tscv-auto-nmodels">{{ t('arimaNmodels') }}</label><input id="tscv-auto-nmodels" v-model.number="tscvAutoNmodels" type="number" min="4" step="1"></div>
-          <div class="form-field"><label for="tscv-auto-max-order">{{ t('arimaMaxOrder') }}</label><input id="tscv-auto-max-order" v-model.number="tscvAutoMaxOrder" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-auto-max-p">max p</label><input id="tscv-auto-max-p" v-model.number="tscvAutoMaxP" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-auto-max-q">max q</label><input id="tscv-auto-max-q" v-model.number="tscvAutoMaxQ" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-auto-max-sp">max P</label><input id="tscv-auto-max-sp" v-model.number="tscvAutoMaxSeasonalP" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-auto-max-sq">max Q</label><input id="tscv-auto-max-sq" v-model.number="tscvAutoMaxSeasonalQ" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-auto-max-d">{{ t('arimaMaxD') }}</label><input id="tscv-auto-max-d" v-model.number="tscvAutoMaxD" type="number" min="0" step="1"></div>
-          <div class="form-field"><label for="tscv-auto-max-sd">{{ t('arimaMaxSeasonalD') }}</label><input id="tscv-auto-max-sd" v-model.number="tscvAutoMaxSeasonalD" type="number" min="0" step="1"></div>
-        </div>
-        <div class="form-field"><label for="tscv-auto-test">{{ t('arimaUnitRootTest') }}</label><select id="tscv-auto-test" v-model="tscvAutoTest"><option value="kpss">KPSS</option><option value="adf">ADF</option><option value="pp">Phillips–Perron</option></select></div>
-        <div class="form-field"><label for="tscv-auto-seasonal-test">{{ t('arimaSeasonalTest') }}</label><select id="tscv-auto-seasonal-test" v-model="tscvAutoSeasonalTest"><option value="seas">{{ t('stationSeasonalityStrength') }}</option><option value="ocsb">OCSB</option></select></div>
-        <div class="form-field"><label for="tscv-auto-alpha">{{ t('stationAlpha') }}</label><select id="tscv-auto-alpha" v-model.number="tscvAutoAlpha"><option :value="0.01">0.01</option><option :value="0.05">0.05</option><option :value="0.1">0.10</option></select></div>
-        <label class="checkbox-field"><input v-model="tscvAutoStationary" type="checkbox"> {{ t('arimaStationary') }}</label>
-        <label class="checkbox-field"><input v-model="tscvAutoAllowMean" type="checkbox"> {{ t('arimaAllowMean') }}</label>
-        <label class="checkbox-field"><input v-model="tscvAutoAllowDrift" type="checkbox"> {{ t('arimaAllowDrift') }}</label>
-      </template>
+    </div>
+    <CheckField id="tscv-auto-stationary" name="tscvAutoStationary" label="arimaStationary" help="arimaStationary" />
+    <template v-if="!tscvAutoStationary">
+      <ChoiceField id="tscv-auto-test" name="tscvAutoTest" label="arimaUnitRootTest" help="unitRootTest" set="unitRootTest" :values="['kpss', 'adf', 'pp']" />
+      <NumberField id="tscv-auto-alpha" name="tscvAutoAlpha" label="stationAlpha" help="unitRootAlpha" :min="0.01" :max="0.1" :step="0.01" />
+      <ChoiceField v-if="seasonal" id="tscv-auto-seasonal-test" name="tscvAutoSeasonalTest" label="arimaSeasonalTest" help="seasonalDiffTest" set="seasonalDiffTest" :values="['seas', 'ocsb']" />
+      <div class="option-grid">
+        <NumberField id="tscv-auto-max-d" name="tscvAutoMaxD" label="arimaMaxD" help="arimaMaxD" :min="0" :step="1" />
+        <NumberField v-if="seasonal" id="tscv-auto-max-sd" name="tscvAutoMaxSeasonalD" label="arimaMaxSeasonalD" help="arimaMaxD" :min="0" :step="1" />
+      </div>
+      <CheckField id="tscv-auto-allow-drift" name="tscvAutoAllowDrift" label="arimaAllowDrift" help="arimaAllowDrift" />
     </template>
-    <div class="form-field"><label for="tscv-lambda">{{ t('etsBoxCoxLambda') }}</label><input id="tscv-lambda" v-model="tscvLambda" type="text" :placeholder="t('tscvLambdaPlaceholder')"></div>
-    <p class="form-hint">{{ t('tscvHint') }}</p>
+    <CheckField id="tscv-auto-allow-mean" name="tscvAutoAllowMean" label="arimaAllowMean" help="arimaAllowMean" />
+  </MoreOptions>
 </template>
+
+<style scoped>
+/* p, d, q in one row. */
+.arima-orders { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.tscv-warning { margin: 0 0 12px; max-width: 40rem; }
+</style>

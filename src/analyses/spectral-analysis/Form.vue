@@ -1,46 +1,65 @@
 <script setup>
-import { inject } from 'vue';
+import { computed, inject } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import NumberListField from '../../components/fields/NumberListField.vue';
+import ColumnListPicker from '../../components/ColumnListPicker.vue';
+import { optionText } from '../../i18n/options/index.js';
+import { readNumbers } from '../../services/number-list.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  numericColumnVariables, spectrumArMethod, spectrumArOrder, spectrumCpgramEnabled, spectrumDemean, spectrumDetrend, spectrumFast, spectrumFrequency, spectrumKernelCoefficients, spectrumKernelM, spectrumKernelR, spectrumKernelType, spectrumLogY, spectrumMethod, spectrumNFreq, spectrumNaAction, spectrumPad, spectrumSeriesVariables, spectrumSmoothingMode, spectrumSpans, spectrumTaper, t,
+  dataset, locale, spectrumCpgramEnabled, spectrumDetrend, spectrumKernelCoefficients, spectrumKernelM, spectrumKernelR, spectrumKernelType, spectrumMethod, spectrumSeriesVariables, spectrumSmoothingMode, spectrumSpans, t,
 } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+// run.js splits these lists at commas only, but the field also reads spaces and semicolons: keep them with commas.
+const commas = (text) => text.normalize('NFKC').replace(/\s*[,;、\s]\s*(?=[\d.])/g, ', ');
+const weightSum = computed(() => {
+  const { numbers, bad } = readNumbers(spectrumKernelCoefficients.value);
+  return bad.length || !numbers.length ? 1 : numbers.reduce((sum, weight, index) => sum + (index ? 2 : 1) * weight, 0);
+});
 </script>
 
 <template>
-    <div class="form-field"><span class="form-label">{{ t('spectrumSeries') }}</span>
-      <div class="checkbox-grid"><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="spectrumSeriesVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></div>
-    </div>
-    <div class="form-grid two-columns">
-      <div class="form-field"><label for="spectrum-method">{{ t('spectrumMethod') }}</label><select id="spectrum-method" v-model="spectrumMethod"><option value="pgram">{{ t('spectrumPgram') }}</option><option value="ar">{{ t('spectrumAr') }}</option></select></div>
-      <div class="form-field"><label for="spectrum-frequency">{{ t('etsFrequency') }}</label><input id="spectrum-frequency" v-model.number="spectrumFrequency" type="number" min="1" step="1"></div>
-      <div class="form-field"><label for="spectrum-taper">{{ t('spectrumTaper') }}</label><input id="spectrum-taper" v-model.number="spectrumTaper" type="number" min="0" max="0.5" step="0.01"></div>
-      <div class="form-field" v-if="spectrumMethod==='pgram'"><label for="spectrum-pad">{{ t('spectrumPad') }}</label><input id="spectrum-pad" v-model.number="spectrumPad" type="number" min="0" step="0.1"></div>
-    </div>
-    <template v-if="spectrumMethod==='pgram'">
-      <div class="form-field"><label for="spectrum-smoothing">{{ t('spectrumSmoothing') }}</label><select id="spectrum-smoothing" v-model="spectrumSmoothingMode"><option value="raw">{{ t('spectrumRaw') }}</option><option value="spans">spans</option><option value="kernel">kernel</option></select></div>
-      <div class="form-field" v-if="spectrumSmoothingMode==='spans'"><label for="spectrum-spans">{{ t('spectrumSpans') }}</label><input id="spectrum-spans" v-model="spectrumSpans" placeholder="3,3"></div>
-      <template v-if="spectrumSmoothingMode==='kernel'">
-        <div class="form-field"><label for="spectrum-kernel-type">{{ t('spectrumKernelType') }}</label><select id="spectrum-kernel-type" v-model="spectrumKernelType"><option value="daniell">daniell</option><option value="modified.daniell">modified.daniell</option><option value="dirichlet">dirichlet</option><option value="fejer">fejer</option><option value="custom">custom coefficients</option></select></div>
-        <div class="form-field" v-if="['daniell','modified.daniell'].includes(spectrumKernelType)"><label for="spectrum-kernel-m">{{ t('spectrumKernelM') }}</label><input id="spectrum-kernel-m" v-model="spectrumKernelM" placeholder="1,1"></div>
-        <div class="form-field" v-if="['dirichlet','fejer'].includes(spectrumKernelType)"><label for="spectrum-kernel-r">{{ t('spectrumKernelR') }}</label><input id="spectrum-kernel-r" v-model.number="spectrumKernelR" type="number" min="1" step="1"></div>
-        <div class="form-field" v-if="spectrumKernelType==='custom'"><label for="spectrum-kernel-coef">{{ t('spectrumKernelCoefficients') }}</label><input id="spectrum-kernel-coef" v-model="spectrumKernelCoefficients" placeholder="0.5,0.25"></div>
+  <ColumnListPicker id="spectrum-series" v-model="spectrumSeriesVariables" kind="series" required :max="spectrumMethod === 'ar' ? 1 : undefined" :label="t('spectrumSeries')" :dataset="dataset" :locale="locale" />
+  <NumberField id="spectrum-frequency" name="spectrumFrequency" :label-text="O('label.spectrumFrequency')" :min="0.001" />
+  <ChoiceField id="spectrum-method" name="spectrumMethod" label="spectrumMethod" :values="['pgram', 'ar']" />
+  <template v-if="spectrumMethod === 'pgram'">
+    <ChoiceField id="spectrum-smoothing" name="spectrumSmoothingMode" label="spectrumSmoothing" :values="['spans', 'raw', 'kernel']" />
+    <NumberListField v-if="spectrumSmoothingMode === 'spans'" id="spectrum-spans" name="spectrumSpans" label="spectrumSpans" example="3, 3" integer :model-value="spectrumSpans" @update:model-value="spectrumSpans = commas($event)" />
+    <template v-if="spectrumSmoothingMode === 'kernel'">
+      <ChoiceField id="spectrum-kernel-type" name="spectrumKernelType" label="spectrumKernelType" :values="['modified.daniell', 'daniell', 'fejer', 'dirichlet', 'custom']" />
+      <NumberListField v-if="['daniell', 'modified.daniell'].includes(spectrumKernelType)" id="spectrum-kernel-m" name="spectrumKernelM" label="spectrumKernelM" example="1, 1" integer :model-value="spectrumKernelM" @update:model-value="spectrumKernelM = commas($event)" />
+      <NumberField v-if="['dirichlet', 'fejer'].includes(spectrumKernelType)" id="spectrum-kernel-r" name="spectrumKernelR" label="spectrumKernelR" :min="1" :step="1">
+        <p v-if="spectrumKernelType === 'dirichlet' && spectrumKernelR > 1" class="field-warning" role="status">{{ O('spectrum.problem.dirichlet') }}</p>
+      </NumberField>
+      <template v-if="spectrumKernelType === 'custom'">
+        <NumberListField id="spectrum-kernel-coef" name="spectrumKernelCoefficients" label="spectrumKernelCoefficients" example="0.5, 0.25" :model-value="spectrumKernelCoefficients" @update:model-value="spectrumKernelCoefficients = commas($event)" />
+        <p v-if="Math.abs(weightSum - 1) > 1e-6" class="field-warning spectrum-weights" role="status">{{ O('spectrum.problem.weights', { sum: Number(weightSum.toFixed(4)) }) }}</p>
       </template>
-      <div class="form-grid two-columns">
-        <label class="checkbox-field"><input v-model="spectrumFast" type="checkbox"> {{ t('spectrumFast') }}</label>
-        <label class="checkbox-field"><input v-model="spectrumDemean" type="checkbox"> {{ t('spectrumDemean') }}</label>
-        <label class="checkbox-field"><input v-model="spectrumDetrend" type="checkbox"> {{ t('spectrumDetrend') }}</label>
-      </div>
     </template>
-    <template v-else>
-      <div class="form-grid two-columns">
-        <div class="form-field"><label for="spectrum-ar-method">{{ t('spectrumArMethod') }}</label><select id="spectrum-ar-method" v-model="spectrumArMethod"><option value="yule-walker">yule-walker</option><option value="burg">burg</option><option value="ols">ols</option><option value="mle">mle</option></select></div>
-        <div class="form-field"><label for="spectrum-ar-order">{{ t('spectrumArOrder') }}</label><input id="spectrum-ar-order" v-model="spectrumArOrder" type="number" min="0" step="1" placeholder="automatic"></div>
-        <div class="form-field"><label for="spectrum-nfreq">{{ t('spectrumNFreq') }}</label><input id="spectrum-nfreq" v-model.number="spectrumNFreq" type="number" min="1" step="1"></div>
-      </div>
-    </template>
-    <div class="form-field"><label for="spectrum-na-action">{{ t('spectrumNaAction') }}</label><select id="spectrum-na-action" v-model="spectrumNaAction"><option value="fail">fail</option><option value="omit">omit</option><option value="contiguous">contiguous</option><option value="pass">pass</option></select></div>
-    <label class="checkbox-field"><input v-model="spectrumCpgramEnabled" type="checkbox"> {{ t('spectrumCpgram') }}</label>
-    <label class="checkbox-field"><input v-model="spectrumLogY" type="checkbox"> {{ t('spectrumLogY') }}</label>
-    <p class="form-hint">{{ t('spectrumHint') }}</p>
+    <CheckField id="spectrum-detrend" name="spectrumDetrend" label="spectrumDetrend" />
+    <CheckField v-if="!spectrumDetrend" id="spectrum-demean" name="spectrumDemean" label="spectrumDemean" />
+  </template>
+  <ChoiceField v-else id="spectrum-ar-method" name="spectrumArMethod" label="spectrumArMethod" :values="['yule-walker', 'burg', 'ols', 'mle']" />
+  <ChoiceField id="spectrum-na-action" name="spectrumNaAction" label="spectrumNaAction" help="seriesNa" set="seriesNa" :values="['fail', 'omit', 'contiguous', 'pass']" />
+  <CheckField id="spectrum-cpgram" name="spectrumCpgramEnabled" label="spectrumCpgram" />
+  <CheckField id="spectrum-log-y" name="spectrumLogY" label="spectrumLogY" />
+  <MoreOptions v-if="spectrumMethod === 'pgram'">
+    <div class="option-grid">
+      <NumberField id="spectrum-taper" name="spectrumTaper" label="spectrumTaper" :min="0" :max="0.5" :step="0.01" />
+      <NumberField id="spectrum-pad" name="spectrumPad" label="spectrumPad" :min="0" :step="0.1" />
+    </div>
+    <CheckField id="spectrum-fast" name="spectrumFast" label="spectrumFast" />
+  </MoreOptions>
+  <MoreOptions v-else>
+    <NumberField id="spectrum-ar-order" name="spectrumArOrder" :label-text="O('label.spectrumArOrder')" :min="1" :step="1" empty="automatic" />
+    <NumberField id="spectrum-nfreq" name="spectrumNFreq" label="spectrumNFreq" :min="1" :step="1" />
+    <NumberField v-if="spectrumCpgramEnabled" id="spectrum-taper" name="spectrumTaper" label="spectrumTaper" :min="0" :max="0.5" :step="0.01" />
+  </MoreOptions>
 </template>
+
+<style scoped>
+.spectrum-weights { margin: -8px 0 16px; max-width: 40rem; }
+</style>
