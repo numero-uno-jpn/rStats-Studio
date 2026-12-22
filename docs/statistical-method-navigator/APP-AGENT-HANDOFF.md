@@ -310,7 +310,7 @@ The new tests are automatically included by `npm test` (`navigator/*.test.mjs`).
 - the separate `metapropGlmm` single-proportion random-intercept route;
 - a simple independent closed-form linear regression fixture and a common-effect meta-analysis fixture.
 
-The Node test step most recently passed on commit `5618a6cda98987b49f75d21c6ba30f6eae550059`. It includes the actual `metapropGlmm` call, an actual missing-study `metagen` fixture with study-ID reconciliation, and an actual AR(1) GEE call with explicit waves. Model adapter results expose warnings, messages, row/data-usage metadata, and a review-required status for non-convergence, singular fits, or aliased coefficients. The Chromium browser smoke step for that run is still in progress.
+The Node test step most recently passed on commit `00e516355f0ff1b85148f116485dea6ec69463d9`. It includes actual `metapropGlmm`, Poisson GLMM (equal-exposure route), missing-study `metagen` with study-ID reconciliation, and AR(1) GEE with explicit waves. Model adapter results expose warnings, messages, row/data-usage metadata, and a review-required status for non-convergence, singular fits, or aliased coefficients. The Chromium browser smoke step for that run is still in progress.
 
 The adapter contract and per-method required inputs are documented in `navigator/PRIORITY-METHOD-ADAPTERS.md`. Meta-analysis additionally requires an explicit missing-study policy; only numeric NaN is accepted as a missing study value, and the returned inclusion/exclusion IDs are mapped from rStats.js `dataUsage` row indices.
 
