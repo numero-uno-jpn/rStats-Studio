@@ -369,7 +369,7 @@ export function executePriorityMethod(methodId, inputs, api) {
         throw new RangeError("GEE requires a population-average target, independent clusters, small-cluster review, and explicit supported working correlation.");
       }
       if (inputs.workingCorrelation === "ar1" &&
-          (inputs.withinClusterOrderConfirmed !== true || !Array.isArray(inputs.waves))) {
+          (inputs.withinClusterOrderConfirmed !== true || inputs.waves === undefined)) {
         throw new RangeError("AR(1) GEE requires explicit, row-aligned within-cluster waves and confirmed ordering.");
       }
       if (inputs.family !== "gaussian") {
