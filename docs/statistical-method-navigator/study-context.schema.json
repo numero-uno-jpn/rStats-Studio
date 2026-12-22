@@ -1998,6 +1998,14 @@
             "not-prespecified",
             "unsure"
           ]
+        },
+        "exposureOffsetHandling": {
+          "enum": [
+            "offset-column",
+            "equal-exposure-confirmed",
+            "not-applicable",
+            "unsure"
+          ]
         }
       },
       "additionalProperties": false
