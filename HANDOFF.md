@@ -4,6 +4,12 @@ Updated 2026-12-22
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 2026-12-22 — License: PolyForm Noncommercial 1.0.0 from 0.3.0; beta
+
+- User's decision: from the next push, rStats Studio 0.3.0+ is under PolyForm Noncommercial 1.0.0 (`LICENSE`: notices, then the official text). Free for personal use and noncommercial organizations; companies need a commercial license from EMUYN LLC <emuyn.llc@emuyn.net> (the product is managed by EMUYN LLC; the copyright holder stays numero-uno-jpn). Up to 0.2.0: MIT (tag `v0.2.0`). rStats.js and rstats-ui stay MIT. See CLAUDE.md "ライセンス"
+- Version 0.3.0 (`package.json`, lockfile, `STUDIO_VERSION`); `"license": "SEE LICENSE IN LICENSE"`
+- Beta: a mark next to the app's name in the top bar, and a line in Settings > About (with the license and the commercial contact), the footer and README
+
 ## 2026-12-22 — Reordering: one shared component
 
 - User's instruction: every list reorder uses `src/components/SortableList.vue` (drag the ⋮⋮ handle with mouse, pen or finger via Pointer Events; Alt+arrows and Alt+Home/End on the handle; focus stays; moves announced with aria-live). No ↑↓ buttons. Arithmetic `src/services/sortable.js`, words `src/i18n/sortable.js`. Spec §28

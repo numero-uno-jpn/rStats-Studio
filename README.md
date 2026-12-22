@@ -1,5 +1,7 @@
 # rStats Studio
 
+> **Beta.** Results are still being validated, and features may change.
+
 A browser-based statistical workbench powered by [rStats.js](https://github.com/numero-uno-jpn/rStats.js).
 
 **Live application:** https://numero-uno-jpn.github.io/rStats-Studio/
@@ -67,4 +69,6 @@ The current work branch includes descriptive statistics, independent Student/Wel
 
 ## License
 
-MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency attributions and license references.
+rStats Studio 0.3.0 and later: [PolyForm Noncommercial License 1.0.0](LICENSE). Free for personal use and for noncommercial organizations (education, research, public bodies, charities). Use by or for a company needs a commercial license from EMUYN LLC (<emuyn.llc@emuyn.net>). Versions up to and including 0.2.0 were released under the MIT License.
+
+The third-party software keeps its own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The statistics engine rStats.js and rstats-ui remain MIT.

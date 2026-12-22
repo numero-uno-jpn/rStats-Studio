@@ -3529,3 +3529,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Notebook: `moveNotebookBlockTo(from, to)` (1 回の移動が元に戻すの 1 段)。HTML のドラッグの関数と ref・CSS (`drop-target`)、`services/notebook.js` の 1 つずつの `moveNotebookBlock` とその単体テストを消した
 - 文言: `tableOneMoveUp/Down`、変数の定義の `moveUp/moveDown` を消し、`levelsHelp`・`paletteSwatch`・`paletteHint` (8 言語) を新しい操作に
 - テスト: 単体 475/475 (`tests/sortable.test.js` 4 件)。E2E: Table 1 に 2 件 (マウスと Alt+矢印・読み上げ・群の水準、スマホの指 (CDP のタッチ))、直した 5 件 (パレット、水準の順 2 件、Notebook 2 件。共通の手助け `dragHandle`)。関係する spec (table-one 7、variable-inspector・charts・notebook-states・work-session 31) が通過。全件は流していない。写真で確認
+
+## 2026-12-22 — ライセンスを PolyForm Noncommercial 1.0.0 に、0.3.0、β 版の表示
+
+- ユーザーの決定: 単なるショーケースを超えて商用化できるので、次の push から PolyForm Noncommercial 1.0.0 (個人と非営利の組織は無料、企業は有料)。これまでの公開版を使う企業はいないと見込み、0.2.0 までは MIT のまま (タグ `v0.2.0` を 0.2.0 の最後のコミットに)。商品の管理は EMUYN LLC に委託し、商用ライセンスの窓口は emuyn.llc@emuyn.net。著作権者は numero-uno-jpn のまま。rStats.js と rstats-ui は MIT のまま
+- `LICENSE`: 冒頭に Required Notice (著作権) と、0.3.0 からの条件・商用の窓口・0.2.0 までは MIT・第三者のライセンスの一文、その後に公式の全文 (polyformproject の 1.0.0 のものをそのまま)
+- 版を 0.3.0 に (`package.json`・lockfile・`STUDIO_VERSION`)、`package.json` に `"license": "SEE LICENSE IN LICENSE"`
+- β 版の表示: 上の見出しのアプリ名の横に「Beta / β 版」の印 (説明は title と aria-label)、設定の「このアプリについて」に β 版の説明・ライセンス・商用の窓口 (8 言語)、画面の下の行と README
+- CLAUDE.md にライセンスの節
+- テスト: 設定の E2E 5 件 (版 0.3.0、ライセンス、窓口)。写真で確認 (広い画面、幅 390、このアプリについて)

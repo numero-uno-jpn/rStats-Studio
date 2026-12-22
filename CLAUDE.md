@@ -10,6 +10,12 @@ rStats.js を使ったブラウザ完結型の統計ワークベンチであり�
 - `work/presets` (生成フォームの分析のプリセット。ChatGPT に頼んだ作業) は 2026-12-19 に終わり、`work/vue3-dashboard-foundation` へマージしてブランチは消した。決まりと記録は `docs/presets/`。例を足すときは、その時点の `work/vue3-dashboard-foundation` から切り直す
 - push はユーザーに確認してから行う。work ブランチへの push は GitHub Pages のプレビューへ自動デプロイされる
 
+## ライセンス (2026-12-22、ユーザーの決定)
+- rStats Studio は 0.3.0 から PolyForm Noncommercial 1.0.0 (`LICENSE`)。個人と非営利の組織 (教育・研究・公的機関・慈善団体) は無料、企業の利用は有料の商用ライセンス。0.2.0 までは MIT (タグ `v0.2.0`)
+- 商品としての管理は EMUYN LLC に委託。商用ライセンスの窓口は emuyn.llc@emuyn.net。著作権者は numero-uno-jpn のまま
+- rStats.js と rstats-ui は MIT のまま。依存するもの (MIT・ISC) の表示は `THIRD_PARTY_NOTICES.md` に残す
+- β 版。アプリの名前の横と、設定の「このアプリについて」、README に表示する
+
 ## 製品方針
 - rStats.js の公開 API・locale オブジェクト・`format()` 出力・/plot のデータ関数を直接使う。統計手法、出力の整形、プロット用データの計算を Studio 側で作り直さない
 - 結果表示は rStats.js の `format()` 出力をそのまま使う。整形済みテキストを解析・再描画しない。値は元の結果オブジェクトから取る。例外: 中央の「Table 1」は表を Studio が組み立てて描く (セルの値・p 値・SMD は rStats.js の関数。ユーザーの決定 2026-12-22、仕様書 §27)

@@ -742,7 +742,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="closeMobileNavigation(true)"></div>
   <main id="main-content" class="main-column" tabindex="-1" :aria-hidden="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen">
     <header class="topbar">
-      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation"><AppIcon name="menu" /></button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button></div>
+      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation"><AppIcon name="menu" /></button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button><span class="beta-badge" tabindex="0" :title="aboutCopy.betaNote" :aria-label="aboutCopy.betaNote">{{ aboutCopy.beta }}</span></div>
       <div class="topbar-right">
         <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy') + ' ' + sampleDataCopy.privacyNote"><template #trigger><i aria-hidden="true"></i></template></InfoTip><a class="topbar-icon api-lab-link" :href="RSTATS_DEMO_URL" target="_blank" rel="noopener" :aria-label="t('apiLab') + ' (' + uiCopy.newTab + ')'" :title="t('apiLab') + ' (' + uiCopy.newTab + ')'"><AppIcon name="apiLab" /></a><button ref="settingsButtonRef" type="button" class="topbar-icon settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><AppIcon name="settings" /></button>
         <button ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
@@ -893,7 +893,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
     </section>
     <div v-if="centerView!=='analysis'" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
-    <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
+    <footer class="app-footer"><span>rStats Studio · {{ STUDIO_VERSION }} {{ aboutCopy.beta }}</span><span>PolyForm Noncommercial 1.0.0 · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
   <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
   <aside id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" data-history-pane-host :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
@@ -965,10 +965,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <p id="settings-dialog-description" class="settings-dialog-description">{{ t('settingsDescription') }}</p>
       <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p><template v-if="theme.selectionEnabled"><label class="settings-language settings-theme" for="settings-theme">{{ themeCopy.label }}<select id="settings-theme" v-model="theme.preference.value"><option v-for="item in ['system', ...theme.themes]" :key="item" :value="item">{{ themeCopy[item] }}</option></select></label><InfoTip :label="interfaceTip('theme').label" :text="interfaceTip('theme').text" /><p class="settings-hint">{{ themeCopy.hint }}</p></template></div>
       <section class="settings-section settings-about"><h3>{{ aboutCopy.title }}</h3>
+        <p class="settings-about-beta"><span class="beta-badge">{{ aboutCopy.beta }}</span> {{ aboutCopy.betaNote }}</p>
         <dl class="settings-about-versions"><dt>{{ aboutCopy.studio }}</dt><dd>{{ STUDIO_VERSION }}</dd><dt>{{ aboutCopy.engine }}</dt><dd>{{ RSTATS_ENGINE_NAME }} {{ RSTATS_ENGINE_VERSION }}</dd></dl>
         <ul class="settings-about-links">
           <li><a :href="RSTATS_DEMO_URL" target="_blank" rel="noopener">{{ aboutCopy.demo }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
           <li><a href="https://github.com/numero-uno-jpn/rStats-Studio" target="_blank" rel="noopener">{{ aboutCopy.source }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a> · {{ aboutCopy.license }}</li>
+          <li>{{ aboutCopy.commercial }} (<a href="mailto:emuyn.llc@emuyn.net">emuyn.llc@emuyn.net</a>)</li>
           <li><a href="https://fontawesome.com/license/free" target="_blank" rel="noopener">{{ aboutCopy.icons }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
         </ul>
       </section>
