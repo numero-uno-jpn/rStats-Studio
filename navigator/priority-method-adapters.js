@@ -101,6 +101,9 @@ function requireMetaMissingPolicy(inputs, keys) {
 
 function metaExecutionResult(methodId, apiFunction, inputs, result) {
   result = validateMetaResult(result, apiFunction);
+  if (!Number.isInteger(result.k) || result.k < 2) {
+    throw new RangeError(`rStats.js ${apiFunction} did not retain at least two analysable studies.`);
+  }
   const usage = result.dataUsage;
   if (!usage || usage.unit !== "study" || usage.nInput !== inputs.studyIds.length ||
       usage.nUsed !== result.k || !Array.isArray(usage.dropped)) {
@@ -450,7 +453,10 @@ export function executePriorityMethod(methodId, inputs, api) {
     switch (methodId) {
       case "generic-effect-size-meta-analysis":
         missingPolicy = requireMetaMissingPolicy(inputs, ["TE", "seTE"]);
-        requireAligned(inputs, ["TE", "seTE"], { min: 2, allowMissing: missingPolicy.allowMissing });
+        requireAligned(inputs, ["TE", "seTE"], { min: 2, positive: false, allowMissing: missingPolicy.allowMissing });
+        if (inputs.seTE.some(value => !Number.isNaN(value) && value <= 0)) {
+          throw new RangeError("Generic meta-analysis standard errors must be strictly positive.");
+        }
         if (inputs.effectScaleConfirmed !== true || typeof inputs.effectMeasure !== "string" || !inputs.effectMeasure) {
           throw new RangeError("Generic meta-analysis requires an explicitly confirmed common effect scale.");
         }
