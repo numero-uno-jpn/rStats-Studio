@@ -2575,3 +2575,15 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - All 16 new v1.44 planning exports are catalogued, have guarded recommendation routes, and are exercised through actual v1.47.0 calculation adapters with reference-value tests.
 - Updated the app-agent handoff to READY. The eight new planning methods intentionally remain non-runnable until the app agent implements the planning forms and wires the tested adapters into the production UI.
 - Remaining follow-up items (not blockers for this handoff): expose v1.46 `levels`/`dataUsage` metadata consistently in the UI and integrate v1.47 `report()` / translated warning presentation. The 30 other documented methods remain intentionally unrouted.
+
+## 2026-12-22 — Step 290: Audit priority model APIs and add a guarded generic meta-analysis route
+
+- Re-fetched the exact rStats.js v1.47.0 package manifest and public tests, mixed, and regression entry declarations plus implementation sources for lm, glm, lmer, glmer, GEE, and the selected meta-analysis functions.
+- Corrected 14 method records to their real v1.47.0 package subpaths and pinned per-method source URLs/version metadata. The global catalog snapshot remains 1.43.0 because the other 83 records have not been audited in this pass.
+- Added numeric-column candidate resolution for generic study-level effect estimates and standard errors. Numeric profile signals are candidate-generation only; users must explicitly assign the scientific roles.
+- Added meta-analysis context schema, five bilingual intake questions, and guarded metagen preference/abstention rules. The route requires at least two studies, aligned target and outcome, harmonized effect scale and direction, independent study estimates, one effect per study, and duplicate-cohort review.
+- Added three scenarios: eligible generic effect/SE pooling, multiple/dependent effects abstention, and incompatible effect-scale abstention. The method remains needs-integration / not-integrated and therefore cannot be run.
+- Updated the handoff counts to 97 methods, 391 rules (82 candidate-producing), 287 questions, 493 scenarios (304 study-context expectations), and 68 methods connected to candidate rules. The 59 integrated methods are unchanged.
+- Commits: API metadata 4ab6dd0; API audit note bdb3885; API contract regression test ea8c5ef; meta-analysis schema 4579f77; meta-analysis intake 150ceff; numeric column candidate engine 65cef1d; candidate unit test 9ad4b57; guarded rules 569aafb; scenarios 0c1099d; catalog tests 8b3199e, 64fbd89; handoff baf8c35.
+- JSON files parse successfully. Full Node/Chromium rerun is still pending; the prior 446/446 and browser baseline predates this increment.
+
