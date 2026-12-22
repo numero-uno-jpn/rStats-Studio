@@ -100,7 +100,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   }, rstatsMixed);
   assert.equal(lmm.apiFunction, "lmer");
   assert.ok(lmm.fit.varCorr);
-  assert.ok(Math.abs(lmm.fit.coefficients[1] - 0.35) < 1e-6);
+  assert.ok(Math.abs(lmm.fit.fixef[1] - 0.35) < 1e-6);
 
   const glmm = executePriorityMethod("generalized-linear-mixed-model", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "binary",
