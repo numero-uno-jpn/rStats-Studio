@@ -1,0 +1,11 @@
+// The exact test of one proportion in the frequency analysis (merged in messages.js).
+const codes = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
+const texts = {
+  frequencyTestLevel: ['Exact test of a proportion: category', '割合の正確な検定: 調べるカテゴリ', '比例的精确检验：类别', '비율의 정확 검정: 범주', 'Prueba exacta de una proporción: categoría', 'Exakter Test eines Anteils: Kategorie', 'Test exact d’une proportion : catégorie', 'Teste exato de uma proporção: categoria'],
+  frequencyTestNone: ['No test', '検定しない', '不检验', '검정 안 함', 'Sin prueba', 'Kein Test', 'Aucun test', 'Sem teste'],
+  frequencyTestProportion: ['Proportion to compare with (0 to 1)', '比べる割合 (0〜1)', '用于比较的比例 (0 到 1)', '비교할 비율 (0~1)', 'Proporción con la que comparar (0 a 1)', 'Vergleichsanteil (0 bis 1)', 'Proportion de comparaison (0 à 1)', 'Proporção para comparar (0 a 1)'],
+  frequencyTestResult: ['Exact binomial test: {level} against {proportion}', '正確な二項検定: {level} の割合を {proportion} と比べる', '精确二项检验：{level} 与 {proportion} 比较', '정확 이항검정: {level}의 비율을 {proportion}와 비교', 'Prueba binomial exacta: {level} frente a {proportion}', 'Exakter Binomialtest: {level} gegen {proportion}', 'Test binomial exact : {level} contre {proportion}', 'Teste binomial exato: {level} contra {proportion}'],
+  frequencyTestInvalid: ['The proportion to compare with must be greater than 0 and less than 1.', '比べる割合には、0 より大きく 1 より小さい数を入れてください。', '用于比较的比例必须大于 0 且小于 1。', '비교할 비율은 0보다 크고 1보다 작아야 합니다.', 'La proporción debe ser mayor que 0 y menor que 1.', 'Der Vergleichsanteil muss größer als 0 und kleiner als 1 sein.', 'La proportion doit être supérieure à 0 et inférieure à 1.', 'A proporção deve ser maior que 0 e menor que 1.'],
+  frequencyTestMissing: ['The category to test is not in the rows used. Choose one of the listed categories.', '調べるカテゴリが、使う行の中にありません。一覧から選び直してください。', '要检验的类别不在所用的行中。请从列表中重新选择。', '검정할 범주가 사용하는 행에 없습니다. 목록에서 다시 고르세요.', 'La categoría no está en las filas usadas. Elija una de la lista.', 'Die Kategorie kommt in den verwendeten Zeilen nicht vor. Wählen Sie eine aus der Liste.', 'La catégorie est absente des lignes utilisées. Choisissez-en une dans la liste.', 'A categoria não está nas linhas usadas. Escolha uma da lista.'],
+};
+export const frequencyMessages = Object.fromEntries(codes.map((code, at) => [code, Object.fromEntries(Object.entries(texts).map(([key, list]) => [key, list[at]]))]));

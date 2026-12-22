@@ -1,21 +1,20 @@
 <script setup>
-// The wizard that finds a test for comparing groups (UI specification §31): question cards that come in one after another,
-// each holding the data needed to answer it, down to one recommended test with its reason. Answered cards stay and can be
-// changed; the later answers that rested on them are taken back. The rules are in services/test-wizard.js. Nothing is
-// changed outside until "Run" or "Look at the settings" (event `open`).
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+// The wizard that finds an analysis (UI specification §31): question cards that come in one after another, each holding
+// the data needed to answer it, down to one recommended method with its reason. Answered cards stay and can be changed;
+// the later answers that rested on them are taken back. The questions and the rules are in services/test-wizard/ (one flow
+// per purpose); this component draws what a flow returns and knows no statistics. Nothing is changed outside until
+// "Run" or "Look at the settings" (event `open`).
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import WizardCard from './WizardCard.vue';
-import WizardDataFigure from './WizardDataFigure.vue';
-import { loadRStatsAreas, loadRStatsPlot } from '../services/rstats.js';
+import WizardFigure from './WizardFigure.vue';
+import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
 import { smoothScroller } from '../services/smooth-scroll.js';
-import { BELIEFS, recommendSummary } from '../services/table-one-wizard.js';
-import {
-  analysisFor, centreOf, comparesPairs, groupChoices, limitsOf, mixedModelFor, outcomeChoices, recommendation, repeatedChoices, stopReason, withAnswer, wizardCards, wizardFacts,
-} from '../services/test-wizard.js';
-import { testWizardLabel, testWizardTestName } from '../i18n/test-wizard.js';
+import { changeAnswer, isBlank, nameOf } from '../services/test-wizard/flow.js';
+import { flowOf, wizardSteps } from '../services/test-wizard/index.js';
+import { testWizardSources } from '../data/test-wizard-sources.js';
+import { testWizardLabel, testWizardTestName, wizardTextWriter } from '../i18n/test-wizard.js';
 
 const props = defineProps({
-  open: { type: Boolean, default: false },
   // The data as analyses see them (buildAnalysisDataset).
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -23,8 +22,10 @@ const props = defineProps({
 const emit = defineEmits(['close', 'open']);
 const label = computed(() => testWizardLabel(props.locale));
 const L = (key, params) => label.value(key, params);
+const writer = computed(() => wizardTextWriter(props.locale));
+const write = (text) => writer.value(text);
 
-const rs = ref(null);
+const areas = ref({});
 const plot = ref(null);
 const loadError = ref('');
 const element = ref(null);
@@ -32,134 +33,119 @@ const body = ref(null);
 const cardList = ref(null);
 const answers = ref({});
 
-watch(() => props.open, async (open) => {
-  if (!open) { if (element.value?.open) element.value.close(); return; }
-  answers.value = {};
-  loadError.value = '';
-  if (!rs.value) loadRStatsAreas(['tests', 'descriptive']).then((areas) => { rs.value = areas; }).catch((error) => { loadError.value = error.message || String(error); });
-  if (!plot.value) loadRStatsPlot().then((module) => { plot.value = module; }).catch(() => { /* the list stays without its small figures */ });
-  await nextTick();
-  if (!element.value?.open) element.value?.showModal();
-  await nextTick();
-  body.value?.focus();
-});
-
-const nameOf = (variable) => variable?.label || variable?.name || '';
-const numberText = (value, digits = 4) => new Intl.NumberFormat(props.locale, { maximumSignificantDigits: digits }).format(value);
-const answer = (key, value) => { answers.value = withAnswer(answers.value, key, value); };
-const facts = computed(() => (rs.value ? wizardFacts(props.dataset, answers.value, rs.value) : { kind: null }));
-const steps = computed(() => (props.open && rs.value ? wizardCards(answers.value, facts.value) : []));
-const has = (step) => steps.value.includes(step);
-
-// The first card: each column with its kind and a small figure of its values.
-const outcomes = computed(() => (props.open ? outcomeChoices(props.dataset) : []));
-function smallBars({ variable, kind }) {
-  const values = props.dataset.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '' && !Number.isNaN(value));
-  if (kind === 'continuous') {
-    if (!plot.value) return [];
-    try { return plot.value.histPlotData(values.map(Number).filter(Number.isFinite)).layers.bars.map((bar) => bar.count); } catch { return []; }
+const needed = computed(() => (flowOf(answers.value.purpose) ? ['tests', 'descriptive', ...(flowOf(answers.value.purpose).areas ?? [])] : []));
+watch(needed, (names) => {
+  for (const name of names) {
+    if (areas.value[name]) continue;
+    loadRStatsArea(name).then((area) => { areas.value = { ...areas.value, [name]: area }; }).catch((error) => { loadError.value = error.message || String(error); });
   }
-  const counts = new Map((variable.levels ?? []).map((level) => [String(level), 0]));
-  for (const value of values) counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  return [...counts.values()].filter(Boolean);
-}
-const outcomeList = computed(() => outcomes.value.map((item) => {
-  const bars = smallBars(item);
-  const top = Math.max(1, ...bars);
-  return { ...item, bars: bars.map((count) => count / top), count: new Set(props.dataset.rows.map((row) => row[item.variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String)).size };
-}));
-
-const groupColumns = computed(() => (facts.value.kind ? groupChoices(props.dataset, answers.value.outcome) : []));
-const repeatedColumns = computed(() => (facts.value.kind ? repeatedChoices(props.dataset, answers.value.outcome) : []));
-function toggleRepeated(id) {
-  const chosen = new Set(answers.value.repeated ?? []);
-  if (!chosen.delete(id)) chosen.add(id);
-  // In the order of the columns in the data, not of the clicks.
-  answer('repeated', repeatedColumns.value.map((variable) => variable.id).filter((item) => chosen.has(item)));
-}
-
-// The data of the cards: numbers as histograms by group (or the differences), categories as counts.
-const natureGroups = computed(() => (facts.value.differences ? [facts.value.differences] : facts.value.samples ?? []));
-const natureName = computed(() => facts.value.differences?.label ?? nameOf(facts.value.outcome));
-const centre = computed(() => centreOf(answers.value, facts.value));
-const centreText = (cell, which) => (which === 'mean' ? `${numberText(cell?.mean)} (${numberText(cell?.sd, 3)})` : `${numberText(cell?.median)} [${numberText(cell?.q1)}, ${numberText(cell?.q3)}]`);
-const seen = computed(() => {
-  const shape = facts.value.shape;
-  if (!shape) return [];
-  const right = shape.side === 'right';
-  const form = { symmetric: 'SeeSymmetric', slight: right ? 'SeeSlightRight' : 'SeeSlightLeft', clear: right ? 'SeeRight' : 'SeeLeft', unclear: 'SeeUnclear' }[shape.form];
-  return [
-    L('tableOneWizard' + form),
-    ...(shape.outliers.length ? [L('tableOneWizardSeeOutliers', { count: shape.outliers.length, values: shape.outliers.slice(0, 5).map((value) => numberText(value)).join(', ') + (shape.outliers.length > 5 ? ', …' : '') })] : []),
-    ...(shape.small && shape.form !== 'unclear' ? [L('tableOneWizardSeeSmall', { n: shape.smallest })] : []),
-  ];
 });
-const looksSymmetric = computed(() => facts.value.shape?.form === 'symmetric' && !facts.value.shape.outliers.length);
-const beliefText = (belief) => L('tableOneWizardBelief' + { symmetric: looksSymmetric.value ? 'SymmetricSeen' : 'SymmetricAnyway', skewed: 'Skewed', score: 'Score', unsure: 'Unsure' }[belief]);
-
-const table = computed(() => {
-  const data = facts.value.table;
-  if (!data) return null;
-  const totals = data.columns.map((_, j) => data.counts.reduce((sum, row) => sum + row[j], 0));
-  const repeated = facts.value.design === 'repeated';
-  return {
-    head: data.columns.map((column) => (repeated ? `${nameOf(facts.value.columns[1])}: ${column}` : column)),
-    rows: data.rows.map((level, i) => ({
-      label: repeated ? `${nameOf(facts.value.outcome)}: ${level}` : level,
-      cells: data.counts[i].map((count, j) => ({
-        text: repeated || !totals[j] ? String(count) : `${count} (${numberText((100 * count) / totals[j], 3)}%)`,
-        small: !repeated && facts.value.expected?.matrix[i]?.[j] < 5,
-      })),
-    })),
-  };
+const ready = computed(() => needed.value.every((name) => areas.value[name]));
+onMounted(() => {
+  loadRStatsPlot().then((module) => { plot.value = module; }).catch(() => { /* the list stays without its small figures */ });
+  element.value.showModal();
+  body.value.focus();
 });
-const tooFewNote = computed(() => (facts.value.expected ? L(facts.value.expected.small ? 'tableOneWizardSmallLegend' : 'tableOneWizardExpectedOk', { min: numberText(facts.value.expected.min, 2) }) : ''));
 
-// The conclusion.
-const result = computed(() => (has('result') ? recommendation(answers.value, facts.value) : null));
+const steps = computed(() => {
+  // While the functions of a purpose are being loaded, its first card stays away.
+  const purposeOnly = !ready.value;
+  try {
+    const all = wizardSteps({ dataset: props.dataset, answers: purposeOnly ? {} : answers.value, rs: areas.value });
+    return { cards: all, error: '' };
+  } catch (error) {
+    return { cards: wizardSteps({ dataset: props.dataset, answers: {}, rs: areas.value }), error: error?.message || String(error) };
+  }
+});
+const cards = computed(() => steps.value.cards);
+const result = computed(() => cards.value.find((step) => step.id === 'result') ?? null);
 const chosen = computed(() => answers.value.test ?? result.value?.test);
 const testName = (test) => testWizardTestName(label.value, test);
-const against = computed(() => (result.value ? result.value.against(chosen.value) : null));
-const limits = computed(() => (result.value ? limitsOf(chosen.value, answers.value, facts.value) : []));
-const pairsName = computed(() => (comparesPairs(chosen.value, answers.value) ? { 'welch-anova': 'Games–Howell', anova: 'Tukey', 'kruskal-wallis': 'Dunn (Holm)' }[chosen.value] : ''));
-const natureReason = computed(() => {
-  if (facts.value.kind !== 'continuous' || !centre.value || !has('nature')) return '';
-  if (answers.value.belief === 'unsure') return L(recommendSummary(facts.value.shape).reason);
-  return '';
-});
+const against = computed(() => result.value?.against?.(chosen.value) ?? null);
+const sources = computed(() => testWizardSources[chosen.value] ?? []);
 const choiceGroups = computed(() => (result.value ? [
   { key: 'sound', tests: result.value.options.sound }, { key: 'discouraged', title: L('tableOneDiscouraged'), tests: result.value.options.discouraged },
 ].filter((group) => group.tests.length) : []));
-const mixed = computed(() => (has('stop') && answers.value.unit === 'many' ? mixedModelFor(facts.value) : null));
+const titleOf = (step) => {
+  if (step.id === 'result') return L(chosen.value === step.test ? 'testWizardResultTitle' : 'testWizardChosenTitle', { name: testName(chosen.value) });
+  return write(step.title) || L('testWizardStopTitle');
+};
+
+function answer(key, value) {
+  if (key === 'purpose') { answers.value = { purpose: value }; return; }
+  answers.value = changeAnswer(flowOf(answers.value.purpose), answers.value, key, value);
+}
+function toggle(item, id) {
+  const chosenIds = new Set(answers.value[item.key] ?? []);
+  if (!chosenIds.delete(id)) chosenIds.add(id);
+  // In the order of the columns in the data, not of the clicks.
+  const ids = item.options.map((variable) => variable.id).filter((other) => chosenIds.has(other));
+  answer(item.key, ids.length ? ids : undefined);
+}
+const invalid = ref({});
+function setNumber(item, event) {
+  const text = event.target.value.trim();
+  const value = Number(text);
+  const fits = text !== '' && Number.isFinite(value) && !(item.integer && !Number.isInteger(value))
+    && !(value < item.min) && !(value > item.max) && !(value <= item.above) && !(value >= item.below);
+  invalid.value = { ...invalid.value, [item.key]: text !== '' && !fits };
+  if (answers.value[item.key] !== (fits ? value : undefined)) answer(item.key, fits ? value : undefined);
+}
+const go = (target) => { answers.value = { ...target.answers, purpose: target.purpose }; };
 const finish = (analysis, run) => emit('open', { ...analysis, run });
 
-// Card names: an earlier answer changes the names of the cards below it, so that they come in anew.
-const cards = computed(() => steps.value.map((step) => {
-  const { outcome, design, group, repeated, ordered, pairs, belief } = answers.value;
-  const about = [outcome, design, design === 'groups' ? group : (repeated ?? []).length > 1 ? 'more' : 'two'];
-  return [step, ...({ outcome: [], design: [outcome], unit: about, nature: about, order: [...about, centre.value], pairs: [...about, centre.value, ordered], result: [...about, belief, ordered, pairs], stop: about }[step])].join('|');
-}));
-const cardName = (step) => cards.value[steps.value.indexOf(step)];
-const domName = (step) => cardName(step)?.replace(/[^\p{L}\p{N}-]+/gu, '_') ?? step;
-const cardState = (step) => (steps.value.at(-1) === step && !['result', 'stop'].includes(step) ? 'open' : 'done');
+// Small figures of the columns to choose from.
+const present = (variable) => props.dataset.rows.map((row) => row[variable.name]).filter((value) => !isBlank(value));
+function barsOf({ variable, kind }) {
+  const values = present(variable);
+  let counts = [];
+  if (kind === 'continuous') {
+    if (!plot.value) return [];
+    try { counts = plot.value.histPlotData(values.map(Number).filter(Number.isFinite)).layers.bars.map((bar) => bar.count); } catch { return []; }
+  } else {
+    const byLevel = new Map((variable.levels ?? []).map((level) => [String(level), 0]));
+    for (const value of values) byLevel.set(String(value), (byLevel.get(String(value)) ?? 0) + 1);
+    counts = [...byLevel.values()].filter(Boolean);
+  }
+  const top = Math.max(1, ...counts);
+  return counts.map((count) => count / top);
+}
+const columnFigures = computed(() => {
+  const figures = {};
+  for (const step of cards.value) for (const item of step.items ?? []) if (item.type === 'column') for (const option of item.options) figures[option.variable.id] ??= { bars: barsOf(option), count: new Set(present(option.variable).map(String)).size };
+  return figures;
+});
+
+// Card names: an earlier answer changes the names of the cards that rest on it (step.about; without it, all earlier
+// answers), so that they come in anew.
+const names = computed(() => {
+  const earlier = [];
+  return cards.value.map((step) => {
+    const name = [answers.value.purpose && step.id !== 'purpose' ? answers.value.purpose : '', step.id, JSON.stringify(step.about ?? earlier)].join('|');
+    for (const item of step.items ?? []) if (item.key) earlier.push(answers.value[item.key] ?? null);
+    return name;
+  });
+});
+const domName = (index) => names.value[index].replace(/[^\p{L}\p{N}-]+/gu, '_');
+const stateOf = (step) => (cards.value.at(-1) === step && !['result', 'stop'].includes(step.id) ? 'open' : 'done');
 
 // A new card scrolls into view with its entrance; the focus goes with it, except while the arrow keys walk through choices.
 let arrowed = false;
 function onKeydown(event) { arrowed = event.key.startsWith('Arrow'); }
 const scroller = smoothScroller();
-onBeforeUnmount(() => scroller.stop());
-watch(cards, (_, before) => {
+onBeforeUnmount(() => { scroller.stop(); element.value?.close(); });
+watch(names, (_, before) => {
   scroller.stop();
-  if (props.open && before?.length && cardList.value) cardList.value.style.minHeight = `${cardList.value.offsetHeight}px`;
+  if (before?.length && cardList.value) cardList.value.style.minHeight = `${cardList.value.offsetHeight}px`;
 }, { flush: 'pre' });
-watch(cards, async (names, before) => {
+watch(names, async (now, before) => {
   const release = () => { if (cardList.value) cardList.value.style.minHeight = ''; };
-  const last = names.at(-1);
-  if (!last || !props.open || names.length === 1 || before?.includes(last)) { release(); return; }
+  const last = now.at(-1);
+  if (now.length === 1 || before?.includes(last)) { release(); return; }
   await nextTick();
   const node = cardList.value?.lastElementChild;
   if (!node) { release(); return; }
-  // Several boxes can be ticked for repeated measurements: the focus stays with them.
+  // Several boxes can be ticked in one question: the focus stays with them.
   if (!arrowed && !cardList.value.contains(document.activeElement?.closest?.('[data-several]'))) node.focus({ preventScroll: true });
   scroller.reveal(body.value, node, { calm: window.matchMedia('(prefers-reduced-motion: reduce)').matches, done: release });
 }, { flush: 'post' });
@@ -167,125 +153,98 @@ watch(cards, async (names, before) => {
 
 <template>
   <dialog ref="element" class="test-wizard m-auto w-[min(60rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg" aria-labelledby="test-wizard-title" @cancel.prevent="emit('close')">
-    <div v-if="open" class="test-wizard-frame flex h-[min(50rem,90vh)] flex-col gap-3 p-6">
+    <div class="test-wizard-frame flex h-[min(50rem,90vh)] flex-col gap-3 p-6">
       <div>
         <h2 id="test-wizard-title" class="m-0 text-xl font-bold leading-snug">{{ L('testWizardTitle') }}</h2>
         <p class="m-0 ui-help">{{ L('testWizardIntro') }}</p>
       </div>
       <section ref="body" class="test-wizard-body min-h-0 flex-1 overflow-auto" tabindex="-1" :aria-label="L('testWizardTitle')" @keydown.capture="onKeydown" @pointerdown.capture="arrowed = false">
-        <p v-if="loadError" role="alert">{{ loadError }}</p>
-        <p v-else-if="!rs" role="status">{{ L('tableOneLoading') }}</p>
+        <p v-if="loadError || steps.error" role="alert">{{ loadError || steps.error }}</p>
         <div ref="cardList" class="test-wizard-cards">
-          <WizardCard v-if="has('outcome')" :key="cardName('outcome')" :name="domName('outcome')" data-step="outcome" :state="cardState('outcome')" :title="L('testWizardOutcomeTitle')">
-            <p v-if="!outcomeList.length" class="m-0">{{ L('testWizardNoColumns') }}</p>
-            <fieldset v-else class="test-wizard-question"><legend>{{ L('testWizardOutcomeQuestion') }}</legend>
-              <div class="test-wizard-columns">
-                <label v-for="item in outcomeList" :key="item.variable.id"><input type="radio" name="test-wizard-outcome" :value="item.variable.id" :checked="answers.outcome === item.variable.id" @change="answer('outcome', item.variable.id)">
-                  <span class="test-wizard-column"><span>{{ nameOf(item.variable) }}</span><small>{{ L('testWizardKind.' + item.kind, { count: item.count }) }}</small></span>
-                  <svg class="test-wizard-bars" viewBox="0 0 60 24" preserveAspectRatio="none" aria-hidden="true"><rect v-for="(height, i) in item.bars" :key="i" :x="(60 * i) / item.bars.length + 0.5" :width="Math.max(0.5, 60 / item.bars.length - 1)" :y="24 - 24 * height" :height="24 * height" /></svg></label>
-              </div>
-            </fieldset>
-          </WizardCard>
+          <WizardCard v-for="(step, index) in cards" :key="names[index]" :name="domName(index)" :data-step="step.id" :data-test="step.id === 'result' ? chosen : undefined" :state="stateOf(step)" :title="titleOf(step)">
+            <template v-if="step.data" #data><WizardFigure :figure="step.data" :write="write" :label="L" /></template>
 
-          <WizardCard v-if="has('design')" :key="cardName('design')" :name="domName('design')" data-step="design" :state="cardState('design')" :title="L('testWizardDesignTitle')">
-            <fieldset class="test-wizard-question"><legend>{{ nameOf(facts.outcome) }}</legend>
-              <label><input type="radio" name="test-wizard-design" value="groups" :checked="answers.design === 'groups'" @change="answer('design', 'groups')"> <span>{{ L('testWizardGroups') }}<small>{{ L('testWizardGroupsHelp') }}</small></span></label>
-              <label><input type="radio" name="test-wizard-design" value="repeated" :checked="answers.design === 'repeated'" @change="answer('design', 'repeated')"> <span>{{ L('testWizardRepeated') }}<small>{{ L('testWizardRepeatedHelp') }}</small></span></label>
-              <label><input type="radio" name="test-wizard-design" value="unsure" :checked="answers.design === 'unsure'" @change="answer('design', 'unsure')"> <span>{{ L('testWizardDesignUnsure') }}</span></label>
-            </fieldset>
-            <p v-if="answers.design === 'unsure'" class="test-wizard-seen" role="status">{{ L('testWizardDesignGuide') }}</p>
-            <template v-else-if="answers.design === 'groups'">
-              <label v-if="groupColumns.length" class="test-wizard-field"><span>{{ L('testWizardGroupColumn') }}</span>
-                <select id="test-wizard-group" :value="answers.group ?? ''" @change="answer('group', $event.target.value || undefined)">
-                  <option value="">{{ L('testWizardChoose') }}</option>
-                  <option v-for="variable in groupColumns" :key="variable.id" :value="variable.id">{{ nameOf(variable) }}</option>
-                </select></label>
-              <p v-else class="m-0" role="status">{{ L('testWizardNoGroups') }}</p>
-              <p v-if="facts.table || facts.samples" class="test-wizard-counts">{{ facts.groups.map((group, i) => `${group}: n = ${facts.samples ? facts.samples[i].cell.n : facts.table.counts.reduce((sum, row) => sum + row[i], 0)}`).join(' · ') }}</p>
-            </template>
-            <template v-else-if="answers.design === 'repeated'">
-              <fieldset v-if="repeatedColumns.length" class="test-wizard-question" data-several><legend>{{ L('testWizardRepeatedColumns', { name: nameOf(facts.outcome) }) }}</legend>
-                <label v-for="variable in repeatedColumns" :key="variable.id"><input type="checkbox" :value="variable.id" :checked="answers.repeated?.includes(variable.id)" @change="toggleRepeated(variable.id)"> <span>{{ nameOf(variable) }}</span></label>
+            <template v-for="(item, at) in step.items ?? []" :key="item.key ?? at">
+              <div v-if="item.type === 'seen'" class="test-wizard-seen" :class="{ 'is-warning': item.warning }" :role="item.status ? 'status' : undefined"><p v-for="(line, i) in item.lines" :key="i">{{ write(line) }}</p></div>
+              <p v-else-if="item.type === 'note'" class="test-wizard-note">{{ write(item.text) }}</p>
+              <p v-else-if="item.type === 'counts'" class="test-wizard-counts">{{ write(item.text) }}</p>
+
+              <fieldset v-else-if="item.type === 'choice'" class="test-wizard-question"><legend>{{ write(item.legend) }}</legend>
+                <div :class="item.columns ? 'test-wizard-choices--columns' : 'test-wizard-choices'">
+                  <label v-for="option in item.options" :key="String(option.value)"><input type="radio" :name="'test-wizard-' + item.key" :value="String(option.value)" :checked="step.id === 'purpose' ? answers.purpose === option.value : answers[item.key] === option.value" @change="answer(item.key, option.value)"> <span>{{ write(option.label) }}<small v-if="option.help">{{ write(option.help) }}</small></span></label>
+                </div>
               </fieldset>
-              <p v-else class="m-0" role="status">{{ L('testWizardNoRepeated') }}</p>
-            </template>
-          </WizardCard>
 
-          <WizardCard v-if="has('unit')" :key="cardName('unit')" :name="domName('unit')" data-step="unit" :state="cardState('unit')" :title="L('testWizardUnitTitle')">
-            <p class="test-wizard-seen" :class="{ 'is-warning': facts.ids?.people }">{{ L('testWizardRowsUsed', { count: facts.total }) }}<br>{{ !facts.ids ? L('testWizardIdsNone') : facts.ids.people ? L('testWizardIdsRepeated', { name: nameOf(facts.ids.column), ...facts.ids }) : L('testWizardIdsUnique', { name: nameOf(facts.ids.column) }) }}</p>
-            <fieldset class="test-wizard-question"><legend>{{ L('testWizardUnitQuestion') }}</legend>
-              <label><input type="radio" name="test-wizard-unit" value="one" :checked="answers.unit === 'one'" @change="answer('unit', 'one')"> <span>{{ L('testWizardUnitOne') }}</span></label>
-              <label><input type="radio" name="test-wizard-unit" value="many" :checked="answers.unit === 'many'" @change="answer('unit', 'many')"> <span>{{ L('testWizardUnitMany') }}</span></label>
-            </fieldset>
-          </WizardCard>
-
-          <WizardCard v-if="has('nature')" :key="cardName('nature')" :name="domName('nature')" data-step="nature" :state="cardState('nature')" :title="natureName">
-            <template #data><WizardDataFigure :name="natureName" :groups="natureGroups" :cell-text="centreText" :label="L" /></template>
-            <div class="test-wizard-seen"><p v-for="line in seen" :key="line">{{ line }}</p></div>
-            <fieldset class="test-wizard-question"><legend>{{ L(facts.differences ? 'testWizardDifferenceQuestion' : 'tableOneWizardBeliefQuestion') }}</legend>
-              <label v-for="belief in BELIEFS" :key="belief"><input type="radio" name="test-wizard-belief" :value="belief" :checked="answers.belief === belief" @change="answer('belief', belief)"> <span>{{ beliefText(belief) }}</span></label>
-            </fieldset>
-          </WizardCard>
-
-          <WizardCard v-if="has('order')" :key="cardName('order')" :name="domName('order')" data-step="order" :state="cardState('order')" :title="L('tableOneWizardGroupTitle', { name: nameOf(facts.group) })">
-            <template v-if="facts.samples || table" #data>
-              <WizardDataFigure v-if="facts.samples" :name="nameOf(facts.outcome)" :groups="facts.samples" :centres="['median']" :cell-text="centreText" :label="L" />
-              <div v-else class="test-wizard-scroll"><table class="test-wizard-table"><thead><tr><td></td><th v-for="column in table.head" :key="column" scope="col">{{ column }}</th></tr></thead>
-                <tbody><tr v-for="row in table.rows" :key="row.label"><th scope="row">{{ row.label }}</th><td v-for="(cell, j) in row.cells" :key="j">{{ cell.text }}</td></tr></tbody></table></div>
-            </template>
-            <p class="test-wizard-seen">{{ L('testWizardOrderShown', { order: facts.groups.join(' → ') }) }}</p>
-            <fieldset class="test-wizard-question"><legend>{{ L('tableOneWizardGroupQuestion') }}</legend>
-              <label><input type="radio" name="test-wizard-ordered" value="yes" :checked="answers.ordered === true" @change="answer('ordered', true)"> <span>{{ L('tableOneWizardYes') }}</span></label>
-              <label><input type="radio" name="test-wizard-ordered" value="no" :checked="answers.ordered === false" @change="answer('ordered', false)"> <span>{{ L('tableOneWizardNo') }}</span></label>
-            </fieldset>
-          </WizardCard>
-
-          <WizardCard v-if="has('pairs')" :key="cardName('pairs')" :name="domName('pairs')" data-step="pairs" :state="cardState('pairs')" :title="L('testWizardPairsTitle', { count: facts.groupCount })">
-            <template v-if="facts.samples" #data><WizardDataFigure :name="nameOf(facts.outcome)" :groups="facts.samples" :centres="[centre]" :cell-text="centreText" :label="L" /></template>
-            <fieldset class="test-wizard-question"><legend>{{ facts.groups.join(' / ') }}</legend>
-              <label><input type="radio" name="test-wizard-pairs" value="all" :checked="answers.pairs === 'all'" @change="answer('pairs', 'all')"> <span>{{ L('testWizardPairsAll') }}<small>{{ L('testWizardPairsAllHelp') }}</small></span></label>
-              <label><input type="radio" name="test-wizard-pairs" value="overall" :checked="answers.pairs === 'overall'" @change="answer('pairs', 'overall')"> <span>{{ L('testWizardPairsOverall') }}</span></label>
-            </fieldset>
-          </WizardCard>
-
-          <WizardCard v-if="has('result')" :key="cardName('result')" :name="domName('result')" data-step="result" :data-test="chosen" state="done" :title="L(chosen === result.test ? 'testWizardResultTitle' : 'testWizardChosenTitle', { name: testName(chosen) })">
-            <template v-if="natureGroups.length || table" #data>
-              <WizardDataFigure v-if="natureGroups.length" :name="natureName" :groups="natureGroups" :centres="centre ? [centre] : []" :cell-text="centreText" :label="L" />
-              <template v-else>
-                <div class="test-wizard-scroll"><table class="test-wizard-table"><thead><tr><td></td><th v-for="column in table.head" :key="column" scope="col">{{ column }}</th></tr></thead>
-                  <tbody><tr v-for="row in table.rows" :key="row.label"><th scope="row">{{ row.label }}</th><td v-for="(cell, j) in row.cells" :key="j">{{ cell.text }}{{ cell.small ? ' †' : '' }}</td></tr></tbody></table></div>
-                <p v-if="tooFewNote && facts.design === 'groups'" class="test-wizard-counts">{{ tooFewNote }}</p>
+              <template v-else-if="item.type === 'column'">
+                <p v-if="!item.options.length" class="test-wizard-note" role="status">{{ write(item.empty) }}</p>
+                <fieldset v-else class="test-wizard-question"><legend>{{ write(item.legend) }}</legend>
+                  <div class="test-wizard-columns">
+                    <label v-for="option in item.options" :key="option.variable.id"><input type="radio" :name="'test-wizard-' + item.key" :value="option.variable.id" :checked="answers[item.key] === option.variable.id" @change="answer(item.key, option.variable.id)">
+                      <span class="test-wizard-column"><span>{{ nameOf(option.variable) }}</span><small>{{ L('testWizardKind.' + option.kind, { count: columnFigures[option.variable.id]?.count }) }}</small></span>
+                      <svg class="test-wizard-bars" viewBox="0 0 60 24" preserveAspectRatio="none" aria-hidden="true"><rect v-for="(height, i) in columnFigures[option.variable.id]?.bars ?? []" :key="i" :x="(60 * i) / columnFigures[option.variable.id].bars.length + 0.5" :width="Math.max(0.5, 60 / columnFigures[option.variable.id].bars.length - 1)" :y="24 - 24 * height" :height="24 * height" /></svg></label>
+                  </div>
+                </fieldset>
               </template>
+
+              <template v-else-if="item.type === 'several'">
+                <p v-if="!item.options.length" class="test-wizard-note" role="status">{{ write(item.empty) }}</p>
+                <fieldset v-else class="test-wizard-question" data-several><legend>{{ write(item.legend) }}</legend>
+                  <div :class="item.options.length > 6 ? 'test-wizard-columns' : 'test-wizard-choices'">
+                    <label v-for="variable in item.options" :key="variable.id"><input type="checkbox" :value="variable.id" :checked="answers[item.key]?.includes(variable.id)" @change="toggle(item, variable.id)"> <span>{{ nameOf(variable) }}</span></label>
+                  </div>
+                </fieldset>
+              </template>
+
+              <template v-else-if="item.type === 'select'">
+                <label v-if="item.options.length" class="test-wizard-field"><span>{{ write(item.label) }}</span>
+                  <select :id="'test-wizard-' + item.key" :value="answers[item.key] ?? ''" @change="answer(item.key, $event.target.value || undefined)">
+                    <option value="">{{ L('testWizardChoose') }}</option>
+                    <option v-for="option in item.options" :key="option.value" :value="option.value">{{ write(option.label) }}</option>
+                  </select></label>
+                <p v-else class="test-wizard-note" role="status">{{ write(item.empty) }}</p>
+              </template>
+
+              <div v-else-if="item.type === 'number'" class="test-wizard-field">
+                <label :for="'test-wizard-' + item.key">{{ write(item.label) }}</label>
+                <small v-if="item.help" :id="'test-wizard-help-' + item.key" class="test-wizard-counts">{{ write(item.help) }}</small>
+                <div class="test-wizard-number">
+                  <input :id="'test-wizard-' + item.key" type="number" step="any" inputmode="decimal" :value="answers[item.key]" :aria-describedby="item.help ? 'test-wizard-help-' + item.key : undefined" :aria-invalid="invalid[item.key] ? 'true' : undefined" @change="setNumber(item, $event)">
+                  <span v-if="invalid[item.key]" class="test-wizard-number-error" role="alert">{{ L('testWizardNumberInvalid') }}</span>
+                  <span v-else-if="answers[item.key] === undefined" class="test-wizard-counts">{{ L('testWizardNumberNext') }}</span>
+                </div>
+              </div>
             </template>
-            <div class="test-wizard-result">
-              <p v-if="natureReason">{{ natureReason }}</p>
-              <p v-if="chosen === result.test" class="test-wizard-reason">{{ L(result.reason) }}</p>
-              <p v-if="pairsName">{{ L('testWizardPairsLine', { name: pairsName }) }}</p>
-              <div><strong>{{ L('testWizardLimits') }}</strong><ul><li v-for="key in limits" :key="key">{{ L(key) }}</li></ul></div>
-              <p class="test-wizard-counts">{{ L('testWizardSettings') }}</p>
-              <details v-if="result.options.sound.length + result.options.discouraged.length > 1" class="test-wizard-other"><summary>{{ L('tableOneWizardOther') }}</summary>
+
+            <div v-if="step.id === 'result'" class="test-wizard-result">
+              <template v-if="chosen === step.test"><p v-for="(reason, i) in step.reasons" :key="i" class="test-wizard-reason">{{ write(reason) }}</p></template>
+              <p v-for="(line, i) in step.lines ?? []" :key="'line' + i">{{ write(line) }}</p>
+              <div v-if="step.limits.length"><strong>{{ L('testWizardLimits') }}</strong><ul><li v-for="(limit, i) in step.limits" :key="i">{{ write(limit) }}</li></ul></div>
+              <p v-if="step.note !== null" class="test-wizard-counts">{{ write(step.note) || L('testWizardSettings') }}</p>
+              <p v-if="sources.length" class="test-wizard-sources">{{ L('testWizardSources') }}: <template v-for="(source, i) in sources" :key="source.url">{{ i ? '; ' : '' }}<a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.text }}</a></template></p>
+              <details v-if="step.options.sound.length + step.options.discouraged.length > 1" class="test-wizard-other"><summary>{{ L('tableOneWizardOther') }}</summary>
                 <div role="radiogroup" :aria-label="L('tableOneWizardOther')">
                   <template v-for="group in choiceGroups" :key="group.key">
                     <p v-if="group.title" class="test-wizard-other-title">{{ group.title }}</p>
                     <template v-for="test in group.tests" :key="test">
-                      <label><input type="radio" name="test-wizard-test" :value="test" :checked="test === chosen" @change="answer('test', test)"> <span>{{ testName(test) }}<strong v-if="test === result.test" class="test-wizard-badge">{{ L('tableOneRecommended') }}</strong></span></label>
-                      <p v-if="test === chosen && against" class="test-wizard-against" role="status">{{ L(against) }}</p>
+                      <label><input type="radio" name="test-wizard-test" :value="test" :checked="test === chosen" @change="answer('test', test)"> <span>{{ testName(test) }}<strong v-if="test === step.test" class="test-wizard-badge">{{ L('tableOneRecommended') }}</strong></span></label>
+                      <p v-if="test === chosen && against" class="test-wizard-against" role="status">{{ write(against) }}</p>
                     </template>
                   </template>
                 </div>
               </details>
               <div class="test-wizard-actions">
-                <button type="button" class="test-wizard-run ui-button ui-button--primary" @click="finish(analysisFor(chosen, answers, facts), true)">{{ L('testWizardRun') }}</button>
-                <button type="button" class="test-wizard-settings ui-button ui-button--secondary" @click="finish(analysisFor(chosen, answers, facts), false)">{{ L('testWizardSettingsOpen') }}</button>
+                <button type="button" class="test-wizard-run ui-button ui-button--primary" @click="finish(step.open(chosen), true)">{{ L('testWizardRun') }}</button>
+                <button type="button" class="test-wizard-settings ui-button ui-button--secondary" @click="finish(step.open(chosen), false)">{{ L('testWizardSettingsOpen') }}</button>
               </div>
             </div>
-          </WizardCard>
 
-          <WizardCard v-if="has('stop')" :key="cardName('stop')" :name="domName('stop')" data-step="stop" state="done" :title="L('testWizardStopTitle')">
-            <p class="m-0">{{ L(stopReason(answers, facts)) }}</p>
-            <div v-if="mixed" class="test-wizard-actions"><button type="button" class="test-wizard-mixed ui-button ui-button--primary" @click="finish(mixed, false)">{{ L('testWizardMixed') }}</button></div>
+            <div v-if="step.open?.length || step.go?.length" class="test-wizard-actions">
+              <button v-for="(item, i) in step.go ?? []" :key="'go' + i" type="button" class="test-wizard-go ui-button ui-button--primary" @click="go(item)">{{ write(item.label) }}</button>
+              <button v-for="(item, i) in step.id === 'stop' ? step.open ?? [] : []" :key="'open' + i" type="button" class="test-wizard-mixed ui-button ui-button--secondary" @click="finish(item.analysis, false)">{{ write(item.label) }}</button>
+            </div>
           </WizardCard>
         </div>
+        <p v-if="answers.purpose && !ready" role="status">{{ L('tableOneLoading') }}</p>
       </section>
       <div class="flex justify-end"><button type="button" class="test-wizard-cancel ui-button ui-button--secondary" @click="emit('close')">{{ L('tableOneWizardCancel') }}</button></div>
     </div>
@@ -315,10 +274,6 @@ watch(cards, async (names, before) => {
 .test-wizard-counts { margin: 0; color: var(--theme-text-secondary); font-size: 14px; }
 .test-wizard-field { display: grid; gap: 4px; }
 .test-wizard-field select { width: 100%; min-width: 0; min-height: 44px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; }
-.test-wizard-scroll { max-height: 260px; overflow: auto; }
-.test-wizard-table { border-collapse: collapse; font-size: 14px; }
-.test-wizard-table th, .test-wizard-table td { padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; white-space: nowrap; }
-.test-wizard-table thead th { font-weight: 700; }
 .test-wizard-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .test-wizard-result ul { margin: 4px 0 0; padding-left: 1.4em; list-style: disc; font-size: 14px; }
 .test-wizard-other summary { width: fit-content; cursor: pointer; color: var(--theme-text-secondary); }
@@ -326,6 +281,13 @@ watch(cards, async (names, before) => {
 .test-wizard-other-title { padding-top: 6px; border-top: 1px solid var(--line); color: var(--theme-text-secondary); font-size: 13px; font-weight: 700; }
 .test-wizard-against { padding: 0 0 6px 24px; color: var(--theme-text-secondary); font-size: 13px; line-height: 1.5; }
 .test-wizard-badge { margin-left: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 999px; color: var(--theme-success); font-size: 12px; white-space: nowrap; }
+.test-wizard-choices--columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 8px 24px; }
+.test-wizard-question > label { min-height: 28px; }
+.test-wizard-number { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.test-wizard-number input { width: 12rem; max-width: 100%; min-height: 44px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; }
+.test-wizard-number input[aria-invalid="true"] { border-color: var(--theme-error); }
+.test-wizard-number-error { color: var(--theme-error); font-size: 14px; }
+.test-wizard-sources { font-size: 13px; }
 .test-wizard-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 640px), (max-height: 700px) { .test-wizard-frame { padding: 12px; gap: 8px; } }
 @media (max-width: 640px) { .test-wizard-body { font-size: 14px; line-height: 1.45; } }

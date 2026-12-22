@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { testWizardTexts, wizardTextFiles, wizardTextWriter } from '../src/i18n/test-wizard.js';
+import { changeAnswer, T } from '../src/services/test-wizard/flow.js';
+import { flows, OTHER_ANALYSES, wizardSteps } from '../src/services/test-wizard/index.js';
+import { analysisModuleFor } from '../src/analyses/registry.js';
+import { groupsFlow } from '../src/services/test-wizard/groups.js';
+import { oneSampleFlow } from '../src/services/test-wizard/one-sample.js';
+import { explore, flowAreas, runOpened, variable } from './helpers/wizard-harness.js';
+
+const rows = Array.from({ length: 48 }, (_, i) => ({ pid: i + 1, arm: 'abc'[i % 3], sex: i % 2 ? 'm' : 'f', x: 20 + Math.sin(i * 1.7) * 3 + (i % 3), y: 21 + Math.sin(i * 2.3) * 3, grade: 1 + (i * 7) % 5, cured: (i * 7) % 5 < 2 ? 'yes' : 'no' }));
+const dataset = { rows, variables: [variable('pid', 'integer', 'id'), variable('arm', 'factor', 'nominal', ['a', 'b', 'c']), variable('sex', 'factor', 'nominal', ['f', 'm']), variable('x', 'number', 'continuous'), variable('y', 'number', 'continuous'), variable('grade', 'integer', 'ordinal'), variable('cured', 'factor', 'nominal', ['yes', 'no'])] };
+const column = (name) => rows.map((row) => row[name]);
+
+test('the words: 8 languages each, no key in two files, every purpose named', () => {
+  assert.equal(wizardTextFiles.reduce((sum, file) => sum + Object.keys(file).length, 0), Object.keys(testWizardTexts).length);
+  for (const [key, list] of Object.entries(testWizardTexts)) {
+    assert.equal(list.length, 8, key);
+    const params = (text) => (text.match(/\{\w+\}/g) ?? []).sort().join();
+    for (const text of list) { assert.ok(text.trim(), key); assert.equal(params(text), params(list[0]), `${key}: ${text}`); }
+    assert.equal(new Set([list[0], list[1]]).size, 2, key + ' is not translated into Japanese');
+  }
+  const purposes = wizardSteps({ dataset, answers: {}, rs: {} })[0].items[0].options;
+  assert.deepEqual(purposes.map((item) => item.value), [...flows.map((flow) => flow.id), 'other']);
+  for (const item of purposes) for (const text of [item.label, item.help]) assert.ok(testWizardTexts[text.key], text.key);
+  for (const [section, key] of OTHER_ANALYSES) { assert.ok(analysisModuleFor(section), section); assert.ok(testWizardTexts[key], key); }
+  assert.equal(wizardTextWriter('de')(T('tableOneWizardSeeSmall', { n: 1234.5678 })).includes('1.235'), true);
+});
+
+test('changing an answer takes back the later ones', () => {
+  const flow = { keys: ['a', 'b', 'c'], after: { b: [] } };
+  assert.deepEqual(changeAnswer(flow, { a: 1, b: 2, c: 3, test: 't' }, 'a', 5), { a: 5 });
+  assert.deepEqual(changeAnswer(flow, { a: 1, b: 2, c: 3, test: 't' }, 'b', 5), { a: 1, b: 5, c: 3 });
+  assert.deepEqual(changeAnswer(flow, { a: 1, b: 2, c: 3 }, 'test', 't'), { a: 1, b: 2, c: 3, test: 't' });
+  assert.deepEqual(changeAnswer(flow, { a: 1, b: 2, c: 3 }, 'c', undefined), { a: 1, b: 2 });
+});
+
+test('one group and a fixed value: every way ends well and runs; the values are those of rStats.js', async () => {
+  const rs = await flowAreas(oneSampleFlow);
+  const { results, opened } = explore(oneSampleFlow, dataset, rs, { numbers: { reference: [30] }, columns: { outcome: ['x', 'grade', 'cured'] } });
+  assert.deepEqual([...results.keys()].sort(), ['binom', 'one-sample-signed-rank', 'one-sample-t']);
+  const answers = { outcome: 'v-x', unit: 'one', belief: 'symmetric', reference: 20 };
+  const open = (test, rest = {}) => runOpened(oneSampleFlow.steps({ dataset, rs, answers: { ...answers, ...rest } }).at(-1).open(test), dataset);
+  assert.equal((await open('one-sample-t')).values.pValue, rs.tests.tTest(column('x'), { mu: 20 }).pValue);
+  assert.equal((await open('one-sample-signed-rank')).values.pValue, rs.tests.wilcoxTest(column('x'), { mu: 20 }).pValue);
+  const cured = column('cured').filter((value) => value === 'yes').length;
+  const binom = await open('binom', { outcome: 'v-cured', level: 'yes', reference: 25 });
+  assert.equal(binom.proportionTest.values.pValue, rs.tests.binomTest(cured, 48, 0.25).pValue);
+  assert.match(binom.text, /binomial/i);
+  assert.ok(opened.size);
+});
+
+test('groups: every way ends well; each group against the control runs with the control first', async () => {
+  const rs = await flowAreas(groupsFlow);
+  const { results, opened } = explore(groupsFlow, dataset, rs, { columns: { outcome: ['x', 'grade', 'cured'], group: ['arm', 'sex'] }, several: { repeated: [['y'], ['y']] } });
+  for (const name of ['welch-t', 'welch-anova', 'dunnett', 'brunner-munzel', 'kruskal-wallis', 'dunn-control', 'jonckheere', 'n-1-chisq', 'chisq', 'cochran-armitage', 'paired-t', 'signed-rank']) assert.ok(results.has(name), name);
+  for (const [name, analysis] of opened) assert.ok((await runOpened(analysis, dataset)).values, name);
+  const answers = { outcome: 'v-x', design: 'groups', group: 'v-arm', unit: 'one', belief: 'symmetric', pairs: 'control', control: 'b' };
+  const analysis = groupsFlow.steps({ dataset, rs, answers }).at(-1).open('dunnett');
+  assert.deepEqual(analysis.example.levels, { arm: ['b', 'a', 'c'] });
+  assert.deepEqual((await runOpened(analysis, dataset)).values, rs.tests.dunnettTest(column('x'), column('arm'), { alternative: 'two.sided', levels: { g: ['b', 'a', 'c'] } }));
+});

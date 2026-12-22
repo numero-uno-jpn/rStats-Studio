@@ -102,6 +102,7 @@ const userMissingSummary = computed(() => {
     <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
       <h3>{{ t('frequencies') }}</h3>
       <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
+      <p v-if="analysisResult.result.proportionTest" class="frequency-results-test">{{ t('frequencyTestResult').replace('{level}', () => analysisResult.result.proportionTest.level).replace('{proportion}', () => formatNumber(analysisResult.result.proportionTest.proportion)) }}</p>
       <table class="distribution-fit-table frequency-results-table">
         <thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th><th>{{ t('percent') }}</th></tr></thead>
         <tbody>

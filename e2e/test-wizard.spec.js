@@ -7,7 +7,7 @@ const csv = ['pid,arm,sex,before,after,cured', ...Array.from({ length: 48 }, (_,
   return [i + 1, ['a', 'b', 'c'][i % 3], i % 2 ? 'm' : 'f', before, (Number(before) + 1 + wave(2.3) / 3).toFixed(2), (i * 7) % 5 < 2 ? 'yes' : 'no'].join(',');
 })].join('\n');
 
-async function openWizard(page) {
+async function openWizard(page, purpose = 'groups') {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -19,6 +19,7 @@ async function openWizard(page) {
   // No analysis is chosen yet: the picker opens, with the wizard on top of the list.
   await page.locator('.analysis-picker-panel .test-wizard-open').click();
   await expect(page.locator('.test-wizard')).toBeVisible();
+  if (purpose) await choose(page, 'purpose', purpose);
   return errors;
 }
 const card = (page, step) => page.locator(`.test-wizard [data-step="${step}"]`);
@@ -76,11 +77,11 @@ test('three groups: Kruskal–Wallis with Dunn for all pairs, Jonckheere–Terps
   await outcome(page, 'before');
   await byGroup(page, 'arm');
   await choose(page, 'nature', 'skewed');
-  await choose(page, 'order', 'no');
+  await choose(page, 'order', 'false');
   await choose(page, 'pairs', 'all');
   await expect(card(page, 'result')).toHaveAttribute('data-test', 'kruskal-wallis');
   await expect(card(page, 'result')).toContainText('Dunn (Holm)');
-  await choose(page, 'order', 'yes');
+  await choose(page, 'order', 'true');
   await expect(card(page, 'pairs')).toHaveCount(0);
   await expect(card(page, 'result')).toHaveAttribute('data-test', 'jonckheere');
   await runWizard(page);
@@ -108,13 +109,15 @@ test('two measurements of the same people: the differences are asked about; the 
 });
 
 test('cancelling changes nothing; several rows per person open the mixed model; the keyboard is enough', async ({ page }) => {
-  const errors = await openWizard(page);
+  const errors = await openWizard(page, null);
   await page.keyboard.press('Escape');
   await expect(page.locator('.test-wizard')).toBeHidden();
   await expect(page.locator('.options-card')).toHaveCount(0);
 
   await page.locator('.centre-nav-picker .test-wizard-open').click();
-  await expect(card(page, 'outcome').getByRole('radio').first()).toBeVisible();
+  await card(page, 'purpose').locator('input').first().focus();
+  await page.keyboard.press('Space');
+  await expect(card(page, 'outcome')).toBeFocused();
   await card(page, 'outcome').getByRole('radio', { name: /^before/ }).focus();
   await page.keyboard.press('Space');
   // The focus goes to each new card.
@@ -131,5 +134,34 @@ test('cancelling changes nothing; several rows per person open the mixed model; 
   await page.locator('.test-wizard-mixed').click();
   await expect(page.locator('.test-wizard')).toBeHidden();
   await expect(page.locator('.options-card h2').first()).toContainText(/mixed/i);
+  expect(errors).toEqual([]);
+});
+
+test('one group and a fixed value: the value is typed; the exact binomial test runs in the frequency analysis', async ({ page }) => {
+  const errors = await openWizard(page, 'one-sample');
+  await outcome(page, 'cured');
+  await choose(page, 'unit', 'one');
+  await choose(page, 'reference', 'yes');
+  await page.locator('#test-wizard-reference').fill('140');
+  await page.keyboard.press('Enter');
+  await expect(card(page, 'reference').getByRole('alert')).toBeVisible();
+  await page.locator('#test-wizard-reference').fill('25');
+  await page.keyboard.press('Enter');
+  await expect(card(page, 'result')).toHaveAttribute('data-test', 'binom');
+  await runWizard(page);
+  await expect(page.locator('.results-card')).toContainText('Exact binomial test');
+  expect(errors).toEqual([]);
+});
+
+test('each group against a control group: Dunnett with the chosen control', async ({ page }) => {
+  const errors = await openWizard(page);
+  await outcome(page, 'before');
+  await byGroup(page, 'arm');
+  await choose(page, 'nature', 'symmetric');
+  await choose(page, 'pairs', 'control');
+  await page.locator('#test-wizard-control').selectOption('b');
+  await expect(card(page, 'result')).toHaveAttribute('data-test', 'dunnett');
+  await runWizard(page);
+  await expect(page.locator('.results-card')).toContainText('Dunnett');
   expect(errors).toEqual([]);
 });

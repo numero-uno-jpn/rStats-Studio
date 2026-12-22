@@ -1,5 +1,6 @@
 import { generatedSectionLabel } from '../generated/catalog.js';
 import { contingencyMessages } from './contingency.js';
+import { frequencyMessages } from './frequencies.js';
 export const supportedLocales = [
   { code:'en', label:'English' }, { code:'ja', label:'日本語' }, { code:'zh', label:'简体中文' }, { code:'ko', label:'한국어' },
   { code:'es', label:'Español' }, { code:'de', label:'Deutsch' }, { code:'fr', label:'Français' }, { code:'pt-BR', label:'Português (Brasil)' },
@@ -45,6 +46,7 @@ const apiNavigation = {
 for (const [code, labels] of Object.entries(apiNavigation)) Object.assign(translations[code], labels);
 
 for (const [code, labels] of Object.entries(contingencyMessages)) Object.assign(translations[code], labels);
+for (const [code, labels] of Object.entries(frequencyMessages)) Object.assign(translations[code], labels);
 
 const phDiagnosticsTranslations = {
   en: { phDiagnosticsTitle:'Proportional-hazards assumption', phDiagnosticsHint:'Scaled Schoenfeld residuals are plotted against transformed event time. The table reports the score test for each model term and the global test.', phDiagnosticsUnavailable:'Proportional-hazards diagnostics are unavailable:', phTransformedTime:'Transformed event time', phScaledSchoenfeld:'Scaled Schoenfeld residual', phResidualPlot:'Scaled Schoenfeld residual plot', term:'Term', chiSquare:'Chi-square', global:'Global', phDiagnosticsInterpretation:'A small p-value suggests evidence against the proportional-hazards assumption. Assess the residual pattern and clinical context; do not use the test alone.' , multivariateCaSupRows:'Supplementary row indexes', multivariateCaSupColumns:'Supplementary column indexes', multivariateCaAxis1:'Horizontal axis (dimension)', multivariateCaAxis2:'Vertical axis (dimension)', multivariateCaAdvancedHint:'Enter unique 1-based category indexes in observed order; leave vertical axis blank to choose automatically.' },

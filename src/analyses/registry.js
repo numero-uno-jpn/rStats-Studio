@@ -15,6 +15,7 @@ import { run as descriptivesRun } from './descriptives/run.js';
 import { run as etsRun } from './ets/run.js';
 import { format as etsFormat } from './ets/format.js';
 import { run as forecastComparisonRun } from './forecast-comparison/run.js';
+import { format as frequenciesFormat } from './frequencies/format.js';
 import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
 import { run as groupComparisonRun } from './group-comparison/run.js';
@@ -63,7 +64,7 @@ export const analysisRegistry = {
   'descriptives': { run: descriptivesRun },
   'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun },
-  'frequencies': { run: frequenciesRun },
+  'frequencies': { run: frequenciesRun, format: frequenciesFormat },
   'glm': { run: glmRun },
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },

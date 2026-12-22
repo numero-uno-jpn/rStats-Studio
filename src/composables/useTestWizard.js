@@ -34,7 +34,7 @@ export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndSho
     try {
       if (analysis.settings) {
         for (const [name, value] of Object.entries(analysis.settings)) analysisOptionRefs[name].value = value;
-      } else {
+      } else if (analysis.example) {
         // Kept as plain JSON data, as the forms themselves do (cards copy them with structuredClone).
         const state = await generatedForm(analysis);
         analysisOptionRefs.generatedForms.value = JSON.parse(JSON.stringify({ ...toRaw(analysisOptionRefs.generatedForms.value), [analysis.section]: state }));

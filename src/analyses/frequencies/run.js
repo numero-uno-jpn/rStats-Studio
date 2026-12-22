@@ -1,6 +1,6 @@
 import { buildFrequencyTable } from '../../services/frequencies.js';
 import { loadRStats } from '../../services/rstats.js';
-import { variableChecks } from '../require-variables.js';
+import { AnalysisInputError, variableChecks } from '../require-variables.js';
 
 export async function run({ executionDataset, executionLocale, getOption, t }) {
   let result;
@@ -8,5 +8,13 @@ export async function run({ executionDataset, executionLocale, getOption, t }) {
   const values = executionDataset.rows.map((row) => row[variable.name]);
   const frequencyApi = await loadRStats();
   result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values, frequencyApi.core.table, { levels: variable.levels }) };
+  const level = getOption('frequencyTestLevel');
+  if (level) {
+    const proportion = Number(getOption('frequencyTestProportion'));
+    if (!(proportion > 0 && proportion < 1)) throw new AnalysisInputError(t('frequencyTestInvalid'));
+    const row = result.values.rows.find((item) => String(item.level) === level);
+    if (!row) throw new AnalysisInputError(t('frequencyTestMissing'));
+    result.proportionTest = { level, proportion, values: frequencyApi.core.binomTest(row.count, result.values.n, proportion) };
+  }
   return result;
 }

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
@@ -11,7 +11,6 @@ import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
 import AnalysisPicker from './components/AnalysisPicker.vue';
-import TestWizard from './components/TestWizard.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
 import AppIcon from './components/AppIcon.vue';
 import AppToastHost from './components/AppToastHost.vue';
@@ -44,7 +43,7 @@ import { useDatasetEditing } from './composables/useDatasetEditing.js';
 import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useAnalysisPresets } from './composables/useAnalysisPresets.js';
 import { useTestWizard } from './composables/useTestWizard.js';
-import { testWizardLabel } from './i18n/test-wizard.js';
+import { testWizardOpenLabel } from './i18n/test-wizard-open.js';
 import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
 import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
@@ -691,10 +690,12 @@ const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPre
   builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
   onSampleOpened: () => navigate('data'),
 });
+// Loaded when it is first opened, with the words of all its questions.
+const TestWizard = defineAsyncComponent(() => import('./components/TestWizard.vue'));
 const { testWizardOpen, testWizardData, openTestWizard, applyTestWizard } = useTestWizard({
   analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults,
 });
-const testWizardCopy = computed(() => testWizardLabel(locale.value)('testWizardOpen'));
+const testWizardCopy = computed(() => testWizardOpenLabel(locale.value));
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
@@ -1026,7 +1027,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />
 <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
-<TestWizard :open="testWizardOpen" :dataset="testWizardData" :locale="locale" @close="testWizardOpen = false" @open="applyTestWizard" />
+<TestWizard v-if="testWizardOpen" :dataset="testWizardData" :locale="locale" @close="testWizardOpen = false" @open="applyTestWizard" />
 <VariableInspectorDialog :open="inspectorOpen" :dataset="dataset" :variable-id="inspectorVariableId" :locale="locale" @close="closeVariableInspector()"
   @select="showInspectedColumn" @reveal="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)"
   @rename="updateVariableName" @set-type="updateVariableType" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"

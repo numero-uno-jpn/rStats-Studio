@@ -263,6 +263,8 @@ export function useAnalysisOptions(dataset) {
     if (!choices.includes(glmLink.value)) glmLink.value = choices[0];
   });
   const frequencyVariable = ref('group');
+  // The exact binomial test of one category ('' = no test).
+  const frequencyTestLevel = ref(''), frequencyTestProportion = ref(0.5);
   const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto');
   const multivariateMethod = ref('pca');
   const multivariateVariables = ref(['age', 'score']);
@@ -716,7 +718,7 @@ export function useAnalysisOptions(dataset) {
     networkConfidence,
     networkSmallValues,
     networkExponentiate,
-    frequencyVariable,
+    frequencyVariable, frequencyTestLevel, frequencyTestProportion,
     contingencyRowVariable, contingencyColumnVariable, contingencyTest,
     multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
     multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,

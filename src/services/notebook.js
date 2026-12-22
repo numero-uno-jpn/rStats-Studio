@@ -48,6 +48,7 @@ const ADDED_LATER = { nonparametricTwoGroupTest: 'wilcoxon' };
 export function restoreAnalysisOptions(refs, options) {
   if (!options || typeof options !== 'object' || Array.isArray(options)) return 0;
   // Settings saved before a control existed mean its default, not what the form happens to show now.
+  if (Object.hasOwn(options, 'frequencyVariable')) options = { frequencyTestLevel: '', ...options };
   if (Object.hasOwn(options, 'nonparametricAlternative')) options = { ...ADDED_LATER, ...options };
   let restored = 0;
   for (const [key, value] of Object.entries(options)) {

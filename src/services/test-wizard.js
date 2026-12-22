@@ -8,11 +8,11 @@ import { expectedCounts } from './table-one.js';
 import { choiceFor, describeShape, discouragedReason, recommendSummary, recommendTest, testOptions } from './table-one-wizard.js';
 
 export const MAX_GROUPS = 20;
-const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
+export const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
 export const isNumeric = (variable) => ['number', 'integer'].includes(variable?.type);
-const columnOf = (dataset, id) => dataset.variables.find((variable) => variable.id === id) ?? null;
-const valuesOf = (dataset, variable) => dataset.rows.map((row) => row[variable.name]);
-const distinct = (values) => new Set(values.filter((value) => !isBlank(value)).map(String)).size;
+export const columnOf = (dataset, id) => dataset.variables.find((variable) => variable.id === id) ?? null;
+export const valuesOf = (dataset, variable) => dataset.rows.map((row) => row[variable.name]);
+export const distinct = (values) => new Set(values.filter((value) => !isBlank(value)).map(String)).size;
 
 /** What a column holds: 'continuous' | 'ordinal' | 'binary' | 'nominal', or null when it cannot be compared. */
 export function kindOf(variable, values) {
@@ -54,15 +54,16 @@ export function repeatedChoices(dataset, outcomeId) {
   });
 }
 
-const AFTER = {
-  outcome: ['repeated', 'belief', 'ordered', 'pairs', 'test'],
-  design: ['belief', 'ordered', 'pairs', 'test'],
-  group: ['ordered', 'pairs', 'test'],
+export const AFTER = {
+  outcome: ['repeated', 'belief', 'ordered', 'pairs', 'control', 'test'],
+  design: ['belief', 'ordered', 'pairs', 'control', 'test'],
+  group: ['ordered', 'pairs', 'control', 'test'],
   repeated: ['belief', 'test'],
   unit: ['test'],
-  belief: ['pairs', 'test'],
-  ordered: ['pairs', 'test'],
-  pairs: ['test'],
+  belief: ['pairs', 'control', 'test'],
+  ordered: ['pairs', 'control', 'test'],
+  pairs: ['control', 'test'],
+  control: ['test'],
   test: [],
 };
 /** The answers with one of them changed; the later answers that rested on it are taken back. */
@@ -74,7 +75,7 @@ export function withAnswer(answers, key, value) {
 }
 
 // Repeated identifiers: { column, people, rows }, or null without a column of identifiers.
-function repeatedIds(dataset, rows) {
+export function repeatedIds(dataset, rows) {
   const column = dataset.variables.find((variable) => variable.role === 'id');
   if (!column) return null;
   const counts = new Map();
@@ -93,7 +94,7 @@ function summaryCell(rs, values, missing) {
   const [q1, median, q3] = d.quantile(values, [0.25, 0.5, 0.75]);
   return { ...cell, mean: d.mean(values), sd: values.length > 1 ? d.sd(values) : NaN, median, q1, q3 };
 }
-const sampleOf = (rs, label, values) => {
+export const sampleOf = (rs, label, values) => {
   const numbers = values.filter((value) => !isBlank(value)).map(Number).filter(Number.isFinite);
   return { label, values: numbers, cell: summaryCell(rs, numbers, values.length - numbers.length) };
 };
@@ -193,7 +194,7 @@ export function wizardCards(answers, facts) {
   }
   if (asksPairs(answers, facts)) {
     cards.push('pairs');
-    if (!answers.pairs) return cards;
+    if (!answers.pairs || (answers.pairs === 'control' && !answers.control)) return cards;
   }
   return [...cards, unsupported(facts) ? 'stop' : 'result'];
 }
@@ -223,6 +224,7 @@ function context(answers, facts) {
 export function recommendation(answers, facts) {
   if (facts.design === 'repeated') return repeatedRecommendation(answers, facts);
   const about = context(answers, facts);
+  if (answers.pairs === 'control') return controlRecommendation(answers, facts, about);
   const listed = testOptions(about);
   // A linear trend, and the correlation of two orders, are other questions than "do the groups differ".
   const sound = listed.sound.filter((test) => !['linear-trend', 'spearman', 'kendall'].includes(test));
@@ -241,6 +243,13 @@ export function recommendation(answers, facts) {
   return { test, reason, against, options: { sound, discouraged: listed.discouraged } };
 }
 
+// Each group against one control: the many-to-one test itself; the tests of all groups stay beside it.
+function controlRecommendation(answers, facts, about) {
+  const mean = centreOf(answers, facts) === 'mean';
+  const sound = mean ? ['dunnett', 'welch-anova'] : ['dunn-control', 'steel', 'kruskal-wallis'];
+  return { test: sound[0], reason: mean ? 'testWizardReasonDunnett' : 'testWizardReasonDunnControl', options: { sound, discouraged: [] }, against: (test) => (sound.includes(test) ? null : discouragedReason(test, about)) };
+}
+
 function repeatedRecommendation(answers, facts) {
   const against = () => null;
   const one = (test, reason, others = []) => ({ test, reason, against, options: { sound: [test, ...others], discouraged: [] } });
@@ -257,6 +266,7 @@ export function limitsOf(test, answers, facts) {
   const limits = {
     'brunner-munzel': ['testWizardLimitNotMedian'], 'mann-whitney': ['testWizardLimitNotMedian'], 'kruskal-wallis': ['testWizardLimitNotMedian'], jonckheere: ['testWizardLimitTrend'],
     'cochran-armitage': ['testWizardLimitTrend'], 'linear-by-linear': ['testWizardLimitTrend'], 'signed-rank': ['testWizardLimitSignedRank'],
+    dunnett: ['testWizardLimitDunnett'], 'dunn-control': ['testWizardLimitNotMedian'], steel: ['testWizardLimitNotMedian'],
     friedman: ['testWizardLimitWhich', ...(facts.kind === 'continuous' ? ['testWizardLimitFriedmanMean'] : [])], 'cochran-q': ['testWizardLimitWhich'],
   }[test] ?? [];
   const omnibus = facts.groupCount >= 3 && facts.design === 'groups' && (['chisq', 'fisher'].includes(test) || (answers.pairs === 'overall' && ['welch-anova', 'anova', 'kruskal-wallis'].includes(test)));
@@ -270,7 +280,7 @@ export function limitsOf(test, answers, facts) {
 }
 
 /** Whether a test follows the answer about the pairs of groups. */
-export const comparesPairs = (test, answers) => answers.pairs === 'all' && ['welch-anova', 'anova', 'kruskal-wallis'].includes(test);
+export const comparesPairs = (test, answers) => ['all', 'control'].includes(answers.pairs) && ['welch-anova', 'anova', 'kruskal-wallis'].includes(test);
 
 const twoSided = { ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95 };
 const rankDefaults = { nonparametricAlternative: 'two.sided', nonparametricMu: 0, nonparametricExact: 'auto', nonparametricCorrect: 'true', nonparametricConfLevel: 0.95 };
@@ -282,7 +292,7 @@ const rankDefaults = { nonparametricAlternative: 'two.sided', nonparametricMu: 0
 export function analysisFor(test, answers, facts) {
   const outcomeVariable = facts.outcome.id;
   const groups = { outcomeVariable, groupVariable: facts.group?.id };
-  const all = answers.pairs === 'all';
+  const all = ['all', 'control'].includes(answers.pairs);
   const names = facts.columns?.map((column) => column.name) ?? [];
   const generated = (fn, key, example) => ({ section: 'rs:' + fn, key, example });
   switch (test) {
@@ -298,6 +308,11 @@ export function analysisFor(test, answers, facts) {
       return { section: 'nonparametric', settings: { ...groups, ...rankDefaults, nonparametricConfInt: test === 'mann-whitney', nonparametricTwoGroupTest: test === 'mann-whitney' ? 'wilcoxon' : test } };
     case 'kruskal-wallis':
       return { section: 'nonparametric', settings: { ...groups, nonparametricPostHoc: all ? 'dunn' : 'none', nonparametricAdjust: 'auto' } };
+    case 'dunnett': case 'dunn-control': case 'steel': {
+      const levels = [answers.control, ...facts.groups.filter((level) => level !== answers.control)];
+      const fn = { dunnett: 'dunnettTest', 'dunn-control': 'kwManyOneDunnTest', steel: 'manyOneUTest' }[test];
+      return generated(fn, 'sig-01', { columns: { x: facts.outcome.name, g: facts.group.name }, levels: { [facts.group.name]: isNumeric(facts.group) ? levels.map(Number) : levels }, ...(test === 'dunn-control' ? { values: { 'options.pAdjustMethod': 'holm' } } : {}) });
+    }
     case 'jonckheere':
       return generated('jonckheereTest', 'sig-01', { columns: { x: facts.outcome.name, g: facts.group.name }, levels: { [facts.group.name]: groupLevels(facts) } });
     case 'signed-rank':
