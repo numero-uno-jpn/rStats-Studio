@@ -94,5 +94,5 @@ test('a generated form: choices have names, and brackets that do not match are s
   await expect(card.locator('#generated-options-naAction option').first()).toHaveText('Leave out rows with a missing value (omit)');
   await card.locator('#generated-options-init').fill('[0.5, 0.5');
   await page.keyboard.press('Tab');
-  await expect(card.locator('.option-field-error').first()).toContainText('do not match');
+  await expect(card.locator('.option-field-error').first()).toContainText('could not be read');
 });

@@ -1429,7 +1429,7 @@ test('panels: one chart per value of a column, sharing the y axis; back to one c
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   await chartTypeChooser(page).selectOption('scatter');
-  await panel.getByLabel('Panels by').selectOption({ label: 'Treatment group' });
+  await chooseVariable(page, 'chart-option-facetBy', 'group');
   const panels = chart.locator('.chart-panel');
   await expect(panels).toHaveCount(2);
   await expect(panels.nth(0).locator('figcaption')).toHaveText('Treatment group: Control');
@@ -1438,7 +1438,7 @@ test('panels: one chart per value of a column, sharing the y axis; back to one c
   await expect.poll(async () => JSON.stringify(await ticks(0))).toBe(JSON.stringify(await ticks(1)));
   await panel.getByLabel('Panels per row').selectOption('1');
   await expect(chart.locator('.chart-panels')).toHaveAttribute('style', /repeat[(]1,/);
-  await panel.getByLabel('Panels by').selectOption('');
+  await chooseVariable(page, 'chart-option-facetBy', { index: 0 });
   await expect(panels).toHaveCount(0);
   await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
 });
@@ -1526,9 +1526,9 @@ test('scatter settings: a LOWESS curve, one line for all groups, size and colour
   await expect(plot.locator('[aria-label="line"] path')).toHaveCount(2);
   await panel.getByLabel('A line for each group').uncheck();
   await expect(plot.locator('[aria-label="line"] path')).toHaveCount(1);
-  await panel.getByLabel('Point size from a column').selectOption({ label: 'Follow-up (months)' });
+  await chooseVariable(page, 'chart-option-sizeBy', { label: 'Follow-up (months)' });
   await expect.poll(() => plot.locator('circle').evaluateAll((circles) => new Set(circles.map((c) => c.getAttribute('r'))).size)).toBeGreaterThan(1);
-  await panel.getByLabel('Point colour from a column').selectOption({ label: 'Follow-up (months)' });
+  await chooseVariable(page, 'chart-option-colorBy', { label: 'Follow-up (months)' });
   await expect(chart.locator('.chart-plot figure')).toContainText('Follow-up (months)');
 });
 

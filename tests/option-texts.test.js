@@ -71,3 +71,16 @@ test('the order of the categories is kept only where it differs from the data', 
   assert.deepEqual(writeOrders({ group: ['b', 'a'] }, 'list'), { group: 'b,a' });
   assert.deepEqual(shownOrder(['High', 'Gone'], own), ['High', 'Control', 'Low']);
 });
+
+test('no shared text is written twice for a language (the later one would silently win)', () => {
+  const twice = [];
+  let seen = new Set();
+  for (const line of fs.readFileSync(new URL('../src/i18n/options/common.js', import.meta.url), 'utf8').split('\n')) {
+    if (/^\s*'?[a-z]{2}(-BR)?'?: \{/.test(line)) seen = new Set();
+    for (const [, key] of line.matchAll(/'([a-zA-Z0-9.]+\.[a-zA-Z0-9.]+)': ?['"]/g)) {
+      if (seen.has(key)) twice.push(key);
+      seen.add(key);
+    }
+  }
+  assert.deepEqual(twice, []);
+});
