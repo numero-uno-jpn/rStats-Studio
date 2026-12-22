@@ -299,17 +299,11 @@ The exported `executePriorityMethod(methodId, inputs, api)` covers the 14 priori
 
 ### Confirmed package contract
 
-The v1.47.0 declaration files were inspected directly. A model DataFrame is a column-oriented object; columns must have equal row counts and one storage type per column. Formula terms use generated safe aliases, while original labels remain outside formula syntax. Binomial `levels` is a map keyed by the response alias, with failure first and the explicitly selected event second. GEE accepts cluster IDs as a row-aligned array, uses `waves` for within-cluster order, and supports the explicit robust covariance setting `"san.se"`. Meta-analysis functions return both common- and random-effects results; the selected pooling target is recorded as Navigator interpretation metadata, not passed as unsupported `common`/`random` API flags. The single-proportion GLMM adapter omits the unsupported `methodTau` and `methodTauCi` options.
+The v1.47.0 declaration files were inspected directly. A model DataFrame is a column-oriented object; columns must have equal row counts and one storage type per column. Formula terms use generated safe aliases, while original labels remain outside formula syntax. Model `naAction` is explicit (`omit`, `exclude`, or `fail`). Binomial `levels` is a map keyed by the response alias, with failure first and the explicitly selected event second. GEE accepts cluster IDs as a row-aligned array, uses `waves` for within-cluster order, and supports the explicit robust covariance setting `"san.se"`. Meta-analysis functions return both common- and random-effects results; the selected pooling target is recorded as Navigator interpretation metadata, not passed as unsupported `common`/`random` API flags. Non-GLMM meta routes explicitly set `methodTau`, `methodTauCi`, `methodRandomCi`, and confidence/prediction levels. Binary meta-analysis sets the zero-cell strategy and continuity correction explicitly. The single-proportion GLMM adapter is random-intercept only and omits the unsupported `methodTau` and `methodTauCi` options. Meta-regression receives moderator rows for every original study in the primary result, including primary-omitted studies, and uses the original row-order map.
 
 ### Validation actually completed
 
-The new tests are automatically included by `npm test` (`navigator/*.test.mjs`). The test suite now includes injected-function negative/contract tests and actual v1.47.0 package calls. On commit `3beb640ed3ed12034092054d1e0d8277fd8ce4cd`, the GitHub Actions Node test step completed successfully. That run includes actual-package checks for:
-
-- `lm`, `glm`, `lmer`, `glmer`, and Gaussian `geeglm`;
-- `metagen`, `metacont`, `metabin`, `metaprop`, `metacor`, and `metarate`;
-- `metareg`, `metabias`, and `trimfill`;
-- the separate `metapropGlmm` single-proportion random-intercept route;
-- a simple independent closed-form linear regression fixture and a common-effect meta-analysis fixture.
+The new tests are automatically included by `npm test` (`navigator/*.test.mjs`). The suite includes injected-function negative/contract tests and actual v1.47.0 package calls for `lm`, `glm`, `lmer`, binomial/Poisson `glmer`, exchangeable/AR(1) Gaussian `geeglm`, all six primary meta-analysis families, `metapropGlmm`, and the secondary `metareg`, `metabias`, and `trimfill` exports.
 
 The Node test step most recently passed on commit `ec23d942310f2920cfefced4d0c86fba49d00d3e`. It includes actual `metapropGlmm`, Poisson GLMM (equal-exposure and validated-offset routes), missing-study `metagen` with study-ID reconciliation, AR(1) GEE with explicit waves, and meta-regression alignment when the primary analysis omitted a study. Model adapter results include actual `glmSummary`, `lmerSummary`, `glmerSummary`, and `geeSummary` outputs where applicable; fit/summary row-usage mismatches fail closed. They also expose warnings, messages, row/data-usage metadata, and automatic flags for non-convergence, singular fits, or aliased coefficients. Every model fit remains pending explicit post-fit diagnostic review, even when no automatic warning fires. The Chromium browser smoke step for that run is still in progress.
 
@@ -319,7 +313,7 @@ The adapter contract and per-method required inputs are documented in `navigator
 
 ### Remaining gates before any method becomes runnable
 
-1. Complete actual-package smoke coverage, including `metapropGlmm`, and retain exact subpath import verification.
-2. Add independent numerical oracle fixtures for mixed models, GEE, each meta-analysis family, and boundary/missing-data cases; do not rely on package self-consistency.
-3. Add browser execution tests after app integration for success, invalid input, missingness, diagnostics review, and abstention paths.
+1. Expand independent numerical oracles beyond the balanced baseline to cover non-null effects, high heterogeneity, rare events, sparse cells, and more complex random-effect/correlation structures.
+2. Validate convergence, singularity, separation, estimability, omitted rows, warnings, and data-usage metadata with method-specific adversarial cases. Automatic review flags are not a substitute for these checks.
+3. Add browser execution tests after app integration for success, invalid input, missingness, post-fit diagnostics review, and abstention paths.
 4. Only then update each method's execution status independently; never flip all 14 together.
