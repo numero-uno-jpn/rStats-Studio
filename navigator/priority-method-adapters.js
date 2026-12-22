@@ -623,6 +623,24 @@ export function executePriorityMethod(methodId, inputs, api) {
       }
     }
     const modelResult = preserveModelResult(result, methodId, apiFunction, summaryFunction, summary);
+    if (methodId === "generalized-linear-mixed-model" || methodId === "generalized-estimating-equations") {
+      const clusterValues = methodId === "generalized-estimating-equations"
+        ? inputs.clusterIds
+        : data[inputs.groupingAlias];
+      const clusterCount = new Set(clusterValues
+        .filter(value => value !== null && value !== undefined)
+        .map(value => JSON.stringify([typeof value, value]))).size;
+      const cautionThreshold = methodId === "generalized-estimating-equations" ? 50 : 40;
+      modelResult.diagnostics.independentClusterCount = clusterCount;
+      modelResult.diagnostics.smallClusterCautionThreshold = cautionThreshold;
+      modelResult.diagnostics.smallClusterInferenceCaution = clusterCount < cautionThreshold;
+      if (clusterCount < cautionThreshold) {
+        modelResult.diagnostics.automaticReviewReasons.push("small-cluster-inference-review");
+        modelResult.interpretationWarning = methodId === "generalized-estimating-equations"
+          ? "Fewer than 50 independent clusters: the uncorrected sandwich standard errors may be biased downward; small-sample corrected inference is not supplied by this adapter."
+          : "Fewer than 40 independent clusters: asymptotic GLMM inference may be unreliable; small-sample corrected inference is not supplied by this adapter.";
+      }
+    }
     if (methodId === "binary-logistic-regression") {
       modelResult.interpretationWarning = inputs.samplingDesign === "case-control"
         ? "Interpret coefficients as odds ratios; case-control sampling does not directly identify population risks."
