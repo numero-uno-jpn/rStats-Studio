@@ -29673,6 +29673,70 @@
           "methodRandomCiPrespecified": "HK"
         }
       }
+    },
+    {
+      "id": "binary-logistic-regression-repeated-abstain",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 320
+      },
+      "design": {
+        "dependence": "repeated-within-unit"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "binary-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "ordinary-regression-dependent-design-abstention"
+      ],
+      "rationale": "Repeated binary observations violate the ordinary independent-unit logistic regression route; use a dependence-aware method or abstain.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Estimate prespecified adjusted regression associations.",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "person",
+          "dependence": "repeated-within-unit",
+          "assignmentMechanism": "nonrandom",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "predictorColumnIds": [
+            "column:x1",
+            "column:x2"
+          ]
+        },
+        "regressionModel": {
+          "predictorsPrespecified": true,
+          "functionalFormReviewed": true,
+          "collinearityReviewed": true,
+          "missingHandling": "complete-case-prespecified",
+          "eventLevel": "event",
+          "eventLevelConfirmed": true,
+          "separationRiskReviewed": true,
+          "eventsPerParameterReviewed": true
+        }
+      }
     }
   ]
 }
