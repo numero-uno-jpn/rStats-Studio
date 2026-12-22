@@ -29222,6 +29222,381 @@
           "personTimeGroup2ColumnId": "column:personTimeGroup2ColumnId"
         }
       }
+    },
+    {
+      "id": "meta-regression-prespecified-moderators-candidate",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 40
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "meta-regression-study-level-moderators"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "Study-level moderators are prespecified, mapped, and interpreted as ecological associations; study-count adequacy is explicitly reviewed.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Pool a prespecified study-level effect on a common scale.",
+        "estimand": {
+          "kind": "other",
+          "description": "Generic study-level effect estimate on a common scale."
+        },
+        "primaryOutcome": {
+          "columnId": "column:te",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level estimate",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "effectEstimateColumnId": "column:te",
+          "effectSEColumnId": "column:se",
+          "studyIdColumnIds": [
+            "column:study"
+          ],
+          "moderatorColumnIds": [
+            "column:age_mean"
+          ]
+        },
+        "metaAnalysis": {
+          "effectType": "generic-effect-se",
+          "effectTypeConfirmed": true,
+          "studyCount": 40,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "multipleEffectsHandling": "one-prespecified-effect-per-study",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "primaryPoolingMethod": "metagen",
+          "secondaryAnalysisPurpose": "meta-regression",
+          "moderatorsPrespecified": true,
+          "moderatorCount": 1,
+          "metaRegressionStudyCountAdequacyConfirmed": true,
+          "ecologicalLimitAcknowledged": true
+        }
+      }
+    },
+    {
+      "id": "meta-regression-few-studies-abstain",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 8
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "meta-regression-study-level-moderators"
+      ],
+      "expectedAbstentions": [
+        "meta-regression-few-studies-abstention"
+      ],
+      "rationale": "Fewer than ten studies are available for a study-level moderator model.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Pool a prespecified study-level effect on a common scale.",
+        "estimand": {
+          "kind": "other",
+          "description": "Generic study-level effect estimate on a common scale."
+        },
+        "primaryOutcome": {
+          "columnId": "column:te",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level estimate",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "effectEstimateColumnId": "column:te",
+          "effectSEColumnId": "column:se",
+          "studyIdColumnIds": [
+            "column:study"
+          ]
+        },
+        "metaAnalysis": {
+          "effectType": "generic-effect-se",
+          "effectTypeConfirmed": true,
+          "studyCount": 8,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "multipleEffectsHandling": "one-prespecified-effect-per-study",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "secondaryAnalysisPurpose": "meta-regression"
+        }
+      }
+    },
+    {
+      "id": "funnel-asymmetry-ten-studies-candidate",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 15
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "funnel-asymmetry-diagnostic"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "At least ten studies and an explicitly selected diagnostic with limitations acknowledged support a cautious funnel-asymmetry candidate.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Pool a prespecified study-level effect on a common scale.",
+        "estimand": {
+          "kind": "other",
+          "description": "Generic study-level effect estimate on a common scale."
+        },
+        "primaryOutcome": {
+          "columnId": "column:te",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level estimate",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "effectEstimateColumnId": "column:te",
+          "effectSEColumnId": "column:se",
+          "studyIdColumnIds": [
+            "column:study"
+          ]
+        },
+        "metaAnalysis": {
+          "effectType": "generic-effect-se",
+          "effectTypeConfirmed": true,
+          "studyCount": 15,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "multipleEffectsHandling": "one-prespecified-effect-per-study",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "primaryPoolingMethod": "metagen",
+          "secondaryAnalysisPurpose": "funnel-asymmetry",
+          "funnelTestMethod": "Egger",
+          "funnelDiagnosticLimitAcknowledged": true
+        }
+      }
+    },
+    {
+      "id": "funnel-asymmetry-few-studies-abstain",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 7
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "funnel-asymmetry-diagnostic"
+      ],
+      "expectedAbstentions": [
+        "funnel-asymmetry-few-studies-abstention"
+      ],
+      "rationale": "Fewer than ten studies make funnel-asymmetry testing too underpowered for routine interpretation.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Pool a prespecified study-level effect on a common scale.",
+        "estimand": {
+          "kind": "other",
+          "description": "Generic study-level effect estimate on a common scale."
+        },
+        "primaryOutcome": {
+          "columnId": "column:te",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level estimate",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "effectEstimateColumnId": "column:te",
+          "effectSEColumnId": "column:se",
+          "studyIdColumnIds": [
+            "column:study"
+          ]
+        },
+        "metaAnalysis": {
+          "effectType": "generic-effect-se",
+          "effectTypeConfirmed": true,
+          "studyCount": 7,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "multipleEffectsHandling": "one-prespecified-effect-per-study",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "secondaryAnalysisPurpose": "funnel-asymmetry"
+        }
+      }
+    },
+    {
+      "id": "trimfill-sensitivity-only-candidate",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 18
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "trim-and-fill-sensitivity-analysis"
+      ],
+      "expectedNotIncluded": [],
+      "rationale": "Trim-and-fill is requested only as a sensitivity analysis, with its assumptions and limitations explicitly acknowledged.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Pool a prespecified study-level effect on a common scale.",
+        "estimand": {
+          "kind": "other",
+          "description": "Generic study-level effect estimate on a common scale."
+        },
+        "primaryOutcome": {
+          "columnId": "column:te",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level estimate",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "effectEstimateColumnId": "column:te",
+          "effectSEColumnId": "column:se",
+          "studyIdColumnIds": [
+            "column:study"
+          ]
+        },
+        "metaAnalysis": {
+          "effectType": "generic-effect-se",
+          "effectTypeConfirmed": true,
+          "studyCount": 18,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": true,
+          "effectDirectionConfirmed": true,
+          "multipleEffectsHandling": "one-prespecified-effect-per-study",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK",
+          "primaryPoolingMethod": "metagen",
+          "secondaryAnalysisPurpose": "trim-and-fill",
+          "trimfillSide": "automatic",
+          "trimfillSensitivityOnlyAcknowledged": true
+        }
+      }
     }
   ]
 }
