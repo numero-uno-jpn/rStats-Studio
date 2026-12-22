@@ -72,7 +72,7 @@ rStats.js returns common- and random-effects results together. `poolingModel` is
 
 Model results preserve the complete rStats.js fit and its method-specific inferential summary (`glmSummary`, `lmerSummary`, `glmerSummary`, or `geeSummary`), plus warnings, messages, rows, and `dataUsage`. If fit and summary data-usage records are both present, their units and input/used row counts must match. The adapter surfaces convergence, singularity, aliased coefficients, and automatic review reasons. Every model fit is returned as `calculated-needs-review` with `postFitReviewRequired: true`, even when no automatic warning fires; the application must complete its post-fit diagnostic review before treating the fit as ready for interpretation.
 
-Meta results preserve the full package result and study inclusion/exclusion mapping. The adapter does not reinterpret or recompute statistical estimates.
+Meta results preserve the full package result and study inclusion/exclusion mapping and carry `interpretationReviewRequired: true` with explicit review items for study inclusion, effect direction, heterogeneity, prediction intervals, and sensitivity analysis. Secondary meta procedures also carry method-specific interpretation warnings. The adapter does not reinterpret or recompute statistical estimates.
 
 **All 14 priority methods remain non-runnable in the Navigator catalog.** These adapters are a tested calculation boundary, not production authorization. Do not wire them to a user-facing Run action or change method execution status until method-specific numerical oracles, diagnostics, missingness/edge cases, and browser execution paths have passed independent review.
 
