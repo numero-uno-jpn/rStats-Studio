@@ -502,14 +502,14 @@ test("meta-analysis rejects incomplete, duplicate, and spurious study omission m
 });
 
 test("Harbord and Peters abstain when primary meta-analysis omitted studies", () => {
-  const studyIds = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"];
+  const studyIds = Array.from({ length: 12 }, (_, i) => `S${i + 1}`);
   const counts = {
-    e1: Array(10).fill(1), n1: Array(10).fill(20),
-    e2: Array(10).fill(2), n2: Array(10).fill(20),
+    e1: Array(12).fill(1), n1: Array(12).fill(20),
+    e2: Array(12).fill(2), n2: Array(12).fill(20),
   };
   const metaResult = {
-    k: 9, studlab: studyIds, sm: "OR",
-    dataUsage: { unit: "study", nInput: 10, nUsed: 9, dropped: [{ rows: [3] }] },
+    k: 11, studlab: studyIds, sm: "OR",
+    dataUsage: { unit: "study", nInput: 12, nUsed: 11, dropped: [{ rows: [3] }] },
   };
   assert.throws(() => executePriorityMethod("funnel-asymmetry-diagnostic", {
     metaResult, method: "Harbord", lowPowerAcknowledged: true,
