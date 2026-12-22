@@ -17,7 +17,7 @@ const words = {
   en: {
     tableOneTitle: 'Table 1', tableOneIntro: 'A table of the study population by group. Every number is calculated by rStats.js; the table is laid out by Studio.',
     tableOneGrouping: 'Group by', tableOneNoGrouping: 'No grouping (whole sample)', tableOneLevels: 'Levels and order', tableOneOrdered: 'The levels are ordered (trend tests)', tableOneGroupOther: 'Show unchosen groups as "Other"', tableOneGroupMissing: 'Show rows with no group as a column',
-    tableOneVariables: 'Rows (variables)', tableOneAddVariable: 'Add a variable', tableOneAddAll: 'Add all', tableOneRemove: 'Remove', tableOneMoveUp: 'Move up', tableOneMoveDown: 'Move down', tableOneDetails: 'Settings of {name}',
+    tableOneVariables: 'Rows (variables)', tableOneAddVariable: 'Add a variable', tableOneAddAll: 'Add all', tableOneRemove: 'Remove', tableOneDetails: 'Settings of {name}',
     tableOneType: 'Treat as', tableOneTypeContinuous: 'Continuous', tableOneTypeCategorical: 'Categorical', tableOneSummary: 'Summary', tableOneSummaryChoiceMean: 'Mean', tableOneSummaryChoiceMedian: 'Median',
     tableOneDispersion: 'With', tableOneDispSd: 'SD', tableOneDispSem: 'SEM', tableOneDispCi: 'Confidence interval', tableOneDispIqr: 'Q1, Q3', tableOneDispNone: 'Nothing', tableOneShowRange: 'Also show the range (min–max)',
     tableOneTest: 'Test', tableOneTestAuto: 'Automatic ({name})', tableOneTestAutoNone: 'Automatic (none)', tableOneTestNone: 'No test', tableOneRowOther: 'Show unchosen levels as "Other"', tableOneRowMissing: 'Show a "Missing" row',
@@ -36,7 +36,7 @@ const words = {
   ja: {
     tableOneTitle: 'Table 1', tableOneIntro: '対象者の背景を群ごとに示す表です。数はすべて rStats.js で計算し、表の組み立ては Studio が行います。',
     tableOneGrouping: '群分け', tableOneNoGrouping: '群分けなし (全体)', tableOneLevels: '水準と順序', tableOneOrdered: '水準に順序がある (傾向の検定)', tableOneGroupOther: '選ばない群を「その他」の列に', tableOneGroupMissing: '群が欠測の行を列に',
-    tableOneVariables: '行 (変数)', tableOneAddVariable: '変数を足す', tableOneAddAll: 'すべて足す', tableOneRemove: '外す', tableOneMoveUp: '上へ', tableOneMoveDown: '下へ', tableOneDetails: '{name} の設定',
+    tableOneVariables: '行 (変数)', tableOneAddVariable: '変数を足す', tableOneAddAll: 'すべて足す', tableOneRemove: '外す', tableOneDetails: '{name} の設定',
     tableOneType: '扱い', tableOneTypeContinuous: '連続', tableOneTypeCategorical: 'カテゴリ', tableOneSummary: '要約', tableOneSummaryChoiceMean: '平均', tableOneSummaryChoiceMedian: '中央値',
     tableOneDispersion: '添えるもの', tableOneDispSd: 'SD', tableOneDispSem: 'SEM', tableOneDispCi: '信頼区間', tableOneDispIqr: 'Q1, Q3', tableOneDispNone: 'なし', tableOneShowRange: '範囲 (最小–最大) も出す',
     tableOneTest: '検定', tableOneTestAuto: '自動 ({name})', tableOneTestAutoNone: '自動 (なし)', tableOneTestNone: '検定しない', tableOneRowOther: '選ばない水準を「その他」の行に', tableOneRowMissing: '「欠測」の行を出す',
@@ -55,7 +55,7 @@ const words = {
   zh: {
     tableOneTitle: 'Table 1', tableOneIntro: '按组列出研究对象的基线特征。所有数字由 rStats.js 计算，表格由 Studio 排版。',
     tableOneGrouping: '分组', tableOneNoGrouping: '不分组 (总体)', tableOneLevels: '水平与顺序', tableOneOrdered: '水平有顺序 (趋势检验)', tableOneGroupOther: '未选的组合并为“其他”列', tableOneGroupMissing: '分组缺失的行单列一列',
-    tableOneVariables: '行 (变量)', tableOneAddVariable: '添加变量', tableOneAddAll: '全部添加', tableOneRemove: '移除', tableOneMoveUp: '上移', tableOneMoveDown: '下移', tableOneDetails: '{name} 的设置',
+    tableOneVariables: '行 (变量)', tableOneAddVariable: '添加变量', tableOneAddAll: '全部添加', tableOneRemove: '移除', tableOneDetails: '{name} 的设置',
     tableOneType: '视为', tableOneTypeContinuous: '连续', tableOneTypeCategorical: '分类', tableOneSummary: '汇总', tableOneSummaryChoiceMean: '均值', tableOneSummaryChoiceMedian: '中位数',
     tableOneDispersion: '附带', tableOneDispSd: 'SD', tableOneDispSem: 'SEM', tableOneDispCi: '置信区间', tableOneDispIqr: 'Q1, Q3', tableOneDispNone: '无', tableOneShowRange: '同时显示范围 (最小–最大)',
     tableOneTest: '检验', tableOneTestAuto: '自动 ({name})', tableOneTestAutoNone: '自动 (无)', tableOneTestNone: '不检验', tableOneRowOther: '未选的水平合并为“其他”行', tableOneRowMissing: '显示“缺失”行',
@@ -74,7 +74,7 @@ const words = {
   ko: {
     tableOneTitle: 'Table 1', tableOneIntro: '연구 대상자의 특성을 집단별로 보여 주는 표입니다. 모든 수치는 rStats.js가 계산하고 표 구성은 Studio가 합니다.',
     tableOneGrouping: '집단 구분', tableOneNoGrouping: '구분 없음 (전체)', tableOneLevels: '수준과 순서', tableOneOrdered: '수준에 순서가 있음 (추세 검정)', tableOneGroupOther: '선택하지 않은 집단을 "기타" 열로', tableOneGroupMissing: '집단이 결측인 행을 열로',
-    tableOneVariables: '행 (변수)', tableOneAddVariable: '변수 추가', tableOneAddAll: '모두 추가', tableOneRemove: '제거', tableOneMoveUp: '위로', tableOneMoveDown: '아래로', tableOneDetails: '{name} 설정',
+    tableOneVariables: '행 (변수)', tableOneAddVariable: '변수 추가', tableOneAddAll: '모두 추가', tableOneRemove: '제거', tableOneDetails: '{name} 설정',
     tableOneType: '처리 방식', tableOneTypeContinuous: '연속', tableOneTypeCategorical: '범주', tableOneSummary: '요약', tableOneSummaryChoiceMean: '평균', tableOneSummaryChoiceMedian: '중앙값',
     tableOneDispersion: '함께 표시', tableOneDispSd: 'SD', tableOneDispSem: 'SEM', tableOneDispCi: '신뢰구간', tableOneDispIqr: 'Q1, Q3', tableOneDispNone: '없음', tableOneShowRange: '범위 (최소–최대)도 표시',
     tableOneTest: '검정', tableOneTestAuto: '자동 ({name})', tableOneTestAutoNone: '자동 (없음)', tableOneTestNone: '검정 안 함', tableOneRowOther: '선택하지 않은 수준을 "기타" 행으로', tableOneRowMissing: '"결측" 행 표시',
@@ -93,7 +93,7 @@ const words = {
   es: {
     tableOneTitle: 'Tabla 1', tableOneIntro: 'Tabla de las características de la población del estudio por grupo. rStats.js calcula todos los números; Studio compone la tabla.',
     tableOneGrouping: 'Agrupar por', tableOneNoGrouping: 'Sin agrupar (muestra completa)', tableOneLevels: 'Niveles y orden', tableOneOrdered: 'Los niveles tienen orden (pruebas de tendencia)', tableOneGroupOther: 'Mostrar los grupos no elegidos como «Otros»', tableOneGroupMissing: 'Mostrar como columna las filas sin grupo',
-    tableOneVariables: 'Filas (variables)', tableOneAddVariable: 'Añadir una variable', tableOneAddAll: 'Añadir todas', tableOneRemove: 'Quitar', tableOneMoveUp: 'Subir', tableOneMoveDown: 'Bajar', tableOneDetails: 'Ajustes de {name}',
+    tableOneVariables: 'Filas (variables)', tableOneAddVariable: 'Añadir una variable', tableOneAddAll: 'Añadir todas', tableOneRemove: 'Quitar', tableOneDetails: 'Ajustes de {name}',
     tableOneType: 'Tratar como', tableOneTypeContinuous: 'Continua', tableOneTypeCategorical: 'Categórica', tableOneSummary: 'Resumen', tableOneSummaryChoiceMean: 'Media', tableOneSummaryChoiceMedian: 'Mediana',
     tableOneDispersion: 'Con', tableOneDispSd: 'DE', tableOneDispSem: 'EEM', tableOneDispCi: 'Intervalo de confianza', tableOneDispIqr: 'Q1, Q3', tableOneDispNone: 'Nada', tableOneShowRange: 'Mostrar también el rango (mín–máx)',
     tableOneTest: 'Prueba', tableOneTestAuto: 'Automática ({name})', tableOneTestAutoNone: 'Automática (ninguna)', tableOneTestNone: 'Sin prueba', tableOneRowOther: 'Mostrar los niveles no elegidos como «Otros»', tableOneRowMissing: 'Mostrar una fila «Faltantes»',
@@ -112,7 +112,7 @@ const words = {
   de: {
     tableOneTitle: 'Tabelle 1', tableOneIntro: 'Eine Tabelle der Studienpopulation nach Gruppe. Alle Zahlen berechnet rStats.js; Studio setzt die Tabelle zusammen.',
     tableOneGrouping: 'Gruppieren nach', tableOneNoGrouping: 'Keine Gruppierung (gesamte Stichprobe)', tableOneLevels: 'Stufen und Reihenfolge', tableOneOrdered: 'Die Stufen sind geordnet (Trendtests)', tableOneGroupOther: 'Nicht gewählte Gruppen als „Sonstige“ zeigen', tableOneGroupMissing: 'Zeilen ohne Gruppe als Spalte zeigen',
-    tableOneVariables: 'Zeilen (Variablen)', tableOneAddVariable: 'Variable hinzufügen', tableOneAddAll: 'Alle hinzufügen', tableOneRemove: 'Entfernen', tableOneMoveUp: 'Nach oben', tableOneMoveDown: 'Nach unten', tableOneDetails: 'Einstellungen von {name}',
+    tableOneVariables: 'Zeilen (Variablen)', tableOneAddVariable: 'Variable hinzufügen', tableOneAddAll: 'Alle hinzufügen', tableOneRemove: 'Entfernen', tableOneDetails: 'Einstellungen von {name}',
     tableOneType: 'Behandeln als', tableOneTypeContinuous: 'Stetig', tableOneTypeCategorical: 'Kategorial', tableOneSummary: 'Zusammenfassung', tableOneSummaryChoiceMean: 'Mittelwert', tableOneSummaryChoiceMedian: 'Median',
     tableOneDispersion: 'Mit', tableOneDispSd: 'SD', tableOneDispSem: 'SEM', tableOneDispCi: 'Konfidenzintervall', tableOneDispIqr: 'Q1, Q3', tableOneDispNone: 'Nichts', tableOneShowRange: 'Auch die Spannweite (Min–Max) zeigen',
     tableOneTest: 'Test', tableOneTestAuto: 'Automatisch ({name})', tableOneTestAutoNone: 'Automatisch (keiner)', tableOneTestNone: 'Kein Test', tableOneRowOther: 'Nicht gewählte Stufen als „Sonstige“ zeigen', tableOneRowMissing: 'Zeile „Fehlend“ zeigen',
@@ -131,7 +131,7 @@ const words = {
   fr: {
     tableOneTitle: 'Tableau 1', tableOneIntro: 'Un tableau de la population de l’étude par groupe. Tous les nombres sont calculés par rStats.js ; Studio met le tableau en forme.',
     tableOneGrouping: 'Grouper par', tableOneNoGrouping: 'Sans groupe (échantillon entier)', tableOneLevels: 'Modalités et ordre', tableOneOrdered: 'Les modalités sont ordonnées (tests de tendance)', tableOneGroupOther: 'Montrer les groupes non choisis comme « Autres »', tableOneGroupMissing: 'Montrer les lignes sans groupe dans une colonne',
-    tableOneVariables: 'Lignes (variables)', tableOneAddVariable: 'Ajouter une variable', tableOneAddAll: 'Tout ajouter', tableOneRemove: 'Retirer', tableOneMoveUp: 'Monter', tableOneMoveDown: 'Descendre', tableOneDetails: 'Réglages de {name}',
+    tableOneVariables: 'Lignes (variables)', tableOneAddVariable: 'Ajouter une variable', tableOneAddAll: 'Tout ajouter', tableOneRemove: 'Retirer', tableOneDetails: 'Réglages de {name}',
     tableOneType: 'Traiter comme', tableOneTypeContinuous: 'Continue', tableOneTypeCategorical: 'Catégorielle', tableOneSummary: 'Résumé', tableOneSummaryChoiceMean: 'Moyenne', tableOneSummaryChoiceMedian: 'Médiane',
     tableOneDispersion: 'Avec', tableOneDispSd: 'ET', tableOneDispSem: 'ESM', tableOneDispCi: 'Intervalle de confiance', tableOneDispIqr: 'Q1, Q3', tableOneDispNone: 'Rien', tableOneShowRange: 'Montrer aussi l’étendue (min–max)',
     tableOneTest: 'Test', tableOneTestAuto: 'Automatique ({name})', tableOneTestAutoNone: 'Automatique (aucun)', tableOneTestNone: 'Aucun test', tableOneRowOther: 'Montrer les modalités non choisies comme « Autres »', tableOneRowMissing: 'Montrer une ligne « Manquantes »',
@@ -150,7 +150,7 @@ const words = {
   'pt-BR': {
     tableOneTitle: 'Tabela 1', tableOneIntro: 'Uma tabela da população do estudo por grupo. Todos os números são calculados pelo rStats.js; o Studio monta a tabela.',
     tableOneGrouping: 'Agrupar por', tableOneNoGrouping: 'Sem agrupamento (amostra inteira)', tableOneLevels: 'Níveis e ordem', tableOneOrdered: 'Os níveis têm ordem (testes de tendência)', tableOneGroupOther: 'Mostrar os grupos não escolhidos como “Outros”', tableOneGroupMissing: 'Mostrar as linhas sem grupo como coluna',
-    tableOneVariables: 'Linhas (variáveis)', tableOneAddVariable: 'Adicionar uma variável', tableOneAddAll: 'Adicionar todas', tableOneRemove: 'Remover', tableOneMoveUp: 'Subir', tableOneMoveDown: 'Descer', tableOneDetails: 'Configurações de {name}',
+    tableOneVariables: 'Linhas (variáveis)', tableOneAddVariable: 'Adicionar uma variável', tableOneAddAll: 'Adicionar todas', tableOneRemove: 'Remover', tableOneDetails: 'Configurações de {name}',
     tableOneType: 'Tratar como', tableOneTypeContinuous: 'Contínua', tableOneTypeCategorical: 'Categórica', tableOneSummary: 'Resumo', tableOneSummaryChoiceMean: 'Média', tableOneSummaryChoiceMedian: 'Mediana',
     tableOneDispersion: 'Com', tableOneDispSd: 'DP', tableOneDispSem: 'EPM', tableOneDispCi: 'Intervalo de confiança', tableOneDispIqr: 'Q1, Q3', tableOneDispNone: 'Nada', tableOneShowRange: 'Mostrar também a amplitude (mín–máx)',
     tableOneTest: 'Teste', tableOneTestAuto: 'Automático ({name})', tableOneTestAutoNone: 'Automático (nenhum)', tableOneTestNone: 'Sem teste', tableOneRowOther: 'Mostrar os níveis não escolhidos como “Outros”', tableOneRowMissing: 'Mostrar uma linha “Ausentes”',

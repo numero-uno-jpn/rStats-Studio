@@ -7,6 +7,8 @@ import AppIcon from './AppIcon.vue';
 import { computed, ref, watch } from 'vue';
 import { variableDefinitionMessages } from '../i18n/app-copy.js';
 import InfoTip from './InfoTip.vue';
+import SortableList from './SortableList.vue';
+import { moveItem } from '../services/sortable.js';
 import { getInterfaceHelp } from '../i18n/help/interface.js';
 import { isUserMissing, orderedLevels } from '../services/data-definitions.js';
 
@@ -93,39 +95,15 @@ const categoryValues = computed(() => values.value.filter((value) => !isUserMiss
 const distinctCount = computed(() => new Set(categoryValues.value.filter((value) => !isBlank(value)).map(String)).size);
 const levels = computed(() => orderedLevels(props.variable, categoryValues.value, { includeUnobserved: true }));
 const observed = computed(() => new Set(categoryValues.value.filter((value) => !isBlank(value)).map(String)));
-const levelList = ref(null);
 
 function setLevels(next) {
   emit('update', { levels: next });
 }
-function moveLevel(index, offset, focus = false) {
-  const target = index + offset;
-  if (target < 0 || target >= levels.value.length) return;
-  const next = levels.value.slice();
-  const [moved] = next.splice(index, 1);
-  next.splice(target, 0, moved);
-  setLevels(next);
-  if (focus) requestAnimationFrame(() => levelList.value?.querySelectorAll('li')[target]?.focus());
+function moveLevel(from, to) {
+  setLevels(moveItem(levels.value, from, to));
 }
 function removeLevel(level) {
   setLevels(levels.value.filter((item) => item !== level));
-}
-function onLevelKeydown(event, index) {
-  if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-  event.preventDefault();
-  moveLevel(index, event.key === 'ArrowUp' ? -1 : 1, true);
-}
-let dragIndex = -1;
-const dropIndex = ref(-1);
-function onDragStart(event, index) {
-  dragIndex = index;
-  event.dataTransfer.effectAllowed = 'move';
-  event.dataTransfer.setData('text/plain', levels.value[index]);
-}
-function onDrop(index) {
-  if (dragIndex >= 0 && dragIndex !== index) moveLevel(dragIndex, index - dragIndex);
-  dragIndex = -1;
-  dropIndex.value = -1;
 }
 </script>
 
@@ -181,20 +159,16 @@ function onDrop(index) {
       <p v-if="distinctCount > MAX_LEVELS" class="ui-help">{{ fill(copy.tooManyLevels, { n: distinctCount, max: MAX_LEVELS }) }}</p>
       <template v-else-if="levels.length">
         <p class="m-0 ui-help">{{ copy.levelsHelp }}</p>
-        <ol ref="levelList" class="m-0 list-none p-0 level-order-list flex flex-col gap-1" :aria-labelledby="idBase + '-levels'">
-          <li v-for="(level, index) in levels" :key="level" tabindex="0" draggable="true" :data-level="level"
-            class="flex items-center gap-2 rounded-md border bg-surface px-2 py-1 text-xs"
-            :class="dropIndex === index ? 'border-brand' : 'border-line'"
-            @keydown="onLevelKeydown($event, index)" @dragstart="onDragStart($event, index)"
-            @dragover.prevent="dropIndex = index" @dragleave="dropIndex = -1" @drop.prevent="onDrop(index)">
-            <span class="cursor-grab text-fg-muted"><AppIcon name="drag" /></span>
-            <span class="min-w-6 text-fg-muted">{{ index + 1 }}.</span>
-            <span class="flex-1 break-all">{{ level }}<span v-if="!observed.has(level)" class="ml-2 text-fg-muted">({{ copy.notObserved }})</span></span>
-            <button type="button" class="ui-icon-button level-move-up" :disabled="index === 0" :aria-label="copy.moveUp + ': ' + level" @click="moveLevel(index, -1)"><AppIcon name="up" /></button>
-            <button type="button" class="ui-icon-button level-move-down" :disabled="index === levels.length - 1" :aria-label="copy.moveDown + ': ' + level" @click="moveLevel(index, 1)"><AppIcon name="down" /></button>
-            <button v-if="!observed.has(level)" type="button" class="ui-icon-button" :aria-label="copy.remove + ': ' + level" @click="removeLevel(level)"><AppIcon name="close" /></button>
-          </li>
-        </ol>
+        <SortableList :items="levels" :item-key="(level) => level" :item-label="(level) => level" :label="copy.levelsTitle" :locale="locale"
+          list-class="level-order-list" item-class="rounded-md border border-line bg-surface px-1 py-0.5 text-xs" @move="moveLevel">
+          <template #default="{ item: level, index }">
+            <span class="flex flex-1 items-center gap-2" :data-level="level">
+              <span class="min-w-6 text-fg-muted">{{ index + 1 }}.</span>
+              <span class="flex-1 break-all">{{ level }}<span v-if="!observed.has(level)" class="ml-2 text-fg-muted">({{ copy.notObserved }})</span></span>
+              <button v-if="!observed.has(level)" type="button" class="ui-icon-button" :aria-label="copy.remove + ': ' + level" @click="removeLevel(level)"><AppIcon name="close" /></button>
+            </span>
+          </template>
+        </SortableList>
         <div><button v-if="variable.levels?.length" type="button" class="ui-button ui-button--text ui-button--dense level-order-reset" @click="setLevels([])">{{ copy.resetLevels }}</button></div>
       </template>
     </section>

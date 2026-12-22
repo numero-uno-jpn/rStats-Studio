@@ -165,3 +165,68 @@ test('Table 1 wizard: the order is asked only for three or more groups or levels
   await expect(dialog.getByRole('heading', { name: /Event indicator/ })).toBeVisible();
   await expect(dialog.locator('.table-one-wizard-question')).toHaveCount(0);
 });
+
+// Drags a sortable handle onto another item with the mouse, in small steps (Pointer Events).
+async function dragHandle(page, handle, target, { after = false } = {}) {
+  const from = await handle.boundingBox();
+  const to = await target.boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  const y = after ? to.y + to.height * 0.8 : to.y + to.height * 0.2;
+  await page.mouse.move(from.x + from.width / 2, (from.y + y) / 2, { steps: 5 });
+  await page.mouse.move(from.x + from.width / 2, y, { steps: 5 });
+  await page.mouse.up();
+}
+
+test('Table 1: rows and levels are reordered by dragging the handle or with Alt+arrows, and the move is announced', async ({ page }) => {
+  await openTableOne(page);
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  for (const name of ['Age (years)', 'Outcome score', 'Follow-up (months)']) await page.locator('#table-one-add').selectOption({ label: name });
+  const rows = page.locator('.table-one-targets .table-one-target-name');
+  await expect(rows).toHaveText(['Age (years)', 'Outcome score', 'Follow-up (months)']);
+  await expect(page.locator('.table-one-targets button[aria-label^="Move"]')).toHaveCount(0);
+  // Drag the third row's handle above the first.
+  const handles = page.locator('.table-one-targets > li > .sortable-handle');
+  await dragHandle(page, handles.nth(2), page.locator('.table-one-targets > li').nth(0));
+  await expect(rows).toHaveText(['Follow-up (months)', 'Age (years)', 'Outcome score']);
+  await expect(page.locator('.table-one-table tbody th')).toHaveText(['N', 'Follow-up (months), mean (SD)', 'Age (years), mean (SD)', 'Outcome score, mean (SD)']);
+  await expect(page.locator('.table-one-settings [aria-live="polite"]').filter({ hasText: 'moved' })).toHaveText('Follow-up (months): moved to position 1 of 3.');
+  // Keyboard: Alt+↓ on the handle, the focus stays with the item.
+  await page.getByRole('button', { name: 'Follow-up (months): drag to reorder' }).focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect(rows).toHaveText(['Age (years)', 'Follow-up (months)', 'Outcome score']);
+  await expect(page.getByRole('button', { name: 'Follow-up (months): drag to reorder' })).toBeFocused();
+  await page.keyboard.press('Alt+Home');
+  await expect(rows).toHaveText(['Follow-up (months)', 'Age (years)', 'Outcome score']);
+  // The grouping's levels: drag Treatment above Control, and the columns follow.
+  const levels = page.locator('.table-one-level-list').first();
+  await dragHandle(page, levels.locator('.sortable-handle').nth(1), levels.locator('li').nth(0));
+  await expect(page.locator('.table-one-table thead th')).toHaveText(['', 'Overall', 'Treatment', 'Control', 'p']);
+});
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('Table 1: a row is reordered by dragging its handle with a finger', async ({ page }) => {
+    await page.goto('/rStats-Studio/');
+    await page.locator('.centre-view-switch [data-view="table-one"]:visible').first().click();
+    await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+    for (const name of ['Age (years)', 'Outcome score']) await page.locator('#table-one-add').selectOption({ label: name });
+    const rows = page.locator('.table-one-targets .table-one-target-name');
+    await expect(rows).toHaveText(['Age (years)', 'Outcome score']);
+    const handle = page.locator('.table-one-targets > li > .sortable-handle').nth(1);
+    await handle.scrollIntoViewIfNeeded();
+    const from = await handle.boundingBox();
+    const to = await page.locator('.table-one-targets > li').nth(0).boundingBox();
+    const client = await page.context().newCDPSession(page);
+    const point = (x, y) => ({ touchPoints: [{ x, y, id: 1 }] });
+    const x = from.x + from.width / 2;
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', ...point(x, from.y + from.height / 2) });
+    for (let step = 1; step <= 8; step += 1) {
+      const y = from.y + from.height / 2 + ((to.y + 4) - (from.y + from.height / 2)) * (step / 8);
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove', ...point(x, y) });
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(rows).toHaveText(['Outcome score', 'Age (years)']);
+  });
+});

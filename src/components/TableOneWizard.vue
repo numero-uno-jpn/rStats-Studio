@@ -9,6 +9,8 @@ import PlotChart from './PlotChart.vue';
 import { loadRStatsPlot } from '../services/rstats.js';
 import { CATEGORICAL_TESTS, CONTINUOUS_TESTS, defaultTarget, levelItems as initialLevels, mergeLevelItems } from '../services/table-one.js';
 import { tableOneSkeleton } from '../services/table-one-format.js';
+import SortableList from './SortableList.vue';
+import { moveItem } from '../services/sortable.js';
 import { PREFERENCES, SHAPES, VALUE_KINDS, countSmallExpected, suggestCategorical, suggestContinuous } from '../services/table-one-wizard.js';
 import { tableOneLabel } from '../i18n/table-one.js';
 
@@ -192,13 +194,8 @@ function setOrdered(owner, value) {
 watch(expected, (value) => {
   if (step.value?.kind === 'categorical' && value && target.value.test === 'auto') target.value.test = suggestCategorical({ ordered: orderedRow.value, ...value }).test;
 });
-function moveLevel(owner, items, at, change) {
-  const to = at + change;
-  if (to < 0 || to >= items.length) return;
-  const next = items.map((item) => ({ ...item }));
-  [next[at], next[to]] = [next[to], next[at]];
-  owner.levels = next;
-}
+function moveLevel(owner, items, from, to) { owner.levels = moveItem(items.map((item) => ({ ...item })), from, to); }
+const levelKey = (item) => item.value;
 function setType(type) {
   target.value.type = type;
   target.value.test = 'auto';
@@ -275,11 +272,10 @@ function apply() {
             <label><input type="radio" name="table-one-wizard-group-ordered" :checked="draft.grouping.ordered" @change="setOrdered(draft.grouping, true)"> {{ L('tableOneWizardYes') }}</label>
             <label><input type="radio" name="table-one-wizard-group-ordered" :checked="!draft.grouping.ordered" @change="setOrdered(draft.grouping, false)"> {{ L('tableOneWizardNo') }}</label>
           </fieldset>
-          <ol v-if="draft.grouping.ordered" class="table-one-wizard-order" :aria-label="L('tableOneWizardOrder')">
-            <li v-for="(item, at) in groupItems" :key="item.value"><span>{{ item.value }}</span>
-              <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveUp') + ': ' + item.value" :disabled="at === 0" @click="moveLevel(draft.grouping, groupItems, at, -1)">↑</button>
-              <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveDown') + ': ' + item.value" :disabled="at === groupItems.length - 1" @click="moveLevel(draft.grouping, groupItems, at, 1)">↓</button></li>
-          </ol>
+          <SortableList v-if="draft.grouping.ordered" :items="groupItems" :item-key="levelKey" :item-label="levelKey" :label="L('tableOneWizardOrder')" :locale="locale"
+            list-class="table-one-wizard-order" @move="(from, to) => moveLevel(draft.grouping, groupItems, from, to)">
+            <template #default="{ item }"><span>{{ item.value }}</span></template>
+          </SortableList>
         </template>
 
         <!-- A continuous variable: the histogram and three questions. -->
@@ -324,11 +320,10 @@ function apply() {
             <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="target.ordered" @change="setOrdered(target, true)"> {{ L('tableOneWizardYes') }}</label>
             <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="!target.ordered" @change="setOrdered(target, false)"> {{ L('tableOneWizardNo') }}</label>
           </fieldset>
-          <ol v-if="orderedRow" class="table-one-wizard-order" :aria-label="L('tableOneWizardOrder')">
-            <li v-for="(item, at) in levelItems" :key="item.value"><span>{{ item.value }}</span>
-              <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveUp') + ': ' + item.value" :disabled="at === 0" @click="moveLevel(target, levelItems, at, -1)">↑</button>
-              <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveDown') + ': ' + item.value" :disabled="at === levelItems.length - 1" @click="moveLevel(target, levelItems, at, 1)">↓</button></li>
-          </ol>
+          <SortableList v-if="orderedRow" :items="levelItems" :item-key="levelKey" :item-label="levelKey" :label="L('tableOneWizardOrder')" :locale="locale"
+            list-class="table-one-wizard-order" @move="(from, to) => moveLevel(target, levelItems, from, to)">
+            <template #default="{ item }"><span>{{ item.value }}</span></template>
+          </SortableList>
           <p v-if="expected" class="table-one-wizard-expected">{{ L('tableOneWizardExpected', { small: expected.smallCells, cells: expected.cells, min: expected.minExpected.toFixed(2) }) }}</p>
           <div v-if="suggestion.reasons.length" class="table-one-wizard-suggestion" aria-live="polite">
             <h4>{{ L('tableOneWizardSuggestion') }}: {{ suggestion.test === 'auto' ? L('tableOneWizardAuto') : L('tableOneTest.' + suggestion.test) }}</h4>
@@ -380,8 +375,7 @@ function apply() {
 /* A fieldset is as wide as its content by default, and a select as its longest choice: both follow the dialog's width. */
 .table-one-wizard-body fieldset { min-width: 0; }
 .table-one-wizard-body select { width: 100%; min-width: 0; max-width: 100%; }
-.table-one-wizard-order { display: grid; gap: 2px; margin: 0; padding-left: 24px; }
-.table-one-wizard-order li > span { display: inline-block; min-width: 8rem; }
+:deep(.table-one-wizard-order) { max-width: 24rem; }
 /* The form of the table: about a third of the dialog, scrolled on its own; the current step's place highlighted. */
 .table-one-wizard-preview { flex: 0 0 auto; max-height: 32%; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
 @media (max-width: 640px) { .table-one-wizard-preview { max-height: 24%; } }

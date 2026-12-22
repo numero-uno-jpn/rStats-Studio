@@ -8,6 +8,22 @@ async function setUiLocale(page, locale) {
   await expect(page.locator('.settings-dialog')).toBeHidden();
 }
 
+// Drags a sortable handle (components/SortableList.vue) onto another item with the mouse, in small steps, landing
+// on the target's first part (before it) or, with `after`, its last part.
+async function dragHandle(page, handle, target, { horizontal = false, after = false } = {}) {
+  const from = await handle.boundingBox();
+  const to = await target.boundingBox();
+  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+  const end = horizontal
+    ? { x: to.x + to.width * (after ? 0.8 : 0.2), y: start.y }
+    : { x: start.x, y: to.y + to.height * (after ? 0.8 : 0.2) };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move((start.x + end.x) / 2, (start.y + end.y) / 2, { steps: 5 });
+  await page.mouse.move(end.x, end.y, { steps: 5 });
+  await page.mouse.up();
+}
+
 // Analyses are chosen in the analysis picker panel; the data overview comes from the Data menu.
 async function openAnalysisPicker(page) {
   // The analysis picker shows in the "Analysis" view: switch to it first.
@@ -233,7 +249,7 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await expect(dialog.locator('.report-saved-select')).toHaveCount(0);
 });
 
-test('Notebook blocks can be reordered with accessible controls and undo/redo', async ({ page }) => {
+test('Notebook blocks are reordered with the handle (Alt+arrows or a drag), announced, with undo/redo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -247,13 +263,19 @@ test('Notebook blocks can be reordered with accessible controls and undo/redo', 
   const firstTitle = await titles.nth(0).innerText();
   const secondTitle = await titles.nth(1).innerText();
 
-  await blocks.nth(1).locator('.notebook-block-actions').getByRole('button').first().click();
+  const handle = notebook.getByRole('button', { name: secondTitle + ': drag to reorder' });
+  await handle.focus();
+  await page.keyboard.press('Alt+ArrowUp');
   await expect(titles.first()).toHaveText(secondTitle);
   await expect(blocks.first()).toHaveClass(/active/);
+  await expect(handle).toBeFocused();
+  await expect(notebook.locator('[aria-live="polite"]').filter({ hasText: 'moved' })).toHaveText(secondTitle + ': moved to position 1 of 2.');
   await pressUndo(page);
   await expect(titles.first()).toHaveText(firstTitle);
   await pressRedo(page);
   await expect(titles.first()).toHaveText(secondTitle);
+  await dragHandle(page, notebook.locator('.notebook-drag-handle').nth(0), blocks.nth(1), { after: true });
+  await expect(titles.first()).toHaveText(firstTitle);
 });
 
 test('analysis variable selector exposes an accessible engine-derived distribution preview', async ({ page }) => {
@@ -1454,10 +1476,10 @@ test('colour palette: choose a set, reorder it by keyboard and by dragging; one 
   await expect.poll(barColour).toBe('rgb(0, 114, 178)');
   const swatch = (n) => panel.locator('#chart-palette-swatch-' + n);
   await swatch(0).focus();
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Alt+ArrowRight');
   await expect(swatch(1)).toBeFocused();
   await expect.poll(barColour).toBe('rgb(230, 159, 0)');
-  await swatch(2).dragTo(swatch(0));
+  await dragHandle(page, swatch(2), swatch(0), { horizontal: true });
   await expect.poll(barColour).toBe('rgb(0, 158, 115)');
   await panel.getByLabel('Colour palette').selectOption('gradient');
   await expect(panel.getByLabel('Base colour')).toBeVisible();
@@ -2704,7 +2726,14 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await expect(notebook.locator('.notebook-block')).toHaveCount(2);
   await expect(title).toHaveValue(/copy/);
 
-  await notebook.locator('.notebook-block-actions button[aria-label="Move up"]').nth(1).click();
+  // Reorder with the handle: a drag, undone in one step, then Alt+↑ on the handle.
+  await expect(notebook.locator('.notebook-block-actions button[aria-label="Move up"]')).toHaveCount(0);
+  await dragHandle(page, notebook.locator('.notebook-drag-handle').nth(1), notebook.locator('.notebook-block').nth(0));
+  await expect(notebook.locator('.notebook-block').first()).toContainText('copy');
+  await pressUndo(page);
+  await expect(notebook.locator('.notebook-block').first()).not.toContainText('copy');
+  await notebook.locator('.notebook-drag-handle').nth(1).focus();
+  await page.keyboard.press('Alt+ArrowUp');
   await expect(notebook.locator('.notebook-block').first()).toContainText('copy');
 
   await notebook.locator('.notebook-block.active .notebook-block-actions button[aria-label="Delete"]').click();
@@ -3945,10 +3974,12 @@ test('variable details define missing codes and category order without changing 
   await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Synthetic ordinal' }).click();
   const levels = details.locator('.level-order-list li');
   await expect(levels).toHaveText([/Low/, /Medium/, /High/]);
-  await details.getByRole('button', { name: 'Move down: Low' }).click();
+  await expect(details.getByRole('button', { name: /^Move (up|down)/ })).toHaveCount(0);
+  await details.getByRole('button', { name: 'Low: drag to reorder' }).focus();
+  await page.keyboard.press('Alt+ArrowDown');
   await expect(levels).toHaveText([/Medium/, /Low/, /High/]);
-  await levels.nth(2).focus();
-  await page.keyboard.press('Alt+ArrowUp');
+  await expect(details.getByRole('button', { name: 'Low: drag to reorder' })).toBeFocused();
+  await dragHandle(page, details.getByRole('button', { name: 'High: drag to reorder' }), levels.nth(1));
   await expect(levels).toHaveText([/Medium/, /High/, /Low/]);
   await pressUndo(page);
   await expect(levels).toHaveText([/Medium/, /Low/, /High/]);
@@ -3981,8 +4012,8 @@ test('the category order defined in variable details orders the frequency table'
   await page.goto('/rStats-Studio/');
   await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Synthetic ordinal' }).click();
   const details = page.locator('dialog.variable-inspector');
-  await details.getByRole('button', { name: 'Move up: High' }).click();
-  await details.getByRole('button', { name: 'Move up: High' }).click();
+  await details.getByRole('button', { name: 'High: drag to reorder' }).focus();
+  await page.keyboard.press('Alt+Home');
   await expect(details.locator('.level-order-list li')).toHaveText([/High/, /Low/, /Medium/]);
   await page.keyboard.press('Escape');
 

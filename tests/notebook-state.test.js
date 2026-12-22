@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { moveItem } from '../src/services/sortable.js';
 import test from 'node:test';
 import {
   createNotebookFailurePatch, duplicateNotebookBlock, isNotebookBackgroundExecutionCurrent,
-  isNotebookExecutionCurrent, moveNotebookBlock, normalizeNotebookBlocksOnLoad,
+  isNotebookExecutionCurrent, normalizeNotebookBlocksOnLoad,
   removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions,
   updateNotebookBlock,
 } from '../src/services/notebook.js';
@@ -25,7 +26,7 @@ test('Notebook blocks support safe edits, deep-copy duplication, reorder and rem
   assert.equal(duplicate.block.title, 'Updated — copy');
   assert.notEqual(duplicate.block.options, edited[0].options);
   assert.notEqual(duplicate.block.options.nested, edited[0].options.nested);
-  const moved = moveNotebookBlock(duplicate.blocks, 'b', -1);
+  const moved = moveItem(duplicate.blocks, 2, 1);
   assert.deepEqual(moved.map((block) => block.id), ['a', 'b', 'copy-a']);
   assert.deepEqual(removeNotebookBlock(moved, 'b').map((block) => block.id), ['a', 'copy-a']);
 });

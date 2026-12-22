@@ -2,6 +2,7 @@
 // The chart builder's settings, drawn from their definitions (charts/chart-options.js): "how to draw" for the chart
 // type and "appearance" for every type, each a section that folds. Fields that do not apply are not shown.
 import { computed } from 'vue';
+import SortableList from './SortableList.vue';
 import { chartOptionMessages } from '../i18n/app-copy.js';
 import { SCALE_LABELS, chartOptionSections, defaultChartOptions } from '../charts/chart-options.js';
 import { movePaletteColor, paletteBaseColors, paletteColors } from '../charts/palettes.js';
@@ -36,7 +37,6 @@ const lowContrast = computed(() => {
   const background = props.context.colors?.background;
   return Boolean(background) && swatches.value.some((colour) => contrastRatio(colour, background) < 3);
 });
-let dragIndex = null;
 function choosePalette(id) {
   emit('update:modelValue', { ...props.modelValue, palette: id, paletteOrder: null });
 }
@@ -44,14 +44,7 @@ function moveSwatch(from, to) {
   const length = paletteBaseColors(props.modelValue.palette, paletteOptions.value).length;
   emit('update:modelValue', { ...props.modelValue, paletteOrder: movePaletteColor(props.modelValue.paletteOrder, length, from, to) });
 }
-function onSwatchKey(event, index) {
-  const to = { ArrowLeft: index - 1, ArrowRight: index + 1 }[event.key];
-  if (to === undefined) return;
-  event.preventDefault();
-  if (to < 0 || to >= swatches.value.length) return;
-  moveSwatch(index, to);
-  void Promise.resolve().then(() => document.getElementById('chart-palette-swatch-' + to)?.focus());
-}
+const swatchName = (colour, index) => copy.value.paletteSwatch.replace('{n}', index + 1).replace('{colour}', colour);
 function setGradientBase(value) {
   emit('update:modelValue', { ...props.modelValue, gradientBase: value, paletteOrder: null });
 }
@@ -71,13 +64,12 @@ function reset() {
             <select :id="id(field)" :value="modelValue.palette" @change="choosePalette($event.target.value)">
               <option v-for="choice in field.choices" :key="choice" :value="choice">{{ copy['palette.' + choice] }}</option>
             </select>
-            <ol class="chart-palette-swatches" :aria-label="copy.paletteOrder">
-              <li v-for="(colour, index) in swatches" :key="colour + index">
-                <button :id="'chart-palette-swatch-' + index" type="button" class="chart-palette-swatch" draggable="true" :style="{ background: colour }"
-                  :aria-label="copy.paletteSwatch.replace('{n}', index + 1).replace('{colour}', colour)" :title="colour"
-                  @dragstart="dragIndex = index" @dragover.prevent @drop.prevent="dragIndex !== null && moveSwatch(dragIndex, index); dragIndex = null" @keydown="onSwatchKey($event, index)"></button>
-              </li>
-            </ol>
+            <SortableList :items="swatches" :item-key="(colour, index) => colour + index" :item-label="swatchName" :label="copy.paletteOrder" :locale="locale"
+              orientation="horizontal" custom-handle list-class="chart-palette-swatches" @move="moveSwatch">
+              <template #default="{ item: colour, index, handleProps }">
+                <button :id="'chart-palette-swatch-' + index" type="button" class="chart-palette-swatch" :style="{ background: colour }" :title="colour" v-bind="handleProps"></button>
+              </template>
+            </SortableList>
             <small class="chart-palette-hint">{{ copy.paletteHint }}</small>
             <small v-if="lowContrast" class="chart-palette-warning">{{ copy.paletteLowContrast }}</small>
             <span v-if="modelValue.palette === 'gradient'" class="chart-palette-base"><label for="chart-option-gradientBase">{{ copy.gradientBase }}</label>

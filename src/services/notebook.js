@@ -28,16 +28,6 @@ export function duplicateNotebookBlock(blocks, id, {
   return { blocks: next, block: copy };
 }
 
-export function moveNotebookBlock(blocks, id, direction) {
-  if (direction !== -1 && direction !== 1) return blocks;
-  const from = blocks.findIndex((block) => block.id === id);
-  const to = from + direction;
-  if (from < 0 || to < 0 || to >= blocks.length) return blocks;
-  const next = [...blocks];
-  [next[from], next[to]] = [next[to], next[from]];
-  return next;
-}
-
 export function removeNotebookBlock(blocks, id) {
   return blocks.filter((block) => block.id !== id);
 }

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   duplicateNotebookBlock,
-  moveNotebookBlock,
   restoreAnalysisOptions,
   snapshotAnalysisOptions,
   replaceNotebookBlock,
@@ -45,14 +44,6 @@ test('Notebook block duplication creates an independent identity and options', (
   assert.equal(result.block.result, source.result);
   result.block.options.nested.enabled = false;
   assert.equal(source.options.nested.enabled, true);
-});
-
-test('Notebook blocks can be reordered without mutating the original order', () => {
-  const blocks = [source, { ...source, id: 'b' }, { ...source, id: 'c' }];
-  const moved = moveNotebookBlock(blocks, 'b', 1);
-  assert.deepEqual(moved.map((block) => block.id), ['a', 'c', 'b']);
-  assert.deepEqual(blocks.map((block) => block.id), ['a', 'b', 'c']);
-  assert.equal(moveNotebookBlock(blocks, 'a', -1), blocks);
 });
 
 test('Notebook block deletion leaves other blocks intact', () => {

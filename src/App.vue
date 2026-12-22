@@ -21,6 +21,7 @@ import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from './ser
 import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import TableOneBuilder from './components/TableOneBuilder.vue';
+import SortableList from './components/SortableList.vue';
 import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
@@ -346,12 +347,10 @@ function handleSettingsDialogKeydown(event) {
 }
 const {
   analysisResult, analysisHistory, analysisError, analysisStatus, stale,
-  draggedNotebookBlockId, dragOverNotebookBlockId,
   interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
   runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
-  recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlock,
-  startNotebookBlockDrag, reorderNotebookBlockOnDragEnter, dropNotebookBlock, endNotebookBlockDrag,
+  recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
   rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
   formatDate, downloadResults, copyResults, printResults, datasetVersions,
 } = useAnalysisNotebook({
@@ -907,9 +906,11 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
-    <div v-else class="notebook-block-list" :aria-label="notebookCopy.heading">
-      <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id,'drop-target':dragOverNotebookBlockId===record.id}" @dragenter.prevent="reorderNotebookBlockOnDragEnter(record)" @dragover.prevent="dragOverNotebookBlockId=record.id" @drop.stop.prevent="dropNotebookBlock(record,$event)">
-        <button type="button" class="notebook-drag-handle" draggable="true" :aria-label="notebookCopy.drag" :title="notebookCopy.drag" @dragstart.stop="startNotebookBlockDrag(record,$event)" @dragend="endNotebookBlockDrag"><AppIcon name="drag" /></button>
+    <SortableList v-else :items="analysisHistory" :item-key="(record) => record.id" :item-label="(record) => record.title || record.label"
+      :label="notebookCopy.heading" :locale="locale" custom-handle list-class="notebook-block-list" @move="moveNotebookBlockTo">
+      <template #default="{ item: record, handleProps }">
+      <div class="notebook-block" :class="{active:analysisResult?.id===record.id}">
+        <button type="button" class="notebook-drag-handle" :title="notebookCopy.drag" v-bind="handleProps"><AppIcon name="drag" /></button>
         <button class="notebook-block-open" @click="openHistory(record)">
           <strong>{{ record.title || record.label }}</strong>
           <small>{{ t(record.section) }} · {{ formatDate(record.createdAt) }}</small>
@@ -917,14 +918,13 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <small v-if="cardBadge(record).changed" class="notebook-changed">{{ cardCopy.badgeChanged }}</small>
         </button>
         <div class="notebook-block-actions">
-          <button type="button" :aria-label="notebookCopy.up" :title="notebookCopy.up" :disabled="index===0" @click="moveNotebookBlock(record,-1)"><AppIcon name="up" /></button>
-          <button type="button" :aria-label="notebookCopy.down" :title="notebookCopy.down" :disabled="index===analysisHistory.length-1" @click="moveNotebookBlock(record,1)"><AppIcon name="down" /></button>
           <button v-if="!record.comparisonOf" type="button" :aria-label="record.fixed ? notebookCopy.unfix : notebookCopy.fix" :title="record.fixed ? notebookCopy.unfix : notebookCopy.fix" :disabled="record.status==='running' || !record.result" @click="toggleNotebookFixed(record)"><AppIcon :name="record.fixed ? 'unfix' : 'fix'" /></button>
           <button type="button" :aria-label="notebookCopy.duplicate" :title="notebookCopy.duplicate" @click="duplicateNotebookBlock(record)"><AppIcon name="duplicate" /></button>
           <button type="button" :aria-label="notebookCopy.remove" :title="notebookCopy.remove" @click="deleteNotebookBlock(record)"><AppIcon name="close" /></button>
         </div>
       </div>
-    </div>
+      </template>
+    </SortableList>
   </aside>
   <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
     <section ref="importDialogRef" class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title" aria-describedby="import-preview-description" @keydown="handleImportDialogKeydown">

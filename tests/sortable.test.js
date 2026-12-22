@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { dropIndexFor, dropMarker, keyMove, moveItem } from '../src/services/sortable.js';
+
+test('moveItem returns a new array with the item at its new place', () => {
+  const list = ['a', 'b', 'c', 'd'];
+  assert.deepEqual(moveItem(list, 0, 2), ['b', 'c', 'a', 'd']);
+  assert.deepEqual(moveItem(list, 3, 0), ['d', 'a', 'b', 'c']);
+  assert.deepEqual(moveItem(list, 1, 1), list);
+  assert.deepEqual(list, ['a', 'b', 'c', 'd']);
+});
+
+test('dropIndexFor counts the other items whose middle is before the pointer, in a column or a row', () => {
+  const rows = [0, 1, 2, 3].map((i) => ({ top: i * 40, bottom: i * 40 + 30, left: 0, right: 100 }));
+  assert.equal(dropIndexFor(rows, { x: 50, y: 5 }, 'vertical', 2), 0);
+  assert.equal(dropIndexFor(rows, { x: 50, y: 70 }, 'vertical', 0), 1);
+  assert.equal(dropIndexFor(rows, { x: 50, y: 500 }, 'vertical', 0), 3);
+  assert.equal(dropIndexFor(rows, { x: 50, y: 95 }, 'vertical', 2), 2);
+  const row = [0, 1, 2].map((i) => ({ top: 0, bottom: 20, left: i * 30, right: i * 30 + 24 }));
+  assert.equal(dropIndexFor(row, { x: 70, y: 10 }, 'horizontal', 0), 1);
+  assert.equal(dropIndexFor(row, { x: 80, y: 10 }, 'horizontal', 0), 2);
+  assert.equal(dropIndexFor(row, { x: -5, y: 10 }, 'horizontal', 2), 0);
+});
+
+test('keyMove: Alt with the arrows of the list direction, Alt+Home and Alt+End; nothing without Alt or past the ends', () => {
+  const key = (k, extra = {}) => ({ key: k, altKey: true, ...extra });
+  assert.equal(keyMove(key('ArrowUp'), 'vertical', 2, 4), 1);
+  assert.equal(keyMove(key('ArrowDown'), 'vertical', 2, 4), 3);
+  assert.equal(keyMove(key('ArrowDown'), 'vertical', 3, 4), null);
+  assert.equal(keyMove(key('ArrowRight'), 'vertical', 1, 4), null);
+  assert.equal(keyMove(key('ArrowRight'), 'horizontal', 1, 4), 2);
+  assert.equal(keyMove(key('Home'), 'vertical', 2, 4), 0);
+  assert.equal(keyMove(key('End'), 'horizontal', 0, 4), 3);
+  assert.equal(keyMove({ key: 'ArrowUp', altKey: false }, 'vertical', 2, 4), null);
+  assert.equal(keyMove(key('ArrowUp', { ctrlKey: true }), 'vertical', 2, 4), null);
+});
+
+test('dropMarker: the line goes before the item that will follow the dropped one, or after the last', () => {
+  assert.deepEqual(dropMarker(0, 2, 4), { index: 3, side: 'before' });
+  assert.deepEqual(dropMarker(0, 3, 4), { index: 3, side: 'after' });
+  assert.deepEqual(dropMarker(3, 0, 4), { index: 0, side: 'before' });
+  assert.equal(dropMarker(1, 1, 4), null);
+});

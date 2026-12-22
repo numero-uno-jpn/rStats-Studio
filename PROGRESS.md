@@ -3521,3 +3521,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - wizard の上の約 1/3 に、数を出さない形だけの表 (`tableOneSkeleton`、`services/table-one-format.js`)。今の段の群の列または行を光らせる。数 (特に p 値) を出さないのは、結果を見て方法を選ばないため (ユーザーが同意)
 - テスト: 単体 472/472 (形だけの表の 1 件)、E2E `table-one.spec.js` 4 件 (空の表から wizard で選んで反映する 1 件を足し、既存の wizard の 1 件を新しい段の数と光る場所に)。写真で確認
 - 先に push した Table 1 (d58ff127) の CI は全件通過、プレビューへデプロイ済み
+
+## 2026-12-22 — 並べ替えの共通部品 (ユーザーの指示)
+
+- Table 1 の行の並べ替えが ↑↓ のボタンだったので、ドラッグ & ドロップの共通部品 `components/SortableList.vue` を作り、アプリ全体で使う (ユーザーの決定: 置き換えは全部、↑↓ のボタンは消す)。計算は `services/sortable.js`、文言は `i18n/sortable.js` (8 言語)。仕様書 §28
+- 今までは 4 通りの作り (Table 1 は ↑↓、水準の順はドラッグ + Alt+↑↓ + ↑↓、パレットはドラッグ + ←→、Notebook は取っ手 + ↑↓) で、どれも HTML の標準のドラッグなので指では動かず、読み上げへの知らせもなかった。今はどれも Pointer Events (マウス・指)、Alt+矢印・Alt+Home/End、動かした後もフォーカスが残る、`aria-live` で知らせる
+- Notebook: `moveNotebookBlockTo(from, to)` (1 回の移動が元に戻すの 1 段)。HTML のドラッグの関数と ref・CSS (`drop-target`)、`services/notebook.js` の 1 つずつの `moveNotebookBlock` とその単体テストを消した
+- 文言: `tableOneMoveUp/Down`、変数の定義の `moveUp/moveDown` を消し、`levelsHelp`・`paletteSwatch`・`paletteHint` (8 言語) を新しい操作に
+- テスト: 単体 475/475 (`tests/sortable.test.js` 4 件)。E2E: Table 1 に 2 件 (マウスと Alt+矢印・読み上げ・群の水準、スマホの指 (CDP のタッチ))、直した 5 件 (パレット、水準の順 2 件、Notebook 2 件。共通の手助け `dragHandle`)。関係する spec (table-one 7、variable-inspector・charts・notebook-states・work-session 31) が通過。全件は流していない。写真で確認

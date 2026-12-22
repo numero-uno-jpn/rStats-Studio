@@ -12,6 +12,8 @@ import { createTableOneFormatter, tableOneClipboard } from '../services/table-on
 import { tableOneLabel } from '../i18n/table-one.js';
 import { notify } from '../composables/useNotifications.js';
 import TableOneWizard from './TableOneWizard.vue';
+import SortableList from './SortableList.vue';
+import { moveItem } from '../services/sortable.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -70,12 +72,7 @@ function addAll() {
   for (const variable of addable.value) settings.value.targets.push(defaultTarget(variable, valuesOf(variable)));
 }
 function removeTarget(index) { settings.value.targets.splice(index, 1); }
-function moveTarget(index, step) {
-  const list = settings.value.targets;
-  const to = index + step;
-  if (to < 0 || to >= list.length) return;
-  [list[index], list[to]] = [list[to], list[index]];
-}
+function moveTarget(from, to) { settings.value.targets = moveItem(settings.value.targets, from, to); }
 function setType(target, type) {
   target.type = type;
   const variable = variableOf(target.column);
@@ -113,13 +110,9 @@ function toggleLevel(owner, items, index) {
   next[index].enabled = !next[index].enabled;
   owner.levels = next;
 }
-function moveLevel(owner, items, index, step) {
-  const to = index + step;
-  if (to < 0 || to >= items.length) return;
-  const next = items.map((item) => ({ ...item }));
-  [next[index], next[to]] = [next[to], next[index]];
-  owner.levels = next;
-}
+function moveLevel(owner, items, from, to) { owner.levels = moveItem(items.map((item) => ({ ...item })), from, to); }
+const levelKey = (item) => item.value;
+const levelName = (item) => item.value;
 const groupingCandidates = computed(() => variables.value.filter((variable) => !isNumeric(variable) || variable.role !== 'continuous'));
 const continuousCandidates = computed(() => variables.value.filter((variable) => isNumeric(variable) && variable.role === 'continuous'));
 function toggleContinuousColumn(id) {
@@ -233,11 +226,9 @@ function downloadCsv() {
             </select></label>
           <template v-if="groupVariable">
             <fieldset class="table-one-levels"><legend>{{ L('tableOneLevels') }}</legend>
-              <div v-for="(item, index) in groupItems" :key="item.value" class="table-one-level">
-                <label><input type="checkbox" :checked="item.enabled" @change="toggleLevel(settings.grouping, groupItems, index)"> {{ item.value }}</label>
-                <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveUp') + ': ' + item.value" :disabled="index === 0" @click="moveLevel(settings.grouping, groupItems, index, -1)">↑</button>
-                <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveDown') + ': ' + item.value" :disabled="index === groupItems.length - 1" @click="moveLevel(settings.grouping, groupItems, index, 1)">↓</button>
-              </div>
+              <SortableList :items="groupItems" :item-key="levelKey" :item-label="levelName" :label="L('tableOneLevels')" :locale="locale" list-class="table-one-level-list" @move="(from, to) => moveLevel(settings.grouping, groupItems, from, to)">
+                <template #default="{ item, index }"><label class="table-one-level"><input type="checkbox" :checked="item.enabled" @change="toggleLevel(settings.grouping, groupItems, index)"> {{ item.value }}</label></template>
+              </SortableList>
             </fieldset>
             <label class="table-one-check"><input v-model="settings.grouping.ordered" type="checkbox"> {{ L('tableOneOrdered') }}</label>
             <label class="table-one-check"><input v-model="settings.grouping.showOther" type="checkbox"> {{ L('tableOneGroupOther') }}</label>
@@ -259,12 +250,12 @@ function downloadCsv() {
               </select></label>
             <button type="button" class="ui-button ui-button--secondary" :disabled="!addable.length" @click="addAll">{{ L('tableOneAddAll') }}</button>
           </div>
-          <ol class="table-one-targets">
-            <li v-for="(target, index) in settings.targets" :key="target.column" class="table-one-target" :data-column="target.column">
+          <SortableList :items="settings.targets" :item-key="(target) => target.column" :item-label="(target) => nameOf(variableOf(target.column)) || target.column" :label="L('tableOneVariables')" :locale="locale"
+            list-class="table-one-targets" item-class="table-one-target-item" @move="moveTarget">
+            <template #default="{ item: target, index }">
+            <div class="table-one-target" :data-column="target.column">
               <div class="table-one-target-head">
                 <button type="button" class="table-one-target-name" :aria-expanded="openDetails === target.column" @click="openDetails = openDetails === target.column ? '' : target.column">{{ nameOf(variableOf(target.column)) || target.column }}</button>
-                <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveUp') + ': ' + nameOf(variableOf(target.column))" :disabled="index === 0" @click="moveTarget(index, -1)">↑</button>
-                <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveDown') + ': ' + nameOf(variableOf(target.column))" :disabled="index === settings.targets.length - 1" @click="moveTarget(index, 1)">↓</button>
                 <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneRemove') + ': ' + nameOf(variableOf(target.column))" @click="removeTarget(index)">×</button>
               </div>
               <div v-if="openDetails === target.column" class="table-one-target-details" role="group" :aria-label="L('tableOneDetails', { name: nameOf(variableOf(target.column)) })">
@@ -289,11 +280,9 @@ function downloadCsv() {
                 </template>
                 <template v-else>
                   <fieldset class="table-one-levels"><legend>{{ L('tableOneLevels') }}</legend>
-                    <div v-for="(item, levelIndex) in targetItems(target)" :key="item.value" class="table-one-level">
-                      <label><input type="checkbox" :checked="item.enabled" @change="toggleLevel(target, targetItems(target), levelIndex)"> {{ item.value }}</label>
-                      <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveUp') + ': ' + item.value" :disabled="levelIndex === 0" @click="moveLevel(target, targetItems(target), levelIndex, -1)">↑</button>
-                      <button type="button" class="ui-button ui-button--text" :aria-label="L('tableOneMoveDown') + ': ' + item.value" :disabled="levelIndex === targetItems(target).length - 1" @click="moveLevel(target, targetItems(target), levelIndex, 1)">↓</button>
-                    </div>
+                    <SortableList :items="targetItems(target)" :item-key="levelKey" :item-label="levelName" :label="L('tableOneLevels')" :locale="locale" list-class="table-one-level-list" @move="(from, to) => moveLevel(target, targetItems(target), from, to)">
+                      <template #default="{ item, index: levelIndex }"><label class="table-one-level"><input type="checkbox" :checked="item.enabled" @change="toggleLevel(target, targetItems(target), levelIndex)"> {{ item.value }}</label></template>
+                    </SortableList>
                   </fieldset>
                   <label class="table-one-check"><input v-model="target.ordered" type="checkbox"> {{ L('tableOneOrdered') }}</label>
                   <label class="table-one-check"><input v-model="target.showOther" type="checkbox"> {{ L('tableOneRowOther') }}</label>
@@ -306,8 +295,9 @@ function downloadCsv() {
                     <option value="none">{{ L('tableOneTestNone') }}</option>
                   </select></label>
               </div>
-            </li>
-          </ol>
+            </div>
+            </template>
+          </SortableList>
         </details>
 
         <details class="table-one-section">
@@ -375,12 +365,12 @@ function downloadCsv() {
 .table-one-check input { margin-top: 3px; }
 .table-one-levels { display: grid; gap: 2px; margin: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
 .table-one-levels legend { padding: 0 4px; color: var(--theme-text-secondary); }
-.table-one-level { display: flex; align-items: center; gap: 4px; }
-.table-one-level label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.table-one-level { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .table-one-add { display: grid; gap: 6px; }
 .table-one-add .ui-button { justify-self: start; }
-.table-one-targets { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.table-one-target { border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+:deep(.table-one-target-item) { align-items: flex-start; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px 2px 2px; }
+:deep(.table-one-target-item) > .sortable-handle { margin-top: 2px; }
+.table-one-target { flex: 1; min-width: 0; }
 .table-one-target-head { display: flex; align-items: center; gap: 2px; }
 .table-one-target-name { flex: 1; min-width: 0; padding: 4px; border: 0; background: transparent; color: var(--theme-text-primary); font: inherit; font-weight: 700; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .table-one-target-name:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }

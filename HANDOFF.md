@@ -4,6 +4,13 @@ Updated 2026-12-22
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 2026-12-22 — Reordering: one shared component
+
+- User's instruction: every list reorder uses `src/components/SortableList.vue` (drag the ⋮⋮ handle with mouse, pen or finger via Pointer Events; Alt+arrows and Alt+Home/End on the handle; focus stays; moves announced with aria-live). No ↑↓ buttons. Arithmetic `src/services/sortable.js`, words `src/i18n/sortable.js`. Spec §28
+- Used by Table 1 (rows, group levels, row levels, wizard orders), the variable's category order, the chart palette swatches (row; keys now Alt+←/→), the Notebook blocks (`moveNotebookBlockTo`, one undo step per move; the HTML-drag functions and `services/notebook.js` `moveNotebookBlock` removed)
+- The component only emits `move(from, to)`; the owner moves its items. A custom handle binds the slot's `handleProps`
+- E2E helper `dragHandle(page, handle, target, { horizontal, after })` in `e2e/dashboard.spec.js` and `e2e/table-one.spec.js`; a touch drag test uses CDP `Input.dispatchTouchEvent`
+
 ## 2026-12-22 — Table 1 with a wizard (built)
 
 Committed on `work/vue3-dashboard-foundation` (b57b572d, b65826f5, 66a27640, and the docs commit); not pushed when written. Spec: `docs/UI_SPECIFICATION.ja.md` §27. Details: `PROGRESS.md` (2026-12-22, Table 1).

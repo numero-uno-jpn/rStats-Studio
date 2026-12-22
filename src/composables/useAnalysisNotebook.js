@@ -1,4 +1,5 @@
 import { computed, nextTick, ref, toRaw, watch } from 'vue';
+import { moveItem } from '../services/sortable.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats } from '../services/rstats.js';
 import { analysisModuleFor, formatAnalysisResult } from '../analyses/registry.js';
 import { bindingFor } from '../generated/catalog.js';
@@ -11,7 +12,7 @@ import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
 import { addVersion } from '../services/dataset-versions.js';
-import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
+import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
 import { isRStatsError } from '../services/rstats-areas.js';
@@ -36,8 +37,6 @@ export function useAnalysisNotebook(ctx) {
   const datasetVersions = ref({});
   const analysisError = ref('');
   const analysisStatus = ref('idle');
-  const draggedNotebookBlockId = ref(null);
-  const dragOverNotebookBlockId = ref(null);
   // Execution bookkeeping (plain object, not reactive).
   const executionState = {
     analysisExecutionSequence: 0,
@@ -552,69 +551,11 @@ export function useAnalysisNotebook(ctx) {
       return true;
     },
   });
-  function moveNotebookBlock(record, direction) {
-    if (!record) return;
-    const next = moveBlock(analysisHistory.value, record.id, direction);
-    if (next === analysisHistory.value) return;
+  // The list (components/SortableList.vue) says where a block goes; the move is one undo step.
+  function moveNotebookBlockTo(from, to) {
+    if (from === to || !analysisHistory.value[from] || to < 0 || to >= analysisHistory.value.length) return;
     recordNotebookOrderChange();
-    analysisHistory.value = next;
-  }
-  let notebookDragOrderRecorded = false;
-  function startNotebookBlockDrag(record, event) {
-    if (!record) return;
-    draggedNotebookBlockId.value = record.id;
-    dragOverNotebookBlockId.value = null;
-    notebookDragOrderRecorded = false;
-    if (event.dataTransfer) {
-      event.dataTransfer.effectAllowed = 'move';
-      event.dataTransfer.setData('text/plain', record.id);
-    }
-  }
-  function reorderNotebookBlockOnDragEnter(target) {
-    const draggedId = draggedNotebookBlockId.value;
-    if (!draggedId || !target || draggedId === target.id || dragOverNotebookBlockId.value === target.id) return;
-    dragOverNotebookBlockId.value = target.id;
-    let from = analysisHistory.value.findIndex((item) => item.id === draggedId);
-    const to = analysisHistory.value.findIndex((item) => item.id === target.id);
-    if (from < 0 || to < 0 || from === to) return;
-    if (!notebookDragOrderRecorded) {
-      recordNotebookOrderChange();
-      notebookDragOrderRecorded = true;
-    }
-    const direction = from < to ? 1 : -1;
-    while (from !== to) {
-      analysisHistory.value = moveBlock(analysisHistory.value, draggedId, direction);
-      from += direction;
-    }
-  }
-  function dropNotebookBlock(target, event) {
-    const draggedId = draggedNotebookBlockId.value || event.dataTransfer?.getData('text/plain');
-    const orderAlreadyUpdatedDuringDrag = notebookDragOrderRecorded;
-    draggedNotebookBlockId.value = null;
-    dragOverNotebookBlockId.value = null;
-    notebookDragOrderRecorded = false;
-    // Drag-enter performs the live reorder. Do not apply a second reorder against
-    // the target's new index on drop, which would undo a move to an earlier card.
-    if (orderAlreadyUpdatedDuringDrag) return;
-    if (!draggedId || !target || draggedId === target.id) return;
-    let from = analysisHistory.value.findIndex((item) => item.id === draggedId);
-    const to = analysisHistory.value.findIndex((item) => item.id === target.id);
-    if (from < 0 || to < 0 || from === to) return;
-    const direction = from < to ? 1 : -1;
-    recordNotebookOrderChange();
-    while (from !== to) {
-      analysisHistory.value = moveBlock(analysisHistory.value, draggedId, direction);
-      from += direction;
-    }
-  }
-  function endNotebookBlockDrag() {
-    dragOverNotebookBlockId.value = null;
-    const draggedId = draggedNotebookBlockId.value;
-    if (!draggedId) return;
-    requestAnimationFrame(() => {
-      if (draggedNotebookBlockId.value === draggedId) draggedNotebookBlockId.value = null;
-      notebookDragOrderRecorded = false;
-    });
+    analysisHistory.value = moveItem(analysisHistory.value, from, to);
   }
   function rerunNotebookBlock(record = analysisResult.value) {
     if (!record || record.fixed || analysisStatus.value === 'running') return;
@@ -694,12 +635,10 @@ export function useAnalysisNotebook(ctx) {
   return {
     datasetVersions,
     analysisResult, analysisHistory, analysisError, analysisStatus, stale,
-    draggedNotebookBlockId, dragOverNotebookBlockId,
     interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
     runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
-    recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlock,
-    startNotebookBlockDrag, reorderNotebookBlockOnDragEnter, dropNotebookBlock, endNotebookBlockDrag,
+    recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
     rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
     formatDate, downloadResults, copyResults, printResults,
   };
