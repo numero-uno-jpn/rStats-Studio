@@ -187,6 +187,9 @@ function requirePoolingChoices(inputs, { glmmProportion = false } = {}) {
   if (!glmmProportion && !["REML", "DL", "PM", "ML", "SJ", "HE", "EB", "HS"].includes(inputs.methodTau)) {
     throw new RangeError("Meta-analysis requires an explicit tau estimator because the public result includes random-effects estimates.");
   }
+  if (!glmmProportion && !["QP", "J", "BJ"].includes(inputs.methodTauCi)) {
+    throw new RangeError("Meta-analysis requires an explicit between-study variance interval method.");
+  }
 }
 
 function validateMetaResult(result, exportName) {
@@ -515,7 +518,7 @@ export function executePriorityMethod(methodId, inputs, api) {
     const options = {
       ...(inputs.options || {}),
       ...(methodId === "single-proportion-meta-analysis" && inputs.model === "glmm" ? {} : {
-        methodTau: inputs.methodTau,
+        methodTau: inputs.methodTau, methodTauCi: inputs.methodTauCi,
       }),
       methodRandomCi: inputs.methodRandomCi,
       studlab: inputs.studyIds.map(String),
