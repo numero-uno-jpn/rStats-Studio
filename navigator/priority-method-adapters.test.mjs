@@ -41,6 +41,23 @@ test("linear regression delegates a safe formula and preserves the complete fit"
 });
 
 
+
+test("model results preserve data usage and require review for warnings or aliased terms", () => {
+  const result = executePriorityMethod("multiple-linear-regression", modelBase, {
+    lm: () => ({
+      coefficients: [NaN, 1], coefNames: ["(Intercept)", "age"],
+      warnings: ["rank-deficient model matrix"], messages: ["aliased coefficient"],
+      rows: [0, 1, 2, 3],
+      dataUsage: { unit: "row", nInput: 4, nUsed: 4, dropped: [] },
+    }),
+  });
+  assert.equal(result.calculationStatus, "calculated-needs-review");
+  assert.equal(result.diagnostics.requiresReview, true);
+  assert.deepEqual(result.diagnostics.aliased, ["(Intercept)"]);
+  assert.equal(result.dataUsage.nUsed, 4);
+  assert.match(result.messages[0], /aliased/);
+});
+
 test("model adapters reject mismatched or mixed-type DataFrame columns", () => {
   const api = { lm: () => ({ rows: 2 }) };
   assert.throws(() => executePriorityMethod("multiple-linear-regression", {
