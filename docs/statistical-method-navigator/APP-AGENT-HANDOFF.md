@@ -211,9 +211,9 @@ The foundation's automated tests and Chromium smoke suite pass, but this is not 
 The decision/recommendation foundation, method status gates, hard-abstention coverage, and automated regression baseline are ready. The app-building agent now owns production UI integration and the subsequent application-specific refinements. Any change to decision rules, method eligibility, method adapters, or statistical assumptions must add/adjust scenarios and rerun the automated and browser validation before handoff acceptance.
 
 
-## 8. rStats.js 1.44–1.47 upgrade additions (not yet routed)
+## 8. rStats.js 1.44–1.47 planning method additions (guarded, non-runnable)
 
-Eight grouped knowledge records now document all 16 new v1.44 planning exports. They are source-checked against the v1.47.0 declarations but deliberately remain non-runnable and are not referenced by candidate-producing rules:
+Eight grouped knowledge records now document all 16 new v1.44 planning exports. They are source-checked against the v1.47.0 declarations and have dedicated guarded candidate rules, but deliberately remain non-runnable until their UI forms are integrated and validated:
 - TrialSize: two-independent-means planning (equality/equivalence/NIS).
 - TrialSize: two-independent-proportions planning (equality/equivalence/NIS).
 - TrialSize: exponential-survival planning (equality/equivalence/NIS).
@@ -226,7 +226,7 @@ Eight grouped knowledge records now document all 16 new v1.44 planning exports. 
 The method catalog has 97 records. The 59 previously integrated methods remain verified; 16 methods remain unrouted, eight planning families remain guarded/non-runnable, and 14 regression/mixed/GEE/meta-analysis methods are guarded candidates only. Do not enable execution until method-specific adapters, independent numerical references, and browser tests pass.
 
 
-## 8. rStats.js 1.44–1.47 planning additions (recommendation-only)
+## 9. Planning-method execution boundary
 
 Eight grouped knowledge records document all 16 new v1.44 planning exports. Dedicated intake, eight guarded candidate rules, and eight scenarios are now present:
 - TrialSize: two-independent-means planning (equality/equivalence/NIS).
@@ -240,18 +240,14 @@ Eight grouped knowledge records document all 16 new v1.44 planning exports. Dedi
 
 All eight are still `needs-integration` and non-runnable. Their rules require the planning family, target, design confirmation, prespecified assumptions, acceptable provenance, and availability of method-specific inputs. The calculation dispatch adapter is available in `navigator/method-execution.js` and has Node tests against the actual v1.47.0 package. The app agent owns the planning forms, application-state wiring, validation UX, and browser-level UI integration. Keep Run disabled until those per-method inputs are wired and browser-validated.
 
-## 8. rStats.js 1.47.0 priority regression and meta-analysis expansion (candidate-only)
+## 10. Priority regression, mixed-model, GEE, and meta-analysis routes (candidate-only)
 
-- Fourteen priority records (multiple regression, binary logistic regression, LMM, GLMM, GEE, and eight meta-analysis procedures) now carry per-method v1.47.0 source provenance and corrected public subpaths. The catalog-wide source snapshot remains 1.43.0 until all 97 records are audited.
-- Generic inverse-variance meta-analysis (metagen) has a guarded candidate route only when effect/SE columns are explicitly mapped and study count, target comparability, effect scale/direction, independence, one-effect-per-study, and duplicate-cohort checks are confirmed.
-- Two hard abstention rules block generic pooling for dependent/multiple effects and incompatible effect scales/targets. Three prespecified scenarios cover eligible pooling and both abstention classes.
-- The new generic meta-analysis candidate is not runnable. No regression, mixed-model, GEE, or other meta-analysis route is enabled by this increment. The app agent must keep Run disabled and show the method's non-integrated status.
-- Automated Node and Chromium validation is pending after these additions; the previous 446/446 Node and Chromium baseline predates them.
-
-## 9. Priority regression, mixed-model, GEE, and meta-analysis routes (candidate-only)
-
-- Ordinary multiple linear regression and binary logistic regression now have guarded routes. They require prespecified predictors, reviewed functional form/collinearity/missingness, independent units, and (for logistic regression) explicit event coding plus separation/event-information review. Post-hoc predictor selection and dependent data abstain.
+- Fourteen priority method records carry per-method rStats.js v1.47.0 source provenance and corrected package subpaths. The catalog-wide source snapshot remains 1.43.0 until all 97 records are audited.
+- Ordinary multiple linear regression and binary logistic regression have guarded routes. They require prespecified predictors, reviewed functional form/collinearity/missingness, independent units, and (for logistic regression) explicit event coding plus separation/event-information review. Post-hoc predictor selection and dependent data abstain.
 - Gaussian LMM is a candidate only for a conditional subject-/cluster-specific target with explicit grouping IDs and a justified random-effects structure. Binomial/Poisson GLMM candidates additionally require event coding or a validated/equal-exposure offset decision.
-- Gaussian GEE is a candidate only for a population-average target with explicit independent cluster IDs, cluster-count/small-sample review, justified working correlation, and missing-data policy. AR(1) additionally requires confirmed within-cluster order. Binary/count GEE routes are not enabled in this increment.
-- Fourteen priority methods now connect to guarded candidate rules, including the six primary pooling types and three secondary meta-analysis procedures. All remain needs-integration / not-integrated; no new Run action is allowed. The new candidate routes have prespecified positive and abstention scenarios, including small-study meta-regression/funnel abstentions; Node/Chromium validation is pending.
+- Gaussian GEE is a candidate only for a population-average target with explicit independent cluster IDs, cluster-count/small-sample review, justified working correlation, and missing-data policy. AR(1) additionally requires confirmed within-cluster order. Binary/count GEE routes are not enabled.
+- Six primary meta-analysis data contracts now have guarded candidates: generic effect/SE, continuous two-group, binary two-group, single proportion, correlation, and incidence rate (single- and two-group). The intake maps each data column explicitly and requires compatible target/effect scale, study independence, one effect per study, duplicate-cohort review, pooling target, variance estimator, and interval method.
+- Three secondary meta-analysis procedures are separately guarded: study-level meta-regression requires prespecified moderators and ecological-limit acknowledgement; funnel asymmetry requires at least ten studies and explicit low-power caveats; trim-and-fill is sensitivity-only. Few-study meta-regression and funnel testing hard-abstain.
+- All 14 priority methods remain needs-integration / not-integrated. No new Run action is allowed. The app agent must keep Run disabled and show the non-integrated status.
+- Automated Node and Chromium validation is pending after these additions; the previous 446/446 Node and Chromium baseline predates them.
 
