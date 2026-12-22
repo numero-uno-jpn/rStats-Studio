@@ -4,14 +4,15 @@ Updated 2026-12-22
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## 2026-12-22 — Plan (later): Table 1 with a wizard
+## 2026-12-22 — Table 1 with a wizard (built)
 
-Not started; a later plan (user's decision 2026-12-22, option A). Details: `PROGRESS.md` (2026-12-22, Table 1).
+Committed on `work/vue3-dashboard-foundation` (b57b572d, b65826f5, 66a27640, and the docs commit); not pushed when written. Spec: `docs/UI_SPECIFICATION.ja.md` §27. Details: `PROGRESS.md` (2026-12-22, Table 1).
 
-- The table goes into rStats.js: a `tableOne()` and its `format()` (eight languages), compared with R's tableone or gtsummary. To be requested from rStats.js; the request is not written yet
-- Its design comes from the user's own ReactiveStat Table One (`C:\Users\numer\dev\EMUYN\ReactiveStat\scripts\TableOne\`; Vue 2 / PHP with jStat and a cloud R, so only its design and rules carry over): grouping, filter, variable types, p and SMD (3+ groups: the mean of all pairs, as tableone), 2×2 tests (Fisher, mid-p), trend tests
-- The wizard is Studio's: per variable, rStats.js statistics (n, skewness, excess kurtosis, by group) and the distribution, then suggestions with reasons that the user can change (mean (SD) or median [IQR]; order and trend for 3+ levels). ReactiveStat sends these to a server AI (`TableOneAI_suggest.php`); Studio keeps data in the browser, so its criteria become rules in the browser (|skewness| > 1, n < 30, large excess kurtosis, judged by group)
-- Licences: ReactiveStat is the user's own. gtsummary (MIT, to confirm in its DESCRIPTION) could also be ported with its notice, but its statistics are in cards/cardx (licences to check); tableone is GPL-2, so not to be copied into MIT rStats.js (re-implement from its documents and outputs)
+- User's decisions (2026-12-22): the table is assembled and drawn by Studio, not rStats.js (not a statistical method, and not a reproduction of R's tableone; an exception to showing `format()` output); every cell, p and SMD from rStats.js; SMD for 3+ groups is the mean of pairwise `tableOneSmd`; in the centre switch as a fourth view "Table 1"; scope as ReactiveStat's Table One without subgrouping; 2×2 default is Fisher (N−1 χ² etc. to be provided by rStats.js later); the wizard runs no normality test (histogram, questions about the data, suggestion with reasons, the user decides)
+- Code: `src/services/table-one.js` (model: groups, rows, tests, SMD, limits), `src/services/table-one-format.js` (cell text, marks, copy formats), `src/components/TableOneBuilder.vue` (view and settings, localStorage `rStatsStudioTableOne` per dataset id), `src/services/table-one-wizard.js` (suggestion rules), `src/components/TableOneWizard.vue`, words `src/i18n/table-one.js` and `table-one-wizard.js` (8 languages)
+- Design from the user's own ReactiveStat Table One (`C:\Users\numer\dev\EMUYN\ReactiveStat\scripts\TableOne\`); its AI suggestion is not used (data stay in the browser)
+- Tests: unit `tests/table-one.test.js` (cells and p against direct rStats.js calls, test choice, SMD, limits, text, words in 8 languages, wizard rules); E2E `e2e/table-one.spec.js` (3); the Data menu keyboard test now expects "Table 1" last
+- Not yet: settings are not in the Notebook or the project file; the sample data get a new id on reload, so their settings are not kept
 
 ## 2026-12-22 — rstats-ui 0.3.0
 

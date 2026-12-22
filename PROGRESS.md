@@ -3504,3 +3504,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - 1.48.0 では netleague 自身が選択肢 `exponentiate` を受ける (結果が文字の表なので `format(netleague(fit), { exponentiate })` はエラー)。netmeta と netsplit は `format(fit, { exponentiate })` のまま。1.48.0 の netmeta は `sm` も受ける (比の指標なら既定の "auto" でも比の尺度)
 - Studio: リーグ表は netleague の文字の表を画面に並べており format() に渡していないので、エラーにはならない。ただ今は、指数変換のチェックを入れてもリーグ表だけ対数の尺度のまま (netsplit の表は Studio が指数変換している)。1.48.0 に上げるときに `network-meta/run.js` の netleague の呼び出しに渡す (HANDOFF の 1.48.0 の節)。`sm` は渡していないので変わらない
+
+## 2026-12-22 — Table 1 と wizard (作った)
+
+- ユーザーの決定で、前の計画 (表を rStats.js の `tableOne()` に入れる案 A) をやめ、表は Studio で組み立てる (統計の計算そのものではなく、R の tableone の再現でもないので rStats.js に入れると利用者が混乱する)。セルの値・p 値・SMD はすべて rStats.js の関数。置き場所は中央の切り替えの 4 つ目「Table 1」、範囲は ReactiveStat の Table One からサブ群分けを除いたもの、2 × 2 の既定は Fisher (N−1 χ² などは将来 rStats.js に)。wizard は正規性の検定をせず、ヒストグラムを見せて性質を質問し、利用者に選ばせる (ユーザーが強く同意した意見)
+- 手順 1 (b57b572d): `services/table-one.js` (群・行・要約・検定の選び方・SMD・上限) と `table-one-format.js` (セルの文字・印・コピーの形)。単体テストは各セルと p を rStats.js を直接呼んだ値と比べる
+- 手順 2 (b65826f5): `components/TableOneBuilder.vue` と中央の切り替え・データのメニュー。設定はデータセットの id ごとに localStorage。コピー (TSV・Markdown・HTML) と CSV。8 言語の文言 (`i18n/table-one.js`)。データのメニューの最後が「Table 1」になったので、キーボードの E2E を直した
+- 手順 3 (66a27640): wizard (`components/TableOneWizard.vue`、決まりは `services/table-one-wizard.js`)。群分け → 変数ごと。連続は群ごとのヒストグラム (`histPlotData`) と 3 つの質問、カテゴリは度数と順序の質問、期待度数 (`chisqTest` の `expected`) が 5 未満なら Fisher を勧める (順序があるときは傾向の検定のまま)。反映は「表に反映する」のときだけ
+- 手順 4: 仕様書 §27、HANDOFF
+- テスト: 単体 471/471、E2E は `table-one.spec.js` 3 件、中央の切り替え・データのメニュー・スマホ幅の関係する spec。全件は流していない (push のときに CI)。写真で確認 (広い画面、幅 390、wizard)
+- 気づいたこと: サンプルのデータは読み込み直すと id が変わるので、Table 1 の設定は引き継がれない。PC の休止中に `npm test` が 10 分を超えた (休止のため)
