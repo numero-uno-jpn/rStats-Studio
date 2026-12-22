@@ -39,6 +39,23 @@ const MODEL_METHODS = new Set([
   "generalized-estimating-equations",
 ]);
 
+export const PRIORITY_METHOD_EXPORTS = Object.freeze({
+  "multiple-linear-regression": ["lm"],
+  "binary-logistic-regression": ["glm", "glmSummary"],
+  "linear-mixed-effects-model": ["lmer", "lmerSummary"],
+  "generalized-linear-mixed-model": ["glmer", "glmerSummary"],
+  "generalized-estimating-equations": ["geeglm", "geeSummary"],
+  "generic-effect-size-meta-analysis": ["metagen"],
+  "continuous-outcome-meta-analysis": ["metacont"],
+  "binary-outcome-meta-analysis": ["metabin"],
+  "single-proportion-meta-analysis": ["metaprop", "metapropGlmm"],
+  "correlation-meta-analysis": ["metacor"],
+  "incidence-rate-meta-analysis": ["metarate", "metainc"],
+  "meta-regression-study-level-moderators": ["metareg"],
+  "funnel-asymmetry-diagnostic": ["metabias"],
+  "trim-and-fill-sensitivity-analysis": ["trimfill"],
+});
+
 export const PRIORITY_METHOD_IDS = Object.freeze([
   ...MODEL_METHODS,
   ...META_METHODS,
