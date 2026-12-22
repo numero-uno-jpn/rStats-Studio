@@ -182,6 +182,7 @@ test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 expor
   });
   assert.equal(continuous.apiFunction, "metacont");
   assert.equal(continuous.result.k, 4);
+  assert.ok(Math.abs(continuous.result["TE.common"] - 1) < 1e-12);
 
   const binary = run("binary-outcome-meta-analysis", {
     e1: [4, 5, 6, 7], n1: [40, 42, 44, 46], e2: [8, 9, 10, 11], n2: [40, 42, 44, 46],
