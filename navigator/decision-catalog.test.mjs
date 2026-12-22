@@ -1901,7 +1901,31 @@ test("rStats.js 1.44 planning additions are catalogued but gated from recommenda
   assert.equal(method.implementation.status,"needs-integration");
   assert.equal(method.implementation.studioExecutionStatus,"not-integrated");
   assert.equal(method.implementation.export,exports.join(", "));
-  assert.equal(rules.some(rule=>rule.methodIds?.includes(id)),false,
-   id+" must remain unrouted until planning intake and scenario validation exist");
+  assert.equal(rules.some(rule=>rule.methodIds?.includes(id)),true,
+   id+" must have a guarded prospective-planning route");
+  const route=rules.find(rule=>rule.methodIds?.includes(id));
+  assert.equal(route.action,"prefer");
  }
+});
+
+
+test("prospective planning routes require confirmed design, target, assumptions and source",()=>{
+ const planningIds=["trialsize-two-independent-means-planning","trialsize-two-independent-proportions-planning","trialsize-exponential-survival-planning","trialsize-cox-ph-planning","trialsize-mcnemar-approximate-sample-size","webpower-repeated-measures-anova-planning","webpower-partial-correlation-planning","phase-ii-randomized-multiarm-selection-design"];
+ for(const id of planningIds){
+  const result=recommend("study-planning-"+id);
+  const candidate=result.recommendations.find(item=>item.methodId===id);
+  assert.ok(candidate,id+" should be recommended after complete prospective planning intake");
+  assert.equal(candidate.runnable,false,id+" must remain non-runnable until its adapter is integrated");
+  const scenario=byScenario("study-planning-"+id);
+  const incomplete=structuredClone(scenario.studyContext);
+  incomplete.planning.inputsAvailableConfirmed=false;
+  assert.equal(buildRecommendations(methods,rules,incomplete).recommendations.some(item=>item.methodId===id),false,
+   id+" must abstain when method-specific inputs are not available");
+  const postHoc=structuredClone(scenario.studyContext);
+  postHoc.planning.assumptionSource="observed-target-effect";
+  assert.equal(buildRecommendations(methods,rules,postHoc).recommendations.some(item=>item.methodId===id),false,
+   id+" must reject post-hoc target-effect assumptions");
+ }
+ const options=getAnalysisPurposeCandidates({columns:[]});
+ assert.ok(options.some(option=>option.value==="plan-study-design"));
 });
