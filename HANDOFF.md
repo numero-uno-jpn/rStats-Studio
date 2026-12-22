@@ -11,13 +11,15 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
 - Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 
-## 2026-12-22 — Wizard that finds a test: comparing groups (built)
+## 2026-12-22 — Wizard that finds an analysis (built, all purposes)
 
-- Spec §31. `src/services/test-wizard.js` (rules: answers and data in, next cards, recommendation and the analysis to open out), `src/components/TestWizard.vue`, `src/composables/useTestWizard.js` (puts the conclusion into the analysis settings), words `src/i18n/test-wizard.js` (8 languages). Two-group and table rules are shared with Table 1 (`recommendTest`, `discouragedReason`), so both give the same answer
-- New analysis `contingency` (`src/services/contingency.js`, `src/analyses/contingency/`); Brunner–Munzel in the nonparametric analysis (`nonparametricTwoGroupTest`, default `wilcoxon`)
-- Rules taken from `feature/statistical-method-navigator` (`240e003b`), no code or data; that branch cannot be merged (old `main`) and is left as it is
-- Tests: `tests/test-wizard.test.js`, `tests/contingency.test.js`, `e2e/test-wizard.spec.js`
-- Next stages (not started): association, regression, survival, agreement
+- Spec §31. Ten purposes, one flow each: `src/services/test-wizard/<purpose>.js` (pure functions; the contract is at the top of `flow.js`), words `src/i18n/test-wizard/<purpose>.js` (8 languages), registered in `index.js` and `src/i18n/test-wizard.js`. `src/components/TestWizard.vue` and `WizardFigure.vue` only draw; `src/composables/useTestWizard.js` puts the conclusion into the settings of an existing analysis or a generated form
+- Group comparison rules: `src/services/test-wizard.js`, shared with Table 1 (`recommendTest`, `discouragedReason`)
+- `flowSteps` (`index.js`) adds the question what the numbers of a column stand for, for columns with few different whole numbers (import takes them for categories); the answer becomes the column's measurement level when the analysis is opened
+- Navigator branch `feature/statistical-method-navigator` (`240e003b`): its 97 methods are all assigned in `tests/fixtures/navigator-coverage.js`; the branch cannot be merged (old `main`) and is left as it is
+- References on the conclusions: `src/data/test-wizard-sources.js`; add one only after comparing it with its DOI record
+- Tests: `tests/test-wizard*.test.js` (`tests/helpers/wizard-harness.js` walks every way through a flow), `e2e/test-wizard.spec.js`, `e2e/test-wizard-purposes.spec.js`
+- Open: the example `src/data/preset-datasets/diagnostic-accuracy-table.js` has rows and columns the wrong way round for `diagnosticTests` (result 0.818 / 0.889, its text says 0.90 / 0.80); `mcnemarTest` of rStats.js 1.47.0 has no exact version; the negative binomial screen has no p-values
 
 ## 2026-12-22 — License texts shipped with the app
 

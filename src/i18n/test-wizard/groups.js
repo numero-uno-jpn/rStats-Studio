@@ -42,7 +42,6 @@ export const groupsTexts = {
   testWizardRun: ['Run', '実行する', '运行', '실행', 'Ejecutar', 'Ausführen', 'Exécuter', 'Executar'],
   testWizardSettingsOpen: ['Look at the settings', '設定を見る', '查看设置', '설정 보기', 'Ver los ajustes', 'Einstellungen ansehen', 'Voir les réglages', 'Ver as configurações'],
   testWizardStopTitle: ['No test here fits', 'この中に合う検定はありません', '这里没有合适的检验', '여기에 맞는 검정이 없습니다', 'Ninguna prueba de aquí es adecuada', 'Hier passt kein Test', 'Aucun test ne convient ici', 'Nenhum teste aqui é adequado'],
-  testWizardMixed: ['Open the mixed model', '混合モデルを開く', '打开混合模型', '혼합 모형 열기', 'Abrir el modelo mixto', 'Gemischtes Modell öffnen', 'Ouvrir le modèle mixte', 'Abrir o modelo misto'],
   'testWizardTest.paired-t': ['Paired t-test', '対応のある t 検定', '配对 t 检验', '대응표본 t 검정', 'Prueba t para datos pareados', 'Gepaarter t-Test', 'Test t apparié', 'Teste t pareado'],
   'testWizardTest.signed-rank': ['Wilcoxon signed-rank test', 'Wilcoxon の符号付順位検定', 'Wilcoxon 符号秩检验', 'Wilcoxon 부호순위 검정', 'Prueba de rangos con signo de Wilcoxon', 'Wilcoxon-Vorzeichen-Rang-Test', 'Test des rangs signés de Wilcoxon', 'Teste de postos sinalizados de Wilcoxon'],
   'testWizardTest.friedman': ['Friedman test', 'Friedman 検定', 'Friedman 检验', 'Friedman 검정', 'Prueba de Friedman', 'Friedman-Test', 'Test de Friedman', 'Teste de Friedman'],

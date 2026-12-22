@@ -9,7 +9,7 @@ import WizardCard from './WizardCard.vue';
 import WizardFigure from './WizardFigure.vue';
 import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
 import { smoothScroller } from '../services/smooth-scroll.js';
-import { changeAnswer, isBlank, nameOf } from '../services/test-wizard/flow.js';
+import { changeAnswer, isBlank, isScaleKey, nameOf, scalesOf } from '../services/test-wizard/flow.js';
 import { flowOf, wizardSteps } from '../services/test-wizard/index.js';
 import { testWizardSources } from '../data/test-wizard-sources.js';
 import { testWizardLabel, testWizardTestName, wizardTextWriter } from '../i18n/test-wizard.js';
@@ -71,8 +71,10 @@ const titleOf = (step) => {
   return write(step.title) || L('testWizardStopTitle');
 };
 
+// What the numbers of a column stand for stays known in another purpose.
+const knownScales = () => Object.fromEntries(Object.entries(answers.value).filter(([key]) => isScaleKey(key)));
 function answer(key, value) {
-  if (key === 'purpose') { answers.value = { purpose: value }; return; }
+  if (key === 'purpose') { answers.value = { ...knownScales(), purpose: value }; return; }
   answers.value = changeAnswer(flowOf(answers.value.purpose), answers.value, key, value);
 }
 function toggle(item, id) {
@@ -91,8 +93,8 @@ function setNumber(item, event) {
   invalid.value = { ...invalid.value, [item.key]: text !== '' && !fits };
   if (answers.value[item.key] !== (fits ? value : undefined)) answer(item.key, fits ? value : undefined);
 }
-const go = (target) => { answers.value = { ...target.answers, purpose: target.purpose }; };
-const finish = (analysis, run) => emit('open', { ...analysis, run });
+const go = (target) => { answers.value = { ...knownScales(), ...target.answers, purpose: target.purpose }; };
+const finish = (analysis, run) => emit('open', { ...analysis, scales: scalesOf(answers.value), run });
 
 // Small figures of the columns to choose from.
 const present = (variable) => props.dataset.rows.map((row) => row[variable.name]).filter((value) => !isBlank(value));

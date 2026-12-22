@@ -693,7 +693,7 @@ const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPre
 // Loaded when it is first opened, with the words of all its questions.
 const TestWizard = defineAsyncComponent(() => import('./components/TestWizard.vue'));
 const { testWizardOpen, testWizardData, openTestWizard, applyTestWizard } = useTestWizard({
-  analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults,
+  analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults, updateVariableRole,
 });
 const testWizardCopy = computed(() => testWizardOpenLabel(locale.value));
 function formatNumber(value) {

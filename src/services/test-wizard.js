@@ -46,11 +46,14 @@ export function repeatedChoices(dataset, outcomeId) {
   return dataset.variables.filter((variable) => {
     if (variable.id === outcomeId || variable.role === 'id' || isNumeric(variable) !== isNumeric(outcome)) return false;
     const values = valuesOf(dataset, variable);
-    if (kind === 'continuous') return kindOf(variable, values) === 'continuous';
-    if (kind === 'ordinal' && isNumeric(outcome)) return variable.role === 'ordinal';
-    const other = orderedLevels(variable, values);
-    if (!other.some((level) => levels.has(level))) return false;
-    return kind !== 'binary' || new Set([...levels, ...other]).size === 2;
+    // Numbers with few different values may have been taken for categories on import.
+    const other = kindOf(variable, values);
+    const few = isNumeric(variable) && other === 'nominal';
+    if (kind === 'continuous') return other === 'continuous' || few;
+    if (kind === 'ordinal' && isNumeric(outcome)) return variable.role === 'ordinal' || few;
+    const otherLevels = orderedLevels(variable, values);
+    if (!otherLevels.some((level) => levels.has(level))) return false;
+    return kind !== 'binary' || new Set([...levels, ...otherLevels]).size === 2;
   });
 }
 
@@ -328,13 +331,3 @@ export function analysisFor(test, answers, facts) {
 }
 // rStats.js level lists hold the values themselves, not their text.
 const groupLevels = (facts) => (isNumeric(facts.group) ? facts.groups.map(Number) : facts.groups);
-
-/** The mixed model for several rows per person: { section, key, example }, or null for outcomes it does not suit. */
-export function mixedModelFor(facts) {
-  const numeric = facts.kind === 'continuous';
-  if (!numeric && facts.kind !== 'binary') return null;
-  const slots = { response: facts.outcome.name, ...(facts.group ? { predictors: [facts.group.name] } : {}), ...(facts.ids ? { group: facts.ids.column.name } : {}) };
-  const levels = facts.kind === 'binary' ? { levels: { [facts.outcome.name]: facts.words ? facts.table?.rows : facts.table?.rows.map(Number) } } : {};
-  return { section: numeric ? 'rs:lmer' : 'rs:glmer', key: 'sig-01', example: { slots, ...(numeric ? {} : { ...levels, values: { 'options.family': 'binomial', 'options.link': 'logit' } }) } };
-}
-

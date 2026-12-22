@@ -1,4 +1,4 @@
-import { computed, ref, toRaw } from 'vue';
+import { computed, nextTick, ref, toRaw } from 'vue';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { bindingFor } from '../generated/catalog.js';
 import { exampleFormState } from '../generated/examples.js';
@@ -9,7 +9,7 @@ import { notify } from './useNotifications.js';
  * The wizard that finds a test (components/TestWizard.vue): its dialog, and putting its conclusion into the settings of
  * the analysis that runs it, which is then opened or run. Nothing changes before that.
  */
-export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndShowResults }) {
+export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndShowResults, updateVariableRole }) {
   const testWizardOpen = ref(false);
   // The data as analyses see them; an invalid row filter is reported when the wizard is opened.
   const testWizardData = computed(() => {
@@ -32,6 +32,9 @@ export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndSho
 
   async function applyTestWizard(analysis) {
     try {
+      // What the numbers of a column stand for, as answered: the forms and the analysis go by it.
+      for (const [id, role] of Object.entries(analysis.scales ?? {})) if (dataset.value.variables.find((item) => item.id === id)?.role !== role) updateVariableRole(role, id);
+      await nextTick();
       if (analysis.settings) {
         for (const [name, value] of Object.entries(analysis.settings)) analysisOptionRefs[name].value = value;
       } else if (analysis.example) {

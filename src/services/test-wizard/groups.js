@@ -1,8 +1,8 @@
 // Purpose "compare groups or measurements" as a flow; its rules are in services/test-wizard.js.
 import {
-  analysisFor, centreOf, comparesPairs, groupChoices, limitsOf, mixedModelFor, outcomeChoices, recommendation, repeatedChoices, stopReason, wizardCards, wizardFacts, AFTER,
+  analysisFor, centreOf, comparesPairs, groupChoices, limitsOf, outcomeChoices, recommendation, repeatedChoices, stopReason, wizardCards, wizardFacts, AFTER,
 } from '../test-wizard.js';
-import { T, choice, nameOf, natureStep, unitStep, unsureReason, isBlank } from './flow.js';
+import { T, choice, nameOf, natureStep, severalRowsGo, unitStep, unsureReason, isBlank } from './flow.js';
 
 const POST_HOC = { 'welch-anova': 'Games–Howell', anova: 'Tukey', 'kruskal-wallis': 'Dunn (Holm)' };
 
@@ -55,6 +55,7 @@ function resultStep(answers, facts) {
 
 export const groupsFlow = {
   id: 'groups',
+  scales: ['outcome'],
   keys: ['outcome', 'design', 'group', 'repeated', 'unit', 'belief', 'ordered', 'pairs', 'control'],
   after: AFTER,
   steps({ dataset, answers, rs }) {
@@ -87,8 +88,8 @@ export const groupsFlow = {
       }),
       result: () => ({ ...resultStep(answers, facts), about: [...about, belief, ordered, pairs, control] }),
       stop: () => {
-        const mixed = answers.unit === 'many' ? mixedModelFor(facts) : null;
-        return { id: 'stop', about, items: [{ type: 'note', text: T(stopReason(answers, facts)) }], open: mixed ? [{ label: T('testWizardMixed'), analysis: mixed }] : [] };
+        const go = answers.unit === 'many' && facts.group ? severalRowsGo(dataset, facts.outcome, facts.group, dataset.rows.filter((row) => !isBlank(row[facts.outcome.name]) && !isBlank(row[facts.group.name]))) : [];
+        return { id: 'stop', about, items: [{ type: 'note', text: T(answers.unit === 'many' && !go.length ? 'testWizardStopManyOne' : stopReason(answers, facts)) }], go };
       },
     };
     return wizardCards(answers, facts).map((card) => make[card]());

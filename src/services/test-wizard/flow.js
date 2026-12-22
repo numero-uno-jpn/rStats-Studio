@@ -5,6 +5,8 @@
 //   areas  further rStats.js entry points it needs besides 'tests' and 'descriptive' (ctx.rs[area])
 //   keys   its answers in the order they are asked. Changing one takes back the later ones; `after` ({ key: [keys] })
 //          says otherwise where a later answer does not rest on an earlier one.
+//   scales the keys of questions for a column whose numbers must be known as an amount, steps or codes
+//          (index.js asks); noCodes: true when codes without an order cannot be used
 //   steps  ctx = { dataset, answers, rs } → the cards, up to the first with an open question, or to a result or a stop.
 //          It is called again after each answer: no state, no text in a language, nothing thrown for odd data.
 // Text: T('key', { params }) for words (i18n/test-wizard/), a plain string for names from the data, a list for several
@@ -28,24 +30,47 @@
 import { BELIEFS, choiceFor, describeShape, recommendSummary } from '../table-one-wizard.js';
 import { columnOf, distinct, isBlank, isNumeric, kindOf, outcomeChoices, repeatedIds, sampleOf, valuesOf } from '../test-wizard.js';
 
+/**
+ * Several rows per person: on to the purpose "regression", with the outcome, the factor and (when known) the column of the
+ * person. It asks who a row belongs to and chooses the model for repeated rows. [] where it has none.
+ */
+export function severalRowsGo(dataset, outcome, factor, rows) {
+  if (kindOf(outcome, rows.map((row) => row[outcome.name])) === 'nominal') return [];
+  const ids = repeatedIds(dataset, rows);
+  return [{ label: T('testWizardSeveralGo'), purpose: 'regression', answers: { outcome: outcome.id, unit: 'many', ...(ids?.people ? { person: ids.column.id } : {}), factors: [factor.id] } }];
+}
+
 export { columnOf, describeShape, distinct, isBlank, isNumeric, kindOf, outcomeChoices, repeatedIds, sampleOf, valuesOf };
 
 export const T = (key, params) => ({ key, ...(params ? { params } : {}) });
 export const nameOf = (variable) => variable?.label || variable?.name || '';
 export const choice = (key, legend, options) => ({ type: 'choice', key, legend, options });
 
+// What the numbers of a column stand for. A column of few different whole numbers is taken for categories on import; where
+// that decides the method (flow.scales: the keys of such questions), the wizard asks (index.js). The answer is a fact about
+// the column, kept as 'scale.<id>' over changes of the other answers.
+const SCALE = 'scale.';
+export const scaleKey = (variable) => SCALE + variable.id;
+export const isScaleKey = (key) => key.startsWith(SCALE);
+/** Numbers taken for categories although there are more than two of them. */
+export const undecided = (dataset, variable) => Boolean(variable) && isNumeric(variable) && kindOf(variable, valuesOf(dataset, variable)) === 'nominal';
+/** The answered levels: { id: 'continuous' | 'ordinal' | 'nominal' }. */
+export const scalesOf = (answers) => Object.fromEntries(Object.entries(answers).filter(([key]) => isScaleKey(key)).map(([key, value]) => [key.slice(SCALE.length), value]));
+
 /** The answers with one of them changed (undefined: taken back), and the later ones that rested on it gone. */
 export function changeAnswer(flow, answers, key, value) {
   const next = { ...answers, [key]: value };
   if (value === undefined) delete next[key];
   if (key === 'test') return next;
-  const later = flow.after?.[key] ?? flow.keys.slice(flow.keys.indexOf(key) + 1);
+  // The meaning of a column's numbers changes what rests on the choice of that column.
+  const asked = isScaleKey(key) ? flow.keys.find((name) => answers[name] === key.slice(SCALE.length)) : key;
+  const later = flow.after?.[asked] ?? flow.keys.slice(flow.keys.indexOf(asked) + 1);
   for (const name of [...later, 'test']) delete next[name];
   return next;
 }
 
-/** The columns of some kinds: [{ variable, kind }]. */
-export const columnsOf = (dataset, kinds) => outcomeChoices(dataset).filter((item) => kinds.includes(item.kind));
+/** The columns of some kinds: [{ variable, kind }]. Numbers taken for categories are offered wherever an order is enough. */
+export const columnsOf = (dataset, kinds) => outcomeChoices(dataset).filter((item) => kinds.includes(item.kind) || (kinds.includes('ordinal') && item.kind === 'nominal' && isNumeric(item.variable)));
 
 /** The card asking whether each row is another person. `rows`: the rows that are used. The answer: 'one' | 'many'. */
 export function unitStep(dataset, rows) {

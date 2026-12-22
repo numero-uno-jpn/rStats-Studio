@@ -4,6 +4,8 @@ import { T, centreFrom, choice, columnOf, columnsOf, describeShape, isBlank, isN
 
 export const oneSampleFlow = {
   id: 'one-sample',
+  scales: ['outcome'],
+  noCodes: true,
   keys: ['outcome', 'unit', 'belief', 'level', 'reference'],
   after: { outcome: ['belief', 'level', 'reference'], unit: [], belief: [], level: ['reference'], reference: [] },
   steps({ dataset, answers, rs }) {

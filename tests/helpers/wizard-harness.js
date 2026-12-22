@@ -14,6 +14,7 @@ import { testWizardTexts, wizardTextWriter } from '../../src/i18n/test-wizard.js
 import { loadRStats } from '../../src/services/rstats.js';
 import { loadRStatsArea } from '../../src/services/rstats-areas.js';
 import { changeAnswer } from '../../src/services/test-wizard/flow.js';
+import { flowOf, flowSteps } from '../../src/services/test-wizard/index.js';
 
 const manifests = {};
 const manifest = (area) => (manifests[area] ??= JSON.parse(readFileSync(new URL(`../../node_modules/@numero-uno-jpn/rstats-ui/metadata/${area}.json`, import.meta.url), 'utf8')));
@@ -28,7 +29,7 @@ export const variable = (name, type, role, levels) => ({ id: 'v-' + name, name, 
 
 /** The last card for some answers given one after another in the flow's own way. */
 export function cardsFor(flow, dataset, rs, answers) {
-  return flow.steps({ dataset, answers, rs });
+  return flowSteps(flow, { dataset, answers, rs });
 }
 
 function checkText(text, where) {
@@ -61,7 +62,7 @@ export function explore(flow, dataset, rs, { numbers = {}, several = {}, columns
     if (seen.has(name)) continue;
     seen.add(name);
     assert.ok(seen.size < limit, `${flow.id}: too many ways to try them all; limit the columns`);
-    const steps = flow.steps({ dataset, answers, rs });
+    const steps = flowSteps(flow, { dataset, answers, rs });
     const last = steps.at(-1);
     for (const step of steps) {
       if (step.id !== 'result') checkText(step.title, name);
@@ -74,7 +75,7 @@ export function explore(flow, dataset, rs, { numbers = {}, several = {}, columns
       if (!results.has(last.test)) results.set(last.test, answers);
       for (const test of tests) {
         checkText(TEST_NAME(test), name);
-        const step = flow.steps({ dataset, answers: { ...answers, test }, rs }).at(-1);
+        const step = flowSteps(flow, { dataset, answers: { ...answers, test }, rs }).at(-1);
         for (const text of [...step.reasons, ...step.limits, ...(step.lines ?? []), step.note]) checkText(text, name + ' ' + test);
         if (last.options.discouraged.includes(test)) { assert.ok(step.against(test), `${name}: ${test} is advised against without a reason`); checkText(step.against(test), name); }
         const analysis = step.open(test);
@@ -86,6 +87,14 @@ export function explore(flow, dataset, rs, { numbers = {}, several = {}, columns
     if (last.id === 'stop') {
       assert.ok(last.items.length || last.open?.length || last.go?.length, name + ': a stop says why');
       for (const item of last.open ?? []) assert.ok(analysisModuleFor(item.analysis.section), name);
+      // Handed over to another purpose: it asks its next question or concludes; the answers passed on fit its cards.
+      for (const item of last.go ?? []) {
+        const next = flowOf(item.purpose);
+        assert.ok(next, `${name}: no purpose ${item.purpose}`);
+        for (const key of Object.keys(item.answers)) assert.ok(next.keys.includes(key), `${name}: ${item.purpose} has no answer ${key}`);
+        const cards = flowSteps(next, { dataset, answers: item.answers, rs });
+        assert.ok(cards.length > (Object.keys(item.answers).length ? 1 : 0), `${name}: ${item.purpose} does not go on`);
+      }
       stops.push(answers);
       continue;
     }

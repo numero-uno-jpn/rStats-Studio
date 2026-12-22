@@ -4,7 +4,7 @@ import { loadRStats } from '../src/services/rstats.js';
 import { buildTableOne, defaultTarget, levelItems, defaultTableOneOptions } from '../src/services/table-one.js';
 import { recommendTest, testContext } from '../src/services/table-one-wizard.js';
 import {
-  analysisFor, centreOf, comparesPairs, groupChoices, kindOf, limitsOf, mixedModelFor, outcomeChoices, recommendation, repeatedChoices, stopReason, withAnswer, wizardCards, wizardFacts,
+  analysisFor, centreOf, comparesPairs, groupChoices, kindOf, limitsOf, outcomeChoices, recommendation, repeatedChoices, stopReason, withAnswer, wizardCards, wizardFacts,
 } from '../src/services/test-wizard.js';
 
 const api = await loadRStats();
@@ -127,15 +127,11 @@ test('changing an answer takes back only what rested on it', () => {
   assert.equal(withAnswer(answers, 'outcome', 'v-arm').group, undefined);
 });
 
-test('several rows of one person: counted from the identifier; the mixed model starts with the columns', () => {
+test('several rows of one person: counted from the identifier', () => {
   const long = { ...dataset, variables: dataset.variables.filter((item) => item.name !== 'id').concat(variable('person', 'integer', 'id')) };
   const { facts } = solve(groups('x1', 'arm', { unit: 'many' }), long);
   assert.deepEqual([facts.ids.people, facts.ids.rows], [30, 60]);
   assert.equal(solve(groups('x1', 'arm')).facts.ids.people, 0);
-  assert.deepEqual(mixedModelFor(facts), { section: 'rs:lmer', key: 'sig-01', example: { slots: { response: 'x1', predictors: ['arm'], group: 'person' } } });
-  const binary = mixedModelFor(solve(groups('yes1', 'arm', { unit: 'many' }), long).facts);
-  assert.deepEqual([binary.section, binary.example.levels], ['rs:glmer', { yes1: ['no', 'yes'] }]);
-  assert.equal(mixedModelFor(solve(groups('site1', 'arm', { unit: 'many' }), long).facts), null);
 });
 
 test('the settings of the analyses, two-sided at 95%', () => {

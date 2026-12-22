@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { testWizardTexts, wizardTextFiles, wizardTextWriter } from '../src/i18n/test-wizard.js';
 import { changeAnswer, T } from '../src/services/test-wizard/flow.js';
-import { flows, OTHER_ANALYSES, wizardSteps } from '../src/services/test-wizard/index.js';
+import { flowOf, flows, flowSteps, OTHER_ANALYSES, wizardSteps } from '../src/services/test-wizard/index.js';
 import { analysisModuleFor } from '../src/analyses/registry.js';
 import { groupsFlow } from '../src/services/test-wizard/groups.js';
 import { oneSampleFlow } from '../src/services/test-wizard/one-sample.js';
@@ -59,4 +59,25 @@ test('groups: every way ends well; each group against the control runs with the 
   const analysis = groupsFlow.steps({ dataset, rs, answers }).at(-1).open('dunnett');
   assert.deepEqual(analysis.example.levels, { arm: ['b', 'a', 'c'] });
   assert.deepEqual((await runOpened(analysis, dataset)).values, rs.tests.dunnettTest(column('x'), column('arm'), { alternative: 'two.sided', levels: { g: ['b', 'a', 'c'] } }));
+});
+
+test('numbers with few different values: the wizard asks what they stand for, and goes by the answer', async () => {
+  const dataset = {
+    rows: Array.from({ length: 60 }, (_, i) => ({ falls: (i * 7) % 5, later: (i * 11) % 4, sex: i % 2 ? 'm' : 'f', age: 40 + ((i * 13) % 37) })),
+    variables: [variable('falls', 'integer', 'nominal'), variable('later', 'integer', 'nominal'), variable('sex', 'factor', 'nominal', ['f', 'm']), variable('age', 'integer', 'continuous')],
+  };
+  const last = async (purpose, answers) => flowSteps(flowOf(purpose), { dataset, answers, rs: await flowAreas(flowOf(purpose)) }).at(-1);
+  const regression = { outcome: 'v-falls', unit: 'one', factors: ['v-sex', 'v-age'] };
+  assert.equal((await last('regression', regression)).id, 'scale');
+  assert.equal((await last('regression', { ...regression, 'scale.v-falls': 'continuous' })).id, 'measure');
+  assert.equal((await last('regression', { ...regression, 'scale.v-falls': 'continuous', measure: 'count', exposure: 'same' })).test, 'quasi-poisson');
+  assert.equal((await last('regression', { ...regression, 'scale.v-falls': 'nominal' })).test, 'multinomial');
+  // One group: codes cannot be compared with a value; the way on is another purpose.
+  const stop = await last('one-sample', { outcome: 'v-falls', 'scale.v-falls': 'nominal' });
+  assert.deepEqual([stop.id, stop.go[0].purpose], ['stop', 'groups']);
+  // The other measurement may have few different numbers as well.
+  const repeated = (await last('groups', { outcome: 'v-falls', 'scale.v-falls': 'continuous', design: 'repeated' })).items.find((item) => item.key === 'repeated');
+  assert.ok(repeated.options.some((one) => one.name === 'later'));
+  // Another answer takes back what rested on it, and only that.
+  assert.deepEqual(changeAnswer(flowOf('regression'), { ...regression, 'scale.v-falls': 'continuous', measure: 'count' }, 'scale.v-falls', 'ordinal'), { outcome: 'v-falls', unit: 'one', 'scale.v-falls': 'ordinal' });
 });

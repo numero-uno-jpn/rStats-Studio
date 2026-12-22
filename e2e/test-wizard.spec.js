@@ -108,7 +108,7 @@ test('two measurements of the same people: the differences are asked about; the 
   expect(errors).toEqual([]);
 });
 
-test('cancelling changes nothing; several rows per person open the mixed model; the keyboard is enough', async ({ page }) => {
+test('cancelling changes nothing; several rows per person lead to the mixed model; the keyboard is enough', async ({ page }) => {
   const errors = await openWizard(page, null);
   await page.keyboard.press('Escape');
   await expect(page.locator('.test-wizard')).toBeHidden();
@@ -131,7 +131,14 @@ test('cancelling changes nothing; several rows per person open the mixed model; 
   await page.keyboard.press('Tab');
   await page.keyboard.press('ArrowDown');
   await expect(card(page, 'stop')).toBeVisible();
-  await page.locator('.test-wizard-mixed').click();
+  await page.locator('.test-wizard-go').click();
+  await expect(card(page, 'person')).toBeVisible();
+  // The factor came along; every number of a person occurs once here, so another column stands for the clusters.
+  await page.locator('#test-wizard-person').selectOption({ label: 'arm' });
+  await expect(card(page, 'factors').getByRole('checkbox', { name: 'sex' })).toBeChecked();
+  await choose(page, 'measure', 'amount');
+  await expect(card(page, 'result')).toHaveAttribute('data-test', 'linear-mixed');
+  await page.locator('.test-wizard-settings').click();
   await expect(page.locator('.test-wizard')).toBeHidden();
   await expect(page.locator('.options-card h2').first()).toContainText(/mixed/i);
   expect(errors).toEqual([]);
