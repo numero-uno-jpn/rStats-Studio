@@ -19111,6 +19111,164 @@
         "op": "eq",
         "value": "population-average"
       }
+    },
+    {
+      "id": "mixed-model-binomial-event-level",
+      "prompt": {
+        "en": "Which binary outcome level is the event for the binomial GLMM?",
+        "ja": "二項GLMMでイベントとする二値アウトカム水準を選択してください。"
+      },
+      "help": {
+        "en": "The event level defines the modeled conditional probability and coefficient direction. Confirm the scientific event explicitly; do not infer it from alphabetical or numeric coding.",
+        "ja": "イベント水準によってモデル化する条件付き確率と係数の方向が決まります。科学的なイベントを明示的に確認し、アルファベット順や数値符号化から推定しないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.mixedModel.eventLevel",
+      "optionsSource": "profile.binaryOutcomeLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 167,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.mixedModel.effectTarget",
+            "op": "eq",
+            "value": "subject-or-cluster-specific"
+          },
+          {
+            "path": "studyContext.mixedModel.family",
+            "op": "eq",
+            "value": "binomial"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "not": {
+              "path": "studyContext.mixedModel.eventLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed-model-count-exposure-offset",
+      "prompt": {
+        "en": "How should exposure time or observation opportunity be represented in the Poisson GLMM?",
+        "ja": "Poisson GLMMで曝露時間・観察機会をどのように扱いますか？"
+      },
+      "help": {
+        "en": "If expected counts differ because units have different exposure time or opportunity, use a justified offset. If exposure is genuinely equal by design, explicitly confirm that. Do not use an arbitrary numeric covariate as an offset.",
+        "ja": "単位ごとに曝露時間・観察機会が異なり期待カウントも異なる場合、妥当なオフセットを使用します。デザイン上、曝露が本当に等しい場合は明示的に確認してください。任意の数値共変量をオフセットとして使ってはいけません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 166,
+      "fields": [
+        {
+          "id": "exposureOffsetHandling",
+          "label": {
+            "en": "Exposure handling",
+            "ja": "曝露の扱い"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.mixedModel.exposureOffsetHandling",
+          "required": true,
+          "options": [
+            {
+              "value": "offset-column",
+              "label": {
+                "en": "Use a validated exposure offset column",
+                "ja": "検証済みの曝露オフセット列を使用"
+              }
+            },
+            {
+              "value": "equal-exposure-confirmed",
+              "label": {
+                "en": "Equal exposure is confirmed by design",
+                "ja": "デザイン上、曝露が等しいことを確認"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "exposureOffsetColumnId",
+          "label": {
+            "en": "Exposure offset column (if applicable)",
+            "ja": "曝露オフセット列（該当する場合）"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.mixedModel.exposureOffsetColumnId",
+          "optionsSource": "profile.positiveExposureCandidates",
+          "required": false
+        },
+        {
+          "id": "exposureOffsetConfirmed",
+          "label": {
+            "en": "Exposure definition and units are confirmed",
+            "ja": "曝露の定義と単位を確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.mixedModel.exposureOffsetConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.mixedModel.effectTarget",
+            "op": "eq",
+            "value": "subject-or-cluster-specific"
+          },
+          {
+            "path": "studyContext.mixedModel.family",
+            "op": "eq",
+            "value": "poisson"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "count"
+          },
+          {
+            "not": {
+              "path": "studyContext.mixedModel.exposureOffsetHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
