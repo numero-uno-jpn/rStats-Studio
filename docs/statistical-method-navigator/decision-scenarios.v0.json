@@ -27957,7 +27957,8 @@
         "generic-effect-size-meta-analysis"
       ],
       "expectedAbstentions": [
-        "meta-generic-effect-se-dependence-abstention"
+        "meta-generic-effect-se-dependence-abstention",
+        "meta-primary-pooling-unresolved-design-abstention"
       ],
       "rationale": "Multiple effects from the same studies are not independent. A prespecified single-effect rule or multilevel/multivariate method is required.",
       "studyContext": {
@@ -28030,7 +28031,8 @@
         "generic-effect-size-meta-analysis"
       ],
       "expectedAbstentions": [
-        "meta-generic-effect-se-scale-abstention"
+        "meta-generic-effect-se-scale-abstention",
+        "meta-primary-pooling-unresolved-design-abstention"
       ],
       "rationale": "The effect scales or direction are not harmonized; generic inverse-variance pooling must abstain.",
       "studyContext": {
