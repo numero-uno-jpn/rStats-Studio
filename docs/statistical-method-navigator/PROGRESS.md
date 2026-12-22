@@ -2507,3 +2507,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added a bilingual intake explanation, a positive 2×2 multinomial scenario, and regression assertions that prevent Pearson from being inferred when the framework is missing.
 - The catalog now contains 380 rules, 73 candidate-producing rules, and 482 scenarios (293 study-context expectation cases). Existing paired, clustered, and unknown-framework abstentions are unchanged.
 - Validation pending on the branch CI run triggered by this commit.
+
+
+## 2026-12-22 — Step 283: Upgrade the Navigator dependency baseline to rStats.js 1.47.0
+
+- Confirmed the public rStats.js v1.47.0 release/tag and reviewed the v1.44.0–v1.47.0 changelog and current public declarations.
+- Updated this feature branch's exact dependency pin from 1.43.0 to 1.47.0.
+- Recorded the 16 v1.44.0 planning exports: 13 TrialSize procedures, two WebPower procedures, and the randomized phase-II `selectionDesign`.
+- Identified v1.46.0 `levels`/`dataUsage` and v1.47.0 `report`/warning/formatting changes as compatibility work rather than new inferential methods.
+- Paused app-agent handoff until per-method compatibility, planning-method knowledge/routing, and full Node/Chromium validation are complete. Historical 1.43.0 evidence labels are not falsely upgraded.
+- Validation pending on the new 1.47.0 dependency.

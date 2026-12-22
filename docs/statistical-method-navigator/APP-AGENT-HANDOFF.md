@@ -1,13 +1,13 @@
 # Statistical Method Navigator — app-agent handoff
 
-**Status:** foundation ready for application integration  
+**Status:** integration handoff paused — rStats.js v1.47.0 compatibility audit in progress  
 **Branch:** `feature/statistical-method-navigator`  
 **Baseline date:** 2026-12-22  
-**Pinned statistics package:** `@numero-uno-jpn/rstats` v1.43.0
+**Pinned statistics package:** `@numero-uno-jpn/rstats` v1.47.0 (dependency updated; per-method compatibility verification pending)
 
 ## 1. Scope and ownership
 
-The decision/recommendation foundation is ready to be integrated into the target application. The app-building agent owns the production UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
+The decision/recommendation foundation was previously prepared against rStats.js v1.43.0. Do not start application integration from this handoff until the v1.47.0 compatibility gates in `RSTATS-CAPABILITY-MATRIX.md` are completed and this status is explicitly changed back to ready. The app-building agent owns the production UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
 
 This handoff does **not** claim that the target application's final UI integration or every manual QA item is complete. Keep the foundation's statistical logic, explicit confirmations, abstentions, and execution gates intact while integrating it.
 

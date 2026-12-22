@@ -1,6 +1,6 @@
 # Method coverage register
 
-This register tracks coverage of the rStats.js v1.43.0 public guide and API areas. “Knowledge entry” means a structured record exists in method-knowledge.v0.json; it does not mean the method is implemented in the navigator UI. API reachability and browser execution remain separate gates.
+This register tracks coverage of the rStats.js v1.47.0 public guide and API areas. The 1.44.0 planning API additions and 1.46–1.47 compatibility work are tracked in `RSTATS-CAPABILITY-MATRIX.md`; the original method knowledge inventory remains version-stamped at 1.43.0 until each entry is rechecked. “Knowledge entry” means a structured record exists in method-knowledge.v0.json; it does not mean the method is implemented in the navigator UI. API reachability and browser execution remain separate gates.
 
 ## Guide-by-guide coverage
 
