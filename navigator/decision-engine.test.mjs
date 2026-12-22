@@ -762,7 +762,7 @@ test("resets paired and Boschloo downstream choices when their parent answer cha
   const multiProfile = {
     ...associationProfile,
     columns: associationProfile.columns.map(column => column.id === "column:exposure"
-      ? { ...column, inferredMeasurement: "nominal", nUnique: 3, observedLevels: ["no", "yes", "unknown"] }
+      ? { ...column, inferredMeasurement: "nominal", nUnique: 3, observedLevels: ["A", "B", "C"] }
       : column)
   };
   const multiAlignmentQuestion = {
