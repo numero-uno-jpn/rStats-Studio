@@ -91,7 +91,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
     for (let j = 0; j < 5; j++) counts.push(Math.max(0, j + (s % 3) + (j % 2)));
   }
   const data = { y, binary, counts, x, subject };
-  const aliases = ["y", "binary", "x", "subject"];
+  const aliases = ["y", "binary", "counts", "x", "subject"];
   const lmm = executePriorityMethod("linear-mixed-effects-model", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
     formula: "y ~ x + (1 | subject)", outcomeScale: "continuous",
@@ -112,7 +112,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   assert.equal(glmm.fit.family, "binomial");
 
   const poisson = executePriorityMethod("generalized-linear-mixed-model", {
-    ...modelConfirmations, data, columnAliases: aliases.concat("counts"), outcomeAlias: "counts",
+    ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "counts",
     formula: "counts ~ x + (1 | subject)", outcomeScale: "count",
     estimand: "conditional-subject-specific", family: "poisson",
     groupingStructureConfirmed: true, groupingAlias: "subject",
