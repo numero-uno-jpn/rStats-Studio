@@ -17,25 +17,23 @@ This handoff does **not** claim that the target application's final UI integrati
 |---|---:|
 | Method knowledge records | 97 (includes 8 grouped v1.44 planning records) |
 | Existing API records retained from v1.43.0 | 89 (59 integrated methods browser-validated on v1.47.0; 30 remain unrouted) |
-| Methods connected to candidate-producing rules | 68 |
+| Methods connected to candidate-producing rules | 73 |
 | Methods marked `implemented-and-verified` in the branch harness | 59 |
 | Methods still `needs-integration` and not yet integrated | 38 (8 are guarded planning candidates) |
-| Decision rules | 391 |
-| Candidate-producing rules | 82 |
-| Hard-abstention rules | 187 |
-| Questions | 287 |
-| Prespecified scenarios | 493 |
-| Study-context scenario expectations | 304 |
+| Decision rules | 402 |
+| Candidate-producing rules | 88 |
+| Hard-abstention rules | 192 |
+| Questions | 303 |
+| Prespecified scenarios | 504 |
+| Study-context scenario expectations | 315 |
 | Hard-abstention coverage | 185/185 (169 scenario-backed, 16 direct engine tests) |
 | Node test suite | Previous baseline 446/446; rerun pending after the latest priority-method additions |
 | Chromium browser smoke suite | Previous baseline passed; rerun pending after the latest priority-method additions |
 
-The 26 methods listed below and the three source-checked modern-regression methods documented in section 3 remain unrouted. generic-effect-size-meta-analysis now has one guarded candidate route for confirmed generic effect/SE inputs, but remains non-runnable. The eight v1.44 planning records are selectable as guarded, non-runnable candidates after explicit planning confirmation; all 38 methods still require integration or execution validation. Do not expose any of them as executable merely because their rStats.js public export is verified:
+The 21 methods listed below and the three source-checked modern-regression methods documented in section 3 remain unrouted. Six methods now have guarded candidate routes (ordinary linear regression, binary logistic regression, Gaussian LMM, binomial/Poisson GLMM, Gaussian GEE, and generic effect/SE meta-analysis), but all six remain non-runnable. The eight v1.44 planning records are also guarded and non-runnable; all 38 methods still require integration or execution validation. Do not expose any of them as executable merely because their rStats.js public export is verified:
 
 ```text
 time-dependent-roc
-multiple-linear-regression
-binary-logistic-regression
 negative-binomial-regression
 restricted-mean-survival-time
 continuous-outcome-meta-analysis
@@ -52,9 +50,6 @@ prospective-power-correlation
 precision-sample-size-mean
 precision-sample-size-proportion
 exact-mcnemar-power-sample-size
-linear-mixed-effects-model
-generalized-linear-mixed-model
-generalized-estimating-equations
 conover-all-pairs-after-friedman
 nemenyi-all-pairs-after-friedman
 tost-two-sample-raw-mean-equivalence
@@ -236,7 +231,7 @@ Eight grouped knowledge records now document all 16 new v1.44 planning exports. 
 - WebPower: Pearson/partial-correlation planning.
 - Randomized phase-II multi-arm selection design.
 
-The method catalog has 97 records. The 59 previously integrated methods remain verified; 29 prior methods remain unrouted, eight planning families remain guarded/non-runnable, and generic metagen is a newly guarded candidate only. Do not enable execution until method-specific adapters, independent numerical references, and browser tests pass.
+The method catalog has 97 records. The 59 previously integrated methods remain verified; 24 methods remain unrouted, eight planning families remain guarded/non-runnable, and six regression/mixed/GEE/meta-analysis methods are guarded candidates only. Do not enable execution until method-specific adapters, independent numerical references, and browser tests pass.
 
 
 ## 8. rStats.js 1.44–1.47 planning additions (recommendation-only)
@@ -260,4 +255,11 @@ All eight are still `needs-integration` and non-runnable. Their rules require th
 - Two hard abstention rules block generic pooling for dependent/multiple effects and incompatible effect scales/targets. Three prespecified scenarios cover eligible pooling and both abstention classes.
 - The new generic meta-analysis candidate is not runnable. No regression, mixed-model, GEE, or other meta-analysis route is enabled by this increment. The app agent must keep Run disabled and show the method's non-integrated status.
 - Automated Node and Chromium validation is pending after these additions; the previous 446/446 Node and Chromium baseline predates them.
+
+## 9. Priority regression, mixed-model, GEE, and meta-analysis routes (candidate-only)
+
+- Ordinary multiple linear regression and binary logistic regression now have guarded routes. They require prespecified predictors, reviewed functional form/collinearity/missingness, independent units, and (for logistic regression) explicit event coding plus separation/event-information review. Post-hoc predictor selection and dependent data abstain.
+- Gaussian LMM is a candidate only for a conditional subject-/cluster-specific target with explicit grouping IDs and a justified random-effects structure. Binomial/Poisson GLMM candidates additionally require event coding or a validated/equal-exposure offset decision.
+- Gaussian GEE is a candidate only for a population-average target with explicit independent cluster IDs, cluster-count/small-sample review, justified working correlation, and missing-data policy. AR(1) additionally requires confirmed within-cluster order. Binary/count GEE routes are not enabled in this increment.
+- Six priority methods now connect to guarded candidate rules. All remain needs-integration / not-integrated; no new Run action is allowed. The new candidate routes have prespecified positive and abstention scenarios, but Node/Chromium validation is pending.
 
