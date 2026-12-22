@@ -211,6 +211,9 @@ test("mixed models require justified grouping and conditional estimands", () => 
   });
   assert.equal(called, true);
   assert.equal(result.apiFunction, "lmer");
+  assert.equal(result.diagnostics.convergenceStatusAvailable, false);
+  assert.ok(result.diagnostics.automaticReviewReasons.includes(
+    "optimizer-convergence-status-not-exposed-by-rstats-1.47.0"));
   assert.throws(() => executePriorityMethod("linear-mixed-effects-model", {
     ...inputs, randomEffectsRationale: "",
   }, { lmer: () => ({}) }), /justified, confirmed grouping/);
