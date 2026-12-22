@@ -1918,6 +1918,55 @@
         },
         "personTimeUnitsHarmonizedConfirmed": {
           "type": "boolean"
+        },
+        "poolingTarget": {
+          "enum": [
+            "common-effect",
+            "random-effects",
+            "report-both",
+            "unsure"
+          ]
+        },
+        "poolingTargetConfirmed": {
+          "type": "boolean"
+        },
+        "methodTauPrespecified": {
+          "enum": [
+            "REML",
+            "DL",
+            "PM",
+            "ML",
+            "SJ",
+            "HE",
+            "EB",
+            "HS",
+            "unsure"
+          ]
+        },
+        "methodRandomCiPrespecified": {
+          "enum": [
+            "classic",
+            "HK",
+            "unsure"
+          ]
+        },
+        "poolingMethod": {
+          "enum": [
+            "MH",
+            "Inverse",
+            "Peto",
+            "unsure"
+          ]
+        },
+        "proportionModel": {
+          "enum": [
+            "inverse-variance-transformed",
+            "random-intercept-glmm",
+            "unsure"
+          ]
+        },
+        "eventDefinitionConfirmed": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
