@@ -690,7 +690,8 @@ export function executePriorityMethod(methodId, inputs, api) {
       const options = { ...(inputs.options || {}), method: inputs.method };
       if (["Harbord", "Peters"].includes(inputs.method)) {
         if (inputs.binaryCountsConfirmed !== true || !inputs.counts ||
-            !Array.isArray(inputs.metaResult.studlab)) {
+            !Array.isArray(inputs.metaResult.studlab) || !Array.isArray(inputs.countsStudyIds) ||
+            inputs.countsStudyIds.map(String).join("\\0") !== inputs.metaResult.studlab.map(String).join("\\0")) {
           throw new RangeError("Harbord/Peters require confirmed binary 2x2 counts aligned to every original study.");
         }
         const countKeys = ["e1", "n1", "e2", "n2"];
