@@ -2778,3 +2778,18 @@ test("Cox recommendation requires the complete right-censored design gate and ab
  const dependent=evaluateRules(rules,{...context,coxph:{...context.coxph,independentUnitsConfirmed:false}}).map(rule=>rule.id);
  assert.ok(dependent.includes("coxph-dependent-subjects"));
 });
+
+test("meta-analysis effect and standard-error column candidates are numeric, distinct, and exclude identifiers",()=>{
+ const metaProfile={
+  columns:[
+   {id:"study",name:"study_id",storageType:"number",inferredMeasurement:"identifier",nValid:8,nUnique:8,possibleIdentifierSignals:["identifier-like-column-name"]},
+   {id:"te",name:"effect",storageType:"number",inferredMeasurement:"continuous",nValid:8,nUnique:8,possibleIdentifierSignals:[]},
+   {id:"se",name:"standard_error",storageType:"number",inferredMeasurement:"positive-continuous",nValid:8,nUnique:8,possibleIdentifierSignals:[]},
+   {id:"label",name:"study_label",storageType:"string",inferredMeasurement:"nominal",nValid:8,nUnique:8,possibleIdentifierSignals:[]}
+  ]
+ };
+ const effect=resolveOptionsSource("profile.metaAnalysisEffectCandidates",metaProfile,{roleBindings:{}});
+ assert.deepEqual(effect.map(item=>item.value),["te","se"]);
+ const se=resolveOptionsSource("profile.metaAnalysisSeCandidates",metaProfile,{roleBindings:{effectEstimateColumnId:"te"}});
+ assert.deepEqual(se.map(item=>item.value),["se"]);
+});
