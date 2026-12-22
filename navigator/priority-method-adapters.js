@@ -270,7 +270,8 @@ export function executePriorityMethod(methodId, inputs, api) {
       if (inputs.family !== "gaussian") {
         throw new RangeError("Only the audited Gaussian GEE route is enabled.");
       }
-      if (!Array.isArray(inputs.clusterIds) || inputs.clusterIds.length < 2 ||
+      const observationCount = Object.values(data)[0].length;
+      if (!Array.isArray(inputs.clusterIds) || inputs.clusterIds.length !== observationCount ||
           inputs.clusterIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
         throw new RangeError("GEE requires a non-empty cluster ID for every observation.");
       }
