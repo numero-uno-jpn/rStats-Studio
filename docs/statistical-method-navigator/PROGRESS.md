@@ -2479,3 +2479,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50939734850](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50939734850) passed **434/434 Node tests** and the complete Chromium browser-smoke suite, including Quade, Dunnett, Friedman–Nemenyi, Dunn, Conover, and DSCF execution checks.
 - Commit: `bbdd9d6` (ten post-hoc/planning scenarios, rule links, expectation count, and routing inventory).
 
+
+
+### Step 280 — Prepare application-agent handoff package (2026-12-22)
+
+- Audited the current integration surface, method execution gates, catalog counts, and outstanding validation checklist.
+- Added `APP-AGENT-HANDOFF.md` with the exact module/API contracts, dataset shape, answer-state lifecycle, recommendation/runnable gate, 27 deliberately unrouted methods, statistical safeguards, and app-integration acceptance checklist.
+- Reconciled stale current-status statements in the implementation baseline, decision-engine spec, method register, routing coverage, and validation checklist.
+- Handoff baseline: 86 methods (59 implemented-and-verified, 27 not-integrated), 379 rules, 72 candidate-producing rules, 185 hard abstentions, 481 scenarios, 292 context expectations, 434/434 Node tests, and passing Chromium smoke.
+- Production UI integration and the remaining manual accessibility/numerical validation tasks are explicitly assigned to the app-building agent; the foundation itself remains on `feature/statistical-method-navigator`.

@@ -53,6 +53,6 @@ The earlier inspection statements above describe the pre-navigator baseline. Sin
 - navigator/dataset-profile.js and navigator/decision-engine.js as separate, DOM-independent modules.
 - Versioned method, rule, scenario, study-context, and question catalogs under docs/statistical-method-navigator/.
 - Static knowledge files are fetched same-origin; raw dataset rows remain in the browser.
-- The Navigator currently presents method candidates only. The 86 method records remain marked needs-integration; executable handoff is intentionally not enabled before exact public API and browser verification.
+- The feature branch now contains a DOM-independent decision foundation, method adapters, and a local validation harness. Of 86 method records, 59 are marked `implemented-and-verified`; 27 remain `needs-integration` and have no candidate-producing rule. The engine exposes a `runnable` gate that requires verified public API availability and verified Studio execution status. The target application's production UI integration and post-integration refinements are the app-building agent's handoff scope.
 
-JavaScript module syntax and the current JSON catalog/schema/cross-reference checks pass. The test bodies have been exercised in an isolated JavaScript runtime, but the Node test runner and a real browser session have not yet been run.
+`npm test` passes 434/434 Node tests on the feature branch, and the full Chromium browser-smoke suite passes in GitHub Actions. Numerical correctness is validated method-by-method where recorded; exhaustive independent numerical validation across every method and all edge cases remains open. See `VALIDATION-CHECKLIST.md` and `STATISTICAL-VALIDATION.md`.

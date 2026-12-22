@@ -1,0 +1,211 @@
+# Statistical Method Navigator — app-agent handoff
+
+**Status:** foundation ready for application integration  
+**Branch:** `feature/statistical-method-navigator`  
+**Baseline date:** 2026-12-22  
+**Pinned statistics package:** `@numero-uno-jpn/rstats` v1.43.0
+
+## 1. Scope and ownership
+
+The decision/recommendation foundation is ready to be integrated into the target application. The app-building agent owns the production UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
+
+This handoff does **not** claim that the target application's final UI integration or every manual QA item is complete. Keep the foundation's statistical logic, explicit confirmations, abstentions, and execution gates intact while integrating it.
+
+## 2. Verified foundation at handoff
+
+| Area | Current status |
+|---|---:|
+| Method knowledge records | 86 |
+| Public API exports verified at rStats.js v1.43.0 | 86 |
+| Methods connected to candidate-producing rules | 59 |
+| Methods marked `implemented-and-verified` in the branch harness | 59 |
+| Methods still `needs-integration` and not candidate-routed | 27 |
+| Decision rules | 379 |
+| Candidate-producing rules | 72 |
+| Hard-abstention rules | 185 |
+| Questions | 279 |
+| Prespecified scenarios | 481 |
+| Study-context scenario expectations | 292 |
+| Hard-abstention coverage | 185/185 (169 scenario-backed, 16 direct engine tests) |
+| Node test suite | 434/434 passing |
+| Chromium browser smoke suite | Passing in GitHub Actions |
+
+The 27 methods below are intentionally not recommendation candidates or runnable. Do not expose them as executable merely because their rStats.js public export is verified:
+
+```text
+time-dependent-roc
+multiple-linear-regression
+binary-logistic-regression
+negative-binomial-regression
+restricted-mean-survival-time
+generic-effect-size-meta-analysis
+continuous-outcome-meta-analysis
+binary-outcome-meta-analysis
+single-proportion-meta-analysis
+correlation-meta-analysis
+incidence-rate-meta-analysis
+meta-regression-study-level-moderators
+funnel-asymmetry-diagnostic
+trim-and-fill-sensitivity-analysis
+prospective-power-paired-mean
+prospective-power-two-proportions
+prospective-power-correlation
+precision-sample-size-mean
+precision-sample-size-proportion
+exact-mcnemar-power-sample-size
+linear-mixed-effects-model
+generalized-linear-mixed-model
+generalized-estimating-equations
+conover-all-pairs-after-friedman
+nemenyi-all-pairs-after-friedman
+tost-two-sample-raw-mean-equivalence
+tsum-tost-summary-statistics-equivalence
+```
+
+## 3. Files and contracts
+
+### Core modules
+
+- `navigator/dataset-profile.js` — builds a profile from column-oriented in-memory data.
+- `navigator/decision-engine.js` — pure decision engine: profile synchronization, question resolution, answer application, rule evaluation, abstention, and recommendation construction.
+- `navigator/method-execution.js` — individual `prepare...` and `execute...` adapters for bounded methods. It does not provide one universal method dispatcher; the app layer should map method IDs to the appropriate adapter.
+- `navigator/browser-smoke.mjs` — Chromium end-to-end smoke harness.
+- `navigator/*.test.mjs` — dataset-profile, decision-engine, catalog, and method-execution tests.
+
+### Catalogs and schemas
+
+- `docs/statistical-method-navigator/method-knowledge.v0.json`
+- `docs/statistical-method-navigator/decision-rules.v0.json`
+- `docs/statistical-method-navigator/question-catalog.v0.json`
+- `docs/statistical-method-navigator/decision-scenarios.v0.json`
+- Adjacent `*.schema.json` files define the catalog/profile/context contracts.
+
+### Dataset profile input
+
+`buildDatasetProfile(data, options)` expects a **column-oriented object of arrays**, for example:
+
+```js
+{
+  age: [42, 51, null],
+  group: ["control", "treatment", "control"],
+  score: [10, 15, 12]
+}
+```
+
+The arrays must have equal lengths. The profile builder requires rStats.js descriptive functions through `options.stats`: `mean`, `sd`, `median`, `IQR`, `quantile`, `skewness`, `kurtosis`, and `hist`. Optional `orderedLevels` and `measurementOverrides` are keyed by source column name. Preserve the returned profile column IDs; do not reconstruct IDs from labels.
+
+Raw rows remain local to the browser. Do not upload the dataset to a server as part of Navigator integration.
+
+## 4. Decision-engine API
+
+The main integration sequence is:
+
+1. `buildDatasetProfile(data, { stats, orderedLevels, measurementOverrides })`
+2. `createInitialStudyContext()`
+3. `synchronizeContext(studyContext, profile)` whenever the dataset/profile changes.
+4. `buildNavigatorState({ profile, studyContext, questions, rules, methods, answeredQuestionIds })`
+5. Render `nextQuestion`, then apply an answer with `applyQuestionAnswer(...)`.
+6. Store **both** values returned by `applyQuestionAnswer`: `studyContext` and `answeredQuestionIds`.
+7. Rebuild the navigator state after every answer.
+
+The key contracts are:
+
+```js
+const initialContext = createInitialStudyContext();
+// { contextVersion: "0.1" }
+
+const synchronized = synchronizeContext(studyContext, profile);
+// Returns a normalized context clone; store the returned value.
+
+const applied = applyQuestionAnswer(
+  studyContext,
+  resolvedQuestion,
+  answer,
+  profile,
+  answeredQuestionIds
+);
+// Returns { studyContext, answeredQuestionIds }.
+// The engine invalidates dependent downstream answers when an upstream answer changes.
+
+const state = buildNavigatorState({
+  profile,
+  studyContext: applied.studyContext,
+  questions,
+  rules,
+  methods,
+  answeredQuestionIds: applied.answeredQuestionIds
+});
+// Returns:
+// { studyContext, nextQuestion, recommendations, warnings,
+//   abstentions, matchedRules, pendingAsks }
+```
+
+- `getNextQuestion(questions, rules, profile, studyContext, answeredQuestionIds)` returns the next resolved question or `null`.
+- `buildRecommendations(methods, rules, studyContext)` returns `recommendations`, `warnings`, `abstentions`, and `matchedRules`.
+- `resolveQuestion` / `resolveOptionsSource` resolve dynamic choices from the current profile and context. Prefer the resolved question returned by `getNextQuestion`; do not recreate option filtering in the UI.
+
+### Dataset and navigation state
+
+- On a dataset edit/re-import that can change the meaning or identity of columns, rebuild the profile, reset the Navigator context/answered-question state, and start the intake again. The branch browser tests verify that data edits clear stale answers.
+- A language-only switch must preserve study context and the current question.
+- `applyQuestionAnswer` owns dependency resets. Do not manually preserve descendant answers after an upstream answer changes.
+- Composite questions are answered with an object keyed by the question field IDs. Use the option values supplied by the question catalog, including explicit `unsure` values; do not invent fallback values.
+
+## 5. Recommendation and execution contract
+
+Each recommendation includes the method record, `methodId`, action/priority/rule IDs, exploratory label, `runnable`, and `integrationStatus`.
+
+Only present a Run action when **both** conditions hold:
+
+- `recommendation.runnable === true`
+- The app has a matching, tested method-execution adapter for that method ID.
+
+The engine's runnable gate requires the catalog's verified public export, `studioExecutionStatus === "implemented-and-verified"`, `implementation.status === "implemented"`, and no matching `mark-not-runnable` rule. Do not infer runnable from API availability alone.
+
+The method record contains the explanatory content the UI should surface: name, estimand, design eligibility, minimum data, assumptions, diagnostics, interpretation, anti-misuse guidance, implementation/API contract, evidence, and review status.
+
+The app layer must dispatch only to the matching adapter in `navigator/method-execution.js` and pass the pinned rStats.js public function explicitly. The adapters are dependency-injected; do not replace them with handwritten statistical calculations.
+
+### Abstention behavior
+
+- A hard abstention with no `methodIds` suppresses all recommendations.
+- A method-specific abstention suppresses only the listed method(s).
+- Warnings, exclusions, exploratory labels, and `mark-not-runnable` are separate rule actions; do not collapse them into one generic warning.
+- Always show the reason for an abstention. Never silently substitute a different test or infer missing study-design facts.
+
+## 6. Non-negotiable statistical safeguards
+
+- Do not use observed p-values, significance, or the most favorable result to choose the analysis or route.
+- Do not infer independence, pairing, repeated-unit identity, cohort separation, ordinal category order, positive/event level, reference-standard meaning, or missing-data policy from column shape alone.
+- Numeric storage does not establish a continuous measurement scale. Preserve explicit unknown/unsure states.
+- Do not infer category equivalence from matching labels; require the documented confirmation.
+- Do not switch methods automatically when a required assumption or design fact is unknown. Preserve abstention until the user resolves the issue or explicitly revises the plan.
+- Keep statistical suitability, public API availability, and Studio execution status distinct.
+
+## 7. Integration acceptance checklist
+
+- [ ] Integrate the foundation into the target application's intended Navigator surface without changing existing worksheets unexpectedly.
+- [ ] Keep catalog loading same-origin and recoverable on fetch failure.
+- [ ] Preserve local-only raw-data handling.
+- [ ] Wire dataset changes, language changes, Back, Restart, Not sure/skip, and composite questions to the engine contracts above.
+- [ ] Render dynamic options from resolved question objects and current observed values.
+- [ ] Render method rationale, estimand, eligibility, assumptions, diagnostics, interpretation, cautions, evidence, and status.
+- [ ] Gate Run actions on `runnable` and a method-ID adapter; verify that all 27 unrouted methods have no Run action.
+- [ ] Preserve global and method-specific abstentions and their explanations.
+- [ ] Complete keyboard-only, focus-order, screen-reader, and color-contrast review.
+- [ ] Audit all method cards and every method's Run/status behavior in the final application.
+- [ ] Run `npm test` (Node 22+) and the full Chromium browser-smoke suite after integration.
+
+## 8. Known validation limits
+
+The foundation's automated tests and Chromium smoke suite pass, but this is not a claim of exhaustive independent numerical validation for every method and edge case. Continue the open items in `VALIDATION-CHECKLIST.md`, especially:
+
+- adversarial fixtures proving p-values never influence routing;
+- independent reference-value and missing-data edge comparisons for every enabled method;
+- full Back/Restart/Not sure/skip coverage across every question type;
+- complete accessibility and contrast certification;
+- full final-app method-card and execution-path audit.
+
+## 9. Handoff boundary
+
+The decision/recommendation foundation, method status gates, hard-abstention coverage, and automated regression baseline are ready. The app-building agent now owns production UI integration and the subsequent application-specific refinements. Any change to decision rules, method eligibility, method adapters, or statistical assumptions must add/adjust scenarios and rerun the automated and browser validation before handoff acceptance.

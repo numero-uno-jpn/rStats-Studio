@@ -319,3 +319,14 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Critical adapter requirement: explicitly normalize the user-selected event/censor levels to 1/0 for the array APIs, and use identical complete-case rows for the estimator and log-rank test.
 - Initial route will be descriptive KM or unadjusted prespecified-group log-rank only; adjusted models route to Cox, and competing-risk, clustered, stratified, weighted, recurrent, and start-stop/time-varying designs must be withheld.
 - Audit: `kaplan-meier-survival-estimation-api-audit.md`; fixture: `fixtures/kaplan-meier-rstats-1.43.0.json`. No executable status is claimed yet.
+
+
+## Current implementation snapshot — 2026-12-22
+
+- Method records: **86**; pinned public exports verified at rStats.js v1.43.0.
+- Studio execution status: **59 implemented-and-verified**, **27 needs-integration**. The 27 are intentionally not connected to candidate-producing rules and must remain non-runnable.
+- Decision catalog: **379 rules**, including **72 candidate-producing rules**, **185 hard-abstention rules**, and **279 questions**.
+- Scenario catalog: **481 cases**, including **292** study-context expectation cases.
+- Hard-abstention coverage: **185/185** rules are covered by scenario expectations (169) or direct engine tests (16); no hard-abstention rule is untested.
+- Verification: **434/434 Node tests** and the complete Chromium browser-smoke suite pass on `feature/statistical-method-navigator`.
+- Earlier dated totals in this register are historical snapshots; use this section and `ROUTING-COVERAGE.md` for the current baseline.
