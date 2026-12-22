@@ -64,7 +64,7 @@ rStats.js returns common- and random-effects results together. `poolingModel` is
 
 ## Secondary meta-analysis methods
 
-- `meta-regression-study-level-moderators` → `metareg`: requires the primary meta result, `metaStudyIds` (or study labels when all studies are included), one finite numeric moderator row per included study, positive residual degrees of freedom (`k > moderators + 1`), `prespecifiedModeratorsConfirmed`, and `ecologicalLimitAcknowledged`. The output warns that study-level associations are ecological.
+- `meta-regression-study-level-moderators` → `metareg`: requires the primary meta result, `metaStudyIds` in the original input order, one finite numeric moderator row per original study (including studies omitted from the primary pooling), and `metaIncludedStudyIds` when primary omissions exist; residual degrees of freedom must remain positive after primary omissions (`included k > moderators + 1`), `prespecifiedModeratorsConfirmed`, and `ecologicalLimitAcknowledged`. The output warns that study-level associations are ecological.
 - `funnel-asymmetry-diagnostic` → `metabias`: requires at least ten studies, an explicit supported method, and `lowPowerAcknowledged`. A non-significant test is not evidence that publication bias is absent.
 - `trim-and-fill-sensitivity-analysis` → `trimfill`: requires at least three studies and `sensitivityAnalysisOnly: true`. It is not a definitive publication-bias correction.
 
