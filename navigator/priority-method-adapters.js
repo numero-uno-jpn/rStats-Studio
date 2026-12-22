@@ -343,6 +343,22 @@ function preserveModelResult(result, methodId, apiFunction, summaryFunction, sum
         !Number.isInteger(usage.nUsed) || usage.nUsed < 0 || usage.nUsed > usage.nInput)) {
       throw new TypeError(`rStats.js ${apiFunction} returned invalid ${label} data-usage metadata.`);
     }
+    if (usage !== undefined && (usage.dropped !== undefined || usage.nInput > usage.nUsed)) {
+      if (!Array.isArray(usage.dropped)) {
+        throw new TypeError(`rStats.js ${apiFunction} returned incomplete ${label} omission metadata.`);
+      }
+      const rows = usage.dropped.flatMap(item => {
+        if (!item || typeof item !== "object" || !Array.isArray(item.rows)) {
+          throw new TypeError(`rStats.js ${apiFunction} returned invalid ${label} omitted-row metadata.`);
+        }
+        return item.rows;
+      });
+      const uniqueRows = new Set(rows);
+      if (rows.some(index => !Number.isInteger(index) || index < 0 || index >= usage.nInput) ||
+          uniqueRows.size !== rows.length || uniqueRows.size !== usage.nInput - usage.nUsed) {
+        throw new TypeError(`rStats.js ${apiFunction} returned inconsistent ${label} omitted-row metadata.`);
+      }
+    }
   }
   if (summary?.dataUsage && result.dataUsage) {
     const droppedRows = usage => {
