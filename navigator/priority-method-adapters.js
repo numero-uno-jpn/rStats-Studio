@@ -443,7 +443,28 @@ export function executePriorityMethod(methodId, inputs, api) {
         family: "gaussian", corstr: inputs.workingCorrelation, "std.err": "san.se",
       });
     }
-    const modelResult = preserveModelResult(result, methodId, apiFunction);
+    const summaryExports = {
+      "binary-logistic-regression": "glmSummary",
+      "linear-mixed-effects-model": "lmerSummary",
+      "generalized-linear-mixed-model": "glmerSummary",
+      "generalized-estimating-equations": "geeSummary",
+    };
+    const summaryFunction = summaryExports[methodId];
+    let summary;
+    if (summaryFunction) {
+      const summaryOptions = methodId === "linear-mixed-effects-model"
+        ? { ddf: inputs.summaryDdf ?? "Satterthwaite" }
+        : undefined;
+      if (methodId === "linear-mixed-effects-model" &&
+          !["Satterthwaite", "lme4"].includes(summaryOptions.ddf)) {
+        throw new RangeError("LMM summary degrees-of-freedom method must be Satterthwaite or lme4.");
+      }
+      summary = requireFunction(api, summaryFunction)(result, summaryOptions);
+      if (!summary || typeof summary !== "object" || Array.isArray(summary)) {
+        throw new TypeError(`rStats.js ${summaryFunction} returned an invalid model summary.`);
+      }
+    }
+    const modelResult = preserveModelResult(result, methodId, apiFunction, summaryFunction, summary);
     if (methodId === "binary-logistic-regression") {
       modelResult.interpretationWarning = inputs.samplingDesign === "case-control"
         ? "Interpret coefficients as odds ratios; case-control sampling does not directly identify population risks."
