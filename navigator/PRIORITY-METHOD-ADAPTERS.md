@@ -26,6 +26,7 @@ For formula-based model methods:
 - `formula` is generated from the aliases, never raw user-entered labels.
 - `outcomeAlias` identifies the response column.
 - Common confirmations: `designConfirmed`, `independentUnitsConfirmed`, `predictorStrategyPrespecified`, `missingDataPolicyConfirmed`, and `diagnosticsReviewed` must all be true.
+- `missingDataPolicy` must explicitly be `"omit"`, `"exclude"`, or `"fail"`; it is forwarded as rStats.js `naAction`, never left to an implicit default.
 - The caller retains the mapping from generated aliases to original labels for display; the adapter does not rename or mutate the source dataset.
 
 ## Model methods
