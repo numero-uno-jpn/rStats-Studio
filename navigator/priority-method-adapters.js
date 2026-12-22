@@ -191,6 +191,11 @@ function requireColumnData(data, aliases) {
   return data;
 }
 
+function formulaHasGroupingAlias(formula, alias) {
+  if (typeof alias !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(alias)) return false;
+  return new RegExp(`\\\\|\\\\s*${alias}(?:\\\\s|\\\\)|/|$)`).test(formula);
+}
+
 function requireFormula(formula, aliases, randomEffects = false) {
   if (typeof formula !== "string" || formula.trim() === "") {
     throw new TypeError("A formula generated from confirmed variable roles is required.");
@@ -310,7 +315,7 @@ export function executePriorityMethod(methodId, inputs, api) {
       if (inputs.outcomeScale !== "continuous" || inputs.estimand !== "conditional-subject-specific" ||
           !inputs.formula.includes("|") || inputs.groupingStructureConfirmed !== true ||
           typeof inputs.groupingAlias !== "string" || !inputs.columnAliases.includes(inputs.groupingAlias) ||
-          !inputs.formula.includes(`| ${inputs.groupingAlias}`) ||
+          !formulaHasGroupingAlias(inputs.formula, inputs.groupingAlias) ||
           new Set(data[inputs.groupingAlias].filter(value => value !== null && value !== undefined).map(String)).size < 2 ||
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("LMM requires a conditional estimand and a justified, confirmed grouping/random-effects structure.");
