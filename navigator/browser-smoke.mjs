@@ -111,6 +111,139 @@ async function testMeanAllPairsROracle(page){
  process.stdout.write("Tukey/Games–Howell browser oracle passed: "+result.cases+" R 4.6.2 PMCMRplus cases, balanced/unbalanced groups, statistic/p-value matrices, and label mapping.\n");
 }
 
+async function testPriorityMethodAdaptersInBrowser(page) {
+  await page.goto(baseUrl);
+  const result = await page.evaluate(async () => {
+    const [tests, mixed, regression, adapter] = await Promise.all([
+      import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.47.0/dist/entries/tests.js"),
+      import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.47.0/dist/entries/mixed.js"),
+      import("https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.47.0/dist/entries/regression.js"),
+      import("/rStats-Studio/navigator/priority-method-adapters.js"),
+    ]);
+    const api = { ...tests, ...mixed, ...regression };
+    const run = adapter.executePriorityMethod;
+    const model = {
+      designConfirmed: true, independentUnitsConfirmed: true,
+      predictorStrategyPrespecified: true, missingDataPolicyConfirmed: true,
+      missingDataPolicy: "omit", diagnosticPlanConfirmed: true,
+    };
+    const meta = {
+      studyIds: ["S1", "S2", "S3", "S4"],
+      studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+      duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+      missingDataPolicy: "no-missing-values", poolingModel: "random",
+      methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
+    };
+    const lm = run("multiple-linear-regression", {
+      ...model, data: { y: [5, 8, 11, 14, 17], x: [1, 2, 3, 4, 5] },
+      columnAliases: ["y", "x"], outcomeAlias: "y", formula: "y ~ x",
+      outcomeScale: "continuous", estimand: "conditional-association",
+    }, api);
+    if (Math.abs(lm.fit.coefficients[1] - 3) > 1e-10) throw new Error("lm browser oracle");
+    const logistic = run("binary-logistic-regression", {
+      ...model, data: { y: [0, 1, 0, 1, 1, 0, 1, 0, 1, 0] },
+      columnAliases: ["y"], outcomeAlias: "y", formula: "y ~ 1",
+      outcomeScale: "binary", estimand: "conditional-association",
+      outcomeLevels: [0, 1], eventLevel: 1, samplingDesign: "cohort",
+      separationReviewConfirmed: true, sparseDataReviewConfirmed: true, eventInformationReviewed: true,
+    }, api);
+    if (Math.abs(logistic.fit.coefficients[0]) > 1e-10) throw new Error("glm browser oracle");
+
+    const subject = [], x = [], y = [], binary = [], counts = [], geeCluster = [], geeY = [], geeX = [], waves = [];
+    const offsets = [-0.9, -0.5, -0.2, 0.1, 0.35, 0.6, 0.85, 1.1, -0.7, 0.25, 0.5, -0.1];
+    for (let s = 0; s < offsets.length; s++) for (let j = 0; j < 5; j++) {
+      subject.push("S" + (s + 1)); x.push(j);
+      y.push(3 + 0.35 * j + offsets[s] + [-0.04, 0.02, 0.04, 0.02, -0.04][j]);
+      binary.push(((s * 7 + j * 3 + (j > 2 ? 2 : 0)) % 7) < 3 ? 1 : 0);
+      counts.push(Math.max(0, j + (s % 3) + (j % 2)));
+    }
+    for (let s = 0; s < 4; s++) for (let j = 0; j < 3; j++) {
+      geeCluster.push("G" + (s + 1)); geeX.push(j); waves.push(j + 1);
+      geeY.push(3 + 3 * j + [-0.1, 0.1, -0.1, 0.1][s]);
+    }
+    const modelData = { y, binary, counts, x, subject };
+    const aliases = ["y", "binary", "counts", "x", "subject"];
+    const lmm = run("linear-mixed-effects-model", {
+      ...model, data: modelData, columnAliases: aliases, outcomeAlias: "y",
+      formula: "y ~ x + (1 | subject)", outcomeScale: "continuous",
+      estimand: "conditional-subject-specific", groupingStructureConfirmed: true,
+      groupingAlias: "subject", randomEffectsRationale: "Repeated observations within participant.",
+    }, api);
+    if (Math.abs(lmm.fit.coefTable.estimate[1] - 0.35) > 1e-6) throw new Error("lmer browser oracle");
+    const glmmBinomial = run("generalized-linear-mixed-model", {
+      ...model, data: { subject, binary }, columnAliases: ["subject", "binary"],
+      outcomeAlias: "binary", formula: "binary ~ 1 + (1 | subject)", outcomeScale: "binary",
+      estimand: "conditional-subject-specific", family: "binomial",
+      outcomeLevels: [0, 1], eventLevel: 1, groupingStructureConfirmed: true,
+      groupingAlias: "subject", randomEffectsRationale: "Repeated binary observations within participant.",
+    }, api);
+    if (Math.abs(glmmBinomial.fit.fixef[0]) > 1e-6) throw new Error("binomial glmer browser oracle");
+    const glmmPoisson = run("generalized-linear-mixed-model", {
+      ...model, data: { subject, counts }, columnAliases: ["subject", "counts"],
+      outcomeAlias: "counts", formula: "counts ~ 1 + (1 | subject)", outcomeScale: "count",
+      estimand: "conditional-subject-specific", family: "poisson", exposureHandling: "equal-exposure",
+      groupingStructureConfirmed: true, groupingAlias: "subject",
+      randomEffectsRationale: "Repeated count observations within participant.",
+    }, api);
+    if (Math.abs(glmmPoisson.fit.fixef[0] - Math.log(1.5)) > 1e-5) throw new Error("Poisson glmer browser oracle");
+    const gee = run("generalized-estimating-equations", {
+      ...model, data: { y: geeY, x: geeX }, columnAliases: ["y", "x"],
+      outcomeAlias: "y", formula: "y ~ x", outcomeScale: "continuous",
+      estimand: "population-average", family: "gaussian",
+      clusterIndependenceConfirmed: true, smallClusterReviewConfirmed: true,
+      workingCorrelation: "ar1", clusterIds: geeCluster, waves,
+      withinClusterOrderConfirmed: true,
+    }, api);
+    if (Math.abs(gee.fit.coefficients[1] - 3) > 1e-6) throw new Error("GEE browser oracle");
+
+    const generic = run("generic-effect-size-meta-analysis", {
+      ...meta, TE: [0.2, 0.2, 0.2, 0.2], seTE: [0.1, 0.12, 0.11, 0.13],
+      effectScaleConfirmed: true, effectMeasure: "OR",
+    }, api);
+    const continuous = run("continuous-outcome-meta-analysis", {
+      ...meta, n1: [20, 22, 24, 26], m1: [4, 5, 6, 5], sd1: [1, 1.2, 1.1, 1.3],
+      n2: [20, 22, 24, 26], m2: [3, 4, 5, 4], sd2: [1, 1.1, 1.2, 1.2], effectMeasure: "MD",
+    }, api);
+    const binaryMeta = run("binary-outcome-meta-analysis", {
+      ...meta, e1: [4, 5, 6, 7], n1: [40, 42, 44, 46], e2: [8, 9, 10, 11], n2: [40, 42, 44, 46],
+      effectMeasure: "RR", poolingMethod: "MH",
+    }, api);
+    const proportion = run("single-proportion-meta-analysis", {
+      ...meta, event: [4, 5, 6, 7], n: [40, 42, 44, 46], transformation: "PLOGIT",
+    }, api);
+    const correlation = run("correlation-meta-analysis", {
+      ...meta, cor: [0.1, 0.2, 0.15, 0.3], n: [20, 22, 24, 26],
+      correlationTypeConfirmed: true, adjustmentStatusConfirmed: true,
+    }, api);
+    const incidence = run("incidence-rate-meta-analysis", {
+      ...meta, rateType: "single", event: [4, 5, 6, 7], time: [40, 42, 44, 46],
+    }, api);
+    const studies = Array.from({ length: 12 }, (_, i) => "M" + (i + 1));
+    const primary = run("generic-effect-size-meta-analysis", {
+      ...meta, studyIds: studies, TE: Array.from({ length: 12 }, (_, i) => 0.25 + 0.02 * i),
+      seTE: Array(12).fill(0.1), effectScaleConfirmed: true, effectMeasure: "OR",
+    }, api);
+    const metaRegression = run("meta-regression-study-level-moderators", {
+      metaResult: primary.result, metaStudyIds: studies,
+      moderators: Array.from({ length: 12 }, (_, i) => [i]),
+      moderatorStudyIds: studies, prespecifiedModeratorsConfirmed: true, ecologicalLimitAcknowledged: true,
+    }, api);
+    const funnel = run("funnel-asymmetry-diagnostic", {
+      metaResult: primary.result, method: "Egger", lowPowerAcknowledged: true,
+    }, api);
+    const trim = run("trim-and-fill-sensitivity-analysis", {
+      metaResult: primary.result, sensitivityAnalysisOnly: true,
+    }, api);
+    const methods = [lm, logistic, lmm, glmmBinomial, glmmPoisson, gee, generic, continuous,
+      binaryMeta, proportion, correlation, incidence, metaRegression, funnel, trim];
+    if (methods.length !== 15 || methods.some(item => item.calculationStatus !== "calculated" &&
+        item.calculationStatus !== "calculated-needs-review")) throw new Error("priority adapter browser status");
+    return { methodIds: methods.map(item => item.methodId), modelReview: methods.slice(0, 6).map(item => item.diagnostics?.requiresReview ?? item.interpretationReviewRequired ?? true) };
+  });
+  if (result.methodIds.length !== 15) throw new Error("Priority adapter browser execution count mismatch.");
+  process.stdout.write("Priority adapters browser smoke passed: 15 execution branches (14 catalog methods including binomial/Poisson GLMM and Gaussian GEE AR(1)), real rStats.js 1.47.0 exports, and exact numerical model oracles.\n");
+}
+
 function buildDiagnosticAccuracyCsv() {
   const rows = ["index_test,reference_standard"];
   for (let i = 0; i < 670; i++) rows.push("positive,disease");
@@ -3906,6 +4039,9 @@ try {
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
+  const priorityAdapterPage = await browser.newPage();
+  await testPriorityMethodAdaptersInBrowser(priorityAdapterPage);
+  await priorityAdapterPage.close();
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
