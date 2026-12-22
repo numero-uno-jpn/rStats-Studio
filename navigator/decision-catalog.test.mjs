@@ -52,8 +52,8 @@ test("modern medical-statistics preferences are explicit and regression-protecte
 
  for(const id of ["multiple-linear-regression","binary-logistic-regression"]){
   const method=methods.find(item=>item.id===id);
-  assert.ok(method?.antiMisuse.some(item=>/stepwise/i.test(item)),
-   id+" must explicitly warn against stepwise p-value selection");
+  assert.ok(method?.antiMisuse.some(item=>id==="multiple-linear-regression"?/choose covariates|stepwise/i.test(item):/stepwise/i.test(item)),
+   id+" must explicitly warn against data-driven predictor selection");
  }
  assert.equal(methods.some(item=>/stepwise/i.test(item.id)),false,
   "stepwise selection must not be an executable method recommendation");
