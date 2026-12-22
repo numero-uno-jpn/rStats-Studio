@@ -3855,3 +3855,155 @@ export function executeKaplanMeier(data,context,survfit,survdiff,survPlotData,su
   settings:{confInt:0.95,confType:"log",rmean:"none",nearTies:"merged by the public API",logrankRho:prepared.comparison?0:null}
  };
 }
+
+
+/**
+ * Execute one of the rStats.js v1.44+ prospective study-planning procedures.
+ * This adapter only validates the confirmed planning contract and delegates all
+ * statistical calculations to the injected public rStats.js tests entry.
+ *
+ * Required provenance gates are intentionally repeated here: a caller cannot
+ * bypass the decision-engine questions and accidentally calculate post-hoc
+ * observed power by calling this adapter directly.
+ *
+ * @param {string} methodId A grouped planning method ID from method-knowledge.v0.json.
+ * @param {Record<string, unknown>} inputs Confirmed planning assumptions and method-specific numeric inputs.
+ * @param {Record<string, Function>} api Public exports from @numero-uno-jpn/rstats/tests.
+ */
+export function executeStudyPlanningMethod(methodId, inputs, api) {
+  if (!inputs || typeof inputs !== "object" || Array.isArray(inputs)) {
+    throw new TypeError("Confirmed prospective planning inputs are required.");
+  }
+  if (!api || typeof api !== "object") {
+    throw new TypeError("The public rStats.js tests entry is required.");
+  }
+  if (inputs.designConfirmed !== true || inputs.targetConfirmed !== true ||
+      inputs.assumptionsPrespecified !== true || inputs.inputsAvailableConfirmed !== true) {
+    throw new Error("Confirm the design, target, prospective assumptions, and method-specific inputs before planning.");
+  }
+  if (!["external-evidence", "pilot-nuisance-only", "subject-matter-judgment"].includes(inputs.assumptionSource)) {
+    throw new Error("Planning assumptions must come from external evidence, nuisance-only pilot data, or justified subject-matter judgment; target-study observed effects are not allowed.");
+  }
+  const number = (key, options = {}) => {
+    const value = inputs[key];
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new TypeError("A finite numeric planning input is required: " + key);
+    }
+    if (options.min !== undefined && (options.minInclusive ? value < options.min : value <= options.min)) {
+      throw new RangeError(key + " is outside its permitted range.");
+    }
+    if (options.max !== undefined && (options.maxInclusive ? value > options.max : value >= options.max)) {
+      throw new RangeError(key + " is outside its permitted range.");
+    }
+    return value;
+  };
+  const call = (name, args) => {
+    if (typeof api[name] !== "function") throw new TypeError("The public rStats.js export is unavailable: " + name);
+    const result = api[name](...args);
+    return {
+      methodId, target: inputs.target, apiFunction: name, result,
+      calculationStatus: typeof result === "number" && !Number.isFinite(result)
+        ? "no-finite-sample-size" : "calculated",
+      assumptionsSource: inputs.assumptionSource,
+      prospective: true
+    };
+  };
+  const alpha = () => number("alpha", { min: 0, max: 1 });
+  const power = () => number("targetPower", { min: 0, max: 1 });
+  const beta = () => 1 - power();
+  const allocation = () => number("allocationRatio", { min: 0 });
+  const target = inputs.target;
+
+  switch (methodId) {
+    case "trialsize-two-independent-means-planning": {
+      const a=alpha(), b=beta(), sd=number("pooledSd",{min:0}), k=allocation();
+      if (target==="equality") return call("twoSampleMeanEquality",[a,b,sd,k,number("trueMeanDifference")]);
+      if (target==="equivalence") return call("twoSampleMeanEquivalence",[a,b,sd,k,number("equivalenceMargin",{min:0}),number("trueMeanDifference")]);
+      if (target==="non-inferiority" || target==="superiority") {
+        const margin=number("decisionMargin");
+        if (target==="non-inferiority" && margin>=0) throw new RangeError("The mean non-inferiority margin must be negative.");
+        if (target==="superiority" && margin<=0) throw new RangeError("The mean superiority margin must be positive.");
+        return call("twoSampleMeanNis",[a,b,sd,k,margin,number("trueMeanDifference")]);
+      }
+      break;
+    }
+    case "trialsize-two-independent-proportions-planning": {
+      const a=alpha(), b=beta(), p1=number("p1",{min:0,max:1}), p2=number("p2",{min:0,max:1}), k=allocation();
+      if (target==="equality") return call("twoSampleProportionEquality",[a,b,p1,p2,k]);
+      if (target==="equivalence") return call("twoSampleProportionEquivalence",[a,b,p1,p2,k,number("trueProportionDifference"),number("equivalenceMargin",{min:0})]);
+      if (target==="non-inferiority" || target==="superiority") {
+        const margin=number("decisionMargin");
+        if (target==="non-inferiority" && margin>=0) throw new RangeError("The proportion non-inferiority margin must be negative.");
+        if (target==="superiority" && margin<=0) throw new RangeError("The proportion superiority margin must be positive.");
+        return call("twoSampleProportionNis",[a,b,p1,p2,k,number("trueProportionDifference"),margin]);
+      }
+      break;
+    }
+    case "trialsize-exponential-survival-planning": {
+      const a=alpha(), b=beta(), lam1=number("controlHazard",{min:0}), lam2=number("testHazard",{min:0});
+      const args=[a,b,lam1,lam2,allocation(),number("totalTrialDuration",{min:0}),number("accrualDuration",{min:0}),number("entryRate",{min:0,minInclusive:true})];
+      if (target==="equality") return call("twoSampleSurvivalEquality",args);
+      if (target==="equivalence") return call("twoSampleSurvivalEquivalence",[...args,number("equivalenceMargin",{min:0})]);
+      if (target==="non-inferiority" || target==="superiority") {
+        const margin=number("decisionMargin");
+        if (target==="non-inferiority" && margin>=0) throw new RangeError("The hazard-rate non-inferiority margin must be negative.");
+        if (target==="superiority" && margin<=0) throw new RangeError("The hazard-rate superiority margin must be positive.");
+        return call("twoSampleSurvivalNis",[...args,margin]);
+      }
+      break;
+    }
+    case "trialsize-cox-ph-planning": {
+      const a=alpha(), b=beta(), loghr=number("logHazardRatio"), p1=number("allocationProportion",{min:0,max:1}), d=number("eventProbability",{min:0,max:1});
+      if (target==="equality") return call("coxEquality",[a,b,loghr,p1,d]);
+      if (target==="equivalence") return call("coxEquivalence",[a,b,loghr,p1,d,number("equivalenceMargin",{min:0})]);
+      if (target==="non-inferiority" || target==="superiority") {
+        const margin=number("decisionMargin");
+        if (target==="non-inferiority" && margin>=0) throw new RangeError("The log-HR non-inferiority margin must be negative.");
+        if (target==="superiority" && margin<=0) throw new RangeError("The log-HR superiority margin must be positive.");
+        return call("coxNis",[a,b,loghr,p1,d,margin]);
+      }
+      break;
+    }
+    case "trialsize-mcnemar-approximate-sample-size":
+      if (target==="paired-binary-difference") return call("mcnemarSampleSize",[alpha(),beta(),number("discordantRatio",{min:0}),number("discordantTotal",{min:0,max:1})]);
+      break;
+    case "webpower-repeated-measures-anova-planning": {
+      const types={"repeated-between":0,"repeated-within":1,"repeated-interaction":2};
+      if (!Object.hasOwn(types,target)) break;
+      const n=inputs.n ?? null, f=inputs.cohensF ?? null, p=inputs.targetPower ?? null;
+      if ([n,f,p].filter(x=>x===null||x===undefined).length!==1) throw new Error("Exactly one of n, Cohen's f, or targetPower must be left unspecified for wpRmanova.");
+      if (n!==null) number("n",{min:0});
+      if (f!==null) number("cohensF",{min:0});
+      if (p!==null) number("targetPower",{min:0,max:1});
+      const options={n,ng:number("groupCount",{min:1}),nm:number("measurementCount",{min:1}),f,nscor:number("nonsphericityCorrection",{min:0}),alpha:inputs.alpha??0.05,power:p,type:types[target]};
+      if (inputs.alpha!==undefined) number("alpha",{min:0,max:1});
+      if (typeof api.wpRmanova!=="function") throw new TypeError("The public rStats.js export is unavailable: wpRmanova");
+      const result=api.wpRmanova(options);
+      return {methodId,target,apiFunction:"wpRmanova",result,calculationStatus:"calculated",assumptionsSource:inputs.assumptionSource,prospective:true};
+    }
+    case "webpower-partial-correlation-planning": {
+      if (!["pearson-correlation","partial-correlation"].includes(target)) break;
+      const options={n:inputs.n??null,r:inputs.targetCorrelation??null,p:inputs.partialledVariableCount??0,rho0:inputs.nullCorrelation??0,alpha:inputs.alpha??null,power:inputs.targetPower??null,alternative:inputs.alternative??"two.sided"};
+      const solveCount=[options.n,options.r,options.power,options.alpha].filter(x=>x===null||x===undefined).length;
+      if (solveCount!==1) throw new Error("Exactly one of n, targetCorrelation, targetPower, or alpha must be left unspecified for wpCorrelation.");
+      if (options.n!==null) number("n",{min:0});
+      if (options.r!==null) number("targetCorrelation",{min:-1,max:1});
+      if (options.power!==null) number("targetPower",{min:0,max:1});
+      if (options.alpha!==null) number("alpha",{min:0,max:1});
+      if (target==="partial-correlation" && number("partialledVariableCount",{min:0,minInclusive:true})<1) throw new RangeError("Partial correlation requires at least one partialled variable.");
+      if (typeof api.wpCorrelation!=="function") throw new TypeError("The public rStats.js export is unavailable: wpCorrelation");
+      const result=api.wpCorrelation(options);
+      return {methodId,target,apiFunction:"wpCorrelation",result,calculationStatus:"calculated",assumptionsSource:inputs.assumptionSource,prospective:true};
+    }
+    case "phase-ii-randomized-multiarm-selection-design": {
+      if (target!=="best-arm-selection-probability") break;
+      const options={p:number("inferiorArmResponseRate",{min:0,max:1}),D:number("bestArmImprovement",{min:0,max:1}),k:number("armCount",{min:2,minInclusive:true}),n:inputs.n??undefined,probability:inputs.targetSelectionProbability??0.9,nMax:inputs.nMax??10000};
+      if (inputs.n!==undefined) number("n",{min:1,minInclusive:true});
+      else number("targetSelectionProbability",{min:0,max:1});
+      if (typeof api.selectionDesign!=="function") throw new TypeError("The public rStats.js export is unavailable: selectionDesign");
+      const result=api.selectionDesign(options);
+      return {methodId,target,apiFunction:"selectionDesign",result,calculationStatus:"calculated",assumptionsSource:inputs.assumptionSource,prospective:true};
+    }
+  }
+  throw new Error("The selected planning target is not supported by this method family: " + methodId + " / " + String(target));
+}
