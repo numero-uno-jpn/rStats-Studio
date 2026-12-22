@@ -81,7 +81,7 @@ This table confirms that public source exports exist; it does not yet certify ev
 
 ## 4. Known audit gap: catalog version metadata
 
-The Navigator's current `method-knowledge.v0.json` source snapshot still says rStats.js 1.43.0, even though the branch handoff and package dependency say 1.47.0. This is a provenance defect. Do not silently edit the snapshot date/version alone: each existing method's API evidence must be reviewed, then the snapshot and handoff should be updated together with a traceable audit note.
+The catalog-wide `sourceSnapshot` still says rStats.js 1.43.0, because the full 97-method catalog has not yet been audited end-to-end. The 14 priority records in this expansion were individually refreshed to `verifiedVersion: "1.47.0"` and their actual package subpaths after source inspection: `lm`/`glm` use `tests`, mixed models use `mixed`, GEE uses `regression`, and the listed meta-analysis functions use `tests`. Other method records retain their prior provenance until individually reviewed. Do not change the global snapshot until that catalog-wide audit is complete.
 
 ## 5. Remaining work before any of these methods can be enabled
 
