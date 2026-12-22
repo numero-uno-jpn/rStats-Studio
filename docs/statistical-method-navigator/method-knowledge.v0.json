@@ -4100,12 +4100,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "lm",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "lm(\"outcome ~ x1 + x2\", data); confint(fit) and predict(fit, options) provide intervals/predictions.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/lm.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/models/lm.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -4131,9 +4131,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "Root export and formula API verified. The model requires a clearly stated purpose and design; causal and prediction claims need separate workflows."
+        "notes": "Root export and formula API verified. The model requires a clearly stated purpose and design; causal and prediction claims need separate workflows. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -4260,12 +4260,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "glm",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "glm(\"event ~ x1 + x2\", data, { family: \"binomial\" }); default binomial link is logit.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glm.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/models/glm.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -4291,9 +4291,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "API and family/link behavior verified. Small-sample separation and validation need further scenario tests."
+        "notes": "API and family/link behavior verified. Small-sample separation and validation need further scenario tests. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -5470,12 +5470,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "metagen",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "metagen(TE, seTE, { methodTau: 'REML', methodRandomCi: 'HK' }); supports common/random effects, heterogeneity intervals, and prediction intervals.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metagen.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -5507,9 +5507,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "API and available options verified. The target effect scale and independence of study estimates must be reviewed before pooling."
+        "notes": "API and available options verified. The target effect scale and independence of study estimates must be reviewed before pooling. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -5619,12 +5619,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "metacont",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "metacont(n1, mean1, sd1, n2, mean2, sd2, { sm: \"MD\" | \"SMD\" | \"ROM\", methodTau: \"REML\" });",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -5644,9 +5644,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "Exact inputs and effect options verified. Change-score/post-score harmonization remains a study-level extraction responsibility."
+        "notes": "Exact inputs and effect options verified. Change-score/post-score harmonization remains a study-level extraction responsibility. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -5757,12 +5757,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "metabin",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "metabin(e1, n1, e2, n2, { sm: \"RR\" | \"OR\" | \"RD\", method: \"MH\" | \"Inverse\" | \"Peto\" });",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metabin.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -5782,9 +5782,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "API verified. Choice of effect measure and rare-event handling must be prespecified and clinically justified."
+        "notes": "API verified. Choice of effect measure and rare-event handling must be prespecified and clinically justified. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -5895,12 +5895,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "metaprop / metapropGlmm",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "metaprop(event, n, { sm: 'PLOGIT' | 'PFT' | 'PAS' | 'PRAW' | 'PLN' }); metapropGlmm(event, n) fits a random-intercept logistic GLMM.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -5920,9 +5920,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "Both inverse-variance and GLMM public APIs verified. The target population and study sampling remain essential."
+        "notes": "Both inverse-variance and GLMM public APIs verified. The target population and study sampling remain essential. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -6025,12 +6025,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "metacor",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "metacor(correlations, n, { sm: \"ZCOR\" }); default Fisher z transformation.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -6050,9 +6050,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "API verified. Requires clear construct and correlation-type harmonization."
+        "notes": "API verified. Requires clear construct and correlation-type harmonization. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -6159,12 +6159,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "metarate / metainc",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "metarate(events, personTime) for single-arm rates; metainc(e1,t1,e2,t2) for two-arm incidence-rate comparisons.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -6184,9 +6184,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "Exact APIs and measures verified. Must distinguish rate from risk and check person-time units."
+        "notes": "Exact APIs and measures verified. Must distinguish rate from risk and check person-time units. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -6286,12 +6286,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "metareg",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "metareg(metaResult, moderatorMatrix); moderators are study-level columns aligned with the included study effects.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -6317,9 +6317,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "API verified. Strong guardrails against ecological interpretation and moderator fishing are required."
+        "notes": "API verified. Strong guardrails against ecological interpretation and moderator fishing are required. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -6416,12 +6416,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "metabias",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "metabias(metaResult, { method: \"Egger\" | \"Begg\" | \"Thompson\" | \"Harbord\" | \"Peters\", counts? }); Harbord/Peters require 2×2 study counts.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -6447,9 +6447,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "API verified; interpretation must remain cautious and exploratory."
+        "notes": "API verified; interpretation must remain cautious and exploratory. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -6537,12 +6537,12 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "trimfill",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "trimfill(metaResult, { side: 'left' | 'right', maxiter: 100 }); returns imputed study effects and a sensitivity meta-analysis.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -6568,9 +6568,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "API verified. This is sensitivity analysis only and must not be framed as correcting publication bias."
+        "notes": "API verified. This is sensitivity analysis only and must not be framed as correcting publication bias. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -7428,10 +7428,10 @@
         "package": "@numero-uno-jpn/rstats",
         "entry": "mixed",
         "export": "lmer, lmerSummary, lmerAnova",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "lmer(\"y ~ time + (time | subject)\", data); lmerSummary(fit) supplies Satterthwaite coefficient tests; lmerAnova(fit, { type: \"III\" }) supplies fixed-term F tests. The fit object itself must be passed to downstream methods.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/mixed.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/mixed.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -7457,9 +7457,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "API and guide use checked against exact v1.43.0. Statistical suitability remains design-dependent; random-effects structure and small-group inference need separate validation."
+        "notes": "API and guide use checked against exact v1.43.0. Statistical suitability remains design-dependent; random-effects structure and small-group inference need separate validation. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -7588,10 +7588,10 @@
         "package": "@numero-uno-jpn/rstats",
         "entry": "mixed",
         "export": "glmer",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "glmer(\"y ~ x + (1 | cluster)\", data, { family: \"binomial\" }) or { family: \"poisson\" }; default nAGQ = 1 uses the Laplace approximation. The public API documents supported families and quadrature limits.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/mixed.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/mixed.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -7611,9 +7611,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "Exact API surface and limitations checked against v1.43.0. Family-specific reference fixtures and simulation validation remain required."
+        "notes": "Exact API surface and limitations checked against v1.43.0. Family-specific reference fixtures and simulation validation remain required. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
@@ -7736,10 +7736,10 @@
         "package": "@numero-uno-jpn/rstats",
         "entry": "regression",
         "export": "geeglm, geeSummary, geeVcov, geeQIC",
-        "verifiedVersion": "1.43.0",
+        "verifiedVersion": "1.47.0",
         "status": "needs-integration",
         "api": "geeglm(\"y ~ x\", data, { id: \"cluster\", family: \"binomial\", corstr: \"exchangeable\" }); `id` is required; default working correlation is independence; the exposed robust standard-error estimator is `san.se`.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/regression.ts",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/entries/regression.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
       },
@@ -7765,9 +7765,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-22",
         "confidence": "moderate",
-        "notes": "Public API and implementation behavior checked against v1.43.0. Few-cluster inference, missingness, and family-specific finite-sample behavior require additional validation."
+        "notes": "Public API and implementation behavior checked against v1.43.0. Few-cluster inference, missingness, and family-specific finite-sample behavior require additional validation. Re-audited against rStats.js v1.47.0 source: public package subpath export and implementation source path confirmed; remains non-runnable until Navigator questions, decision rules, adapter, and numerical/browser validation are completed."
       }
     },
     {
