@@ -21011,6 +21011,60 @@
           }
         ]
       }
+    },
+    {
+      "id": "meta-continuous-rom-positive-scale",
+      "prompt": {
+        "en": "If using a ratio of means, confirm that the outcome scale and study means are strictly positive and meaningful.",
+        "ja": "平均値比を使う場合、アウトカム尺度と各研究の平均値が正で意味のある量であることを確認してください。"
+      },
+      "help": {
+        "en": "The ratio-of-means effect uses logarithms. It is not appropriate for zero/negative means or an arbitrary scale without a meaningful ratio interpretation.",
+        "ja": "平均値比の効果量は対数を使用します。平均がゼロ・負値の場合や、比として意味を持たない任意尺度には適しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.positiveScaleConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 173,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — strictly positive meaningful scale",
+            "ja": "はい、正で意味のある尺度です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not confirmed",
+            "ja": "いいえ／未確認"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "continuous-two-group"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "eq",
+            "value": "ROM"
+          },
+          {
+            "not": {
+              "path": "studyContext.metaAnalysis.positiveScaleConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
