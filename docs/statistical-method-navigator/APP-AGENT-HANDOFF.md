@@ -7,7 +7,7 @@
 
 ## 1. Scope and ownership
 
-The decision/recommendation foundation is ready for integration against rStats.js v1.47.0. The existing 59 integrated methods passed the browser smoke suite with the actual 1.47.0 CDN imports; the eight new planning families have real-package calculation adapters and Node reference tests. The app-building agent owns production planning forms, UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
+The decision/recommendation foundation is ready for integration against rStats.js v1.47.0. The existing 59 integrated methods remain browser-validated; in addition, the 14 priority regression/clustered/meta-analysis methods now have guarded adapters with actual v1.47.0 package integration tests, model summaries, and independent numerical oracle fixtures. All 14 remain non-runnable until app integration and further method-specific review. The app-building agent owns production planning forms, UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
 
 This handoff does **not** claim that the target application's final UI integration or every manual QA item is complete. Keep the foundation's statistical logic, explicit confirmations, abstentions, and execution gates intact while integrating it.
 
@@ -27,8 +27,8 @@ This handoff does **not** claim that the target application's final UI integrati
 | Prespecified scenarios | 518 |
 | Study-context scenario expectations | 329 |
 | Hard-abstention coverage | 195/195 (180 scenario-backed; direct engine tests retained) |
-| Node test suite | Previous baseline 446/446; rerun pending after the latest priority-method additions |
-| Chromium browser smoke suite | Previous baseline passed; rerun pending after the latest priority-method additions |
+| Node test suite | Latest full Node test step passed on the priority-adapter branch |
+| Chromium browser smoke suite | Existing baseline passed; latest branch smoke run is in progress |
 
 The 13 methods listed below and the three source-checked modern-regression methods documented in section 3 remain unrouted. Fourteen priority methods now have guarded candidate routes (ordinary linear/logistic regression, Gaussian LMM, binomial/Poisson GLMM, Gaussian GEE, six primary meta-analysis data types, study-level meta-regression, funnel asymmetry, and trim-and-fill), but all 14 remain non-runnable. The eight v1.44 planning records are also guarded and non-runnable; all 38 methods still require integration or execution validation. Do not expose any of them as executable merely because their rStats.js public export is verified:
 
@@ -57,7 +57,8 @@ elastic-net-regularized-regression
 
 - `navigator/dataset-profile.js` — builds a profile from column-oriented in-memory data.
 - `navigator/decision-engine.js` — pure decision engine: profile synchronization, question resolution, answer application, rule evaluation, abstention, and recommendation construction.
-- `navigator/method-execution.js` — individual `prepare...` and `execute...` adapters for bounded methods. It does not provide one universal method dispatcher; the app layer should map method IDs to the appropriate adapter.
+- `navigator/method-execution.js` — individual `prepare...` and `execute...` adapters for the 59 bounded methods.
+- `navigator/priority-method-adapters.js` — `executePriorityMethod(methodId, inputs, api)` for the 14 guarded regression/clustered/meta-analysis methods; see `navigator/PRIORITY-METHOD-ADAPTERS.md` for the exact contracts. The app layer must dispatch to the appropriate adapter by method ID and must not enable the priority candidates as runnable yet.
 - `navigator/browser-smoke.mjs` — Chromium end-to-end smoke harness.
 - `navigator/*.test.mjs` — dataset-profile, decision-engine, catalog, and method-execution tests.
 
@@ -310,9 +311,9 @@ The new tests are automatically included by `npm test` (`navigator/*.test.mjs`).
 - the separate `metapropGlmm` single-proportion random-intercept route;
 - a simple independent closed-form linear regression fixture and a common-effect meta-analysis fixture.
 
-The Node test step most recently passed on commit `ec23d942310f2920cfefced4d0c86fba49d00d3e`. It includes actual `metapropGlmm`, Poisson GLMM (equal-exposure route), missing-study `metagen` with study-ID reconciliation, and AR(1) GEE with explicit waves. Model adapter results include actual `glmSummary`, `lmerSummary`, `glmerSummary`, and `geeSummary` outputs where applicable; fit/summary row-usage mismatches fail closed. They also expose warnings, messages, row/data-usage metadata, and automatic flags for non-convergence, singular fits, or aliased coefficients. Every model fit remains pending explicit post-fit diagnostic review, even when no automatic warning fires. The Chromium browser smoke step for that run is still in progress.
+The Node test step most recently passed on commit `ec23d942310f2920cfefced4d0c86fba49d00d3e`. It includes actual `metapropGlmm`, Poisson GLMM (equal-exposure and validated-offset routes), missing-study `metagen` with study-ID reconciliation, AR(1) GEE with explicit waves, and meta-regression alignment when the primary analysis omitted a study. Model adapter results include actual `glmSummary`, `lmerSummary`, `glmerSummary`, and `geeSummary` outputs where applicable; fit/summary row-usage mismatches fail closed. They also expose warnings, messages, row/data-usage metadata, and automatic flags for non-convergence, singular fits, or aliased coefficients. Every model fit remains pending explicit post-fit diagnostic review, even when no automatic warning fires. The Chromium browser smoke step for that run is still in progress.
 
-The adapter contract and per-method required inputs are documented in `navigator/PRIORITY-METHOD-ADAPTERS.md`. The exported `PRIORITY_METHOD_IDS` and `PRIORITY_METHOD_EXPORTS` manifests are checked against the knowledge catalog; tests also confirm that every one of the 14 priority methods has a preferred decision-rule route while remaining non-runnable. Model fits now require an explicit `naAction` policy (`omit`, `exclude`, or `fail`) and forward it to rStats.js. Meta-analysis additionally requires an explicit missing-study policy; only numeric NaN is accepted as a missing study value, and the returned inclusion/exclusion IDs are mapped from rStats.js `dataUsage` row indices.
+The adapter contract and per-method required inputs are documented in `navigator/PRIORITY-METHOD-ADAPTERS.md`. The tests include exact logistic, LMM, GEE, and primary meta-analysis oracles; all six primary meta-analysis families are exercised against actual rStats.js exports. The exported `PRIORITY_METHOD_IDS` and `PRIORITY_METHOD_EXPORTS` manifests are checked against the knowledge catalog; tests also confirm that every one of the 14 priority methods has a preferred decision-rule route while remaining non-runnable. Model fits now require an explicit `naAction` policy (`omit`, `exclude`, or `fail`) and forward it to rStats.js. Meta-analysis additionally requires an explicit missing-study policy; only numeric NaN is accepted as a missing study value, and the returned inclusion/exclusion IDs are mapped from rStats.js `dataUsage` row indices.
 
 **This adapter foundation is not permission to enable execution.** All 14 priority candidates remain `needs-integration` / `not-integrated` and must remain non-runnable. The current actual-package tests establish call compatibility for the listed cases, not exhaustive numerical equivalence, clinical/statistical suitability, convergence or singularity handling, missing-data behavior across all families, or production browser execution.
 
@@ -320,6 +321,5 @@ The adapter contract and per-method required inputs are documented in `navigator
 
 1. Complete actual-package smoke coverage, including `metapropGlmm`, and retain exact subpath import verification.
 2. Add independent numerical oracle fixtures for mixed models, GEE, each meta-analysis family, and boundary/missing-data cases; do not rely on package self-consistency.
-3. Validate convergence, singularity, separation, estimability, omitted rows, warnings, and data-usage metadata with method-specific expectations.
-4. Add browser execution tests for success, invalid input, missingness, and abstention paths.
-5. Only then update each method's execution status independently; never flip all 14 together.
+3. Add browser execution tests after app integration for success, invalid input, missingness, diagnostics review, and abstention paths.
+4. Only then update each method's execution status independently; never flip all 14 together.
