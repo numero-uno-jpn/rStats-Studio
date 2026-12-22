@@ -3913,6 +3913,9 @@ export function executeStudyPlanningMethod(methodId, inputs, api) {
   const beta = () => 1 - power();
   const allocation = () => number("allocationRatio", { min: 0 });
   const target = inputs.target;
+  if (["non-inferiority", "superiority"].includes(target) && inputs.marginDirectionConfirmed !== true) {
+    throw new Error("Confirm the favorable direction and signed margin before a non-inferiority or superiority calculation.");
+  }
 
   switch (methodId) {
     case "trialsize-two-independent-means-planning": {
@@ -3945,10 +3948,9 @@ export function executeStudyPlanningMethod(methodId, inputs, api) {
       if (target==="equality") return call("twoSampleSurvivalEquality",args);
       if (target==="equivalence") return call("twoSampleSurvivalEquivalence",[...args,number("equivalenceMargin",{min:0})]);
       if (target==="non-inferiority" || target==="superiority") {
-        const margin=number("decisionMargin");
-        if (target==="non-inferiority" && margin>=0) throw new RangeError("The hazard-rate non-inferiority margin must be negative.");
-        if (target==="superiority" && margin<=0) throw new RangeError("The hazard-rate superiority margin must be positive.");
-        return call("twoSampleSurvivalNis",[...args,margin]);
+        // TrialSize defines this margin on λ2 − λ1; do not impose a generic sign
+        // convention that may reverse the clinically favorable hazard direction.
+        return call("twoSampleSurvivalNis",[...args,number("decisionMargin")]);
       }
       break;
     }
