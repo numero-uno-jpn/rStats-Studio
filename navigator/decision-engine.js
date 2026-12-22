@@ -2067,6 +2067,19 @@ export function synchronizeContext(studyContext, profile) {
         levelsA.every(level => levelsB.includes(level)) && levelsB.every(level => levelsA.includes(level));
     }
   }
+  if (context.analysisPurpose === "association" && context.association) {
+    const selectedA = findColumn(profile, context.association.variableAColumnId);
+    const selectedB = findColumn(profile, context.association.variableBColumnId);
+    const isCategoricalAssociationColumn = column =>
+      isUsableColumn(column) && ["nominal", "binary"].includes(columnMeasurement(column));
+    if (!isCategoricalAssociationColumn(selectedA)) {
+      context.association = {};
+    } else if (!isCategoricalAssociationColumn(selectedB) || selectedA.id === selectedB.id) {
+      // A stale, invalid, or duplicate second variable invalidates every downstream
+      // design/estimand choice. Keep only the still-valid first selection.
+      context.association = { variableAColumnId: selectedA.id };
+    }
+  }
   const associationA = findColumn(profile, context.association?.variableAColumnId);
   const associationB = findColumn(profile, context.association?.variableBColumnId);
   if (associationA && associationB && associationA.id !== associationB.id) {
@@ -2094,7 +2107,9 @@ export function synchronizeContext(studyContext, profile) {
     delete context.association.categoryCountB;
     delete context.association.variableMeasurementA;
     delete context.association.variableMeasurementB;
+    delete context.association.pairedCategoryLevelsMatch;
     delete context.association.outcomeColumnId;
+    delete context.association.followUpColumnId;
   }
   const correlationA = findColumn(profile, context.correlation?.variableAColumnId);
   const correlationB = findColumn(profile, context.correlation?.variableBColumnId);
@@ -2328,6 +2343,8 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const context = clone(studyContext || createInitialStudyContext());
   const previousAnswer = question.studyContextPath ? getPath(context, question.studyContextPath) : undefined;
   const diagnosticQuestionsToReset = new Set();
+  const associationQuestionsToReset = new Set();
+  let markQuestionAnswered = true;
   if (question.answerType === "composite") {
     for (const field of question.fields || []) {
       if (answer && Object.prototype.hasOwnProperty.call(answer, field.id) && answer[field.id] !== undefined) {
@@ -2344,6 +2361,40 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
       for (const field of fields) delete context.diagnosticAccuracy[field];
     };
     const resetQuestionIds = ids => ids.forEach(id => diagnosticQuestionsToReset.add(id));
+    const resetAssociationQuestions = ids => ids.forEach(id => associationQuestionsToReset.add(id));
+    const associationDownstreamQuestions = [
+      "association-dependence-confirmation", "association-inference-framework",
+      "association-paired-records-confirmation", "association-boschloo-variable-roles",
+      "association-boschloo-event-level", "association-boschloo-reference-group",
+      "association-boschloo-alternative", "association-mcnemar-category-alignment",
+      "association-mcnemar-baseline-variable", "association-mcnemar-positive-level",
+      "association-paired-multicategory-alignment", "association-paired-multicategory-target"
+    ];
+    if (question.id === "association-first-variable") {
+      const selected = findColumn(profile, answer);
+      if (isUsableColumn(selected) && ["nominal", "binary"].includes(columnMeasurement(selected))) {
+        context.association = { variableAColumnId: selected.id };
+        resetAssociationQuestions(["association-second-variable", ...associationDownstreamQuestions]);
+      } else {
+        context.association = {};
+        resetAssociationQuestions(["association-first-variable", "association-second-variable", ...associationDownstreamQuestions]);
+        markQuestionAnswered = false;
+      }
+    } else if (question.id === "association-second-variable") {
+      const first = findColumn(profile, context.association?.variableAColumnId);
+      const second = findColumn(profile, answer);
+      if (isUsableColumn(first) && isUsableColumn(second) && first.id !== second.id &&
+          ["nominal", "binary"].includes(columnMeasurement(first)) &&
+          ["nominal", "binary"].includes(columnMeasurement(second))) {
+        context.association = { variableAColumnId: first.id, variableBColumnId: second.id };
+        resetAssociationQuestions(associationDownstreamQuestions);
+      } else {
+        context.association = isUsableColumn(first) && ["nominal", "binary"].includes(columnMeasurement(first))
+          ? { variableAColumnId: first.id } : {};
+        resetAssociationQuestions(["association-second-variable", ...associationDownstreamQuestions]);
+        markQuestionAnswered = false;
+      }
+    }
     const designFields = [
       "independentSubjectsConfirmed", "referenceStandardVerification", "samplingFramework",
       "targetPrevalence", "missingHandling", "intervalMethod", "confLevel"
@@ -2963,6 +3014,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   }
   const answered = new Set(answeredQuestionIds);
   for (const id of diagnosticQuestionsToReset) answered.delete(id);
+  for (const id of associationQuestionsToReset) answered.delete(id);
   for (const id of rocResetIds) answered.delete(id);
   for (const id of rocComparisonResetIds) answered.delete(id);
   for (const id of multiGroupResetIds) answered.delete(id);
@@ -2978,7 +3030,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of symmetryResetIds) answered.delete(id);
   for (const id of knownSigmaResetIds) answered.delete(id);
   for (const id of welchResetIds) answered.delete(id);
-  answered.add(question.id);
+  if (markQuestionAnswered) answered.add(question.id);
   return {
     studyContext: synchronizeContext(context, profile),
     answeredQuestionIds: [...answered]
