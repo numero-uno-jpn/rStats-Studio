@@ -193,7 +193,7 @@ function requireColumnData(data, aliases) {
 
 function formulaHasGroupingAlias(formula, alias) {
   if (typeof alias !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(alias)) return false;
-  return new RegExp(`\\\\|\\\\s*${alias}(?:\\\\s|\\\\)|/|$)`).test(formula);
+  return new RegExp(`\\|\\s*${alias}(?:\\s|\\)|/|$)`).test(formula);
 }
 
 function requireFormula(formula, aliases, randomEffects = false) {
