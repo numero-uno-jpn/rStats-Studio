@@ -28696,8 +28696,7 @@
           ],
           "unitIdColumnIds": [
             "column:subject"
-          ],
-          "exposureColumnId": "column:exposure"
+          ]
         },
         "mixedModel": {
           "effectTarget": "subject-or-cluster-specific",
