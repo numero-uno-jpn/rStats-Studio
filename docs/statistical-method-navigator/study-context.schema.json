@@ -1777,7 +1777,7 @@
     },
     "metaAnalysis": {
       "type": "object",
-      "description": "User-confirmed meta-analysis design and effect-data contract. No pooling route is eligible until all required design and effect-scale facts are confirmed.",
+      "description": "User-confirmed meta-analysis design and effect-data contract. No pooling route is eligible until the required design and effect-scale facts are confirmed.",
       "properties": {
         "effectType": {
           "enum": [
