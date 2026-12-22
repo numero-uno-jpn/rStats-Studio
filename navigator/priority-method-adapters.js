@@ -634,20 +634,35 @@ export function executePriorityMethod(methodId, inputs, api) {
           !inputs.metaResult || !Array.isArray(inputs.moderators)) {
         throw new RangeError("Meta-regression requires a pooled result, prespecified study-level moderators, and ecological-inference acknowledgement.");
       }
+      const studyIds = inputs.metaStudyIds ?? inputs.metaResult.studlab;
+      if (!Array.isArray(inputs.metaResult.studlab) || !Array.isArray(studyIds) ||
+          studyIds.length !== inputs.metaResult.studlab.length ||
+          !Array.isArray(inputs.moderatorStudyIds) || inputs.moderatorStudyIds.length !== studyIds.length ||
+          !Array.isArray(inputs.moderators) || inputs.moderators.length !== studyIds.length) {
+        throw new RangeError("Meta-regression requires one moderator row and one study ID for every study in the primary meta-analysis input.");
+      }
+      if (studyIds.map(String).join("\\0") !== inputs.metaResult.studlab.map(String).join("\\0") ||
+          studyIds.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
+        throw new RangeError("Meta-regression moderator rows must follow the exact original study order of the primary meta-analysis.");
+      }
+      const droppedRows = Array.isArray(inputs.metaResult.dataUsage?.dropped)
+        ? inputs.metaResult.dataUsage.dropped.flatMap(item => Array.isArray(item.rows) ? item.rows : [])
+        : [];
+      const droppedSet = new Set(droppedRows);
       const k = inputs.metaResult.k;
-      const includedStudyIds = inputs.metaStudyIds ?? inputs.metaResult.studlab;
-      if (!Array.isArray(includedStudyIds) || includedStudyIds.length !== k ||
-          !Array.isArray(inputs.moderatorStudyIds) || inputs.moderatorStudyIds.length !== k ||
-          inputs.moderatorStudyIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
-        throw new RangeError("Moderator study identifiers must align with the included pooled studies.");
+      if (k < studyIds.length && droppedSet.size !== studyIds.length - k) {
+        throw new RangeError("Meta-regression cannot identify primary-analysis omissions without complete data-usage row indices.");
       }
-      if (includedStudyIds.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
-        throw new RangeError("Moderator rows must follow the exact included-study order of the pooled result.");
+      const metaIncludedStudyIds = inputs.metaIncludedStudyIds ??
+        studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
+      if (!Array.isArray(metaIncludedStudyIds) || metaIncludedStudyIds.length !== k) {
+        throw new RangeError("Meta-regression included-study IDs must match the primary meta-analysis study count.");
       }
-      if (!Number.isInteger(k) || inputs.moderators.length !== k ||
-          inputs.moderators.some(row => !Array.isArray(row) || row.length === 0 ||
+      const moderatorCount = inputs.moderators[0]?.length ?? 0;
+      if (!Number.isInteger(k) || moderatorCount < 1 || metaIncludedStudyIds.length <= moderatorCount + 1 ||
+          inputs.moderators.some(row => !Array.isArray(row) || row.length !== moderatorCount ||
             row.some(value => typeof value !== "number" || !Number.isFinite(value)))) {
-        throw new RangeError("Moderator matrix must contain one finite numeric row per included study.");
+        throw new RangeError("Meta-regression requires a complete finite moderator matrix and positive residual degrees of freedom (included k > moderators + 1).");
       }
       const result = requireFunction(api, "metareg")(inputs.metaResult, inputs.moderators);
       return { methodId, apiFunction: "metareg", result: validateMetaResult(result, "metareg"), calculationStatus: "calculated",
