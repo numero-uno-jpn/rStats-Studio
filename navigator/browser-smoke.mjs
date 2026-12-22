@@ -150,12 +150,19 @@ async function testPriorityMethodAdaptersInBrowser(page) {
     if (Math.abs(logistic.fit.coefficients[0]) > 1e-10) throw new Error("glm browser oracle");
 
     const subject = [], x = [], y = [], binary = [], counts = [], geeCluster = [], geeY = [], geeX = [], waves = [];
+    const balancedSubject = [], balancedBinary = [], balancedCounts = [];
     const offsets = [-0.9, -0.5, -0.2, 0.1, 0.35, 0.6, 0.85, 1.1, -0.7, 0.25, 0.5, -0.1];
     for (let s = 0; s < offsets.length; s++) for (let j = 0; j < 5; j++) {
       subject.push("S" + (s + 1)); x.push(j);
       y.push(3 + 0.35 * j + offsets[s] + [-0.04, 0.02, 0.04, 0.02, -0.04][j]);
       binary.push(((s * 7 + j * 3 + (j > 2 ? 2 : 0)) % 7) < 3 ? 1 : 0);
       counts.push(Math.max(0, j + (s % 3) + (j % 2)));
+    }
+    for (let s = 0; s < 12; s++) {
+      for (const value of [0, 1, 0, 1]) {
+        balancedSubject.push("B" + (s + 1)); balancedBinary.push(value);
+      }
+      for (const value of [1, 2, 1, 2]) balancedCounts.push(value);
     }
     for (let s = 0; s < 4; s++) for (let j = 0; j < 3; j++) {
       geeCluster.push("G" + (s + 1)); geeX.push(j); waves.push(j + 1);
@@ -171,7 +178,7 @@ async function testPriorityMethodAdaptersInBrowser(page) {
     }, api);
     if (Math.abs(lmm.fit.coefTable.estimate[1] - 0.35) > 1e-6) throw new Error("lmer browser oracle");
     const glmmBinomial = run("generalized-linear-mixed-model", {
-      ...model, data: { subject, binary }, columnAliases: ["subject", "binary"],
+      ...model, data: { subject: balancedSubject, binary: balancedBinary }, columnAliases: ["subject", "binary"],
       outcomeAlias: "binary", formula: "binary ~ 1 + (1 | subject)", outcomeScale: "binary",
       estimand: "conditional-subject-specific", family: "binomial",
       outcomeLevels: [0, 1], eventLevel: 1, groupingStructureConfirmed: true,
@@ -181,7 +188,7 @@ async function testPriorityMethodAdaptersInBrowser(page) {
     if (!glmmBinomial.diagnostics.smallClusterInferenceCaution ||
         glmmBinomial.diagnostics.independentClusterCount !== 12) throw new Error("GLMM small-cluster caution");
     const glmmPoisson = run("generalized-linear-mixed-model", {
-      ...model, data: { subject, counts }, columnAliases: ["subject", "counts"],
+      ...model, data: { subject: balancedSubject, counts: balancedCounts }, columnAliases: ["subject", "counts"],
       outcomeAlias: "counts", formula: "counts ~ 1 + (1 | subject)", outcomeScale: "count",
       estimand: "conditional-subject-specific", family: "poisson", exposureHandling: "equal-exposure",
       groupingStructureConfirmed: true, groupingAlias: "subject",
