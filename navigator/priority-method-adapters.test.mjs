@@ -303,11 +303,20 @@ test("continuous and binary meta-analysis reject invalid study summaries", () =>
 
   const binary = {
     ...metaBase, e1: [2, 3, 4], n1: [10, 10, 10], e2: [1, 2, 3], n2: [10, 10, 10],
-    effectMeasure: "RR", poolingMethod: "Peto",
+    effectMeasure: "RR", poolingMethod: "MH",
   };
-  assert.throws(() => executePriorityMethod("binary-outcome-meta-analysis", binary, {
-    metabin: () => ({ k: 3 }),
-  }), /Peto is OR only|compatible, explicit/);
+  let binaryCall;
+  executePriorityMethod("binary-outcome-meta-analysis", binary, {
+    metabin: (...args) => { binaryCall = args; return {
+      k: 3, warnings: [], dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] },
+    }; },
+  });
+  assert.equal(binaryCall[4].incr, 0.5);
+  assert.equal(binaryCall[4].methodIncr, "only0");
+  assert.equal(binaryCall[4].allstudies, false);
+  assert.throws(() => executePriorityMethod("binary-outcome-meta-analysis", {
+    ...binary, effectMeasure: "RR", poolingMethod: "Peto",
+  }, { metabin: () => ({}) }), /Peto is OR only|compatible, explicit/);
 });
 
 
