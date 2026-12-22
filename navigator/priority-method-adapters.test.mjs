@@ -491,7 +491,7 @@ test("meta-analysis rejects incomplete, duplicate, and spurious study omission m
     effectScaleConfirmed: true, effectMeasure: "OR",
   };
   const result = usage => executePriorityMethod("generic-effect-size-meta-analysis", inputs, {
-    metagen: () => ({ k: 2, warnings: [], dataUsage: usage }),
+    metagen: () => ({ k: usage.nUsed, warnings: [], dataUsage: usage }),
   });
   assert.throws(() => result({ unit: "study", nInput: 3, nUsed: 2, dropped: [] }),
     /incomplete or inconsistent study omission map/);
