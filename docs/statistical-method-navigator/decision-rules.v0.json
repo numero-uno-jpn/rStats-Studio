@@ -11517,6 +11517,7 @@
       ],
       "status": "source-checked",
       "testCaseIds": [
+        "roc-comparison-missingness-policy-unknown",
         "roc-comparison-unpaired-missingness-policy-unknown"
       ]
     },
