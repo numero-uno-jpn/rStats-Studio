@@ -131,10 +131,10 @@ const histogramSpec = computed(() => {
   if (!data) return null;
   return (Plot, { colors }) => ({
     marginLeft: 44,
-    marginRight: data.panels > 1 ? 90 : 20,
+    marginRight: data.panels > 1 ? 70 : 20,
     x: { label: nameOf(variable.value) },
     y: { label: L('tableOneWizardCounts'), grid: true },
-    ...(data.panels > 1 ? { fy: { label: null } } : {}),
+    ...(data.panels > 1 ? { fy: { label: null, domain: groupValues.value.map((group) => group.key ?? '') } } : {}),
     marks: [
       Plot.rectY(data.bars, { x1: 'x0', x2: 'x1', y: 'count', ...(data.panels > 1 ? { fy: 'group' } : {}), fill: colors.series[0], inset: 0.5 }),
       Plot.ruleY([0]),
@@ -211,6 +211,9 @@ function setSummary(summary) {
 const testChoices = computed(() => (target.value?.type === 'continuous' ? CONTINUOUS_TESTS : CATEGORICAL_TESTS).filter((test) => test !== 'auto' && test !== 'none'));
 const summaryText = (summary) => L(summary === 'median' ? 'tableOneSummaryMedianIqr' : 'tableOneSummaryMeanSd');
 const groupLabel = (key) => key ?? L('tableOneOverall');
+// The charts of the wizard: one size, not the dialog's width (width = 1.5 × height; narrower on a small screen).
+const CHART_HEIGHT = 240;
+const chartBox = { width: CHART_HEIGHT * 1.5 + 'px' };
 
 function apply() {
   emit('apply', draft.value);
@@ -267,7 +270,7 @@ function apply() {
         <!-- The grouping. -->
         <template v-else-if="step.kind === 'group'">
           <h3>{{ L('tableOneWizardGroupTitle', { name: nameOf(groupVariable) }) }}</h3>
-          <PlotChart v-if="countsSpec" :spec="countsSpec" :title="nameOf(groupVariable)" :height="Math.max(120, 34 * groups.length + 50)" :locale="locale" />
+          <div v-if="countsSpec" class="table-one-wizard-chart" :style="chartBox"><PlotChart :spec="countsSpec" :title="nameOf(groupVariable)" :height="CHART_HEIGHT" :locale="locale" /></div>
           <fieldset class="table-one-wizard-question"><legend>{{ L('tableOneWizardGroupQuestion') }}</legend>
             <label><input type="radio" name="table-one-wizard-group-ordered" :checked="draft.grouping.ordered" @change="setOrdered(draft.grouping, true)"> {{ L('tableOneWizardYes') }}</label>
             <label><input type="radio" name="table-one-wizard-group-ordered" :checked="!draft.grouping.ordered" @change="setOrdered(draft.grouping, false)"> {{ L('tableOneWizardNo') }}</label>
@@ -285,7 +288,7 @@ function apply() {
           <p class="table-one-wizard-counts">
             <span v-for="group in groupValues" :key="group.key ?? ''">{{ groupLabel(group.key) }}: {{ L('tableOneWizardNMissing', { n: group.values.length, missing: group.missing }) }}</span>
           </p>
-          <PlotChart v-if="histogramSpec" :spec="histogramSpec" :title="nameOf(variable)" :height="Math.min(420, 110 * groupValues.length + 60)" :locale="locale" />
+          <div v-if="histogramSpec" class="table-one-wizard-chart" :style="chartBox"><PlotChart :spec="histogramSpec" :title="nameOf(variable)" :height="CHART_HEIGHT" :locale="locale" /></div>
           <fieldset class="table-one-wizard-question" data-question="kind"><legend>{{ L('tableOneWizardKindQuestion') }}</legend>
             <label v-for="kind in VALUE_KINDS" :key="kind"><input type="radio" :name="'table-one-wizard-kind-' + variable.id" :checked="answer.kind === kind" @change="answerQuestion('kind', kind)"> {{ L('tableOneWizardKind_' + kind) }}</label>
           </fieldset>
@@ -316,7 +319,7 @@ function apply() {
         <!-- A categorical variable: the counts, the order and the expected counts. -->
         <template v-else>
           <h3>{{ nameOf(variable) }}</h3>
-          <PlotChart v-if="countsSpec" :spec="countsSpec" :title="nameOf(variable)" :height="Math.max(120, 34 * countTable.length + 50)" :locale="locale" />
+          <div v-if="countsSpec" class="table-one-wizard-chart" :style="chartBox"><PlotChart :spec="countsSpec" :title="nameOf(variable)" :height="CHART_HEIGHT" :locale="locale" /></div>
           <fieldset v-if="askOrder" class="table-one-wizard-question"><legend>{{ L('tableOneWizardOrderedQuestion') }}</legend>
             <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="target.ordered" @change="setOrdered(target, true)"> {{ L('tableOneWizardYes') }}</label>
             <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="!target.ordered" @change="setOrdered(target, false)"> {{ L('tableOneWizardNo') }}</label>
@@ -352,7 +355,7 @@ function apply() {
 <style scoped>
 .table-one-wizard::backdrop { background: rgb(0 0 0 / 0.4); }
 .table-one-wizard-step { color: var(--theme-text-secondary); font-size: 14px; }
-.table-one-wizard-body { display: grid; gap: 12px; align-content: start; padding-right: 4px; }
+.table-one-wizard-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding-right: 4px; }
 .table-one-wizard-body:focus { outline: none; }
 .table-one-wizard-body h3 { margin: 0; font-size: 18px; }
 .table-one-wizard-body h4 { margin: 0 0 4px; font-size: 15px; }
@@ -370,6 +373,10 @@ function apply() {
 .table-one-wizard-suggestion p { margin: 4px 0 0; }
 .table-one-wizard-note { color: var(--theme-text-secondary); }
 .table-one-wizard-expected { margin: 0; font-size: 14px; }
+.table-one-wizard-chart { max-width: 100%; }
+/* A fieldset is as wide as its content by default, and a select as its longest choice: both follow the dialog's width. */
+.table-one-wizard-body fieldset { min-width: 0; }
+.table-one-wizard-body select { width: 100%; min-width: 0; max-width: 100%; }
 .table-one-wizard-order { display: grid; gap: 2px; margin: 0; padding-left: 24px; }
 .table-one-wizard-order li > span { display: inline-block; min-width: 8rem; }
 /* The form of the table: about a third of the dialog, scrolled on its own; the current step's place highlighted. */

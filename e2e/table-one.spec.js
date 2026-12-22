@@ -85,6 +85,9 @@ test('Table 1 wizard: the histogram, the questions and the suggestion; nothing c
   // Step 2: a continuous variable, a histogram per group and no normality test.
   await expect(dialog.getByRole('heading', { name: 'Outcome score' })).toBeVisible();
   await expect(dialog.locator('.plot-chart-host svg[role="img"]')).toHaveCount(1);
+  // One size for the wizard's charts: 240 high, 1.5 × as wide (not the dialog's width).
+  const chartBox = await dialog.locator('.plot-chart-host svg[role="img"]').boundingBox();
+  expect([Math.round(chartBox.width), Math.round(chartBox.height)]).toEqual([360, 240]);
   await expect(dialog).toContainText('Control: n = 12, missing 0');
   await expect(dialog.locator('.table-one-wizard-suggestion h4')).toHaveText('Suggestion: mean (SD)');
   // The form of the table: the current row highlighted, no numbers.
