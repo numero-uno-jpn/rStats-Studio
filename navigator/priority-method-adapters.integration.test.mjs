@@ -99,6 +99,24 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
 });
 
 
+
+test("actual metagen omits a prespecified missing study and reports its identity", () => {
+  const studyIds = ["M1", "M2", "M3", "M4"];
+  const result = executePriorityMethod("generic-effect-size-meta-analysis", {
+    studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+    missingDataPolicy: "omit-incomplete-studies-prespecified",
+    poolingModel: "random", methodTau: "REML", methodRandomCi: "HK",
+    TE: [0.1, 0.2, NaN, 0.4], seTE: [0.1, 0.12, 0.11, 0.13],
+    effectScaleConfirmed: true, effectMeasure: "OR",
+  }, rstatsTests);
+  assert.equal(result.result.k, 3);
+  assert.deepEqual(result.includedStudyIds, ["M1", "M2", "M4"]);
+  assert.deepEqual(result.omittedStudyIds, ["M3"]);
+  assert.equal(result.result.dataUsage.nInput, 4);
+  assert.equal(result.result.dataUsage.nUsed, 3);
+});
+
 test("secondary meta-analysis adapters call the actual rStats.js diagnostics and sensitivity exports", () => {
   const studyIds = Array.from({ length: 12 }, (_, i) => `Study-${i + 1}`);
   const primary = executePriorityMethod("generic-effect-size-meta-analysis", {
