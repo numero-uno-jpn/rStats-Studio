@@ -170,6 +170,14 @@ test("generic effect-size meta-analysis validates study identity and delegates p
 });
 
 
+
+test("meta-analysis rejects study labels that do not align with input arrays", () => {
+  assert.throws(() => executePriorityMethod("generic-effect-size-meta-analysis", {
+    ...metaBase, studyIds: ["S1", "S2"], TE: [0.1, 0.2, 0.3], seTE: [0.1, 0.1, 0.1],
+    effectScaleConfirmed: true, effectMeasure: "OR",
+  }, { metagen: () => ({}) }), /Study identifiers must align one-to-one/);
+});
+
 test("meta-analysis requires prespecified missing handling and maps omitted study IDs", () => {
   const inputs = {
     ...metaBase, TE: [0.1, NaN, 0.3], seTE: [0.1, 0.2, 0.1],
