@@ -310,7 +310,14 @@ export function executePriorityMethod(methodId, inputs, api) {
         requireAligned(inputs, ["event", "n"], { min: 2, integer: true, nonnegative: true });
         for (let i = 0; i < studyCount; i++) if (inputs.n[i] <= 0 || inputs.event[i] > inputs.n[i]) throw new RangeError("Single-proportion counts must satisfy 0 <= events <= positive totals.");
         if (inputs.model === "glmm") {
-          args = [inputs.event, inputs.n, { ...(inputs.options || {}), ...options }];
+          const glmmOptions = { ...(inputs.options || {}), common: options.common, random: options.random,
+            methodRandomCi: options.methodRandomCi, level: options.level, levelMa: options.levelMa,
+            levelPredict: options.levelPredict };
+          delete glmmOptions.methodTau;
+          delete glmmOptions.methodTauCi;
+          delete glmmOptions.studlab;
+          if (inputs.studyIds) glmmOptions.studlab = inputs.studyIds.map(String);
+          args = [inputs.event, inputs.n, glmmOptions];
           return { methodId, apiFunction: "metapropGlmm", result: validateMetaResult(requireFunction(api, "metapropGlmm")(...args), "metapropGlmm"), calculationStatus: "calculated" };
         }
         args = [inputs.event, inputs.n, { ...options, sm: inputs.transformation || "PLOGIT" }];
