@@ -1,0 +1,371 @@
+/**
+ * Guarded adapters for the priority regression, clustered-model, and meta-analysis
+ * candidates added for rStats.js 1.47.0.
+ *
+ * These adapters validate role bindings and delegate every statistical calculation
+ * to the supplied public rStats.js exports. They do not grant execution permission:
+ * the catalog status remains needs-integration until numerical and browser gates pass.
+ */
+
+const META_METHODS = new Set([
+  "generic-effect-size-meta-analysis",
+  "continuous-outcome-meta-analysis",
+  "binary-outcome-meta-analysis",
+  "single-proportion-meta-analysis",
+  "correlation-meta-analysis",
+  "incidence-rate-meta-analysis",
+]);
+
+const META_EXPORTS = {
+  "generic-effect-size-meta-analysis": "metagen",
+  "continuous-outcome-meta-analysis": "metacont",
+  "binary-outcome-meta-analysis": "metabin",
+  "single-proportion-meta-analysis": "metaprop",
+  "correlation-meta-analysis": "metacor",
+  "incidence-rate-meta-analysis": "metarate",
+};
+
+const SECONDARY_EXPORTS = {
+  "meta-regression-study-level-moderators": "metareg",
+  "funnel-asymmetry-diagnostic": "metabias",
+  "trim-and-fill-sensitivity-analysis": "trimfill",
+};
+
+function requireFunction(api, name) {
+  if (!api || typeof api[name] !== "function") {
+    throw new TypeError(`The pinned rStats.js public export is unavailable: ${name}`);
+  }
+  return api[name];
+}
+
+function requireArray(inputs, key, { min = 2, integer = false, positive = false, nonnegative = false } = {}) {
+  const values = inputs[key];
+  if (!Array.isArray(values) || values.length < min) {
+    throw new RangeError(`${key} must contain at least ${min} study-aligned values.`);
+  }
+  for (const value of values) {
+    if (typeof value !== "number" || !Number.isFinite(value) ||
+        (integer && !Number.isInteger(value)) ||
+        (positive && value <= 0) || (nonnegative && value < 0)) {
+      throw new RangeError(`${key} contains an invalid numeric value.`);
+    }
+  }
+  return values;
+}
+
+function requireAligned(inputs, keys, options = {}) {
+  const arrays = keys.map(key => requireArray(inputs, key, options));
+  if (arrays.some(values => values.length !== arrays[0].length)) {
+    throw new RangeError(`Study-level arrays must have identical lengths: ${keys.join(", ")}.`);
+  }
+  return arrays;
+}
+
+function requireStudyIdentity(inputs, count) {
+  if (inputs.studyIndependenceConfirmed !== true || inputs.oneEffectPerStudyConfirmed !== true) {
+    throw new RangeError("Confirm independent studies and one independent effect per study before pooling.");
+  }
+  if (inputs.duplicateCohortReview !== "no-overlap" && inputs.duplicateCohortReview !== "resolved") {
+    throw new RangeError("Resolve overlapping or duplicate cohorts before pooling.");
+  }
+  if (inputs.studyIds !== undefined) {
+    if (!Array.isArray(inputs.studyIds) || inputs.studyIds.length !== count ||
+        inputs.studyIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
+      throw new RangeError("Study identifiers must be non-empty and aligned with every study-level input.");
+    }
+    if (new Set(inputs.studyIds.map(String)).size !== count) {
+      throw new RangeError("Each pooled row must represent a distinct study identifier.");
+    }
+  }
+}
+
+function requirePoolingChoices(inputs) {
+  if (!["common", "random"].includes(inputs.poolingModel)) {
+    throw new RangeError("Explicitly select the common-effect or random-effects pooling target.");
+  }
+  if (inputs.poolingModel === "random") {
+    if (typeof inputs.methodTau !== "string" || !inputs.methodTau ||
+        !["classic", "HK"].includes(inputs.methodRandomCi)) {
+      throw new RangeError("Random-effects pooling requires an explicit tau estimator and interval method.");
+    }
+  }
+}
+
+function validateMetaResult(result, exportName) {
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw new TypeError(`rStats.js ${exportName} returned an invalid result object.`);
+  }
+  if (result.warnings !== undefined && !Array.isArray(result.warnings)) {
+    throw new TypeError(`rStats.js ${exportName} returned invalid warnings metadata.`);
+  }
+  if (result.dataUsage !== undefined && (result.dataUsage === null || typeof result.dataUsage !== "object")) {
+    throw new TypeError(`rStats.js ${exportName} returned invalid data-usage metadata.`);
+  }
+  return result;
+}
+
+function requireColumnData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A validated rStats.js DataFrame is required.");
+  }
+  return data;
+}
+
+function requireFormula(formula, data, randomEffects = false) {
+  if (typeof formula !== "string" || formula.trim() === "") {
+    throw new TypeError("A formula generated from confirmed variable roles is required.");
+  }
+  // Only allow formula syntax and safe generated aliases; raw labels must never be interpolated.
+  const allowed = randomEffects
+    ? /^[A-Za-z0-9_ .+*:/()|\-]+$/
+    : /^[A-Za-z0-9_ .+*:/()\-]+$/;
+  if (!allowed.test(formula)) throw new SyntaxError("Formula contains unsupported syntax or an unsafe column label.");
+  const aliases = data && Array.isArray(data.__navigatorAliases) ? new Set(data.__navigatorAliases) : null;
+  if (!aliases || aliases.size === 0) {
+    throw new RangeError("A verified generated-alias map is required for formula-based execution.");
+  }
+  const tokens = formula.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+  const reserved = new Set(["I", "log", "sqrt", "poly", "factor"]);
+  for (const token of tokens) {
+    if (!aliases.has(token) && !reserved.has(token)) {
+      throw new RangeError(`Formula term is not a confirmed generated column alias: ${token}`);
+    }
+  }
+}
+
+function requireConfirmedModelInputs(inputs, family) {
+  if (inputs.designConfirmed !== true || inputs.independentUnitsConfirmed !== true ||
+      inputs.predictorStrategyPrespecified !== true || inputs.missingDataPolicyConfirmed !== true ||
+      inputs.diagnosticsReviewed !== true) {
+    throw new RangeError(`${family} requires confirmed design, independent units, prespecified predictors, missing-data policy, and diagnostic review.`);
+  }
+  if (inputs.predictorSelection === "stepwise" || inputs.predictorSelection === "p-value-driven") {
+    throw new RangeError("Post-hoc stepwise or p-value-driven predictor selection is not supported.");
+  }
+}
+
+function preserveModelResult(result, methodId, apiFunction) {
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw new TypeError(`rStats.js ${apiFunction} returned an invalid model fit.`);
+  }
+  return {
+    methodId, apiFunction, fit: result,
+    warnings: Array.isArray(result.warnings) ? result.warnings : [],
+    rows: result.rows ?? null,
+    diagnostics: {
+      convergence: result.converged ?? result.convergence ?? null,
+      singular: result.singular ?? result.isSingular ?? null,
+      aliased: result.aliased ?? null,
+    },
+    calculationStatus: "calculated",
+  };
+}
+
+/**
+ * Execute one of the guarded priority candidates. The caller supplies only public
+ * exports from the pinned package subpaths. Every family has explicit preconditions.
+ */
+export function executePriorityMethod(methodId, inputs, api) {
+  if (!inputs || typeof inputs !== "object" || Array.isArray(inputs)) {
+    throw new TypeError("Explicit method inputs are required.");
+  }
+
+  if ([
+    "multiple-linear-regression",
+    "binary-logistic-regression",
+    "linear-mixed-effects-model",
+    "generalized-linear-mixed-model",
+    "generalized-estimating-equations",
+  ].includes(methodId)) {
+    const data = requireColumnData(inputs.data);
+    const mixed = methodId === "linear-mixed-effects-model" ||
+      methodId === "generalized-linear-mixed-model";
+    const gee = methodId === "generalized-estimating-equations";
+    requireFormula(inputs.formula, data, mixed);
+    requireConfirmedModelInputs(inputs, methodId);
+    let result, apiFunction;
+
+    if (methodId === "multiple-linear-regression") {
+      if (inputs.outcomeScale !== "continuous" || inputs.estimand !== "conditional-association" && inputs.estimand !== "prediction") {
+        throw new RangeError("Multiple linear regression requires a confirmed continuous outcome and explicit analysis target.");
+      }
+      apiFunction = "lm";
+      result = requireFunction(api, apiFunction)(inputs.formula, data, { ...(inputs.options || {}) });
+    } else if (methodId === "binary-logistic-regression") {
+      if (inputs.outcomeLevels?.length !== 2 || inputs.eventLevel === undefined ||
+          !inputs.outcomeLevels.map(String).includes(String(inputs.eventLevel))) {
+        throw new RangeError("Binary logistic regression requires two observed outcome levels and an explicitly selected event level.");
+      }
+      if (inputs.samplingDesign === "case-control" && inputs.interpretRisk === true) {
+        throw new RangeError("Case-control logistic regression does not directly estimate population risks.");
+      }
+      apiFunction = "glm";
+      result = requireFunction(api, apiFunction)(inputs.formula, data, {
+        ...(inputs.options || {}), family: "binomial",
+        levels: [String(inputs.outcomeLevels.find(x => String(x) !== String(inputs.eventLevel))), String(inputs.eventLevel)],
+      });
+    } else if (methodId === "linear-mixed-effects-model") {
+      if (inputs.estimand !== "conditional-subject-specific" ||
+          typeof inputs.groupingStructureConfirmed !== "boolean" || inputs.groupingStructureConfirmed !== true ||
+          typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
+        throw new RangeError("LMM requires a conditional estimand and a justified, confirmed grouping/random-effects structure.");
+      }
+      apiFunction = "lmer";
+      result = requireFunction(api, apiFunction)(inputs.formula, data, { ...(inputs.options || {}) });
+    } else if (methodId === "generalized-linear-mixed-model") {
+      if (!["conditional-subject-specific"].includes(inputs.estimand) ||
+          !["binomial", "poisson"].includes(inputs.family) ||
+          inputs.groupingStructureConfirmed !== true ||
+          typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
+        throw new RangeError("GLMM requires a conditional estimand, supported family, and justified grouping/random-effects structure.");
+      }
+      if (inputs.family === "binomial" &&
+          (!Array.isArray(inputs.outcomeLevels) || inputs.outcomeLevels.length !== 2 ||
+           inputs.eventLevel === undefined || !inputs.outcomeLevels.map(String).includes(String(inputs.eventLevel)))) {
+        throw new RangeError("Binomial GLMM requires explicit event-level coding.");
+      }
+      if (inputs.family === "poisson" && inputs.exposureConfirmed !== true) {
+        throw new RangeError("Poisson GLMM requires a validated exposure offset or explicit equal-exposure confirmation.");
+      }
+      apiFunction = "glmer";
+      result = requireFunction(api, apiFunction)(inputs.formula, data, {
+        ...(inputs.options || {}), family: inputs.family,
+      });
+    } else {
+      if (inputs.estimand !== "population-average" || inputs.clusterIndependenceConfirmed !== true ||
+          inputs.smallClusterReviewConfirmed !== true ||
+          !["independence", "exchangeable", "ar1", "unstructured"].includes(inputs.workingCorrelation)) {
+        throw new RangeError("GEE requires a population-average target, independent clusters, small-cluster review, and explicit supported working correlation.");
+      }
+      if (inputs.workingCorrelation === "ar1" && inputs.withinClusterOrderConfirmed !== true) {
+        throw new RangeError("AR(1) GEE requires confirmed within-cluster ordering.");
+      }
+      if (inputs.family !== "gaussian") {
+        throw new RangeError("Only the audited Gaussian GEE route is enabled.");
+      }
+      const id = requireArray({ id: inputs.clusterIds }, "id", { min: 2 });
+      if (new Set(id.map(String)).size < 2) throw new RangeError("GEE requires at least two independent clusters.");
+      apiFunction = "geeglm";
+      result = requireFunction(api, apiFunction)(inputs.formula, data, {
+        ...(inputs.options || {}), id: inputs.clusterIds,
+        ...(inputs.waves ? { waves: inputs.waves } : {}),
+        family: "gaussian", corstr: inputs.workingCorrelation, "std.err": "san.se",
+      });
+    }
+    return preserveModelResult(result, methodId, apiFunction);
+  }
+
+  if (META_METHODS.has(methodId)) {
+    const exportName = META_EXPORTS[methodId];
+    const studyCount = inputs.studyIds?.length ?? (Array.isArray(inputs.TE) ? inputs.TE.length : undefined);
+    if (!Number.isInteger(studyCount) || studyCount < 2) throw new RangeError("At least two identified studies are required.");
+    requireStudyIdentity(inputs, studyCount);
+    requirePoolingChoices(inputs);
+    const options = {
+      ...(inputs.options || {}),
+      common: inputs.poolingModel === "common",
+      random: inputs.poolingModel === "random",
+      ...(inputs.poolingModel === "random" ? {
+        methodTau: inputs.methodTau,
+        methodRandomCi: inputs.methodRandomCi,
+      } : {}),
+      ...(inputs.studyIds ? { studlab: inputs.studyIds.map(String) } : {}),
+    };
+    let args;
+    switch (methodId) {
+      case "generic-effect-size-meta-analysis":
+        requireAligned(inputs, ["TE", "seTE"], { min: 2 });
+        if (inputs.effectScaleConfirmed !== true || typeof inputs.effectMeasure !== "string" || !inputs.effectMeasure) {
+          throw new RangeError("Generic meta-analysis requires an explicitly confirmed common effect scale.");
+        }
+        args = [inputs.TE, inputs.seTE, { ...options, sm: inputs.effectMeasure }];
+        break;
+      case "continuous-outcome-meta-analysis":
+        requireAligned(inputs, ["n1", "m1", "sd1", "n2", "m2", "sd2"], { min: 2, nonnegative: false });
+        if (inputs.effectMeasure && !["MD", "SMD", "ROM"].includes(inputs.effectMeasure)) throw new RangeError("Unsupported continuous effect measure.");
+        if (inputs.effectMeasure === "ROM" && [...inputs.m1, ...inputs.m2].some(x => x <= 0)) throw new RangeError("ROM requires strictly positive group means.");
+        if ([...inputs.n1, ...inputs.n2].some(x => !Number.isInteger(x) || x <= 0) ||
+            [...inputs.sd1, ...inputs.sd2].some(x => x < 0)) throw new RangeError("Continuous study sample sizes and SDs are invalid.");
+        args = [inputs.n1, inputs.m1, inputs.sd1, inputs.n2, inputs.m2, inputs.sd2, { ...options, sm: inputs.effectMeasure || "MD" }];
+        break;
+      case "binary-outcome-meta-analysis":
+        requireAligned(inputs, ["e1", "n1", "e2", "n2"], { min: 2, integer: true, nonnegative: true });
+        if (!["RR", "OR", "RD"].includes(inputs.effectMeasure) ||
+            !["MH", "Inverse", "Peto"].includes(inputs.poolingMethod) ||
+            (inputs.poolingMethod === "Peto" && inputs.effectMeasure !== "OR")) {
+          throw new RangeError("Binary meta-analysis requires a compatible, explicit effect measure and pooling method.");
+        }
+        for (let i = 0; i < studyCount; i++) if (inputs.n1[i] <= 0 || inputs.n2[i] <= 0 || inputs.e1[i] > inputs.n1[i] || inputs.e2[i] > inputs.n2[i]) throw new RangeError("Binary event counts must satisfy 0 <= events <= positive totals.");
+        args = [inputs.e1, inputs.n1, inputs.e2, inputs.n2, { ...options, sm: inputs.effectMeasure, method: inputs.poolingMethod, methodIncr: inputs.methodIncr }];
+        break;
+      case "single-proportion-meta-analysis":
+        requireAligned(inputs, ["event", "n"], { min: 2, integer: true, nonnegative: true });
+        for (let i = 0; i < studyCount; i++) if (inputs.n[i] <= 0 || inputs.event[i] > inputs.n[i]) throw new RangeError("Single-proportion counts must satisfy 0 <= events <= positive totals.");
+        if (inputs.model === "glmm") {
+          args = [inputs.event, inputs.n, { ...options, ...(inputs.options || {}) }];
+          return { methodId, apiFunction: "metapropGlmm", result: validateMetaResult(requireFunction(api, "metapropGlmm")(...args), "metapropGlmm"), calculationStatus: "calculated" };
+        }
+        args = [inputs.event, inputs.n, { ...options, sm: inputs.transformation || "PLOGIT" }];
+        break;
+      case "correlation-meta-analysis":
+        requireAligned(inputs, ["cor", "n"], { min: 2 });
+        if (inputs.correlationTypeConfirmed !== true || inputs.adjustmentStatusConfirmed !== true ||
+            inputs.cor.some(x => x <= -1 || x >= 1) || inputs.n.some(x => !Number.isInteger(x) || x <= 3)) {
+          throw new RangeError("Correlation meta-analysis requires harmonized correlations strictly inside (-1, 1), sample sizes > 3, and confirmed correlation/adjustment definitions.");
+        }
+        args = [inputs.cor, inputs.n, { ...options, sm: inputs.transformation || "ZCOR" }];
+        break;
+      case "incidence-rate-meta-analysis":
+        if (inputs.rateType === "single") {
+          requireAligned(inputs, ["event", "time"], { min: 2, nonnegative: true });
+          if (inputs.time.some(x => x <= 0)) throw new RangeError("Person-time must be strictly positive.");
+          args = [inputs.event, inputs.time, { ...options, sm: inputs.transformation || "IRLN" }];
+        } else if (inputs.rateType === "two-group") {
+          requireAligned(inputs, ["e1", "t1", "e2", "t2"], { min: 2, nonnegative: true });
+          if ([...inputs.t1, ...inputs.t2].some(x => x <= 0)) throw new RangeError("Both group person-times must be strictly positive.");
+          args = [inputs.e1, inputs.t1, inputs.e2, inputs.t2, { ...options, sm: inputs.effectMeasure || "IRR" }];
+          return { methodId, apiFunction: "metainc", result: validateMetaResult(requireFunction(api, "metainc")(...args), "metainc"), calculationStatus: "calculated" };
+        } else {
+          throw new RangeError("Choose single-rate or two-group incidence-rate inputs explicitly.");
+        }
+        break;
+    }
+    return { methodId, apiFunction: exportName, result: validateMetaResult(requireFunction(api, exportName)(...args), exportName), calculationStatus: "calculated" };
+  }
+
+  if (Object.hasOwn(SECONDARY_EXPORTS, methodId)) {
+    if (methodId === "meta-regression-study-level-moderators") {
+      if (inputs.prespecifiedModeratorsConfirmed !== true || inputs.ecologicalLimitAcknowledged !== true ||
+          !inputs.metaResult || !Array.isArray(inputs.moderators)) {
+        throw new RangeError("Meta-regression requires a pooled result, prespecified study-level moderators, and ecological-inference acknowledgement.");
+      }
+      const k = inputs.metaResult.k;
+      if (!Number.isInteger(k) || inputs.moderators.length !== k ||
+          inputs.moderators.some(row => !Array.isArray(row) || row.length === 0 ||
+            row.some(value => typeof value !== "number" || !Number.isFinite(value)))) {
+        throw new RangeError("Moderator matrix must contain one finite numeric row per included study.");
+      }
+      const result = requireFunction(api, "metareg")(inputs.metaResult, inputs.moderators);
+      return { methodId, apiFunction: "metareg", result: validateMetaResult(result, "metareg"), calculationStatus: "calculated",
+        interpretationWarning: "Study-level associations are ecological and do not establish individual-level or causal effects." };
+    }
+    if (!inputs.metaResult || !Number.isInteger(inputs.metaResult.k) || inputs.metaResult.k < 2) {
+      throw new RangeError("A valid primary meta-analysis result is required.");
+    }
+    if (methodId === "funnel-asymmetry-diagnostic") {
+      if (inputs.metaResult.k < 10 || inputs.lowPowerAcknowledged !== true ||
+          !["Egger", "Begg", "Thompson", "Harbord", "Peters"].includes(inputs.method)) {
+        throw new RangeError("Funnel asymmetry testing requires at least ten studies, an explicit method, and low-power acknowledgement.");
+      }
+      const result = requireFunction(api, "metabias")(inputs.metaResult, { ...(inputs.options || {}), method: inputs.method });
+      return { methodId, apiFunction: "metabias", result: validateMetaResult(result, "metabias"), calculationStatus: "calculated",
+        interpretationWarning: "A non-significant test does not establish absence of publication bias." };
+    }
+    if (inputs.sensitivityAnalysisOnly !== true) throw new RangeError("Trim-and-fill is available only as a sensitivity analysis.");
+    const result = requireFunction(api, "trimfill")(inputs.metaResult, { ...(inputs.options || {}) });
+    return { methodId, apiFunction: "trimfill", result: validateMetaResult(result, "trimfill"), calculationStatus: "calculated",
+      interpretationWarning: "Trim-and-fill is a sensitivity analysis, not a definitive correction for publication bias." };
+  }
+
+  throw new RangeError(`Unsupported priority method: ${String(methodId)}`);
+}
