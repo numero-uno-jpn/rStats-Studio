@@ -34,6 +34,7 @@ const metaBase = {
 
 test("priority adapter IDs exactly match the intended catalog methods and remain non-runnable", () => {
   const catalog = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8"));
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8"));
   const methods = new Map(catalog.methods.map(method => [method.id, method]));
   assert.equal(PRIORITY_METHOD_IDS.length, 14);
   for (const id of PRIORITY_METHOD_IDS) {
@@ -43,6 +44,8 @@ test("priority adapter IDs exactly match the intended catalog methods and remain
     const declaredExports = methods.get(id).implementation.export.split(/[\s/,]+/);
     assert.ok(PRIORITY_METHOD_EXPORTS[id].some(name => declaredExports.includes(name)),
       `catalog export contract does not match adapter for ${id}`);
+    assert.ok(rules.rules.some(rule => rule.action === "prefer" && rule.methodIds?.includes(id)),
+      `decision catalog has no preferred candidate route for ${id}`);
   }
 });
 
