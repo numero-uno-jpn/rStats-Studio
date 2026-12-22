@@ -242,6 +242,9 @@ test("Poisson GLMM requires an explicit exposure policy and validated offset", (
     ...inputs, exposureHandling: "not-confirmed",
   }, { glmer: () => ({}) }), /validated exposure offset or explicit equal-exposure/);
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...inputs, exposureHandling: "equal-exposure",
+  }, { glmer: () => ({}) }), /cannot be combined with an offset/);
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
     ...inputs, options: {},
   }, { glmer: () => ({}) }), /exposure offset must be supplied/);
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
