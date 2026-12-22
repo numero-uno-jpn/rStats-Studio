@@ -175,6 +175,13 @@ test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 expor
   assert.equal(proportion.apiFunction, "metaprop");
   assert.equal(proportion.result.k, 4);
 
+  const proportionGlmm = run("single-proportion-meta-analysis", {
+    event: [4, 5, 6, 7], n: [40, 42, 44, 46], model: "glmm",
+  });
+  assert.equal(proportionGlmm.apiFunction, "metapropGlmm");
+  assert.equal(proportionGlmm.result.k, 4);
+  assert.equal(Object.hasOwn(proportionGlmm.result, "methodTau"), false);
+
   const correlation = run("correlation-meta-analysis", {
     cor: [0.1, 0.2, 0.15, 0.3], n: [20, 22, 24, 26],
     correlationTypeConfirmed: true, adjustmentStatusConfirmed: true,
