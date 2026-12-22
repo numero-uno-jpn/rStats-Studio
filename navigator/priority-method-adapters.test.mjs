@@ -99,6 +99,7 @@ test("logistic regression requires an explicit observed event level and sets res
   };
   executePriorityMethod("binary-logistic-regression", inputs, {
     glm: (...args) => { call = args; return { rows: 20, warnings: [] }; },
+    glmSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.deepEqual(call[2], { maxit: 50, naAction: "omit", family: "binomial", levels: { outcome: ["No", "Yes"] } });
   assert.throws(() => executePriorityMethod("binary-logistic-regression", {
