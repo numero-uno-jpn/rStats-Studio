@@ -195,6 +195,19 @@ async function testPriorityMethodAdaptersInBrowser(page) {
       randomEffectsRationale: "Repeated count observations within participant.",
     }, api);
     if (Math.abs(glmmPoisson.fit.fixef[0] - Math.log(1.5)) > 1e-5) throw new Error("Poisson glmer browser oracle: fixef=" + JSON.stringify(glmmPoisson.fit.fixef));
+    const glmmPoissonOffset = run("generalized-linear-mixed-model", {
+      ...model, data: { subject: balancedSubject, counts: balancedCounts },
+      columnAliases: ["subject", "counts"], outcomeAlias: "counts",
+      formula: "counts ~ 1 + (1 | subject)", outcomeScale: "count",
+      estimand: "conditional-subject-specific", family: "poisson",
+      exposureHandling: "validated-offset", offsetScale: "log-exposure",
+      options: { offset: Array(48).fill(0) },
+      groupingStructureConfirmed: true, groupingAlias: "subject",
+      randomEffectsRationale: "Repeated count observations within participant.",
+    }, api);
+    if (Math.abs(glmmPoissonOffset.fit.fixef[0] - Math.log(1.5)) > 1e-5) {
+      throw new Error("Poisson GLMM validated log-offset browser oracle");
+    }
     const gee = run("generalized-estimating-equations", {
       ...model, data: { y: geeY, x: geeX }, columnAliases: ["y", "x"],
       outcomeAlias: "y", formula: "y ~ x", outcomeScale: "continuous",
@@ -253,14 +266,14 @@ async function testPriorityMethodAdaptersInBrowser(page) {
     const trim = run("trim-and-fill-sensitivity-analysis", {
       metaResult: primary.result, sensitivityAnalysisOnly: true,
     }, api);
-    const methods = [lm, logistic, lmm, glmmBinomial, glmmPoisson, gee, generic, continuous,
+    const methods = [lm, logistic, lmm, glmmBinomial, glmmPoisson, glmmPoissonOffset, gee, generic, continuous,
       binaryMeta, proportion, proportionGlmm, correlation, incidence, incidenceTwoGroup, metaRegression, funnel, trim];
-    if (methods.length !== 17 || methods.some(item => item.calculationStatus !== "calculated" &&
+    if (methods.length !== 18 || methods.some(item => item.calculationStatus !== "calculated" &&
         item.calculationStatus !== "calculated-needs-review")) throw new Error("priority adapter browser status");
     return { methodIds: methods.map(item => item.methodId), modelReview: methods.slice(0, 6).map(item => item.diagnostics?.requiresReview ?? item.interpretationReviewRequired ?? true) };
   });
-  if (result.methodIds.length !== 17) throw new Error("Priority adapter browser execution count mismatch.");
-  process.stdout.write("Priority adapters browser smoke passed: 17 execution branches (14 catalog methods including GLMM and meta-analysis subtypes, plus Gaussian GEE AR(1)), real rStats.js 1.47.0 exports, and exact numerical model oracles.\n");
+  if (result.methodIds.length !== 18) throw new Error("Priority adapter browser execution count mismatch.");
+  process.stdout.write("Priority adapters browser smoke passed: 18 execution branches (14 catalog methods including both Poisson exposure routes, GLMM, meta-analysis subtypes, and Gaussian GEE AR(1)), real rStats.js 1.47.0 exports, and exact numerical model oracles.\n");
 }
 
 function buildDiagnosticAccuracyCsv() {
