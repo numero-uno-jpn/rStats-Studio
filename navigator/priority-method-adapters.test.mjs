@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { executePriorityMethod } from "./priority-method-adapters.js";
+import { readFileSync } from "node:fs";
+import { executePriorityMethod, PRIORITY_METHOD_IDS } from "./priority-method-adapters.js";
 
 const modelBase = {
   data: { outcome: [1, 2, 3, 4], age: [20, 30, 40, 50], sex: ["F", "M", "F", "M"],
@@ -29,6 +30,18 @@ const metaBase = {
   methodTau: "REML",
   methodRandomCi: "HK",
 };
+
+
+test("priority adapter IDs exactly match the intended catalog methods and remain non-runnable", () => {
+  const catalog = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8"));
+  const methods = new Map(catalog.methods.map(method => [method.id, method]));
+  assert.equal(PRIORITY_METHOD_IDS.length, 14);
+  for (const id of PRIORITY_METHOD_IDS) {
+    assert.ok(methods.has(id), `catalog is missing adapter method ${id}`);
+    assert.equal(methods.get(id).implementation.studioExecutionStatus, "not-integrated");
+    assert.equal(methods.get(id).implementation.status, "needs-integration");
+  }
+});
 
 test("linear regression delegates a safe formula and preserves the complete fit", () => {
   let call;
