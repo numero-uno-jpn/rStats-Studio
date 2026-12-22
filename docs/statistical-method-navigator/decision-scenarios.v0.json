@@ -18242,7 +18242,16 @@
       "expectedIncluded": [],
       "expectedAbstain": [
         "mean-equivalence-procedure-not-prespecified"
-      ]
+      ],
+      "expectedNotIncluded": [
+        "t-tost-mean-equivalence",
+        "tost-two-sample-raw-mean-equivalence",
+        "boot-t-tost-mean-equivalence"
+      ],
+      "expectedAbstentions": [
+        "mean-equivalence-procedure-not-prespecified"
+      ],
+      "rationale": "Mean equivalence is the target, but the inferential procedure has not been prespecified."
     },
     {
       "id": "wilcoxon-rank-sum-two-independent-groups-distributional",
@@ -24353,6 +24362,399 @@
         "roc-comparison-abstain-unpaired-missing-policy"
       ],
       "rationale": "The separate-cohort comparison has missing values and no prespecified complete-case policy."
+    },
+    {
+      "id": "welch-mean-nonquantitative-scale",
+      "purpose": "compare-two-independent-means",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-two-independent-means",
+        "welchMeanComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "group1Level": "A",
+          "groupMeaning": "treatment-versus-control",
+          "scaleConfirmation": "not-meaningful-or-ordinal",
+          "independenceConfirmation": "independent-one-row-per-unit",
+          "meanEstimandConfirmation": "mean-difference-intended",
+          "causalIntent": "descriptive-association",
+          "nullDifferenceConfirmation": "zero-difference",
+          "alternative": "two.sided",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "welch-two-independent-means"
+      ],
+      "expectedAbstentions": [
+        "welch-abstain-nonquantitative"
+      ],
+      "rationale": "The outcome scale is ordinal or not a meaningful quantitative scale."
+    },
+    {
+      "id": "welch-mean-dependent-units",
+      "purpose": "compare-two-independent-means",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-two-independent-means",
+        "welchMeanComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "group1Level": "A",
+          "groupMeaning": "treatment-versus-control",
+          "scaleConfirmation": "meaningful-quantitative-scale",
+          "independenceConfirmation": "paired-repeated-or-clustered",
+          "meanEstimandConfirmation": "mean-difference-intended",
+          "causalIntent": "descriptive-association",
+          "nullDifferenceConfirmation": "zero-difference",
+          "alternative": "two.sided",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "welch-two-independent-means"
+      ],
+      "expectedAbstentions": [
+        "welch-abstain-dependent-units"
+      ],
+      "rationale": "The observations are paired, repeated, or clustered rather than independent."
+    },
+    {
+      "id": "welch-mean-other-estimand",
+      "purpose": "compare-two-independent-means",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-two-independent-means",
+        "welchMeanComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "group1Level": "A",
+          "groupMeaning": "treatment-versus-control",
+          "scaleConfirmation": "meaningful-quantitative-scale",
+          "independenceConfirmation": "independent-one-row-per-unit",
+          "meanEstimandConfirmation": "other-estimand",
+          "causalIntent": "descriptive-association",
+          "nullDifferenceConfirmation": "zero-difference",
+          "alternative": "two.sided",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "welch-two-independent-means"
+      ],
+      "expectedAbstentions": [
+        "welch-abstain-other-estimand"
+      ],
+      "rationale": "The requested estimand is not a difference in population means."
+    },
+    {
+      "id": "welch-mean-causal-intent",
+      "purpose": "compare-two-independent-means",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-two-independent-means",
+        "welchMeanComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "group1Level": "A",
+          "groupMeaning": "treatment-versus-control",
+          "scaleConfirmation": "meaningful-quantitative-scale",
+          "independenceConfirmation": "independent-one-row-per-unit",
+          "meanEstimandConfirmation": "mean-difference-intended",
+          "causalIntent": "causal-effect-intended",
+          "nullDifferenceConfirmation": "zero-difference",
+          "alternative": "two.sided",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "welch-two-independent-means"
+      ],
+      "expectedAbstentions": [
+        "welch-abstain-causal-intent"
+      ],
+      "rationale": "The research question requests a causal effect that the ordinary Welch comparison does not identify."
+    },
+    {
+      "id": "welch-mean-nonzero-null",
+      "purpose": "compare-two-independent-means",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-two-independent-means",
+        "welchMeanComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "group1Level": "A",
+          "groupMeaning": "treatment-versus-control",
+          "scaleConfirmation": "meaningful-quantitative-scale",
+          "independenceConfirmation": "independent-one-row-per-unit",
+          "meanEstimandConfirmation": "mean-difference-intended",
+          "causalIntent": "descriptive-association",
+          "nullDifferenceConfirmation": "nonzero-or-uncertain",
+          "alternative": "two.sided",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "welch-two-independent-means"
+      ],
+      "expectedAbstentions": [
+        "welch-abstain-nonzero-null"
+      ],
+      "rationale": "The null difference is nonzero or uncertain, outside the currently supported Welch null."
+    },
+    {
+      "id": "welch-mean-alternative-unknown",
+      "purpose": "compare-two-independent-means",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-two-independent-means",
+        "welchMeanComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "group1Level": "A",
+          "groupMeaning": "treatment-versus-control",
+          "scaleConfirmation": "meaningful-quantitative-scale",
+          "independenceConfirmation": "independent-one-row-per-unit",
+          "meanEstimandConfirmation": "mean-difference-intended",
+          "causalIntent": "descriptive-association",
+          "nullDifferenceConfirmation": "zero-difference",
+          "alternative": "unsure",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "welch-two-independent-means"
+      ],
+      "expectedAbstentions": [
+        "welch-abstain-alternative-unknown"
+      ],
+      "rationale": "The direction of the alternative hypothesis has not been specified."
+    },
+    {
+      "id": "welch-mean-missing-policy-unknown",
+      "purpose": "compare-two-independent-means",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-two-independent-means",
+        "welchMeanComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "group1Level": "A",
+          "groupMeaning": "treatment-versus-control",
+          "scaleConfirmation": "meaningful-quantitative-scale",
+          "independenceConfirmation": "independent-one-row-per-unit",
+          "meanEstimandConfirmation": "mean-difference-intended",
+          "causalIntent": "descriptive-association",
+          "nullDifferenceConfirmation": "zero-difference",
+          "alternative": "two.sided",
+          "hasMissingValues": true,
+          "confLevel": 0.95,
+          "missingHandling": "not-prespecified"
+        }
+      },
+      "expectedNotIncluded": [
+        "welch-two-independent-means"
+      ],
+      "expectedAbstentions": [
+        "welch-abstain-missing-policy"
+      ],
+      "rationale": "Missing values exist but the complete-case policy has not been prespecified."
+    },
+    {
+      "id": "outcome-measurement-type-unconfirmed",
+      "purpose": "compare-two-independent-means",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "unknown"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-two-independent-means",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": false
+        },
+        "welchMeanComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "group1Level": "A",
+          "groupMeaning": "treatment-versus-control",
+          "scaleConfirmation": "meaningful-quantitative-scale",
+          "independenceConfirmation": "independent-one-row-per-unit",
+          "meanEstimandConfirmation": "mean-difference-intended",
+          "causalIntent": "descriptive-association",
+          "nullDifferenceConfirmation": "zero-difference",
+          "alternative": "two.sided",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "welch-two-independent-means"
+      ],
+      "expectedAbstentions": [
+        "outcome-measurement-type-unconfirmed"
+      ],
+      "rationale": "The primary outcome column is present, but its measurement type has not been confirmed."
+    },
+    {
+      "id": "paired-mean-first-scale-unconfirmed",
+      "purpose": "compare-paired-means",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "after",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true
+        },
+        "primaryOutcome": {
+          "columnId": "before",
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "not-meaningful-or-ordinal",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "missingHandling": "no-missing-values",
+          "sameConstructConfirmed": true,
+          "measurementsAreValuesConfirmed": true
+        }
+      },
+      "expectedNotIncluded": [
+        "paired-t-mean-difference"
+      ],
+      "expectedAbstentions": [
+        "paired-mean-abstain-first-scale"
+      ],
+      "rationale": "The first paired measurement is not confirmed to be on a meaningful quantitative scale."
+    },
+    {
+      "id": "bootstrap-tost-settings-unconfirmed",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "continuous"
+        },
+        {
+          "id": "after",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "equivalence-of-means"
+        },
+        "multiplicityContext": {
+          "requestedEquivalenceProcedure": "bootstrap-tost"
+        },
+        "bootstrapTost": {
+          "settingsConfirmed": false
+        }
+      },
+      "expectedNotIncluded": [
+        "boot-t-tost-mean-equivalence"
+      ],
+      "expectedAbstentions": [
+        "bootstrap-tost-settings-not-confirmed-abstain"
+      ],
+      "rationale": "Bootstrap TOST was requested, but its required bootstrap settings have not been confirmed."
     }
   ]
 }

@@ -5247,7 +5247,10 @@
       "priority": 190,
       "evidenceRefs": [],
       "status": "source-checked",
-      "notes": "Global gate: no method recommendation until the user confirms the scientific measurement scale."
+      "notes": "Global gate: no method recommendation until the user confirms the scientific measurement scale.",
+      "testCaseIds": [
+        "outcome-measurement-type-unconfirmed"
+      ]
     },
     {
       "id": "rank-omnibus-procedure-needs-specification",
@@ -12420,7 +12423,10 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "welch-mean-nonquantitative-scale"
+      ]
     },
     {
       "id": "welch-abstain-dependent-units",
@@ -12456,7 +12462,10 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "welch-mean-dependent-units"
+      ]
     },
     {
       "id": "welch-abstain-other-estimand",
@@ -12492,7 +12501,10 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "welch-mean-other-estimand"
+      ]
     },
     {
       "id": "welch-abstain-causal-intent",
@@ -12528,7 +12540,10 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "welch-mean-causal-intent"
+      ]
     },
     {
       "id": "welch-abstain-nonzero-null",
@@ -12563,7 +12578,10 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "welch-mean-nonzero-null"
+      ]
     },
     {
       "id": "welch-abstain-alternative-unknown",
@@ -12598,7 +12616,10 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "welch-mean-alternative-unknown"
+      ]
     },
     {
       "id": "welch-abstain-missing-policy",
@@ -12634,7 +12655,10 @@
       "evidenceRefs": [
         "welch-two-independent-means-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "welch-mean-missing-policy-unknown"
+      ]
     },
     {
       "id": "paired-mean-abstain-unverified-pairing",
@@ -12755,7 +12779,10 @@
         "paired-t-mean-difference",
         "paired-mean-audit.md"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "paired-mean-first-scale-unconfirmed"
+      ]
     },
     {
       "id": "paired-mean-abstain-second-scale",
@@ -20463,7 +20490,10 @@
         "t-tost-mean-equivalence",
         "boot-t-tost-mean-equivalence"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "mean-equivalence-procedure-not-prespecified"
+      ]
     },
     {
       "id": "bootstrap-tost-settings-not-confirmed-abstain",
@@ -20493,7 +20523,10 @@
       "evidenceRefs": [
         "boot-t-tost-mean-equivalence"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "bootstrap-tost-settings-unconfirmed"
+      ]
     },
     {
       "id": "wilcoxon-rank-sum-target-perspective-needs-selection",
