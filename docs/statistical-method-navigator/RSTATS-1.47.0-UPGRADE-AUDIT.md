@@ -63,13 +63,26 @@ rStats-CS contracts add machine-readable descriptions of arguments, defaults, re
 | Confirm v1.47.0 release and package entry points | Verified |
 | Pin feature branch dependency to 1.47.0 | Committed |
 | Inventory 16 new planning exports | Verified from declarations/changelog |
-| Add distinct method-knowledge records for all new planning families | Pending |
-| Add intake questions and scenario-backed rules for planning methods | Pending |
-| Recheck all existing 89 method API records against 1.47.0 | Pending |
+| Add distinct method-knowledge records for all new planning families | Complete: 8 grouped records / 16 exports |
+| Add intake questions and scenario-backed rules for planning methods | Complete: 3 questions, 8 guarded rules, 8 scenarios |
+| Check continued public-export presence for the existing 89 methods | Complete at declaration level; signature/behavior audit pending |
 | Update `levels` / `dataUsage` semantics in existing profiles | Pending |
 | Verify execution adapters and report formatting against 1.47.0 | Pending |
-| Full Node and Chromium CI on 1.47.0 | Pending |
+| Full Node and Chromium CI on the latest 1.47.0 branch head | Node passed; Chromium run in progress |
 
 ## 5. Safety policy
 
 No new planning procedure is a candidate merely because its API exists. Before routing, require a prespecified estimand, effect/margin direction, alpha, target power, allocation ratio, nuisance assumptions and source provenance appropriate to the procedure. Reject post-hoc observed-power claims. Keep equivalence, non-inferiority and superiority as separate hypotheses. Surface unrounded sample-size outputs and explain the rounding/allocation policy rather than silently rounding each group independently.
+
+
+## 6. Navigator adapter implementation update (2026-12-22)
+
+The eight grouped planning families now have a single guarded dispatch adapter, `executeStudyPlanningMethod`, in `navigator/method-execution.js`. It calls the actual public functions from `@numero-uno-jpn/rstats/tests` and does not reimplement their statistical calculations.
+
+- The adapter requires explicit confirmation of design, target, prespecified assumptions, input availability, and an allowed source of assumptions.
+- Directional non-inferiority/superiority calculations require explicit signed-margin direction confirmation. The exponential-survival API's margin is passed on its documented `lambda2 - lambda1` scale without imposing a generic sign rule.
+- The adapter preserves distinct API argument orders for equality, equivalence and non-inferiority/superiority procedures.
+- Node tests call the actual v1.47.0 package and compare the eight families, including equality/equivalence/directional variants, with published TSDoc reference values.
+- These adapters do not make the methods app-runnable: the method records remain `needs-integration` until the app agent wires the planning UI and its per-method inputs.
+
+The previous 89 method exports were checked for continued presence across the v1.47.0 public declarations. This confirms export existence only; the original per-method v1.43.0 evidence labels remain historical until argument signatures, option semantics, and relevant behavior are audited individually.
