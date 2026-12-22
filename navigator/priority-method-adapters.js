@@ -482,13 +482,29 @@ export function executePriorityMethod(methodId, inputs, api) {
       }
       if (new Set(inputs.clusterIds.map(String)).size < 2) throw new RangeError("GEE requires at least two independent clusters.");
       if (inputs.waves !== undefined) {
+        let waveValues;
         if (typeof inputs.waves === "string") {
           if (!inputs.columnAliases.includes(inputs.waves) || !Object.hasOwn(data, inputs.waves)) {
             throw new RangeError("GEE wave column must be a confirmed DataFrame alias.");
           }
-        } else if (!Array.isArray(inputs.waves) || inputs.waves.length !== inputs.clusterIds.length ||
-            inputs.waves.some(value => typeof value !== "number" || !Number.isFinite(value))) {
+          waveValues = data[inputs.waves];
+        } else if (Array.isArray(inputs.waves) && inputs.waves.length === inputs.clusterIds.length) {
+          waveValues = inputs.waves;
+        } else {
           throw new RangeError("GEE waves must be finite numeric values aligned with cluster IDs.");
+        }
+        if (waveValues.some(value => typeof value !== "number" || !Number.isFinite(value))) {
+          throw new RangeError("GEE within-cluster waves must be finite numeric values.");
+        }
+        if (inputs.workingCorrelation === "ar1") {
+          const seenWaves = new Set();
+          for (let i = 0; i < waveValues.length; i++) {
+            const key = JSON.stringify([String(inputs.clusterIds[i]), waveValues[i]]);
+            if (seenWaves.has(key)) {
+              throw new RangeError("AR(1) GEE requires unique within-cluster wave values; duplicate cluster/time positions are ambiguous.");
+            }
+            seenWaves.add(key);
+          }
         }
       }
       apiFunction = "geeglm";
