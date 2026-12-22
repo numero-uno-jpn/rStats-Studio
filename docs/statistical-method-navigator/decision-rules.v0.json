@@ -8213,7 +8213,8 @@
         "independent-proportions-test"
       ],
       "testCaseIds": [
-        "independent-proportions-dependent-units"
+        "independent-proportions-dependent-units",
+        "independent-proportions-dependent-units-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not treat repeated rows from one unit as independent trials."
@@ -8258,7 +8259,8 @@
         "fisher-exact-conditional-2x2"
       ],
       "testCaseIds": [
-        "independent-proportions-exact-required"
+        "independent-proportions-exact-required",
+        "independent-proportions-exact-framework-abstain"
       ],
       "status": "source-checked",
       "notes": "For exactly two groups, the separate 2x2 association path contains conditional and unconditional exact alternatives; no k>2 exact method is implied."
@@ -8311,7 +8313,8 @@
         "independent-proportions-test"
       ],
       "testCaseIds": [
-        "independent-proportions-risk-ratio-target"
+        "independent-proportions-risk-ratio-target",
+        "independent-proportions-non-risk-difference-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not relabel a risk difference as a risk ratio or odds ratio."
@@ -8359,7 +8362,8 @@
         "independent-proportions-test"
       ],
       "testCaseIds": [
-        "independent-proportions-multigroup-pairwise"
+        "independent-proportions-multigroup-pairwise",
+        "independent-proportions-pairwise-multigroup-abstain"
       ],
       "status": "source-checked",
       "notes": "Pairwise follow-up requires a prespecified contrast family and a suitable multiplicity procedure."
@@ -8575,7 +8579,8 @@
         "bowker-symmetry-test"
       ],
       "testCaseIds": [
-        "paired-multicategory-level-set-mismatch"
+        "paired-multicategory-level-set-mismatch",
+        "paired-multicategory-level-set-mismatch-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not align different category sets by sorted position."
@@ -8630,7 +8635,8 @@
         "bowker-symmetry-test"
       ],
       "testCaseIds": [
-        "paired-multicategory-meaning-unconfirmed"
+        "paired-multicategory-meaning-unconfirmed",
+        "paired-multicategory-meaning-unconfirmed-abstain"
       ],
       "status": "source-checked",
       "notes": "Matching text labels alone do not establish semantic alignment."
@@ -8687,7 +8693,8 @@
         "bowker-symmetry-test"
       ],
       "testCaseIds": [
-        "paired-multicategory-baseline-unconfirmed"
+        "paired-multicategory-baseline-unconfirmed",
+        "paired-multicategory-baseline-unconfirmed-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer temporal orientation from selected column order."
@@ -8742,7 +8749,8 @@
         "bowker-symmetry-test"
       ],
       "testCaseIds": [
-        "paired-multicategory-target-uncertain"
+        "paired-multicategory-target-uncertain",
+        "paired-multicategory-target-uncertain-abstain"
       ],
       "status": "source-checked",
       "notes": "Never select between Stuart–Maxwell and Bowker solely from observed counts."
@@ -8796,7 +8804,8 @@
         "bowker-symmetry-test"
       ],
       "testCaseIds": [
-        "paired-multicategory-pair-records-unconfirmed"
+        "paired-multicategory-pair-records-unconfirmed",
+        "paired-multicategory-pair-records-unconfirmed-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing from row order or equal row counts alone."

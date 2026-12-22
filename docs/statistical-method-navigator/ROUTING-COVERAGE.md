@@ -12,7 +12,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Method knowledge records | **86** |
 | Decision rules | **379** |
 | Question catalog entries | **279** |
-| Prespecified scenarios | **427** |
+| Prespecified scenarios | **436** |
 | Candidate-producing rules (`prefer` + `include`) | **72** |
 | Methods connected to a candidate-producing rule | **59 (68.6%)** |
 | Documented methods not connected to a candidate-producing rule | **27** |
@@ -372,3 +372,5 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The method is `implemented` / `implemented-and-verified` and included in the runnable catalog. A second production Chromium case used the three-group R 4.6.2 fixture with H=4.995 and p=0.0822905 at α=0.05; the method remained runnable as prespecified, but all post-hoc contrasts were correctly withheld.
 
 Twelve additional study-context scenarios cover two-rater agreement and bivariate-correlation hard stops: unit matching, category identity/scale/order/weight, independent pairs, adjustment, ordinal order, linearity, and quantitative measurement.
+
+Nine additional study-context scenarios cover independent-proportions design/framework/estimand limits and paired multicategory category-set, meaning, baseline, target, and record-matching safeguards.

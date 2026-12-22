@@ -25176,6 +25176,335 @@
         "correlation-abstain-nonquantitative-or-nominal-scale"
       ],
       "rationale": "A nominal variable cannot be used as a quantitative or ranked correlation input."
+    },
+    {
+      "id": "independent-proportions-dependent-units-abstain",
+      "purpose": "independent-proportions",
+      "variables": [
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "outcome",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "independent-proportions",
+        "independentProportions": {
+          "groupColumnId": "group",
+          "outcomeColumnId": "outcome",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": false,
+          "inferenceFramework": "asymptotic-chi-square",
+          "groupCount": 2,
+          "referenceGroupLevel": "control",
+          "effectTarget": "risk-difference",
+          "omnibusTarget": "omnibus-equality"
+        }
+      },
+      "expectedNotIncluded": [
+        "independent-proportions-test"
+      ],
+      "expectedAbstentions": [
+        "independent-proportions-abstain-dependent-units"
+      ],
+      "rationale": "The groups are not confirmed to contain independent observational units."
+    },
+    {
+      "id": "independent-proportions-exact-framework-abstain",
+      "purpose": "independent-proportions",
+      "variables": [
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "outcome",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "independent-proportions",
+        "independentProportions": {
+          "groupColumnId": "group",
+          "outcomeColumnId": "outcome",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": true,
+          "inferenceFramework": "exact",
+          "groupCount": 2,
+          "referenceGroupLevel": "control",
+          "effectTarget": "risk-difference",
+          "omnibusTarget": "omnibus-equality"
+        }
+      },
+      "expectedNotIncluded": [
+        "independent-proportions-test"
+      ],
+      "expectedAbstentions": [
+        "independent-proportions-abstain-exact-framework"
+      ],
+      "rationale": "An exact framework was requested, but this route currently supports the prespecified asymptotic chi-square framework."
+    },
+    {
+      "id": "independent-proportions-non-risk-difference-abstain",
+      "purpose": "independent-proportions",
+      "variables": [
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "outcome",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "independent-proportions",
+        "independentProportions": {
+          "groupColumnId": "group",
+          "outcomeColumnId": "outcome",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": true,
+          "inferenceFramework": "asymptotic-chi-square",
+          "groupCount": 2,
+          "referenceGroupLevel": "control",
+          "effectTarget": "risk-ratio",
+          "omnibusTarget": "omnibus-equality"
+        }
+      },
+      "expectedNotIncluded": [
+        "independent-proportions-test"
+      ],
+      "expectedAbstentions": [
+        "independent-proportions-abstain-non-risk-difference-target"
+      ],
+      "rationale": "The requested two-group effect is a risk ratio rather than the supported risk difference."
+    },
+    {
+      "id": "independent-proportions-pairwise-multigroup-abstain",
+      "purpose": "independent-proportions",
+      "variables": [
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "outcome",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "independent-proportions",
+        "independentProportions": {
+          "groupColumnId": "group",
+          "outcomeColumnId": "outcome",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": true,
+          "inferenceFramework": "asymptotic-chi-square",
+          "groupCount": 3,
+          "referenceGroupLevel": "control",
+          "effectTarget": "risk-difference",
+          "omnibusTarget": "pairwise"
+        }
+      },
+      "expectedNotIncluded": [
+        "independent-proportions-test"
+      ],
+      "expectedAbstentions": [
+        "independent-proportions-abstain-pairwise-multigroup"
+      ],
+      "rationale": "A pairwise multi-group proportions comparison is requested, but the supported route is omnibus only."
+    },
+    {
+      "id": "paired-multicategory-level-set-mismatch-abstain",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "nominal"
+        },
+        {
+          "id": "after",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 3,
+          "categoryCountB": 3,
+          "pairedRecordsConfirmed": true,
+          "pairedCategoryLevelsMatch": false,
+          "pairedCategoriesAligned": false,
+          "pairedMultiCategoryTarget": "marginal-homogeneity"
+        }
+      },
+      "expectedNotIncluded": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-multicategory-level-set-mismatch"
+      ],
+      "rationale": "The paired measurements have different observed category sets; category alignment cannot be inferred."
+    },
+    {
+      "id": "paired-multicategory-meaning-unconfirmed-abstain",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "nominal"
+        },
+        {
+          "id": "after",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 3,
+          "categoryCountB": 3,
+          "pairedRecordsConfirmed": true,
+          "pairedCategoryLevelsMatch": true,
+          "pairedCategoriesAligned": false,
+          "pairedMultiCategoryTarget": "marginal-homogeneity"
+        }
+      },
+      "expectedNotIncluded": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-multicategory-meaning-unconfirmed"
+      ],
+      "rationale": "Matching category labels have not been confirmed to represent the same meanings at both measurements."
+    },
+    {
+      "id": "paired-multicategory-baseline-unconfirmed-abstain",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "nominal"
+        },
+        {
+          "id": "after",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 3,
+          "categoryCountB": 3,
+          "pairedRecordsConfirmed": true,
+          "pairedCategoryLevelsMatch": true,
+          "pairedCategoriesAligned": true,
+          "pairedMultiCategoryTarget": "marginal-homogeneity"
+        }
+      },
+      "expectedNotIncluded": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-multicategory-baseline-unconfirmed"
+      ],
+      "rationale": "The paired multi-category measurements are aligned, but baseline/follow-up order is unknown."
+    },
+    {
+      "id": "paired-multicategory-target-uncertain-abstain",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "nominal"
+        },
+        {
+          "id": "after",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 3,
+          "categoryCountB": 3,
+          "pairedRecordsConfirmed": true,
+          "pairedCategoryLevelsMatch": true,
+          "pairedCategoriesAligned": true,
+          "baselineColumnId": "before",
+          "followUpColumnId": "after",
+          "pairedMultiCategoryTarget": "unsure"
+        }
+      },
+      "expectedNotIncluded": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-multicategory-target-uncertain"
+      ],
+      "rationale": "The target is not specified as marginal homogeneity or symmetry."
+    },
+    {
+      "id": "paired-multicategory-pair-records-unconfirmed-abstain",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "before",
+          "measurement": "nominal"
+        },
+        {
+          "id": "after",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "association",
+        "association": {
+          "variableAColumnId": "before",
+          "variableBColumnId": "after",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "categoryCountA": 3,
+          "categoryCountB": 3,
+          "pairedRecordsConfirmed": false,
+          "pairedCategoryLevelsMatch": true,
+          "pairedCategoriesAligned": true,
+          "baselineColumnId": "before",
+          "followUpColumnId": "after",
+          "pairedMultiCategoryTarget": "marginal-homogeneity"
+        }
+      },
+      "expectedNotIncluded": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "expectedAbstentions": [
+        "categorical-association-abstain-multicategory-pair-records-unconfirmed"
+      ],
+      "rationale": "Row-level matching of the same units across the two measurements is not confirmed."
     }
   ]
 }
