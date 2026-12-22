@@ -29599,6 +29599,80 @@
           "trimfillSensitivityOnlyAcknowledged": true
         }
       }
+    },
+    {
+      "id": "meta-overlapping-cohorts-abstain",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 12
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "overlapping-cohorts"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "generic-effect-size-meta-analysis"
+      ],
+      "expectedAbstentions": [
+        "meta-generic-effect-se-dependence-abstention",
+        "meta-primary-pooling-unresolved-design-abstention"
+      ],
+      "rationale": "Potentially overlapping cohorts have not been resolved; the study estimates cannot be treated as independent.",
+      "studyContext": {
+        "analysisPurpose": "synthesize-evidence",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Pool a prespecified study-level effect on a common scale.",
+        "estimand": {
+          "kind": "other",
+          "description": "Generic study-level effect estimate on a common scale."
+        },
+        "primaryOutcome": {
+          "columnId": "column:te",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "meta-analysis",
+          "unitOfObservation": "study-level estimate",
+          "dependence": "independent-units",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "effectEstimateColumnId": "column:te",
+          "effectSEColumnId": "column:se",
+          "studyIdColumnIds": [
+            "column:study"
+          ]
+        },
+        "metaAnalysis": {
+          "effectType": "generic-effect-se",
+          "effectTypeConfirmed": true,
+          "studyCount": 12,
+          "targetPopulationConfirmed": true,
+          "researchQuestionHomogeneousConfirmed": true,
+          "effectScaleHarmonizedConfirmed": true,
+          "studyEffectsIndependentConfirmed": true,
+          "oneEffectPerStudyConfirmed": true,
+          "duplicateCohortsChecked": false,
+          "effectDirectionConfirmed": true,
+          "multipleEffectsHandling": "one-prespecified-effect-per-study",
+          "effectMeasurePrespecified": "log risk ratio",
+          "inputColumnsValidated": true,
+          "poolingTarget": "random-effects",
+          "poolingTargetConfirmed": true,
+          "methodTauPrespecified": "REML",
+          "methodRandomCiPrespecified": "HK"
+        }
+      }
     }
   ]
 }
