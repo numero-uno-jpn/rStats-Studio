@@ -13,6 +13,19 @@ const modelConfirmations = {
   diagnosticsReviewed: true,
 };
 
+
+test("linear regression matches an exact independent closed-form fixture", () => {
+  const fit = executePriorityMethod("multiple-linear-regression", {
+    ...modelConfirmations,
+    data: { y: [5, 8, 11, 14, 17], x: [1, 2, 3, 4, 5] },
+    columnAliases: ["y", "x"], outcomeAlias: "y",
+    formula: "y ~ x", outcomeScale: "continuous", estimand: "conditional-association",
+  }, rstatsTests).fit;
+  assert.ok(Math.abs(fit.coefficients[0] - 2) < 1e-10);
+  assert.ok(Math.abs(fit.coefficients[1] - 3) < 1e-10);
+  assert.ok(Math.abs(fit.rSquared - 1) < 1e-12);
+});
+
 test("priority regression and clustered adapters call the actual rStats.js 1.47.0 public exports", () => {
   const aliases = ["y", "x", "subject", "cluster"];
   const data = {
@@ -97,11 +110,13 @@ test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 expor
   const run = (id, inputs) => executePriorityMethod(id, { ...common, ...inputs }, rstatsTests);
 
   const generic = run("generic-effect-size-meta-analysis", {
-    TE: [0.1, 0.2, 0.15, 0.3], seTE: [0.1, 0.12, 0.11, 0.13],
+    TE: [0.2, 0.2, 0.2, 0.2], seTE: [0.1, 0.12, 0.11, 0.13],
     effectScaleConfirmed: true, effectMeasure: "OR",
   });
   assert.equal(generic.apiFunction, "metagen");
   assert.equal(generic.result.k, 4);
+  assert.ok(Math.abs(generic.result["TE.common"] - 0.2) < 1e-12);
+  assert.ok(Math.abs(generic.result["TE.random"] - 0.2) < 1e-12);
   assert.equal(generic.poolingModel, "random");
 
   const continuous = run("continuous-outcome-meta-analysis", {
