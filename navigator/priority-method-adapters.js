@@ -308,15 +308,15 @@ export function executePriorityMethod(methodId, inputs, api) {
     if (!Number.isInteger(studyCount) || studyCount < 2) throw new RangeError("At least two identified studies are required.");
     requireStudyIdentity(inputs, studyCount);
     requirePoolingChoices(inputs);
+    // rStats.js returns both common- and random-effects estimates; poolingModel
+    // selects the prespecified estimand for downstream presentation, not an API flag.
     const options = {
       ...(inputs.options || {}),
-      common: inputs.poolingModel === "common",
-      random: inputs.poolingModel === "random",
       ...(inputs.poolingModel === "random" ? {
         methodTau: inputs.methodTau,
         methodRandomCi: inputs.methodRandomCi,
       } : {}),
-      ...(inputs.studyIds ? { studlab: inputs.studyIds.map(String) } : {}),
+      studlab: inputs.studyIds.map(String),
     };
     let args;
     switch (methodId) {
@@ -349,13 +349,11 @@ export function executePriorityMethod(methodId, inputs, api) {
         requireAligned(inputs, ["event", "n"], { min: 2, integer: true, nonnegative: true });
         for (let i = 0; i < studyCount; i++) if (inputs.n[i] <= 0 || inputs.event[i] > inputs.n[i]) throw new RangeError("Single-proportion counts must satisfy 0 <= events <= positive totals.");
         if (inputs.model === "glmm") {
-          const glmmOptions = { ...(inputs.options || {}), common: options.common, random: options.random,
+          const glmmOptions = { ...(inputs.options || {}),
             methodRandomCi: options.methodRandomCi, level: options.level, levelMa: options.levelMa,
-            levelPredict: options.levelPredict };
+            levelPredict: options.levelPredict, studlab: inputs.studyIds.map(String) };
           delete glmmOptions.methodTau;
           delete glmmOptions.methodTauCi;
-          delete glmmOptions.studlab;
-          if (inputs.studyIds) glmmOptions.studlab = inputs.studyIds.map(String);
           args = [inputs.event, inputs.n, glmmOptions];
           return { methodId, apiFunction: "metapropGlmm", result: validateMetaResult(requireFunction(api, "metapropGlmm")(...args), "metapropGlmm"), calculationStatus: "calculated" };
         }
@@ -380,13 +378,17 @@ export function executePriorityMethod(methodId, inputs, api) {
           if ([...inputs.e1, ...inputs.e2].some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if ([...inputs.t1, ...inputs.t2].some(x => x <= 0)) throw new RangeError("Both group person-times must be strictly positive.");
           args = [inputs.e1, inputs.t1, inputs.e2, inputs.t2, { ...options, sm: inputs.effectMeasure || "IRR" }];
-          return { methodId, apiFunction: "metainc", result: validateMetaResult(requireFunction(api, "metainc")(...args), "metainc"), calculationStatus: "calculated" };
+          return { methodId, apiFunction: "metainc", poolingModel: inputs.poolingModel,
+            studyIds: inputs.studyIds.map(String),
+            result: validateMetaResult(requireFunction(api, "metainc")(...args), "metainc"), calculationStatus: "calculated" };
         } else {
           throw new RangeError("Choose single-rate or two-group incidence-rate inputs explicitly.");
         }
         break;
     }
-    return { methodId, apiFunction: exportName, result: validateMetaResult(requireFunction(api, exportName)(...args), exportName), calculationStatus: "calculated" };
+    return { methodId, apiFunction: exportName, poolingModel: inputs.poolingModel,
+      studyIds: inputs.studyIds.map(String),
+      result: validateMetaResult(requireFunction(api, exportName)(...args), exportName), calculationStatus: "calculated" };
   }
 
   if (Object.hasOwn(SECONDARY_EXPORTS, methodId)) {
