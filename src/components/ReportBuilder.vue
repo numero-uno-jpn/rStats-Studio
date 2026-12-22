@@ -5,6 +5,7 @@ import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import SortableList from './SortableList.vue';
 import { moveItem } from '../services/sortable.js';
 import { downloadReportHtml, serializeReportHtml } from '../services/report-export.js';
+import { analysisTableTexts } from '../analyses/registry.js';
 import { confirmDialog } from '../composables/useNotifications.js';
 
 const props = defineProps({
@@ -71,6 +72,8 @@ function makeSection(record) {
     result: {
       formattedByLocale: result.formattedByLocale ? clone(result.formattedByLocale) : null,
       formatted: typeof result.formatted === 'string' ? result.formatted : null,
+      // As they are now, in every language (services/result-table.js).
+      tables: analysisTableTexts(record),
       text: typeof result.text === 'string' ? result.text : null,
       summary: result.summary ? clone(result.summary) : null,
       plotData: plotSnapshots.length ? null : (result.plotData ? clone(result.plotData) : null),

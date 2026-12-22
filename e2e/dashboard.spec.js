@@ -867,19 +867,18 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
   await expect(page.locator('.options-card')).toContainText('Welch ANOVA does not assume equal variances');
 
   await page.locator('.run-button').click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('.ttest-info-panel')).toContainText('Games–Howell');
-  const panels = page.locator('.distribution-fit-panel');
-  await expect(panels).toHaveCount(2);
-  await expect(panels.nth(0).locator('tbody tr')).toHaveCount(2);
-  await expect(panels.nth(1).locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('.result-figure-table')).toHaveCount(3, { timeout: 15000 });
+  await expect(page.locator('[data-table="pairs"]')).toContainText('Games–Howell');
+  await expect(page.locator('[data-table="test"]')).toContainText('Welch ANOVA');
+  await expect(page.locator('[data-table="summary"]').locator('tbody tr')).toHaveCount(2);
+  await expect(page.locator('[data-table="pairs"]').locator('tbody tr')).toHaveCount(1);
 
   await variance.selectOption('true');
   await postHoc.selectOption('tukey');
   await expect(postHoc).toHaveValue('tukey');
   await page.locator('.run-button').click();
-  await expect(page.locator('.ttest-info-panel')).toContainText('Tukey');
-  await expect(panels.nth(1).locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('[data-table="pairs"]')).toContainText('Tukey');
+  await expect(page.locator('[data-table="pairs"]').locator('tbody tr')).toHaveCount(1);
   await variance.selectOption('false');
   await expect(postHoc).toHaveValue('games-howell');
 
@@ -887,9 +886,9 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
   await expect(page.locator('label[for="anova-variance"]')).toContainText('分散モデル');
   await expect(page.locator('label[for="anova-posthoc"]')).toContainText('多重比較');
   await page.locator('.run-button').click();
-  await expect(page.locator('.ttest-info-panel')).toContainText('Games–Howell法');
-  await expect(page.locator('.distribution-fit-panel').first()).toContainText('群別要約');
-  await expect(page.locator('.distribution-fit-panel').nth(1)).toContainText('群間の多重比較');
+  await expect(page.locator('[data-table="pairs"]')).toContainText('Games–Howell法');
+  await expect(page.locator('[data-table="summary"]')).toContainText('要約');
+  await expect(page.locator('[data-table="pairs"]')).toContainText('群どうしの比較');
 });
 
 test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounting', async ({ page }) => {
@@ -3134,15 +3133,15 @@ test('simple regression renders coefficient inference and fit statistics', async
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  const panel = page.locator('.regression-results-panel');
-  await expect(panel).toBeVisible({ timeout: 15000 });
-  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(2);
+  const panel = page.locator('.results-card');
+  const rows = page.locator('[data-table="coefficients"] tbody tr');
+  await expect(page.locator('.result-figure-table')).toHaveCount(2, { timeout: 15000 });
+  await expect(rows).toHaveCount(2);
   await expect(panel).toContainText('Residual standard error');
-  await expect(panel).toContainText('R-squared');
-  await expect(panel).toContainText('Adjusted R-squared');
-  await expect(panel).toContainText('F-statistic');
-  await expect(panel).toContainText('Lower limit (95%)');
-  await expect(panel).toContainText('Upper limit (95%)');
+  await expect(panel).toContainText('Adjusted R²');
+  await expect(panel).toContainText('95% CI');
+  // The figures below still have the short names: they are explained outside the folded output.
+  await expect(page.locator('.result-short-names')).toContainText('v3 = Age (years)');
   await expect(page.locator('#regression-confidence')).toHaveValue('0.95');
   await expect(page.locator('#regression-intercept')).toBeChecked();
   const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
@@ -3153,13 +3152,13 @@ test('simple regression renders coefficient inference and fit statistics', async
   await page.locator('.more-options > summary').click();
   await page.locator('#regression-intercept').uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(1, { timeout: 15000 });
+  await expect(rows).toHaveCount(1, { timeout: 15000 });
   const noIntercept = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(noIntercept.options.regressionIntercept).toBe(false);
   expect(noIntercept.result.values.intercept).toBe(false);
 
   await setUiLocale(page, 'ja');
-  await expect(panel).toContainText('決定係数（R²）');
+  await expect(panel).toContainText('調整済み R²');
   await expect(panel).toContainText('残差標準誤差');
 
   await page.locator('.formula-edit > summary').click();
@@ -3167,16 +3166,16 @@ test('simple regression renders coefficient inference and fit statistics', async
   // A formula written by hand decides the intercept itself.
   await expect(page.locator('#regression-intercept')).toHaveCount(0);
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
-  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
+  await expect(rows).toHaveCount(3, { timeout: 15000 });
   await expect(panel).toContainText('Age (years)');
-  await expect(panel).toContainText('Treatment group (Treatment)');
+  await expect(rows).toContainText(['切片', 'Age (years)', 'Treatment group: Treatment (基準: Control)']);
   await chooseVariable(page, 'regression-weights', 'followup');
   await page.locator('#regression-na-action').selectOption('exclude');
   await page.locator('#regression-contrast-group').selectOption('contr.sum');
   await page.locator('.factor-order [data-sortable-index]').nth(1).locator('button').first().press('Alt+ArrowUp');
   await expect(page.locator('.factor-order [data-sortable-index]').first()).toContainText('Treatment');
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
-  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
+  await expect(rows).toHaveCount(3, { timeout: 15000 });
   const formulaRecord = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(formulaRecord.options.regressionFormula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.options.regressionWeights).toBe('followup');
@@ -3608,7 +3607,7 @@ test('linear regression: several predictors and categories by choosing columns, 
   await selectAnalysis(page, 'regression');
   const settings = () => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options);
   const run = () => page.getByRole('button', { name: /Run analysis/ }).click();
-  const rows = page.locator('.regression-coefficients-table tbody tr');
+  const rows = page.locator('[data-table="coefficients"] tbody tr');
   await chooseColumns(page, 'predictor-variable', ['age', 'group']);
   await expect(page.locator('.formula-readable')).toHaveText('Outcome score ~ Treatment group + Age (years)');
   await run();

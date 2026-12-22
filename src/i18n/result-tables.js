@@ -23,6 +23,17 @@ export const RESULT_TABLE_TEXTS = {
   rowsLeftOut: ['Rows left out: {n}', '除いた行: {n}', '排除的行: {n}', '제외된 행: {n}', 'Filas excluidas: {n}', 'Ausgeschlossene Zeilen: {n}', 'Lignes exclues : {n}', 'Linhas excluídas: {n}'],
   pairsLeftOut: ['Pairs left out: {n}', '除いたペア: {n}', '排除的配对: {n}', '제외된 쌍: {n}', 'Pares excluidos: {n}', 'Ausgeschlossene Paare: {n}', 'Paires exclues : {n}', 'Pares excluídos: {n}'],
   leftOutWhy: ['{missing} missing, {invalid} not a number', '欠測 {missing}、数値でない {invalid}', '缺失 {missing}，非数值 {invalid}', '결측 {missing}, 숫자가 아님 {invalid}', '{missing} ausentes, {invalid} no numéricos', '{missing} fehlend, {invalid} keine Zahl', '{missing} manquantes, {invalid} non numériques', '{missing} ausentes, {invalid} não numéricos'],
+  pairs: ['{name}: pairwise comparisons', '{name}: 群どうしの比較', '{name}: 两两比较', '{name}: 쌍별 비교', '{name}: comparaciones por pares', '{name}: Paarvergleiche', '{name} : comparaisons par paires', '{name}: comparações pareadas'],
+  pair: ['Pair', '組', '配对', '쌍', 'Par', 'Paar', 'Paire', 'Par'],
+  adjusted: ['p adjusted for multiple comparisons', 'p 値は多重比較の調整済み', 'p 值已作多重比较校正', 'p값은 다중 비교 보정됨', 'p ajustada por comparaciones múltiples', 'p für multiple Vergleiche adjustiert', 'p ajustée pour comparaisons multiples', 'p ajustado para comparações múltiplas'],
+  coefficients: ['{name}: coefficients of the linear regression', '{name}: 線形回帰の係数', '{name}: 线性回归系数', '{name}: 선형 회귀 계수', '{name}: coeficientes de la regresión lineal', '{name}: Koeffizienten der linearen Regression', '{name} : coefficients de la régression linéaire', '{name}: coeficientes da regressão linear'],
+  fit: ['{name}: fit of the model', '{name}: モデルの当てはまり', '{name}: 模型拟合', '{name}: 모형 적합도', '{name}: ajuste del modelo', '{name}: Modellgüte', '{name} : ajustement du modèle', '{name}: ajuste do modelo'],
+  term: ['Term', '項', '项', '항', 'Término', 'Term', 'Terme', 'Termo'],
+  intercept: ['Intercept', '切片', '截距', '절편', 'Intersección', 'Achsenabschnitt', 'Constante', 'Intercepto'],
+  reference: ['reference: {level}', '基準: {level}', '参照: {level}', '기준: {level}', 'referencia: {level}', 'Referenz: {level}', 'référence : {level}', 'referência: {level}'],
+  contrast: ['contrast', '対比', '对比', '대비', 'contraste', 'Kontrast', 'contraste', 'contraste'],
+  weights: ['Weights: {name}', '重み: {name}', '权重: {name}', '가중치: {name}', 'Pesos: {name}', 'Gewichte: {name}', 'Poids : {name}', 'Pesos: {name}'],
+  adjustedR2: ['Adjusted R²', '調整済み R²', '调整后 R²', '수정 R²', 'R² ajustado', 'Adjustiertes R²', 'R² ajusté', 'R² ajustado'],
   groupMissing: ['{n} without a group', '群が欠測 {n}', '缺少分组 {n}', '집단 결측 {n}', '{n} sin grupo', '{n} ohne Gruppe', '{n} sans groupe', '{n} sem grupo'],
 };
 

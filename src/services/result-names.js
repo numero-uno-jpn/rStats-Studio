@@ -3,10 +3,22 @@
 // The analyses whose text has them, with their formula settings (a record keeps the settings of all analyses).
 const FORMULAS = { regression: ['regressionFormula', 'ordinalFormula'], glm: ['glmFormula'], coxph: ['coxFormula'], multivariate: [] };
 const nameOf = (variable) => variable.label || variable.name;
+const positionsIn = (text) => [...new Set([...String(text).matchAll(/(?<![\p{L}\p{N}_.])v(\d+)(?![\d_.])/gu)].map(([, position]) => Number(position)))].sort((a, b) => a - b);
+
+/** The column that v1, v2, … stand for in a record: Map of position → variable. `text`: where the short names are used. */
+export function columnPositions(record, text = '') {
+  const { dataset, dependencies } = record?.inputSnapshot ?? {};
+  const variables = dataset?.variables ?? [];
+  if (dataset?.columnPositions) return new Map(variables.map((variable) => [dataset.columnPositions[variable.id], variable]));
+  if (dependencies?.datasetWide !== false) return new Map(variables.map((variable, index) => [index + 1, variable]));
+  // Saved before the positions were: the columns are in their order, so they are known when all of them are named.
+  const used = positionsIn(text);
+  return new Map(used.length === variables.length ? used.map((position, index) => [position, variables[index]]) : []);
+}
 
 /** [{ short, name, id? }] */
 export function shortNames(record, text) {
-  const { result, options = {}, section = '', inputSnapshot } = record;
+  const { result, options = {}, section = '' } = record;
   if (result?.testInfo && result.groups?.length === 2) return ['x', 'y'].map((short, i) => ({ short, name: String(result.groups[i]) }));
   // Categories against the first one: a row for each, a column for each term.
   if (result?.fn === 'multinom' && result.values?.levels && result.values.columnNames) {
@@ -14,8 +26,8 @@ export function shortNames(record, text) {
   }
   if (!FORMULAS[section]) return [];
   const all = [text ?? '', ...FORMULAS[section].map((key) => (typeof options[key] === 'string' ? options[key] : ''))].join(' ');
-  const used = new Set([...all.matchAll(/(?<![\p{L}\p{N}_.])v(\d+)(?![\d_.])/gu)].map(([, position]) => Number(position)));
-  return [...used].sort((a, b) => a - b).flatMap((position) => { const variable = inputSnapshot?.dataset?.variables?.[position - 1]; return variable ? [{ short: `v${position}`, name: nameOf(variable), id: variable.id }] : []; });
+  const columns = columnPositions(record, all);
+  return positionsIn(all).flatMap((position) => { const variable = columns.get(position); return variable ? [{ short: `v${position}`, name: nameOf(variable), id: variable.id }] : []; });
 }
 
 /** The names of the columns an analysis used; all of them when that is not known. */

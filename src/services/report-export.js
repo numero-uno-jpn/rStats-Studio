@@ -1,3 +1,5 @@
+import { resultTableText } from '../i18n/result-tables.js';
+
 const reportLabels = {
   en: { report:'Research report',analysis:'Analysis',noResult:'No saved result is available for this block.',contents:'Contents',dataset:'Dataset',name:'Name',revision:'Revision',rows:'Rows',variables:'Variables',introduction:'Introduction',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility information',sourceBlock:'Source Notebook block',datasetRevision:'Dataset revision',engine:'Engine',runAt:'Run timestamp',created:'Created',locale:'Locale',printHint:'To create a PDF, open the browser print dialog and choose “Save as PDF”.',plotNote:'Plot data is preserved in the report snapshot and remains available in the project Notebook; one or more plot shapes could not be rendered in this HTML export.',figuresSkipped:'Figures left out because they are too large for the report: {n}. They remain in the Notebook.' },
   ja: { report:'研究レポート',analysis:'解析',noResult:'このブロックに保存済みの結果はありません。',contents:'目次',dataset:'データセット',name:'名称',revision:'リビジョン',rows:'行数',variables:'変数数',introduction:'序文',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',sourceBlock:'元Notebookブロック',datasetRevision:'データセットrevision',engine:'計算エンジン',runAt:'実行日時',created:'作成日時',locale:'言語',printHint:'PDFを作成するには、ブラウザーの印刷画面で「PDFに保存」を選択してください。',plotNote:'図表データはレポートスナップショットとプロジェクトNotebookに保存されています。HTMLで描画できない図表形式が含まれています。',figuresSkipped:'レポートには大きすぎるため入れなかった図: {n} 個。図は Notebook に残っています。' },
@@ -29,6 +31,21 @@ function getResultText(snapshot, locale) {
   return JSON.stringify(result.summary ?? result, null, 2);
 }
 
+
+// The tables of an article, saved as text with the section; reports saved earlier have none.
+function renderTables(snapshot, locale) {
+  const tables = snapshot.result?.tables?.[locale] ?? snapshot.result?.tables?.en ?? [];
+  return tables.map(({ title, header, body, pads, notes, text }) => {
+    const side = (index) => (text[index] ? ' class="text"' : '');
+    const row = (cells, at) => '<tr>' + cells.map((cell, index) => {
+      const tag = text[index] && index === 0 ? 'th' : 'td';
+      const pad = pads?.[at]?.[index];
+      return `<${tag}${tag === 'th' ? ' scope="row"' : ''}${side(index)}>${escapeHtml(cell)}${pad ? `<span class="pad" aria-hidden="true">${escapeHtml(pad)}</span>` : ''}</${tag}>`;
+    }).join('') + '</tr>';
+    return '<div class="paper"><table><caption>' + escapeHtml(title) + '</caption><thead><tr>' + header.map((cell, index) => `<th scope="col"${side(index)}>${escapeHtml(cell)}</th>`).join('') + '</tr></thead><tbody>'
+      + body.map(row).join('') + '</tbody></table>' + notes.map((note) => '<p class="paper-note">' + escapeHtml(note) + '</p>').join('') + '</div>';
+  }).join('');
+}
 
 function finiteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
@@ -85,8 +102,9 @@ function renderPlotSvg(plotData, title) {
 
 function renderSection(section, locale, labels, index) {
   const snapshot = section.snapshot || {};
+  const tables = renderTables(snapshot, locale);
   const result = section.includeResult
-    ? '<h3>' + escapeHtml(labels.result) + '</h3><pre class="result">' + escapeHtml(getResultText(snapshot, locale)) + '</pre>'
+    ? '<h3>' + escapeHtml(labels.result) + '</h3>' + tables + (tables ? '<h4>' + escapeHtml(resultTableText(locale)('output')) + '</h4>' : '') + '<pre class="result">' + escapeHtml(getResultText(snapshot, locale)) + '</pre>'
     : '';
   const comment = section.includeComment && section.comment
     ? '<h3>' + escapeHtml(labels.comment) + '</h3><p class="comment">' + escapeHtml(section.comment) + '</p>'
@@ -149,6 +167,7 @@ export function serializeReportHtml(report, locale = 'en') {
     + escapeHtml(report.title || labels.report) + '</title><style>'
     + '.report-plot{margin:22px 0;break-inside:avoid-page}.report-plot figcaption{font-weight:650;margin-bottom:8px}.report-plot svg{display:block;width:100%;height:auto;max-height:520px;background:#fff;border:1px solid #dce3ea;border-radius:6px}.report-plot circle{stroke:#fff;stroke-width:.7}'
     + 'body{font:15px/1.6 system-ui,sans-serif;color:#182635;max-width:900px;margin:40px auto;padding:0 28px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:28px 0 10px;border-bottom:1px solid #d8e0e8;padding-bottom:6px}h3{font-size:14px;margin:18px 0 6px}p{white-space:pre-wrap}.subtitle{font-size:18px;color:#526477}.author,.source,.plot-note{font-size:12px;color:#64748b}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #dce3ea;border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,monospace}dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;font-size:12px}dt{font-weight:700;color:#526477}dd{margin:0;overflow-wrap:anywhere}.report-section{break-inside:avoid-page;margin:30px 0}.report-section+.report-section{break-before:page}.toc{break-after:page}.result{max-height:none}.comment{border-left:3px solid #8ba8c3;padding-left:12px}.print-hint{font-size:11px;color:#64748b;margin-top:40px}@media print{body{max-width:none;margin:0;padding:0 12mm}a{color:inherit;text-decoration:none}.report-section{break-inside:avoid-page}.report-section+.report-section{break-before:page}}'
+    + '.paper{margin:14px 0 22px;overflow-x:auto;break-inside:avoid-page}.paper table{border-collapse:collapse;border-block:2px solid;font-variant-numeric:tabular-nums}.paper caption{padding:0 0 6px;text-align:left;font-weight:650;white-space:nowrap}.paper th,.paper td{padding:6px 12px;text-align:right;vertical-align:bottom}.paper td,.paper tbody th{white-space:nowrap}.paper .text{text-align:left}.paper thead th{border-bottom:1px solid}.paper tbody th{font-weight:400}.paper .pad{visibility:hidden}.paper-note{margin:6px 0 0;font-size:13px}h4{margin:18px 0 6px;font-size:14px}'
     + '</style></head><body><header><h1>' + escapeHtml(report.title || labels.report) + '</h1>' + subtitle + author
     + '<p class="source">' + escapeHtml(labels.created) + ': ' + escapeHtml(report.createdAt || '—') + ' · ' + escapeHtml(labels.locale) + ': ' + escapeHtml(locale) + '</p></header>'
     + dataset + introduction + toc + contents

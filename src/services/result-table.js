@@ -26,30 +26,37 @@ export function createResultFormatter(locale = 'en', { minus = '−' } = {}) {
   };
   const point = new Intl.NumberFormat(locale).formatToParts(1.5).find((part) => part.type === 'decimal').value;
   const signed = (text) => text.replaceAll('-', minus);
-  const number = (value, decimals) => {
+  // `digits`: those of a number with an exponent.
+  const number = (value, decimals, digits = SIGNIFICANT - 1) => {
     if (value === Infinity) return '∞';
     if (value === -Infinity) return signed('-∞');
     if (typeof value !== 'number' || Number.isNaN(value)) return DASH;
-    return signed(decimals === null || Math.abs(value) >= MAX_DIGITS ? value.toExponential(SIGNIFICANT - 1).replace('.', point).replace('e+', 'e') : fixed(value, decimals));
+    return signed(decimals === null || Math.abs(value) >= MAX_DIGITS ? value.toExponential(digits).replace('.', point).replace('e+', 'e') : fixed(value, decimals));
   };
   const p = (value) => {
     if (typeof value !== 'number' || !Number.isFinite(value)) return DASH;
     return value < 0.001 ? '< ' + fixed(0.001, 3) : fixed(value, 3);
   };
+  // An estimate next to its unit. A unit that is only a rounding error (a perfect fit) says nothing about the decimals.
+  function estimate(values, unit) {
+    const largest = Math.max(...values.filter(Number.isFinite).map(Math.abs), 0);
+    const step = unit > largest * 1e-9 ? unit : largest;
+    const decimals = decimalsFor(step);
+    return values.map((value) => number(value, decimals, decimals === null && value ? Math.min(8, Math.max(SIGNIFICANT - 1, Math.floor(Math.log10(Math.abs(value))) - Math.floor(Math.log10(step)) + SIGNIFICANT - 1)) : undefined));
+  }
   function cell(value, type, unit) {
     if (type === 'text' || typeof value === 'string') return String(value ?? '');
     if (type === 'integer') return number(value, 0);
     if (type === 'interval') {
       if (!Array.isArray(value)) return DASH;
-      const decimals = decimalsFor(unit);
       // A comma would be read as a decimal point where that is one.
-      return `[${number(value[0], decimals)}${point === ',' ? ';' : ','} ${number(value[1], decimals)}]`;
+      return `[${estimate(value, unit).join(point === ',' ? '; ' : ', ')}]`;
     }
     if (type === 'statistic') return number(value, 2);
     if (type === 'df') return number(value, Number.isInteger(value) ? 0 : 1);
     if (type === 'ratio') return number(value, 3);
     if (type === 'p') return p(value);
-    return number(value, decimalsFor(unit ?? value));
+    return typeof value === 'number' ? estimate([value], unit ?? value)[0] : DASH;
   }
   return { number, p, cell, point };
 }

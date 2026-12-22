@@ -359,7 +359,7 @@ ReactiveStat には、分析で使えるかの判定 (`determineDataType`: 3〜2
 
 ### 6.1 結果表示の原則
 
-rStats.js の `format()` と locale object が生成するネイティブ出力を主たる結果表示として尊重する。Studio が統計用語、表の構造、結果の文章を独自に作り直さない。元の構造化 result object も保持し、数値の抽出・比較・可視化は構造化データまたは rStats.js が提供する plot data を利用する。format 文字列をパースして値を復元してはならない。
+rStats.js の `format()` と locale object が生成するネイティブ出力を主たる結果表示として尊重する (論文向けの表を出す分析は §34)。Studio が統計用語、表の構造、結果の文章を独自に作り直さない。元の構造化 result object も保持し、数値の抽出・比較・可視化は構造化データまたは rStats.js が提供する plot data を利用する。format 文字列をパースして値を復元してはならない。
 
 結果表示には、必要に応じて以下を追加する。
 
@@ -1599,3 +1599,16 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - **範囲外の値**は、実行する前に欄の下で知らせる
 - **文言**: `src/i18n/options/<まとまり>.js` (1 項目に 8 言語)。グラフと Table 1 の設定の説明は `src/i18n/setting-tips.js`。生成フォームの選択肢の名前は `options/generated.js` と `generated/choice-names.js` (rstats-ui に訳があればそちら)
 - 値と保存形式、欄の `id` は変えていない (手で JSON を書く欄だった一部は、個別の欄になった)
+
+## 34. 論文向けの結果の表 (2026-12-23、ユーザーの決定)
+
+よく使う分析の結果は、論文に貼れる表を一番上に出し、rStats.js の `format()` の出力を「rStats.js の出力」として下に折りたたむ。今は t 検定、分散分析、線形回帰。ほかの分析は `format()` のまま。`toBlocks()` は使わない。
+
+- **表の中身**: `src/analyses/<id>/table.js` が結果オブジェクトから `{ id, title, columns: [{ key, label, type }], rows, notes }` を作る (`registry.js` の `tables`)。値は数のまま持つ。統計量は計算しない (群の平均の差だけは平均から引く)
+- **書き方**: `src/services/result-table.js` だけで決める。推定値・標準誤差・信頼区間は標準誤差の有効 3 桁に合わせ、行の中で桁をそろえる。小数点を縦にそろえる。p は小数 3 桁、0.001 未満は `< 0.001`。有意の印は付けない。小数点がコンマの言語では、区間を `;` で区切る
+- **見た目**: `components/ResultTable.vue`。横線 3 本、色なし、幅は中身に合わせる。入りきらないときは表の枠だけが横にスクロールする。列幅の取っ手は見出しを指したときだけ見せる
+- **コピー・保存**: Table 1 と同じ 6 形式 (`src/services/table-export.js`)。表計算・CSV・Markdown の負の記号は `-`、画面・HTML・画像は `−`
+- **注**: 検定の名前と向き、除いた行の数と理由、多重比較の調整、重み、rStats.js の警告
+- **名前**: 列は、その結果を出したときのデータの名前。回帰の項は「群: B (基準: A)」。番号 (v1、v2) は全列での位置なので、保存する入力に `columnPositions` を持つ
+- **レポート**: 追加した時点の表を 8 言語の文字で保存し、`format()` の出力の前に出す。以前のレポートは今までどおり
+- **文言**: `src/i18n/result-tables.js` (1 項目に 8 言語)

@@ -78,12 +78,13 @@ async function save(kind) {
 .paper-table-head :deep(.table-one-export) { min-height: 32px; padding: 4px 12px; font-size: 13px; }
 .paper-table-scroll { max-width: 100%; overflow-x: auto; }
 .paper-table { border-collapse: collapse; border-block: 2px solid var(--theme-text-primary); color: var(--theme-text-primary); font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
-.paper-table th, .paper-table td { padding: 8px 14px; text-align: right; vertical-align: top; white-space: nowrap; }
+.paper-table th, .paper-table td { padding: 8px 12px; text-align: right; vertical-align: top; white-space: nowrap; }
 .paper-table .is-text { text-align: left; }
 .paper-table thead th { position: relative; border-bottom: 1px solid var(--theme-text-primary); font-weight: 700; vertical-align: bottom; }
 /* A long heading breaks between its words before the table has to scroll. */
 .paper-table thead th { white-space: normal; word-break: keep-all; }
-.paper-table tbody th { font-weight: 400; }
+/* So do the names of the rows: the numbers beside them stay in sight. */
+.paper-table tbody th { min-width: 8em; font-weight: 400; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 /* The handles of the column widths would look like vertical rules: only while the headings are pointed at or in use. */
 @media (hover: hover) {
   .paper-table thead :deep(.column-resizer) { opacity: 0; }
@@ -95,5 +96,14 @@ async function save(kind) {
 .paper-table.has-widths th, .paper-table.has-widths td { white-space: normal; overflow-wrap: anywhere; }
 .paper-table-note { margin: 6px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
 @media (max-width: 600px) { .paper-table th, .paper-table td { padding-inline: 9px; } }
-@media print { .paper-table-head :deep(button) { display: none; } .result-figure-table { break-inside: avoid; } }
+@media print {
+  .paper-table-scroll { overflow: visible; }
+  .paper-table { font-size: 12px; }
+  /* Results are printed with a grid (main.css); these tables keep their three rules. */
+  .paper-table th, .paper-table td { padding: 5px 8px !important; border: 0 !important; }
+  .paper-table thead th { border-bottom: 1px solid #000 !important; }
+  .paper-table { border-block: 2px solid #000 !important; border-inline: 0 !important; }
+  .paper-table-head :deep(button) { display: none; }
+  .result-figure-table { break-inside: avoid; }
+}
 </style>

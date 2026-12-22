@@ -11,6 +11,14 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
 - Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 
+## 2026-12-23 — Results as tables for an article (local commits after `42437bab`)
+
+- Spec §34. `src/analyses/<id>/table.js` (t-tests, ANOVA, linear regression) + `tables` in `registry.js`; how numbers are written: `src/services/result-table.js`; words: `src/i18n/result-tables.js`; screen: `ResultTable.vue`; the `format()` output is folded below. Tests: `tests/result-tables.test.js` (values from R), `e2e/result-tables.spec.js`
+- Next candidates: chi-square, nonparametric, logistic regression, Cox. Not decided: effect sizes, APA style
+- `columnPositions` in saved inputs: v1, v2, … count all columns, a saved input has only those used
+- Known and not fixed: printing a result starts with a blank page (also in production)
+- Known and not fixed: contrasts chosen for a linear regression are not used when the formula has `factor(v2)` (the key of `contrasts` in `correlation-regression/run.js` is `v2`)
+
 ## 2026-12-23 — Shared fields for the analysis settings (on the work branch; `main` is still `4eabd722`)
 
 - Spec §33. Components in `src/components/fields/`; words in `src/i18n/options/<group>.js` (one line per entry, 8 languages) and `src/i18n/setting-tips.js` (Table 1, charts). `tests/option-texts.test.js` fails on a plain `<select>`/`<input>` in a dedicated screen, a missing explanation or an unnamed choice; `tests/generated-choice-names.test.js` on an unnamed choice of a generated form

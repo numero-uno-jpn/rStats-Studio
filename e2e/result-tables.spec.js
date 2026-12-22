@@ -44,6 +44,17 @@ test('a t-test: its tables are copied and saved, its output is folded, a column 
 
 test('the tables fit a phone: only their own frame scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await run(page, 'ttests');
-  expect(await page.locator('.results-card').evaluate((card) => card.scrollWidth - card.clientWidth)).toBeLessThanOrEqual(1);
+  for (const section of ['ttests', 'anova', 'regression']) {
+    await run(page, section);
+    expect(await page.locator('.results-card').evaluate((card) => card.scrollWidth - card.clientWidth), section).toBeLessThanOrEqual(1);
+  }
+});
+
+test('a report has the tables in the language of the result, then the output', async ({ page }) => {
+  await run(page, 'regression');
+  await page.locator('.notebook-report-button').click();
+  const preview = page.frameLocator('.report-preview-frame');
+  await expect(preview.locator('.paper table')).toHaveCount(2);
+  await expect(preview.locator('.paper tbody th').nth(1)).toHaveText('Age (years)');
+  await expect(preview.locator('pre.result')).toContainText('v4 ~ v3');
 });

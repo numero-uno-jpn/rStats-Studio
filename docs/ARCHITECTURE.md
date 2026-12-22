@@ -20,6 +20,7 @@ src/
     require-variables.js  選んだ列の確認 (variableChecks)。欄・問題・直し方を示すエラー
     <id>/run.js           実行: データと設定から rStats.js を呼び、結果オブジェクトを返す
     <id>/format.js        結果の整形 (rStats.js の format() 以外が必要な分析だけ)
+    <id>/table.js         論文向けの結果の表 (ある分析だけ。仕様書 §34)
     <id>/Form.vue         設定フォーム
   components/             画面の部品 (ワークシート、結果表示、グラフ、Notebook のレポートなど)
     AnalysisResultsPanels.vue  結果エリア全体 (rStats.js の出力と各分析の結果パネル)

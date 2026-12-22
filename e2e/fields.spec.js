@@ -55,7 +55,7 @@ test('a folded setting that was changed is named in the heading, comes back with
   const heading = page.locator('.more-options > summary');
   await expect(heading).toContainText('changed:');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
+  await expect(page.locator('[data-table="coefficients"] tbody tr')).toHaveCount(3, { timeout: 15000 });
   // Another analysis, then the card of the first one again.
   await open(page, 'ttests');
   await page.locator('#research-notebook .notebook-block-open').first().click();

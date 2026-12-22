@@ -6,6 +6,7 @@ import { run as blandAltmanRun } from './bland-altman/run.js';
 import { run as contingencyRun } from './contingency/run.js';
 import { run as correlationRegressionRun } from './correlation-regression/run.js';
 import { format as correlationRegressionFormat } from './correlation-regression/format.js';
+import { regressionTables } from './correlation-regression/table.js';
 import { run as coxphRun } from './coxph/run.js';
 import { format as coxphFormat } from './coxph/format.js';
 import { run as cumincRun } from './cuminc/run.js';
@@ -19,6 +20,7 @@ import { format as frequenciesFormat } from './frequencies/format.js';
 import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
 import { run as groupComparisonRun } from './group-comparison/run.js';
+import { anovaTables } from './group-comparison/table.js';
 import { run as metaRun } from './meta/run.js';
 import { run as metaCumulativeRun } from './meta-cumulative/run.js';
 import { format as metaCumulativeFormat } from './meta-cumulative/format.js';
@@ -41,8 +43,8 @@ import { run as tscvRun } from './tscv/run.js';
 import { run as ttestsRun } from './ttests/run.js';
 import { tables as ttestsTables } from './ttests/table.js';
 import { createTranslator } from '../i18n/messages.js';
-import { resultTableText } from '../i18n/result-tables.js';
-import { createResultFormatter } from '../services/result-table.js';
+import { RESULT_TABLE_LOCALES, resultTableText } from '../i18n/result-tables.js';
+import { createResultFormatter, resultMatrix } from '../services/result-table.js';
 
 /**
  * Analysis modules by section id.
@@ -59,7 +61,7 @@ import { createResultFormatter } from '../services/result-table.js';
  * correlation-regression/, as they did in the original runAnalysis branches.
  */
 export const analysisRegistry = {
-  'anova': { run: groupComparisonRun },
+  'anova': { run: groupComparisonRun, tables: anovaTables },
   'arima': { run: arimaRun, format: arimaFormat },
   'bland-altman': { run: blandAltmanRun },
   'contingency': { run: contingencyRun },
@@ -82,7 +84,7 @@ export const analysisRegistry = {
   'nonparametric': { run: groupComparisonRun },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
-  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat },
+  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: regressionTables },
   'spectral-analysis': { run: spectralAnalysisRun },
   'stationarity': { run: stationarityRun },
   'survival': { run: survivalRun, format: survivalFormat },
@@ -117,6 +119,15 @@ export function analysisTables(record, locale, variables = []) {
     console.warn('The result tables could not be made; the output of rStats.js is shown instead.', error);
     return [];
   }
+}
+
+/** The tables as text in every language, for a report: { [locale]: [{ title, header, body, pads, notes, text }] }; null without tables. */
+export function analysisTableTexts(record) {
+  if (!analysisTables(record, 'en').length) return null;
+  return Object.fromEntries(RESULT_TABLE_LOCALES.map((locale) => [locale, analysisTables(record, locale).map((table) => {
+    const { header, body, pads, notes } = resultMatrix(table, locale);
+    return { title: table.title, header, body, pads, notes, text: table.columns.map((column) => column.type === 'text') };
+  })]));
 }
 
 export function formatAnalysisResult(section, result, code, api) {

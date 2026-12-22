@@ -67,21 +67,24 @@ const outputText = computed(() => props.analysisResult.result?.formattedByLocale
 const names = computed(() => shortNames(props.analysisResult, outputText.value));
 // The result as tables for an article (three analyses so far); the output of rStats.js is then folded below them.
 const tables = computed(() => analysisTables(props.analysisResult, props.locale, props.dataset.variables));
+// The figures of a regression have the short names too: what they stand for is not folded with the output.
+const namesBelow = computed(() => tables.value.length > 0 && names.value.length > 0 && props.analysisResult.result?.kind === 'regression');
 </script>
 
 <template>
     <ResultTable v-for="table in tables" :key="analysisResult.id + table.id" :table="table" :locale="locale" :ui-locale="uiLocale || locale" :file-name="'rstats-studio-' + analysisResult.section" />
     <component :is="tables.length ? 'details' : 'div'" class="rstats-output">
       <summary v-if="tables.length">{{ resultTableText(uiLocale || locale)('output') }}</summary>
-      <p v-if="names.length" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
+      <p v-if="names.length && !namesBelow" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
       <pre class="rstats-formatted-output">{{ outputText }}</pre>
     </component>
+    <p v-if="namesBelow" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
     <ManovaResults v-if="analysisResult.result.kind==='multivariate-manova'" :result="analysisResult.result" :locale="locale" />
     <LdaResults v-if="analysisResult.result.kind==='multivariate-lda'" :result="analysisResult.result" :locale="locale" />
     <CorrespondenceAnalysisResults v-if="analysisResult.result.kind==='multivariate-ca'" :result="analysisResult.result" :locale="locale" />
     <MdsResults v-if="analysisResult.result.kind==='multivariate-mds'" :result="analysisResult.result" :locale="locale" />
     <MultivariateResults v-if="['multivariate-pca','multivariate-cluster','multivariate-kmeans'].includes(analysisResult.result.kind)" :result="analysisResult.result" :locale="locale" />
-    <section v-if="analysisResult.result.kind==='regression'" class="distribution-fit-panel regression-results-panel">
+    <section v-if="!tables.length && analysisResult.result.kind==='regression'" class="distribution-fit-panel regression-results-panel">
       <h3>{{ t('regression') }}</h3>
       <p>{{ t('n') }} = {{ analysisResult.result.values.nObs }} · {{ t('dfResidual') }} = {{ analysisResult.result.values.dfResidual }}</p>
       <table class="distribution-fit-table regression-coefficients-table">
@@ -145,13 +148,13 @@ const tables = computed(() => analysisTables(props.analysisResult, props.locale,
       <summary>{{ ui('analysisProvenance') }}</summary>
       <p>{{ ui('analysisDatasetRevision') }}: {{ analysisResult.inputRevision ?? analysisResult.revision }} · {{ ui('analysisTimestamp') }}: {{ formatDate(analysisResult.updatedAt || analysisResult.createdAt) }} · {{ ui('analysisLocale') }}: {{ analysisResult.locale }}</p>
     </details>
-    <section v-if="analysisResult.result.kind==='anova'" class="ttest-info-panel">
+    <section v-if="!tables.length && analysisResult.result.kind==='anova'" class="ttest-info-panel">
       <strong>{{ t('anovaSampleInfo') }}</strong>
       <p>{{ t('n') }} = {{ analysisResult.result.sampleInfo.includedRows }} · {{ t('anovaExcludedRows') }} = {{ analysisResult.result.sampleInfo.excludedRows }} · {{ t('anovaGroupCount') }} = {{ analysisResult.result.sampleInfo.groupCount }}</p>
       <p>{{ t('missing') }}: {{ t('dependent') }} {{ analysisResult.result.sampleInfo.missingOutcome }}, {{ t('group') }} {{ analysisResult.result.sampleInfo.missingGroup }} · {{ t('invalid') }}: {{ t('dependent') }} {{ analysisResult.result.sampleInfo.invalidOutcome }}, {{ t('group') }} {{ analysisResult.result.sampleInfo.invalidGroup }}</p>
       <p>{{ t(analysisResult.result.varEqual ? 'anovaClassical' : 'anovaWelch') }} · {{ t('anovaPostHoc') }}: {{ t(analysisResult.result.postHocChoice === 'games-howell' ? 'anovaGamesHowell' : analysisResult.result.postHocChoice === 'tukey' ? 'anovaTukey' : 'none') }}</p>
     </section>
-    <section v-if="analysisResult.result.kind==='anova'" class="distribution-fit-panel">
+    <section v-if="!tables.length && analysisResult.result.kind==='anova'" class="distribution-fit-panel">
       <h3>{{ t('anovaGroupSummary') }}</h3>
       <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }}</th><th>{{ t('n') }}</th><th>{{ t('mean') }}</th><th>{{ t('sd') }}</th></tr></thead>
         <tbody><tr v-for="item in analysisResult.result.groupSummary" :key="item.group"><th scope="row">{{ item.group }}</th><td>{{ item.n }}</td><td>{{ formatNumber(item.mean) }}</td><td>{{ formatNumber(item.sd) }}</td></tr></tbody>
@@ -206,7 +209,7 @@ const tables = computed(() => analysisTables(props.analysisResult, props.locale,
         </tbody>
       </table>
     </section>
-    <section v-if="analysisResult.result.kind==='anova' && analysisResult.result.pairwise.length" class="distribution-fit-panel">
+    <section v-if="!tables.length && analysisResult.result.kind==='anova' && analysisResult.result.pairwise.length" class="distribution-fit-panel">
       <h3>{{ t('anovaPairwise') }}</h3>
       <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }} 1</th><th>{{ t('group') }} 2</th><th>{{ t('statistic') }}</th><th>{{ t('p') }}</th></tr></thead>
         <tbody><tr v-for="(pair,index) in analysisResult.result.pairwise" :key="index"><td>{{ pair.group1 }}</td><td>{{ pair.group2 }}</td><td>{{ formatNumber(pair.statistic) }}</td><td>{{ formatPValue(pair.pValue, locale) }}</td></tr></tbody>

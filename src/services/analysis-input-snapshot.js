@@ -43,6 +43,8 @@ export function createAnalysisInputSnapshot(dataset, dependencies) {
       name: dataset.name ?? '',
       revision: dataset.revision ?? null,
       variables: variables.map(cloneValue),
+      // Only the columns used are kept, but the analysis names them by their position among all columns (v1, v2, …).
+      ...(datasetWide ? {} : { columnPositions: Object.fromEntries((dataset.allVariables ?? dataset.variables).flatMap(({ id }, index) => (selectedVariableIds.has(id) ? [[id, index + 1]] : []))) }),
       rows,
       ...(dataset.rowFilter?.expression ? { rowFilter: { expression: dataset.rowFilter.expression } } : {}),
     },
