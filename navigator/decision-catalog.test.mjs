@@ -20,6 +20,25 @@ const scenarios = readCatalog("../docs/statistical-method-navigator/decision-sce
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
 
+test("source-checked modern regression extensions remain explicitly non-runnable until integrated",()=>{
+ const additions=["robust-m-estimation-regression","quantile-regression","elastic-net-regularized-regression"];
+ for(const id of additions){
+  const method=methods.find(item=>item.id===id);
+  assert.ok(method,id+" knowledge record must exist");
+  assert.equal(method.implementation.apiAvailability,"verified-public-export");
+  assert.equal(method.implementation.status,"needs-integration");
+  assert.equal(method.implementation.studioExecutionStatus,"not-integrated");
+  assert.equal(rules.some(rule=>rule.methodIds?.includes(id)),false,
+   id+" must not be routed or recommended before a verified Studio adapter exists");
+ }
+ const elastic=methods.find(item=>item.id==="elastic-net-regularized-regression");
+ assert.ok(elastic.antiMisuse.some(item=>/confirmatory significance/i.test(item)));
+ assert.ok(elastic.eligibility.requiredContext.some(item=>/validation/i.test(item)));
+ const quantile=methods.find(item=>item.id==="quantile-regression");
+ assert.ok(quantile.antiMisuse.some(item=>/marginal median/i.test(item)));
+ const robust=methods.find(item=>item.id==="robust-m-estimation-regression");
+ assert.ok(robust.antiMisuse.some(item=>/high-leverage/i.test(item)));
+});
 test("modern medical-statistics preferences are explicit and regression-protected",()=>{
  const welch=methods.find(item=>item.id==="welch-two-independent-means");
  assert.ok(welch,"Welch two-sample method must exist");
