@@ -49,6 +49,7 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
     ...modelConfirmations, data: binaryData, columnAliases: aliases, outcomeAlias: "y",
     formula: "y ~ x", outcomeScale: "binary", estimand: "conditional-association",
     outcomeLevels: [0, 1], eventLevel: 1, samplingDesign: "cohort",
+    separationReviewConfirmed: true, sparseDataReviewConfirmed: true, eventInformationReviewed: true,
   }, rstatsTests);
   assert.equal(logistic.apiFunction, "glm");
   assert.equal(logistic.fit.family, "binomial");
@@ -80,7 +81,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   const lmm = executePriorityMethod("linear-mixed-effects-model", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
     formula: "y ~ x + (1 | subject)", outcomeScale: "continuous",
-    estimand: "conditional-subject-specific", groupingStructureConfirmed: true,
+    estimand: "conditional-subject-specific", groupingStructureConfirmed: true, groupingAlias: "subject",
     randomEffectsRationale: "Repeated observations within participant.",
   }, rstatsMixed);
   assert.equal(lmm.apiFunction, "lmer");
@@ -91,7 +92,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
     formula: "binary ~ x + (1 | subject)", outcomeScale: "binary",
     estimand: "conditional-subject-specific", family: "binomial",
     outcomeLevels: [0, 1], eventLevel: 1,
-    groupingStructureConfirmed: true, randomEffectsRationale: "Repeated binary observations within participant.",
+    groupingStructureConfirmed: true, groupingAlias: "subject", randomEffectsRationale: "Repeated binary observations within participant.",
   }, rstatsMixed);
   assert.equal(glmm.apiFunction, "glmer");
   assert.equal(glmm.fit.family, "binomial");
