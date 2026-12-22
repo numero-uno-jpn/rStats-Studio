@@ -17,20 +17,20 @@ This handoff does **not** claim that the target application's final UI integrati
 |---|---:|
 | Method knowledge records | 97 (includes 8 grouped v1.44 planning records) |
 | Historical API records retained from v1.43.0 | 89 (per-method v1.47 recheck pending) |
-| Methods connected to candidate-producing rules | 59 |
+| Methods connected to candidate-producing rules | 67 |
 | Methods marked `implemented-and-verified` in the branch harness | 59 |
-| Methods still `needs-integration` and not candidate-routed | 38 (includes 8 new planning records) |
-| Decision rules | 380 |
-| Candidate-producing rules | 73 |
+| Methods still `needs-integration` and not yet integrated | 38 (8 are guarded planning candidates) |
+| Decision rules | 388 |
+| Candidate-producing rules | 81 |
 | Hard-abstention rules | 185 |
-| Questions | 279 |
-| Prespecified scenarios | 482 |
-| Study-context scenario expectations | 293 |
+| Questions | 282 |
+| Prespecified scenarios | 490 |
+| Study-context scenario expectations | 301 |
 | Hard-abstention coverage | 185/185 (169 scenario-backed, 16 direct engine tests) |
 | Node test suite | 436/436 passing |
 | Chromium browser smoke suite | Passing in GitHub Actions |
 
-The 27 methods listed below, together with the three source-checked modern-regression methods documented in section 3 and the eight v1.44 planning records added after the v1.43 baseline, are intentionally not recommendation candidates or runnable (38 total). Do not expose them as executable merely because their rStats.js public export is verified:
+The 27 methods listed below and the three source-checked modern-regression methods documented in section 3 remain unrouted. The eight v1.44 planning records are selectable as guarded, non-runnable candidates after explicit planning confirmation; all 38 remain non-runnable until integration. Do not expose them as executable merely because their rStats.js public export is verified:
 
 ```text
 time-dependent-roc
@@ -238,3 +238,18 @@ Eight grouped knowledge records now document all 16 new v1.44 planning exports. 
 - Randomized phase-II multi-arm selection design.
 
 The method catalog has 97 records; the 59 previously routed methods and 30 prior unrouted methods are unchanged. The eight additions are documentation/API-verified only. Do not treat them as recommended until dedicated intake questions, decision rules, scenarios, and browser execution adapters have passed validation.
+
+
+## 8. rStats.js 1.44–1.47 planning additions (recommendation-only)
+
+Eight grouped knowledge records document all 16 new v1.44 planning exports. Dedicated intake, eight guarded candidate rules, and eight scenarios are now present:
+- TrialSize: two-independent-means planning (equality/equivalence/NIS).
+- TrialSize: two-independent-proportions planning (equality/equivalence/NIS).
+- TrialSize: exponential-survival planning (equality/equivalence/NIS).
+- TrialSize: Cox PH planning (equality/equivalence/NIS).
+- TrialSize: approximate paired-binary McNemar sample size.
+- WebPower: repeated-measures ANOVA planning.
+- WebPower: Pearson/partial-correlation planning.
+- Randomized phase-II multi-arm selection design.
+
+All eight are still `needs-integration` and non-runnable. Their rules require the planning family, target, design confirmation, prespecified assumptions, acceptable provenance, and availability of method-specific inputs. The app agent must build and validate API-specific forms/adapters before enabling Run.
