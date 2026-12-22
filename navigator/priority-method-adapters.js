@@ -687,7 +687,30 @@ export function executePriorityMethod(methodId, inputs, api) {
           !["Egger", "Begg", "Thompson", "Harbord", "Peters"].includes(inputs.method)) {
         throw new RangeError("Funnel asymmetry testing requires at least ten studies, an explicit method, and low-power acknowledgement.");
       }
-      const result = requireFunction(api, "metabias")(inputs.metaResult, { ...(inputs.options || {}), method: inputs.method });
+      const options = { ...(inputs.options || {}), method: inputs.method };
+      if (["Harbord", "Peters"].includes(inputs.method)) {
+        if (inputs.binaryCountsConfirmed !== true || !inputs.counts ||
+            !Array.isArray(inputs.metaResult.studlab)) {
+          throw new RangeError("Harbord/Peters require confirmed binary 2x2 counts aligned to every original study.");
+        }
+        const countKeys = ["e1", "n1", "e2", "n2"];
+        const arrays = countKeys.map(key => inputs.counts[key]);
+        const nStudies = inputs.metaResult.studlab.length;
+        if (arrays.some(values => !Array.isArray(values) || values.length !== nStudies ||
+            values.some(value => typeof value !== "number" || !Number.isInteger(value) || value < 0))) {
+          throw new RangeError("Harbord/Peters counts must be finite non-negative integer arrays aligned to all studies.");
+        }
+        if (inputs.counts.e1.some((value, i) => value > inputs.counts.n1[i]) ||
+            inputs.counts.e2.some((value, i) => value > inputs.counts.n2[i]) ||
+            inputs.counts.n1.some(value => value <= 0) || inputs.counts.n2.some(value => value <= 0)) {
+          throw new RangeError("Harbord/Peters counts must have positive denominators and events no greater than totals.");
+        }
+        if (!["OR", "RR"].includes(inputs.metaResult.sm)) {
+          throw new RangeError("Harbord/Peters require a binary odds-ratio or risk-ratio meta-analysis.");
+        }
+        options.counts = inputs.counts;
+      }
+      const result = requireFunction(api, "metabias")(inputs.metaResult, options);
       return { methodId, apiFunction: "metabias", result: validateMetaResult(result, "metabias"), calculationStatus: "calculated",
         interpretationWarning: "A non-significant test does not establish absence of publication bias.",
         interpretationReviewRequired: true };
