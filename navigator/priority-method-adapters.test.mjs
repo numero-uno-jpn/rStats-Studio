@@ -232,6 +232,8 @@ test("generic effect-size meta-analysis validates study identity and delegates p
   assert.deepEqual(call[0], inputs.TE);
   assert.equal(call[2].sm, "logOR");
   assert.equal(result.result, pooled);
+  assert.equal(result.interpretationReviewRequired, true);
+  assert.ok(result.reviewItems.includes("heterogeneity"));
   assert.throws(() => executePriorityMethod("generic-effect-size-meta-analysis", {
     ...inputs, studyIds: ["S1", "S1", "S3"],
   }, { metagen: () => pooled }), /distinct study identifier/);
@@ -400,14 +402,17 @@ test("secondary meta-analysis procedures are guarded and carry interpretation li
     prespecifiedModeratorsConfirmed: true, ecologicalLimitAcknowledged: true,
   }, { metareg: () => ({ warnings: [] }) });
   assert.match(regression.interpretationWarning, /ecological/);
+  assert.equal(regression.interpretationReviewRequired, true);
 
   const funnel = executePriorityMethod("funnel-asymmetry-diagnostic", {
     metaResult, lowPowerAcknowledged: true, method: "Egger",
   }, { metabias: () => ({ warnings: [] }) });
   assert.match(funnel.interpretationWarning, /does not establish absence/);
+  assert.equal(funnel.interpretationReviewRequired, true);
 
   const trim = executePriorityMethod("trim-and-fill-sensitivity-analysis", {
     metaResult, sensitivityAnalysisOnly: true,
   }, { trimfill: () => ({ warnings: [] }) });
   assert.match(trim.interpretationWarning, /sensitivity analysis/);
+  assert.equal(trim.interpretationReviewRequired, true);
 });
