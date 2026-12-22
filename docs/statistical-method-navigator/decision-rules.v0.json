@@ -28409,6 +28409,37 @@
               "pilot-nuisance-only",
               "subject-matter-judgment"
             ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.planning.target",
+                    "op": "in",
+                    "value": [
+                      "non-inferiority",
+                      "superiority"
+                    ]
+                  },
+                  {
+                    "path": "studyContext.planning.marginDirectionConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "path": "studyContext.planning.target",
+                  "op": "in",
+                  "value": [
+                    "non-inferiority",
+                    "superiority"
+                  ]
+                }
+              }
+            ]
           }
         ]
       },
@@ -28485,6 +28516,37 @@
               "external-evidence",
               "pilot-nuisance-only",
               "subject-matter-judgment"
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.planning.target",
+                    "op": "in",
+                    "value": [
+                      "non-inferiority",
+                      "superiority"
+                    ]
+                  },
+                  {
+                    "path": "studyContext.planning.marginDirectionConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "path": "studyContext.planning.target",
+                  "op": "in",
+                  "value": [
+                    "non-inferiority",
+                    "superiority"
+                  ]
+                }
+              }
             ]
           }
         ]
@@ -28563,6 +28625,37 @@
               "pilot-nuisance-only",
               "subject-matter-judgment"
             ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.planning.target",
+                    "op": "in",
+                    "value": [
+                      "non-inferiority",
+                      "superiority"
+                    ]
+                  },
+                  {
+                    "path": "studyContext.planning.marginDirectionConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "path": "studyContext.planning.target",
+                  "op": "in",
+                  "value": [
+                    "non-inferiority",
+                    "superiority"
+                  ]
+                }
+              }
+            ]
           }
         ]
       },
@@ -28639,6 +28732,37 @@
               "external-evidence",
               "pilot-nuisance-only",
               "subject-matter-judgment"
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.planning.target",
+                    "op": "in",
+                    "value": [
+                      "non-inferiority",
+                      "superiority"
+                    ]
+                  },
+                  {
+                    "path": "studyContext.planning.marginDirectionConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "path": "studyContext.planning.target",
+                  "op": "in",
+                  "value": [
+                    "non-inferiority",
+                    "superiority"
+                  ]
+                }
+              }
             ]
           }
         ]
