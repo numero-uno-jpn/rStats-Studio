@@ -1,47 +1,80 @@
 <script setup>
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import { computed, inject, watch } from 'vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import NumberListField from '../../components/fields/NumberListField.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, locale, numericColumnVariables, qualityCapabilityConfidence, qualityCenter, qualityChartType, qualityConfidenceLevel, qualityDecisionInterval, qualityHeadStart, qualityK, qualityLSL, qualityLambda, qualityLimits, qualityNSigmas, qualityNewDataVariable, qualityNewSizeVariable, qualityQccType, qualityRunLength, qualitySeShift, qualitySizeVariable, qualityStdDev, qualityStdDevValue, qualitySubgroupVariable, qualityTarget, qualityUSL, qualityValueVariable, t,
+  dataset, locale, qualityChartType, qualityConfidenceLevel, qualityLimits, qualityLSL, qualityNewDataVariable, qualityQccType, qualityStdDev, qualitySubgroupVariable, qualityUSL, qualityValueVariable, t,
 } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+const filled = (value) => String(value ?? '') !== '';
+
+const shewhart = computed(() => qualityChartType.value === 'shewhart');
+const groups = computed(() => dataset.value.variables.filter((variable) => ['text', 'factor'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role)));
+const types = computed(() => (qualitySubgroupVariable.value ? ['xbar', 'R', 'S', 'p', 'np', 'c', 'u'] : ['xbar.one', 'g']));
+const sized = computed(() => Boolean(qualitySubgroupVariable.value) && ['p', 'np', 'u'].includes(qualityQccType.value));
+const measured = computed(() => ['xbar.one', 'xbar'].includes(qualityQccType.value));
+const limitsSet = computed(() => filled(qualityLimits.value) || filled(qualityConfidenceLevel.value));
+
+// The estimates of the standard deviation rStats.js has for each chart; the charts of counts do not use one.
+const estimates = computed(() => {
+  if (!shewhart.value || qualityQccType.value === 'xbar.one') return ['MR', 'SD'];
+  return { xbar: ['UWAVE-R', 'UWAVE-SD', 'MVLUE-R', 'MVLUE-SD', 'RMSDF'], R: ['UWAVE-R', 'MVLUE-R'], S: ['UWAVE-SD', 'MVLUE-SD', 'RMSDF'] }[qualityQccType.value] ?? [];
+});
+const estimateChoices = computed(() => [
+  { value: '', name: t('automatic'), note: O.value('choice.qualityStdDev.auto.note') },
+  ...estimates.value,
+  { value: 'custom', name: t('qualityControlCustomStdDev'), note: O.value('choice.qualityStdDev.custom.note') },
+]);
+watch(estimates, (list) => { if (list.length && !['', 'custom', ...list].includes(qualityStdDev.value)) qualityStdDev.value = ''; }, { immediate: true });
 </script>
 
 <template>
-    <div class="form-field"><label for="quality-value-variable">{{ t('qualityControlValue') }}</label><AnalysisVariablePicker id="quality-value-variable" v-model="qualityValueVariable" :variables="numericColumnVariables.filter(v => v.role !== 'id')" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="quality-chart-type">{{ t('qualityControlChartType') }}</label><select id="quality-chart-type" v-model="qualityChartType"><option value="shewhart">{{ t('qualityControlShewhart') }}</option><option value="cusum">{{ t('qualityControlCusum') }}</option><option value="ewma">{{ t('qualityControlEwma') }}</option></select></div>
-    <template v-if="qualityChartType==='shewhart'">
-      <div class="form-field"><label for="quality-subgroup">{{ t('qualityControlSubgroup') }}</label><select id="quality-subgroup" v-model="qualitySubgroupVariable"><option value="">{{ t('qualityControlIndividuals') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== qualityValueVariable && (['text','factor'].includes(v.type) || ['nominal','ordinal'].includes(v.role)))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
-      <div class="form-field"><label for="quality-qcc-type">{{ t('qualityControlShewhartType') }}</label><select id="quality-qcc-type" v-model="qualityQccType"><option v-if="!qualitySubgroupVariable" value="xbar.one">xbar.one</option><option v-if="!qualitySubgroupVariable" value="g">g</option><option v-if="qualitySubgroupVariable" value="xbar">X-bar</option><option v-if="qualitySubgroupVariable" value="R">R</option><option v-if="qualitySubgroupVariable" value="S">S</option><option v-if="qualitySubgroupVariable" value="p">p</option><option v-if="qualitySubgroupVariable" value="np">np</option><option v-if="qualitySubgroupVariable" value="c">c</option><option v-if="qualitySubgroupVariable" value="u">u</option></select></div>
-      <div v-if="qualitySubgroupVariable && ['p','np','u'].includes(qualityQccType)" class="form-field"><label for="quality-size-variable">{{ t('qualityControlSizeVariable') }}</label><select id="quality-size-variable" v-model="qualitySizeVariable"><option value="">{{ t('qualityControlUseRowCount') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== qualityValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
-      <div class="form-field"><label for="quality-new-data">{{ t('qualityControlNewData') }}</label><select id="quality-new-data" v-model="qualityNewDataVariable"><option value="">{{ t('none') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== qualityValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
-      <div v-if="qualityNewDataVariable && qualitySubgroupVariable && ['p','np','u'].includes(qualityQccType)" class="form-field"><label for="quality-new-size">{{ t('qualityControlNewSize') }}</label><select id="quality-new-size" v-model="qualityNewSizeVariable"><option value="">{{ t('qualityControlUseRowCount') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== qualityValueVariable && v.id !== qualityNewDataVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
-    </template>
-    <div class="form-field"><label for="quality-stddev">{{ t('qualityControlStdDevMethod') }}</label><select id="quality-stddev" v-model="qualityStdDev"><option value="">{{ t('automatic') }}</option><option value="MR">MR</option><option value="SD">SD</option><option v-if="qualityChartType==='shewhart' && qualitySubgroupVariable" value="UWAVE-R">UWAVE-R</option><option v-if="qualityChartType==='shewhart' && qualitySubgroupVariable" value="UWAVE-SD">UWAVE-SD</option><option v-if="qualityChartType==='shewhart' && qualitySubgroupVariable" value="MVLUE-R">MVLUE-R</option><option v-if="qualityChartType==='shewhart' && qualitySubgroupVariable" value="MVLUE-SD">MVLUE-SD</option><option v-if="qualityChartType==='shewhart' && qualitySubgroupVariable" value="RMSDF">RMSDF</option><option value="custom">{{ t('qualityControlCustomStdDev') }}</option></select></div>
-    <div v-if="qualityStdDev==='custom'" class="form-field"><label for="quality-stddev-value">{{ t('qualityControlStdDevValue') }}</label><input id="quality-stddev-value" v-model="qualityStdDevValue" type="number" min="0.000000000001" step="any"></div>
-    <div class="form-field"><label for="quality-center">{{ t('qualityControlCenter') }}</label><input id="quality-center" v-model="qualityCenter" type="number" step="any" :placeholder="t('automatic')"></div>
-    <template v-if="qualityChartType==='shewhart'">
-      <div class="form-field"><label for="quality-nsigmas">{{ t('qualityControlNSigmas') }}</label><input id="quality-nsigmas" v-model.number="qualityNSigmas" type="number" min="0.0000001" step="any"></div>
-      <div class="form-field"><label for="quality-run-length">{{ t('qualityControlRunLength') }}</label><input id="quality-run-length" v-model.number="qualityRunLength" type="number" min="1" step="1"></div>
-      <div class="form-field"><label for="quality-k">{{ t('qualityControlMovingRangeK') }}</label><input id="quality-k" v-model.number="qualityK" type="number" min="2" step="1"></div>
-      <div class="form-field"><label for="quality-limits">{{ t('qualityControlManualLimits') }}</label><input id="quality-limits" v-model="qualityLimits" type="text" placeholder="[-3, 3]"></div>
-      <div class="form-field"><label for="quality-confidence">{{ t('qualityControlConfidence') }}</label><input id="quality-confidence" v-model="qualityConfidenceLevel" type="number" min="0.01" max="0.99" step="0.01" :placeholder="t('automatic')"></div>
-      <template v-if="['xbar.one','xbar'].includes(qualityQccType)">
-        <div class="form-field"><label for="quality-lsl">{{ t('qualityControlLSL') }}</label><input id="quality-lsl" v-model="qualityLSL" type="number" step="any"></div>
-        <div class="form-field"><label for="quality-usl">{{ t('qualityControlUSL') }}</label><input id="quality-usl" v-model="qualityUSL" type="number" step="any"></div>
-        <div class="form-field"><label for="quality-target">{{ t('qualityControlTarget') }}</label><input id="quality-target" v-model="qualityTarget" type="number" step="any" :placeholder="t('automatic')"></div>
-        <div class="form-field"><label for="quality-capability-confidence">{{ t('qualityControlCapabilityConfidence') }}</label><input id="quality-capability-confidence" v-model.number="qualityCapabilityConfidence" type="number" min="0.01" max="0.99" step="0.01"></div>
+  <ColumnField id="quality-value-variable" name="qualityValueVariable" label="qualityControlValue" kind="numeric" required />
+  <ChoiceField id="quality-chart-type" name="qualityChartType" label="qualityControlChartType" :values="['shewhart', 'cusum', 'ewma']" />
+  <template v-if="shewhart">
+    <ColumnField id="quality-subgroup" name="qualitySubgroupVariable" label="qualityControlSubgroup" kind="category" with-id :variables="groups" :exclude="[qualityValueVariable]" empty="qualityControlIndividuals" />
+    <ChoiceField id="quality-qcc-type" name="qualityQccType" label="qualityControlShewhartType" :values="types" />
+    <ColumnField v-if="sized" id="quality-size-variable" name="qualitySizeVariable" :label-text="O('label.qualitySize')" kind="numeric" :exclude="[qualityValueVariable]" empty="qualityControlUseRowCount" />
+    <template v-if="measured">
+      <div class="option-grid">
+        <NumberField id="quality-lsl" name="qualityLSL" label="qualityControlLSL" empty="none" />
+        <NumberField id="quality-usl" name="qualityUSL" label="qualityControlUSL" empty="none" />
+      </div>
+      <template v-if="filled(qualityLSL) || filled(qualityUSL)">
+        <NumberField id="quality-target" name="qualityTarget" label="qualityControlTarget" empty="automatic" />
+        <NumberField id="quality-capability-confidence" name="qualityCapabilityConfidence" label="qualityControlCapabilityConfidence" :min="0.01" :max="0.999" :step="0.01" level />
       </template>
     </template>
-    <template v-else-if="qualityChartType==='cusum'">
-      <div class="form-field"><label for="quality-head-start">{{ t('qualityControlHeadStart') }}</label><input id="quality-head-start" v-model.number="qualityHeadStart" type="number" min="0" step="any"></div>
-      <div class="form-field"><label for="quality-decision">{{ t('qualityControlDecisionInterval') }}</label><input id="quality-decision" v-model.number="qualityDecisionInterval" type="number" min="0.0000001" step="any"></div>
-      <div class="form-field"><label for="quality-shift">{{ t('qualityControlShift') }}</label><input id="quality-shift" v-model.number="qualitySeShift" type="number" min="0" step="any"></div>
+    <ColumnField id="quality-new-data" name="qualityNewDataVariable" :label-text="O('label.qualityNewData')" kind="numeric" :exclude="[qualityValueVariable]" empty="none" />
+    <ColumnField v-if="qualityNewDataVariable && sized" id="quality-new-size" name="qualityNewSizeVariable" :label-text="O('label.qualityNewSize')" kind="numeric" :exclude="[qualityValueVariable, qualityNewDataVariable]" empty="qualityControlUseRowCount" />
+  </template>
+  <template v-else-if="qualityChartType === 'cusum'">
+    <NumberField id="quality-shift" name="qualitySeShift" label="qualityControlShift" :min="0" />
+    <NumberField id="quality-decision" name="qualityDecisionInterval" label="qualityControlDecisionInterval" :min="0.0000001" />
+  </template>
+  <template v-else>
+    <NumberField id="quality-lambda" name="qualityLambda" label="qualityControlLambda" :min="0" :max="1" :step="0.01" />
+    <NumberField id="quality-ewma-nsigmas" name="qualityNSigmas" label="qualityControlNSigmas" :min="0.0000001" />
+  </template>
+  <MoreOptions>
+    <NumberField v-if="qualityChartType === 'cusum'" id="quality-head-start" name="qualityHeadStart" label="qualityControlHeadStart" :min="0" />
+    <template v-if="estimates.length">
+      <ChoiceField id="quality-stddev" name="qualityStdDev" label="qualityControlStdDevMethod" :values="estimateChoices" code />
+      <NumberField v-if="qualityStdDev === 'custom'" id="quality-stddev-value" name="qualityStdDevValue" label="qualityControlStdDevValue" required :min="0.000000000001" />
+      <NumberField v-if="shewhart && qualityQccType === 'xbar.one' && ['', 'MR'].includes(qualityStdDev)" id="quality-k" name="qualityK" label="qualityControlMovingRangeK" :min="2" :step="1" />
     </template>
-    <template v-else>
-      <div class="form-field"><label for="quality-lambda">{{ t('qualityControlLambda') }}</label><input id="quality-lambda" v-model.number="qualityLambda" type="number" min="0" max="1" step="0.01"></div>
-      <div class="form-field"><label for="quality-ewma-nsigmas">{{ t('qualityControlNSigmas') }}</label><input id="quality-ewma-nsigmas" v-model.number="qualityNSigmas" type="number" min="0.0000001" step="any"></div>
+    <NumberField id="quality-center" name="qualityCenter" label="qualityControlCenter" empty="automatic" />
+    <template v-if="shewhart">
+      <NumberField id="quality-nsigmas" name="qualityNSigmas" label="qualityControlNSigmas" :min="0.0000001" :disabled="limitsSet"><p v-if="limitsSet" class="form-hint">{{ O('label.qualityNSigmasUnused') }}</p></NumberField>
+      <NumberListField id="quality-limits" name="qualityLimits" :label-text="O('label.qualityLimits')" :items="[O('label.lower'), O('label.upper')]" json />
+      <NumberField id="quality-confidence" name="qualityConfidenceLevel" :label-text="O('label.qualityConfidence')" :min="0.0001" :max="0.999999" empty="automatic" />
+      <NumberField id="quality-run-length" name="qualityRunLength" label="qualityControlRunLength" :min="1" :step="1" />
     </template>
-    <p class="form-hint">{{ t('qualityControlHint') }}</p>
+  </MoreOptions>
+  <p class="form-hint">{{ t('qualityControlHint') }}</p>
 </template>

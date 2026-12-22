@@ -906,6 +906,7 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await expect(correlationResults.locator('tbody tr')).toHaveCount(4);
 
   await method.selectOption('spearman');
+  await page.locator('.more-options > summary').click();
   await expect(page.locator('#correlation-exact')).toBeVisible();
   await expect(page.locator('#correlation-confidence')).toHaveCount(0);
   await page.locator('#correlation-exact').selectOption('exact');
@@ -936,6 +937,7 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await searchAnalyses(page, 'nonparametric');
   await selectAnalysis(page, 'nonparametric');
 
+  await page.locator('.more-options > summary').click();
   await expect(page.locator('#nonparametric-exact')).toHaveValue('auto');
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
@@ -956,6 +958,9 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await expect(results).toContainText('Confidence interval');
 
   await setUiLocale(page, 'ja');
+  // The exact p-value uses no correction, so the setting is not offered with it.
+  await expect(page.locator('#nonparametric-correct')).toHaveCount(0);
+  await page.locator('#nonparametric-exact').selectOption('auto');
   await expect(page.locator('label[for="nonparametric-correct"]')).toContainText('連続性補正');
   await expect(page.locator('#nonparametric-exact option[value="exact"]')).toContainText('正確法');
 });
@@ -990,6 +995,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await expect(pairs).toHaveCount(3);
 
   await page.locator('#nonparametric-posthoc').selectOption('conover');
+  await page.locator('.more-options > summary').click();
   await page.locator('#nonparametric-adjust').selectOption('single-step');
   await page.locator('.run-button').click();
   await expect(pairs).toHaveCount(3);
@@ -1745,8 +1751,9 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
   await expect(plot.locator('svg').last()).toHaveAttribute('role', 'img');
   await expect(page.locator('.cox-adjusted-survival-unavailable')).toContainText('Adjusted survival curves are unavailable');
+  await page.locator('.formula-edit > summary').click();
   await page.locator('#cox-formula').fill('Surv(v5, v6) ~ v3');
-  await page.locator('details.analysis-advanced-options summary').click();
+  await page.locator('.more-options > summary').click();
   await page.locator('#cox-survival-conf-type').selectOption('plain');
   await page.locator('#cox-survival-conf-int').fill('0.9');
   await page.locator('#cox-survival-times').fill('0, 1');
@@ -1791,7 +1798,7 @@ test('competing risks displays cumulative incidence and Gray tests', async ({ pa
   await searchAnalyses(page, 'competing risks');
   await selectAnalysis(page, 'cuminc');
   await expect(page.locator('#cuminc-time-variable')).toBeVisible();
-  await page.locator('#cuminc-group-variable').selectOption('group');
+  await chooseVariable(page, 'cuminc-group-variable', 'group');
   await page.locator('#cuminc-times').fill('0, 1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Gray tests:', { timeout: 15000 });
@@ -1811,7 +1818,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await selectAnalysis(page, 'survival');
   await page.locator('#survival-function').selectOption('event');
   await page.locator('#survival-rho').fill('1');
-  await page.locator('details.analysis-advanced-options summary').click();
+  await page.locator('.more-options > summary').click();
   await page.locator('#survival-ctype').selectOption('2');
   await page.locator('#survival-stype').selectOption('2');
   await page.locator('#survival-robust').selectOption('true');
@@ -1840,7 +1847,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.reload();
   await expect(page.locator('#survival-function')).toHaveValue('event');
   await expect(page.locator('#survival-rho')).toHaveValue('1');
-  await page.locator('details.analysis-advanced-options summary').click();
+  await page.locator('.more-options > summary').click();
   await expect(page.locator('#survival-ctype')).toHaveValue('2');
   await expect(page.locator('#survival-stype')).toHaveValue('2');
   await expect(page.locator('#survival-robust')).toHaveValue('true');
@@ -1864,11 +1871,12 @@ test('survival and Cox options survive Notebook persistence and reload', async (
 
   await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
+  await page.locator('.more-options > summary').click();
   await page.locator('#cox-ties').selectOption('breslow');
   await page.locator('#cox-confidence').fill('0.9');
-  await page.locator('label.checkbox-field').filter({ hasText: 'Use robust (sandwich) variance' }).locator('input').check();
+  await page.getByRole('checkbox', { name: 'Use robust (sandwich) variance' }).check();
   await page.locator('#cox-zph-transform').selectOption('rank');
-  await page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' }).locator('input').uncheck();
+  await page.getByRole('checkbox', { name: 'Include global proportional-hazards test' }).uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   await expect(page.locator('.cox-forest-table')).toContainText('Lower CI (90%)');
@@ -1887,7 +1895,9 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('#cox-ties')).toHaveValue('breslow');
   await expect(page.locator('#cox-confidence')).toHaveValue('0.9');
   await expect(page.locator('#cox-zph-transform')).toHaveValue('rank');
-  await expect(page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' })).toBeVisible();
+  await page.locator('.more-options > summary').click();
+  await expect(page.getByRole('checkbox', { name: 'Include global proportional-hazards test' })).toBeVisible();
+  await expect(page.locator('#cox-zph-global')).not.toBeChecked();
 });
 
 test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rStats.js', async ({ page }) => {
@@ -1903,16 +1913,16 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
   await expect(results).toBeVisible();
   await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
   await expect(results.locator('.process-capability-table tbody tr')).toHaveCount(5);
-  await page.locator('#quality-new-data').selectOption('age');
+  await chooseVariable(page, 'quality-new-data', 'age');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('.quality-control-meta').first()).toContainText('Phase-II observations: 24');
-  await page.locator('#quality-new-data').selectOption('');
-  await page.locator('#quality-subgroup').selectOption('group');
+  await chooseVariable(page, 'quality-new-data', '');
+  await chooseVariable(page, 'quality-subgroup', 'group');
   await expect(page.locator('#quality-qcc-type')).toHaveValue('xbar');
-  await page.locator('#quality-new-data').selectOption('age');
+  await chooseVariable(page, 'quality-new-data', 'age');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('.quality-control-meta').first()).toContainText('Phase-II observations: 2');
-  await page.locator('#quality-new-data').selectOption('');
+  await chooseVariable(page, 'quality-new-data', '');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('h3')).toContainText('X-bar');
   for (const type of ['R', 'S']) {
@@ -1927,15 +1937,16 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
     await expect(results.locator('h3')).toContainText(type + ' chart');
   }
   await page.locator('#quality-qcc-type').selectOption('u');
-  await page.locator('#quality-size-variable').selectOption('age');
+  await chooseVariable(page, 'quality-size-variable', 'age');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('h3')).toContainText('u chart');
-  await page.locator('#quality-subgroup').selectOption('');
+  await chooseVariable(page, 'quality-subgroup', '');
   await chooseVariable(page, 'quality-value-variable', 'age');
   await page.locator('#quality-qcc-type').selectOption('g');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('h3')).toContainText('g chart');
   await page.locator('#quality-chart-type').selectOption('cusum');
+  await page.locator('.more-options > summary').click();
   await page.locator('#quality-head-start').fill('0.5');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('h3')).toContainText('CUSUM');
@@ -1951,8 +1962,8 @@ test('quality-control Notebook replay preserves subgroup, phase-II and capabilit
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'control chart');
   await selectAnalysis(page, 'quality-control');
-  await page.locator('#quality-subgroup').selectOption('group');
-  await page.locator('#quality-new-data').selectOption('age');
+  await chooseVariable(page, 'quality-subgroup', 'group');
+  await chooseVariable(page, 'quality-new-data', 'age');
   await page.locator('#quality-lsl').fill('10');
   await page.locator('#quality-usl').fill('40');
   await page.locator('#quality-target').fill('25');
@@ -2031,12 +2042,17 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('12 rows');
   await searchAnalyses(page, 'control chart');
   await selectAnalysis(page, 'quality-control');
-  await page.locator('#quality-subgroup').selectOption('group');
-  await page.locator('#quality-limits').fill('[0, 100]');
+  await chooseVariable(page, 'quality-subgroup', 'group');
+  await page.locator('.more-options > summary').click();
+  await page.locator('#quality-limits').fill('0');
+  await page.locator('#quality-limits-1').fill('100');
+  await page.locator('#quality-limits-1').blur();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const results = page.locator('.quality-control-results');
   await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
   await page.locator('#quality-limits').fill('');
+  await page.locator('#quality-limits-1').fill('');
+  await page.locator('#quality-limits-1').blur();
   await page.locator('#quality-confidence').fill('0.9');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
@@ -2048,7 +2064,7 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
 
   await chooseVariable(page, 'quality-value-variable', 'count');
   await page.locator('#quality-qcc-type').selectOption('u');
-  await page.locator('#quality-size-variable').selectOption('size');
+  await chooseVariable(page, 'quality-size-variable', 'size');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.getByRole('alert')).toContainText('positive integers');
 });
@@ -2152,8 +2168,9 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await searchAnalyses(page, 'meta-analysis');
   await selectAnalysis(page, 'meta');
   await loadExample(page, 'Load synthetic study example');
-  await expect(page.locator('#meta-effect-variable')).toHaveValue('effect');
-  await expect(page.locator('#meta-se-variable')).toHaveValue('se');
+  await expectVariable(page, 'meta-effect-variable', 'effect');
+  await expectVariable(page, 'meta-se-variable', 'se');
+  await page.locator('.more-options > summary').click();
   await page.locator('#meta-tau-ci').selectOption('J');
   await page.locator('#meta-random-ci').selectOption('HK');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -2209,9 +2226,9 @@ test('meta-regression estimates a continuous study-level moderator and displays 
   await searchAnalyses(page, 'meta-regression');
   await selectAnalysis(page, 'meta-regression');
   await loadExample(page, 'Load synthetic meta-regression example');
-  await expect(page.locator('#meta-reg-effect-variable')).toHaveValue('effect');
-  await expect(page.locator('#meta-reg-se-variable')).toHaveValue('se');
-  await expect(page.locator('#meta-reg-moderator-variable')).toHaveValue('moderator');
+  await expectVariable(page, 'meta-reg-effect-variable', 'effect');
+  await expectVariable(page, 'meta-reg-se-variable', 'se');
+  await expectVariable(page, 'meta-reg-moderator-variable', 'moderator');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Test of moderators', { timeout: 15000 });
   const results = page.locator('.meta-regression-results');
@@ -2230,9 +2247,9 @@ test('subgroup meta-analysis pools categorical study groups and reports between-
   await searchAnalyses(page, 'subgroup meta-analysis');
   await selectAnalysis(page, 'meta-subgroup');
   await loadExample(page, 'Load synthetic subgroup example');
-  await expect(page.locator('#meta-subgroup-effect-variable')).toHaveValue('effect');
-  await expect(page.locator('#meta-subgroup-se-variable')).toHaveValue('se');
-  await expect(page.locator('#meta-subgroup-variable')).toHaveValue('subgroup');
+  await expectVariable(page, 'meta-subgroup-effect-variable', 'effect');
+  await expectVariable(page, 'meta-subgroup-se-variable', 'se');
+  await expectVariable(page, 'meta-subgroup-variable', 'subgroup');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Between groups (random effects)', { timeout: 15000 });
   const results = page.locator('.meta-subgroup-results');
@@ -2251,8 +2268,8 @@ test('publication-bias diagnostics run Egger and trim-and-fill and localize resu
   await searchAnalyses(page, 'publication bias');
   await selectAnalysis(page, 'publication-bias');
   await loadExample(page, 'Load synthetic study effects');
-  await expect(page.locator('#meta-bias-effect-variable')).toHaveValue('effect');
-  await expect(page.locator('#meta-bias-se-variable')).toHaveValue('se');
+  await expectVariable(page, 'meta-bias-effect-variable', 'effect');
+  await expectVariable(page, 'meta-bias-se-variable', 'se');
   await expect(page.locator('#meta-bias-method')).toHaveValue('Egger');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Linear regression test of funnel plot asymmetry', { timeout: 15000 });
@@ -2276,9 +2293,9 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
   await searchAnalyses(page, 'meta-analysis influence');
   await selectAnalysis(page, 'meta-influence');
   await loadExample(page, 'Load synthetic meta-analysis example');
-  await expect(page.locator('#meta-influence-effect-variable')).toHaveValue('effect');
-  await expect(page.locator('#meta-influence-se-variable')).toHaveValue('se');
-  await expect(page.locator('#meta-influence-study-variable')).toHaveValue('study');
+  await expectVariable(page, 'meta-influence-effect-variable', 'effect');
+  await expectVariable(page, 'meta-influence-se-variable', 'se');
+  await expectVariable(page, 'meta-influence-study-variable', 'study');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Omitting Study A', { timeout: 15000 });
   const results = page.locator('.meta-influence-results');
@@ -2298,10 +2315,10 @@ test('cumulative meta-analysis respects selected study order and displays cumula
   await searchAnalyses(page, 'cumulative meta-analysis');
   await selectAnalysis(page, 'meta-cumulative');
   await loadExample(page, 'Load synthetic cumulative meta-analysis example');
-  await expect(page.locator('#meta-cumulative-effect-variable')).toHaveValue('effect');
-  await expect(page.locator('#meta-cumulative-se-variable')).toHaveValue('se');
-  await expect(page.locator('#meta-cumulative-study-variable')).toHaveValue('study');
-  await page.locator('#meta-cumulative-order-variable').selectOption('study');
+  await expectVariable(page, 'meta-cumulative-effect-variable', 'effect');
+  await expectVariable(page, 'meta-cumulative-se-variable', 'se');
+  await expectVariable(page, 'meta-cumulative-study-variable', 'study');
+  await chooseVariable(page, 'meta-cumulative-order-variable', 'study');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Adding Study', { timeout: 15000 });
   const results = page.locator('.meta-cumulative-results');
@@ -3071,7 +3088,8 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   await chooseVariable(page, 'ordinal-response', 'severity');
   await chooseColumns(page, 'ordinal-predictors', ['age','score']);
   await page.locator('#ordinal-method').selectOption('logistic');
-  await page.locator('#ordinal-plot-variable').selectOption('age');
+  await chooseVariable(page, 'ordinal-plot-variable', 'age');
+  await page.locator('.more-options > summary').click();
   await page.locator('#ordinal-plot-n').fill('21');
   await page.locator('#ordinal-plot-from').fill('35');
   await page.locator('#ordinal-plot-to').fill('60');
@@ -3119,6 +3137,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(record.result.values.coefTable.estimate).toHaveLength(2);
   expect(Number.isFinite(record.result.values.rSquared)).toBe(true);
 
+  await page.locator('.more-options > summary').click();
   await page.locator('#regression-intercept').uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(1, { timeout: 15000 });
@@ -3130,16 +3149,19 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel).toContainText('決定係数（R²）');
   await expect(panel).toContainText('残差標準誤差');
 
+  await page.locator('.formula-edit > summary').click();
   await page.locator('#regression-formula').fill('v4 ~ v3 + factor(v2)');
-  await expect(page.locator('#regression-intercept')).toBeDisabled();
+  // A formula written by hand decides the intercept itself.
+  await expect(page.locator('#regression-intercept')).toHaveCount(0);
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
   await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
   await expect(panel).toContainText('Age (years)');
   await expect(panel).toContainText('Treatment group (Treatment)');
-  await page.locator('#regression-weights').selectOption('followup');
+  await chooseVariable(page, 'regression-weights', 'followup');
   await page.locator('#regression-na-action').selectOption('exclude');
   await page.locator('#regression-contrast-group').selectOption('contr.sum');
-  await page.locator('#regression-levels-group').fill('Treatment,Control');
+  await page.locator('.factor-order [data-sortable-index]').nth(1).locator('button').first().press('Alt+ArrowUp');
+  await expect(page.locator('.factor-order [data-sortable-index]').first()).toContainText('Treatment');
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
   await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
   const formulaRecord = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
@@ -3151,9 +3173,10 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.result.values.weights).toHaveLength(24);
 
-  await page.locator('#regression-levels-group').fill('Treatment,,Control');
+  // Back in the order of the data, no order of its own is kept (broken orders in older work: tests/regression-run.test.js).
+  await page.locator('.factor-order [data-sortable-index]').nth(1).locator('button').first().press('Alt+ArrowUp');
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
-  await expect(page.locator('.error-banner')).toContainText('因子水準は空でなく、重複しない値にしてください。');
+  await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options.regressionLevels)).toEqual({});
 });
 
 test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
@@ -3228,7 +3251,7 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
   await page.locator('#multivariate-distance').selectOption('manhattan');
   await page.locator('#multivariate-linkage').selectOption('average');
   await page.locator('#multivariate-clusters').fill('3');
-  await page.locator('#multivariate-label-variable').selectOption('group');
+  await chooseVariable(page, 'multivariate-label-variable', 'group');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Hierarchical clustering', { timeout: 30000 });
   await expect(page.locator('.multivariate-plot svg').first()).toBeVisible();
@@ -3249,12 +3272,13 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('kmeans');
   await page.locator('#multivariate-kmeans-centers').fill('3');
+  await page.locator('.more-options > summary').first().click();
   await page.locator('#multivariate-kmeans-algorithm').selectOption('Lloyd');
   await page.locator('#multivariate-kmeans-iter').fill('50');
   await page.locator('#multivariate-kmeans-nstart').fill('3');
   await page.locator('#multivariate-seed').fill('');
-  await page.locator('#multivariate-kmeans-x').selectOption('age');
-  await page.locator('#multivariate-kmeans-y').selectOption('score');
+  await chooseVariable(page, 'multivariate-kmeans-x', 'age');
+  await chooseVariable(page, 'multivariate-kmeans-y', 'score');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('K-means clustering', { timeout: 30000 });
   await expect(page.locator('.multivariate-plot-panel .multivariate-plot:not(.multivariate-silhouette-plot) svg[class^="plot-"]')).toBeVisible();
@@ -3291,7 +3315,8 @@ test('classical MDS exposes distance and scaling options and replays its coordin
   await page.locator('#multivariate-method').selectOption('mds');
   await page.locator('#multivariate-mds-distance').selectOption('manhattan');
   await page.locator('#multivariate-mds-dimensions').fill('2');
-  await page.locator('#multivariate-label-variable').selectOption('subject');
+  await chooseVariable(page, 'multivariate-label-variable', 'subject');
+  await page.locator('.more-options > summary').first().click();
   await page.locator('#multivariate-mds-add').check();
   await page.locator('#multivariate-mds-xret').check();
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -3319,8 +3344,8 @@ test('correspondence analysis builds a contingency table, renders row/column map
   await searchAnalyses(page, 'correspondence analysis');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('ca');
-  await page.locator('#multivariate-ca-rows').selectOption('group');
-  await page.locator('#multivariate-ca-columns').selectOption('event');
+  await chooseVariable(page, 'multivariate-ca-rows', 'group');
+  await chooseVariable(page, 'multivariate-ca-columns', 'event');
   await page.locator('#multivariate-ca-dimensions').fill('1');
   await page.locator('#multivariate-ca-coordinate-type').selectOption('symmetric');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -3349,7 +3374,8 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
   await searchAnalyses(page, 'linear discriminant analysis');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('lda');
-  await page.locator('#multivariate-lda-grouping').selectOption('group');
+  await chooseVariable(page, 'multivariate-lda-grouping', 'group');
+  await page.locator('.more-options > summary').first().click();
   await page.locator('#multivariate-lda-na').selectOption('omit');
   await page.locator('#multivariate-lda-cv').check();
   await page.locator('#multivariate-lda-newdata').fill('30, 50\n35, 55');
@@ -3385,9 +3411,9 @@ test('MANOVA exposes response and predictor variables and renders all four engin
   await searchAnalyses(page, 'MANOVA');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('manova');
-  await page.locator('#manova-response-age').check();
-  await page.locator('#manova-response-score').check();
-  await page.locator('#manova-predictor-group').check();
+  await chooseColumns(page, 'multivariate-responses', ['age', 'score']);
+  await chooseColumns(page, 'multivariate-predictors', ['group']);
+  await page.locator('.more-options > summary').first().click();
   await page.locator('#multivariate-manova-na').selectOption('omit');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Multivariate analysis of variance (MANOVA)', { timeout: 30000 });
@@ -3547,8 +3573,10 @@ test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page
   await page.locator('#meta-input-mode').selectOption('binary');
   await loadExample(page, 'Load binary meta-analysis example');
   await expect(page.locator('#meta-input-mode')).toHaveValue('binary');
+  await page.locator('.more-options > summary').click();
   await page.locator('#meta-binary-flip').check();
-  await page.locator('#meta-binary-plim').fill('[1, 4]');
+  await page.locator('#meta-binary-plim').fill('1');
+  await page.locator('#meta-binary-plim-1').fill('4');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const labbe = page.locator('.labbe-plot-results');
   await expect(labbe).toBeVisible({ timeout: 15000 });
@@ -3562,11 +3590,12 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
+  await page.locator('.formula-edit > summary').click();
   await page.locator('#regression-formula').fill('v4 ~ v3 + v2');
   await page.locator('#regression-emm-enabled').check();
   await chooseColumns(page, 'regression-emm-variables', ['group']);
+  await page.locator('.more-options > summary').click();
   await page.locator('#regression-emm-comparisons').check();
-  await page.locator('.regression-emm-options .advanced-options summary').click();
   await page.locator('#regression-emm-advanced-options').fill('{"at":{"v3":[45]}}');
   await page.getByRole('button', { name:/Run analysis/ }).click();
 

@@ -13,7 +13,12 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:modelValue']);
 const { value, O, label, helpKey } = useOption(props, emit);
-const choices = computed(() => props.values.map((item) => (item && typeof item === 'object' ? { note: '', ...item } : choiceWords(O.value, props.set || props.name, item, { code: props.code }))));
+const words = (item) => (item && typeof item === 'object' ? { note: '', ...item } : choiceWords(O.value, props.set || props.name, item, { code: props.code }));
+const choices = computed(() => {
+  const list = props.values.map(words);
+  // A saved value that is not offered now is shown, not replaced silently by an empty field.
+  return value.value === '' || value.value === null || value.value === undefined || list.some((choice) => choice.value === value.value) ? list : [...list, words(value.value)];
+});
 const chosen = computed(() => choices.value.find((choice) => choice.value === value.value));
 const choose = (event) => { value.value = choices.value[event.target.selectedIndex].value; };
 </script>

@@ -36,7 +36,7 @@ const problem = computed(() => {
 
 <template>
   <ColumnField id="glm-response-variable" name="glmResponseVariable" label="glmResponse" kind="numeric" required />
-  <ColumnListPicker id="glm-predictors" v-model="glmPredictorVariables" kind="predictors" :label="t('glmPredictors')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== glmResponseVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
+  <ColumnListPicker id="glm-predictors" v-model="glmPredictorVariables" kind="predictors" order="sequential" :label="t('glmPredictors')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== glmResponseVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
   <ChoiceField id="glm-family" name="glmFamily" label="glmFamily" :values="FAMILIES" code>
     <p v-if="problem" class="field-warning" role="status">{{ O(problem) }} <button v-if="problem === 'glm.suggest.binomial'" type="button" class="ui-button ui-button--text" @click="glmFamily = 'binomial'">{{ O('glm.use.binomial') }}</button></p>
   </ChoiceField>

@@ -11,13 +11,14 @@ const props = defineProps({
   kind: { type: String, default: 'any' },
   variables: { type: Array, default: null }, // instead of `kind`: exactly these
   exclude: { type: Array, default: () => [] }, // IDs already used in another field
+  withId: { type: Boolean, default: false }, // names of the rows: the ID column fits too
   empty: { type: String, default: '' }, // key of i18n/messages.js: what no column means ("None", "Row order")
 });
 const emit = defineEmits(['update:modelValue']);
 const { context, value, O, label, helpKey } = useOption(props, emit);
 const { dataset, locale, numericColumnVariables, categoricalVariables } = context;
 const nameOf = (variable) => variable.label || variable.name;
-const fitting = computed(() => (props.variables ?? (props.kind === 'numeric' ? numericColumnVariables.value : props.kind === 'category' ? categoricalVariables.value : dataset.value.variables)).filter((variable) => variable.role !== 'id'));
+const fitting = computed(() => (props.variables ?? (props.kind === 'numeric' ? numericColumnVariables.value : props.kind === 'category' ? categoricalVariables.value : dataset.value.variables)).filter((variable) => props.withId || variable.role !== 'id'));
 const offered = computed(() => fitting.value.filter((variable) => !props.exclude.includes(variable.id)));
 const left = computed(() => dataset.value.variables.filter((variable) => !fitting.value.some((item) => item.id === variable.id)));
 const only = computed(() => O.value(`column.only.${props.kind}`) ?? '');

@@ -44,5 +44,5 @@ function setPart(index, text) {
 
 <style scoped>
 .number-list { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.number-list label { flex: 0 1 10rem; margin: 0; font-size: 14px; font-weight: 500 !important; }
+.number-list label { display: flex; flex: 0 1 10rem; flex-direction: column; gap: 4px; margin: 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 500 !important; }
 </style>
