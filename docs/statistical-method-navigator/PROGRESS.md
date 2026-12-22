@@ -2632,3 +2632,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - CI on commit f4055ce passed the Node navigator suite and Chromium browser smoke. Three scenario additions and the corresponding scenario-count assertion were committed after that run; a final run on the newest test-file commit is still required.
 - Follow-up documentation commits: handoff count update 8da1a2f; expansion-plan count update f780af9.
 
+## 2026-12-22 — Step 295: Prepare the app-agent adapter contract and confirm CI green
+
+- Added PRIORITY-METHOD-ADAPTER-CONTRACTS.md with the exact v1.47.0 package imports and confirmed call signatures for lm, glm, lmer, glmer, geeglm, all six primary meta-analysis data contracts, metareg, metabias and trimfill.
+- Documented formula/data adapter requirements, safe generated column aliases, explicit logistic event coding, conditional versus marginal model targets, GEE cluster/order/robust-SE settings, effect-scale and zero-event choices, positive person-time and ROM constraints, meta-regression moderator row alignment, Harbord/Peters count requirements, and trim-and-fill's three-study minimum.
+- Documented result preservation requirements: complete fit objects, coefficient/variance structures, warnings, dropped-row/study data usage, and method-specific convergence/singularity checks. The app agent must not reduce fits to coefficient arrays or recompute statistical quantities outside rStats.js.
+- Linked the adapter contract from APP-AGENT-HANDOFF.md. All 14 priority candidates remain needs-integration / not-integrated; Run must remain disabled until each adapter passes numerical and browser validation.
+- GitHub Actions run 50959711861 on commit 4758d096 completed successfully: Node navigator tests passed and Chromium browser smoke passed. This run includes the final 518 scenario / 329 study-context expectation assertions. Documentation-only follow-up commits 832a82f and 9518f43 do not change executable code.
+- Current totals remain 97 methods; 414 rules (97 candidate-producing, 195 hard abstentions); 328 questions; 518 scenarios (329 study-context expectation cases); 81 methods connected to candidate-producing rules; 59 previously integrated-and-verified methods unchanged.
+
