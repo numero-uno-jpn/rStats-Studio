@@ -72,7 +72,9 @@ test("priority regression, mixed-model, GEE, and meta-analysis records match rSt
   const guardedCandidateRules={
    "generic-effect-size-meta-analysis":"meta-generic-effect-se-pooling-eligible",
    "multiple-linear-regression":"multiple-linear-regression-confirmed-independent-model",
-   "binary-logistic-regression":"binary-logistic-regression-confirmed-independent-model"
+   "binary-logistic-regression":"binary-logistic-regression-confirmed-independent-model",
+   "linear-mixed-effects-model":"linear-mixed-model-conditional-gaussian-candidate",
+   "generalized-estimating-equations":"gee-gaussian-population-average-candidate"
   };
   if(guardedCandidateRules[id]){
    assert.ok(rules.some(rule=>rule.id===guardedCandidateRules[id]&&rule.action==="prefer"&&rule.methodIds?.includes(id)),
@@ -153,6 +155,20 @@ test("ordinary linear and logistic regression routes require explicit model and 
   assert.ok(questions.some(item=>item.id===id));
 });
 
+
+test("mixed-model and GEE candidates preserve conditional versus marginal estimands",()=>{
+ const lmm=recommend("linear-mixed-model-conditional-candidate").recommendations.find(item=>item.methodId==="linear-mixed-effects-model");
+ assert.ok(lmm);
+ assert.equal(lmm.runnable,false);
+ const gee=recommend("gee-gaussian-population-average-candidate").recommendations.find(item=>item.methodId==="generalized-estimating-equations");
+ assert.ok(gee);
+ assert.equal(gee.runnable,false);
+ assert.ok(recommend("mixed-model-population-average-abstain").abstentions.some(item=>item.id==="mixed-model-population-average-target-abstention"));
+ assert.ok(recommend("gee-subject-specific-target-abstain").abstentions.some(item=>item.id==="gee-subject-specific-target-abstention"));
+ for(const id of ["mixed-model-effect-target","mixed-model-grouping-columns","mixed-model-random-effects-review","mixed-model-family","gee-effect-target","gee-cluster-columns","gee-working-correlation","gee-cluster-adequacy-review","gee-family"])
+  assert.ok(questions.some(item=>item.id===id));
+});
+
 test("Tukey and Games-Howell are executable after R-oracle and Chromium verification",()=>{
  for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
   const method=methods.find(item=>item.id===methodId);
@@ -176,7 +192,7 @@ test("all study-context scenarios match their declared recommendations, abstenti
   for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
   for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
  }
- assert.equal(checked.length,308,"update this count when adding/removing study-context scenario expectations");
+ assert.equal(checked.length,312,"update this count when adding/removing study-context scenario expectations");
 });
 
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
