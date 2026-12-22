@@ -97,6 +97,41 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   assert.equal(glmm.fit.family, "binomial");
 });
 
+
+test("secondary meta-analysis adapters call the actual rStats.js diagnostics and sensitivity exports", () => {
+  const studyIds = Array.from({ length: 12 }, (_, i) => `Study-${i + 1}`);
+  const primary = executePriorityMethod("generic-effect-size-meta-analysis", {
+    studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap", poolingModel: "random",
+    methodTau: "REML", methodRandomCi: "HK",
+    TE: [0.02, 0.08, 0.11, 0.14, 0.18, 0.2, 0.23, 0.27, 0.31, 0.34, 0.38, 0.42],
+    seTE: [0.08, 0.09, 0.1, 0.11, 0.09, 0.1, 0.12, 0.11, 0.1, 0.12, 0.13, 0.12],
+    effectScaleConfirmed: true, effectMeasure: "OR",
+  }, rstatsTests).result;
+
+  const metaRegression = executePriorityMethod("meta-regression-study-level-moderators", {
+    metaResult: primary,
+    moderators: Array.from({ length: primary.k }, (_, i) => [i / 10]),
+    moderatorStudyIds: studyIds,
+    prespecifiedModeratorsConfirmed: true,
+    ecologicalLimitAcknowledged: true,
+  }, rstatsTests);
+  assert.equal(metaRegression.apiFunction, "metareg");
+  assert.match(metaRegression.interpretationWarning, /ecological/);
+
+  const funnel = executePriorityMethod("funnel-asymmetry-diagnostic", {
+    metaResult: primary, lowPowerAcknowledged: true, method: "Egger",
+  }, rstatsTests);
+  assert.equal(funnel.apiFunction, "metabias");
+  assert.match(funnel.interpretationWarning, /does not establish absence/);
+
+  const trim = executePriorityMethod("trim-and-fill-sensitivity-analysis", {
+    metaResult: primary, sensitivityAnalysisOnly: true,
+  }, rstatsTests);
+  assert.equal(trim.apiFunction, "trimfill");
+  assert.match(trim.interpretationWarning, /sensitivity analysis/);
+});
+
 test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 exports", () => {
   const common = {
     studyIds: ["S1", "S2", "S3", "S4"],
