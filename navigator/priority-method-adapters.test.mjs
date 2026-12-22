@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { executePriorityMethod } from "./priority-method-adapters.js";
 
 const modelBase = {
-  data: { marker: "rStats DataFrame placeholder" },
+  data: { outcome: [1, 2, 3, 4], age: [20, 30, 40, 50], sex: ["F", "M", "F", "M"],
+    subject: ["A", "A", "B", "B"], cluster: ["C1", "C1", "C2", "C2"] },
   columnAliases: ["outcome", "age", "sex", "subject", "cluster"],
+  outcomeAlias: "outcome",
   formula: "outcome ~ age + sex",
   designConfirmed: true,
   independentUnitsConfirmed: true,
@@ -53,7 +55,7 @@ test("logistic regression requires an explicit observed event level and sets res
   executePriorityMethod("binary-logistic-regression", inputs, {
     glm: (...args) => { call = args; return { rows: 20, warnings: [] }; },
   });
-  assert.deepEqual(call[2], { maxit: 50, family: "binomial", levels: ["No", "Yes"] });
+  assert.deepEqual(call[2], { maxit: 50, family: "binomial", levels: { outcome: ["No", "Yes"] } });
   assert.throws(() => executePriorityMethod("binary-logistic-regression", {
     ...inputs, eventLevel: undefined,
   }, { glm: () => ({}) }), /explicitly selected event level/);
@@ -167,7 +169,7 @@ test("binomial GLMM sets the explicit event level and requires a random-effects 
     glmer: (...args) => { call = args; return { rows: 50, warnings: [] }; },
   });
   assert.equal(call[2].family, "binomial");
-  assert.deepEqual(call[2].levels, ["0", "1"]);
+  assert.deepEqual(call[2].levels, { outcome: ["0", "1"] });
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
     ...inputs, formula: "outcome ~ age",
   }, { glmer: () => ({}) }), /GLMM requires.*grouping/);
