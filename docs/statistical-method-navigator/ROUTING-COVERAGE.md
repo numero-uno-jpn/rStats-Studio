@@ -12,7 +12,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Method knowledge records | **86** |
 | Decision rules | **379** |
 | Question catalog entries | **279** |
-| Prespecified scenarios | **383** |
+| Prespecified scenarios | **387** |
 | Candidate-producing rules (`prefer` + `include`) | **72** |
 | Methods connected to a candidate-producing rule | **59 (68.6%)** |
 | Documented methods not connected to a candidate-producing rule | **27** |
@@ -23,6 +23,8 @@ The following counts were recomputed from the four versioned catalog files on th
 Decision-rule actions: 67 `prefer`, 5 `include`, 201 `abstain`, 103 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
+
+Four additional study-context scenarios now exercise paired-binary McNemar abstentions for mismatched category labels, unconfirmed category meaning, unknown baseline/follow-up order, and an unconfirmed positive category. Each scenario is linked from its corresponding hard-abstention rule and included in the catalog-wide scenario gate.
 
 ## Methods currently marked executable
 
