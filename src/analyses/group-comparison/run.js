@@ -1,11 +1,18 @@
 import { runAnovaAnalysis } from '../../services/anova-analysis.js';
 import { runNonparametricAnalysis } from '../../services/nonparametric-analysis.js';
+import { isOrderedWords, orderCodes } from '../../services/data-definitions.js';
 import { variableChecks } from '../require-variables.js';
+
+const NONPARAMETRIC_NAMES = { wilcoxon: 'wilcoxonRankSum', 'brunner-munzel': 'brunnerMunzel', kruskal: 'kruskalWallis' };
 
 export async function run({ api, executionDataset, executionLocale, executionSection, getOption, locale, rs, t }) {
   let result;
   const check = variableChecks({ executionDataset, getOption, t, executionLocale });
-  const outcome = check.variable('outcomeVariable', 'dependent', { numeric: true });
+  // The rank tests also take an ordinal column of words: its categories count 1, 2, 3, … in their order.
+  const chosen = executionDataset.variables.find((item) => item.id === getOption('outcomeVariable'));
+  const ranked = executionSection === 'nonparametric' && isOrderedWords(chosen);
+  const outcome = check.variable('outcomeVariable', 'dependent', { numeric: !ranked });
+  const valuesOf = () => (ranked ? orderCodes(outcome, executionDataset.rows.map((row) => row[outcome.name])) : executionDataset.rows.map((row) => row[outcome.name]));
   const grouping = check.variable('groupVariable', 'group');
   const levels = [...new Set(executionDataset.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== undefined && v !== ''))];
   check.groups(grouping, 'group', levels, 'atLeastTwo');
@@ -21,8 +28,9 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual };
   } else {
     const nonparametric = runNonparametricAnalysis({
-      values: executionDataset.rows.map((row) => row[outcome.name]),
+      values: valuesOf(),
       groups: executionDataset.rows.map((row) => row[grouping.name]),
+      twoGroupTest: getOption('nonparametricTwoGroupTest') ?? 'wilcoxon',
       alternative: getOption('nonparametricAlternative'),
       mu: getOption('nonparametricMu'),
       exact: getOption('nonparametricExact') === 'auto' ? null : getOption('nonparametricExact') === 'exact',
@@ -38,7 +46,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     result = {
       kind: 'formatted',
       values: nonparametric.values,
-      detail: t(nonparametric.kind === 'wilcoxon' ? 'wilcoxonRankSum' : 'kruskalWallis'),
+      detail: t(NONPARAMETRIC_NAMES[nonparametric.kind]),
       formatted: api.formatResult(nonparametric.values, locale.value),
       nonparametricInfo: { ...nonparametric.sampleInfo, kind: nonparametric.kind, alternative: nonparametric.alternative },
       groupSummary: nonparametric.groupSummary,

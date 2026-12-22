@@ -143,7 +143,7 @@ export function usedTest(test, expected) {
  * The expected counts of a table [level][group] (rStats.js chisqTest): { matrix, cells, small (below 5), min }, with
  * NaN in the matrix for the rows and columns of zeros; null when no test is possible.
  */
-function expectedCounts(rs, table) {
+export function expectedCounts(rs, table) {
   const keepRows = table.map((row) => row.some((count) => count > 0));
   const keepColumns = (table[0] ?? []).map((_, j) => table.some((row) => row[j] > 0));
   const kept = table.filter((_, i) => keepRows[i]).map((row) => row.filter((_, j) => keepColumns[j]));

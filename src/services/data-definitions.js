@@ -106,3 +106,14 @@ export function buildAnalysisDataset(dataset) {
   cache.set(dataset, result);
   return result;
 }
+
+/** An ordinal column written in words (its order is that of its defined categories). */
+export function isOrderedWords(variable) {
+  return variable?.role === 'ordinal' && !['number', 'integer'].includes(variable.type);
+}
+
+/** The place of each value among the ordered categories (1, 2, …; null for a missing value), for the rank tests. */
+export function orderCodes(variable, values) {
+  const place = new Map(orderedLevels(variable, values).map((level, index) => [level, index + 1]));
+  return values.map((value) => (isBlank(value) ? null : place.get(String(value))));
+}

@@ -25,6 +25,7 @@ import LabbePlotResults from './LabbePlotResults.vue';
 import QualityControlResults from './QualityControlResults.vue';
 import BlandAltmanResults from './BlandAltmanResults.vue';
 import GlmResults from './GlmResults.vue';
+import ContingencyResults from './ContingencyResults.vue';
 import CoxphForestPlot from './CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './CoxphZphDiagnostics.vue';
 import SurvivalPlot from './SurvivalPlot.vue';
@@ -97,6 +98,7 @@ const userMissingSummary = computed(() => {
     <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :locale="locale" />
      <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :locale="locale" />
     <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="analysisResult.result" :locale="locale" />
+    <ContingencyResults v-if="analysisResult.result.kind==='contingency'" :result="analysisResult.result" :locale="locale" :t="t" />
     <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
       <h3>{{ t('frequencies') }}</h3>
       <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
@@ -141,13 +143,13 @@ const userMissingSummary = computed(() => {
       </table>
     </section>
     <section v-if="analysisResult.result.nonparametricInfo" class="distribution-fit-panel nonparametric-results-panel">
-      <h3>{{ t(analysisResult.result.nonparametricInfo.kind==='wilcoxon' ? 'wilcoxonRankSum' : 'kruskalWallis') }}</h3>
+      <h3>{{ t({ wilcoxon: 'wilcoxonRankSum', 'brunner-munzel': 'brunnerMunzel' }[analysisResult.result.nonparametricInfo.kind] ?? 'kruskalWallis') }}</h3>
       <table class="distribution-fit-table">
         <tbody>
           <tr><th scope="row">{{ t('nonparametricStatistic') }}</th><td>{{ analysisResult.result.values.statisticName }} = {{ formatNumber(analysisResult.result.values.statistic) }}</td></tr>
           <tr v-if="analysisResult.result.values.parameter !== undefined"><th scope="row">{{ t('degreesFreedom') }}</th><td>{{ formatNumber(analysisResult.result.values.parameter) }}</td></tr>
           <tr><th scope="row">{{ t('nonparametricPValue') }}</th><td>{{ formatPValue(analysisResult.result.values.pValue, locale) }}</td></tr>
-          <tr v-if="analysisResult.result.values.estimate !== undefined"><th scope="row">{{ t('nonparametricEstimate') }}</th><td>{{ formatNumber(analysisResult.result.values.estimate) }}</td></tr>
+          <tr v-if="analysisResult.result.values.estimate !== undefined"><th scope="row">{{ t(analysisResult.result.nonparametricInfo.kind==='brunner-munzel' ? 'nonparametricRelativeEffect' : 'nonparametricEstimate') }}</th><td>{{ formatNumber(analysisResult.result.values.estimate) }}</td></tr>
           <tr v-if="analysisResult.result.values.confInt?.length === 2"><th scope="row">{{ t('correlationConfidenceInterval') }} ({{ formatNumber(analysisResult.result.values.confLevel * 100) }}%)</th><td>[{{ formatNumber(analysisResult.result.values.confInt[0]) }}, {{ formatNumber(analysisResult.result.values.confInt[1]) }}]</td></tr>
         </tbody>
       </table>
@@ -159,7 +161,7 @@ const userMissingSummary = computed(() => {
       <strong>{{ t('anovaSampleInfo') }}</strong>
       <p>{{ t('n') }} = {{ analysisResult.result.nonparametricInfo.completeRows }} / {{ analysisResult.result.nonparametricInfo.totalRows }} · {{ t('anovaGroupCount') }} = {{ analysisResult.result.nonparametricInfo.groupCount }}</p>
       <p>{{ t('nonparametricMissingRows') }} = {{ analysisResult.result.nonparametricInfo.missingRows }} · {{ t('nonparametricInvalidRows') }} = {{ analysisResult.result.nonparametricInfo.invalidRows }}</p>
-      <p>{{ t(analysisResult.result.nonparametricInfo.kind==='wilcoxon' ? 'wilcoxonRankSum' : 'kruskalWallis') }}<span v-if="analysisResult.result.postHoc"> · {{ t('nonparametricPostHoc') }}: {{ t(analysisResult.result.postHoc.method==='dunn' ? 'nonparametricDunn' : analysisResult.result.postHoc.method==='conover' ? 'nonparametricConover' : 'nonparametricNemenyi') }}</span></p>
+      <p>{{ t({ wilcoxon: 'wilcoxonRankSum', 'brunner-munzel': 'brunnerMunzel' }[analysisResult.result.nonparametricInfo.kind] ?? 'kruskalWallis') }}<span v-if="analysisResult.result.postHoc"> · {{ t('nonparametricPostHoc') }}: {{ t(analysisResult.result.postHoc.method==='dunn' ? 'nonparametricDunn' : analysisResult.result.postHoc.method==='conover' ? 'nonparametricConover' : 'nonparametricNemenyi') }}</span></p>
     </section>
     <section v-if="analysisResult.result.nonparametricInfo && analysisResult.result.groupSummary?.length" class="distribution-fit-panel">
       <h3>{{ t('anovaGroupSummary') }}</h3>

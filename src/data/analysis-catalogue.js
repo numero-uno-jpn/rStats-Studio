@@ -15,7 +15,8 @@ export const analysisCatalogue = [
     methods: [
       { id: 'ttests', terms: ['t test', 'two groups', 'mean difference', 'welch', 'student', '2群', '平均差', '群間比較', 't検定'] },
       { id: 'anova', terms: ['analysis of variance', 'three or more groups', 'f test', '一元配置', '分散分析', '3群以上'] },
-      { id: 'nonparametric', terms: ['wilcoxon', 'mann-whitney', 'kruskal-wallis', 'rank sum', '順位和', 'ノンパラメトリック', 'ノンパラ'] },
+      { id: 'nonparametric', terms: ['wilcoxon', 'mann-whitney', 'kruskal-wallis', 'rank sum', '順位和', 'ノンパラメトリック', 'ノンパラ', 'brunner-munzel'] },
+      { id: 'contingency', terms: ['chi-squared', 'chi-square', 'fisher', 'boschloo', 'cochran-armitage', 'proportions', 'cross table', '2x2', 'カイ二乗', 'χ2', 'フィッシャー', '分割表', 'クロス表', '割合の比較', '傾向検定'] },
     ],
   },
   {

@@ -109,6 +109,7 @@ function onPanelClick(event) {
         <input :id="idPrefix + '-search'" ref="searchInput" :value="search" type="search" autocomplete="off" :placeholder="text.search"
           class="ui-input min-h-11 text-base font-normal" @input="emit('update:search', $event.target.value)">
       </label>
+      <slot name="top" :hide="hide" />
       <p v-if="!groups.length" class="m-0 ui-help">{{ text.empty }}</p>
       <div class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
         <section v-for="group in groups" :key="group.id" :class="cls('group')" class="flex flex-col gap-1 rounded-lg border border-line bg-surface-2 p-3" :aria-labelledby="idPrefix + '-group-' + group.id">

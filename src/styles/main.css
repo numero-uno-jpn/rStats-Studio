@@ -988,13 +988,16 @@ ol.notebook-block-list.sortable-list{display:flex;flex-direction:column;gap:0}
 .centre-view-switch button[aria-pressed="true"]{background:var(--theme-btn-primary-bg);color:var(--theme-btn-primary-text)}
 .centre-view-switch button:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
 
-.centre-nav-picker{min-width:0}
+.centre-nav-picker{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.centre-nav-picker>.picker{flex:1 1 11rem}
+.centre-nav-picker>.test-wizard-open{min-height:44px}
 /* Beside the other panes: what does not fit (long words, a wide left pane) goes to a second line; nothing leaves the pane.
    The expand button keeps its place at the right end of the first line. */
 @media(min-width:1181px){
   .app-frame-analysis .analysis-layout .analysis-top-nav{position:relative;display:flex;flex-wrap:wrap;justify-content:flex-start;padding-right:40px}
   .analysis-top-nav>.pane-expand-button{position:absolute;top:10px;right:0}
   .analysis-top-nav>.centre-nav-picker{flex:1 1 13rem;max-width:24rem}
+  .analysis-top-nav>.centre-nav-picker:has(>.test-wizard-open){flex-basis:22rem;max-width:40rem}
   .analysis-top-nav>.centre-nav-picker:empty{display:none}
   .centre-view-switch{flex-wrap:wrap;min-width:0}
 }

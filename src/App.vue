@@ -11,6 +11,7 @@ import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
 import AnalysisPicker from './components/AnalysisPicker.vue';
+import TestWizard from './components/TestWizard.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
 import AppIcon from './components/AppIcon.vue';
 import AppToastHost from './components/AppToastHost.vue';
@@ -42,6 +43,8 @@ import { useDataImport } from './composables/useDataImport.js';
 import { useDatasetEditing } from './composables/useDatasetEditing.js';
 import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useAnalysisPresets } from './composables/useAnalysisPresets.js';
+import { useTestWizard } from './composables/useTestWizard.js';
+import { testWizardLabel } from './i18n/test-wizard.js';
 import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
 import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
@@ -147,7 +150,7 @@ const {
   arimaMaxOrder, arimaMaxD, arimaMaxSeasonalD, arimaTest, arimaSeasonalTest, arimaStationary, arimaAllowMean,
   arimaAllowDrift, metaTauMethod, metaTauCiMethod, metaRandomCiMethod, metaConfidence, metaExponentiate,
   metaPrediction, networkTreatment1Variable, networkTreatment2Variable, networkReferenceGroup,
-  networkConfidence, networkSmallValues, networkExponentiate, frequencyVariable, multivariateMethod,
+  networkConfidence, networkSmallValues, networkExponentiate, frequencyVariable, contingencyRowVariable, contingencyColumnVariable, contingencyTest, multivariateMethod,
   multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
   multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance,
   multivariateMinkowskiP, multivariateLinkage, multivariateClusters, multivariateHeight, multivariateMembers,
@@ -162,7 +165,7 @@ const {
   multivariateMdsDistance, multivariateMdsMinkowskiP, multivariateMdsAdd, multivariateMdsXRet, method,
   ttestMode, pairedVariable, ttestMu, ttestAlternative, ttestConfidence, anovaVarEqual, anovaPostHoc,
   correlationMethod, correlationAlternative, correlationConfidence, correlationExact, correlationContinuity,
-  nonparametricAlternative, nonparametricMu, nonparametricExact, nonparametricCorrect, nonparametricConfInt,
+  nonparametricTwoGroupTest, nonparametricAlternative, nonparametricMu, nonparametricExact, nonparametricCorrect, nonparametricConfInt,
   nonparametricConfLevel, nonparametricTolRoot, nonparametricPostHoc, nonparametricAdjust,
   nonparametricNemenyiDist, analysisOptionRefs, analysisSpecRevision, forecastCompareDefaultMethods,
   forecastCompareAvailableMethods, etsModelChoices, networkTreatments, glmLinkChoicesByFamily, glmLinkChoices,
@@ -688,6 +691,10 @@ const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPre
   builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
   onSampleOpened: () => navigate('data'),
 });
+const { testWizardOpen, testWizardData, openTestWizard, applyTestWizard } = useTestWizard({
+  analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults,
+});
+const testWizardCopy = computed(() => testWizardLabel(locale.value)('testWizardOpen'));
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
@@ -840,7 +847,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button type="button" data-view="analysis" :aria-pressed="analysisViewActive" @click="showCentreView('analysis')">{{ centreViewCopy.analysis }}</button>
       </div>
       <div id="centre-nav-picker" class="centre-nav-picker">
-        <AnalysisPicker v-if="analysisViewActive" ref="analysisPickerRef" v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
+        <AnalysisPicker v-if="analysisViewActive" ref="analysisPickerRef" v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate">
+          <template #top="{ hide }"><button type="button" class="test-wizard-open ui-button ui-button--primary self-start" @click="hide(); openTestWizard()">{{ testWizardCopy }}</button></template>
+        </AnalysisPicker>
+        <button v-if="analysisViewActive" type="button" class="test-wizard-open ui-button ui-button--secondary" @click="openTestWizard">{{ testWizardCopy }}</button>
       </div>
       <PaneExpandButton :expanded="centrePaneExpanded" :label="centrePaneToggleLabel" @toggle="togglePaneExpanded('centre')" />
       </nav>
@@ -1016,6 +1026,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />
 <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
+<TestWizard :open="testWizardOpen" :dataset="testWizardData" :locale="locale" @close="testWizardOpen = false" @open="applyTestWizard" />
 <VariableInspectorDialog :open="inspectorOpen" :dataset="dataset" :variable-id="inspectorVariableId" :locale="locale" @close="closeVariableInspector()"
   @select="showInspectedColumn" @reveal="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)"
   @rename="updateVariableName" @set-type="updateVariableType" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"

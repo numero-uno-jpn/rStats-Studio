@@ -77,6 +77,8 @@ export const analysisPresets = [
     settings: { outcomeVariable: col('body_mass_g'), groupVariable: col('species') } },
   { id: 'nonparametric-penguins', section: 'nonparametric', data: { sample: 'palmer-penguins' },
     settings: { outcomeVariable: col('flipper_length_mm'), groupVariable: col('island') } },
+  { id: 'contingency-penguins', section: 'contingency', data: { sample: 'palmer-penguins' },
+    settings: { contingencyRowVariable: col('species'), contingencyColumnVariable: col('island'), contingencyTest: 'auto' } },
   { id: 'correlation-penguins', section: 'correlation', data: { sample: 'palmer-penguins' },
     settings: { correlationMethod: 'pearson', outcomeVariable: col('bill_length_mm'), predictorVariable: col('bill_depth_mm') } },
   { id: 'regression-penguins', section: 'regression', data: { sample: 'palmer-penguins' },

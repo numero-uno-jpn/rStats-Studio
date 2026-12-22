@@ -3,6 +3,7 @@ import { bindingFor } from '../generated/catalog.js';
 import { run as generatedRun } from '../generated/run.js';
 import { format as arimaFormat } from './arima/format.js';
 import { run as blandAltmanRun } from './bland-altman/run.js';
+import { run as contingencyRun } from './contingency/run.js';
 import { run as correlationRegressionRun } from './correlation-regression/run.js';
 import { format as correlationRegressionFormat } from './correlation-regression/format.js';
 import { run as coxphRun } from './coxph/run.js';
@@ -54,6 +55,7 @@ export const analysisRegistry = {
   'anova': { run: groupComparisonRun },
   'arima': { run: arimaRun, format: arimaFormat },
   'bland-altman': { run: blandAltmanRun },
+  'contingency': { run: contingencyRun },
   'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat },
   'coxph': { run: coxphRun, format: coxphFormat },
   'cuminc': { run: cumincRun, format: cumincFormat },

@@ -11,6 +11,14 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
 - Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 
+## 2026-12-22 — Wizard that finds a test: comparing groups (built)
+
+- Spec §31. `src/services/test-wizard.js` (rules: answers and data in, next cards, recommendation and the analysis to open out), `src/components/TestWizard.vue`, `src/composables/useTestWizard.js` (puts the conclusion into the analysis settings), words `src/i18n/test-wizard.js` (8 languages). Two-group and table rules are shared with Table 1 (`recommendTest`, `discouragedReason`), so both give the same answer
+- New analysis `contingency` (`src/services/contingency.js`, `src/analyses/contingency/`); Brunner–Munzel in the nonparametric analysis (`nonparametricTwoGroupTest`, default `wilcoxon`)
+- Rules taken from `feature/statistical-method-navigator` (`240e003b`), no code or data; that branch cannot be merged (old `main`) and is left as it is
+- Tests: `tests/test-wizard.test.js`, `tests/contingency.test.js`, `e2e/test-wizard.spec.js`
+- Next stages (not started): association, regression, survival, agreement
+
 ## 2026-12-22 — License texts shipped with the app
 
 - `scripts/third-party-licenses.js` (a Vite plugin) writes `third-party-licenses.txt` on every build from `package-lock.json` and `node_modules`; linked from Settings > About, also served by the dev server. Nothing to update by hand when a dependency changes, except the summary table in `THIRD_PARTY_NOTICES.md`

@@ -263,6 +263,7 @@ export function useAnalysisOptions(dataset) {
     if (!choices.includes(glmLink.value)) glmLink.value = choices[0];
   });
   const frequencyVariable = ref('group');
+  const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto');
   const multivariateMethod = ref('pca');
   const multivariateVariables = ref(['age', 'score']);
   const multivariateCenter = ref(true), multivariateScale = ref(false);
@@ -336,6 +337,7 @@ export function useAnalysisOptions(dataset) {
   const correlationConfidence = ref(0.95);
   const correlationExact = ref('auto');
   const correlationContinuity = ref(false);
+  const nonparametricTwoGroupTest = ref('wilcoxon');
   const nonparametricAlternative = ref('two.sided');
   const nonparametricMu = ref(0);
   const nonparametricExact = ref('auto');
@@ -715,6 +717,7 @@ export function useAnalysisOptions(dataset) {
     networkSmallValues,
     networkExponentiate,
     frequencyVariable,
+    contingencyRowVariable, contingencyColumnVariable, contingencyTest,
     multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
     multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
     multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,
@@ -736,6 +739,7 @@ export function useAnalysisOptions(dataset) {
     correlationConfidence,
     correlationExact,
     correlationContinuity,
+    nonparametricTwoGroupTest,
     nonparametricAlternative,
     nonparametricMu,
     nonparametricExact,

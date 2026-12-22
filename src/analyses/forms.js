@@ -1,5 +1,6 @@
 import ArimaForm from './arima/Form.vue';
 import BlandAltmanForm from './bland-altman/Form.vue';
+import ContingencyForm from './contingency/Form.vue';
 import CorrelationForm from './correlation-regression/CorrelationForm.vue';
 import RegressionForm from './correlation-regression/RegressionForm.vue';
 import CoxphForm from './coxph/Form.vue';
@@ -34,6 +35,7 @@ export const analysisForms = {
   'anova': AnovaForm,
   'arima': ArimaForm,
   'bland-altman': BlandAltmanForm,
+  'contingency': ContingencyForm,
   'correlation': CorrelationForm,
   'coxph': CoxphForm,
   'cuminc': CumincForm,

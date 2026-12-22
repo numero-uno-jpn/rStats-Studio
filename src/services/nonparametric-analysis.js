@@ -42,6 +42,7 @@ function pairwiseRows(result) {
 export function runNonparametricAnalysis({
   values,
   groups,
+  twoGroupTest = 'wilcoxon',
   alternative = 'two.sided',
   mu = 0,
   exact = null,
@@ -99,6 +100,21 @@ export function runNonparametricAnalysis({
     excludedRows: missingRows + invalidRows,
     groupCount: levels.length,
   };
+
+  if (levels.length === 2 && twoGroupTest === 'brunner-munzel') {
+    if (typeof api.brunnerMunzelTest !== 'function') throw new TypeError('The Brunner–Munzel API is not available.');
+    if (!(Number(confLevel) > 0 && Number(confLevel) < 1)) throw new RangeError('The confidence level must be between zero and one.');
+    return {
+      kind: 'brunner-munzel',
+      values: api.brunnerMunzelTest(groupSamples[0], groupSamples[1], { alternative, confLevel: Number(confLevel) }),
+      groupSummary,
+      sampleInfo,
+      alternative,
+      confLevel: Number(confLevel),
+      pairwise: [],
+      postHoc: null,
+    };
+  }
 
   if (levels.length === 2) {
     const options = {

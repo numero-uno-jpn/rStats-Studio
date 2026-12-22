@@ -6,6 +6,7 @@ function requiredColumns(options, required, optional = []) {
 const knownSections = new Map([
   ['descriptives', (options) => requiredColumns(options, ['analysisVariable'])],
   ['frequencies', (options) => requiredColumns(options, ['frequencyVariable'])],
+  ['contingency', (options) => requiredColumns(options, ['contingencyRowVariable', 'contingencyColumnVariable'])],
   ['anova', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
   ['nonparametric', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
   ['ttests', (options) => requiredColumns(options,

@@ -355,7 +355,7 @@ export const worksheetEditMessages = {
 // Analysis picker: what each analysis needs from the data (one short line per analysis).
 export const analysisNeedMessages = {
   en: {
-    descriptives: 'One numeric column', frequencies: 'One categorical column', ttests: 'A numeric column and two groups, or two paired columns',
+    descriptives: 'One numeric column', frequencies: 'One categorical column', contingency: 'Two categorical columns', ttests: 'A numeric column and two groups, or two paired columns',
     anova: 'A numeric column and three or more groups', nonparametric: 'A numeric or ordinal column and groups', correlation: 'Two or more numeric columns',
     'bland-altman': 'Two measurements of the same quantity', regression: 'An outcome and one or more predictors', glm: 'An outcome (binary, count, …) and predictors',
     meta: 'Study effects and standard errors, or 2×2 counts', 'meta-regression': 'Study effects, standard errors and a moderator', 'meta-subgroup': 'Study effects, standard errors and a subgroup column',
@@ -366,7 +366,7 @@ export const analysisNeedMessages = {
     multivariate: 'Several numeric columns', 'quality-control': 'Process measurements, optionally in subgroups',
   },
   ja: {
-    descriptives: '数値の列 1 つ', frequencies: 'カテゴリの列 1 つ', ttests: '数値の列と 2 つの群、または対応のある 2 列',
+    descriptives: '数値の列 1 つ', frequencies: 'カテゴリの列 1 つ', contingency: 'カテゴリの列 2 つ', ttests: '数値の列と 2 つの群、または対応のある 2 列',
     anova: '数値の列と 3 つ以上の群', nonparametric: '数値か順序の列と群', correlation: '数値の列 2 つ以上',
     'bland-altman': '同じ量を 2 つの方法で測った列', regression: '目的変数と説明変数', glm: '目的変数 (2 値、件数など) と説明変数',
     meta: '研究ごとの効果量と標準誤差、または 2×2 の件数', 'meta-regression': '効果量、標準誤差、調整変数', 'meta-subgroup': '効果量、標準誤差、サブグループの列',
@@ -377,7 +377,7 @@ export const analysisNeedMessages = {
     multivariate: '数値の列 複数', 'quality-control': '工程の測定値 (サブグループ単位も可)',
   },
   zh: {
-    descriptives: '一个数值列', frequencies: '一个分类列', ttests: '一个数值列和两个组，或两个配对列',
+    descriptives: '一个数值列', frequencies: '一个分类列', contingency: '两个分类列', ttests: '一个数值列和两个组，或两个配对列',
     anova: '一个数值列和三个及以上的组', nonparametric: '数值或有序列以及分组', correlation: '两个或以上数值列',
     'bland-altman': '同一量的两种测量', regression: '一个结局和一个或多个预测变量', glm: '结局（二分类、计数等）和预测变量',
     meta: '各研究的效应量和标准误，或 2×2 计数', 'meta-regression': '效应量、标准误和调节变量', 'meta-subgroup': '效应量、标准误和亚组列',
@@ -388,7 +388,7 @@ export const analysisNeedMessages = {
     multivariate: '多个数值列', 'quality-control': '过程测量值（可分子组）',
   },
   ko: {
-    descriptives: '숫자 열 1개', frequencies: '범주 열 1개', ttests: '숫자 열과 두 집단, 또는 대응하는 두 열',
+    descriptives: '숫자 열 1개', frequencies: '범주 열 1개', contingency: '범주 열 2개', ttests: '숫자 열과 두 집단, 또는 대응하는 두 열',
     anova: '숫자 열과 세 개 이상의 집단', nonparametric: '숫자 또는 순서 열과 집단', correlation: '숫자 열 2개 이상',
     'bland-altman': '같은 양을 두 방법으로 잰 열', regression: '결과 변수와 설명 변수', glm: '결과 변수(이진, 개수 등)와 설명 변수',
     meta: '연구별 효과 크기와 표준오차, 또는 2×2 빈도', 'meta-regression': '효과 크기, 표준오차, 조절 변수', 'meta-subgroup': '효과 크기, 표준오차, 하위 집단 열',
@@ -399,7 +399,7 @@ export const analysisNeedMessages = {
     multivariate: '여러 숫자 열', 'quality-control': '공정 측정값(부분군 가능)',
   },
   es: {
-    descriptives: 'Una columna numérica', frequencies: 'Una columna categórica', ttests: 'Una columna numérica y dos grupos, o dos columnas pareadas',
+    descriptives: 'Una columna numérica', frequencies: 'Una columna categórica', contingency: 'Dos columnas categóricas', ttests: 'Una columna numérica y dos grupos, o dos columnas pareadas',
     anova: 'Una columna numérica y tres o más grupos', nonparametric: 'Una columna numérica u ordinal y grupos', correlation: 'Dos o más columnas numéricas',
     'bland-altman': 'Dos mediciones de la misma magnitud', regression: 'Un resultado y uno o más predictores', glm: 'Un resultado (binario, recuento, …) y predictores',
     meta: 'Efectos y errores estándar por estudio, o recuentos 2×2', 'meta-regression': 'Efectos, errores estándar y un moderador', 'meta-subgroup': 'Efectos, errores estándar y una columna de subgrupo',
@@ -410,7 +410,7 @@ export const analysisNeedMessages = {
     multivariate: 'Varias columnas numéricas', 'quality-control': 'Mediciones del proceso, opcionalmente en subgrupos',
   },
   de: {
-    descriptives: 'Eine numerische Spalte', frequencies: 'Eine kategoriale Spalte', ttests: 'Eine numerische Spalte und zwei Gruppen oder zwei gepaarte Spalten',
+    descriptives: 'Eine numerische Spalte', frequencies: 'Eine kategoriale Spalte', contingency: 'Zwei kategoriale Spalten', ttests: 'Eine numerische Spalte und zwei Gruppen oder zwei gepaarte Spalten',
     anova: 'Eine numerische Spalte und drei oder mehr Gruppen', nonparametric: 'Eine numerische oder ordinale Spalte und Gruppen', correlation: 'Zwei oder mehr numerische Spalten',
     'bland-altman': 'Zwei Messungen derselben Größe', regression: 'Eine Zielgröße und ein oder mehrere Prädiktoren', glm: 'Eine Zielgröße (binär, Anzahl, …) und Prädiktoren',
     meta: 'Effekte und Standardfehler je Studie oder 2×2-Häufigkeiten', 'meta-regression': 'Effekte, Standardfehler und ein Moderator', 'meta-subgroup': 'Effekte, Standardfehler und eine Subgruppenspalte',
@@ -421,7 +421,7 @@ export const analysisNeedMessages = {
     multivariate: 'Mehrere numerische Spalten', 'quality-control': 'Prozessmesswerte, optional in Untergruppen',
   },
   fr: {
-    descriptives: 'Une colonne numérique', frequencies: 'Une colonne catégorielle', ttests: 'Une colonne numérique et deux groupes, ou deux colonnes appariées',
+    descriptives: 'Une colonne numérique', frequencies: 'Une colonne catégorielle', contingency: 'Deux colonnes catégorielles', ttests: 'Une colonne numérique et deux groupes, ou deux colonnes appariées',
     anova: 'Une colonne numérique et trois groupes ou plus', nonparametric: 'Une colonne numérique ou ordinale et des groupes', correlation: 'Deux colonnes numériques ou plus',
     'bland-altman': 'Deux mesures de la même grandeur', regression: 'Une variable réponse et un ou plusieurs prédicteurs', glm: 'Une réponse (binaire, comptage, …) et des prédicteurs',
     meta: 'Effets et erreurs types par étude, ou effectifs 2×2', 'meta-regression': 'Effets, erreurs types et un modérateur', 'meta-subgroup': 'Effets, erreurs types et une colonne de sous-groupe',
@@ -432,7 +432,7 @@ export const analysisNeedMessages = {
     multivariate: 'Plusieurs colonnes numériques', 'quality-control': 'Mesures du procédé, éventuellement par sous-groupes',
   },
   'pt-BR': {
-    descriptives: 'Uma coluna numérica', frequencies: 'Uma coluna categórica', ttests: 'Uma coluna numérica e dois grupos, ou duas colunas pareadas',
+    descriptives: 'Uma coluna numérica', frequencies: 'Uma coluna categórica', contingency: 'Duas colunas categóricas', ttests: 'Uma coluna numérica e dois grupos, ou duas colunas pareadas',
     anova: 'Uma coluna numérica e três ou mais grupos', nonparametric: 'Uma coluna numérica ou ordinal e grupos', correlation: 'Duas ou mais colunas numéricas',
     'bland-altman': 'Duas medições da mesma grandeza', regression: 'Um desfecho e um ou mais preditores', glm: 'Um desfecho (binário, contagem, …) e preditores',
     meta: 'Efeitos e erros-padrão por estudo, ou contagens 2×2', 'meta-regression': 'Efeitos, erros-padrão e um moderador', 'meta-subgroup': 'Efeitos, erros-padrão e uma coluna de subgrupo',

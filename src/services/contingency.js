@@ -1,0 +1,58 @@
+// The test of a contingency table (section `contingency`): the table of two categorical columns, counted here, and the
+// chosen rStats.js test on it. "auto" is the test the Table 1 wizard recommends for the same table, so that the two agree.
+import { suggestCategorical } from './table-one-wizard.js';
+import { expectedCounts, expectedTooSmall } from './table-one.js';
+import { orderedLevels } from './data-definitions.js';
+
+export const CONTINGENCY_TESTS = ['auto', 'n-1-chisq', 'chisq', 'chisq-yates', 'fisher', 'fisher-midp', 'boschloo', 'cochran-armitage', 'linear-by-linear', 'stuart-maxwell'];
+const TWO_BY_TWO = ['n-1-chisq', 'chisq-yates', 'fisher-midp', 'boschloo'];
+
+const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
+
+/** { rows, columns, counts[row][column], n, missing }: the pairs where both columns have a value, by observed level.
+ * `square`: the same categories for both, for two answers of the same people. */
+export function crossTable(rowVariable, columnVariable, data, { square = false } = {}) {
+  const pairs = data.map((row) => [row[rowVariable.name], row[columnVariable.name]]).filter((pair) => !pair.some(isBlank));
+  const rows = orderedLevels(rowVariable, square ? pairs.flat() : pairs.map(([row]) => row));
+  const columns = square ? rows : orderedLevels(columnVariable, pairs.map(([, column]) => column));
+  const counts = rows.map(() => columns.map(() => 0));
+  const rowAt = new Map(rows.map((level, index) => [level, index]));
+  const columnAt = new Map(columns.map((level, index) => [level, index]));
+  for (const [row, column] of pairs) counts[rowAt.get(String(row))][columnAt.get(String(column))] += 1;
+  return { rows, columns, counts, n: pairs.length, missing: data.length - pairs.length };
+}
+
+/** Why a test cannot be used on a table (an i18n key), or null. */
+export function contingencyProblem(test, { rows, columns }) {
+  if (rows.length < 2 || columns.length < 2) return 'contingencyNeedTwo';
+  if (TWO_BY_TWO.includes(test) && (rows.length !== 2 || columns.length !== 2)) return 'contingencyTwoByTwoOnly';
+  if (test === 'cochran-armitage' && Math.min(rows.length, columns.length) !== 2) return 'contingencyTrendShape';
+  return null;
+}
+
+/** Runs the test: { test (the one used), values (the rStats.js result), expected }. */
+export function runContingency(table, test, rs) {
+  const { counts, rows, columns } = table;
+  // Two answers of the same people are not independent: no expected counts of independence there.
+  const expected = test === 'stuart-maxwell' ? null : expectedCounts(rs, counts);
+  const used = test === 'auto' ? suggestCategorical({ levelCount: rows.length, groupCount: columns.length, expected }).test : test;
+  const t = rs.tests;
+  const scores = (levels) => levels.map((_, index) => index + 1);
+  const sum = (values) => values.reduce((total, value) => total + value, 0);
+  const calculate = {
+    'n-1-chisq': () => t.chisqTest(counts, { nMinus1: true }),
+    chisq: () => t.chisqTest(counts, { correct: false }),
+    'chisq-yates': () => t.chisqTest(counts, { correct: true }),
+    fisher: () => t.fisherTest(counts),
+    'fisher-midp': () => t.fisherTest(counts, { midp: true }),
+    boschloo: () => t.boschlooTest(counts),
+    // The share of the first of the two levels along the other column's levels, in their order.
+    'cochran-armitage': () => (columns.length === 2
+      ? t.propTrendTest(counts.map((row) => row[0]), counts.map(sum), scores(rows))
+      : t.propTrendTest(counts[0], columns.map((_, j) => sum(counts.map((row) => row[j]))), scores(columns))),
+    'linear-by-linear': () => t.lblTest(counts),
+    'stuart-maxwell': () => t.stuartMaxwellTest(counts),
+  }[used];
+  if (!calculate) throw new RangeError(`Unknown test: ${used}`);
+  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected) };
+}

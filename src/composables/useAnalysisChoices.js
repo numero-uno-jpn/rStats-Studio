@@ -9,7 +9,7 @@ import { toAnalysisData } from '../services/analysisData.js';
  */
 export function useAnalysisChoices(ctx) {
   const {
-    analysisVariable, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable,
+    analysisVariable, contingencyColumnVariable, contingencyRowVariable, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable,
     coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, frequencyVariable,
     glmFormula, glmPredictorVariables, glmResponseVariable, groupVariable, locale, metaEffectVariable,
     metaSeVariable, metaStudyVariable, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
@@ -102,6 +102,9 @@ export function useAnalysisChoices(ctx) {
     ordinalPlotTo.value = '';
     ordinalPlotAt.value = '{}';
     frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
+    const crossed = imported.variables.filter((v) => v.role !== 'id' && v.role !== 'continuous');
+    contingencyRowVariable.value = crossed[0]?.id ?? '';
+    contingencyColumnVariable.value = crossed[1]?.id ?? '';
     const metaEffect = numeric.find((v) => /effect|estimate|log.?or|log.?hr|^TE$|^yi$/i.test(v.name));
     metaEffectVariable.value = metaEffect?.id ?? '';
     metaSeVariable.value = numeric.find((v) => v.id !== metaEffectVariable.value && /(^|_)se$|^sei$|standard.?error|seTE/i.test(v.name))?.id ?? '';
