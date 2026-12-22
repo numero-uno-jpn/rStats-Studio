@@ -306,9 +306,10 @@ The new tests are automatically included by `npm test` (`navigator/*.test.mjs`).
 - `lm`, `glm`, `lmer`, `glmer`, and Gaussian `geeglm`;
 - `metagen`, `metacont`, `metabin`, `metaprop`, `metacor`, and `metarate`;
 - `metareg`, `metabias`, and `trimfill`;
+- the separate `metapropGlmm` single-proportion random-intercept route;
 - a simple independent closed-form linear regression fixture and a common-effect meta-analysis fixture.
 
-The separate `metapropGlmm` actual-package test was added after that passing Node run; its CI result is pending at this checkpoint. Browser smoke validation for the latest adapter changes is also pending.
+The Node test step also passed on commit `ee3e2be467fa864f65021dc9d4fe331d7a09a06f`, which includes the actual `metapropGlmm` call and stricter logistic/mixed/GEE input gates. The Chromium browser smoke step for that run is still in progress. Model adapter results now expose warnings, messages, row/data-usage metadata, and a review-required status for non-convergence, singular fits, or aliased coefficients.
 
 **This adapter foundation is not permission to enable execution.** All 14 priority candidates remain `needs-integration` / `not-integrated` and must remain non-runnable. The current actual-package tests establish call compatibility for the listed cases, not exhaustive numerical equivalence, clinical/statistical suitability, convergence or singularity handling, missing-data behavior across all families, or production browser execution.
 
