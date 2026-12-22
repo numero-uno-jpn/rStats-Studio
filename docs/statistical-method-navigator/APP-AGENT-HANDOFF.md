@@ -287,20 +287,35 @@ Each of the 14 candidate methods needs its own adapter implementation, numerical
 
 ## 12. Priority adapter foundation checkpoint (2026-12-22)
 
-A first guarded adapter layer is now available in:
+A guarded adapter layer is available in:
 
 - `navigator/priority-method-adapters.js`
 - `navigator/priority-method-adapters.test.mjs`
+- `navigator/priority-method-adapters.integration.test.mjs`
 
-The exported `executePriorityMethod(methodId, inputs, api)` accepts only the 14 priority method IDs covered by the expansion audit: five regression/clustered-model families, six primary meta-analysis families, and three secondary meta-analysis procedures. It validates explicit role/design confirmations, formula aliases, event coding, cluster identity/order, study identity, aligned study-level inputs, pooling choices, and method-specific limits before delegating to the supplied public rStats.js export. It preserves the complete model fit or meta result and exposes warning/data-usage metadata where present.
+The exported `executePriorityMethod(methodId, inputs, api)` covers the 14 priority method IDs in the expansion audit: five regression/clustered-model families, six primary meta-analysis families, and three secondary meta-analysis procedures. It validates explicit role/design confirmations, safe generated formula aliases, actual column-oriented DataFrame shape and storage types, event coding, cluster identity/order, study identity/order, aligned study-level inputs, pooling choices, and method-specific limits before delegating calculations to the supplied public rStats.js export. It retains complete model/meta fit objects and exposes warning/data-usage fields without recomputing statistical quantities.
 
-**Important: this is an adapter foundation, not permission to enable execution.** The tests currently include injected-function contract tests; they do not establish package DataFrame construction, actual v1.47.0 fit compatibility for every family, numerical equivalence, convergence/singularity handling, or browser execution. Keep all 14 candidates non-runnable and do not wire these adapters to a production Run action yet.
+### Confirmed package contract
 
-The new test file is included automatically by `npm test` (`navigator/*.test.mjs`). On the initial adapter test commit, 5 failures were found; after correcting formula parsing and the Peto/effect-measure negative fixture, the Node test step passed on commit `5fae59a96562ee3c8e75efdab292cfb528de1f97`. Chromium smoke validation for that commit is still running at this checkpoint.
+The v1.47.0 declaration files were inspected directly. A model DataFrame is a column-oriented object; columns must have equal row counts and one storage type per column. Formula terms use generated safe aliases, while original labels remain outside formula syntax. Binomial `levels` is a map keyed by the response alias, with failure first and the explicitly selected event second. GEE accepts cluster IDs as a row-aligned array, uses `waves` for within-cluster order, and supports the explicit robust covariance setting `"san.se"`. Meta-analysis functions return both common- and random-effects results; the selected pooling target is recorded as Navigator interpretation metadata, not passed as unsupported `common`/`random` API flags. The single-proportion GLMM adapter omits the unsupported `methodTau` and `methodTauCi` options.
 
-Next execution work must be method-specific:
-1. Verify the actual v1.47.0 DataFrame construction and package subpath imports in the browser runtime.
-2. Add actual-package smoke tests for each export and its exact options/result fields.
-3. Add independent numerical oracle fixtures for regression, mixed models, GEE, and each primary meta-analysis family.
-4. Validate warnings, omitted rows, convergence, singularity, estimability, and edge cases before changing any catalog status.
-5. Add browser tests for valid, invalid, missing-data, and abstention paths.
+### Validation actually completed
+
+The new tests are automatically included by `npm test` (`navigator/*.test.mjs`). The test suite now includes injected-function negative/contract tests and actual v1.47.0 package calls. On commit `3beb640ed3ed12034092054d1e0d8277fd8ce4cd`, the GitHub Actions Node test step completed successfully. That run includes actual-package checks for:
+
+- `lm`, `glm`, `lmer`, `glmer`, and Gaussian `geeglm`;
+- `metagen`, `metacont`, `metabin`, `metaprop`, `metacor`, and `metarate`;
+- `metareg`, `metabias`, and `trimfill`;
+- a simple independent closed-form linear regression fixture and a common-effect meta-analysis fixture.
+
+The separate `metapropGlmm` actual-package test was added after that passing Node run; its CI result is pending at this checkpoint. Browser smoke validation for the latest adapter changes is also pending.
+
+**This adapter foundation is not permission to enable execution.** All 14 priority candidates remain `needs-integration` / `not-integrated` and must remain non-runnable. The current actual-package tests establish call compatibility for the listed cases, not exhaustive numerical equivalence, clinical/statistical suitability, convergence or singularity handling, missing-data behavior across all families, or production browser execution.
+
+### Remaining gates before any method becomes runnable
+
+1. Complete actual-package smoke coverage, including `metapropGlmm`, and retain exact subpath import verification.
+2. Add independent numerical oracle fixtures for mixed models, GEE, each meta-analysis family, and boundary/missing-data cases; do not rely on package self-consistency.
+3. Validate convergence, singularity, separation, estimability, omitted rows, warnings, and data-usage metadata with method-specific expectations.
+4. Add browser execution tests for success, invalid input, missingness, and abstention paths.
+5. Only then update each method's execution status independently; never flip all 14 together.
