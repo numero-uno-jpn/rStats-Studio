@@ -2690,3 +2690,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added negative tests for categorical offset aliases, unconfirmed/raw offset scale, and contradictory equal-exposure plus offset settings. The actual-package Poisson GLMM offset integration fixture confirms log-exposure semantics.
 - Expanded the Chromium adapter smoke suite to 18 execution branches, adding an exact Poisson GLMM log-offset oracle alongside the equal-exposure route. The full Node step passed on the branch after the log-offset change; the new Chromium run is in progress.
 - Commits: numeric offset alias `cafad12`; log-exposure semantics `0c99ec5`; tests `7bd4b10` / `bafaa7f`; browser offset oracle `91de1fb`; mutually exclusive exposure modes `db7ef8b` / `101a107`; contract documentation `68fd848`.
+
+
+## 2026-12-22 — Step 309: Grant adapter-level integration approval
+
+- The 18-branch Chromium smoke suite passed on commit 91de1fb5, covering all 14 catalog methods and the additional GLMM/meta-analysis execution subroutes against rStats.js 1.47.0.
+- The Node suite passed after adding the explicit log-exposure scale requirement, numeric offset-alias validation, and the prohibition on combining an explicit offset with equal-exposure confirmation.
+- Updated the app-agent handoff and adapter contract: adapter-level execution is approved for app integration. The 14 catalog methods remain non-runnable until the app-building agent completes production Run wiring, post-fit review controls, and app-level QA. No catalog status was prematurely changed.
+- Current branch tip after documentation updates: c2eb8cf; the full workflow for the docs-only follow-up is being checked. The last successful complete 18-branch browser run is 91de1fb5.
