@@ -86,6 +86,15 @@ function isUsableColumn(column) {
     !column.distributionSignals?.includes("zero-variance");
 }
 
+export function getMetaAnalysisNumericCandidates(profile, excludedColumnId) {
+  return (profile?.columns || [])
+    .filter(column => column.storageType === "number" && isUsableColumn(column) &&
+      !(column.possibleIdentifierSignals || []).some(signal =>
+        ["identifier-like-column-name", "repeated-identifier-values"].includes(signal)) &&
+      column.id !== excludedColumnId)
+    .map(column => columnOption(column));
+}
+
 export function getOutcomeCandidates(profile) {
   return (profile?.columns || [])
     .filter(column => isUsableColumn(column) && (OUTCOME_TYPES.has(columnMeasurement(column)) || (columnMeasurement(column) === "unknown" && column.storageType === "number" && !(column.possibleIdentifierSignals || []).length)))
@@ -1021,6 +1030,10 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getIccRatingCandidates(profile);
     case "profile.methodComparisonSecondCandidates":
       return getMethodComparisonSecondCandidates(profile, studyContext);
+    case "profile.metaAnalysisEffectCandidates":
+      return getMetaAnalysisNumericCandidates(profile, studyContext.roleBindings?.effectSEColumnId);
+    case "profile.metaAnalysisSeCandidates":
+      return getMetaAnalysisNumericCandidates(profile, studyContext.roleBindings?.effectEstimateColumnId);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
