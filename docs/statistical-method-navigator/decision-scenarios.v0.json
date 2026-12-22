@@ -26371,6 +26371,680 @@
         "one-sample-wilcoxon-abstain-insufficient-sample"
       ],
       "rationale": "Fewer than two complete observations are available for the signed-rank procedure."
+    },
+    {
+      "id": "method-comparison-different-quantity-abstain",
+      "purpose": "method-comparison-agreement",
+      "variables": [
+        {
+          "id": "method-a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "method-b",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "method-a",
+          "secondColumnId": "method-b",
+          "sameQuantityConfirmed": false,
+          "pairingDesign": "one-pair-per-independent-unit",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 5,
+          "constantErrorStructureConfirmed": true
+        }
+      },
+      "expectedNotIncluded": [
+        "bland-altman-method-agreement"
+      ],
+      "expectedAbstentions": [
+        "method-comparison-abstain-different-quantity"
+      ],
+      "rationale": "The two methods do not measure a confirmed common quantity."
+    },
+    {
+      "id": "method-comparison-unpaired-design-abstain",
+      "purpose": "method-comparison-agreement",
+      "variables": [
+        {
+          "id": "method-a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "method-b",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "method-a",
+          "secondColumnId": "method-b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "independent-samples",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 5,
+          "constantErrorStructureConfirmed": true
+        }
+      },
+      "expectedNotIncluded": [
+        "bland-altman-method-agreement"
+      ],
+      "expectedAbstentions": [
+        "method-comparison-abstain-unpaired-or-unknown"
+      ],
+      "rationale": "The paired measurement design is not confirmed."
+    },
+    {
+      "id": "method-comparison-margin-unavailable-abstain",
+      "purpose": "method-comparison-agreement",
+      "variables": [
+        {
+          "id": "method-a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "method-b",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "method-a",
+          "secondColumnId": "method-b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "one-pair-per-independent-unit",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": "unsure",
+          "constantErrorStructureConfirmed": true
+        }
+      },
+      "expectedNotIncluded": [
+        "bland-altman-method-agreement"
+      ],
+      "expectedAbstentions": [
+        "method-comparison-abstain-margin-unavailable"
+      ],
+      "rationale": "The acceptable-difference margin has not been specified."
+    },
+    {
+      "id": "method-comparison-nonconstant-error-abstain",
+      "purpose": "method-comparison-agreement",
+      "variables": [
+        {
+          "id": "method-a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "method-b",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "method-a",
+          "secondColumnId": "method-b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "one-pair-per-independent-unit",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 5,
+          "constantErrorStructureConfirmed": false
+        }
+      },
+      "expectedNotIncluded": [
+        "bland-altman-method-agreement"
+      ],
+      "expectedAbstentions": [
+        "method-comparison-abstain-nonconstant-error-structure"
+      ],
+      "rationale": "A constant error structure is not supported by the data or design."
+    },
+    {
+      "id": "method-comparison-repeated-pairs-basic-abstain",
+      "purpose": "method-comparison-agreement",
+      "variables": [
+        {
+          "id": "method-a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "method-b",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "method-a",
+          "secondColumnId": "method-b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 5,
+          "constantErrorStructureConfirmed": true
+        }
+      },
+      "expectedNotIncluded": [
+        "bland-altman-method-agreement"
+      ],
+      "expectedAbstentions": [
+        "method-comparison-abstain-repeated-pairs-for-basic"
+      ],
+      "rationale": "There are repeated pairs per subject, beyond the basic one-pair-per-unit Bland–Altman route."
+    },
+    {
+      "id": "scale-reliability-item-selection-uncertain-abstain",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item-1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-3",
+          "measurement": "ordinal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": "unsure",
+          "itemCount": 3,
+          "subjectCount": 50,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items",
+          "hasMissingItems": false
+        }
+      },
+      "expectedNotIncluded": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "expectedAbstentions": [
+        "scale-reliability-abstain-item-selection-uncertain"
+      ],
+      "rationale": "The scale item set has not been confirmed."
+    },
+    {
+      "id": "scale-reliability-incomplete-items-abstain",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item-1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-3",
+          "measurement": "ordinal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "item-1",
+            "item-2",
+            "item-3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 50,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": false,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items",
+          "hasMissingItems": true
+        }
+      },
+      "expectedNotIncluded": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "expectedAbstentions": [
+        "scale-reliability-abstain-incomplete-items"
+      ],
+      "rationale": "The selected scale items contain missing responses."
+    },
+    {
+      "id": "scale-reliability-dependent-respondents-abstain",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item-1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-3",
+          "measurement": "ordinal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "item-1",
+            "item-2",
+            "item-3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 50,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "respondentStructureConfirmed": false,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items",
+          "hasMissingItems": false
+        }
+      },
+      "expectedNotIncluded": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "expectedAbstentions": [
+        "scale-reliability-abstain-dependent-respondents"
+      ],
+      "rationale": "The respondent structure is not confirmed to be independent."
+    },
+    {
+      "id": "scale-reliability-scale-definition-unconfirmed-abstain",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item-1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-3",
+          "measurement": "ordinal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "item-1",
+            "item-2",
+            "item-3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 50,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": false,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items",
+          "hasMissingItems": false
+        }
+      },
+      "expectedNotIncluded": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "expectedAbstentions": [
+        "scale-reliability-abstain-scale-not-prespecified"
+      ],
+      "rationale": "The scale's construct and item definition have not been prespecified."
+    },
+    {
+      "id": "scale-reliability-numeric-spacing-unjustified-abstain",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item-1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-3",
+          "measurement": "ordinal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "item-1",
+            "item-2",
+            "item-3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 50,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": false,
+          "reverseCodingStatus": "no-reverse-items",
+          "hasMissingItems": false
+        }
+      },
+      "expectedNotIncluded": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "expectedAbstentions": [
+        "scale-reliability-abstain-numeric-spacing-unjustified"
+      ],
+      "rationale": "Numeric item scores are not justified as meaningfully spaced."
+    },
+    {
+      "id": "scale-reliability-reverse-coding-pending-abstain",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item-1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item-3",
+          "measurement": "ordinal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "item-1",
+            "item-2",
+            "item-3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 50,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "needs-recoding",
+          "hasMissingItems": false
+        }
+      },
+      "expectedNotIncluded": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "expectedAbstentions": [
+        "scale-reliability-abstain-reverse-coding-pending"
+      ],
+      "rationale": "Reverse-coded items have not been recoded before reliability analysis."
+    },
+    {
+      "id": "icc-rating-selection-uncertain-abstain",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater-1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater-2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": "unsure",
+          "raterCount": 2,
+          "subjectCount": 50,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95,
+          "hasMissingRatings": false
+        }
+      },
+      "expectedNotIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "expectedAbstentions": [
+        "icc-abstain-rating-selection-uncertain"
+      ],
+      "rationale": "The rating columns have not been selected with certainty."
+    },
+    {
+      "id": "icc-incomplete-rating-matrix-abstain",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater-1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater-2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "rater-1",
+            "rater-2"
+          ],
+          "raterCount": 2,
+          "subjectCount": 50,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95,
+          "hasMissingRatings": true
+        }
+      },
+      "expectedNotIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "expectedAbstentions": [
+        "icc-abstain-incomplete-rating-matrix"
+      ],
+      "rationale": "The subject-by-rater rating matrix is incomplete."
+    },
+    {
+      "id": "icc-invalid-subject-row-structure-abstain",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater-1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater-2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "rater-1",
+            "rater-2"
+          ],
+          "raterCount": 2,
+          "subjectCount": 50,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "rowStructureConfirmed": false,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95,
+          "hasMissingRatings": false
+        }
+      },
+      "expectedNotIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "expectedAbstentions": [
+        "icc-abstain-invalid-subject-row-structure"
+      ],
+      "rationale": "The row structure does not confirm one valid rating record per subject/rater cell."
+    },
+    {
+      "id": "icc-nonquantitative-scores-abstain",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater-1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater-2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "rater-1",
+            "rater-2"
+          ],
+          "raterCount": 2,
+          "subjectCount": 50,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": false,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95,
+          "hasMissingRatings": false
+        }
+      },
+      "expectedNotIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "expectedAbstentions": [
+        "icc-abstain-nonquantitative-scores"
+      ],
+      "rationale": "The ratings are not confirmed to be quantitative scores suitable for ICC."
+    },
+    {
+      "id": "icc-unsupported-model-form-abstain",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater-1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater-2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "rater-1",
+            "rater-2"
+          ],
+          "raterCount": 2,
+          "subjectCount": 50,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "unsupported",
+          "unit": "single",
+          "confLevel": 0.95,
+          "hasMissingRatings": false
+        }
+      },
+      "expectedNotIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "expectedAbstentions": [
+        "icc-abstain-unsupported-model-form"
+      ],
+      "rationale": "The requested ICC model form is not among the supported model forms."
+    },
+    {
+      "id": "icc-unit-or-confidence-unknown-abstain",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater-1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater-2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "rater-1",
+            "rater-2"
+          ],
+          "raterCount": 2,
+          "subjectCount": 50,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "unsure",
+          "confLevel": 0.95,
+          "hasMissingRatings": false
+        }
+      },
+      "expectedNotIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "expectedAbstentions": [
+        "icc-abstain-unit-or-confidence-unknown"
+      ],
+      "rationale": "The ICC unit of analysis is unknown."
     }
   ]
 }

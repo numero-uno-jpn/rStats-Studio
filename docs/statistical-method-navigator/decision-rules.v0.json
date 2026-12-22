@@ -9494,7 +9494,8 @@
         "bland-altman-method-agreement"
       ],
       "testCaseIds": [
-        "bland-altman-different-quantity-or-units"
+        "bland-altman-different-quantity-or-units",
+        "method-comparison-different-quantity-abstain"
       ],
       "status": "source-checked",
       "notes": "Do not use Bland–Altman to compare unrelated quantities."
@@ -9537,7 +9538,8 @@
         "bland-altman-method-agreement"
       ],
       "testCaseIds": [
-        "bland-altman-independent-samples"
+        "bland-altman-independent-samples",
+        "method-comparison-unpaired-design-abstain"
       ],
       "status": "source-checked",
       "notes": "The basic method requires one paired reading per independent unit."
@@ -9571,7 +9573,8 @@
         "bland-altman-method-agreement"
       ],
       "testCaseIds": [
-        "bland-altman-margin-unspecified"
+        "bland-altman-margin-unspecified",
+        "method-comparison-margin-unavailable-abstain"
       ],
       "status": "source-checked",
       "notes": "The margin is a domain-specific clinical/scientific criterion and must not be inferred from the observed data."
@@ -9618,7 +9621,8 @@
       ],
       "testCaseIds": [
         "bland-altman-proportional-bias",
-        "bland-altman-error-structure-uncertain"
+        "bland-altman-error-structure-uncertain",
+        "method-comparison-nonconstant-error-abstain"
       ],
       "status": "source-checked",
       "notes": "Exclude only fixed-limit Bland–Altman when constant error structure is not justified. Keep the regression-based Bland–Altman candidate eligible when its own design conditions match; do not globally suppress the supported alternative."
@@ -9658,7 +9662,8 @@
         "bland-altman-repeated-measurements"
       ],
       "testCaseIds": [
-        "bland-altman-repeated-pairs"
+        "bland-altman-repeated-pairs",
+        "method-comparison-repeated-pairs-basic-abstain"
       ],
       "status": "source-checked",
       "notes": "Exclude only the fixed-limit basic Bland–Altman method for repeated subject measurements; keep the subject-aware repeated-measures alternative eligible."
@@ -9797,7 +9802,8 @@
       ],
       "testCaseIds": [
         "cronbach-alpha-item-selection-unsure",
-        "cronbach-alpha-fewer-than-two-items"
+        "cronbach-alpha-fewer-than-two-items",
+        "scale-reliability-item-selection-uncertain-abstain"
       ],
       "status": "source-checked"
     },
@@ -9837,7 +9843,8 @@
         "cronbach-alpha-internal-consistency"
       ],
       "testCaseIds": [
-        "cronbach-alpha-missing-item-values"
+        "cronbach-alpha-missing-item-values",
+        "scale-reliability-incomplete-items-abstain"
       ],
       "status": "source-checked",
       "notes": "Completeness is derived from the loaded data profile; it is not self-reported."
@@ -9882,7 +9889,8 @@
         "cronbach-alpha-internal-consistency"
       ],
       "testCaseIds": [
-        "cronbach-alpha-repeated-respondents"
+        "cronbach-alpha-repeated-respondents",
+        "scale-reliability-dependent-respondents-abstain"
       ],
       "status": "source-checked"
     },
@@ -9926,7 +9934,8 @@
         "cronbach-alpha-internal-consistency"
       ],
       "testCaseIds": [
-        "cronbach-alpha-scale-not-prespecified"
+        "cronbach-alpha-scale-not-prespecified",
+        "scale-reliability-scale-definition-unconfirmed-abstain"
       ],
       "status": "source-checked"
     },
@@ -9970,7 +9979,8 @@
         "cronbach-alpha-internal-consistency"
       ],
       "testCaseIds": [
-        "cronbach-alpha-numeric-spacing-not-justified"
+        "cronbach-alpha-numeric-spacing-not-justified",
+        "scale-reliability-numeric-spacing-unjustified-abstain"
       ],
       "status": "source-checked"
     },
@@ -10008,7 +10018,8 @@
         "cronbach-alpha-internal-consistency"
       ],
       "testCaseIds": [
-        "cronbach-alpha-reverse-coding-pending"
+        "cronbach-alpha-reverse-coding-pending",
+        "scale-reliability-reverse-coding-pending-abstain"
       ],
       "status": "source-checked"
     },
@@ -10160,7 +10171,8 @@
         "intraclass-correlation-reliability"
       ],
       "testCaseIds": [
-        "icc-fewer-than-two-raters"
+        "icc-fewer-than-two-raters",
+        "icc-rating-selection-uncertain-abstain"
       ],
       "status": "source-checked"
     },
@@ -10200,7 +10212,8 @@
         "intraclass-correlation-reliability"
       ],
       "testCaseIds": [
-        "icc-incomplete-ratings"
+        "icc-incomplete-ratings",
+        "icc-incomplete-rating-matrix-abstain"
       ],
       "status": "source-checked",
       "notes": "Completeness is derived from the loaded data profile."
@@ -10245,7 +10258,8 @@
         "intraclass-correlation-reliability"
       ],
       "testCaseIds": [
-        "icc-row-alignment-unconfirmed"
+        "icc-row-alignment-unconfirmed",
+        "icc-invalid-subject-row-structure-abstain"
       ],
       "status": "source-checked"
     },
@@ -10289,7 +10303,8 @@
         "intraclass-correlation-reliability"
       ],
       "testCaseIds": [
-        "icc-numeric-score-not-quantitative"
+        "icc-numeric-score-not-quantitative",
+        "icc-nonquantitative-scores-abstain"
       ],
       "status": "source-checked"
     },
@@ -10324,7 +10339,8 @@
         "intraclass-correlation-reliability"
       ],
       "testCaseIds": [
-        "icc-unsupported-fixed-absolute-agreement"
+        "icc-unsupported-fixed-absolute-agreement",
+        "icc-unsupported-model-form-abstain"
       ],
       "status": "source-checked"
     },
@@ -10369,7 +10385,8 @@
       ],
       "testCaseIds": [
         "icc-unit-unsure",
-        "icc-confidence-unsure"
+        "icc-confidence-unsure",
+        "icc-unit-or-confidence-unknown-abstain"
       ],
       "status": "source-checked"
     },
