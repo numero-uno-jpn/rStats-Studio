@@ -6,8 +6,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## State at the end of 2026-12-22
 
-- `work/vue3-dashboard-foundation` was pushed up to `d3b8934a` (then the auto-scroll commit): `52814dff` (pairs grid, PlotFigure), `6098efd4` (overview card layout, wizard charts on PlotFigure), `a3ddfcb3` (pairs grid settings and one-image export), then the license corrections, the shipped license texts (below) and the centre heading that wraps. Next: when CI has passed, fast-forward `main` (ask the user first)
-- `main` = origin = `3d36659b` (result language), deployed. Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
+- `work/vue3-dashboard-foundation` = `main` = origin = `4eabd722`, CI passed and deployed to production on 2026-12-22 (Table 1 rework, analysis wizard, corrected statistics, license texts). Only this handoff update came after it
+- Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
 - `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
 - Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 
@@ -20,7 +20,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - References on the conclusions: `src/data/test-wizard-sources.js`; add one only after comparing it with its DOI record
 - Tests: `tests/test-wizard*.test.js` (`tests/helpers/wizard-harness.js` walks every way through a flow), `e2e/test-wizard.spec.js`, `e2e/test-wizard-purposes.spec.js`
 - Reviewed by three independent agents on 2026-12-22 and corrected (PROGRESS.md). Facts about a column asked on the cards: `scale.<id>`, `levels.<id>`, `people` (`flow.js`). Regression tests with values from R: `tests/test-wizard-review.test.js`; data that easily go wrong: `tests/fixtures/wizard-traps/`
-- **Wrong results that are also on `main`** (generated forms): McNemar and Jonckheere–Terpstra levels, continuous predictors taken as categories in models, formula names (v1, v2…) shifted by columns marked as not used, coded predictors as one slope in Cox/rlm/tobit/betareg, kappa2 ratings in text order. Fixed on the work branch only
+- **Wrong results in the versions before `4eabd722`** (generated forms; results saved with them may need to be run again): McNemar and Jonckheere–Terpstra levels, continuous predictors taken as categories in models, formula names (v1, v2…) shifted by columns marked as not used, coded predictors as one slope in Cox/rlm/tobit/betareg, kappa2 ratings in text order. Fixed, also in production
 - Bindings: `factorTerms` (no `levels` option: factor() in the formula), `levelSlots` (levels the metadata does not name), `categories`, `keepsMissing` (`form-state.js`)
 - For rStats.js: an order of the treatments for the formula form of `pageTest`; `levels` for `rlm`, `tobit`, `betareg`
 - Open: `mcnemarTest` of rStats.js 1.47.0 has no exact version; Jonckheere with ties differs between Table 1 (no tie correction) and the form (corrected); intervals of GEE and `clmm` are not shown
