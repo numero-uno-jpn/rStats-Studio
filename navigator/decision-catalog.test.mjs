@@ -112,6 +112,21 @@ test("modern medical-statistics preferences are explicit and regression-protecte
  assert.equal(methods.some(item=>/stepwise/i.test(item.id)),false,
   "stepwise selection must not be an executable method recommendation");
 });
+
+test("generic inverse-variance meta-analysis is candidate-only after explicit design confirmation",()=>{
+ const eligible=recommend("meta-generic-effect-se-eligible");
+ const candidate=eligible.recommendations.find(item=>item.methodId==="generic-effect-size-meta-analysis");
+ assert.ok(candidate,"confirmed generic effect/SE inputs should identify metagen as a candidate");
+ assert.equal(candidate.runnable,false,"metagen must remain non-runnable before adapter and numerical/browser validation");
+ assert.equal(candidate.integrationStatus,"not-integrated");
+ assert.equal(eligible.recommendations.some(item=>item.methodId==="continuous-outcome-meta-analysis"),false);
+ assert.ok(recommend("meta-multiple-effects-abstain").abstentions.some(item=>item.id==="meta-generic-effect-se-dependence-abstention"));
+ assert.ok(recommend("meta-incompatible-effect-scales-abstain").abstentions.some(item=>item.id==="meta-generic-effect-se-scale-abstention"));
+ for(const id of ["meta-analysis-effect-type","meta-analysis-study-count","meta-analysis-effect-estimate-column","meta-analysis-effect-se-column","meta-analysis-design-confirmation"]){
+  assert.ok(questions.some(item=>item.id===id),"meta-analysis intake question "+id+" must exist");
+ }
+});
+
 test("Tukey and Games-Howell are executable after R-oracle and Chromium verification",()=>{
  for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
   const method=methods.find(item=>item.id===methodId);
@@ -135,7 +150,7 @@ test("all study-context scenarios match their declared recommendations, abstenti
   for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
   for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
  }
- assert.equal(checked.length,301,"update this count when adding/removing study-context scenario expectations");
+ assert.equal(checked.length,304,"update this count when adding/removing study-context scenario expectations");
 });
 
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
