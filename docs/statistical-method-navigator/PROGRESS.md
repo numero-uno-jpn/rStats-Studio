@@ -2445,3 +2445,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50937942921](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50937942921) passed **434/434 Node tests** and the complete Chromium browser-smoke suite, including Cohen kappa, Welch, Cochran's Q, paired/unpaired ROC, and the existing categorical execution checks.
 - Commit: `7933308` (nine independent-proportions/paired-multicategory scenarios, rule links, expectation count, and routing inventory).
 
+
+
+### Step 277 — Cover diagnostic-accuracy and one-sample test hard abstentions (2026-12-22)
+
+- Added six diagnostic-accuracy scenarios for dependent/clustered subjects, partial or differential reference verification, unknown sampling framework, missingness without a prespecified policy, missing reference-standard description, and unknown positive category.
+- Added three one-sample binomial scenarios for the Bernoulli trial model, missingness policy, and alternative hypothesis; four known-population-SD z scenarios for dependence, missingness, alternative, and insufficient complete observations; and five one-sample Wilcoxon scenarios for symmetry, dependence, missingness, alternative, and minimum sample size.
+- All 18 cases assert the relevant hard-abstention rule and block the affected method(s). Existing rule-to-scenario links were preserved and extended.
+- The verified inventory is now **454 scenarios**, including **265** study-context expectation cases.
+- GitHub Actions run [50938581913](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50938581913) passed **434/434 Node tests** and the complete Chromium browser-smoke suite. Browser checks passed for exact one-sample binomial, one-sample Wilcoxon, ICC, Cronbach alpha, and binary diagnostic accuracy under sample, target, and suppressed prevalence display modes.
+- Commit: `fc63e80` (18 diagnostic/one-sample scenarios, rule links, expectation count, and routing inventory).
+
