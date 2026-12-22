@@ -412,7 +412,7 @@ export function executePriorityMethod(methodId, inputs, api) {
           (inputs.family === "poisson" && inputs.outcomeScale !== "count") ||
           inputs.groupingStructureConfirmed !== true || !inputs.formula.includes("|") ||
           typeof inputs.groupingAlias !== "string" || !inputs.columnAliases.includes(inputs.groupingAlias) ||
-          !inputs.formula.includes(`| ${inputs.groupingAlias}`) ||
+          !formulaHasGroupingAlias(inputs.formula, inputs.groupingAlias) ||
           new Set(data[inputs.groupingAlias].filter(value => value !== null && value !== undefined).map(String)).size < 2 ||
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("GLMM requires a conditional estimand, supported family, and justified grouping/random-effects structure.");
