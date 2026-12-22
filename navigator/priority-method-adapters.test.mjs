@@ -219,6 +219,12 @@ test("GEE requires population-average target, cluster IDs, and explicit AR(1) or
   assert.throws(() => executePriorityMethod("generalized-estimating-equations", {
     ...inputs, withinClusterOrderConfirmed: false,
   }, { geeglm: () => ({}) }), /within-cluster waves and confirmed ordering|within-cluster ordering/);
+  assert.throws(() => executePriorityMethod("generalized-estimating-equations", {
+    ...inputs, waves: [1, 1, 1, 2],
+  }, { geeglm: () => ({}) }), /unique within-cluster wave values/);
+  assert.throws(() => executePriorityMethod("generalized-estimating-equations", {
+    ...inputs, waves: "sex",
+  }, { geeglm: () => ({}) }), /finite numeric values/);
 });
 
 test("generic effect-size meta-analysis validates study identity and delegates pooling", () => {
