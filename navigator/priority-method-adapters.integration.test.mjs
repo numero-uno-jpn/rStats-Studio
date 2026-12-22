@@ -103,7 +103,8 @@ test("secondary meta-analysis adapters call the actual rStats.js diagnostics and
   const studyIds = Array.from({ length: 12 }, (_, i) => `Study-${i + 1}`);
   const primary = executePriorityMethod("generic-effect-size-meta-analysis", {
     studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
-    duplicateCohortReview: "no-overlap", poolingModel: "random",
+    duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+    missingDataPolicy: "no-missing-values", poolingModel: "random",
     methodTau: "REML", methodRandomCi: "HK",
     TE: [0.02, 0.08, 0.11, 0.14, 0.18, 0.2, 0.23, 0.27, 0.31, 0.34, 0.38, 0.42],
     seTE: [0.08, 0.09, 0.1, 0.11, 0.09, 0.1, 0.12, 0.11, 0.1, 0.12, 0.13, 0.12],
