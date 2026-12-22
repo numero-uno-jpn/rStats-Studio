@@ -24,9 +24,9 @@ This handoff does **not** claim that the target application's final UI integrati
 | Candidate-producing rules | 97 |
 | Hard-abstention rules | 195 |
 | Questions | 328 |
-| Prespecified scenarios | 515 |
-| Study-context scenario expectations | 326 |
-| Hard-abstention coverage | 195/195 (179 scenario-backed, 16 direct engine tests) |
+| Prespecified scenarios | 518 |
+| Study-context scenario expectations | 329 |
+| Hard-abstention coverage | 195/195 (180 scenario-backed; direct engine tests retained) |
 | Node test suite | Previous baseline 446/446; rerun pending after the latest priority-method additions |
 | Chromium browser smoke suite | Previous baseline passed; rerun pending after the latest priority-method additions |
 
