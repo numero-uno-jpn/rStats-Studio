@@ -102,9 +102,10 @@ function metaExecutionResult(methodId, apiFunction, inputs, result) {
     ? result.dataUsage.dropped.flatMap(item => Array.isArray(item.rows) ? item.rows : [])
     : [];
   const droppedSet = new Set(dropped);
-  const includedStudyIds = Array.isArray(result.studlab)
-    ? result.studlab.map(String)
-    : inputs.studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
+  if (result.dataUsage && result.dataUsage.nInput > result.dataUsage.nUsed && dropped.length === 0) {
+    throw new TypeError(`rStats.js ${apiFunction} omitted studies without reporting their input row indices.`);
+  }
+  const includedStudyIds = inputs.studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
   return {
     methodId, apiFunction, poolingModel: inputs.poolingModel,
     studyIds: inputs.studyIds.map(String), includedStudyIds,
@@ -502,15 +503,17 @@ export function executePriorityMethod(methodId, inputs, api) {
   if (Object.hasOwn(SECONDARY_EXPORTS, methodId)) {
     if (methodId === "meta-regression-study-level-moderators") {
       if (inputs.prespecifiedModeratorsConfirmed !== true || inputs.ecologicalLimitAcknowledged !== true ||
-          !inputs.metaResult || !Array.isArray(inputs.metaResult.studlab) || !Array.isArray(inputs.moderators)) {
+          !inputs.metaResult || !Array.isArray(inputs.moderators)) {
         throw new RangeError("Meta-regression requires a pooled result, prespecified study-level moderators, and ecological-inference acknowledgement.");
       }
       const k = inputs.metaResult.k;
-      if (!Array.isArray(inputs.moderatorStudyIds) || inputs.moderatorStudyIds.length !== k ||
+      const includedStudyIds = inputs.metaStudyIds ?? inputs.metaResult.studlab;
+      if (!Array.isArray(includedStudyIds) || includedStudyIds.length !== k ||
+          !Array.isArray(inputs.moderatorStudyIds) || inputs.moderatorStudyIds.length !== k ||
           inputs.moderatorStudyIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
         throw new RangeError("Moderator study identifiers must align with the included pooled studies.");
       }
-      if (inputs.metaResult.studlab.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
+      if (includedStudyIds.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
         throw new RangeError("Moderator rows must follow the exact included-study order of the pooled result.");
       }
       if (!Number.isInteger(k) || inputs.moderators.length !== k ||
