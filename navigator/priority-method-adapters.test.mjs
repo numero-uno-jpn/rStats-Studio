@@ -78,6 +78,22 @@ test("mixed-model summary must describe the same analyzed rows as its fit", () =
 });
 
 
+test("model result metadata rejects malformed diagnostics and mismatched omitted rows", () => {
+  const malformedWarnings = executePriorityMethod.bind(null, "multiple-linear-regression", modelBase);
+  assert.throws(() => malformedWarnings({ lm: () => ({ warnings: "convergence warning" }) }),
+    /invalid fit warnings metadata/);
+  assert.throws(() => malformedWarnings({ lm: () => ({ converged: "yes" }) }),
+    /invalid convergence metadata/);
+  assert.throws(() => executePriorityMethod("linear-mixed-effects-model", {
+    ...modelBase, estimand: "conditional-subject-specific",
+    formula: "outcome ~ age + (1 | subject)", groupingStructureConfirmed: true,
+    groupingAlias: "subject", randomEffectsRationale: "Repeated observations within subject.",
+  }, {
+    lmer: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3, dropped: [{ rows: [0] }] } }),
+    lmerSummary: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3, dropped: [{ rows: [1] }] } }),
+  }), /summary does not match the fitted model's data usage/);
+});
+
 test("clean model fits still require explicit post-fit diagnostic review", () => {
   const result = executePriorityMethod("multiple-linear-regression", modelBase, {
     lm: () => ({ coefficients: [1, 2], warnings: [], messages: [] }),
