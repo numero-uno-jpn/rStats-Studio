@@ -659,9 +659,11 @@ export function executePriorityMethod(methodId, inputs, api) {
         throw new RangeError("Meta-regression included-study IDs must match the primary meta-analysis study count.");
       }
       const moderatorCount = inputs.moderators[0]?.length ?? 0;
+      const includedSet = new Set(metaIncludedStudyIds.map(String));
       if (!Number.isInteger(k) || moderatorCount < 1 || metaIncludedStudyIds.length <= moderatorCount + 1 ||
-          inputs.moderators.some(row => !Array.isArray(row) || row.length !== moderatorCount ||
-            row.some(value => typeof value !== "number" || !Number.isFinite(value)))) {
+          inputs.moderators.some((row, index) => !Array.isArray(row) || row.length !== moderatorCount ||
+            row.some(value => typeof value !== "number" ||
+              (!Number.isFinite(value) && !(Number.isNaN(value) && !includedSet.has(String(studyIds[index]))))))) {
         throw new RangeError("Meta-regression requires a complete finite moderator matrix and positive residual degrees of freedom (included k > moderators + 1).");
       }
       const result = requireFunction(api, "metareg")(inputs.metaResult, inputs.moderators);
