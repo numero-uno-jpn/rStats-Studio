@@ -1968,6 +1968,9 @@
         },
         "eventDefinitionConfirmed": {
           "type": "boolean"
+        },
+        "positiveScaleConfirmed": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
