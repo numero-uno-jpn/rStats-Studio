@@ -25505,6 +25505,872 @@
         "categorical-association-abstain-multicategory-pair-records-unconfirmed"
       ],
       "rationale": "Row-level matching of the same units across the two measurements is not confirmed."
+    },
+    {
+      "id": "diagnostic-accuracy-dependent-subjects-abstain",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index-test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference-standard",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "index-test",
+          "referenceStandardColumnId": "reference-standard"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology assessment within seven days of index-test measurement."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "independentSubjectsConfirmed": "repeated-or-clustered",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "wilson",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "expectedAbstentions": [
+        "diagnostic-accuracy-abstain-dependent-subjects"
+      ],
+      "rationale": "Rows are repeated or clustered within subjects, not one independent row per subject."
+    },
+    {
+      "id": "diagnostic-accuracy-reference-verification-abstain",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index-test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference-standard",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "index-test",
+          "referenceStandardColumnId": "reference-standard"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology assessment within seven days of index-test measurement."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "partial-or-differential",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "wilson",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "expectedAbstentions": [
+        "diagnostic-accuracy-abstain-reference-verification"
+      ],
+      "rationale": "Not all participants receive the same reference-standard verification."
+    },
+    {
+      "id": "diagnostic-accuracy-sampling-unknown-abstain",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index-test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference-standard",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "index-test",
+          "referenceStandardColumnId": "reference-standard"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology assessment within seven days of index-test measurement."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "unsure",
+          "intervalMethod": "wilson",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "expectedAbstentions": [
+        "diagnostic-accuracy-abstain-sampling-unknown"
+      ],
+      "rationale": "The diagnostic sampling framework is not known."
+    },
+    {
+      "id": "diagnostic-accuracy-missing-policy-abstain",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index-test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference-standard",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "index-test",
+          "referenceStandardColumnId": "reference-standard"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology assessment within seven days of index-test measurement."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "wilson",
+          "confLevel": 0.95,
+          "hasMissingValues": true,
+          "missingHandling": "unsure"
+        }
+      },
+      "expectedNotIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "expectedAbstentions": [
+        "diagnostic-accuracy-abstain-missing-handling"
+      ],
+      "rationale": "Missing index-test/reference-standard pairs exist without a prespecified complete-pair policy."
+    },
+    {
+      "id": "diagnostic-accuracy-reference-description-missing-abstain",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index-test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference-standard",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "index-test",
+          "referenceStandardColumnId": "reference-standard"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease"
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "wilson",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "expectedAbstentions": [
+        "diagnostic-accuracy-abstain-reference-description"
+      ],
+      "rationale": "The reference standard is not described well enough to interpret the diagnostic target."
+    },
+    {
+      "id": "diagnostic-accuracy-positive-level-unknown-abstain",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index-test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference-standard",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "index-test",
+          "referenceStandardColumnId": "reference-standard"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "unsure",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology assessment within seven days of index-test measurement."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "wilson",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "expectedAbstentions": [
+        "diagnostic-accuracy-abstain-positive-level"
+      ],
+      "rationale": "The positive index-test category is not identified."
+    },
+    {
+      "id": "one-sample-binomial-trial-model-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.5
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true,
+          "expectedSuccessesAtReference": 10,
+          "expectedFailuresAtReference": 10
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": "yes"
+        },
+        "oneSampleProportion": {
+          "trialModelConfirmation": "not-independent-or-heterogeneous",
+          "hasMissingValues": false,
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "asymptoticProcedurePrespecified": "yes"
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "expectedAbstentions": [
+        "one-sample-binomial-abstain-trial-model"
+      ],
+      "rationale": "The Bernoulli trial model is not confirmed to have independent trials with a common probability."
+    },
+    {
+      "id": "one-sample-binomial-missing-policy-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.5
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true,
+          "expectedSuccessesAtReference": 10,
+          "expectedFailuresAtReference": 10
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": "yes"
+        },
+        "oneSampleProportion": {
+          "trialModelConfirmation": "independent-common-probability",
+          "hasMissingValues": true,
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "asymptoticProcedurePrespecified": "yes",
+          "missingHandling": "not-prespecified"
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "expectedAbstentions": [
+        "one-sample-binomial-abstain-missing-policy"
+      ],
+      "rationale": "Missing binary outcomes exist without a prespecified handling policy."
+    },
+    {
+      "id": "one-sample-binomial-alternative-unknown-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "binary"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.5
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true,
+          "expectedSuccessesAtReference": 10,
+          "expectedFailuresAtReference": 10
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": "yes"
+        },
+        "oneSampleProportion": {
+          "trialModelConfirmation": "independent-common-probability",
+          "hasMissingValues": false,
+          "alternative": "unsure",
+          "confLevel": 0.95,
+          "asymptoticProcedurePrespecified": "yes"
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "expectedAbstentions": [
+        "one-sample-binomial-abstain-alternative"
+      ],
+      "rationale": "The one-sample proportion alternative hypothesis is unknown."
+    },
+    {
+      "id": "one-sample-z-dependent-observations-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "knownPopulationSD": 5
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "external-reference-study",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "expectedAbstentions": [
+        "one-sample-z-abstain-dependent-observations"
+      ],
+      "rationale": "The observations are not confirmed to be independent."
+    },
+    {
+      "id": "one-sample-z-missing-policy-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "knownPopulationSD": 5
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "external-reference-study",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified"
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "expectedAbstentions": [
+        "one-sample-z-abstain-missing-policy"
+      ],
+      "rationale": "Missing observations exist without a prespecified complete-case policy."
+    },
+    {
+      "id": "one-sample-z-alternative-unknown-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "knownPopulationSD": 5
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "external-reference-study",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "alternative": "unsure",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "expectedAbstentions": [
+        "one-sample-z-abstain-alternative"
+      ],
+      "rationale": "The one-sample mean alternative hypothesis is unknown."
+    },
+    {
+      "id": "one-sample-z-insufficient-observations-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "knownPopulationSD": 5
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 2
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "external-reference-study",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "expectedAbstentions": [
+        "one-sample-z-abstain-insufficient-complete-observations"
+      ],
+      "rationale": "Fewer than three complete observations are available for the known-population-SD z procedure."
+    },
+    {
+      "id": "one-sample-wilcoxon-asymmetry-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": false
+        },
+        "oneSampleRank": {
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "expectedAbstentions": [
+        "one-sample-wilcoxon-abstain-asymmetry"
+      ],
+      "rationale": "The symmetry assumption required for the signed-rank location-shift interpretation is not confirmed."
+    },
+    {
+      "id": "one-sample-wilcoxon-dependent-observations-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "clustered",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "expectedAbstentions": [
+        "one-sample-wilcoxon-abstain-dependent-observations"
+      ],
+      "rationale": "The observations are clustered rather than independent."
+    },
+    {
+      "id": "one-sample-wilcoxon-missing-policy-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified"
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "expectedAbstentions": [
+        "one-sample-wilcoxon-abstain-missing-policy"
+      ],
+      "rationale": "Missing observations exist without a prespecified complete-case policy."
+    },
+    {
+      "id": "one-sample-wilcoxon-alternative-unknown-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 20
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "alternative": "unsure",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "expectedAbstentions": [
+        "one-sample-wilcoxon-abstain-alternative"
+      ],
+      "rationale": "The one-sample signed-rank alternative hypothesis is unknown."
+    },
+    {
+      "id": "one-sample-wilcoxon-insufficient-sample-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 0
+        },
+        "primaryOutcome": {
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "one-sample-vs-reference",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "sampleSize": 1
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "hasMissingValues": false
+        }
+      },
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "expectedAbstentions": [
+        "one-sample-wilcoxon-abstain-insufficient-sample"
+      ],
+      "rationale": "Fewer than two complete observations are available for the signed-rank procedure."
     }
   ]
 }

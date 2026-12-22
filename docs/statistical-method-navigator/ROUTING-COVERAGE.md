@@ -12,7 +12,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Method knowledge records | **86** |
 | Decision rules | **379** |
 | Question catalog entries | **279** |
-| Prespecified scenarios | **436** |
+| Prespecified scenarios | **454** |
 | Candidate-producing rules (`prefer` + `include`) | **72** |
 | Methods connected to a candidate-producing rule | **59 (68.6%)** |
 | Documented methods not connected to a candidate-producing rule | **27** |
@@ -374,3 +374,5 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 Twelve additional study-context scenarios cover two-rater agreement and bivariate-correlation hard stops: unit matching, category identity/scale/order/weight, independent pairs, adjustment, ordinal order, linearity, and quantitative measurement.
 
 Nine additional study-context scenarios cover independent-proportions design/framework/estimand limits and paired multicategory category-set, meaning, baseline, target, and record-matching safeguards.
+
+Eighteen additional study-context scenarios cover diagnostic-accuracy verification/sampling/positive-level safeguards and one-sample binomial, known-SD z, and signed-rank assumptions, missingness, alternatives, and minimum sample sizes.

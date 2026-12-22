@@ -10836,7 +10836,8 @@
         "binary-diagnostic-accuracy"
       ],
       "testCaseIds": [
-        "binary-diagnostic-repeated-subjects"
+        "binary-diagnostic-repeated-subjects",
+        "diagnostic-accuracy-dependent-subjects-abstain"
       ],
       "status": "source-checked"
     },
@@ -10875,7 +10876,8 @@
         "binary-diagnostic-accuracy"
       ],
       "testCaseIds": [
-        "binary-diagnostic-partial-verification"
+        "binary-diagnostic-partial-verification",
+        "diagnostic-accuracy-reference-verification-abstain"
       ],
       "status": "source-checked"
     },
@@ -10911,7 +10913,8 @@
         "binary-diagnostic-accuracy"
       ],
       "testCaseIds": [
-        "binary-diagnostic-unknown-sampling"
+        "binary-diagnostic-unknown-sampling",
+        "diagnostic-accuracy-sampling-unknown-abstain"
       ],
       "status": "source-checked"
     },
@@ -10955,7 +10958,8 @@
         "binary-diagnostic-accuracy"
       ],
       "testCaseIds": [
-        "binary-diagnostic-missing-unprespecified"
+        "binary-diagnostic-missing-unprespecified",
+        "diagnostic-accuracy-missing-policy-abstain"
       ],
       "status": "source-checked"
     },
@@ -11002,7 +11006,8 @@
         "binary-diagnostic-accuracy"
       ],
       "testCaseIds": [
-        "binary-diagnostic-reference-standard-unknown"
+        "binary-diagnostic-reference-standard-unknown",
+        "diagnostic-accuracy-reference-description-missing-abstain"
       ],
       "status": "source-checked"
     },
@@ -11047,7 +11052,8 @@
         "binary-diagnostic-accuracy"
       ],
       "testCaseIds": [
-        "binary-diagnostic-positive-level-unknown"
+        "binary-diagnostic-positive-level-unknown",
+        "diagnostic-accuracy-positive-level-unknown-abstain"
       ],
       "status": "source-checked"
     },
@@ -14219,7 +14225,8 @@
         "one-sample-exact-binomial"
       ],
       "testCaseIds": [
-        "one-sample-binary-trial-model-not-independent"
+        "one-sample-binary-trial-model-not-independent",
+        "one-sample-binomial-trial-model-abstain"
       ],
       "status": "source-checked"
     },
@@ -14318,7 +14325,8 @@
         "one-sample-exact-binomial"
       ],
       "testCaseIds": [
-        "one-sample-binary-missing-not-prespecified"
+        "one-sample-binary-missing-not-prespecified",
+        "one-sample-binomial-missing-policy-abstain"
       ],
       "status": "source-checked"
     },
@@ -14409,7 +14417,8 @@
         "one-sample-exact-binomial"
       ],
       "testCaseIds": [
-        "one-sample-binary-alternative-unsure"
+        "one-sample-binary-alternative-unsure",
+        "one-sample-binomial-alternative-unknown-abstain"
       ],
       "status": "source-checked"
     },
@@ -15083,7 +15092,8 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-z-dependent-observations"
+        "one-sample-z-dependent-observations",
+        "one-sample-z-dependent-observations-abstain"
       ],
       "status": "source-checked"
     },
@@ -15131,7 +15141,8 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-z-missing-not-prespecified"
+        "one-sample-z-missing-not-prespecified",
+        "one-sample-z-missing-policy-abstain"
       ],
       "status": "source-checked"
     },
@@ -15172,7 +15183,8 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-z-alternative-unsure"
+        "one-sample-z-alternative-unsure",
+        "one-sample-z-alternative-unknown-abstain"
       ],
       "status": "source-checked"
     },
@@ -15223,7 +15235,8 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-z-insufficient-sample"
+        "one-sample-z-insufficient-sample",
+        "one-sample-z-insufficient-observations-abstain"
       ],
       "status": "source-checked"
     },
@@ -15586,7 +15599,8 @@
         "one-sample-wilcoxon-signed-rank"
       ],
       "testCaseIds": [
-        "one-sample-signed-rank-symmetry-no"
+        "one-sample-signed-rank-symmetry-no",
+        "one-sample-wilcoxon-asymmetry-abstain"
       ],
       "status": "source-checked"
     },
@@ -15634,7 +15648,8 @@
         "one-sample-wilcoxon-signed-rank"
       ],
       "testCaseIds": [
-        "one-sample-signed-rank-dependent"
+        "one-sample-signed-rank-dependent",
+        "one-sample-wilcoxon-dependent-observations-abstain"
       ],
       "status": "source-checked"
     },
@@ -15682,7 +15697,8 @@
         "one-sample-wilcoxon-signed-rank"
       ],
       "testCaseIds": [
-        "one-sample-signed-rank-missing-unprespecified"
+        "one-sample-signed-rank-missing-unprespecified",
+        "one-sample-wilcoxon-missing-policy-abstain"
       ],
       "status": "source-checked"
     },
@@ -15723,7 +15739,8 @@
         "one-sample-wilcoxon-signed-rank"
       ],
       "testCaseIds": [
-        "one-sample-signed-rank-alternative-unsure"
+        "one-sample-signed-rank-alternative-unsure",
+        "one-sample-wilcoxon-alternative-unknown-abstain"
       ],
       "status": "source-checked"
     },
@@ -15764,7 +15781,8 @@
         "one-sample-wilcoxon-signed-rank"
       ],
       "testCaseIds": [
-        "one-sample-signed-rank-insufficient-sample"
+        "one-sample-signed-rank-insufficient-sample",
+        "one-sample-wilcoxon-insufficient-sample-abstain"
       ],
       "status": "source-checked"
     },
