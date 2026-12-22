@@ -29082,6 +29082,183 @@
       ],
       "status": "source-checked",
       "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
+    },
+    {
+      "id": "meta-generic-effect-se-pooling-eligible",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "generic-effect-size-meta-analysis"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "generic-effect-se"
+          },
+          {
+            "path": "studyContext.roleBindings.effectEstimateColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.effectSEColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected generic inverse-variance route is eligible only because the study-level effect estimates and standard errors are mapped and the user has confirmed a common target, compatible effect scale and direction, independent studies, one effect per study, and duplicate-cohort review.",
+        "ja": "研究単位の効果推定値と標準誤差が対応付けられ、共通の研究課題・効果尺度・方向、研究間の独立性、1研究1効果、重複コホート確認がすべて明示的に確認された場合に限り、一般的な逆分散統合を候補にします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 130,
+      "evidenceRefs": [
+        "generic-effect-size-meta-analysis",
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-generic-effect-se-eligible"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; remains non-runnable until a thin v1.47.0 adapter and independent numerical/browser validation are complete."
+    },
+    {
+      "id": "meta-generic-effect-se-dependence-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "generic-effect-size-meta-analysis"
+      ],
+      "when": {
+        "any": [
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Do not treat correlated effects, multiple records from one study, or unchecked overlapping cohorts as independent inputs to a generic meta-analysis. Select one prespecified effect per study or use a dependence-aware model first.",
+        "ja": "相関した効果、同一研究の複数レコード、重複未確認のコホートを、一般的なメタアナリシスの独立入力として扱ってはいけません。研究ごとに事前規定した効果を1つ選ぶか、先に依存性を扱うモデルを用いてください。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 160,
+      "evidenceRefs": [
+        "generic-effect-size-meta-analysis",
+        "https://training.cochrane.org/handbook/current/chapter-10"
+      ],
+      "testCaseIds": [
+        "meta-multiple-effects-abstain",
+        "meta-overlapping-cohorts-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "meta-generic-effect-se-scale-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "generic-effect-size-meta-analysis"
+      ],
+      "when": {
+        "any": [
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The studies do not yet have a confirmed common target, compatible effect scale, or harmonized direction. Do not pool incompatible estimands or reverse effect signs implicitly.",
+        "ja": "研究間で共通の対象、互換性のある効果尺度、方向が確認されていません。異なる推定対象を統合したり、効果の符号を暗黙に反転したりしてはいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 155,
+      "evidenceRefs": [
+        "generic-effect-size-meta-analysis"
+      ],
+      "testCaseIds": [
+        "meta-incompatible-effect-scales-abstain"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
