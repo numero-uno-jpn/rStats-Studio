@@ -2622,3 +2622,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Additional commits: meta secondary context b8c8422 / 3003643; meta secondary intake 87cf437; secondary rules accec2c / 2aaecb9; secondary scenarios 27e466c; primary meta rules ca3e23f / 1f87caa; ROM safety schema/question 4bdb4b1 / f857648; updated abstention scenarios f43055c; tests c9ee1e5; handoff reconciliation d137ddd; plan refresh c2971bd.
 - Full Node and Chromium execution remains pending. The scenario evaluator and structural checks are not a substitute for the repository's actual automated test suite.
 
+## 2026-12-22 — Step 294: Fix regression-intake overreach and close missing scenario references
+
+- Corrected the regression-dependent abstention rules so they apply only when the declared estimand is a regression effect; this prevents unrelated paired/repeated-measures procedures (for example rank-based group comparisons) from receiving regression abstentions.
+- Restricted regression and clustered-model intake questions to regression-effect estimands, preventing the predictor-selection wizard from appearing in unrelated analysis workflows.
+- Corrected the v1.47.0 per-method version assertion and replaced a malformed source-URL regular expression with a literal path check.
+- Added explicit scenarios for repeated binary logistic data, overlapping cohorts, and unvalidated meta-analysis input columns. Every rule testCaseId now resolves to a scenario ID.
+- Current scenario totals: 518 catalog scenarios, 329 study-context expectation cases. Method/rule/question references and scenario expectation checks have been revalidated.
+- CI on commit f4055ce passed the Node navigator suite and Chromium browser smoke. Three scenario additions and the corresponding scenario-count assertion were committed after that run; a final run on the newest test-file commit is still required.
+- Follow-up documentation commits: handoff count update 8da1a2f; expansion-plan count update f780af9.
+
