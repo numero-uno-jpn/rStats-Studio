@@ -38,6 +38,17 @@ test("linear regression delegates a safe formula and preserves the complete fit"
   assert.equal(result.apiFunction, "lm");
 });
 
+
+test("model adapters reject mismatched or mixed-type DataFrame columns", () => {
+  const api = { lm: () => ({ rows: 2 }) };
+  assert.throws(() => executePriorityMethod("multiple-linear-regression", {
+    ...modelBase, data: { outcome: [1, 2], age: [20], sex: ["F", "M"], subject: ["A", "B"], cluster: ["C1", "C2"] },
+  }, api), /same row count/);
+  assert.throws(() => executePriorityMethod("multiple-linear-regression", {
+    ...modelBase, data: { ...modelBase.data, age: [20, "30", 40, 50] },
+  }, api), /mixes storage types/);
+});
+
 test("formula aliases reject raw user column labels before calling rStats.js", () => {
   let called = false;
   assert.throws(() => executePriorityMethod("multiple-linear-regression", {
