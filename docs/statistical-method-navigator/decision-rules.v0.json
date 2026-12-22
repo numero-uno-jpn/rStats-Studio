@@ -29827,6 +29827,274 @@
         "gee-subject-specific-target-abstain"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "glmm-binomial-conditional-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "generalized-linear-mixed-model"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "repeated-within-unit",
+              "clustered",
+              "nested"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.effectTarget",
+            "op": "eq",
+            "value": "subject-or-cluster-specific"
+          },
+          {
+            "path": "studyContext.mixedModel.effectTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.groupingStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.randomEffectsStructure",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.randomEffectsStructureJustified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.convergenceAndSingularityReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "complete-case-prespecified"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.family",
+            "op": "eq",
+            "value": "binomial"
+          },
+          {
+            "path": "studyContext.mixedModel.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.eventLevelConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "A binomial GLMM is a candidate for a confirmed repeated/clustered binary outcome when the target is conditional, grouping and random-effects structure are justified, the event level is explicit, and missingness and convergence risks are reviewed.",
+        "ja": "反復・クラスター化された二値アウトカムで、条件付き推定対象、グループ・ランダム効果構造、イベント水準、欠損、収束リスクが明示的に確認された場合に二項GLMMを候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 132,
+      "evidenceRefs": [
+        "generalized-linear-mixed-model"
+      ],
+      "testCaseIds": [
+        "glmm-binomial-conditional-candidate"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "glmm-poisson-conditional-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "generalized-linear-mixed-model"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "repeated-within-unit",
+              "clustered",
+              "nested"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.effectTarget",
+            "op": "eq",
+            "value": "subject-or-cluster-specific"
+          },
+          {
+            "path": "studyContext.mixedModel.effectTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.groupingStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.randomEffectsStructure",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.randomEffectsStructureJustified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.convergenceAndSingularityReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "complete-case-prespecified"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "count"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.mixedModel.family",
+            "op": "eq",
+            "value": "poisson"
+          },
+          {
+            "path": "studyContext.mixedModel.exposureOffsetHandling",
+            "op": "in",
+            "value": [
+              "offset-column",
+              "equal-exposure-confirmed"
+            ]
+          },
+          {
+            "path": "studyContext.mixedModel.exposureOffsetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.mixedModel.exposureOffsetHandling",
+                    "op": "eq",
+                    "value": "offset-column"
+                  },
+                  {
+                    "path": "studyContext.mixedModel.exposureOffsetColumnId",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "path": "studyContext.mixedModel.exposureOffsetHandling",
+                "op": "eq",
+                "value": "equal-exposure-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A Poisson GLMM is a candidate for a confirmed repeated/clustered count outcome when the conditional target and random-effects structure are justified and exposure is represented by a validated offset or explicitly confirmed equal exposure.",
+        "ja": "反復・クラスター化されたカウントアウトカムで、条件付き推定対象とランダム効果構造が正当化され、曝露が検証済みオフセットまたは明示的に確認された等曝露で扱われる場合にPoisson GLMMを候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 132,
+      "evidenceRefs": [
+        "generalized-linear-mixed-model"
+      ],
+      "testCaseIds": [
+        "glmm-poisson-conditional-candidate"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
