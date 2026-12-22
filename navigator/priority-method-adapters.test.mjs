@@ -56,6 +56,20 @@ test("linear regression delegates a safe formula and preserves the complete fit"
 
 
 
+
+test("mixed-model summary must describe the same analyzed rows as its fit", () => {
+  const inputs = {
+    ...modelBase, estimand: "conditional-subject-specific",
+    formula: "outcome ~ age + (1 | subject)",
+    groupingStructureConfirmed: true, groupingAlias: "subject",
+    randomEffectsRationale: "Repeated observations within subject.",
+  };
+  assert.throws(() => executePriorityMethod("linear-mixed-effects-model", inputs, {
+    lmer: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 4 }, warnings: [] }),
+    lmerSummary: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3 }, warnings: [] }),
+  }), /summary does not match the fitted model's data usage/);
+});
+
 test("model results preserve data usage and require review for warnings or aliased terms", () => {
   const result = executePriorityMethod("multiple-linear-regression", modelBase, {
     lm: () => ({
