@@ -400,6 +400,26 @@ test("binomial GLMM sets the explicit event level and requires a random-effects 
   }, { glmer: () => ({}) }), /GLMM requires.*grouping/);
 });
 
+test("binomial GLMM rejects declared levels that do not match two observed outcome levels", () => {
+  const base = {
+    ...modelBase, outcomeAlias: "outcome", formula: "outcome ~ age + (1 | cluster)",
+    outcomeScale: "binary", estimand: "conditional-subject-specific", family: "binomial",
+    outcomeLevels: [0, 1], eventLevel: 1,
+    groupingStructureConfirmed: true, groupingAlias: "cluster",
+    randomEffectsRationale: "Repeated observations within cluster.",
+  };
+  const api = { glmer: () => ({ warnings: [] }) };
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...base, outcomeLevels: [0, 0],
+  }, api), /exactly two distinct observed outcome levels/);
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...base, outcomeLevels: [0, 2],
+  }, api), /exactly two distinct observed outcome levels/);
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...base, data: { ...base.data, outcome: [1, 1, 1, 1] },
+  }, api), /exactly two distinct observed outcome levels/);
+});
+
 test("two-group incidence meta-analysis dispatches to metainc with aligned positive person-time", () => {
   let call;
   const inputs = {
