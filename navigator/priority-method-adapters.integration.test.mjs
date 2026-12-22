@@ -125,6 +125,17 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   }, rstatsMixed);
   assert.equal(poisson.apiFunction, "glmer");
   assert.equal(poisson.fit.family, "poisson");
+
+  const poissonOffset = executePriorityMethod("generalized-linear-mixed-model", {
+    ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "counts",
+    formula: "counts ~ x + (1 | subject)", outcomeScale: "count",
+    estimand: "conditional-subject-specific", family: "poisson",
+    groupingStructureConfirmed: true, groupingAlias: "subject",
+    randomEffectsRationale: "Repeated event counts with known exposure.",
+    exposureHandling: "validated-offset", options: { offset: Array(data.counts.length).fill(0) },
+  }, rstatsMixed);
+  assert.equal(poissonOffset.apiFunction, "glmer");
+  assert.equal(poissonOffset.fit.family, "poisson");
 });
 
 
