@@ -417,10 +417,21 @@ export function executePriorityMethod(methodId, inputs, api) {
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("GLMM requires a conditional estimand, supported family, and justified grouping/random-effects structure.");
       }
-      if (inputs.family === "binomial" &&
-          (!Array.isArray(inputs.outcomeLevels) || inputs.outcomeLevels.length !== 2 ||
-           inputs.eventLevel === undefined || !inputs.outcomeLevels.map(String).includes(String(inputs.eventLevel)))) {
-        throw new RangeError("Binomial GLMM requires explicit event-level coding.");
+      if (inputs.family === "binomial") {
+        const observedOutcomeLevels = [...new Set(data[inputs.outcomeAlias]
+          .filter(value => value !== null && value !== undefined &&
+            !(typeof value === "number" && Number.isNaN(value)))
+          .map(String))];
+        const declaredOutcomeLevels = Array.isArray(inputs.outcomeLevels)
+          ? inputs.outcomeLevels.map(String)
+          : [];
+        if (declaredOutcomeLevels.length !== 2 || new Set(declaredOutcomeLevels).size !== 2 ||
+            observedOutcomeLevels.length !== 2 ||
+            declaredOutcomeLevels.some(level => !observedOutcomeLevels.includes(level)) ||
+            observedOutcomeLevels.some(level => !declaredOutcomeLevels.includes(level)) ||
+            inputs.eventLevel === undefined || !declaredOutcomeLevels.includes(String(inputs.eventLevel))) {
+          throw new RangeError("Binomial GLMM requires exactly two distinct observed outcome levels and explicit event-level coding.");
+        }
       }
       if (inputs.family === "poisson" &&
           !["validated-offset", "equal-exposure"].includes(inputs.exposureHandling)) {
