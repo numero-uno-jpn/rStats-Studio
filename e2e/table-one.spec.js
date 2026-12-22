@@ -230,3 +230,43 @@ test.describe('on a phone', () => {
     await expect(rows).toHaveText(['Outcome score', 'Age (years)']);
   });
 });
+
+test('dragging near the edge of the pane scrolls it, so an item reaches a place that was out of view; Esc cancels', async ({ page }) => {
+  await openTableOne(page);
+  await page.setViewportSize({ width: 1280, height: 420 });
+  for (const name of ['Age (years)', 'Outcome score', 'Follow-up (months)', 'Treatment group']) await page.locator('#table-one-add').selectOption({ label: name });
+  const names = page.locator('.table-one-targets .table-one-target-name');
+  const centre = page.locator('.centre-pane');
+  const scrollTop = () => centre.evaluate((element) => element.scrollTop);
+  const last = page.locator('.table-one-targets > li').nth(3);
+  const first = page.locator('.table-one-targets > li').nth(0);
+  // The first item at the bottom of the pane: the others are below what is visible.
+  await first.evaluate((element) => {
+    const pane = element.closest('.centre-pane');
+    pane.scrollTop += element.getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom + 4;
+  });
+  const pane = await centre.boundingBox();
+  expect((await last.boundingBox()).y).toBeGreaterThan(pane.y + pane.height);
+  const before = await scrollTop();
+  const drag = async () => {
+    const handle = await page.locator('.table-one-targets > li > .sortable-handle').nth(0).boundingBox();
+    const x = handle.x + handle.width / 2;
+    await page.mouse.move(x, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, pane.y + pane.height - 2, { steps: 5 });
+    // The pointer stays still: only the pane moves, and it stops at the end of the list.
+    await expect.poll(async () => { const box = await last.boundingBox(); return box.y + box.height <= pane.y + pane.height + 1; }).toBe(true);
+  };
+  await drag();
+  const stopped = await scrollTop();
+  expect(stopped).toBeGreaterThan(before);
+  await page.waitForTimeout(300);
+  expect(Math.abs(await scrollTop() - stopped)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(names).toHaveText(['Age (years)', 'Outcome score', 'Follow-up (months)', 'Treatment group']);
+  await centre.evaluate((element, top) => { element.scrollTop = top; }, before);
+  await drag();
+  await page.mouse.up();
+  await expect(names).toHaveText(['Outcome score', 'Follow-up (months)', 'Treatment group', 'Age (years)']);
+});

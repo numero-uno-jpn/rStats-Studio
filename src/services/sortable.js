@@ -37,3 +37,22 @@ export function dropMarker(from, to, length) {
   const others = Array.from({ length }, (_, index) => index).filter((index) => index !== from);
   return to < others.length ? { index: others[to], side: 'before' } : { index: others[others.length - 1], side: 'after' };
 }
+
+export const EDGE_ZONE = 48;
+const MAX_SPEED = 900;
+
+/**
+ * The scroll speed (px per second; negative = back) for a pointer near an edge of the visible part of the list
+ * (`start` to `end`): 0 away from the edges, faster closer to them, full speed at the edge and beyond.
+ */
+export function edgeScrollSpeed(position, start, end, zone = EDGE_ZONE) {
+  const size = Math.min(zone, (end - start) / 3);
+  if (!(size > 0)) return 0;
+  const depth = position < start + size ? position - (start + size) : position > end - size ? position - (end - size) : 0;
+  return Math.max(-1, Math.min(1, depth / size)) * MAX_SPEED;
+}
+
+/** The boxes after the list has been scrolled by `offset` ({ x, y }) since they were taken. */
+export function shiftRects(rects, { x, y }) {
+  return rects.map((rect) => ({ left: rect.left + x, right: rect.right + x, top: rect.top + y, bottom: rect.bottom + y }));
+}

@@ -6,10 +6,10 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## State at the end of 2026-12-22
 
-- `work/vue3-dashboard-foundation` is ahead of origin, **not pushed**: `52814dff` (pairs grid, PlotFigure), `6098efd4` (overview card layout, wizard charts on PlotFigure), `a3ddfcb3` (pairs grid settings and one-image export), then the license corrections and the shipped license texts (below). Next: push, wait for CI, then fast-forward `main` (ask the user first)
+- `work/vue3-dashboard-foundation` was pushed up to `d3b8934a` (then the auto-scroll commit): `52814dff` (pairs grid, PlotFigure), `6098efd4` (overview card layout, wizard charts on PlotFigure), `a3ddfcb3` (pairs grid settings and one-image export), then the license corrections, the shipped license texts (below) and the centre heading that wraps. Next: when CI has passed, fast-forward `main` (ask the user first)
 - `main` = origin = `3d36659b` (result language), deployed. Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
 - `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
-- Open items: English labels for variables and categories (result language, next stage); auto-scroll while dragging in SortableList; rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
+- Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 
 ## 2026-12-22 — License texts shipped with the app
 
@@ -26,8 +26,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 - User's request and decisions: a toggle on the outputs ("日本語 | English"), reactive, one app-wide state remembered in the browser; not shown with an English UI. Spec §29
 - `src/composables/useResultLanguage.js` (provided by App.vue as 'resultLanguage'), `src/components/ResultLanguageToggle.vue`. Outputs following it: analysis results (text from `formattedByLocale`, headings, the 31 result components, numbers), copies, Table 1 (table, copies, wizard skeleton), chart texts, reports (preview, download, captured figures). UI chrome stays in the UI language (`AnalysisResultsPanels.vue` `uiT` for provenance and input snapshot)
-- Next: English labels for variables and categories (data names are shown as entered)
-- Also: report sections now use the shared SortableList (missed in the earlier replacement). SortableList has no auto-scroll while dragging
+- Data names (variables, categories) are shown as entered, in every language. No English labels: the user's decision (2026-12-22), people adjust them in the manuscript
+- Also: report sections now use the shared SortableList (missed in the earlier replacement). SortableList scrolls its pane while dragging near an edge (spec §28)
 
 ## 2026-12-22 — License: PolyForm Noncommercial 1.0.0 from 0.3.0; beta
 

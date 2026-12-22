@@ -1,6 +1,7 @@
 <script setup>
 // A list whose items are reordered by dragging a handle (mouse, pen or finger: Pointer Events) or from the keyboard
 // (the handle focused: Alt+↑/↓, or Alt+←/→ in a row; Alt+Home/End), with the move announced to screen readers.
+// Near an edge of the visible part, a drag scrolls the pane (or the page) the list is in.
 // The list only says where an item goes (`move(from, to)`); the page that owns the items moves them, in its own way
 // (settings, an undoable change, a Notebook order with its undo step). The arithmetic is in services/sortable.js.
 //
@@ -8,7 +9,7 @@
 // the `handleProps` it receives (a colour swatch, the Notebook's handle).
 import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue';
 import AppIcon from './AppIcon.vue';
-import { dropIndexFor, dropMarker, keyMove } from '../services/sortable.js';
+import { dropIndexFor, dropMarker, edgeScrollSpeed, keyMove, shiftRects } from '../services/sortable.js';
 import { sortableLabel } from '../i18n/sortable.js';
 
 const props = defineProps({
@@ -37,10 +38,67 @@ let cleanup = null;
 function itemElements() {
   return [...(list.value?.children ?? [])].filter((element) => element.matches('[data-sortable-index]'));
 }
+// What can scroll the list along its direction: the list itself or a box around it, up to the dialog it is in,
+// else the page.
+function scrollers() {
+  const horizontal = props.orientation === 'horizontal';
+  const found = [];
+  for (let element = list.value; element && element !== document.body && element !== document.documentElement; element = element.parentElement) {
+    const style = getComputedStyle(element);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    const room = horizontal ? element.scrollWidth - element.clientWidth : element.scrollHeight - element.clientHeight;
+    if (/auto|scroll/.test(overflow) && room > 0) found.push(element);
+    if (style.position === 'fixed' || element.tagName === 'DIALOG') return found;
+  }
+  return [...found, document.scrollingElement];
+}
+// How far the items have moved since the drag started (any scrolling), from an item that is not dragged.
+function scrolledBy() {
+  const reference = drag.value.from === 0 ? 1 : 0;
+  const now = itemElements()[reference]?.getBoundingClientRect();
+  const before = drag.value.rects[reference];
+  return now ? { x: now.left - before.left, y: now.top - before.top } : { x: 0, y: 0 };
+}
+function follow() {
+  const { pointer, x, y, from } = drag.value;
+  const horizontal = props.orientation === 'horizontal';
+  const offset = scrolledBy();
+  drag.value.dx = horizontal ? pointer.x - x - offset.x : 0;
+  drag.value.dy = horizontal ? 0 : pointer.y - y - offset.y;
+  drag.value.to = dropIndexFor(shiftRects(drag.value.rects, offset), pointer, props.orientation, from);
+}
+let frame = 0;
+let frameTime = 0;
+function scrollStep(time) {
+  frame = 0;
+  if (!drag.value?.active) return;
+  const seconds = Math.min(0.05, (time - frameTime) / 1000);
+  frameTime = time;
+  const horizontal = props.orientation === 'horizontal';
+  const [startSide, endSide, key] = horizontal ? ['left', 'right', 'scrollLeft'] : ['top', 'bottom', 'scrollTop'];
+  const boxes = shiftRects(drag.value.rects, scrolledBy());
+  const listStart = Math.min(...boxes.map((box) => box[startSide]));
+  const listEnd = Math.max(...boxes.map((box) => box[endSide]));
+  for (const element of drag.value.scrollers) {
+    const page = element === document.scrollingElement;
+    const box = page ? null : element.getBoundingClientRect();
+    const start = Math.max(0, box?.[startSide] ?? 0);
+    const end = Math.min(horizontal ? window.innerWidth : window.innerHeight, box?.[endSide] ?? Infinity);
+    const speed = edgeScrollSpeed(horizontal ? drag.value.pointer.x : drag.value.pointer.y, start, end);
+    // Only as far as the list goes: the dragged item itself must not stretch the scrolling.
+    const rest = speed < 0 ? Math.min(0, listStart - start) : Math.max(0, listEnd - end);
+    if (!speed || !rest) continue;
+    const before = element[key];
+    const step = Math.sign(speed) * Math.min(Math.abs(rest), Math.max(1, Math.abs(speed) * seconds));
+    element.scrollTo({ [horizontal ? 'left' : 'top']: before + step, behavior: 'instant' });
+    if (element[key] !== before) { follow(); break; }
+  }
+  frame = requestAnimationFrame(scrollStep);
+}
 function start(event, index) {
   if (event.button !== 0 || props.items.length < 2) return;
   const handle = event.currentTarget;
-  drag.value = { from: index, to: index, x: event.clientX, y: event.clientY, dx: 0, dy: 0, active: false, rects: null, pointerId: event.pointerId };
+  drag.value = { from: index, to: index, x: event.clientX, y: event.clientY, dx: 0, dy: 0, active: false, rects: null, scrollers: [], pointer: { x: event.clientX, y: event.clientY }, pointerId: event.pointerId };
   handle.setPointerCapture?.(event.pointerId);
   const onMove = (moveEvent) => {
     if (!drag.value || moveEvent.pointerId !== drag.value.pointerId) return;
@@ -50,11 +108,13 @@ function start(event, index) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       drag.value.active = true;
       drag.value.rects = itemElements().map((element) => element.getBoundingClientRect());
+      drag.value.scrollers = scrollers();
+      frameTime = performance.now();
+      frame = requestAnimationFrame(scrollStep);
     }
     moveEvent.preventDefault();
-    drag.value.dx = props.orientation === 'horizontal' ? dx : 0;
-    drag.value.dy = props.orientation === 'horizontal' ? 0 : dy;
-    drag.value.to = dropIndexFor(drag.value.rects, { x: moveEvent.clientX, y: moveEvent.clientY }, props.orientation, drag.value.from);
+    drag.value.pointer = { x: moveEvent.clientX, y: moveEvent.clientY };
+    follow();
   };
   const onUp = (upEvent) => {
     if (!drag.value || upEvent.pointerId !== drag.value.pointerId) return;
@@ -75,6 +135,8 @@ function start(event, index) {
   };
 }
 function finish() {
+  cancelAnimationFrame(frame);
+  frame = 0;
   cleanup?.();
   cleanup = null;
   drag.value = null;
