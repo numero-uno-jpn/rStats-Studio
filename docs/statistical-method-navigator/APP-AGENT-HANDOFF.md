@@ -27,7 +27,7 @@ This handoff does **not** claim that the target application's final UI integrati
 | Prespecified scenarios | 490 |
 | Study-context scenario expectations | 301 |
 | Hard-abstention coverage | 185/185 (169 scenario-backed, 16 direct engine tests) |
-| Node test suite | 436/436 passing |
+| Node test suite | 446/446 passing on rStats.js 1.47.0 |
 | Chromium browser smoke suite | Passing in GitHub Actions |
 
 The 27 methods listed below and the three source-checked modern-regression methods documented in section 3 remain unrouted. The eight v1.44 planning records are selectable as guarded, non-runnable candidates after explicit planning confirmation; all 38 remain non-runnable until integration. Do not expose them as executable merely because their rStats.js public export is verified:
