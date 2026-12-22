@@ -2003,6 +2003,24 @@
         },
         "metaRegressionStudyCountAdequacyConfirmed": {
           "type": "boolean"
+        },
+        "funnelTestMethod": {
+          "enum": [
+            "Egger",
+            "Begg",
+            "Thompson",
+            "Harbord",
+            "Peters",
+            "unsure"
+          ]
+        },
+        "trimfillSide": {
+          "enum": [
+            "left",
+            "right",
+            "automatic",
+            "unsure"
+          ]
         }
       },
       "additionalProperties": false
