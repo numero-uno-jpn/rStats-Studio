@@ -178,6 +178,8 @@ async function testPriorityMethodAdaptersInBrowser(page) {
       groupingAlias: "subject", randomEffectsRationale: "Repeated binary observations within participant.",
     }, api);
     if (Math.abs(glmmBinomial.fit.fixef[0]) > 1e-6) throw new Error("binomial glmer browser oracle");
+    if (!glmmBinomial.diagnostics.smallClusterInferenceCaution ||
+        glmmBinomial.diagnostics.independentClusterCount !== 12) throw new Error("GLMM small-cluster caution");
     const glmmPoisson = run("generalized-linear-mixed-model", {
       ...model, data: { subject, counts }, columnAliases: ["subject", "counts"],
       outcomeAlias: "counts", formula: "counts ~ 1 + (1 | subject)", outcomeScale: "count",
@@ -195,6 +197,8 @@ async function testPriorityMethodAdaptersInBrowser(page) {
       withinClusterOrderConfirmed: true,
     }, api);
     if (Math.abs(gee.fit.coefficients[1] - 3) > 1e-6) throw new Error("GEE browser oracle");
+    if (!gee.diagnostics.smallClusterInferenceCaution ||
+        gee.diagnostics.independentClusterCount !== 4) throw new Error("GEE small-cluster caution");
 
     const generic = run("generic-effect-size-meta-analysis", {
       ...meta, TE: [0.2, 0.2, 0.2, 0.2], seTE: [0.1, 0.12, 0.11, 0.13],
