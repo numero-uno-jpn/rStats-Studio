@@ -1933,6 +1933,152 @@
         }
       },
       "additionalProperties": false
+    },
+    "mixedModel": {
+      "type": "object",
+      "description": "User-confirmed conditional mixed-model target, grouping structure, family, and random-effects specification.",
+      "properties": {
+        "effectTarget": {
+          "enum": [
+            "subject-or-cluster-specific",
+            "population-average",
+            "unsure"
+          ]
+        },
+        "effectTargetConfirmed": {
+          "type": "boolean"
+        },
+        "groupingStructureConfirmed": {
+          "type": "boolean"
+        },
+        "groupingUnitDescription": {
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            "gaussian",
+            "binomial",
+            "poisson",
+            "gamma",
+            "inverse-gaussian",
+            "unsure"
+          ]
+        },
+        "familyConfirmed": {
+          "type": "boolean"
+        },
+        "randomEffectsStructure": {
+          "type": "string"
+        },
+        "randomEffectsStructureJustified": {
+          "type": "boolean"
+        },
+        "randomSlopeJustified": {
+          "type": "boolean"
+        },
+        "convergenceAndSingularityReviewed": {
+          "type": "boolean"
+        },
+        "eventLevel": {
+          "type": "string"
+        },
+        "eventLevelConfirmed": {
+          "type": "boolean"
+        },
+        "exposureOffsetColumnId": {
+          "type": "string"
+        },
+        "exposureOffsetConfirmed": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "complete-case-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "gee": {
+      "type": "object",
+      "description": "User-confirmed population-average GEE target, independent cluster structure, and working-correlation contract.",
+      "properties": {
+        "effectTarget": {
+          "enum": [
+            "population-average",
+            "subject-or-cluster-specific",
+            "unsure"
+          ]
+        },
+        "effectTargetConfirmed": {
+          "type": "boolean"
+        },
+        "clusterStructureConfirmed": {
+          "type": "boolean"
+        },
+        "independentClustersConfirmed": {
+          "type": "boolean"
+        },
+        "independentClusterCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fewClusterRiskReviewed": {
+          "type": "boolean"
+        },
+        "workingCorrelation": {
+          "enum": [
+            "independence",
+            "exchangeable",
+            "ar1",
+            "unstructured",
+            "userdefined",
+            "unsure"
+          ]
+        },
+        "workingCorrelationJustified": {
+          "type": "boolean"
+        },
+        "withinClusterOrderConfirmed": {
+          "type": "boolean"
+        },
+        "family": {
+          "enum": [
+            "gaussian",
+            "binomial",
+            "poisson",
+            "gamma",
+            "unsure"
+          ]
+        },
+        "familyConfirmed": {
+          "type": "boolean"
+        },
+        "eventLevel": {
+          "type": "string"
+        },
+        "eventLevelConfirmed": {
+          "type": "boolean"
+        },
+        "exposureOffsetColumnId": {
+          "type": "string"
+        },
+        "exposureOffsetConfirmed": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "complete-case-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
