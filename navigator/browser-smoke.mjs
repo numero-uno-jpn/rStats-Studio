@@ -1664,7 +1664,7 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
   const methodCard = page.locator("#navigatorFlow .navigator-method").filter({ hasText: "Exact one-sample binomial test" });
   const methodText = await methodCard.innerText();
-  for (const expected of ["Estimand:", "Why this method is suggested", "Eligibility conditions", "Assumptions and limitations", "Important cautions", "Verified references", "Public API verified", "rStats.js v1.47.0", "binomTest", "Public API / argument contract"]) {
+  for (const expected of ["Estimand:", "Why this method is suggested", "Eligibility conditions", "Assumptions and limitations", "Important cautions", "Verified references", "Public API verified", "rStats.js v1.43.0", "binomTest", "Public API / argument contract"]) {
     if (!methodText.includes(expected)) throw new Error("Recommendation card is missing " + expected + ": " + methodText);
   }
   await methodCard.locator("details.navigator-api-contract summary").click();
