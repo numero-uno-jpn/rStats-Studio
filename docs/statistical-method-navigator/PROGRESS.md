@@ -2536,3 +2536,15 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Rules reject unconfirmed designs, unavailable inputs, and post-hoc observed target effects. Recommendations remain explicitly non-runnable because all eight method records are still `needs-integration`.
 - Catalog totals: 97 method records, 388 rules (81 candidate-producing), 282 questions, 490 scenarios (301 study-context expectations). Routed methods: 67; integrated-and-verified methods remain 59.
 - Node/Chromium validation pending on the branch.
+
+
+## 2026-12-22 — Step 286: Implement and verify the v1.47 prospective-planning calculation adapters
+
+- Added `executeStudyPlanningMethod` in `navigator/method-execution.js` for all eight grouped planning families, delegating calculations to the public `@numero-uno-jpn/rstats/tests` exports.
+- Added confirmation/provenance gates in the adapter itself so direct calls cannot bypass the prospective-planning intake or use target-study observed effects as planning assumptions.
+- Preserved API-specific argument order and target semantics for equality, equivalence, non-inferiority and superiority; added an explicit signed-margin confirmation gate for directional targets.
+- Removed an invalid generic sign restriction for the exponential-survival margin, which is defined on the API's `lambda2 - lambda1` scale.
+- Updated the Navigator GitHub Actions install command from rStats.js 1.43.0 to 1.47.0 after CI exposed that the workflow had retained its old hard-coded package pin.
+- Added tests that execute the actual v1.47.0 public package and compare results against the API's TSDoc reference values for all eight families and the key equivalence/directional variants.
+- Node tests passed on commit `c8c2b2f0`; Chromium validation on the latest adapter/routing changes is pending.
+- The app handoff remains paused: adapters are available, but method records remain non-runnable until the app agent wires and validates the planning UI.
