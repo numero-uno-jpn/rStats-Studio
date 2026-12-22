@@ -74,3 +74,9 @@ Model results preserve the complete rStats.js fit, warnings, messages, rows, and
 Meta results preserve the full package result and study inclusion/exclusion mapping. The adapter does not reinterpret or recompute statistical estimates.
 
 **All 14 priority methods remain non-runnable in the Navigator catalog.** These adapters are a tested calculation boundary, not production authorization. Do not wire them to a user-facing Run action or change method execution status until method-specific numerical oracles, diagnostics, missingness/edge cases, and browser execution paths have passed independent review.
+
+## Current test coverage checkpoint
+
+The Node test suite includes actual rStats.js 1.47.0 package calls for `lm`, `glm`, `lmer`, `glmer` (binomial and Poisson equal-exposure), `geeglm` (exchangeable and AR(1) with explicit waves), all six primary meta-analysis families including `metapropGlmm`, and the secondary `metareg`, `metabias`, and `trimfill` exports. It also exercises an actual missing-study `metagen` run and checks the returned data-usage row mapping. Independent arithmetic fixtures currently cover an exact linear regression, a common-effect estimate with equal study effects, and a continuous mean-difference meta-analysis with identical study differences.
+
+GitHub Actions Node test step passed on `00e516355f0ff1b85148f116485dea6ec69463d9`. The Chromium smoke step for that commit is still in progress. The validated-offset Poisson GLMM branch, broader independent numeric oracles, and exhaustive diagnostic/edge-case coverage remain open.
