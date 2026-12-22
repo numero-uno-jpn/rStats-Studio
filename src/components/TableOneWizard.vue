@@ -5,7 +5,7 @@
 // of the table without numbers (tableOneSkeleton) with the current step's place highlighted, so that the choice is made
 // from the data's nature and not from the results. The changes go to the table only with "Apply".
 import { computed, inject, nextTick, ref, watch } from 'vue';
-import PlotChart from './PlotChart.vue';
+import PlotFigure from './PlotFigure.vue';
 import { loadRStatsPlot } from '../services/rstats.js';
 import { CATEGORICAL_TESTS, CONTINUOUS_TESTS, defaultTarget, levelItems as initialLevels, mergeLevelItems } from '../services/table-one.js';
 import { tableOneSkeleton } from '../services/table-one-format.js';
@@ -214,7 +214,7 @@ const summaryText = (summary) => L(summary === 'median' ? 'tableOneSummaryMedian
 const groupLabel = (key) => key ?? L('tableOneOverall');
 // The charts of the wizard: one size, not the dialog's width (width = 1.5 × height; narrower on a small screen).
 const CHART_HEIGHT = 240;
-const chartBox = { width: CHART_HEIGHT * 1.5 + 'px' };
+const CHART_WIDTH = CHART_HEIGHT * 1.5;
 
 function apply() {
   emit('apply', draft.value);
@@ -271,7 +271,7 @@ function apply() {
         <!-- The grouping. -->
         <template v-else-if="step.kind === 'group'">
           <h3>{{ L('tableOneWizardGroupTitle', { name: nameOf(groupVariable) }) }}</h3>
-          <div v-if="countsSpec" class="table-one-wizard-chart" :style="chartBox"><PlotChart :spec="countsSpec" :title="nameOf(groupVariable)" :height="CHART_HEIGHT" :locale="locale" /></div>
+          <div v-if="countsSpec" class="table-one-wizard-chart"><PlotFigure :spec="countsSpec" :title="nameOf(groupVariable)" :width="CHART_WIDTH" :height="CHART_HEIGHT" font-size="12px" /></div>
           <fieldset class="table-one-wizard-question"><legend>{{ L('tableOneWizardGroupQuestion') }}</legend>
             <label><input type="radio" name="table-one-wizard-group-ordered" :checked="draft.grouping.ordered" @change="setOrdered(draft.grouping, true)"> {{ L('tableOneWizardYes') }}</label>
             <label><input type="radio" name="table-one-wizard-group-ordered" :checked="!draft.grouping.ordered" @change="setOrdered(draft.grouping, false)"> {{ L('tableOneWizardNo') }}</label>
@@ -288,7 +288,7 @@ function apply() {
           <p class="table-one-wizard-counts">
             <span v-for="group in groupValues" :key="group.key ?? ''">{{ groupLabel(group.key) }}: {{ L('tableOneWizardNMissing', { n: group.values.length, missing: group.missing }) }}</span>
           </p>
-          <div v-if="histogramSpec" class="table-one-wizard-chart" :style="chartBox"><PlotChart :spec="histogramSpec" :title="nameOf(variable)" :height="CHART_HEIGHT" :locale="locale" /></div>
+          <div v-if="histogramSpec" class="table-one-wizard-chart"><PlotFigure :spec="histogramSpec" :title="nameOf(variable)" :width="CHART_WIDTH" :height="CHART_HEIGHT" font-size="12px" /></div>
           <fieldset class="table-one-wizard-question" data-question="kind"><legend>{{ L('tableOneWizardKindQuestion') }}</legend>
             <label v-for="kind in VALUE_KINDS" :key="kind"><input type="radio" :name="'table-one-wizard-kind-' + variable.id" :checked="answer.kind === kind" @change="answerQuestion('kind', kind)"> {{ L('tableOneWizardKind_' + kind) }}</label>
           </fieldset>
@@ -319,7 +319,7 @@ function apply() {
         <!-- A categorical variable: the counts, the order and the expected counts. -->
         <template v-else>
           <h3>{{ nameOf(variable) }}</h3>
-          <div v-if="countsSpec" class="table-one-wizard-chart" :style="chartBox"><PlotChart :spec="countsSpec" :title="nameOf(variable)" :height="CHART_HEIGHT" :locale="locale" /></div>
+          <div v-if="countsSpec" class="table-one-wizard-chart"><PlotFigure :spec="countsSpec" :title="nameOf(variable)" :width="CHART_WIDTH" :height="CHART_HEIGHT" font-size="12px" /></div>
           <fieldset v-if="askOrder" class="table-one-wizard-question"><legend>{{ L('tableOneWizardOrderedQuestion') }}</legend>
             <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="target.ordered" @change="setOrdered(target, true)"> {{ L('tableOneWizardYes') }}</label>
             <label><input type="radio" :name="'table-one-wizard-ordered-' + variable.id" :checked="!target.ordered" @change="setOrdered(target, false)"> {{ L('tableOneWizardNo') }}</label>
@@ -375,7 +375,10 @@ function apply() {
 .table-one-wizard-suggestion p { margin: 4px 0 0; }
 .table-one-wizard-note { color: var(--theme-text-secondary); }
 .table-one-wizard-expected { margin: 0; font-size: 14px; }
+/* A fixed-size figure (PlotFigure, no "…" menu) that shrinks with the dialog on a small screen. */
 .table-one-wizard-chart { max-width: 100%; }
+.table-one-wizard-chart :deep(.plot-figure) { max-width: 100%; height: auto !important; }
+.table-one-wizard-chart :deep(.plot-figure svg) { display: block; max-width: 100%; height: auto; }
 /* A fieldset is as wide as its content by default, and a select as its longest choice: both follow the dialog's width. */
 .table-one-wizard-body fieldset { min-width: 0; }
 .table-one-wizard-body select { width: 100%; min-width: 0; max-width: 100%; }

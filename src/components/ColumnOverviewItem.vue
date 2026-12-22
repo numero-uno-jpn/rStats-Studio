@@ -94,10 +94,9 @@ onBeforeUnmount(() => {
 <template>
   <button ref="host" type="button" class="column-overview-item" :class="{ 'is-loading': status === 'loading' }"
     :aria-label="label + ' · ' + t(variable.role)" @click="$emit('select', variable.id)">
-    <span class="column-overview-heading">
-      <strong>{{ label }}</strong>
-      <small>{{ t(variable.type === 'number' ? 'numeric' : variable.type) }} · {{ t(variable.role) }}</small>
-    </span>
+    <!-- First line: the name alone (the pairs checkbox sits at its right end); second: the type with the mini chart. -->
+    <span class="column-overview-heading"><strong>{{ label }}</strong></span>
+    <small class="column-overview-type">{{ t(variable.type === 'number' ? 'numeric' : variable.type) }} · {{ t(variable.role) }}</small>
     <ColumnMiniDistribution v-if="status === 'ready' && (isContinuous || isCategorical)" :variable="variable" :values="values"
       :frequency-rows="categoricalSummary?.rows" :kind="kind" :locale="locale" :label="label" />
     <span v-if="status === 'loading' || status === 'idle'" class="column-overview-status">{{ t('calculating') }}</span>
