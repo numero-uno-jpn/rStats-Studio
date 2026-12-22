@@ -38,15 +38,17 @@ function requireFunction(api, name) {
   return api[name];
 }
 
-function requireArray(inputs, key, { min = 2, integer = false, positive = false, nonnegative = false } = {}) {
+function requireArray(inputs, key, { min = 2, integer = false, positive = false, nonnegative = false, allowMissing = false } = {}) {
   const values = inputs[key];
   if (!Array.isArray(values) || values.length < min) {
     throw new RangeError(`${key} must contain at least ${min} study-aligned values.`);
   }
   for (const value of values) {
-    if (typeof value !== "number" || !Number.isFinite(value) ||
-        (integer && !Number.isInteger(value)) ||
-        (positive && value <= 0) || (nonnegative && value < 0)) {
+    if (typeof value !== "number" || (!Number.isFinite(value) && !(allowMissing && Number.isNaN(value))) ||
+        (Number.isNaN(value) && !allowMissing) ||
+        (integer && !Number.isNaN(value) && !Number.isInteger(value)) ||
+        (positive && !Number.isNaN(value) && value <= 0) ||
+        (nonnegative && !Number.isNaN(value) && value < 0)) {
       throw new RangeError(`${key} contains an invalid numeric value.`);
     }
   }
@@ -59,6 +61,56 @@ function requireAligned(inputs, keys, options = {}) {
     throw new RangeError(`Study-level arrays must have identical lengths: ${keys.join(", ")}.`);
   }
   return arrays;
+}
+
+function requireMetaMissingPolicy(inputs, keys) {
+  if (inputs.missingDataPolicyConfirmed !== true ||
+      !["no-missing-values", "omit-incomplete-studies-prespecified"].includes(inputs.missingDataPolicy)) {
+    throw new RangeError("Meta-analysis requires an explicit, prespecified missing-study policy.");
+  }
+  const arrays = keys.map(key => inputs[key]);
+  if (arrays.some(values => !Array.isArray(values))) {
+    throw new RangeError("All study-level arrays must be supplied before missing-study validation.");
+  }
+  const count = arrays[0].length;
+  if (arrays.some(values => values.length !== count)) {
+    throw new RangeError("Study-level arrays must have identical lengths before missing-study validation.");
+  }
+  let complete = 0;
+  let hasMissing = false;
+  for (let i = 0; i < count; i++) {
+    const rowComplete = arrays.every(values => typeof values[i] === "number" && Number.isFinite(values[i]));
+    if (rowComplete) complete++;
+    else {
+      hasMissing = true;
+      if (arrays.some(values => typeof values[i] !== "number" ||
+          (!Number.isFinite(values[i]) && !Number.isNaN(values[i])))) {
+        throw new RangeError("Only NaN may represent a missing numeric study value; other invalid values are rejected.");
+      }
+    }
+  }
+  if (hasMissing && inputs.missingDataPolicy !== "omit-incomplete-studies-prespecified") {
+    throw new RangeError("Missing study values may be omitted only under a prespecified policy.");
+  }
+  if (complete < 2) throw new RangeError("At least two complete studies are required after the prespecified missing-data policy.");
+  return { allowMissing: hasMissing, completeStudyCount: complete, hasMissing };
+}
+
+function metaExecutionResult(methodId, apiFunction, inputs, result) {
+  const dropped = Array.isArray(result.dataUsage?.dropped)
+    ? result.dataUsage.dropped.flatMap(item => Array.isArray(item.rows) ? item.rows : [])
+    : [];
+  const droppedSet = new Set(dropped);
+  const includedStudyIds = Array.isArray(result.studlab)
+    ? result.studlab.map(String)
+    : inputs.studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
+  return {
+    methodId, apiFunction, poolingModel: inputs.poolingModel,
+    studyIds: inputs.studyIds.map(String), includedStudyIds,
+    omittedStudyIds: inputs.studyIds.filter((_, index) => droppedSet.has(index)).map(String),
+    result: validateMetaResult(result, apiFunction),
+    calculationStatus: "calculated",
+  };
 }
 
 function requireStudyIdentity(inputs, count) {
@@ -355,16 +407,19 @@ export function executePriorityMethod(methodId, inputs, api) {
       studlab: inputs.studyIds.map(String),
     };
     let args;
+    let missingPolicy;
     switch (methodId) {
       case "generic-effect-size-meta-analysis":
-        requireAligned(inputs, ["TE", "seTE"], { min: 2 });
+        missingPolicy = requireMetaMissingPolicy(inputs, ["TE", "seTE"]);
+        requireAligned(inputs, ["TE", "seTE"], { min: 2, allowMissing: missingPolicy.allowMissing });
         if (inputs.effectScaleConfirmed !== true || typeof inputs.effectMeasure !== "string" || !inputs.effectMeasure) {
           throw new RangeError("Generic meta-analysis requires an explicitly confirmed common effect scale.");
         }
         args = [inputs.TE, inputs.seTE, { ...options, sm: inputs.effectMeasure }];
         break;
       case "continuous-outcome-meta-analysis":
-        requireAligned(inputs, ["n1", "m1", "sd1", "n2", "m2", "sd2"], { min: 2, nonnegative: false });
+        missingPolicy = requireMetaMissingPolicy(inputs, ["n1", "m1", "sd1", "n2", "m2", "sd2"]);
+        requireAligned(inputs, ["n1", "m1", "sd1", "n2", "m2", "sd2"], { min: 2, allowMissing: missingPolicy.allowMissing });
         if (inputs.effectMeasure && !["MD", "SMD", "ROM"].includes(inputs.effectMeasure)) throw new RangeError("Unsupported continuous effect measure.");
         if (inputs.effectMeasure === "ROM" && [...inputs.m1, ...inputs.m2].some(x => x <= 0)) throw new RangeError("ROM requires strictly positive group means.");
         if ([...inputs.n1, ...inputs.n2].some(x => !Number.isInteger(x) || x <= 0) ||
@@ -372,7 +427,8 @@ export function executePriorityMethod(methodId, inputs, api) {
         args = [inputs.n1, inputs.m1, inputs.sd1, inputs.n2, inputs.m2, inputs.sd2, { ...options, sm: inputs.effectMeasure || "MD" }];
         break;
       case "binary-outcome-meta-analysis":
-        requireAligned(inputs, ["e1", "n1", "e2", "n2"], { min: 2, integer: true, nonnegative: true });
+        missingPolicy = requireMetaMissingPolicy(inputs, ["e1", "n1", "e2", "n2"]);
+        requireAligned(inputs, ["e1", "n1", "e2", "n2"], { min: 2, integer: true, nonnegative: true, allowMissing: missingPolicy.allowMissing });
         if (!["RR", "OR", "RD"].includes(inputs.effectMeasure) ||
             !["MH", "Inverse", "Peto"].includes(inputs.poolingMethod) ||
             (inputs.methodIncr !== undefined && !["only0", "all", "if0all"].includes(inputs.methodIncr)) ||
@@ -383,7 +439,8 @@ export function executePriorityMethod(methodId, inputs, api) {
         args = [inputs.e1, inputs.n1, inputs.e2, inputs.n2, { ...options, sm: inputs.effectMeasure, method: inputs.poolingMethod, methodIncr: inputs.methodIncr }];
         break;
       case "single-proportion-meta-analysis":
-        requireAligned(inputs, ["event", "n"], { min: 2, integer: true, nonnegative: true });
+        missingPolicy = requireMetaMissingPolicy(inputs, ["event", "n"]);
+        requireAligned(inputs, ["event", "n"], { min: 2, integer: true, nonnegative: true, allowMissing: missingPolicy.allowMissing });
         for (let i = 0; i < studyCount; i++) if (inputs.n[i] <= 0 || inputs.event[i] > inputs.n[i]) throw new RangeError("Single-proportion counts must satisfy 0 <= events <= positive totals.");
         if (inputs.model === "glmm") {
           const glmmOptions = { ...(inputs.options || {}),
@@ -392,9 +449,8 @@ export function executePriorityMethod(methodId, inputs, api) {
           delete glmmOptions.methodTau;
           delete glmmOptions.methodTauCi;
           args = [inputs.event, inputs.n, glmmOptions];
-          return { methodId, apiFunction: "metapropGlmm", poolingModel: inputs.poolingModel,
-            studyIds: inputs.studyIds.map(String),
-            result: validateMetaResult(requireFunction(api, "metapropGlmm")(...args), "metapropGlmm"), calculationStatus: "calculated" };
+          return metaExecutionResult(methodId, "metapropGlmm", inputs,
+            requireFunction(api, "metapropGlmm")(...args));
         }
         if (inputs.transformation !== undefined && !["PLOGIT", "PFT", "PAS", "PRAW", "PLN"].includes(inputs.transformation)) {
           throw new RangeError("Unsupported single-proportion transformation.");
@@ -402,7 +458,8 @@ export function executePriorityMethod(methodId, inputs, api) {
         args = [inputs.event, inputs.n, { ...options, sm: inputs.transformation || "PLOGIT" }];
         break;
       case "correlation-meta-analysis":
-        requireAligned(inputs, ["cor", "n"], { min: 2 });
+        missingPolicy = requireMetaMissingPolicy(inputs, ["cor", "n"]);
+        requireAligned(inputs, ["cor", "n"], { min: 2, allowMissing: missingPolicy.allowMissing });
         if (inputs.correlationTypeConfirmed !== true || inputs.adjustmentStatusConfirmed !== true ||
             inputs.cor.some(x => x <= -1 || x >= 1) || inputs.n.some(x => !Number.isInteger(x) || x <= 3)) {
           throw new RangeError("Correlation meta-analysis requires harmonized correlations strictly inside (-1, 1), sample sizes > 3, and confirmed correlation/adjustment definitions.");
@@ -414,7 +471,8 @@ export function executePriorityMethod(methodId, inputs, api) {
         break;
       case "incidence-rate-meta-analysis":
         if (inputs.rateType === "single") {
-          requireAligned(inputs, ["event", "time"], { min: 2, nonnegative: true });
+          missingPolicy = requireMetaMissingPolicy(inputs, ["event", "time"]);
+          requireAligned(inputs, ["event", "time"], { min: 2, nonnegative: true, allowMissing: missingPolicy.allowMissing });
           if (inputs.event.some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if (inputs.time.some(x => x <= 0)) throw new RangeError("Person-time must be strictly positive.");
           if (inputs.transformation !== undefined && !["IRLN", "IR", "IRS", "IRFT"].includes(inputs.transformation)) {
@@ -422,24 +480,21 @@ export function executePriorityMethod(methodId, inputs, api) {
           }
           args = [inputs.event, inputs.time, { ...options, sm: inputs.transformation || "IRLN" }];
         } else if (inputs.rateType === "two-group") {
-          requireAligned(inputs, ["e1", "t1", "e2", "t2"], { min: 2, nonnegative: true });
+          missingPolicy = requireMetaMissingPolicy(inputs, ["e1", "t1", "e2", "t2"]);
+          requireAligned(inputs, ["e1", "t1", "e2", "t2"], { min: 2, nonnegative: true, allowMissing: missingPolicy.allowMissing });
           if ([...inputs.e1, ...inputs.e2].some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if ([...inputs.t1, ...inputs.t2].some(x => x <= 0)) throw new RangeError("Both group person-times must be strictly positive.");
           if (inputs.effectMeasure !== undefined && !["IRR", "IRD"].includes(inputs.effectMeasure)) {
             throw new RangeError("Unsupported two-group incidence-rate effect measure.");
           }
           args = [inputs.e1, inputs.t1, inputs.e2, inputs.t2, { ...options, sm: inputs.effectMeasure || "IRR" }];
-          return { methodId, apiFunction: "metainc", poolingModel: inputs.poolingModel,
-            studyIds: inputs.studyIds.map(String),
-            result: validateMetaResult(requireFunction(api, "metainc")(...args), "metainc"), calculationStatus: "calculated" };
+          return metaExecutionResult(methodId, "metainc", inputs, requireFunction(api, "metainc")(...args));
         } else {
           throw new RangeError("Choose single-rate or two-group incidence-rate inputs explicitly.");
         }
         break;
     }
-    return { methodId, apiFunction: exportName, poolingModel: inputs.poolingModel,
-      studyIds: inputs.studyIds.map(String),
-      result: validateMetaResult(requireFunction(api, exportName)(...args), exportName), calculationStatus: "calculated" };
+    return metaExecutionResult(methodId, exportName, inputs, requireFunction(api, exportName)(...args));
   }
 
   if (Object.hasOwn(SECONDARY_EXPORTS, methodId)) {
