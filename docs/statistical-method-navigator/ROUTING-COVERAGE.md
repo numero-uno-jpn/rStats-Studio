@@ -9,16 +9,16 @@ The following counts were recomputed from the four versioned catalog files on th
 
 | Item | Current count |
 |---|---:|
-| Method knowledge records | **86** |
+| Method knowledge records | **89** |
 | Decision rules | **379** |
 | Question catalog entries | **279** |
 | Prespecified scenarios | **481** |
 | Candidate-producing rules (`prefer` + `include`) | **72** |
-| Methods connected to a candidate-producing rule | **59 (68.6%)** |
-| Documented methods not connected to a candidate-producing rule | **27** |
+| Methods connected to a candidate-producing rule | **59 (66.3%)** |
+| Documented methods not connected to a candidate-producing rule | **30** |
 | Methods marked `implemented-and-verified` | **59** |
 | Routed but not yet executable | **0** |
-| Not yet executable in total | **27** |
+| Not yet executable in total | **30** |
 
 Decision-rule actions: 67 `prefer`, 5 `include`, 201 `abstain`, 103 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
@@ -99,7 +99,7 @@ These 59 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-None at this snapshot: every method connected to a candidate-producing rule is marked `implemented-and-verified`. The 27 documented methods without candidate-producing rules remain unroutable and non-executable.
+None at this snapshot: every method connected to a candidate-producing rule is marked `implemented-and-verified`. The 30 documented methods without candidate-producing rules remain unroutable and non-executable. The three new source-checked regression records are robust M-estimation, quantile regression, and elastic-net regularization; see `MODERN-REGRESSION-CAUSAL-MISSINGNESS-AUDIT.md`.
 
 ### Nemenyi all-pairs rank comparison after Kruskal–Wallis — implemented and browser-verified
 
