@@ -786,6 +786,36 @@
         },
         "offsetColumnId": {
           "type": "string"
+        },
+        "studyIdColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "eventCountGroup1ColumnId": {
+          "type": "string"
+        },
+        "totalCountGroup1ColumnId": {
+          "type": "string"
+        },
+        "eventCountGroup2ColumnId": {
+          "type": "string"
+        },
+        "totalCountGroup2ColumnId": {
+          "type": "string"
+        },
+        "sampleSizeColumnId": {
+          "type": "string"
+        },
+        "proportionEventColumnId": {
+          "type": "string"
+        },
+        "correlationColumnId": {
+          "type": "string"
+        },
+        "personTimeColumnId": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -1740,6 +1770,98 @@
           ]
         },
         "hasMissingValues": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "metaAnalysis": {
+      "type": "object",
+      "description": "User-confirmed meta-analysis design and effect-data contract. No pooling route is eligible until all required design and effect-scale facts are confirmed.",
+      "properties": {
+        "effectType": {
+          "enum": [
+            "generic-effect-se",
+            "continuous-two-group",
+            "binary-two-group",
+            "single-proportion",
+            "correlation",
+            "single-incidence-rate",
+            "two-group-incidence-rate",
+            "unsure"
+          ]
+        },
+        "effectTypeConfirmed": {
+          "type": "boolean"
+        },
+        "studyCount": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "targetPopulationConfirmed": {
+          "type": "boolean"
+        },
+        "researchQuestionHomogeneousConfirmed": {
+          "type": "boolean"
+        },
+        "effectScaleHarmonizedConfirmed": {
+          "type": "boolean"
+        },
+        "studyEffectsIndependentConfirmed": {
+          "type": "boolean"
+        },
+        "oneEffectPerStudyConfirmed": {
+          "type": "boolean"
+        },
+        "duplicateCohortsChecked": {
+          "type": "boolean"
+        },
+        "effectDirectionConfirmed": {
+          "type": "boolean"
+        },
+        "effectMeasurePrespecified": {
+          "type": "string"
+        },
+        "multipleEffectsHandling": {
+          "enum": [
+            "one-prespecified-effect-per-study",
+            "multilevel-or-multivariate-model",
+            "selection-rule-prespecified",
+            "not-addressed",
+            "unsure"
+          ]
+        },
+        "randomEffectsTargetConfirmed": {
+          "type": "boolean"
+        },
+        "heterogeneityMethodPrespecified": {
+          "type": "string"
+        },
+        "missingStudyDataHandling": {
+          "enum": [
+            "complete-effect-data-only-prespecified",
+            "recover-from-source",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "secondaryAnalysisPurpose": {
+          "enum": [
+            "primary-pooling",
+            "meta-regression",
+            "funnel-asymmetry",
+            "trim-and-fill",
+            "influence-or-sensitivity",
+            "unsure"
+          ]
+        },
+        "moderatorEcologicalLimitAcknowledged": {
+          "type": "boolean"
+        },
+        "funnelDiagnosticLimitAcknowledged": {
+          "type": "boolean"
+        },
+        "trimfillSensitivityOnlyAcknowledged": {
           "type": "boolean"
         }
       },
