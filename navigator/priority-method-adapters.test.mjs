@@ -560,7 +560,10 @@ test("meta-regression enforces the exact primary-analysis included-study identit
 });
 
 test("secondary meta-analysis procedures are guarded and carry interpretation limits", () => {
-  const metaResult = { k: 12, studlab: Array.from({ length: 12 }, (_, i) => `S${i + 1}`), warnings: [] };
+  const metaResult = {
+    k: 12, studlab: Array.from({ length: 12 }, (_, i) => `S${i + 1}`), warnings: [],
+    dataUsage: { unit: "study", nInput: 12, nUsed: 12, dropped: [] },
+  };
   const regression = executePriorityMethod("meta-regression-study-level-moderators", {
     metaResult, moderators: Array.from({ length: 12 }, (_, i) => [i]),
     moderatorStudyIds: Array.from({ length: 12 }, (_, i) => `S${i + 1}`),
