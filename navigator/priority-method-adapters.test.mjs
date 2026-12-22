@@ -154,10 +154,46 @@ test("single-proportion, correlation, and incidence meta-analysis validate denom
   }).apiFunction, "metarate");
 });
 
+
+test("binomial GLMM sets the explicit event level and requires a random-effects term", () => {
+  let call;
+  const inputs = {
+    ...modelBase, estimand: "conditional-subject-specific", outcomeScale: "binary",
+    family: "binomial", outcomeLevels: ["0", "1"], eventLevel: "1",
+    groupingStructureConfirmed: true, randomEffectsRationale: "Patients nested in clinics.",
+    formula: "outcome ~ age + (1 | cluster)",
+  };
+  executePriorityMethod("generalized-linear-mixed-model", inputs, {
+    glmer: (...args) => { call = args; return { rows: 50, warnings: [] }; },
+  });
+  assert.equal(call[2].family, "binomial");
+  assert.deepEqual(call[2].levels, ["0", "1"]);
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...inputs, formula: "outcome ~ age",
+  }, { glmer: () => ({}) }), /random-effects term|grouping/);
+});
+
+test("two-group incidence meta-analysis dispatches to metainc with aligned positive person-time", () => {
+  let call;
+  const inputs = {
+    ...metaBase, rateType: "two-group", e1: [1, 2, 3], t1: [10, 20, 30],
+    e2: [2, 3, 4], t2: [12, 22, 32], effectMeasure: "IRR",
+  };
+  const result = executePriorityMethod("incidence-rate-meta-analysis", inputs, {
+    metainc: (...args) => { call = args; return { k: 3, warnings: [] }; },
+  });
+  assert.equal(result.apiFunction, "metainc");
+  assert.equal(call[4].sm, "IRR");
+  assert.throws(() => executePriorityMethod("incidence-rate-meta-analysis", {
+    ...inputs, t1: [10, 0, 30],
+  }, { metainc: () => ({}) }), /person-times must be strictly positive/);
+});
+
 test("secondary meta-analysis procedures are guarded and carry interpretation limits", () => {
   const metaResult = { k: 12, warnings: [] };
   const regression = executePriorityMethod("meta-regression-study-level-moderators", {
     metaResult, moderators: Array.from({ length: 12 }, (_, i) => [i]),
+    moderatorStudyIds: Array.from({ length: 12 }, (_, i) => `S${i + 1}`),
     prespecifiedModeratorsConfirmed: true, ecologicalLimitAcknowledged: true,
   }, { metareg: () => ({ warnings: [] }) });
   assert.match(regression.interpretationWarning, /ecological/);
