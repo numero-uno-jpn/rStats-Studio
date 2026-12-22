@@ -580,4 +580,7 @@ test("secondary meta-analysis procedures are guarded and carry interpretation li
   }, { trimfill: () => ({ warnings: [] }) });
   assert.match(trim.interpretationWarning, /sensitivity analysis/);
   assert.equal(trim.interpretationReviewRequired, true);
+  assert.throws(() => executePriorityMethod("trim-and-fill-sensitivity-analysis", {
+    metaResult, sensitivityAnalysisOnly: true,
+  }, { trimfill: () => ({ warnings: "not-an-array" }) }), /invalid warnings metadata/);
 });
