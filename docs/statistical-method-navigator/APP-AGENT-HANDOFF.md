@@ -30,7 +30,7 @@ This handoff does **not** claim that the target application's final UI integrati
 | Node test suite | 436/436 passing |
 | Chromium browser smoke suite | Passing in GitHub Actions |
 
-The 27 methods below are intentionally not recommendation candidates or runnable. Do not expose them as executable merely because their rStats.js public export is verified:
+The 27 methods listed below, together with the three source-checked modern-regression methods documented in section 3, are intentionally not recommendation candidates or runnable (30 total). Do not expose them as executable merely because their rStats.js public export is verified:
 
 ```text
 time-dependent-roc
@@ -204,7 +204,7 @@ The app layer must dispatch only to the matching adapter in `navigator/method-ex
 - [ ] Wire dataset changes, language changes, Back, Restart, Not sure/skip, and composite questions to the engine contracts above.
 - [ ] Render dynamic options from resolved question objects and current observed values.
 - [ ] Render method rationale, estimand, eligibility, assumptions, diagnostics, interpretation, cautions, evidence, and status.
-- [ ] Gate Run actions on `runnable` and a method-ID adapter; verify that all 27 unrouted methods have no Run action.
+- [ ] Gate Run actions on `runnable` and a method-ID adapter; verify that all 30 unrouted methods have no Run action.
 - [ ] Preserve global and method-specific abstentions and their explanations.
 - [ ] Complete keyboard-only, focus-order, screen-reader, and color-contrast review.
 - [ ] Audit all method cards and every method's Run/status behavior in the final application.
