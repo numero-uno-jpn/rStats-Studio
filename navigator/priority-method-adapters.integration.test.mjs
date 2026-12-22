@@ -10,6 +10,7 @@ const modelConfirmations = {
   independentUnitsConfirmed: true,
   predictorStrategyPrespecified: true,
   missingDataPolicyConfirmed: true,
+  missingDataPolicy: "omit",
   diagnosticsReviewed: true,
 };
 
