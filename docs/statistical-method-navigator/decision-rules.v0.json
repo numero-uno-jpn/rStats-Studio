@@ -31390,6 +31390,73 @@
                 ]
               }
             ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
           }
         ]
       },
@@ -31582,6 +31649,73 @@
                 ]
               }
             ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
+            ]
           }
         ]
       },
@@ -31736,6 +31870,73 @@
                   }
                 ]
               }
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.targetPopulationConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.researchQuestionHomogeneousConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectScaleHarmonizedConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyEffectsIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.oneEffectPerStudyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.duplicateCohortsChecked",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectDirectionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.inputColumnsValidated",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTargetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.poolingTarget",
+            "op": "in",
+            "value": [
+              "common-effect",
+              "random-effects",
+              "report-both"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+            "op": "in",
+            "value": [
+              "classic",
+              "HK"
             ]
           }
         ]
