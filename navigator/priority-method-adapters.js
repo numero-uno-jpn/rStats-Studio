@@ -284,8 +284,14 @@ function preserveModelResult(result, methodId, apiFunction, summaryFunction, sum
   ).filter(value => value !== null);
   const converged = result.converged ?? null;
   const singular = result.singular ?? null;
-  const requiresReview = converged === false || singular === true || aliased.length > 0 ||
-    warnings.length > 0 || messages.length > 0;
+  const automaticReviewReasons = [];
+  if (converged === false) automaticReviewReasons.push("non-convergence");
+  if (singular === true) automaticReviewReasons.push("singular-fit");
+  if (aliased.length > 0) automaticReviewReasons.push("aliased-coefficients");
+  if (warnings.length > 0) automaticReviewReasons.push("fit-or-summary-warnings");
+  if (messages.length > 0) automaticReviewReasons.push("fit-or-summary-messages");
+  // Every fit remains pending post-fit diagnostic review, even when no automatic flag fires.
+  const requiresReview = true;
   return {
     methodId, apiFunction, fit: result,
     ...(summaryFunction ? { summaryFunction, summary } : {}),
@@ -298,8 +304,10 @@ function preserveModelResult(result, methodId, apiFunction, summaryFunction, sum
       singular,
       aliased,
       requiresReview,
+      automaticReviewReasons,
+      postFitReviewRequired: true,
     },
-    calculationStatus: requiresReview ? "calculated-needs-review" : "calculated",
+    calculationStatus: "calculated-needs-review",
   };
 }
 
