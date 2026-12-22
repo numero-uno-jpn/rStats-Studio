@@ -28351,6 +28351,613 @@
       ],
       "status": "source-checked",
       "notes": "This is distinct from conditional-on-both-margins Fisher inference and fixed-group-size independent-binomial Boschloo inference. It does not use a universal expected-count cutoff."
+    },
+    {
+      "id": "study-planning-trialsize-two-independent-means-planning",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "trialsize-two-independent-means-planning"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "eq",
+            "value": "trialsize-two-independent-means-planning"
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "in",
+            "value": [
+              "equality",
+              "equivalence",
+              "non-inferiority",
+              "superiority"
+            ]
+          },
+          {
+            "path": "studyContext.planning.designConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.targetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.inputsAvailableConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionSource",
+            "op": "in",
+            "value": [
+              "external-evidence",
+              "pilot-nuisance-only",
+              "subject-matter-judgment"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "For two independent means, TrialSize uses a pooled-SD normal approximation, not Welch-specific power. Confirm the target hypothesis, allocation ratio, pooled-SD source and margin direction.",
+        "ja": "独立2群の平均値に対するTrialSize APIはプール標準偏差を用いる正規近似であり、Welch検定固有の検出力ではありません。仮説、割付比、標準偏差の根拠、限界の方向を確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 180,
+      "evidenceRefs": [
+        "trialsize-two-independent-means-planning",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md"
+      ],
+      "testCaseIds": [
+        "study-planning-trialsize-two-independent-means-planning"
+      ],
+      "status": "source-checked",
+      "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
+    },
+    {
+      "id": "study-planning-trialsize-two-independent-proportions-planning",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "trialsize-two-independent-proportions-planning"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "eq",
+            "value": "trialsize-two-independent-proportions-planning"
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "in",
+            "value": [
+              "equality",
+              "equivalence",
+              "non-inferiority",
+              "superiority"
+            ]
+          },
+          {
+            "path": "studyContext.planning.designConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.targetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.inputsAvailableConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionSource",
+            "op": "in",
+            "value": [
+              "external-evidence",
+              "pilot-nuisance-only",
+              "subject-matter-judgment"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "For two independent proportions, confirm the binomial sampling model, event coding, allocation ratio and margin direction. This asymptotic calculation is not exact Fisher/Boschloo power.",
+        "ja": "独立2群の比率では二項標本モデル、イベント符号化、割付比、限界の方向を確認してください。漸近近似であり、Fisher/Boschlooの正確検出力ではありません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 180,
+      "evidenceRefs": [
+        "trialsize-two-independent-proportions-planning",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md"
+      ],
+      "testCaseIds": [
+        "study-planning-trialsize-two-independent-proportions-planning"
+      ],
+      "status": "source-checked",
+      "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
+    },
+    {
+      "id": "study-planning-trialsize-exponential-survival-planning",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "trialsize-exponential-survival-planning"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "eq",
+            "value": "trialsize-exponential-survival-planning"
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "in",
+            "value": [
+              "equality",
+              "equivalence",
+              "non-inferiority",
+              "superiority"
+            ]
+          },
+          {
+            "path": "studyContext.planning.designConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.targetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.inputsAvailableConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionSource",
+            "op": "in",
+            "value": [
+              "external-evidence",
+              "pilot-nuisance-only",
+              "subject-matter-judgment"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "This TrialSize procedure assumes exponential hazards and an accrual/entry model. Confirm hazards, total duration, accrual duration and entry parameter before use.",
+        "ja": "このTrialSize手法は指数ハザードと登録・流入モデルを仮定します。ハザード、試験総期間、登録期間、流入パラメータを確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 180,
+      "evidenceRefs": [
+        "trialsize-exponential-survival-planning",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md"
+      ],
+      "testCaseIds": [
+        "study-planning-trialsize-exponential-survival-planning"
+      ],
+      "status": "source-checked",
+      "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
+    },
+    {
+      "id": "study-planning-trialsize-cox-ph-planning",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "trialsize-cox-ph-planning"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "eq",
+            "value": "trialsize-cox-ph-planning"
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "in",
+            "value": [
+              "equality",
+              "equivalence",
+              "non-inferiority",
+              "superiority"
+            ]
+          },
+          {
+            "path": "studyContext.planning.designConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.targetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.inputsAvailableConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionSource",
+            "op": "in",
+            "value": [
+              "external-evidence",
+              "pilot-nuisance-only",
+              "subject-matter-judgment"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "This Cox planning procedure requires a prespecified log hazard ratio, allocation proportion and event probability. Keep equality, equivalence and non-inferiority margins distinct.",
+        "ja": "このCox計画手法には事前規定した対数ハザード比、割付割合、イベント発生確率が必要です。等値・同等性・非劣性の限界を区別してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 180,
+      "evidenceRefs": [
+        "trialsize-cox-ph-planning",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md"
+      ],
+      "testCaseIds": [
+        "study-planning-trialsize-cox-ph-planning"
+      ],
+      "status": "source-checked",
+      "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
+    },
+    {
+      "id": "study-planning-trialsize-mcnemar-approximate-sample-size",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "trialsize-mcnemar-approximate-sample-size"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "eq",
+            "value": "trialsize-mcnemar-approximate-sample-size"
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "in",
+            "value": [
+              "paired-binary-difference"
+            ]
+          },
+          {
+            "path": "studyContext.planning.designConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.targetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.inputsAvailableConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionSource",
+            "op": "in",
+            "value": [
+              "external-evidence",
+              "pilot-nuisance-only",
+              "subject-matter-judgment"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Connor's McNemar sample-size formula is an approximation based on discordant-pair probabilities. It is not the exact McNemar power API.",
+        "ja": "ConnorのMcNemar標本サイズ式は不一致ペア確率に基づく近似です。既存の正確McNemar検出力APIとは異なります。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 180,
+      "evidenceRefs": [
+        "trialsize-mcnemar-approximate-sample-size",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md"
+      ],
+      "testCaseIds": [
+        "study-planning-trialsize-mcnemar-approximate-sample-size"
+      ],
+      "status": "source-checked",
+      "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
+    },
+    {
+      "id": "study-planning-webpower-repeated-measures-anova-planning",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "webpower-repeated-measures-anova-planning"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "eq",
+            "value": "webpower-repeated-measures-anova-planning"
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "in",
+            "value": [
+              "repeated-between",
+              "repeated-within",
+              "repeated-interaction"
+            ]
+          },
+          {
+            "path": "studyContext.planning.designConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.targetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.inputsAvailableConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionSource",
+            "op": "in",
+            "value": [
+              "external-evidence",
+              "pilot-nuisance-only",
+              "subject-matter-judgment"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "WebPower's repeated-measures ANOVA calculation requires the effect type, group count, measurement count, effect size and nonsphericity correction. It is not general mixed-model power.",
+        "ja": "WebPowerの反復測定ANOVA計算には効果種別、群数、測定回数、効果量、非球面性補正が必要です。一般的な混合モデルの検出力計算ではありません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 180,
+      "evidenceRefs": [
+        "webpower-repeated-measures-anova-planning",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md"
+      ],
+      "testCaseIds": [
+        "study-planning-webpower-repeated-measures-anova-planning"
+      ],
+      "status": "source-checked",
+      "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
+    },
+    {
+      "id": "study-planning-webpower-partial-correlation-planning",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "webpower-partial-correlation-planning"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "eq",
+            "value": "webpower-partial-correlation-planning"
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "in",
+            "value": [
+              "pearson-correlation",
+              "partial-correlation"
+            ]
+          },
+          {
+            "path": "studyContext.planning.designConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.targetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.inputsAvailableConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionSource",
+            "op": "in",
+            "value": [
+              "external-evidence",
+              "pilot-nuisance-only",
+              "subject-matter-judgment"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "WebPower supports Pearson/partial correlation, the number of partialled variables and a nonzero null correlation. It is not rank-correlation power.",
+        "ja": "WebPowerはPearson相関・偏相関、制御変数数、ゼロ以外の帰無相関に対応します。順位相関の検出力計算ではありません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 180,
+      "evidenceRefs": [
+        "webpower-partial-correlation-planning",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md"
+      ],
+      "testCaseIds": [
+        "study-planning-webpower-partial-correlation-planning"
+      ],
+      "status": "source-checked",
+      "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
+    },
+    {
+      "id": "study-planning-phase-ii-randomized-multiarm-selection-design",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "eq",
+            "value": "phase-ii-randomized-multiarm-selection-design"
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "in",
+            "value": [
+              "best-arm-selection-probability"
+            ]
+          },
+          {
+            "path": "studyContext.planning.designConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.targetConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.inputsAvailableConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.assumptionSource",
+            "op": "in",
+            "value": [
+              "external-evidence",
+              "pilot-nuisance-only",
+              "subject-matter-judgment"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "selectionDesign computes the probability of selecting the best arm in a randomized phase-II selection design. This is not conventional null-hypothesis power or confirmatory efficacy testing.",
+        "ja": "selectionDesignはランダム化第II相選択デザインで最良群を選ぶ確率を計算します。通常の帰無仮説検定の検出力や有効性の確認的検定ではありません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 180,
+      "evidenceRefs": [
+        "phase-ii-randomized-multiarm-selection-design",
+        "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md"
+      ],
+      "testCaseIds": [
+        "study-planning-phase-ii-randomized-multiarm-selection-design"
+      ],
+      "status": "source-checked",
+      "notes": "Recommendation-only route. The method remains non-runnable until its API-specific parameter adapter and browser validation are implemented. Never compute post-hoc observed power."
     }
   ],
   "selectionPolicy": {
