@@ -4,7 +4,7 @@
 // (services/table-one-wizard.js), and decides. No normality test (user's decision 2026-12-22). Above the steps, the form
 // of the table without numbers (tableOneSkeleton) with the current step's place highlighted, so that the choice is made
 // from the data's nature and not from the results. The changes go to the table only with "Apply".
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, inject, nextTick, ref, watch } from 'vue';
 import PlotChart from './PlotChart.vue';
 import { loadRStatsPlot } from '../services/rstats.js';
 import { CATEGORICAL_TESTS, CONTINUOUS_TESTS, defaultTarget, levelItems as initialLevels, mergeLevelItems } from '../services/table-one.js';
@@ -25,6 +25,10 @@ const props = defineProps({
 const emit = defineEmits(['close', 'apply']);
 const label = computed(() => tableOneLabel(props.locale));
 const L = (key, params) => label.value(key, params);
+// The form of the table is shown in the result language (§29), as the table will be; the questions in the UI's.
+const resultLanguage = inject('resultLanguage', null);
+const resultLabel = computed(() => tableOneLabel(resultLanguage?.resultLocale.value ?? props.locale));
+const R = (key, params) => resultLabel.value(key, params);
 
 const element = ref(null);
 const draft = ref(null);
@@ -95,7 +99,7 @@ function selectAllRows() {
 function clearRows() { draft.value.targets = []; }
 
 // The form of the table, and the place of the current step in it.
-const skeleton = computed(() => (draft.value ? tableOneSkeleton(props.dataset, draft.value, L) : null));
+const skeleton = computed(() => (draft.value ? tableOneSkeleton(props.dataset, draft.value, R) : null));
 const highlightRow = (row) => Boolean(target.value) && row.column === target.value.column;
 const highlightColumn = (column) => step.value?.kind === 'group' && column.group;
 const preview = ref(null);
@@ -233,7 +237,7 @@ function apply() {
           <caption>{{ L('tableOneWizardPreview') }}</caption>
           <thead><tr><th scope="col"></th>
             <th v-for="column in skeleton.columns" :key="column.key" scope="col" :class="{ 'is-current': highlightColumn(column) }">{{ column.label }}</th>
-            <th v-if="skeleton.showP" scope="col">{{ L('tableOnePValue') }}</th></tr></thead>
+            <th v-if="skeleton.showP" scope="col">{{ R('tableOnePValue') }}</th></tr></thead>
           <tbody>
             <tr v-for="(row, at) in skeleton.rows" :key="at" :class="['table-one-skeleton-row--' + row.kind, { 'is-current': highlightRow(row) }]">
               <th scope="row">{{ row.label }}</th>

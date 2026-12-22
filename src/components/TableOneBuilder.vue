@@ -1,7 +1,7 @@
 <script setup>
 // Table 1 in the centre (the view switch's "Table 1"): settings on the right, the table on the left. The model and
 // its text come from services/table-one.js and table-one-format.js; every number is calculated by rStats.js.
-import { computed, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import { loadRStatsAreas } from '../services/rstats.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import {
@@ -12,6 +12,7 @@ import { createTableOneFormatter, tableOneClipboard } from '../services/table-on
 import { tableOneLabel } from '../i18n/table-one.js';
 import { notify } from '../composables/useNotifications.js';
 import TableOneWizard from './TableOneWizard.vue';
+import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import SortableList from './SortableList.vue';
 import { moveItem } from '../services/sortable.js';
 
@@ -21,6 +22,11 @@ const props = defineProps({
 });
 const label = computed(() => tableOneLabel(props.locale));
 const L = (key, params) => label.value(key, params);
+// The table itself (cells, headings, notes, tooltips on its cells, copies) follows the result language (§29).
+const resultLanguage = inject('resultLanguage', null);
+const resultLocale = computed(() => resultLanguage?.resultLocale.value ?? props.locale);
+const resultLabel = computed(() => tableOneLabel(resultLocale.value));
+const R = (key, params) => resultLabel.value(key, params);
 
 // rStats.js: the tests, the descriptive statistics and tableOneSmd (causal).
 const rs = ref(null);
@@ -126,7 +132,7 @@ const model = computed(() => {
   if (!rs.value || analysis.value.error || !shownTargets.value.length) return null;
   return buildTableOne(data.value, { ...settings.value, targets: shownTargets.value }, rs.value);
 });
-const formatter = computed(() => createTableOneFormatter({ locale: props.locale, label: L, options: model.value?.options ?? settings.value.options }));
+const formatter = computed(() => createTableOneFormatter({ locale: resultLocale.value, label: R, options: model.value?.options ?? settings.value.options }));
 const matrix = computed(() => (model.value && !model.value.error ? formatter.value.matrix(model.value) : null));
 const rowOf = (target) => model.value?.rows?.find((row) => row.column === target.column && (row.kind === 'continuous' || row.kind === 'categorical'));
 
@@ -137,14 +143,14 @@ function autoLabel(target) {
 }
 function pTitle(row) {
   if (!row.result) return '';
-  const name = L('tableOneTest.' + row.test);
-  if (row.result.error) return `${name}\n${L('tableOneTestFailed', { message: row.result.error })}`;
+  const name = R('tableOneTest.' + row.test);
+  if (row.result.error) return `${name}\n${R('tableOneTestFailed', { message: row.result.error })}`;
   return [name, ...(row.result.warnings ?? [])].join('\n');
 }
 function smdTitle(row) {
   if (!row.smd) return '';
   const pairs = row.smd.pairs.map((pair) => `${formatter.value.columnLabel({ key: pair.a, label: pair.a })} vs ${formatter.value.columnLabel({ key: pair.b, label: pair.b })}: ${formatter.value.number(pair.value, 3)}`);
-  return [pairs.length > 1 ? L('tableOneSmdPairs', { count: pairs.length }) : '', ...pairs].filter(Boolean).join('\n');
+  return [pairs.length > 1 ? R('tableOneSmdPairs', { count: pairs.length }) : '', ...pairs].filter(Boolean).join('\n');
 }
 const errorText = computed(() => {
   if (loadError.value) return loadError.value;
@@ -189,6 +195,7 @@ function downloadCsv() {
           <button type="button" class="table-one-wizard-open ui-button" :class="shownTargets.length ? 'ui-button--secondary' : 'ui-button--primary'" @click="wizardOpen = true">{{ L('tableOneWizard') }}</button>
         </div>
         <div v-if="matrix" class="table-one-actions">
+          <ResultLanguageToggle />
           <button type="button" class="ui-button ui-button--secondary" @click="copy('tsv')">{{ L('tableOneCopyTsv') }}</button>
           <button type="button" class="ui-button ui-button--secondary" @click="copy('markdown')">{{ L('tableOneCopyMarkdown') }}</button>
           <button type="button" class="ui-button ui-button--secondary" @click="copy('html')">{{ L('tableOneCopyHtml') }}</button>

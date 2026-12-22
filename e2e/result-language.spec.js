@@ -57,3 +57,35 @@ test('results: a Japanese screen with the results switched to English, at once a
   await page.locator('.result-language-toggle [data-result-language="ui"]').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText(japanese);
 });
+
+test('Table 1 and the chart: their texts follow the result language, their settings stay in the UI language', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('/rStats-Studio/');
+  await setUiLocale(page, 'ja');
+  await page.locator('.centre-view-switch [data-view="table-one"]').click();
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  const table = page.locator('.table-one-table');
+  await expect(table.locator('thead th').nth(1)).toHaveText('全体');
+  await expect(page.locator('.table-one-notes')).toContainText('Welch の t 検定');
+
+  await page.locator('.table-one-builder .result-language-toggle').getByRole('button', { name: 'English' }).click();
+  await expect(table.locator('thead th').nth(1)).toHaveText('Overall');
+  await expect(table.locator('tbody th').nth(1)).toHaveText('Outcome score, mean (SD)');
+  await expect(page.locator('.table-one-notes')).toContainText("Welch's t-test");
+  // The settings and buttons keep the UI language.
+  await expect(page.locator('.table-one-settings')).toContainText('群分け');
+  await expect(page.locator('.table-one-builder').getByRole('button', { name: 'コピー (Markdown)' })).toBeVisible();
+  await page.locator('.table-one-builder').getByRole('button', { name: 'コピー (Markdown)' }).click();
+  expect((await page.evaluate(() => navigator.clipboard.readText())).split(/\r?\n/)[0].trimEnd()).toBe('|  | Overall | Control | Treatment | p |');
+
+  // The chart: the same state (English), its title in English and its settings in Japanese.
+  await page.locator('.centre-view-switch [data-view="chart"]').click();
+  await expect(page.locator('.chart-builder .result-language-toggle [data-result-language="en"]')).toHaveAttribute('aria-pressed', 'true');
+  const figure = page.locator('.chart-builder svg[role="img"]').first();
+  await expect(figure).toHaveAttribute('aria-label', /^Create a chart: /);
+  await expect(page.locator('.chart-options')).toContainText(japanese);
+  await page.locator('.chart-builder .result-language-toggle [data-result-language="ui"]').click();
+  await expect(figure).toHaveAttribute('aria-label', /^グラフを作成: /);
+});
