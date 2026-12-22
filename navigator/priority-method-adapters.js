@@ -256,8 +256,13 @@ export function executePriorityMethod(methodId, inputs, api) {
            inputs.eventLevel === undefined || !inputs.outcomeLevels.map(String).includes(String(inputs.eventLevel)))) {
         throw new RangeError("Binomial GLMM requires explicit event-level coding.");
       }
-      if (inputs.family === "poisson" && inputs.exposureConfirmed !== true) {
+      if (inputs.family === "poisson" &&
+          !["validated-offset", "equal-exposure"].includes(inputs.exposureHandling)) {
         throw new RangeError("Poisson GLMM requires a validated exposure offset or explicit equal-exposure confirmation.");
+      }
+      if (inputs.family === "poisson" && inputs.exposureHandling === "validated-offset" &&
+          inputs.options?.offset === undefined) {
+        throw new RangeError("A validated Poisson exposure offset must be supplied to glmer.");
       }
       apiFunction = "glmer";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
@@ -274,8 +279,9 @@ export function executePriorityMethod(methodId, inputs, api) {
           !["independence", "exchangeable", "ar1", "unstructured"].includes(inputs.workingCorrelation)) {
         throw new RangeError("GEE requires a population-average target, independent clusters, small-cluster review, and explicit supported working correlation.");
       }
-      if (inputs.workingCorrelation === "ar1" && inputs.withinClusterOrderConfirmed !== true) {
-        throw new RangeError("AR(1) GEE requires confirmed within-cluster ordering.");
+      if (inputs.workingCorrelation === "ar1" &&
+          (inputs.withinClusterOrderConfirmed !== true || !Array.isArray(inputs.waves))) {
+        throw new RangeError("AR(1) GEE requires explicit, row-aligned within-cluster waves and confirmed ordering.");
       }
       if (inputs.family !== "gaussian") {
         throw new RangeError("Only the audited Gaussian GEE route is enabled.");
@@ -297,7 +303,13 @@ export function executePriorityMethod(methodId, inputs, api) {
         family: "gaussian", corstr: inputs.workingCorrelation, "std.err": "san.se",
       });
     }
-    return preserveModelResult(result, methodId, apiFunction);
+    const modelResult = preserveModelResult(result, methodId, apiFunction);
+    if (methodId === "binary-logistic-regression") {
+      modelResult.interpretationWarning = inputs.samplingDesign === "case-control"
+        ? "Interpret coefficients as odds ratios; case-control sampling does not directly identify population risks."
+        : "Logistic coefficients are on the log-odds scale; exponentiated coefficients are odds ratios, not risk ratios.";
+    }
+    return modelResult;
   }
 
   if (META_METHODS.has(methodId)) {
@@ -394,7 +406,7 @@ export function executePriorityMethod(methodId, inputs, api) {
   if (Object.hasOwn(SECONDARY_EXPORTS, methodId)) {
     if (methodId === "meta-regression-study-level-moderators") {
       if (inputs.prespecifiedModeratorsConfirmed !== true || inputs.ecologicalLimitAcknowledged !== true ||
-          !inputs.metaResult || !Array.isArray(inputs.moderators)) {
+          !inputs.metaResult || !Array.isArray(inputs.metaResult.studlab) || !Array.isArray(inputs.moderators)) {
         throw new RangeError("Meta-regression requires a pooled result, prespecified study-level moderators, and ecological-inference acknowledgement.");
       }
       const k = inputs.metaResult.k;
@@ -402,8 +414,7 @@ export function executePriorityMethod(methodId, inputs, api) {
           inputs.moderatorStudyIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
         throw new RangeError("Moderator study identifiers must align with the included pooled studies.");
       }
-      if (Array.isArray(inputs.metaResult.studlab) &&
-          inputs.metaResult.studlab.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
+      if (inputs.metaResult.studlab.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
         throw new RangeError("Moderator rows must follow the exact included-study order of the pooled result.");
       }
       if (!Number.isInteger(k) || inputs.moderators.length !== k ||
@@ -428,6 +439,7 @@ export function executePriorityMethod(methodId, inputs, api) {
         interpretationWarning: "A non-significant test does not establish absence of publication bias." };
     }
     if (inputs.sensitivityAnalysisOnly !== true) throw new RangeError("Trim-and-fill is available only as a sensitivity analysis.");
+    if (inputs.metaResult.k < 3) throw new RangeError("Trim-and-fill requires at least three studies with usable weight.");
     const result = requireFunction(api, "trimfill")(inputs.metaResult, { ...(inputs.options || {}) });
     return { methodId, apiFunction: "trimfill", result: validateMetaResult(result, "trimfill"), calculationStatus: "calculated",
       interpretationWarning: "Trim-and-fill is a sensitivity analysis, not a definitive correction for publication bias." };
