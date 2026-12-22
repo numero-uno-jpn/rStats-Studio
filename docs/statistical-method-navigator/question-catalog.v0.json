@@ -17893,6 +17893,394 @@
           }
         ]
       }
+    },
+    {
+      "id": "regression-predictor-columns",
+      "prompt": {
+        "en": "Which predictors belong in the prespecified regression model?",
+        "ja": "事前に定めた回帰モデルに含める説明変数を選択してください。"
+      },
+      "help": {
+        "en": "Select predictors based on the research question and subject-matter knowledge. Do not select or remove variables using univariate p-values, stepwise procedures, or the most favorable model fit.",
+        "ja": "研究課題と専門知識に基づいて説明変数を選択してください。単変量p値、ステップワイズ法、最も都合のよい適合度で変数を選択・削除してはいけません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 175,
+      "fields": [
+        {
+          "id": "predictorColumnIds",
+          "label": {
+            "en": "Prespecified predictor columns",
+            "ja": "事前規定した説明変数列"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.roleBindings.predictorColumnIds",
+          "optionsSource": "profile.multinomialPredictorCandidates",
+          "required": true,
+          "minSelections": 1
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "predict",
+              "causal-effect"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.roleBindings.predictorColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "regression-model-assumptions",
+      "prompt": {
+        "en": "Confirm the predictor-selection, functional-form, and missing-data plan for this regression.",
+        "ja": "この回帰分析の説明変数選択、関数形、欠損データの方針を確認してください。"
+      },
+      "help": {
+        "en": "A linear model requires a defensible conditional-mean specification. Numeric predictors are not automatically linear; consider transformations, splines, and prespecified interactions. Complete-case analysis is not automatically unbiased, and this route does not implement multiple imputation.",
+        "ja": "線形モデルには妥当な条件付き平均のモデル化が必要です。数値説明変数が自動的に線形とは限らず、変換・スプライン・事前規定した交互作用を検討してください。完全ケース解析が自動的に不偏とは限らず、このルートは多重代入を実装しません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 174,
+      "fields": [
+        {
+          "id": "predictorsPrespecified",
+          "label": {
+            "en": "Predictors were selected before inspecting outcome associations",
+            "ja": "アウトカムとの関連を見る前に説明変数を選択した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.regressionModel.predictorsPrespecified",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "functionalFormReviewed",
+          "label": {
+            "en": "Functional forms, nonlinear terms, and required interactions were reviewed",
+            "ja": "関数形、非線形項、必要な交互作用を検討した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.regressionModel.functionalFormReviewed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "collinearityReviewed",
+          "label": {
+            "en": "Collinearity and estimability were reviewed",
+            "ja": "多重共線性と推定可能性を検討した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.regressionModel.collinearityReviewed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "missingHandling",
+          "label": {
+            "en": "Missing-data handling",
+            "ja": "欠損データの扱い"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.regressionModel.missingHandling",
+          "required": true,
+          "options": [
+            {
+              "value": "no-missing-values",
+              "label": {
+                "en": "No missing values in analysis variables",
+                "ja": "解析変数に欠損なし"
+              }
+            },
+            {
+              "value": "complete-case-prespecified",
+              "label": {
+                "en": "Prespecified complete-case analysis",
+                "ja": "完全ケース解析を事前規定"
+              }
+            },
+            {
+              "value": "multiple-imputation-outside-navigator",
+              "label": {
+                "en": "Multiple imputation handled outside this Navigator",
+                "ja": "多重代入はNavigator外で実施"
+              }
+            },
+            {
+              "value": "not-prespecified",
+              "label": {
+                "en": "Not prespecified",
+                "ja": "未規定"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        }
+      ],
+      "validationNote": {
+        "en": "A No/Not sure response or an unprespecified missing-data strategy must prevent automatic recommendation.",
+        "ja": "「いいえ」「わからない」、または欠損方針が未規定の場合、自動推薦してはいけません。"
+      },
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.roleBindings.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.regressionModel.predictorsPrespecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "logistic-regression-event-level",
+      "prompt": {
+        "en": "Which observed outcome level is the event (success) for logistic regression?",
+        "ja": "ロジスティック回帰でイベント（成功）とするアウトカム水準を選択してください。"
+      },
+      "help": {
+        "en": "The event level determines the modeled probability and coefficient direction. Do not rely on alphabetical order, numeric coding, or the package default.",
+        "ja": "イベント水準によってモデル化する確率と係数の方向が決まります。アルファベット順、数値コード、パッケージの既定値に依存しないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.regressionModel.eventLevel",
+      "optionsSource": "profile.binaryOutcomeLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 173,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "predict"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.regressionModel.eventLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "logistic-regression-stability-review",
+      "prompt": {
+        "en": "Confirm the event-count, separation, and validation review for the logistic model.",
+        "ja": "ロジスティック回帰のイベント数、分離、検証に関する確認を行ってください。"
+      },
+      "help": {
+        "en": "A large total N does not guarantee stable logistic estimates when events or non-events are sparse relative to model complexity. Complete or quasi-complete separation can make maximum-likelihood estimates unstable or infinite. Do not use the same data to optimize predictors and claim external predictive performance.",
+        "ja": "総Nが大きくても、モデルの複雑さに比べてイベント数・非イベント数が少なければロジスティック回帰の推定は不安定です。完全分離・準完全分離は最尤推定を不安定または発散させます。同じデータで説明変数を最適化し、外部予測性能を主張してはいけません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 172,
+      "fields": [
+        {
+          "id": "eventLevelConfirmed",
+          "label": {
+            "en": "Event level and coding have been explicitly confirmed",
+            "ja": "イベント水準と符号化を明示的に確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.regressionModel.eventLevelConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "separationRiskReviewed",
+          "label": {
+            "en": "Sparse cells and separation risk have been assessed",
+            "ja": "疎なセルと分離のリスクを評価した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.regressionModel.separationRiskReviewed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "eventsPerParameterReviewed",
+          "label": {
+            "en": "Events/non-events relative to model complexity have been reviewed",
+            "ja": "モデル複雑度に対するイベント数・非イベント数を検討した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.regressionModel.eventsPerParameterReviewed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "validationNote": {
+        "en": "This confirmation does not certify model stability; it only records that the user reviewed the key risks. Sparse or separated data may still require specialist methods.",
+        "ja": "この確認はモデルの安定性を保証するものではなく、主要なリスクを検討したことを記録するだけです。データが疎、または分離がある場合は専門的手法が必要なことがあります。"
+      },
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.regressionModel.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.regressionModel.separationRiskReviewed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
