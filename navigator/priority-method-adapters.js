@@ -62,20 +62,18 @@ function requireAligned(inputs, keys, options = {}) {
 }
 
 function requireStudyIdentity(inputs, count) {
+  if (!Array.isArray(inputs.studyIds) || inputs.studyIds.length !== count ||
+      inputs.studyIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
+    throw new RangeError("A non-empty study identifier is required for every pooled study.");
+  }
   if (inputs.studyIndependenceConfirmed !== true || inputs.oneEffectPerStudyConfirmed !== true) {
     throw new RangeError("Confirm independent studies and one independent effect per study before pooling.");
   }
   if (inputs.duplicateCohortReview !== "no-overlap" && inputs.duplicateCohortReview !== "resolved") {
     throw new RangeError("Resolve overlapping or duplicate cohorts before pooling.");
   }
-  if (inputs.studyIds !== undefined) {
-    if (!Array.isArray(inputs.studyIds) || inputs.studyIds.length !== count ||
-        inputs.studyIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
-      throw new RangeError("Study identifiers must be non-empty and aligned with every study-level input.");
-    }
-    if (new Set(inputs.studyIds.map(String)).size !== count) {
-      throw new RangeError("Each pooled row must represent a distinct study identifier.");
-    }
+  if (new Set(inputs.studyIds.map(String)).size !== count) {
+    throw new RangeError("Each pooled row must represent a distinct study identifier.");
   }
 }
 
@@ -111,7 +109,7 @@ function requireColumnData(data) {
   return data;
 }
 
-function requireFormula(formula, data, randomEffects = false) {
+function requireFormula(formula, aliases, randomEffects = false) {
   if (typeof formula !== "string" || formula.trim() === "") {
     throw new TypeError("A formula generated from confirmed variable roles is required.");
   }
@@ -120,14 +118,15 @@ function requireFormula(formula, data, randomEffects = false) {
     ? /^[A-Za-z0-9_ .+*:/()|\-]+$/
     : /^[A-Za-z0-9_ .+*:/()\-]+$/;
   if (!allowed.test(formula)) throw new SyntaxError("Formula contains unsupported syntax or an unsafe column label.");
-  const aliases = data && Array.isArray(data.__navigatorAliases) ? new Set(data.__navigatorAliases) : null;
-  if (!aliases || aliases.size === 0) {
+  const aliasSet = Array.isArray(aliases) ? new Set(aliases) : null;
+  if (!aliasSet || aliasSet.size === 0 || aliasSet.size !== aliases.length ||
+      [...aliasSet].some(alias => typeof alias !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(alias))) {
     throw new RangeError("A verified generated-alias map is required for formula-based execution.");
   }
   const tokens = formula.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
   const reserved = new Set(["I", "log", "sqrt", "poly", "factor"]);
   for (const token of tokens) {
-    if (!aliases.has(token) && !reserved.has(token)) {
+    if (!aliasSet.has(token) && !reserved.has(token)) {
       throw new RangeError(`Formula term is not a confirmed generated column alias: ${token}`);
     }
   }
@@ -181,7 +180,7 @@ export function executePriorityMethod(methodId, inputs, api) {
     const mixed = methodId === "linear-mixed-effects-model" ||
       methodId === "generalized-linear-mixed-model";
     const gee = methodId === "generalized-estimating-equations";
-    requireFormula(inputs.formula, data, mixed);
+    requireFormula(inputs.formula, inputs.columnAliases, mixed);
     requireConfirmedModelInputs(inputs, methodId);
     let result, apiFunction;
 
@@ -243,8 +242,15 @@ export function executePriorityMethod(methodId, inputs, api) {
       if (inputs.family !== "gaussian") {
         throw new RangeError("Only the audited Gaussian GEE route is enabled.");
       }
-      const id = requireArray({ id: inputs.clusterIds }, "id", { min: 2 });
-      if (new Set(id.map(String)).size < 2) throw new RangeError("GEE requires at least two independent clusters.");
+      if (!Array.isArray(inputs.clusterIds) || inputs.clusterIds.length < 2 ||
+          inputs.clusterIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
+        throw new RangeError("GEE requires a non-empty cluster ID for every observation.");
+      }
+      if (new Set(inputs.clusterIds.map(String)).size < 2) throw new RangeError("GEE requires at least two independent clusters.");
+      if (inputs.waves !== undefined && (!Array.isArray(inputs.waves) || inputs.waves.length !== inputs.clusterIds.length ||
+          inputs.waves.some(value => value === null || value === undefined))) {
+        throw new RangeError("GEE waves must be non-missing and row-aligned with cluster IDs.");
+      }
       apiFunction = "geeglm";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
         ...(inputs.options || {}), id: inputs.clusterIds,
@@ -257,7 +263,9 @@ export function executePriorityMethod(methodId, inputs, api) {
 
   if (META_METHODS.has(methodId)) {
     const exportName = META_EXPORTS[methodId];
-    const studyCount = inputs.studyIds?.length ?? (Array.isArray(inputs.TE) ? inputs.TE.length : undefined);
+    const studyCount = Array.isArray(inputs.studyIds) ? inputs.studyIds.length :
+      (Array.isArray(inputs.TE) ? inputs.TE.length :
+      (Array.isArray(inputs.event) ? inputs.event.length : undefined));
     if (!Number.isInteger(studyCount) || studyCount < 2) throw new RangeError("At least two identified studies are required.");
     requireStudyIdentity(inputs, studyCount);
     requirePoolingChoices(inputs);
@@ -302,7 +310,7 @@ export function executePriorityMethod(methodId, inputs, api) {
         requireAligned(inputs, ["event", "n"], { min: 2, integer: true, nonnegative: true });
         for (let i = 0; i < studyCount; i++) if (inputs.n[i] <= 0 || inputs.event[i] > inputs.n[i]) throw new RangeError("Single-proportion counts must satisfy 0 <= events <= positive totals.");
         if (inputs.model === "glmm") {
-          args = [inputs.event, inputs.n, { ...options, ...(inputs.options || {}) }];
+          args = [inputs.event, inputs.n, { ...(inputs.options || {}), ...options }];
           return { methodId, apiFunction: "metapropGlmm", result: validateMetaResult(requireFunction(api, "metapropGlmm")(...args), "metapropGlmm"), calculationStatus: "calculated" };
         }
         args = [inputs.event, inputs.n, { ...options, sm: inputs.transformation || "PLOGIT" }];
