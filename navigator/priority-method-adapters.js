@@ -155,6 +155,8 @@ function metaExecutionResult(methodId, apiFunction, inputs, result) {
     omittedStudyIds: inputs.studyIds.filter((_, index) => droppedSet.has(index)).map(String),
     result: validateMetaResult(result, apiFunction),
     calculationStatus: "calculated",
+    interpretationReviewRequired: true,
+    reviewItems: ["study-inclusion", "effect-scale-and-direction", "heterogeneity", "prediction-interval", "sensitivity-analysis"],
   };
 }
 
@@ -649,7 +651,8 @@ export function executePriorityMethod(methodId, inputs, api) {
       }
       const result = requireFunction(api, "metareg")(inputs.metaResult, inputs.moderators);
       return { methodId, apiFunction: "metareg", result: validateMetaResult(result, "metareg"), calculationStatus: "calculated",
-        interpretationWarning: "Study-level associations are ecological and do not establish individual-level or causal effects." };
+        interpretationWarning: "Study-level associations are ecological and do not establish individual-level or causal effects.",
+        interpretationReviewRequired: true };
     }
     if (!inputs.metaResult || !Number.isInteger(inputs.metaResult.k) || inputs.metaResult.k < 2) {
       throw new RangeError("A valid primary meta-analysis result is required.");
@@ -661,13 +664,15 @@ export function executePriorityMethod(methodId, inputs, api) {
       }
       const result = requireFunction(api, "metabias")(inputs.metaResult, { ...(inputs.options || {}), method: inputs.method });
       return { methodId, apiFunction: "metabias", result: validateMetaResult(result, "metabias"), calculationStatus: "calculated",
-        interpretationWarning: "A non-significant test does not establish absence of publication bias." };
+        interpretationWarning: "A non-significant test does not establish absence of publication bias.",
+        interpretationReviewRequired: true };
     }
     if (inputs.sensitivityAnalysisOnly !== true) throw new RangeError("Trim-and-fill is available only as a sensitivity analysis.");
     if (inputs.metaResult.k < 3) throw new RangeError("Trim-and-fill requires at least three studies with usable weight.");
     const result = requireFunction(api, "trimfill")(inputs.metaResult, { ...(inputs.options || {}) });
     return { methodId, apiFunction: "trimfill", result: validateMetaResult(result, "trimfill"), calculationStatus: "calculated",
-      interpretationWarning: "Trim-and-fill is a sensitivity analysis, not a definitive correction for publication bias." };
+      interpretationWarning: "Trim-and-fill is a sensitivity analysis, not a definitive correction for publication bias.",
+      interpretationReviewRequired: true };
   }
 
   throw new RangeError(`Unsupported priority method: ${String(methodId)}`);
