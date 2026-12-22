@@ -2372,3 +2372,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The adapters preserve the public lower-triangular matrices and group labels; Games–Howell simultaneous studentized-range p-values are explicitly distinguished from unadjusted marginal p-values.
 - Current coverage: 59 executable methods, zero routed-but-not-executable methods, and 27 documented methods not yet connected to candidate rules.
 
+
+
+### Step 270 — Harden categorical-association variable selection and production intake (2026-12-22)
+
+- Changing either selected categorical variable now clears the previous design, sampling-framework, role, category-level, and paired-measurement answers; affected question IDs are reopened so the user cannot carry an old decision into a new variable pair.
+- Synchronization now rejects a duplicate second variable, a removed column, or a column that is no longer a usable nominal/binary variable. It retains the valid first variable and asks for a new, distinct second variable.
+- Added regression tests for first/second variable changes, duplicate and stale column selections, downstream answer clearing, and question re-opening.
+- Added production-catalog intake tests: an independent 2×3 table routes to Pearson; an independent 2×2 table explicitly asks for its sampling framework; an unknown framework abstains rather than silently selecting Fisher or Boschloo.
+- GitHub Actions run [50933990237](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50933990237) passed **432/432 Node tests** and the full Chromium browser-smoke suite. Existing categorical-association browser checks also passed for Fisher/Boschloo sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention when the 2×2 framework is unknown.
+- Commits: `8847b88` (engine hardening), `d9762ad` (selection regression tests), and `90ed672` (production question-catalog intake test).
+
