@@ -223,7 +223,8 @@ function apply() {
         <p v-if="steps.length" class="m-0 table-one-wizard-step" aria-live="polite">{{ L('tableOneWizardStep', { current: index + 1, total: steps.length }) }}</p>
       </div>
 
-      <div v-if="skeleton && skeleton.rows.length" ref="preview" class="table-one-wizard-preview" :aria-label="L('tableOneWizardPreview')" role="region" tabindex="0">
+      <!-- Only once something is chosen (a grouping or a row), so that the table appears with the first choice. -->
+      <div v-if="skeleton && (draft.grouping.column || draft.targets.length)" ref="preview" class="table-one-wizard-preview" :aria-label="L('tableOneWizardPreview')" role="region" tabindex="0">
         <table class="result-table table-one-skeleton">
           <caption>{{ L('tableOneWizardPreview') }}</caption>
           <thead><tr><th scope="col"></th>

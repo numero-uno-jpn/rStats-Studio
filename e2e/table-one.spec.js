@@ -130,7 +130,10 @@ test('Table 1 wizard from an empty table: the first step chooses the grouping an
   await open.click();
   const dialog = page.locator('dialog.table-one-wizard');
   await expect(dialog).toContainText('Step 1 of 1');
+  // Nothing chosen yet: no form of the table; it appears with the first choice.
+  await expect(dialog.locator('.table-one-wizard-preview')).toHaveCount(0);
   await dialog.locator('#table-one-wizard-grouping').selectOption({ label: 'Treatment group (2 values)' });
+  await expect(dialog.locator('.table-one-wizard-preview')).toBeVisible();
   await expect(dialog.locator('.table-one-wizard-rows')).not.toContainText('Treatment group');
   await dialog.getByRole('checkbox', { name: /Age \(years\)/ }).check();
   await dialog.getByRole('checkbox', { name: /Synthetic ordinal response category/ }).check();
