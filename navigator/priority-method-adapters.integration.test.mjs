@@ -66,7 +66,8 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
   assert.equal(gee.apiFunction, "geeglm");
   assert.equal(gee.fit.family, "gaussian");
   assert.equal(gee.summaryFunction, "geeSummary");
-  assert.ok(Array.isArray(gee.summary.pValue));
+  assert.ok(gee.summary.columns.includes("Pr(>|W|)"));
+  assert.ok(Array.isArray(gee.summary.values));
   assert.ok(Math.abs(gee.fit.coefficients[1] - 3) < 1e-6);
 
   const ar1 = executePriorityMethod("generalized-estimating-equations", {
