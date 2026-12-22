@@ -338,9 +338,20 @@ export function executePriorityMethod(methodId, inputs, api) {
           !["validated-offset", "equal-exposure"].includes(inputs.exposureHandling)) {
         throw new RangeError("Poisson GLMM requires a validated exposure offset or explicit equal-exposure confirmation.");
       }
-      if (inputs.family === "poisson" && inputs.exposureHandling === "validated-offset" &&
-          inputs.options?.offset === undefined) {
-        throw new RangeError("A validated Poisson exposure offset must be supplied to glmer.");
+      if (inputs.family === "poisson" && inputs.exposureHandling === "validated-offset") {
+        const offset = inputs.options?.offset;
+        const rowCount = Object.values(data)[0].length;
+        if (typeof offset === "string") {
+          if (!inputs.columnAliases.includes(offset) || !Object.hasOwn(data, offset)) {
+            throw new RangeError("The Poisson offset column must be a confirmed DataFrame alias.");
+          }
+        } else if (Array.isArray(offset) || offset instanceof Float64Array) {
+          if (offset.length !== rowCount || Array.from(offset).some(value => typeof value !== "number" || !Number.isFinite(value))) {
+            throw new RangeError("The Poisson offset vector must be finite and aligned with all model rows.");
+          }
+        } else {
+          throw new RangeError("A validated Poisson exposure offset must be supplied to glmer.");
+        }
       }
       apiFunction = "glmer";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
@@ -366,13 +377,20 @@ export function executePriorityMethod(methodId, inputs, api) {
       }
       const observationCount = Object.values(data)[0].length;
       if (!Array.isArray(inputs.clusterIds) || inputs.clusterIds.length !== observationCount ||
-          inputs.clusterIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
+          inputs.clusterIds.some(value => !["number", "string", "boolean"].includes(typeof value) ||
+            (typeof value === "string" && value.trim() === "") || (typeof value === "number" && !Number.isFinite(value)))) {
         throw new RangeError("GEE requires a non-empty cluster ID for every observation.");
       }
       if (new Set(inputs.clusterIds.map(String)).size < 2) throw new RangeError("GEE requires at least two independent clusters.");
-      if (inputs.waves !== undefined && (!Array.isArray(inputs.waves) || inputs.waves.length !== inputs.clusterIds.length ||
-          inputs.waves.some(value => value === null || value === undefined))) {
-        throw new RangeError("GEE waves must be non-missing and row-aligned with cluster IDs.");
+      if (inputs.waves !== undefined) {
+        if (typeof inputs.waves === "string") {
+          if (!inputs.columnAliases.includes(inputs.waves) || !Object.hasOwn(data, inputs.waves)) {
+            throw new RangeError("GEE wave column must be a confirmed DataFrame alias.");
+          }
+        } else if (!Array.isArray(inputs.waves) || inputs.waves.length !== inputs.clusterIds.length ||
+            inputs.waves.some(value => typeof value !== "number" || !Number.isFinite(value))) {
+          throw new RangeError("GEE waves must be finite numeric values aligned with cluster IDs.");
+        }
       }
       apiFunction = "geeglm";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
