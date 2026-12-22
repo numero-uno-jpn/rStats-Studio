@@ -612,7 +612,17 @@ test("method metadata separates verified public API availability from Studio exe
       "not-integrated";
     assert.equal(method.implementation.studioExecutionStatus, expectedStudioStatus, method.id);
     assert.equal(method.implementation.status, isIntegrated ? "implemented" : "needs-integration", method.id);
-    assert.equal(method.implementation.verifiedVersion, "1.43.0", method.id);
+    const expectedApiVersion = [
+      "trialsize-two-independent-means-planning",
+      "trialsize-two-independent-proportions-planning",
+      "trialsize-exponential-survival-planning",
+      "trialsize-cox-ph-planning",
+      "trialsize-mcnemar-approximate-sample-size",
+      "webpower-repeated-measures-anova-planning",
+      "webpower-partial-correlation-planning",
+      "phase-ii-randomized-multiarm-selection-design"
+    ].includes(method.id) ? "1.47.0" : "1.43.0";
+    assert.equal(method.implementation.verifiedVersion, expectedApiVersion, method.id);
     assert.ok(method.implementation.export, method.id + " has no public export name");
     assert.ok(method.implementation.verifiedSource, method.id + " has no pinned source reference");
   }
