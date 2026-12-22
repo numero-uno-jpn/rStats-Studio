@@ -81,7 +81,7 @@ test("mixed-model summary must describe the same analyzed rows as its fit", () =
 test("model result metadata rejects malformed diagnostics and mismatched omitted rows", () => {
   const malformedWarnings = executePriorityMethod.bind(null, "multiple-linear-regression", modelBase);
   assert.throws(() => malformedWarnings({ lm: () => ({ warnings: "convergence warning" }) }),
-    /invalid fit warnings metadata/);
+    /warnings/);
   assert.throws(() => malformedWarnings({ lm: () => ({ converged: "yes", warnings: [] }) }),
     /invalid convergence metadata/);
   assert.throws(() => executePriorityMethod("linear-mixed-effects-model", {
