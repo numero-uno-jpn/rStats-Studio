@@ -156,7 +156,7 @@ test("actual metagen omits a prespecified missing study and reports its identity
     studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
     duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
     missingDataPolicy: "omit-incomplete-studies-prespecified",
-    poolingModel: "random", methodTau: "REML", methodRandomCi: "HK",
+    poolingModel: "random", methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
     TE: [0.1, 0.2, NaN, 0.4], seTE: [0.1, 0.12, 0.11, 0.13],
     effectScaleConfirmed: true, effectMeasure: "OR",
   }, rstatsTests);
@@ -173,7 +173,7 @@ test("secondary meta-analysis adapters call the actual rStats.js diagnostics and
     studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
     duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
     missingDataPolicy: "no-missing-values", poolingModel: "random",
-    methodTau: "REML", methodRandomCi: "HK",
+    methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
     TE: [0.02, 0.08, 0.11, 0.14, 0.18, 0.2, 0.23, 0.27, 0.31, 0.34, 0.38, 0.42],
     seTE: [0.08, 0.09, 0.1, 0.11, 0.09, 0.1, 0.12, 0.11, 0.1, 0.12, 0.13, 0.12],
     effectScaleConfirmed: true, effectMeasure: "OR",
@@ -211,6 +211,7 @@ test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 expor
     missingDataPolicyConfirmed: true, missingDataPolicy: "no-missing-values",
     poolingModel: "random",
     methodTau: "REML",
+    methodTauCi: "QP",
     methodRandomCi: "HK",
   };
   const run = (id, inputs) => executePriorityMethod(id, { ...common, ...inputs }, rstatsTests);
