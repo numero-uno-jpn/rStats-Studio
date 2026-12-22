@@ -2557,3 +2557,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added explicit signed-margin confirmation for non-inferiority/superiority planning routes; equality and equivalence routes do not require a directional margin.
 - Added regression tests for dynamic target filtering and the signed-margin gate.
 - The latest Node test run on commit `4eb7d1c5` passed against the pinned rStats.js 1.47.0 dependency. Chromium browser smoke validation is still running.
+
+
+## 2026-12-22 — Step 288: Align the browser harness with the actual rStats.js 1.47.0 runtime
+
+- Found that the Node workflow had been upgraded to 1.47.0 while `index.html` still imported five CDN entry points at 1.43.0. Earlier browser passes therefore did not validate the upgraded runtime.
+- Updated all five CDN imports and 56 result-version labels in `index.html` to 1.47.0.
+- Confirmed the corresponding v1.47.0 distribution and entry files exist in the release.
+- Latest Node suite passed (446/446) against the 1.47.0 dependency. The first full Chromium run against the actual 1.47.0 browser imports is in progress; this run is the compatibility gate for the existing browser-tested methods.
