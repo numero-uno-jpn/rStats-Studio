@@ -1,4 +1,6 @@
 import test from "node:test";
+import * as rstatsTests from "@numero-uno-jpn/rstats/tests";
+import { executeStudyPlanningMethod } from "./method-execution.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareTukeyInputs, executeTukey, prepareGamesHowellInputs, executeGamesHowell, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, executeTTOSTMeanEquivalence, executeBootTTOSTMeanEquivalence, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareWilcoxonRankSumInputs, executeWilcoxonRankSum, prepareWilcoxTOSTInputs, executeWilcoxTOST, prepareBrunnerMunzelInputs, executeBrunnerMunzel, preparePairedWilcoxonInputs, executePairedWilcoxon, prepareDunnAllPairsInputs, executeDunnAllPairs, prepareNemenyiAllPairsInputs, executeNemenyiAllPairs, prepareConoverAllPairsInputs, executeConoverAllPairs, prepareDscfAllPairsInputs, executeDscfAllPairs, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne, executeLogTOSTRatioEquivalence, preparePoissonCountInputs, executePoissonCountRegression, prepareOrdinalClmInputs, executeOrdinalClmRegression, prepareMultinomialInputs, executeMultinomialRegression, prepareCoxphInputs, executeCoxphRegression, prepareKaplanMeierInputs, executeKaplanMeier } from "./method-execution.js";
@@ -3379,4 +3381,43 @@ test("descriptive Kaplan-Meier execution omits log-rank and preserves a not-reac
  assert.equal(result.logrank,null);
  assert.equal(result.groupSummaries[0].median,NaN);
  assert.equal(result.groupSummaries[0].group,"All subjects");
+});
+
+
+test("rStats.js 1.47 prospective planning adapters delegate all eight design families",()=>{
+ const confirmed={designConfirmed:true,targetConfirmed:true,assumptionsPrespecified:true,inputsAvailableConfirmed:true,assumptionSource:"external-evidence"};
+ const run=(id,inputs)=>executeStudyPlanningMethod(id,{...confirmed,...inputs},rstatsTests);
+ const mean=run("trialsize-two-independent-means-planning",{target:"equality",alpha:0.05,targetPower:0.8,pooledSd:0.1,allocationRatio:1,trueMeanDifference:0.05});
+ assert.equal(mean.apiFunction,"twoSampleMeanEquality");
+ assert.ok(Math.abs(mean.result-62.79103787479269)<1e-10);
+ const proportion=run("trialsize-two-independent-proportions-planning",{target:"equality",alpha:0.05,targetPower:0.8,p1:0.65,p2:0.85,allocationRatio:1});
+ assert.equal(proportion.apiFunction,"twoSampleProportionEquality");
+ assert.ok(Math.abs(proportion.result-69.65880764234817)<1e-10);
+ const survival=run("trialsize-exponential-survival-planning",{target:"equality",alpha:0.05,targetPower:0.8,controlHazard:1,testHazard:2,allocationRatio:1,totalTrialDuration:3,accrualDuration:1,entryRate:0.00001});
+ assert.equal(survival.apiFunction,"twoSampleSurvivalEquality");
+ assert.ok(Math.abs(survival.result-40.229258953885555)<1e-9);
+ const cox=run("trialsize-cox-ph-planning",{target:"equality",alpha:0.05,targetPower:0.8,logHazardRatio:Math.log(2),allocationProportion:0.5,eventProbability:0.8});
+ assert.equal(cox.apiFunction,"coxEquality");
+ assert.ok(Math.abs(cox.result-81.68207407358861)<1e-9);
+ const mcnemar=run("trialsize-mcnemar-approximate-sample-size",{target:"paired-binary-difference",alpha:0.05,targetPower:0.8,discordantRatio:0.2/0.5,discordantTotal:0.7});
+ assert.equal(mcnemar.apiFunction,"mcnemarSampleSize");
+ assert.ok(Math.abs(mcnemar.result-58.63223791061182)<1e-9);
+ const repeated=run("webpower-repeated-measures-anova-planning",{target:"repeated-between",n:30,groupCount:3,measurementCount:4,cohensF:0.36,nonsphericityCorrection:0.7,alpha:0.05,targetPower:null});
+ assert.equal(repeated.apiFunction,"wpRmanova");
+ assert.ok(Math.abs(repeated.result.power-0.2674166631)<1e-8);
+ const correlation=run("webpower-partial-correlation-planning",{target:"pearson-correlation",n:50,targetCorrelation:0.3,partialledVariableCount:0,nullCorrelation:0,alpha:0.05,targetPower:null});
+ assert.equal(correlation.apiFunction,"wpCorrelation");
+ assert.ok(Math.abs(correlation.result.power-0.5728731098934509)<1e-10);
+ const selection=run("phase-ii-randomized-multiarm-selection-design",{target:"best-arm-selection-probability",inferiorArmResponseRate:0.2,bestArmImprovement:0.15,armCount:3,n:20});
+ assert.equal(selection.apiFunction,"selectionDesign");
+ assert.ok(Math.abs(selection.result.probability-0.7695876916937201)<1e-10);
+});
+
+test("prospective planning adapters reject missing provenance and post-hoc target effects",()=>{
+ const inputs={target:"equality",alpha:0.05,targetPower:0.8,pooledSd:0.1,allocationRatio:1,trueMeanDifference:0.05,
+  designConfirmed:true,targetConfirmed:true,assumptionsPrespecified:true,inputsAvailableConfirmed:true,assumptionSource:"observed-target-effect"};
+ assert.throws(()=>executeStudyPlanningMethod("trialsize-two-independent-means-planning",inputs,rstatsTests),/target-study observed effects are not allowed/);
+ inputs.assumptionSource="external-evidence";
+ inputs.designConfirmed=false;
+ assert.throws(()=>executeStudyPlanningMethod("trialsize-two-independent-means-planning",inputs,rstatsTests),/Confirm the design/);
 });
