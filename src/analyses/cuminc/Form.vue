@@ -1,20 +1,25 @@
 <script setup>
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import { computed, inject } from 'vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import NumberListField from '../../components/fields/NumberListField.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  categoricalVariables, cumincCencode, cumincGroupVariable, cumincRho, cumincStatusLevels, cumincStatusVariable, cumincStrataVariable, cumincTimeVariable, cumincTimes, dataset, locale, numericVariables, t,
-} = inject('analysisContext');
+const { cumincCencode, cumincGroupVariable, cumincStatusLevels, cumincStatusVariable, cumincStrataVariable, cumincTimeVariable, locale } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+const causes = computed(() => cumincStatusLevels.value.filter((level) => level !== String(cumincCencode.value)));
 </script>
 
 <template>
-    <div class="form-field"><label for="cuminc-time-variable">{{ t('survivalTime') }}</label><AnalysisVariablePicker id="cuminc-time-variable" v-model="cumincTimeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
-    <div class="form-field"><label for="cuminc-status-variable">{{ t('cumincStatus') }}</label><AnalysisVariablePicker id="cuminc-status-variable" v-model="cumincStatusVariable" :variables="dataset.variables.filter(v => v.id !== cumincTimeVariable && v.role !== 'id')" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="cuminc-cencode">{{ t('cumincCencode') }}</label><select id="cuminc-cencode" v-model="cumincCencode"><option v-for="level in cumincStatusLevels" :key="level" :value="level">{{ level }}</option></select></div>
-    <div class="form-field"><label for="cuminc-group-variable">{{ t('cumincGroup') }}</label><select id="cuminc-group-variable" v-model="cumincGroupVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== cumincStatusVariable && v.id !== cumincTimeVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="cuminc-strata-variable">{{ t('cumincStrata') }}</label><AnalysisVariablePicker id="cuminc-strata-variable" v-model="cumincStrataVariable" :variables="categoricalVariables.filter(v => v.id !== cumincStatusVariable && v.id !== cumincTimeVariable && v.id !== cumincGroupVariable)" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
-    <div v-if="cumincGroupVariable" class="form-field"><label for="cuminc-rho">{{ t('survivalRho') }}</label><input id="cuminc-rho" v-model.number="cumincRho" type="number" step="any"><small>{{ t('cumincRhoHint') }}</small></div>
-    <div class="form-field"><label for="cuminc-times">{{ t('cumincTimes') }}</label><input id="cuminc-times" v-model="cumincTimes" type="text" :placeholder="t('coxSurvivalTimesPlaceholder')"><small>{{ t('cumincTimesHint') }}</small></div>
-    <p class="form-hint">{{ t('cumincStatusHint') }}</p>
+  <ColumnField id="cuminc-time-variable" name="cumincTimeVariable" label="survivalTime" help="survivalTime" kind="numeric" required :exclude="[cumincStatusVariable, cumincGroupVariable, cumincStrataVariable]" />
+  <ColumnField id="cuminc-status-variable" name="cumincStatusVariable" label="cumincStatus" required :exclude="[cumincTimeVariable, cumincGroupVariable, cumincStrataVariable]" />
+  <ChoiceField v-if="cumincStatusLevels.length" id="cuminc-cencode" name="cumincCencode" label="cumincCencode" required :values="cumincStatusLevels.map((value) => ({ value, name: value }))">
+    <p v-if="causes.length" class="option-field-note">{{ O('cuminc.causes', { names: causes.slice(0, 6).join(', ') + (causes.length > 6 ? '…' : '') }) }}</p>
+    <p v-else class="field-warning" role="status">{{ O('cuminc.noCause') }}</p>
+  </ChoiceField>
+  <ColumnField id="cuminc-group-variable" name="cumincGroupVariable" label="cumincGroup" kind="category" empty="none" :exclude="[cumincStatusVariable, cumincTimeVariable, cumincStrataVariable]" />
+  <ColumnField v-if="cumincGroupVariable || cumincStrataVariable" id="cuminc-strata-variable" name="cumincStrataVariable" label="cumincStrata" kind="category" empty="none" :exclude="[cumincStatusVariable, cumincTimeVariable, cumincGroupVariable]" />
+  <NumberField v-if="cumincGroupVariable" id="cuminc-rho" name="cumincRho" label="survivalRho" help="cumincRho" />
+  <NumberListField id="cuminc-times" name="cumincTimes" label="cumincTimes" example="0, 12, 24" empty="none" />
 </template>

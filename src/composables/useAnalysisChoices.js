@@ -17,7 +17,7 @@ export function useAnalysisChoices(ctx) {
     multivariateResponses, multivariateVariables, networkReferenceGroup, networkTreatment1Variable,
     networkTreatment2Variable, networkTreatments, ordinalContrasts, ordinalFormula, ordinalLevels,
     ordinalOffset, ordinalPlotAt, ordinalPlotFrom, ordinalPlotTo, ordinalPlotVariable,
-    ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, ordinalWeights, outcomeVariable,
+    ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, ordinalWeights, outcomeVariable, regressionFormula,
     predictorVariable, selectedVariableId, survivalGroupVariable, survivalStatusVariable, survivalTimeVariable,
   } = ctx;
   const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
@@ -94,6 +94,7 @@ export function useAnalysisChoices(ctx) {
     ordinalPredictorVariables.value = (ordinalPredictors.length ? ordinalPredictors : ordinalFallbackPredictors).slice(0, 2).map((v) => v.id);
     ordinalPlotVariable.value = ordinalPredictorVariables.value[0] ?? '';
     ordinalWeights.value = '';
+    regressionFormula.value = '';
     ordinalOffset.value = '';
     ordinalStart.value = '';
     ordinalContrasts.value = '{}';

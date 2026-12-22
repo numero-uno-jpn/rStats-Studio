@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
+import { pickColumn } from './helpers/pick-column.js';
 
 async function setUiLocale(page, locale) {
   await page.locator('.settings-button').click();
@@ -31,7 +32,7 @@ const lines = (text) => text.split(/\r?\n/).map((line) => line.trimEnd());
 test('Table 1: group, add the variables, and read the cells, tests and notes', async ({ page }) => {
   await openTableOne(page);
   await expect(page.locator('.table-one-builder')).toContainText('Add variables to make the table.');
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
   await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
   const table = page.locator('.table-one-table');
   await expect(table.locator('thead th')).toHaveText(['', 'Overall', 'Control', 'Treatment', 'p']);
@@ -58,7 +59,7 @@ test('Table 1: group, add the variables, and read the cells, tests and notes', a
 
   // SMD column and its pairs in the tooltip.
   await page.locator('.table-one-settings summary', { hasText: 'Display' }).click();
-  await page.getByLabel('SMD (standardized mean difference)').check();
+  await page.getByLabel('SMD (standardized mean difference)', { exact: true }).check();
   await expect(table.locator('thead th').last()).toHaveText('SMD');
   await expect(rowOf(page, 'Outcome score').locator('td').last()).toHaveAttribute('title', /Control vs Treatment: \d/);
 });
@@ -66,8 +67,8 @@ test('Table 1: group, add the variables, and read the cells, tests and notes', a
 test('Table 1: copying and the settings kept for the dataset; the words follow the UI language', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openTableOne(page);
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
-  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
+  await pickColumn(page, 'table-one-add', 'Outcome score');
   await exportTable(page, 'copy', 'markdown');
   const markdown = await page.evaluate(() => navigator.clipboard.readText());
   expect(lines(markdown)[0]).toBe('|  | Overall | Control | Treatment | p |');
@@ -98,16 +99,16 @@ const next = (page) => wizard(page).locator('.table-one-wizard-next').click();
 
 test('Table 1 wizard: each card shows the data and asks; the answer decides, not the shape; nothing changes until Apply', async ({ page }) => {
   await openTableOne(page);
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
-  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
-  await page.locator('#table-one-add').selectOption({ label: 'Synthetic ordinal response category' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
+  await pickColumn(page, 'table-one-add', 'Outcome score');
+  await pickColumn(page, 'table-one-add', 'Synthetic ordinal response category');
   await openWizard(page);
   const dialog = wizard(page);
   await expect(dialog).toContainText('Step 1 of 4');
   // The table has rows already, so its choice about p-values is shown.
   await expect(dialog.getByRole('radio', { name: /^With p-values/ })).toBeChecked();
   await next(page);
-  await expect(dialog.locator('#table-one-wizard-grouping')).toHaveValue(/.+/);
+  await expect(dialog.locator('#table-one-wizard-grouping')).toHaveAttribute('data-value', /.+/);
   await next(page);
 
   // The first card of a variable: histogram, numbers, what is seen, and the question. Nothing is chosen.
@@ -187,7 +188,7 @@ test('Table 1 wizard from an empty table: p-values are asked first; without them
   await expect(dialog.locator('.table-one-wizard-preview')).toHaveCount(0);
   await dialog.getByRole('radio', { name: /^No p-values/ }).check();
   await next(page);
-  await dialog.locator('#table-one-wizard-grouping').selectOption({ label: 'Synthetic ordinal response category (3 values)' });
+  await pickColumn(page, 'table-one-wizard-grouping', 'Synthetic ordinal response category');
   await expect(dialog.locator('.table-one-wizard-preview')).toBeVisible();
   await expect(dialog.locator('.table-one-wizard-rows')).not.toContainText('Synthetic ordinal response category');
   await dialog.getByRole('checkbox', { name: /Age \(years\)/ }).check();
@@ -232,7 +233,7 @@ test('Table 1 wizard: the order is asked only where it changes the test; the oth
   const dialog = wizard(page);
   await dialog.getByRole('radio', { name: /^With p-values/ }).check();
   await next(page);
-  await dialog.locator('#table-one-wizard-grouping').selectOption({ label: 'Synthetic ordinal response category (3 values)' });
+  await pickColumn(page, 'table-one-wizard-grouping', 'Synthetic ordinal response category');
   await dialog.getByRole('checkbox', { name: /Event indicator/ }).check();
   await expect(dialog).toContainText('Step 2 of 4');
   await next(page);
@@ -257,8 +258,8 @@ test('Table 1 wizard: the order is asked only where it changes the test; the oth
 
 test('Table 1 wizard with the keyboard only; the arrow keys walk through the choices without losing the focus', async ({ page }) => {
   await openTableOne(page);
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
-  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
+  await pickColumn(page, 'table-one-add', 'Outcome score');
   await page.locator('.table-one-wizard-open').focus();
   await page.keyboard.press('Enter');
   const dialog = wizard(page);
@@ -285,8 +286,8 @@ test('Table 1 wizard with the keyboard only; the arrow keys walk through the cho
 test('Table 1 wizard: a new card comes into view in one even movement, and not at all with reduced motion', async ({ page }) => {
   await openTableOne(page);
   await page.setViewportSize({ width: 1280, height: 620 });
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
-  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
+  await pickColumn(page, 'table-one-add', 'Outcome score');
   await openWizard(page);
   await next(page);
   await next(page);
@@ -324,8 +325,8 @@ test('Table 1 wizard: a new card comes into view in one even movement, and not a
 test('Table 1: a p-value opens the tests that fit the row; a discouraged one says why; p, notes and settings follow', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openTableOne(page);
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
-  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
+  await pickColumn(page, 'table-one-add', 'Outcome score');
   const row = rowOf(page, 'Outcome score, mean (SD)');
   const p = row.getByRole('button', { name: /Outcome score: change the test/ });
   const notes = page.locator('.table-one-notes');
@@ -376,7 +377,7 @@ test('Table 1: a p-value opens the tests that fit the row; a discouraged one say
 test('Table 1: every format is copied and saved from the menu, also as PNG and SVG; the menu with the keyboard', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openTableOne(page);
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
   await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
   await page.locator('#table-one-marks').selectOption('letters');
   const rows = await page.locator('.table-one-table tbody th').allInnerTexts();
@@ -404,7 +405,7 @@ test('Table 1: every format is copied and saved from the menu, also as PNG and S
   expect(html.html).toContain('<sup>a</sup>');
   expect(html.text).toContain('<table>');
   await exportTable(page, 'copy', 'png');
-  expect(await page.evaluate(async () => (await navigator.clipboard.read())[0].types)).toContain('image/png');
+  await expect.poll(() => page.evaluate(async () => (await navigator.clipboard.read())[0].types)).toContain('image/png');
   await exportTable(page, 'copy', 'svg');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^<svg /);
   await exportTable(page, 'copy', 'csv');
@@ -426,7 +427,7 @@ test('Table 1: every format is copied and saved from the menu, also as PNG and S
 test('Table 1: a small table is as wide as its content on a wide screen; on a narrow one it scrolls in its frame', async ({ page }) => {
   await openTableOne(page);
   await page.setViewportSize({ width: 1920, height: 900 });
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
   await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
   const measure = () => page.locator('.table-one-wrap').evaluate((node) => ({ frame: node.clientWidth, table: node.querySelector('table').offsetWidth, room: node.parentElement.clientWidth }));
   const wide = await measure();
@@ -451,7 +452,7 @@ test('importing a file while Table 1 is open shows the data overview, without an
 
 test('Table 1: the headings are dragged to other widths; the other columns stay; double click, keys, reset', async ({ page }) => {
   await openTableOne(page);
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
   await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
   const heads = page.locator('.table-one-table thead th');
   const widths = () => heads.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
@@ -511,8 +512,8 @@ async function dragHandle(page, handle, target, { after = false } = {}) {
 
 test('Table 1: rows and levels are reordered by dragging the handle or with Alt+arrows, and the move is announced', async ({ page }) => {
   await openTableOne(page);
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
-  for (const name of ['Age (years)', 'Outcome score', 'Follow-up (months)']) await page.locator('#table-one-add').selectOption({ label: name });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
+  for (const name of ['Age (years)', 'Outcome score', 'Follow-up (months)']) await pickColumn(page, 'table-one-add', name);
   const rows = page.locator('.table-one-targets .table-one-target-name');
   await expect(rows).toHaveText(['Age (years)', 'Outcome score', 'Follow-up (months)']);
   await expect(page.locator('.table-one-targets button[aria-label^="Move"]')).toHaveCount(0);
@@ -541,8 +542,8 @@ test.describe('on a phone', () => {
   test('Table 1: a row is reordered by dragging its handle with a finger', async ({ page }) => {
     await page.goto('/rStats-Studio/');
     await page.locator('.centre-view-switch [data-view="table-one"]:visible').first().click();
-    await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
-    for (const name of ['Age (years)', 'Outcome score']) await page.locator('#table-one-add').selectOption({ label: name });
+    await pickColumn(page, 'table-one-grouping', 'Treatment group');
+    for (const name of ['Age (years)', 'Outcome score']) await pickColumn(page, 'table-one-add', name);
     const rows = page.locator('.table-one-targets .table-one-target-name');
     await expect(rows).toHaveText(['Age (years)', 'Outcome score']);
     const handle = page.locator('.table-one-targets > li > .sortable-handle').nth(1);
@@ -565,7 +566,7 @@ test.describe('on a phone', () => {
 test('dragging near the edge of the pane scrolls it, so an item reaches a place that was out of view; Esc cancels', async ({ page }) => {
   await openTableOne(page);
   await page.setViewportSize({ width: 1280, height: 420 });
-  for (const name of ['Age (years)', 'Outcome score', 'Follow-up (months)', 'Treatment group']) await page.locator('#table-one-add').selectOption({ label: name });
+  for (const name of ['Age (years)', 'Outcome score', 'Follow-up (months)', 'Treatment group']) await pickColumn(page, 'table-one-add', name);
   const names = page.locator('.table-one-targets .table-one-target-name');
   const centre = page.locator('.centre-pane');
   const scrollTop = () => centre.evaluate((element) => element.scrollTop);

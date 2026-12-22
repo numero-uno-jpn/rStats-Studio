@@ -1,20 +1,26 @@
 <script setup>
-import { inject } from 'vue';
+import { computed, inject } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  dataset, metaCumulativeExponentiate, metaCumulativeOrderVariable, metaCumulativePooled, metaEffectVariable, metaRandomCiMethod, metaSeVariable, metaStudyVariable, metaTauMethod, numericColumnVariables, t,
-} = inject('analysisContext');
+const { locale, metaEffectVariable, metaSeVariable } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
 </script>
 
 <template>
-    <div class="form-field"><label for="meta-cumulative-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-cumulative-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-cumulative-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-cumulative-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-cumulative-study-variable">{{ t('networkStudyLabel') }}</label><select id="meta-cumulative-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-cumulative-order-variable">{{ t('metaCumulativeOrder') }}</label><select id="meta-cumulative-order-variable" v-model="metaCumulativeOrderVariable"><option value="">{{ t('metaCumulativeWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-cumulative-pooled">{{ t('metaCumulativePooled') }}</label><select id="meta-cumulative-pooled" v-model="metaCumulativePooled"><option value="common">{{ t('metaCommon') }}</option><option value="random">{{ t('metaRandom') }}</option></select></div>
-    <div class="form-field"><label for="meta-cumulative-tau-method">{{ t('tauMethod') }}</label><select id="meta-cumulative-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
-    <div class="form-field"><label for="meta-cumulative-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-cumulative-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
-    <label class="checkbox-field"><input v-model="metaCumulativeExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
-    <p class="form-hint">{{ t('metaCumulativeHint') }}</p>
+  <p class="form-hint">{{ O('meta.missing') }}</p>
+  <ColumnField id="meta-cumulative-effect-variable" name="metaEffectVariable" label="metaEffectVariable" kind="numeric" required />
+  <ColumnField id="meta-cumulative-se-variable" name="metaSeVariable" label="metaSeVariable" kind="numeric" required :exclude="[metaEffectVariable]" />
+  <ColumnField id="meta-cumulative-study-variable" name="metaStudyVariable" label="metaStudyLabel" empty="automatic" :exclude="[metaEffectVariable, metaSeVariable]" />
+  <ColumnField id="meta-cumulative-order-variable" name="metaCumulativeOrderVariable" label="metaCumulativeOrder" empty="metaCumulativeWorksheetOrder" :exclude="[metaEffectVariable, metaSeVariable]" />
+  <ChoiceField id="meta-cumulative-pooled" name="metaCumulativePooled" label="metaCumulativePooled" help="metaPooledModel" set="metaPooledModel" :values="['random', 'common']" />
+  <ChoiceField id="meta-cumulative-tau-method" name="metaTauMethod" label="metaTauMethod" :values="['REML', 'DL', 'PM', 'ML', 'SJ', 'HE', 'EB', 'HS']" code />
+  <ChoiceField id="meta-cumulative-ci-method" name="metaRandomCiMethod" label="metaRandomCiMethod" :values="['classic', 'HK']" code />
+  <CheckField id="meta-cumulative-exponentiate" name="metaCumulativeExponentiate" label="metaExponentiate" help="exponentiate" />
+  <MoreOptions>
+    <ChoiceField id="meta-cumulative-tau-ci" name="metaTauCiMethod" label="metaTauCiMethod" :values="['QP', 'J', 'BJ']" code />
+  </MoreOptions>
 </template>

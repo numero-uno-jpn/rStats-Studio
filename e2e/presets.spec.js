@@ -102,7 +102,7 @@ test('a Studio example loads without downloading anything', async ({ page }) => 
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'arima');
   await loadExample(page, 'Load synthetic monthly ARIMA example');
-  await expect(page.locator('#arima-value-variable')).toHaveValue('value');
+  await expect(page.locator('#arima-value-variable')).toHaveAttribute('data-value', 'value');
   await expect(page.locator('.app-dialog')).not.toBeVisible();
   expect(requests).toEqual([]);
 });

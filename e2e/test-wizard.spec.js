@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { pickColumn } from './helpers/pick-column.js';
 
 // 48 people in three arms: a value measured twice, a 2-level outcome, all with some spread. Fixed, so every run is the same.
 const csv = ['pid,arm,sex,before,after,cured', ...Array.from({ length: 48 }, (_, i) => {
@@ -27,7 +28,7 @@ const choose = (page, step, value) => card(page, step).locator(`input[value="${v
 const outcome = (page, name) => card(page, 'outcome').getByRole('radio', { name: new RegExp(`^${name}`) }).check();
 async function byGroup(page, column) {
   await choose(page, 'design', 'groups');
-  await page.locator('#test-wizard-group').selectOption({ label: column });
+  await pickColumn(page, 'test-wizard-group', column);
   await choose(page, 'unit', 'one');
 }
 async function runWizard(page) {
@@ -129,7 +130,7 @@ test('cancelling changes nothing; several rows per person lead to the mixed mode
   await page.keyboard.press('Space');
   await page.keyboard.press('Tab');
   await expect(page.locator('#test-wizard-group')).toBeFocused();
-  await page.locator('#test-wizard-group').selectOption({ label: 'sex' });
+  await pickColumn(page, 'test-wizard-group', 'sex');
   await expect(card(page, 'unit')).toBeFocused();
   // First the column that says who a row belongs to, which can stay empty.
   await page.keyboard.press('Tab');
@@ -140,7 +141,7 @@ test('cancelling changes nothing; several rows per person lead to the mixed mode
   await page.locator('.test-wizard-go').click();
   await expect(card(page, 'person')).toBeVisible();
   // The factor came along; every number of a person occurs once here, so another column stands for the clusters.
-  await page.locator('#test-wizard-person').selectOption({ label: 'arm' });
+  await pickColumn(page, 'test-wizard-person', 'arm');
   await expect(card(page, 'factors').getByRole('checkbox', { name: 'sex' })).toBeChecked();
   await choose(page, 'measure', 'amount');
   await expect(card(page, 'result')).toHaveAttribute('data-test', 'linear-mixed');

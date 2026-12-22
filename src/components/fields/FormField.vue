@@ -30,8 +30,9 @@ const explained = computed(() => props.choices.filter((choice) => choice.note));
       <slot v-if="inline" />
       <label v-if="!group" :for="id">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label>
       <span v-else>{{ label }}<span v-if="required" aria-hidden="true"> *</span></span>
-      <InfoTip v-if="what || advice || explained.length" hover :label="O('about', { name: label })">
+      <InfoTip v-if="what || advice || explained.length || $slots.tip" hover :label="O('about', { name: label })">
         <strong class="option-tip-title">{{ label }}</strong>
+        <p v-if="$slots.tip"><slot name="tip" /></p>
         <p v-if="what">{{ what }}</p>
         <dl v-if="explained.length" class="option-tip-choices">
           <div v-for="choice in explained" :key="String(choice.value)" :class="{ 'is-current': choice.value === current }"><dt>{{ choice.name }}</dt><dd>{{ choice.note }}</dd></div>

@@ -19,6 +19,7 @@ const props = defineProps({
   allowEmpty: { type: Boolean, default: false },
   emptyDisabled: { type: Boolean, default: false },
   emptyLabel: { type: String, default: '' },
+  preview: { type: Boolean, default: true }, // the kind and the statistics of the chosen column below the control
   footer: { type: String, default: '' }, // a line at the end of the list: which columns are not offered
 });
 const emit = defineEmits(['update:modelValue']);
@@ -136,7 +137,7 @@ async function refresh() {
   const version = ++requestVersion;
   numericSummary.value = null;
   categoricalSummary.value = null;
-  if (!selectedVariable.value) {
+  if (!selectedVariable.value || !props.preview) {
     status.value = 'idle';
     return;
   }
@@ -192,7 +193,7 @@ onBeforeUnmount(() => {
       <button :id="id" ref="trigger" type="button" class="variable-combobox-trigger" role="combobox"
         aria-haspopup="listbox" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id + '-listbox'"
         :aria-activedescendant="open && activeIndex >= 0 ? optionId(activeIndex) : undefined"
-        :aria-describedby="selectedVariable ? id + '-preview' : missingName ? id + '-missing' : undefined" :data-value="modelValue"
+        :aria-describedby="selectedVariable && preview ? id + '-preview' : missingName ? id + '-missing' : undefined" :data-value="modelValue"
         @click="open ? closeList() : openList()" @keydown="onTriggerKeydown">
         <s v-if="missingName" class="variable-combobox-name variable-missing-name">{{ missingName }}</s>
         <span v-else class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable }">{{ triggerLabel }}</span>
@@ -211,7 +212,7 @@ onBeforeUnmount(() => {
       </ul>
     </div>
     <p v-if="missingName" :id="id + '-missing'" class="analysis-variable-missing" role="note">{{ missingNote }}</p>
-    <div v-if="selectedVariable" :id="id + '-preview'" class="analysis-variable-preview" role="note" :aria-live="status === 'loading' ? 'polite' : 'off'">
+    <div v-if="selectedVariable && preview" :id="id + '-preview'" class="analysis-variable-preview" role="note" :aria-live="status === 'loading' ? 'polite' : 'off'">
       <div class="analysis-variable-preview-heading">
         <small>{{ typeLabel(selectedVariable) }} · {{ t(selectedVariable.role) }}</small>
       </div>

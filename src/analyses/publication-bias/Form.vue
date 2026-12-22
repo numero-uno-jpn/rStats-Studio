@@ -1,19 +1,30 @@
 <script setup>
-import { inject } from 'vue';
+import { computed, inject } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  metaBiasExponentiate, metaBiasMaxiter, metaBiasMethod, metaBiasSide, metaBiasTrimfill, metaEffectVariable, metaSeVariable, numericColumnVariables, t,
-} = inject('analysisContext');
+const { locale, metaBiasTrimfill, metaEffectVariable } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
 </script>
 
 <template>
-    <div class="form-field"><label for="meta-bias-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-bias-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-bias-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-bias-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-bias-method">{{ t('metaBiasMethod') }}</label><select id="meta-bias-method" v-model="metaBiasMethod"><option value="Egger">Egger</option><option value="Begg">Begg</option><option value="Thompson">Thompson</option></select></div>
-    <label class="checkbox-field"><input v-model="metaBiasTrimfill" type="checkbox"> {{ t('metaBiasRunTrimfill') }}</label>
-    <div v-if="metaBiasTrimfill" class="form-field"><label for="meta-bias-side">{{ t('metaTrimfillSide') }}</label><select id="meta-bias-side" v-model="metaBiasSide"><option value="auto">{{ t('automatic') }}</option><option value="left">{{ t('metaTrimfillLeft') }}</option><option value="right">{{ t('metaTrimfillRight') }}</option></select></div>
-    <div v-if="metaBiasTrimfill" class="form-field"><label for="meta-bias-maxiter">{{ t('metaBiasMaxiter') }}</label><input id="meta-bias-maxiter" v-model.number="metaBiasMaxiter" type="number" min="1" step="1"></div>
-    <label class="checkbox-field"><input v-model="metaBiasExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
-    <p class="form-hint">{{ t('metaBiasHint') }}</p>
+  <p class="form-hint">{{ O('meta.missing') }}</p>
+  <ColumnField id="meta-bias-effect-variable" name="metaEffectVariable" label="metaEffectVariable" kind="numeric" required />
+  <ColumnField id="meta-bias-se-variable" name="metaSeVariable" label="metaSeVariable" kind="numeric" required :exclude="[metaEffectVariable]" />
+  <ChoiceField id="meta-bias-method" name="metaBiasMethod" label="metaBiasMethod" :values="['Egger', 'Begg', 'Thompson']" />
+  <CheckField id="meta-bias-trimfill" name="metaBiasTrimfill" label="metaBiasRunTrimfill" />
+  <template v-if="metaBiasTrimfill">
+    <ChoiceField id="meta-bias-side" name="metaBiasSide" :label-text="O('label.metaBiasSide')" :values="['auto', 'right', 'left']" />
+    <CheckField id="meta-bias-exponentiate" name="metaBiasExponentiate" label="metaExponentiate" help="metaBiasExponentiate" />
+  </template>
+  <MoreOptions>
+    <ChoiceField id="meta-bias-tau-method" name="metaTauMethod" label="metaTauMethod" :values="['REML', 'DL', 'PM', 'ML', 'SJ', 'HE', 'EB', 'HS']" code />
+    <ChoiceField id="meta-bias-ci-method" name="metaRandomCiMethod" label="metaRandomCiMethod" :values="['classic', 'HK']" code />
+    <ChoiceField id="meta-bias-tau-ci" name="metaTauCiMethod" label="metaTauCiMethod" :values="['QP', 'J', 'BJ']" code />
+    <NumberField v-if="metaBiasTrimfill" id="meta-bias-maxiter" name="metaBiasMaxiter" label="metaBiasMaxiter" :min="1" :step="1" />
+  </MoreOptions>
 </template>

@@ -2,6 +2,9 @@
 // Table 1 in the centre (the view switch's "Table 1"): settings on the right, the table on the left. The model and
 // its text come from services/table-one.js and table-one-format.js; every number is calculated by rStats.js.
 import { computed, inject, ref, watch } from 'vue';
+import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
+import ColumnRow from './ColumnRow.vue';
+import SettingTip from './SettingTip.vue';
 import { loadRStatsAreas } from '../services/rstats.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import {
@@ -77,11 +80,9 @@ watch(settings, (value) => {
 const shownTargets = computed(() => settings.value.targets.filter((target) => variableOf(target.column)));
 const usedIds = computed(() => new Set(settings.value.targets.map((target) => target.column)));
 const addable = computed(() => variables.value.filter((variable) => !usedIds.value.has(variable.id) && variable.id !== settings.value.grouping.column));
-const addChoice = ref('');
 function addVariable(id) {
   const variable = variableOf(id);
   if (variable) settings.value.targets.push(defaultTarget(variable, valuesOf(variable)));
-  addChoice.value = '';
 }
 function addAll() {
   for (const variable of addable.value) settings.value.targets.push(defaultTarget(variable, valuesOf(variable)));
@@ -308,23 +309,20 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
       <aside class="table-one-settings" :aria-label="L('tableOneTitle')">
         <details class="table-one-section" open>
           <summary>{{ L('tableOneGrouping') }}</summary>
-          <label class="table-one-field"><span>{{ L('tableOneGrouping') }}</span>
-            <select id="table-one-grouping" :value="settings.grouping.column || ''" @change="setGrouping($event.target.value)">
-              <option value="">{{ L('tableOneNoGrouping') }}</option>
-              <option v-for="variable in groupingCandidates" :key="variable.id" :value="variable.id">{{ nameOf(variable) }}</option>
-            </select></label>
+          <div class="table-one-field"><label for="table-one-grouping">{{ L('tableOneGrouping') }}</label>
+            <AnalysisVariablePicker id="table-one-grouping" :model-value="settings.grouping.column || ''" :variables="groupingCandidates" :dataset="data" :locale="locale" allow-empty :empty-label="L('tableOneNoGrouping')" :preview="false" @update:model-value="setGrouping" /></div>
           <template v-if="groupVariable">
             <fieldset class="table-one-levels"><legend>{{ L('tableOneLevels') }}</legend>
               <SortableList :items="groupItems" :item-key="levelKey" :item-label="levelName" :label="L('tableOneLevels')" :locale="locale" list-class="table-one-level-list" @move="(from, to) => moveLevel(settings.grouping, groupItems, from, to)">
                 <template #default="{ item, index }"><label class="table-one-level"><input type="checkbox" :checked="item.enabled" @change="toggleLevel(settings.grouping, groupItems, index)"> {{ item.value }}</label></template>
               </SortableList>
             </fieldset>
-            <label class="table-one-check"><input v-model="settings.grouping.ordered" type="checkbox"> {{ L('tableOneOrdered') }}</label>
+            <div class="table-one-with-tip"><label class="table-one-check"><input v-model="settings.grouping.ordered" type="checkbox"> {{ L('tableOneOrdered') }}</label><SettingTip name="table.ordered" :label="L('tableOneOrdered')" :locale="locale" /></div>
             <label class="table-one-check"><input v-model="settings.grouping.showOther" type="checkbox"> {{ L('tableOneGroupOther') }}</label>
             <label class="table-one-check"><input v-model="settings.grouping.showMissing" type="checkbox"> {{ L('tableOneGroupMissing') }}</label>
           </template>
           <fieldset v-else-if="continuousCandidates.length" class="table-one-levels"><legend>{{ L('tableOneContinuousColumns') }}</legend>
-            <label v-for="variable in continuousCandidates" :key="variable.id" class="table-one-check"><input type="checkbox" :checked="settings.continuousColumns.includes(variable.id)" @change="toggleContinuousColumn(variable.id)"> {{ nameOf(variable) }}</label>
+            <ColumnRow v-for="variable in continuousCandidates" :key="variable.id" v-slot="{ describedBy }" :variable="variable" :dataset="data" :locale="locale"><input type="checkbox" :checked="settings.continuousColumns.includes(variable.id)" :aria-describedby="describedBy" @change="toggleContinuousColumn(variable.id)"></ColumnRow>
             <p class="table-one-hint">{{ L('tableOneContinuousColumnsHint') }}</p>
           </fieldset>
         </details>
@@ -332,11 +330,8 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
         <details class="table-one-section" open>
           <summary>{{ L('tableOneVariables') }}</summary>
           <div class="table-one-add">
-            <label class="table-one-field"><span>{{ L('tableOneAddVariable') }}</span>
-              <select id="table-one-add" v-model="addChoice" @change="addVariable(addChoice)">
-                <option value="">—</option>
-                <option v-for="variable in addable" :key="variable.id" :value="variable.id">{{ nameOf(variable) }}</option>
-              </select></label>
+            <div class="table-one-field"><label for="table-one-add">{{ L('tableOneAddVariable') }}</label>
+              <AnalysisVariablePicker id="table-one-add" model-value="" :variables="addable" :dataset="data" :locale="locale" allow-empty empty-label="—" empty-disabled :preview="false" @update:model-value="addVariable" /></div>
             <button type="button" class="ui-button ui-button--secondary" :disabled="!addable.length" @click="addAll">{{ L('tableOneAddAll') }}</button>
           </div>
           <SortableList :items="settings.targets" :item-key="(target) => target.column" :item-label="(target) => nameOf(variableOf(target.column)) || target.column" :label="L('tableOneVariables')" :locale="locale"
@@ -359,12 +354,12 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
                       <option value="mean">{{ L('tableOneSummaryChoiceMean') }}</option>
                       <option value="median">{{ L('tableOneSummaryChoiceMedian') }}</option>
                     </select></label>
-                  <label class="table-one-field"><span>{{ L('tableOneDispersion') }}</span>
+                  <div class="table-one-with-tip"><label class="table-one-field"><span>{{ L('tableOneDispersion') }}</span>
                     <select v-model="target.dispersion">
                       <template v-if="target.summary === 'mean'"><option value="sd">{{ L('tableOneDispSd') }}</option><option value="sem">{{ L('tableOneDispSem') }}</option><option value="ci">{{ L('tableOneDispCi') }}</option></template>
                       <option v-else value="iqr">{{ L('tableOneDispIqr') }}</option>
                       <option value="none">{{ L('tableOneDispNone') }}</option>
-                    </select></label>
+                    </select></label><SettingTip name="table.dispersion" :label="L('tableOneDispersion')" :locale="locale" /></div>
                   <label class="table-one-check"><input v-model="target.showRange" type="checkbox"> {{ L('tableOneShowRange') }}</label>
                 </template>
                 <template v-else>
@@ -373,7 +368,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
                       <template #default="{ item, index: levelIndex }"><label class="table-one-level"><input type="checkbox" :checked="item.enabled" @change="toggleLevel(target, targetItems(target), levelIndex)"> {{ item.value }}</label></template>
                     </SortableList>
                   </fieldset>
-                  <label class="table-one-check"><input v-model="target.ordered" type="checkbox"> {{ L('tableOneOrdered') }}</label>
+                  <div class="table-one-with-tip"><label class="table-one-check"><input v-model="target.ordered" type="checkbox"> {{ L('tableOneOrdered') }}</label><SettingTip name="table.ordered" :label="L('tableOneOrdered')" :locale="locale" /></div>
                   <label class="table-one-check"><input v-model="target.showOther" type="checkbox"> {{ L('tableOneRowOther') }}</label>
                   <label class="table-one-check"><input v-model="target.showMissing" type="checkbox"> {{ L('tableOneRowMissing') }}</label>
                 </template>
@@ -397,13 +392,13 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
           <label v-if="settings.options.showOverall" class="table-one-field"><span>{{ L('tableOneShowOverall') }}</span>
             <select v-model="settings.options.overallPosition"><option value="left">{{ L('tableOneOverallLeft') }}</option><option value="right">{{ L('tableOneOverallRight') }}</option></select></label>
           <label class="table-one-check"><input v-model="settings.options.showGroupN" type="checkbox"> {{ L('tableOneShowGroupN') }}</label>
-          <label class="table-one-check"><input v-model="settings.options.showContinuousN" type="checkbox"> {{ L('tableOneShowContinuousN') }}</label>
+          <div class="table-one-with-tip"><label class="table-one-check"><input v-model="settings.options.showContinuousN" type="checkbox"> {{ L('tableOneShowContinuousN') }}</label><SettingTip name="table.continuousN" :label="L('tableOneShowContinuousN')" :locale="locale" /></div>
           <label class="table-one-check"><input v-model="settings.options.showPValue" type="checkbox"> {{ L('tableOneShowPValue') }}</label>
-          <label class="table-one-check"><input v-model="settings.options.showSMD" type="checkbox"> {{ L('tableOneShowSmd') }}</label>
+          <div class="table-one-with-tip"><label class="table-one-check"><input v-model="settings.options.showSMD" type="checkbox"> {{ L('tableOneShowSmd') }}</label><SettingTip name="table.smd" :label="L('tableOneShowSmd')" :locale="locale" /></div>
           <label class="table-one-field"><span>{{ L('tableOneCategoryFormat') }}</span>
             <select v-model="settings.options.categoryFormat"><option value="n-percent">{{ L('tableOneSummaryNPercent') }}</option><option value="percent-n-total">{{ L('tableOneSummaryPercentN') }}</option></select></label>
-          <label class="table-one-field"><span>{{ L('tableOneConfidenceLevel') }}</span>
-            <select v-model.number="settings.options.confidenceLevel"><option :value="0.9">90%</option><option :value="0.95">95%</option><option :value="0.99">99%</option></select></label>
+          <div class="table-one-with-tip"><label class="table-one-field"><span>{{ L('tableOneConfidenceLevel') }}</span>
+            <select v-model.number="settings.options.confidenceLevel"><option :value="0.9">90%</option><option :value="0.95">95%</option><option :value="0.99">99%</option></select></label><SettingTip name="table.confidence" :label="L('tableOneConfidenceLevel')" :locale="locale" /></div>
           <label class="table-one-field"><span>{{ L('tableOneDigits') }}</span><input v-model.number="settings.options.digits" type="number" min="1" max="6"></label>
           <label class="table-one-field"><span>{{ L('tableOnePDigits') }}</span><input v-model.number="settings.options.pDigits" type="number" min="2" max="4"></label>
           <label class="table-one-field"><span>{{ L('tableOnePercentDigits') }}</span><input v-model.number="settings.options.percentDigits" type="number" min="0" max="2"></label>
@@ -411,16 +406,16 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 
         <details class="table-one-section">
           <summary>{{ L('tableOneTests') }}</summary>
-          <label class="table-one-field"><span>{{ L('tableOneTwoByTwo') }}</span>
-            <select id="table-one-two-by-two" v-model="settings.options.twoByTwoTest"><option v-for="test in TWO_BY_TWO_TESTS" :key="test" :value="test">{{ L('tableOneTest.' + test) + (test === 'boschloo' ? ` (N ≤ ${BOSCHLOO_MAX_N})` : '') }}</option></select></label>
-          <label class="table-one-field"><span>{{ L('tableOneTwoGroupNonParametric') }}</span>
-            <select v-model="settings.options.twoGroupNonParametric"><option value="brunner-munzel">{{ L('tableOneTest.brunner-munzel') }}</option><option value="mann-whitney">{{ L('tableOneTest.mann-whitney') }}</option></select></label>
-          <label class="table-one-check"><input v-model="settings.options.useBinom" type="checkbox"> {{ L('tableOneUseBinom') }}</label>
-          <label class="table-one-check"><input v-model="settings.options.useCochranArmitage" type="checkbox"> {{ L('tableOneUseCochranArmitage') }}</label>
-          <label class="table-one-field"><span>{{ L('tableOneOrdinalAssociation') }}</span>
-            <select v-model="settings.options.ordinalAssociation"><option value="none">{{ L('tableOneOrdinalNone') }}</option><option v-for="test in ['spearman', 'kendall', 'linear-by-linear']" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option></select></label>
-          <label class="table-one-check"><input v-model="settings.options.useJonckheere" type="checkbox"> {{ L('tableOneUseJonckheere') }}</label>
-          <label class="table-one-check"><input v-model="settings.options.useLinearTrend" type="checkbox"> {{ L('tableOneUseLinearTrend') }}</label>
+          <div class="table-one-with-tip"><label class="table-one-field"><span>{{ L('tableOneTwoByTwo') }}</span>
+            <select id="table-one-two-by-two" v-model="settings.options.twoByTwoTest"><option v-for="test in TWO_BY_TWO_TESTS" :key="test" :value="test">{{ L('tableOneTest.' + test) + (test === 'boschloo' ? ` (N ≤ ${BOSCHLOO_MAX_N})` : '') }}</option></select></label><SettingTip name="table.twoByTwo" :label="L('tableOneTwoByTwo')" :locale="locale" /></div>
+          <div class="table-one-with-tip"><label class="table-one-field"><span>{{ L('tableOneTwoGroupNonParametric') }}</span>
+            <select v-model="settings.options.twoGroupNonParametric"><option value="brunner-munzel">{{ L('tableOneTest.brunner-munzel') }}</option><option value="mann-whitney">{{ L('tableOneTest.mann-whitney') }}</option></select></label><SettingTip name="table.twoGroupNonParametric" :label="L('tableOneTwoGroupNonParametric')" :locale="locale" /></div>
+          <div class="table-one-with-tip"><label class="table-one-check"><input v-model="settings.options.useBinom" type="checkbox"> {{ L('tableOneUseBinom') }}</label><SettingTip name="table.binom" :label="L('tableOneUseBinom')" :locale="locale" /></div>
+          <div class="table-one-with-tip"><label class="table-one-check"><input v-model="settings.options.useCochranArmitage" type="checkbox"> {{ L('tableOneUseCochranArmitage') }}</label><SettingTip name="table.cochranArmitage" :label="L('tableOneUseCochranArmitage')" :locale="locale" /></div>
+          <div class="table-one-with-tip"><label class="table-one-field"><span>{{ L('tableOneOrdinalAssociation') }}</span>
+            <select v-model="settings.options.ordinalAssociation"><option value="none">{{ L('tableOneOrdinalNone') }}</option><option v-for="test in ['spearman', 'kendall', 'linear-by-linear']" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option></select></label><SettingTip name="table.ordinalAssociation" :label="L('tableOneOrdinalAssociation')" :locale="locale" /></div>
+          <div class="table-one-with-tip"><label class="table-one-check"><input v-model="settings.options.useJonckheere" type="checkbox"> {{ L('tableOneUseJonckheere') }}</label><SettingTip name="table.trend" :label="L('tableOneUseJonckheere')" :locale="locale" /></div>
+          <div class="table-one-with-tip"><label class="table-one-check"><input v-model="settings.options.useLinearTrend" type="checkbox"> {{ L('tableOneUseLinearTrend') }}</label><SettingTip name="table.trend" :label="L('tableOneUseLinearTrend')" :locale="locale" /></div>
         </details>
       </aside>
     </div>
@@ -460,7 +455,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 .table-one-section { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: grid; gap: 8px; }
 .table-one-section > summary { cursor: pointer; padding: 4px 0; font-weight: 700; }
 .table-one-field { display: grid; gap: 4px; }
-.table-one-field > span { color: var(--theme-text-secondary); }
+.table-one-field > span, .table-one-field > label { color: var(--theme-text-secondary); }
 .table-one-field select, .table-one-field input {
   min-width: 0; min-height: 36px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px;
   background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit;
@@ -471,6 +466,8 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 .table-one-levels legend { padding: 0 4px; color: var(--theme-text-secondary); }
 .table-one-level { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .table-one-add { display: grid; gap: 6px; }
+.table-one-with-tip { display: flex; align-items: flex-start; gap: 4px; }
+.table-one-with-tip > label { flex: 1; min-width: 0; }
 .table-one-add .ui-button { justify-self: start; }
 :deep(.table-one-target-item) { align-items: flex-start; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px 2px 2px; }
 :deep(.table-one-target-item) > .sortable-handle { margin-top: 2px; }

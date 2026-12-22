@@ -4,10 +4,13 @@
 // the conditions under which they show. Columns, the data and fitted models are chosen with Studio's own
 // pickers (form-state.js keeps references to them). The state lives in the option `generatedForms`.
 import { computed, inject, ref, toRaw, watch } from 'vue';
-import { getVisibleUiControls, resolveUiDefinition, splitUiInlineCode } from '@numero-uno-jpn/rstats-ui';
+import { getVisibleUiControls, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import ColumnListPicker from '../components/ColumnListPicker.vue';
+import FormField from '../components/fields/FormField.vue';
+import MoreOptions from '../components/fields/MoreOptions.vue';
 import GeneratedField from './GeneratedField.vue';
+import HelpText from './HelpText.vue';
 import ModelListPicker from './ModelListPicker.vue';
 import SortableList from '../components/SortableList.vue';
 import { generatedMessages } from '../i18n/app-copy.js';
@@ -90,7 +93,6 @@ const mainControls = computed(() => controls.value.filter((control) => !control.
 const optionControls = computed(() => controls.value.filter((control) => !mainControls.value.includes(control)));
 
 const fieldId = (path) => 'generated-' + path.replace(/[^\w-]/g, '-');
-const help = (text) => splitUiInlineCode(text || '');
 // What a picker of several columns needs of the binding's `columnKinds`. Terms come from the columns of the chosen model.
 const accepts = (reason, variables) => ({ ids: variables.map((variable) => variable.id ?? variable), reason });
 function pickerProps(path) {
@@ -143,15 +145,15 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         </fieldset>
 
         <!-- An argument the user types (a probability, a number of clusters, ...) -->
-        <GeneratedField v-else-if="controlKind(control, overload) === 'form'" :control="control" :value="state.values[control.path]"
+        <GeneratedField v-else-if="controlKind(control, overload) === 'form'" :control="control" :fn="binding.fn" :value="state.values[control.path]"
           :field-id="fieldId(control.path)" :engine-default="copy.engineDefault" @update="update(control.path, $event)" />
         <!-- Several columns: what they are and how many the function needs come from the binding's `columnKinds` -->
         <ColumnListPicker v-else-if="overload.columnKinds?.[control.path]" :id="fieldId(control.path)" v-bind="pickerProps(control.path)" :data-path="control.path" :label="control.label" :required="control.required"
           :model-value="state.values[control.path]?.columns || []" :dataset="dataset" :locale="locale" @update:model-value="update(control.path, $event.length ? { columns: $event } : undefined)">
-          <template v-if="control.help" #help><template v-for="(part, index) in help(control.help)" :key="index"><code v-if="part.code">{{ part.text }}</code><template v-else>{{ part.text }}</template></template></template>
+          <template v-if="control.help" #help><HelpText :text="control.help" /></template>
         </ColumnListPicker>
-        <div v-else class="form-field" :data-path="control.path">
-          <label :for="fieldId(control.path)">{{ control.label }}<span v-if="control.required" aria-hidden="true"> *</span></label>
+        <FormField v-else :id="fieldId(control.path)" :label="control.label" :required="Boolean(control.required)" :data-path="control.path">
+          <template v-if="control.help" #tip><HelpText :text="control.help" /></template>
           <!-- A column's values or a column name -->
           <AnalysisVariablePicker v-if="['values', 'name'].includes(controlKind(control, overload))" :id="fieldId(control.path)"
             :model-value="state.values[control.path]?.column || ''" :variables="variablesFor(overload.scales?.[control.path] ?? control.acceptedScales)" :dataset="dataset" :locale="locale"
@@ -167,8 +169,7 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
             </select>
             <small v-if="!modelsFor(control.path).length" class="form-hint">{{ copy.noModels.replace('{kinds}', modelSpec(overload, control.path).kinds.join(', ')) }}</small>
           </template>
-          <small v-if="control.help" class="form-hint"><template v-for="(part, index) in help(control.help)" :key="index"><code v-if="part.code">{{ part.text }}</code><template v-else>{{ part.text }}</template></template></small>
-        </div>
+        </FormField>
       </template>
 
       <!-- Category order and event values (rStats.js `levels`) of the chosen columns -->
@@ -194,11 +195,10 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         </div>
       </fieldset>
 
-      <details v-if="optionControls.length" class="analysis-advanced-options generated-options">
-        <summary>{{ copy.options }}</summary>
-        <GeneratedField v-for="control in optionControls" :key="control.path" :control="control" :value="state.values[control.path]"
+      <MoreOptions v-if="optionControls.length" class="generated-options" :title="copy.options">
+        <GeneratedField v-for="control in optionControls" :key="control.path" :control="control" :fn="binding.fn" :value="state.values[control.path]"
           :field-id="fieldId(control.path)" :engine-default="copy.engineDefault" @update="update(control.path, $event)" />
-      </details>
+      </MoreOptions>
     </template>
   </div>
 </template>

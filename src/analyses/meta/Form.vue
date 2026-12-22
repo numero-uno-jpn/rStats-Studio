@@ -1,59 +1,57 @@
 <script setup>
-import { inject } from 'vue';
+import { computed, inject } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import NumberListField from '../../components/fields/NumberListField.vue';
+import TextField from '../../components/fields/TextField.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  dataset, metaBinaryAdd, metaBinaryAdvancedOptionsJson, metaBinaryAiVariable, metaBinaryBiVariable, metaBinaryCiVariable, metaBinaryCorrect, metaBinaryDiVariable, metaBinaryDrop00, metaBinaryFlip, metaBinaryLevel, metaBinaryMeasure, metaBinaryMethod, metaBinaryN1Variable, metaBinaryN2Variable, metaBinaryPlim, metaBinaryT1Variable, metaBinaryT2Variable, metaBinaryTo, metaBinaryUseGroupSizes, metaBinaryX1Variable, metaBinaryX2Variable, metaConfidence, metaEffectVariable, metaExponentiate, metaInputMode, metaPrediction, metaRandomCiMethod, metaSeVariable, metaStudyVariable, metaTauCiMethod, metaTauMethod, numericColumnVariables, t,
-} = inject('analysisContext');
+const context = inject('analysisContext');
+const { locale, metaBinaryMeasure, metaBinaryMethod, metaBinaryTo, metaBinaryUseGroupSizes, metaEffectVariable, metaInputMode, metaSeVariable, metaStudyVariable } = context;
+const O = computed(() => optionText(locale.value));
+// The columns the chosen measure needs: the same rule as run.js.
+const personTime = computed(() => metaBinaryMethod.value === 'MH' && ['IRR', 'IRD'].includes(metaBinaryMeasure.value));
+const groupSizes = computed(() => metaBinaryMethod.value === 'MH' && !personTime.value && metaBinaryUseGroupSizes.value);
+const columns = computed(() => (personTime.value ? ['X1', 'T1', 'X2', 'T2'] : groupSizes.value ? ['Ai', 'N1', 'Ci', 'N2'] : ['Ai', 'Bi', 'Ci', 'Di']));
+const usedBeside = (column) => [...columns.value.filter((item) => item !== column).map((item) => context[`metaBinary${item}Variable`].value), metaStudyVariable.value].filter(Boolean);
 </script>
 
 <template>
-    <div class="form-field"><label for="meta-input-mode">{{ t('metaInputMode') }}</label><select id="meta-input-mode" v-model="metaInputMode"><option value="continuous">{{ t('metaInputContinuous') }}</option><option value="binary">{{ t('metaInputBinary') }}</option></select></div>
-    <template v-if="metaInputMode==='continuous'">
-    <div class="form-field"><label for="meta-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-study-variable">{{ t('metaStudyLabel') }}</label><select id="meta-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-tau-method">{{ t('metaTauMethod') }}</label><select id="meta-tau-method" v-model="metaTauMethod"><option v-for="method in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="method" :value="method">{{ method }}</option></select></div>
-    <div class="form-field"><label for="meta-tau-ci">{{ t('metaTauCiMethod') }}</label><select id="meta-tau-ci" v-model="metaTauCiMethod"><option value="QP">Q-profile</option><option value="J">Jackson</option><option value="BJ">Biggerstaff–Jackson</option></select></div>
-    <div class="form-field"><label for="meta-random-ci">{{ t('metaRandomCiMethod') }}</label><select id="meta-random-ci" v-model="metaRandomCiMethod"><option value="classic">Classic</option><option value="HK">Hartung–Knapp</option></select></div>
-    <div class="form-field"><label for="meta-confidence">{{ t('metaConfidence') }}</label><input id="meta-confidence" v-model.number="metaConfidence" type="number" min="0.5" max="0.999" step="0.01"></div>
-    <label class="checkbox-field"><input v-model="metaExponentiate" type="checkbox"> {{ t('metaExponentiate') }}</label>
-    <label class="checkbox-field"><input v-model="metaPrediction" type="checkbox"> {{ t('metaPredictionInterval') }}</label>
-    <p class="form-hint">{{ t('metaMissingHint') }}</p>
-    </template>
-    <template v-else>
-      <div class="form-field"><label for="meta-binary-method">{{ t('metaBinaryMethod') }}</label><select id="meta-binary-method" v-model="metaBinaryMethod"><option value="MH">{{ t('metaBinaryMethodMH') }}</option><option value="Peto">{{ t('metaBinaryMethodPeto') }}</option></select></div>
-      <div class="form-field" v-if="metaBinaryMethod==='MH'"><label for="meta-binary-measure">{{ t('metaBinaryMeasure') }}</label><select id="meta-binary-measure" v-model="metaBinaryMeasure"><option v-for="measure in ['OR','RR','RD','IRR','IRD']" :key="measure" :value="measure">{{ measure }}</option></select></div>
-      <label v-if="metaBinaryMethod==='MH' && !['IRR','IRD'].includes(metaBinaryMeasure)" class="checkbox-field"><input id="meta-binary-group-sizes" v-model="metaBinaryUseGroupSizes" type="checkbox"> {{ t('metaBinaryUseGroupSizes') }}</label>
-      <template v-if="metaBinaryMethod==='MH' && ['IRR','IRD'].includes(metaBinaryMeasure)">
-        <div class="form-field"><label for="meta-binary-x1">{{ t('metaBinaryX1') }}</label><select id="meta-binary-x1" v-model="metaBinaryX1Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-        <div class="form-field"><label for="meta-binary-t1">{{ t('metaBinaryT1') }}</label><select id="meta-binary-t1" v-model="metaBinaryT1Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaBinaryX1Variable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-        <div class="form-field"><label for="meta-binary-x2">{{ t('metaBinaryX2') }}</label><select id="meta-binary-x2" v-model="metaBinaryX2Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryX1Variable,metaBinaryT1Variable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-        <div class="form-field"><label for="meta-binary-t2">{{ t('metaBinaryT2') }}</label><select id="meta-binary-t2" v-model="metaBinaryT2Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryX1Variable,metaBinaryT1Variable,metaBinaryX2Variable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-      </template>
-      <template v-else>
-        <div class="form-field"><label for="meta-binary-ai">{{ t('metaBinaryAi') }}</label><select id="meta-binary-ai" v-model="metaBinaryAiVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-        <template v-if="!metaBinaryUseGroupSizes || metaBinaryMethod==='Peto'">
-          <div class="form-field"><label for="meta-binary-bi">{{ t('metaBinaryBi') }}</label><select id="meta-binary-bi" v-model="metaBinaryBiVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaBinaryAiVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-        </template>
-        <div class="form-field"><label for="meta-binary-ci">{{ t('metaBinaryCi') }}</label><select id="meta-binary-ci" v-model="metaBinaryCiVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaBinaryAiVariable && v.id !== metaBinaryBiVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-        <template v-if="!metaBinaryUseGroupSizes || metaBinaryMethod==='Peto'">
-          <div class="form-field"><label for="meta-binary-di">{{ t('metaBinaryDi') }}</label><select id="meta-binary-di" v-model="metaBinaryDiVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryAiVariable,metaBinaryBiVariable,metaBinaryCiVariable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-        </template>
-        <template v-if="metaBinaryUseGroupSizes && metaBinaryMethod==='MH'">
-          <div class="form-field"><label for="meta-binary-n1">{{ t('metaBinaryN1') }}</label><select id="meta-binary-n1" v-model="metaBinaryN1Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryAiVariable,metaBinaryCiVariable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div class="form-field"><label for="meta-binary-n2">{{ t('metaBinaryN2') }}</label><select id="meta-binary-n2" v-model="metaBinaryN2Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryAiVariable,metaBinaryCiVariable,metaBinaryN1Variable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-        </template>
-      </template>
-      <div class="form-field"><label for="meta-study-variable-binary">{{ t('metaStudyLabel') }}</label><select id="meta-study-variable-binary" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-      <div class="form-field"><label for="meta-binary-add">{{ t('metaBinaryAdd') }}</label><input id="meta-binary-add" v-model.number="metaBinaryAdd" type="number" min="0" step="0.1"></div>
-      <div class="form-field"><label for="meta-binary-to">{{ t('metaBinaryTo') }}</label><select id="meta-binary-to" v-model="metaBinaryTo"><option value="only0">only0</option><option value="all">all</option><option value="if0all">if0all</option><option value="none">none</option></select></div>
-      <label class="checkbox-field"><input id="meta-binary-drop00" v-model="metaBinaryDrop00" type="checkbox"> {{ t('metaBinaryDrop00') }}</label>
-      <label class="checkbox-field" v-if="metaBinaryMethod==='MH'"><input id="meta-binary-correct" v-model="metaBinaryCorrect" type="checkbox"> {{ t('metaBinaryCorrect') }}</label>
-      <div class="form-field"><label for="meta-binary-level">{{ t('metaBinaryLevel') }}</label><input id="meta-binary-level" v-model.number="metaBinaryLevel" type="number" min="0.5" max="0.999" step="0.01"></div>
-      <label class="checkbox-field"><input id="meta-binary-flip" v-model="metaBinaryFlip" type="checkbox"> {{ t('metaBinaryFlip') }}</label>
-      <div class="form-field"><label for="meta-binary-plim">{{ t('metaBinaryPlim') }}</label><input id="meta-binary-plim" v-model="metaBinaryPlim" type="text" placeholder="[0.5, 3.5]"></div>
-      <div class="form-field"><label for="meta-binary-options">{{ t('metaBinaryAdvancedOptions') }}</label><textarea id="meta-binary-options" v-model="metaBinaryAdvancedOptionsJson" rows="2" spellcheck="false"></textarea></div>
-      <p class="form-hint">{{ t('metaBinaryHint') }}</p>
-    </template>
+  <p class="form-hint">{{ O('meta.missing') }}</p>
+  <ChoiceField id="meta-input-mode" name="metaInputMode" label="metaInputMode" :values="['continuous', 'binary']" />
+  <template v-if="metaInputMode === 'continuous'">
+    <ColumnField id="meta-effect-variable" name="metaEffectVariable" label="metaEffectVariable" kind="numeric" required />
+    <ColumnField id="meta-se-variable" name="metaSeVariable" label="metaSeVariable" kind="numeric" required :exclude="[metaEffectVariable]" />
+    <ColumnField id="meta-study-variable" name="metaStudyVariable" label="metaStudyLabel" empty="automatic" :exclude="[metaEffectVariable, metaSeVariable]" />
+    <ChoiceField id="meta-tau-method" name="metaTauMethod" label="metaTauMethod" :values="['REML', 'DL', 'PM', 'ML', 'SJ', 'HE', 'EB', 'HS']" code />
+    <ChoiceField id="meta-random-ci" name="metaRandomCiMethod" label="metaRandomCiMethod" :values="['classic', 'HK']" code />
+    <CheckField id="meta-exponentiate" name="metaExponentiate" label="metaExponentiate" help="exponentiate" />
+    <CheckField id="meta-prediction" name="metaPrediction" label="metaPredictionInterval" />
+    <NumberField id="meta-confidence" name="metaConfidence" label="metaConfidence" help="confidence" :min="0.5" :max="0.999" :step="0.01" level />
+    <MoreOptions>
+      <ChoiceField id="meta-tau-ci" name="metaTauCiMethod" label="metaTauCiMethod" :values="['QP', 'J', 'BJ']" code />
+    </MoreOptions>
+  </template>
+  <template v-else>
+    <ChoiceField id="meta-binary-method" name="metaBinaryMethod" label="metaBinaryMethod" :values="['MH', 'Peto']" />
+    <ChoiceField v-if="metaBinaryMethod === 'MH'" id="meta-binary-measure" name="metaBinaryMeasure" label="metaBinaryMeasure" :values="['OR', 'RR', 'RD', 'IRR', 'IRD']" code />
+    <CheckField v-if="metaBinaryMethod === 'MH' && !personTime" id="meta-binary-group-sizes" name="metaBinaryUseGroupSizes" label="metaBinaryUseGroupSizes" />
+    <div class="option-grid">
+      <ColumnField v-for="column in columns" :id="`meta-binary-${column.toLowerCase()}`" :key="column" :name="`metaBinary${column}Variable`" :label="`metaBinary${column}`" :help="`metaBinary${{ A: 'Events', C: 'Events', X: 'Events', B: 'NonEvents', D: 'NonEvents', N: 'Total', T: 'Time' }[column[0]]}`" kind="numeric" required :exclude="usedBeside(column)" />
+    </div>
+    <ColumnField id="meta-study-variable-binary" name="metaStudyVariable" label="metaStudyLabel" empty="automatic" :exclude="columns.map((column) => context[`metaBinary${column}Variable`].value)" />
+    <NumberField id="meta-binary-level" name="metaBinaryLevel" label="metaBinaryLevel" help="confidence" :min="0.5" :max="0.999" :step="0.01" level />
+    <MoreOptions>
+      <ChoiceField id="meta-binary-to" name="metaBinaryTo" :label-text="O('label.metaBinaryTo')" :values="['only0', 'if0all', 'all', 'none']" code />
+      <NumberField v-if="metaBinaryTo !== 'none'" id="meta-binary-add" name="metaBinaryAdd" :label-text="O('label.metaBinaryAdd')" :min="0" :step="0.1" />
+      <CheckField id="meta-binary-drop00" name="metaBinaryDrop00" :label-text="O('label.metaBinaryDrop00')" />
+      <CheckField v-if="metaBinaryMethod === 'MH' && ['OR', 'IRR'].includes(metaBinaryMeasure)" id="meta-binary-correct" name="metaBinaryCorrect" label="metaBinaryCorrect" />
+      <CheckField id="meta-binary-flip" name="metaBinaryFlip" label="metaBinaryFlip" />
+      <NumberListField id="meta-binary-plim" name="metaBinaryPlim" :label-text="O('label.metaBinaryPlim')" :items="[O('metaBinaryPlim.min'), O('metaBinaryPlim.max')]" json />
+      <TextField id="meta-binary-options" name="metaBinaryAdvancedOptionsJson" label="metaBinaryAdvancedOptions" :rows="2" json />
+    </MoreOptions>
+  </template>
 </template>

@@ -1,50 +1,76 @@
 <script setup>
-import { formulaAliases } from '../../services/analysisData.js';
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import { computed, inject } from 'vue';
+import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import EventValuePicker from '../../components/EventValuePicker.vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import FormField from '../../components/fields/FormField.vue';
+import FormulaField from '../../components/fields/FormulaField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import NumberListField from '../../components/fields/NumberListField.vue';
+import TextField from '../../components/fields/TextField.vue';
+import { optionText } from '../../i18n/options/index.js';
+import { orderedLevels } from '../../services/data-definitions.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  addCoxSurvivalProfile, buildCoxFormula, categoricalVariables, coxConfLevel, coxEventValue, coxFormula, coxPredictorVariables, coxProfileFormulaSupported, coxProfileLevels, coxProfileVariables, coxRobust, coxStatusVariable, coxStrataVariable, coxSurvivalConfInt, coxSurvivalConfType, coxSurvivalProfiles, coxSurvivalTimes, coxTies, coxTimeVariable, coxZphGlobal, coxZphTransform, dataset, locale, numericColumnVariables, numericVariables, removeCoxSurvivalProfile, t,
+  addCoxSurvivalProfile, coxEventValue, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, removeCoxSurvivalProfile, t,
 } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+const nameOf = (variable) => variable.label || variable.name;
+const cellsOf = (variable) => dataset.value.rows.map((row) => row[variable.name]);
+const levelsOf = (variable) => orderedLevels(variable, cellsOf(variable));
+const isBlank = (value) => value === '' || value === null || value === undefined;
+const levelChoices = (variable, value) => [...(isBlank(value) ? [{ value: '', name: t('selectValue') }] : []), ...levelsOf(variable).map((level) => ({ value: level, name: level }))];
+const candidates = computed(() => ({ ids: dataset.value.variables.filter((v) => ![coxTimeVariable.value, coxStatusVariable.value, coxStrataVariable.value].includes(v.id)).map((v) => v.id), reason: 'used' }));
+function middle(variable) {
+  const numbers = cellsOf(variable).filter((value) => typeof value === 'number' && Number.isFinite(value)).sort((a, b) => a - b);
+  return numbers.length ? numbers[Math.floor((numbers.length - 1) / 2)] : '';
+}
+// A new profile starts as a usual person of the data, to be changed.
+function addProfile() {
+  addCoxSurvivalProfile();
+  const { values } = coxSurvivalProfiles.value.at(-1);
+  for (const variable of coxProfileVariables.value) values[variable.id] = variable.profileKind === 'categorical' ? levelsOf(variable)[0] ?? '' : middle(variable);
+}
 </script>
 
 <template>
-    <div class="form-field"><label for="cox-time-variable">{{ t('survivalTime') }}</label><AnalysisVariablePicker id="cox-time-variable" v-model="coxTimeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
-    <div class="form-field"><label for="cox-status-variable">{{ t('survivalStatus') }}</label><AnalysisVariablePicker id="cox-status-variable" v-model="coxStatusVariable" :variables="dataset.variables.filter(v => v.role !== 'id')" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
-    <EventValuePicker id="cox-event-value" v-model="coxEventValue" :dataset="dataset" :variable-id="coxStatusVariable" :locale="locale" />
-    <fieldset class="form-field"><legend>{{ t('coxPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== coxTimeVariable && v.id !== coxStatusVariable && v.id !== coxStrataVariable && v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="coxPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
-    <div class="form-field"><label for="cox-strata-variable">{{ t('survivalGroup') }}</label><AnalysisVariablePicker id="cox-strata-variable" v-model="coxStrataVariable" :variables="categoricalVariables.filter(v => v.id !== coxStatusVariable)" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
-    <button type="button" class="secondary-button" @click="buildCoxFormula">{{ t('buildFormula') }}</button>
-    <div class="form-field"><label for="cox-formula">{{ t('formula') }}</label><textarea id="cox-formula" v-model="coxFormula" rows="3" spellcheck="false"></textarea><small>{{ t('coxFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="{ variable: v, alias } in formulaAliases(dataset)" :key="v.id">{{ alias }} = {{ v.name }}</span></div></div>
-    <details class="analysis-advanced-options">
-      <summary>{{ t('coxAdjustedProfiles') }}</summary>
-      <p class="field-hint">{{ t('coxAdjustedProfilesHint') }}</p>
-      <p v-if="!coxProfileFormulaSupported" class="field-hint">{{ t('coxAdjustedSurvivalUnsupported') }}</p>
-      <template v-else>
-        <div class="form-field"><label for="cox-survival-conf-type">{{ t('coxSurvivalConfType') }}</label><select id="cox-survival-conf-type" v-model="coxSurvivalConfType"><option value="log">log</option><option value="log-log">log-log</option><option value="plain">plain</option><option value="none">none</option></select></div>
-        <div class="form-field"><label for="cox-survival-conf-int">{{ t('coxSurvivalConfInt') }}</label><input id="cox-survival-conf-int" v-model.number="coxSurvivalConfInt" type="number" min="0.001" max="0.999" step="0.01"></div>
-        <div class="form-field"><label for="cox-survival-times">{{ t('coxSurvivalTimes') }}</label><input id="cox-survival-times" v-model="coxSurvivalTimes" type="text" :placeholder="t('coxSurvivalTimesPlaceholder')"><small>{{ t('coxSurvivalTimesHint') }}</small></div>
-        <template v-if="coxProfileVariables.length">
-          <div v-for="(profile, profileIndex) in coxSurvivalProfiles" :key="profile.id" class="cox-survival-profile">
-            <div class="form-field"><label :for="'cox-profile-label-' + profileIndex">{{ t('coxProfileName') }}</label><input :id="'cox-profile-label-' + profileIndex" v-model="profile.label" type="text"></div>
-            <div v-for="variable in coxProfileVariables" :key="variable.id" class="form-field">
-              <label :for="'cox-profile-' + profileIndex + '-' + variable.formulaName">{{ variable.name }}</label>
-              <select v-if="variable.profileKind === 'categorical'" :id="'cox-profile-' + profileIndex + '-' + variable.formulaName" v-model="profile.values[variable.id]"><option value="">{{ t('selectValue') }}</option><option v-for="level in coxProfileLevels(variable)" :key="level" :value="level">{{ level }}</option></select>
-              <input v-else :id="'cox-profile-' + profileIndex + '-' + variable.formulaName" v-model.number="profile.values[variable.id]" type="number" step="any">
-            </div>
-            <button type="button" class="secondary-button" :id="'cox-remove-profile-' + profileIndex" @click="removeCoxSurvivalProfile(profileIndex)">{{ t('removeProfile') }}</button>
-          </div>
-          <button v-if="coxSurvivalProfiles.length < 8" type="button" id="cox-add-profile" class="secondary-button" @click="addCoxSurvivalProfile">{{ t('addProfile') }}</button>
-          <p v-else class="field-hint">{{ t('coxProfileLimitReached') }}</p>
-        </template>
-        <p v-else class="field-hint">{{ t('coxProfileNoCovariates') }}</p>
-      </template>
-    </details>
-    <div class="form-field"><label for="cox-ties">{{ t('ties') }}</label><select id="cox-ties" v-model="coxTies"><option value="efron">Efron</option><option value="breslow">Breslow</option></select></div>
-    <div class="form-field"><label for="cox-confidence">{{ t('confidenceLevel') }}</label><input id="cox-confidence" v-model.number="coxConfLevel" type="number" min="0.5" max="0.999" step="0.01"></div>
-    <label class="checkbox-field"><input v-model="coxRobust" type="checkbox"> {{ t('robustVariance') }}</label>
-    <div class="form-field"><label for="cox-zph-transform">{{ t('phTransform') }}</label><select id="cox-zph-transform" v-model="coxZphTransform"><option value="km">Kaplan–Meier</option><option value="rank">Rank</option><option value="identity">Identity</option><option value="log">Log</option></select></div>
-    <label class="checkbox-field"><input v-model="coxZphGlobal" type="checkbox"> {{ t('globalPhTest') }}</label>
+  <ColumnField id="cox-time-variable" name="coxTimeVariable" label="survivalTime" help="survivalTime" kind="numeric" required :exclude="[coxStatusVariable]" />
+  <ColumnField id="cox-status-variable" name="coxStatusVariable" label="survivalStatus" help="survivalStatus" required :exclude="[coxTimeVariable]" />
+  <EventValuePicker id="cox-event-value" v-model="coxEventValue" :dataset="dataset" :variable-id="coxStatusVariable" :locale="locale" />
+  <ColumnListPicker id="cox-predictors" v-model="coxPredictorVariables" kind="predictors" :label="t('coxPredictors')" required :accepts="candidates" :dataset="dataset" :locale="locale" />
+  <ColumnField id="cox-strata-variable" name="coxStrataVariable" label="survivalGroup" kind="category" empty="none" :exclude="[coxStatusVariable, coxTimeVariable]" />
+  <FormulaField id="cox-formula" name="coxFormula" label="formula" help="formula" :build="coxFormulaOfChoice" hint="coxFormulaHint" />
+  <NumberField id="cox-confidence" name="coxConfLevel" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
+  <FormField id="cox-profiles" :label="O('label.coxProfiles')" help="coxProfiles" group>
+    <p v-if="!coxProfileFormulaSupported" class="option-field-note">{{ O('cox.profiles.strata') }}</p>
+    <p v-else-if="!coxProfileVariables.length" class="option-field-note">{{ t('coxProfileNoCovariates') }}</p>
+    <template v-else>
+      <div v-for="(profile, index) in coxSurvivalProfiles" :key="profile.id" class="cox-survival-profile">
+        <TextField :id="'cox-profile-label-' + index" v-model="profile.label" label="coxProfileName" help="coxProfileName" />
+        <div class="option-grid">
+          <template v-for="variable in coxProfileVariables" :key="variable.id">
+            <ChoiceField v-if="variable.profileKind === 'categorical'" :id="'cox-profile-' + index + '-' + variable.formulaName" :model-value="String(profile.values[variable.id] ?? '')" :label-text="nameOf(variable)" help="coxProfileValue" :values="levelChoices(variable, profile.values[variable.id])" @update:model-value="profile.values[variable.id] = $event" />
+            <NumberField v-else :id="'cox-profile-' + index + '-' + variable.formulaName" :model-value="profile.values[variable.id] ?? ''" :label-text="nameOf(variable)" help="coxProfileValue" @update:model-value="profile.values[variable.id] = $event" />
+          </template>
+        </div>
+        <button :id="'cox-remove-profile-' + index" type="button" class="ui-button ui-button--text" @click="removeCoxSurvivalProfile(index)">{{ t('removeProfile') }}</button>
+      </div>
+      <button v-if="coxSurvivalProfiles.length < 8" id="cox-add-profile" type="button" class="secondary-button" @click="addProfile">{{ t('addProfile') }}</button>
+      <p v-else class="option-field-note">{{ t('coxProfileLimitReached') }}</p>
+    </template>
+  </FormField>
+  <template v-if="coxProfileFormulaSupported">
+    <NumberListField id="cox-survival-times" name="coxSurvivalTimes" label="coxSurvivalTimes" example="0, 12, 24" empty="automatic" />
+    <NumberField v-if="coxSurvivalConfType !== 'none'" id="cox-survival-conf-int" name="coxSurvivalConfInt" label="coxSurvivalConfInt" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
+  </template>
+  <MoreOptions>
+    <ChoiceField id="cox-ties" name="coxTies" label="ties" :values="['efron', 'breslow']" />
+    <CheckField id="cox-robust" name="coxRobust" label="robustVariance" />
+    <ChoiceField id="cox-zph-transform" name="coxZphTransform" :label-text="O('label.coxZphTransform')" :values="['km', 'rank', 'identity', 'log']" code />
+    <CheckField id="cox-zph-global" name="coxZphGlobal" label="globalPhTest" />
+    <ChoiceField v-if="coxProfileFormulaSupported" id="cox-survival-conf-type" name="coxSurvivalConfType" label="coxSurvivalConfType" help="survivalConfType" set="survivalConfType" :values="['log', 'log-log', 'plain', 'none']" code />
+  </MoreOptions>
 </template>

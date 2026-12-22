@@ -1,19 +1,24 @@
 <script setup>
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import { computed, inject } from 'vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  blandAltmanCiMethod, blandAltmanConfLevel, blandAltmanMode, blandAltmanTwo, blandAltmanXVariable, blandAltmanYVariable, dataset, locale, numericVariables, t,
-} = inject('analysisContext');
+const { blandAltmanXVariable, blandAltmanYVariable, locale, t } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+const directions = computed(() => [[1, 'X − Y'], [2, 'Y − X']].map(([value, name]) => ({ value, name, note: O.value(`choice.blandAltmanMode.${value}.note`) })));
+const ciMethods = computed(() => [['package', 'blandAltmanCiPackage'], ['exact', 'blandAltmanCiExact']].map(([value, key]) => ({ value, name: t(key), note: O.value(`choice.blandAltmanCiMethod.${value}.note`) })));
 </script>
 
 <template>
-    <div class="form-field"><label for="bland-altman-x">{{ t('blandAltmanMethodX') }}</label><AnalysisVariablePicker id="bland-altman-x" v-model="blandAltmanXVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="bland-altman-y">{{ t('blandAltmanMethodY') }}</label><AnalysisVariablePicker id="bland-altman-y" v-model="blandAltmanYVariable" :variables="numericVariables.filter(v => v.id !== blandAltmanXVariable)" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="bland-altman-two">{{ t('blandAltmanTwo') }}</label><input id="bland-altman-two" v-model.number="blandAltmanTwo" type="number" min="0.000000000001" step="any"></div>
-    <div class="form-field"><label for="bland-altman-mode">{{ t('blandAltmanDirection') }}</label><select id="bland-altman-mode" v-model.number="blandAltmanMode"><option :value="1">X − Y</option><option :value="2">Y − X</option></select></div>
-    <div class="form-field"><label for="bland-altman-confidence">{{ t('blandAltmanConfidence') }}</label><input id="bland-altman-confidence" v-model.number="blandAltmanConfLevel" type="number" min="0.01" max="1" step="0.01"></div>
-    <div class="form-field"><label for="bland-altman-ci-method">{{ t('blandAltmanCiMethod') }}</label><select id="bland-altman-ci-method" v-model="blandAltmanCiMethod"><option value="package">{{ t('blandAltmanCiPackage') }}</option><option value="exact">{{ t('blandAltmanCiExact') }}</option></select></div>
-    <p class="form-hint">{{ t('blandAltmanHint') }}</p>
+  <ColumnField id="bland-altman-x" name="blandAltmanXVariable" label="blandAltmanMethodX" help="blandAltmanVariable" kind="numeric" required :exclude="[blandAltmanYVariable]" />
+  <ColumnField id="bland-altman-y" name="blandAltmanYVariable" label="blandAltmanMethodY" help="blandAltmanVariable" kind="numeric" required :exclude="[blandAltmanXVariable]" />
+  <ChoiceField id="bland-altman-mode" name="blandAltmanMode" label="blandAltmanDirection" :values="directions" />
+  <NumberField id="bland-altman-confidence" name="blandAltmanConfLevel" label="blandAltmanConfidence" help="confidence" :min="0.01" :max="0.999" :step="0.01" level />
+  <ChoiceField id="bland-altman-ci-method" name="blandAltmanCiMethod" label="blandAltmanCiMethod" :values="ciMethods" />
+  <MoreOptions>
+    <NumberField id="bland-altman-two" name="blandAltmanTwo" label="blandAltmanTwo" :min="0.000000000001" />
+  </MoreOptions>
 </template>

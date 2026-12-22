@@ -2,6 +2,7 @@
 // The chart builder's settings, drawn from their definitions (charts/chart-options.js): "how to draw" for the chart
 // type and "appearance" for every type, each a section that folds. Fields that do not apply are not shown.
 import { computed } from 'vue';
+import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
 import SortableList from './SortableList.vue';
 import { chartOptionMessages } from '../i18n/app-copy.js';
 import { SCALE_LABELS, chartOptionSections, defaultChartOptions } from '../charts/chart-options.js';
@@ -12,6 +13,7 @@ const props = defineProps({
   // { kind, hasGroup, numericX }
   context: { type: Object, required: true },
   modelValue: { type: Object, required: true },
+  dataset: { type: Object, default: null }, // for the fields that take a column
   locale: { type: String, default: 'en' },
   t: { type: Function, required: true },
   // Other definitions than the chart builder's (charts/chart-options.js), e.g. the pairs grid's (charts/pairs-options.js):
@@ -28,6 +30,10 @@ const startOpen = typeof window === 'undefined' || !window.matchMedia?.('(max-wi
 const label = (field) => (field.appLabel ? props.t(field.appLabel) : copy.value[field.label]);
 const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`] ?? choice);
 const id = (field) => props.idPrefix + field.key;
+function columnsOf(field) {
+  const listed = (field.type === 'column' ? props.context.numericColumns : props.context.categoryColumns) || [];
+  return listed.map((column) => props.dataset?.variables.find((variable) => variable.id === column.id)).filter(Boolean);
+}
 
 function set(field, raw) {
   let value = raw;
@@ -86,10 +92,7 @@ function reset() {
           </label>
           <div v-else class="chart-options-field">
             <span><label :for="id(field)">{{ label(field) }}</label><output v-if="field.type === 'range'" :for="id(field)">{{ modelValue[field.key] }}</output></span>
-            <select v-if="field.type === 'column' || field.type === 'categoryColumn'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
-              <option value="">{{ t('none') }}</option>
-              <option v-for="column in (field.type === 'column' ? context.numericColumns : context.categoryColumns) || []" :key="column.id" :value="column.id">{{ column.label }}</option>
-            </select>
+            <AnalysisVariablePicker v-if="field.type === 'column' || field.type === 'categoryColumn'" :id="id(field)" :model-value="modelValue[field.key] || ''" :variables="columnsOf(field)" :dataset="dataset" :locale="locale" allow-empty :empty-label="t('none')" :preview="false" @update:model-value="set(field, $event)" />
             <select v-else-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option v-for="choice in field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
             </select>

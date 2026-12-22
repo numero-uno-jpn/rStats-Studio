@@ -1,12 +1,11 @@
 <script setup>
 import { computed, inject, watch } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import NumberField from '../../components/fields/NumberField.vue';
 import { orderedLevels } from '../../services/data-definitions.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  dataset, frequencyTestLevel, frequencyTestProportion, frequencyVariable, locale, t,
-} = inject('analysisContext');
+const { dataset, frequencyTestLevel, frequencyVariable, t } = inject('analysisContext');
 const levels = computed(() => {
   const variable = dataset.value.variables.find((item) => item.id === frequencyVariable.value);
   if (!variable) return [];
@@ -19,9 +18,9 @@ watch(frequencyVariable, () => { if (!levels.value.includes(frequencyTestLevel.v
 </script>
 
 <template>
-    <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><AnalysisVariablePicker id="frequency-variable" v-model="frequencyVariable" :variables="dataset.variables" :dataset="dataset" :locale="locale" /></div>
-    <template v-if="levels.length">
-      <div class="form-field"><label for="frequency-test-level">{{ t('frequencyTestLevel') }}</label><select id="frequency-test-level" v-model="frequencyTestLevel"><option value="">{{ t('frequencyTestNone') }}</option><option v-for="level in levels" :key="level" :value="level">{{ level }}</option></select></div>
-      <div v-if="frequencyTestLevel" class="form-field"><label for="frequency-test-proportion">{{ t('frequencyTestProportion') }}</label><input id="frequency-test-proportion" v-model.number="frequencyTestProportion" type="number" min="0" max="1" step="any"></div>
-    </template>
+  <ColumnField id="frequency-variable" name="frequencyVariable" label="variable" required />
+  <template v-if="levels.length">
+    <ChoiceField id="frequency-test-level" name="frequencyTestLevel" label="frequencyTestLevel" :values="[{ value: '', name: t('frequencyTestNone') }, ...levels.map((level) => ({ value: level, name: level }))]" />
+    <NumberField v-if="frequencyTestLevel" id="frequency-test-proportion" name="frequencyTestProportion" label="frequencyTestProportion" :min="0.000001" :max="0.999999" />
+  </template>
 </template>

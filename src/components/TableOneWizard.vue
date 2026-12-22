@@ -7,6 +7,7 @@
 // a p-value. The changes go to the table only with "Apply".
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import PlotFigure from './PlotFigure.vue';
+import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
 import WizardCard from './WizardCard.vue';
 import WizardDataFigure from './WizardDataFigure.vue';
 import SortableList from './SortableList.vue';
@@ -337,11 +338,8 @@ function apply() {
         <!-- The grouping and the rows. -->
         <WizardCard v-else-if="step.kind === 'setup'" name="setup" :state="cardState(draft.targets.length)" :title="L('tableOneWizardSetupTitle')">
           <p class="m-0 ui-help">{{ L('tableOneWizardSetupHint') }}</p>
-          <label class="table-one-wizard-field"><span>{{ L('tableOneGrouping') }}</span>
-            <select id="table-one-wizard-grouping" :value="draft.grouping.column || ''" @change="setGrouping($event.target.value)">
-              <option value="">{{ L('tableOneNoGrouping') }}</option>
-              <option v-for="item in groupingCandidates" :key="item.id" :value="item.id">{{ nameOf(item) }} ({{ L('tableOneWizardLevelCount', { count: levelCount(item) }) }})</option>
-            </select></label>
+          <div class="table-one-wizard-field"><label for="table-one-wizard-grouping">{{ L('tableOneGrouping') }}</label>
+            <AnalysisVariablePicker id="table-one-wizard-grouping" :model-value="draft.grouping.column || ''" :variables="groupingCandidates" :dataset="dataset" :locale="locale" allow-empty :empty-label="L('tableOneNoGrouping')" @update:model-value="setGrouping" /></div>
           <fieldset class="table-one-wizard-rows"><legend>{{ L('tableOneWizardSetupRows') }}</legend>
             <div class="table-one-wizard-row-actions">
               <button type="button" class="ui-button ui-button--text" @click="selectAllRows">{{ L('tableOneWizardSelectAll') }}</button>

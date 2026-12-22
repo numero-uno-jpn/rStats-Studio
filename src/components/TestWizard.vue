@@ -5,6 +5,8 @@
 // per purpose); this component draws what a flow returns and knows no statistics. Nothing is changed outside until
 // "Run" or "Look at the settings" (event `open`).
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
+import ColumnRow from './ColumnRow.vue';
 import WizardCard from './WizardCard.vue';
 import WizardFigure from './WizardFigure.vue';
 import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
@@ -49,6 +51,12 @@ onMounted(() => {
   element.value.showModal();
   body.value.focus();
 });
+
+// The columns of a question whose choices are all columns: shown with their distributions.
+function columnsOf(item) {
+  const found = item.options.map((option) => props.dataset.variables.find((variable) => variable.id === option.value));
+  return found.every(Boolean) ? found : null;
+}
 
 const steps = computed(() => {
   // While the functions of a purpose are being loaded, its first card stays away.
@@ -219,13 +227,15 @@ watch(names, async (now, before) => {
                 <p v-if="!item.options.length" class="test-wizard-note" role="status">{{ write(item.empty) }}</p>
                 <fieldset v-else class="test-wizard-question" data-several><legend>{{ write(item.legend) }}</legend>
                   <div :class="item.options.length > 6 ? 'test-wizard-columns' : 'test-wizard-choices'">
-                    <label v-for="variable in item.options" :key="variable.id"><input type="checkbox" :value="variable.id" :checked="answers[item.key]?.includes(variable.id)" @change="toggle(item, variable.id)"> <span>{{ nameOf(variable) }}</span></label>
+                    <ColumnRow v-for="variable in item.options" :key="variable.id" v-slot="{ describedBy }" :variable="variable" :dataset="dataset" :locale="locale"><input type="checkbox" :value="variable.id" :checked="answers[item.key]?.includes(variable.id)" :aria-describedby="describedBy" @change="toggle(item, variable.id)"></ColumnRow>
                   </div>
                 </fieldset>
               </template>
 
               <template v-else-if="item.type === 'select'">
-                <label v-if="item.options.length" class="test-wizard-field"><span>{{ write(item.label) }}</span>
+                <div v-if="item.options.length && columnsOf(item)" class="test-wizard-field"><label :for="'test-wizard-' + item.key">{{ write(item.label) }}</label>
+                  <AnalysisVariablePicker :id="'test-wizard-' + item.key" :model-value="answers[item.key] ?? ''" :variables="columnsOf(item)" :dataset="dataset" :locale="locale" :allow-empty="Boolean(item.optional)" empty-label="—" @update:model-value="answer(item.key, $event || undefined)" /></div>
+                <label v-else-if="item.options.length" class="test-wizard-field"><span>{{ write(item.label) }}</span>
                   <select :id="'test-wizard-' + item.key" :value="answers[item.key] ?? ''" @change="answer(item.key, $event.target.value || undefined)">
                     <option value="">{{ item.optional ? '—' : L('testWizardChoose') }}</option>
                     <option v-for="option in item.options" :key="option.value" :value="option.value">{{ write(option.label) }}</option>

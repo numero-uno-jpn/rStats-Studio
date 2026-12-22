@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { pickColumn } from './helpers/pick-column.js';
 
 async function setUiLocale(page, locale) {
   await page.locator('.settings-button').click();
@@ -64,8 +65,8 @@ test('Table 1 and the chart: their texts follow the result language, their setti
   await page.goto('/rStats-Studio/');
   await setUiLocale(page, 'ja');
   await page.locator('.centre-view-switch [data-view="table-one"]').click();
-  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
-  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  await pickColumn(page, 'table-one-grouping', 'Treatment group');
+  await pickColumn(page, 'table-one-add', 'Outcome score');
   const table = page.locator('.table-one-table');
   await expect(table.locator('thead th').nth(1)).toHaveText('全体');
   await expect(page.locator('.table-one-notes')).toContainText('Welch の t 検定');
@@ -84,7 +85,7 @@ test('Table 1 and the chart: their texts follow the result language, their setti
   // The chart: the same state (English), its title in English and its settings in Japanese.
   await page.locator('.centre-view-switch [data-view="chart"]').click();
   await expect(page.locator('.chart-builder .result-language-toggle [data-result-language="en"]')).toHaveAttribute('aria-pressed', 'true');
-  const figure = page.locator('.chart-builder svg[role="img"]').first();
+  const figure = page.locator('.chart-plot svg[role="img"]').first();
   await expect(figure).toHaveAttribute('aria-label', /^Create a chart: /);
   await expect(page.locator('.chart-options')).toContainText(japanese);
   await page.locator('.chart-builder .result-language-toggle [data-result-language="ui"]').click();

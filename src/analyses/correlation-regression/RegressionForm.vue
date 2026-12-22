@@ -1,78 +1,156 @@
 <script setup>
-import { formulaAliases } from '../../services/analysisData.js';
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import { computed, inject, watch } from 'vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import FactorOrderField from '../../components/fields/FactorOrderField.vue';
+import FormField from '../../components/fields/FormField.vue';
+import FormulaField from '../../components/fields/FormulaField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import NumberListField from '../../components/fields/NumberListField.vue';
+import TextField from '../../components/fields/TextField.vue';
+import { optionText } from '../../i18n/options/index.js';
+import { formulaAliases } from '../../services/analysisData.js';
+import { orderedLevels } from '../../services/data-definitions.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, locale, numericVariables, ordinalContrasts, ordinalFormula, ordinalLevels, ordinalMaxit, ordinalMethod, ordinalNaAction, ordinalOffset, ordinalPlotAt, ordinalPlotFrom, ordinalPlotN, ordinalPlotTo, ordinalPlotType, ordinalPlotVariable, ordinalPredictorVariables, ordinalReltol, ordinalResponseVariable, ordinalStart, ordinalWeights, outcomeVariable, predictorVariable, regressionConfidence, regressionContrasts, regressionEmmAdjust, regressionEmmAdvancedOptionsJson, regressionEmmAlpha, regressionEmmByVariable, regressionEmmComparisonAdjust, regressionEmmComparisons, regressionEmmEnabled, regressionEmmLevel, regressionEmmType, regressionEmmVariables, regressionEmmWeights, regressionFactorVariables, regressionFormula, regressionIntercept, regressionLevels, regressionModelType, regressionNaAction, regressionWeights, t,
+  dataset, locale, ordinalContrasts, ordinalFormula, ordinalPlotAt, ordinalPlotVariable, ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, outcomeVariable, predictorVariable, regressionContrasts, regressionEmmByVariable, regressionEmmComparisons, regressionEmmEnabled, regressionEmmType, regressionEmmVariables, regressionFactorVariables, regressionFormula, regressionIntercept, regressionModelType, t,
 } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+const nameOf = (variable) => variable.label || variable.name;
+const isNumber = (variable) => ['number', 'integer'].includes(variable.type);
+const isCategory = (variable) => ['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type);
+const levelsOf = (variable) => orderedLevels(variable, dataset.value.rows.map((row) => row[variable.name]));
+const variableOf = (id) => dataset.value.variables.find((variable) => variable.id === id);
+const aliases = computed(() => new Map(formulaAliases(dataset.value).map(({ variable, alias }) => [variable.id, alias])));
+const models = computed(() => [['linear', 'regressionLinearModel'], ['ordinal', 'regressionOrdinalLogistic']].map(([value, key]) => ({ value, name: t(key), note: O.value(`choice.regressionModelType.${value}.note`) })));
+
+// An empty formula setting means "the chosen columns": the field shows that formula, and only another one is kept.
+const linearFormula = () => {
+  const [y, x] = [outcomeVariable.value, predictorVariable.value].map((id) => aliases.value.get(id));
+  return y && x ? `${y} ~ ${x}${regressionIntercept.value ? '' : ' - 1'}` : '';
+};
+const ordinalFormulaOfChoice = () => {
+  const y = aliases.value.get(ordinalResponseVariable.value);
+  const terms = ordinalPredictorVariables.value.map((id) => aliases.value.get(id)).filter(Boolean);
+  return y && terms.length ? `${y} ~ ${terms.join(' + ')}` : '';
+};
+const kept = (text, built) => (text.trim() === built ? '' : text);
+
+// Linear: the categories in the model come from the formula.
+const terms = computed(() => (regressionFormula.value.trim() || linearFormula()).split('~').slice(1).join('~'));
+const inModel = (variable) => new RegExp(`\\b${aliases.value.get(variable.id)}\\b`).test(terms.value);
+const asFactor = (variable) => !isNumber(variable) || new RegExp(`\\bfactor\\s*\\(\\s*${aliases.value.get(variable.id)}\\s*\\)`).test(terms.value);
+const factors = computed(() => regressionFactorVariables.value.filter((variable) => inModel(variable) && asFactor(variable)));
+const byFactors = computed(() => factors.value.filter((variable) => !regressionEmmVariables.value.includes(variable.id)));
+const example = computed(() => {
+  const extra = regressionFactorVariables.value.find((variable) => ![outcomeVariable.value, predictorVariable.value].includes(variable.id));
+  return extra && linearFormula() ? `${linearFormula()} + factor(${aliases.value.get(extra.id)})` : '';
+});
+const transformed = computed(() => /\(/.test(regressionFormula.value.split('~')[0]));
+
+// Ordinal
+const ordinalResponse = computed(() => [variableOf(ordinalResponseVariable.value)].filter((variable) => variable && isCategory(variable)));
+const ordinalPredictors = computed(() => ordinalPredictorVariables.value.map(variableOf).filter(Boolean));
+const ordinalFactors = computed(() => ordinalPredictors.value.filter(isCategory));
+const ordinalOthers = computed(() => ordinalPredictors.value.filter((variable) => variable.id !== ordinalPlotVariable.value));
+const plotAlongNumber = computed(() => { const variable = variableOf(ordinalPlotVariable.value); return Boolean(variable && !isCategory(variable)); });
+const readObject = (text) => { try { const value = JSON.parse(text || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { return {}; } };
+const contrasts = computed(() => readObject(ordinalContrasts.value));
+const plotAt = computed(() => readObject(ordinalPlotAt.value));
+function withEntry(object, variable, value) {
+  const { [aliases.value.get(variable.id)]: _, ...rest } = object;
+  return JSON.stringify(value === '' ? rest : { ...rest, [aliases.value.get(variable.id)]: value });
+}
+// The run splits the starting values at commas and semicolons only.
+watch(ordinalStart, (text) => {
+  const next = String(text ?? '').replace(/[、，；]/g, ', ').replace(/([^\s,;])\s+(?=[^\s,;])/g, '$1, ');
+  if (next !== text) ordinalStart.value = next;
+}, { immediate: true });
 </script>
 
 <template>
-    <div class="form-field"><label for="regression-model-type">{{ t('regressionModelType') }}</label><select id="regression-model-type" v-model="regressionModelType"><option value="linear">{{ t('regressionLinearModel') }}</option><option value="ordinal">{{ t('regressionOrdinalLogistic') }}</option></select></div>
-    <template v-if="regressionModelType==='ordinal'">
-      <div class="form-field"><label for="ordinal-response">{{ t('ordinalResponseVariable') }}</label><AnalysisVariablePicker id="ordinal-response" v-model="ordinalResponseVariable" :variables="dataset.variables.filter(v => v.role !== 'id' && (v.role === 'nominal' || v.role === 'ordinal' || ['factor','text'].includes(v.type)))" :dataset="dataset" :locale="locale" /></div>
-      <ColumnListPicker id="ordinal-predictors" v-model="ordinalPredictorVariables" kind="predictors" required :min="1" :label="t('ordinalPredictorVariables')" :accepts="{ ids: dataset.variables.filter(v => v.id !== ordinalResponseVariable).map(v => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
-      <div class="form-field"><label for="ordinal-method">{{ t('ordinalMethod') }}</label><select id="ordinal-method" v-model="ordinalMethod"><option value="logistic">logistic</option><option value="probit">probit</option><option value="cloglog">cloglog</option><option value="loglog">loglog</option><option value="cauchit">cauchit</option></select></div>
-      <div class="form-field"><label for="ordinal-na-action">{{ t('ordinalNaAction') }}</label><select id="ordinal-na-action" v-model="ordinalNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select></div>
-      <div class="form-field"><label for="ordinal-weights">{{ t('ordinalWeights') }}</label><AnalysisVariablePicker id="ordinal-weights" v-model="ordinalWeights" :variables="numericVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
-      <div class="form-field"><label for="ordinal-offset">{{ t('ordinalOffset') }}</label><AnalysisVariablePicker id="ordinal-offset" v-model="ordinalOffset" :variables="numericVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
-      <div class="form-grid two-columns"><div class="form-field"><label for="ordinal-maxit">{{ t('ordinalMaxit') }}</label><input id="ordinal-maxit" v-model.number="ordinalMaxit" type="number" min="1" step="1"></div><div class="form-field"><label for="ordinal-reltol">{{ t('ordinalReltol') }}</label><input id="ordinal-reltol" v-model.number="ordinalReltol" type="number" min="0.000000000000001" step="any"></div></div>
-      <div class="form-field"><label for="ordinal-start">{{ t('ordinalStart') }}</label><input id="ordinal-start" v-model="ordinalStart" type="text" placeholder="comma-separated numbers"></div>
-      <div class="form-field"><label for="ordinal-formula">{{ t('ordinalFormula') }}</label><textarea id="ordinal-formula" v-model="ordinalFormula" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="{ variable: v, alias } in formulaAliases(dataset)" :key="v.id">{{ alias }} = {{ v.label || v.name }}</span></div></div>
-      <details class="advanced-options"><summary>{{ t('advancedOptions') }}</summary>
-        <div class="form-field"><label for="ordinal-levels">{{ t('ordinalLevels') }}</label><textarea id="ordinal-levels" v-model="ordinalLevels" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalLevelsHint') }}</small></div>
-        <div class="form-field"><label for="ordinal-contrasts">{{ t('ordinalContrasts') }}</label><textarea id="ordinal-contrasts" v-model="ordinalContrasts" rows="2" spellcheck="false"></textarea></div>
-      </details>
-      <h4>{{ t('ordinalProbabilityPlot') }}</h4>
-      <div class="form-field"><label for="ordinal-plot-variable">{{ t('ordinalPlotVariable') }}</label><select id="ordinal-plot-variable" v-model="ordinalPlotVariable"><option v-for="v in dataset.variables.filter(v => ordinalPredictorVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
-      <div class="form-grid two-columns"><div class="form-field"><label for="ordinal-plot-type">{{ t('ordinalPlotType') }}</label><select id="ordinal-plot-type" v-model="ordinalPlotType"><option value="prob">probability</option><option value="cum.prob">cumulative probability</option></select></div><div class="form-field"><label for="ordinal-plot-n">{{ t('ordinalPlotN') }}</label><input id="ordinal-plot-n" v-model.number="ordinalPlotN" type="number" min="2" step="1"></div></div>
-      <div v-if="['number','integer'].includes(dataset.variables.find(v => v.id === ordinalPlotVariable)?.type)" class="form-grid two-columns"><div class="form-field"><label for="ordinal-plot-from">{{ t('ordinalPlotFrom') }}</label><input id="ordinal-plot-from" v-model="ordinalPlotFrom" type="number" step="any" :placeholder="t('automatic')"></div><div class="form-field"><label for="ordinal-plot-to">{{ t('ordinalPlotTo') }}</label><input id="ordinal-plot-to" v-model="ordinalPlotTo" type="number" step="any" :placeholder="t('automatic')"></div></div>
-      <div class="form-field"><label for="ordinal-plot-at">{{ t('ordinalPlotAt') }}</label><textarea id="ordinal-plot-at" v-model="ordinalPlotAt" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalPlotAtHint') }}</small></div>
-      <p class="form-hint">{{ t('ordinalHint') }}</p>
-    </template>
-    <template v-else>
-    <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><AnalysisVariablePicker id="predictor-variable" v-model="predictorVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="regression-confidence">{{ t('regressionConfidence') }}</label><input id="regression-confidence" v-model.number="regressionConfidence" type="number" min="0.001" max="0.999" step="any"></div>
-    <div class="form-field"><label for="regression-weights">{{ t('regressionWeights') }}</label><select id="regression-weights" v-model="regressionWeights"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
-    <div class="form-field"><label for="regression-na-action">{{ t('regressionNaAction') }}</label><select id="regression-na-action" v-model="regressionNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select></div>
-    <small class="field-hint">{{ t('regressionNaActionHint') }}</small>
-    <div v-if="regressionFactorVariables.length" class="form-field regression-factor-options">
-      <strong>{{ t('regressionFactorOptions') }}</strong>
-      <small>{{ t('regressionFactorOptionsHint') }}</small>
-      <div v-for="v in regressionFactorVariables" :key="v.id" class="regression-factor-option">
-        <label :for="'regression-contrast-' + v.id">{{ v.label || v.name }} ({{ formulaAliases(dataset).find((item) => item.variable.id === v.id)?.alias }})</label>
-        <select :id="'regression-contrast-' + v.id" v-model="regressionContrasts[v.id]"><option value="">{{ t('regressionDefaultContrast') }}</option><option value="contr.treatment">contr.treatment</option><option value="contr.sum">contr.sum</option><option value="contr.helmert">contr.helmert</option></select>
-        <label :for="'regression-levels-' + v.id">{{ t('regressionLevels') }}</label>
-        <input :id="'regression-levels-' + v.id" v-model="regressionLevels[v.id]" type="text" :placeholder="v.levels?.join(',') || ''">
-        <small>{{ t('regressionLevelOrderHint') }}</small>
+  <ChoiceField id="regression-model-type" name="regressionModelType" label="regressionModelType" :values="models" />
+  <template v-if="regressionModelType === 'ordinal'">
+    <ColumnField id="ordinal-response" name="ordinalResponseVariable" label="ordinalResponseVariable" kind="category" required />
+    <FactorOrderField id="ordinal-levels" outcome name="ordinalLevels" :label-text="O('label.ordinalOrder')" help="ordinalOrder" :variables="ordinalResponse" empty="{}" />
+    <ColumnListPicker id="ordinal-predictors" v-model="ordinalPredictorVariables" kind="predictors" required :min="1" :label="t('ordinalPredictorVariables')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== ordinalResponseVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
+    <ChoiceField id="ordinal-method" name="ordinalMethod" label="ordinalMethod" :values="['logistic', 'probit', 'cloglog', 'loglog', 'cauchit']" code />
+    <FormulaField id="ordinal-formula" :model-value="ordinalFormula.trim() ? ordinalFormula : ordinalFormulaOfChoice()" label="formula" help="formula" :build="ordinalFormulaOfChoice" @update:model-value="ordinalFormula = kept($event, ordinalFormulaOfChoice())" />
+    <FactorOrderField id="ordinal-factor-levels" name="ordinalLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="ordinalFactors" empty="{}">
+      <template #default="{ variable }">
+        <ChoiceField :id="'ordinal-contrast-' + variable.id" :model-value="contrasts[aliases.get(variable.id)] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="ordinalContrasts = withEntry(contrasts, variable, $event)" />
+      </template>
+    </FactorOrderField>
+    <h4>{{ t('ordinalProbabilityPlot') }}</h4>
+    <ColumnField id="ordinal-plot-variable" name="ordinalPlotVariable" label="ordinalPlotVariable" :variables="ordinalPredictors" required />
+    <ChoiceField id="ordinal-plot-type" name="ordinalPlotType" label="ordinalPlotType" :values="['prob', 'cum.prob']" />
+    <FormField v-if="ordinalOthers.length" id="ordinal-plot-at" :label="O('label.ordinalPlotAt')" help="ordinalPlotAt" group>
+      <div class="option-grid">
+        <template v-for="variable in ordinalOthers" :key="variable.id">
+          <ChoiceField v-if="isCategory(variable)" :id="'ordinal-plot-at-' + variable.id" :model-value="String(plotAt[aliases.get(variable.id)] ?? '')" :label-text="nameOf(variable)" help="ordinalPlotAt" :values="[{ value: '', name: t('automatic') }, ...levelsOf(variable).map((value) => ({ value, name: value }))]" @update:model-value="ordinalPlotAt = withEntry(plotAt, variable, $event)" />
+          <NumberField v-else :id="'ordinal-plot-at-' + variable.id" :model-value="plotAt[aliases.get(variable.id)] ?? ''" :label-text="nameOf(variable)" help="ordinalPlotAt" empty="automatic" @update:model-value="ordinalPlotAt = withEntry(plotAt, variable, $event)" />
+        </template>
       </div>
-    </div>
-    <label class="checkbox-field"><input id="regression-intercept" v-model="regressionIntercept" type="checkbox" :disabled="Boolean(regressionFormula.trim())"> {{ t('regressionIntercept') }}</label>
-    <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="{ variable: v, alias } in formulaAliases(dataset)" :key="v.id">{{ alias }} = {{ v.label || v.name }}</span></div></div>
+    </FormField>
+    <MoreOptions>
+      <template v-if="plotAlongNumber">
+        <div class="option-grid">
+          <NumberField id="ordinal-plot-from" name="ordinalPlotFrom" label="ordinalPlotFrom" help="ordinalPlotRange" empty="automatic" />
+          <NumberField id="ordinal-plot-to" name="ordinalPlotTo" label="ordinalPlotTo" help="ordinalPlotRange" empty="automatic" />
+        </div>
+        <NumberField id="ordinal-plot-n" name="ordinalPlotN" label="ordinalPlotN" :min="2" :step="1" />
+      </template>
+      <ColumnField id="ordinal-weights" name="ordinalWeights" label="regressionWeights" help="weightsVariable" kind="numeric" empty="none" :exclude="[ordinalResponseVariable]" />
+      <ColumnField id="ordinal-offset" name="ordinalOffset" label="ordinalOffset" kind="numeric" empty="none" :exclude="[ordinalResponseVariable]" />
+      <ChoiceField id="ordinal-na-action" name="ordinalNaAction" label="ordinalNaAction" help="na" set="na" :values="['omit', 'exclude', 'fail']" code />
+      <NumberListField id="ordinal-start" name="ordinalStart" label="ordinalStart" help="startValues" example="0, -1, 1" empty="automatic" />
+      <div class="option-grid">
+        <NumberField id="ordinal-reltol" name="ordinalReltol" label="ordinalReltol" help="epsilon" :min="0.000000000000001" />
+        <NumberField id="ordinal-maxit" name="ordinalMaxit" label="ordinalMaxit" help="maxit" :min="1" :step="1" />
+      </div>
+    </MoreOptions>
+  </template>
+  <template v-else>
+    <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" help="regressionOutcome" kind="numeric" required :exclude="[predictorVariable]" />
+    <ColumnField id="predictor-variable" name="predictorVariable" label="predictor" help="regressionPredictor" kind="numeric" required :exclude="[outcomeVariable]">
+      <p v-if="example" class="option-field-note">{{ O('regression.morePredictors', { formula: example }) }}</p>
+    </ColumnField>
+    <FormulaField id="regression-formula" :model-value="regressionFormula.trim() ? regressionFormula : linearFormula()" label="formula" help="regressionFormula" :build="linearFormula" @update:model-value="regressionFormula = kept($event, linearFormula())" />
+    <FactorOrderField id="regression-levels" name="regressionLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" format="list">
+      <template #default="{ variable }">
+        <ChoiceField :id="'regression-contrast-' + variable.id" :model-value="regressionContrasts[variable.id] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="regressionContrasts = { ...regressionContrasts, [variable.id]: $event }" />
+      </template>
+    </FactorOrderField>
+    <NumberField id="regression-confidence" name="regressionConfidence" label="regressionConfidence" help="confidence" :min="0.001" :max="0.999" level />
     <section class="regression-emm-options">
-      <label class="checkbox-field"><input id="regression-emm-enabled" v-model="regressionEmmEnabled" type="checkbox"> {{ t('regressionEmmEnabled') }}</label>
+      <CheckField id="regression-emm-enabled" name="regressionEmmEnabled" label="regressionEmmEnabled" />
       <template v-if="regressionEmmEnabled">
-        <ColumnListPicker id="regression-emm-variables" v-model="regressionEmmVariables" kind="terms" :label="t('regressionEmmVariables')" :accepts="{ ids: regressionFactorVariables.map(v => v.id), reason: 'scale' }" :dataset="dataset" :locale="locale"><template #help>{{ t('regressionEmmVariablesHint') }}</template></ColumnListPicker>
-        <div class="form-field"><label for="regression-emm-by">{{ t('regressionEmmBy') }}</label><select id="regression-emm-by" v-model="regressionEmmByVariable"><option value="">{{ t('none') }}</option><option v-for="v in regressionFactorVariables.filter(v => !regressionEmmVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
-        <div class="form-grid two-columns">
-          <div class="form-field"><label for="regression-emm-weights">{{ t('regressionEmmWeights') }}</label><select id="regression-emm-weights" v-model="regressionEmmWeights"><option v-for="value in ['equal','proportional','outer','cells','flat']" :key="value" :value="value">{{ value }}</option></select></div>
-          <div class="form-field"><label for="regression-emm-level">{{ t('regressionEmmLevel') }}</label><input id="regression-emm-level" v-model.number="regressionEmmLevel" type="number" min="0.001" max="0.999" step="0.01"></div>
-          <div class="form-field"><label for="regression-emm-type">{{ t('regressionEmmType') }}</label><select id="regression-emm-type" v-model="regressionEmmType"><option value="link">link</option><option value="response">response</option></select></div>
-          <div class="form-field"><label for="regression-emm-adjust">{{ t('regressionEmmAdjust') }}</label><select id="regression-emm-adjust" v-model="regressionEmmAdjust"><option v-for="value in ['none','tukey','scheffe','sidak','bonferroni']" :key="value" :value="value">{{ value }}</option></select></div>
-        </div>
-        <label class="checkbox-field"><input id="regression-emm-comparisons" v-model="regressionEmmComparisons" type="checkbox"> {{ t('regressionEmmComparisons') }}</label>
-        <details class="advanced-options"><summary>{{ t('advancedOptions') }}</summary>
-          <div class="form-field"><label for="regression-emm-advanced-options">{{ t('regressionEmmAdvancedOptions') }}</label><textarea id="regression-emm-advanced-options" v-model="regressionEmmAdvancedOptionsJson" rows="3" spellcheck="false"></textarea><small>{{ t('regressionEmmAdvancedOptionsHint') }}</small></div>
-        </details>
-        <div v-if="regressionEmmComparisons" class="form-grid two-columns">
-          <div class="form-field"><label for="regression-emm-comparison-adjust">{{ t('regressionEmmComparisonAdjust') }}</label><select id="regression-emm-comparison-adjust" v-model="regressionEmmComparisonAdjust"><option v-for="value in ['tukey','scheffe','sidak','bonferroni','holm','none']" :key="value" :value="value">{{ value }}</option></select></div>
-          <div class="form-field"><label for="regression-emm-alpha">{{ t('regressionEmmAlpha') }}</label><input id="regression-emm-alpha" v-model.number="regressionEmmAlpha" type="number" min="0.001" max="0.999" step="0.01"></div>
-        </div>
+        <p v-if="!factors.length" class="option-field field-warning" role="status">{{ example ? O('regression.emm.noFactor', { formula: example }) : O('regression.emm.noColumn') }}</p>
+        <template v-else>
+          <ColumnListPicker id="regression-emm-variables" v-model="regressionEmmVariables" kind="terms" required :label="t('regressionEmmVariables')" :accepts="{ ids: factors.map((v) => v.id), reason: 'notInModel' }" :dataset="dataset" :locale="locale" />
+          <ColumnField v-if="byFactors.length || regressionEmmByVariable" id="regression-emm-by" name="regressionEmmByVariable" label="regressionEmmBy" :variables="byFactors" empty="none" />
+          <NumberField id="regression-emm-level" name="regressionEmmLevel" label="regressionEmmLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
+          <ChoiceField v-if="transformed || regressionEmmType !== 'link'" id="regression-emm-type" name="regressionEmmType" label="regressionEmmType" :values="['link', 'response']" code />
+          <ChoiceField id="regression-emm-adjust" name="regressionEmmAdjust" label="regressionEmmAdjust" set="emmAdjust" :values="['none', 'tukey', 'scheffe', 'sidak', 'bonferroni']" />
+        </template>
       </template>
     </section>
-    </template>
+    <MoreOptions>
+      <CheckField v-if="!regressionFormula.trim()" id="regression-intercept" name="regressionIntercept" label="regressionIntercept" />
+      <ColumnField id="regression-weights" name="regressionWeights" label="regressionWeights" help="weightsVariable" kind="numeric" empty="none" :exclude="[outcomeVariable]" />
+      <ChoiceField id="regression-na-action" name="regressionNaAction" label="regressionNaAction" help="na" set="na" :values="['omit', 'exclude', 'fail']" code />
+      <template v-if="regressionEmmEnabled && factors.length">
+        <ChoiceField id="regression-emm-weights" name="regressionEmmWeights" label="regressionEmmWeights" :values="['equal', 'proportional', 'outer', 'cells', 'flat']" code />
+        <CheckField id="regression-emm-comparisons" name="regressionEmmComparisons" label="regressionEmmComparisons" />
+        <template v-if="regressionEmmComparisons">
+          <ChoiceField id="regression-emm-comparison-adjust" name="regressionEmmComparisonAdjust" label="regressionEmmComparisonAdjust" set="emmAdjust" :values="['tukey', 'scheffe', 'sidak', 'bonferroni', 'holm', 'none']" />
+          <NumberField id="regression-emm-alpha" name="regressionEmmAlpha" label="regressionEmmAlpha" :min="0.001" :max="0.999" :step="0.01" />
+        </template>
+        <TextField id="regression-emm-advanced-options" name="regressionEmmAdvancedOptionsJson" label="regressionEmmAdvancedOptions" :rows="2" json />
+      </template>
+    </MoreOptions>
+  </template>
 </template>

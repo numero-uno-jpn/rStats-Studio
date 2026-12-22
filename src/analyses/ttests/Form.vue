@@ -1,20 +1,35 @@
 <script setup>
-import { inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import { computed, inject } from 'vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import { optionText } from '../../i18n/options/index.js';
+import { orderedLevels } from '../../services/data-definitions.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  categoricalVariables, dataset, groupVariable, locale, method, numericVariables, outcomeVariable, pairedVariable, t, ttestAlternative, ttestConfidence, ttestMode, ttestMu,
-} = inject('analysisContext');
+const { dataset, groupVariable, locale, numericVariables, outcomeVariable, pairedVariable, ttestMode } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+const columnOf = (id) => dataset.value.variables.find((variable) => variable.id === id);
+const nameOf = (variable) => variable.label || variable.name;
+const groups = computed(() => { const variable = columnOf(groupVariable.value); return variable ? orderedLevels(variable, dataset.value.rows.map((row) => row[variable.name])) : []; });
+// What is subtracted from what: it decides the sign of the difference and the meaning of "less" and "greater".
+const difference = computed(() => {
+  const [first, second] = [columnOf(outcomeVariable.value), columnOf(pairedVariable.value)];
+  if (ttestMode.value === 'paired') return first && second ? { a: nameOf(first), b: nameOf(second) } : null;
+  return ttestMode.value === 'independent' && groups.value.length === 2 ? { a: groups.value[0], b: groups.value[1] } : null;
+});
 </script>
 
 <template>
-  <div class="form-field"><label for="ttest-mode">{{ t('ttestMode') }}</label><select id="ttest-mode" v-model="ttestMode"><option value="independent">{{ t('ttestIndependent') }}</option><option value="oneSample">{{ t('ttestOneSample') }}</option><option value="paired">{{ t('ttestPaired') }}</option></select></div>
-  <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
-  <div v-if="ttestMode==='independent'" class="form-field"><label for="group-variable">{{ t('group') }}</label><AnalysisVariablePicker id="group-variable" v-model="groupVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" /></div>
-  <div v-if="ttestMode==='paired'" class="form-field"><label for="paired-variable">{{ t('pairedWith') }}</label><AnalysisVariablePicker id="paired-variable" v-model="pairedVariable" :variables="numericVariables.filter(item => item.id !== outcomeVariable)" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('selectVariable')" /></div>
-  <div v-if="ttestMode==='independent'" class="form-field"><label for="method">{{ t('method') }}</label><select id="method" v-model="method"><option value="welch">{{ t('welch') }}</option><option value="student">{{ t('student') }}</option></select></div>
-  <div class="form-field"><label for="ttest-mu">{{ t(ttestMode==='oneSample' ? 'ttestNullMean' : 'ttestNullDifference') }}</label><input id="ttest-mu" type="number" step="any" v-model.number="ttestMu"></div>
-  <div class="form-field"><label for="ttest-alternative">{{ t('ttestAlternative') }}</label><select id="ttest-alternative" v-model="ttestAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
-  <div class="form-field"><label for="ttest-confidence">{{ t('confidenceLevel') }}</label><input id="ttest-confidence" type="number" min="0.5" max="0.9999" step="0.01" v-model.number="ttestConfidence"></div>
+  <ChoiceField id="ttest-mode" name="ttestMode" label="ttestMode" :values="['independent', 'paired', 'oneSample']" />
+  <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" :help="ttestMode === 'paired' ? 'ttestFirst' : 'outcomeVariable'" kind="numeric" :variables="numericVariables" required />
+  <ColumnField v-if="ttestMode === 'independent'" id="group-variable" name="groupVariable" label="group" kind="category" required>
+    <p v-if="groupVariable && groups.length !== 2" class="field-warning" role="status">{{ O('ttest.problem.groups', { n: groups.length }) }}</p>
+  </ColumnField>
+  <ColumnField v-if="ttestMode === 'paired'" id="paired-variable" name="pairedVariable" label="pairedWith" kind="numeric" :variables="numericVariables" empty="selectVariable" required :exclude="[outcomeVariable]" />
+  <ChoiceField v-if="ttestMode === 'independent'" id="method" name="method" label="method" help="ttestMethod" set="ttestMethod" :values="['welch', 'student']" />
+  <NumberField id="ttest-mu" name="ttestMu" :label="ttestMode === 'oneSample' ? 'ttestNullMean' : 'ttestNullDifference'" :help="ttestMode === 'oneSample' ? 'ttestNullMean' : 'ttestNullDifference'" />
+  <ChoiceField id="ttest-alternative" name="ttestAlternative" label="ttestAlternative" help="alternative" set="alternative" :values="['two.sided', 'less', 'greater']">
+    <p v-if="difference" class="option-field-note">{{ O('ttest.difference', difference) }}</p>
+  </ChoiceField>
+  <NumberField id="ttest-confidence" name="ttestConfidence" label="confidenceLevel" help="confidence" :min="0.5" :max="0.9999" :step="0.01" level />
 </template>

@@ -26,6 +26,7 @@ const row = ref(null);
 const tip = ref(null);
 const tipId = useId();
 const open = ref(false);
+const layer = ref('body'); // a modal dialog covers the page: its tooltip belongs inside it
 const distribution = ref(null);
 const t = computed(() => createTranslator(props.locale));
 const name = computed(() => props.variable.label || props.variable.name);
@@ -63,6 +64,7 @@ const place = () => row.value && tip.value && computePosition(row.value, tip.val
   .then(({ x, y }) => Object.assign(tip.value?.style ?? {}, { left: `${x}px`, top: `${y}px` }));
 async function show() {
   if (open.value) return;
+  layer.value = row.value?.closest('dialog') ?? 'body';
   open.value = true;
   await nextTick();
   if (tip.value) stopPlacing = autoUpdate(row.value, tip.value, place);
@@ -99,7 +101,7 @@ onBeforeUnmount(() => { version += 1; observer?.disconnect(); hide(); });
     </component>
     <slot name="action" />
     <button type="button" class="variable-combobox-inspect" :aria-label="inspectLabel" @click="inspect">ⓘ</button>
-    <Teleport to="body">
+    <Teleport :to="layer">
       <div v-if="open" :id="tipId" ref="tip" class="column-row-tip" role="tooltip" @pointerenter="soon(show, 0)" @pointerleave="onLeave">
         <strong>{{ name }}</strong><span v-for="line in lines" :key="line">{{ line }}</span>
       </div>

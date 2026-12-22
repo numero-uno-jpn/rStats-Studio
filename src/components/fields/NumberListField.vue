@@ -27,6 +27,11 @@ const error = computed(() => {
 const note = computed(() => (error.value ? '' : read.value.numbers.length ? (props.items ? '' : O.value('list.read', { n: read.value.numbers.length })) : props.empty ? O.value('list.empty', { meaning: context.t(props.empty) }) : ''));
 // One input per number: the others keep their text while one is being typed.
 const parts = computed(() => (props.items ?? []).map((_, index) => read.value.parts[index] ?? ''));
+// Kept with one separator, whatever was typed or pasted: the analyses split at commas and spaces only.
+function tidy() {
+  const { bad, numbers, parts: typed } = read.value;
+  if (!bad.length && numbers.length && numbers.length === typed.length) value.value = joinNumbers(numbers.map(String), props.json);
+}
 function setPart(index, text) {
   const next = parts.value.map((part, i) => (i === index ? text.trim() : part));
   value.value = next.every((part) => !part) ? '' : joinNumbers(next, props.json);
@@ -38,7 +43,7 @@ function setPart(index, text) {
     <div v-if="items" class="number-list">
       <label v-for="(item, index) in items" :key="index">{{ item }}<input :id="index ? `${id}-${index}` : id" type="number" step="any" :value="parts[index]" @change="setPart(index, $event.target.value)"></label>
     </div>
-    <input v-else :id="id" v-model="value" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" :disabled="disabled" :placeholder="example" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? id + '-error' : id + '-note'">
+    <input v-else :id="id" v-model="value" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" :disabled="disabled" :placeholder="example" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? id + '-error' : id + '-note'" @change="tidy">
   </FormField>
 </template>
 

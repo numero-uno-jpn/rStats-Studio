@@ -77,7 +77,7 @@ async function chooseVariable(page, id, value) {
   await page.locator('#' + id).click();
   const list = page.locator('#' + id + '-listbox');
   await expect(list).toBeVisible();
-  const option = typeof value === 'object'
+  const option = value.label ? list.getByRole('option').filter({ hasText: value.label }).first() : typeof value === 'object'
     ? list.getByRole('option').nth(value.index)
     : list.locator('[role="option"][data-value="' + value + '"]');
   await option.click();
@@ -1074,19 +1074,19 @@ test('scatter and line charts can be grouped by a categorical variable', async (
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const typeSelect = chartTypeChooser(page);
-  const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group comparison' }).locator('select');
+  const groupSelect = chart.locator('#chart-group');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await typeSelect.selectOption('scatter');
   await expect(groupSelect).toBeVisible();
-  await groupSelect.selectOption('group');
+  await chooseVariable(page, 'chart-group', 'group');
   await expect(plot).toBeVisible();
   await typeSelect.selectOption('line');
   await expect(groupSelect).toBeVisible();
-  await groupSelect.selectOption('group');
+  await chooseVariable(page, 'chart-group', 'group');
   await expect(plot).toBeVisible();
   await typeSelect.selectOption('box');
   await expect(groupSelect).toBeVisible();
-  await groupSelect.selectOption('group');
+  await chooseVariable(page, 'chart-group', 'group');
   await expect(plot).toBeVisible();
 });
 
@@ -1097,12 +1097,12 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
-  const groupSelect = controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select');
+  const groupSelect = controls.locator('#chart-group');
   await typeSelect.selectOption('scatter');
-  await groupSelect.selectOption('group');
-  await expect(groupSelect).toHaveValue('group');
-  await groupSelect.selectOption('');
-  await expect(groupSelect).toHaveValue('');
+  await chooseVariable(page, 'chart-group', 'group');
+  await expectVariable(page, 'chart-group', 'group');
+  await chooseVariable(page, 'chart-group', '');
+  await expectVariable(page, 'chart-group', '');
   const xScale = chart.locator('.chart-options').getByLabel('X scale');
   const yScale = chart.locator('.chart-options').getByLabel('Y scale');
   await xScale.selectOption('log');
@@ -1237,7 +1237,7 @@ test('legend position: below the chart, on its right, and where it was in the sa
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   await chartTypeChooser(page).selectOption('scatter');
-  await chart.locator('.chart-controls').getByLabel('Group comparison').selectOption({ label: 'Treatment group' });
+  await chooseVariable(page, 'chart-group', { label: 'Treatment group' });
   const figure = chart.locator('.chart-plot > figure');
   const plot = figure.locator(':scope > svg[role="img"]');
   const swatches = figure.locator(':scope > [class*="-swatches"]');
@@ -1274,7 +1274,7 @@ test('point shape: triangles instead of circles, then a shape for each group wit
   await expect(dots.locator('circle')).toHaveCount(0);
   await expect(dots.locator('path')).toHaveCount(24);
   await expect(panel.getByLabel('A shape for each group')).toHaveCount(0);
-  await chart.locator('.chart-controls').getByLabel('Group comparison').selectOption({ label: 'Treatment group' });
+  await chooseVariable(page, 'chart-group', { label: 'Treatment group' });
   await panel.getByLabel('A shape for each group').check();
   const paths = await dots.locator('path').evaluateAll((elements) => [...new Set(elements.map((element) => element.getAttribute('d')))].length);
   expect(paths).toBe(2);
@@ -1313,11 +1313,11 @@ test('group comparison in density, ECDF and Q–Q charts; groups in the column\'
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
-  const group = chart.locator('.chart-controls').getByLabel('Group comparison');
+  const group = chart.locator('#chart-group');
   const legend = chart.locator('.chart-plot [class*="-swatches"]');
   const severity = 'Synthetic ordinal response category';
   await chartTypeChooser(page).selectOption('density');
-  await group.selectOption({ label: severity });
+  await chooseVariable(page, 'chart-group', { label: severity });
   // One curve per group (Low, Medium, High), in the column's order, and a normal reference per group.
   await expect(chart.locator('.chart-plot g[aria-label="line"]').first().locator('path')).toHaveCount(3);
   await expect(chart.locator('.chart-plot g[aria-label="line"]').nth(1).locator('path')).toHaveCount(3);
@@ -1345,11 +1345,11 @@ test('box plot with an X column and group comparison: groups side by side in eac
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await chartTypeChooser(page).selectOption('box');
   // No X column by default: the groups (or all observations) on the x axis, as before.
-  await expect(controls.getByLabel('X variable')).toHaveValue('');
+  await expectVariable(page, 'chart-x', '');
   await expect(plot.locator('g[aria-label="rect"] rect')).toHaveCount(1);
-  await controls.getByLabel('X variable').selectOption({ label: 'Synthetic ordinal response category' });
+  await chooseVariable(page, 'chart-x', { label: 'Synthetic ordinal response category' });
   await expect(plot.locator('g[aria-label="rect"] rect')).toHaveCount(3);
-  await controls.getByLabel('Group comparison').selectOption({ label: 'Treatment group' });
+  await chooseVariable(page, 'chart-group', { label: 'Treatment group' });
   await expect(plot.locator('g[aria-label="rect"] rect')).toHaveCount(6);
   await expect(plot.locator('[aria-label="x-axis tick label"] text')).toHaveText(['Low', 'Medium', 'High']);
   await expect(chart.locator('.chart-plot [class*="-swatches"]')).toHaveText(/Control\s*Treatment/);
@@ -1452,8 +1452,8 @@ test('summary plot: means with 95% confidence intervals by category, an interact
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await chartTypeChooser(page).selectOption('summary');
   await expect(chart.locator('#chart-builder-title')).toHaveText(/Summary plot/);
-  await controls.locator('label').filter({ hasText: 'X variable' }).locator('select').selectOption('group');
-  await controls.locator('label').filter({ hasText: 'Y variable' }).locator('select').selectOption('score');
+  await chooseVariable(page, 'chart-x', 'group');
+  await chooseVariable(page, 'chart-y', 'score');
   await expect(plot).toContainText('Mean: Outcome score (95% confidence interval)');
   // The mean in the chart's data table is the mean of the column's values for the category.
   await chart.getByRole('button', { name: /Chart options/ }).click();
@@ -1465,7 +1465,7 @@ test('summary plot: means with 95% confidence intervals by category, an interact
   const controlRow = chart.locator('.plot-chart-table tbody tr').filter({ hasText: 'Control' });
   await expect(controlRow).toContainText(String(Math.trunc(expected * 1000) / 1000));
   await panel.getByLabel('Draw as').selectOption('line');
-  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('event');
+  await chooseVariable(page, 'chart-group', 'event');
   await expect(plot.locator('[aria-label="line"] path')).toHaveCount(2);
   await panel.getByLabel('Interval', { exact: true }).selectOption('se');
   await expect(plot).toContainText('(SE)');
@@ -1507,7 +1507,7 @@ test('bar settings: mean of a column with SE bars, groups side by side or stacke
   await panel.getByLabel('Error bars').selectOption('se');
   await expect(plot.locator('[aria-label="rule"]').first()).toBeVisible();
   await expect(plot).toContainText('Mean');
-  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('event');
+  await chooseVariable(page, 'chart-group', 'event');
   await panel.getByLabel('Groups', { exact: true }).selectOption('percent');
   await expect(plot).toContainText('(%)');
 });
@@ -1520,7 +1520,7 @@ test('scatter settings: a LOWESS curve, one line for all groups, size and colour
   const panel = chart.locator('.chart-options');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await chartTypeChooser(page).selectOption('scatter');
-  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('group');
+  await chooseVariable(page, 'chart-group', 'group');
   await expect(plot.locator('[aria-label="line"]')).toHaveCount(0);
   await panel.getByLabel('Smoothing curve (LOWESS)').check();
   await expect(plot.locator('[aria-label="line"] path')).toHaveCount(2);
@@ -1545,7 +1545,7 @@ test('histogram settings: bin width, groups side by side, proportions and a norm
   await panel.getByLabel('Bin width').blur();
   await expect.poll(() => plot.locator('[aria-label="rect"] rect').count()).toBeGreaterThan(3);
   const single = await plot.locator('[aria-label="rect"] rect').count();
-  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('group');
+  await chooseVariable(page, 'chart-group', 'group');
   await panel.getByLabel('Groups', { exact: true }).selectOption('dodge');
   await expect.poll(() => plot.locator('[aria-label="rect"] rect').count()).toBeGreaterThan(single);
   await panel.getByLabel('Bar height').selectOption('proportion');
@@ -1560,7 +1560,7 @@ test('box plot settings: all points spread across their box, mean ± SD and a vi
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   await chartTypeChooser(page).selectOption('box');
-  await controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select').selectOption('group');
+  await chooseVariable(page, 'chart-group', 'group');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   const panel = chart.locator('.chart-options');
   await expect(plot).toBeVisible();
@@ -1581,14 +1581,14 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('scatter');
-  const groupSelect = controls.locator('label').filter({ hasText: 'Group comparison' }).locator('select');
+  const groupSelect = controls.locator('#chart-group');
   const toggle = chart.locator('.chart-options label').filter({ hasText: 'Show linear fit and confidence band' }).locator('input');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await expect(plot).toBeVisible();
   const before = await plot.locator('path').count();
   await toggle.check();
   await expect.poll(() => plot.locator('path').count()).toBeGreaterThan(before);
-  await groupSelect.selectOption('group');
+  await chooseVariable(page, 'chart-group', 'group');
   await expect(plot).toBeVisible();
   await setUiLocale(page, 'ja');
   await expect(chart.locator('.chart-options label').filter({ hasText: '回帰直線と信頼帯を表示' })).toBeVisible();
@@ -1602,8 +1602,8 @@ test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', 
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('roc');
-  const outcome = controls.locator('label').filter({ hasText: 'Binary outcome' }).locator('select');
-  const predictor = controls.locator('label').filter({ hasText: 'Numeric predictor' }).locator('select');
+  const outcome = controls.locator('#chart-x');
+  const predictor = controls.locator('#chart-y');
   const positive = controls.locator('label').filter({ hasText: 'Case (positive) level' }).locator('select');
   const direction = controls.locator('label').filter({ hasText: 'Direction' }).locator('select');
   await expect(outcome).toBeVisible();
@@ -1627,7 +1627,7 @@ test('ACF and PACF charts use rStats.js with explicit lag and missing-data polic
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('acf');
-  const series = controls.locator('label').filter({ hasText: 'Numeric series' }).locator('select');
+  const series = controls.locator('#chart-x');
   const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
   const missing = controls.locator('label').filter({ hasText: 'Missing values' }).locator('select');
   const acfType = controls.locator('label').filter({ hasText: 'ACF statistic' }).locator('select');
@@ -1652,14 +1652,14 @@ test('CCF chart compares two numeric series with explicit lag and missing-data s
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
   await typeSelect.selectOption('ccf');
-  const firstSeries = controls.locator('label').filter({ hasText: 'First numeric series' }).locator('select');
-  const secondSeries = controls.locator('label').filter({ hasText: 'Second numeric series' }).locator('select');
+  const firstSeries = controls.locator('#chart-x');
+  const secondSeries = controls.locator('#chart-y');
   const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
   const statistic = controls.locator('label').filter({ hasText: 'CCF statistic' }).locator('select');
   const missing = controls.locator('label').filter({ hasText: 'Missing values' }).locator('select');
   await expect(firstSeries).toBeVisible();
   await expect(secondSeries).toBeVisible();
-  expect(await firstSeries.inputValue()).not.toBe(await secondSeries.inputValue());
+  expect(await firstSeries.getAttribute('data-value')).not.toBe(await secondSeries.getAttribute('data-value'));
   await lag.fill('4');
   await statistic.selectOption('covariance');
   await missing.selectOption('pass');
@@ -2337,8 +2337,8 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await searchAnalyses(page, 'ARIMA');
   await selectAnalysis(page, 'arima');
   await loadExample(page, 'Load synthetic monthly ARIMA example');
-  await expect(page.locator('#arima-value-variable')).toHaveValue('value');
-  await expect(page.locator('#arima-order-variable')).toHaveValue('period');
+  await expectVariable(page, 'arima-value-variable', 'value');
+  await expectVariable(page, 'arima-order-variable', 'period');
   await expect(page.locator('#arima-frequency')).toHaveValue('12');
   await expect(page.locator('#arima-seasonal-d')).toHaveValue('1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -2365,6 +2365,7 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect(results.locator('.arima-chart')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
   await setUiLocale(page, 'en');
   await page.locator('#arima-mode').selectOption('auto');
+  await page.locator('.more-options > summary').click();
   await page.locator('#arima-nmodels').fill('12');
   await page.locator('#arima-max-p').fill('2');
   await page.locator('#arima-max-q').fill('2');
@@ -2385,7 +2386,7 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await selectAnalysis(page, 'ets');
   await loadExample(page, 'Load synthetic monthly ETS example');
   await expectVariable(page, 'ets-value-variable', 'value');
-  await expect(page.locator('#ets-order-variable')).toHaveValue('period');
+  await expectVariable(page, 'ets-order-variable', 'period');
   await expect(page.locator('#ets-frequency')).toHaveValue('12');
   await expect(page.locator('#ets-model')).toHaveValue('ZZN');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -2422,7 +2423,7 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await selectAnalysis(page, 'tscv');
   await loadExample(page, 'Load synthetic monthly validation example');
   await expectVariable(page, 'tscv-value-variable', 'value');
-  await expect(page.locator('#tscv-order-variable')).toHaveValue('period');
+  await expectVariable(page, 'tscv-order-variable', 'period');
   await expect(page.locator('#tscv-initial-window')).toHaveValue('24');
   await expect(page.locator('#tscv-model')).toHaveValue('ZZN');
   const run = page.getByRole('button', { name: /Run analysis/ });
@@ -2449,12 +2450,16 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await expect(results).toContainText('ARIMA(0,1,0)', { timeout:30000 });
   await expect(results.locator('tbody tr')).toHaveCount(4);
   await page.locator('#tscv-arima-mode').selectOption('auto');
+  await page.locator('.more-options > summary').click();
   await page.locator('#tscv-auto-nmodels').fill('4');
   await page.locator('#tscv-auto-max-p').fill('1');
   await page.locator('#tscv-auto-max-q').fill('1');
   await page.locator('#tscv-auto-max-sp').fill('0');
   await page.locator('#tscv-auto-max-sq').fill('0');
+  // The largest sum of the orders is asked only when every model is tried.
+  await page.locator('#tscv-auto-stepwise').uncheck();
   await page.locator('#tscv-auto-max-order').fill('2');
+  await page.locator('#tscv-auto-stepwise').check();
   await page.locator('#tscv-auto-max-d').fill('1');
   await page.locator('#tscv-auto-max-sd').fill('0');
   const previousModel = await results.locator('.tscv-stats dd').first().textContent();
@@ -2492,7 +2497,7 @@ test('seasonal decomposition renders MSTL and STL components with Japanese local
   await expect(results.locator('.decomp-chart')).toHaveCount(4);
   await expect(results).toContainText('MSTL');
   await page.locator('#decomp-method').selectOption('stl');
-  await page.locator('#decomp-s-window').fill('periodic');
+  await page.locator('#decomp-s-pattern').selectOption('periodic');
   await run.click();
   await expect(results.locator('.decomp-chart')).toHaveCount(5);
   await expect(results).toContainText('STL');
@@ -3184,9 +3189,12 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
   await searchAnalyses(page, 'exponential smoothing');
   await selectAnalysis(page, 'ets');
   await loadExample(page, 'Load synthetic monthly ETS example');
+  await page.locator('.more-options > summary').click();
+  // The list offers AAM only when the unstable models are allowed.
+  await expect(page.locator('#ets-model option[value="AAM"]')).toHaveCount(0);
+  await page.locator('#ets-restrict').uncheck();
   await page.locator('#ets-model').selectOption('AAM');
   await page.locator('#ets-npaths').fill('100');
-  await page.locator('.checkbox-field').filter({ hasText: 'Exclude inadmissible model combinations' }).locator('input').uncheck();
   await expect(page.locator('#ets-seed')).toHaveValue('');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,M)', { timeout: 30000 });

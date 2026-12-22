@@ -14,6 +14,7 @@ const props = defineProps({
   ...fieldProps,
   variables: { type: Array, required: true }, // the factors of the model
   format: { type: String, default: 'json' }, // 'json' (by formula name) or 'list' (by column ID)
+  outcome: { type: Boolean, default: false }, // an ordered outcome: the first category is the lowest, not a reference
   empty: { type: String, default: '' }, // the text kept when no order is changed
 });
 const emit = defineEmits(['update:modelValue']);
@@ -37,7 +38,7 @@ const move = (factor, from, to) => { value.value = writeOrders(withOrder(orders.
     <div v-for="factor in factors" :key="factor.variable.id" class="factor-order">
       <p>{{ nameOf(factor.variable) }}</p>
       <SortableList :items="factor.levels" :item-key="String" :item-label="String" :label="nameOf(factor.variable)" :locale="locale" @move="(from, to) => move(factor, from, to)">
-        <template #default="{ item, index }"><span>{{ item }} <small>n = {{ factor.count.get(item) }}</small> <b v-if="index === 0" class="factor-order-base">{{ O('order.base') }}</b></span></template>
+        <template #default="{ item, index }"><span>{{ item }} <small>n = {{ factor.count.get(item) }}</small> <b v-if="index === 0" class="factor-order-base">{{ O(outcome ? 'order.lowest' : 'order.base') }}</b></span></template>
       </SortableList>
       <slot :variable="factor.variable" />
     </div>

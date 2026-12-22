@@ -1,41 +1,70 @@
 <script setup>
 import { computed, inject } from 'vue';
-import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import { optionText } from '../../i18n/options/index.js';
+import { isOrderedWords, orderCodes, orderedLevels } from '../../services/data-definitions.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  categoricalVariables, dataset, groupVariable, locale, nonparametricAdjust, nonparametricAlternative, nonparametricConfInt, nonparametricConfLevel, nonparametricCorrect, nonparametricExact, nonparametricGroupCount, nonparametricMu, nonparametricNemenyiDist, nonparametricPostHoc, nonparametricTolRoot, nonparametricTwoGroupTest, numericVariables, outcomeVariable, t,
+  dataset, groupVariable, locale, nonparametricAdjust, nonparametricConfInt, nonparametricCorrect, nonparametricExact, nonparametricGroupCount, nonparametricPostHoc, nonparametricTwoGroupTest, numericVariables, outcomeVariable,
 } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
 // Ordinal columns written in words can be ranked too.
 const outcomeVariables = computed(() => [...numericVariables.value, ...dataset.value.variables.filter((variable) => variable.role === 'ordinal')]);
+const groups = computed(() => {
+  const [outcome, group] = [outcomeVariable.value, groupVariable.value].map((id) => dataset.value.variables.find((variable) => variable.id === id));
+  if (!outcome || !group) return [];
+  const labels = dataset.value.rows.map((row) => row[group.name]);
+  const cells = dataset.value.rows.map((row) => row[outcome.name]);
+  const values = isOrderedWords(outcome) ? orderCodes(outcome, cells) : cells;
+  return orderedLevels(group, labels).map((level) => ({ level, values: values.filter((value, index) => String(labels[index]) === level && typeof value === 'number' && Number.isFinite(value)) }));
+});
+// Two groups without any overlap have no variance for the Brunner–Munzel test: its p-value would be missing.
+const separated = computed(() => {
+  if (groups.value.length !== 2 || groups.value.some((group) => !group.values.length)) return false;
+  const [a, b] = groups.value.map((group) => [Math.min(...group.values), Math.max(...group.values)]);
+  return a[1] < b[0] || b[1] < a[0];
+});
+// "0" means the same as "true", and "fdr" the same as "BH": offered only where they were chosen before.
+const corrections = computed(() => ['true', 'false', ...(nonparametricCorrect.value === '0' ? ['0'] : []), '1', '2', '3']);
+const adjustments = computed(() => ['auto', ...(nonparametricPostHoc.value === 'conover' ? ['single-step'] : []), 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', ...(nonparametricAdjust.value === 'fdr' ? ['fdr'] : []), 'none']);
 </script>
 
 <template>
-    <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="outcomeVariables" :dataset="dataset" :locale="locale" /></div>
-    <div class="form-field"><label for="group-variable">{{ t('group') }}</label><AnalysisVariablePicker id="group-variable" v-model="groupVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" /></div>
-    <template v-if="nonparametricGroupCount===2">
-      <div class="form-field"><label for="nonparametric-two-group-test">{{ t('nonparametricTwoGroupTest') }}</label><select id="nonparametric-two-group-test" v-model="nonparametricTwoGroupTest"><option value="wilcoxon">{{ t('wilcoxonRankSum') }}</option><option value="brunner-munzel">{{ t('brunnerMunzel') }}</option></select></div>
-      <div class="form-field"><label for="nonparametric-alternative">{{ t('ttestAlternative') }}</label><select id="nonparametric-alternative" v-model="nonparametricAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
-      <template v-if="nonparametricTwoGroupTest==='brunner-munzel'">
-        <div class="form-field"><label for="nonparametric-bm-confidence">{{ t('confidenceLevel') }}</label><input id="nonparametric-bm-confidence" v-model.number="nonparametricConfLevel" type="number" min="0.001" max="0.999" step="any"></div>
-        <p class="field-hint">{{ t('nonparametricBrunnerMunzelHint') }}</p>
-      </template>
-      <template v-else>
-      <div class="form-field"><label for="nonparametric-mu">{{ t('ttestNullDifference') }}</label><input id="nonparametric-mu" v-model.number="nonparametricMu" type="number" step="any"></div>
-      <div class="form-field"><label for="nonparametric-exact">{{ t('correlationExact') }}</label><select id="nonparametric-exact" v-model="nonparametricExact"><option value="auto">{{ t('correlationExactAuto') }}</option><option value="exact">{{ t('correlationExactYes') }}</option><option value="approximate">{{ t('correlationExactNo') }}</option></select></div>
-      <div class="form-field"><label for="nonparametric-correct">{{ t('nonparametricCorrection') }}</label><select id="nonparametric-correct" v-model="nonparametricCorrect"><option value="true">{{ t('nonparametricCorrectionDefault') }}</option><option value="false">{{ t('nonparametricCorrectionNone') }}</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
-      <label class="checkbox-field"><input id="nonparametric-conf-int" v-model="nonparametricConfInt" type="checkbox"> {{ t('nonparametricConfInt') }}</label>
-      <template v-if="nonparametricConfInt">
-        <div class="form-field"><label for="nonparametric-confidence">{{ t('confidenceLevel') }}</label><input id="nonparametric-confidence" v-model.number="nonparametricConfLevel" type="number" min="0.001" max="0.999" step="any"></div>
-        <div class="form-field"><label for="nonparametric-tol-root">{{ t('nonparametricTolRoot') }}</label><input id="nonparametric-tol-root" v-model.number="nonparametricTolRoot" type="number" min="0.0000001" step="any"></div>
-      </template>
-      <p class="field-hint">{{ t('nonparametricWilcoxonHint') }}</p>
-      </template>
+  <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" help="rankOutcome" :variables="outcomeVariables" required />
+  <ColumnField id="group-variable" name="groupVariable" label="group" kind="category" required>
+    <p v-if="groupVariable && nonparametricGroupCount < 2" class="field-warning" role="status">{{ O('group.problem.few') }}</p>
+  </ColumnField>
+  <template v-if="nonparametricGroupCount === 2">
+    <ChoiceField id="nonparametric-two-group-test" name="nonparametricTwoGroupTest" label="nonparametricTwoGroupTest" :values="['brunner-munzel', 'wilcoxon']">
+      <p v-if="nonparametricTwoGroupTest === 'brunner-munzel' && separated" class="field-warning" role="status">{{ O('nonparametric.problem.separated') }}</p>
+    </ChoiceField>
+    <ChoiceField id="nonparametric-alternative" name="nonparametricAlternative" label="ttestAlternative" help="alternative" set="alternative" :values="['two.sided', 'less', 'greater']">
+      <p v-if="groups.length === 2" class="option-field-note">{{ O('nonparametric.direction', { a: groups[0].level, b: groups[1].level }) }}</p>
+    </ChoiceField>
+    <NumberField v-if="nonparametricTwoGroupTest === 'brunner-munzel'" id="nonparametric-bm-confidence" name="nonparametricConfLevel" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
+    <template v-else>
+      <NumberField id="nonparametric-mu" name="nonparametricMu" label="ttestNullDifference" help="nonparametricMu" />
+      <CheckField id="nonparametric-conf-int" name="nonparametricConfInt" label="nonparametricConfInt" />
+      <NumberField v-if="nonparametricConfInt" id="nonparametric-confidence" name="nonparametricConfLevel" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
+      <MoreOptions>
+        <ChoiceField id="nonparametric-exact" name="nonparametricExact" label="correlationExact" :values="['auto', 'exact', 'approximate']" />
+        <template v-if="nonparametricExact !== 'exact'">
+          <ChoiceField id="nonparametric-correct" name="nonparametricCorrect" label="nonparametricCorrection" :values="corrections" />
+          <NumberField v-if="nonparametricConfInt" id="nonparametric-tol-root" name="nonparametricTolRoot" label="nonparametricTolRoot" :min="0.0000001" />
+        </template>
+      </MoreOptions>
     </template>
-    <template v-else-if="nonparametricGroupCount>2">
-      <div class="form-field"><label for="nonparametric-posthoc">{{ t('nonparametricPostHoc') }}</label><select id="nonparametric-posthoc" v-model="nonparametricPostHoc"><option value="dunn">{{ t('nonparametricDunn') }}</option><option value="conover">{{ t('nonparametricConover') }}</option><option value="nemenyi">{{ t('nonparametricNemenyi') }}</option><option value="none">{{ t('none') }}</option></select></div>
-      <div v-if="['dunn','conover'].includes(nonparametricPostHoc)" class="form-field"><label for="nonparametric-adjust">{{ t('nonparametricAdjust') }}</label><select id="nonparametric-adjust" v-model="nonparametricAdjust"><option value="auto">{{ t('correlationExactAuto') }}</option><option v-if="nonparametricPostHoc==='conover'" value="single-step">single-step</option><option value="holm">Holm</option><option value="hochberg">Hochberg</option><option value="hommel">Hommel</option><option value="bonferroni">Bonferroni</option><option value="BH">Benjamini–Hochberg</option><option value="BY">Benjamini–Yekutieli</option><option value="fdr">FDR</option><option value="none">{{ t('none') }}</option></select></div>
-      <div v-if="nonparametricPostHoc==='nemenyi'" class="form-field"><label for="nonparametric-nemenyi-dist">{{ t('nonparametricNemenyiDist') }}</label><select id="nonparametric-nemenyi-dist" v-model="nonparametricNemenyiDist"><option value="Tukey">{{ t('nonparametricNemenyiTukey') }}</option><option value="Chisquare">{{ t('nonparametricNemenyiChisq') }}</option></select></div>
-      <p class="field-hint">{{ t('nonparametricKruskalHint') }}</p>
-    </template>
+  </template>
+  <template v-else-if="nonparametricGroupCount > 2">
+    <p class="form-hint">{{ O('nonparametric.kruskal') }}</p>
+    <ChoiceField id="nonparametric-posthoc" name="nonparametricPostHoc" label="nonparametricPostHoc" :values="['dunn', 'conover', 'nemenyi', 'none']" />
+    <MoreOptions v-if="nonparametricPostHoc !== 'none'">
+      <ChoiceField v-if="nonparametricPostHoc !== 'nemenyi'" id="nonparametric-adjust" name="nonparametricAdjust" label="nonparametricAdjust" :values="adjustments" />
+      <ChoiceField v-else id="nonparametric-nemenyi-dist" name="nonparametricNemenyiDist" label="nonparametricNemenyiDist" :values="['Tukey', 'Chisquare']" />
+    </MoreOptions>
+  </template>
 </template>

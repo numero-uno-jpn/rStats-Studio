@@ -1,19 +1,27 @@
 <script setup>
-import { inject } from 'vue';
+import { computed, inject } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import { optionText } from '../../i18n/options/index.js';
 
-// Settings form moved unchanged from App.vue; values come from App's analysisContext.
-const {
-  dataset, metaEffectVariable, metaRandomCiMethod, metaSeVariable, metaSubgroupExponentiate, metaSubgroupTauCommon, metaSubgroupVariable, metaTauMethod, numericColumnVariables, t,
-} = inject('analysisContext');
+const { dataset, locale, metaEffectVariable, metaSeVariable } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+// Only columns measured as categories: the same rule as run.js.
+const groupColumns = computed(() => dataset.value.variables.filter((variable) => ['nominal', 'ordinal'].includes(variable.role)));
 </script>
 
 <template>
-    <div class="form-field"><label for="meta-subgroup-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-subgroup-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-subgroup-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-subgroup-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-subgroup-variable">{{ t('metaSubgroupVariable') }}</label><select id="meta-subgroup-variable" v-model="metaSubgroupVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id' && ['nominal','ordinal'].includes(v.role))" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-    <div class="form-field"><label for="meta-subgroup-tau-method">{{ t('tauMethod') }}</label><select id="meta-subgroup-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
-    <div class="form-field"><label for="meta-subgroup-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-subgroup-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
-    <label class="checkbox-field"><input v-model="metaSubgroupTauCommon" type="checkbox"> {{ t('metaSubgroupTauCommon') }}</label>
-    <label class="checkbox-field"><input v-model="metaSubgroupExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
-    <p class="form-hint">{{ t('metaSubgroupHint') }}</p>
+  <p class="form-hint">{{ O('meta.missing') }}</p>
+  <ColumnField id="meta-subgroup-effect-variable" name="metaEffectVariable" label="metaEffectVariable" kind="numeric" required />
+  <ColumnField id="meta-subgroup-se-variable" name="metaSeVariable" label="metaSeVariable" kind="numeric" required :exclude="[metaEffectVariable]" />
+  <ColumnField id="meta-subgroup-variable" name="metaSubgroupVariable" label="metaSubgroupVariable" kind="category" :variables="groupColumns" required :exclude="[metaEffectVariable, metaSeVariable]" />
+  <ChoiceField id="meta-subgroup-tau-method" name="metaTauMethod" label="metaTauMethod" :values="['REML', 'DL', 'PM', 'ML', 'SJ', 'HE', 'EB', 'HS']" code />
+  <ChoiceField id="meta-subgroup-ci-method" name="metaRandomCiMethod" label="metaRandomCiMethod" :values="['classic', 'HK']" code />
+  <CheckField id="meta-subgroup-tau-common" name="metaSubgroupTauCommon" label="metaSubgroupTauCommon" />
+  <CheckField id="meta-subgroup-exponentiate" name="metaSubgroupExponentiate" label="metaExponentiate" help="exponentiate" />
+  <MoreOptions>
+    <ChoiceField id="meta-subgroup-tau-ci" name="metaTauCiMethod" label="metaTauCiMethod" :values="['QP', 'J', 'BJ']" code />
+  </MoreOptions>
 </template>

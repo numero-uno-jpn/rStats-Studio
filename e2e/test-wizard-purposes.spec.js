@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { pickColumn } from './helpers/pick-column.js';
 
 // One walk per purpose of the wizard: from the first card to the result of the analysis it opens.
 const wave = (i, k) => Math.sin(i * k);
@@ -19,7 +20,7 @@ const card = (page, step) => page.locator(`.test-wizard [data-step="${step}"]`);
 const choose = (page, step, value) => card(page, step).locator(`input[value="${value}"]`).check();
 const column = (page, step, name) => card(page, step).getByRole('radio', { name: new RegExp(`^${name}\\b`) }).check();
 const tick = async (page, step, names) => { for (const name of names) await card(page, step).getByRole('checkbox', { name, exact: true }).check(); };
-const select = (page, key, name) => page.locator(`#test-wizard-${key}`).selectOption({ label: name });
+const select = (page, key, name) => pickColumn(page, `test-wizard-${key}`, name);
 const type = async (page, key, value) => { await page.locator(`#test-wizard-${key}`).fill(String(value)); await page.keyboard.press('Enter'); };
 
 async function open(page, purpose, text = people) {
@@ -128,7 +129,7 @@ test('a test for a disease: the ROC curve', async ({ page }) => {
 test('several studies: the risk ratio with random effects', async ({ page }) => {
   const errors = await open(page, 'meta', studies);
   await choose(page, 'kind', 'counts');
-  for (const [key, name] of [['event1', 'e1'], ['n1', 'n1'], ['event2', 'e2'], ['n2', 'n2'], ['study', 'study']]) await select(page, key, name);
+  for (const [key, name] of [['event1', 'e1'], ['n1', 'n1'], ['event2', 'e2'], ['n2', 'n2'], ['study', 'study']]) await (key === 'study' ? (p, k, n) => p.locator(`#test-wizard-${k}`).selectOption({ label: n }) : select)(page, key, name);
   await choose(page, 'measure', 'followed');
   await run(page, 'meta-rr', /random effects/i, errors);
 });

@@ -2,6 +2,7 @@
 // (field.<help>.tip), the names of the choices (choice.<set>.<value>) and what each means (….note). One file per group of
 // analyses: { key: [en, ja, zh, ko, es, de, fr, pt-BR] }. tests/option-texts.test.js finds what is missing.
 import common from './common.js';
+import generated from './generated.js';
 import glm from './glm.js';
 import meta from './meta.js';
 import multivariate from './multivariate.js';
@@ -12,7 +13,7 @@ import tests from './tests.js';
 import timeSeries from './time-series.js';
 
 export const OPTION_LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
-export const OPTION_TEXT_FILES = { glm, meta, multivariate, networkMeta, qualityControl, regression, tests, timeSeries };
+export const OPTION_TEXT_FILES = { generated, glm, meta, multivariate, networkMeta, qualityControl, regression, tests, timeSeries };
 export const OPTION_TEXTS = Object.fromEntries(OPTION_LOCALES.map((locale, index) => [locale, {
   ...common[locale],
   ...Object.fromEntries(Object.values(OPTION_TEXT_FILES).flatMap((rows) => Object.entries(rows).map(([key, words]) => [key, words[index]]))),

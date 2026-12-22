@@ -132,7 +132,7 @@ function chooseCut(value) {
     <CheckField id="multivariate-lda-cv" name="multivariateLdaCV" label="multivariateLdaCV" />
     <TextField id="multivariate-lda-newdata" name="multivariateLdaNewdata" label="multivariateLdaNewdata" :rows="4" :example="t('multivariateLdaNewdataPlaceholder')" :note="columnsOf(multivariateLdaPredictors).map(nameOf).join(', ')" />
     <MoreOptions>
-      <NumberListField id="multivariate-lda-prior" name="multivariateLdaPrior" label="multivariateLdaPrior" :items="classes" />
+      <NumberListField id="multivariate-lda-prior" name="multivariateLdaPrior" :label-text="O('label.ldaPrior')" :items="classes" />
       <NumberField id="multivariate-lda-dimen" name="multivariateLdaDimen" label="multivariateLdaDimen" :min="1" :step="1" empty="automatic" />
       <ChoiceField id="multivariate-lda-na" name="multivariateLdaNaAction" label="multivariateLdaNaAction" help="na" set="na" :values="['omit', 'exclude', 'fail']" code />
       <NumberField id="multivariate-lda-tol" name="multivariateLdaTol" label="multivariateLdaTolerance" :min="0.000000000001" />

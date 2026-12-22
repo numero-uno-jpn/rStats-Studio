@@ -64,7 +64,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     }
     const startText = String(getOption('ordinalStart') || '').trim();
     if (startText) {
-      const startValues = startText.split(/[;,\\s]+/).filter(Boolean).map(Number);
+      const startValues = startText.split(/[;,\s]+/).filter(Boolean).map(Number);
       if (startValues.some((value) => !Number.isFinite(value))) throw new Error(t('ordinalStartInvalid'));
       polrOptions.start = startValues;
     }

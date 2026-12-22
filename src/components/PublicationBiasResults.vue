@@ -29,7 +29,8 @@ const methodLabel = computed(() => t.value(props.method === 'Begg' ? 'metaBiasBe
     </dl>
     <section v-if="trimfill" class="publication-bias-trimfill">
       <h3>{{ t('metaTrimfill') }}</h3>
-      <p class="publication-bias-method">{{ t('metaTrimfillAdded') }}: <strong>{{ trimfill.k0 }}</strong> · {{ t('metaTrimfillSide') }}: <strong>{{ t(trimfill.side === 'left' ? 'metaTrimfillLeft' : 'metaTrimfillRight') }}</strong> · {{ t('studies') }}: {{ trimfill.meta.k }}</p>
+      <!-- `side` is where the small studies are in excess; the added ones go to the other side. -->
+      <p class="publication-bias-method">{{ t('metaTrimfillAdded') }}: <strong>{{ trimfill.k0 }}</strong> · {{ t('metaTrimfillSide') }}: <strong>{{ t(trimfill.side === 'left' ? 'metaTrimfillRight' : 'metaTrimfillLeft') }}</strong> · {{ t('studies') }}: {{ trimfill.meta.k }}</p>
       <div class="publication-bias-table-wrap">
         <table class="publication-bias-table">
           <thead><tr><th scope="col">{{ t('model') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('p') }}</th></tr></thead>
