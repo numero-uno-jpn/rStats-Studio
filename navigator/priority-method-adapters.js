@@ -257,12 +257,18 @@ function requireConfirmedModelInputs(inputs, family) {
   }
 }
 
-function preserveModelResult(result, methodId, apiFunction) {
+function preserveModelResult(result, methodId, apiFunction, summaryFunction, summary) {
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new TypeError(`rStats.js ${apiFunction} returned an invalid model fit.`);
   }
-  const warnings = Array.isArray(result.warnings) ? result.warnings : [];
-  const messages = Array.isArray(result.messages) ? result.messages : [];
+  const warnings = [
+    ...(Array.isArray(result.warnings) ? result.warnings : []),
+    ...(Array.isArray(summary?.warnings) ? summary.warnings : []),
+  ];
+  const messages = [
+    ...(Array.isArray(result.messages) ? result.messages : []),
+    ...(Array.isArray(summary?.messages) ? summary.messages : []),
+  ];
   const coefficients = Array.isArray(result.coefficients) ? result.coefficients : [];
   const aliased = coefficients.map((value, index) =>
     typeof value === "number" && !Number.isFinite(value) ? (result.coefNames?.[index] ?? String(index)) : null
@@ -273,9 +279,11 @@ function preserveModelResult(result, methodId, apiFunction) {
     warnings.length > 0 || messages.length > 0;
   return {
     methodId, apiFunction, fit: result,
-    warnings, messages,
+    ...(summaryFunction ? { summaryFunction, summary } : {}),
+    warnings: [...new Set(warnings)], messages: [...new Set(messages)],
     rows: result.rows ?? null,
     dataUsage: result.dataUsage ?? null,
+    summaryDataUsage: summary?.dataUsage ?? null,
     diagnostics: {
       convergence: converged,
       singular,
