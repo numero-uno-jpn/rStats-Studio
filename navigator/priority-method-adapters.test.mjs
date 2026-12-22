@@ -22,6 +22,8 @@ const metaBase = {
   studyIndependenceConfirmed: true,
   oneEffectPerStudyConfirmed: true,
   duplicateCohortReview: "no-overlap",
+  missingDataPolicyConfirmed: true,
+  missingDataPolicy: "no-missing-values",
   poolingModel: "random",
   methodTau: "REML",
   methodRandomCi: "HK",
