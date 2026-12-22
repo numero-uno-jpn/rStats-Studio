@@ -354,6 +354,9 @@ function apply() {
 
 <style scoped>
 .table-one-wizard::backdrop { background: rgb(0 0 0 / 0.4); }
+/* The dialog sits in the centre pane, whose scrollbars are transparent until hovered (main.css); scrollbar-color is
+   inherited, so the dialog's scrolling regions would show no scrollbar. Give them a visible one. */
+.table-one-wizard { scrollbar-color: var(--theme-border-hover) transparent; scrollbar-width: auto; }
 .table-one-wizard-step { color: var(--theme-text-secondary); font-size: 14px; }
 .table-one-wizard-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding-right: 4px; }
 .table-one-wizard-body:focus { outline: none; }
