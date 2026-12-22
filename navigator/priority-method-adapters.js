@@ -546,6 +546,12 @@ export function executePriorityMethod(methodId, inputs, api) {
           if (!inputs.columnAliases.includes(offset) || !Object.hasOwn(data, offset)) {
             throw new RangeError("The Poisson offset column must be a confirmed DataFrame alias.");
           }
+          const offsetColumn = data[offset];
+          if ((!Array.isArray(offsetColumn) && !(offsetColumn instanceof Float64Array)) ||
+              offsetColumn.length !== rowCount ||
+              Array.from(offsetColumn).some(value => typeof value !== "number" || !Number.isFinite(value))) {
+            throw new RangeError("The Poisson offset column must contain finite numeric values aligned with all model rows.");
+          }
         } else if (Array.isArray(offset) || offset instanceof Float64Array) {
           if (offset.length !== rowCount || Array.from(offset).some(value => typeof value !== "number" || !Number.isFinite(value))) {
             throw new RangeError("The Poisson offset vector must be finite and aligned with all model rows.");
