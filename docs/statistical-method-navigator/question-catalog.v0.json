@@ -18281,6 +18281,567 @@
           }
         ]
       }
+    },
+    {
+      "id": "mixed-model-effect-target",
+      "prompt": {
+        "en": "Is the target a subject-/cluster-specific effect or a population-average effect?",
+        "ja": "対象とする効果は対象者・クラスター固有の効果ですか、それとも集団平均効果ですか？"
+      },
+      "help": {
+        "en": "Mixed models with random effects are conditional/subject-specific models. GEE estimates population-average marginal effects. These are different estimands, not interchangeable software choices.",
+        "ja": "ランダム効果を含む混合モデルは条件付き・対象者固有モデルです。GEEは集団平均の周辺効果を推定します。両者は異なる推定対象であり、単なるソフトウェア上の選択肢ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.mixedModel.effectTarget",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 171,
+      "options": [
+        {
+          "value": "subject-or-cluster-specific",
+          "label": {
+            "en": "Subject-/cluster-specific (conditional)",
+            "ja": "対象者・クラスター固有（条件付き）"
+          }
+        },
+        {
+          "value": "population-average",
+          "label": {
+            "en": "Population-average (marginal)",
+            "ja": "集団平均（周辺）"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "repeated-within-unit",
+              "clustered",
+              "nested",
+              "multiple"
+            ]
+          },
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed-model-grouping-columns",
+      "prompt": {
+        "en": "Which column(s) identify the repeated or clustered units for the mixed model?",
+        "ja": "混合モデルで反復・クラスター単位を識別する列を選択してください。"
+      },
+      "help": {
+        "en": "Choose IDs that reflect the actual sampling/design hierarchy (for example participant within site). Identifier-like profile signals are only suggestions; confirm the meaning and nesting yourself.",
+        "ja": "実際の抽出・研究デザインの階層（例：施設内の参加者）を表すIDを選択してください。プロファイルの識別子候補は提案にすぎず、意味と入れ子構造は利用者が確認してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 170,
+      "fields": [
+        {
+          "id": "unitIdColumnIds",
+          "label": {
+            "en": "Grouping / subject ID columns",
+            "ja": "グループ・対象者ID列"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.roleBindings.unitIdColumnIds",
+          "optionsSource": "profile.unitIdCandidates",
+          "required": true,
+          "minSelections": 1
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.mixedModel.effectTarget",
+            "op": "eq",
+            "value": "subject-or-cluster-specific"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "repeated-within-unit",
+              "clustered",
+              "nested",
+              "multiple"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.roleBindings.unitIdColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed-model-random-effects-review",
+      "prompt": {
+        "en": "Specify and justify the random-effects structure for the mixed model.",
+        "ja": "混合モデルのランダム効果構造を指定し、その根拠を確認してください。"
+      },
+      "help": {
+        "en": "Do not add random slopes or nested effects merely because software permits them. The structure must reflect the sampling and repeated-measures design; convergence and singular-fit diagnostics must be reviewed.",
+        "ja": "ソフトウェアで指定できるという理由だけでランダム傾きや入れ子効果を追加してはいけません。抽出・反復測定デザインを反映させ、収束と特異適合の診断を確認してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 169,
+      "fields": [
+        {
+          "id": "randomEffectsStructure",
+          "label": {
+            "en": "Random-effects formula / structure",
+            "ja": "ランダム効果の式・構造"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.mixedModel.randomEffectsStructure",
+          "required": true
+        },
+        {
+          "id": "groupingStructureConfirmed",
+          "label": {
+            "en": "Grouping hierarchy and repeated-unit identity are confirmed",
+            "ja": "グループ階層と反復単位の同一性を確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.mixedModel.groupingStructureConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "randomEffectsStructureJustified",
+          "label": {
+            "en": "The random-effects structure is justified by the design",
+            "ja": "ランダム効果構造は研究デザインに基づいて正当化される"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.mixedModel.randomEffectsStructureJustified",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "convergenceAndSingularityReviewed",
+          "label": {
+            "en": "Convergence and singular-fit diagnostics will be reviewed",
+            "ja": "収束と特異適合の診断を確認する"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.mixedModel.convergenceAndSingularityReviewed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.mixedModel.effectTarget",
+            "op": "eq",
+            "value": "subject-or-cluster-specific"
+          },
+          {
+            "path": "studyContext.roleBindings.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.mixedModel.randomEffectsStructure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gee-effect-target",
+      "prompt": {
+        "en": "Is your scientific target a population-average (marginal) effect?",
+        "ja": "科学的な推定対象は集団平均（周辺）効果ですか？"
+      },
+      "help": {
+        "en": "GEE estimates marginal population-average effects for observations within independent clusters. If the target is subject-specific/conditional, consider a mixed model instead.",
+        "ja": "GEEは独立クラスター内の観測に対する周辺的な集団平均効果を推定します。対象者固有・条件付き効果が目的なら混合モデルを検討してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.gee.effectTarget",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 171,
+      "options": [
+        {
+          "value": "population-average",
+          "label": {
+            "en": "Population-average (marginal)",
+            "ja": "集団平均（周辺）"
+          }
+        },
+        {
+          "value": "subject-or-cluster-specific",
+          "label": {
+            "en": "Subject-/cluster-specific (conditional)",
+            "ja": "対象者・クラスター固有（条件付き）"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "repeated-within-unit",
+              "clustered",
+              "nested",
+              "multiple"
+            ]
+          },
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "gee-cluster-columns",
+      "prompt": {
+        "en": "Which column identifies the independent clusters for GEE?",
+        "ja": "GEEで独立クラスターを識別する列を選択してください。"
+      },
+      "help": {
+        "en": "GEE requires a cluster ID. Clusters, not rows, are the independent sampling units. Confirm that clusters are mutually independent and that repeated observations within each cluster are correctly identified.",
+        "ja": "GEEにはクラスターIDが必須です。独立した抽出単位は行ではなくクラスターです。クラスター間の独立性と、クラスター内反復観測の識別を確認してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 170,
+      "fields": [
+        {
+          "id": "clusterIdColumnIds",
+          "label": {
+            "en": "Independent cluster ID columns",
+            "ja": "独立クラスターID列"
+          },
+          "type": "multi-select",
+          "studyContextPath": "studyContext.roleBindings.clusterIdColumnIds",
+          "optionsSource": "profile.unitIdCandidates",
+          "required": true,
+          "minSelections": 1
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.gee.effectTarget",
+            "op": "eq",
+            "value": "population-average"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "repeated-within-unit",
+              "clustered",
+              "nested",
+              "multiple"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.roleBindings.clusterIdColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gee-working-correlation",
+      "prompt": {
+        "en": "Which working correlation structure is justified by the within-cluster observation design?",
+        "ja": "クラスター内の観測デザインに対して、どの作業相関構造が妥当ですか？"
+      },
+      "help": {
+        "en": "The working correlation is a nuisance structure, not the estimand. Independence, exchangeable, AR(1), and unstructured have different assumptions; AR(1) requires a meaningful within-cluster order.",
+        "ja": "作業相関は推定対象ではなく補助的な構造です。独立、交換可能、AR(1)、非構造化には異なる仮定があります。AR(1)には意味のあるクラスター内順序が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.gee.workingCorrelation",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 169,
+      "options": [
+        {
+          "value": "independence",
+          "label": {
+            "en": "Independence",
+            "ja": "独立"
+          }
+        },
+        {
+          "value": "exchangeable",
+          "label": {
+            "en": "Exchangeable",
+            "ja": "交換可能"
+          }
+        },
+        {
+          "value": "ar1",
+          "label": {
+            "en": "AR(1), ordered observations",
+            "ja": "AR(1)、観測順序あり"
+          }
+        },
+        {
+          "value": "unstructured",
+          "label": {
+            "en": "Unstructured",
+            "ja": "非構造化"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.gee.effectTarget",
+            "op": "eq",
+            "value": "population-average"
+          },
+          {
+            "path": "studyContext.roleBindings.clusterIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.gee.workingCorrelation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gee-cluster-adequacy-review",
+      "prompt": {
+        "en": "Confirm the number and independence of clusters and the small-cluster inference risk.",
+        "ja": "クラスター数、クラスター間の独立性、小クラスター数による推論リスクを確認してください。"
+      },
+      "help": {
+        "en": "The robust sandwich variance can be unreliable with few independent clusters, even when there are many rows. There is no universal safe cutoff; assess the number, balance, and design of independent clusters.",
+        "ja": "行数が多くても独立クラスターが少ない場合、ロバスト・サンドイッチ分散は信頼できないことがあります。普遍的な安全基準はなく、独立クラスター数、サイズの偏り、デザインを評価してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 168,
+      "fields": [
+        {
+          "id": "independentClusterCount",
+          "label": {
+            "en": "Number of independent clusters",
+            "ja": "独立クラスター数"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.gee.independentClusterCount",
+          "required": true,
+          "min": 1
+        },
+        {
+          "id": "independentClustersConfirmed",
+          "label": {
+            "en": "Clusters are independent of one another",
+            "ja": "クラスター間は互いに独立している"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.gee.independentClustersConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fewClusterRiskReviewed",
+          "label": {
+            "en": "Few-cluster and cluster-size imbalance risks have been reviewed",
+            "ja": "少数クラスターとクラスターサイズの偏りのリスクを検討した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.gee.fewClusterRiskReviewed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "workingCorrelationJustified",
+          "label": {
+            "en": "Working correlation is justified by within-cluster structure",
+            "ja": "作業相関構造はクラスター内構造に基づいて正当化される"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.gee.workingCorrelationJustified",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.gee.workingCorrelation",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.gee.independentClusterCount",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
