@@ -1866,6 +1866,73 @@
         }
       },
       "additionalProperties": false
+    },
+    "regressionModel": {
+      "type": "object",
+      "description": "Explicit model-purpose, predictor-selection, functional-form, missingness, and binary-event contract for ordinary regression routes.",
+      "properties": {
+        "modelPurpose": {
+          "enum": [
+            "descriptive-association",
+            "inferential-association",
+            "prediction",
+            "causal-effect",
+            "unsure"
+          ]
+        },
+        "predictorsPrespecified": {
+          "type": "boolean"
+        },
+        "functionalFormReviewed": {
+          "type": "boolean"
+        },
+        "outcomeScaleConfirmed": {
+          "type": "boolean"
+        },
+        "collinearityReviewed": {
+          "type": "boolean"
+        },
+        "interactionsPrespecified": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "complete-case-prespecified",
+            "multiple-imputation-outside-navigator",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "eventLevel": {
+          "type": "string"
+        },
+        "eventLevelConfirmed": {
+          "type": "boolean"
+        },
+        "separationRiskReviewed": {
+          "type": "boolean"
+        },
+        "eventsPerParameterReviewed": {
+          "type": "boolean"
+        },
+        "predictionValidationPlan": {
+          "enum": [
+            "external-validation",
+            "internal-resampling",
+            "not-applicable",
+            "not-planned",
+            "unsure"
+          ]
+        },
+        "causalAssumptionsReviewed": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
