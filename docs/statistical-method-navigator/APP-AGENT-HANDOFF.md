@@ -7,7 +7,7 @@
 
 ## 1. Scope and ownership
 
-The decision/recommendation foundation is ready for integration against rStats.js v1.47.0. The existing 59 integrated methods remain browser-validated; in addition, the 14 priority regression/clustered/meta-analysis methods now have guarded adapters with actual v1.47.0 package integration tests, model summaries, and independent numerical oracle fixtures. All 14 remain non-runnable until app integration and further method-specific review. The app-building agent owns production planning forms, UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
+The decision/recommendation foundation is ready for integration against rStats.js v1.47.0. The existing 59 integrated methods remain browser-validated; in addition, all 14 priority regression/clustered/meta-analysis methods have guarded adapters, actual v1.47.0 package integration tests, model summaries, independent numerical oracles, and a Chromium smoke suite covering 18 execution branches. The adapter foundation is approved for app integration. The 14 methods remain non-runnable in the catalog until the app-building agent completes production UI wiring, post-fit review gates, and app-level QA. The app-building agent owns production planning forms, UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
 
 This handoff does **not** claim that the target application's final UI integration or every manual QA item is complete. Keep the foundation's statistical logic, explicit confirmations, abstentions, and execution gates intact while integrating it.
 
@@ -28,7 +28,7 @@ This handoff does **not** claim that the target application's final UI integrati
 | Study-context scenario expectations | 329 |
 | Hard-abstention coverage | 195/195 (180 scenario-backed; direct engine tests retained) |
 | Node test suite | Latest full Node test step passed on the priority-adapter branch |
-| Chromium browser smoke suite | Existing baseline passed; latest branch smoke run is in progress |
+| Chromium browser smoke suite | Existing baseline and 18 priority-adapter execution branches passed; latest docs-only branch run is in progress |
 
 The 13 methods listed below and the three source-checked modern-regression methods documented in section 3 remain unrouted. Fourteen priority methods now have guarded candidate routes (ordinary linear/logistic regression, Gaussian LMM, binomial/Poisson GLMM, Gaussian GEE, six primary meta-analysis data types, study-level meta-regression, funnel asymmetry, and trim-and-fill), but all 14 remain non-runnable. The eight v1.44 planning records are also guarded and non-runnable; all 38 methods still require integration or execution validation. Do not expose any of them as executable merely because their rStats.js public export is verified:
 
@@ -58,7 +58,7 @@ elastic-net-regularized-regression
 - `navigator/dataset-profile.js` — builds a profile from column-oriented in-memory data.
 - `navigator/decision-engine.js` — pure decision engine: profile synchronization, question resolution, answer application, rule evaluation, abstention, and recommendation construction.
 - `navigator/method-execution.js` — individual `prepare...` and `execute...` adapters for the 59 bounded methods.
-- `navigator/priority-method-adapters.js` — `executePriorityMethod(methodId, inputs, api)` for the 14 guarded regression/clustered/meta-analysis methods; see `navigator/PRIORITY-METHOD-ADAPTERS.md` for the exact contracts. The app layer must dispatch to the appropriate adapter by method ID and must not enable the priority candidates as runnable yet.
+- `navigator/priority-method-adapters.js` — `executePriorityMethod(methodId, inputs, api)` for the 14 guarded regression/clustered/meta-analysis methods; see `navigator/PRIORITY-METHOD-ADAPTERS.md` for the exact contracts. The app layer is authorized to integrate these adapters, but must retain the catalog's non-runnable status until the Run flow, explicit confirmations, output display, small-cluster cautions, and post-fit review checklist are wired and app-level QA passes.
 - `navigator/browser-smoke.mjs` — Chromium end-to-end smoke harness.
 - `navigator/*.test.mjs` — dataset-profile, decision-engine, catalog, and method-execution tests.
 
