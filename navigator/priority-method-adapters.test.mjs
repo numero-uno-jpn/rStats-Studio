@@ -361,6 +361,26 @@ test("single-proportion, correlation, and incidence meta-analysis validate denom
 });
 
 
+test("binary logistic regression rejects duplicate, unobserved, or non-binary declared levels", () => {
+  const base = {
+    ...modelBase, outcomeAlias: "outcome", formula: "outcome ~ age",
+    outcomeScale: "binary", estimand: "conditional-association",
+    outcomeLevels: [0, 1], eventLevel: 1, samplingDesign: "cohort",
+    separationReviewConfirmed: true, sparseDataReviewConfirmed: true,
+    eventInformationReviewed: true,
+  };
+  const api = { glm: () => ({ coefficients: [0], warnings: [] }) };
+  assert.throws(() => executePriorityMethod("binary-logistic-regression", {
+    ...base, outcomeLevels: [0, 0],
+  }, api), /exactly two distinct observed outcome levels/);
+  assert.throws(() => executePriorityMethod("binary-logistic-regression", {
+    ...base, outcomeLevels: [0, 2],
+  }, api), /exactly two distinct observed outcome levels/);
+  assert.throws(() => executePriorityMethod("binary-logistic-regression", {
+    ...base, data: { ...base.data, outcome: [0, 0, 0, 0] },
+  }, api), /exactly two distinct observed outcome levels/);
+});
+
 test("binomial GLMM sets the explicit event level and requires a random-effects term", () => {
   let call;
   const inputs = {
