@@ -3625,3 +3625,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - PNG と SVG は、画面の写真ではなく文字と線で組み立てる (`table-one-image.js`)
 - 見出しの右端のドラッグで列幅を変えられるようにした。ダブルクリックで中身に合わせる。幅はデータセットごとに残り、画像にも効く。仕様書 §27.1
 - テスト: 単体 506/506、E2E は `table-one.spec.js` と `result-language.spec.js` の 17 件。全件は流していない。日本語で広い画面と幅 390、PNG の出力を画像で確認。Word への貼り付けと、指でのドラッグは実機で確かめていない
+
+## 2026-12-22 — 取り込みの最後のエラーと、Table 1 の表の幅 (ユーザーの指示)
+
+- データを取り込むと最後に `section is not defined` になり、データの概要へ移らなかったのを直した (`useDataImport` に `section` を渡す。`e4b60427` で処理を分けたときの渡し忘れ)
+- Table 1 の表を、広い画面でも中身の幅のままにした。検定の印の選択欄は脚注のすぐ右に置いた
+- テスト: E2E に 2 件追加。単体 506/506、`table-one.spec.js` と `result-language.spec.js` の 19 件、`dashboard.spec.js` の取り込み関係 9 件。全件は流していない

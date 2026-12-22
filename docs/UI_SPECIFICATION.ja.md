@@ -1405,6 +1405,7 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - **検定**: 2 × 2 の表 (N−1 χ² (既定)・Fisher の正確検定・mid-p・χ² (補正なし / Yates)・Boschloo (N ≤ 300))、2 群・中央値 (Brunner–Munzel (既定) / Mann–Whitney)、1 群・2 水準の二項検定、順序の検定 (Cochran–Armitage、順序のある水準 × 順序のある群の Spearman・Kendall・linear-by-linear、Jonckheere–Terpstra、群の順序への線形回帰)
 - **群分けなし**: 列は全体だけ。「連続の列」を選ぶと、変数ごとの列にカテゴリの水準ごとの平均 (SD) と連続の行との相関 (平均の行は Pearson、中央値の行は Spearman) を出す
 - **書き出し (ユーザーの指示 12-22)** (`TableOneExportMenu.vue`): 「コピー・保存」の 1 つのメニューに、表計算 (TSV)・CSV・Markdown・HTML・PNG・SVG を 1 行ずつ並べ、どれもコピーとファイル保存を選べる。キーは ↑↓ で形式、←→ でコピーと保存、Esc で閉じる。HTML のコピーは Word などでは表、テキストエディターではソースとして貼れる。SVG のコピーはソースの文字。PNG と SVG は `services/table-one-image.js` が文字と線で組み立てる (白地に黒、横線 3 本、脚注と印を含む。⚠ は入れない)。PNG は 2 倍の解像度
+- **表の幅 (ユーザーの指示 12-22)**: 画面が広くても表は中身の幅のままにする (横いっぱいに伸ばさない)。入りきらないときは枠の中で横にスクロールする
 - **列幅 (ユーザーの指示 12-22)** (`ColumnResizer.vue`): 見出しの右端をドラッグして変える (最小 48px、ほかの列は動かない、入りきらない文字は折り返す)。ダブルクリックで中身に合わせ、←→ で 10px ずつ。変えた後は「列幅を元に戻す」が出る。設定と一緒にデータセットごとに保存し、PNG と SVG にも効く
 - **表の補足**: p 値にマウスを乗せると検定の名前と警告、SMD に乗せるとペアごとの値
 - セルの数は 10,000 まで (ReactiveStat と同じ上限)

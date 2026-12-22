@@ -280,7 +280,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
         <p v-else-if="!shownTargets.length" class="table-one-hint">{{ L('tableOneEmpty') }}</p>
         <p v-else-if="!rs" class="table-one-hint" role="status">{{ L('tableOneLoading') }}</p>
         <template v-if="matrix">
-          <div class="result-table-wrap">
+          <div class="result-table-wrap table-one-wrap">
             <table ref="table" class="result-table table-one-table" :class="{ 'has-widths': widths }" :style="widths ? { width: widths.reduce((sum, width) => sum + width, 0) + 'px' } : null">
               <colgroup v-if="widths"><col v-for="(width, index) in widths" :key="screenKeys[index]" :style="{ width: width + 'px' }"></colgroup>
               <thead><tr><th v-for="(key, index) in screenKeys" :key="key" scope="col">{{ index === 0 ? '' : headingOf(index) }}<ColumnResizer :label="L('tableOneColumnWidth', { name: headingOf(index) })" :min="MIN_COLUMN_WIDTH" @resize="resizeColumn(key, $event)" @commit="commitWidths" @fit="fitColumn(index)" /></th></tr></thead>
@@ -437,6 +437,9 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 .table-one-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .table-one-table th[scope="row"] { white-space: pre; font-weight: 400; background: transparent; color: var(--ink); }
 .table-one-table .table-one-row--continuous th[scope="row"], .table-one-table .table-one-row--categorical th[scope="row"], .table-one-table .table-one-row--n th[scope="row"] { font-weight: 700; }
+/* As wide as its content, also on a wide screen; a wider table scrolls in its frame. */
+.table-one-wrap { width: fit-content; }
+.table-one-wrap .table-one-table { width: auto; }
 .table-one-table td { white-space: nowrap; }
 .table-one-table thead th { position: relative; }
 /* With widths of its own the table does not follow its content: what does not fit goes on to the next line. */
@@ -444,7 +447,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 .table-one-table.has-widths th, .table-one-table.has-widths td { white-space: normal; overflow-wrap: anywhere; }
 .table-one-table.has-widths th[scope="row"] { white-space: pre-wrap; }
 .table-one-reset-widths { justify-self: start; }
-.table-one-notes-area { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.table-one-notes-area { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 32px; }
 .table-one-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; color: var(--theme-text-secondary); font-size: 13px; }
 .table-one-marks select {
   min-width: 0; max-width: 100%; min-height: 36px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px;

@@ -412,7 +412,7 @@ const {
   updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet,
   confirmImport, cancelImport,
 } = useDataImport({
-  applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, t,
+  applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, section, t,
 });
 // Move focus to the first visible heading of the shown view (the page h1 is hidden in the
 // data and analysis views), so keyboard and screen-reader users land on the new content.

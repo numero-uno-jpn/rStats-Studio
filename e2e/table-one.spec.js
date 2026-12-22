@@ -423,6 +423,32 @@ test('Table 1: every format is copied and saved from the menu, also as PNG and S
   await expect(button).toBeFocused();
 });
 
+test('Table 1: a small table is as wide as its content on a wide screen; on a narrow one it scrolls in its frame', async ({ page }) => {
+  await openTableOne(page);
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
+  const measure = () => page.locator('.table-one-wrap').evaluate((node) => ({ frame: node.clientWidth, table: node.querySelector('table').offsetWidth, room: node.parentElement.clientWidth }));
+  const wide = await measure();
+  expect(Math.abs(wide.frame - wide.table)).toBeLessThanOrEqual(2);
+  expect(wide.table).toBeLessThan(wide.room - 50);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => { const { frame, table, room } = await measure(); return table > frame && frame <= room; }).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('importing a file while Table 1 is open shows the data overview, without an error', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await openTableOne(page);
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'small.csv', mimeType: 'text/csv', buffer: Buffer.from(['arm,age', 'A,61', 'B,55', 'A,70', 'B,48', ''].join(String.fromCharCode(10))) });
+  await page.getByRole('dialog').getByRole('button', { name: 'Import data' }).click();
+  await expect(page.locator('.data-overview')).toBeVisible();
+  await expect(page.locator('.table-one-builder')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('Table 1: the headings are dragged to other widths; the other columns stay; double click, keys, reset', async ({ page }) => {
   await openTableOne(page);
   await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });

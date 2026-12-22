@@ -10,7 +10,7 @@ import { notify } from './useNotifications.js';
  */
 export function useDataImport(ctx) {
   const {
-    applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, t,
+    applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, section, t,
   } = ctx;
   const pendingDataset = ref(null);
 
