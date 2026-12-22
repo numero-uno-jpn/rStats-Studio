@@ -29259,6 +29259,279 @@
         "meta-incompatible-effect-scales-abstain"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "multiple-linear-regression-confirmed-independent-model",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "multiple-linear-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.predictorsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.functionalFormReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.collinearityReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "complete-case-prespecified",
+              "multiple-imputation-outside-navigator"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "A multiple linear model is a candidate for a confirmed quantitative outcome and prespecified predictor set when the independent-unit design, functional form, collinearity, and missing-data plan have been reviewed. It estimates conditional mean associations; it does not establish causality.",
+        "ja": "量的アウトカムと事前規定した説明変数が確認され、独立単位デザイン、関数形、多重共線性、欠損方針を検討した場合に重回帰を候補とします。条件付き平均の関連を推定するもので、因果性を確立するものではありません。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 125,
+      "evidenceRefs": [
+        "multiple-linear-regression"
+      ],
+      "testCaseIds": [
+        "multiple-linear-regression-eligible"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "binary-logistic-regression-confirmed-independent-model",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "binary-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "regression-effect"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.predictorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.predictorsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.functionalFormReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.collinearityReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "complete-case-prespecified",
+              "multiple-imputation-outside-navigator"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.eventLevelConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.separationRiskReviewed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.regressionModel.eventsPerParameterReviewed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Binomial logistic regression is a candidate only after the event level, predictor set, independent-unit design, missingness, separation risk, and event/non-event information relative to model complexity are explicitly reviewed.",
+        "ja": "二項ロジスティック回帰は、イベント水準、説明変数、独立単位デザイン、欠損、分離リスク、モデル複雑度に対するイベント・非イベント情報量を明示的に検討した場合に限り候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 126,
+      "evidenceRefs": [
+        "binary-logistic-regression"
+      ],
+      "testCaseIds": [
+        "binary-logistic-regression-eligible"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "ordinary-regression-dependent-design-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multiple-linear-regression",
+        "binary-logistic-regression"
+      ],
+      "when": {
+        "path": "studyContext.design.dependence",
+        "op": "in",
+        "value": [
+          "paired",
+          "repeated-within-unit",
+          "clustered",
+          "nested",
+          "multiple",
+          "time-series",
+          "unknown"
+        ]
+      },
+      "reason": {
+        "en": "Ordinary lm/glm do not account for within-unit or cluster dependence. Use a design-appropriate mixed model, GEE, or other dependence-aware method after confirming the target estimand; do not treat repeated rows as independent.",
+        "ja": "通常のlm/glmは対象内・クラスター内の依存を扱いません。推定対象を確認したうえで、適切な混合モデル、GEEなど依存性を扱う方法を検討してください。反復行を独立として扱ってはいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 160,
+      "evidenceRefs": [
+        "multiple-linear-regression",
+        "binary-logistic-regression"
+      ],
+      "testCaseIds": [
+        "multiple-linear-regression-clustered-abstain",
+        "binary-logistic-regression-repeated-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "ordinary-regression-posthoc-predictor-selection-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "multiple-linear-regression",
+        "binary-logistic-regression"
+      ],
+      "when": {
+        "path": "studyContext.regressionModel.predictorsPrespecified",
+        "op": "eq",
+        "value": false
+      },
+      "reason": {
+        "en": "The predictor set was selected after inspecting outcome associations or by an automated significance search. Do not present the resulting model as confirmatory; prespecify a scientifically justified model or label the analysis exploratory.",
+        "ja": "アウトカムとの関連を確認した後、または有意性に基づく自動探索で説明変数が選択されています。結果のモデルを確認的解析として提示せず、科学的根拠に基づくモデルを事前規定するか探索的解析と明示してください。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 158,
+      "evidenceRefs": [
+        "multiple-linear-regression",
+        "binary-logistic-regression"
+      ],
+      "testCaseIds": [
+        "regression-posthoc-predictor-selection-abstain"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
