@@ -82,7 +82,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
     for (let j = 0; j < 5; j++) {
       subject.push(`S${s + 1}`);
       x.push(j);
-      y.push(3 + 0.35 * j + offsets[s] + [0.04, -0.06, 0.03, -0.02, 0.01][j]);
+      y.push(3 + 0.35 * j + offsets[s] + [-0.04, 0.02, 0.04, 0.02, -0.04][j]);
       binary.push(((s * 7 + j * 3 + (j > 2 ? 2 : 0)) % 7) < 3 ? 1 : 0);
     }
   }
@@ -100,6 +100,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   }, rstatsMixed);
   assert.equal(lmm.apiFunction, "lmer");
   assert.ok(lmm.fit.varCorr);
+  assert.ok(Math.abs(lmm.fit.coefficients[1] - 0.35) < 1e-6);
 
   const glmm = executePriorityMethod("generalized-linear-mixed-model", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "binary",
