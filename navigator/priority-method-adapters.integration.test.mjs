@@ -84,6 +84,9 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
   assert.ok(gee.summary.columns.includes("Pr(>|W|)"));
   assert.ok(Array.isArray(gee.summary.values));
   assert.ok(Math.abs(gee.fit.coefficients[1] - 3) < 1e-6);
+  assert.equal(gee.diagnostics.independentClusterCount, 4);
+  assert.equal(gee.diagnostics.smallClusterInferenceCaution, true);
+  assert.ok(gee.diagnostics.automaticReviewReasons.includes("small-cluster-inference-review"));
 
   const ar1 = executePriorityMethod("generalized-estimating-equations", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
@@ -137,6 +140,8 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   assert.equal(glmm.apiFunction, "glmer");
   assert.equal(glmm.fit.family, "binomial");
   assert.equal(glmm.summaryFunction, "glmerSummary");
+  assert.equal(glmm.diagnostics.independentClusterCount, offsets.length);
+  assert.equal(glmm.diagnostics.smallClusterInferenceCaution, true);
   assert.ok(Array.isArray(glmm.summary.pValue));
 
   const poisson = executePriorityMethod("generalized-linear-mixed-model", {
