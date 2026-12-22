@@ -203,7 +203,7 @@ export function executePriorityMethod(methodId, inputs, api) {
       });
     } else if (methodId === "linear-mixed-effects-model") {
       if (inputs.estimand !== "conditional-subject-specific" ||
-          typeof inputs.groupingStructureConfirmed !== "boolean" || inputs.groupingStructureConfirmed !== true ||
+          !inputs.formula.includes("|") || inputs.groupingStructureConfirmed !== true ||
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("LMM requires a conditional estimand and a justified, confirmed grouping/random-effects structure.");
       }
@@ -212,7 +212,7 @@ export function executePriorityMethod(methodId, inputs, api) {
     } else if (methodId === "generalized-linear-mixed-model") {
       if (!["conditional-subject-specific"].includes(inputs.estimand) ||
           !["binomial", "poisson"].includes(inputs.family) ||
-          inputs.groupingStructureConfirmed !== true ||
+          inputs.groupingStructureConfirmed !== true || !inputs.formula.includes("|") ||
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("GLMM requires a conditional estimand, supported family, and justified grouping/random-effects structure.");
       }
@@ -227,6 +227,9 @@ export function executePriorityMethod(methodId, inputs, api) {
       apiFunction = "glmer";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
         ...(inputs.options || {}), family: inputs.family,
+        ...(inputs.family === "binomial" ? {
+          levels: [String(inputs.outcomeLevels.find(x => String(x) !== String(inputs.eventLevel))), String(inputs.eventLevel)],
+        } : {}),
       });
     } else {
       if (inputs.estimand !== "population-average" || inputs.clusterIndependenceConfirmed !== true ||
@@ -331,10 +334,12 @@ export function executePriorityMethod(methodId, inputs, api) {
       case "incidence-rate-meta-analysis":
         if (inputs.rateType === "single") {
           requireAligned(inputs, ["event", "time"], { min: 2, nonnegative: true });
+          if (inputs.event.some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if (inputs.time.some(x => x <= 0)) throw new RangeError("Person-time must be strictly positive.");
           args = [inputs.event, inputs.time, { ...options, sm: inputs.transformation || "IRLN" }];
         } else if (inputs.rateType === "two-group") {
           requireAligned(inputs, ["e1", "t1", "e2", "t2"], { min: 2, nonnegative: true });
+          if ([...inputs.e1, ...inputs.e2].some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if ([...inputs.t1, ...inputs.t2].some(x => x <= 0)) throw new RangeError("Both group person-times must be strictly positive.");
           args = [inputs.e1, inputs.t1, inputs.e2, inputs.t2, { ...options, sm: inputs.effectMeasure || "IRR" }];
           return { methodId, apiFunction: "metainc", result: validateMetaResult(requireFunction(api, "metainc")(...args), "metainc"), calculationStatus: "calculated" };
@@ -351,6 +356,15 @@ export function executePriorityMethod(methodId, inputs, api) {
       if (inputs.prespecifiedModeratorsConfirmed !== true || inputs.ecologicalLimitAcknowledged !== true ||
           !inputs.metaResult || !Array.isArray(inputs.moderators)) {
         throw new RangeError("Meta-regression requires a pooled result, prespecified study-level moderators, and ecological-inference acknowledgement.");
+      }
+      const k = inputs.metaResult.k;
+      if (!Array.isArray(inputs.moderatorStudyIds) || inputs.moderatorStudyIds.length !== k ||
+          inputs.moderatorStudyIds.some(value => value === null || value === undefined || String(value).trim() === "")) {
+        throw new RangeError("Moderator study identifiers must align with the included pooled studies.");
+      }
+      if (Array.isArray(inputs.metaResult.studlab) &&
+          inputs.metaResult.studlab.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
+        throw new RangeError("Moderator rows must follow the exact included-study order of the pooled result.");
       }
       const k = inputs.metaResult.k;
       if (!Number.isInteger(k) || inputs.moderators.length !== k ||
