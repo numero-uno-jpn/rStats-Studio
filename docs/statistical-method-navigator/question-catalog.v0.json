@@ -17684,7 +17684,7 @@
       "answerType": "composite",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 176,
+      "priority": 160,
       "fields": [
         {
           "id": "targetPopulationConfirmed",
@@ -17867,6 +17867,206 @@
               }
             }
           ]
+        },
+        {
+          "id": "inputColumnsValidated",
+          "label": {
+            "en": "Each mapped column contains the correct quantity and the roles are not incorrectly reused",
+            "ja": "対応付けた各列の内容が正しく、役割を誤って重複使用していない"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.inputColumnsValidated",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "poolingTarget",
+          "label": {
+            "en": "Common-effect / random-effects target",
+            "ja": "共通効果／ランダム効果の推定対象"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.poolingTarget",
+          "required": true,
+          "options": [
+            {
+              "value": "common-effect",
+              "label": {
+                "en": "Common-effect",
+                "ja": "共通効果"
+              }
+            },
+            {
+              "value": "random-effects",
+              "label": {
+                "en": "Random-effects",
+                "ja": "ランダム効果"
+              }
+            },
+            {
+              "value": "report-both",
+              "label": {
+                "en": "Report both with distinct interpretations",
+                "ja": "異なる解釈を明示して両方報告"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "poolingTargetConfirmed",
+          "label": {
+            "en": "The pooling target is prespecified and justified",
+            "ja": "統合対象を事前規定し、根拠を確認した"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.poolingTargetConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes — confirmed",
+                "ja": "はい、確認済み"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not confirmed",
+                "ja": "いいえ／未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "methodTauPrespecified",
+          "label": {
+            "en": "Between-study variance estimator",
+            "ja": "研究間分散の推定方法"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.methodTauPrespecified",
+          "required": true,
+          "options": [
+            {
+              "value": "REML",
+              "label": {
+                "en": "REML",
+                "ja": "REML"
+              }
+            },
+            {
+              "value": "DL",
+              "label": {
+                "en": "DerSimonian–Laird",
+                "ja": "DerSimonian–Laird"
+              }
+            },
+            {
+              "value": "PM",
+              "label": {
+                "en": "Paule–Mandel",
+                "ja": "Paule–Mandel"
+              }
+            },
+            {
+              "value": "ML",
+              "label": {
+                "en": "Maximum likelihood",
+                "ja": "最尤法"
+              }
+            },
+            {
+              "value": "SJ",
+              "label": {
+                "en": "Sidik–Jonkman",
+                "ja": "Sidik–Jonkman"
+              }
+            },
+            {
+              "value": "HE",
+              "label": {
+                "en": "Hunter–Schmidt",
+                "ja": "Hunter–Schmidt"
+              }
+            },
+            {
+              "value": "EB",
+              "label": {
+                "en": "Empirical Bayes",
+                "ja": "経験ベイズ"
+              }
+            },
+            {
+              "value": "HS",
+              "label": {
+                "en": "Hedges",
+                "ja": "Hedges"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "methodRandomCiPrespecified",
+          "label": {
+            "en": "Random-effects confidence interval method",
+            "ja": "ランダム効果の信頼区間法"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.metaAnalysis.methodRandomCiPrespecified",
+          "required": true,
+          "options": [
+            {
+              "value": "classic",
+              "label": {
+                "en": "Classic normal-based",
+                "ja": "古典的な正規近似"
+              }
+            },
+            {
+              "value": "HK",
+              "label": {
+                "en": "Hartung–Knapp",
+                "ja": "Hartung–Knapp"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
         }
       ],
       "validationNote": {
@@ -17883,13 +18083,185 @@
           },
           {
             "path": "studyContext.metaAnalysis.effectType",
-            "op": "eq",
-            "value": "generic-effect-se"
-          },
-          {
-            "path": "studyContext.roleBindings.effectSEColumnId",
             "op": "exists",
             "value": true
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "generic-effect-se"
+                  },
+                  {
+                    "path": "studyContext.roleBindings.effectEstimateColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.effectSEColumnId",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "continuous-two-group"
+                  },
+                  {
+                    "path": "studyContext.roleBindings.n1ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.mean1ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.sd1ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.n2ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.mean2ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.sd2ColumnId",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "binary-two-group"
+                  },
+                  {
+                    "path": "studyContext.roleBindings.eventCountGroup1ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.totalCountGroup1ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.eventCountGroup2ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.totalCountGroup2ColumnId",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "single-proportion"
+                  },
+                  {
+                    "path": "studyContext.roleBindings.eventCountColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.sampleSizeColumnId",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "correlation"
+                  },
+                  {
+                    "path": "studyContext.roleBindings.correlationColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.sampleSizeColumnId",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "single-incidence-rate"
+                  },
+                  {
+                    "path": "studyContext.roleBindings.eventCountColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.personTimeColumnId",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "two-group-incidence-rate"
+                  },
+                  {
+                    "path": "studyContext.roleBindings.eventCountGroup1ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.personTimeGroup1ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.eventCountGroup2ColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.roleBindings.personTimeGroup2ColumnId",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -19346,6 +19718,749 @@
               "op": "exists",
               "value": true
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-continuous-summary-inputs",
+      "prompt": {
+        "en": "Map the six summary-statistic columns for continuous two-group meta-analysis.",
+        "ja": "連続アウトカム2群メタ解析の6つの要約統計量列を対応付けてください。"
+      },
+      "help": {
+        "en": "Select the numeric column for each study-level quantity. The profile cannot infer scientific roles or units. Confirm the selected columns and verify that all rows represent the same independent-study unit.",
+        "ja": "研究単位の各量に対応する数値列を選択してください。プロファイルは科学的役割や単位を推定できません。選択列を確認し、すべての行が同じ独立研究単位を表すことを検証してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 177,
+      "fields": [
+        {
+          "id": "n1ColumnId",
+          "label": {
+            "en": "Sample size, group 1",
+            "ja": "サンプルサイズ、第1群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.n1ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "mean1ColumnId",
+          "label": {
+            "en": "Mean, group 1",
+            "ja": "平均、第1群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.mean1ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "sd1ColumnId",
+          "label": {
+            "en": "SD, group 1",
+            "ja": "標準偏差、第1群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.sd1ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "n2ColumnId",
+          "label": {
+            "en": "Sample size, group 2",
+            "ja": "サンプルサイズ、第2群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.n2ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "mean2ColumnId",
+          "label": {
+            "en": "Mean, group 2",
+            "ja": "平均、第2群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.mean2ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "sd2ColumnId",
+          "label": {
+            "en": "SD, group 2",
+            "ja": "標準偏差、第2群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.sd2ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "continuous-two-group"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-effect-measure-continuous-two-group",
+      "prompt": {
+        "en": "Which effect measure/transformation was prespecified for this meta-analysis?",
+        "ja": "このメタ解析で事前規定した効果尺度・変換方法を選択してください。"
+      },
+      "help": {
+        "en": "The choice determines the estimand and scale. For continuous outcomes, SMD requires the same underlying construct; for binary outcomes, event definitions and follow-up must be comparable; for correlations and rates, the scale and units must be harmonized.",
+        "ja": "選択によって推定対象と尺度が決まります。連続アウトカムのSMDでは同じ構成概念が必要です。二値アウトカムではイベント定義と追跡期間、相関・発生率では尺度と単位を統一してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.effectMeasurePrespecified",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 176,
+      "options": [
+        {
+          "value": "MD",
+          "label": {
+            "en": "Mean difference (same units)",
+            "ja": "平均差（同一単位）"
+          }
+        },
+        {
+          "value": "SMD",
+          "label": {
+            "en": "Standardized mean difference (same construct)",
+            "ja": "標準化平均差（同一構成概念）"
+          }
+        },
+        {
+          "value": "ROM",
+          "label": {
+            "en": "Log ratio of means",
+            "ja": "平均値比の対数"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "continuous-two-group"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-binary-summary-inputs",
+      "prompt": {
+        "en": "Map event counts and totals for both groups in each study.",
+        "ja": "各研究の両群についてイベント数と総数を対応付けてください。"
+      },
+      "help": {
+        "en": "Select the numeric column for each study-level quantity. The profile cannot infer scientific roles or units. Confirm the selected columns and verify that all rows represent the same independent-study unit.",
+        "ja": "研究単位の各量に対応する数値列を選択してください。プロファイルは科学的役割や単位を推定できません。選択列を確認し、すべての行が同じ独立研究単位を表すことを検証してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 177,
+      "fields": [
+        {
+          "id": "eventCountGroup1ColumnId",
+          "label": {
+            "en": "Events, group 1",
+            "ja": "イベント数、第1群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.eventCountGroup1ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "totalCountGroup1ColumnId",
+          "label": {
+            "en": "Total, group 1",
+            "ja": "総数、第1群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.totalCountGroup1ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "eventCountGroup2ColumnId",
+          "label": {
+            "en": "Events, group 2",
+            "ja": "イベント数、第2群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.eventCountGroup2ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "totalCountGroup2ColumnId",
+          "label": {
+            "en": "Total, group 2",
+            "ja": "総数、第2群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.totalCountGroup2ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "binary-two-group"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-effect-measure-binary-two-group",
+      "prompt": {
+        "en": "Which effect measure/transformation was prespecified for this meta-analysis?",
+        "ja": "このメタ解析で事前規定した効果尺度・変換方法を選択してください。"
+      },
+      "help": {
+        "en": "The choice determines the estimand and scale. For continuous outcomes, SMD requires the same underlying construct; for binary outcomes, event definitions and follow-up must be comparable; for correlations and rates, the scale and units must be harmonized.",
+        "ja": "選択によって推定対象と尺度が決まります。連続アウトカムのSMDでは同じ構成概念が必要です。二値アウトカムではイベント定義と追跡期間、相関・発生率では尺度と単位を統一してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.effectMeasurePrespecified",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 176,
+      "options": [
+        {
+          "value": "RR",
+          "label": {
+            "en": "Risk ratio (RR)",
+            "ja": "リスク比（RR）"
+          }
+        },
+        {
+          "value": "OR",
+          "label": {
+            "en": "Odds ratio (OR)",
+            "ja": "オッズ比（OR）"
+          }
+        },
+        {
+          "value": "RD",
+          "label": {
+            "en": "Risk difference (RD)",
+            "ja": "リスク差（RD）"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "binary-two-group"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-single-proportion-summary-inputs",
+      "prompt": {
+        "en": "Map the event-count and denominator columns for each study.",
+        "ja": "各研究のイベント数と分母の列を対応付けてください。"
+      },
+      "help": {
+        "en": "Select the numeric column for each study-level quantity. The profile cannot infer scientific roles or units. Confirm the selected columns and verify that all rows represent the same independent-study unit.",
+        "ja": "研究単位の各量に対応する数値列を選択してください。プロファイルは科学的役割や単位を推定できません。選択列を確認し、すべての行が同じ独立研究単位を表すことを検証してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 177,
+      "fields": [
+        {
+          "id": "eventCountColumnId",
+          "label": {
+            "en": "Events",
+            "ja": "イベント数"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.eventCountColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "sampleSizeColumnId",
+          "label": {
+            "en": "Sample size / denominator",
+            "ja": "サンプルサイズ／分母"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.sampleSizeColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "single-proportion"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-effect-measure-single-proportion",
+      "prompt": {
+        "en": "Which effect measure/transformation was prespecified for this meta-analysis?",
+        "ja": "このメタ解析で事前規定した効果尺度・変換方法を選択してください。"
+      },
+      "help": {
+        "en": "The choice determines the estimand and scale. For continuous outcomes, SMD requires the same underlying construct; for binary outcomes, event definitions and follow-up must be comparable; for correlations and rates, the scale and units must be harmonized.",
+        "ja": "選択によって推定対象と尺度が決まります。連続アウトカムのSMDでは同じ構成概念が必要です。二値アウトカムではイベント定義と追跡期間、相関・発生率では尺度と単位を統一してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.effectMeasurePrespecified",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 176,
+      "options": [
+        {
+          "value": "PLOGIT",
+          "label": {
+            "en": "Logit transformation",
+            "ja": "ロジット変換"
+          }
+        },
+        {
+          "value": "PFT",
+          "label": {
+            "en": "Freeman–Tukey transformation",
+            "ja": "Freeman–Tukey変換"
+          }
+        },
+        {
+          "value": "PAS",
+          "label": {
+            "en": "Arcsine transformation",
+            "ja": "逆正弦変換"
+          }
+        },
+        {
+          "value": "PRAW",
+          "label": {
+            "en": "Raw proportion",
+            "ja": "生の割合"
+          }
+        },
+        {
+          "value": "PLN",
+          "label": {
+            "en": "Log proportion",
+            "ja": "割合の対数"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "single-proportion"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-correlation-summary-inputs",
+      "prompt": {
+        "en": "Map the correlation and corresponding sample-size columns.",
+        "ja": "相関係数と対応するサンプルサイズの列を選択してください。"
+      },
+      "help": {
+        "en": "Select the numeric column for each study-level quantity. The profile cannot infer scientific roles or units. Confirm the selected columns and verify that all rows represent the same independent-study unit.",
+        "ja": "研究単位の各量に対応する数値列を選択してください。プロファイルは科学的役割や単位を推定できません。選択列を確認し、すべての行が同じ独立研究単位を表すことを検証してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 177,
+      "fields": [
+        {
+          "id": "correlationColumnId",
+          "label": {
+            "en": "Correlation coefficient",
+            "ja": "相関係数"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.correlationColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "sampleSizeColumnId",
+          "label": {
+            "en": "Sample size",
+            "ja": "サンプルサイズ"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.sampleSizeColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "correlation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-effect-measure-correlation",
+      "prompt": {
+        "en": "Which effect measure/transformation was prespecified for this meta-analysis?",
+        "ja": "このメタ解析で事前規定した効果尺度・変換方法を選択してください。"
+      },
+      "help": {
+        "en": "The choice determines the estimand and scale. For continuous outcomes, SMD requires the same underlying construct; for binary outcomes, event definitions and follow-up must be comparable; for correlations and rates, the scale and units must be harmonized.",
+        "ja": "選択によって推定対象と尺度が決まります。連続アウトカムのSMDでは同じ構成概念が必要です。二値アウトカムではイベント定義と追跡期間、相関・発生率では尺度と単位を統一してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.effectMeasurePrespecified",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 176,
+      "options": [
+        {
+          "value": "ZCOR",
+          "label": {
+            "en": "Fisher z transformation",
+            "ja": "Fisherのz変換"
+          }
+        },
+        {
+          "value": "COR",
+          "label": {
+            "en": "Raw correlation scale",
+            "ja": "生の相関尺度"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "correlation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-single-rate-summary-inputs",
+      "prompt": {
+        "en": "Map event counts and person-time for each study.",
+        "ja": "各研究のイベント数と人時間を対応付けてください。"
+      },
+      "help": {
+        "en": "Select the numeric column for each study-level quantity. The profile cannot infer scientific roles or units. Confirm the selected columns and verify that all rows represent the same independent-study unit.",
+        "ja": "研究単位の各量に対応する数値列を選択してください。プロファイルは科学的役割や単位を推定できません。選択列を確認し、すべての行が同じ独立研究単位を表すことを検証してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 177,
+      "fields": [
+        {
+          "id": "eventCountColumnId",
+          "label": {
+            "en": "Events",
+            "ja": "イベント数"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.eventCountColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "personTimeColumnId",
+          "label": {
+            "en": "Person-time",
+            "ja": "人時間"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.personTimeColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "single-incidence-rate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-effect-measure-single-incidence-rate",
+      "prompt": {
+        "en": "Which effect measure/transformation was prespecified for this meta-analysis?",
+        "ja": "このメタ解析で事前規定した効果尺度・変換方法を選択してください。"
+      },
+      "help": {
+        "en": "The choice determines the estimand and scale. For continuous outcomes, SMD requires the same underlying construct; for binary outcomes, event definitions and follow-up must be comparable; for correlations and rates, the scale and units must be harmonized.",
+        "ja": "選択によって推定対象と尺度が決まります。連続アウトカムのSMDでは同じ構成概念が必要です。二値アウトカムではイベント定義と追跡期間、相関・発生率では尺度と単位を統一してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.effectMeasurePrespecified",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 176,
+      "options": [
+        {
+          "value": "IRLN",
+          "label": {
+            "en": "Log incidence rate",
+            "ja": "発生率の対数"
+          }
+        },
+        {
+          "value": "IR",
+          "label": {
+            "en": "Raw incidence rate",
+            "ja": "生の発生率"
+          }
+        },
+        {
+          "value": "IRS",
+          "label": {
+            "en": "Square-root rate",
+            "ja": "発生率の平方根"
+          }
+        },
+        {
+          "value": "IRFT",
+          "label": {
+            "en": "Freeman–Tukey rate transformation",
+            "ja": "Freeman–Tukey発生率変換"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "single-incidence-rate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-two-group-rate-summary-inputs",
+      "prompt": {
+        "en": "Map event counts and person-time for both groups in each study.",
+        "ja": "各研究の両群についてイベント数と人時間を対応付けてください。"
+      },
+      "help": {
+        "en": "Select the numeric column for each study-level quantity. The profile cannot infer scientific roles or units. Confirm the selected columns and verify that all rows represent the same independent-study unit.",
+        "ja": "研究単位の各量に対応する数値列を選択してください。プロファイルは科学的役割や単位を推定できません。選択列を確認し、すべての行が同じ独立研究単位を表すことを検証してください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 177,
+      "fields": [
+        {
+          "id": "eventCountGroup1ColumnId",
+          "label": {
+            "en": "Events, group 1",
+            "ja": "イベント数、第1群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.eventCountGroup1ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "personTimeGroup1ColumnId",
+          "label": {
+            "en": "Person-time, group 1",
+            "ja": "人時間、第1群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.personTimeGroup1ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "eventCountGroup2ColumnId",
+          "label": {
+            "en": "Events, group 2",
+            "ja": "イベント数、第2群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.eventCountGroup2ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        },
+        {
+          "id": "personTimeGroup2ColumnId",
+          "label": {
+            "en": "Person-time, group 2",
+            "ja": "人時間、第2群"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.roleBindings.personTimeGroup2ColumnId",
+          "optionsSource": "profile.metaAnalysisNumericCandidates",
+          "required": true
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "two-group-incidence-rate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta-analysis-effect-measure-two-group-incidence-rate",
+      "prompt": {
+        "en": "Which effect measure/transformation was prespecified for this meta-analysis?",
+        "ja": "このメタ解析で事前規定した効果尺度・変換方法を選択してください。"
+      },
+      "help": {
+        "en": "The choice determines the estimand and scale. For continuous outcomes, SMD requires the same underlying construct; for binary outcomes, event definitions and follow-up must be comparable; for correlations and rates, the scale and units must be harmonized.",
+        "ja": "選択によって推定対象と尺度が決まります。連続アウトカムのSMDでは同じ構成概念が必要です。二値アウトカムではイベント定義と追跡期間、相関・発生率では尺度と単位を統一してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.metaAnalysis.effectMeasurePrespecified",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 176,
+      "options": [
+        {
+          "value": "IRR",
+          "label": {
+            "en": "Incidence-rate ratio",
+            "ja": "発生率比"
+          }
+        },
+        {
+          "value": "IRD",
+          "label": {
+            "en": "Incidence-rate difference",
+            "ja": "発生率差"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.effectType",
+            "op": "eq",
+            "value": "two-group-incidence-rate"
           }
         ]
       }
