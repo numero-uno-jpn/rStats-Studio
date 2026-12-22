@@ -225,6 +225,7 @@ function requireFormula(formula, aliases, randomEffects = false) {
 function requireConfirmedModelInputs(inputs, family) {
   if (inputs.designConfirmed !== true || inputs.independentUnitsConfirmed !== true ||
       inputs.predictorStrategyPrespecified !== true || inputs.missingDataPolicyConfirmed !== true ||
+      !["omit", "exclude", "fail"].includes(inputs.missingDataPolicy) ||
       inputs.diagnosticsReviewed !== true) {
     throw new RangeError(`${family} requires confirmed design, independent units, prespecified predictors, missing-data policy, and diagnostic review.`);
   }
@@ -294,7 +295,9 @@ export function executePriorityMethod(methodId, inputs, api) {
         throw new RangeError("Multiple linear regression requires a confirmed continuous outcome and explicit analysis target.");
       }
       apiFunction = "lm";
-      result = requireFunction(api, apiFunction)(inputs.formula, data, { ...(inputs.options || {}) });
+      result = requireFunction(api, apiFunction)(inputs.formula, data, {
+        ...(inputs.options || {}), naAction: inputs.missingDataPolicy,
+      });
     } else if (methodId === "binary-logistic-regression") {
       if (inputs.outcomeScale !== "binary" || inputs.outcomeLevels?.length !== 2 || inputs.eventLevel === undefined ||
           !inputs.outcomeLevels.map(String).includes(String(inputs.eventLevel))) {
@@ -309,7 +312,7 @@ export function executePriorityMethod(methodId, inputs, api) {
       }
       apiFunction = "glm";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
-        ...(inputs.options || {}), family: "binomial",
+        ...(inputs.options || {}), naAction: inputs.missingDataPolicy, family: "binomial",
         levels: { [inputs.outcomeAlias]: [
           String(inputs.outcomeLevels.find(x => String(x) !== String(inputs.eventLevel))), String(inputs.eventLevel),
         ] },
@@ -324,7 +327,9 @@ export function executePriorityMethod(methodId, inputs, api) {
         throw new RangeError("LMM requires a conditional estimand and a justified, confirmed grouping/random-effects structure.");
       }
       apiFunction = "lmer";
-      result = requireFunction(api, apiFunction)(inputs.formula, data, { ...(inputs.options || {}) });
+      result = requireFunction(api, apiFunction)(inputs.formula, data, {
+        ...(inputs.options || {}), naAction: inputs.missingDataPolicy,
+      });
     } else if (methodId === "generalized-linear-mixed-model") {
       if (inputs.estimand !== "conditional-subject-specific" ||
           !["binomial", "poisson"].includes(inputs.family) ||
@@ -363,7 +368,7 @@ export function executePriorityMethod(methodId, inputs, api) {
       }
       apiFunction = "glmer";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
-        ...(inputs.options || {}), family: inputs.family,
+        ...(inputs.options || {}), naAction: inputs.missingDataPolicy, family: inputs.family,
         ...(inputs.family === "binomial" ? {
           levels: { [inputs.outcomeAlias]: [
             String(inputs.outcomeLevels.find(x => String(x) !== String(inputs.eventLevel))), String(inputs.eventLevel),
@@ -402,7 +407,7 @@ export function executePriorityMethod(methodId, inputs, api) {
       }
       apiFunction = "geeglm";
       result = requireFunction(api, apiFunction)(inputs.formula, data, {
-        ...(inputs.options || {}), id: inputs.clusterIds,
+        ...(inputs.options || {}), naAction: inputs.missingDataPolicy, id: inputs.clusterIds,
         ...(inputs.waves ? { waves: inputs.waves } : {}),
         family: "gaussian", corstr: inputs.workingCorrelation, "std.err": "san.se",
       });
