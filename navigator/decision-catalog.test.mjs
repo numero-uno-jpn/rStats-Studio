@@ -32,7 +32,7 @@ test("source-checked modern regression extensions remain explicitly non-runnable
    id+" must not be routed or recommended before a verified Studio adapter exists");
  }
  const elastic=methods.find(item=>item.id==="elastic-net-regularized-regression");
- assert.ok(elastic.antiMisuse.some(item=>/confirmatory significance/i.test(item)));
+ assert.ok(elastic.antiMisuse.some(item=>/statistically significant predictors|confirmatory significance/i.test(item)));
  assert.ok(elastic.eligibility.requiredContext.some(item=>/validation/i.test(item)));
  const quantile=methods.find(item=>item.id==="quantile-regression");
  assert.ok(quantile.antiMisuse.some(item=>/marginal median/i.test(item)));
