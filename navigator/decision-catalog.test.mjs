@@ -74,6 +74,7 @@ test("priority regression, mixed-model, GEE, and meta-analysis records match rSt
    "multiple-linear-regression":"multiple-linear-regression-confirmed-independent-model",
    "binary-logistic-regression":"binary-logistic-regression-confirmed-independent-model",
    "linear-mixed-effects-model":"linear-mixed-model-conditional-gaussian-candidate",
+   "generalized-linear-mixed-model":"glmm-binomial-conditional-candidate",
    "generalized-estimating-equations":"gee-gaussian-population-average-candidate"
   };
   if(guardedCandidateRules[id]){
@@ -169,6 +170,17 @@ test("mixed-model and GEE candidates preserve conditional versus marginal estima
   assert.ok(questions.some(item=>item.id===id));
 });
 
+
+test("GLMM candidates require explicit binary event coding or Poisson exposure handling",()=>{
+ for(const id of ["glmm-binomial-conditional-candidate","glmm-poisson-conditional-candidate"]){
+  const candidate=recommend(id).recommendations.find(item=>item.methodId==="generalized-linear-mixed-model");
+  assert.ok(candidate,id+" should identify a GLMM candidate");
+  assert.equal(candidate.runnable,false);
+ }
+ for(const id of ["mixed-model-binomial-event-level","mixed-model-binomial-event-confirmation","mixed-model-count-exposure-offset"])
+  assert.ok(questions.some(item=>item.id===id));
+});
+
 test("Tukey and Games-Howell are executable after R-oracle and Chromium verification",()=>{
  for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
   const method=methods.find(item=>item.id===methodId);
@@ -192,7 +204,7 @@ test("all study-context scenarios match their declared recommendations, abstenti
   for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
   for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
  }
- assert.equal(checked.length,312,"update this count when adding/removing study-context scenario expectations");
+ assert.equal(checked.length,314,"update this count when adding/removing study-context scenario expectations");
 });
 
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
