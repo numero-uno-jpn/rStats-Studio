@@ -27,6 +27,21 @@ test("linear regression matches an exact independent closed-form fixture", () =>
   assert.ok(Math.abs(fit.rSquared - 1) < 1e-12);
 });
 
+
+test("balanced intercept-only logistic regression matches the exact zero-log-odds oracle", () => {
+  const result = executePriorityMethod("binary-logistic-regression", {
+    ...modelConfirmations,
+    data: { outcome: [0, 1, 0, 1, 1, 0, 1, 0, 1, 0] },
+    columnAliases: ["outcome"], outcomeAlias: "outcome",
+    formula: "outcome ~ 1", outcomeScale: "binary",
+    estimand: "conditional-association", outcomeLevels: [0, 1], eventLevel: 1,
+    samplingDesign: "cohort", separationReviewConfirmed: true,
+    sparseDataReviewConfirmed: true, eventInformationReviewed: true,
+  }, rstatsTests);
+  assert.ok(Math.abs(result.fit.coefficients[0]) < 1e-10);
+  assert.ok(Math.abs(result.summary.pValue[0] - 1) < 1e-10);
+});
+
 test("priority regression and clustered adapters call the actual rStats.js 1.47.0 public exports", () => {
   const aliases = ["y", "x", "subject", "cluster"];
   const data = {
