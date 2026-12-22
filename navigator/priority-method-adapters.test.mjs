@@ -221,6 +221,24 @@ test("generic effect-size meta-analysis validates study identity and delegates p
 
 
 
+
+test("common-effect selection still fixes the random-effects estimator returned by rStats.js", () => {
+  let call;
+  const inputs = {
+    ...metaBase, poolingModel: "common", TE: [0.1, 0.2, 0.3], seTE: [0.1, 0.1, 0.1],
+    effectScaleConfirmed: true, effectMeasure: "OR",
+  };
+  const result = executePriorityMethod("generic-effect-size-meta-analysis", inputs, {
+    metagen: (...args) => {
+      call = args;
+      return { k: 3, warnings: [], dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] } };
+    },
+  });
+  assert.equal(call[2].methodTau, "REML");
+  assert.equal(call[2].methodRandomCi, "HK");
+  assert.equal(result.poolingModel, "common");
+});
+
 test("meta-analysis rejects study labels that do not align with input arrays", () => {
   assert.throws(() => executePriorityMethod("generic-effect-size-meta-analysis", {
     ...metaBase, studyIds: ["S1", "S2"], TE: [0.1, 0.2, 0.3], seTE: [0.1, 0.1, 0.1],
