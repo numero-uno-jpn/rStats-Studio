@@ -158,6 +158,7 @@ test("priority primary meta-analysis adapters call actual rStats.js 1.47.0 expor
     studyIndependenceConfirmed: true,
     oneEffectPerStudyConfirmed: true,
     duplicateCohortReview: "no-overlap",
+    missingDataPolicyConfirmed: true, missingDataPolicy: "no-missing-values",
     poolingModel: "random",
     methodTau: "REML",
     methodRandomCi: "HK",
