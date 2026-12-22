@@ -363,9 +363,20 @@ export function executePriorityMethod(methodId, inputs, api) {
         ...(inputs.options || {}), naAction: inputs.missingDataPolicy,
       });
     } else if (methodId === "binary-logistic-regression") {
-      if (inputs.outcomeScale !== "binary" || inputs.outcomeLevels?.length !== 2 || inputs.eventLevel === undefined ||
-          !inputs.outcomeLevels.map(String).includes(String(inputs.eventLevel))) {
-        throw new RangeError("Binary logistic regression requires two observed outcome levels and an explicitly selected event level.");
+      const observedOutcomeLevels = [...new Set(data[inputs.outcomeAlias]
+        .filter(value => value !== null && value !== undefined &&
+          !(typeof value === "number" && Number.isNaN(value)))
+        .map(String))];
+      const declaredOutcomeLevels = Array.isArray(inputs.outcomeLevels)
+        ? inputs.outcomeLevels.map(String)
+        : [];
+      if (inputs.outcomeScale !== "binary" || declaredOutcomeLevels.length !== 2 ||
+          new Set(declaredOutcomeLevels).size !== 2 || observedOutcomeLevels.length !== 2 ||
+          declaredOutcomeLevels.some(level => !observedOutcomeLevels.includes(level)) ||
+          observedOutcomeLevels.some(level => !declaredOutcomeLevels.includes(level)) ||
+          inputs.eventLevel === undefined ||
+          !declaredOutcomeLevels.includes(String(inputs.eventLevel))) {
+        throw new RangeError("Binary logistic regression requires exactly two distinct observed outcome levels and an explicitly selected event level.");
       }
       if (inputs.separationReviewConfirmed !== true || inputs.sparseDataReviewConfirmed !== true ||
           inputs.eventInformationReviewed !== true) {
