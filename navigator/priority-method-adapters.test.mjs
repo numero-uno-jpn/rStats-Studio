@@ -146,6 +146,21 @@ test("continuous and binary meta-analysis reject invalid study summaries", () =>
   }), /Peto is OR only|compatible, explicit/);
 });
 
+
+test("single-proportion GLMM adapter omits unsupported tau-estimator options", () => {
+  let call;
+  const inputs = {
+    ...metaBase, event: [2, 3, 4], n: [10, 12, 14], model: "glmm",
+    options: { methodTau: "DL", methodTauCi: "J" },
+  };
+  executePriorityMethod("single-proportion-meta-analysis", inputs, {
+    metapropGlmm: (...args) => { call = args; return { k: 3, warnings: [] }; },
+  });
+  assert.equal(Object.hasOwn(call[2], "methodTau"), false);
+  assert.equal(Object.hasOwn(call[2], "methodTauCi"), false);
+  assert.deepEqual(call[2].studlab, metaBase.studyIds);
+});
+
 test("single-proportion, correlation, and incidence meta-analysis validate denominators", () => {
   const prop = { ...metaBase, event: [2, 3, 4], n: [10, 12, 14] };
   assert.equal(executePriorityMethod("single-proportion-meta-analysis", prop, {
