@@ -30337,6 +30337,22 @@
               "EB",
               "HS"
             ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.metaAnalysis.effectMeasurePrespecified",
+                  "op": "eq",
+                  "value": "ROM"
+                }
+              },
+              {
+                "path": "studyContext.metaAnalysis.positiveScaleConfirmed",
+                "op": "eq",
+                "value": true
+              }
+            ]
           }
         ]
       },
@@ -30654,16 +30670,41 @@
           {
             "any": [
               {
-                "not": {
-                  "path": "studyContext.metaAnalysis.proportionModel",
-                  "op": "eq",
-                  "value": "random-intercept-glmm"
-                }
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.proportionModel",
+                    "op": "eq",
+                    "value": "random-intercept-glmm"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.methodTauPrespecified",
+                    "op": "eq",
+                    "value": "not-applicable"
+                  }
+                ]
               },
               {
-                "path": "studyContext.metaAnalysis.methodTauPrespecified",
-                "op": "eq",
-                "value": "not-applicable"
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.proportionModel",
+                    "op": "eq",
+                    "value": "inverse-variance-transformed"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.methodTauPrespecified",
+                    "op": "in",
+                    "value": [
+                      "REML",
+                      "DL",
+                      "PM",
+                      "ML",
+                      "SJ",
+                      "HE",
+                      "EB",
+                      "HS"
+                    ]
+                  }
+                ]
               }
             ]
           }
