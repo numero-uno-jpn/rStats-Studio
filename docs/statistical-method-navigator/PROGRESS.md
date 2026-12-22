@@ -2663,3 +2663,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added a regression test with both aliases present in the DataFrame and confirmed that a random-effects term using the wrong alias is rejected.
 - Commits: implementation `a4b678f`; regression test `9866650`.
 - The preceding `7d2d107` workflow passed Node tests and reached Chromium browser smoke; its browser step had not completed when this entry was written. The new Step 300 commits require a fresh full workflow before validation can be claimed.
+
+## 2026-12-22 — Steps 301–302: Preserve missing continuous studies and align browser package pin
+
+- Fixed the continuous meta-analysis adapter so explicitly prespecified missing-study rows represented by NaN are allowed through denominator/sample-size checks and can be omitted by rStats.js. Added both a stubbed adapter test and an actual rStats.js 1.47.0 integration test asserting retained/omitted study IDs and dataUsage counts.
+- Audited the browser smoke harness after finding that its CDN import still loaded rStats.js 1.43.0 despite the application and Node workflow having moved to 1.47.0. Updated the browser import and runtime-version assertions to 1.47.0; kept the historical 1.43.0 fixture filenames unchanged because they identify the source reference fixtures.
+- Commits: continuous missing-row validation `fd5a23a`; unit test `03c7aae`; actual-package integration test `7702357`; browser harness package pin `e469755`.
+- GitHub Actions on `7702357` passed the complete Node test step and entered Chromium smoke. The 1.47.0 browser-harness update is queued for its own full Node/Chromium validation; no browser pass is claimed yet.
