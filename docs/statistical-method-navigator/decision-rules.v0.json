@@ -11197,7 +11197,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-auc-direction-unknown"
+      ]
     },
     {
       "id": "roc-auc-abstain-dependent-subjects",
@@ -11233,7 +11236,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-auc-repeated-or-clustered-subjects"
+      ]
     },
     {
       "id": "roc-auc-abstain-unknown-case-level",
@@ -11266,7 +11272,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-auc-case-level-unknown"
+      ]
     },
     {
       "id": "roc-auc-abstain-missing-not-prespecified",
@@ -11307,7 +11316,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-auc-missingness-policy-unknown"
+      ]
     },
     {
       "id": "roc-auc-abstain-reference-undefined",
@@ -11342,7 +11354,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-auc-reference-definition-missing"
+      ]
     },
     {
       "id": "roc-comparison-abstain-mixed-design",
@@ -11375,7 +11390,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-mixed-subject-design"
+      ]
     },
     {
       "id": "roc-comparison-abstain-unknown-direction",
@@ -11417,7 +11435,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-direction-unknown"
+      ]
     },
     {
       "id": "roc-comparison-abstain-unknown-case-level",
@@ -11450,7 +11471,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-case-level-unknown"
+      ]
     },
     {
       "id": "roc-comparison-abstain-missing-policy",
@@ -11491,7 +11515,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-unpaired-missingness-policy-unknown"
+      ]
     },
     {
       "id": "roc-comparison-paired-delong-prefer-higher",
@@ -11733,7 +11760,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-direction-lower-higher"
+      ]
     },
     {
       "id": "roc-comparison-abstain-directions-higher-lower",
@@ -11771,7 +11801,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-direction-higher-lower"
+      ]
     },
     {
       "id": "roc-comparison-abstain-reference-undefined",
@@ -11806,7 +11839,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-reference-definition-missing"
+      ]
     },
     {
       "id": "roc-comparison-unpaired-delong-prefer-higher",
@@ -12055,7 +12091,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-cohort-overlap-uncertain"
+      ]
     },
     {
       "id": "roc-comparison-abstain-unpaired-missing-policy",
@@ -12096,7 +12135,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-unpaired-missingness-policy-unknown"
+      ]
     },
     {
       "id": "roc-comparison-abstain-whole-curve",
@@ -12129,7 +12171,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-whole-curve-target"
+      ]
     },
     {
       "id": "roc-comparison-abstain-fixed-specificity",
@@ -12162,7 +12207,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-fixed-specificity-target"
+      ]
     },
     {
       "id": "roc-comparison-abstain-fixed-sensitivity",
@@ -12195,7 +12243,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-fixed-sensitivity-target"
+      ]
     },
     {
       "id": "roc-comparison-abstain-partial-auc",
@@ -12228,7 +12279,10 @@
       "evidenceRefs": [
         "roc-analysis-audit"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "testCaseIds": [
+        "roc-comparison-partial-auc-target"
+      ]
     },
     {
       "id": "welch-independent-means-prefer",

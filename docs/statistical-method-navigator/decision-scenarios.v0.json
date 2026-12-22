@@ -23621,6 +23621,738 @@
         "categorical-association-abstain-mcnemar-positive-level-unconfirmed"
       ],
       "rationale": "Baseline and follow-up are known, but the positive/success category is not. Directional interpretation of the paired marginal difference must remain unavailable."
+    },
+    {
+      "id": "roc-auc-direction-unknown",
+      "purpose": "roc-analysis",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-analysis",
+        "rocAnalysis": {
+          "referenceStandardColumnId": "reference",
+          "markerColumnId": "marker",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "direction": "unsure",
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "roc-auc-continuous-marker"
+      ],
+      "expectedAbstentions": [
+        "roc-auc-abstain-unknown-direction"
+      ],
+      "rationale": "The marker direction is unknown, so ROC orientation cannot be chosen safely."
+    },
+    {
+      "id": "roc-auc-repeated-or-clustered-subjects",
+      "purpose": "roc-analysis",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-analysis",
+        "rocAnalysis": {
+          "referenceStandardColumnId": "reference",
+          "markerColumnId": "marker",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "direction": ">",
+          "independentSubjectsConfirmed": "repeated-or-clustered",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "roc-auc-continuous-marker"
+      ],
+      "expectedAbstentions": [
+        "roc-auc-abstain-dependent-subjects"
+      ],
+      "rationale": "Rows are not confirmed to represent independent subjects; ordinary single-marker ROC inference is blocked."
+    },
+    {
+      "id": "roc-auc-case-level-unknown",
+      "purpose": "roc-analysis",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-analysis",
+        "rocAnalysis": {
+          "referenceStandardColumnId": "reference",
+          "markerColumnId": "marker",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "unsure",
+          "direction": ">",
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "roc-auc-continuous-marker"
+      ],
+      "expectedAbstentions": [
+        "roc-auc-abstain-unknown-case-level"
+      ],
+      "rationale": "The case category is unknown, so sensitivity and specificity orientation cannot be defined."
+    },
+    {
+      "id": "roc-auc-missingness-policy-unknown",
+      "purpose": "roc-analysis",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-analysis",
+        "rocAnalysis": {
+          "referenceStandardColumnId": "reference",
+          "markerColumnId": "marker",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "direction": ">",
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "hasMissingValues": true,
+          "confLevel": 0.95,
+          "missingHandling": "unsure"
+        }
+      },
+      "expectedNotIncluded": [
+        "roc-auc-continuous-marker"
+      ],
+      "expectedAbstentions": [
+        "roc-auc-abstain-missing-not-prespecified"
+      ],
+      "rationale": "Missing marker/reference pairs exist but the analysis population policy has not been prespecified."
+    },
+    {
+      "id": "roc-auc-reference-definition-missing",
+      "purpose": "roc-analysis",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-analysis",
+        "rocAnalysis": {
+          "referenceStandardColumnId": "reference",
+          "markerColumnId": "marker",
+          "columnsDistinct": true,
+          "caseLevel": "case",
+          "direction": ">",
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "hasMissingValues": false,
+          "confLevel": 0.95
+        }
+      },
+      "expectedNotIncluded": [
+        "roc-auc-continuous-marker"
+      ],
+      "expectedAbstentions": [
+        "roc-auc-abstain-reference-undefined"
+      ],
+      "rationale": "The reference-standard definition is not documented, so the ROC target cannot be interpreted."
+    },
+    {
+      "id": "roc-comparison-mixed-subject-design",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "mixed-or-uncertain",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "auc-difference"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-mixed-design"
+      ],
+      "rationale": "The two markers' subject relationship is mixed or uncertain."
+    },
+    {
+      "id": "roc-comparison-direction-unknown",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "unsure",
+          "marker2Direction": "<",
+          "comparisonTarget": "auc-difference"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-unknown-direction"
+      ],
+      "rationale": "At least one marker's expected direction is unknown."
+    },
+    {
+      "id": "roc-comparison-case-level-unknown",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "unsure",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "auc-difference"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-unknown-case-level"
+      ],
+      "rationale": "The reference-standard case level is not identified."
+    },
+    {
+      "id": "roc-comparison-missingness-policy-unknown",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": true,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "auc-difference",
+          "missingHandling": "unsure"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-missing-policy"
+      ],
+      "rationale": "Missing paired marker/reference observations exist without a prespecified handling policy."
+    },
+    {
+      "id": "roc-comparison-direction-lower-higher",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": ">",
+          "comparisonTarget": "auc-difference"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-directions-lower-higher"
+      ],
+      "rationale": "The two marker directions are incompatible with the currently supported paired DeLong comparison."
+    },
+    {
+      "id": "roc-comparison-direction-higher-lower",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": ">",
+          "marker2Direction": "<",
+          "comparisonTarget": "auc-difference"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-directions-higher-lower"
+      ],
+      "rationale": "The two marker directions are incompatible with the currently supported paired DeLong comparison."
+    },
+    {
+      "id": "roc-comparison-reference-definition-missing",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "auc-difference"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-reference-undefined"
+      ],
+      "rationale": "The common reference-standard definition is not documented."
+    },
+    {
+      "id": "roc-comparison-whole-curve-target",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "whole-curve"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-whole-curve"
+      ],
+      "rationale": "The target is whole-curve equality, which is not the supported full-AUC-difference estimand."
+    },
+    {
+      "id": "roc-comparison-fixed-specificity-target",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "sensitivity-at-specificity"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-fixed-specificity"
+      ],
+      "rationale": "The target is sensitivity at a fixed specificity, not the supported full-AUC difference."
+    },
+    {
+      "id": "roc-comparison-fixed-sensitivity-target",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "specificity-at-sensitivity"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-fixed-sensitivity"
+      ],
+      "rationale": "The target is specificity at a fixed sensitivity, not the supported full-AUC difference."
+    },
+    {
+      "id": "roc-comparison-partial-auc-target",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "same-subjects-paired",
+          "hasMissingValues": false,
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "partial-auc"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-partial-auc"
+      ],
+      "rationale": "The target is partial AUC, which is not the supported full-AUC-difference estimand."
+    },
+    {
+      "id": "roc-comparison-cohort-overlap-uncertain",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "separate-independent-cohorts",
+          "cohortColumnId": "cohort",
+          "cohort1Level": "A",
+          "cohort2Level": "B",
+          "independentCohortsConfirmed": "overlap-or-uncertain",
+          "hasMissingValues": false,
+          "missingHandling": "exclude-complete-pairs-prespecified",
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "auc-difference"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-cohort-overlap"
+      ],
+      "rationale": "The supposedly independent cohorts may overlap, so an unpaired comparison is not justified."
+    },
+    {
+      "id": "roc-comparison-unpaired-missingness-policy-unknown",
+      "purpose": "roc-comparison",
+      "variables": [
+        {
+          "id": "reference",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker2",
+          "measurement": "continuous"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "roc-comparison",
+        "rocComparison": {
+          "referenceStandardColumnId": "reference",
+          "marker1ColumnId": "marker1",
+          "marker2ColumnId": "marker2",
+          "columnsDistinct": true,
+          "referenceStandardDefinition": "Histopathology assessment within seven days of marker measurement.",
+          "caseLevel": "case",
+          "subjectDesign": "separate-independent-cohorts",
+          "cohortColumnId": "cohort",
+          "cohort1Level": "A",
+          "cohort2Level": "B",
+          "independentCohortsConfirmed": "independent-disjoint-subjects",
+          "hasMissingValues": true,
+          "missingHandling": "unsure",
+          "confLevel": 0.95,
+          "marker1Direction": "<",
+          "marker2Direction": "<",
+          "comparisonTarget": "auc-difference"
+        }
+      },
+      "expectedNotIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "expectedAbstentions": [
+        "roc-comparison-abstain-missing-policy",
+        "roc-comparison-abstain-unpaired-missing-policy"
+      ],
+      "rationale": "The separate-cohort comparison has missing values and no prespecified complete-case policy."
     }
   ]
 }
