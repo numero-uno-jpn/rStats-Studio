@@ -34,10 +34,10 @@ For formula-based model methods:
 | Method ID | Public export | Additional required contract |
 |---|---|---|
 | `multiple-linear-regression` | `lm` | Continuous outcome; estimand is `conditional-association` or `prediction`. |
-| `binary-logistic-regression` | `glm` | Binary outcome; exactly two observed levels; explicit `eventLevel`; explicit `separationReviewConfirmed`, `sparseDataReviewConfirmed`, and `eventInformationReviewed`. For case-control sampling, do not interpret fitted values as population risks. |
-| `linear-mixed-effects-model` | `lmer` | Continuous outcome; `conditional-subject-specific` estimand; `groupingStructureConfirmed`; a `groupingAlias` present in the formula after `|`; at least two observed groups; non-empty `randomEffectsRationale`. |
-| `generalized-linear-mixed-model` | `glmer` | Binary/binomial or count/Poisson outcome; same grouping requirements as LMM. Binomial requires explicit event coding. Poisson requires `exposureHandling: "validated-offset"` with a row-aligned finite offset in `options.offset` (array, Float64Array, or alias), or `"equal-exposure"`. |
-| `generalized-estimating-equations` | `geeglm` | Gaussian family only; continuous outcome; `population-average` estimand; confirmed independent clusters and small-cluster review; row-aligned cluster IDs; explicit working correlation. AR(1) additionally requires confirmed within-cluster order and explicit row-aligned numeric waves or a validated wave-column alias. Robust standard errors use `"san.se"`. |
+| `binary-logistic-regression` | `glm` + `glmSummary` | Binary outcome; exactly two observed levels; explicit `eventLevel`; explicit `separationReviewConfirmed`, `sparseDataReviewConfirmed`, and `eventInformationReviewed`. For case-control sampling, do not interpret fitted values as population risks. |
+| `linear-mixed-effects-model` | `lmer` + `lmerSummary` | Continuous outcome; `conditional-subject-specific` estimand; `groupingStructureConfirmed`; a `groupingAlias` present in the formula after `|`; at least two observed groups; non-empty `randomEffectsRationale`. |
+| `generalized-linear-mixed-model` | `glmer` + `glmerSummary` | Binary/binomial or count/Poisson outcome; same grouping requirements as LMM. Binomial requires explicit event coding. Poisson requires `exposureHandling: "validated-offset"` with a row-aligned finite offset in `options.offset` (array, Float64Array, or alias), or `"equal-exposure"`. |
+| `generalized-estimating-equations` | `geeglm` + `geeSummary` | Gaussian family only; continuous outcome; `population-average` estimand; confirmed independent clusters and small-cluster review; row-aligned cluster IDs; explicit working correlation. AR(1) additionally requires confirmed within-cluster order and explicit row-aligned numeric waves or a validated wave-column alias. Robust standard errors use `"san.se"`. |
 
 Binomial `levels` is passed as a map keyed by `outcomeAlias`, ordered [failure, event]. This follows the v1.47.0 `LevelsOption` contract.
 
@@ -70,7 +70,7 @@ rStats.js returns common- and random-effects results together. `poolingModel` is
 
 ## Result contract and safety boundary
 
-Model results preserve the complete rStats.js fit, warnings, messages, rows, and `dataUsage`. The adapter surfaces convergence, singularity, aliased coefficients, and `requiresReview`; a fit with warnings, non-convergence, singularity, or aliased coefficients is returned as `calculated-needs-review`.
+Model results preserve the complete rStats.js fit and its method-specific inferential summary (`glmSummary`, `lmerSummary`, `glmerSummary`, or `geeSummary`), plus warnings, messages, rows, and `dataUsage`. The adapter surfaces convergence, singularity, aliased coefficients, and `requiresReview`; a fit with warnings, non-convergence, singularity, or aliased coefficients is returned as `calculated-needs-review`.
 
 Meta results preserve the full package result and study inclusion/exclusion mapping. The adapter does not reinterpret or recompute statistical estimates.
 
