@@ -744,13 +744,14 @@ export function executePriorityMethod(methodId, inputs, api) {
       if (k < studyIds.length && droppedSet.size !== studyIds.length - k) {
         throw new RangeError("Meta-regression cannot identify primary-analysis omissions without complete data-usage row indices.");
       }
-      const metaIncludedStudyIds = inputs.metaIncludedStudyIds ??
-        studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
-      if (!Array.isArray(metaIncludedStudyIds) || metaIncludedStudyIds.length !== k) {
-        throw new RangeError("Meta-regression included-study IDs must match the primary meta-analysis study count.");
+      const expectedIncludedStudyIds = studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
+      const metaIncludedStudyIds = inputs.metaIncludedStudyIds ?? expectedIncludedStudyIds;
+      if (!Array.isArray(metaIncludedStudyIds) || metaIncludedStudyIds.length !== k ||
+          metaIncludedStudyIds.map(String).join("\\0") !== expectedIncludedStudyIds.join("\\0")) {
+        throw new RangeError("Meta-regression included-study IDs must exactly match the primary meta-analysis omission map and study order.");
       }
       const moderatorCount = inputs.moderators[0]?.length ?? 0;
-      const includedSet = new Set(metaIncludedStudyIds.map(String));
+      const includedSet = new Set(expectedIncludedStudyIds);
       if (!Number.isInteger(k) || moderatorCount < 1 || metaIncludedStudyIds.length <= moderatorCount + 1 ||
           inputs.moderators.some((row, index) => !Array.isArray(row) || row.length !== moderatorCount ||
             row.some(value => typeof value !== "number" ||
