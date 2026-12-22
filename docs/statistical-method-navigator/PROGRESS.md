@@ -2393,3 +2393,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50934636518](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50934636518) passed **434/434 Node tests** and the complete Chromium browser-smoke suite, including paired/unpaired ROC, categorical association, and the existing statistical execution checks.
 - Commits: `69fd27f` (branch reset logic), `2a68eba` and `b6cfabc` (regression tests), `5c51a51` (multicategory alignment reset), `31aed38` and `841150b` (multicategory regression fixture/tests).
 
+
+
+### Step 272 — Add explicit scenario coverage for paired-binary McNemar abstentions (2026-12-22)
+
+- Added four study-context scenarios for paired binary category-label mismatch, category-meaning uncertainty, unknown baseline/follow-up order, and unknown positive/success level.
+- Each scenario explicitly blocks both McNemar implementations and asserts the corresponding hard-abstention rule. The four rules now reference their scenario IDs through `testCaseIds`.
+- Expanded the catalog-wide study-context expectation gate from 193 to 197 cases and updated the verified scenario inventory from 383 to **387**.
+- GitHub Actions run [50935183153](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50935183153) passed **434/434 Node tests** and the complete Chromium browser-smoke suite; categorical-association and paired/unpaired ROC browser checks passed.
+- Commits: `1011bad` (four scenario fixtures), `1903a8e` (rule-to-scenario links), `7d44867` (catalog-wide expectation count), and `c4e3523` (routing inventory update).
+
