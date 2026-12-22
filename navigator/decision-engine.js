@@ -612,6 +612,37 @@ function purposeOption(value, en, ja, helpEn, helpJa) {
   return { value, label: { en, ja }, help: { en: helpEn, ja: helpJa } };
 }
 
+export function getPlanningTargetCandidates(studyContext = {}) {
+  const family = studyContext?.planning?.methodFamily;
+  const choices = {
+    "trialsize-two-independent-means-planning": ["equality", "equivalence", "non-inferiority", "superiority"],
+    "trialsize-two-independent-proportions-planning": ["equality", "equivalence", "non-inferiority", "superiority"],
+    "trialsize-exponential-survival-planning": ["equality", "equivalence", "non-inferiority", "superiority"],
+    "trialsize-cox-ph-planning": ["equality", "equivalence", "non-inferiority", "superiority"],
+    "trialsize-mcnemar-approximate-sample-size": ["paired-binary-difference"],
+    "webpower-repeated-measures-anova-planning": ["repeated-between", "repeated-within", "repeated-interaction"],
+    "webpower-partial-correlation-planning": ["pearson-correlation", "partial-correlation"],
+    "phase-ii-randomized-multiarm-selection-design": ["best-arm-selection-probability"]
+  };
+  const labels = {
+    equality: ["Equality / difference from the null", "等値・帰無仮説との差"],
+    equivalence: ["Equivalence within a prespecified margin", "事前規定した限界内の同等性"],
+    "non-inferiority": ["Non-inferiority", "非劣性"],
+    superiority: ["Superiority", "優越性"],
+    "paired-binary-difference": ["Paired binary marginal difference", "対応のある二値周辺比率差"],
+    "repeated-between": ["Repeated-measures ANOVA: between-subject effect", "反復測定ANOVA：被験者間効果"],
+    "repeated-within": ["Repeated-measures ANOVA: within-subject effect", "反復測定ANOVA：被験者内効果"],
+    "repeated-interaction": ["Repeated-measures ANOVA: interaction effect", "反復測定ANOVA：交互作用"],
+    "pearson-correlation": ["Pearson correlation", "Pearson相関"],
+    "partial-correlation": ["Partial correlation", "偏相関"],
+    "best-arm-selection-probability": ["Probability of selecting the best arm", "最良群を選択する確率"]
+  };
+  return (choices[family] || []).map(value => ({
+    value,
+    label: { en: labels[value][0], ja: labels[value][1] }
+  }));
+}
+
 export function getAnalysisPurposeCandidates(profile) {
   const outcomes = getOutcomeCandidates(profile);
   const groups = getGroupingCandidates(profile);
@@ -911,6 +942,7 @@ export function getWilcoxonRankSumTargetPerspectiveCandidates(profile, studyCont
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
+    case "studyContext.planningTargetCandidates": return getPlanningTargetCandidates(studyContext);
     case "profile.coxTimeCandidates": return getCoxTimeCandidates(profile);
     case "profile.coxEventCandidates": return getCoxEventCandidates(profile);
     case "profile.coxPredictorCandidates": return getCoxPredictorCandidates(profile,studyContext);
