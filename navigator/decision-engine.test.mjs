@@ -758,6 +758,35 @@ test("resets paired and Boschloo downstream choices when their parent answer cha
   assert.equal(changedReference.studyContext.association.referenceGroupLevel, "yes");
   assert.equal(changedReference.studyContext.association.alternative, undefined);
   assert.ok(!changedReference.answeredQuestionIds.includes("association-boschloo-alternative"));
+
+  const multiProfile = {
+    ...associationProfile,
+    columns: associationProfile.columns.map(column => column.id === "column:exposure"
+      ? { ...column, inferredMeasurement: "nominal", nUnique: 3, observedLevels: ["no", "yes", "unknown"] }
+      : column)
+  };
+  const multiAlignmentQuestion = {
+    id: "association-paired-multicategory-alignment",
+    answerType: "single-select",
+    studyContextPath: "studyContext.association.pairedCategoriesAligned"
+  };
+  const changedMultiAlignment = applyQuestionAnswer({
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:exposure", variableBColumnId: "column:response",
+      dependence: "paired", dependenceConfirmed: true, pairedRecordsConfirmed: true,
+      pairedCategoriesAligned: false, baselineColumnId: "column:exposure",
+      followUpColumnId: "column:response", pairedMultiCategoryTarget: "symmetry"
+    }
+  }, multiAlignmentQuestion, true, multiProfile, [
+    "association-mcnemar-baseline-variable", "association-paired-multicategory-target"
+  ]);
+  assert.equal(changedMultiAlignment.studyContext.association.pairedCategoriesAligned, true);
+  assert.equal(changedMultiAlignment.studyContext.association.baselineColumnId, undefined);
+  assert.equal(changedMultiAlignment.studyContext.association.followUpColumnId, undefined);
+  assert.equal(changedMultiAlignment.studyContext.association.pairedMultiCategoryTarget, undefined);
+  assert.ok(!changedMultiAlignment.answeredQuestionIds.includes("association-mcnemar-baseline-variable"));
+  assert.ok(!changedMultiAlignment.answeredQuestionIds.includes("association-paired-multicategory-target"));
 });
 
 test("synchronization rejects duplicate or stale categorical association columns and clears their design answers", () => {
