@@ -170,7 +170,7 @@ test("binomial GLMM sets the explicit event level and requires a random-effects 
   assert.deepEqual(call[2].levels, ["0", "1"]);
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
     ...inputs, formula: "outcome ~ age",
-  }, { glmer: () => ({}) }), /random-effects term|grouping/);
+  }, { glmer: () => ({}) }), /GLMM requires.*grouping/);
 });
 
 test("two-group incidence meta-analysis dispatches to metainc with aligned positive person-time", () => {
