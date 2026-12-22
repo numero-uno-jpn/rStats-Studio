@@ -2413,3 +2413,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50935762621](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50935762621) passed **434/434 Node tests** and the full Chromium browser-smoke suite, including continuous-marker ROC and paired/unpaired DeLong comparison checks. The subsequent test-case-link correction in `ef507db` also passed the Node test step.
 - Commits: `d904e41` (18 scenarios, rule links, and coverage count) and `ef507db` (link both missingness scenarios).
 
+
+
+### Step 274 — Cover hard abstentions for Welch, paired means, and mean equivalence (2026-12-22)
+
+- Added seven Welch two-independent-means hard-stop scenarios: nonquantitative scale, paired/repeated/clustered units, other estimand, causal intent, nonzero/uncertain null, unknown alternative, and missingness without a prespecified policy.
+- Added scenarios for unconfirmed primary-outcome measurement type and unconfirmed first paired-mean scale. Promoted the existing mean-equivalence procedure-not-prespecified scenario into the catalog-wide expectation gate, and added a bootstrap-TOST settings-unconfirmed case.
+- Linked all 11 expectation cases to their corresponding hard-abstention rules. The verified inventory is now **415 scenarios**, including **226** study-context expectation cases.
+- GitHub Actions run [50936631600](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50936631600) passed **434/434 Node tests** and the full Chromium browser-smoke suite; the Welch two-independent-means browser execution and ROC regression checks passed.
+- Commit: `9ae0d30` (scenario fixtures, hard-rule links, expectation count, and routing inventory).
+
