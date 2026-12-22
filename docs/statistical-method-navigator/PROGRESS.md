@@ -2564,4 +2564,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Found that the Node workflow had been upgraded to 1.47.0 while `index.html` still imported five CDN entry points at 1.43.0. Earlier browser passes therefore did not validate the upgraded runtime.
 - Updated all five CDN imports and 56 result-version labels in `index.html` to 1.47.0.
 - Confirmed the corresponding v1.47.0 distribution and entry files exist in the release.
-- Latest Node suite passed (446/446) against the 1.47.0 dependency. The first full Chromium run against the actual 1.47.0 browser imports is in progress; this run is the compatibility gate for the existing browser-tested methods.
+- Latest Node suite passed (446/446) against the 1.47.0 dependency. The first full Chromium run against the actual 1.47.0 browser imports passed on commit `65503660`; all 59 existing integrated methods passed the browser smoke suite.
+
+
+## 2026-12-22 — Step 289: Complete the rStats.js 1.47.0 compatibility gate and prepare app handoff
+
+- Updated all five browser CDN imports and 56 displayed version labels from rStats.js 1.43.0 to 1.47.0; verified the published 1.47.0 distribution files exist.
+- GitHub Actions run 1851 (commit `65503660c7f632342d9c256051e1954a472d05ff`) passed: 446/446 Node tests and the full Chromium browser smoke suite.
+- The browser run now exercises the 59 already-integrated methods against the actual v1.47.0 browser package, rather than the stale 1.43.0 CDN build.
+- All 16 new v1.44 planning exports are catalogued, have guarded recommendation routes, and are exercised through actual v1.47.0 calculation adapters with reference-value tests.
+- Updated the app-agent handoff to READY. The eight new planning methods intentionally remain non-runnable until the app agent implements the planning forms and wires the tested adapters into the production UI.
+- Remaining follow-up items (not blockers for this handoff): expose v1.46 `levels`/`dataUsage` metadata consistently in the UI and integrate v1.47 `report()` / translated warning presentation. The 30 other documented methods remain intentionally unrouted.
