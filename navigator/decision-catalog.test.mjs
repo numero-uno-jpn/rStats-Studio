@@ -65,7 +65,7 @@ test("priority regression, mixed-model, GEE, and meta-analysis records match rSt
   assert.equal(method.implementation.entry,entry,id+" must use the real package subpath");
   assert.equal(method.implementation.export,exportName,id+" export contract must be explicit");
   assert.equal(method.implementation.verifiedVersion,"1.47.0",id+" must be source-checked against the pinned version");
-  assert.match(method.implementation.verifiedSource,/blob\\/v1\\.47\\.0\\//,id+" source URL must pin v1.47.0");
+  assert.ok(method.implementation.verifiedSource.includes("/blob/v1.47.0/"),id+" source URL must pin v1.47.0");
   assert.equal(method.implementation.apiAvailability,"verified-public-export");
   assert.equal(method.implementation.status,"needs-integration");
   assert.equal(method.implementation.studioExecutionStatus,"not-integrated");
