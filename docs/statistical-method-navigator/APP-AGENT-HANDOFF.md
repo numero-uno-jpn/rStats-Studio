@@ -15,11 +15,11 @@ This handoff does **not** claim that the target application's final UI integrati
 
 | Area | Current status |
 |---|---:|
-| Method knowledge records | 89 |
-| Public API exports verified at rStats.js v1.43.0 | 89 |
+| Method knowledge records | 97 (includes 8 grouped v1.44 planning records) |
+| Historical API records retained from v1.43.0 | 89 (per-method v1.47 recheck pending) |
 | Methods connected to candidate-producing rules | 59 |
 | Methods marked `implemented-and-verified` in the branch harness | 59 |
-| Methods still `needs-integration` and not candidate-routed | 30 |
+| Methods still `needs-integration` and not candidate-routed | 38 (includes 8 new planning records) |
 | Decision rules | 380 |
 | Candidate-producing rules | 73 |
 | Hard-abstention rules | 185 |
@@ -30,7 +30,7 @@ This handoff does **not** claim that the target application's final UI integrati
 | Node test suite | 436/436 passing |
 | Chromium browser smoke suite | Passing in GitHub Actions |
 
-The 27 methods listed below, together with the three source-checked modern-regression methods documented in section 3, are intentionally not recommendation candidates or runnable (30 total). Do not expose them as executable merely because their rStats.js public export is verified:
+The 27 methods listed below, together with the three source-checked modern-regression methods documented in section 3 and the eight v1.44 planning records added after the v1.43 baseline, are intentionally not recommendation candidates or runnable (38 total). Do not expose them as executable merely because their rStats.js public export is verified:
 
 ```text
 time-dependent-roc
@@ -223,3 +223,18 @@ The foundation's automated tests and Chromium smoke suite pass, but this is not 
 ## 9. Handoff boundary
 
 The decision/recommendation foundation, method status gates, hard-abstention coverage, and automated regression baseline are ready. The app-building agent now owns production UI integration and the subsequent application-specific refinements. Any change to decision rules, method eligibility, method adapters, or statistical assumptions must add/adjust scenarios and rerun the automated and browser validation before handoff acceptance.
+
+
+## 8. rStats.js 1.44–1.47 upgrade additions (not yet routed)
+
+Eight grouped knowledge records now document all 16 new v1.44 planning exports. They are source-checked against the v1.47.0 declarations but deliberately remain non-runnable and are not referenced by candidate-producing rules:
+- TrialSize: two-independent-means planning (equality/equivalence/NIS).
+- TrialSize: two-independent-proportions planning (equality/equivalence/NIS).
+- TrialSize: exponential-survival planning (equality/equivalence/NIS).
+- TrialSize: Cox PH planning (equality/equivalence/NIS).
+- TrialSize: approximate paired-binary McNemar sample size.
+- WebPower: repeated-measures ANOVA planning.
+- WebPower: Pearson/partial-correlation planning.
+- Randomized phase-II multi-arm selection design.
+
+The method catalog has 97 records; the 59 previously routed methods and 30 prior unrouted methods are unchanged. The eight additions are documentation/API-verified only. Do not treat them as recommended until dedicated intake questions, decision rules, scenarios, and browser execution adapters have passed validation.

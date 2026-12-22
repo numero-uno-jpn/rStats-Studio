@@ -1870,3 +1870,28 @@ test("stratified baseline hazards abstain from the initial Cox route",()=>{
  assert.equal(result.recommendations.some(item=>item.methodId==="cox-proportional-hazards-regression"),false);
  assert.ok(result.abstentions.some(rule=>rule.id==="coxph-stratified-baseline-hazards"));
 });
+
+
+test("rStats.js 1.44 planning additions are catalogued but gated from recommendation and execution",()=>{
+ const expected={
+  "trialsize-two-independent-means-planning":["twoSampleMeanEquality","twoSampleMeanEquivalence","twoSampleMeanNis"],
+  "trialsize-two-independent-proportions-planning":["twoSampleProportionEquality","twoSampleProportionEquivalence","twoSampleProportionNis"],
+  "trialsize-exponential-survival-planning":["twoSampleSurvivalEquality","twoSampleSurvivalEquivalence","twoSampleSurvivalNis"],
+  "trialsize-cox-ph-planning":["coxEquality","coxEquivalence","coxNis"],
+  "trialsize-mcnemar-approximate-sample-size":["mcnemarSampleSize"],
+  "webpower-repeated-measures-anova-planning":["wpRmanova"],
+  "webpower-partial-correlation-planning":["wpCorrelation"],
+  "phase-ii-randomized-multiarm-selection-design":["selectionDesign"]
+ };
+ for(const [id,exports] of Object.entries(expected)){
+  const method=methods.find(item=>item.id===id);
+  assert.ok(method,id+" knowledge record must exist");
+  assert.equal(method.implementation.verifiedVersion,"1.47.0");
+  assert.equal(method.implementation.apiAvailability,"verified-public-export");
+  assert.equal(method.implementation.status,"needs-integration");
+  assert.equal(method.implementation.studioExecutionStatus,"not-integrated");
+  assert.equal(method.implementation.export,exports.join(", "));
+  assert.equal(rules.some(rule=>rule.methodIds?.includes(id)),false,
+   id+" must remain unrouted until planning intake and scenario validation exist");
+ }
+});

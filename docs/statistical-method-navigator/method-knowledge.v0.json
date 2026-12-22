@@ -12973,6 +12973,984 @@
         "confidence": "moderate",
         "notes": "API is verified in the regression subpath, but the current Studio execution adapter is absent. Explicit fold assignment is required by cvGlmnet; validation design and nested tuning are not automated by the API. Keep non-runnable."
       }
+    },
+    {
+      "id": "trialsize-two-independent-means-planning",
+      "name": {
+        "en": "Two-independent-means sample-size planning (normal approximation)",
+        "ja": "独立2群の平均値に対する標本サイズ設計（正規近似）"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "calculate-prospective-sample-size",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Required group sample size for a prespecified two-sided equality, equivalence, or non-inferiority/superiority test of two independent means under the TrialSize pooled-SD normal approximation.",
+        "ja": "TrialSizeのプール標準偏差・正規近似に基づく、独立2群の平均値の差の等値・同等性・非劣性／優越性検定に必要な群別標本数。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "two-independent-groups"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-groups"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "cluster-randomized-without-design-effect"
+        ],
+        "dependence": [
+          "Independent groups; group-1/group-2 allocation ratio k is explicit."
+        ],
+        "unitOfAnalysis": "One independent participant per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is a two-independent-group mean contrast.",
+          "The common/pooled SD is justified for the planned population.",
+          "The allocation ratio and the correct null/alternative margin are prespecified."
+        ],
+        "minimumData": [
+          "A defensible pooled SD from external evidence or a pilot.",
+          "A prespecified effect/margin, alpha, target power and allocation ratio."
+        ],
+        "requiredContext": [
+          "Equality, equivalence, or non-inferiority/superiority is selected explicitly.",
+          "Which group is group 1 and group 2?",
+          "What pooled SD is justified?",
+          "What is the true mean difference assumption and, where applicable, equivalence/non-inferiority margin?",
+          "What alpha, power and allocation ratio are prespecified?"
+        ],
+        "profileSignals": [
+          "Show all planning assumptions as user-editable values with source/provenance; do not silently derive the target effect from the observed dataset."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "assumption-1",
+          "kind": "model",
+          "description": "The TrialSize procedures use a pooled SD and a normal approximation, not the Welch-Satterthwaite t power model.",
+          "checkLimit": "Do not substitute marginal SDs or assume equal variance without a defensible pooled-SD planning model."
+        },
+        {
+          "id": "assumption-2",
+          "kind": "analysis-plan",
+          "description": "The true mean difference and margin direction are fixed before examining the target study outcome.",
+          "checkLimit": "A post-hoc observed difference cannot be used to justify prospective power."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Pooled SD, allocation ratio, assumed mean difference, margin, alpha and power.",
+          "use": "Show sensitivity over plausible SD and effect assumptions.",
+          "notFor": "Do not label this a Welch-specific power calculation."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required sample size for group 1 (group 2 is determined by allocation ratio k)."
+        ],
+        "uncertainty": [
+          "Sensitivity across plausible pooled SD, effect, margin and allocation assumptions."
+        ],
+        "meaning": "Planning calculation only; the equality/equivalence/non-inferiority hypotheses are distinct and must not be interchanged."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not call this Welch power; it uses a pooled SD and normal approximation.",
+        "Do not collapse equivalence and non-inferiority into one-sided equality.",
+        "Do not silently reverse group order or margin direction.",
+        "Do not use observed effects from the target study for post-hoc power."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "twoSampleMeanEquality, twoSampleMeanEquivalence, twoSampleMeanNis",
+        "verifiedVersion": "1.47.0",
+        "status": "needs-integration",
+        "api": "twoSampleMeanEquality(alpha, beta, sigma, k, margin); twoSampleMeanEquivalence(alpha, beta, sigma, k, delta, margin); twoSampleMeanNis(alpha, beta, sigma, k, delta, margin). Each returns unrounded group-1 n.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/htest/trialSize.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.47.0 TrialSize two-sample mean equality/equivalence/non-inferiority procedures public declarations and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/dist/htest/trialSize.d.ts",
+          "supports": "Public export, input contract, calculation target, and stated model limitations."
+        },
+        {
+          "kind": "release-note",
+          "citation": "rStats.js v1.44.0 CHANGELOG; verified as retained in v1.47.0 tests entry.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md",
+          "supports": "The procedure was introduced in the v1.44.0 release."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "The v1.47.0 public API declaration and TSDoc were checked. Statistical intake/routing, a Navigator adapter, and independent scenario validation remain pending; do not recommend or execute until those gates pass."
+      }
+    },
+    {
+      "id": "trialsize-two-independent-proportions-planning",
+      "name": {
+        "en": "Two-independent-proportions sample-size planning (TrialSize)",
+        "ja": "独立2群の比率に対する標本サイズ設計（TrialSize）"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "calculate-prospective-sample-size",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Required group sample size for equality, equivalence, or non-inferiority/superiority planning for two independent binomial proportions under TrialSize's normal approximation.",
+        "ja": "TrialSizeの正規近似に基づく独立2群の二項比率の等値・同等性・非劣性／優越性検定に必要な標本数。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "two-independent-groups"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-binomial-groups"
+        ],
+        "incompatible": [
+          "paired-binary-outcomes",
+          "clustered-binary-outcomes-without-design-effect"
+        ],
+        "dependence": [
+          "Two independent binomial groups; allocation ratio n1/n2 is explicit."
+        ],
+        "unitOfAnalysis": "One independent Bernoulli trial."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The planned outcome is binary and each group follows a binomial sampling model.",
+          "The two groups are independent.",
+          "The equality/equivalence/non-inferiority target and margin direction are explicit."
+        ],
+        "minimumData": [
+          "Plausible group event probabilities from external evidence or a pilot.",
+          "Prespecified allocation ratio, alpha, power and margin."
+        ],
+        "requiredContext": [
+          "Which level is the event/success?",
+          "What are the assumed group event probabilities?",
+          "Is the target equality, equivalence, or non-inferiority/superiority?",
+          "What is the margin and which direction is favorable?",
+          "What alpha, power and allocation ratio are planned?"
+        ],
+        "profileSignals": [
+          "Show all planning assumptions as user-editable values with source/provenance; do not silently derive the target effect from the observed dataset."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "assumption-1",
+          "kind": "sampling",
+          "description": "The calculations use independent binomial samples and a normal approximation.",
+          "checkLimit": "Do not use for paired or clustered binary outcomes without a design-appropriate method."
+        },
+        {
+          "id": "assumption-2",
+          "kind": "analysis-plan",
+          "description": "Event probabilities and margins are prospective assumptions.",
+          "checkLimit": "Do not set target rates from the observed study difference just to achieve a desired n."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Event probabilities, absolute difference, margin, allocation ratio, alpha, power and unrounded n.",
+          "use": "Run sensitivity over baseline event rates and clinically meaningful margins.",
+          "notFor": "Do not equate asymptotic sample-size planning with exact-test power."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required group-1 sample size (group 2 is determined by allocation ratio k)."
+        ],
+        "uncertainty": [
+          "Sensitivity to baseline event rates, assumed difference and allocation."
+        ],
+        "meaning": "Planning calculation for independent binomial groups; not exact power for Fisher or Boschloo."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not use for paired binary data; use a paired design calculation.",
+        "Do not treat as exact power for sparse-data tests.",
+        "Keep equivalence and non-inferiority margin semantics separate.",
+        "Do not use post-hoc observed power."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "twoSampleProportionEquality, twoSampleProportionEquivalence, twoSampleProportionNis",
+        "verifiedVersion": "1.47.0",
+        "status": "needs-integration",
+        "api": "twoSampleProportionEquality(alpha, beta, p1, p2, k); twoSampleProportionEquivalence(alpha, beta, p1, p2, k, delta, margin); twoSampleProportionNis(alpha, beta, p1, p2, k, delta, margin). Returns unrounded group-1 n.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/htest/trialSize.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.47.0 TrialSize two-sample proportion equality/equivalence/non-inferiority procedures public declarations and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/dist/htest/trialSize.d.ts",
+          "supports": "Public export, input contract, calculation target, and stated model limitations."
+        },
+        {
+          "kind": "release-note",
+          "citation": "rStats.js v1.44.0 CHANGELOG; verified as retained in v1.47.0 tests entry.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md",
+          "supports": "The procedure was introduced in the v1.44.0 release."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "The v1.47.0 public API declaration and TSDoc were checked. Statistical intake/routing, a Navigator adapter, and independent scenario validation remain pending; do not recommend or execute until those gates pass."
+      }
+    },
+    {
+      "id": "trialsize-exponential-survival-planning",
+      "name": {
+        "en": "Two-group exponential-survival sample-size planning",
+        "ja": "指数生存モデルによる2群生存時間の標本サイズ設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "calculate-prospective-sample-size",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Required sample size for equality, equivalence, or non-inferiority/superiority testing of two exponential hazard rates with an accrual period.",
+        "ja": "登録期間を考慮した指数生存モデルにおける2群ハザード率の等値・同等性・非劣性／優越性検定に必要な標本数。"
+      },
+      "outcomes": [
+        "survival-time"
+      ],
+      "predictors": [
+        "two-independent-survival-groups"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-survival-groups",
+          "exponential-hazard-model"
+        ],
+        "incompatible": [
+          "non-exponential-hazards-without-justification",
+          "competing-risks-without-extension"
+        ],
+        "dependence": [
+          "Independent groups and exponential hazard assumptions; accrual/entry distribution is specified."
+        ],
+        "unitOfAnalysis": "One participant in one randomized group."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The exponential hazard model is scientifically defensible for the planning horizon.",
+          "Accrual duration, total trial duration, entry distribution and group allocation are specified.",
+          "The target hypothesis and margin direction are explicit."
+        ],
+        "minimumData": [
+          "Plausible control/test hazard rates from external evidence.",
+          "Total trial and accrual durations and entry distribution parameter."
+        ],
+        "requiredContext": [
+          "Are exponential hazards a defensible planning model?",
+          "What are the control and test hazard rates?",
+          "What are total follow-up and accrual durations?",
+          "What entry distribution parameter is justified?",
+          "Is the target equality, equivalence or non-inferiority/superiority?",
+          "What alpha, power, allocation ratio and margin are planned?"
+        ],
+        "profileSignals": [
+          "Show all planning assumptions as user-editable values with source/provenance; do not silently derive the target effect from the observed dataset."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "assumption-1",
+          "kind": "model",
+          "description": "The TrialSize method assumes exponential hazards and an accrual/entry model.",
+          "checkLimit": "Do not use as a general survival power calculation under arbitrary baseline hazards."
+        },
+        {
+          "id": "assumption-2",
+          "kind": "sampling",
+          "description": "The variance depends on the hazard and entry assumptions.",
+          "checkLimit": "Sensitivity analysis is required when entry or event-rate assumptions are uncertain."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Control/test hazards, accrual duration, total duration, entry parameter, allocation ratio and margin.",
+          "use": "Vary hazards and accrual assumptions to show sensitivity.",
+          "notFor": "Do not conflate hazard-rate difference with hazard ratio."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required sample size for group 2 (group 1 is determined by allocation ratio k)."
+        ],
+        "uncertainty": [
+          "Sensitivity to hazard rates, accrual, entry distribution and margins."
+        ],
+        "meaning": "An exponential-model planning calculation; it is not a generic log-rank/Cox sample-size formula."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not use when proportional hazards or exponential assumptions are not defensible.",
+        "Do not interpret hazard-rate difference as log hazard ratio.",
+        "Do not use for competing risks without an appropriate model."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "twoSampleSurvivalEquality, twoSampleSurvivalEquivalence, twoSampleSurvivalNis",
+        "verifiedVersion": "1.47.0",
+        "status": "needs-integration",
+        "api": "twoSampleSurvivalEquality(alpha, beta, lam1, lam2, k, ttotal, taccrual, gamma); equivalence and NIS variants add margin.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/htest/trialSize.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.47.0 TrialSize two-sample survival equality/equivalence/non-inferiority procedures public declarations and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/dist/htest/trialSize.d.ts",
+          "supports": "Public export, input contract, calculation target, and stated model limitations."
+        },
+        {
+          "kind": "release-note",
+          "citation": "rStats.js v1.44.0 CHANGELOG; verified as retained in v1.47.0 tests entry.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md",
+          "supports": "The procedure was introduced in the v1.44.0 release."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "The v1.47.0 public API declaration and TSDoc were checked. Statistical intake/routing, a Navigator adapter, and independent scenario validation remain pending; do not recommend or execute until those gates pass."
+      }
+    },
+    {
+      "id": "trialsize-cox-ph-planning",
+      "name": {
+        "en": "Cox proportional-hazards sample-size planning",
+        "ja": "Cox比例ハザードモデルの標本サイズ設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "calculate-prospective-sample-size",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Total sample size for equality, equivalence, or non-inferiority/superiority testing of a log hazard ratio in a Cox proportional-hazards model.",
+        "ja": "Cox比例ハザードモデルにおける対数ハザード比の等値・同等性・非劣性／優越性検定に必要な総標本数。"
+      },
+      "outcomes": [
+        "survival-time"
+      ],
+      "predictors": [
+        "binary-treatment-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-group-time-to-event-study",
+          "proportional-hazards-planning"
+        ],
+        "incompatible": [
+          "non-proportional-hazards-target-without-alternative"
+        ],
+        "dependence": [
+          "Two-group allocation and event probability assumptions are required."
+        ],
+        "unitOfAnalysis": "One randomized participant."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is a log hazard ratio under a proportional-hazards planning model.",
+          "Treatment allocation proportion and event probability are justified.",
+          "The null hypothesis and margin direction are explicit."
+        ],
+        "minimumData": [
+          "Plausible log hazard ratio from external evidence.",
+          "Allocation proportion and probability of observing an event."
+        ],
+        "requiredContext": [
+          "What log hazard ratio is scientifically meaningful?",
+          "What proportion is allocated to group 1?",
+          "What is the expected probability of observing an event?",
+          "Is the target equality, equivalence or non-inferiority/superiority?",
+          "What margin, alpha and power are prespecified?"
+        ],
+        "profileSignals": [
+          "Show all planning assumptions as user-editable values with source/provenance; do not silently derive the target effect from the observed dataset."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "assumption-1",
+          "kind": "model",
+          "description": "The calculation is based on a Cox PH log-HR planning approximation.",
+          "checkLimit": "Do not use for a non-proportional-hazards estimand without a different planning method."
+        },
+        {
+          "id": "assumption-2",
+          "kind": "sampling",
+          "description": "Event probability and group allocation drive total sample size.",
+          "checkLimit": "Use sensitivity analysis for uncertain event rates and accrual/follow-up assumptions."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Log-HR, allocation proportion, event probability, alpha, power and margin.",
+          "use": "Show sensitivity to event probability and treatment allocation.",
+          "notFor": "Do not report total N as number per group unless allocation is balanced."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Total required sample size across both groups."
+        ],
+        "uncertainty": [
+          "Sensitivity to event probability, allocation, log-HR and margin."
+        ],
+        "meaning": "Planning calculation for a Cox proportional-hazards model, not an exponential-hazard-rate difference calculation."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not confuse log hazard ratio with hazard-rate difference.",
+        "Do not assume equal allocation unless p1=0.5.",
+        "Do not treat this as a full design with arbitrary accrual/censoring unless those assumptions are addressed."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "coxEquality, coxEquivalence, coxNis",
+        "verifiedVersion": "1.47.0",
+        "status": "needs-integration",
+        "api": "coxEquality(alpha, beta, loghr, p1, d); coxEquivalence(alpha, beta, loghr, p1, d, delta); coxNis(alpha, beta, loghr, p1, d, delta). Returns total n.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/htest/trialSize.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.47.0 TrialSize Cox equality/equivalence/non-inferiority procedures public declarations and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/dist/htest/trialSize.d.ts",
+          "supports": "Public export, input contract, calculation target, and stated model limitations."
+        },
+        {
+          "kind": "release-note",
+          "citation": "rStats.js v1.44.0 CHANGELOG; verified as retained in v1.47.0 tests entry.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md",
+          "supports": "The procedure was introduced in the v1.44.0 release."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "The v1.47.0 public API declaration and TSDoc were checked. Statistical intake/routing, a Navigator adapter, and independent scenario validation remain pending; do not recommend or execute until those gates pass."
+      }
+    },
+    {
+      "id": "trialsize-mcnemar-approximate-sample-size",
+      "name": {
+        "en": "Approximate sample size for paired binary McNemar testing",
+        "ja": "対応のある二値McNemar検定の近似標本サイズ設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "calculate-prospective-sample-size",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Approximate number of complete pairs required for a prespecified McNemar test using the ratio and total probability of discordant pairs.",
+        "ja": "不一致ペアの比率と合計確率を用いた、事前指定McNemar検定に必要なペア数の近似値。"
+      },
+      "outcomes": [
+        "binary-paired"
+      ],
+      "predictors": [
+        "within-subject-condition"
+      ],
+      "design": {
+        "compatible": [
+          "paired-binary-outcomes"
+        ],
+        "incompatible": [
+          "independent-binomial-groups",
+          "clustered-pairs-without-adjustment"
+        ],
+        "dependence": [
+          "Each unit contributes a paired binary outcome; planning is driven by discordant pairs."
+        ],
+        "unitOfAnalysis": "One complete pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The design is paired and the endpoint is binary.",
+          "The discordant-pair ratio and total discordance probability are justified.",
+          "The approximation is acceptable for the planned design."
+        ],
+        "minimumData": [
+          "External/pilot estimates of p01 and p10, or their ratio and sum."
+        ],
+        "requiredContext": [
+          "What are the expected probabilities of each discordant direction?",
+          "What alpha and target power are planned?",
+          "Are complete pairs the sampling unit?"
+        ],
+        "profileSignals": [
+          "Show all planning assumptions as user-editable values with source/provenance; do not silently derive the target effect from the observed dataset."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "assumption-1",
+          "kind": "sampling",
+          "description": "Connor's (1987) approximation uses discordant-pair probabilities.",
+          "checkLimit": "It is not exact power; compare with exact paired-binomial calculations when sparse."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Discordant-pair ratio, total discordance, alpha, beta and unrounded pair count.",
+          "use": "Sensitivity over discordance assumptions.",
+          "notFor": "Do not use marginal event rates alone."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required number of complete pairs (unrounded)."
+        ],
+        "uncertainty": [
+          "Sensitivity to discordant-pair ratio and total discordance probability."
+        ],
+        "meaning": "An approximate paired-binary sample-size calculation; distinct from the existing exact McNemar power/sample-size API."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not label this exact McNemar power.",
+        "Do not use independent two-proportion formulas for paired outcomes.",
+        "Do not substitute marginal event rates for discordant-pair probabilities."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "mcnemarSampleSize",
+        "verifiedVersion": "1.47.0",
+        "status": "needs-integration",
+        "api": "mcnemarSampleSize(alpha, beta, psai, paid); returns unrounded number of pairs.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/htest/trialSize.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.47.0 TrialSize McNemar.Test sample-size approximation public declarations and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/dist/htest/trialSize.d.ts",
+          "supports": "Public export, input contract, calculation target, and stated model limitations."
+        },
+        {
+          "kind": "release-note",
+          "citation": "rStats.js v1.44.0 CHANGELOG; verified as retained in v1.47.0 tests entry.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md",
+          "supports": "The procedure was introduced in the v1.44.0 release."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "The v1.47.0 public API declaration and TSDoc were checked. Statistical intake/routing, a Navigator adapter, and independent scenario validation remain pending; do not recommend or execute until those gates pass."
+      }
+    },
+    {
+      "id": "webpower-repeated-measures-anova-planning",
+      "name": {
+        "en": "Repeated-measures ANOVA power and sample-size planning",
+        "ja": "反復測定ANOVAの検出力・標本サイズ設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "calculate-prospective-sample-size",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Power, sample size, or effect size for between-subject, within-subject, or interaction F tests in a repeated-measures ANOVA.",
+        "ja": "反復測定ANOVAの被験者間・被験者内・交互作用F検定に対する検出力、標本数または効果量。"
+      },
+      "outcomes": [
+        "continuous-repeated-measures"
+      ],
+      "predictors": [
+        "group",
+        "within-subject-time-or-condition"
+      ],
+      "design": {
+        "compatible": [
+          "repeated-measures-anova"
+        ],
+        "incompatible": [
+          "independent-oneway-anova",
+          "mixed-model-target-with-unmodeled-covariance"
+        ],
+        "dependence": [
+          "Repeated measures within subject; groups and number of measurements are explicit."
+        ],
+        "unitOfAnalysis": "One participant with repeated measurements."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target effect type is specified: between, within, or interaction.",
+          "Number of groups and measurements are known.",
+          "Cohen f and nonsphericity correction are justified."
+        ],
+        "minimumData": [
+          "Prespecified effect size or target power/sample size; plausible nonsphericity correction."
+        ],
+        "requiredContext": [
+          "Which effect is primary: between, within, or interaction?",
+          "How many groups and measurements?",
+          "What nonsphericity correction is justified?",
+          "What alpha, target power and effect size are prespecified?"
+        ],
+        "profileSignals": [
+          "Show all planning assumptions as user-editable values with source/provenance; do not silently derive the target effect from the observed dataset."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "assumption-1",
+          "kind": "model",
+          "description": "The method uses a noncentral F approximation and a nonsphericity correction.",
+          "checkLimit": "Do not treat it as power for a general linear mixed model or arbitrary covariance structure."
+        },
+        {
+          "id": "assumption-2",
+          "kind": "analysis-plan",
+          "description": "The primary effect and effect-size assumptions are prespecified.",
+          "checkLimit": "Do not select the effect type after inspecting results."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Effect type, groups, measurements, Cohen f, nonsphericity correction, alpha and power.",
+          "use": "Show sensitivity to effect size and nonsphericity.",
+          "notFor": "Do not silently default a design to an interaction or within effect."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Power, total sample size, or Cohen f for the selected repeated-measures F test."
+        ],
+        "uncertainty": [
+          "Sensitivity to nonsphericity correction, effect size and group/measurement counts."
+        ],
+        "meaning": "Planning calculation for repeated-measures ANOVA's specified F effect; it is not a mixed-model power calculation."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not use as generic repeated-measures or mixed-model power.",
+        "Do not omit nonsphericity correction when sphericity is doubtful.",
+        "Do not conflate between, within and interaction tests."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "wpRmanova",
+        "verifiedVersion": "1.47.0",
+        "status": "needs-integration",
+        "api": "wpRmanova({ n, ng, nm, f, nscor, alpha, power, type }); exactly one of n, f, power is solved; type 0=between, 1=within, 2=interaction.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/htest/webPower.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.47.0 WebPower wp.rmanova public declarations and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/dist/htest/webPower.d.ts",
+          "supports": "Public export, input contract, calculation target, and stated model limitations."
+        },
+        {
+          "kind": "release-note",
+          "citation": "rStats.js v1.44.0 CHANGELOG; verified as retained in v1.47.0 tests entry.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md",
+          "supports": "The procedure was introduced in the v1.44.0 release."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "The v1.47.0 public API declaration and TSDoc were checked. Statistical intake/routing, a Navigator adapter, and independent scenario validation remain pending; do not recommend or execute until those gates pass."
+      }
+    },
+    {
+      "id": "webpower-partial-correlation-planning",
+      "name": {
+        "en": "Pearson and partial-correlation power planning",
+        "ja": "Pearson相関・偏相関の検出力設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "calculate-prospective-sample-size",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Power, sample size, correlation, or alpha for a Pearson or partial correlation test using Fisher's z with finite-sample terms and an optional nonzero null correlation.",
+        "ja": "有限標本補正を含むFisherのz近似によるPearson相関・偏相関検定の検出力、標本数、相関または有意水準。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "continuous-covariates"
+      ],
+      "design": {
+        "compatible": [
+          "independent-paired-quantitative-measurements"
+        ],
+        "incompatible": [
+          "ordinal-rank-correlation-target",
+          "clustered-or-repeated-correlations-without-adjustment"
+        ],
+        "dependence": [
+          "Each participant contributes one independent vector of quantitative measurements."
+        ],
+        "unitOfAnalysis": "One independent participant."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is Pearson correlation or partial correlation, not Spearman rho or Kendall tau.",
+          "The number of partialled variables and null correlation are specified.",
+          "The effect correlation and sidedness are prespecified."
+        ],
+        "minimumData": [
+          "Plausible target correlation from external evidence or a scientifically justified scenario."
+        ],
+        "requiredContext": [
+          "Is the target Pearson or partial correlation?",
+          "How many covariates are partialled out?",
+          "What is the null correlation?",
+          "What alternative and target correlation are prespecified?",
+          "What alpha and target power are planned?"
+        ],
+        "profileSignals": [
+          "Show all planning assumptions as user-editable values with source/provenance; do not silently derive the target effect from the observed dataset."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "assumption-1",
+          "kind": "model",
+          "description": "The method uses a Fisher-z approximation with finite-sample terms.",
+          "checkLimit": "It is not exact power for Spearman/Kendall or clustered/repeated correlations."
+        },
+        {
+          "id": "assumption-2",
+          "kind": "analysis-plan",
+          "description": "The target and null correlations are prespecified.",
+          "checkLimit": "Do not use observed sample correlation as a post-hoc power claim."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "n, target r, null rho0, partialled variable count p, alpha, power and sidedness.",
+          "use": "Show sensitivity to null and alternative correlations.",
+          "notFor": "Do not equate partial correlation with causal adjustment."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required sample size, achieved power, or solved correlation/alpha."
+        ],
+        "uncertainty": [
+          "Sensitivity to target r, null rho0, covariate count and sidedness."
+        ],
+        "meaning": "Prospective Pearson/partial correlation planning; a partial association is not a causal effect."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not use for Spearman or Kendall targets.",
+        "Do not claim post-hoc observed power.",
+        "Do not interpret partial correlation as causal effect."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "wpCorrelation",
+        "verifiedVersion": "1.47.0",
+        "status": "needs-integration",
+        "api": "wpCorrelation({ n, r, power, p, rho0, alpha, alternative }); exactly one of n, r, power, alpha is solved.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/htest/webPower.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.47.0 WebPower wp.correlation public declarations and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/dist/htest/webPower.d.ts",
+          "supports": "Public export, input contract, calculation target, and stated model limitations."
+        },
+        {
+          "kind": "release-note",
+          "citation": "rStats.js v1.44.0 CHANGELOG; verified as retained in v1.47.0 tests entry.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md",
+          "supports": "The procedure was introduced in the v1.44.0 release."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "The v1.47.0 public API declaration and TSDoc were checked. Statistical intake/routing, a Navigator adapter, and independent scenario validation remain pending; do not recommend or execute until those gates pass."
+      }
+    },
+    {
+      "id": "phase-ii-randomized-multiarm-selection-design",
+      "name": {
+        "en": "Randomized phase-II multi-arm selection design",
+        "ja": "ランダム化第II相多群選択デザイン"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "calculate-prospective-sample-size",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Probability of selecting the truly best-response arm, or the smallest equal per-arm sample size reaching a target correct-selection probability, under a randomized phase-II selection design.",
+        "ja": "ランダム化第II相多群選択デザインにおいて、真に反応率が最良の群を選ぶ確率、または目標選択確率を満たす各群最小標本数。"
+      },
+      "outcomes": [
+        "binary-response"
+      ],
+      "predictors": [
+        "multi-arm-treatment"
+      ],
+      "design": {
+        "compatible": [
+          "randomized-phase-ii-selection-design"
+        ],
+        "incompatible": [
+          "confirmatory-superiority-testing",
+          "unequal-allocation-without-extension"
+        ],
+        "dependence": [
+          "k arms with equal n per arm; k−1 inferior arms share response rate p and one best arm has p + D."
+        ],
+        "unitOfAnalysis": "One patient assigned to one of k treatment arms."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The goal is selection of the best arm for further study, not confirmatory proof of superiority.",
+          "One best arm and k−1 inferior arms are represented by p and p + D.",
+          "Equal sample size per arm and random tie-breaking match the design."
+        ],
+        "minimumData": [
+          "Plausible inferior-arm response rate p and best-arm improvement D from external evidence."
+        ],
+        "requiredContext": [
+          "How many arms k?",
+          "What inferior-arm response rate p is plausible?",
+          "What improvement D defines the best arm?",
+          "What target probability of correct selection is required?",
+          "Is equal allocation and random tie-breaking acceptable?"
+        ],
+        "profileSignals": [
+          "Show all planning assumptions as user-editable values with source/provenance; do not silently derive the target effect from the observed dataset."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "assumption-1",
+          "kind": "design",
+          "description": "The method follows a randomized phase-II selection design with equal per-arm n and one best arm.",
+          "checkLimit": "Do not use for confirmatory hypothesis testing or unequal allocation without a validated extension."
+        },
+        {
+          "id": "assumption-2",
+          "kind": "analysis-plan",
+          "description": "The response-rate difference D is a clinically meaningful planning assumption.",
+          "checkLimit": "Do not select p or D from the same study's observed response rates."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "k, p, D, per-arm n and probability of correct selection.",
+          "use": "Show sensitivity to p and D; probability need not be monotone at every n.",
+          "notFor": "Do not label the correct-selection probability as conventional statistical power."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Probability of selecting the best arm, or the smallest equal per-arm n meeting the target."
+        ],
+        "uncertainty": [
+          "Sensitivity to p, D, number of arms and target probability."
+        ],
+        "meaning": "Selection-design operating characteristic for randomized phase-II screening; it is not a p-value or confirmatory power."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not describe this as a conventional null-hypothesis power calculation.",
+        "Do not claim confirmatory efficacy or type-I error control.",
+        "Do not assume unequal allocation is supported.",
+        "Do not assume correct-selection probability is monotone in n."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "selectionDesign",
+        "verifiedVersion": "1.47.0",
+        "status": "needs-integration",
+        "api": "selectionDesign({ p, D, k, n, probability, nMax }); solves the smallest n meeting target probability or evaluates probability at given n.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/src/htest/selectionDesign.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.47.0 Randomized phase-II selection design (Simon, Wittes and Ellenberg 1985) public declarations and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/dist/htest/selectionDesign.d.ts",
+          "supports": "Public export, input contract, calculation target, and stated model limitations."
+        },
+        {
+          "kind": "release-note",
+          "citation": "rStats.js v1.44.0 CHANGELOG; verified as retained in v1.47.0 tests entry.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.47.0/CHANGELOG.md",
+          "supports": "The procedure was introduced in the v1.44.0 release."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "The v1.47.0 public API declaration and TSDoc were checked. Statistical intake/routing, a Navigator adapter, and independent scenario validation remain pending; do not recommend or execute until those gates pass."
+      }
     }
   ]
 }

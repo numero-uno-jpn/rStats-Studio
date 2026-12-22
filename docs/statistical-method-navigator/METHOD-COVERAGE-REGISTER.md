@@ -2,6 +2,10 @@
 
 This register tracks coverage of the rStats.js v1.47.0 public guide and API areas. The 1.44.0 planning API additions and 1.46–1.47 compatibility work are tracked in `RSTATS-CAPABILITY-MATRIX.md`; the original method knowledge inventory remains version-stamped at 1.43.0 until each entry is rechecked. “Knowledge entry” means a structured record exists in method-knowledge.v0.json; it does not mean the method is implemented in the navigator UI. API reachability and browser execution remain separate gates.
 
+## Version-upgrade planning coverage (v1.44.0 additions)
+
+Eight new grouped knowledge records cover 16 public exports: independent means (equality/equivalence/NIS), independent proportions (equality/equivalence/NIS), exponential survival (equality/equivalence/NIS), Cox PH (equality/equivalence/NIS), approximate McNemar sample size, repeated-measures ANOVA power, Pearson/partial-correlation power, and randomized phase-II selection design. All remain `needs-integration` and have no candidate-producing rules until dedicated intake and scenario validation is complete.
+
 ## Guide-by-guide coverage
 
 | rStats.js guide | Main method families / concepts | Current knowledge coverage | Remaining audit/work |

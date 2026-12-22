@@ -2517,3 +2517,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Identified v1.46.0 `levels`/`dataUsage` and v1.47.0 `report`/warning/formatting changes as compatibility work rather than new inferential methods.
 - Paused app-agent handoff until per-method compatibility, planning-method knowledge/routing, and full Node/Chromium validation are complete. Historical 1.43.0 evidence labels are not falsely upgraded.
 - Validation pending on the new 1.47.0 dependency.
+
+
+## 2026-12-22 — Step 284: Add source-checked knowledge for v1.44 planning methods
+
+- Added eight grouped method-knowledge records covering all 16 new v1.44 public planning exports, verified against the v1.47.0 declarations and TSDoc.
+- Kept all eight records `needs-integration`, non-runnable, and absent from candidate-producing rules. This avoids confusing planning calculations with observed-data inference or exact with approximate procedures.
+- Added a regression contract asserting the exact export groups, v1.47.0 evidence version, and no-routing/no-execution gates.
+- Updated handoff and coverage counts: 97 knowledge records; 38 not yet integrated/routed; the previous 59 routed methods are unchanged.
+- Dedicated planning intake, scenario design, and browser adapters remain the next work.
