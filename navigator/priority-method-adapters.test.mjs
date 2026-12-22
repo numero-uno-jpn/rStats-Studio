@@ -303,6 +303,22 @@ test("meta-analysis requires prespecified missing handling and maps omitted stud
   }, { metagen: () => ({}) }), /omitted only under a prespecified policy/);
 });
 
+test("continuous meta-analysis permits prespecified NaN rows and maps omitted studies", () => {
+  const inputs = {
+    ...metaBase, missingDataPolicy: "omit-incomplete-studies-prespecified",
+    n1: [20, NaN, 24], m1: [4, 5, 6], sd1: [1, 1.1, 1.2],
+    n2: [20, 22, 24], m2: [3, 4, 5], sd2: [1, 1.1, 1.2],
+    effectMeasure: "MD",
+  };
+  const pooled = { k: 2, warnings: [],
+    dataUsage: { unit: "study", nInput: 3, nUsed: 2, dropped: [{ rows: [1] }] } };
+  const result = executePriorityMethod("continuous-outcome-meta-analysis", inputs, {
+    metacont: () => pooled,
+  });
+  assert.deepEqual(result.includedStudyIds, ["S1", "S3"]);
+  assert.deepEqual(result.omittedStudyIds, ["S2"]);
+});
+
 test("continuous and binary meta-analysis reject invalid study summaries", () => {
   const continuous = {
     ...metaBase, n1: [10, 12, 14], m1: [2, 3, 4], sd1: [1, 1, 1],
