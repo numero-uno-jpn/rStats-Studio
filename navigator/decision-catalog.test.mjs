@@ -69,9 +69,14 @@ test("priority regression, mixed-model, GEE, and meta-analysis records match rSt
   assert.equal(method.implementation.apiAvailability,"verified-public-export");
   assert.equal(method.implementation.status,"needs-integration");
   assert.equal(method.implementation.studioExecutionStatus,"not-integrated");
-  if(id==="generic-effect-size-meta-analysis"){
-   assert.ok(rules.some(rule=>rule.id==="meta-generic-effect-se-pooling-eligible"&&rule.action==="prefer"&&rule.methodIds?.includes(id)),
-    "generic metagen may be a guarded candidate after its dedicated intake and abstention gates");
+  const guardedCandidateRules={
+   "generic-effect-size-meta-analysis":"meta-generic-effect-se-pooling-eligible",
+   "multiple-linear-regression":"multiple-linear-regression-confirmed-independent-model",
+   "binary-logistic-regression":"binary-logistic-regression-confirmed-independent-model"
+  };
+  if(guardedCandidateRules[id]){
+   assert.ok(rules.some(rule=>rule.id===guardedCandidateRules[id]&&rule.action==="prefer"&&rule.methodIds?.includes(id)),
+    id+" may be a guarded candidate only after its dedicated intake and abstention gates");
   }else{
    assert.equal(rules.some(rule=>rule.methodIds?.includes(id)),false,
     id+" must not be recommended until dedicated intake, rules, scenarios, and execution validation exist");
@@ -132,6 +137,22 @@ test("generic inverse-variance meta-analysis is candidate-only after explicit de
  }
 });
 
+
+test("ordinary linear and logistic regression routes require explicit model and design confirmations",()=>{
+ const lm=recommend("multiple-linear-regression-eligible");
+ const lmCandidate=lm.recommendations.find(item=>item.methodId==="multiple-linear-regression");
+ assert.ok(lmCandidate);
+ assert.equal(lmCandidate.runnable,false);
+ const glm=recommend("binary-logistic-regression-eligible");
+ const glmCandidate=glm.recommendations.find(item=>item.methodId==="binary-logistic-regression");
+ assert.ok(glmCandidate);
+ assert.equal(glmCandidate.runnable,false);
+ assert.ok(recommend("multiple-linear-regression-clustered-abstain").abstentions.some(item=>item.id==="ordinary-regression-dependent-design-abstention"));
+ assert.ok(recommend("regression-posthoc-predictor-selection-abstain").abstentions.some(item=>item.id==="ordinary-regression-posthoc-predictor-selection-abstention"));
+ for(const id of ["regression-predictor-columns","regression-model-assumptions","logistic-regression-event-level","logistic-regression-stability-review"])
+  assert.ok(questions.some(item=>item.id===id));
+});
+
 test("Tukey and Games-Howell are executable after R-oracle and Chromium verification",()=>{
  for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
   const method=methods.find(item=>item.id===methodId);
@@ -155,7 +176,7 @@ test("all study-context scenarios match their declared recommendations, abstenti
   for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
   for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
  }
- assert.equal(checked.length,304,"update this count when adding/removing study-context scenario expectations");
+ assert.equal(checked.length,308,"update this count when adding/removing study-context scenario expectations");
 });
 
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
