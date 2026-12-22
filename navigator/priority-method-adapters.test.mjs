@@ -501,6 +501,22 @@ test("meta-analysis rejects incomplete, duplicate, and spurious study omission m
     /incomplete or inconsistent study omission map/);
 });
 
+test("Harbord and Peters abstain when primary meta-analysis omitted studies", () => {
+  const studyIds = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"];
+  const counts = {
+    e1: Array(10).fill(1), n1: Array(10).fill(20),
+    e2: Array(10).fill(2), n2: Array(10).fill(20),
+  };
+  const metaResult = {
+    k: 9, studlab: studyIds, sm: "OR",
+    dataUsage: { unit: "study", nInput: 10, nUsed: 9, dropped: [{ rows: [3] }] },
+  };
+  assert.throws(() => executePriorityMethod("funnel-asymmetry-diagnostic", {
+    metaResult, method: "Harbord", lowPowerAcknowledged: true,
+    binaryCountsConfirmed: true, counts, countsStudyIds: studyIds,
+  }, { metabias: () => ({}) }), /omissions must be resolved first/);
+});
+
 test("meta-regression enforces the exact primary-analysis included-study identities", () => {
   const metaResult = {
     k: 2, studlab: ["S1", "S2", "S3"],
