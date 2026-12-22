@@ -158,7 +158,7 @@ test("generic effect-size meta-analysis validates study identity and delegates p
     ...metaBase, TE: [0.1, 0.2, 0.3], seTE: [0.05, 0.06, 0.07],
     effectScaleConfirmed: true, effectMeasure: "logOR",
   };
-  const pooled = { k: 3, warnings: [], dataUsage: { used: 3, omitted: 0 } };
+  const pooled = { k: 3, warnings: [], dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] } };
   const result = executePriorityMethod("generic-effect-size-meta-analysis", inputs, {
     metagen: (...args) => { call = args; return pooled; },
   });
@@ -191,7 +191,8 @@ test("meta-analysis requires prespecified missing handling and maps omitted stud
       call = args;
       return {
         k: 2, studlab: ["S1", "S3"], warnings: [],
-        dataUsage: { dropped: [{ reason: "missing", rows: [1], count: 1 }] },
+        dataUsage: { unit: "study", nInput: 3, nUsed: 2,
+          dropped: [{ reason: "missing", rows: [1], count: 1 }] },
       };
     },
   });
@@ -210,7 +211,7 @@ test("continuous and binary meta-analysis reject invalid study summaries", () =>
   };
   let continuousCalled = false;
   executePriorityMethod("continuous-outcome-meta-analysis", continuous, {
-    metacont: () => { continuousCalled = true; return { k: 3, warnings: [] }; },
+    metacont: () => { continuousCalled = true; return { k: 3, warnings: [], dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] } }; },
   });
   assert.equal(continuousCalled, true);
 
@@ -231,7 +232,7 @@ test("single-proportion GLMM adapter omits unsupported tau-estimator options", (
     options: { methodTau: "DL", methodTauCi: "J" },
   };
   executePriorityMethod("single-proportion-meta-analysis", inputs, {
-    metapropGlmm: (...args) => { call = args; return { k: 3, warnings: [] }; },
+    metapropGlmm: (...args) => { call = args; return { k: 3, warnings: [], dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] } }; },
   });
   assert.equal(Object.hasOwn(call[2], "methodTau"), false);
   assert.equal(Object.hasOwn(call[2], "methodTauCi"), false);
@@ -241,7 +242,7 @@ test("single-proportion GLMM adapter omits unsupported tau-estimator options", (
 test("single-proportion, correlation, and incidence meta-analysis validate denominators", () => {
   const prop = { ...metaBase, event: [2, 3, 4], n: [10, 12, 14] };
   assert.equal(executePriorityMethod("single-proportion-meta-analysis", prop, {
-    metaprop: () => ({ k: 3, warnings: [] }),
+    metaprop: () => ({ k: 3, warnings: [], dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] } }),
   }).apiFunction, "metaprop");
   assert.throws(() => executePriorityMethod("single-proportion-meta-analysis", {
     ...prop, event: [12, 3, 4],
@@ -250,12 +251,12 @@ test("single-proportion, correlation, and incidence meta-analysis validate denom
   const corr = { ...metaBase, cor: [0.2, 0.3, 0.4], n: [20, 25, 30],
     correlationTypeConfirmed: true, adjustmentStatusConfirmed: true };
   assert.equal(executePriorityMethod("correlation-meta-analysis", corr, {
-    metacor: () => ({ k: 3, warnings: [] }),
+    metacor: () => ({ k: 3, warnings: [], dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] } }),
   }).apiFunction, "metacor");
 
   const rate = { ...metaBase, rateType: "single", event: [1, 2, 3], time: [10, 12, 14] };
   assert.equal(executePriorityMethod("incidence-rate-meta-analysis", rate, {
-    metarate: () => ({ k: 3, warnings: [] }),
+    metarate: () => ({ k: 3, warnings: [], dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] } }),
   }).apiFunction, "metarate");
 });
 
@@ -285,7 +286,8 @@ test("two-group incidence meta-analysis dispatches to metainc with aligned posit
     e2: [2, 3, 4], t2: [12, 22, 32], effectMeasure: "IRR",
   };
   const result = executePriorityMethod("incidence-rate-meta-analysis", inputs, {
-    metainc: (...args) => { call = args; return { k: 3, warnings: [] }; },
+    metainc: (...args) => { call = args; return { k: 3, warnings: [],
+      dataUsage: { unit: "study", nInput: 3, nUsed: 3, dropped: [] } }; },
   });
   assert.equal(result.apiFunction, "metainc");
   assert.equal(call[4].sm, "IRR");
