@@ -551,12 +551,20 @@ export function executePriorityMethod(methodId, inputs, api) {
         requireAligned(inputs, ["e1", "n1", "e2", "n2"], { min: 2, integer: true, nonnegative: true, allowMissing: missingPolicy.allowMissing });
         if (!["RR", "OR", "RD"].includes(inputs.effectMeasure) ||
             !["MH", "Inverse", "Peto"].includes(inputs.poolingMethod) ||
-            (inputs.methodIncr !== undefined && !["only0", "all", "if0all"].includes(inputs.methodIncr)) ||
+            !["only0", "all", "if0all"].includes(inputs.methodIncr ?? "only0") ||
             (inputs.poolingMethod === "Peto" && inputs.effectMeasure !== "OR")) {
           throw new RangeError("Binary meta-analysis requires a compatible, explicit effect measure and pooling method.");
         }
         for (let i = 0; i < studyCount; i++) if (inputs.n1[i] <= 0 || inputs.n2[i] <= 0 || inputs.e1[i] > inputs.n1[i] || inputs.e2[i] > inputs.n2[i]) throw new RangeError("Binary event counts must satisfy 0 <= events <= positive totals.");
-        args = [inputs.e1, inputs.n1, inputs.e2, inputs.n2, { ...options, sm: inputs.effectMeasure, method: inputs.poolingMethod, methodIncr: inputs.methodIncr }];
+        const increment = inputs.incr ?? 0.5;
+        if (typeof increment !== "number" || !Number.isFinite(increment) || increment < 0) {
+          throw new RangeError("Binary meta-analysis continuity correction must be a finite non-negative number.");
+        }
+        args = [inputs.e1, inputs.n1, inputs.e2, inputs.n2, {
+          ...options, sm: inputs.effectMeasure, method: inputs.poolingMethod,
+          incr: increment, methodIncr: inputs.methodIncr ?? "only0",
+          allstudies: inputs.allstudies ?? false, MHexact: inputs.MHexact ?? false,
+        }];
         break;
       case "single-proportion-meta-analysis":
         missingPolicy = requireMetaMissingPolicy(inputs, ["event", "n"]);
