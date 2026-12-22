@@ -495,6 +495,96 @@ test("loads categorical association rules and routes 2x2 methods by design and s
   assert.deepEqual(general, ["pearson-chi-square-independence"]);
 });
 
+test("resets dependent categorical-association answers when either selected variable changes", () => {
+  const profileWithThird = {
+    ...associationProfile,
+    columnCount: 4,
+    columns: [...associationProfile.columns, {
+      id: "column:site", name: "site", storageType: "string", inferredMeasurement: "nominal",
+      nValid: 12, nMissing: 0, nUnique: 2, observedLevels: ["north", "south"],
+      possibleRoleSignals: [], possibleIdentifierSignals: [], distributionSignals: []
+    }]
+  };
+  const answered = [
+    "analysis-purpose", "research-question", "association-second-variable",
+    "association-dependence-confirmation", "association-inference-framework",
+    "association-paired-records-confirmation", "association-boschloo-variable-roles",
+    "association-boschloo-event-level", "association-boschloo-reference-group",
+    "association-boschloo-alternative", "association-mcnemar-category-alignment",
+    "association-mcnemar-baseline-variable", "association-mcnemar-positive-level"
+  ];
+  const context = {
+    analysisPurpose: "association",
+    researchQuestion: "Are exposure and response associated?",
+    association: {
+      variableAColumnId: "column:exposure",
+      variableBColumnId: "column:response",
+      dependence: "independent-units",
+      dependenceConfirmed: true,
+      inferenceFramework: "independent-binomial-samples",
+      groupColumnId: "column:exposure",
+      outcomeColumnId: "column:response",
+      eventLevel: "A",
+      referenceGroupLevel: "no",
+      alternative: "two.sided"
+    }
+  };
+  const firstQuestion = associationQuestions.find(question => question.id === "association-first-variable");
+  const changedFirst = applyQuestionAnswer(context, firstQuestion, "column:site", profileWithThird, answered);
+  assert.equal(changedFirst.studyContext.association.variableAColumnId, "column:site");
+  assert.equal(changedFirst.studyContext.association.variableBColumnId, undefined);
+  assert.equal(changedFirst.studyContext.association.dependence, undefined);
+  assert.equal(changedFirst.studyContext.association.inferenceFramework, undefined);
+  assert.ok(!changedFirst.answeredQuestionIds.includes("association-second-variable"));
+  assert.ok(!changedFirst.answeredQuestionIds.includes("association-dependence-confirmation"));
+  assert.equal(
+    getNextQuestion(associationQuestions, [], profileWithThird, changedFirst.studyContext, changedFirst.answeredQuestionIds).id,
+    "association-second-variable"
+  );
+
+  const secondQuestion = associationQuestions.find(question => question.id === "association-second-variable");
+  const changedSecond = applyQuestionAnswer(context, secondQuestion, "column:site", profileWithThird, answered);
+  assert.equal(changedSecond.studyContext.association.variableBColumnId, "column:site");
+  assert.equal(changedSecond.studyContext.association.dependence, undefined);
+  assert.ok(!changedSecond.answeredQuestionIds.includes("association-dependence-confirmation"));
+});
+
+test("synchronization rejects duplicate or stale categorical association columns and clears their design answers", () => {
+  for (const variableBColumnId of ["column:exposure", "column:removed"]) {
+    const context = synchronizeContext({
+      analysisPurpose: "association",
+      association: {
+        variableAColumnId: "column:exposure",
+        variableBColumnId,
+        dependence: "independent-units",
+        dependenceConfirmed: true,
+        inferenceFramework: "conditional-on-both-margins",
+        pairedCategoryLevelsMatch: true,
+        baselineColumnId: "column:exposure",
+        positiveLevel: "yes"
+      }
+    }, associationProfile);
+    assert.equal(context.association.variableAColumnId, "column:exposure");
+    assert.equal(context.association.variableBColumnId, undefined);
+    assert.equal(context.association.dependence, undefined);
+    assert.equal(context.association.inferenceFramework, undefined);
+    assert.equal(context.association.categoryCountA, undefined);
+    assert.equal(context.association.pairedCategoryLevelsMatch, undefined);
+    assert.equal(context.association.followUpColumnId, undefined);
+  }
+  const sameColumnContext = {
+    analysisPurpose: "association",
+    association: { variableAColumnId: "column:exposure", variableBColumnId: "column:exposure" }
+  };
+  const synchronized = synchronizeContext(sameColumnContext, associationProfile);
+  const next = getNextQuestion(
+    associationQuestions, [], associationProfile, synchronized,
+    ["analysis-purpose", "research-question", "association-first-variable"]
+  );
+  assert.equal(next.id, "association-second-variable");
+  assert.deepEqual(next.options.map(option => option.value), ["column:response"]);
+});
+
 test("requires explicit row-level matching before asking to use McNemar for paired binary columns", () => {
   const pairedProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
     if (column.id === "column:exposure") return { ...column, nUnique: 2, observedLevels: ["A", "B"] };
