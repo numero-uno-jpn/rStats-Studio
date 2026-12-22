@@ -2526,3 +2526,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added a regression contract asserting the exact export groups, v1.47.0 evidence version, and no-routing/no-execution gates.
 - Updated handoff and coverage counts: 97 knowledge records; 38 not yet integrated/routed; the previous 59 routed methods are unchanged.
 - Dedicated planning intake, scenario design, and browser adapters remain the next work.
+
+
+## 2026-12-22 — Step 285: Add guarded prospective-planning intake and routes
+
+- Added a dedicated `plan-study-design` research purpose independent of whether a completed dataset is loaded.
+- Added intake questions for planning method family, target hypothesis/effect, design confirmation, prospective assumption provenance, and availability of method-specific inputs.
+- Added eight guarded `prefer` rules and eight prespecified scenarios for the v1.44 TrialSize, WebPower and phase-II selection families.
+- Rules reject unconfirmed designs, unavailable inputs, and post-hoc observed target effects. Recommendations remain explicitly non-runnable because all eight method records are still `needs-integration`.
+- Catalog totals: 97 method records, 388 rules (81 candidate-producing), 282 questions, 490 scenarios (301 study-context expectations). Routed methods: 67; integrated-and-verified methods remain 59.
+- Node/Chromium validation pending on the branch.
