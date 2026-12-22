@@ -227,7 +227,7 @@ test("Poisson GLMM requires an explicit exposure policy and validated offset", (
     groupingStructureConfirmed: true, groupingAlias: "subject",
     randomEffectsRationale: "Repeated event counts within subject.",
     formula: "outcome ~ age + (1 | subject)",
-    exposureHandling: "validated-offset",
+    exposureHandling: "validated-offset", offsetScale: "log-exposure",
     options: { offset: [0, 0.1, 0.2, 0.3] },
   };
   const result = executePriorityMethod("generalized-linear-mixed-model", inputs, {
@@ -235,6 +235,9 @@ test("Poisson GLMM requires an explicit exposure policy and validated offset", (
     glmerSummary: () => ({ warnings: [], messages: [] }),
   });
   assert.equal(result.fit.family, "poisson");
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...inputs, offsetScale: "raw-exposure",
+  }, { glmer: () => ({}) }), /explicitly confirmed as log-exposure/);
   assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
     ...inputs, exposureHandling: "not-confirmed",
   }, { glmer: () => ({}) }), /validated exposure offset or explicit equal-exposure/);
