@@ -760,13 +760,22 @@ export function executePriorityMethod(methodId, inputs, api) {
           studyIds.map(String).join("\\0") !== inputs.moderatorStudyIds.map(String).join("\\0")) {
         throw new RangeError("Meta-regression moderator rows must follow the exact original study order of the primary meta-analysis.");
       }
-      const droppedRows = Array.isArray(inputs.metaResult.dataUsage?.dropped)
-        ? inputs.metaResult.dataUsage.dropped.flatMap(item => Array.isArray(item.rows) ? item.rows : [])
-        : [];
-      const droppedSet = new Set(droppedRows);
       const k = inputs.metaResult.k;
-      if (k < studyIds.length && droppedSet.size !== studyIds.length - k) {
-        throw new RangeError("Meta-regression cannot identify primary-analysis omissions without complete data-usage row indices.");
+      const usage = inputs.metaResult.dataUsage;
+      if (!usage || usage.unit !== "study" || usage.nInput !== studyIds.length ||
+          usage.nUsed !== k || !Array.isArray(usage.dropped)) {
+        throw new RangeError("Meta-regression requires complete primary-analysis study-usage metadata.");
+      }
+      const droppedRows = usage.dropped.flatMap(item => {
+        if (!item || typeof item !== "object" || !Array.isArray(item.rows)) {
+          throw new RangeError("Meta-regression requires a complete primary-analysis omission map.");
+        }
+        return item.rows;
+      });
+      const droppedSet = new Set(droppedRows);
+      if (droppedRows.some(index => !Number.isInteger(index) || index < 0 || index >= studyIds.length) ||
+          droppedSet.size !== droppedRows.length || droppedSet.size !== studyIds.length - k) {
+        throw new RangeError("Meta-regression requires a complete primary-analysis omission map.");
       }
       const expectedIncludedStudyIds = studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
       const metaIncludedStudyIds = inputs.metaIncludedStudyIds ?? expectedIncludedStudyIds;
