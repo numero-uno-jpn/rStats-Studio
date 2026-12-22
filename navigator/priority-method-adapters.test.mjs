@@ -117,7 +117,7 @@ test("case-control logistic output is explicitly limited to odds-ratio interpret
   const result = executePriorityMethod("binary-logistic-regression", inputs, {
     glm: () => ({ family: "binomial", warnings: [] }),
   });
-  assert.match(result.interpretationWarning, /odds ratios, not risk ratios/);
+  assert.match(result.interpretationWarning, /odds ratios.*does not directly identify population risks/);
   assert.throws(() => executePriorityMethod("binary-logistic-regression", {
     ...inputs, interpretRisk: true,
   }, { glm: () => ({}) }), /does not directly estimate population risks/);
