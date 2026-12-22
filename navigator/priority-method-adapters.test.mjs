@@ -392,7 +392,8 @@ test("binary logistic regression rejects duplicate, unobserved, or non-binary de
 test("binomial GLMM sets the explicit event level and requires a random-effects term", () => {
   let call;
   const inputs = {
-    ...modelBase, estimand: "conditional-subject-specific", outcomeScale: "binary",
+    ...modelBase, data: { ...modelBase.data, outcome: ["0", "1", "0", "1"] },
+    estimand: "conditional-subject-specific", outcomeScale: "binary",
     family: "binomial", outcomeLevels: ["0", "1"], eventLevel: "1",
     groupingStructureConfirmed: true, groupingAlias: "cluster", randomEffectsRationale: "Patients nested in clinics.",
     formula: "outcome ~ age + (1 | cluster)",
