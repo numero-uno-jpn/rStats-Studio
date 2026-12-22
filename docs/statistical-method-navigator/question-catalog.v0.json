@@ -17502,6 +17502,32 @@
               }
             }
           ]
+        },
+        {
+          "id": "marginDirectionConfirmed",
+          "label": {
+            "en": "For a directional margin, have you confirmed which direction is favorable and how the signed margin is defined?",
+            "ja": "方向性のある限界について、有利な方向と符号付き限界の定義を確認していますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.planning.marginDirectionConfirmed",
+          "required": false,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes, the signed direction is prespecified",
+                "ja": "はい、符号の方向を事前規定しています"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不明"
+              }
+            }
+          ]
         }
       ],
       "allowNotSure": true,
