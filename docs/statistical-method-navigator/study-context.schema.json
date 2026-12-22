@@ -843,6 +843,12 @@
         },
         "eventCountColumnId": {
           "type": "string"
+        },
+        "moderatorColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false
@@ -1970,6 +1976,32 @@
           "type": "boolean"
         },
         "positiveScaleConfirmed": {
+          "type": "boolean"
+        },
+        "primaryPoolingMethod": {
+          "enum": [
+            "metagen",
+            "metacont",
+            "metabin",
+            "metaprop",
+            "metapropGlmm",
+            "metacor",
+            "metarate",
+            "metainc",
+            "unsure"
+          ]
+        },
+        "moderatorsPrespecified": {
+          "type": "boolean"
+        },
+        "moderatorCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ecologicalLimitAcknowledged": {
+          "type": "boolean"
+        },
+        "metaRegressionStudyCountAdequacyConfirmed": {
           "type": "boolean"
         }
       },
