@@ -1,6 +1,6 @@
 # Priority method expansion plan
 
-**Status:** audit started; no method is promoted to runnable by this plan alone  
+**Status:** source audit and guarded candidate foundation in progress; all six routed methods remain non-runnable  
 **Branch:** `feature/statistical-method-navigator`  
 **Target package:** `@numero-uno-jpn/rstats` v1.47.0  
 **Scope:** multiple linear regression, binary logistic regression, linear mixed-effects models, generalized linear mixed models, generalized estimating equations, and meta-analysis.
@@ -9,7 +9,7 @@
 
 Expand the Navigator so it can identify these analysis families when the research question and design justify them. The objective is not to maximize the number of recommendations. Each family must have a defensible estimand, design eligibility, explicit required context, diagnostics, interpretation, anti-misuse guidance, a pinned public API contract, a tested adapter, and positive, negative, and abstention scenarios.
 
-A public export is not evidence that the Navigator can safely execute a method. Keep statistical suitability, API availability, Studio adapter status, and browser integration status separate. Do not add candidate-producing rules or enable Run until all required gates are met.
+A public export is not evidence that the Navigator can safely execute a method. Keep statistical suitability, API availability, Studio adapter status, and browser integration status separate. Candidate-producing rules may be added only after the method's estimand/design eligibility, explicit context questions, and positive/negative/abstention scenarios are defined. Candidate status is not execution permission: do not enable Run until the adapter, independent numerical validation, result checks, and browser smoke gates all pass.
 
 All statistical calculations must be delegated to the pinned rStats.js public API. Adapter code may validate inputs, bind columns, encode categorical variables, and shape outputs; it must not reimplement regression or meta-analysis calculations.
 
@@ -169,7 +169,7 @@ Known catalog IDs to audit first:
 - `funnel-asymmetry-diagnostic`
 - `trim-and-fill-sensitivity-analysis`
 
-The above IDs are an audit starting point, not confirmation that every one has a complete v1.47.0 implementation.
+The above IDs are an audit starting point, not confirmation that every one has a complete v1.47.0 implementation. As of this checkpoint, six IDs have guarded candidate routes only: multiple linear regression, binary logistic regression, LMM, GLMM (binomial/Poisson), Gaussian GEE, and generic effect/SE meta-analysis. All six remain needs-integration / not-integrated and non-runnable. The other meta-analysis subtypes remain unrouted.
 
 ## 5. Acceptance gates
 
@@ -185,3 +185,12 @@ A method may be marked `implemented-and-verified` only when all applicable items
 - handoff documentation updated.
 
 Until then, retain `needs-integration` / `not-integrated` or a more precise non-runnable status. Never expose a Run action for a method that has not passed these gates.
+
+## 6. Current implementation checkpoint (2026-12-22)
+
+- Fourteen priority records have per-method v1.47.0 source provenance and corrected public package subpaths. The catalog-wide sourceSnapshot remains 1.43.0 pending the audit of all 97 records.
+- Six method records have guarded recommendation candidates. Regression candidates require explicit predictor/model assumptions; mixed-model candidates distinguish conditional from population-average estimands; GEE is currently Gaussian-only and requires independent cluster/small-cluster review; generic meta-analysis requires confirmed effect/SE mapping and one independent effect per study.
+- Hard abstentions block ordinary regression for dependent observations/post-hoc predictor selection, mixed/GEE estimand mismatches, meta-analysis dependence/scale incompatibility, and AR(1) GEE without confirmed within-cluster order.
+- Current catalogs: 97 methods, 402 rules (88 candidate-producing), 303 questions, 504 scenarios (315 study-context expectations). 59 existing methods remain integrated-and-verified; the six new candidate families remain non-runnable.
+- The latest scenario evaluator check reports no mismatches across all 315 study-context scenarios and no missing method/rule/question references. JSON syntax and the new scenario contexts pass structural checks. Full Node and Chromium execution is still pending.
+
