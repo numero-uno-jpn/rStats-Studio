@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { executePriorityMethod, PRIORITY_METHOD_IDS } from "./priority-method-adapters.js";
+import { executePriorityMethod, PRIORITY_METHOD_IDS, PRIORITY_METHOD_EXPORTS } from "./priority-method-adapters.js";
 
 const modelBase = {
   data: { outcome: [1, 2, 3, 4], age: [20, 30, 40, 50], sex: ["F", "M", "F", "M"],
@@ -40,6 +40,9 @@ test("priority adapter IDs exactly match the intended catalog methods and remain
     assert.ok(methods.has(id), `catalog is missing adapter method ${id}`);
     assert.equal(methods.get(id).implementation.studioExecutionStatus, "not-integrated");
     assert.equal(methods.get(id).implementation.status, "needs-integration");
+    const declaredExports = methods.get(id).implementation.export.split(/[\\s/,]+/);
+    assert.ok(PRIORITY_METHOD_EXPORTS[id].some(name => declaredExports.includes(name)),
+      `catalog export contract does not match adapter for ${id}`);
   }
 });
 
