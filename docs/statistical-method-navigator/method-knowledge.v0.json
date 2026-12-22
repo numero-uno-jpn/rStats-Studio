@@ -12574,6 +12574,405 @@
         "confidence": "moderate",
         "notes": "Pinned public API source and result contract checked. Studio execution is covered by Node adapter tests, a production Chromium browser flow, and an independent restricted-MLE/SciPy 1.17.0 fixture. There is no direct R counterpart for this binomial score-equivalence API; R equivalence::tost is a Welch t-test on 0/1 data and is not used as an oracle. This is not paired-binary, risk-ratio, odds-ratio, or non-inferiority equivalence."
       }
+    },
+    {
+      "id": "robust-m-estimation-regression",
+      "name": {
+        "en": "Robust M-estimation regression",
+        "ja": "ロバストM推定回帰"
+      },
+      "family": "regression",
+      "intent": [
+        "estimate-robust-conditional-location",
+        "explain-continuous-outcome"
+      ],
+      "estimand": {
+        "en": "A conditional location relationship estimated with bounded-influence M-estimation; the fitted target and robustness depend on the chosen score and scale procedure.",
+        "ja": "影響を制限するM推定により推定する条件付き位置関係。推定対象と頑健性は選択したスコア関数・尺度推定法に依存する。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal"
+      ],
+      "design": {
+        "compatible": [
+          "independent-observational-units",
+          "cross-sectional-or-cohort-data"
+        ],
+        "incompatible": [
+          "binary-or-count-outcome",
+          "unmodeled-repeated-or-clustered-outcome"
+        ],
+        "dependence": [
+          "Observations are independent unless a separately specified and verified dependence-aware model is used."
+        ],
+        "unitOfAnalysis": "One independent unit per row."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Outcome is quantitative and a conditional location model is scientifically meaningful.",
+          "The linear predictor and design matrix are specified independently of outcome-driven significance searches.",
+          "Influential leverage points and predictor-space contamination are assessed separately; M-estimation does not automatically make leverage points harmless."
+        ],
+        "minimumData": [
+          "More complete observations than estimable coefficients; full-rank design; convergence of estimating equations and scale iteration."
+        ],
+        "requiredContext": [
+          "Is the target conditional mean/location or a different distributional feature?",
+          "Were predictors and transformations prespecified?",
+          "Are there influential predictor-space observations, clusters, or repeated measurements?",
+          "Is M or MM estimation intended, and which score/scale choices are justified?"
+        ],
+        "profileSignals": [
+          "Show outcome/predictor distributions, missingness, and data-quality flags; do not infer scientific meaning from storage types."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "linear-conditional-location",
+          "kind": "model",
+          "description": "The specified linear predictor adequately represents the conditional location structure.",
+          "checkLimit": "Robust residual weighting does not repair omitted nonlinear terms or confounding."
+        },
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Rows represent independent units unless a supported dependence-aware structure is added.",
+          "checkLimit": "The rlm API is not a repeated-measures or cluster-robust regression solution."
+        },
+        {
+          "id": "robust-estimator-target",
+          "kind": "estimand",
+          "description": "The chosen psi function, scale estimator, and M/MM procedure define the robustness and efficiency trade-off.",
+          "checkLimit": "Do not describe the fit as ordinary conditional-mean OLS or assume one tuning choice is universally optimal."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Convergence, robust/working weights, residual scale, residual patterns, and leverage diagnostics.",
+          "use": "Identify observations downweighted by the specified residual score and assess model adequacy.",
+          "notFor": "Do not automatically delete observations, diagnose data errors, or claim protection against high leverage."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Robust regression coefficients and fitted conditional location; robust residual scale and covariance output."
+        ],
+        "uncertainty": [
+          "The package provides coefficient covariance and summary t statistics; inferential calibration must be independently assessed for the sample/design."
+        ],
+        "meaning": "M-estimation can reduce sensitivity to vertical outliers under its model, but does not replace design-based control of confounding, leverage assessment, or a correctly specified model."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not equate robust regression with a universal cure for outliers or model misspecification.",
+        "Do not assume M-estimation protects against high-leverage contamination.",
+        "Do not use robust weights as an automatic exclusion list.",
+        "Do not use rlm as a substitute for clustered/repeated-measures models or causal identification."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "regression",
+        "export": "rlm, rlmSummary, rlmVcov",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "rlm(\"y ~ x1 + x2\", data, { method: \"M\" | \"MM\", psi: \"huber\" | \"hampel\" | \"bisquare\" }); returns coefficients, robust weights, scale, covariance and convergence diagnostics.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/rlm.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 regression entry and rlm TSDoc",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/regression.ts",
+          "supports": "Public rlm exports, M/MM options, psi functions, scale estimators, covariance and convergence outputs."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Yohai VJ (1987). High Breakdown-Point and High Efficiency Robust Estimates for Regression. The Annals of Statistics 15(2):642–656.",
+          "url": "https://doi.org/10.1214/aos/1176350366",
+          "supports": "MM-estimation construction and its breakdown/efficiency properties."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "API is verified in the regression subpath, but the current Studio adapter and inferential validation are absent. Keep non-runnable until both are implemented and tested."
+      }
+    },
+    {
+      "id": "quantile-regression",
+      "name": {
+        "en": "Quantile regression",
+        "ja": "分位点回帰"
+      },
+      "family": "regression",
+      "intent": [
+        "estimate-conditional-quantile",
+        "explain-distributional-heterogeneity"
+      ],
+      "estimand": {
+        "en": "A specified conditional quantile of a quantitative outcome given predictors, at one or more prespecified quantile probabilities.",
+        "ja": "説明変数で条件づけた量的アウトカムの、事前に指定した1つ以上の分位点確率における条件付き分位点。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal"
+      ],
+      "design": {
+        "compatible": [
+          "independent-observational-units",
+          "cross-sectional-or-cohort-data"
+        ],
+        "incompatible": [
+          "binary-or-count-outcome",
+          "unmodeled-repeated-or-clustered-outcome"
+        ],
+        "dependence": [
+          "Observations are independent unless a separately specified and verified dependence-aware model is used."
+        ],
+        "unitOfAnalysis": "One independent unit per row."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The scientific target is a conditional quantile, not automatically a conditional mean or a marginal group median.",
+          "Quantile probabilities are specified for scientific reasons before outcome-driven searching.",
+          "The model matrix and dependence structure are appropriate."
+        ],
+        "minimumData": [
+          "Sufficient observations across the covariate support to estimate the selected quantiles; full-rank design; convergence."
+        ],
+        "requiredContext": [
+          "Which conditional quantile(s) are scientifically relevant?",
+          "Is the target conditional quantile or a marginal median/quantile difference?",
+          "Were nonlinear terms/interactions and quantile probabilities prespecified?",
+          "Are observations independent or clustered?"
+        ],
+        "profileSignals": [
+          "Show outcome/predictor distributions, missingness, and data-quality flags; do not infer scientific meaning from storage types."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "conditional-quantile-target",
+          "kind": "estimand",
+          "description": "The model targets a conditional quantile given predictors; it is not the marginal outcome quantile.",
+          "checkLimit": "Conditional and marginal quantiles are not interchangeable."
+        },
+        {
+          "id": "quantile-model-specification",
+          "kind": "model",
+          "description": "The conditional quantile function is adequately represented by the selected predictors and functional forms.",
+          "checkLimit": "Check covariate support and model stability; do not choose tau values or terms by the smallest p-value."
+        },
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Rows are independent unless an appropriate dependence-aware quantile procedure is used.",
+          "checkLimit": "The rq API does not itself supply clustered/repeated-measures inference."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Convergence, fitted conditional quantiles, residual patterns, coefficient stability across prespecified tau values, and covariate support.",
+          "use": "Assess model fit, quantile crossing, and stability.",
+          "notFor": "Do not use exploratory quantile scans to select the most significant result or claim a marginal median difference."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Conditional quantile regression coefficients at each prespecified tau."
+        ],
+        "uncertainty": [
+          "The API offers nid or rank-based summaries and prediction intervals; finite-sample and dependence calibration must match the design."
+        ],
+        "meaning": "Quantile regression describes how predictors relate to a chosen conditional quantile, not the mean and not automatically a treatment effect."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not call quantile regression a nonparametric regression; it is a model-based conditional quantile method.",
+        "Do not interpret coefficients as marginal median differences.",
+        "Do not search across many tau values and report only favourable ones.",
+        "Do not use independent-row inference for clustered/repeated data without a suitable method."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "regression",
+        "export": "rq, rqSummary, rqPredict, rqPredictInterval, rqAnova",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "rq(\"y ~ x1 + x2\", data, { tau: 0.5 }); rqSummary(fit, { se: \"nid\" | \"rank\" });",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/rq.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 regression entry and rq TSDoc",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/regression.ts",
+          "supports": "Public rq, summary, prediction, interval and Wald comparison exports; supported tau and inference options."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Koenker R, Bassett G Jr (1978). Regression Quantiles. Econometrica 46(1):33–50.",
+          "url": "https://doi.org/10.2307/1913643",
+          "supports": "Conditional quantile regression formulation."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "API is verified in the regression subpath; no Studio adapter or clustered inference path is currently verified. Keep non-runnable."
+      }
+    },
+    {
+      "id": "elastic-net-regularized-regression",
+      "name": {
+        "en": "Elastic-net regularized regression",
+        "ja": "Elastic Net正則化回帰"
+      },
+      "family": "regularized-regression",
+      "intent": [
+        "predict-continuous-outcome",
+        "predict-binary-outcome",
+        "regularize-high-dimensional-model"
+      ],
+      "estimand": {
+        "en": "A penalized prediction model with an elastic-net penalty; alpha controls the lasso/ridge mixture and lambda controls shrinkage.",
+        "ja": "Elastic Netペナルティを用いる予測モデル。alphaがLASSOとRidgeの混合比、lambdaが縮小の強さを制御する。"
+      },
+      "outcomes": [
+        "continuous",
+        "binary",
+        "count",
+        "nominal"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "continuous-count"
+      ],
+      "design": {
+        "compatible": [
+          "independent-observational-units",
+          "prediction-development-cohort"
+        ],
+        "incompatible": [
+          "unmodeled-repeated-or-clustered-outcome",
+          "causal-effect-estimation-without-a-causal-design"
+        ],
+        "dependence": [
+          "Observations are independent unless a separately specified and verified dependence-aware model is used."
+        ],
+        "unitOfAnalysis": "One independent unit per row."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The primary target is prediction or explicitly penalized estimation, not ordinary unpenalized coefficient inference.",
+          "Outcome family is supported (Gaussian, binomial, Poisson, multinomial).",
+          "Cross-validation folds respect subject/cluster/time structure and avoid leakage.",
+          "All preprocessing and feature selection are repeated within resampling folds."
+        ],
+        "minimumData": [
+          "Adequate independent units and outcome events per fold; prespecified or reproducible fold assignments; convergence across the selected penalty path."
+        ],
+        "requiredContext": [
+          "Is the goal prediction, or are coefficients intended as confirmatory effect estimates?",
+          "What validation target is appropriate: random, grouped, temporal, or external?",
+          "Are preprocessing, imputation, and feature filtering performed inside each resampling fold?",
+          "Is alpha fixed a priori or tuned using an outer validation loop?"
+        ],
+        "profileSignals": [
+          "Show outcome/predictor distributions, missingness, and data-quality flags; do not infer scientific meaning from storage types."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "prediction-target",
+          "kind": "estimand",
+          "description": "Penalized coefficients are optimized for prediction loss/regularization, not unbiased estimation of ordinary regression coefficients.",
+          "checkLimit": "Selection and shrinkage invalidate naive post-selection p-values and confidence intervals."
+        },
+        {
+          "id": "resampling-independence",
+          "kind": "design",
+          "description": "Validation splits preserve the independent sampling unit and deployment setting.",
+          "checkLimit": "Random row folds leak information when subjects, sites, families, or time series are dependent."
+        },
+        {
+          "id": "preprocessing-leakage",
+          "kind": "analysis-plan",
+          "description": "All data-dependent preprocessing and feature selection occur inside each training fold.",
+          "checkLimit": "Full-data preprocessing before cross-validation gives optimistic performance."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Cross-validated loss, lambda.min/lambda.1se, fold-level performance, convergence and KKT residuals.",
+          "use": "Tune shrinkage and assess predictive performance with a validation design aligned to deployment.",
+          "notFor": "Do not treat the selected lambda or nonzero coefficients as confirmatory significance tests."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Penalized coefficient paths and out-of-fold predictive performance for the selected validation scheme."
+        ],
+        "uncertainty": [
+          "cvGlmnet reports cross-validation summaries; uncertainty in generalization performance and tuning choices requires a separate outer validation or external test set."
+        ],
+        "meaning": "Elastic-net regularization is a prediction/shrinkage workflow. It is not a drop-in replacement for stepwise inference or an automatic causal covariate-selection method."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not present nonzero coefficients as statistically significant predictors.",
+        "Do not report training-set performance as validated prediction performance.",
+        "Do not tune and report performance on the same folds without accounting for selection; use nested or external validation where needed.",
+        "Do not randomly split repeated, clustered, or temporal data when that leaks information.",
+        "Do not use penalized selection as a substitute for prespecified confounder control in causal analyses."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "regression",
+        "export": "glmnet, glmnetCoef, glmnetPredict, cvGlmnet",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "glmnet(X, y, { family: \"gaussian\" | \"binomial\" | \"poisson\" | \"multinomial\", alpha }); cvGlmnet(X, y, { foldid, family, ... }) requires explicit fold assignments.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glmnet.ts",
+        "apiAvailability": "verified-public-export",
+        "studioExecutionStatus": "not-integrated"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 regression entry and glmnet TSDoc",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/regression.ts",
+          "supports": "Public glmnet/cvGlmnet exports, supported families, alpha/lambda path, fixed fold IDs, and CV summaries."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Friedman J, Hastie T, Tibshirani R (2010). Regularization Paths for Generalized Linear Models via Coordinate Descent. Journal of Statistical Software 33(1).",
+          "url": "https://doi.org/10.18637/jss.v033.i01",
+          "supports": "Coordinate-descent regularization path for generalized linear models."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-22",
+        "confidence": "moderate",
+        "notes": "API is verified in the regression subpath, but the current Studio execution adapter is absent. Explicit fold assignment is required by cvGlmnet; validation design and nested tuning are not automated by the API. Keep non-runnable."
+      }
     }
   ]
 }
