@@ -114,9 +114,8 @@ function requireFormula(formula, aliases, randomEffects = false) {
     throw new TypeError("A formula generated from confirmed variable roles is required.");
   }
   // Only allow formula syntax and safe generated aliases; raw labels must never be interpolated.
-  const allowed = randomEffects
-    ? /^[A-Za-z0-9_ .+*:/()|\-]+$/
-    : /^[A-Za-z0-9_ .+*:/()\-]+$/;
+  const allowed = /^[A-Za-z0-9_ .+*:/()|~\\-]+$/;
+  if (!allowed.test(formula)) throw new SyntaxError("Formula contains unsupported syntax or an unsafe column label.");
   if (!allowed.test(formula)) throw new SyntaxError("Formula contains unsupported syntax or an unsafe column label.");
   const aliasSet = Array.isArray(aliases) ? new Set(aliases) : null;
   if (!aliasSet || aliasSet.size === 0 || aliasSet.size !== aliases.length ||
