@@ -15,11 +15,11 @@ This handoff does **not** claim that the target application's final UI integrati
 
 | Area | Current status |
 |---|---:|
-| Method knowledge records | 86 |
-| Public API exports verified at rStats.js v1.43.0 | 86 |
+| Method knowledge records | 89 |
+| Public API exports verified at rStats.js v1.43.0 | 89 |
 | Methods connected to candidate-producing rules | 59 |
 | Methods marked `implemented-and-verified` in the branch harness | 59 |
-| Methods still `needs-integration` and not candidate-routed | 27 |
+| Methods still `needs-integration` and not candidate-routed | 30 |
 | Decision rules | 379 |
 | Candidate-producing rules | 72 |
 | Hard-abstention rules | 185 |
@@ -60,6 +60,9 @@ conover-all-pairs-after-friedman
 nemenyi-all-pairs-after-friedman
 tost-two-sample-raw-mean-equivalence
 tsum-tost-summary-statistics-equivalence
+robust-m-estimation-regression
+quantile-regression
+elastic-net-regularized-regression
 ```
 
 ## 3. Files and contracts
@@ -76,6 +79,12 @@ tsum-tost-summary-statistics-equivalence
 
 - `docs/statistical-method-navigator/MODERN-METHOD-PREFERENCE-POLICY.md` records the modern-method preference contract and its qualifications. Preserve the deterministic routes and abstentions during UI integration; do not turn these preferences into unconditional bans or infer missing design facts.
 - The regression contract in `navigator/decision-catalog.test.mjs` protects Welch over pooled Student t for independent two-group mean differences, Brunner–Munzel for its relative-effect target, Fisher/Boschloo framework distinctions, and suppression of stepwise p-value selection.
+
+### Additional modern-method audit
+
+- `docs/statistical-method-navigator/MODERN-REGRESSION-CAUSAL-MISSINGNESS-AUDIT.md` records the v1.43.0 API audit for robust M-estimation, quantile regression, elastic-net regularization, propensity weighting/matching building blocks, and missing-data handling.
+- Three new method records are source-checked but intentionally non-runnable and unrouted. Do not expose them as executable without adapters, positive/negative/abstention scenarios, browser tests, and numerical validation.
+- Propensity-score APIs currently provide weighting/matching and balance components, not a complete outcome-effect estimator/inference workflow. Missing-value omission is not multiple imputation; no MI API was identified in the inspected v1.43.0 exports.
 
 ### Catalogs and schemas
 
