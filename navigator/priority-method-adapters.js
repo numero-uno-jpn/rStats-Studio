@@ -111,8 +111,9 @@ function requireColumnData(data, aliases) {
     throw new RangeError("A complete generated column-alias list is required.");
   }
   const keys = Object.keys(data);
-  if (keys.length === 0 || keys.some(key => !aliases.includes(key))) {
-    throw new RangeError("DataFrame columns must use only the confirmed generated aliases.");
+  const aliasSet = new Set(aliases);
+  if (keys.length === 0 || keys.length !== aliasSet.size || keys.some(key => !aliasSet.has(key))) {
+    throw new RangeError("DataFrame columns must exactly match the confirmed generated aliases.");
   }
   let rowCount = null;
   for (const key of keys) {
@@ -122,6 +123,15 @@ function requireColumnData(data, aliases) {
     }
     if (rowCount === null) rowCount = column.length;
     if (column.length !== rowCount) throw new RangeError("All DataFrame columns must have the same row count.");
+    let columnType = null;
+    for (const value of column) {
+      if (value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) continue;
+      if (!["number", "string", "boolean"].includes(typeof value)) {
+        throw new TypeError(`DataFrame column ${key} contains an unsupported value.`);
+      }
+      if (columnType === null) columnType = typeof value;
+      if (typeof value !== columnType) throw new TypeError(`DataFrame column ${key} mixes storage types.`);
+    }
   }
   if (rowCount < 2) throw new RangeError("At least two observations are required for model fitting.");
   return data;
