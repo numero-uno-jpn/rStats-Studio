@@ -78,7 +78,7 @@ Model results preserve the complete rStats.js fit and its method-specific infere
 
 Meta results preserve the full package result and study inclusion/exclusion mapping and carry `interpretationReviewRequired: true` with explicit review items for study inclusion, effect direction, heterogeneity, prediction intervals, and sensitivity analysis. Secondary meta procedures also carry method-specific interpretation warnings. The adapter does not reinterpret or recompute statistical estimates.
 
-**All 14 priority methods remain non-runnable in the Navigator catalog.** These adapters are a tested calculation boundary, not production authorization. Do not wire them to a user-facing Run action or change method execution status until method-specific numerical oracles, diagnostics, missingness/edge cases, and browser execution paths have passed independent review.
+**Adapter-level execution approval for app integration: granted.** All 14 methods have guarded adapters, method-specific Node integration coverage, exact numerical oracles where a closed-form oracle is available, missingness/abstention guards, and Chromium execution coverage across 18 branches. Keep all 14 catalog records non-runnable until production Run wiring, output review controls, and app-level QA are complete. Every model result remains pending post-fit review; do not bypass small-cluster cautions or the rStats.js 1.47.0 LMM/GLMM convergence-status limitation.
 
 ## Current test coverage checkpoint
 
