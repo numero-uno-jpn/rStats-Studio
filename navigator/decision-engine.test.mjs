@@ -495,6 +495,60 @@ test("loads categorical association rules and routes 2x2 methods by design and s
   assert.deepEqual(general, ["pearson-chi-square-independence"]);
 });
 
+
+test("production question catalog completes categorical association intake without guessing the 2x2 framework", () => {
+  const questionCatalog = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8"));
+  const ruleCatalog = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8"));
+  const methodCatalog = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8"));
+  const answer = (state, expectedId, value, dataProfile) => {
+    const question = getNextQuestion(questionCatalog.questions, ruleCatalog.rules, dataProfile, state.context, state.answered);
+    assert.equal(question?.id, expectedId);
+    const result = applyQuestionAnswer(state.context, question, value, dataProfile, state.answered);
+    state.context = result.studyContext;
+    state.answered = result.answeredQuestionIds;
+  };
+  const start = () => ({ context: createInitialStudyContext(), answered: [] });
+
+  const generalTableState = start();
+  answer(generalTableState, "analysis-purpose", "association", associationProfile);
+  answer(generalTableState, "research-question", "Are exposure and response associated?", associationProfile);
+  answer(generalTableState, "association-first-variable", "column:exposure", associationProfile);
+  answer(generalTableState, "association-second-variable", "column:response", associationProfile);
+  answer(generalTableState, "association-dependence-confirmation", {
+    dependence: "independent-units", dependenceConfirmed: true
+  }, associationProfile);
+  assert.equal(getNextQuestion(questionCatalog.questions, ruleCatalog.rules, associationProfile,
+    generalTableState.context, generalTableState.answered), null);
+  assert.deepEqual(
+    buildRecommendations(methodCatalog.methods, ruleCatalog.rules, generalTableState.context).recommendations.map(item => item.methodId),
+    ["pearson-chi-square-independence"]
+  );
+
+  const twoByTwoProfile = {
+    ...associationProfile,
+    columns: associationProfile.columns.map(column => column.id === "column:response"
+      ? { ...column, nUnique: 2, observedLevels: ["A", "B"] } : column)
+  };
+  const twoByTwoState = start();
+  answer(twoByTwoState, "analysis-purpose", "association", twoByTwoProfile);
+  answer(twoByTwoState, "research-question", "Are exposure and response associated?", twoByTwoProfile);
+  answer(twoByTwoState, "association-first-variable", "column:exposure", twoByTwoProfile);
+  answer(twoByTwoState, "association-second-variable", "column:response", twoByTwoProfile);
+  answer(twoByTwoState, "association-dependence-confirmation", {
+    dependence: "independent-units", dependenceConfirmed: true
+  }, twoByTwoProfile);
+  const frameworkQuestion = getNextQuestion(questionCatalog.questions, ruleCatalog.rules,
+    twoByTwoProfile, twoByTwoState.context, twoByTwoState.answered);
+  assert.equal(frameworkQuestion?.id, "association-inference-framework");
+  const frameworkResult = applyQuestionAnswer(twoByTwoState.context, frameworkQuestion,
+    "unknown", twoByTwoProfile, twoByTwoState.answered);
+  twoByTwoState.context = frameworkResult.studyContext;
+  twoByTwoState.answered = frameworkResult.answeredQuestionIds;
+  const decision = buildRecommendations(methodCatalog.methods, ruleCatalog.rules, twoByTwoState.context);
+  assert.equal(decision.recommendations.length, 0);
+  assert.ok(decision.abstentions.some(rule => rule.id === "categorical-association-abstain-unknown-2x2-framework"));
+});
+
 test("resets dependent categorical-association answers when either selected variable changes", () => {
   const profileWithThird = {
     ...associationProfile,
