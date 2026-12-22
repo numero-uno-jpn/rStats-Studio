@@ -28068,6 +28068,250 @@
           "multipleEffectsHandling": "one-prespecified-effect-per-study"
         }
       }
+    },
+    {
+      "id": "multiple-linear-regression-eligible",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 240
+      },
+      "design": {
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "multiple-linear-regression"
+      ],
+      "expectedNotIncluded": [
+        "binary-logistic-regression"
+      ],
+      "rationale": "A quantitative outcome, explicitly mapped prespecified predictors, reviewed functional form/collinearity/missingness, and confirmed independent units support a candidate lm route.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Estimate prespecified adjusted regression associations.",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "person",
+          "dependence": "independent-units",
+          "assignmentMechanism": "nonrandom",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "predictorColumnIds": [
+            "column:x1",
+            "column:x2"
+          ]
+        },
+        "regressionModel": {
+          "predictorsPrespecified": true,
+          "functionalFormReviewed": true,
+          "collinearityReviewed": true,
+          "missingHandling": "complete-case-prespecified"
+        }
+      }
+    },
+    {
+      "id": "binary-logistic-regression-eligible",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 240
+      },
+      "design": {
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "binary-logistic-regression"
+      ],
+      "expectedNotIncluded": [
+        "multiple-linear-regression"
+      ],
+      "rationale": "The binary event level and event-count/separation review are explicit; the predictors and missing-data plan are prespecified and observations are independent.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Estimate prespecified adjusted regression associations.",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "person",
+          "dependence": "independent-units",
+          "assignmentMechanism": "nonrandom",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "predictorColumnIds": [
+            "column:x1",
+            "column:x2"
+          ]
+        },
+        "regressionModel": {
+          "predictorsPrespecified": true,
+          "functionalFormReviewed": true,
+          "collinearityReviewed": true,
+          "missingHandling": "complete-case-prespecified",
+          "eventLevel": "event",
+          "eventLevelConfirmed": true,
+          "separationRiskReviewed": true,
+          "eventsPerParameterReviewed": true
+        }
+      }
+    },
+    {
+      "id": "multiple-linear-regression-clustered-abstain",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 240
+      },
+      "design": {
+        "dependence": "clustered"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multiple-linear-regression",
+        "binary-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "ordinary-regression-dependent-design-abstention"
+      ],
+      "rationale": "Clustered observations violate the ordinary independent-unit lm/glm route; a cluster-aware model must be considered.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Estimate prespecified adjusted regression associations.",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "person",
+          "dependence": "clustered",
+          "assignmentMechanism": "nonrandom",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "predictorColumnIds": [
+            "column:x1",
+            "column:x2"
+          ]
+        },
+        "regressionModel": {
+          "predictorsPrespecified": true,
+          "functionalFormReviewed": true,
+          "collinearityReviewed": true,
+          "missingHandling": "complete-case-prespecified"
+        }
+      }
+    },
+    {
+      "id": "regression-posthoc-predictor-selection-abstain",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 240
+      },
+      "design": {
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "multiple-linear-regression",
+        "binary-logistic-regression"
+      ],
+      "expectedAbstentions": [
+        "ordinary-regression-posthoc-predictor-selection-abstention"
+      ],
+      "rationale": "Predictors were selected after inspecting outcome associations; the ordinary regression route must abstain from confirmatory labeling.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "researchQuestion": "Estimate prespecified adjusted regression associations.",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "person",
+          "dependence": "independent-units",
+          "assignmentMechanism": "nonrandom",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "predictorColumnIds": [
+            "column:x1",
+            "column:x2"
+          ]
+        },
+        "regressionModel": {
+          "predictorsPrespecified": false,
+          "functionalFormReviewed": true,
+          "collinearityReviewed": true,
+          "missingHandling": "complete-case-prespecified"
+        }
+      }
     }
   ]
 }
