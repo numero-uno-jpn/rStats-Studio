@@ -8,6 +8,7 @@ import {
   evaluateRules,
   getAnalysisPurposeCandidates,
   getPlanningTargetCandidates,
+  resolveOptionsSource,
   getWelchOutcomeCandidates,
   getWelchGroupCandidates,
   getWelchGroupLevelCandidates
@@ -1954,4 +1955,14 @@ test("planning target choices are filtered to the selected design family",()=>{
  assert.deepEqual(repeated.map(x=>x.value),["repeated-between","repeated-within","repeated-interaction"]);
  const unsure=getPlanningTargetCandidates({planning:{methodFamily:"unsure"}});
  assert.deepEqual(unsure,[]);
+});
+
+
+test("planning target question resolves only options compatible with the selected method family",()=>{
+ const question=questions.find(item=>item.id==="planning-method-target");
+ assert.equal(question.optionsSource,"studyContext.planningTargetCandidates");
+ const resolved=resolveOptionsSource(question.optionsSource,{}, {planning:{methodFamily:"trialsize-exponential-survival-planning"}});
+ assert.deepEqual(resolved.map(item=>item.value),["equality","equivalence","non-inferiority","superiority"]);
+ const unknown=resolveOptionsSource(question.optionsSource,{}, {planning:{methodFamily:"unsure"}});
+ assert.deepEqual(unknown,[]);
 });
