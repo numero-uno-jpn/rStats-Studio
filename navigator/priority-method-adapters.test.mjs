@@ -203,7 +203,7 @@ test("two-group incidence meta-analysis dispatches to metainc with aligned posit
 });
 
 test("secondary meta-analysis procedures are guarded and carry interpretation limits", () => {
-  const metaResult = { k: 12, warnings: [] };
+  const metaResult = { k: 12, studlab: Array.from({ length: 12 }, (_, i) => `S${i + 1}`), warnings: [] };
   const regression = executePriorityMethod("meta-regression-study-level-moderators", {
     metaResult, moderators: Array.from({ length: 12 }, (_, i) => [i]),
     moderatorStudyIds: Array.from({ length: 12 }, (_, i) => `S${i + 1}`),
