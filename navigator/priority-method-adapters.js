@@ -140,13 +140,17 @@ function metaExecutionResult(methodId, apiFunction, inputs, result) {
       usage.nUsed !== result.k || !Array.isArray(usage.dropped)) {
     throw new TypeError(`rStats.js ${apiFunction} returned missing or inconsistent study data-usage metadata.`);
   }
-  const dropped = usage.dropped.flatMap(item => Array.isArray(item.rows) ? item.rows : []);
+  const dropped = usage.dropped.flatMap(item => {
+    if (!item || typeof item !== "object" || !Array.isArray(item.rows)) {
+      throw new TypeError(`rStats.js ${apiFunction} returned an invalid study omission map.`);
+    }
+    return item.rows;
+  });
   const droppedSet = new Set(dropped);
-  if (usage.nInput > usage.nUsed && droppedSet.size !== usage.nInput - usage.nUsed) {
-    throw new TypeError(`rStats.js ${apiFunction} did not provide a complete study omission map.`);
-  }
-  if ([...droppedSet].some(index => !Number.isInteger(index) || index < 0 || index >= inputs.studyIds.length)) {
-    throw new TypeError(`rStats.js ${apiFunction} returned an invalid omitted-study row index.`);
+  if (dropped.some(index => !Number.isInteger(index) || index < 0 || index >= inputs.studyIds.length) ||
+      droppedSet.size !== dropped.length ||
+      droppedSet.size !== usage.nInput - usage.nUsed) {
+    throw new TypeError(`rStats.js ${apiFunction} returned an incomplete or inconsistent study omission map.`);
   }
   const includedStudyIds = inputs.studyIds.filter((_, index) => !droppedSet.has(index)).map(String);
   return {
