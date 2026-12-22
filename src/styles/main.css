@@ -989,6 +989,16 @@ ol.notebook-block-list.sortable-list{display:flex;flex-direction:column;gap:0}
 .centre-view-switch button:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
 
 .centre-nav-picker{min-width:0}
+/* Beside the other panes: what does not fit (long words, a wide left pane) goes to a second line; nothing leaves the pane.
+   The expand button keeps its place at the right end of the first line. */
+@media(min-width:1181px){
+  .app-frame-analysis .analysis-layout .analysis-top-nav{position:relative;display:flex;flex-wrap:wrap;justify-content:flex-start;padding-right:40px}
+  .analysis-top-nav>.pane-expand-button{position:absolute;top:10px;right:0}
+  .analysis-top-nav>.centre-nav-picker{flex:1 1 13rem;max-width:24rem}
+  .analysis-top-nav>.centre-nav-picker:empty{display:none}
+  .centre-view-switch{flex-wrap:wrap;min-width:0}
+}
+@media(min-width:1181px) and (max-width:1300px){.centre-view-switch button{padding:0 7px}}
 .analysis-top-nav:has(.chart-type-picker-panel),.chart-builder:has(.chart-type-picker-panel){z-index:50}
 
 /* Panels (small multiples) of the chart builder: one chart per value of the panel column. */

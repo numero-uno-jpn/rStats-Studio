@@ -153,3 +153,25 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
 
   expect(Date.now() - startedAt, 'large import, repeated edits, chart refresh and Notebook interaction').toBeLessThan(90000);
 });
+
+test('the centre pane never scrolls sideways, and its expand button stays inside it', async ({ page }) => {
+  for (const [locale, leftWidth] of [['ja', 360], ['fr', 360], ['ja', 520]]) {
+    await page.goto('/rStats-Studio/');
+    await page.evaluate(([code, width]) => {
+      localStorage.setItem('rStatsStudioLocale', code);
+      localStorage.setItem('rStatsStudioLeftPaneWidth', String(width));
+    }, [locale, leftWidth]);
+    await page.reload();
+    for (const width of [1181, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const view of ['overview', 'chart', 'analysis']) {
+        await page.locator(`.centre-view-switch [data-view="${view}"]`).click();
+        await page.keyboard.press('Escape');
+        await expect.poll(() => page.locator('.centre-pane').evaluate((pane) => {
+          const right = pane.getBoundingClientRect().left + pane.clientWidth;
+          return pane.scrollWidth <= pane.clientWidth && pane.querySelector('.pane-expand-button').getBoundingClientRect().right <= right;
+        }), { message: `${locale}, left pane ${leftWidth}, ${width}px, ${view}` }).toBe(true);
+      }
+    }
+  }
+});
