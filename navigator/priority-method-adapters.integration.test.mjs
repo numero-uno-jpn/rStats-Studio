@@ -54,6 +54,8 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
   }, rstatsTests);
   assert.equal(logistic.apiFunction, "glm");
   assert.equal(logistic.fit.family, "binomial");
+  assert.equal(logistic.summaryFunction, "glmSummary");
+  assert.ok(Array.isArray(logistic.summary.pValue));
 
   const gee = executePriorityMethod("generalized-estimating-equations", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
@@ -63,6 +65,8 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
   }, rstatsRegression);
   assert.equal(gee.apiFunction, "geeglm");
   assert.equal(gee.fit.family, "gaussian");
+  assert.equal(gee.summaryFunction, "geeSummary");
+  assert.ok(Array.isArray(gee.summary.pValue));
   assert.ok(Math.abs(gee.fit.coefficients[1] - 3) < 1e-6);
 
   const ar1 = executePriorityMethod("generalized-estimating-equations", {
@@ -103,6 +107,8 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   }, rstatsMixed);
   assert.equal(lmm.apiFunction, "lmer");
   assert.ok(lmm.fit.varCorr);
+  assert.equal(lmm.summaryFunction, "lmerSummary");
+  assert.ok(Array.isArray(lmm.summary.pValue));
   assert.ok(Math.abs(lmm.fit.coefTable.estimate[1] - 0.35) < 1e-6);
 
   const glmm = executePriorityMethod("generalized-linear-mixed-model", {
@@ -114,6 +120,8 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   }, rstatsMixed);
   assert.equal(glmm.apiFunction, "glmer");
   assert.equal(glmm.fit.family, "binomial");
+  assert.equal(glmm.summaryFunction, "glmerSummary");
+  assert.ok(Array.isArray(glmm.summary.pValue));
 
   const poisson = executePriorityMethod("generalized-linear-mixed-model", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "counts",
@@ -125,6 +133,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
   }, rstatsMixed);
   assert.equal(poisson.apiFunction, "glmer");
   assert.equal(poisson.fit.family, "poisson");
+  assert.equal(poisson.summaryFunction, "glmerSummary");
 
   const poissonOffset = executePriorityMethod("generalized-linear-mixed-model", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "counts",
