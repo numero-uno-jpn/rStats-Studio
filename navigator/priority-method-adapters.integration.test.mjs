@@ -162,7 +162,7 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
     estimand: "conditional-subject-specific", family: "poisson",
     groupingStructureConfirmed: true, groupingAlias: "subject",
     randomEffectsRationale: "Repeated event counts with known exposure.",
-    exposureHandling: "validated-offset", options: { offset: Array(data.counts.length).fill(0) },
+    exposureHandling: "validated-offset", offsetScale: "log-exposure", options: { offset: Array(data.counts.length).fill(0) },
   }, rstatsMixed);
   assert.equal(poissonOffset.apiFunction, "glmer");
   assert.equal(poissonOffset.fit.family, "poisson");
