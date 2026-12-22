@@ -130,6 +130,29 @@ test("model adapters reject mismatched or mixed-type DataFrame columns", () => {
   }, api), /mixes storage types/);
 });
 
+test("model adapters enforce finite continuous outcomes and non-negative integer Poisson counts", () => {
+  let called = false;
+  assert.throws(() => executePriorityMethod("multiple-linear-regression", {
+    ...modelBase, data: { ...modelBase.data, outcome: ["1", "2", "3", "4"] },
+  }, { lm: () => { called = true; return {}; } }), /finite numeric values/);
+  assert.throws(() => executePriorityMethod("multiple-linear-regression", {
+    ...modelBase, data: { ...modelBase.data, age: [20, 30, Infinity, 50] },
+  }, { lm: () => { called = true; return {}; } }), /non-finite value/);
+  const poisson = {
+    ...modelBase, outcomeScale: "count", estimand: "conditional-subject-specific",
+    family: "poisson", groupingStructureConfirmed: true, groupingAlias: "subject",
+    randomEffectsRationale: "Repeated count observations within subject.",
+    formula: "outcome ~ age + (1 | subject)", exposureHandling: "equal-exposure",
+  };
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...poisson, data: { ...modelBase.data, outcome: [0, 1.5, 2, 3] },
+  }, { glmer: () => { called = true; return {}; } }), /non-negative integers/);
+  assert.throws(() => executePriorityMethod("generalized-linear-mixed-model", {
+    ...poisson, data: { ...modelBase.data, outcome: [0, -1, 2, 3] },
+  }, { glmer: () => { called = true; return {}; } }), /non-negative integers/);
+  assert.equal(called, false);
+});
+
 test("formula aliases reject raw user column labels before calling rStats.js", () => {
   let called = false;
   assert.throws(() => executePriorityMethod("multiple-linear-regression", {
