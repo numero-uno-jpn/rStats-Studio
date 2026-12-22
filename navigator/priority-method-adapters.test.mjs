@@ -253,6 +253,7 @@ test("common-effect selection still fixes the random-effects estimator returned 
     },
   });
   assert.equal(call[2].methodTau, "REML");
+  assert.equal(call[2].methodTauCi, "QP");
   assert.equal(call[2].methodRandomCi, "HK");
   assert.equal(result.poolingModel, "common");
 });
