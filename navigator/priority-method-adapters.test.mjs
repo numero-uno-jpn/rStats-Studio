@@ -519,19 +519,19 @@ test("Harbord and Peters abstain when primary meta-analysis omitted studies", ()
 
 test("meta-regression enforces the exact primary-analysis included-study identities", () => {
   const metaResult = {
-    k: 2, studlab: ["S1", "S2", "S3"],
-    dataUsage: { unit: "study", nInput: 3, nUsed: 2, dropped: [{ rows: [1] }] },
+    k: 3, studlab: ["S1", "S2", "S3", "S4"],
+    dataUsage: { unit: "study", nInput: 4, nUsed: 3, dropped: [{ rows: [1] }] },
   };
   const base = {
-    metaResult, moderators: [[0.1], [NaN], [0.3]],
-    moderatorStudyIds: ["S1", "S2", "S3"],
+    metaResult, moderators: [[0.1], [NaN], [0.3], [0.4]],
+    moderatorStudyIds: ["S1", "S2", "S3", "S4"],
     prespecifiedModeratorsConfirmed: true, ecologicalLimitAcknowledged: true,
   };
   assert.throws(() => executePriorityMethod("meta-regression-study-level-moderators", {
-    ...base, metaIncludedStudyIds: ["S1", "S2"],
+    ...base, metaIncludedStudyIds: ["S1", "S2", "S4"],
   }, { metareg: () => ({}) }), /exactly match the primary meta-analysis omission map/);
   const valid = executePriorityMethod("meta-regression-study-level-moderators", {
-    ...base, metaIncludedStudyIds: ["S1", "S3"],
+    ...base, metaIncludedStudyIds: ["S1", "S3", "S4"],
   }, { metareg: () => ({}) });
   assert.equal(valid.apiFunction, "metareg");
 });
