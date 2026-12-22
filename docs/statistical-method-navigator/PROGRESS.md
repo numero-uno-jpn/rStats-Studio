@@ -2456,3 +2456,15 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50938581913](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50938581913) passed **434/434 Node tests** and the complete Chromium browser-smoke suite. Browser checks passed for exact one-sample binomial, one-sample Wilcoxon, ICC, Cronbach alpha, and binary diagnostic accuracy under sample, target, and suppressed prevalence display modes.
 - Commit: `fc63e80` (18 diagnostic/one-sample scenarios, rule links, expectation count, and routing inventory).
 
+
+
+### Step 278 — Cover Bland–Altman, Cronbach alpha, and ICC hard abstentions (2026-12-22)
+
+- Added five method-comparison scenarios for non-equivalent quantities, unpaired/unknown designs, unavailable acceptable-difference margins, nonconstant error structure, and repeated pairs outside the basic method.
+- Added six internal-consistency scenarios for uncertain item selection, incomplete items, dependent respondents, undefined scale, unjustified numeric spacing, and pending reverse coding.
+- Added six ICC scenarios for uncertain rating selection, incomplete subject-by-rater matrix, invalid row structure, nonquantitative scores, unsupported model form, and unknown unit of analysis/confidence.
+- Each case asserts the corresponding hard-abstention rule and blocks Bland–Altman, Cronbach alpha, or ICC as appropriate. Existing rule links were preserved and extended.
+- The verified inventory is now **471 scenarios**, including **282** study-context expectation cases.
+- GitHub Actions run [50939195036](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50939195036) passed **434/434 Node tests** and the full Chromium browser-smoke suite, including ICC, Cronbach alpha, and Cohen kappa execution checks.
+- Commit: `e1504e9` (17 method-comparison/reliability scenarios, rule links, expectation count, and routing inventory).
+
