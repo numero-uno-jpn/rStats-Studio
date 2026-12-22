@@ -2682,3 +2682,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added small-cluster inference warnings based on the effective retained cluster count: below 50 for GEE and below 40 for GLMM. The adapter does not claim to apply small-sample corrections. Added tests confirming that clusters fully lost to missing outcomes are excluded from this count.
 - Added a Chromium smoke test that calls all 14 catalog methods across 17 execution branches using rStats.js 1.47.0, including GLMM families, single-proportion GLMM, both incidence-rate forms, GEE AR(1), and secondary meta-analysis methods. The full Node test step passed through commit 356beb3f; the new browser test is still being validated and no current-branch browser pass is claimed yet.
 - Key commits: strict outcome domains 087c68e; meta-regression exact study mapping a1a9d3b; model diagnostics and convergence visibility 988b439 / 67f982b; GLMM exact numerical oracle 9663fe0; actual meta-regression omission test 90ef9cb; browser adapter suite 14ea29c / 0b87b57; effective cluster accounting da722fc / 44205c1; trim-and-fill precision guard 72e9279 / 37d1210; documentation refresh 094c3fc.
+
+
+## 2026-12-22 — Step 308: Make Poisson exposure semantics explicit and cover both offset routes in Chromium
+
+- The Poisson GLMM offset contract now requires an explicit `offsetScale: "log-exposure"`; raw person-time/exposure values must be logged before passing them to rStats.js. Offset aliases must be numeric finite columns, and the explicit-offset and equal-exposure routes are mutually exclusive.
+- Added negative tests for categorical offset aliases, unconfirmed/raw offset scale, and contradictory equal-exposure plus offset settings. The actual-package Poisson GLMM offset integration fixture confirms log-exposure semantics.
+- Expanded the Chromium adapter smoke suite to 18 execution branches, adding an exact Poisson GLMM log-offset oracle alongside the equal-exposure route. The full Node step passed on the branch after the log-offset change; the new Chromium run is in progress.
+- Commits: numeric offset alias `cafad12`; log-exposure semantics `0c99ec5`; tests `7bd4b10` / `bafaa7f`; browser offset oracle `91de1fb`; mutually exclusive exposure modes `db7ef8b` / `101a107`; contract documentation `68fd848`.
