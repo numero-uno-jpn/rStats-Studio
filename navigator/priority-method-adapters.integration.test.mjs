@@ -56,7 +56,7 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
 
   const gee = executePriorityMethod("generalized-estimating-equations", {
     ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
-    formula: "y ~ x", estimand: "population-average", family: "gaussian",
+    formula: "y ~ x", outcomeScale: "continuous", estimand: "population-average", family: "gaussian",
     clusterIndependenceConfirmed: true, smallClusterReviewConfirmed: true,
     workingCorrelation: "exchangeable", clusterIds: data.cluster,
   }, rstatsRegression);
