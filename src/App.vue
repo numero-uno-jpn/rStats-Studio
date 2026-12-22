@@ -1002,6 +1002,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)" />
 <ComputedColumnDialog :open="computedColumnDialog.open" :dataset="dataset" :locale="locale" :default-name="computedColumnDialog.name" @create="createComputedColumn" @close="computedColumnDialog.open = false" />
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
-<ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber, formatPvalue: formatPValue, locale, notebookCopy, percentageWidth, regressionCoefficientRows, t }" />
+<ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber: formatResultNumber, formatPvalue: formatPValue, locale: resultLocale, notebookCopy, percentageWidth, regressionCoefficientRows, t: rt, uiT: t }" />
 </div>
 </template>

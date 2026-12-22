@@ -89,3 +89,21 @@ test('Table 1 and the chart: their texts follow the result language, their setti
   await page.locator('.chart-builder .result-language-toggle [data-result-language="ui"]').click();
   await expect(figure).toHaveAttribute('aria-label', /^グラフを作成: /);
 });
+
+test('the report is written in the result language; its dialog keeps the UI language', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await setUiLocale(page, 'ja');
+  await selectAnalysis(page, 'ttests');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await page.locator('.notebook-report-button').click();
+  const dialog = page.locator('.report-builder-dialog');
+  await expect(dialog).toBeVisible();
+  const preview = dialog.locator('.report-preview-frame');
+  await expect(preview).toHaveAttribute('srcdoc', /解析結果/);
+  await dialog.locator('.result-language-toggle').getByRole('button', { name: 'English' }).click();
+  await expect(preview).toHaveAttribute('srcdoc', /<html lang="en"/);
+  await expect(preview).not.toHaveAttribute('srcdoc', /解析結果/);
+  await expect(dialog.locator('.report-builder-header h2')).toHaveText('レポート作成');
+  await expect(dialog.locator('.report-result-language-note')).toContainText('結果の言語');
+});
