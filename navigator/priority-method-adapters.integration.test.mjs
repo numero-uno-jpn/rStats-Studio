@@ -224,6 +224,32 @@ test("primary meta-analysis families match exact null-effect and equal-rate orac
   assert.ok(Math.abs(incidence.result["TE.common"]) < 1e-12);
 });
 
+
+test("actual Harbord and Peters funnel tests use aligned binary study counts", () => {
+  const studyIds = Array.from({ length: 12 }, (_, i) => `F${i + 1}`);
+  const counts = {
+    e1: [4, 5, 6, 7, 8, 4, 6, 5, 7, 8, 5, 6],
+    n1: [40, 42, 44, 46, 48, 40, 44, 42, 46, 48, 42, 44],
+    e2: [8, 9, 10, 11, 12, 7, 9, 8, 10, 11, 8, 9],
+    n2: [40, 42, 44, 46, 48, 40, 44, 42, 46, 48, 42, 44],
+  };
+  const primary = executePriorityMethod("binary-outcome-meta-analysis", {
+    studyIds, studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+    missingDataPolicy: "no-missing-values", poolingModel: "random",
+    methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
+    ...counts, effectMeasure: "OR", poolingMethod: "MH",
+  }, rstatsTests);
+  for (const method of ["Harbord", "Peters"]) {
+    const diagnostic = executePriorityMethod("funnel-asymmetry-diagnostic", {
+      metaResult: primary.result, method, lowPowerAcknowledged: true,
+      binaryCountsConfirmed: true, counts, countsStudyIds: studyIds,
+    }, rstatsTests);
+    assert.equal(diagnostic.result.method, method);
+    assert.ok(Number.isFinite(diagnostic.result.pValue));
+  }
+});
+
 test("actual metagen omits a prespecified missing study and reports its identity", () => {
   const studyIds = ["M1", "M2", "M3", "M4"];
   const result = executePriorityMethod("generic-effect-size-meta-analysis", {
