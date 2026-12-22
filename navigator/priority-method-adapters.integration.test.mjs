@@ -165,6 +165,49 @@ test("priority LMM and binomial GLMM adapters call the actual mixed-model export
 
 
 
+
+test("primary meta-analysis families match exact null-effect and equal-rate oracles", () => {
+  const run = (id, inputs) => executePriorityMethod(id, {
+    studyIds: ["N1", "N2", "N3", "N4"],
+    studyIndependenceConfirmed: true, oneEffectPerStudyConfirmed: true,
+    duplicateCohortReview: "no-overlap", missingDataPolicyConfirmed: true,
+    missingDataPolicy: "no-missing-values", poolingModel: "random",
+    methodTau: "REML", methodTauCi: "QP", methodRandomCi: "HK",
+    ...inputs,
+  }, rstatsTests);
+
+  const binary = run("binary-outcome-meta-analysis", {
+    e1: [5, 5, 5, 5], n1: [10, 10, 10, 10],
+    e2: [5, 5, 5, 5], n2: [10, 10, 10, 10],
+    effectMeasure: "RR", poolingMethod: "MH",
+  });
+  assert.ok(Math.abs(binary.result["TE.common"]) < 1e-12);
+
+  const proportion = run("single-proportion-meta-analysis", {
+    event: [5, 5, 5, 5], n: [10, 10, 10, 10], transformation: "PLOGIT",
+  });
+  assert.ok(Math.abs(proportion.result["TE.common"]) < 1e-12);
+
+  const correlation = run("correlation-meta-analysis", {
+    cor: [0, 0, 0, 0], n: [20, 20, 20, 20],
+    correlationTypeConfirmed: true, adjustmentStatusConfirmed: true,
+  });
+  assert.ok(Math.abs(correlation.result["TE.common"]) < 1e-12);
+
+  const rate = run("incidence-rate-meta-analysis", {
+    rateType: "single", event: [1, 1, 1, 1], time: [10, 10, 10, 10],
+  });
+  assert.ok(Math.abs(rate.result["TE.common"] - Math.log(0.1)) < 1e-10);
+
+  const incidence = run("incidence-rate-meta-analysis", {
+    rateType: "two-group",
+    e1: [1, 1, 1, 1], t1: [10, 10, 10, 10],
+    e2: [1, 1, 1, 1], t2: [10, 10, 10, 10],
+    effectMeasure: "IRR",
+  });
+  assert.ok(Math.abs(incidence.result["TE.common"]) < 1e-12);
+});
+
 test("actual metagen omits a prespecified missing study and reports its identity", () => {
   const studyIds = ["M1", "M2", "M3", "M4"];
   const result = executePriorityMethod("generic-effect-size-meta-analysis", {
