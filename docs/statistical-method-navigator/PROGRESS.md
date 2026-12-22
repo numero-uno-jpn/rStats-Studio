@@ -2648,3 +2648,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Split follow-on execution work into method-specific adapters, independent numerical fixtures, warning/data-usage preservation, invalid-input checks, and browser execution tests. Existing 59 integrated methods are outside this rewrite.
 - The foundation is ready to hand off for recommendation/intake UI integration. All 14 priority routes remain needs-integration / not-integrated. CI remains green on the code-bearing commit 4758d096 (Node and Chromium both passed); the later changes are documentation-only.
 
+## 2026-12-22 — Steps 297–299: Tighten binary-outcome and AR(1) adapter validation
+
+- Binary logistic regression now verifies that the declared outcome levels are exactly the two distinct non-missing levels observed in the bound outcome column, and that the selected event level is one of them. Constant outcomes, duplicate declarations, and declarations containing unobserved levels are rejected before calling rStats.js.
+- Binomial GLMM applies the same observed-level contract; it no longer accepts a two-element declaration that does not match the actual response data.
+- AR(1) GEE now requires numeric finite wave values whether supplied as a vector or a confirmed DataFrame alias. Duplicate cluster/wave positions are rejected because their within-cluster temporal order is ambiguous.
+- Added negative regression tests for invalid logistic/GLMM level declarations and AR(1) duplicate/non-numeric wave values. Updated older logistic/GLMM test fixtures to contain actual binary outcomes rather than continuous placeholder values.
+- Commits: logistic guard `6c98291`; logistic tests `1b2f1e8`; GLMM guard `95e94e5`; GLMM tests `01fe9c3`; AR(1) guard `0fed041`; AR(1) tests `3faa770`; fixture corrections `ea2ef80`, `7d2d107`.
+- GitHub Actions on `7d2d107` passed the complete Node.js navigator test step; Chromium browser smoke is still running at the time of this entry. Earlier failures on intermediate commits were caused by legacy fixtures that did not meet the newly enforced observed-binary-level contract; those fixtures have since been corrected. Do not treat the intermediate failures as passing runs.
