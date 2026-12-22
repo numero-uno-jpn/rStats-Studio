@@ -331,7 +331,7 @@ ReactiveStat には、分析で使えるかの判定 (`determineDataType`: 3〜2
 
 #### ノンパラメトリックな群間比較
 
-- 2群では Wilcoxon 順位和検定（Mann–Whitney）を使用する。対立仮説、帰無仮説の位置差、正確法の自動／指定、連続性補正と Edgeworth 項、Hodges–Lehmann 推定値・信頼区間、信頼水準、区間探索許容誤差を GUI で指定できる。
+- 2群の既定は Brunner–Munzel 検定 (ユーザーの決定 2026-12-23)。検定の記録がない古い保存は Wilcoxon として開く。Wilcoxon 順位和検定（Mann–Whitney）も選べる。Wilcoxon では、対立仮説、帰無仮説の位置差、正確法の自動／指定、連続性補正と Edgeworth 項、Hodges–Lehmann 推定値・信頼区間、信頼水準、区間探索許容誤差を GUI で指定できる。
 - 正確法の自動選択は rStats.js の既定動作に従う。大標本や条件付き正確分布の計算負荷が大きい場合のエンジン警告・エラーを握りつぶさない。
 - 3群以上では Kruskal–Wallis 検定を使用し、Dunn、Conover、Nemenyi の事後比較、または事後比較なしを選択できる。
 - Dunn の既定調整は Holm、Conover の既定は single-step（studentized range）、Nemenyi の既定分布は Tukey とする。Dunn / Conover では Holm、Hochberg、Hommel、Bonferroni、BH、BY、FDR、未調整など、rStats.js の p.adjust メソッドを選択できる。Nemenyi は Tukey または同順位補正カイ二乗を選択できる。

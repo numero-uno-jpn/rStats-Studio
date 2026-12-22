@@ -937,6 +937,10 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await searchAnalyses(page, 'nonparametric');
   await selectAnalysis(page, 'nonparametric');
 
+  await expect(page.locator('#nonparametric-two-group-test')).toHaveValue('brunner-munzel');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.nonparametric-results-panel')).toContainText('Brunner–Munzel', { timeout: 15000 });
+  await page.locator('#nonparametric-two-group-test').selectOption('wilcoxon');
   await page.locator('.more-options > summary').click();
   await expect(page.locator('#nonparametric-exact')).toHaveValue('auto');
   await page.locator('.run-button').click();

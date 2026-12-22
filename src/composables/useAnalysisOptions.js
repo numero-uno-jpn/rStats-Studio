@@ -339,7 +339,7 @@ export function useAnalysisOptions(dataset) {
   const correlationConfidence = ref(0.95);
   const correlationExact = ref('auto');
   const correlationContinuity = ref(false);
-  const nonparametricTwoGroupTest = ref('wilcoxon');
+  const nonparametricTwoGroupTest = ref('brunner-munzel');
   const nonparametricAlternative = ref('two.sided');
   const nonparametricMu = ref(0);
   const nonparametricExact = ref('auto');

@@ -11,12 +11,13 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - `work/rstats-ui` is local at `f7a90d01` (behind; fast-forward it before the next rStats.js work)
 - Open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 
-## 2026-12-23 — Shared fields for the analysis settings (local commits, not pushed)
+## 2026-12-23 — Shared fields for the analysis settings (on the work branch; `main` is still `4eabd722`)
 
 - Spec §33. Components in `src/components/fields/`; words in `src/i18n/options/<group>.js` (one line per entry, 8 languages) and `src/i18n/setting-tips.js` (Table 1, charts). `tests/option-texts.test.js` fails on a plain `<select>`/`<input>` in a dedicated screen, a missing explanation or an unnamed choice; `tests/generated-choice-names.test.js` on an unnamed choice of a generated form
 - Values, setting names and saved JSON are unchanged. Linear regression: one number as predictor stays in `predictorVariable`; several columns or categories go into `regressionFormula`, which is read back into the choice (`src/services/linear-formula.js`)
 - A new dataset clears every column setting that names a column it does not have (`COLUMN_SETTINGS` in `useAnalysisChoices.js`)
 - Wrong in production up to `4eabd722`, fixed here: the side named for trim and fill; tau² settings used unseen in five meta-analysis screens; see PROGRESS.md
+- The two-group nonparametric default is Brunner–Munzel (user decision); saves without the setting open as Wilcoxon (`ADDED_LATER` in `notebook.js`)
 - Open: comparison arrows of the marginal means are calculated but not drawn (`src/charts/emm.js`); the interval adjustment of the marginal means applies to the figure, not to the table; the languages other than Japanese and English have not been read by native speakers
 
 ## 2026-12-23 — Fields that take several columns

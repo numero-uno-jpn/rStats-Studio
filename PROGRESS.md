@@ -3697,3 +3697,4 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
   - 管理図で、図に合わない標準偏差の推定法を選べた (英語のエラーになった)
 - 残る点: 推定周辺平均の比較の矢印は計算されるが、図に描いていない。区間の多重性調整は図だけに効き、表には効かない。rStats.js の `trimfill` の side の説明が実際と逆
 - 日英以外の訳は母語話者の確認なし
+- ノンパラメトリックの 2 群の既定を Wilcoxon から Brunner–Munzel に変えた (ユーザーの決定)。検定の記録がない古い保存は、今までどおり Wilcoxon で開く (`ADDED_LATER`、`src/services/notebook.js`)

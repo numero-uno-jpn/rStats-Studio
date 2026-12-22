@@ -85,3 +85,11 @@ test('patch allowlist and failure states preserve the previous result', () => {
     status: 'stale', statusBeforeRun: null, staleRevision: 9, errorMessage: null,
   });
 });
+
+test('a save from before the two-group choice existed opens as the Wilcoxon test it was run with', () => {
+  const refs = { nonparametricTwoGroupTest: { value: 'brunner-munzel' }, nonparametricAlternative: { value: 'two.sided' } };
+  restoreAnalysisOptions(refs, { nonparametricAlternative: 'less' });
+  assert.equal(refs.nonparametricTwoGroupTest.value, 'wilcoxon');
+  restoreAnalysisOptions(refs, { nonparametricAlternative: 'less', nonparametricTwoGroupTest: 'brunner-munzel' });
+  assert.equal(refs.nonparametricTwoGroupTest.value, 'brunner-munzel');
+});
