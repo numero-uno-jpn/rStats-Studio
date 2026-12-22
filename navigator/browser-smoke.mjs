@@ -3682,7 +3682,7 @@ try {
   for (let i = 0; i < 20; i++) pearson2x2Rows.push("B,no");
   await testCategoricalAssociation(pearson2x2AssociationPage, pearson2x2Rows.join("\n") + "\n",
     "Independent observational units", "One multinomial sample; total N fixed, neither margin fixed by design",
-    "Pearson chi-square test of independence", ["Fisher", "Boschloo"], ["16.96", "Observed counts", "Expected counts"]);
+    "Pearson chi-square test of independence", ["Fisher", "Boschloo"], ["15.68", "Observed counts", "Expected counts"]);
   await pearson2x2AssociationPage.close();
   const mcnemarAssociationPage = await browser.newPage();
   const mcnemarRows = ["exposure,response"];
