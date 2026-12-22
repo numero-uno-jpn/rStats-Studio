@@ -175,16 +175,28 @@ function preserveModelResult(result, methodId, apiFunction) {
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new TypeError(`rStats.js ${apiFunction} returned an invalid model fit.`);
   }
+  const warnings = Array.isArray(result.warnings) ? result.warnings : [];
+  const messages = Array.isArray(result.messages) ? result.messages : [];
+  const coefficients = Array.isArray(result.coefficients) ? result.coefficients : [];
+  const aliased = coefficients.map((value, index) =>
+    typeof value === "number" && !Number.isFinite(value) ? (result.coefNames?.[index] ?? String(index)) : null
+  ).filter(value => value !== null);
+  const converged = result.converged ?? null;
+  const singular = result.singular ?? null;
+  const requiresReview = converged === false || singular === true || aliased.length > 0 ||
+    warnings.length > 0 || messages.length > 0;
   return {
     methodId, apiFunction, fit: result,
-    warnings: Array.isArray(result.warnings) ? result.warnings : [],
+    warnings, messages,
     rows: result.rows ?? null,
+    dataUsage: result.dataUsage ?? null,
     diagnostics: {
-      convergence: result.converged ?? result.convergence ?? null,
-      singular: result.singular ?? result.isSingular ?? null,
-      aliased: result.aliased ?? null,
+      convergence: converged,
+      singular,
+      aliased,
+      requiresReview,
     },
-    calculationStatus: "calculated",
+    calculationStatus: requiresReview ? "calculated-needs-review" : "calculated",
   };
 }
 
@@ -226,6 +238,10 @@ export function executePriorityMethod(methodId, inputs, api) {
           !inputs.outcomeLevels.map(String).includes(String(inputs.eventLevel))) {
         throw new RangeError("Binary logistic regression requires two observed outcome levels and an explicitly selected event level.");
       }
+      if (inputs.separationReviewConfirmed !== true || inputs.sparseDataReviewConfirmed !== true ||
+          inputs.eventInformationReviewed !== true) {
+        throw new RangeError("Logistic regression requires explicit separation, sparse-data, and event-information review.");
+      }
       if (inputs.samplingDesign === "case-control" && inputs.interpretRisk === true) {
         throw new RangeError("Case-control logistic regression does not directly estimate population risks.");
       }
@@ -239,6 +255,9 @@ export function executePriorityMethod(methodId, inputs, api) {
     } else if (methodId === "linear-mixed-effects-model") {
       if (inputs.outcomeScale !== "continuous" || inputs.estimand !== "conditional-subject-specific" ||
           !inputs.formula.includes("|") || inputs.groupingStructureConfirmed !== true ||
+          typeof inputs.groupingAlias !== "string" || !inputs.columnAliases.includes(inputs.groupingAlias) ||
+          !inputs.formula.includes(`| ${inputs.groupingAlias}`) ||
+          new Set(data[inputs.groupingAlias].filter(value => value !== null && value !== undefined).map(String)).size < 2 ||
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("LMM requires a conditional estimand and a justified, confirmed grouping/random-effects structure.");
       }
@@ -250,6 +269,9 @@ export function executePriorityMethod(methodId, inputs, api) {
           (inputs.family === "binomial" && inputs.outcomeScale !== "binary") ||
           (inputs.family === "poisson" && inputs.outcomeScale !== "count") ||
           inputs.groupingStructureConfirmed !== true || !inputs.formula.includes("|") ||
+          typeof inputs.groupingAlias !== "string" || !inputs.columnAliases.includes(inputs.groupingAlias) ||
+          !inputs.formula.includes(`| ${inputs.groupingAlias}`) ||
+          new Set(data[inputs.groupingAlias].filter(value => value !== null && value !== undefined).map(String)).size < 2 ||
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("GLMM requires a conditional estimand, supported family, and justified grouping/random-effects structure.");
       }
