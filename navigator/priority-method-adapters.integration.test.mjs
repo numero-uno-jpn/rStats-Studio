@@ -463,3 +463,41 @@ test("actual meta-regression preserves primary-study omission identity", () => {
   }, rstatsTests);
   assert.equal(regression.result.k, 3);
 });
+
+
+test("actual LMM and GEE preserve row omission mappings under the explicit missing policy", () => {
+  const subject = [], x = [], y = [];
+  for (let s = 0; s < 12; s++) for (let j = 0; j < 5; j++) {
+    subject.push(`S${s + 1}`); x.push(j);
+    y.push(3 + 0.35 * j + (s - 5.5) * 0.03 + [-0.04, 0.02, 0.04, 0.02, -0.04][j]);
+  }
+  y[7] = NaN;
+  const lmm = executePriorityMethod("linear-mixed-effects-model", {
+    ...modelConfirmations, data: { subject, x, y },
+    columnAliases: ["subject", "x", "y"], outcomeAlias: "y",
+    formula: "y ~ x + (1 | subject)", outcomeScale: "continuous",
+    estimand: "conditional-subject-specific", groupingStructureConfirmed: true,
+    groupingAlias: "subject", randomEffectsRationale: "Repeated observations within participant.",
+  }, rstatsMixed);
+  assert.equal(lmm.fit.dataUsage.nInput, 60);
+  assert.equal(lmm.fit.dataUsage.nUsed, 59);
+  assert.equal(lmm.fit.rows.length, 59);
+  assert.equal(lmm.summaryDataUsage.nUsed, 59);
+
+  const clusterIds = [], waves = [], geeX = [], geeY = [];
+  for (let s = 0; s < 12; s++) for (let j = 0; j < 3; j++) {
+    clusterIds.push(`G${s + 1}`); waves.push(j + 1); geeX.push(j);
+    geeY.push(2 + 1.5 * j + (s % 2 ? 0.1 : -0.1));
+  }
+  geeY[5] = NaN;
+  const gee = executePriorityMethod("generalized-estimating-equations", {
+    ...modelConfirmations, data: { x: geeX, y: geeY },
+    columnAliases: ["x", "y"], outcomeAlias: "y", formula: "y ~ x",
+    outcomeScale: "continuous", estimand: "population-average", family: "gaussian",
+    clusterIndependenceConfirmed: true, smallClusterReviewConfirmed: true,
+    workingCorrelation: "ar1", clusterIds, waves, withinClusterOrderConfirmed: true,
+  }, rstatsRegression);
+  assert.equal(gee.fit.dataUsage.nInput, 36);
+  assert.equal(gee.fit.dataUsage.nUsed, 35);
+  assert.equal(gee.fit.rows.length, 35);
+});
