@@ -19269,6 +19269,60 @@
           }
         ]
       }
+    },
+    {
+      "id": "mixed-model-binomial-event-confirmation",
+      "prompt": {
+        "en": "Confirm that the selected level is the scientifically defined event.",
+        "ja": "選択した水準が科学的に定義されたイベントであることを確認してください。"
+      },
+      "help": {
+        "en": "This confirmation fixes the response coding for the binomial mixed model. Revisit it if the outcome definition or level labels change.",
+        "ja": "この確認によって二項混合モデルの応答符号化を固定します。アウトカム定義や水準ラベルが変わった場合は再確認してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.mixedModel.eventLevelConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 165,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — this is the event",
+            "ja": "はい、この水準がイベントです"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not confirmed",
+            "ja": "いいえ／未確認"
+          }
+        }
+      ],
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.mixedModel.family",
+            "op": "eq",
+            "value": "binomial"
+          },
+          {
+            "path": "studyContext.mixedModel.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.mixedModel.eventLevelConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
