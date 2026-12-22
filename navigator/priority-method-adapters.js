@@ -82,7 +82,7 @@ function requirePoolingChoices(inputs) {
     throw new RangeError("Explicitly select the common-effect or random-effects pooling target.");
   }
   if (inputs.poolingModel === "random") {
-    if (typeof inputs.methodTau !== "string" || !inputs.methodTau ||
+    if (!["REML", "DL", "PM", "ML", "SJ", "HE", "EB", "HS"].includes(inputs.methodTau) ||
         !["classic", "HK"].includes(inputs.methodRandomCi)) {
       throw new RangeError("Random-effects pooling requires an explicit tau estimator and interval method.");
     }
@@ -216,13 +216,13 @@ export function executePriorityMethod(methodId, inputs, api) {
     let result, apiFunction;
 
     if (methodId === "multiple-linear-regression") {
-      if (inputs.outcomeScale !== "continuous" || inputs.estimand !== "conditional-association" && inputs.estimand !== "prediction") {
+      if (inputs.outcomeScale !== "continuous" || !["conditional-association", "prediction"].includes(inputs.estimand)) {
         throw new RangeError("Multiple linear regression requires a confirmed continuous outcome and explicit analysis target.");
       }
       apiFunction = "lm";
       result = requireFunction(api, apiFunction)(inputs.formula, data, { ...(inputs.options || {}) });
     } else if (methodId === "binary-logistic-regression") {
-      if (inputs.outcomeLevels?.length !== 2 || inputs.eventLevel === undefined ||
+      if (inputs.outcomeScale !== "binary" || inputs.outcomeLevels?.length !== 2 || inputs.eventLevel === undefined ||
           !inputs.outcomeLevels.map(String).includes(String(inputs.eventLevel))) {
         throw new RangeError("Binary logistic regression requires two observed outcome levels and an explicitly selected event level.");
       }
@@ -237,7 +237,7 @@ export function executePriorityMethod(methodId, inputs, api) {
         ] },
       });
     } else if (methodId === "linear-mixed-effects-model") {
-      if (inputs.estimand !== "conditional-subject-specific" ||
+      if (inputs.outcomeScale !== "continuous" || inputs.estimand !== "conditional-subject-specific" ||
           !inputs.formula.includes("|") || inputs.groupingStructureConfirmed !== true ||
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("LMM requires a conditional estimand and a justified, confirmed grouping/random-effects structure.");
@@ -245,8 +245,10 @@ export function executePriorityMethod(methodId, inputs, api) {
       apiFunction = "lmer";
       result = requireFunction(api, apiFunction)(inputs.formula, data, { ...(inputs.options || {}) });
     } else if (methodId === "generalized-linear-mixed-model") {
-      if (!["conditional-subject-specific"].includes(inputs.estimand) ||
+      if (inputs.estimand !== "conditional-subject-specific" ||
           !["binomial", "poisson"].includes(inputs.family) ||
+          (inputs.family === "binomial" && inputs.outcomeScale !== "binary") ||
+          (inputs.family === "poisson" && inputs.outcomeScale !== "count") ||
           inputs.groupingStructureConfirmed !== true || !inputs.formula.includes("|") ||
           typeof inputs.randomEffectsRationale !== "string" || !inputs.randomEffectsRationale.trim()) {
         throw new RangeError("GLMM requires a conditional estimand, supported family, and justified grouping/random-effects structure.");
@@ -274,7 +276,7 @@ export function executePriorityMethod(methodId, inputs, api) {
         } : {}),
       });
     } else {
-      if (inputs.estimand !== "population-average" || inputs.clusterIndependenceConfirmed !== true ||
+      if (inputs.outcomeScale !== "continuous" || inputs.estimand !== "population-average" || inputs.clusterIndependenceConfirmed !== true ||
           inputs.smallClusterReviewConfirmed !== true ||
           !["independence", "exchangeable", "ar1", "unstructured"].includes(inputs.workingCorrelation)) {
         throw new RangeError("GEE requires a population-average target, independent clusters, small-cluster review, and explicit supported working correlation.");
@@ -351,6 +353,7 @@ export function executePriorityMethod(methodId, inputs, api) {
         requireAligned(inputs, ["e1", "n1", "e2", "n2"], { min: 2, integer: true, nonnegative: true });
         if (!["RR", "OR", "RD"].includes(inputs.effectMeasure) ||
             !["MH", "Inverse", "Peto"].includes(inputs.poolingMethod) ||
+            (inputs.methodIncr !== undefined && !["only0", "all", "if0all"].includes(inputs.methodIncr)) ||
             (inputs.poolingMethod === "Peto" && inputs.effectMeasure !== "OR")) {
           throw new RangeError("Binary meta-analysis requires a compatible, explicit effect measure and pooling method.");
         }
@@ -371,6 +374,9 @@ export function executePriorityMethod(methodId, inputs, api) {
             studyIds: inputs.studyIds.map(String),
             result: validateMetaResult(requireFunction(api, "metapropGlmm")(...args), "metapropGlmm"), calculationStatus: "calculated" };
         }
+        if (inputs.transformation !== undefined && !["PLOGIT", "PFT", "PAS", "PRAW", "PLN"].includes(inputs.transformation)) {
+          throw new RangeError("Unsupported single-proportion transformation.");
+        }
         args = [inputs.event, inputs.n, { ...options, sm: inputs.transformation || "PLOGIT" }];
         break;
       case "correlation-meta-analysis":
@@ -379,6 +385,9 @@ export function executePriorityMethod(methodId, inputs, api) {
             inputs.cor.some(x => x <= -1 || x >= 1) || inputs.n.some(x => !Number.isInteger(x) || x <= 3)) {
           throw new RangeError("Correlation meta-analysis requires harmonized correlations strictly inside (-1, 1), sample sizes > 3, and confirmed correlation/adjustment definitions.");
         }
+        if (inputs.transformation !== undefined && !["ZCOR", "COR"].includes(inputs.transformation)) {
+          throw new RangeError("Unsupported correlation meta-analysis scale.");
+        }
         args = [inputs.cor, inputs.n, { ...options, sm: inputs.transformation || "ZCOR" }];
         break;
       case "incidence-rate-meta-analysis":
@@ -386,11 +395,17 @@ export function executePriorityMethod(methodId, inputs, api) {
           requireAligned(inputs, ["event", "time"], { min: 2, nonnegative: true });
           if (inputs.event.some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if (inputs.time.some(x => x <= 0)) throw new RangeError("Person-time must be strictly positive.");
+          if (inputs.transformation !== undefined && !["IRLN", "IR", "IRS", "IRFT"].includes(inputs.transformation)) {
+            throw new RangeError("Unsupported single-rate transformation.");
+          }
           args = [inputs.event, inputs.time, { ...options, sm: inputs.transformation || "IRLN" }];
         } else if (inputs.rateType === "two-group") {
           requireAligned(inputs, ["e1", "t1", "e2", "t2"], { min: 2, nonnegative: true });
           if ([...inputs.e1, ...inputs.e2].some(value => !Number.isInteger(value))) throw new RangeError("Incidence events must be integer counts.");
           if ([...inputs.t1, ...inputs.t2].some(x => x <= 0)) throw new RangeError("Both group person-times must be strictly positive.");
+          if (inputs.effectMeasure !== undefined && !["IRR", "IRD"].includes(inputs.effectMeasure)) {
+            throw new RangeError("Unsupported two-group incidence-rate effect measure.");
+          }
           args = [inputs.e1, inputs.t1, inputs.e2, inputs.t2, { ...options, sm: inputs.effectMeasure || "IRR" }];
           return { methodId, apiFunction: "metainc", poolingModel: inputs.poolingModel,
             studyIds: inputs.studyIds.map(String),
