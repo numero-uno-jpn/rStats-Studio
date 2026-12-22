@@ -253,3 +253,35 @@ All eight are still `needs-integration` and non-runnable. Their rules require th
 - All 14 priority methods remain needs-integration / not-integrated. No new Run action is allowed. The app agent must keep Run disabled and show the non-integrated status.
 - Automated Node and Chromium validation is pending after these additions; the previous 446/446 Node and Chromium baseline predates them.
 
+## 11. App-agent first integration pass — scope and file map
+
+### Integrate now (recommendation/intake UI only)
+
+1. Load the updated method catalog, question catalog, study-context schema, and decision rules as one versioned Navigator foundation.
+2. Wire the new dynamic numeric-column candidate sources in navigator/decision-engine.js for meta-analysis effect/SE and typed summary-statistic roles. These are candidate lists only; the user must confirm the scientific meaning of every selected column.
+3. Render composite intake fields including multi-select role binding, explicit yes/no confirmations, numeric study/cluster counts, effect-measure choices, and method-specific caveats. Respect question conditions and priorities; do not display regression intake in non-regression estimands.
+4. Display the 14 guarded method candidates and their rationale/abstention messages. Clearly show that these methods are not integrated and cannot be run.
+5. Preserve hard abstentions and don't offer a manual override that silently bypasses a design or estimand mismatch.
+
+### Do not implement in this first pass
+
+- Do not add Run buttons or call any rStats.js model/meta-analysis function from the new candidate routes.
+- Do not label a candidate as executable, validated, or recommended-for-confirmatory-use solely because its public export exists.
+- Do not calculate regression coefficients, effect sizes, standard errors, pooled estimates, heterogeneity, funnel tests, or trim-and-fill results in app/UI code.
+- Do not silently infer event levels, cluster IDs, study independence, one-effect-per-study, effect direction, effect scale, person-time units, or missing-data handling.
+
+### Foundation file map
+
+- Runtime candidate option sources: navigator/decision-engine.js
+- Method provenance and execution status: docs/statistical-method-navigator/method-knowledge.v0.json
+- Intake definitions: docs/statistical-method-navigator/question-catalog.v0.json
+- Context contract: docs/statistical-method-navigator/study-context.schema.json
+- Candidate and abstention logic: docs/statistical-method-navigator/decision-rules.v0.json
+- Regression/GLMM/GEE/meta-analysis validation fixtures: docs/statistical-method-navigator/decision-scenarios.v0.json
+- Public API and design evidence: docs/statistical-method-navigator/PRIORITY-METHOD-EXPANSION-API-AUDIT.md
+- Adapter signatures and option/result contracts: docs/statistical-method-navigator/PRIORITY-METHOD-ADAPTER-CONTRACTS.md
+
+### Separate execution work after UI integration
+
+Each of the 14 candidate methods needs its own adapter implementation, numerical oracle fixtures, missing-data and warning preservation, invalid-input tests, and browser execution tests. Only after all method-specific gates pass may its method record move from needs-integration / not-integrated to an integrated/runnable state. The 59 previously integrated methods are not part of this handoff's execution rewrite.
+
