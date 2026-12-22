@@ -27603,6 +27603,270 @@
         "mcnemar-paired-binary"
       ],
       "rationale": "A single multinomial sample fixes the total N but not either margin by design. Pearson's asymptotic independence test is the matching 2×2 candidate; Fisher and Boschloo require different sampling frameworks."
+    },
+    {
+      "id": "study-planning-trialsize-two-independent-means-planning",
+      "purpose": "plan-study-design",
+      "design": {
+        "dependence": "design-specific-planning",
+        "dependenceConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "plan-study-design",
+        "planning": {
+          "methodFamily": "trialsize-two-independent-means-planning",
+          "target": "equality",
+          "designConfirmed": true,
+          "targetConfirmed": true,
+          "assumptionsPrespecified": true,
+          "assumptionSource": "external-evidence",
+          "inputsAvailableConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "trialsize-two-independent-means-planning"
+      ],
+      "expectedNotIncluded": [
+        "trialsize-two-independent-proportions-planning",
+        "trialsize-exponential-survival-planning",
+        "trialsize-cox-ph-planning",
+        "trialsize-mcnemar-approximate-sample-size",
+        "webpower-repeated-measures-anova-planning",
+        "webpower-partial-correlation-planning",
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "rationale": "The method family, planning target, design and prospective assumption provenance are explicitly confirmed. The calculator remains non-runnable until an API-specific adapter and browser validation are implemented."
+    },
+    {
+      "id": "study-planning-trialsize-two-independent-proportions-planning",
+      "purpose": "plan-study-design",
+      "design": {
+        "dependence": "design-specific-planning",
+        "dependenceConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "plan-study-design",
+        "planning": {
+          "methodFamily": "trialsize-two-independent-proportions-planning",
+          "target": "equality",
+          "designConfirmed": true,
+          "targetConfirmed": true,
+          "assumptionsPrespecified": true,
+          "assumptionSource": "external-evidence",
+          "inputsAvailableConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "trialsize-two-independent-proportions-planning"
+      ],
+      "expectedNotIncluded": [
+        "trialsize-two-independent-means-planning",
+        "trialsize-exponential-survival-planning",
+        "trialsize-cox-ph-planning",
+        "trialsize-mcnemar-approximate-sample-size",
+        "webpower-repeated-measures-anova-planning",
+        "webpower-partial-correlation-planning",
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "rationale": "The method family, planning target, design and prospective assumption provenance are explicitly confirmed. The calculator remains non-runnable until an API-specific adapter and browser validation are implemented."
+    },
+    {
+      "id": "study-planning-trialsize-exponential-survival-planning",
+      "purpose": "plan-study-design",
+      "design": {
+        "dependence": "design-specific-planning",
+        "dependenceConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "plan-study-design",
+        "planning": {
+          "methodFamily": "trialsize-exponential-survival-planning",
+          "target": "equality",
+          "designConfirmed": true,
+          "targetConfirmed": true,
+          "assumptionsPrespecified": true,
+          "assumptionSource": "external-evidence",
+          "inputsAvailableConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "trialsize-exponential-survival-planning"
+      ],
+      "expectedNotIncluded": [
+        "trialsize-two-independent-means-planning",
+        "trialsize-two-independent-proportions-planning",
+        "trialsize-cox-ph-planning",
+        "trialsize-mcnemar-approximate-sample-size",
+        "webpower-repeated-measures-anova-planning",
+        "webpower-partial-correlation-planning",
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "rationale": "The method family, planning target, design and prospective assumption provenance are explicitly confirmed. The calculator remains non-runnable until an API-specific adapter and browser validation are implemented."
+    },
+    {
+      "id": "study-planning-trialsize-cox-ph-planning",
+      "purpose": "plan-study-design",
+      "design": {
+        "dependence": "design-specific-planning",
+        "dependenceConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "plan-study-design",
+        "planning": {
+          "methodFamily": "trialsize-cox-ph-planning",
+          "target": "equality",
+          "designConfirmed": true,
+          "targetConfirmed": true,
+          "assumptionsPrespecified": true,
+          "assumptionSource": "external-evidence",
+          "inputsAvailableConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "trialsize-cox-ph-planning"
+      ],
+      "expectedNotIncluded": [
+        "trialsize-two-independent-means-planning",
+        "trialsize-two-independent-proportions-planning",
+        "trialsize-exponential-survival-planning",
+        "trialsize-mcnemar-approximate-sample-size",
+        "webpower-repeated-measures-anova-planning",
+        "webpower-partial-correlation-planning",
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "rationale": "The method family, planning target, design and prospective assumption provenance are explicitly confirmed. The calculator remains non-runnable until an API-specific adapter and browser validation are implemented."
+    },
+    {
+      "id": "study-planning-trialsize-mcnemar-approximate-sample-size",
+      "purpose": "plan-study-design",
+      "design": {
+        "dependence": "design-specific-planning",
+        "dependenceConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "plan-study-design",
+        "planning": {
+          "methodFamily": "trialsize-mcnemar-approximate-sample-size",
+          "target": "paired-binary-difference",
+          "designConfirmed": true,
+          "targetConfirmed": true,
+          "assumptionsPrespecified": true,
+          "assumptionSource": "external-evidence",
+          "inputsAvailableConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "trialsize-mcnemar-approximate-sample-size"
+      ],
+      "expectedNotIncluded": [
+        "trialsize-two-independent-means-planning",
+        "trialsize-two-independent-proportions-planning",
+        "trialsize-exponential-survival-planning",
+        "trialsize-cox-ph-planning",
+        "webpower-repeated-measures-anova-planning",
+        "webpower-partial-correlation-planning",
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "rationale": "The method family, planning target, design and prospective assumption provenance are explicitly confirmed. The calculator remains non-runnable until an API-specific adapter and browser validation are implemented."
+    },
+    {
+      "id": "study-planning-webpower-repeated-measures-anova-planning",
+      "purpose": "plan-study-design",
+      "design": {
+        "dependence": "design-specific-planning",
+        "dependenceConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "plan-study-design",
+        "planning": {
+          "methodFamily": "webpower-repeated-measures-anova-planning",
+          "target": "repeated-between",
+          "designConfirmed": true,
+          "targetConfirmed": true,
+          "assumptionsPrespecified": true,
+          "assumptionSource": "external-evidence",
+          "inputsAvailableConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "webpower-repeated-measures-anova-planning"
+      ],
+      "expectedNotIncluded": [
+        "trialsize-two-independent-means-planning",
+        "trialsize-two-independent-proportions-planning",
+        "trialsize-exponential-survival-planning",
+        "trialsize-cox-ph-planning",
+        "trialsize-mcnemar-approximate-sample-size",
+        "webpower-partial-correlation-planning",
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "rationale": "The method family, planning target, design and prospective assumption provenance are explicitly confirmed. The calculator remains non-runnable until an API-specific adapter and browser validation are implemented."
+    },
+    {
+      "id": "study-planning-webpower-partial-correlation-planning",
+      "purpose": "plan-study-design",
+      "design": {
+        "dependence": "design-specific-planning",
+        "dependenceConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "plan-study-design",
+        "planning": {
+          "methodFamily": "webpower-partial-correlation-planning",
+          "target": "pearson-correlation",
+          "designConfirmed": true,
+          "targetConfirmed": true,
+          "assumptionsPrespecified": true,
+          "assumptionSource": "external-evidence",
+          "inputsAvailableConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "webpower-partial-correlation-planning"
+      ],
+      "expectedNotIncluded": [
+        "trialsize-two-independent-means-planning",
+        "trialsize-two-independent-proportions-planning",
+        "trialsize-exponential-survival-planning",
+        "trialsize-cox-ph-planning",
+        "trialsize-mcnemar-approximate-sample-size",
+        "webpower-repeated-measures-anova-planning",
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "rationale": "The method family, planning target, design and prospective assumption provenance are explicitly confirmed. The calculator remains non-runnable until an API-specific adapter and browser validation are implemented."
+    },
+    {
+      "id": "study-planning-phase-ii-randomized-multiarm-selection-design",
+      "purpose": "plan-study-design",
+      "design": {
+        "dependence": "design-specific-planning",
+        "dependenceConfirmed": true
+      },
+      "studyContext": {
+        "analysisPurpose": "plan-study-design",
+        "planning": {
+          "methodFamily": "phase-ii-randomized-multiarm-selection-design",
+          "target": "best-arm-selection-probability",
+          "designConfirmed": true,
+          "targetConfirmed": true,
+          "assumptionsPrespecified": true,
+          "assumptionSource": "external-evidence",
+          "inputsAvailableConfirmed": true
+        }
+      },
+      "expectedIncluded": [
+        "phase-ii-randomized-multiarm-selection-design"
+      ],
+      "expectedNotIncluded": [
+        "trialsize-two-independent-means-planning",
+        "trialsize-two-independent-proportions-planning",
+        "trialsize-exponential-survival-planning",
+        "trialsize-cox-ph-planning",
+        "trialsize-mcnemar-approximate-sample-size",
+        "webpower-repeated-measures-anova-planning",
+        "webpower-partial-correlation-planning"
+      ],
+      "rationale": "The method family, planning target, design and prospective assumption provenance are explicitly confirmed. The calculator remains non-runnable until an API-specific adapter and browser validation are implemented."
     }
   ]
 }
