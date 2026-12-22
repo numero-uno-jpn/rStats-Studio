@@ -565,6 +565,8 @@ test("meta-regression enforces the exact primary-analysis included-study identit
 test("secondary meta-analysis procedures are guarded and carry interpretation limits", () => {
   const metaResult = {
     k: 12, studlab: Array.from({ length: 12 }, (_, i) => `S${i + 1}`), warnings: [],
+    TE: Array.from({ length: 12 }, (_, i) => 0.1 + i * 0.02),
+    seTE: Array.from({ length: 12 }, (_, i) => 0.05 + i * 0.01),
     dataUsage: { unit: "study", nInput: 12, nUsed: 12, dropped: [] },
   };
   const regression = executePriorityMethod("meta-regression-study-level-moderators", {
@@ -589,4 +591,7 @@ test("secondary meta-analysis procedures are guarded and carry interpretation li
   assert.throws(() => executePriorityMethod("trim-and-fill-sensitivity-analysis", {
     metaResult, sensitivityAnalysisOnly: true,
   }, { trimfill: () => ({ warnings: "not-an-array" }) }), /invalid warnings metadata/);
+  assert.throws(() => executePriorityMethod("trim-and-fill-sensitivity-analysis", {
+    metaResult: { ...metaResult, seTE: Array(12).fill(0.1) }, sensitivityAnalysisOnly: true,
+  }, { trimfill: () => { throw new Error("must not execute"); } }), /requires variation in the included studies' standard errors/);
 });
