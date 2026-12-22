@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import CheckField from '../../components/fields/CheckField.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
@@ -14,6 +14,8 @@ import TextField from '../../components/fields/TextField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { formulaAliases } from '../../services/analysisData.js';
 import { orderedLevels } from '../../services/data-definitions.js';
+import { buildLinearFormula, plainTerms, sameFormula } from '../../services/linear-formula.js';
+import { settingsRestored } from '../../services/settings-restored.js';
 
 const {
   dataset, locale, ordinalContrasts, ordinalFormula, ordinalPlotAt, ordinalPlotVariable, ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, outcomeVariable, predictorVariable, regressionContrasts, regressionEmmByVariable, regressionEmmComparisons, regressionEmmEnabled, regressionEmmType, regressionEmmVariables, regressionFactorVariables, regressionFormula, regressionIntercept, regressionModelType, t,
@@ -28,10 +30,28 @@ const aliases = computed(() => new Map(formulaAliases(dataset.value).map(({ vari
 const models = computed(() => [['linear', 'regressionLinearModel'], ['ordinal', 'regressionOrdinalLogistic']].map(([value, key]) => ({ value, name: t(key), note: O.value(`choice.regressionModelType.${value}.note`) })));
 
 // An empty formula setting means "the chosen columns": the field shows that formula, and only another one is kept.
-const linearFormula = () => {
-  const [y, x] = [outcomeVariable.value, predictorVariable.value].map((id) => aliases.value.get(id));
-  return y && x ? `${y} ~ ${x}${regressionIntercept.value ? '' : ' - 1'}` : '';
-};
+// Linear: a single number is the setting `predictorVariable`; several columns and categories are kept as the formula
+// (services/linear-formula.js), which the choice is read back from.
+const picked = ref(null); // the choice while a formula written by hand is kept
+watch(settingsRestored, () => { picked.value = null; });
+const idOf = (alias) => [...aliases.value].find(([, own]) => own === alias)?.[0];
+const linearPredictors = computed(() => {
+  const written = plainTerms(regressionFormula.value)?.map(idOf);
+  const ids = written?.every(Boolean) ? written : (regressionFormula.value.trim() && picked.value) || [predictorVariable.value];
+  return ids.filter((id) => variableOf(id) && id !== outcomeVariable.value);
+});
+const build = (ids, category = (id) => isCategory(variableOf(id))) => buildLinearFormula(aliases.value.get(outcomeVariable.value), ids.map((id) => ({ alias: aliases.value.get(id), category: category(id) })), regressionIntercept.value);
+// `predictorVariable` alone enters as a number, also when the column holds codes.
+const singleFormula = () => (variableOf(predictorVariable.value) && predictorVariable.value !== outcomeVariable.value ? build([predictorVariable.value], () => false) : '');
+const linearFormula = () => (regressionFormula.value.trim() ? build(linearPredictors.value) : singleFormula());
+const keptLinear = (text) => (sameFormula(text, singleFormula()) ? '' : text);
+const byHand = computed(() => Boolean(regressionFormula.value.trim()) && !sameFormula(regressionFormula.value, linearFormula()));
+function choosePredictors(ids) {
+  const hand = byHand.value;
+  picked.value = ids;
+  predictorVariable.value = ids.find((id) => isNumber(variableOf(id)) && !isCategory(variableOf(id))) ?? '';
+  if (!hand) regressionFormula.value = keptLinear(build(ids));
+}
 const ordinalFormulaOfChoice = () => {
   const y = aliases.value.get(ordinalResponseVariable.value);
   const terms = ordinalPredictorVariables.value.map((id) => aliases.value.get(id)).filter(Boolean);
@@ -45,10 +65,6 @@ const inModel = (variable) => new RegExp(`\\b${aliases.value.get(variable.id)}\\
 const asFactor = (variable) => !isNumber(variable) || new RegExp(`\\bfactor\\s*\\(\\s*${aliases.value.get(variable.id)}\\s*\\)`).test(terms.value);
 const factors = computed(() => regressionFactorVariables.value.filter((variable) => inModel(variable) && asFactor(variable)));
 const byFactors = computed(() => factors.value.filter((variable) => !regressionEmmVariables.value.includes(variable.id)));
-const example = computed(() => {
-  const extra = regressionFactorVariables.value.find((variable) => ![outcomeVariable.value, predictorVariable.value].includes(variable.id));
-  return extra && linearFormula() ? `${linearFormula()} + factor(${aliases.value.get(extra.id)})` : '';
-});
 const transformed = computed(() => /\(/.test(regressionFormula.value.split('~')[0]));
 
 // Ordinal
@@ -114,11 +130,9 @@ watch(ordinalStart, (text) => {
     </MoreOptions>
   </template>
   <template v-else>
-    <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" help="regressionOutcome" kind="numeric" required :exclude="[predictorVariable]" />
-    <ColumnField id="predictor-variable" name="predictorVariable" label="predictor" help="regressionPredictor" kind="numeric" required :exclude="[outcomeVariable]">
-      <p v-if="example" class="option-field-note">{{ O('regression.morePredictors', { formula: example }) }}</p>
-    </ColumnField>
-    <FormulaField id="regression-formula" :model-value="regressionFormula.trim() ? regressionFormula : linearFormula()" label="formula" help="regressionFormula" :build="linearFormula" @update:model-value="regressionFormula = kept($event, linearFormula())" />
+    <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" help="regressionOutcome" kind="numeric" required />
+    <ColumnListPicker id="predictor-variable" :model-value="linearPredictors" kind="predictors" required :label="t('glmPredictors')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== outcomeVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" @update:model-value="choosePredictors" />
+    <FormulaField id="regression-formula" :model-value="regressionFormula.trim() ? regressionFormula : linearFormula()" label="formula" help="regressionFormula" :build="linearFormula" @update:model-value="regressionFormula = keptLinear($event)" />
     <FactorOrderField id="regression-levels" name="regressionLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" format="list">
       <template #default="{ variable }">
         <ChoiceField :id="'regression-contrast-' + variable.id" :model-value="regressionContrasts[variable.id] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="regressionContrasts = { ...regressionContrasts, [variable.id]: $event }" />
@@ -128,7 +142,7 @@ watch(ordinalStart, (text) => {
     <section class="regression-emm-options">
       <CheckField id="regression-emm-enabled" name="regressionEmmEnabled" label="regressionEmmEnabled" />
       <template v-if="regressionEmmEnabled">
-        <p v-if="!factors.length" class="option-field field-warning" role="status">{{ example ? O('regression.emm.noFactor', { formula: example }) : O('regression.emm.noColumn') }}</p>
+        <p v-if="!factors.length" class="option-field field-warning" role="status">{{ O(regressionFactorVariables.length ? 'regression.emm.noFactor' : 'regression.emm.noColumn') }}</p>
         <template v-else>
           <ColumnListPicker id="regression-emm-variables" v-model="regressionEmmVariables" kind="terms" required :label="t('regressionEmmVariables')" :accepts="{ ids: factors.map((v) => v.id), reason: 'notInModel' }" :dataset="dataset" :locale="locale" />
           <ColumnField v-if="byFactors.length || regressionEmmByVariable" id="regression-emm-by" name="regressionEmmByVariable" label="regressionEmmBy" :variables="byFactors" empty="none" />
@@ -139,7 +153,7 @@ watch(ordinalStart, (text) => {
       </template>
     </section>
     <MoreOptions>
-      <CheckField v-if="!regressionFormula.trim()" id="regression-intercept" name="regressionIntercept" label="regressionIntercept" />
+      <CheckField v-if="!byHand" id="regression-intercept" name="regressionIntercept" label="regressionIntercept" />
       <ColumnField id="regression-weights" name="regressionWeights" label="regressionWeights" help="weightsVariable" kind="numeric" empty="none" :exclude="[outcomeVariable]" />
       <ChoiceField id="regression-na-action" name="regressionNaAction" label="regressionNaAction" help="na" set="na" :values="['omit', 'exclude', 'fail']" code />
       <template v-if="regressionEmmEnabled && factors.length">

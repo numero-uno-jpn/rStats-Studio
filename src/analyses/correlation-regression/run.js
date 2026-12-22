@@ -94,10 +94,12 @@ export async function run({ api, executionDataset, executionLocale, executionSec
   } else {
   const check = variableChecks({ executionDataset, getOption, t, executionLocale });
   const outcome = check.variable('outcomeVariable', 'dependent', { numeric: true });
-  const predictor = check.variable('predictorVariable', 'predictor', { numeric: true });
+  // A linear model with a formula takes its predictors from there (they may all be categories).
+  const written = executionSection === 'regression' && String(getOption('regressionFormula') || '').trim();
+  const predictor = check.variable('predictorVariable', 'predictor', { numeric: true, optional: Boolean(written) });
   const { data, keyFor } = toAnalysisData(executionDataset);
   const y = keyFor(outcome.id);
-  const x = keyFor(predictor.id);
+  const x = predictor ? keyFor(predictor.id) : '';
   if (executionSection === 'correlation') {
     const correlation = runCorrelationAnalysis({
       firstValues: executionDataset.rows.map((row) => row[outcome.name]),

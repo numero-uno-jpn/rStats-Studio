@@ -3594,6 +3594,29 @@ test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page
 });
 
 
+test('linear regression: several predictors and categories by choosing columns, without a formula', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'linear model');
+  await selectAnalysis(page, 'regression');
+  const settings = () => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options);
+  const run = () => page.getByRole('button', { name: /Run analysis/ }).click();
+  const rows = page.locator('.regression-coefficients-table tbody tr');
+  await chooseColumns(page, 'predictor-variable', ['age', 'group']);
+  await expect(page.locator('.formula-readable')).toHaveText('Outcome score ~ Treatment group + Age (years)');
+  await run();
+  await expect(rows).toHaveCount(3, { timeout: 15000 });
+  expect(await settings()).toMatchObject({ predictorVariable: 'age', regressionFormula: 'v4 ~ factor(v2) + v3' });
+  // Categories only: no number is needed beside them.
+  await chooseColumns(page, 'predictor-variable', ['group']);
+  await run();
+  await expect(rows).toHaveCount(2, { timeout: 15000 });
+  // One number again: the settings are as they always were.
+  await chooseColumns(page, 'predictor-variable', ['age']);
+  await run();
+  await expect(rows.nth(1)).toContainText('Age', { timeout: 15000 });
+  expect(await settings()).toMatchObject({ predictorVariable: 'age', regressionFormula: '' });
+});
+
 test('linear regression exposes EMM tables, intervals, interaction plot, and replay options', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'linear model');
