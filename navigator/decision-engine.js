@@ -2362,6 +2362,10 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     };
     const resetQuestionIds = ids => ids.forEach(id => diagnosticQuestionsToReset.add(id));
     const resetAssociationQuestions = ids => ids.forEach(id => associationQuestionsToReset.add(id));
+    const clearAssociationFields = fields => {
+      context.association ||= {};
+      for (const field of fields) delete context.association[field];
+    };
     const associationDownstreamQuestions = [
       "association-dependence-confirmation", "association-inference-framework",
       "association-paired-records-confirmation", "association-boschloo-variable-roles",
@@ -2394,6 +2398,51 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
         resetAssociationQuestions(["association-second-variable", ...associationDownstreamQuestions]);
         markQuestionAnswered = false;
       }
+    } else if (question.id === "association-dependence-confirmation") {
+      clearAssociationFields([
+        "inferenceFramework", "groupColumnId", "outcomeColumnId", "eventLevel",
+        "referenceGroupLevel", "alternative", "pairedRecordsConfirmed",
+        "pairedCategoriesAligned", "baselineColumnId", "followUpColumnId",
+        "positiveLevel", "pairedMultiCategoryTarget"
+      ]);
+      resetAssociationQuestions(associationDownstreamQuestions);
+    } else if (question.id === "association-inference-framework") {
+      clearAssociationFields(["groupColumnId", "outcomeColumnId", "eventLevel", "referenceGroupLevel", "alternative"]);
+      resetAssociationQuestions([
+        "association-boschloo-variable-roles", "association-boschloo-event-level",
+        "association-boschloo-reference-group", "association-boschloo-alternative"
+      ]);
+    } else if (question.id === "association-paired-records-confirmation") {
+      clearAssociationFields([
+        "pairedCategoriesAligned", "baselineColumnId", "followUpColumnId",
+        "positiveLevel", "pairedMultiCategoryTarget"
+      ]);
+      resetAssociationQuestions([
+        "association-mcnemar-category-alignment", "association-mcnemar-baseline-variable",
+        "association-mcnemar-positive-level", "association-paired-multicategory-alignment",
+        "association-paired-multicategory-target"
+      ]);
+    } else if (question.id === "association-mcnemar-category-alignment") {
+      clearAssociationFields(["baselineColumnId", "followUpColumnId", "positiveLevel", "pairedMultiCategoryTarget"]);
+      resetAssociationQuestions([
+        "association-mcnemar-baseline-variable", "association-mcnemar-positive-level",
+        "association-paired-multicategory-alignment", "association-paired-multicategory-target"
+      ]);
+    } else if (question.id === "association-mcnemar-baseline-variable") {
+      clearAssociationFields(["positiveLevel"]);
+      resetAssociationQuestions(["association-mcnemar-positive-level"]);
+    } else if (question.id === "association-boschloo-variable-roles") {
+      clearAssociationFields(["eventLevel", "referenceGroupLevel", "alternative"]);
+      resetAssociationQuestions([
+        "association-boschloo-event-level", "association-boschloo-reference-group",
+        "association-boschloo-alternative"
+      ]);
+    } else if (question.id === "association-boschloo-event-level") {
+      clearAssociationFields(["referenceGroupLevel", "alternative"]);
+      resetAssociationQuestions(["association-boschloo-reference-group", "association-boschloo-alternative"]);
+    } else if (question.id === "association-boschloo-reference-group") {
+      clearAssociationFields(["alternative"]);
+      resetAssociationQuestions(["association-boschloo-alternative"]);
     }
     const designFields = [
       "independentSubjectsConfirmed", "referenceStandardVerification", "samplingFramework",
