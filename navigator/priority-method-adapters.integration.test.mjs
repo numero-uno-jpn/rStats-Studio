@@ -62,6 +62,16 @@ test("priority regression and clustered adapters call the actual rStats.js 1.47.
   }, rstatsRegression);
   assert.equal(gee.apiFunction, "geeglm");
   assert.equal(gee.fit.family, "gaussian");
+
+  const ar1 = executePriorityMethod("generalized-estimating-equations", {
+    ...modelConfirmations, data, columnAliases: aliases, outcomeAlias: "y",
+    formula: "y ~ x", outcomeScale: "continuous", estimand: "population-average", family: "gaussian",
+    clusterIndependenceConfirmed: true, smallClusterReviewConfirmed: true,
+    workingCorrelation: "ar1", clusterIds: data.cluster,
+    withinClusterOrderConfirmed: true, waves: [1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3],
+  }, rstatsRegression);
+  assert.equal(ar1.apiFunction, "geeglm");
+  assert.equal(ar1.fit.corstr, "ar1");
 });
 
 
