@@ -3421,3 +3421,39 @@ test("prospective planning adapters reject missing provenance and post-hoc targe
  inputs.designConfirmed=false;
  assert.throws(()=>executeStudyPlanningMethod("trialsize-two-independent-means-planning",inputs,rstatsTests),/Confirm the design/);
 });
+
+
+test("TrialSize equivalence and directional-margin adapters preserve API-specific argument order",()=>{
+ const confirmed={designConfirmed:true,targetConfirmed:true,assumptionsPrespecified:true,inputsAvailableConfirmed:true,assumptionSource:"external-evidence",marginDirectionConfirmed:true};
+ const run=(id,inputs)=>executeStudyPlanningMethod(id,{...confirmed,...inputs},rstatsTests);
+ const meanEq=run("trialsize-two-independent-means-planning",{target:"equivalence",alpha:0.1,targetPower:0.9,pooledSd:0.1,allocationRatio:1,equivalenceMargin:0.05,trueMeanDifference:0.01});
+ assert.equal(meanEq.apiFunction,"twoSampleMeanEquivalence");
+ assert.ok(Math.abs(meanEq.result-107.0480918833497)<1e-9);
+ const meanNi=run("trialsize-two-independent-means-planning",{target:"non-inferiority",alpha:0.05,targetPower:0.8,pooledSd:0.1,allocationRatio:1,decisionMargin:-0.05,trueMeanDifference:0});
+ assert.equal(meanNi.apiFunction,"twoSampleMeanNis");
+ assert.ok(Math.abs(meanNi.result-49.46045785615811)<1e-9);
+ const propEq=run("trialsize-two-independent-proportions-planning",{target:"equivalence",alpha:0.05,targetPower:0.8,p1:0.75,p2:0.8,allocationRatio:1,trueProportionDifference:0.01,equivalenceMargin:0.2});
+ assert.equal(propEq.apiFunction,"twoSampleProportionEquivalence");
+ assert.ok(Math.abs(propEq.result-82.43592671349366)<1e-9);
+ const propSup=run("trialsize-two-independent-proportions-planning",{target:"superiority",alpha:0.05,targetPower:0.8,p1:0.65,p2:0.85,allocationRatio:1,trueProportionDifference:0.2,decisionMargin:0.05});
+ assert.equal(propSup.apiFunction,"twoSampleProportionNis");
+ assert.ok(Math.abs(propSup.result-97.54701410520067)<1e-9);
+ const survivalEq=run("trialsize-exponential-survival-planning",{target:"equivalence",alpha:0.05,targetPower:0.8,controlHazard:1,testHazard:1,allocationRatio:1,totalTrialDuration:3,accrualDuration:1,entryRate:0.00001,equivalenceMargin:0.5});
+ assert.equal(survivalEq.apiFunction,"twoSampleSurvivalEquivalence");
+ assert.ok(Math.abs(survivalEq.result-74.92005009471055)<1e-8);
+ const survivalNi=run("trialsize-exponential-survival-planning",{target:"non-inferiority",alpha:0.05,targetPower:0.8,controlHazard:1,testHazard:2,allocationRatio:1,totalTrialDuration:3,accrualDuration:1,entryRate:0.00001,decisionMargin:0.2});
+ assert.equal(survivalNi.apiFunction,"twoSampleSurvivalNis");
+ assert.ok(Math.abs(survivalNi.result-49.51337489836048)<1e-8);
+ const coxEq=run("trialsize-cox-ph-planning",{target:"equivalence",alpha:0.05,targetPower:0.8,logHazardRatio:0.1,allocationProportion:0.5,eventProbability:0.8,equivalenceMargin:0.5});
+ assert.equal(coxEq.apiFunction,"coxEquivalence");
+ assert.ok(Math.abs(coxEq.result-267.6202297083741)<1e-8);
+ const coxSup=run("trialsize-cox-ph-planning",{target:"superiority",alpha:0.05,targetPower:0.8,logHazardRatio:Math.log(2),allocationProportion:0.5,eventProbability:0.8,decisionMargin:0.5});
+ assert.equal(coxSup.apiFunction,"coxNis");
+ assert.ok(Math.abs(coxSup.result-828.6314331390628)<1e-8);
+});
+
+test("directional planning targets require explicit signed-margin confirmation",()=>{
+ const inputs={target:"non-inferiority",alpha:0.05,targetPower:0.8,pooledSd:0.1,allocationRatio:1,decisionMargin:-0.05,trueMeanDifference:0,
+  designConfirmed:true,targetConfirmed:true,assumptionsPrespecified:true,inputsAvailableConfirmed:true,assumptionSource:"external-evidence"};
+ assert.throws(()=>executeStudyPlanningMethod("trialsize-two-independent-means-planning",inputs,rstatsTests),/Confirm the favorable direction/);
+});
