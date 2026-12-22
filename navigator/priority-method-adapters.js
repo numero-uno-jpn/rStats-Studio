@@ -367,7 +367,9 @@ export function executePriorityMethod(methodId, inputs, api) {
           delete glmmOptions.methodTau;
           delete glmmOptions.methodTauCi;
           args = [inputs.event, inputs.n, glmmOptions];
-          return { methodId, apiFunction: "metapropGlmm", result: validateMetaResult(requireFunction(api, "metapropGlmm")(...args), "metapropGlmm"), calculationStatus: "calculated" };
+          return { methodId, apiFunction: "metapropGlmm", poolingModel: inputs.poolingModel,
+            studyIds: inputs.studyIds.map(String),
+            result: validateMetaResult(requireFunction(api, "metapropGlmm")(...args), "metapropGlmm"), calculationStatus: "calculated" };
         }
         args = [inputs.event, inputs.n, { ...options, sm: inputs.transformation || "PLOGIT" }];
         break;
