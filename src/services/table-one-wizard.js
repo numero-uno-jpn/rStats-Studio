@@ -1,9 +1,10 @@
-// The Table 1 wizard's rules (components/TableOneWizard.vue). The app does what a person does by eye: it puts what a
-// histogram shows into words (describeShape). It never chooses from that. The person says what distribution the values
-// should have by their nature (a lopsided sample may be chance), and only that answer gives the summary (choiceFor).
-// No normality test and no rule on the skewness (user's decision 2026-12-22). For a categorical row the test follows
-// from the table itself, its size, order and expected counts (suggestCategorical), so one is recommended.
-import { expectedTooSmall } from './table-one.js';
+// The rules of the Table 1 wizard (components/TableOneWizard.vue) and of the list of tests behind a p-value
+// (components/TestChoices.vue). The app does what a person does by eye: it puts what a histogram shows into words
+// (describeShape), and the person says what distribution the values should have by their nature (a lopsided sample may
+// be chance); that answer gives the summary (choiceFor). No normality test. The shape itself decides only for the
+// answer "not sure, use the recommendation" (recommendSummary; user's decisions 2026-12-22). One test is recommended
+// for a row (recommendTest); the others that fit it can be chosen, those advised against with the reason.
+import { BOSCHLOO_MAX_N, expectedTooSmall, resolveTest, usedTest } from './table-one.js';
 
 export const BELIEFS = ['symmetric', 'skewed', 'score', 'unsure'];
 
@@ -37,7 +38,17 @@ export function describeShape(rs, groups) {
   return { form, side: form === 'slight' || form === 'clear' ? (skewness > 0 ? 'right' : 'left') : null, outliers, smallest, small: smallest < SMALL_SAMPLE };
 }
 
-/** The person's answer → 'mean' | 'median', or null while it is not decided. The data have no say here. */
+/** For "not sure, use the recommendation": { summary, reason } from what the histograms show. */
+export function recommendSummary(shape) {
+  if (!shape || shape.form === 'unclear') return { summary: 'median', reason: 'tableOneWizardRecommendUnclear' };
+  if (shape.form === 'clear' || shape.outliers.length) return { summary: 'median', reason: 'tableOneWizardRecommendMedian' };
+  return { summary: 'mean', reason: 'tableOneWizardRecommendMean' };
+}
+
+/**
+ * The person's answer → 'mean' | 'median', or null while it is not decided. The data have no say here, except through
+ * `pick`, the recommendation taken with the answer "unsure".
+ */
 export function choiceFor({ belief, pick } = {}) {
   if (belief === 'symmetric') return 'mean';
   if (belief === 'skewed' || belief === 'score') return 'median';
@@ -66,13 +77,62 @@ export function suggestCategorical({ levelCount, groupCount, ordered, groupOrder
   return expectedTooSmall(expected) ? { test: 'fisher', reason: 'tableOneWizardReasonFisherLarge' } : { test: 'chisq', reason: 'tableOneWizardReasonChisq' };
 }
 
-/** The tests the wizard offers instead of its recommendation: only sound ones (the settings panel has them all). */
-export function otherTests({ type, summary, levelCount, groupCount, groupOrdered, ordered }) {
+/** What the choice of a test depends on, from a row of buildTableOne. */
+export function testContext(row, { groupOrdered = false } = {}) {
+  const { type, summary, ordered } = row.target;
+  return { type, summary, ordered: Boolean(ordered), groupOrdered: Boolean(groupOrdered), groupCount: row.groupCount, levelCount: row.levelCount ?? 0, expected: row.expected ?? null, total: row.testedCount ?? 0 };
+}
+
+/** The recommended test of a row and why: { test, reason }, or null without groups to compare. */
+export function recommendTest(context) {
+  if (context.type === 'categorical') return suggestCategorical(context);
+  if (context.groupCount < 2) return null;
+  const two = context.groupCount === 2;
+  if (context.summary === 'median') return two ? { test: 'brunner-munzel', reason: 'tableOneWizardReasonBrunnerMunzel' } : { test: 'kruskal-wallis', reason: 'tableOneWizardReasonKruskal' };
+  return { test: two ? 'welch-t' : 'welch-anova', reason: 'tableOneWizardReasonWelch' };
+}
+
+function fittingTests({ type, groupCount, levelCount, ordered, groupOrdered, expected, total }) {
   if (type === 'continuous') {
-    if (groupCount < 3 || !groupOrdered) return [];
-    return [summary === 'median' ? 'jonckheere' : 'linear-trend'];
+    if (groupCount < 2) return [];
+    if (groupCount === 2) return ['welch-t', 'brunner-munzel', 'student-t', 'mann-whitney'];
+    return ['welch-anova', 'kruskal-wallis', ...(groupOrdered ? ['linear-trend', 'jonckheere'] : []), 'anova'];
   }
-  if (levelCount === 2 && groupCount === 2) return ['n-1-chisq', 'fisher-midp', 'boschloo', 'fisher'];
-  const trend = levelCount === 2 ? groupOrdered : ordered && orderMatters({ levelCount, groupCount, groupOrdered });
-  return ['chisq', 'fisher', ...(trend ? [groupCount === 2 || levelCount === 2 ? 'cochran-armitage' : 'linear-by-linear'] : [])];
+  if (groupCount === 1) return levelCount === 2 ? ['binom'] : [];
+  if (groupCount < 2 || levelCount < 2) return [];
+  if (groupCount === 2 && levelCount === 2) {
+    // With an expected count below 1 the 'N − 1' test gives way to Fisher's (usedTest).
+    return [...(expected?.min < 1 ? [] : ['n-1-chisq']), 'fisher', 'fisher-midp', ...(total <= BOSCHLOO_MAX_N ? ['boschloo'] : []), 'chisq', 'chisq-yates'];
+  }
+  const oneTrend = levelCount === 2 ? groupOrdered : ordered && groupCount === 2;
+  const bothOrdered = ordered && groupOrdered && levelCount >= 3 && groupCount >= 3;
+  return ['chisq', 'fisher', ...(oneTrend ? ['cochran-armitage'] : []), ...(bothOrdered ? ['linear-by-linear', 'spearman', 'kendall'] : [])];
+}
+
+/** Why a test is advised against for this row (an i18n key), or null when it is sound. */
+export function discouragedReason(test, context) {
+  if (!test || test === 'none') return null;
+  if (!fittingTests(context).includes(test)) return 'tableOneAgainst.mismatch';
+  if (test === 'chisq') return expectedTooSmall(context.expected) ? 'tableOneAgainst.chisq' : null;
+  return ['student-t', 'anova', 'mann-whitney', 'chisq-yates'].includes(test) ? 'tableOneAgainst.' + test : null;
+}
+
+/**
+ * The tests offered for a row: { recommended, sound[], discouraged[] }, the recommended one first. `current`, the test
+ * the row uses, is always among them.
+ */
+export function testOptions(context, current = null) {
+  const recommended = recommendTest(context)?.test ?? null;
+  const tests = [...new Set([recommended, ...fittingTests(context), current].filter((test) => test && test !== 'none'))];
+  return {
+    recommended,
+    sound: tests.filter((test) => !discouragedReason(test, context)),
+    discouraged: tests.filter((test) => discouragedReason(test, context)),
+  };
+}
+
+/** What to keep in the row for a chosen test: "auto" while that means the same test, so that it follows later changes. */
+export function testSetting(test, target, context, options) {
+  if (test === 'none' || test === 'auto') return test;
+  return usedTest(resolveTest({ ...target, test: 'auto' }, { ...context, options }), context.expected) === test ? 'auto' : test;
 }

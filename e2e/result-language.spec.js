@@ -76,8 +76,9 @@ test('Table 1 and the chart: their texts follow the result language, their setti
   await expect(page.locator('.table-one-notes')).toContainText("Welch's t-test");
   // The settings and buttons keep the UI language.
   await expect(page.locator('.table-one-settings')).toContainText('群分け');
-  await expect(page.locator('.table-one-builder').getByRole('button', { name: 'コピー (Markdown)' })).toBeVisible();
-  await page.locator('.table-one-builder').getByRole('button', { name: 'コピー (Markdown)' }).click();
+  await page.locator('.table-one-builder').getByRole('button', { name: 'コピー・保存' }).click();
+  await page.getByRole('menuitem', { name: 'Markdown: コピー' }).click();
+  await expect(page.getByText('表をコピーしました。')).toBeVisible();
   expect((await page.evaluate(() => navigator.clipboard.readText())).split(/\r?\n/)[0].trimEnd()).toBe('|  | Overall | Control | Treatment | p |');
 
   // The chart: the same state (English), its title in English and its settings in Japanese.

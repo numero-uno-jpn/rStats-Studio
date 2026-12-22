@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import * as tests from '@numero-uno-jpn/rstats/tests';
 import * as descriptive from '@numero-uno-jpn/rstats/descriptive';
 import * as causal from '@numero-uno-jpn/rstats/causal';
-import { choiceFor, describeShape, orderMatters, otherTests, suggestCategorical } from '../src/services/table-one-wizard.js';
+import { choiceFor, describeShape, orderMatters, discouragedReason, recommendSummary, recommendTest, testContext, testOptions, testSetting, suggestCategorical } from '../src/services/table-one-wizard.js';
 import { buildTableOne, expectedTooSmall, defaultTableOneSettings, defaultTarget, mergeLevelItems, resolveTest, defaultTableOneOptions, MISSING, OTHER, OVERALL, TABLE_ONE_LIMITS } from '../src/services/table-one.js';
-import { createTableOneFormatter, markFor, tableOneClipboard } from '../src/services/table-one-format.js';
+import { MARK_PRESETS, createTableOneFormatter, markFor, tableOneClipboard, tableOneFile } from '../src/services/table-one-format.js';
+import { tableOneMessages } from '../src/i18n/table-one.js';
 
 const rs = { tests, descriptive, causal };
 const variables = [
@@ -278,13 +279,75 @@ test('wizard: the recommended test of a categorical row follows from the table',
   assert.equal(pick({ levelCount: 3, groupCount: 1 }), null);
   assert.equal(orderMatters({ levelCount: 2, groupCount: 2 }), false);
   assert.equal(orderMatters({ levelCount: 3, groupCount: 3, groupOrdered: false }), false);
-  // The alternatives leave out what the lecture advises against.
-  for (const type of ['continuous', 'categorical']) {
-    for (const groupCount of [2, 3]) for (const levelCount of [2, 3]) {
-      const others = otherTests({ type, summary: 'median', groupCount, levelCount, groupOrdered: true, ordered: true });
-      assert.ok(!others.includes('mann-whitney') && !others.includes('chisq-yates'));
-    }
+});
+
+test('"not sure" takes the recommendation from the shape; the other answers never do', () => {
+  const shape = (form, outliers = []) => ({ form, outliers });
+  assert.equal(recommendSummary(shape('symmetric')).summary, 'mean');
+  assert.equal(recommendSummary(shape('slight')).summary, 'mean');
+  assert.equal(recommendSummary(shape('clear')).summary, 'median');
+  assert.equal(recommendSummary(shape('symmetric', [61])).summary, 'median');
+  assert.equal(recommendSummary(shape('unclear')).summary, 'median');
+  assert.equal(recommendSummary(null).summary, 'median');
+  assert.equal(choiceFor({ belief: 'symmetric', pick: 'median' }), 'mean');
+  assert.equal(choiceFor({ belief: 'skewed', pick: 'mean' }), 'median');
+});
+
+test('the tests offered for a row fit its groups and levels; those advised against come last, each with a reason', () => {
+  const ok = { cells: 6, small: 0, min: 8 };
+  const few = { cells: 6, small: 2, min: 1.5 };
+  const list = (context, current) => { const { sound, discouraged } = testOptions(context, current); return [sound, discouraged]; };
+  const con = { type: 'continuous', summary: 'mean' };
+  assert.deepEqual(list({ ...con, groupCount: 2 }), [['welch-t', 'brunner-munzel'], ['student-t', 'mann-whitney']]);
+  assert.deepEqual(list({ ...con, summary: 'median', groupCount: 2 }), [['brunner-munzel', 'welch-t'], ['student-t', 'mann-whitney']]);
+  assert.deepEqual(list({ ...con, groupCount: 3 }), [['welch-anova', 'kruskal-wallis'], ['anova']]);
+  assert.deepEqual(list({ ...con, groupCount: 3, groupOrdered: true })[0], ['welch-anova', 'kruskal-wallis', 'linear-trend', 'jonckheere']);
+  assert.deepEqual(list({ ...con, groupCount: 1 }), [[], []]);
+  const cat = { type: 'categorical', total: 60 };
+  const two = { cells: 4, small: 0, min: 8 };
+  assert.deepEqual(list({ ...cat, groupCount: 2, levelCount: 2, expected: two }), [['n-1-chisq', 'fisher', 'fisher-midp', 'boschloo', 'chisq'], ['chisq-yates']]);
+  assert.deepEqual(list({ ...cat, total: 301, groupCount: 2, levelCount: 2, expected: { cells: 4, small: 2, min: 0.5 } }), [['fisher', 'fisher-midp'], ['chisq', 'chisq-yates']]);
+  assert.deepEqual(list({ ...cat, groupCount: 3, levelCount: 2, expected: ok }), [['chisq', 'fisher'], []]);
+  assert.deepEqual(list({ ...cat, groupCount: 3, levelCount: 2, expected: few }), [['fisher'], ['chisq']]);
+  assert.deepEqual(list({ ...cat, groupCount: 2, levelCount: 3, ordered: true, expected: ok }), [['cochran-armitage', 'chisq', 'fisher'], []]);
+  assert.deepEqual(list({ ...cat, groupCount: 3, levelCount: 3, ordered: true, groupOrdered: true, expected: ok }), [['linear-by-linear', 'chisq', 'fisher', 'spearman', 'kendall'], []]);
+  // A test kept from another grouping stays visible, with the reason that it does not fit.
+  assert.deepEqual(list({ ...con, groupCount: 3 }, 'mann-whitney')[1], ['anova', 'mann-whitney']);
+  assert.equal(discouragedReason('mann-whitney', { ...con, groupCount: 3 }), 'tableOneAgainst.mismatch');
+  assert.equal(discouragedReason('none', { ...con, groupCount: 3 }), null);
+  // The recommended test is never one that is advised against; every reason has its words.
+  for (const type of ['continuous', 'categorical']) for (const groupCount of [2, 3]) for (const levelCount of [2, 3]) for (const ordered of [true, false]) for (const groupOrdered of [true, false]) for (const expected of [ok, few]) for (const summary of ['mean', 'median']) {
+    const context = { type, summary, groupCount, levelCount, ordered, groupOrdered, expected, total: 60 };
+    const options = testOptions(context);
+    assert.equal(options.sound[0], options.recommended);
+    assert.equal(options.recommended, recommendTest(context).test);
+    for (const test of options.discouraged) assert.ok(tableOneMessages.en[discouragedReason(test, context)], test);
   }
+});
+
+test("Student's t and the equal-variance ANOVA are those of rStats.js; a test of two groups is not run on three", () => {
+  const two = settings({ grouping: { levels: [{ value: 'A', enabled: true }, { value: 'B', enabled: true }, { value: 'C', enabled: false }] }, targets: [target('v2', { test: 'student-t' })] });
+  const row = buildTableOne(dataset, two, rs).rows.find((item) => item.kind === 'continuous');
+  close(row.result.pValue, tests.tTest(finite(A), finite(B), { varEqual: true }).pValue);
+  const anova = buildTableOne(dataset, settings({ targets: [target('v2', { test: 'anova' })] }), rs).rows.find((item) => item.kind === 'continuous');
+  close(anova.result.pValue, tests.onewayTest([finite(A), finite(B), finite(C)], { varEqual: true }).pValue);
+  const wrong = buildTableOne(dataset, settings({ targets: [target('v2', { test: 'mann-whitney' })] }), rs).rows.find((item) => item.kind === 'continuous');
+  assert.ok(Number.isNaN(wrong.result.pValue) && wrong.result.error);
+  // What is kept in the row: "auto" while that is the same test.
+  const context = testContext(row);
+  assert.equal(context.groupCount, 2);
+  assert.equal(testSetting('welch-t', row.target, context, defaultTableOneOptions()), 'auto');
+  assert.equal(testSetting('student-t', row.target, context, defaultTableOneOptions()), 'student-t');
+  assert.equal(testSetting('none', row.target, context, defaultTableOneOptions()), 'none');
+});
+
+test('smooth scrolling goes as far as needed: down to the whole card, or to its top when it is taller than the view', async () => {
+  const { revealTop } = await import('../src/services/smooth-scroll.js');
+  const box = { scrollTop: 100, clientHeight: 300 };
+  assert.equal(revealTop({ top: 150, height: 200 }, box), 100);
+  assert.equal(revealTop({ top: 350, height: 200 }, box), 250);
+  assert.equal(revealTop({ top: 350, height: 500 }, box), 350);
+  assert.equal(revealTop({ top: 20, height: 200 }, box), 20);
 });
 
 test('the form of the table for the wizard: columns, row names with their summaries, cell patterns and tests, no numbers', async () => {
@@ -300,4 +363,67 @@ test('the form of the table for the wizard: columns, row names with their summar
   const none = tableOneSkeleton(dataset, { ...defaultTableOneSettings(), targets: [target('v2')] }, label);
   assert.deepEqual(none.columns.map((column) => column.key), [OVERALL]);
   assert.equal(none.showP, false);
+});
+
+test('marks of the tests: the presets run in the order the journals ask for, doubled after the last symbol', () => {
+  const first = (style, count) => Array.from({ length: count }, (_, index) => markFor(style, index)).join(' ');
+  assert.equal(first('asterisks', 4), '* ** *** ****');
+  assert.equal(first('letters', 4), 'a b c d');
+  assert.equal(first('numbers', 4), '1 2 3 4');
+  assert.equal(first('symbols', 8), '* † ‡ § ‖ ¶ ** ††');
+  assert.equal(first('lancet', 8), '* † ‡ § ¶ ‖ ** ††');
+  assert.equal(first('cdc', 8), '* † ‡ § ¶ # ** ††');
+  for (const { id } of MARK_PRESETS) assert.equal(new Set(Array.from({ length: 13 }, (_, index) => markFor(id, index))).size, 13, id);
+});
+
+test('letters and numbers are superscripts, so that no mark is read as a digit of p', () => {
+  const label = (key) => key;
+  const text = (marks) => {
+    const model = buildTableOne(dataset, settings({ targets: [target('v2')], options: { marks } }), rs);
+    return createTableOneFormatter({ label, options: model.options }).matrix(model);
+  };
+  const p = (matrix) => matrix.body.find((row) => row[0].startsWith('age')).at(-1);
+  assert.match(p(text('numbers')), /\d¹$/);
+  assert.match(p(text('letters')), /\dᵃ$/);
+  assert.match(p(text('lancet')), /\d\*$/);
+  assert.equal(text('numbers').notes[0], '¹ tableOneTest.welch-anova');
+  assert.match(tableOneClipboard(text('letters'), 'html'), /\d<sup>a<\/sup><\/td>/);
+  assert.match(tableOneClipboard(text('letters'), 'html'), /<p><sup>a<\/sup> tableOneTest\.welch-anova<\/p>/);
+  assert.ok(!tableOneClipboard(text('symbols'), 'html').includes('<sup>'));
+  assert.match(tableOneClipboard(text('letters'), 'tsv'), /\dᵃ/);
+});
+
+test('the table as files: CSV quoted, a byte order mark for spreadsheets, an HTML page', () => {
+  const matrix = { header: ['', 'a, b'], body: [['  F', '1 "x"'], ['<i>', '2']], notes: ['* t'], marked: null };
+  assert.equal(tableOneClipboard(matrix, 'csv'), ',"a, b"\r\n"  F","1 ""x"""\r\n<i>,2\r\n* t');
+  assert.deepEqual([tableOneFile(matrix, 'csv').extension, tableOneFile(matrix, 'csv').text[0]], ['csv', '\ufeff']);
+  assert.deepEqual([tableOneFile(matrix, 'tsv').extension, tableOneFile(matrix, 'tsv').text.split('\n')[1]], ['tsv', '  F\t1 "x"']);
+  assert.equal(tableOneFile(matrix, 'markdown').extension, 'md');
+  const { text, extension } = tableOneFile(matrix, 'html', { title: 'A & B', lang: 'ja' });
+  assert.equal(extension, 'html');
+  assert.match(text, /^<!DOCTYPE html>\n<html lang="ja"><head><meta charset="utf-8"><title>A &amp; B<\/title>/);
+  assert.match(text, /<td>&lt;i&gt;<\/td>/);
+});
+
+test('the image: lines are broken at spaces and between Japanese characters; the widths of the columns', async () => {
+  const { wrapText, columnWidths, layoutImage } = await import('../src/services/table-one-image.js');
+  const ten = (text) => text.length * 10;
+  assert.deepEqual(wrapText('mean (SD) of age', 100, ten), ['mean (SD)', 'of age']);
+  assert.deepEqual(wrapText('対照群の平均', 30, ten), ['対照群', 'の平均']);
+  assert.deepEqual(wrapText('abcdefgh ij', 40, ten), ['abcd', 'efgh', 'ij']);
+  assert.deepEqual(wrapText('', 40, ten), ['']);
+  // Nothing kept, or only a column that is gone: the table lays itself out.
+  assert.equal(columnWidths(['n', 'A'], {}, () => 70), null);
+  assert.equal(columnWidths(['n', 'A'], { B: 90 }, () => 70), null);
+  assert.deepEqual(columnWidths(['n', 'A', 'C'], { A: 20, B: 90 }, () => 70), [70, 48, 70]);
+  const label = (key) => key;
+  const model = buildTableOne(dataset, settings({ targets: [target('v2'), target('v3')], options: { marks: 'letters' } }), rs);
+  const matrix = createTableOneFormatter({ label, options: model.options }).matrix(model);
+  assert.equal(matrix.columnKeys.length, matrix.header.length);
+  const layout = layoutImage(matrix, null, (text) => text.length * 7);
+  assert.equal(layout.rows.length, matrix.body.length);
+  assert.deepEqual(layout.notes.map((note) => note.mark), ['a', 'b'].slice(0, layout.notes.length));
+  assert.ok(layout.rows.every((row) => row.cells.every((cell) => cell.lines.length === 1)));
+  const narrow = layoutImage(matrix, matrix.columnKeys.map(() => 48), (text) => text.length * 7);
+  assert.ok(narrow.rows.some((row) => row.height > layout.rows[0].height));
 });

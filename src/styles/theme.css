@@ -31,6 +31,9 @@
   --theme-warning-bg: #fef3c7;
   --theme-warning-border: #fcd34d;
   --theme-warning-text: #92400e;
+  /* Cards of a wizard: a question still open, and one that is answered. */
+  --theme-card-open: #fff1cc;
+  --theme-card-done: #fffaeb;
   --theme-code-bg: #f3f4f6;
   --theme-shadow: rgba(0, 0, 0, 0.06);
   --theme-shadow-large: rgba(0, 0, 0, 0.15);
@@ -80,6 +83,8 @@
   --theme-warning-bg: #e7e1db;
   --theme-warning-border: #c4b5a0;
   --theme-warning-text: #5d4e37;
+  --theme-card-open: #f2e3c0;
+  --theme-card-done: #faf4e4;
   --theme-code-bg: #e7e1db;
   --theme-shadow: rgba(0, 0, 0, 0.06);
   --theme-shadow-large: rgba(0, 0, 0, 0.12);
@@ -129,6 +134,8 @@
   --theme-warning-bg: #2d2d2d;
   --theme-warning-border: #ffff00;
   --theme-warning-text: #ffff00;
+  --theme-card-open: #000000;
+  --theme-card-done: #000000;
   --theme-code-bg: #2d2d2d;
   --theme-shadow: transparent;
   --theme-shadow-large: transparent;
@@ -178,6 +185,8 @@
   --theme-warning-bg: #334155;
   --theme-warning-border: #fde047;
   --theme-warning-text: #fde047;
+  --theme-card-open: #453a16;
+  --theme-card-done: #262720;
   --theme-code-bg: #334155;
   --theme-shadow: rgba(0, 0, 0, 0.3);
   --theme-shadow-large: rgba(0, 0, 0, 0.5);

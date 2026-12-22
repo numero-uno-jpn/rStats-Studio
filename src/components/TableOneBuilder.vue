@@ -5,15 +5,22 @@ import { computed, inject, ref, watch } from 'vue';
 import { loadRStatsAreas } from '../services/rstats.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import {
-  BOSCHLOO_MAX_N, CATEGORICAL_TESTS, CONTINUOUS_TESTS, TWO_BY_TWO_TESTS,
+  BOSCHLOO_MAX_N, TWO_BY_TWO_TESTS,
   buildTableOne, defaultTableOneSettings, defaultTarget, levelItems, mergeLevelItems,
 } from '../services/table-one.js';
-import { createTableOneFormatter, tableOneClipboard } from '../services/table-one-format.js';
+import { MARK_PRESETS, NAME_COLUMN, P_COLUMN, SMD_COLUMN, createTableOneFormatter, isRaised, tableOneClipboard, tableOneFile } from '../services/table-one-format.js';
+import { MIN_COLUMN_WIDTH, buildTableOneSvg, columnWidths, measureText, svgSource } from '../services/table-one-image.js';
+import { canCopyImage, copyPng, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
+import { mountOffscreen } from '../services/pairs-grid-export.js';
+import { discouragedReason, testContext, testOptions, testSetting } from '../services/table-one-wizard.js';
 import { tableOneLabel } from '../i18n/table-one.js';
 import { notify } from '../composables/useNotifications.js';
 import TableOneWizard from './TableOneWizard.vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import SortableList from './SortableList.vue';
+import TestPicker from './TestPicker.vue';
+import ColumnResizer from './ColumnResizer.vue';
+import TableOneExportMenu from './TableOneExportMenu.vue';
 import { moveItem } from '../services/sortable.js';
 
 const props = defineProps({
@@ -56,6 +63,8 @@ function normalize(saved) {
     targets: Array.isArray(saved?.targets) ? saved.targets.filter((target) => target?.column) : [],
     continuousColumns: Array.isArray(saved?.continuousColumns) ? saved.continuousColumns : [],
     options: { ...base.options, ...(saved?.options || {}) },
+    // { column: px }, for the columns whose heading was dragged.
+    columnWidths: { ...(saved?.columnWidths || {}) },
   };
 }
 const settings = ref(normalize(readStore()[props.dataset.id]));
@@ -138,7 +147,23 @@ const formatter = computed(() => createTableOneFormatter({ locale: resultLocale.
 const matrix = computed(() => (model.value && !model.value.error ? formatter.value.matrix(model.value) : null));
 const rowOf = (target) => model.value?.rows?.find((row) => row.column === target.column && (row.kind === 'continuous' || row.kind === 'categorical'));
 
-const testChoices = (target) => (target.type === 'continuous' ? CONTINUOUS_TESTS : CATEGORICAL_TESTS).filter((test) => test !== 'auto' && test !== 'none');
+// The tests that fit a row, the same in its settings and behind its p-value (services/table-one-wizard.js).
+const contextOf = (row) => testContext(row, { groupOrdered: settings.value.grouping.ordered });
+function choicesOf(target) {
+  const row = rowOf(target);
+  return row ? testOptions(contextOf(row), target.test === 'auto' ? null : target.test) : { sound: [], discouraged: [] };
+}
+function againstOf(target) {
+  const row = rowOf(target);
+  return row?.test ? discouragedReason(row.test, contextOf(row)) : null;
+}
+// The p-value of a row is a button that changes its test; the column stays while every row has "No test".
+const hasTest = (row) => row.kind === 'continuous' || row.kind === 'categorical';
+const showPColumn = computed(() => Boolean(matrix.value && model.value.grouped && settings.value.options.showPValue && model.value.rows.some(hasTest)));
+function chooseTest(row, test) {
+  const target = settings.value.targets.find((item) => item.column === row.column);
+  if (target) target.test = testSetting(test, target, contextOf(row), model.value.options);
+}
 function autoLabel(target) {
   const row = rowOf(target);
   return row?.test ? L('tableOneTestAuto', { name: L('tableOneTest.' + row.test) }) : L('tableOneTestAutoNone');
@@ -164,27 +189,76 @@ const errorText = computed(() => {
   return '';
 });
 
+// Copying and saving, in six formats (TableOneExportMenu). The images are drawn from the same matrix, with the widths
+// of the screen.
+const FILE = 'rstats-studio-table-1';
+const buildSvg = () => buildTableOneSvg(matrix.value, imageWidths(), R('tableOneTitle'));
+async function pngOf(run) {
+  const svg = buildSvg();
+  const unmount = mountOffscreen(svg);
+  try { return await run(svg); } finally { unmount(); }
+}
 async function copy(kind) {
   if (!matrix.value) return;
   try {
-    await navigator.clipboard.writeText(tableOneClipboard(matrix.value, kind));
+    if (kind === 'png') await pngOf((svg) => copyPng(svg, { scale: 2 }));
+    else if (kind === 'svg') await navigator.clipboard.writeText(svgSource(buildSvg()));
+    else {
+      const text = tableOneClipboard(matrix.value, kind);
+      // As HTML for word processors (a table is pasted), and as its source for text editors.
+      if (kind === 'html' && canCopyImage()) await navigator.clipboard.write([new window.ClipboardItem({ 'text/html': new Blob([text], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]);
+      else await navigator.clipboard.writeText(text);
+    }
     notify(L('tableOneCopied'), { tone: 'success' });
   } catch { notify(L('tableOneCopyFailed'), { tone: 'error' }); }
 }
-function downloadCsv() {
+async function save(kind) {
   if (!matrix.value) return;
-  const escape = (text) => (/[",\r\n]/.test(text) || text !== text.trim() ? '"' + text.replaceAll('"', '""') + '"' : text);
-  const lines = [matrix.value.header, ...matrix.value.body, ...matrix.value.notes.map((note) => [note])].map((cells) => cells.map((cell) => escape(String(cell))).join(','));
-  const blob = new Blob(['﻿', lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'rstats-studio-table-1.csv';
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try {
+    if (kind === 'png') triggerChartDownload(await pngOf((svg) => svgToPngBlob(svg, { scale: 2 })), FILE + '.png');
+    else if (kind === 'svg') triggerChartDownload(new Blob([svgSource(buildSvg())], { type: 'image/svg+xml;charset=utf-8' }), FILE + '.svg');
+    else {
+      const { text, type, extension } = tableOneFile(matrix.value, kind, { title: R('tableOneTitle'), lang: resultLocale.value });
+      triggerChartDownload(new Blob([text], { type: type + ';charset=utf-8' }), `${FILE}.${extension}`);
+    }
+  } catch { notify(L('tableOneSaveFailed'), { tone: 'error' }); }
 }
+
+// The widths of the columns, by the column's name. Until one is moved the table lays itself out; then every column has a
+// width of its own, so that the others stay where they are.
+const table = ref(null);
+const moving = ref(null);
+const keptWidths = computed(() => moving.value ?? settings.value.columnWidths);
+const screenKeys = computed(() => (matrix.value ? [NAME_COLUMN, ...model.value.columns.map((column) => column.key), ...(showPColumn.value ? [P_COLUMN] : []), ...(matrix.value.showSmd ? [SMD_COLUMN] : [])] : []));
+// The content of a column, with the table's own font; 26: the cells' padding, 24: the place of ⚠.
+function contentWidth(index) {
+  const key = screenKeys.value[index];
+  const at = matrix.value.columnKeys.indexOf(key);
+  const font = table.value ? getComputedStyle(table.value).fontFamily : undefined;
+  const heading = at < 0 ? R('tableOnePValue') : matrix.value.header[at];
+  const cells = at < 0 ? ['—'] : matrix.value.body.map((row) => row[at]);
+  const extra = key === P_COLUMN && model.value.rows.some((row) => row.smallExpected) ? 24 : 0;
+  return Math.ceil(Math.max(...[heading, ...cells].map((text) => measureText(text, { bold: true, font })))) + 26 + extra;
+}
+const widths = computed(() => columnWidths(screenKeys.value, keptWidths.value, contentWidth));
+const imageWidths = () => (widths.value ? widths.value.filter((_, index) => matrix.value.columnKeys.includes(screenKeys.value[index])) : null);
+function resizeColumn(key, width) {
+  // The first move keeps every column as it is on the screen (rounded up: a fraction less would break its lines).
+  moving.value ??= { ...settings.value.columnWidths, ...Object.fromEntries([...table.value.querySelectorAll('thead th')].map((th, index) => [screenKeys.value[index], Math.ceil(th.getBoundingClientRect().width)])) };
+  moving.value = { ...moving.value, [key]: width };
+}
+function commitWidths() {
+  if (moving.value) Object.assign(settings.value.columnWidths, moving.value);
+  moving.value = null;
+}
+function fitColumn(index) {
+  resizeColumn(screenKeys.value[index], Math.max(MIN_COLUMN_WIDTH, contentWidth(index)));
+  commitWidths();
+}
+function resetWidths() {
+  for (const key of Object.keys(settings.value.columnWidths)) delete settings.value.columnWidths[key];
+}
+const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys.value[index] === P_COLUMN ? R('tableOnePValue') : matrix.value.header[index]);
 </script>
 
 <template>
@@ -200,29 +274,32 @@ function downloadCsv() {
         </div>
         <div v-if="matrix" class="table-one-actions">
           <ResultLanguageToggle />
-          <button type="button" class="ui-button ui-button--secondary" @click="copy('tsv')">{{ L('tableOneCopyTsv') }}</button>
-          <button type="button" class="ui-button ui-button--secondary" @click="copy('markdown')">{{ L('tableOneCopyMarkdown') }}</button>
-          <button type="button" class="ui-button ui-button--secondary" @click="copy('html')">{{ L('tableOneCopyHtml') }}</button>
-          <button type="button" class="ui-button ui-button--secondary" @click="downloadCsv">{{ L('tableOneDownloadCsv') }}</button>
+          <TableOneExportMenu :label="L" @copy="copy" @save="save" />
         </div>
         <p v-if="errorText" class="table-one-error" role="alert">{{ errorText }}</p>
         <p v-else-if="!shownTargets.length" class="table-one-hint">{{ L('tableOneEmpty') }}</p>
         <p v-else-if="!rs" class="table-one-hint" role="status">{{ L('tableOneLoading') }}</p>
         <template v-if="matrix">
           <div class="result-table-wrap">
-            <table class="result-table table-one-table">
-              <thead><tr><th scope="col"></th><th v-for="(heading, index) in matrix.header.slice(1)" :key="index" scope="col">{{ heading }}</th></tr></thead>
+            <table ref="table" class="result-table table-one-table" :class="{ 'has-widths': widths }" :style="widths ? { width: widths.reduce((sum, width) => sum + width, 0) + 'px' } : null">
+              <colgroup v-if="widths"><col v-for="(width, index) in widths" :key="screenKeys[index]" :style="{ width: width + 'px' }"></colgroup>
+              <thead><tr><th v-for="(key, index) in screenKeys" :key="key" scope="col">{{ index === 0 ? '' : headingOf(index) }}<ColumnResizer :label="L('tableOneColumnWidth', { name: headingOf(index) })" :min="MIN_COLUMN_WIDTH" @resize="resizeColumn(key, $event)" @commit="commitWidths" @fit="fitColumn(index)" /></th></tr></thead>
               <tbody>
                 <tr v-for="(row, index) in model.rows" :key="index" :class="'table-one-row--' + row.kind">
                   <th scope="row">{{ matrix.body[index][0] }}</th>
                   <td v-for="column in model.columns" :key="column.key">{{ formatter.cellText(row, column) }}</td>
-                  <td v-if="matrix.showP" :title="pTitle(row)">{{ formatter.pText(row, model) }}<span v-if="row.smallExpected" class="table-one-small-expected" role="img" :aria-label="R('tableOneSmallExpectedTitle')"> ⚠</span></td>
+                  <td v-if="showPColumn" :title="pTitle(row)"><TestPicker v-if="hasTest(row)" :text="formatter.pParts(row, model).value || '—'" :mark="formatter.pParts(row, model).mark" :raised="isRaised(settings.options.marks)" :name="row.label" :context="contextOf(row)" :current="row.test ?? 'none'" :label="L" @choose="chooseTest(row, $event)" /><span v-if="row.smallExpected" class="table-one-small-expected" role="img" :aria-label="R('tableOneSmallExpectedTitle')"> ⚠</span></td>
                   <td v-if="matrix.showSmd" :title="smdTitle(row)">{{ formatter.smdText(row) }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p v-if="matrix.notes.length" class="table-one-notes"><span v-for="note in matrix.notes" :key="note">{{ note }}</span></p>
+          <button v-if="widths" type="button" class="table-one-reset-widths ui-button ui-button--text" @click="resetWidths">{{ L('tableOneResetWidths') }}</button>
+          <div v-if="matrix.notes.length" class="table-one-notes-area">
+            <p class="table-one-notes"><span v-for="note in matrix.marked.notes" :key="note.mark"><component :is="matrix.marked.raised ? 'sup' : 'span'">{{ note.mark }}</component> {{ note.text }}</span></p>
+            <label class="table-one-marks"><span>{{ L('tableOneMarks') }}</span>
+              <select id="table-one-marks" v-model="settings.options.marks"><option v-for="preset in MARK_PRESETS" :key="preset.id" :value="preset.id">{{ preset.name }}</option></select></label>
+          </div>
           <p v-if="smallExpectedNames" class="table-one-hint table-one-small-expected-note">{{ L('tableOneSmallExpected', { names: smallExpectedNames, test: L('tableOneTest') }) }}</p>
           <p class="table-one-hint">{{ L('tableOneMethodNote') }}</p>
         </template>
@@ -303,9 +380,11 @@ function downloadCsv() {
                 <label class="table-one-field"><span>{{ L('tableOneTest') }}</span>
                   <select v-model="target.test">
                     <option value="auto">{{ autoLabel(target) }}</option>
-                    <option v-for="test in testChoices(target)" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option>
+                    <option v-for="test in choicesOf(target).sound" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option>
+                    <optgroup v-if="choicesOf(target).discouraged.length" :label="L('tableOneDiscouraged')"><option v-for="test in choicesOf(target).discouraged" :key="test" :value="test">{{ L('tableOneTest.' + test) }}</option></optgroup>
                     <option value="none">{{ L('tableOneTestNone') }}</option>
                   </select></label>
+                <p v-if="againstOf(target)" class="table-one-hint table-one-against">{{ L(againstOf(target)) }}</p>
               </div>
             </div>
             </template>
@@ -328,8 +407,6 @@ function downloadCsv() {
           <label class="table-one-field"><span>{{ L('tableOneDigits') }}</span><input v-model.number="settings.options.digits" type="number" min="1" max="6"></label>
           <label class="table-one-field"><span>{{ L('tableOnePDigits') }}</span><input v-model.number="settings.options.pDigits" type="number" min="2" max="4"></label>
           <label class="table-one-field"><span>{{ L('tableOnePercentDigits') }}</span><input v-model.number="settings.options.percentDigits" type="number" min="0" max="2"></label>
-          <label class="table-one-field"><span>{{ L('tableOneMarks') }}</span>
-            <select v-model="settings.options.marks"><option v-for="style in ['asterisks', 'symbols', 'numbers', 'letters']" :key="style" :value="style">{{ L('tableOneMarks' + style[0].toUpperCase() + style.slice(1)) }}</option></select></label>
         </details>
 
         <details class="table-one-section">
@@ -361,6 +438,18 @@ function downloadCsv() {
 .table-one-table th[scope="row"] { white-space: pre; font-weight: 400; background: transparent; color: var(--ink); }
 .table-one-table .table-one-row--continuous th[scope="row"], .table-one-table .table-one-row--categorical th[scope="row"], .table-one-table .table-one-row--n th[scope="row"] { font-weight: 700; }
 .table-one-table td { white-space: nowrap; }
+.table-one-table thead th { position: relative; }
+/* With widths of its own the table does not follow its content: what does not fit goes on to the next line. */
+.table-one-table.has-widths { table-layout: fixed; }
+.table-one-table.has-widths th, .table-one-table.has-widths td { white-space: normal; overflow-wrap: anywhere; }
+.table-one-table.has-widths th[scope="row"] { white-space: pre-wrap; }
+.table-one-reset-widths { justify-self: start; }
+.table-one-notes-area { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.table-one-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; color: var(--theme-text-secondary); font-size: 13px; }
+.table-one-marks select {
+  min-width: 0; max-width: 100%; min-height: 36px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px;
+  background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit;
+}
 .table-one-notes { display: grid; gap: 2px; margin: 0; font-size: 14px; }
 .table-one-hint { margin: 0; color: var(--theme-text-secondary); font-size: 13px; }
 .table-one-error { margin: 0; color: var(--theme-error-text, var(--theme-text-primary)); }

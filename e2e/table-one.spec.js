@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
 async function setUiLocale(page, locale) {
@@ -12,6 +13,14 @@ async function openTableOne(page) {
   await page.goto('/rStats-Studio/');
   await page.locator('.centre-view-switch [data-view="table-one"]').click();
   await expect(page.locator('.table-one-builder')).toBeVisible();
+}
+
+// Copy or save the table in a format, from the menu.
+async function exportTable(page, action, format) {
+  await page.locator('.table-one-export').click();
+  await page.locator(`.table-one-export-menu [data-format="${format}"] [data-action="${action}"]`).click();
+  await expect(page.locator('.table-one-export-menu')).toHaveCount(0);
+  if (action === 'copy') await expect(page.getByText('Table copied.').last()).toBeVisible();
 }
 
 // The table row whose heading is the text, or starts with it followed by a comma ("N" is only the N row).
@@ -39,6 +48,14 @@ test('Table 1: group, add the variables, and read the cells, tests and notes', a
   await expect(page.locator('.table-one-notes')).toContainText('Brunner–Munzel test');
   await expect(page.locator('.table-one-target-details').getByLabel('Test')).toContainText('Automatic (Brunner–Munzel test)');
 
+  // The marks of another journal, chosen beside the notes; letters are superscripts.
+  await page.getByLabel('Marks of the tests').selectOption('letters');
+  await expect(page.locator('.table-one-notes sup')).toHaveText(['a', 'b', 'c', 'd'].slice(0, await page.locator('.table-one-notes > span').count()));
+  await expect(rowOf(page, 'Age (years), median [Q1, Q3]').locator('td').last().locator('sup')).toHaveText('a');
+  await page.getByLabel('Marks of the tests').selectOption('lancet');
+  await expect(page.locator('.table-one-notes')).toContainText('†');
+  await expect(page.locator('.table-one-notes sup')).toHaveCount(0);
+
   // SMD column and its pairs in the tooltip.
   await page.locator('.table-one-settings summary', { hasText: 'Display' }).click();
   await page.getByLabel('SMD (standardized mean difference)').check();
@@ -51,11 +68,11 @@ test('Table 1: copying and the settings kept for the dataset; the words follow t
   await openTableOne(page);
   await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
   await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
-  await page.locator('.table-one-builder').getByRole('button', { name: 'Copy (Markdown)' }).click();
+  await exportTable(page, 'copy', 'markdown');
   const markdown = await page.evaluate(() => navigator.clipboard.readText());
   expect(lines(markdown)[0]).toBe('|  | Overall | Control | Treatment | p |');
   expect(markdown).toContain('| Outcome score, mean (SD) |');
-  await page.locator('.table-one-builder').getByRole('button', { name: 'Copy (spreadsheet)' }).click();
+  await exportTable(page, 'copy', 'tsv');
   expect(lines(await page.evaluate(() => navigator.clipboard.readText()))[0].split('\t')).toEqual(['', 'Overall', 'Control', 'Treatment', 'p']);
 
   // The settings outlive the view (the sample data get a new id on reload, so switch views instead).
@@ -101,6 +118,8 @@ test('Table 1 wizard: each card shows the data and asks; the answer decides, not
   await expect(shape.getByRole('radio')).toHaveCount(4);
   await expect(shape.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(dialog.locator('.wizard-card')).toHaveCount(1);
+  await expect(shape).toHaveAttribute('data-state', 'open');
+  const openColour = await shape.evaluate((node) => getComputedStyle(node).backgroundColor);
   // The other variable is defined as ordered, so its question counts as answered.
   await expect(dialog.locator('.table-one-wizard-unanswered')).toContainText('not answered yet: 1');
   await expect(dialog.locator('.table-one-skeleton tr.is-current th')).toHaveText('Outcome score, mean (SD)');
@@ -111,6 +130,8 @@ test('Table 1 wizard: each card shows the data and asks; the answer decides, not
   await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as median [Q1, Q3]');
   await expect(result.locator('.plot-figure svg[role="img"]')).toHaveCount(1);
   await expect(result.locator('.table-one-wizard-test')).toHaveText('Test: Brunner–Munzel test');
+  await expect(shape).toHaveAttribute('data-state', 'done');
+  await expect.poll(() => shape.evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(openColour);
   // The whole card, once it has come to rest: its data, the test and the way to another method.
   await expect(result).toBeInViewport({ ratio: 0.99 });
   await expect(shape).not.toBeInViewport({ ratio: 0.99 });
@@ -124,13 +145,11 @@ test('Table 1 wizard: each card shows the data and asks; the answer decides, not
   await expect(result).toHaveCount(1);
   await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as mean (SD)');
   await expect(result.locator('.table-one-wizard-test')).toHaveText("Test: Welch's t-test");
-  await shape.getByLabel('I am not sure').check();
-  await expect(result).toHaveCount(0);
-  const pick = cardOf(page, 'pick-');
-  await expect(pick.locator('.plot-figure svg[role="img"]')).toHaveCount(1);
-  await expect(pick.locator('.wizard-data-table thead th')).toHaveText(['n', 'Missing', 'mean (SD)', 'median [Q1, Q3]']);
-  await pick.getByLabel('median [Q1, Q3]').check();
-  await expect(result.locator('.table-one-wizard-test')).toHaveText('Test: Brunner–Munzel test');
+  // "Not sure" takes the recommendation at once: nothing stands out in these values, so the mean.
+  await shape.getByRole('radio', { name: 'Not sure; use the recommendation' }).check();
+  await expect(result.locator('.table-one-wizard-reason')).toContainText('Recommended from what is seen');
+  await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as mean (SD)');
+  await expect(dialog.locator('.wizard-card')).toHaveCount(2);
   await expect(dialog.locator('.table-one-wizard-unanswered')).toHaveCount(0);
 
   // A categorical variable: its order first, then the counts and the test.
@@ -207,7 +226,7 @@ test('Table 1 wizard: applied without answers the rows stay as they are; no grou
   await expect(page.locator('.table-one-table')).toContainText('Age (years), mean (SD)');
 });
 
-test('Table 1 wizard: the order is asked only where it changes the test; other methods are a short list', async ({ page }) => {
+test('Table 1 wizard: the order is asked only where it changes the test; the other methods fit the table', async ({ page }) => {
   await openTableOne(page);
   await openWizard(page);
   const dialog = wizard(page);
@@ -229,8 +248,9 @@ test('Table 1 wizard: the order is asked only where it changes the test; other m
   await expect(counts.locator('.table-one-wizard-expected')).toContainText('expected count');
   await expect(counts.locator('.table-one-wizard-test')).toHaveText(/^Test: (Fisher's exact test|Chi-squared test \(no continuity correction\))$/);
   await counts.locator('summary').click();
-  await expect(counts.locator('[data-choice="test"] option')).toHaveCount(3);
-  await counts.locator('[data-choice="test"]').selectOption('none');
+  await expect(counts.locator('.test-choices').getByRole('radio')).toHaveCount(3);
+  await expect(counts.locator('.test-choice-badge')).toHaveCount(1);
+  await counts.getByRole('radio', { name: 'No test' }).check();
   await expect(counts.locator('.table-one-wizard-test')).toHaveText('Test: No test');
   await expect(dialog.locator('.table-one-skeleton tr.is-current td').last()).toHaveText('');
 });
@@ -260,6 +280,195 @@ test('Table 1 wizard with the keyboard only; the arrow keys walk through the cho
   await dialog.locator('.table-one-wizard-apply').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.table-one-table')).toContainText('Outcome score, median [Q1, Q3]');
+});
+
+test('Table 1 wizard: a new card comes into view in one even movement, and not at all with reduced motion', async ({ page }) => {
+  await openTableOne(page);
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  await openWizard(page);
+  await next(page);
+  await next(page);
+  const shape = cardOf(page, 'shape-');
+  // The scroll position at every frame while an answer is given.
+  const record = async (name) => {
+    await page.evaluate(() => {
+      const body = document.querySelector('.table-one-wizard-body');
+      window.positions = [body.scrollTop];
+      const until = performance.now() + 900;
+      const step = () => { window.positions.push(body.scrollTop); if (performance.now() < until) requestAnimationFrame(step); else window.recorded = true; };
+      window.recorded = false;
+      requestAnimationFrame(step);
+    });
+    // Without scrolling the choice into view first, as a click there would.
+    await shape.getByRole('radio', { name }).evaluate((node) => node.click());
+    await page.waitForFunction(() => window.recorded);
+    return page.evaluate(() => window.positions);
+  };
+  const first = await record(/^Skewed/);
+  expect(first.at(-1)).toBeGreaterThan(first[0] + 50);
+  expect(first.every((value, i) => i === 0 || value >= first[i - 1] - 1)).toBe(true);
+  expect(new Set(first.map(Math.round)).size).toBeGreaterThan(5);
+  // Another answer from here: the card below is replaced without a jump.
+  const again = await record(/^Roughly symmetric/);
+  expect(Math.max(...again) - Math.min(...again)).toBeLessThan(30);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.table-one-wizard-body').evaluate((node) => { node.scrollTop = 0; });
+  const calm = await record(/^Skewed/);
+  expect(new Set(calm.map(Math.round)).size).toBeLessThanOrEqual(2);
+  expect(calm.at(-1)).toBeGreaterThan(50);
+});
+
+test('Table 1: a p-value opens the tests that fit the row; a discouraged one says why; p, notes and settings follow', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openTableOne(page);
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await page.locator('#table-one-add').selectOption({ label: 'Outcome score' });
+  const row = rowOf(page, 'Outcome score, mean (SD)');
+  const p = row.getByRole('button', { name: /Outcome score: change the test/ });
+  const notes = page.locator('.table-one-notes');
+  await p.click();
+  const panel = page.getByRole('dialog', { name: 'Outcome score: change the test' });
+  await expect(panel.getByRole('radio')).toHaveCount(5);
+  await expect(panel.getByRole('radio', { name: "Welch's t-test Recommended" })).toBeChecked();
+  await expect(panel.getByRole('radio', { name: "Welch's t-test Recommended" })).toBeFocused();
+  await expect(panel.locator('.test-choice-reason')).toHaveCount(0);
+  await expect(panel.locator('[data-group="discouraged"]').getByRole('radio')).toHaveCount(2);
+
+  // Advised against, but chosen all the same: the reason appears, and everything follows.
+  await panel.getByRole('radio', { name: "Student's t-test" }).check();
+  await expect(panel.locator('.test-choice-reason')).toContainText('assumes that both groups have the same variance');
+  await expect(notes).toHaveText("* Student's t-test");
+  await panel.getByRole('radio', { name: /^Mann–Whitney/ }).check();
+  await expect(panel.locator('.test-choice-reason')).toContainText('Brunner–Munzel');
+  await expect(notes).toContainText('Mann–Whitney');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(p).toBeFocused();
+  await page.locator('.table-one-target-name', { hasText: 'Outcome score' }).click();
+  const setting = page.locator('.table-one-target-details').getByLabel('Test');
+  await expect(setting).toHaveValue('mann-whitney');
+  await expect(page.locator('.table-one-against')).toContainText('Not recommended');
+
+  // No test: the place stays as a dash on the screen only, and brings the test back. With the keyboard.
+  await p.press('Enter');
+  await panel.getByRole('radio', { name: 'No test' }).check();
+  await page.keyboard.press('Escape');
+  await expect(p).toHaveText('—');
+  await exportTable(page, 'copy', 'markdown');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain('—');
+  await p.press('Enter');
+  await expect(panel.getByRole('radio', { name: 'No test' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect(panel.getByRole('radio', { name: "Welch's t-test" })).toBeChecked();
+  await expect(setting).toHaveValue('auto');
+  await page.keyboard.press('Tab');
+  await expect(panel.getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(panel).toHaveCount(0);
+  await expect(p).toBeFocused();
+  await expect(p).toHaveText(/[0-9][*]$/);
+});
+
+test('Table 1: every format is copied and saved from the menu, also as PNG and SVG; the menu with the keyboard', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openTableOne(page);
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
+  await page.locator('#table-one-marks').selectOption('letters');
+  const rows = await page.locator('.table-one-table tbody th').allInnerTexts();
+  const save = async (format) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), exportTable(page, 'save', format)]);
+    return { name: download.suggestedFilename(), data: await readFile(await download.path()) };
+  };
+  for (const [format, extension, start] of [['tsv', 'tsv', '\ufeff\tOverall\tControl'], ['csv', 'csv', '\ufeff,Overall,Control'], ['markdown', 'md', '|  | Overall |'], ['html', 'html', '<!DOCTYPE html>']]) {
+    const { name, data } = await save(format);
+    expect(name).toBe('rstats-studio-table-1.' + extension);
+    expect(data.toString('utf8').startsWith(start)).toBe(true);
+  }
+  const png = await save('png');
+  expect(png.name).toBe('rstats-studio-table-1.png');
+  expect(png.data.subarray(1, 4).toString()).toBe('PNG');
+  expect(png.data.readUInt32BE(16)).toBeGreaterThan(800); // twice the table's width
+  const svg = (await save('svg')).data.toString('utf8');
+  for (const row of rows) expect(svg).toContain(row.trim());
+  expect(svg).toContain("Welch's t-test");
+  expect(svg).not.toContain('⚠');
+
+  await exportTable(page, 'copy', 'html');
+  const html = await page.evaluate(async () => { const [item] = await navigator.clipboard.read(); return { types: item.types, html: await (await item.getType('text/html')).text(), text: await navigator.clipboard.readText() }; });
+  expect(html.types).toContain('text/html');
+  expect(html.html).toContain('<sup>a</sup>');
+  expect(html.text).toContain('<table>');
+  await exportTable(page, 'copy', 'png');
+  expect(await page.evaluate(async () => (await navigator.clipboard.read())[0].types)).toContain('image/png');
+  await exportTable(page, 'copy', 'svg');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^<svg /);
+  await exportTable(page, 'copy', 'csv');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^,Overall,Control/);
+
+  // The keyboard: formats up and down, copy and save left and right.
+  const button = page.locator('.table-one-export');
+  await button.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Spreadsheet (tab-separated): Copy' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('menuitem', { name: 'SVG image: Save' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Spreadsheet (tab-separated): Save' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+});
+
+test('Table 1: the headings are dragged to other widths; the other columns stay; double click, keys, reset', async ({ page }) => {
+  await openTableOne(page);
+  await page.locator('#table-one-grouping').selectOption({ label: 'Treatment group' });
+  await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
+  const heads = page.locator('.table-one-table thead th');
+  const widths = () => heads.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+  const reset = page.getByRole('button', { name: 'Reset the column widths' });
+  await expect(reset).toHaveCount(0);
+  const before = await widths();
+  const rowHeights = () => page.locator('.table-one-table tbody tr').evaluateAll((nodes) => nodes.map((node) => node.offsetHeight));
+  const heightsBefore = await rowHeights();
+  const drag = async (index, by) => {
+    const box = await heads.nth(index).getByRole('separator').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + by, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+  };
+  const near = (values, expected) => values.forEach((value, index) => expect(Math.abs(value - expected[index]), `column ${index}`).toBeLessThanOrEqual(1));
+  await drag(1, 60);
+  near(await widths(), before.map((width, index) => width + (index === 1 ? 60 : 0)));
+  // Nothing in the other columns goes on to a second line because of it.
+  near(await rowHeights(), heightsBefore);
+  // The names, narrow: they go on to a second line.
+  const height = await rowOf(page, 'Age (years), mean (SD)').evaluate((node) => node.offsetHeight);
+  await drag(0, 100 - before[0]);
+  expect((await widths())[0]).toBeLessThanOrEqual(101);
+  expect(await rowOf(page, 'Age (years), mean (SD)').evaluate((node) => node.offsetHeight)).toBeGreaterThan(height);
+  await drag(2, -2000);
+  expect((await widths())[2]).toBe(48);
+  // Kept while the view is changed.
+  const kept = await widths();
+  await page.locator('.centre-view-switch [data-view="overview"]').click();
+  await page.locator('.centre-view-switch [data-view="table-one"]').click();
+  await expect(heads).toHaveCount(5);
+  expect(await widths()).toEqual(kept);
+  // The width of the content, then with the keys.
+  await heads.nth(2).getByRole('separator').dblclick();
+  await expect.poll(async () => (await widths())[2]).toBeGreaterThan(70);
+  expect(await rowOf(page, 'Outcome score, mean (SD)').locator('td').nth(1).evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const fitted = await widths();
+  await heads.nth(2).getByRole('separator').press('ArrowRight');
+  expect((await widths())[2]).toBe(fitted[2] + 10);
+  await reset.click();
+  await expect(reset).toHaveCount(0);
+  near(await widths(), before);
 });
 
 // Drags a sortable handle onto another item with the mouse, in small steps (Pointer Events).

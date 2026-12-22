@@ -2,16 +2,34 @@
 // copying (TSV, Markdown, HTML) and CSV. `label(key, params)` gives the translated words (i18n keys tableOne*).
 import { MISSING, OTHER, OVERALL, defaultTableOneOptions, mergeLevelItems, resolveTest } from './table-one.js';
 
-const MARKS = {
-  asterisks: (index) => '*'.repeat(index + 1),
-  symbols: (index) => ['*', '†', '‡', '§', '‖', '¶'][index] ?? '*'.repeat(index - 4),
-  numbers: (index) => String(index + 1),
-  letters: (index) => String.fromCharCode(97 + (index % 26)),
-};
+export const NAME_COLUMN = '__name__';
+export const P_COLUMN = '__p__';
+export const SMD_COLUMN = '__smd__';
+
+// The marks of the tests, in the orders that journals ask for (looked up 2026-12-22). The names are the same in every
+// language. ICMJE: the Uniform Requirements of 1997 (today's Recommendations leave the choice to the journal); Lancet: its
+// guidance for meta-analyses; CDC: Emerging Infectious Diseases; letters: the AMA Manual of Style and Springer.
+const symbols = (order) => (index) => order[index % order.length].repeat(Math.floor(index / order.length) + 1);
+export const MARK_PRESETS = [
+  { id: 'asterisks', name: '*, **, ***, …', mark: (index) => '*'.repeat(index + 1) },
+  { id: 'letters', name: 'a, b, c, … (AMA / JAMA, Springer)', raised: true, mark: (index) => String.fromCharCode(97 + (index % 26)) },
+  { id: 'symbols', name: '*, †, ‡, §, ‖, ¶, **, … (ICMJE 1997)', mark: symbols(['*', '†', '‡', '§', '‖', '¶']) },
+  { id: 'lancet', name: '*, †, ‡, §, ¶, ‖, **, … (Lancet)', mark: symbols(['*', '†', '‡', '§', '¶', '‖']) },
+  { id: 'cdc', name: '*, †, ‡, §, ¶, #, **, … (CDC EID)', mark: symbols(['*', '†', '‡', '§', '¶', '#']) },
+  { id: 'numbers', name: '1, 2, 3, …', raised: true, mark: (index) => String(index + 1) },
+];
+const presetOf = (style) => MARK_PRESETS.find((preset) => preset.id === style) ?? MARK_PRESETS[0];
 
 export function markFor(style, index) {
-  return (MARKS[style] ?? MARKS.asterisks)(index);
+  return presetOf(style).mark(index);
 }
+
+/** Letters and numbers are set as superscripts: "0.2581" would be read as another p-value. */
+export const isRaised = (style) => Boolean(presetOf(style).raised);
+
+// The same in plain text (spreadsheets, CSV, Markdown); Unicode has no superscript q, which no table reaches.
+const SUPERSCRIPTS = Object.fromEntries([...'0123456789abcdefghijklmnoprstuvwxyz'].map((c, at) => [c, [...'⁰¹²³⁴⁵⁶⁷⁸⁹ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ'][at]]));
+const raise = (text) => [...text].map((c) => SUPERSCRIPTS[c] ?? c).join('');
 
 export function createTableOneFormatter({ locale = 'en', label, options }) {
   const cache = new Map();
@@ -99,17 +117,22 @@ export function createTableOneFormatter({ locale = 'en', label, options }) {
   }
 
   /** The p-value cell with the mark of its test (the marks follow the order of model.tests). */
-  function pText(row, model) {
-    if (!row.result) return '';
+  function pParts(row, model) {
+    if (!row.result) return { value: '', mark: '' };
     const index = model.tests.indexOf(row.test);
-    return pValue(row.result.pValue) + (index >= 0 && Number.isFinite(row.result.pValue) ? markFor(options.marks, index) : '');
+    return { value: pValue(row.result.pValue), mark: index >= 0 && Number.isFinite(row.result.pValue) ? markFor(options.marks, index) : '' };
+  }
+  const raised = isRaised(options.marks);
+  const plainMark = (mark) => (raised ? raise(mark) : mark);
+  function pText(row, model) {
+    const { value, mark } = pParts(row, model);
+    return value + plainMark(mark);
   }
 
   const smdText = (row) => (row.smd ? number(row.smd.value, 3) : '');
 
-  function notes(model) {
-    return model.tests.map((test, index) => `${markFor(options.marks, index)} ${label('tableOneTest.' + test)}`);
-  }
+  const noteParts = (model) => model.tests.map((test, index) => ({ mark: markFor(options.marks, index), text: label('tableOneTest.' + test) }));
+  const notes = (model) => noteParts(model).map(({ mark, text }) => `${plainMark(mark)} ${text}`);
 
   /** The table as rows of text: the header first, then a row per model row, then the notes in the first column. */
   function matrix(model) {
@@ -122,25 +145,51 @@ export function createTableOneFormatter({ locale = 'en', label, options }) {
       ...(showP ? [pText(row, model)] : []),
       ...(showSmd ? [smdText(row)] : []),
     ]);
-    return { header, body, notes: notes(model), showP, showSmd };
+    // For HTML, where the marks are real superscripts: the p cells ({ value, mark }) by row, their column, and the notes.
+    const marked = { raised, column: model.columns.length + 1, cells: showP ? model.rows.map((row) => pParts(row, model)) : [], notes: noteParts(model) };
+    // The columns by name (their kept widths, components/TableOneBuilder.vue), and the rows whose name is bold.
+    const columnKeys = [NAME_COLUMN, ...model.columns.map((column) => column.key), ...(showP ? [P_COLUMN] : []), ...(showSmd ? [SMD_COLUMN] : [])];
+    const strong = model.rows.map((row) => ['n', 'continuous', 'categorical'].includes(row.kind));
+    return { header, body, notes: notes(model), marked, columnKeys, strong, showP, showSmd };
   }
 
-  return { number, pValue, percent, continuous, count, summaryName, columnLabel, rowLabel, cellText, pText, smdText, notes, matrix };
+  return { number, pValue, percent, continuous, count, summaryName, columnLabel, rowLabel, cellText, pParts, pText, smdText, notes, matrix };
 }
 
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/** Text to paste: tab-separated (spreadsheets), Markdown or HTML. */
-export function tableOneClipboard({ header, body, notes }, kind) {
+/** The table as text: tab-separated (spreadsheets), CSV, Markdown or HTML. */
+export function tableOneClipboard({ header, body, notes, marked }, kind) {
+  if (kind === 'csv') {
+    const quote = (text) => (/[",\r\n]/.test(text) || text !== text.trim() ? '"' + text.replaceAll('"', '""') + '"' : text);
+    return [header, ...body, ...notes.map((note) => [note])].map((cells) => cells.map((cell) => quote(String(cell))).join(',')).join('\r\n');
+  }
   if (kind === 'markdown') {
     const line = (cells) => '| ' + cells.map((cell) => String(cell).replace(/\|/g, '\\|')).join(' | ') + ' |';
     return [line(header), line(header.map(() => '---')), ...body.map(line), '', ...notes].join('\n');
   }
   if (kind === 'html') {
-    const tr = (cells, tag) => '<tr>' + cells.map((cell) => `<${tag}>${escapeHtml(cell)}</${tag}>`).join('') + '</tr>';
-    return `<table><thead>${tr(header, 'th')}</thead><tbody>${body.map((row) => tr(row, 'td')).join('')}</tbody></table>` + (notes.length ? `<p>${notes.map(escapeHtml).join('<br>')}</p>` : '');
+    const cellHtml = (cells, tag) => '<tr>' + cells.map((html) => `<${tag}>${html}</${tag}>`).join('') + '</tr>';
+    const sup = (mark) => (marked?.raised && mark ? `<sup>${escapeHtml(mark)}</sup>` : escapeHtml(mark));
+    const bodyRow = (row, at) => cellHtml(row.map((cell, i) => {
+      const parts = i === marked?.column ? marked.cells[at] : null;
+      return parts ? escapeHtml(parts.value) + sup(parts.mark) : escapeHtml(cell);
+    }), 'td');
+    const noteLines = marked ? marked.notes.map(({ mark, text }) => `${sup(mark)} ${escapeHtml(text)}`) : notes.map(escapeHtml);
+    return `<table><thead>${cellHtml(header.map(escapeHtml), 'th')}</thead><tbody>${body.map(bodyRow).join('')}</tbody></table>` + (noteLines.length ? `<p>${noteLines.join('<br>')}</p>` : '');
   }
   return [header, ...body, ...notes.map((note) => [note])].map((cells) => cells.join('\t')).join('\n');
+}
+
+/** The table as a text file: { text, type, extension }. A byte order mark lets spreadsheets read the letters rightly. */
+export function tableOneFile(matrix, kind, { title = 'Table 1', lang = 'en' } = {}) {
+  const text = tableOneClipboard(matrix, kind);
+  if (kind === 'csv') return { text: '\ufeff' + text, type: 'text/csv', extension: 'csv' };
+  if (kind === 'tsv') return { text: '\ufeff' + text, type: 'text/tab-separated-values', extension: 'tsv' };
+  if (kind === 'markdown') return { text: text + '\n', type: 'text/markdown', extension: 'md' };
+  const style = 'body{font-family:sans-serif;margin:24px}table{border-collapse:collapse;border-block:2px solid}th,td{padding:6px 10px;text-align:right}th:first-child,td:first-child{text-align:left;white-space:pre-wrap}thead th{border-bottom:1px solid}';
+  const page = `<!DOCTYPE html>\n<html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${style}</style></head><body>\n${text}\n</body></html>\n`;
+  return { text: page, type: 'text/html', extension: 'html' };
 }
 
 /**

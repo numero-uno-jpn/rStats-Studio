@@ -31,6 +31,8 @@ const TEXT_PAIRS = [
   ['theme-brand-primary', 'theme-bg-primary'], ['theme-btn-primary-text', 'theme-btn-primary-bg'], ['dads-on-brand', 'theme-brand-primary'],
   ['theme-success', 'theme-bg-primary'], ['theme-error', 'theme-bg-primary'], ['theme-warning', 'theme-bg-primary'],
   ['theme-warning-text', 'theme-warning-bg'],
+  // The cards of the Table 1 wizard (components/WizardCard.vue).
+  ...['theme-card-open', 'theme-card-done'].flatMap((card) => [['theme-text-primary', card], ['theme-text-secondary', card]]),
   ['theme-toast-fg', 'theme-toast-info-bg'], ['theme-toast-fg', 'theme-toast-success-bg'], ['theme-toast-fg', 'theme-toast-warning-bg'], ['theme-toast-fg', 'theme-toast-error-bg'],
 ];
 // Tinted surfaces that main.css builds with color-mix(in srgb, <colour> <pct>%, <base>): selected items,
@@ -45,6 +47,7 @@ const NON_TEXT_PAIRS = [
   ['theme-input-border', 'theme-bg-primary'], ['theme-input-border', 'theme-input-bg'], ['theme-border-hover', 'theme-bg-primary'],
   ['dads-focus', 'theme-bg-primary'], ['theme-chart-numeric', 'theme-bg-primary'], ['theme-chart-categorical', 'theme-bg-primary'],
   ['theme-chart-axis', 'theme-bg-primary'],
+  ...['theme-card-open', 'theme-card-done'].flatMap((card) => [['theme-chart-axis', card], ['theme-chart-series-1', card], ['dads-focus', card], ['theme-input-border', card]]),
   // Series colours of the charts (components/PlotChart.vue).
   ...[1, 2, 3, 4, 5, 6].map((n) => ['theme-chart-series-' + n, 'theme-bg-primary']),
 ];

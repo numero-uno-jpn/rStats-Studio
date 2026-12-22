@@ -13,7 +13,7 @@ export const OTHER = '__other__';
 export const MISSING = '__missing__';
 
 /** The tests a row can use; `auto` chooses from the variable, the groups and the table options (resolveTest). */
-export const CONTINUOUS_TESTS = ['auto', 'welch-t', 'welch-anova', 'brunner-munzel', 'mann-whitney', 'kruskal-wallis', 'jonckheere', 'linear-trend', 'none'];
+export const CONTINUOUS_TESTS = ['auto', 'welch-t', 'welch-anova', 'brunner-munzel', 'kruskal-wallis', 'jonckheere', 'linear-trend', 'student-t', 'anova', 'mann-whitney', 'none'];
 export const CATEGORICAL_TESTS = ['auto', 'n-1-chisq', 'fisher', 'fisher-midp', 'chisq', 'chisq-yates', 'boschloo', 'binom', 'cochran-armitage', 'spearman', 'kendall', 'linear-by-linear', 'none'];
 export const TWO_BY_TWO_TESTS = ['n-1-chisq', 'fisher', 'fisher-midp', 'chisq', 'chisq-yates', 'boschloo'];
 export const BOSCHLOO_MAX_N = 300;
@@ -35,7 +35,7 @@ export function defaultTableOneOptions() {
     ordinalAssociation: 'none', // 'spearman' | 'kendall' | 'linear-by-linear'
     useJonckheere: false,
     useLinearTrend: false,
-    marks: 'asterisks', // 'symbols' | 'numbers' | 'letters'
+    marks: 'asterisks', // MARK_PRESETS in table-one-format.js
     digits: 3, // significant digits of the summaries
     pDigits: 3,
     percentDigits: 1,
@@ -212,9 +212,13 @@ const attempt = (fn) => {
 function continuousTest(rs, test, groups, scores) {
   const t = rs.tests;
   const samples = groups.map((group) => group.values);
+  // A test of two groups chosen before a third one came in would silently leave that group out.
+  if (['welch-t', 'student-t', 'brunner-munzel', 'mann-whitney'].includes(test) && samples.length !== 2) return { pValue: NaN, error: 'this test compares exactly two groups' };
   switch (test) {
     case 'welch-t': return attempt(() => t.tTest(samples[0], samples[1]));
+    case 'student-t': return attempt(() => t.tTest(samples[0], samples[1], { varEqual: true }));
     case 'welch-anova': return attempt(() => t.onewayTest(samples));
+    case 'anova': return attempt(() => t.onewayTest(samples, { varEqual: true }));
     case 'brunner-munzel': return attempt(() => t.brunnerMunzelTest(samples[0], samples[1]));
     case 'mann-whitney': return attempt(() => t.wilcoxTest(samples[0], samples[1]));
     case 'kruskal-wallis': return attempt(() => t.kruskalTest(samples));
@@ -366,7 +370,7 @@ export function buildTableOne(dataset, settings, rs) {
       const result = test && options.showPValue ? continuousTest(rs, test, testGroups, testGroups.map((_, index) => index + 1)) : null;
       if (result) noteTest(test);
       const smd = options.showSMD ? smdOf(rs, smdGroups, (row) => { const value = row[variable.name]; return isMissing(value) ? null : Number(value); }, false) : null;
-      rows.push({ kind: 'continuous', column: variable.id, label: variable.label || variable.name, target, cells, test, result, smd, invalid });
+      rows.push({ kind: 'continuous', column: variable.id, label: variable.label || variable.name, target, cells, test, result, smd, invalid, groupCount: grouped ? tested.length : 1 });
       if (options.showContinuousN) {
         rows.push({ kind: 'continuous-n', column: variable.id, cells: Object.fromEntries(columns.filter((column) => !column.continuousColumn).map((column) => [column.key, { n: cells[column.key].n, missing: cells[column.key].missing }])) });
       }
@@ -419,7 +423,7 @@ export function buildTableOne(dataset, settings, rs) {
       noteTest(test);
     }
     const smd = options.showSMD && !hasHidden ? smdOf(rs, smdGroups, (row) => textOf(row[variable.name]), true) : null;
-    rows.push({ kind: 'categorical', column: variable.id, label: variable.label || variable.name, target, test, result, smd, levelItems: items, expected, levelCount: testLevels.length, groupCount: testColumns.length, testedColumns: testColumns.map((column) => column.key),
+    rows.push({ kind: 'categorical', column: variable.id, label: variable.label || variable.name, target, test, result, smd, levelItems: items, expected, levelCount: testLevels.length, groupCount: testColumns.length, testedCount: table.flat().reduce((sum, n) => sum + n, 0), testedColumns: testColumns.map((column) => column.key),
       // The chi-squared approximation is doubtful: a hint next to p; the test itself is not changed.
       smallExpected: Boolean(result) && test === 'chisq' && expectedTooSmall(expected) });
     for (const level of levelRows) {
