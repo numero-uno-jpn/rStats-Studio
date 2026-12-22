@@ -1,13 +1,13 @@
 # Statistical Method Navigator — app-agent handoff
 
-**Status:** integration handoff paused — rStats.js v1.47.0 compatibility audit in progress  
+**Status:** foundation ready for application integration  
 **Branch:** `feature/statistical-method-navigator`  
 **Baseline date:** 2026-12-22  
-**Pinned statistics package:** `@numero-uno-jpn/rstats` v1.47.0 (dependency updated; per-method compatibility verification pending)
+**Pinned statistics package:** `@numero-uno-jpn/rstats` v1.47.0 (Node and Chromium CI validated)
 
 ## 1. Scope and ownership
 
-The decision/recommendation foundation was previously prepared against rStats.js v1.43.0. Do not start application integration from this handoff until the v1.47.0 compatibility gates in `RSTATS-CAPABILITY-MATRIX.md` are completed and this status is explicitly changed back to ready. The app-building agent owns the production UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
+The decision/recommendation foundation is ready for integration against rStats.js v1.47.0. The existing 59 integrated methods passed the browser smoke suite with the actual 1.47.0 CDN imports; the eight new planning families have real-package calculation adapters and Node reference tests. The app-building agent owns production planning forms, UI integration, layout, accessibility, application-state wiring, and subsequent fine adjustments.
 
 This handoff does **not** claim that the target application's final UI integration or every manual QA item is complete. Keep the foundation's statistical logic, explicit confirmations, abstentions, and execution gates intact while integrating it.
 
@@ -16,7 +16,7 @@ This handoff does **not** claim that the target application's final UI integrati
 | Area | Current status |
 |---|---:|
 | Method knowledge records | 97 (includes 8 grouped v1.44 planning records) |
-| Historical API records retained from v1.43.0 | 89 (per-method v1.47 recheck pending) |
+| Existing API records retained from v1.43.0 | 89 (59 integrated methods browser-validated on v1.47.0; 30 remain unrouted) |
 | Methods connected to candidate-producing rules | 67 |
 | Methods marked `implemented-and-verified` in the branch harness | 59 |
 | Methods still `needs-integration` and not yet integrated | 38 (8 are guarded planning candidates) |
