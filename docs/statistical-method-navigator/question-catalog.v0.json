@@ -17123,6 +17123,415 @@
           }
         ]
       }
+    },
+    {
+      "id": "planning-method-family",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 190,
+      "prompt": {
+        "en": "Which study-planning design matches your research question?",
+        "ja": "研究課題に合う研究計画の方法群はどれですか？"
+      },
+      "help": {
+        "en": "Choose the design and estimand, not a familiar software function. These options represent distinct sampling models and planning targets.",
+        "ja": "使い慣れたソフトウェア関数ではなく、研究デザインと推定対象で選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.planning.methodFamily",
+      "required": true,
+      "options": [
+        {
+          "value": "trialsize-two-independent-means-planning",
+          "label": {
+            "en": "Two independent means (equality / equivalence / non-inferiority)",
+            "ja": "独立2群の平均値（等値・同等性・非劣性）"
+          }
+        },
+        {
+          "value": "trialsize-two-independent-proportions-planning",
+          "label": {
+            "en": "Two independent proportions (equality / equivalence / non-inferiority)",
+            "ja": "独立2群の比率（等値・同等性・非劣性）"
+          }
+        },
+        {
+          "value": "trialsize-exponential-survival-planning",
+          "label": {
+            "en": "Two-group exponential-survival design",
+            "ja": "2群の指数生存モデル"
+          }
+        },
+        {
+          "value": "trialsize-cox-ph-planning",
+          "label": {
+            "en": "Two-group Cox proportional-hazards design",
+            "ja": "2群のCox比例ハザードモデル"
+          }
+        },
+        {
+          "value": "trialsize-mcnemar-approximate-sample-size",
+          "label": {
+            "en": "Paired binary outcome (McNemar approximation)",
+            "ja": "対応のある二値アウトカム（McNemar近似）"
+          }
+        },
+        {
+          "value": "webpower-repeated-measures-anova-planning",
+          "label": {
+            "en": "Repeated-measures ANOVA (between / within / interaction)",
+            "ja": "反復測定ANOVA（被験者間・被験者内・交互作用）"
+          }
+        },
+        {
+          "value": "webpower-partial-correlation-planning",
+          "label": {
+            "en": "Pearson or partial correlation",
+            "ja": "Pearson相関・偏相関"
+          }
+        },
+        {
+          "value": "phase-ii-randomized-multiarm-selection-design",
+          "label": {
+            "en": "Randomized phase-II multi-arm selection design",
+            "ja": "ランダム化第II相多群選択デザイン"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "not": {
+              "path": "studyContext.planning.methodFamily",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "planning-method-target",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 189,
+      "prompt": {
+        "en": "What is the prespecified planning target?",
+        "ja": "事前に定めた研究計画上の目的は何ですか？"
+      },
+      "help": {
+        "en": "Equality, equivalence, non-inferiority, superiority, repeated-measures effect type, correlation target, and best-arm selection probability are not interchangeable.",
+        "ja": "等値・同等性・非劣性・優越性、反復測定の効果種別、相関の対象、最良群選択確率は互いに置き換えられません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.planning.target",
+      "required": true,
+      "options": [
+        {
+          "value": "equality",
+          "label": {
+            "en": "Equality / difference from the null",
+            "ja": "等値・帰無仮説との差"
+          }
+        },
+        {
+          "value": "equivalence",
+          "label": {
+            "en": "Equivalence within a prespecified margin",
+            "ja": "事前規定した限界内の同等性"
+          }
+        },
+        {
+          "value": "non-inferiority",
+          "label": {
+            "en": "Non-inferiority",
+            "ja": "非劣性"
+          }
+        },
+        {
+          "value": "superiority",
+          "label": {
+            "en": "Superiority",
+            "ja": "優越性"
+          }
+        },
+        {
+          "value": "paired-binary-difference",
+          "label": {
+            "en": "Paired binary marginal difference",
+            "ja": "対応のある二値周辺比率差"
+          }
+        },
+        {
+          "value": "repeated-between",
+          "label": {
+            "en": "Repeated-measures ANOVA: between-subject effect",
+            "ja": "反復測定ANOVA：被験者間効果"
+          }
+        },
+        {
+          "value": "repeated-within",
+          "label": {
+            "en": "Repeated-measures ANOVA: within-subject effect",
+            "ja": "反復測定ANOVA：被験者内効果"
+          }
+        },
+        {
+          "value": "repeated-interaction",
+          "label": {
+            "en": "Repeated-measures ANOVA: interaction effect",
+            "ja": "反復測定ANOVA：交互作用"
+          }
+        },
+        {
+          "value": "pearson-correlation",
+          "label": {
+            "en": "Pearson correlation",
+            "ja": "Pearson相関"
+          }
+        },
+        {
+          "value": "partial-correlation",
+          "label": {
+            "en": "Partial correlation",
+            "ja": "偏相関"
+          }
+        },
+        {
+          "value": "best-arm-selection-probability",
+          "label": {
+            "en": "Probability of selecting the best arm",
+            "ja": "最良群を選択する確率"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.planning.target",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "planning-design-assumptions-confirmation",
+      "version": "0.1",
+      "stage": "intake",
+      "priority": 188,
+      "prompt": {
+        "en": "Confirm the prospective design and the provenance of its assumptions.",
+        "ja": "前向き研究デザインと、計画上の仮定の根拠を確認してください。"
+      },
+      "help": {
+        "en": "Do not derive a target effect from the target-study dataset. A pilot may support nuisance parameters only; the meaningful effect and margin must be justified independently.",
+        "ja": "対象研究データから目標効果量を導いてはいけません。パイロットは補助パラメータ推定に限り、意味のある効果量や限界は独立した根拠で正当化してください。"
+      },
+      "answerType": "composite",
+      "required": true,
+      "fields": [
+        {
+          "id": "designConfirmed",
+          "label": {
+            "en": "Does the selected design match the planned sampling/assignment process?",
+            "ja": "選択したデザインは予定する標本抽出・割付方法と一致していますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.planning.designConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "targetConfirmed",
+          "label": {
+            "en": "Is the estimand and target hypothesis/margin prespecified?",
+            "ja": "推定対象と仮説・限界は事前に規定されていますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.planning.targetConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "assumptionsPrespecified",
+          "label": {
+            "en": "Are effect and nuisance assumptions justified independently of target-study outcomes?",
+            "ja": "効果量と補助パラメータの仮定は対象研究の結果とは独立に正当化されていますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.planning.assumptionsPrespecified",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不明"
+              }
+            }
+          ]
+        },
+        {
+          "id": "assumptionSource",
+          "label": {
+            "en": "What is the source of planning assumptions?",
+            "ja": "計画上の仮定の根拠は何ですか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.planning.assumptionSource",
+          "required": true,
+          "options": [
+            {
+              "value": "external-evidence",
+              "label": {
+                "en": "External evidence / prior studies",
+                "ja": "外部エビデンス・先行研究"
+              }
+            },
+            {
+              "value": "pilot-nuisance-only",
+              "label": {
+                "en": "Pilot data for nuisance parameters only",
+                "ja": "補助パラメータ推定に限ったパイロット"
+              }
+            },
+            {
+              "value": "subject-matter-judgment",
+              "label": {
+                "en": "Justified subject-matter judgment",
+                "ja": "根拠のある専門的判断"
+              }
+            },
+            {
+              "value": "observed-target-effect",
+              "label": {
+                "en": "Effect observed in the target study",
+                "ja": "対象研究で観測された効果量"
+              }
+            },
+            {
+              "value": "unknown",
+              "label": {
+                "en": "Unknown / not justified",
+                "ja": "不明・根拠なし"
+              }
+            }
+          ]
+        },
+        {
+          "id": "inputsAvailableConfirmed",
+          "label": {
+            "en": "Are the method-specific numeric inputs and their sources available?",
+            "ja": "手法固有の数値入力と根拠を用意できますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.planning.inputsAvailableConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not yet",
+                "ja": "いいえ・まだです"
+              }
+            }
+          ]
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study-design"
+          },
+          {
+            "path": "studyContext.planning.methodFamily",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.planning.target",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.planning.designConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
