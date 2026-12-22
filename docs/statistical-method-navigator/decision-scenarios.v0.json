@@ -28713,6 +28713,81 @@
           "exposureOffsetConfirmed": true
         }
       }
+    },
+    {
+      "id": "gee-ar1-order-unconfirmed-abstain",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 500
+      },
+      "design": {
+        "dependence": "clustered"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "generalized-estimating-equations"
+      ],
+      "expectedAbstentions": [
+        "gee-ar1-without-order-abstention"
+      ],
+      "rationale": "AR(1) working correlation is not eligible when within-cluster observation order has not been confirmed.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "measurement",
+          "dependence": "clustered",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "clusterIdColumnIds": [
+            "column:site"
+          ]
+        },
+        "mixedModel": {
+          "effectTarget": "subject-or-cluster-specific",
+          "effectTargetConfirmed": true,
+          "family": "gaussian",
+          "groupingStructureConfirmed": true,
+          "randomEffectsStructure": "(1 + time | subject)",
+          "randomEffectsStructureJustified": true,
+          "convergenceAndSingularityReviewed": true,
+          "missingHandling": "complete-case-prespecified"
+        },
+        "gee": {
+          "effectTarget": "population-average",
+          "effectTargetConfirmed": true,
+          "family": "gaussian",
+          "clusterStructureConfirmed": true,
+          "independentClustersConfirmed": true,
+          "independentClusterCount": 45,
+          "fewClusterRiskReviewed": true,
+          "workingCorrelation": "ar1",
+          "workingCorrelationJustified": true,
+          "missingHandling": "complete-case-prespecified",
+          "withinClusterOrderConfirmed": false
+        }
+      }
     }
   ]
 }
