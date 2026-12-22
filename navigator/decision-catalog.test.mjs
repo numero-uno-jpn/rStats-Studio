@@ -80,7 +80,10 @@ test("priority regression, mixed-model, GEE, and meta-analysis records match rSt
    "binary-outcome-meta-analysis":"meta-binary-two-group-pooling-candidate",
    "single-proportion-meta-analysis":"meta-single-proportion-pooling-candidate",
    "correlation-meta-analysis":"meta-correlation-pooling-candidate",
-   "incidence-rate-meta-analysis":"meta-single-incidence-rate-pooling-candidate"
+   "incidence-rate-meta-analysis":"meta-single-incidence-rate-pooling-candidate",
+   "meta-regression-study-level-moderators":"meta-regression-study-level-moderators-candidate",
+   "funnel-asymmetry-diagnostic":"funnel-asymmetry-diagnostic-candidate",
+   "trim-and-fill-sensitivity-analysis":"trim-and-fill-sensitivity-only-candidate"
   };
   if(guardedCandidateRules[id]){
    assert.ok(rules.some(rule=>rule.id===guardedCandidateRules[id]&&rule.action==="prefer"&&rule.methodIds?.includes(id)),
@@ -206,6 +209,23 @@ test("typed meta-analysis methods require their own summary-statistic contracts 
   assert.ok(questions.some(item=>item.id===id),"typed meta-analysis intake "+id+" must exist");
 });
 
+
+test("secondary meta-analysis procedures remain distinct and guarded",()=>{
+ for(const [scenarioId,methodId] of [
+  ["meta-regression-prespecified-moderators-candidate","meta-regression-study-level-moderators"],
+  ["funnel-asymmetry-ten-studies-candidate","funnel-asymmetry-diagnostic"],
+  ["trimfill-sensitivity-only-candidate","trim-and-fill-sensitivity-analysis"]
+ ]){
+  const candidate=recommend(scenarioId).recommendations.find(item=>item.methodId===methodId);
+  assert.ok(candidate,scenarioId+" should identify "+methodId);
+  assert.equal(candidate.runnable,false);
+ }
+ assert.ok(recommend("meta-regression-few-studies-abstain").abstentions.some(item=>item.id==="meta-regression-few-studies-abstention"));
+ assert.ok(recommend("funnel-asymmetry-few-studies-abstain").abstentions.some(item=>item.id==="funnel-asymmetry-few-studies-abstention"));
+ for(const id of ["meta-analysis-primary-pooling-method","meta-analysis-secondary-purpose","meta-regression-moderator-columns","meta-regression-interpretation-review","meta-funnel-diagnostic-review","meta-trimfill-sensitivity-review"])
+  assert.ok(questions.some(item=>item.id===id));
+});
+
 test("Tukey and Games-Howell are executable after R-oracle and Chromium verification",()=>{
  for(const methodId of ["tukey-hsd-all-pairs","games-howell-all-pairs"]){
   const method=methods.find(item=>item.id===methodId);
@@ -229,7 +249,7 @@ test("all study-context scenarios match their declared recommendations, abstenti
   for(const ruleId of scenario.expectedAbstentions??[])assert.ok(abstained.has(ruleId),scenario.id+" must trigger abstention "+ruleId);
   for(const questionId of scenario.expectedQuestions??[])assert.ok(asked.has(questionId),scenario.id+" must ask "+questionId);
  }
- assert.equal(checked.length,321,"update this count when adding/removing study-context scenario expectations");
+ assert.equal(checked.length,326,"update this count when adding/removing study-context scenario expectations");
 });
 
 test("Kaplan-Meier descriptive and prespecified group scenarios reach only the intended route",()=>{
