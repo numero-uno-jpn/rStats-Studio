@@ -2548,3 +2548,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added tests that execute the actual v1.47.0 public package and compare results against the API's TSDoc reference values for all eight families and the key equivalence/directional variants.
 - Node tests passed on commit `c8c2b2f0`; Chromium validation on the latest adapter/routing changes is pending.
 - The app handoff remains paused: adapters are available, but method records remain non-runnable until the app agent wires and validates the planning UI.
+
+
+## 2026-12-22 — Step 287: Tighten planning target selection and directional-margin safety
+
+- Added method-family-specific target choices so the intake cannot offer an ANOVA interaction target for a survival design or a best-arm selection target for a two-mean calculation.
+- An unsure method-family answer now terminates the planning branch instead of prompting for an unrelated target.
+- Added explicit signed-margin confirmation for non-inferiority/superiority planning routes; equality and equivalence routes do not require a directional margin.
+- Added regression tests for dynamic target filtering and the signed-margin gate.
+- The latest Node test run on commit `4eb7d1c5` passed against the pinned rStats.js 1.47.0 dependency. Chromium browser smoke validation is still running.
