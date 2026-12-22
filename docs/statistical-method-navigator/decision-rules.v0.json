@@ -31236,6 +31236,596 @@
         "meta-primary-pooling-design-unconfirmed-abstain"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "meta-regression-study-level-moderators-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "meta-regression-study-level-moderators"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "meta-regression"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 10
+          },
+          {
+            "path": "studyContext.roleBindings.moderatorColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.moderatorsPrespecified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.moderatorCount",
+            "op": "gte",
+            "value": 1
+          },
+          {
+            "path": "studyContext.metaAnalysis.metaRegressionStudyCountAdequacyConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.metaAnalysis.ecologicalLimitAcknowledged",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "generic-effect-se"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metagen"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "continuous-two-group"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metacont"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "binary-two-group"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metabin"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "single-proportion"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "in",
+                    "value": [
+                      "metaprop",
+                      "metapropGlmm"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "correlation"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metacor"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "single-incidence-rate"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metarate"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "two-group-incidence-rate"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metainc"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Study-level meta-regression is a candidate only when moderators were prespecified, the moderator matrix is mapped, at least ten studies are available, and study-count adequacy and ecological interpretation limits are explicitly reviewed. It remains an exploratory study-level association, not an individual-level or causal effect.",
+        "ja": "研究レベルのメタ回帰は、調整因子が事前規定され、列が対応付けられ、10研究以上あり、研究数の十分性と生態学的解釈の限界を明示的に検討した場合に限り候補とします。個人レベルや因果効果ではなく、研究レベルの探索的関連です。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 124,
+      "evidenceRefs": [
+        "meta-regression-study-level-moderators"
+      ],
+      "testCaseIds": [
+        "meta-regression-prespecified-moderators-candidate"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "funnel-asymmetry-diagnostic-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "funnel-asymmetry-diagnostic"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "funnel-asymmetry"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "gte",
+            "value": 10
+          },
+          {
+            "path": "studyContext.metaAnalysis.funnelTestMethod",
+            "op": "in",
+            "value": [
+              "Egger",
+              "Begg",
+              "Thompson",
+              "Harbord",
+              "Peters"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.funnelDiagnosticLimitAcknowledged",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "generic-effect-se"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metagen"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "continuous-two-group"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metacont"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "binary-two-group"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metabin"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "single-proportion"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "in",
+                    "value": [
+                      "metaprop",
+                      "metapropGlmm"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "correlation"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metacor"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "single-incidence-rate"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metarate"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "two-group-incidence-rate"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metainc"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.metaAnalysis.funnelTestMethod",
+                "op": "in",
+                "value": [
+                  "Egger",
+                  "Begg",
+                  "Thompson"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metabin"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.funnelTestMethod",
+                    "op": "in",
+                    "value": [
+                      "Harbord",
+                      "Peters"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A funnel-asymmetry diagnostic is a candidate only with at least ten studies, a prespecified compatible test, and explicit acknowledgement that these tests have low power and are not proof of publication bias or its absence.",
+        "ja": "ファンネル非対称性診断は、10研究以上、互換性のある事前規定検定、検出力の低さと出版バイアスの有無を証明しない限界への明示的理解がある場合に限り候補とします。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 123,
+      "evidenceRefs": [
+        "funnel-asymmetry-diagnostic"
+      ],
+      "testCaseIds": [
+        "funnel-asymmetry-ten-studies-candidate"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "trim-and-fill-sensitivity-only-candidate",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "trim-and-fill-sensitivity-analysis"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "synthesize-evidence"
+          },
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "trim-and-fill"
+          },
+          {
+            "path": "studyContext.metaAnalysis.trimfillSide",
+            "op": "in",
+            "value": [
+              "left",
+              "right",
+              "automatic"
+            ]
+          },
+          {
+            "path": "studyContext.metaAnalysis.trimfillSensitivityOnlyAcknowledged",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "generic-effect-se"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metagen"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "continuous-two-group"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metacont"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "binary-two-group"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metabin"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "single-proportion"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "in",
+                    "value": [
+                      "metaprop",
+                      "metapropGlmm"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "correlation"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metacor"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "single-incidence-rate"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metarate"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.metaAnalysis.effectType",
+                    "op": "eq",
+                    "value": "two-group-incidence-rate"
+                  },
+                  {
+                    "path": "studyContext.metaAnalysis.primaryPoolingMethod",
+                    "op": "eq",
+                    "value": "metainc"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Trim-and-fill is offered only as a sensitivity analysis alongside the primary meta-analysis. It imputes hypothetical studies under symmetry assumptions and must not be presented as identifying missing studies or correcting publication bias.",
+        "ja": "trim-and-fillは主要メタ解析に併記する感度分析としてのみ候補にします。対称性仮定のもとで仮想研究を補完するものであり、欠落研究の特定や出版バイアスの補正として提示してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 122,
+      "evidenceRefs": [
+        "trim-and-fill-sensitivity-analysis"
+      ],
+      "testCaseIds": [
+        "trimfill-sensitivity-only-candidate"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "meta-regression-few-studies-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "meta-regression-study-level-moderators"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "meta-regression"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "lt",
+            "value": 10
+          }
+        ]
+      },
+      "reason": {
+        "en": "Fewer than ten studies are available. Meta-regression is especially prone to unstable, overfit estimates with few studies; do not suggest a routine moderator model.",
+        "ja": "研究数が10未満です。研究数が少ないメタ回帰は不安定・過剰適合になりやすいため、通常の調整因子モデルを推薦してはいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 160,
+      "evidenceRefs": [
+        "meta-regression-study-level-moderators"
+      ],
+      "testCaseIds": [
+        "meta-regression-few-studies-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "funnel-asymmetry-few-studies-abstention",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "funnel-asymmetry-diagnostic"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.metaAnalysis.secondaryAnalysisPurpose",
+            "op": "eq",
+            "value": "funnel-asymmetry"
+          },
+          {
+            "path": "studyContext.metaAnalysis.studyCount",
+            "op": "lt",
+            "value": 10
+          }
+        ]
+      },
+      "reason": {
+        "en": "Fewer than ten studies are available; funnel-asymmetry tests are generally too underpowered for useful interpretation in such small meta-analyses.",
+        "ja": "研究数が10未満です。この規模のメタ解析ではファンネル非対称性検定の検出力が不足し、解釈が困難なため推薦しません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 160,
+      "evidenceRefs": [
+        "funnel-asymmetry-diagnostic"
+      ],
+      "testCaseIds": [
+        "funnel-asymmetry-few-studies-abstain"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
