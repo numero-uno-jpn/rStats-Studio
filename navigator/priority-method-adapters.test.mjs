@@ -105,7 +105,7 @@ test("GEE requires population-average target, cluster IDs, and explicit AR(1) or
   assert.equal(call[2]["std.err"], "san.se");
   assert.throws(() => executePriorityMethod("generalized-estimating-equations", {
     ...inputs, withinClusterOrderConfirmed: false,
-  }, { geeglm: () => ({}) }), /within-cluster ordering/);
+  }, { geeglm: () => ({}) }), /within-cluster waves and confirmed ordering|within-cluster ordering/);
 });
 
 test("generic effect-size meta-analysis validates study identity and delegates pooling", () => {
