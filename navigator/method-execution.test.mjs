@@ -3457,3 +3457,14 @@ test("directional planning targets require explicit signed-margin confirmation",
   designConfirmed:true,targetConfirmed:true,assumptionsPrespecified:true,inputsAvailableConfirmed:true,assumptionSource:"external-evidence"};
  assert.throws(()=>executeStudyPlanningMethod("trialsize-two-independent-means-planning",inputs,rstatsTests),/Confirm the favorable direction/);
 });
+
+
+test("phase-II selection adapter solves for n when only target selection probability is supplied",()=>{
+ const result=executeStudyPlanningMethod("phase-ii-randomized-multiarm-selection-design",{
+  target:"best-arm-selection-probability",inferiorArmResponseRate:0.2,bestArmImprovement:0.15,armCount:3,targetSelectionProbability:0.9,
+  designConfirmed:true,targetConfirmed:true,assumptionsPrespecified:true,inputsAvailableConfirmed:true,assumptionSource:"external-evidence"
+ },rstatsTests);
+ assert.equal(result.apiFunction,"selectionDesign");
+ assert.equal(result.result.n,44);
+ assert.equal(result.result.target,0.9);
+});
