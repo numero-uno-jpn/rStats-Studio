@@ -590,8 +590,10 @@ export function executePriorityMethod(methodId, inputs, api) {
         requireAligned(inputs, ["n1", "m1", "sd1", "n2", "m2", "sd2"], { min: 2, allowMissing: missingPolicy.allowMissing });
         if (inputs.effectMeasure && !["MD", "SMD", "ROM"].includes(inputs.effectMeasure)) throw new RangeError("Unsupported continuous effect measure.");
         if (inputs.effectMeasure === "ROM" && [...inputs.m1, ...inputs.m2].some(x => x <= 0)) throw new RangeError("ROM requires strictly positive group means.");
-        if ([...inputs.n1, ...inputs.n2].some(x => !Number.isInteger(x) || x <= 0) ||
-            [...inputs.sd1, ...inputs.sd2].some(x => x < 0)) throw new RangeError("Continuous study sample sizes and SDs are invalid.");
+        if ([...inputs.n1, ...inputs.n2].some(x => !Number.isNaN(x) && (!Number.isInteger(x) || x <= 0)) ||
+            [...inputs.sd1, ...inputs.sd2].some(x => !Number.isNaN(x) && x < 0)) {
+          throw new RangeError("Continuous study sample sizes and SDs are invalid.");
+        }
         args = [inputs.n1, inputs.m1, inputs.sd1, inputs.n2, inputs.m2, inputs.sd2, { ...options, sm: inputs.effectMeasure || "MD" }];
         break;
       case "binary-outcome-meta-analysis":
