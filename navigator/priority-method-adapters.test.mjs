@@ -73,7 +73,7 @@ test("mixed-model summary must describe the same analyzed rows as its fit", () =
   };
   assert.throws(() => executePriorityMethod("linear-mixed-effects-model", inputs, {
     lmer: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 4 }, warnings: [], messages: [], singular: false }),
-    lmerSummary: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3 }, warnings: [] }),
+    lmerSummary: () => ({ dataUsage: { unit: "row", nInput: 4, nUsed: 3, dropped: [{ rows: [1] }] }, warnings: [] }),
   }), /summary does not match the fitted model's data usage/);
 });
 
