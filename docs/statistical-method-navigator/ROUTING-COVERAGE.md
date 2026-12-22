@@ -12,7 +12,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Method knowledge records | **86** |
 | Decision rules | **379** |
 | Question catalog entries | **279** |
-| Prespecified scenarios | **471** |
+| Prespecified scenarios | **481** |
 | Candidate-producing rules (`prefer` + `include`) | **72** |
 | Methods connected to a candidate-producing rule | **59 (68.6%)** |
 | Documented methods not connected to a candidate-producing rule | **27** |
@@ -378,3 +378,5 @@ Nine additional study-context scenarios cover independent-proportions design/fra
 Eighteen additional study-context scenarios cover diagnostic-accuracy verification/sampling/positive-level safeguards and one-sample binomial, known-SD z, and signed-rank assumptions, missingness, alternatives, and minimum sample sizes.
 
 Seventeen additional study-context scenarios cover Bland–Altman method-comparison assumptions, Cronbach alpha item/scale/respondent safeguards, and ICC rating-matrix/model/unit requirements.
+
+Ten additional study-context scenarios cover completed-study observed-power misuse, Dunnett/DSCF scope assumptions, Quade block assumptions, and Friedman/Kruskal post-hoc gating and multiplicity requirements.

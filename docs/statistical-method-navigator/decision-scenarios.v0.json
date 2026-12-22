@@ -27045,6 +27045,522 @@
         "icc-abstain-unit-or-confidence-unknown"
       ],
       "rationale": "The ICC unit of analysis is unknown."
+    },
+    {
+      "id": "completed-study-observed-power-abstain",
+      "purpose": "interpret-current-data",
+      "variables": [],
+      "studyContext": {
+        "analysisPurpose": "interpret-current-data",
+        "analysisPlan": {
+          "requestedPlanningOutput": "observed-power",
+          "studyStatus": "completed-study"
+        }
+      },
+      "expectedNotIncluded": [],
+      "expectedAbstentions": [
+        "completed-data-observed-power-abstention"
+      ],
+      "rationale": "The study is already completed; observed post-hoc power is not a valid substitute for interpreting the estimate and uncertainty."
+    },
+    {
+      "id": "dunnett-common-variance-not-justified-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "comparisonStructure": "multiple-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "controlGroupLevel": "control",
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "manyToOneAlternative": "two.sided"
+        }
+      },
+      "expectedNotIncluded": [
+        "dunnett-many-to-one-means"
+      ],
+      "expectedAbstentions": [
+        "dunnett-common-variance-not-justified-abstain"
+      ],
+      "rationale": "Dunnett's many-to-one mean comparison is requested, but the common-variance assumption is explicitly not justified."
+    },
+    {
+      "id": "dscf-many-to-one-not-supported-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "design": {
+          "controlGroupLevel": "control",
+          "comparisonStructure": "multiple-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "requestedRankPosthocProcedure": "dscf"
+        }
+      },
+      "expectedNotIncluded": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "many-to-one-dscf-not-supported-abstain"
+      ],
+      "rationale": "DSCF is an all-pairs procedure and is not used for a many-to-one control-group family."
+    },
+    {
+      "id": "quade-ordinal-outcome-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "subject",
+          "measurement": "identifier"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "completeBlockConfirmed": true,
+          "unitIdColumnIds": [
+            "subject"
+          ],
+          "numberOfGroups": 3,
+          "blocksIndependentConfirmed": true,
+          "additiveBlockEffectsConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "requestedRankOmnibusProcedure": "quade"
+        }
+      },
+      "expectedNotIncluded": [
+        "quade-complete-block-weighted-rank-omnibus"
+      ],
+      "expectedAbstentions": [
+        "quade-prespecified-ordinal-outcome-abstain"
+      ],
+      "rationale": "Quade's weighted-rank complete-block procedure is not recommended for the prespecified ordinal outcome in this route."
+    },
+    {
+      "id": "quade-nonadditive-outcome-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "subject",
+          "measurement": "identifier"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "completeBlockConfirmed": true,
+          "unitIdColumnIds": [
+            "subject"
+          ],
+          "numberOfGroups": 3,
+          "blocksIndependentConfirmed": true,
+          "additiveBlockEffectsConfirmed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "requestedRankOmnibusProcedure": "quade"
+        }
+      },
+      "expectedNotIncluded": [
+        "quade-complete-block-weighted-rank-omnibus"
+      ],
+      "expectedAbstentions": [
+        "quade-prespecified-nonadditive-outcome-abstain"
+      ],
+      "rationale": "The block effects are not confirmed to be additive, so the Quade weighted-rank omnibus assumptions are not met."
+    },
+    {
+      "id": "nemenyi-after-friedman-not-significant-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "subject",
+          "measurement": "identifier"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "numberOfGroups": 4,
+          "controlGroupLevel": "control",
+          "comparisonStructure": "complete-block",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "completeBlockConfirmed": true,
+          "blocksIndependentConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "nemenyi",
+          "requestedRankOmnibusProcedure": "friedman",
+          "friedmanOmnibusRejected": false
+        }
+      },
+      "expectedNotIncluded": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "expectedAbstentions": [
+        "nemenyi-after-friedman-not-significant-abstain"
+      ],
+      "rationale": "The prespecified Friedman omnibus test was not significant; the downstream Nemenyi many-to-one comparisons are blocked."
+    },
+    {
+      "id": "nemenyi-many-to-one-family-not-prespecified-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "subject",
+          "measurement": "identifier"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "numberOfGroups": 4,
+          "controlGroupLevel": "control",
+          "comparisonStructure": "complete-block",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "completeBlockConfirmed": true,
+          "blocksIndependentConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "unsure",
+          "requestedRankPosthocProcedure": "nemenyi",
+          "requestedRankOmnibusProcedure": "friedman",
+          "friedmanOmnibusRejected": true
+        }
+      },
+      "expectedNotIncluded": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "expectedAbstentions": [
+        "nemenyi-many-to-one-family-not-prespecified-abstain"
+      ],
+      "rationale": "The many-to-one primary comparison family has not been prespecified."
+    },
+    {
+      "id": "dunn-all-pairs-invalid-adjustment-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "groupColumnId": "group",
+          "comparisonStructure": "multiple-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "dunn"
+        },
+        "dunnAllPairs": {
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "targetConfirmation": "pooled-mean-rank-comparison",
+          "allPairsFamilyPrespecified": true,
+          "kruskalGatePrespecified": true,
+          "missingHandling": "no-missing-values",
+          "pAdjustMethod": "none",
+          "alpha": 0.05
+        }
+      },
+      "expectedNotIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dunn-all-pairs-abstain-invalid-family-or-design"
+      ],
+      "rationale": "Dunn all-pairs comparisons were requested without an accepted multiplicity adjustment."
+    },
+    {
+      "id": "nemenyi-all-pairs-invalid-distribution-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "groupColumnId": "group",
+          "comparisonStructure": "multiple-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "nemenyi"
+        },
+        "nemenyiAllPairs": {
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "targetConfirmation": "pooled-mean-rank-comparison",
+          "allPairsFamilyPrespecified": true,
+          "kruskalGatePrespecified": true,
+          "missingHandling": "no-missing-values",
+          "alpha": 0.05,
+          "dist": "unsupported"
+        }
+      },
+      "expectedNotIncluded": [
+        "nemenyi-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "nemenyi-all-pairs-abstain-invalid-family-or-design"
+      ],
+      "rationale": "The requested Nemenyi all-pairs distribution setting is not supported."
+    },
+    {
+      "id": "conover-all-pairs-invalid-adjustment-abstain",
+      "purpose": "test-hypothesis",
+      "variables": [
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "nominal"
+        }
+      ],
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "groupColumnId": "group",
+          "comparisonStructure": "multiple-independent-groups",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "rankAllPairs": {
+          "procedure": "conover"
+        },
+        "conoverAllPairs": {
+          "groupCount": 3,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true,
+          "targetConfirmation": "mean-rank-residual-contrast",
+          "allPairsFamilyPrespecified": true,
+          "kruskalGatePrespecified": true,
+          "missingHandling": "no-missing-values",
+          "alpha": 0.05,
+          "pAdjustMethod": "none"
+        }
+      },
+      "expectedNotIncluded": [
+        "conover-all-pairs-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "conover-all-pairs-abstain-invalid-family-or-design"
+      ],
+      "rationale": "Conover all-pairs comparisons were requested without a supported multiplicity adjustment."
     }
   ]
 }

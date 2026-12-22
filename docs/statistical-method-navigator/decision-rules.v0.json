@@ -732,7 +732,8 @@
         "SAMPLE-SIZE-GOVERNANCE.md"
       ],
       "testCaseIds": [
-        "posthoc-observed-power-request"
+        "posthoc-observed-power-request",
+        "completed-study-observed-power-abstain"
       ],
       "status": "source-checked"
     },
@@ -3828,7 +3829,8 @@
         "dunnett-many-to-one-means"
       ],
       "testCaseIds": [
-        "dunnett-heterogeneous-variance-not-supported"
+        "dunnett-heterogeneous-variance-not-supported",
+        "dunnett-common-variance-not-justified-abstain"
       ],
       "status": "source-checked",
       "notes": "Abstain from the current registered Dunnett route; the study may need a separately prespecified model-based contrast strategy."
@@ -3881,7 +3883,8 @@
         "dscf-all-pairs-after-kruskal"
       ],
       "testCaseIds": [
-        "many-to-one-dscf-no-verified-method"
+        "many-to-one-dscf-no-verified-method",
+        "dscf-many-to-one-not-supported-abstain"
       ],
       "status": "source-checked",
       "notes": "The comparison family must not be silently broadened from control-versus-treatment to all pairs."
@@ -5589,7 +5592,8 @@
         "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/quade.htm"
       ],
       "testCaseIds": [
-        "quade-ordinal-outcome-ineligible-use-friedman"
+        "quade-ordinal-outcome-ineligible-use-friedman",
+        "quade-ordinal-outcome-abstain"
       ],
       "status": "source-checked",
       "notes": "A prespecified Quade procedure that fails its measurement-scale or additivity requirement is a global hard stop. Do not substitute any alternative method automatically; require an explicit plan amendment or pause for review.",
@@ -5830,7 +5834,8 @@
         "https://doi.org/10.1080/01621459.1979.10481670"
       ],
       "testCaseIds": [
-        "quade-additivity-not-supported-use-friedman"
+        "quade-additivity-not-supported-use-friedman",
+        "quade-nonadditive-outcome-abstain"
       ],
       "status": "source-checked",
       "notes": "A prespecified Quade procedure that fails its measurement-scale or additivity requirement is a global hard stop. Do not substitute any alternative method automatically; require an explicit plan amendment or pause for review.",
@@ -16878,7 +16883,8 @@
         "nemenyi-many-to-one-after-friedman"
       ],
       "testCaseIds": [
-        "friedman-nemenyi-many-to-one-control"
+        "friedman-nemenyi-many-to-one-control",
+        "nemenyi-after-friedman-not-significant-abstain"
       ],
       "status": "source-checked",
       "notes": "Post-hoc many-to-one comparisons are gated on a rejected Friedman omnibus test."
@@ -17173,7 +17179,8 @@
         "friedman-nemenyi-many-to-one-control",
         "friedman-nemenyi-omnibus-result-unknown",
         "friedman-nemenyi-omnibus-not-significant",
-        "friedman-nemenyi-family-not-prespecified"
+        "friedman-nemenyi-family-not-prespecified",
+        "nemenyi-many-to-one-family-not-prespecified-abstain"
       ],
       "status": "source-checked",
       "notes": "Place the confirmed control in the first matrix column; do not infer the control from label order."
@@ -23272,7 +23279,8 @@
         "dunn-all-pairs-family-not-prespecified",
         "dunn-all-pairs-dependent-groups-excluded",
         "dunn-all-pairs-gate-not-prespecified",
-        "dunn-all-pairs-missing-policy-unsure"
+        "dunn-all-pairs-missing-policy-unsure",
+        "dunn-all-pairs-invalid-adjustment-abstain"
       ],
       "status": "source-checked"
     },
@@ -24147,7 +24155,8 @@
         "dunn-all-pairs-family-not-prespecified",
         "dunn-all-pairs-dependent-groups-excluded",
         "dunn-all-pairs-gate-not-prespecified",
-        "dunn-all-pairs-missing-policy-unsure"
+        "dunn-all-pairs-missing-policy-unsure",
+        "nemenyi-all-pairs-invalid-distribution-abstain"
       ],
       "status": "source-checked"
     },
@@ -24833,7 +24842,8 @@
         "dunn-all-pairs-family-not-prespecified",
         "dunn-all-pairs-dependent-groups-excluded",
         "dunn-all-pairs-gate-not-prespecified",
-        "dunn-all-pairs-missing-policy-unsure"
+        "dunn-all-pairs-missing-policy-unsure",
+        "conover-all-pairs-invalid-adjustment-abstain"
       ],
       "status": "source-checked"
     },
