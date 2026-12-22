@@ -125,7 +125,8 @@ test("formula aliases reject raw user column labels before calling rStats.js", (
 test("logistic regression requires an explicit observed event level and sets response order", () => {
   let call;
   const inputs = {
-    ...modelBase, outcomeScale: "binary", outcomeLevels: ["No", "Yes"], eventLevel: "Yes",
+    ...modelBase, data: { ...modelBase.data, outcome: ["No", "Yes", "No", "Yes"] },
+    outcomeScale: "binary", outcomeLevels: ["No", "Yes"], eventLevel: "Yes",
     samplingDesign: "cohort", separationReviewConfirmed: true, sparseDataReviewConfirmed: true,
     eventInformationReviewed: true, options: { maxit: 50 },
   };
@@ -142,7 +143,8 @@ test("logistic regression requires an explicit observed event level and sets res
 
 test("case-control logistic output is explicitly limited to odds-ratio interpretation", () => {
   const inputs = {
-    ...modelBase, outcomeScale: "binary", outcomeLevels: [0, 1], eventLevel: 1,
+    ...modelBase, data: { ...modelBase.data, outcome: [0, 1, 0, 1] },
+    outcomeScale: "binary", outcomeLevels: [0, 1], eventLevel: 1,
     samplingDesign: "case-control", separationReviewConfirmed: true,
     sparseDataReviewConfirmed: true, eventInformationReviewed: true,
     interpretRisk: false,
@@ -402,7 +404,8 @@ test("binomial GLMM sets the explicit event level and requires a random-effects 
 
 test("binomial GLMM rejects declared levels that do not match two observed outcome levels", () => {
   const base = {
-    ...modelBase, outcomeAlias: "outcome", formula: "outcome ~ age + (1 | cluster)",
+    ...modelBase, data: { ...modelBase.data, outcome: [0, 1, 0, 1] },
+    outcomeAlias: "outcome", formula: "outcome ~ age + (1 | cluster)",
     outcomeScale: "binary", estimand: "conditional-subject-specific", family: "binomial",
     outcomeLevels: [0, 1], eventLevel: 1,
     groupingStructureConfirmed: true, groupingAlias: "cluster",
