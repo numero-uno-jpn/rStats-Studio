@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { changeAnswer } from '../src/services/test-wizard/flow.js';
+import { groupsFlow } from '../src/services/test-wizard/groups.js';
 import { loadRStats } from '../src/services/rstats.js';
 import { buildTableOne, defaultTarget, levelItems, defaultTableOneOptions } from '../src/services/table-one.js';
 import { recommendTest, testContext } from '../src/services/table-one-wizard.js';
 import {
-  analysisFor, centreOf, comparesPairs, groupChoices, kindOf, limitsOf, outcomeChoices, recommendation, repeatedChoices, stopReason, withAnswer, wizardCards, wizardFacts,
+  analysisFor, centreOf, comparesPairs, groupChoices, kindOf, limitsOf, outcomeChoices, recommendation, repeatedChoices, stopReason, wizardCards, wizardFacts,
 } from '../src/services/test-wizard.js';
 
 const api = await loadRStats();
@@ -45,17 +47,18 @@ const groups = (outcome, group, rest = {}) => ({ outcome: 'v-' + outcome, design
 const repeated = (names, rest = {}) => ({ outcome: 'v-' + names[0], design: 'repeated', repeated: names.slice(1).map((name) => 'v-' + name), unit: 'one', ...rest });
 const mean = { belief: 'symmetric' };
 const median = { belief: 'skewed' };
+const inOrder = { ordered: true, 'levels.v-arm': ['a', 'b', 'c'] };
 
 test('every cell of the table of recommendations', () => {
   const cells = [
     [groups('x1', 'sex', mean), 'welch-t'], [groups('x1', 'arm', { ...mean, pairs: 'all' }), 'welch-anova'],
     [repeated(['x1', 'x2'], mean), 'paired-t'], [repeated(['x1', 'x2', 'x3']), 'friedman'],
-    [groups('x1', 'sex', median), 'brunner-munzel'], [groups('x1', 'arm', { ...median, ordered: false, pairs: 'all' }), 'kruskal-wallis'], [groups('x1', 'arm', { ...median, ordered: true }), 'jonckheere'],
+    [groups('x1', 'sex', median), 'brunner-munzel'], [groups('x1', 'arm', { ...median, ordered: false, pairs: 'all' }), 'kruskal-wallis'], [groups('x1', 'arm', { ...median, ...inOrder }), 'jonckheere'],
     [repeated(['x1', 'x2'], median), 'signed-rank'],
-    [groups('score1', 'sex'), 'brunner-munzel'], [groups('score1', 'arm', { ordered: false, pairs: 'overall' }), 'kruskal-wallis'], [groups('score1', 'arm', { ordered: true }), 'jonckheere'],
+    [groups('score1', 'sex'), 'brunner-munzel'], [groups('score1', 'arm', { ordered: false, pairs: 'overall' }), 'kruskal-wallis'], [groups('score1', 'arm', { ...inOrder }), 'jonckheere'],
     [repeated(['score1', 'score2']), 'signed-rank'], [repeated(['score1', 'score2', 'score3']), 'friedman'],
-    [groups('grade1', 'sex'), 'brunner-munzel'], [groups('grade1', 'arm', { ordered: true }), 'linear-by-linear'], [repeated(['grade1', 'grade2']), 'stuart-maxwell'],
-    [groups('yes1', 'sex'), 'n-1-chisq'], [groups('yes1', 'arm', { ordered: false }), 'chisq'], [groups('yes1', 'arm', { ordered: true }), 'cochran-armitage'],
+    [groups('grade1', 'sex'), 'brunner-munzel'], [groups('grade1', 'arm', { ...inOrder }), 'linear-by-linear'], [repeated(['grade1', 'grade2']), 'stuart-maxwell'],
+    [groups('yes1', 'sex'), 'n-1-chisq'], [groups('yes1', 'arm', { ordered: false }), 'chisq'], [groups('yes1', 'arm', { ...inOrder }), 'cochran-armitage'],
     [repeated(['yes1', 'yes2']), 'mcnemar'], [repeated(['bit1', 'bit2', 'bit3']), 'cochran-q'],
     [groups('site1', 'sex'), 'chisq'], [groups('site1', 'arm'), 'chisq'], [repeated(['site1', 'site2']), 'stuart-maxwell'],
   ];
@@ -96,7 +99,7 @@ test('"not sure" takes the recommendation from what is seen; the data decide not
 });
 
 test('the same recommendation as Table 1 for the groups', () => {
-  for (const [outcome, group, rest] of [['x1', 'sex', mean], ['x1', 'sex', median], ['x1', 'arm', { ...mean, pairs: 'all' }], ['x1', 'arm', { ...median, ordered: false, pairs: 'all' }], ['yes1', 'sex', {}], ['yes1', 'arm', { ordered: false }], ['yes1', 'arm', { ordered: true }], ['site1', 'arm', {}]]) {
+  for (const [outcome, group, rest] of [['x1', 'sex', mean], ['x1', 'sex', median], ['x1', 'arm', { ...mean, pairs: 'all' }], ['x1', 'arm', { ...median, ordered: false, pairs: 'all' }], ['yes1', 'sex', {}], ['yes1', 'arm', { ordered: false }], ['yes1', 'arm', { ...inOrder }], ['site1', 'arm', {}]]) {
     const answers = groups(outcome, group, rest);
     const groupColumn = dataset.variables.find((item) => item.id === answers.group);
     const column = dataset.variables.find((item) => item.id === answers.outcome);
@@ -121,10 +124,10 @@ test('the columns offered, and the questions left out when they change nothing',
 
 test('changing an answer takes back only what rested on it', () => {
   const answers = groups('x1', 'arm', { ...median, ordered: false, pairs: 'all', test: 'welch-anova' });
-  assert.deepEqual(withAnswer(answers, 'pairs', 'overall'), { ...groups('x1', 'arm', { ...median, ordered: false }), pairs: 'overall' });
-  assert.deepEqual(withAnswer(answers, 'group', 'v-sex'), groups('x1', 'sex', median));
-  assert.deepEqual(withAnswer(answers, 'outcome', 'v-skew'), groups('skew', 'arm'));
-  assert.equal(withAnswer(answers, 'outcome', 'v-arm').group, undefined);
+  assert.deepEqual(changeAnswer(groupsFlow, answers, 'pairs', 'overall'), { ...groups('x1', 'arm', { ...median, ordered: false }), pairs: 'overall' });
+  assert.deepEqual(changeAnswer(groupsFlow, answers, 'group', 'v-sex'), groups('x1', 'sex', median));
+  assert.deepEqual(changeAnswer(groupsFlow, answers, 'outcome', 'v-skew'), groups('skew', 'arm'));
+  assert.equal(changeAnswer(groupsFlow, answers, 'outcome', 'v-arm').group, undefined);
 });
 
 test('several rows of one person: counted from the identifier', () => {
@@ -142,6 +145,6 @@ test('the settings of the analyses, two-sided at 95%', () => {
   assert.equal(settings(groups('x1', 'arm', { ...mean, pairs: 'all' }), 'anova').settings.anovaPostHoc, 'tukey');
   assert.equal(settings(groups('x1', 'sex', median), 'mann-whitney').settings.nonparametricTwoGroupTest, 'wilcoxon');
   assert.equal(comparesPairs('kruskal-wallis', { pairs: 'all' }), true);
-  assert.deepEqual(settings(groups('x1', 'arm', { ...median, ordered: true })).example, { columns: { x: 'x1', g: 'arm' }, levels: { arm: ['a', 'b', 'c'] } });
+  assert.deepEqual(settings(groups('x1', 'arm', { ...median, ...inOrder })).example, { columns: { x: 'x1', g: 'arm' }, levels: { arm: ['a', 'b', 'c'] } });
   assert.deepEqual(settings(repeated(['x1', 'x2'], median)).example, { columns: { x: 'x1', y: 'x2' }, values: { 'options.paired': true } });
 });

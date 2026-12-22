@@ -1,11 +1,12 @@
 // The test of a contingency table (section `contingency`): the table of two categorical columns, counted here, and the
 // chosen rStats.js test on it. "auto" is the test the Table 1 wizard recommends for the same table, so that the two agree.
+import { fisherTestOf } from './fisher.js';
 import { suggestCategorical } from './table-one-wizard.js';
 import { expectedCounts, expectedTooSmall } from './table-one.js';
 import { orderedLevels } from './data-definitions.js';
 
-export const CONTINGENCY_TESTS = ['auto', 'n-1-chisq', 'chisq', 'chisq-yates', 'fisher', 'fisher-midp', 'boschloo', 'cochran-armitage', 'linear-by-linear', 'stuart-maxwell'];
-const TWO_BY_TWO = ['n-1-chisq', 'chisq-yates', 'fisher-midp', 'boschloo'];
+export const CONTINGENCY_TESTS = ['auto', 'n-1-chisq', 'chisq', 'chisq-yates', 'fisher', 'fisher-midp', 'boschloo', 'cochran-armitage', 'linear-by-linear', 'stuart-maxwell', 'accuracy'];
+const TWO_BY_TWO = ['n-1-chisq', 'chisq-yates', 'fisher-midp', 'boschloo', 'accuracy'];
 
 const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
 
@@ -22,6 +23,17 @@ export function crossTable(rowVariable, columnVariable, data, { square = false }
   return { rows, columns, counts, n: pairs.length, missing: data.length - pairs.length };
 }
 
+/**
+ * The table of a diagnostic test (rows) and the disease (columns) with the positive result and the disease first, as
+ * diagnosticTests() reads it; null when one of the two values is not there.
+ */
+export function accuracyTable(table, positive, disease) {
+  const [i, j] = [table.rows.indexOf(String(positive)), table.columns.indexOf(String(disease))];
+  if (i < 0 || j < 0 || table.rows.length !== 2 || table.columns.length !== 2) return null;
+  const [rows, columns] = [[i, 1 - i], [j, 1 - j]];
+  return { ...table, rows: rows.map((at) => table.rows[at]), columns: columns.map((at) => table.columns[at]), counts: rows.map((row) => columns.map((column) => table.counts[row][column])) };
+}
+
 /** Why a test cannot be used on a table (an i18n key), or null. */
 export function contingencyProblem(test, { rows, columns }) {
   if (rows.length < 2 || columns.length < 2) return 'contingencyNeedTwo';
@@ -34,7 +46,7 @@ export function contingencyProblem(test, { rows, columns }) {
 export function runContingency(table, test, rs) {
   const { counts, rows, columns } = table;
   // Two answers of the same people are not independent: no expected counts of independence there.
-  const expected = test === 'stuart-maxwell' ? null : expectedCounts(rs, counts);
+  const expected = ['stuart-maxwell', 'accuracy'].includes(test) ? null : expectedCounts(rs, counts);
   const used = test === 'auto' ? suggestCategorical({ levelCount: rows.length, groupCount: columns.length, expected }).test : test;
   const t = rs.tests;
   const scores = (levels) => levels.map((_, index) => index + 1);
@@ -43,7 +55,7 @@ export function runContingency(table, test, rs) {
     'n-1-chisq': () => t.chisqTest(counts, { nMinus1: true }),
     chisq: () => t.chisqTest(counts, { correct: false }),
     'chisq-yates': () => t.chisqTest(counts, { correct: true }),
-    fisher: () => t.fisherTest(counts),
+    fisher: () => fisherTestOf(rs, counts),
     'fisher-midp': () => t.fisherTest(counts, { midp: true }),
     boschloo: () => t.boschlooTest(counts),
     // The share of the first of the two levels along the other column's levels, in their order.
@@ -51,6 +63,7 @@ export function runContingency(table, test, rs) {
       ? t.propTrendTest(counts.map((row) => row[0]), counts.map(sum), scores(rows))
       : t.propTrendTest(counts[0], columns.map((_, j) => sum(counts.map((row) => row[j]))), scores(columns))),
     'linear-by-linear': () => t.lblTest(counts),
+    accuracy: () => t.diagnosticTests(counts),
     'stuart-maxwell': () => t.stuartMaxwellTest(counts),
   }[used];
   if (!calculate) throw new RangeError(`Unknown test: ${used}`);

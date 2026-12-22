@@ -10,7 +10,7 @@ import { toAnalysisData } from '../services/analysisData.js';
 export function useAnalysisChoices(ctx) {
   const {
     analysisVariable, contingencyColumnVariable, contingencyRowVariable, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable,
-    coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, frequencyVariable,
+    coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, frequencyTestLevel, frequencyVariable,
     glmFormula, glmPredictorVariables, glmResponseVariable, groupVariable, locale, metaEffectVariable,
     metaSeVariable, metaStudyVariable, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
     multivariateResponses, multivariateVariables, networkReferenceGroup, networkTreatment1Variable,
@@ -45,8 +45,8 @@ export function useAnalysisChoices(ctx) {
     const responseNames = new Set(response ? [response[1], response[2]] : []);
     const referenced = new Set([...formula.matchAll(/\bv\d+\b/g)].map((match) => match[0]));
     const factorTerms = new Set([...formula.matchAll(/\bfactor\s*\(\s*(v\d+)\s*\)/gi)].map((match) => match[1]));
-    return dataset.value.variables.map((variable, index) => {
-      const formulaName = 'v' + (index + 1);
+    return dataset.value.variables.map((variable) => {
+      const formulaName = formulaAlias(variable);
       const isCategorical = categoricalVariables.value.some((candidate) => candidate.id === variable.id) || ['factor', 'text'].includes(variable.type) || factorTerms.has(formulaName);
       return { ...variable, formulaName, profileKind: isCategorical ? 'categorical' : 'numeric' };
     }).filter((variable) => referenced.has(variable.formulaName) && !responseNames.has(variable.formulaName));
@@ -102,6 +102,7 @@ export function useAnalysisChoices(ctx) {
     ordinalPlotTo.value = '';
     ordinalPlotAt.value = '{}';
     frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
+    frequencyTestLevel.value = '';
     const crossed = imported.variables.filter((v) => v.role !== 'id' && v.role !== 'continuous');
     contingencyRowVariable.value = crossed[0]?.id ?? '';
     contingencyColumnVariable.value = crossed[1]?.id ?? '';
@@ -130,8 +131,7 @@ export function useAnalysisChoices(ctx) {
   }
 
   function formulaAlias(variable) {
-    const index = dataset.value.variables.findIndex((item) => item.id === variable.id);
-    return 'v' + (index + 1);
+    return toAnalysisData({ ...dataset.value, rows: [] }).keyFor(variable.id);
   }
 
   function buildGlmFormula() {

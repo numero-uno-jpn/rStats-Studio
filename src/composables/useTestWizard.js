@@ -1,4 +1,4 @@
-import { computed, nextTick, ref, toRaw } from 'vue';
+import { computed, nextTick, ref, shallowRef, toRaw } from 'vue';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { bindingFor } from '../generated/catalog.js';
 import { exampleFormState } from '../generated/examples.js';
@@ -9,8 +9,14 @@ import { notify } from './useNotifications.js';
  * The wizard that finds a test (components/TestWizard.vue): its dialog, and putting its conclusion into the settings of
  * the analysis that runs it, which is then opened or run. Nothing changes before that.
  */
-export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndShowResults, updateVariableRole }) {
+export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndShowResults, updateVariableDefinition }) {
   const testWizardOpen = ref(false);
+  // The answers stay while the data have the same columns, so that looking something up does not lose them.
+  const kept = shallowRef({ columns: '', answers: {} });
+  const columns = () => JSON.stringify([dataset.value.id, dataset.value.variables.map((item) => [item.id, item.type])]);
+  const testWizardAnswers = computed(() => (kept.value.columns === columns() ? kept.value.answers : {}));
+  const keep = (answers = {}) => { kept.value = { columns: columns(), answers: toRaw(answers) }; };
+  function closeTestWizard(answers) { keep(answers); testWizardOpen.value = false; }
   // The data as analyses see them; an invalid row filter is reported when the wizard is opened.
   const testWizardData = computed(() => {
     if (!testWizardOpen.value) return dataset.value;
@@ -32,24 +38,29 @@ export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndSho
 
   async function applyTestWizard(analysis) {
     try {
-      // What the numbers of a column stand for, as answered: the forms and the analysis go by it.
-      for (const [id, role] of Object.entries(analysis.scales ?? {})) if (dataset.value.variables.find((item) => item.id === id)?.role !== role) updateVariableRole(role, id);
+      // Loaded first: when that fails, or the wizard is cancelled meanwhile, nothing has been changed.
+      const state = analysis.example ? await generatedForm(analysis) : null;
+      if (!testWizardOpen.value) return;
+      // What was answered about the columns (level, order of the categories): the forms and the analysis go by it.
+      for (const [id, patch] of Object.entries(analysis.definitions ?? {})) {
+        const variable = dataset.value.variables.find((item) => item.id === id);
+        if (variable && Object.entries(patch).some(([name, value]) => JSON.stringify(variable[name]) !== JSON.stringify(value))) updateVariableDefinition(patch, id);
+      }
       await nextTick();
       if (analysis.settings) {
         for (const [name, value] of Object.entries(analysis.settings)) analysisOptionRefs[name].value = value;
       } else if (analysis.example) {
         // Kept as plain JSON data, as the forms themselves do (cards copy them with structuredClone).
-        const state = await generatedForm(analysis);
         analysisOptionRefs.generatedForms.value = JSON.parse(JSON.stringify({ ...toRaw(analysisOptionRefs.generatedForms.value), [analysis.section]: state }));
       }
     } catch (error) {
       notify(error.message || String(error), { tone: 'error' });
       return;
     }
-    testWizardOpen.value = false;
+    closeTestWizard(analysis.answers);
     navigate(analysis.section);
     if (analysis.run) await runAndShowResults();
   }
 
-  return { testWizardOpen, testWizardData, openTestWizard, applyTestWizard };
+  return { testWizardOpen, testWizardData, testWizardAnswers, openTestWizard, closeTestWizard, applyTestWizard };
 }

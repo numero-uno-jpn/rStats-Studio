@@ -4,6 +4,7 @@
 import { tableOneLabel } from './table-one.js';
 import { testWizardOpenLabel } from './test-wizard-open.js';
 import { coreTexts } from './test-wizard/core.js';
+import { factsTexts } from './test-wizard/facts.js';
 import { groupsTexts } from './test-wizard/groups.js';
 import { oneSampleTexts } from './test-wizard/one-sample.js';
 import { equivalenceTexts } from './test-wizard/equivalence.js';
@@ -16,7 +17,7 @@ import { metaTexts } from './test-wizard/meta.js';
 import { planningTexts } from './test-wizard/planning.js';
 
 const codes = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
-export const wizardTextFiles = [coreTexts, groupsTexts, oneSampleTexts, equivalenceTexts, relationshipTexts, regressionTexts, survivalTexts, agreementTexts, diagnosticTexts, metaTexts, planningTexts];
+export const wizardTextFiles = [coreTexts, factsTexts, groupsTexts, oneSampleTexts, equivalenceTexts, relationshipTexts, regressionTexts, survivalTexts, agreementTexts, diagnosticTexts, metaTexts, planningTexts];
 export const testWizardTexts = Object.assign({}, ...wizardTextFiles);
 
 /** (key, params) → the text; {name} in it is replaced by the param. A key without a text here is one of Table 1. */

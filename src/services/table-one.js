@@ -3,6 +3,7 @@
 //
 // buildTableOne(dataset, settings, rs) returns a model of the table (columns, rows, cells, tests, notes); the text of
 // the cells is made by services/table-one-format.js. `rs` holds the rStats.js entry points { tests, descriptive, causal }.
+import { fisherTestOf } from './fisher.js';
 import { orderedLevels } from './data-definitions.js';
 
 export const TABLE_ONE_LIMITS = { groups: 50, levels: 50, cells: 10000 };
@@ -250,7 +251,7 @@ function categoricalTest(rs, test, table, { levelScores, groupScores }) {
   const total = counts.flat().reduce((sum, count) => sum + count, 0);
   if (counts.length < 2 || (counts[0]?.length ?? 0) < 2) return { pValue: NaN, error: 'fewer than two non-empty rows or columns' };
   switch (test) {
-    case 'fisher': return attempt(() => t.fisherTest(counts));
+    case 'fisher': return attempt(() => fisherTestOf(rs, counts));
     case 'fisher-midp': return attempt(() => t.fisherTest(counts, { midp: true }));
     case 'n-1-chisq': return attempt(() => t.chisqTest(counts, { nMinus1: true }));
     case 'chisq': return attempt(() => t.chisqTest(counts, { correct: false }));

@@ -29,9 +29,12 @@ const stard = paper('Bossuyt et al. (2015), STARD', '10.1136/bmj.h5527');
 const hartungKnapp = paper('IntHout, Ioannidis & Borm (2014)', '10.1186/1471-2288-14-25');
 const randomEffects = paper('DerSimonian & Laird (1986)', '10.1016/0197-2456(86)90046-2');
 const sampleSize = paper('Lakens (2022)', '10.1525/collabra.33267');
+const glmPaper = paper('Nelder & Wedderburn (1972)', '10.2307/2344614');
 const pooled = [randomEffects, hartungKnapp];
 
 export const testWizardSources = {
+  chisq: [paper('Cochran (1954)', '10.2307/3001616')], 'cochran-armitage': [paper('Armitage (1955)', '10.2307/3001775')], jonckheere: [paper('Jonckheere (1954)', '10.1093/biomet/41.1-2.133')],
+  'logistic-regression': [paper('Cox (1958)', '10.1111/j.2517-6161.1958.tb00292.x'), glmPaper], 'quasi-poisson': [paper('Wedderburn (1974)', '10.1093/biomet/61.3.439')], poisson: [glmPaper],
   'welch-t': [welch], 'welch-anova': [welchAnova], 'brunner-munzel': [brunnerMunzel], 'n-1-chisq': [campbell],
   'kruskal-wallis': [paper('Kruskal & Wallis (1952)', '10.1080/01621459.1952.10483441'), dunn], dunnett: [paper('Dunnett (1955)', '10.1080/01621459.1955.10501294')], 'dunn-control': [dunn],
   'signed-rank': [wilcoxon], 'one-sample-signed-rank': [wilcoxon], friedman: [paper('Friedman (1937)', '10.1080/01621459.1937.10503522')], mcnemar: [paper('McNemar (1947)', '10.1007/BF02295996')],

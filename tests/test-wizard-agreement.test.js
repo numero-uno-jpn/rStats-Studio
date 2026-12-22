@@ -42,14 +42,14 @@ test('agreement: the values are those of rStats.js', async () => {
   const rs = await flowAreas(agreementFlow);
   const t = rs.tests;
   const run = async (answers, item, data = dataset) => { const step = last(rs, answers, data); assert.equal(step.id, 'result', JSON.stringify(step)); return (await runOpened(step.open(item ?? step.test), data)).values; };
-  const raters = { what: 'raters', unit: 'one' };
+  const raters = { what: 'raters', unit: 'one', 'levels.v-g1': ['none', 'mild', 'severe'] };
   // Words with an order: the order given, not the alphabet (mild, none, severe).
   const coded = matrix(['n1', 'n2']);
   near((await run({ ...raters, columns: ids(['g1', 'g2']) })).value, t.kappa2(coded, { weight: 'squared' }).value);
   near((await run({ ...raters, columns: ids(['g1', 'g2']) }, 'weighted-kappa-linear')).value, t.kappa2(coded, { weight: 'equal' }).value);
   near((await run({ ...raters, columns: ids(['g1', 'g2']) }, 'cohen-kappa')).value, t.kappa2(coded).value);
-  near((await run({ ...raters, columns: ids(['k1', 'k2']) })).value, t.kappa2(matrix(['k1', 'k2']).map((row) => row.map((value) => KINDS.indexOf(value)))).value);
-  near((await run({ ...raters, columns: ids(['c1', 'c2', 'c3']) })).value, t.kappamFleiss(matrix(['c1', 'c2', 'c3'])).value);
+  near((await run({ ...raters, meaning: 'names', columns: ids(['k1', 'k2']) })).value, t.kappa2(matrix(['k1', 'k2']).map((row) => row.map((value) => KINDS.indexOf(value)))).value);
+  near((await run({ ...raters, meaning: 'names', columns: ids(['c1', 'c2', 'c3']) })).value, t.kappamFleiss(matrix(['c1', 'c2', 'c3'])).value);
   // 10 comes after 9, though not as text.
   const wide = { ...dataset, rows: rows.map((row, i) => ({ ...row, n1: 7 + i % 4, n2: 7 + (i + (i % 3 === 0 ? 1 : 0)) % 4 })) };
   near((await run({ ...raters, columns: ids(['n1', 'n2']), meaning: 'steps' }, undefined, wide)).value, t.kappa2(matrix(['n1', 'n2'], wide.rows).map((row) => row.map((value) => value - 6)), { weight: 'squared' }).value);
@@ -83,13 +83,13 @@ test('agreement: items the other way round are named, and the expressions given 
   const { expression } = last(rs, { ...answers, reversed: 'some' }).items[0].text.params;
   assert.match(expression, /^\d+ - q3$/);
   assert.equal(typeof compileRowExpression(expression, dataset.variables).value(rows[0]), 'number');
-  const words = last(rs, { what: 'raters', unit: 'one', columns: ids(['g1', 'g2', 'g3']) });
+  const words = last(rs, { what: 'raters', unit: 'one', columns: ids(['g1', 'g2', 'g3']), 'levels.v-g1': ['none', 'mild', 'severe'] });
   const coding = compileRowExpression(words.items[0].text.params.expression, dataset.variables);
   assert.deepEqual(rows.map((row) => coding.value(row)), rows.map((row) => row.n1));
   assert.equal(coding.value({ g1: null }), null);
   assert.equal(words.go.length, 3);
   assert.equal(last(rs, words.go[0].answers).test, 'weighted-kappa');
-  const missing = last(rs, { what: 'raters', unit: 'one', columns: ids(['c1', 'c2', 'c3']) }, gaps).items[0].text.params;
+  const missing = last(rs, { what: 'raters', meaning: 'names', unit: 'one', columns: ids(['c1', 'c2', 'c3']) }, gaps).items[0].text.params;
   assert.equal(gaps.rows.filter((row) => compileRowExpression(missing.expression, dataset.variables).value(row)).length, N - missing.left);
 });
 

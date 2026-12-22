@@ -78,6 +78,15 @@ function importedMissingDefinitions(userMissing, numeric) {
   return definitions;
 }
 
+/** The header as it is in a delimited file: rStats.js reads names as R does ("a (b)" → "a..b."). */
+export function originalNames(io, bytes, extension, options, result) {
+  if (!['csv', 'csv2', 'tsv', 'tab', 'txt'].includes(extension)) return;
+  try {
+    const { columns } = readByExtension(io, bytes, extension, { ...options, delimited: { ...options.delimited, checkNames: false, nrows: 1 } }).result;
+    if (columns.length === result.columns.length) result.columns.forEach((column, i) => { column.label = columns[i].name; });
+  } catch { /* R's names */ }
+}
+
 export function makeVariables(parsed, kind, options = {}) {
   const used = new Set();
   const uniqueName = (raw, index) => {
@@ -115,7 +124,7 @@ export function makeVariables(parsed, kind, options = {}) {
       id: crypto.randomUUID(),
       name: uniqueName(meta.name, index),
       sourceName: meta.name,
-      label: meta.name,
+      label: meta.label || meta.name,
       type,
       role: numeric ? defaultNumericRole(parsed.data[meta.name] || []) : temporal ? 'ordinal' : 'nominal',
       source: sourceMetadata(meta),
@@ -210,6 +219,7 @@ export async function readDataFile(file, options = {}) {
   const availableSheets = extension === 'xlsx' ? io.excelSheets(bytes) : null;
   const readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
   const { result, format, kind } = readByExtension(io, bytes, extension, readOptions);
+  if (kind === 'table') originalNames(io, bytes, extension, readOptions, result);
   const variables = makeVariables(result, kind, readOptions);
   if (!variables.length) throw new Error('The selected file contains no columns.');
   const imported = buildImportedRows(result, variables, kind, readOptions);

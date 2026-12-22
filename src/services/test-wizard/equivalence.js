@@ -4,14 +4,14 @@
 // without data, since it must not come from them.
 import { crossTable } from '../contingency.js';
 import { orderedLevels } from '../data-definitions.js';
-import { groupChoices, repeatedChoices } from '../test-wizard.js';
-import { T, centreFrom, choice, columnOf, columnsOf, describeShape, distinct, isBlank, isNumeric, kindOf, nameOf, natureStep, sampleOf, unitStep, unsureReason, valuesOf } from './flow.js';
+import { constant, groupChoices, repeatedChoices } from '../test-wizard.js';
+import { T, centreFrom, choice, columnOf, columnsOf, describeShape, distinct, isBlank, isNumeric, kindOf, nameOf, natureStep, sampleOf, scaleKey, unitStep, unsureReason, valuesOf } from './flow.js';
 
-const KINDS = ['continuous', 'binary'];
+// Steps are offered so that the card can say what to do with them.
+const KINDS = ['continuous', 'binary', 'ordinal'];
 const stop = (text) => ({ id: 'stop', items: [{ type: 'note', text }] });
 const generated = (fn, columns, values) => ({ section: 'rs:' + fn, key: 'sig-01', example: { ...(columns ? { columns } : {}), values } });
-// All values the same up to rounding errors: no t test can be calculated.
-const constant = (values) => Math.max(...values) - Math.min(...values) <= 1e-9 * Math.max(1, ...values.map(Math.abs));
+
 
 function designStep(dataset, answers, outcome) {
   const items = [choice('design', nameOf(outcome), [
@@ -47,6 +47,8 @@ function pairOf(dataset, answers, rs, outcome, kind) {
     if (members.some((list) => list.length < 2)) return { ...pair, problem: 'testWizardTooFew' };
     if (kind === 'binary') return { ...pair, table: crossTable(outcome, group, rows) };
     const samples = levels.map((level, i) => sampleOf(rs, level, members[i].map((row) => row[outcome.name])));
+    // Rows without the value are left out: how many, on the card.
+    samples.forEach((sample) => { sample.cell.missing = dataset.rows.filter((row) => String(row[group.name]) === sample.label && isBlank(row[outcome.name])).length; });
     if (samples.some((sample) => sample.values.length < 2)) return { ...pair, problem: 'testWizardTooFew' };
     if (samples.every((sample) => constant(sample.values))) return { ...pair, problem: 'equivalenceConstant' };
     return { ...pair, samples, shape: describeShape(rs, samples.map((sample) => sample.values)) };
@@ -62,6 +64,7 @@ function pairOf(dataset, answers, rs, outcome, kind) {
     pair.table = crossTable(outcome, second, rows, { square: true });
   }
   const differences = sampleOf(rs, `${nameOf(outcome)} − ${nameOf(second)}`, rows.map((row) => Number(row[outcome.name]) - Number(row[second.name])));
+  differences.cell.missing = dataset.rows.length - rows.length;
   if (differences.values.length < 2) return { ...pair, problem: 'testWizardTooFewPairs' };
   if (constant(differences.values)) return { ...pair, problem: kind === 'binary' ? 'testWizardNoChange' : 'testWizardSameDifferences' };
   return { ...pair, differences, shape: describeShape(rs, [differences.values]), positive: rows.every((row) => Number(row[outcome.name]) > 0 && Number(row[second.name]) > 0) };
@@ -73,7 +76,7 @@ function tableOf(pair, outcome) {
   if (!table) return undefined;
   if (!group) return { type: 'table', head: table.columns.map((level) => `${pair.sides[1].label}: ${level}`), rows: table.rows.map((level, i) => ({ label: `${nameOf(outcome)}: ${level}`, cells: table.counts[i].map((count) => ({ count })) })) };
   const totals = table.columns.map((_, j) => table.counts.reduce((sum, row) => sum + row[j], 0));
-  return { type: 'table', head: table.columns, rows: table.rows.map((level, i) => ({ label: level, cells: table.counts[i].map((count, j) => ({ count, percent: (100 * count) / totals[j] })) })) };
+  return { type: 'table', caption: T('testWizardTableShares', { row: nameOf(outcome), column: nameOf(group) }), head: table.columns, rows: table.rows.map((level, i) => ({ label: level, cells: table.counts[i].map((count, j) => ({ count, percent: (100 * count) / totals[j] })) })) };
 }
 
 function goalStep(answers, pair, outcome, kind) {
@@ -176,7 +179,7 @@ function resultStep(answers, pair, outcome, kind, centre) {
     if (same) {
       if (ratio) return [T('equivalenceLineRatio', { ...about, low: 1 / answers.ratio, high: answers.ratio }), T('equivalenceLineNotShown')];
       const how = !group || binary ? T('equivalenceLineTost', { low: -margin, high: margin }) : T('equivalenceLineInterval', { ...about, low: -margin, high: margin });
-      return [...(binary && group ? [T('equivalenceLineCounted', { level })] : []), how, ...points, T('equivalenceLineNotShown')];
+      return [...(binary && group ? [T('equivalenceLineCounted', { level })] : []), how, ...(!group && !/rank$/.test(chosen) ? [T('equivalenceLinePairedInterval')] : []), ...points, T('equivalenceLineNotShown')];
     }
     if (binary && group) return [T(answers.better === 'high' ? 'equivalenceLineShareAbove' : 'equivalenceLineShareBelow', { level, newer: newer.label, older: older.label, limit: answers.better === 'high' ? -margin : margin }), ...points, T('equivalenceLineNotWorseOpen')];
     return [T(oneSided.above ? 'equivalenceLineAbove' : 'equivalenceLineBelow', { ...about, newer: newer.label, limit: oneSided.mu }), ...points, T('equivalenceLineNotWorseOpen')];
@@ -210,11 +213,12 @@ export const equivalenceFlow = {
     unit: [], goal: [], level: ['better'], better: [], newer: [], scale: [], margin: [], ratio: [], belief: [],
   },
   steps({ dataset, answers, rs }) {
-    const steps = [{ id: 'outcome', title: T('testWizardOutcomeTitle'), items: [{ type: 'column', key: 'outcome', legend: T('equivalenceOutcomeQuestion'), options: columnsOf(dataset, KINDS), empty: T('equivalenceNoColumns') }] }];
+    const steps = [{ id: 'outcome', title: T('testWizardOutcomeTitle'), items: [{ type: 'column', key: 'outcome', legend: T('equivalenceOutcomeQuestion'), options: columnsOf(dataset, KINDS).filter(({ variable, kind }) => kind === 'binary' || isNumeric(variable)), empty: T('equivalenceNoColumns') }] }];
     const outcome = columnOf(dataset, answers.outcome);
     if (!outcome) return steps;
     const kind = kindOf(outcome, valuesOf(dataset, outcome));
     if (!KINDS.includes(kind)) return steps;
+    if (kind === 'ordinal') return [...steps, { ...stop(T('equivalenceStopSteps')), go: [{ label: T('equivalenceAsAmount'), purpose: 'equivalence', answers: { outcome: outcome.id, [scaleKey(outcome)]: 'continuous' } }] }];
     steps.push(designStep(dataset, answers, outcome));
     const pair = pairOf(dataset, answers, rs, outcome, kind);
     if (!pair) return steps;

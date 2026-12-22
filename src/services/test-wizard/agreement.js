@@ -4,7 +4,7 @@
 import { orderedLevels } from '../data-definitions.js';
 import { quoteColumnName } from '../row-filter.js';
 import { MAX_GROUPS } from '../test-wizard.js';
-import { T, choice, columnOf, distinct, isBlank, isNumeric, nameOf, unitStep, valuesOf } from './flow.js';
+import { T, choice, columnOf, distinct, isBlank, isNumeric, levelsKey, nameOf, orderStep, unitStep, valuesOf } from './flow.js';
 
 // Whole numbers with up to this many different values may be codes, steps or amounts: that is asked.
 const FEW_VALUES = 10;
@@ -28,8 +28,7 @@ function scaleOf(dataset, columns, { what, meaning }) {
   const levels = numeric ? numericOrder(observed) : observed;
   const roles = columns.map((column) => column.role);
   if (levels.length <= 2) return { numeric, levels, scale: what === 'methods' && numeric && roles.includes('continuous') && !levels.every((level) => Number.isInteger(Number(level))) ? 'amount' : 'names' };
-  if (!numeric) return { numeric, levels, scale: roles.includes('ordinal') ? 'steps' : 'names' };
-  if (roles.every((role) => role === 'nominal')) return { numeric, levels, scale: 'names' };
+  if (!numeric) return roles.includes('ordinal') ? { numeric, levels, scale: 'steps' } : { numeric, levels, scale: meaning === 'amount' ? null : meaning ?? null, asked: true };
   if (roles.every((role) => role === 'ordinal')) return { numeric, levels, scale: 'steps' };
   if (levels.length > FEW_VALUES || !levels.every((level) => Number.isInteger(Number(level)))) return { numeric, levels, scale: 'amount' };
   return { numeric, levels, scale: meaning ?? null, asked: true };
@@ -55,6 +54,15 @@ function differenceFigure(rs, rows, [first, second]) {
       levels: [{ y: fit.meanDiff }, { y: fit.lowerLimit, dashed: true }, { y: fit.upperLimit, dashed: true }],
     };
   } catch { return undefined; }
+}
+// What the figure shows, in words (no test): do the differences, or their spread, change with the size of the values?
+function describeSpread(rs, rows, [first, second]) {
+  try {
+    const fit = rs.tests.blandAltman(rows.map((row) => Number(row[first.name])), rows.map((row) => Number(row[second.name])));
+    const { cor } = rs.descriptive;
+    const clear = (values) => rows.length >= 20 && Math.abs(cor(fit.means, values, { method: 'spearman' })) >= 0.3;
+    return clear(fit.diffs.map((value) => Math.abs(value - fit.meanDiff))) ? 'agreementSeenWider' : clear(fit.diffs) ? 'agreementSeenShift' : 'agreementSeenSteady';
+  } catch { return 'agreementSeenSteady'; }
 }
 /** Items that go down when the sum of the others goes up. */
 function oppositeItems(rs, rows, columns) {
@@ -140,10 +148,15 @@ export const agreementFlow = {
       steps.push({
         id: 'meaning', title: T('agreementMeaningTitle'), data: countTable(dataset, columns, levels),
         items: [choice('meaning', T('agreementMeaningQuestion'), [
-          { value: 'steps', label: T('agreementMeaningSteps'), help: T('agreementMeaningStepsHelp') }, { value: 'amount', label: T('agreementMeaningAmount'), help: T('agreementMeaningAmountHelp') }, { value: 'names', label: T('agreementMeaningNames'), help: T('agreementMeaningNamesHelp') },
+          { value: 'steps', label: T('agreementMeaningSteps'), help: T('agreementMeaningStepsHelp') }, ...(!numeric ? [] : [{ value: 'amount', label: T('agreementMeaningAmount'), help: T('agreementMeaningAmountHelp') }]), { value: 'names', label: T('agreementMeaningNames'), help: T('agreementMeaningNamesHelp') },
         ])],
       });
       if (!scale) return steps;
+    }
+    if (scale === 'steps' && !numeric) {
+      const holder = columns.find((column) => column.levels?.length) ?? first;
+      steps.push({ ...orderStep(dataset, holder), items: [{ type: 'note', text: T('testWizardOrderHelp') }, { type: 'order', key: levelsKey(holder), legend: nameOf(holder), levels }] });
+      if (!answers[levelsKey(holder)]) return steps;
     }
     steps.push(unitStep(dataset, rows));
     if (!answers.unit) return steps;
@@ -176,17 +189,20 @@ export const agreementFlow = {
     }
 
     if (amounts) {
+      const seen = describeSpread(rs, rows, columns);
       steps.push({
         id: 'spread', title: T('agreementSpreadTitle'), data: differences,
         items: [
           { type: 'note', text: T('agreementSpreadHelp', { first: nameOf(first), second: nameOf(second) }) },
+          { type: 'seen', lines: [T(seen)] },
           choice('spread', T('agreementSpreadQuestion'), [{ value: 'steady', label: T('agreementSpreadSteady') }, { value: 'changes', label: T('agreementSpreadChanges') }, { value: 'unsure', label: T('tableOneWizardBeliefUnsure') }]),
         ],
       });
       if (!answers.spread) return steps;
-      const test = answers.spread === 'changes' && rows.length >= 3 ? 'bland-altman-regression' : 'bland-altman';
+      const changes = answers.spread === 'changes' || (answers.spread === 'unsure' && seen !== 'agreementSeenSteady');
+      const test = changes && rows.length >= 3 ? 'bland-altman-regression' : 'bland-altman';
       return [...steps, {
-        id: 'result', test, data: differences, reasons: [T(test === 'bland-altman' ? 'agreementReasonBlandAltman' : 'agreementReasonRegression')], lines: [direction],
+        id: 'result', test, data: differences, reasons: [...(answers.spread === 'unsure' ? [T(seen)] : []), T(test === 'bland-altman' ? 'agreementReasonBlandAltman' : 'agreementReasonRegression')], lines: [direction],
         limits: [T('agreementLimitAcceptable'), ...(answers.spread === 'unsure' ? [T('agreementLimitSpread')] : []), T('agreementLimitUnits'), T('agreementLimitCorrelation')], note: T('agreementNoteNoTest'),
         options: { sound: rows.length >= 3 ? [test, test === 'bland-altman' ? 'bland-altman-regression' : 'bland-altman'] : [test], discouraged: [] },
         open: (item) => (item === 'bland-altman' ? blandAltman : generated('blandAltmanRegression', { columns: { x: first.name, y: second.name } })),

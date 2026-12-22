@@ -14,7 +14,7 @@ export async function run({ executionDataset, executionLocale, getOption, t }) {
     if (!(proportion > 0 && proportion < 1)) throw new AnalysisInputError(t('frequencyTestInvalid'));
     const row = result.values.rows.find((item) => String(item.level) === level);
     if (!row) throw new AnalysisInputError(t('frequencyTestMissing'));
-    result.proportionTest = { level, proportion, values: frequencyApi.core.binomTest(row.count, result.values.n, proportion) };
+    result.proportionTest = { level, proportion, values: frequencyApi.core.binomTest(row.count, result.values.n, { p: proportion }) };
   }
   return result;
 }

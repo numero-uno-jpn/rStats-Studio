@@ -34,6 +34,7 @@ import SurvivalComparison from './SurvivalComparison.vue';
 
 import { computed } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
+import { shortNames, usedColumns } from '../services/result-names.js';
 
 // Results area moved unchanged from App.vue. Props keep the names the template used there.
 const props = defineProps({
@@ -58,10 +59,13 @@ const userMissingSummary = computed(() => {
   return Object.entries(counts).filter(([, count]) => count > 0)
     .map(([id, count]) => (variables.find((variable) => variable.id === id)?.name || id) + ' ' + count).join(', ');
 });
+const outputText = computed(() => props.analysisResult.result?.formattedByLocale?.[props.locale] ?? props.analysisResult.result?.formatted ?? '');
+const names = computed(() => shortNames(props.analysisResult, outputText.value));
 </script>
 
 <template>
-    <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+    <p v-if="names.length" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
+    <pre class="rstats-formatted-output">{{ outputText }}</pre>
     <ManovaResults v-if="analysisResult.result.kind==='multivariate-manova'" :result="analysisResult.result" :locale="locale" />
     <LdaResults v-if="analysisResult.result.kind==='multivariate-lda'" :result="analysisResult.result" :locale="locale" />
     <CorrespondenceAnalysisResults v-if="analysisResult.result.kind==='multivariate-ca'" :result="analysisResult.result" :locale="locale" />
@@ -119,7 +123,8 @@ const userMissingSummary = computed(() => {
     <section v-if="analysisResult.inputSnapshot?.dataset" class="analysis-provenance-panel analysis-report-input-panel">
       <strong>{{ ui('reportInput') }}</strong>
       <p>{{ ui('reportDataset') }}: {{ analysisResult.inputSnapshot.dataset.name || '—' }} · {{ ui('reportRows') }}: {{ analysisResult.inputSnapshot.dataset.rows.length }}</p>
-      <p>{{ ui('reportVariables') }}: {{ analysisResult.inputSnapshot.dataset.variables.map((variable) => variable.label || variable.name).join(', ') }}</p>
+      <p>{{ ui('reportVariables') }}: {{ usedColumns(analysisResult, outputText).join(', ') }}</p>
+      <p v-if="analysisResult.result.leftOut" class="analysis-left-out">{{ ui('missing') }}: {{ analysisResult.result.leftOut }}</p>
       <template v-if="analysisResult.dataDefinitions">
         <p class="analysis-rows-used">{{ ui('analysisRowsUsed') }}: {{ analysisResult.dataDefinitions.includedRows }} / {{ analysisResult.dataDefinitions.totalRows }}</p>
         <p v-if="analysisResult.dataDefinitions.filterExpression" class="analysis-row-filter">{{ ui('analysisRowFilter') }}: <code>{{ analysisResult.dataDefinitions.filterExpression }}</code></p>

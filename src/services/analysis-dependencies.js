@@ -9,7 +9,8 @@ const knownSections = new Map([
   ['contingency', (options) => requiredColumns(options, ['contingencyRowVariable', 'contingencyColumnVariable'])],
   ['anova', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
   ['nonparametric', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
-  ['ttests', (options) => requiredColumns(options,
+  ['bland-altman', (options) => requiredColumns(options, ['blandAltmanXVariable', 'blandAltmanYVariable'])],
+  ['ttests', (options) => requiredColumns(options, options.ttestMode === 'oneSample' ? ['outcomeVariable'] :
     ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
   ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
   ['regression', (options) => {

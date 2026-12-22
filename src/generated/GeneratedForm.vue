@@ -158,7 +158,7 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
       <!-- Category order and event values (rStats.js `levels`) of the chosen columns -->
       <fieldset v-if="levels.length" class="generated-levels">
         <legend>{{ copy.levels }}</legend>
-        <div v-for="entry in levels" :key="entry.columnId" class="form-field">
+        <div v-for="entry in levels.filter((item) => !item.linked)" :key="entry.columnId" class="form-field">
           <label :for="fieldId('levels-' + entry.columnId)">{{ (entry.meaning === 'binary' ? copy.eventValue : copy.firstLevel).replace('{column}', entry.variable.label || entry.variable.name) }}</label>
           <select :id="fieldId('levels-' + entry.columnId)" :value="String(entry.levels?.[entry.meaning === 'binary' ? 1 : 0] ?? '')"
             @change="updateLevels(entry.columnId, entry.meaning === 'binary'

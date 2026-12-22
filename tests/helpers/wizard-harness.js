@@ -13,7 +13,7 @@ import { createTranslator } from '../../src/i18n/messages.js';
 import { testWizardTexts, wizardTextWriter } from '../../src/i18n/test-wizard.js';
 import { loadRStats } from '../../src/services/rstats.js';
 import { loadRStatsArea } from '../../src/services/rstats-areas.js';
-import { changeAnswer } from '../../src/services/test-wizard/flow.js';
+import { changeAnswer, isFactKey } from '../../src/services/test-wizard/flow.js';
 import { flowOf, flowSteps } from '../../src/services/test-wizard/index.js';
 
 const manifests = {};
@@ -91,7 +91,7 @@ export function explore(flow, dataset, rs, { numbers = {}, several = {}, columns
       for (const item of last.go ?? []) {
         const next = flowOf(item.purpose);
         assert.ok(next, `${name}: no purpose ${item.purpose}`);
-        for (const key of Object.keys(item.answers)) assert.ok(next.keys.includes(key), `${name}: ${item.purpose} has no answer ${key}`);
+        for (const key of Object.keys(item.answers)) assert.ok(next.keys.includes(key) || isFactKey(key), `${name}: ${item.purpose} has no answer ${key}`);
         const cards = flowSteps(next, { dataset, answers: item.answers, rs });
         assert.ok(cards.length > (Object.keys(item.answers).length ? 1 : 0), `${name}: ${item.purpose} does not go on`);
       }
@@ -100,10 +100,11 @@ export function explore(flow, dataset, rs, { numbers = {}, several = {}, columns
     }
     let asked = false;
     for (const item of last.items) {
-      if (!item.key || answers[item.key] !== undefined) continue;
+      if (!item.key || item.optional || answers[item.key] !== undefined) continue;
       const only = columns[item.key];
       const values = {
         choice: () => item.options.map((option) => option.value),
+        order: () => [item.levels],
         select: () => item.options.map((option) => option.value).filter((value) => !only || !dataset.variables.some((one) => one.id === value) || only.map(idOf).includes(value)),
         column: () => item.options.map((option) => option.variable.id).filter((id) => !only || only.map(idOf).includes(id)),
         several: () => (several[item.key] ? several[item.key].map((names) => names.map(idOf)) : [item.options.slice(0, 2).map((one) => one.id), item.options.map((one) => one.id)])

@@ -122,8 +122,6 @@ function analysisOf(test, about) {
 }
 const zeroOne = (outcome, rows) => isNumeric(outcome) && rows.every((row) => [0, 1].includes(Number(row[outcome.name])));
 
-// Where the first screen shows no p-values: the functions that take its result further.
-const FOLLOW = { multinomial: ['multinomSummary', 'multinomConfint'], 'linear-mixed': ['lmerSummary', 'confintLmer'], 'logistic-mixed': ['glmerSummary', 'confintGlmer'], 'poisson-mixed': ['glmerSummary', 'confintGlmer'], 'ordinal-mixed': ['clmmSummary'], gee: ['geeSummary'] };
 const REASONS = {
   'linear-regression': 'regressionReasonLinear', 'logistic-regression': 'regressionReasonLogistic', 'quasi-poisson': 'regressionReasonCount', 'ordinal-logistic': 'regressionReasonOrdinal', multinomial: 'regressionReasonMultinomial',
   'linear-mixed': 'regressionReasonMixed', 'logistic-mixed': 'regressionReasonMixed', 'ordinal-mixed': 'regressionReasonMixed', gee: 'regressionReasonGee',
@@ -133,6 +131,7 @@ const SCALE = { 'logistic-regression': 'regressionLimitOdds', 'logistic-mixed': 
 export const regressionFlow = {
   id: 'regression',
   scales: ['outcome'],
+  words: true,
   areas: [],
   keys: ['outcome', 'unit', 'person', 'factors', 'measure', 'exposure', 'length', 'event', 'complete'],
   after: { outcome: ['factors', 'measure', 'exposure', 'length', 'event', 'complete'], unit: ['person', 'length'], person: [], factors: [], measure: ['exposure', 'length'], exposure: ['length'], length: [], event: ['complete'], complete: [] },
@@ -172,7 +171,6 @@ export const regressionFlow = {
     card.items.push({ type: 'seen', lines: facts.lines, warning: Boolean(facts.blocked || facts.warning), status: Boolean(facts.blocked) });
     if (facts.blocked) return steps;
     const about = { dataset, outcome, factors, rows: facts.rows, person };
-    const coded = factors.filter((variable) => isNumeric(variable) && isFactor(variable) && distinct(facts.rows.map((row) => row[variable.name])) > 2);
 
     let test;
     let sound = [];
@@ -218,7 +216,7 @@ export const regressionFlow = {
       if (!answers.measure || answers.measure === 'unsure') return steps;
       if (answers.measure === 'time') return stop(T('regressionSurvival'), toSurvival);
       if (answers.measure === 'count' && whole) {
-        const lengths = options.filter((variable) => isNumeric(variable) && variable.role === 'continuous' && !factors.includes(variable));
+        const lengths = options.filter((variable) => isNumeric(variable) && variable.role !== 'id' && !factors.includes(variable));
         const length = lengths.find((variable) => variable.id === answers.length) ?? null;
         const items = [choice('exposure', T('regressionExposure'), [{ value: 'same', label: T('regressionExposureSame') }, { value: 'different', label: T('regressionExposureDifferent') }])];
         if (answers.exposure === 'different') {
@@ -237,12 +235,9 @@ export const regressionFlow = {
         reason = many ? 'regressionReasonGeeCount' : null;
       } else {
         about.family = 'gaussian';
-        // The form of lmer reads coded categories as amounts; that of GEE does not.
-        const asAmounts = many && coded.length > 0;
-        test = !many ? 'linear-regression' : asAmounts ? 'gee' : 'linear-mixed';
-        sound = many && !asAmounts ? [test, 'gee'] : [test];
+        test = many ? 'linear-mixed' : 'linear-regression';
+        sound = many ? [test, 'gee'] : [test];
         if (manySteps) lines.push(T('regressionManySteps'));
-        if (asAmounts) lines.push(T('regressionCodedGee', { names: { list: coded.map(nameOf) } }));
       }
     } else if (kind === 'ordinal') {
       data = countTable(known, outcome);
@@ -251,8 +246,6 @@ export const regressionFlow = {
       if (!many && isNumeric(outcome)) discouraged = ['linear-regression'];
       lines.push(T('testWizardOrderShown', { order: data.rows.map((row) => row.label).join(' → ') }));
     } else {
-      const wrong = coded.filter((variable) => variable.role === 'nominal');
-      if (wrong.length) return stop(T('regressionStopCoded', { names: { list: wrong.map(nameOf) } }));
       data = countTable(known, outcome);
       test = 'multinomial';
       sound = [test];
@@ -261,19 +254,15 @@ export const regressionFlow = {
     }
 
     const chosen = answers.test ?? test;
-    const viaForm = chosen === 'logistic-regression' && !zeroOne(outcome, facts.rows);
-    const follow = viaForm ? ['glmSummary', 'glmConfint'] : FOLLOW[chosen];
     return [...steps, {
       id: 'result', test, data, options: { sound, discouraged },
       reasons: [T(reason ?? REASONS[test])],
       lines: [
         ...lines,
-        ...(follow ? [T('regressionFollow', { functions: { list: follow } })] : []),
-        ...(chosen === 'negative-binomial' ? [T('regressionFollowNone')] : []),
         ...(chosen === 'ordinal-logistic' ? [T('regressionOrdinalT')] : []),
       ],
       limits: [T('regressionLimitAdjust'), T(chosen === 'gee' ? { gaussian: 'regressionLimitLinear', binomial: 'regressionLimitOdds', poisson: 'regressionLimitRate' }[about.family] : SCALE[chosen]), ...(chosen === 'gee' ? [T('regressionLimitGee')] : chosen === 'poisson-mixed' ? [T('regressionAgainstPoisson')] : [])],
-      note: ['ordinal-logistic', 'negative-binomial'].includes(chosen) || follow ? null : undefined,
+      note: chosen === 'ordinal-logistic' ? null : undefined,
       against: (item) => (item === 'poisson' ? T('regressionAgainstPoisson') : discouraged.includes(item) ? T('regressionAgainstLinear') : null),
       open: (item) => analysisOf(item, about),
     }];

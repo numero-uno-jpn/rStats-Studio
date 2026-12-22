@@ -139,28 +139,42 @@ export function compatibleVariables(dataset, scales, accepted) {
 function levelKeys(overloadMetadata, overload, state) {
   const option = overloadMetadata?.contractArguments?.find((item) => item.id === 'options')?.options?.find((item) => item.id === 'levels');
   const keys = [];
+  // One plain list (jonckheereTest, multiclassRoc) instead of a list per column.
+  if (option?.type === 'level-list') {
+    const columnId = state.values?.[option.typeParameters?.valuesFrom]?.column;
+    return columnId ? [{ key: null, plain: true, columnId, meaning: option.typeParameters?.meaning }] : [];
+  }
   for (const key of option?.keys ?? []) {
     const meaning = key.typeParameters?.meaning;
     const columnIds = key.keysFrom === 'data'
-      ? Object.entries(overload.formula?.slots ?? {}).filter(([, slot]) => slot.role === key.role).flatMap(([name]) => [state.slots?.[name]].flat())
+      ? Object.entries(overload.formula?.slots ?? {}).filter(([, slot]) => slot.role === (key.role ?? 'predictor')).flatMap(([name]) => [state.slots?.[name]].flat())
       : [state.values?.[key.typeParameters?.valuesFrom ?? key.key]?.column];
-    for (const columnId of columnIds.filter(Boolean)) keys.push({ key: key.key, columnId, meaning, role: key.role });
+    for (const columnId of columnIds.filter(Boolean)) keys.push({ key: key.key, columnId, meaning, role: key.role, ofModel: key.keysFrom === 'data' && (key.role === 'response' ? meaning !== 'ordered' : ['predictor', undefined].includes(key.role)) });
   }
   return keys;
 }
 
 /** The level lists the form shows: one per column a `levels` key is about, with its observed values. */
 export function levelEntries(overloadMetadata, overload, state, dataset) {
-  return levelKeys(overloadMetadata, overload, state).flatMap((entry) => {
-    const variable = dataset.variables.find((item) => item.id === entry.columnId);
+  if (overload.levels === false) return [];
+  const entries = levelKeys(overloadMetadata, overload, state);
+  const columnOf = (id) => dataset.variables.find((item) => item.id === id);
+  // Two answers of the same people (`sameLevels`): one list for both columns, in the order of the first.
+  const shared = overload.sameLevels && entries.length > 1 && entries.every((entry) => columnOf(entry.columnId)) ? entries[0] : null;
+  return entries.flatMap((entry) => {
+    const variable = columnOf(shared?.columnId ?? entry.columnId);
     if (!variable) return [];
-    const observed = distinctLevelValues(dataset.rows.map((row) => row[variable.name]).filter((value) => !isMissing(value)));
+    // In a model, a list of levels makes categories of a number: amounts get none.
+    if (entry.ofModel && entry.meaning !== 'binary' && ['number', 'integer'].includes(variable.type) && !['nominal', 'ordinal'].includes(variable.role) && !state.levels?.[variable.id]?.length) return [];
+    const names = shared ? entries.map((item) => columnOf(item.columnId).name) : [variable.name];
+    const observed = distinctLevelValues(names.flatMap((name) => dataset.rows.map((row) => row[name])).filter((value) => !isMissing(value)));
+    if (['number', 'integer'].includes(variable.type)) observed.sort((a, b) => a - b);
     const ordered = variable.levels?.length
       ? [...variable.levels.filter((level) => observed.some((value) => String(value) === String(level))), ...observed.filter((value) => !variable.levels.some((level) => String(level) === String(value)))]
       : observed;
-    const chosen = state.levels?.[entry.columnId];
+    const chosen = state.levels?.[variable.id];
     const fallback = entry.meaning === 'binary' ? defaultBinaryLevels(ordered) : ordered;
-    return [{ ...entry, variable, candidates: ordered, levels: chosen ?? fallback ?? null }];
+    return [{ ...entry, variable, candidates: ordered, levels: chosen ?? fallback ?? null, ...(shared && entry !== shared ? { linked: true } : {}) }];
   });
 }
 
@@ -172,11 +186,16 @@ export function levelEntries(overloadMetadata, overload, state, dataset) {
 export function resolveCall({ definition, overloadMetadata, overload, state, dataset, models = [] }) {
   const names = formulaNames(dataset.variables);
   const variableById = new Map(dataset.variables.map((variable) => [variable.id, variable]));
+  // Samples in words (groups, answers) take no missing value: a row without one is left out of all the samples of the call.
+  const sampleIds = definition.controls.filter((control) => ['values', 'matrix'].includes(controlKind(control, overload)))
+    .flatMap((control) => [state.values?.[control.path]?.columns ?? state.values?.[control.path]?.column].flat()).filter((id) => variableById.has(id));
+  const words = [...new Set(sampleIds)].map((id) => variableById.get(id)).filter((variable) => !['number', 'integer'].includes(variable.type));
+  const sampleRows = words.length ? dataset.rows.filter((row) => words.every((variable) => !isMissing(row[variable.name]))) : dataset.rows;
   // A missing value is NaN in a numeric column (rStats.js samples are numbers) and null in other columns.
-  const columnValues = (id) => {
+  const columnValues = (id, rows = sampleRows) => {
     const variable = variableById.get(id);
     const missing = ['number', 'integer'].includes(variable.type) ? NaN : null;
-    return dataset.rows.map((row) => {
+    return rows.map((row) => {
       const value = row[variable.name];
       return isMissing(value) ? missing : value;
     });
@@ -197,14 +216,14 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       if (ids.some((id) => !variableById.has(id))) { problems.push({ path: control.path, code: 'columnMissing' }); continue; }
       ids.forEach((id) => columnIds.add(id));
       if (kind === 'matrix') {
-        const columns = ids.map(columnValues);
-        values[control.path] = dataset.rows.map((_, row) => columns.map((column) => column[row]));
+        const columns = ids.map((id) => columnValues(id));
+        values[control.path] = sampleRows.map((_, row) => columns.map((column) => column[row]));
       } else {
         values[control.path] = kind === 'values' ? columnValues(ids[0]) : kind === 'name' ? names.get(ids[0]) : ids.map((id) => names.get(id));
       }
     } else if (kind === 'data') {
       wholeData = !overload.formula;
-      values[control.path] = Object.fromEntries(dataset.variables.map((variable) => [names.get(variable.id), columnValues(variable.id)]));
+      values[control.path] = Object.fromEntries(dataset.variables.map((variable) => [names.get(variable.id), columnValues(variable.id, dataset.rows)]));
     } else if (kind === 'model') {
       const multiple = modelSpec(overload, control.path).multiple;
       const ids = multiple ? stored?.cards ?? [] : [stored?.card].filter(Boolean);
@@ -223,9 +242,9 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
   }
   const levels = levelEntries(overloadMetadata, overload, state, dataset).filter((entry) => entry.levels?.length);
   if (levels.length) {
-    values['options.levels'] = Object.fromEntries(levels.map((entry) => [entry.key ?? names.get(entry.columnId), entry.levels]));
+    values['options.levels'] = levels[0].plain ? levels[0].levels : Object.fromEntries(levels.map((entry) => [entry.key ?? names.get(entry.columnId), entry.levels]));
   }
-  return { values, context: fitClass ? { fitClass } : {}, columnIds: [...columnIds].sort(), wholeData, problems };
+  return { values, context: fitClass ? { fitClass } : {}, columnIds: [...columnIds].sort(), wholeData, problems, leftOut: dataset.rows.length - sampleRows.length };
 }
 
 /**

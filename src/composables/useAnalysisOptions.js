@@ -265,7 +265,7 @@ export function useAnalysisOptions(dataset) {
   const frequencyVariable = ref('group');
   // The exact binomial test of one category ('' = no test).
   const frequencyTestLevel = ref(''), frequencyTestProportion = ref(0.5);
-  const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto');
+  const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto'), contingencyPositive = ref(''), contingencyDisease = ref('');
   const multivariateMethod = ref('pca');
   const multivariateVariables = ref(['age', 'score']);
   const multivariateCenter = ref(true), multivariateScale = ref(false);
@@ -719,7 +719,7 @@ export function useAnalysisOptions(dataset) {
     networkSmallValues,
     networkExponentiate,
     frequencyVariable, frequencyTestLevel, frequencyTestProportion,
-    contingencyRowVariable, contingencyColumnVariable, contingencyTest,
+    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease,
     multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
     multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
     multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,

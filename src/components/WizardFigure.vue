@@ -1,7 +1,7 @@
 <script setup>
 // The data on a wizard's card, as a flow describes them (services/test-wizard/flow.js):
 //   { type: 'histogram', name, groups: [{ label, values, cell }], centres? }
-//   { type: 'table', head: [text], rows: [{ label, cells: [{ count, percent?, small? } | text] }], note? }
+//   { type: 'table', caption?, head: [text], rows: [{ label, cells: [{ count, percent?, small? } | text] }], note? }
 //   { type: 'scatter', points: [{ x, y, group? }], xName, yName, lines?: [{ from: [x, y], to: [x, y] }], levels?: [{ y, dashed? }] }
 //   { type: 'curves', series: [{ label, points: [{ x, y }] }], xName, yName, percent? }  steps, as a survival curve
 //   { type: 'list', figures: [figure] }  several, one below the other
@@ -54,6 +54,7 @@ const spec = computed(() => {
     <WizardDataFigure v-else-if="figure.type === 'histogram'" :name="write(figure.name)" :groups="figure.groups" :centres="figure.centres ?? []" :cell-text="centreText" :label="label" />
     <template v-else-if="figure.type === 'table'">
       <div class="wizard-figure-scroll"><table class="wizard-figure-table">
+        <caption v-if="figure.caption">{{ write(figure.caption) }}</caption>
         <thead><tr><td></td><th v-for="(column, j) in figure.head" :key="j" scope="col">{{ write(column) }}</th></tr></thead>
         <tbody><tr v-for="(row, i) in figure.rows" :key="i"><th scope="row">{{ write(row.label) }}</th><td v-for="(cell, j) in row.cells" :key="j">{{ cellText(cell) }}</td></tr></tbody>
       </table></div>
@@ -71,6 +72,7 @@ const spec = computed(() => {
 .wizard-figure-scroll { max-height: 260px; overflow: auto; }
 .wizard-figure-table { border-collapse: collapse; font-size: 14px; }
 .wizard-figure-table th, .wizard-figure-table td { padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; white-space: nowrap; }
+.wizard-figure-table caption { padding-bottom: 4px; text-align: left; white-space: normal; }
 .wizard-figure-table thead th { font-weight: 700; }
 .wizard-figure-note { margin: 0; color: var(--theme-text-secondary); font-size: 14px; }
 </style>

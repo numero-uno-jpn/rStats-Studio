@@ -19,7 +19,9 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - Navigator branch `feature/statistical-method-navigator` (`240e003b`): its 97 methods are all assigned in `tests/fixtures/navigator-coverage.js`; the branch cannot be merged (old `main`) and is left as it is
 - References on the conclusions: `src/data/test-wizard-sources.js`; add one only after comparing it with its DOI record
 - Tests: `tests/test-wizard*.test.js` (`tests/helpers/wizard-harness.js` walks every way through a flow), `e2e/test-wizard.spec.js`, `e2e/test-wizard-purposes.spec.js`
-- Open: the example `src/data/preset-datasets/diagnostic-accuracy-table.js` has rows and columns the wrong way round for `diagnosticTests` (result 0.818 / 0.889, its text says 0.90 / 0.80); `mcnemarTest` of rStats.js 1.47.0 has no exact version; the negative binomial screen has no p-values
+- Reviewed by three independent agents on 2026-12-22 and corrected (PROGRESS.md). Facts about a column asked on the cards: `scale.<id>`, `levels.<id>`, `people` (`flow.js`). Regression tests with values from R: `tests/test-wizard-review.test.js`; data that easily go wrong: `tests/fixtures/wizard-traps/`
+- **Wrong results that are also on `main`** (generated forms): McNemar and Jonckheere–Terpstra levels, continuous predictors taken as categories in models, formula names (v1, v2…) shifted by columns marked as not used. Fixed on the work branch only
+- Open: `mcnemarTest` of rStats.js 1.47.0 has no exact version; intervals of GEE and `clmm` are not shown
 
 ## 2026-12-22 — License texts shipped with the app
 

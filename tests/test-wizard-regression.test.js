@@ -93,10 +93,11 @@ test('ordered outcomes: the order of the numbers, not of their appearance; coded
   const [wanted, found] = [expected.coefficients, run.fit.coefficients].map((item) => Object.values(item));
   assert.equal(wanted.length, 3);
   wanted.forEach((value, i) => assert.ok(Math.abs(value - found[i]) < 1e-3, `${value} ${found[i]}`));
-  // A form that would read coded categories as amounts is not used for them.
-  assert.equal(last(rs, { outcome: 'v-type', unit: 'one', factors: ['v-age', 'v-dose'] }).id, 'stop');
+  // Coded categories are categories in the generated forms too: a coefficient for each but the first.
+  assert.equal(last(rs, { outcome: 'v-type', unit: 'one', factors: ['v-age', 'v-dose'] }).test, 'multinomial');
   const many = last(rs, { outcome: 'v-score', unit: 'many', person: 'v-pid', factors: ['v-age', 'v-dose'], measure: 'amount' });
-  assert.equal(many.test, 'gee');
+  assert.equal(many.test, 'linear-mixed');
+  assert.match(JSON.stringify((await runOpened(many.open('linear-mixed'), dataset)).values), /"dose10"/);
   assert.equal((await runOpened(many.open('gee'), dataset)).values.coefficients.length, 4);
 });
 

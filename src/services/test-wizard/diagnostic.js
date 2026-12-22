@@ -11,6 +11,9 @@ const FEW = 30;
 
 export const diagnosticFlow = {
   id: 'diagnostic',
+  scales: ['markers'],
+  noCodes: true,
+  words: true,
   keys: ['truth', 'disease', 'markers', 'unit', 'sampling', 'positive', 'direction', 'direction2'],
   after: { truth: ['disease', 'markers', 'positive', 'direction', 'direction2'], disease: ['direction', 'direction2'], markers: ['positive', 'direction', 'direction2'], unit: [], sampling: [], positive: [], direction: [], direction2: [] },
   steps({ dataset, answers, rs }) {
@@ -96,9 +99,9 @@ export const diagnosticFlow = {
       return [...steps, {
         id: 'result', test: 'diagnostic-2x2', data: table(order), reasons: [T('diagnosticReasonBinary')],
         lines: [...(accuracy ? [line('diagnosticSensitivity', accuracy.sensitivity), line('diagnosticSpecificity', accuracy.specificity), ...(together ? [line('diagnosticPpv', accuracy.ppv), line('diagnosticNpv', accuracy.npv)] : [])] : []), numbers, T('diagnosticReadTable', { disease, healthy, positive: answers.positive, negative: order[1] })],
-        limits: [T(together ? 'diagnosticLimitPrevalence' : 'diagnosticLimitNoPredictive'), ...common, T('diagnosticLimitTablePvalue')], note: T('diagnosticNoteInterval'),
+        limits: [T(together ? 'diagnosticLimitPrevalence' : 'diagnosticLimitNoPredictive'), ...common], note: T('diagnosticNoteInterval'),
         options: { sound: ['diagnostic-2x2'], discouraged: [] },
-        open: () => ({ section: 'contingency', settings: { contingencyRowVariable: marker.id, contingencyColumnVariable: truth.id, contingencyTest: 'auto' } }),
+        open: () => ({ section: 'contingency', settings: { contingencyRowVariable: marker.id, contingencyColumnVariable: truth.id, contingencyTest: 'accuracy', contingencyPositive: String(answers.positive), contingencyDisease: String(disease) } }),
       }];
     }
 

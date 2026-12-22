@@ -92,7 +92,7 @@ export default {
   'restricted-mean-survival-time': ['survival', { ...survival, goal: 'groups', group: 'sex' }, 'rmst', 'other'],
 
   // Agreement
-  'cohen-kappa-two-raters': ['agreement', { what: 'raters', columns: ['site1', 'site2'], unit: 'one' }, 'cohen-kappa', 'recommended', 'With weights for ordered categories.'],
+  'cohen-kappa-two-raters': ['agreement', { what: 'raters', columns: ['site1', 'site2'], meaning: 'names', unit: 'one' }, 'cohen-kappa', 'recommended', 'With weights for ordered categories.'],
   'fleiss-kappa-multiple-raters': ['agreement', { what: 'raters', columns: ['bit1', 'bit2', 'bit3'], unit: 'one' }, 'fleiss-kappa', 'recommended'],
   'intraclass-correlation-reliability': ['agreement', { what: 'raters', columns: ['x1', 'x2', 'x3'], unit: 'one', raters: 'same', offset: 'yes', use: 'single' }, 'icc', 'recommended'],
   'cronbach-alpha-internal-consistency': ['agreement', { what: 'items', columns: ['score1', 'score2', 'score3'], unit: 'one', reversed: 'none' }, 'cronbach-alpha', 'recommended'],

@@ -1,7 +1,8 @@
 export function toAnalysisData(dataset) {
   const data = {};
   const keyByVariableId = {};
-  dataset.variables.forEach((variable, index) => {
+  // Runs count all columns; a dataset without the columns marked "not used" carries them as allVariables.
+  (dataset.allVariables ?? dataset.variables).forEach((variable, index) => {
     const key = 'v' + (index + 1);
     keyByVariableId[variable.id] = key;
     data[key] = dataset.rows.map((row) => row[variable.name] ?? null);

@@ -2,7 +2,7 @@
 import {
   analysisFor, centreOf, comparesPairs, groupChoices, limitsOf, outcomeChoices, recommendation, repeatedChoices, stopReason, wizardCards, wizardFacts, AFTER,
 } from '../test-wizard.js';
-import { T, choice, nameOf, natureStep, severalRowsGo, unitStep, unsureReason, isBlank } from './flow.js';
+import { T, choice, isNumeric, nameOf, natureStep, orderItem, severalRowsGo, unitStep, unsureReason, isBlank } from './flow.js';
 
 const POST_HOC = { 'welch-anova': 'Games–Howell', anova: 'Tukey', 'kruskal-wallis': 'Dunn (Holm)' };
 
@@ -13,6 +13,7 @@ function tableFigure(facts, withNote) {
   const totals = table.columns.map((_, j) => table.counts.reduce((sum, row) => sum + row[j], 0));
   return {
     type: 'table',
+    ...(repeated ? {} : { caption: T('testWizardTableShares', { row: nameOf(facts.outcome), column: nameOf(facts.group) }) }),
     head: table.columns.map((column) => (repeated ? `${nameOf(facts.columns[1])}: ${column}` : column)),
     rows: table.rows.map((level, i) => ({
       label: repeated ? `${nameOf(facts.outcome)}: ${level}` : level,
@@ -34,7 +35,7 @@ function designStep(dataset, answers, facts) {
     items.push({ type: 'select', key: 'group', label: T('testWizardGroupColumn'), options: groupChoices(dataset, answers.outcome).map((variable) => ({ value: variable.id, label: nameOf(variable) })), empty: T('testWizardNoGroups') });
     if (facts.table || facts.samples) items.push({ type: 'counts', text: facts.groups.map((group, i) => `${group}: n = ${facts.samples ? facts.samples[i].cell.n : facts.table.counts.reduce((sum, row) => sum + row[i], 0)}`).join(' · ') });
   }
-  if (answers.design === 'repeated') items.push({ type: 'several', key: 'repeated', legend: T('testWizardRepeatedColumns', { name: nameOf(facts.outcome) }), options: repeatedChoices(dataset, answers.outcome), empty: T('testWizardNoRepeated') });
+  if (answers.design === 'repeated') items.push({ type: 'note', text: T('testWizardRepeatedAll') }, { type: 'several', key: 'repeated', legend: T('testWizardRepeatedColumns', { name: nameOf(facts.outcome) }), options: repeatedChoices(dataset, answers.outcome), empty: T('testWizardNoRepeated') });
   return { id: 'design', title: T('testWizardDesignTitle'), items };
 }
 
@@ -47,7 +48,7 @@ function resultStep(answers, facts) {
     id: 'result', test, data: numbers ?? tableFigure(facts, true), options,
     reasons: [...(facts.kind === 'continuous' && centre ? unsureReason(answers.belief, facts.shape) : []), T(reason)],
     lines: comparesPairs(chosen, answers) ? [T('testWizardPairsLine', { name: POST_HOC[chosen] })] : [],
-    limits: limitsOf(chosen, answers, facts).map((key) => T(key)),
+    limits: limitsOf(chosen, answers, facts).map((key) => T(key, { name: nameOf(facts.outcome) })),
     against: (name) => { const key = against(name); return key ? T(key) : null; },
     open: (name) => analysisFor(name, answers, facts),
   };
@@ -56,8 +57,10 @@ function resultStep(answers, facts) {
 export const groupsFlow = {
   id: 'groups',
   scales: ['outcome'],
+  words: true,
   keys: ['outcome', 'design', 'group', 'repeated', 'unit', 'belief', 'ordered', 'pairs', 'control'],
   after: AFTER,
+  columns: ['outcome', 'group'],
   steps({ dataset, answers, rs }) {
     const facts = wizardFacts(dataset, answers, rs);
     const { outcome, design, group, repeated, ordered, pairs, control, belief } = answers;
@@ -72,7 +75,10 @@ export const groupsFlow = {
       nature: () => ({ ...natureStep({ name: facts.differences?.label ?? nameOf(facts.outcome), groups: facts.differences ? [facts.differences] : facts.samples, shape: facts.shape, question: facts.differences ? 'testWizardDifferenceQuestion' : undefined }), about }),
       order: () => ({
         id: 'order', about: [...about, centre], title: T('tableOneWizardGroupTitle', { name: nameOf(facts.group) }), data: histogram(facts, ['median']) ?? tableFigure(facts, false),
-        items: [{ type: 'seen', lines: [T('testWizardOrderShown', { order: facts.groups.join(' → ') })] }, choice('ordered', T('tableOneWizardGroupQuestion'), [{ value: true, label: T('tableOneWizardYes') }, { value: false, label: T('tableOneWizardNo') }])],
+        items: [
+          choice('ordered', T('tableOneWizardGroupQuestion'), [{ value: true, label: T('tableOneWizardYes') }, { value: false, label: T('tableOneWizardNo') }]),
+          ...(ordered !== true ? [] : isNumeric(facts.group) ? [{ type: 'seen', status: true, lines: [T('testWizardOrderShown', { order: facts.groups.join(' → ') })] }] : [{ type: 'note', text: T('testWizardOrderHelp') }, orderItem(dataset, facts.group, used())]),
+        ],
       }),
       pairs: () => ({
         id: 'pairs', about: [...about, centre, ordered], title: T('testWizardPairsTitle', { count: facts.groupCount }), data: histogram(facts, [centre]),

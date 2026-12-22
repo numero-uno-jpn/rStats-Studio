@@ -72,7 +72,7 @@ test('every method of the navigator is offered by the wizard, or left out for a 
 
 test('the sources: tests of the wizard, links to a DOI, author and year', () => {
   for (const [name, list] of Object.entries(testWizardSources)) {
-    assert.ok(testWizardTexts['testWizardTest.' + name] || testWizardTexts['tableOneTest.' + name] || ['welch-t', 'welch-anova', 'brunner-munzel', 'kruskal-wallis', 'n-1-chisq', 'spearman', 'kendall', 'jonckheere', 'cochran-armitage'].includes(name), name);
+    assert.ok(testWizardTexts['testWizardTest.' + name] || testWizardTexts['tableOneTest.' + name] || ['chisq', 'welch-t', 'welch-anova', 'brunner-munzel', 'kruskal-wallis', 'n-1-chisq', 'spearman', 'kendall', 'jonckheere', 'cochran-armitage'].includes(name), name);
     assert.ok(list.length >= 1 && list.length <= 2, name);
     for (const { text, url } of list) { assert.match(url, /^https:\/\/doi\.org\/10\.\d{4,}\//); assert.match(text, /\(\d{4}\)/); }
   }

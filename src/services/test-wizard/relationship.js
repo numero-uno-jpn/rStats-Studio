@@ -2,7 +2,7 @@
 // two categories (the same as "compare groups" recommends). A number with a category is the comparison of groups itself.
 import { toAnalysisData } from '../analysisData.js';
 import { analysisFor, groupChoices, recommendation, wizardFacts } from '../test-wizard.js';
-import { T, choice, columnsOf, distinct, isBlank, isNumeric, nameOf, severalRowsGo, unitStep } from './flow.js';
+import { T, choice, columnsOf, distinct, isBlank, isNumeric, levelsKey, nameOf, orderItem, severalRowsGo, unitStep } from './flow.js';
 import { typedLevels } from './regression.js';
 
 const KINDS = ['continuous', 'ordinal', 'binary', 'nominal'];
@@ -91,7 +91,7 @@ function numberResult(dataset, first, second, test, reasons, data, x) {
 export const relationshipFlow = {
   id: 'relationship',
   scales: ['first', 'second'],
-  keys: ['first', 'second', 'unit', 'pattern', 'order', 'ordered'],
+  keys: ['first', 'second', 'unit', 'pattern', 'ordered'],
   after: { unit: [] },
   steps({ dataset, answers, rs }) {
     const columns = columnsOf(dataset, KINDS);
@@ -139,16 +139,17 @@ export const relationshipFlow = {
       if (facts.problem) return stop(T(facts.problem));
       const totals = facts.table.columns.map((_, j) => facts.table.counts.reduce((sum, row) => sum + row[j], 0));
       const data = {
-        type: 'table', head: facts.table.columns,
+        type: 'table', caption: T('testWizardTableShares', { row: nameOf(outcome.variable), column: nameOf(group.variable) }), head: facts.table.columns,
         rows: facts.table.rows.map((level, i) => ({ label: level, cells: facts.table.counts[i].map((count, j) => ({ count, percent: (100 * count) / totals[j], small: facts.expected?.matrix[i]?.[j] < 5 })) })),
         note: facts.expected ? T(facts.expected.small ? 'tableOneWizardSmallLegend' : 'tableOneWizardExpectedOk', { min: facts.expected.min }) : null,
       };
       if (outcome.kind === 'binary' && facts.groupCount >= 3) {
         steps.push({
           id: 'ordered', about, title: T('tableOneWizardGroupTitle', { name: nameOf(group.variable) }), data,
-          items: [{ type: 'seen', lines: [T('testWizardOrderShown', { order: facts.groups.join(' → ') })] }, choice('ordered', T('tableOneWizardGroupQuestion'), [{ value: true, label: T('tableOneWizardYes') }, { value: false, label: T('tableOneWizardNo') }])],
+          items: [choice('ordered', T('tableOneWizardGroupQuestion'), [{ value: true, label: T('tableOneWizardYes') }, { value: false, label: T('tableOneWizardNo') }]),
+            ...(answers.ordered !== true ? [] : isNumeric(group.variable) ? [{ type: 'seen', status: true, lines: [T('testWizardOrderShown', { order: facts.groups.join(' → ') })] }] : [{ type: 'note', text: T('testWizardOrderHelp') }, orderItem(dataset, group.variable, rows)])],
         });
-        if (answers.ordered === undefined) return steps;
+        if (answers.ordered === undefined || (answers.ordered && !isNumeric(group.variable) && !answers[levelsKey(group.variable)])) return steps;
       }
       const given = { ordered: answers.ordered === true };
       const { test, reason, options, against } = recommendation(given, facts);
@@ -163,16 +164,13 @@ export const relationshipFlow = {
 
     const words = pair.filter(isWords);
     if (words.length) {
-      const orders = words.map((item) => typedLevels(item.variable, rows, { sorted: false }).map(String));
       steps.push({
         id: 'order', about, title: T('relationshipOrderTitle'),
         items: [
-          { type: 'seen', lines: words.map((item, i) => T('relationshipOrderShown', { name: nameOf(item.variable), order: orders[i].join(' → ') })) },
-          choice('order', T('relationshipOrderQuestion'), [{ value: 'right', label: T('tableOneWizardYes') }, { value: 'wrong', label: T('tableOneWizardNo') }]),
+          { type: 'note', text: T('testWizardOrderHelp') }, ...words.map((item) => orderItem(dataset, item.variable, rows)),
         ],
       });
-      if (!answers.order) return steps;
-      if (answers.order === 'wrong') return stop(T('relationshipOrderFix'));
+      if (words.some((item) => !answers[levelsKey(item.variable)])) return steps;
       const both = words.length === 2;
       const test = both ? 'linear-by-linear' : 'jonckheere';
       const [group, number] = words[0] === first ? pair : [second, first];

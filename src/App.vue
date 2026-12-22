@@ -149,7 +149,7 @@ const {
   arimaMaxOrder, arimaMaxD, arimaMaxSeasonalD, arimaTest, arimaSeasonalTest, arimaStationary, arimaAllowMean,
   arimaAllowDrift, metaTauMethod, metaTauCiMethod, metaRandomCiMethod, metaConfidence, metaExponentiate,
   metaPrediction, networkTreatment1Variable, networkTreatment2Variable, networkReferenceGroup,
-  networkConfidence, networkSmallValues, networkExponentiate, frequencyVariable, contingencyRowVariable, contingencyColumnVariable, contingencyTest, multivariateMethod,
+  networkConfidence, networkSmallValues, networkExponentiate, frequencyVariable, contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, multivariateMethod,
   multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
   multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance,
   multivariateMinkowskiP, multivariateLinkage, multivariateClusters, multivariateHeight, multivariateMembers,
@@ -172,7 +172,7 @@ const {
 // Columns marked "not used" are left out of every variable list (the analyses still read the full data).
 const visibleVariables = computed(() => dataset.value.variables.filter((variable) => !variable.excluded));
 const analysisChoiceDataset = computed(() => visibleVariables.value.length === dataset.value.variables.length
-  ? dataset.value : { ...dataset.value, variables: visibleVariables.value });
+  ? dataset.value : { ...dataset.value, variables: visibleVariables.value, allVariables: dataset.value.variables });
 // The data overview's pairs grid (§30): the checked cards, in the cards' order; only while the page is open.
 const pairsChecked = ref([]);
 const pairsIds = computed(() => visibleVariables.value.filter((variable) => pairsChecked.value.includes(variable.id) && selectableForPairs(variable)).map((variable) => variable.id));
@@ -459,6 +459,11 @@ const runStatusAnnouncement = computed(() => {
 // Run from the button: on success, bring the results heading into view and focus it.
 async function runAndShowResults() {
   await runAnalysis();
+  if (analysisStatus.value === 'error') {
+    await nextTick();
+    document.querySelector('.error-banner[role="alert"]')?.scrollIntoView({ block: 'center' });
+    return;
+  }
   if (analysisStatus.value !== 'done' || !analysisResult.value) return;
   await nextTick();
   const heading = focusVisibleHeading(['.results-card .results-heading h2']);
@@ -692,8 +697,8 @@ const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPre
 });
 // Loaded when it is first opened, with the words of all its questions.
 const TestWizard = defineAsyncComponent(() => import('./components/TestWizard.vue'));
-const { testWizardOpen, testWizardData, openTestWizard, applyTestWizard } = useTestWizard({
-  analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults, updateVariableRole,
+const { testWizardOpen, testWizardData, testWizardAnswers, openTestWizard, closeTestWizard, applyTestWizard } = useTestWizard({
+  analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults, updateVariableDefinition,
 });
 const testWizardCopy = computed(() => testWizardOpenLabel(locale.value));
 function formatNumber(value) {
@@ -1027,7 +1032,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />
 <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
-<TestWizard v-if="testWizardOpen" :dataset="testWizardData" :locale="locale" @close="testWizardOpen = false" @open="applyTestWizard" />
+<TestWizard v-if="testWizardOpen" :dataset="testWizardData" :locale="locale" :initial="testWizardAnswers" @close="closeTestWizard" @open="applyTestWizard" />
 <VariableInspectorDialog :open="inspectorOpen" :dataset="dataset" :variable-id="inspectorVariableId" :locale="locale" @close="closeVariableInspector()"
   @select="showInspectedColumn" @reveal="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)"
   @rename="updateVariableName" @set-type="updateVariableType" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"

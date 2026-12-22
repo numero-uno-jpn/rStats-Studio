@@ -197,7 +197,7 @@ export const metaFlow = {
         T(k < FUNNEL_STUDIES ? 'metaNextFew' : 'metaNext'),
       ],
       note: UNTESTED.includes(kind) ? null : undefined,
-      limits: [T('metaLimitRows'), T('metaLimitQuality'), ...(scale ? [T(scale)] : [])],
+      limits: [T('metaLimitRows'), T('metaLimitQuality'), T('metaLimitHartung'), ...(scale ? [T(scale)] : [])],
       against: (name) => (discouraged.includes(name) ? T(AGAINST[name]) : null),
       open: (name) => analysisOf(name, { kind, columns, label, scale: answers.measure }),
     }];

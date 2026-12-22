@@ -14,9 +14,18 @@ export const columnOf = (dataset, id) => dataset.variables.find((variable) => va
 export const valuesOf = (dataset, variable) => dataset.rows.map((row) => row[variable.name]);
 export const distinct = (values) => new Set(values.filter((value) => !isBlank(value)).map(String)).size;
 
-/** What a column holds: 'continuous' | 'ordinal' | 'binary' | 'nominal', or null when it cannot be compared. */
+// The number of different values of each column, counted once for the same rows.
+const counted = new WeakMap();
+export function distinctOf(dataset, variable) {
+  if (!counted.has(dataset.rows)) counted.set(dataset.rows, new Map());
+  const counts = counted.get(dataset.rows);
+  if (!counts.has(variable.name)) counts.set(variable.name, distinct(valuesOf(dataset, variable)));
+  return counts.get(variable.name);
+}
+
+/** What a column holds (from its values, or the number of different ones): 'continuous' | 'ordinal' | 'binary' | 'nominal', or null when it cannot be compared. */
 export function kindOf(variable, values) {
-  const count = distinct(values);
+  const count = typeof values === 'number' ? values : distinct(values);
   if (!variable || variable.role === 'id' || count < 2) return null;
   if (count === 2) return 'binary';
   if (variable.role === 'ordinal') return 'ordinal';
@@ -26,13 +35,13 @@ export function kindOf(variable, values) {
 }
 
 export const outcomeChoices = (dataset) => dataset.variables
-  .map((variable) => ({ variable, kind: kindOf(variable, valuesOf(dataset, variable)) })).filter((item) => item.kind);
+  .map((variable) => ({ variable, kind: kindOf(variable, distinctOf(dataset, variable)) })).filter((item) => item.kind);
 
 /** The columns that can be the grouping: categories (the same columns as the analysis forms offer), 2 to 20 of them. */
 export const groupChoices = (dataset, outcome) => dataset.variables.filter((variable) => {
   if (variable.id === outcome || variable.role === 'id') return false;
   if (!['nominal', 'ordinal'].includes(variable.role) && !['factor', 'text'].includes(variable.type)) return false;
-  const count = distinct(valuesOf(dataset, variable));
+  const count = distinctOf(dataset, variable);
   return count >= 2 && count <= MAX_GROUPS;
 });
 
@@ -69,14 +78,6 @@ export const AFTER = {
   control: ['test'],
   test: [],
 };
-/** The answers with one of them changed; the later answers that rested on it are taken back. */
-export function withAnswer(answers, key, value) {
-  const next = { ...answers, [key]: value };
-  for (const name of AFTER[key]) delete next[name];
-  if (key === 'outcome' && next.group === value) delete next.group;
-  return next;
-}
-
 // Repeated identifiers: { column, people, rows }, or null without a column of identifiers.
 export function repeatedIds(dataset, rows) {
   const column = dataset.variables.find((variable) => variable.role === 'id');
@@ -88,7 +89,11 @@ export function repeatedIds(dataset, rows) {
 }
 
 // Differences that are all the same up to rounding errors.
-const constant = (values) => Math.max(...values) - Math.min(...values) <= 1e-9 * Math.max(1, ...values.map(Math.abs));
+export function constant(values) {
+  let [low, high] = [Infinity, -Infinity];
+  for (const value of values) { if (value < low) low = value; if (value > high) high = value; }
+  return high - low <= 1e-9 * Math.max(1, Math.abs(low), Math.abs(high));
+}
 
 function summaryCell(rs, values, missing) {
   const d = rs.descriptive;
@@ -142,6 +147,7 @@ export function wizardFacts(dataset, answers, rs) {
         // The test of two measurements looks at each person's difference, so that is what is shown and asked about.
         const [first, second] = columns;
         facts.differences = sampleOf(rs, `${first.label || first.name} − ${second.label || second.name}`, complete.map((row) => Number(row[first.name]) - Number(row[second.name])));
+        facts.differences.cell.missing = facts.incomplete;
         facts.shape = describeShape(rs, [facts.differences.values]);
         if (constant(facts.differences.values)) return { ...facts, problem: 'testWizardSameDifferences' };
       }
@@ -193,7 +199,8 @@ export function wizardCards(answers, facts) {
   }
   if (asksOrder(answers, facts)) {
     cards.push('order');
-    if (answers.ordered === undefined) return cards;
+    // The order of groups in words is confirmed before a trend is tested along it.
+    if (answers.ordered === undefined || (answers.ordered && !isNumeric(facts.group) && !answers['levels.' + facts.group.id])) return cards;
   }
   if (asksPairs(answers, facts)) {
     cards.push('pairs');
@@ -238,12 +245,21 @@ export function recommendation(answers, facts) {
     return { test, reason: 'testWizardReasonOrdered', against, options: { sound: [test, ...(facts.words ? ['kruskal-wallis'] : sound.filter((item) => item !== test && !(facts.kind === 'ordinal' && item.startsWith('welch'))))], discouraged: facts.kind === 'ordinal' ? [] : listed.discouraged } };
   }
   const { test, reason } = recommendTest(about);
+  if (test === 'brunner-munzel' && separated(facts)) return { test: 'mann-whitney', reason: 'testWizardReasonSeparated', against: (name) => (name === 'mann-whitney' ? null : against(name)), options: { sound: ['mann-whitney', ...(facts.kind === 'ordinal' ? [] : ['welch-t'])], discouraged: facts.kind === 'ordinal' ? [] : listed.discouraged.filter((name) => name !== 'mann-whitney') } };
   if (facts.kind === 'ordinal') {
     // Values that only have an order have no mean: the tests of means are not offered.
     const means = ['welch-t', 'welch-anova', 'student-t', 'anova', 'jonckheere'];
     return { test, reason, against, options: { sound: sound.filter((item) => !means.includes(item)), discouraged: listed.discouraged.filter((item) => !means.includes(item)) } };
   }
   return { test, reason, against, options: { sound, discouraged: listed.discouraged } };
+}
+
+// Two groups without any overlap: the variance of the Brunner–Munzel statistic is then 0.
+function separated(facts) {
+  const ranges = facts.samples
+    ? facts.samples.map(({ values }) => values.reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]))
+    : facts.table.columns.map((_, j) => { const rows = facts.table.counts.flatMap((row, i) => (row[j] ? [i] : [])); return [rows[0], rows.at(-1)]; });
+  return ranges.length === 2 && (ranges[0][1] < ranges[1][0] || ranges[1][1] < ranges[0][0]);
 }
 
 // Each group against one control: the many-to-one test itself; the tests of all groups stay beside it.
@@ -264,6 +280,8 @@ function repeatedRecommendation(answers, facts) {
   return one('signed-rank', 'testWizardReasonSignedRank', facts.kind === 'continuous' ? ['paired-t'] : []);
 }
 
+// Names of columns that may hold the time until something happens.
+const DURATION = /(^|[^a-z])(time|days?|weeks?|months?|duration|survival|follow.?up)([^a-z]|$)|日数|期間|時間|まで|月数|年数/i;
 /** What the chosen test does not tell: i18n keys, the most important first. */
 export function limitsOf(test, answers, facts) {
   const limits = {
@@ -278,6 +296,7 @@ export function limitsOf(test, answers, facts) {
     ...(test === 'mcnemar' && facts.changed < 25 ? ['testWizardLimitFewChanged'] : []),
     ...limits,
     ...(omnibus ? ['testWizardLimitWhich'] : []),
+    ...(facts.kind === 'continuous' && DURATION.test(facts.outcome.label || facts.outcome.name) ? ['testWizardLimitDuration'] : []),
     facts.design === 'groups' ? 'testWizardLimitConfounding' : 'testWizardLimitTime',
   ];
 }

@@ -9,7 +9,10 @@ const {
 } = inject('analysisContext');
 const levels = computed(() => {
   const variable = dataset.value.variables.find((item) => item.id === frequencyVariable.value);
-  return variable && variable.role !== 'continuous' ? orderedLevels(variable, dataset.value.rows.map((row) => row[variable.name])) : [];
+  if (!variable) return [];
+  const found = orderedLevels(variable, dataset.value.rows.map((row) => row[variable.name]));
+  // A number with two values (0 and 1) is a category here even when it is measured as an amount.
+  return variable.role !== 'continuous' || found.length === 2 ? found : [];
 });
 // A category of another variable is not kept.
 watch(frequencyVariable, () => { if (!levels.value.includes(frequencyTestLevel.value)) frequencyTestLevel.value = ''; });

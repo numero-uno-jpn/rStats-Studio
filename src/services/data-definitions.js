@@ -25,7 +25,7 @@ export function isUserMissing(variable, value) {
 
 /**
  * Category order: the variable's levels first (in their order), then values that occur but are
- * not listed, in order of first appearance. Levels that do not occur are kept only with
+ * not listed: numbers by their size, words in order of first appearance. Levels that do not occur are kept only with
  * includeUnobserved (e.g. to show zero counts in a frequency table).
  */
 export function orderedLevels(variable, values, { includeUnobserved = false } = {}) {
@@ -38,6 +38,7 @@ export function orderedLevels(variable, values, { includeUnobserved = false } = 
   }
   const defined = (variable?.levels || []).map(String);
   const definedSet = new Set(defined);
+  if (['number', 'integer'].includes(variable?.type)) observed.sort((a, b) => Number(a) - Number(b));
   return [
     ...defined.filter((level) => includeUnobserved || seen.has(level)),
     ...observed.filter((level) => !definedSet.has(level)),
@@ -85,10 +86,11 @@ export function buildAnalysisDataset(dataset) {
       return copy ?? row;
     });
   }
+  // The filter may use columns that are hidden from the lists (allVariables: see App.vue analysisChoiceDataset).
   const expression = dataset.rowFilter?.expression?.trim() || '';
   let filterColumns = [];
   if (expression) {
-    const compiled = compileRowFilter(expression, dataset.variables);
+    const compiled = compileRowFilter(expression, dataset.allVariables ?? dataset.variables);
     filterColumns = compiled.columns;
     rows = rows.filter((row) => compiled.test(row) === true);
   }

@@ -38,7 +38,7 @@ const R = (key, params) => resultLabel.value(key, params);
 // rStats.js: the tests, the descriptive statistics and tableOneSmd (causal).
 const rs = ref(null);
 const loadError = ref('');
-loadRStatsAreas(['tests', 'descriptive', 'causal']).then((areas) => { rs.value = areas; }).catch((error) => { loadError.value = error.message || String(error); });
+loadRStatsAreas(['tests', 'descriptive', 'causal', 'distributions']).then((areas) => { rs.value = areas; }).catch((error) => { loadError.value = error.message || String(error); });
 
 // The data as analyses see them (missing codes and the row filter applied).
 const analysis = computed(() => {

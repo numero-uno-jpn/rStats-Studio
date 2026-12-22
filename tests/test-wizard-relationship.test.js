@@ -38,7 +38,7 @@ test('the analyses give the values of rStats.js', async () => {
   for (const method of ['pearson', 'spearman', 'kendall']) assert.equal((await run(numbers, method)).values.pValue, rs.tests.corTest(column('x'), column('y'), { method }).pValue);
   const curve = await run({ first: 'v-x', second: 'v-u', unit: 'one', pattern: 'turn' }, 'curve');
   assert.ok(curve.values.rSquared > 0.8);
-  const words = last(rs, { first: 'v-x', second: 'v-stage', unit: 'one', order: 'right' });
+  const words = last(rs, { first: 'v-x', second: 'v-stage', unit: 'one', 'levels.v-stage': ['I', 'II', 'III'] });
   assert.equal(words.test, 'jonckheere');
   assert.equal((await runOpened(words.open('jonckheere'), dataset)).values.pValue, rs.tests.jonckheereTest(column('x'), column('stage'), { levels: ['I', 'II', 'III'] }).pValue);
 });
@@ -47,8 +47,9 @@ test('two categories get the test that comparing groups recommends', async () =>
   const rs = await flowAreas(relationshipFlow);
   for (const [first, second] of [['v-sex', 'v-cured'], ['v-blood', 'v-ward'], ['v-cured', 'v-blood']]) {
     for (const ordered of [true, false]) {
-      const here = last(rs, { first, second, unit: 'one', ordered });
-      const there = groupsFlow.steps({ dataset, rs, answers: { outcome: first, design: 'groups', group: second, unit: 'one', ordered } }).at(-1);
+      const confirmed = ordered ? { [`levels.${second}`]: [...new Set(column(second.slice(2)))] } : {};
+      const here = last(rs, { first, second, unit: 'one', ordered, ...confirmed });
+      const there = groupsFlow.steps({ dataset, rs, answers: { outcome: first, design: 'groups', group: second, unit: 'one', ordered, ...confirmed } }).at(-1);
       assert.equal(here.test, there.test);
       assert.deepEqual(here.open(here.test), there.open(there.test));
     }
@@ -64,7 +65,7 @@ test('a number with a category goes on to the comparison of groups, whichever co
   }
   // Several rows per person: on to the regression with the two columns, whose model runs.
   const many = { rows: rows.map((row, i) => ({ ...row, pid: 1 + Math.floor(i / 3) })), variables };
-  for (const [first, second, fn] of [['v-x', 'v-y', 'linear-mixed'], ['v-grade', 'v-x', 'gee'], ['v-sex', 'v-cured', 'logistic-mixed']]) {
+  for (const [first, second, fn] of [['v-x', 'v-y', 'linear-mixed'], ['v-grade', 'v-x', 'linear-mixed'], ['v-sex', 'v-cured', 'logistic-mixed']]) {
     const step = last(rs, { first, second, unit: 'many' }, many);
     const { purpose, answers } = step.go[0];
     assert.equal(purpose, 'regression');

@@ -17,7 +17,7 @@ const outcomeVariables = computed(() => [...numericVariables.value, ...dataset.v
       <div class="form-field"><label for="nonparametric-two-group-test">{{ t('nonparametricTwoGroupTest') }}</label><select id="nonparametric-two-group-test" v-model="nonparametricTwoGroupTest"><option value="wilcoxon">{{ t('wilcoxonRankSum') }}</option><option value="brunner-munzel">{{ t('brunnerMunzel') }}</option></select></div>
       <div class="form-field"><label for="nonparametric-alternative">{{ t('ttestAlternative') }}</label><select id="nonparametric-alternative" v-model="nonparametricAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
       <template v-if="nonparametricTwoGroupTest==='brunner-munzel'">
-        <div class="form-field"><label for="nonparametric-bm-confidence">{{ t('ttestConfidence') }}</label><input id="nonparametric-bm-confidence" v-model.number="nonparametricConfLevel" type="number" min="0.001" max="0.999" step="any"></div>
+        <div class="form-field"><label for="nonparametric-bm-confidence">{{ t('confidenceLevel') }}</label><input id="nonparametric-bm-confidence" v-model.number="nonparametricConfLevel" type="number" min="0.001" max="0.999" step="any"></div>
         <p class="field-hint">{{ t('nonparametricBrunnerMunzelHint') }}</p>
       </template>
       <template v-else>
@@ -26,7 +26,7 @@ const outcomeVariables = computed(() => [...numericVariables.value, ...dataset.v
       <div class="form-field"><label for="nonparametric-correct">{{ t('nonparametricCorrection') }}</label><select id="nonparametric-correct" v-model="nonparametricCorrect"><option value="true">{{ t('nonparametricCorrectionDefault') }}</option><option value="false">{{ t('nonparametricCorrectionNone') }}</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
       <label class="checkbox-field"><input id="nonparametric-conf-int" v-model="nonparametricConfInt" type="checkbox"> {{ t('nonparametricConfInt') }}</label>
       <template v-if="nonparametricConfInt">
-        <div class="form-field"><label for="nonparametric-confidence">{{ t('ttestConfidence') }}</label><input id="nonparametric-confidence" v-model.number="nonparametricConfLevel" type="number" min="0.001" max="0.999" step="any"></div>
+        <div class="form-field"><label for="nonparametric-confidence">{{ t('confidenceLevel') }}</label><input id="nonparametric-confidence" v-model.number="nonparametricConfLevel" type="number" min="0.001" max="0.999" step="any"></div>
         <div class="form-field"><label for="nonparametric-tol-root">{{ t('nonparametricTolRoot') }}</label><input id="nonparametric-tol-root" v-model.number="nonparametricTolRoot" type="number" min="0.0000001" step="any"></div>
       </template>
       <p class="field-hint">{{ t('nonparametricWilcoxonHint') }}</p>

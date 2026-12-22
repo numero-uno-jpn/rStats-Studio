@@ -4,6 +4,7 @@ import { orderedLevels } from '../data-definitions.js';
 import { eventLevels } from '../event-coding.js';
 import { quoteColumnName } from '../row-filter.js';
 import { groupChoices } from '../test-wizard.js';
+import { toAnalysisData } from '../analysisData.js';
 import { T, choice, columnOf, columnsOf, distinct, isBlank, isNumeric, nameOf, unitStep, valuesOf } from './flow.js';
 
 const MAX_STATUS = 8;
@@ -13,6 +14,14 @@ const statusColumns = (dataset, time) => dataset.variables.flatMap((variable) =>
   const count = distinct(valuesOf(dataset, variable));
   return count >= 1 && count <= MAX_STATUS ? [{ variable, kind: count === 2 ? 'binary' : 'nominal' }] : [];
 });
+// The figure of cumulative incidence is drawn from times rounded up to this many steps: cuminc takes minutes for
+// thousands of different times. The analysis itself uses the times as they are.
+const DRAWN = 200;
+function drawnTimes(times) {
+  if (distinct(times) <= DRAWN) return times;
+  const width = times.reduce((high, time) => Math.max(high, time), 0) / DRAWN;
+  return times.map((time) => Math.ceil(time / width) * width);
+}
 const quoted = (value) => (value.includes('"') ? `'${value}'` : `"${value}"`);
 
 // The step function of one group: { points, people, events, median }, or null when it cannot be calculated.
@@ -21,9 +30,9 @@ function curveOf(rs, rows, facts) {
     const times = rows.map((row) => Number(row[facts.time.name]));
     const events = rows.map((row) => String(row[facts.status.name]) === facts.event).filter(Boolean).length;
     if (facts.competing.length) {
-      const fit = rs.tests.cuminc(times, rows.map((row) => String(row[facts.status.name])), { cencode: facts.censor ?? NONE });
+      const fit = rs.tests.cuminc(drawnTimes(times), rows.map((row) => String(row[facts.status.name])), { cencode: facts.censor ?? NONE });
       const curve = fit.curves.find((item) => item.cause === facts.event);
-      const points = curve ? curve.time.map((x, i) => ({ x, y: curve.est[i] })) : [{ x: 0, y: 0 }, { x: Math.max(...times), y: 0 }];
+      const points = curve ? curve.time.map((x, i) => ({ x, y: curve.est[i] })) : [{ x: 0, y: 0 }, { x: times.reduce((high, time) => Math.max(high, time), 0), y: 0 }];
       return { points, people: rows.length, events, median: null };
     }
     const status = rows.map((row) => (String(row[facts.status.name]) === facts.event ? 1 : 0));
@@ -34,14 +43,20 @@ function curveOf(rs, rows, facts) {
     return null;
   }
 }
-const heightAt = (curve, x) => curve.points.findLast((point) => point.x <= x)?.y ?? 1;
-const riskAt = (curve, x) => curve.atRisk.find((item) => item.x >= x)?.n ?? 0;
+// The number of points (in order of x) for which `before(point.x)` holds.
+function countUntil(points, before) {
+  let [low, high] = [0, points.length];
+  while (low < high) { const middle = (low + high) >> 1; if (before(points[middle].x)) low = middle + 1; else high = middle; }
+  return low;
+}
+const heightAt = (curve, x) => curve.points[countUntil(curve.points, (at) => at <= x) - 1]?.y ?? 1;
+const riskAt = (curve, x) => curve.atRisk[countUntil(curve.atRisk, (at) => at < x)]?.n ?? 0;
 
 /** Whether two of the curves are clearly above each other at one time and below at another, where people are left. */
 function seemToCross(curves) {
   return curves.some((a, i) => curves.slice(i + 1).some((b) => {
     const gaps = [...a.points, ...b.points].filter(({ x }) => riskAt(a, x) >= 5 && riskAt(b, x) >= 5).map(({ x }) => heightAt(a, x) - heightAt(b, x));
-    return Math.max(0, ...gaps) >= 0.05 && Math.min(0, ...gaps) <= -0.05;
+    return gaps.some((gap) => gap >= 0.05) && gaps.some((gap) => gap <= -0.05);
   }));
 }
 
@@ -135,7 +150,8 @@ export const survivalFlow = {
       ? { section: 'rs:cuminc', key: 'sig-01', example: { columns: { time: time.name, status: status.name, ...(group ? { 'options.group': group.name } : {}) }, values: { 'options.cencode': 'censored' } } }
       : { section: 'cuminc', settings: { ...base, cumincGroupVariable: group?.id ?? '', cumincCencode: censor } });
     const survival = (group) => ({ section: 'survival', settings: { survivalTimeVariable: time.id, survivalStatusVariable: status.id, survivalEventValue: event, survivalGroupVariable: group?.id ?? '', survivalFun: 'surv', survivalRho: 0, survivalStartVariable: '', survivalIdVariable: '', survivalWeightsVariable: '' } });
-    const alias = (variable) => 'v' + (dataset.variables.findIndex((item) => item.id === variable.id) + 1);
+    const { keyFor } = toAnalysisData({ ...dataset, rows: [] });
+    const alias = (variable) => keyFor(variable.id);
     const cox = (columns) => {
       const code = competing.length ? `${alias(status)} == ${isNumeric(status) ? event : quoted(event)}` : alias(status);
       const terms = columns.map((column) => (isNumeric(column) && column.role === 'nominal' ? `factor(${alias(column)})` : alias(column)));

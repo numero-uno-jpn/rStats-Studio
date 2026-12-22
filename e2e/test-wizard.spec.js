@@ -83,6 +83,9 @@ test('three groups: Kruskal–Wallis with Dunn for all pairs, Jonckheere–Terps
   await expect(card(page, 'result')).toContainText('Dunn (Holm)');
   await choose(page, 'order', 'true');
   await expect(card(page, 'pairs')).toHaveCount(0);
+  // The order itself is confirmed, and can be changed, before anything is tested along it.
+  await expect(card(page, 'result')).toHaveCount(0);
+  await card(page, 'order').getByRole('checkbox', { name: 'This order is right' }).check();
   await expect(card(page, 'result')).toHaveAttribute('data-test', 'jonckheere');
   await runWizard(page);
   await expect(page.locator('.results-card')).toContainText('Jonckheere');
@@ -128,6 +131,9 @@ test('cancelling changes nothing; several rows per person lead to the mixed mode
   await expect(page.locator('#test-wizard-group')).toBeFocused();
   await page.locator('#test-wizard-group').selectOption({ label: 'sex' });
   await expect(card(page, 'unit')).toBeFocused();
+  // First the column that says who a row belongs to, which can stay empty.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#test-wizard-people')).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('ArrowDown');
   await expect(card(page, 'stop')).toBeVisible();

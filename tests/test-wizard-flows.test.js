@@ -45,7 +45,9 @@ test('one group and a fixed value: every way ends well and runs; the values are 
   assert.equal((await open('one-sample-signed-rank')).values.pValue, rs.tests.wilcoxTest(column('x'), { mu: 20 }).pValue);
   const cured = column('cured').filter((value) => value === 'yes').length;
   const binom = await open('binom', { outcome: 'v-cured', level: 'yes', reference: 25 });
-  assert.equal(binom.proportionTest.values.pValue, rs.tests.binomTest(cured, 48, 0.25).pValue);
+  // R: binom.test(19, 48, 0.25)
+  assert.equal(cured, 19);
+  assert.ok(Math.abs(binom.proportionTest.values.pValue - 0.0286553923224) < 1e-10);
   assert.match(binom.text, /binomial/i);
   assert.ok(opened.size);
 });

@@ -51,6 +51,28 @@ export async function prepareCall({ section, options, dataset, records, locale }
   return { binding, metadata, definition, translator, call, copy };
 }
 
+// What R users look at next after fitting: the summary with p-values and the intervals, shown under the fit. The result
+// itself stays the fit, which the Notebook offers to other analyses. Mixed models: Wald intervals (the profile takes long).
+const FURTHER = {
+  glm: [['tests', 'glmSummary'], ['tests', 'coefci']], glmNb: [['tests', 'glmSummary'], ['tests', 'coefci']],
+  multinom: [['regression', 'multinomSummary'], ['regression', 'multinomConfint']], geeglm: [['regression', 'geeSummary']],
+  lmer: [['mixed', 'lmerSummary'], ['mixed', 'confintLmer', { method: 'Wald' }]], glmer: [['mixed', 'glmerSummary'], ['mixed', 'confintGlmer', { method: 'Wald' }]], clmm: [['mixed', 'clmmSummary']],
+  roc: [['tests', 'ciAuc']],
+};
+export async function furtherResults(fn, fit) {
+  const found = [];
+  for (const [area, name, options] of FURTHER[fn] ?? []) {
+    const functions = await loadRStatsArea(area);
+    // A fit without them (perfect separation, more than two classes) still has its own output.
+    try { found.push(options ? functions[name](fit, options) : functions[name](fit)); } catch { /* the fit alone */ }
+  }
+  return found;
+}
+/** rStats.js's text of the fit, then of its summary and intervals. */
+export function format(result, code, { api, options }) {
+  return [result.values, ...(result.further ?? [])].map((values) => api.formatResult(values, code, options)).join('\n\n');
+}
+
 export async function run({ executionDataset, executionOptions, executionSection, executionLocale, notebookRecords }) {
   const { binding, metadata, definition, translator, call, copy } = await prepareCall({
     section: executionSection, options: executionOptions, dataset: executionDataset, records: notebookRecords, locale: executionLocale,
@@ -61,5 +83,5 @@ export async function run({ executionDataset, executionOptions, executionSection
   const api = await loadRStatsArea(entryPointOf(metadata));
   const outcome = invokeUiFunction(api[binding.fn], definition, call.values, call.context);
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
-  return { kind: 'generated', fn: binding.fn, overloadId: definition.overloadId, values: outcome.value };
+  return { kind: 'generated', fn: binding.fn, overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value), leftOut: call.leftOut };
 }

@@ -9,7 +9,8 @@ import WizardCard from './WizardCard.vue';
 import WizardFigure from './WizardFigure.vue';
 import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
 import { smoothScroller } from '../services/smooth-scroll.js';
-import { changeAnswer, isBlank, isScaleKey, nameOf, scalesOf } from '../services/test-wizard/flow.js';
+import SortableList from './SortableList.vue';
+import { changeAnswer, definitionsOf, isBlank, isFactKey, nameOf } from '../services/test-wizard/flow.js';
 import { flowOf, wizardSteps } from '../services/test-wizard/index.js';
 import { testWizardSources } from '../data/test-wizard-sources.js';
 import { testWizardLabel, testWizardTestName, wizardTextWriter } from '../i18n/test-wizard.js';
@@ -18,6 +19,8 @@ const props = defineProps({
   // The data as analyses see them (buildAnalysisDataset).
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
+  // The answers given before, when the wizard is opened again for the same data.
+  initial: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['close', 'open']);
 const label = computed(() => testWizardLabel(props.locale));
@@ -31,15 +34,15 @@ const loadError = ref('');
 const element = ref(null);
 const body = ref(null);
 const cardList = ref(null);
-const answers = ref({});
+const answers = ref({ ...props.initial });
 
 const needed = computed(() => (flowOf(answers.value.purpose) ? ['tests', 'descriptive', ...(flowOf(answers.value.purpose).areas ?? [])] : []));
 watch(needed, (names) => {
   for (const name of names) {
     if (areas.value[name]) continue;
-    loadRStatsArea(name).then((area) => { areas.value = { ...areas.value, [name]: area }; }).catch((error) => { loadError.value = error.message || String(error); });
+    loadRStatsArea(name).then((area) => { areas.value = { ...areas.value, [name]: area }; loadError.value = ''; }).catch((error) => { loadError.value = error.message || String(error); });
   }
-});
+}, { immediate: true });
 const ready = computed(() => needed.value.every((name) => areas.value[name]));
 onMounted(() => {
   loadRStatsPlot().then((module) => { plot.value = module; }).catch(() => { /* the list stays without its small figures */ });
@@ -71,10 +74,12 @@ const titleOf = (step) => {
   return write(step.title) || L('testWizardStopTitle');
 };
 
-// What the numbers of a column stand for stays known in another purpose.
-const knownScales = () => Object.fromEntries(Object.entries(answers.value).filter(([key]) => isScaleKey(key)));
+const invalid = ref({});
+// Facts about the columns stay known in another purpose.
+const knownFacts = () => Object.fromEntries(Object.entries(answers.value).filter(([key]) => isFactKey(key)));
 function answer(key, value) {
-  if (key === 'purpose') { answers.value = { ...knownScales(), purpose: value }; return; }
+  invalid.value = {};
+  if (key === 'purpose') { answers.value = { ...knownFacts(), purpose: value }; return; }
   answers.value = changeAnswer(flowOf(answers.value.purpose), answers.value, key, value);
 }
 function toggle(item, id) {
@@ -84,17 +89,33 @@ function toggle(item, id) {
   const ids = item.options.map((variable) => variable.id).filter((other) => chosenIds.has(other));
   answer(item.key, ids.length ? ids : undefined);
 }
-const invalid = ref({});
 function setNumber(item, event) {
   const text = event.target.value.trim();
   const value = Number(text);
   const fits = text !== '' && Number.isFinite(value) && !(item.integer && !Number.isInteger(value))
     && !(value < item.min) && !(value > item.max) && !(value <= item.above) && !(value >= item.below);
-  invalid.value = { ...invalid.value, [item.key]: text !== '' && !fits };
   if (answers.value[item.key] !== (fits ? value : undefined)) answer(item.key, fits ? value : undefined);
+  invalid.value = { ...invalid.value, [item.key]: text !== '' && !fits };
 }
-const go = (target) => { answers.value = { ...knownScales(), ...target.answers, purpose: target.purpose }; };
-const finish = (analysis, run) => emit('open', { ...analysis, scales: scalesOf(answers.value), run });
+// Categories being put in order: kept here until the order is confirmed, then in the answer.
+const drafts = ref({});
+const orderOf = (item) => {
+  const list = answers.value[item.key] ?? drafts.value[item.key];
+  return list?.length === item.levels.length && item.levels.every((level) => list.includes(level)) ? list : item.levels;
+};
+function moveLevel(item, from, to) {
+  const list = [...orderOf(item)];
+  list.splice(to, 0, ...list.splice(from, 1));
+  if (answers.value[item.key]) answer(item.key, list); else drafts.value = { ...drafts.value, [item.key]: list };
+}
+const go = (target) => { answers.value = { ...knownFacts(), ...target.answers, purpose: target.purpose }; };
+// Only the columns that were used in the end are changed in the data.
+function finish(analysis, run) {
+  const used = new Set(Object.entries(answers.value).flatMap(([key, value]) => (isFactKey(key) && key !== 'people' ? [] : value)));
+  const definitions = Object.fromEntries(Object.entries(definitionsOf(answers.value)).filter(([id]) => used.has(id)));
+  emit('open', { ...analysis, definitions, run, answers: answers.value });
+}
+const close = () => emit('close', answers.value);
 
 // Small figures of the columns to choose from.
 const present = (variable) => props.dataset.rows.map((row) => row[variable.name]).filter((value) => !isBlank(value));
@@ -136,6 +157,12 @@ let arrowed = false;
 function onKeydown(event) { arrowed = event.key.startsWith('Arrow'); }
 const scroller = smoothScroller();
 onBeforeUnmount(() => { scroller.stop(); element.value?.close(); });
+// A question that is added to the open card comes into view too.
+watch(() => [names.value.at(-1), cards.value.at(-1)?.items?.length ?? 0], async ([name, count], [before, had]) => {
+  if (name !== before || count <= had) return;
+  await nextTick();
+  if (cardList.value?.lastElementChild) scroller.reveal(body.value, cardList.value.lastElementChild, { calm: window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+}, { flush: 'post' });
 watch(names, (_, before) => {
   scroller.stop();
   if (before?.length && cardList.value) cardList.value.style.minHeight = `${cardList.value.offsetHeight}px`;
@@ -154,7 +181,7 @@ watch(names, async (now, before) => {
 </script>
 
 <template>
-  <dialog ref="element" class="test-wizard m-auto w-[min(60rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg" aria-labelledby="test-wizard-title" @cancel.prevent="emit('close')">
+  <dialog ref="element" class="test-wizard m-auto w-[min(60rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg" aria-labelledby="test-wizard-title" @cancel.prevent="close">
     <div class="test-wizard-frame flex h-[min(50rem,90vh)] flex-col gap-3 p-6">
       <div>
         <h2 id="test-wizard-title" class="m-0 text-xl font-bold leading-snug">{{ L('testWizardTitle') }}</h2>
@@ -200,11 +227,18 @@ watch(names, async (now, before) => {
               <template v-else-if="item.type === 'select'">
                 <label v-if="item.options.length" class="test-wizard-field"><span>{{ write(item.label) }}</span>
                   <select :id="'test-wizard-' + item.key" :value="answers[item.key] ?? ''" @change="answer(item.key, $event.target.value || undefined)">
-                    <option value="">{{ L('testWizardChoose') }}</option>
+                    <option value="">{{ item.optional ? '—' : L('testWizardChoose') }}</option>
                     <option v-for="option in item.options" :key="option.value" :value="option.value">{{ write(option.label) }}</option>
                   </select></label>
                 <p v-else class="test-wizard-note" role="status">{{ write(item.empty) }}</p>
               </template>
+
+              <fieldset v-else-if="item.type === 'order'" class="test-wizard-question"><legend>{{ item.legend }}</legend>
+                <SortableList :items="orderOf(item)" :item-key="(level) => level" :item-label="(level) => level" :label="item.legend" :locale="locale" list-class="test-wizard-order" @move="(from, to) => moveLevel(item, from, to)">
+                  <template #default="{ item: level, index }"><span class="test-wizard-column">{{ index + 1 }}. {{ level }}</span></template>
+                </SortableList>
+                <label><input type="checkbox" :name="'test-wizard-' + item.key" :checked="Boolean(answers[item.key])" @change="answer(item.key, $event.target.checked ? orderOf(item) : undefined)"> <span>{{ L('testWizardOrderConfirm') }}</span></label>
+              </fieldset>
 
               <div v-else-if="item.type === 'number'" class="test-wizard-field">
                 <label :for="'test-wizard-' + item.key">{{ write(item.label) }}</label>
@@ -248,7 +282,7 @@ watch(names, async (now, before) => {
         </div>
         <p v-if="answers.purpose && !ready" role="status">{{ L('tableOneLoading') }}</p>
       </section>
-      <div class="flex justify-end"><button type="button" class="test-wizard-cancel ui-button ui-button--secondary" @click="emit('close')">{{ L('tableOneWizardCancel') }}</button></div>
+      <div class="flex justify-end"><button type="button" class="test-wizard-cancel ui-button ui-button--secondary" @click="close">{{ L('tableOneWizardCancel') }}</button></div>
     </div>
   </dialog>
 </template>
@@ -276,6 +310,8 @@ watch(names, async (now, before) => {
 .test-wizard-counts { margin: 0; color: var(--theme-text-secondary); font-size: 14px; }
 .test-wizard-field { display: grid; gap: 4px; }
 .test-wizard-field select { width: 100%; min-width: 0; min-height: 44px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; }
+.test-wizard-question :deep(.test-wizard-order) { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.test-wizard-question :deep(.sortable-item) { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--theme-bg-primary); }
 .test-wizard-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .test-wizard-result ul { margin: 4px 0 0; padding-left: 1.4em; list-style: disc; font-size: 14px; }
 .test-wizard-other summary { width: fit-content; cursor: pointer; color: var(--theme-text-secondary); }
