@@ -28312,6 +28312,279 @@
           "missingHandling": "complete-case-prespecified"
         }
       }
+    },
+    {
+      "id": "linear-mixed-model-conditional-candidate",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 320
+      },
+      "design": {
+        "dependence": "repeated-within-unit"
+      },
+      "expectedIncluded": [
+        "linear-mixed-effects-model"
+      ],
+      "expectedNotIncluded": [
+        "generalized-estimating-equations",
+        "generalized-linear-mixed-model"
+      ],
+      "rationale": "The repeated subject structure, conditional estimand, random-effects structure, and diagnostics are explicitly confirmed for a Gaussian outcome.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "measurement",
+          "dependence": "repeated-within-unit",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "unitIdColumnIds": [
+            "column:subject"
+          ]
+        },
+        "mixedModel": {
+          "effectTarget": "subject-or-cluster-specific",
+          "effectTargetConfirmed": true,
+          "family": "gaussian",
+          "groupingStructureConfirmed": true,
+          "randomEffectsStructure": "(1 + time | subject)",
+          "randomEffectsStructureJustified": true,
+          "convergenceAndSingularityReviewed": true,
+          "missingHandling": "complete-case-prespecified"
+        }
+      }
+    },
+    {
+      "id": "gee-gaussian-population-average-candidate",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 500
+      },
+      "design": {
+        "dependence": "clustered"
+      },
+      "expectedIncluded": [
+        "generalized-estimating-equations"
+      ],
+      "expectedNotIncluded": [
+        "linear-mixed-effects-model",
+        "generalized-linear-mixed-model"
+      ],
+      "rationale": "The target is population-average, independent clusters are explicitly mapped and reviewed, and the Gaussian working-correlation choice is justified.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "measurement",
+          "dependence": "clustered",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "clusterIdColumnIds": [
+            "column:site"
+          ]
+        },
+        "mixedModel": {
+          "effectTarget": "subject-or-cluster-specific",
+          "effectTargetConfirmed": true,
+          "family": "gaussian",
+          "groupingStructureConfirmed": true,
+          "randomEffectsStructure": "(1 + time | subject)",
+          "randomEffectsStructureJustified": true,
+          "convergenceAndSingularityReviewed": true,
+          "missingHandling": "complete-case-prespecified"
+        },
+        "gee": {
+          "effectTarget": "population-average",
+          "effectTargetConfirmed": true,
+          "family": "gaussian",
+          "clusterStructureConfirmed": true,
+          "independentClustersConfirmed": true,
+          "independentClusterCount": 45,
+          "fewClusterRiskReviewed": true,
+          "workingCorrelation": "exchangeable",
+          "workingCorrelationJustified": true,
+          "missingHandling": "complete-case-prespecified"
+        }
+      }
+    },
+    {
+      "id": "mixed-model-population-average-abstain",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 320
+      },
+      "design": {
+        "dependence": "repeated-within-unit"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "linear-mixed-effects-model",
+        "generalized-linear-mixed-model"
+      ],
+      "expectedAbstentions": [
+        "mixed-model-population-average-target-abstention"
+      ],
+      "rationale": "The declared estimand is population-average; a conditional mixed model is not an interchangeable substitute.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "measurement",
+          "dependence": "repeated-within-unit",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "unitIdColumnIds": [
+            "column:subject"
+          ]
+        },
+        "mixedModel": {
+          "effectTarget": "population-average",
+          "effectTargetConfirmed": true,
+          "family": "gaussian",
+          "groupingStructureConfirmed": true,
+          "randomEffectsStructure": "(1 + time | subject)",
+          "randomEffectsStructureJustified": true,
+          "convergenceAndSingularityReviewed": true,
+          "missingHandling": "complete-case-prespecified"
+        }
+      }
+    },
+    {
+      "id": "gee-subject-specific-target-abstain",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 500
+      },
+      "design": {
+        "dependence": "clustered"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "generalized-estimating-equations"
+      ],
+      "expectedAbstentions": [
+        "gee-subject-specific-target-abstention"
+      ],
+      "rationale": "The scientific target is subject-specific/conditional, while GEE estimates marginal population-average effects.",
+      "studyContext": {
+        "analysisPurpose": "estimate",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "regression-effect"
+        },
+        "primaryOutcome": {
+          "columnId": "column:y",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "measurement",
+          "dependence": "clustered",
+          "assignmentMechanism": "not-applicable",
+          "dependenceConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "column:y"
+          ],
+          "clusterIdColumnIds": [
+            "column:site"
+          ]
+        },
+        "mixedModel": {
+          "effectTarget": "subject-or-cluster-specific",
+          "effectTargetConfirmed": true,
+          "family": "gaussian",
+          "groupingStructureConfirmed": true,
+          "randomEffectsStructure": "(1 + time | subject)",
+          "randomEffectsStructureJustified": true,
+          "convergenceAndSingularityReviewed": true,
+          "missingHandling": "complete-case-prespecified"
+        },
+        "gee": {
+          "effectTarget": "subject-or-cluster-specific",
+          "effectTargetConfirmed": true,
+          "family": "gaussian",
+          "clusterStructureConfirmed": true,
+          "independentClustersConfirmed": true,
+          "independentClusterCount": 45,
+          "fewClusterRiskReviewed": true,
+          "workingCorrelation": "exchangeable",
+          "workingCorrelationJustified": true,
+          "missingHandling": "complete-case-prespecified"
+        }
+      }
     }
   ]
 }
