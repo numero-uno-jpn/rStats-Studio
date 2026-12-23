@@ -1740,6 +1740,9 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   const host = forest.locator('.cox-forest-plot-host');
   await expect.poll(async () => (await host.getAttribute('data-rendered')) || (await host.getAttribute('data-render-error'))).toBe('true');
   await expect(host.locator('svg')).toBeVisible();
+  // Plain decimals on the axis, not 860m.
+  await expect(host.locator('svg').getByText('0.9', { exact: true })).toBeVisible();
+  await expect(host.locator('svg').getByText(/^[0-9.]+m$/)).toHaveCount(0);
   await expect(page.locator('[data-table="coefficients"] tbody tr')).toHaveCount(1);
   await expect(page.locator('[data-table="coefficients"]')).toContainText('Stratified by');
   await expect(forest.locator('.cox-forest-table')).toHaveCount(0);

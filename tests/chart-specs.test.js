@@ -4,7 +4,7 @@ import { blandAltmanSpec } from '../src/charts/bland-altman.js';
 import { survivalSpec } from '../src/charts/survival.js';
 import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '../src/charts/analysis-diagnostics.js';
 import { correspondenceMapSpec, screePlotSpec } from '../src/charts/correspondence-analysis.js';
-import { coxphForestSpec } from '../src/charts/coxph-forest.js';
+import { coxphForestSpec, isNarrow, ratioText } from '../src/charts/coxph-forest.js';
 import { coxphZphSpec } from '../src/charts/coxph-zph.js';
 import { emmInteractionSpec, emmMeansSpec } from '../src/charts/emm.js';
 import { glmCalibrationSpec, glmResidualSpec } from '../src/charts/glm.js';
@@ -180,4 +180,10 @@ test('column details charts: normal curves are optional; no fixed colours; categ
   const counts = categoryCountsSpec(Plot, colored, { rows: [{ level: 'High', count: 3 }, { level: 'Low', count: 5 }], xLabel: 'Severity', yLabel: 'n' });
   assert.deepEqual(counts.x.domain, ['High', 'Low']);
   for (const spec of [withNormal, ecdf, qq, box, counts]) assert.equal(hasFixedColour(spec), false);
+});
+
+test('ticks of hazard ratios are plain decimals, all of them over a narrow range', () => {
+  assert.deepEqual([0.86, 0.9, 1, 0.1 + 0.2].map(ratioText), ['0.86', '0.9', '1', '0.3']);
+  assert.equal(isNarrow([{ estimate: 0.909, lower: 0.843, upper: 0.981 }]), true);
+  assert.equal(isNarrow([{ estimate: 2, lower: 0.2, upper: 20 }, { estimate: NaN, lower: null, upper: Infinity }]), false);
 });
