@@ -42,6 +42,13 @@ export function useDataImport(ctx) {
 
   const importUserNa = computed(() => parsedImportOptions.value.statistical?.userNa === true);
 
+  /** Opens the import dialog with data pasted as text (tabs or commas between the columns). */
+  async function importPastedText(text, name) {
+    const tabs = text.includes('\t');
+    const file = new File([text], name + (tabs || !text.includes(',') ? '.tsv' : '.csv'), { type: tabs ? 'text/tab-separated-values' : 'text/csv' });
+    importDialogOpener.value = document.querySelector('.data-menu-button');
+    await openImport(file);
+  }
   async function importDataFile(event) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -51,6 +58,10 @@ export function useDataImport(ctx) {
       trigger.setAttribute('tabindex', '-1');
       importDialogOpener.value = trigger;
     }
+    await openImport(file);
+    event.target.value = '';
+  }
+  async function openImport(file) {
     importOptionsJson.value = '{}';
     appliedImportOptionsJson.value = '{}';
     importSettingsError.value = '';
@@ -60,8 +71,6 @@ export function useDataImport(ctx) {
     } catch (error) {
       pendingImportFile.value = null;
       notify(t('importError') + ' ' + error.message, { tone: 'error' });
-    } finally {
-      event.target.value = '';
     }
   }
 
@@ -153,7 +162,7 @@ export function useDataImport(ctx) {
   return {
     pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
     importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
-    importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile,
+    importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile, importPastedText,
     updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,
     updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet,
     confirmImport, cancelImport,

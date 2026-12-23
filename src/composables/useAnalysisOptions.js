@@ -1,3 +1,4 @@
+import { emptyTable } from '../services/count-table.js';
 import { computed, ref, watch } from 'vue';
 
 /**
@@ -266,6 +267,8 @@ export function useAnalysisOptions(dataset) {
   // The exact binomial test of one category ('' = no test).
   const frequencyTestLevel = ref(''), frequencyTestProportion = ref(0.5);
   const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto'), contingencyPositive = ref(''), contingencyDisease = ref('');
+  // Two columns of the data ('data') or a table typed by hand ('direct', services/count-table.js).
+  const contingencySource = ref('data'), directTable = ref(emptyTable());
   const multivariateMethod = ref('pca');
   const multivariateVariables = ref(['age', 'score']);
   const multivariateCenter = ref(true), multivariateScale = ref(false);
@@ -719,7 +722,7 @@ export function useAnalysisOptions(dataset) {
     networkSmallValues,
     networkExponentiate,
     frequencyVariable, frequencyTestLevel, frequencyTestProportion,
-    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease,
+    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, contingencySource, directTable,
     multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
     multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
     multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,

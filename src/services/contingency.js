@@ -3,10 +3,25 @@
 import { boschlooTestOf, fisherTestOf } from './fisher.js';
 import { suggestCategorical } from './table-one-wizard.js';
 import { expectedCounts, expectedTooSmall } from './table-one.js';
+import { transposed } from './count-table.js';
 import { orderedLevels } from './data-definitions.js';
 
-export const CONTINGENCY_TESTS = ['auto', 'n-1-chisq', 'chisq', 'chisq-yates', 'fisher', 'fisher-midp', 'boschloo', 'cochran-armitage', 'linear-by-linear', 'stuart-maxwell', 'accuracy'];
+export const CONTINGENCY_TESTS = ['auto', 'n-1-chisq', 'chisq', 'chisq-yates', 'fisher', 'fisher-midp', 'boschloo', 'cochran-armitage', 'linear-by-linear', 'mcnemar', 'stuart-maxwell', 'kappa', 'kappa-equal', 'kappa-squared', 'accuracy'];
 const TWO_BY_TWO = ['n-1-chisq', 'chisq-yates', 'fisher-midp', 'boschloo', 'accuracy'];
+// Two answers about the same subjects: the same categories on both sides, and no independence to expect.
+const PAIRED = ['mcnemar', 'stuart-maxwell', 'kappa', 'kappa-equal', 'kappa-squared'];
+export const isPairedTest = (test) => PAIRED.includes(test);
+const KAPPA_WEIGHTS = { kappa: 'unweighted', 'kappa-equal': 'equal', 'kappa-squared': 'squared' };
+// kappa2 of rStats.js reads one row per subject: more than this takes too long.
+export const KAPPA_MAX_N = 100000;
+
+/** The tests of each kind of table typed by hand (services/count-table.js); the first is the default. */
+export const TESTS_OF_KIND = {
+  cross: CONTINGENCY_TESTS.filter((test) => !PAIRED.includes(test) && test !== 'accuracy'),
+  paired: ['mcnemar', 'stuart-maxwell'],
+  agreement: Object.keys(KAPPA_WEIGHTS),
+  accuracy: ['accuracy'],
+};
 
 const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
 
@@ -35,10 +50,16 @@ export function accuracyTable(table, positive, disease) {
 }
 
 /** Why a test cannot be used on a table (an i18n key), or null. */
-export function contingencyProblem(test, { rows, columns }) {
+export function contingencyProblem(test, { rows, columns, counts, n }) {
   if (rows.length < 2 || columns.length < 2) return 'contingencyNeedTwo';
   if (TWO_BY_TWO.includes(test) && (rows.length !== 2 || columns.length !== 2)) return 'contingencyTwoByTwoOnly';
   if (test === 'cochran-armitage' && Math.min(rows.length, columns.length) !== 2) return 'contingencyTrendShape';
+  if (test === 'mcnemar' && counts?.every((row, i) => row.every((count, j) => i === j || !count))) return 'contingencyNoChange';
+  if (KAPPA_WEIGHTS[test] && counts) {
+    if (n > KAPPA_MAX_N) return 'contingencyKappaTooMany';
+    // Everything in one and the same category: agreement by chance is already complete.
+    if (counts.some((row, i) => row[i] === n)) return 'contingencyKappaOneCategory';
+  }
   return null;
 }
 
@@ -48,11 +69,46 @@ export function contingencyProblem(test, { rows, columns }) {
  */
 export const approximationDoubtful = ({ test, expected, small }) => (test === 'n-1-chisq' ? Boolean(expected?.flat().some((value) => value < 1)) : Boolean(small) && test.includes('chisq'));
 
-/** Runs the test: { test (the one used), values (the rStats.js result), expected }. */
+/**
+ * Ratios and difference of a 2 × 2 table (the outcome in the rows, the groups in the columns): the first outcome in the
+ * first group against the second. The intervals: Wald (odds ratio), Katz (risk ratio), Newcombe (difference).
+ */
+function effectsOf({ rows, columns, counts }, rs) {
+  if (rows.length !== 2 || columns.length !== 2) return null;
+  const groups = columns.map((_, j) => counts.map((row) => row[j]));
+  const [[x1, y1], [x2, y2]] = groups;
+  const t = rs.tests;
+  // An empty cell leaves some intervals undefined; null then, as null inside one stands for an open end once saved.
+  const kept = ({ estimate, confInt }) => ({ estimate, confInt: confInt.some(Number.isNaN) ? null : confInt });
+  const odds = t.oddsRatio(groups, { method: 'wald' });
+  return {
+    confLevel: odds.confLevel,
+    oddsRatio: kept(odds),
+    riskRatio: kept(t.binomRatioCI(x1, x1 + y1, x2, x2 + y2)),
+    riskDifference: kept(t.binomDiffCI(x1, x1 + y1, x2, x2 + y2, { method: 'score' })),
+  };
+}
+
+/** One row per subject, as kappa2 reads them: the categories by their position, so that the weights follow the order. */
+function kappaOf({ rows, counts }, weight, rs) {
+  const ratings = counts.flatMap((row, i) => row.flatMap((count, j) => Array.from({ length: count }, () => [i + 1, j + 1])));
+  return rs.tests.kappa2(ratings, { weight, levels: { ratings: rows.map((_, i) => i + 1) } });
+}
+
+/**
+ * Runs the test: { test (the one used), values (the rStats.js result), expected, small, effects }.
+ * The table has the outcome in the rows and the groups in the columns; `groups: 'rows'` is one typed the other way round:
+ * it is turned for the calculation and the expected counts are turned back.
+ */
 export function runContingency(table, test, rs) {
+  if (table.groups === 'rows') {
+    const result = runContingency({ ...transposed(table), groups: 'columns' }, test, rs);
+    const matrix = result.expected?.matrix;
+    return matrix ? { ...result, expected: { ...result.expected, matrix: matrix[0].map((_, j) => matrix.map((row) => row[j])) } } : result;
+  }
   const { counts, rows, columns } = table;
   // Two answers of the same people are not independent: no expected counts of independence there.
-  const expected = ['stuart-maxwell', 'accuracy'].includes(test) ? null : expectedCounts(rs, counts);
+  const expected = isPairedTest(test) || test === 'accuracy' ? null : expectedCounts(rs, counts);
   const used = test === 'auto' ? suggestCategorical({ levelCount: rows.length, groupCount: columns.length, expected }).test : test;
   const t = rs.tests;
   const scores = (levels) => levels.map((_, index) => index + 1);
@@ -70,8 +126,11 @@ export function runContingency(table, test, rs) {
       : t.propTrendTest(counts[0], columns.map((_, j) => sum(counts.map((row) => row[j]))), scores(columns))),
     'linear-by-linear': () => t.lblTest(counts),
     accuracy: () => t.diagnosticTests(counts),
+    // Without the continuity correction, as the chi-squared tests here: with it real changes are easily missed.
+    mcnemar: () => t.mcnemarTest(counts, { correct: false }),
     'stuart-maxwell': () => t.stuartMaxwellTest(counts),
+    ...Object.fromEntries(Object.entries(KAPPA_WEIGHTS).map(([name, weight]) => [name, () => kappaOf(table, weight, rs)])),
   }[used];
   if (!calculate) throw new RangeError(`Unknown test: ${used}`);
-  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected) };
+  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs) : null };
 }

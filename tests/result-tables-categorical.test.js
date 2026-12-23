@@ -31,7 +31,8 @@ const three = [[12, 5, 3], [7, 16, 4], [2, 6, 11]];
 const abc = { rows: ['a', 'b', 'c'], columns: ['a', 'b', 'c'] };
 
 test('contingency: counts, test and expected counts', async () => {
-  const [counts, main, expected] = analysisTables(await contingency(two, 'chisq'), 'en');
+  const [counts, main, effects, expected] = analysisTables(await contingency(two, 'chisq'), 'en');
+  near(effects.rows[0].estimate, (12 * 16) / (5 * 7));
   assert.equal(counts.title, 'cured × arm');
   assert.deepEqual(counts.columns.map((column) => column.label), ['cured', 'drug (n = 19)', 'placebo (n = 21)']);
   assert.deepEqual(cells(counts), [['yes', '12 (63.2)', '5 (23.8)'], ['no', '7 (36.8)', '16 (76.2)']]);

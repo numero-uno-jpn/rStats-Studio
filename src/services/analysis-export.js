@@ -32,7 +32,8 @@ export function createAnalysisExport(record, dataset, { exportedAt = new Date().
     };
   } else {
     const sameDataset = Boolean(record.datasetId && dataset.id === record.datasetId);
-    if (!sameDataset) reason = 'dataset-mismatch';
+    if (dependencies?.independent) reason = 'typed-table';
+    else if (!sameDataset) reason = 'dataset-mismatch';
     else if (record.status !== 'latest') reason = 'analysis-not-current';
     else if (!dependencies || dependencies.dependencyVersion !== 2) reason = 'dependency-metadata-unavailable';
     else if (record.fixed && dataset.revision !== record.resultRevision) reason = 'fixed-analysis-input-not-current';
@@ -73,13 +74,13 @@ export function createAnalysisExport(record, dataset, { exportedAt = new Date().
       engine: { name: record.engineName ?? null, version: record.engineVersion ?? null },
     },
     reproducibility: {
-      available: Boolean(inputSnapshot),
+      available: Boolean(inputSnapshot) || reason === 'typed-table',
       reason: inputSnapshot ? null : reason,
       note: inputSnapshot
         ? (storedSnapshotAvailable
           ? 'The original input columns and rows were captured when this analysis was executed.'
           : 'Input columns and rows were reconstructed from a dataset revision compatible with the saved analysis dependencies.')
-        : 'The original input snapshot is not available; the saved result and analysis metadata are still included.',
+        : reason === 'typed-table' ? 'The table was typed by hand; it is in the settings of the analysis (options.directTable).' : 'The original input snapshot is not available; the saved result and analysis metadata are still included.',
     },
     analysis,
     inputSnapshot,

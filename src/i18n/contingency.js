@@ -1,6 +1,7 @@
 // The contingency-table analysis and the Brunner–Munzel choice of the nonparametric analysis (merged in messages.js).
 export const contingencyMessages = {
   en: {
+    contingencyNoChange: 'Nobody changed between the two answers, so there is nothing to test.', contingencyKappaTooMany: 'Kappa can be calculated here for up to 100,000 ratings.', contingencyKappaOneCategory: 'All ratings are in one category, so kappa is not defined.',
     contingencyAccuracy: 'Sensitivity and specificity (test × disease)', contingencyPositive: 'Value of the rows that means a positive test', contingencyDisease: 'Value of the columns that means the disease is present', contingencyAccuracyLevels: 'Choose which value means a positive test and which means the disease is present.',
     contingencyStuartMaxwell: 'Stuart–Maxwell test (two answers of the same people)', contingencyCellPlain: 'count (column %)',
     contingency: 'Contingency table tests', contingencyRow: 'Rows (the outcome)', contingencyColumn: 'Columns (the groups)', contingencyTest: 'Test', contingencyAuto: 'Automatic (suited to the table)',
@@ -10,6 +11,7 @@ export const contingencyMessages = {
     brunnerMunzel: 'Brunner–Munzel test', nonparametricTwoGroupTest: 'Test', nonparametricRelativeEffect: 'Relative effect P(group 1 < group 2) + ½P(equal)', nonparametricBrunnerMunzelHint: 'Brunner–Munzel compares two independent groups without assuming equal spreads or shapes. The relative effect is 0.5 when neither group tends to have larger values.',
   },
   ja: {
+    contingencyNoChange: '2 回の回答で変わった人がいないので、検定できません。', contingencyKappaTooMany: 'κ を計算できるのは、評価が 100,000 件までです。', contingencyKappaOneCategory: 'すべての評価が 1 つの分類なので、κ を計算できません。',
     contingencyAccuracy: '感度と特異度 (検査 × 病気)', contingencyPositive: '行のうち「検査が陽性」を表す値', contingencyDisease: '列のうち「病気がある」を表す値', contingencyAccuracyLevels: '「検査が陽性」を表す値と「病気がある」を表す値を選んでください。',
     contingencyStuartMaxwell: 'Stuart–Maxwell 検定 (同じ人の 2 回の回答)', contingencyCellPlain: '件数 (列の %)',
     contingency: '分割表の検定', contingencyRow: '行 (結果)', contingencyColumn: '列 (群)', contingencyTest: '検定', contingencyAuto: '自動 (表に合うもの)',
@@ -19,6 +21,7 @@ export const contingencyMessages = {
     brunnerMunzel: 'Brunner–Munzel 検定', nonparametricTwoGroupTest: '検定', nonparametricRelativeEffect: '相対効果 P(群1 < 群2) + ½P(等しい)', nonparametricBrunnerMunzelHint: 'Brunner–Munzel 検定は、ばらつきや形が等しいことを仮定せずに独立 2 群を比較します。相対効果は、どちらの群も大きい値をとりやすいとは言えないとき 0.5 です。',
   },
   zh: {
+    contingencyNoChange: '两次回答没有人发生变化，无法检验。', contingencyKappaTooMany: '此处最多可对 100,000 条评价计算 κ。', contingencyKappaOneCategory: '所有评价都在同一类别，κ 无定义。',
     contingencyAccuracy: '灵敏度和特异度 (检查 × 疾病)', contingencyPositive: '行中表示检查阳性的值', contingencyDisease: '列中表示患病的值', contingencyAccuracyLevels: '请选择哪个值表示检查阳性、哪个值表示患病。',
     contingencyStuartMaxwell: 'Stuart–Maxwell 检验 (同一人的两次回答)', contingencyCellPlain: '计数 (列 %)',
     contingency: '列联表检验', contingencyRow: '行 (结果)', contingencyColumn: '列 (组)', contingencyTest: '检验', contingencyAuto: '自动 (适合该表)',
@@ -28,6 +31,7 @@ export const contingencyMessages = {
     brunnerMunzel: 'Brunner–Munzel 检验', nonparametricTwoGroupTest: '检验', nonparametricRelativeEffect: '相对效应 P(组1 < 组2) + ½P(相等)', nonparametricBrunnerMunzelHint: 'Brunner–Munzel 检验比较两个独立组，不假定离散程度或形状相同。两组都不倾向于取较大值时，相对效应为 0.5。',
   },
   ko: {
+    contingencyNoChange: '두 번의 응답에서 바뀐 사람이 없어 검정할 수 없습니다.', contingencyKappaTooMany: 'κ는 평가 100,000건까지 계산할 수 있습니다.', contingencyKappaOneCategory: '모든 평가가 한 범주에 있어 κ를 계산할 수 없습니다.',
     contingencyAccuracy: '민감도와 특이도 (검사 × 질병)', contingencyPositive: '행에서 검사 양성을 뜻하는 값', contingencyDisease: '열에서 질병 있음을 뜻하는 값', contingencyAccuracyLevels: '검사 양성을 뜻하는 값과 질병 있음을 뜻하는 값을 선택하세요.',
     contingencyStuartMaxwell: 'Stuart–Maxwell 검정 (같은 사람의 두 응답)', contingencyCellPlain: '개수 (열 %)',
     contingency: '분할표 검정', contingencyRow: '행 (결과)', contingencyColumn: '열 (집단)', contingencyTest: '검정', contingencyAuto: '자동 (표에 맞는 검정)',
@@ -37,6 +41,7 @@ export const contingencyMessages = {
     brunnerMunzel: 'Brunner–Munzel 검정', nonparametricTwoGroupTest: '검정', nonparametricRelativeEffect: '상대 효과 P(집단1 < 집단2) + ½P(같음)', nonparametricBrunnerMunzelHint: 'Brunner–Munzel 검정은 산포나 모양이 같다고 가정하지 않고 독립된 두 집단을 비교합니다. 어느 집단도 더 큰 값을 갖는 경향이 없으면 상대 효과는 0.5입니다.',
   },
   es: {
+    contingencyNoChange: 'Nadie cambió entre las dos respuestas, así que no hay nada que contrastar.', contingencyKappaTooMany: 'Aquí el kappa puede calcularse con hasta 100 000 valoraciones.', contingencyKappaOneCategory: 'Todas las valoraciones están en una categoría, así que el kappa no está definido.',
     contingencyAccuracy: 'Sensibilidad y especificidad (prueba × enfermedad)', contingencyPositive: 'Valor de las filas que indica prueba positiva', contingencyDisease: 'Valor de las columnas que indica enfermedad presente', contingencyAccuracyLevels: 'Elija qué valor indica prueba positiva y cuál enfermedad presente.',
     contingencyStuartMaxwell: 'Prueba de Stuart–Maxwell (dos respuestas de las mismas personas)', contingencyCellPlain: 'recuento (% de columna)',
     contingency: 'Pruebas de tablas de contingencia', contingencyRow: 'Filas (el resultado)', contingencyColumn: 'Columnas (los grupos)', contingencyTest: 'Prueba', contingencyAuto: 'Automática (adecuada a la tabla)',
@@ -46,6 +51,7 @@ export const contingencyMessages = {
     brunnerMunzel: 'Prueba de Brunner–Munzel', nonparametricTwoGroupTest: 'Prueba', nonparametricRelativeEffect: 'Efecto relativo P(grupo 1 < grupo 2) + ½P(iguales)', nonparametricBrunnerMunzelHint: 'Brunner–Munzel compara dos grupos independientes sin suponer dispersiones ni formas iguales. El efecto relativo es 0,5 cuando ningún grupo tiende a valores mayores.',
   },
   de: {
+    contingencyNoChange: 'Zwischen den beiden Antworten hat niemand gewechselt, es gibt nichts zu testen.', contingencyKappaTooMany: 'Kappa lässt sich hier für höchstens 100.000 Beurteilungen berechnen.', contingencyKappaOneCategory: 'Alle Beurteilungen liegen in einer Kategorie, daher ist Kappa nicht definiert.',
     contingencyAccuracy: 'Sensitivität und Spezifität (Test × Krankheit)', contingencyPositive: 'Wert der Zeilen für einen positiven Test', contingencyDisease: 'Wert der Spalten für vorhandene Krankheit', contingencyAccuracyLevels: 'Wählen Sie, welcher Wert einen positiven Test und welcher die vorhandene Krankheit bedeutet.',
     contingencyStuartMaxwell: 'Stuart-Maxwell-Test (zwei Antworten derselben Personen)', contingencyCellPlain: 'Anzahl (Spalten-%)',
     contingency: 'Tests für Kontingenztafeln', contingencyRow: 'Zeilen (das Ergebnis)', contingencyColumn: 'Spalten (die Gruppen)', contingencyTest: 'Testverfahren', contingencyAuto: 'Automatisch (passend zur Tafel)',
@@ -55,6 +61,7 @@ export const contingencyMessages = {
     brunnerMunzel: 'Brunner-Munzel-Test', nonparametricTwoGroupTest: 'Testverfahren', nonparametricRelativeEffect: 'Relativer Effekt P(Gruppe 1 < Gruppe 2) + ½P(gleich)', nonparametricBrunnerMunzelHint: 'Der Brunner-Munzel-Test vergleicht zwei unabhängige Gruppen, ohne gleiche Streuungen oder Formen anzunehmen. Der relative Effekt ist 0,5, wenn keine Gruppe zu größeren Werten neigt.',
   },
   fr: {
+    contingencyNoChange: 'Personne n’a changé entre les deux réponses : il n’y a rien à tester.', contingencyKappaTooMany: 'Le kappa peut être calculé ici pour 100 000 évaluations au plus.', contingencyKappaOneCategory: 'Toutes les évaluations sont dans une seule catégorie : le kappa n’est pas défini.',
     contingencyAccuracy: 'Sensibilité et spécificité (examen × maladie)', contingencyPositive: 'Valeur des lignes qui signifie un examen positif', contingencyDisease: 'Valeur des colonnes qui signifie que la maladie est présente', contingencyAccuracyLevels: 'Choisissez la valeur qui signifie un examen positif et celle qui signifie que la maladie est présente.',
     contingencyStuartMaxwell: 'Test de Stuart–Maxwell (deux réponses des mêmes personnes)', contingencyCellPlain: 'effectif (% de la colonne)',
     contingency: 'Tests de tableaux de contingence', contingencyRow: 'Lignes (le résultat)', contingencyColumn: 'Colonnes (les groupes)', contingencyTest: 'Test utilisé', contingencyAuto: 'Automatique (adapté au tableau)',
@@ -64,6 +71,7 @@ export const contingencyMessages = {
     brunnerMunzel: 'Test de Brunner–Munzel', nonparametricTwoGroupTest: 'Test utilisé', nonparametricRelativeEffect: 'Effet relatif P(groupe 1 < groupe 2) + ½P(égaux)', nonparametricBrunnerMunzelHint: 'Le test de Brunner–Munzel compare deux groupes indépendants sans supposer des dispersions ou des formes égales. L’effet relatif vaut 0,5 quand aucun groupe ne tend vers des valeurs plus grandes.',
   },
   'pt-BR': {
+    contingencyNoChange: 'Ninguém mudou entre as duas respostas, portanto não há nada a testar.', contingencyKappaTooMany: 'Aqui o kappa pode ser calculado para até 100.000 avaliações.', contingencyKappaOneCategory: 'Todas as avaliações estão em uma só categoria, portanto o kappa não é definido.',
     contingencyAccuracy: 'Sensibilidade e especificidade (teste × doença)', contingencyPositive: 'Valor das linhas que indica teste positivo', contingencyDisease: 'Valor das colunas que indica doença presente', contingencyAccuracyLevels: 'Escolha qual valor indica teste positivo e qual indica doença presente.',
     contingencyStuartMaxwell: 'Teste de Stuart–Maxwell (duas respostas das mesmas pessoas)', contingencyCellPlain: 'contagem (% da coluna)',
     contingency: 'Testes de tabelas de contingência', contingencyRow: 'Linhas (o desfecho)', contingencyColumn: 'Colunas (os grupos)', contingencyTest: 'Teste', contingencyAuto: 'Automático (adequado à tabela)',

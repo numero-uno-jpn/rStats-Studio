@@ -50,6 +50,9 @@ export function restoreAnalysisOptions(refs, options) {
   // Settings saved before a control existed mean its default, not what the form happens to show now.
   if (Object.hasOwn(options, 'frequencyVariable')) options = { frequencyTestLevel: '', ...options };
   if (Object.hasOwn(options, 'nonparametricAlternative')) options = { ...ADDED_LATER, ...options };
+  if (Object.hasOwn(options, 'contingencyRowVariable')) options = { contingencySource: 'data', ...options };
+  // The table typed by hand stays when a card that did not use it is opened.
+  if (options.contingencySource !== 'direct') { const { directTable: _unused, ...others } = options; options = others; }
   let restored = 0;
   for (const [key, value] of Object.entries(options)) {
     if (!Object.hasOwn(refs, key)) continue;

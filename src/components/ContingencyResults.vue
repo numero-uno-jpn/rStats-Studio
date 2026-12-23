@@ -1,18 +1,24 @@
 <script setup>
 // The cross table of a contingency-table test: counts, column percentages and the counts expected without a difference.
 import { computed } from 'vue';
-import { tableOneLabel } from '../i18n/table-one.js';
+import { contingencyTestName } from '../i18n/contingency-tests.js';
 import { approximationDoubtful } from '../services/contingency.js';
+import { transposed } from '../services/count-table.js';
 
 const props = defineProps({
   result: { type: Object, required: true },
   locale: { type: String, required: true },
   t: { type: Function, required: true },
 });
-const table = computed(() => props.result.contingency);
-const OWN_NAMES = { 'stuart-maxwell': 'contingencyStuartMaxwell', accuracy: 'contingencyAccuracy' };
+// The groups in the columns, also for a typed table that has them in the rows.
+const table = computed(() => {
+  const shown = props.result.contingency;
+  if (shown.groups !== 'rows') return shown;
+  const { rowName: columnName, columnName: rowName, expected } = shown;
+  return { ...transposed(shown), rowName, columnName, expected: expected && transposed({ ...shown, counts: expected }).counts };
+});
 const doubtful = computed(() => approximationDoubtful(table.value));
-const testName = computed(() => (OWN_NAMES[table.value.test] ? props.t(OWN_NAMES[table.value.test]) : tableOneLabel(props.locale)('tableOneTest.' + table.value.test)));
+const testName = computed(() => contingencyTestName(props.locale, table.value.test));
 const totals = computed(() => table.value.columns.map((_, j) => table.value.counts.reduce((sum, row) => sum + row[j], 0)));
 const format = (value, digits) => new Intl.NumberFormat(props.locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 </script>

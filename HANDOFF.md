@@ -4,6 +4,13 @@ Updated 2026-12-23
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 直接入力 第 1 段階 (2026-12-23、途中)
+- 動くもの: 左ペインのタブ「データ | 直接入力」、4 種類の表 (分割表、同じ人の 2 回の回答、2 人の評価の一致、検査の精度)、入力のたびの計算、「記録に残す」、表の貼り付けとプレビュー、「データ」メニューの「貼り付けて読み込む」。McNemar、κ、2 × 2 の比と差は、データの列からの分割表にも出る
+- 主なファイル: `src/composables/useDirectEntry.js`、`src/components/{DirectEntryPane,CountTable,PasteTableDialog}.vue`、`src/services/{count-table,pasted-table}.js`、`src/i18n/direct-entry.js`
+- 確認したこと: 値は R 4.5.2 と Reactive stat の例に一致 (`tests/direct-entry.test.js`)。`e2e/direct-entry.spec.js` 4 件が通過
+- 残り: 単体テスト全件の流し直し (最後の全件では 1 件が失敗し、直した後は関係する 2 ファイルだけ確認)、分割表・記録・データの読み込みに関係するほかの E2E、独・英・スマートフォン幅の画面の確認、実際の Web ページからの貼り付け、仕様書 §37 と `docs/ARCHITECTURE.md` (jamovi の公式ガイド https://docs.jamovi.org/spss2jamovi/s2j_frequencies.html を 2026-12-23 に見たことも書く)
+- 未 push: `44c7c2c8`、`95808d40`、直接入力のコミット。push はユーザーに確認してから
+
 ## State on 2026-12-23 (start here)
 
 - `work/vue3-dashboard-foundation` is pushed up to `473299b6`; its CI (run 51211797182, all E2E tests) passed. The commits after it are local: the beginner guides and the literature (spec §35), publishing from `main` only

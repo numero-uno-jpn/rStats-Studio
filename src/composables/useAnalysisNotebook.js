@@ -145,7 +145,8 @@ export function useAnalysisNotebook(ctx) {
     return isRStatsError(error) ? { message: inputErrorCopy(messageLocale).notCalculated, detail: message } : { message, detail: '' };
   }
 
-  async function runAnalysis({ targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, comparisonSourceRecord = null, localeOverride = null } = {}) {
+  // `draft`: the result is shown but not put into the Notebook (keepDraft does), and the one before stays until then.
+  async function runAnalysis({ draft = false, targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, comparisonSourceRecord = null, localeOverride = null } = {}) {
     const initialTarget = targetRecordId
       ? analysisHistory.value.find((record) => record.id === targetRecordId)
       : null;
@@ -180,12 +181,14 @@ export function useAnalysisNotebook(ctx) {
         rowOrderSensitive: generatedBinding.rowOrder ?? generatedBinding.area === 'timeseries',
       } : {}),
     });
+    // A table typed by hand: neither the data nor the row filter has a part in it.
+    const independent = Boolean(executionDependencies.independent);
     let filterColumnNames = [];
     try {
       if (sourceDataset.rowFilter?.expression?.trim()) filterColumnNames = parseRowFilter(sourceDataset.rowFilter.expression).columns;
     } catch { /* reported when the analysis runs */ }
     const rowFilterDependencies = withRowFilterDependencies(executionDependencies, sourceDataset, filterColumnNames);
-    const executionInputSnapshot = createAnalysisInputSnapshot(sourceDataset, rowFilterDependencies);
+    const executionInputSnapshot = independent ? null : createAnalysisInputSnapshot(sourceDataset, rowFilterDependencies);
     const executionSignature = analysisSignature(sourceDataset, rowFilterDependencies);
     const startingSpecRevision = analysisSpecRevision.value;
     const isCurrentExecution = () => {
@@ -198,7 +201,7 @@ export function useAnalysisNotebook(ctx) {
       }
       if (isolatedExecution) return executionId === executionState.analysisExecutionSequence;
       return isNotebookExecutionCurrent(
-        { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
+        { executionId, datasetRevision: independent ? dataset.value.revision : startingDatasetRevision, specRevision: startingSpecRevision },
         { executionId: executionState.analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
       );
     };
@@ -217,15 +220,15 @@ export function useAnalysisNotebook(ctx) {
       if (!background || analysisResult.value?.id === targetRecordId) {
         analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
       }
-    } else if (!background) {
+    } else if (!background && !(draft && analysisResult.value?.draft)) {
       analysisResult.value = null;
     }
     try {
-      const validationErrors = validateDataset(sourceDataset);
+      const validationErrors = independent ? [] : validateDataset(sourceDataset);
       if (validationErrors.length) throw new Error(t('datasetInvalid'));
       let definitions;
       try {
-        definitions = buildAnalysisDataset(sourceDataset);
+        definitions = independent ? { dataset: { id: null, variables: [], rows: [] }, info: null } : buildAnalysisDataset(sourceDataset);
       } catch (error) {
         if (error.code) throw new Error(t('rowFilterInvalidForAnalysis'));
         throw error;
@@ -250,6 +253,11 @@ export function useAnalysisNotebook(ctx) {
       }
       result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, formatAnalysisResult(executionSection, result, code, api)]));
       if (!isCurrentExecution()) {
+        // A newer change of the typed table is about to be calculated.
+        if (draft) {
+          if (executionId === executionState.analysisExecutionSequence) analysisStatus.value = 'idle';
+          return;
+        }
         if (!background && executionId === executionState.analysisExecutionSequence) {
           analysisError.value = notebookCopy.value.changedDuringRun;
           analysisErrorDetail.value = '';
@@ -276,7 +284,7 @@ export function useAnalysisNotebook(ctx) {
       }
       const timestamp = new Date().toISOString();
       const savedOptions = structuredClone(executionOptions);
-      const version = addVersion(datasetVersions.value, toRaw(sourceDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
+      const version = independent ? { versions: datasetVersions.value, key: null } : addVersion(datasetVersions.value, toRaw(sourceDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
       datasetVersions.value = version.versions;
       const dependencies = rowFilterDependencies;
       const record = existing
@@ -341,6 +349,8 @@ export function useAnalysisNotebook(ctx) {
           revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,
           dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, signature: record.signature, errorSignature: null, datasetVersion: record.datasetVersion, recalculated: record.recalculated, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
         });
+      } else if (draft) {
+        record.draft = true;
       } else {
         analysisHistory.value = [record, ...analysisHistory.value];
       }
@@ -357,8 +367,9 @@ export function useAnalysisNotebook(ctx) {
         ? !currentTarget || currentTarget.status !== 'running'
         : isolatedExecution
           ? false
-          : dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
+          : (!independent && dataset.value.revision !== startingDatasetRevision) || analysisSpecRevision.value !== startingSpecRevision;
       const failure = runErrorMessage(error, localeOverride || locale.value);
+      if (draft) analysisResult.value = null;
       if (!background) {
         analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : failure.message;
         analysisErrorDetail.value = inputsChanged ? '' : failure.detail;
@@ -380,6 +391,13 @@ export function useAnalysisNotebook(ctx) {
       if (!background) analysisStatus.value = 'error';
     }
     if (!background) void drainNotebookRecalculationQueue();
+  }
+  /** Puts the shown draft into the Notebook. */
+  function keepDraft() {
+    if (!analysisResult.value?.draft) return;
+    const { draft: _draft, ...record } = toRaw(analysisResult.value);
+    analysisHistory.value = [record, ...analysisHistory.value];
+    analysisResult.value = analysisHistory.value[0];
   }
   function interruptBackgroundExecution() {
     executionState.backgroundExecutionSequence += 1;
@@ -649,7 +667,7 @@ export function useAnalysisNotebook(ctx) {
     datasetVersions,
     analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
     interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
-    runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
+    runAnalysis, keepDraft, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
     recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
     rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,

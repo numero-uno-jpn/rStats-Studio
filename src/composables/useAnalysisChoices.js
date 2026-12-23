@@ -12,7 +12,7 @@ const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaC
  */
 export function useAnalysisChoices(ctx) {
   const {
-    analysisVariable, contingencyColumnVariable, contingencyRowVariable, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable,
+    analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable,
     coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, frequencyTestLevel, frequencyVariable,
     glmFormula, glmPredictorVariables, glmResponseVariable, groupVariable, locale, metaEffectVariable,
     metaSeVariable, metaStudyVariable, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
@@ -108,6 +108,7 @@ export function useAnalysisChoices(ctx) {
     frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
     frequencyTestLevel.value = '';
     const crossed = imported.variables.filter((v) => v.role !== 'id' && v.role !== 'continuous');
+    contingencySource.value = 'data';
     contingencyRowVariable.value = crossed[0]?.id ?? '';
     contingencyColumnVariable.value = crossed[1]?.id ?? '';
     const metaEffect = numeric.find((v) => /effect|estimate|log.?or|log.?hr|^TE$|^yi$/i.test(v.name));

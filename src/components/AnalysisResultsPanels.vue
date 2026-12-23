@@ -35,6 +35,7 @@ import SurvivalComparison from './SurvivalComparison.vue';
 import { computed } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
 import { shortNames, usedColumns } from '../services/result-names.js';
+import { directText } from '../i18n/direct-entry.js';
 import { analysisTables } from '../analyses/registry.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import ResultTable from './ResultTable.vue';
@@ -133,6 +134,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
       {{ notebookCopy.randomSeed }}: {{ analysisResult.result.randomness.seed }} ·
       {{ analysisResult.result.randomness.simulationUsed ? notebookCopy.seedUsed : notebookCopy.seedUnused }}
     </p>
+    <section v-if="analysisResult.dependencies?.independent" class="analysis-provenance-panel analysis-report-input-panel"><strong>{{ ui('reportInput') }}</strong><p>{{ directText(uiLocale || locale)('input') }}</p></section>
     <section v-if="analysisResult.inputSnapshot?.dataset" class="analysis-provenance-panel analysis-report-input-panel">
       <strong>{{ ui('reportInput') }}</strong>
       <p>{{ ui('reportDataset') }}: {{ analysisResult.inputSnapshot.dataset.name || '—' }} · {{ ui('reportRows') }}: {{ analysisResult.inputSnapshot.dataset.rows.length }}</p>

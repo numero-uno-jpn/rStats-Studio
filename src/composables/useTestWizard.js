@@ -48,6 +48,8 @@ export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndSho
       }
       await nextTick();
       if (analysis.settings) {
+        // The wizard reads the data: not a table typed by hand before.
+        if (analysis.section === 'contingency') analysisOptionRefs.contingencySource.value = 'data';
         for (const [name, value] of Object.entries(analysis.settings)) analysisOptionRefs[name].value = value;
       } else if (analysis.example) {
         // Kept as plain JSON data, as the forms themselves do (cards copy them with structuredClone).

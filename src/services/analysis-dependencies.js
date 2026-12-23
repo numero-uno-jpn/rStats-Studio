@@ -119,6 +119,10 @@ export function createAnalysisDependencies({
   schemaSensitive = false,
   datasetWide,
 } = {}) {
+  // A table typed by hand is kept in the settings: no change of the data concerns the result.
+  if (section === 'contingency' && options.contingencySource === 'direct') {
+    return { datasetId: null, columnIds: [], metadataColumnIds: [], rowSetSensitive: false, rowOrderSensitive: false, schemaSensitive: false, datasetWide: false, independent: true, dependencyVersion: 2 };
+  }
   const resolver = knownSections.get(section);
   const inferred = resolver ? resolver(options) : null;
   const resolvedColumns = columnIds ?? inferred;
@@ -147,7 +151,7 @@ export function createAnalysisDependencies({
  * on the filter anyway).
  */
 export function withRowFilterDependencies(dependencies, dataset, filterColumnNames = []) {
-  if (!dependencies || dependencies.datasetWide || !filterColumnNames.length) return dependencies;
+  if (!dependencies || dependencies.datasetWide || dependencies.independent || !filterColumnNames.length) return dependencies;
   const ids = filterColumnNames
     .map((name) => dataset?.variables?.find((variable) => variable.name === name)?.id)
     .filter(Boolean);
@@ -244,7 +248,7 @@ export function diffVariableMetadata(beforeVariables, afterVariables) {
 
 export function isValidAnalysisDependencies(dependencies, expectedVersion = 2) {
   if (!dependencies || dependencies.dependencyVersion !== expectedVersion || typeof dependencies.datasetWide !== 'boolean') return false;
-  if (dependencies.datasetWide) return true;
+  if (dependencies.datasetWide || dependencies.independent === true) return true;
   const columns = dependencies.columnIds;
   const metadataColumns = dependencies.metadataColumnIds;
   return typeof dependencies.datasetId === 'string'
@@ -259,6 +263,7 @@ export function isValidAnalysisDependencies(dependencies, expectedVersion = 2) {
 }
 
 export function isAnalysisAffected(dependencies, change, datasetId = null) {
+  if (dependencies?.independent === true) return false;
   if (!change || change.unknown || !isValidAnalysisDependencies(dependencies)) return true;
   if (datasetId && dependencies.datasetId && datasetId !== dependencies.datasetId) return true;
   if (dependencies.datasetWide) return true;

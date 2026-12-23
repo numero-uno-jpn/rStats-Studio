@@ -58,6 +58,7 @@ const cache = new WeakMap();
 
 /** The signature of `dataset` as seen by an analysis with these dependencies (services/analysis-dependencies.js). */
 export function analysisSignature(dataset, dependencies) {
+  if (dependencies?.independent) return 'independent';
   if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows) || !dependencies) return null;
   const key = JSON.stringify([dependencies.datasetWide, dependencies.columnIds, dependencies.rowOrderSensitive]);
   let perDataset = cache.get(dataset);
@@ -115,6 +116,8 @@ export function canRunOnCurrent(record, dataset) {
 export function classifyCard(record, dataset) {
   if (!record) return { state: 'latest', reasons: [] };
   if (record.status === 'running') return { state: 'running', reasons: [] };
+  // Made from a table typed by hand: always as its settings say, whatever the data are.
+  if (record.dependencies?.independent) return { state: record.status === 'error' ? 'error' : 'latest', reasons: [] };
   if (record.datasetId && dataset?.id && record.datasetId !== dataset.id) {
     return { state: 'otherData', reasons: [], canRunOnCurrent: canRunOnCurrent(record, dataset) };
   }

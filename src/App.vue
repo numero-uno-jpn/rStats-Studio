@@ -59,6 +59,10 @@ import BeginnerGuide from './components/BeginnerGuide.vue';
 import MethodReferences from './components/MethodReferences.vue';
 import CardStatusBand from './components/CardStatusBand.vue';
 import ColumnMappingDialog from './components/ColumnMappingDialog.vue';
+import DirectEntryPane from './components/DirectEntryPane.vue';
+import PasteTableDialog from './components/PasteTableDialog.vue';
+import { useDirectEntry } from './composables/useDirectEntry.js';
+import { directText } from './i18n/direct-entry.js';
 import { creationDataset } from './services/dataset-versions.js';
 import { confirmDialog, notify } from './composables/useNotifications.js';
 import { classifyCard } from './services/analysis-signature.js';
@@ -402,7 +406,7 @@ function handleSettingsDialogKeydown(event) {
 const {
   analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
   interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
-  runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
+  runAnalysis, keepDraft, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
   recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
   rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
@@ -411,6 +415,26 @@ const {
   ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, resultLocale, notebookCopy,
   numericColumnVariables, section, t,
 });
+// The left pane: the data, or a table of counts typed by hand (§37).
+const directEntry = useDirectEntry({
+  ...analysisOptionState, analysisError, analysisResult, clearActiveResult, interruptForegroundRun, keepDraft, locale, runAnalysis, section, t,
+});
+provide('directEntry', directEntry);
+const { active: directActive, isDraft: directDraft, tableHint: directHint } = directEntry;
+const directCopy = computed(() => directText(locale.value));
+const leftTabs = ref(null);
+function onLeftTabKeydown(event) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  directEntry.show(event.key === 'Home' ? 'data' : event.key === 'End' ? 'direct' : directActive.value ? 'data' : 'direct');
+  void nextTick(() => leftTabs.value?.querySelector('[aria-selected="true"]')?.focus());
+}
+// "Paste and import" of the Data menu: the text goes to the import dialog as a file would.
+const pasteDataOpen = ref(false);
+function importPasted(text) {
+  pasteDataOpen.value = false;
+  void importPastedText(text, directCopy.value('pastedFile'));
+}
 const {
   datasetHistory, datasetAudit, historyPanelOpen, hasLegacyAuditEntries, auditSearch, auditActionFilter,
   auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
@@ -440,7 +464,7 @@ if (typeof navigator !== 'undefined' && navigator.webdriver) window.__rStatsStud
 const {
   pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
-  importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile,
+  importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile, importPastedText,
   updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,
   updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet,
   confirmImport, cancelImport,
@@ -472,6 +496,7 @@ function onDataMenuAction(id) {
     history: () => { historyPanelOpen.value = !historyPanelOpen.value; },
     overview: () => navigate('data'), chart: () => navigate('chart'), 'table-one': () => navigate('table-one'),
     'sample-data': () => { sampleDialogOpen.value = true; },
+    'paste-data': () => { pasteDataOpen.value = true; },
   };
   actions[id]?.();
 }
@@ -877,9 +902,16 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section class="analysis-layout" :aria-label="t('analyses')">
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
         <div class="analysis-worksheet-heading"><div><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /><PaneExpandButton :expanded="dataPaneExpanded" :label="dataPaneToggleLabel" @toggle="togglePaneExpanded('data')" /></div>
+        <div ref="leftTabs" class="left-pane-tabs" role="tablist" :aria-label="directCopy('tabs')" @keydown="onLeftTabKeydown">
+          <button id="left-tab-data" type="button" role="tab" aria-controls="left-panel-data" :aria-selected="directActive ? 'false' : 'true'" :tabindex="directActive ? -1 : 0" @click="directEntry.show('data')">{{ directCopy('tabData') }}</button>
+          <button id="left-tab-direct" type="button" role="tab" aria-controls="left-panel-direct" :aria-selected="directActive ? 'true' : 'false'" :tabindex="directActive ? 0 : -1" @click="directEntry.show('direct')">{{ directCopy('tabDirect') }}</button>
+        </div>
+        <div v-if="directActive" id="left-panel-direct" role="tabpanel" aria-labelledby="left-tab-direct"><DirectEntryPane :entry="directEntry" :locale="locale" /></div>
+        <div v-show="!directActive" id="left-panel-data" role="tabpanel" aria-labelledby="left-tab-data">
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
+        </div>
       </aside>
       <div class="pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-label="paneResizeLabel" :aria-valuemin="LEFT_PANE_WIDTH.min" :aria-valuemax="LEFT_PANE_WIDTH.max" :aria-valuenow="leftPaneWidth"
         @pointerdown="startLeftPaneResize" @pointermove="moveLeftPaneResize" @pointerup="stopLeftPaneResize" @pointercancel="stopLeftPaneResize" @keydown="resizeLeftPaneWithKeyboard"></div>
@@ -945,18 +977,24 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </details>
       </details>
       <aside class="options-card">
-        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" />
-          <InfoTip :label="interfaceTip('loadExample').label" :text="interfaceTip('loadExample').text" /></div>
+        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton v-if="!directActive" :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" />
+          <InfoTip v-if="!directActive" :label="interfaceTip('loadExample').label" :text="interfaceTip('loadExample').text" /></div>
         <component v-if="analysisFormFor(section)" :is="analysisFormFor(section)" :key="section" />
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
+        <!-- A typed table is calculated at every change: what is left to do is to keep the result. -->
+        <div v-if="directActive" class="direct-keep">
+          <p v-if="directHint" class="direct-hint" role="status">{{ directHint }}</p>
+          <p v-else-if="directDraft" class="ui-help">{{ directCopy('notKept') }}</p>
+          <button type="button" class="button button-primary direct-keep-button" :disabled="!directDraft" @click="directEntry.keep()">{{ directCopy('keep') }}</button>
+        </div>
+        <button v-else class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
       </aside>
       <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
       <!-- The results area shows only once there is something in it: a result, an error, or a run under way. -->
       <div v-if="analysisResult || analysisError || analysisStatus==='running'" class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><ResultLanguageToggle /><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
         <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @rerun="rerunNotebookBlock()" @fix="toggleNotebookFixed()" @duplicate-run="duplicateAndRun(analysisResult)" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
-        <div v-if="analysisResult" class="notebook-editor">
+        <div v-if="analysisResult && !analysisResult.draft" class="notebook-editor">
           <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
           <details class="notebook-notes" :open="Boolean(analysisResult.comment)"><summary>{{ notebookCopy.comment }}</summary><label class="sr-only" for="notebook-comment">{{ notebookCopy.comment }}</label><textarea id="notebook-comment" :value="analysisResult.comment || ''" rows="4" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></details>
           <div class="notebook-editor-actions">
@@ -1080,7 +1118,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <AppToastHost :locale="locale" />
 <ColumnMappingDialog :open="Boolean(mappingRecord)" :record="mappingRecord" :dataset="dataset" :locale="locale" :type-label="(variable) => t(variable.type)" @apply="applyColumnMapping" @close="mappingRecord = null" />
 <ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />
-<SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
+<PasteTableDialog :open="pasteDataOpen" mode="data" :locale="locale" @text="importPasted" @close="pasteDataOpen = false" />
+  <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
 <TestWizard v-if="testWizardOpen" :dataset="testWizardData" :locale="locale" :initial="testWizardAnswers" @close="closeTestWizard" @open="applyTestWizard" />
 <VariableInspectorDialog :open="inspectorOpen" :dataset="dataset" :variable-id="inspectorVariableId" :locale="locale" @close="closeVariableInspector()"

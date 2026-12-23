@@ -13,7 +13,11 @@ const TTEST = { independent: 'test.t_test.independent', paired: 'test.t_test.pai
 const CONTINGENCY = {
   'cochran-armitage': ['test.proportion.trend'],
   'linear-by-linear': [], // no guide covers this test
+  mcnemar: ['test.proportion.paired'],
   'stuart-maxwell': ['test.proportion.paired'],
+  kappa: ['agreement.categorical'],
+  'kappa-equal': ['agreement.categorical'],
+  'kappa-squared': ['agreement.categorical'],
   accuracy: ['diagnostic.test-accuracy'],
 };
 

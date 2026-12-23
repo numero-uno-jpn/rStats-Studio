@@ -7,6 +7,7 @@ import AppIcon from './AppIcon.vue';
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { dataMenuMessages, sampleDataMessages } from '../i18n/app-copy.js';
+import { directText } from '../i18n/direct-entry.js';
 
 const props = defineProps({
   locale: { type: String, default: 'en' },
@@ -34,6 +35,7 @@ function place() {
 const groups = computed(() => [
   { label: copy.value.files, items: [
     { id: 'import-data', label: props.t('importData') },
+    { id: 'paste-data', label: directText(props.locale)('pasteData') },
     { id: 'sample-data', label: (sampleDataMessages[props.locale] || sampleDataMessages.en).menuItem },
     { id: 'export-csv', label: props.t('exportCsv') },
     { id: 'export-tsv', label: props.t('exportTsv') },

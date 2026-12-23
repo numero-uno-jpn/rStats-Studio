@@ -8,7 +8,7 @@ export const DEDICATED_FUNCTIONS = {
   ttests: ['tTest'],
   anova: ['onewayTest', 'gamesHowellTest', 'tukeyTest'],
   nonparametric: ['brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'],
-  contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'propTrendTest', 'lblTest', 'stuartMaxwellTest', 'diagnosticTests'],
+  contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'propTrendTest', 'lblTest', 'mcnemarTest', 'stuartMaxwellTest', 'kappa2', 'diagnosticTests'],
   correlation: ['corTest'],
   'bland-altman': ['blandAltman'],
   regression: ['lm', 'polr', 'emmeans'],
@@ -43,7 +43,11 @@ const CONTINGENCY = {
   boschloo: ['boschlooTest'],
   'cochran-armitage': ['propTrendTest'],
   'linear-by-linear': ['lblTest'],
+  mcnemar: ['mcnemarTest'],
   'stuart-maxwell': ['stuartMaxwellTest'],
+  kappa: ['kappa2'],
+  'kappa-equal': ['kappa2'],
+  'kappa-squared': ['kappa2'],
   accuracy: ['diagnosticTests'],
 };
 const POST_HOC = { dunn: ['kwAllPairsDunnTest'], conover: ['kwAllPairsConoverTest'], nemenyi: ['kwAllPairsNemenyiTest'] };

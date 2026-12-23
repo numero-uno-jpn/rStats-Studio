@@ -3771,3 +3771,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 分析の名前から関数名を外した。検索は関数名でもできる。同じ名前になる 13 の分析は名前で区別した。`coxEquality` の日本語名は「同等性検定」と誤っていたので「差の検定」に直した
 - 上のバーのフラスコのアイコンをやめ、デモへのリンクは「このアプリについて」だけにした
 - 参考文献の注釈から、rStats.js の関数についての文を除いた
+
+## 直接入力 第 1 段階 (2026-12-23、途中)
+- 動くもの: 左ペインのタブ「データ | 直接入力」、4 種類の表 (分割表、同じ人の 2 回の回答、2 人の評価の一致、検査の精度)、入力のたびの計算、「記録に残す」、表の貼り付けとプレビュー、「データ」メニューの「貼り付けて読み込む」。McNemar、κ、2 × 2 の比と差は、データの列からの分割表にも出る
+- 主なファイル: `src/composables/useDirectEntry.js`、`src/components/{DirectEntryPane,CountTable,PasteTableDialog}.vue`、`src/services/{count-table,pasted-table}.js`、`src/i18n/direct-entry.js`
+- 確認したこと: 値は R 4.5.2 と Reactive stat の例に一致 (`tests/direct-entry.test.js`)。`e2e/direct-entry.spec.js` 4 件が通過
+- 残り: 単体テスト全件の流し直し (最後の全件では 1 件が失敗し、直した後は関係する 2 ファイルだけ確認)、分割表・記録・データの読み込みに関係するほかの E2E、独・英・スマートフォン幅の画面の確認、実際の Web ページからの貼り付け、仕様書 §37 と `docs/ARCHITECTURE.md` (jamovi の公式ガイド https://docs.jamovi.org/spss2jamovi/s2j_frequencies.html を 2026-12-23 に見たことも書く)
+- 未 push: `44c7c2c8`、`95808d40`、直接入力のコミット。push はユーザーに確認してから

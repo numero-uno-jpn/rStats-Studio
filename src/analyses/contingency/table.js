@@ -1,6 +1,6 @@
 import { joinRemarks } from '../../i18n/result-tables.js';
-import { tableOneLabel } from '../../i18n/table-one.js';
-import { approximationDoubtful } from '../../services/contingency.js';
+import { contingencyTestName } from '../../i18n/contingency-tests.js';
+import { approximationDoubtful, isPairedTest } from '../../services/contingency.js';
 import { fisherReplicates, simulatesFisher } from '../../services/fisher.js';
 import { ratioUnit } from '../table-shared.js';
 
@@ -12,7 +12,15 @@ export function contingencyTables(record, { T, t, format }) {
   const { values, contingency: table } = record.result;
   const { rows, columns, counts, expected, test, rowName, columnName } = table;
   const name = `${rowName} × ${columnName}`;
-  const totals = columns.map((_, j) => sum(counts.map((row) => row[j])));
+  // A typed table may have its groups in the rows; the shares are those of each group. Two answers of the same subjects
+  // have no groups: the shares are of all of them.
+  const byRow = table.groups === 'rows';
+  const ofAll = (table.direct && isPairedTest(test)) || ['mcnemar', 'kappa', 'kappa-equal', 'kappa-squared'].includes(test);
+  const [outcome, groups] = byRow ? [columns, rows] : [rows, columns];
+  const [outcomeName, groupName] = byRow ? [columnName, rowName] : [rowName, columnName];
+  const totals = groups.map((_, g) => sum(byRow ? counts[g] : counts.map((row) => row[g])));
+  const all = sum(totals);
+  const totalOf = (i, j) => (ofAll ? all : totals[byRow ? i : j]);
   const twoByTwo = rows.length === 2 && columns.length === 2;
   const levelColumns = (type, label = (level) => level) => [
     { key: 'name', label: rowName, type: 'text' },
@@ -25,9 +33,9 @@ export function contingencyTables(record, { T, t, format }) {
   const countTable = {
     id: 'counts',
     title: name,
-    columns: levelColumns('share', (level, j) => `${level} (n = ${totals[j]})`),
-    rows: levelRows((i, j) => [counts[i][j], (100 * counts[i][j]) / totals[j]]),
-    notes: [T('sharesOf'), table.missing ? T('rowsLeftOut', { n: table.missing }) : ''],
+    columns: levelColumns('share', (level, j) => (byRow || ofAll ? level : `${level} (n = ${totals[j]})`)),
+    rows: levelRows((i, j) => [counts[i][j], (100 * counts[i][j]) / totalOf(i, j)]).map((row, i) => (byRow ? { ...row, name: `${rows[i]} (n = ${totals[i]})` } : row)),
+    notes: [T(ofAll ? 'sharesOfAll' : byRow ? 'sharesOfRows' : 'sharesOf', { n: all }), table.direct ? T('typedTable') : '', table.missing ? T('rowsLeftOut', { n: table.missing }) : ''],
   };
   if (test === 'accuracy') {
     const [[tp, fp], [fn, tn]] = counts;
@@ -49,14 +57,27 @@ export function contingencyTables(record, { T, t, format }) {
   const p = { key: 'p', label: t('p'), type: 'p' };
   const chiSquared = [{ key: 'statistic', label: 'χ²', type: 'statistic' }, { key: 'df', label: T('df'), type: 'df' }, p];
   const row = { statistic: values.statistic, df: values.parameter, p: values.pValue };
-  const between = { level: rows[0], a: columns[0], b: columns[1] };
+  const between = { level: outcome[0], a: groups[0], b: groups[1] };
   let shown = chiSquared;
   const about = [];
   if (test === 'linear-by-linear') {
     shown = [{ key: 'statistic', label: 'z', type: 'statistic' }, p];
     about.push(order(rowName, rows), order(columnName, columns));
   } else if (test === 'cochran-armitage') {
-    about.push(columns.length === 2 ? order(rowName, rows) : order(columnName, columns));
+    about.push(groups.length === 2 ? order(outcomeName, outcome) : order(groupName, groups));
+  } else if (test === 'mcnemar') {
+    if (twoByTwo) {
+      const [[, there], [back]] = counts;
+      about.push(T('withoutCorrection'), T('changedPairs', { a: rows[0], b: rows[1], there, back }));
+      if (there + back < 10) about.push(`⚠ ${T('fewChanged')}`);
+    }
+  } else if (test.startsWith('kappa')) {
+    const same = sum(counts.map((row, i) => row[i]));
+    row.estimate = values.value;
+    row.unit = 0.5;
+    shown = [{ key: 'estimate', label: 'κ', type: 'estimate' }, { key: 'statistic', label: 'z', type: 'statistic' }, p];
+    about.push(T('sameAnswers', { n: same, total: all, share: format.number((100 * same) / all, 1) }), T('kappaP'));
+    if (test !== 'kappa') about.push(order(rowName, rows));
   } else if (test.startsWith('fisher')) {
     shown = [p];
     if (twoByTwo && values.confInt) {
@@ -69,13 +90,21 @@ export function contingencyTables(record, { T, t, format }) {
   } else if (test === 'boschloo') {
     shown = [p];
     // Results saved before 2026-12-23 took the rows as the groups: their difference is another one.
-    if (Math.abs(values.estimate - (counts[0][0] / totals[0] - counts[0][1] / totals[1])) < 1e-9) {
+    if (Math.abs(values.estimate - (counts[0][0] / totals[0] - (byRow ? counts[1][0] : counts[0][1]) / totals[1])) < 1e-9) {
       row.estimate = values.estimate;
       shown = [{ key: 'estimate', label: T('proportionDifference'), type: 'ratio' }, p];
       about.push(T('proportionDifferenceIs', between));
     }
   }
-  const testName = test === 'stuart-maxwell' ? t('contingencyStuartMaxwell') : tableOneLabel(record.tableLocale)(`tableOneTest.${test}`);
+  const testName = contingencyTestName(record.tableLocale, test);
+  // Fisher's test has its own odds ratio, in its table: another estimate beside it would only confuse.
+  const { effects } = table;
+  const ratio = ({ estimate, confInt }) => ({ estimate: estimate ?? Infinity, interval: confInt && [confInt[0], confInt[1] ?? Infinity], unit: ratioUnit(estimate ?? Infinity) });
+  const effectRows = effects && [
+    ...(row.interval ? [] : [{ name: T('oddsRatio'), ...ratio(effects.oddsRatio) }]),
+    { name: T('riskRatio'), ...ratio(effects.riskRatio) },
+    { name: T('riskDifference'), estimate: effects.riskDifference.estimate, interval: effects.riskDifference.confInt, unit: 0.5 },
+  ];
   return [
     countTable,
     {
@@ -92,6 +121,13 @@ export function contingencyTables(record, { T, t, format }) {
         ...(values.warnings ?? []).map(String),
       ],
     },
+    ...(effects ? [{
+      id: 'effects',
+      title: T('effectsOf', { name }),
+      columns: [{ key: 'name', label: T('measure'), type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'estimate' }, { ...ci, label: T('ci', { level: Number((100 * effects.confLevel).toFixed(4)).toLocaleString(record.tableLocale) }) }],
+      rows: effectRows,
+      notes: [T('effectsAre', between), T(row.interval ? 'effectIntervals.risk' : 'effectIntervals.all')],
+    }] : []),
     // The expected counts tell whether the chi-squared approximation holds.
     ...(expected ? [{ id: 'expected', title: T('expected', { name }), columns: levelColumns('estimate'), rows: levelRows((i, j) => expected[i][j], { unit: 10 }), notes: [] }] : []),
   ];

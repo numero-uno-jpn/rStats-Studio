@@ -1060,3 +1060,14 @@ ol.notebook-block-list.sortable-list{display:flex;flex-direction:column;gap:0}
 /* The output of rStats.js, folded below the result tables. */
 details.rstats-output{margin:14px 0}
 details.rstats-output>summary{width:fit-content;min-height:32px;padding:4px 0;color:var(--theme-text-secondary);font-size:14px;font-weight:700;cursor:pointer}
+/* The left pane's tabs: the data, or a table of counts typed by hand (components/DirectEntryPane.vue). */
+.left-pane-tabs{display:flex;gap:4px;margin:4px 0 8px;border-bottom:1px solid var(--line)}
+.left-pane-tabs [role="tab"]{min-height:44px;margin-bottom:-1px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--theme-text-primary);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.left-pane-tabs [role="tab"]:hover{background:var(--theme-btn-secondary-hover)}
+.left-pane-tabs [role="tab"][aria-selected="true"]{border-bottom-color:var(--theme-brand-primary);color:var(--theme-brand-primary)}
+.left-pane-tabs [role="tab"]:focus-visible{outline:3px solid var(--dads-focus);outline-offset:-3px}
+.direct-keep{display:grid;justify-items:start;gap:8px;margin-top:16px}
+.direct-keep p{margin:0}
+.contingency-source{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.contingency-source p{margin:0}
+@media print{.left-pane-tabs{display:none}}
