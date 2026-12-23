@@ -24,7 +24,9 @@ src/
     <id>/Form.vue         設定フォーム
   components/             画面の部品 (ワークシート、結果表示、グラフ、Notebook のレポートなど)
     AnalysisResultsPanels.vue  結果エリア全体 (rStats.js の出力と各分析の結果パネル)
-    AnalysisPicker.vue    分析を選ぶ分類別パネル (検索、キーボード操作)
+    AnalysisBrowser.vue   分析を選ぶ画面
+    ChartTypeBrowser.vue  グラフの種類を選ぶ画面 (見本の絵は charts/chart-thumbnails.js)
+                          2 つの操作は composables/useBrowserDialog.js、見た目は browser.css で共通
     NotebookRail.vue      折りたたんだ Notebook の細いバー
     AnalysisPresetButton.vue  設定の見出しの「例を読み込む」(その分析の例のメニュー)
     SampleDataDialog.vue  データのメニュー「サンプルデータを開く…」(rStats.js のサンプルの一覧、ライセンスと出典)

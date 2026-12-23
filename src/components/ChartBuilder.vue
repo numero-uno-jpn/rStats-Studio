@@ -14,8 +14,8 @@ import ColumnListPicker from './ColumnListPicker.vue';
 import ChartColumnField from './ChartColumnField.vue';
 import SettingTip from './SettingTip.vue';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
-import AnalysisPicker from './AnalysisPicker.vue';
-import { CHART_TYPE_LABELS, chartTypeGroups } from '../charts/chart-types.js';
+import ChartTypeBrowser from './ChartTypeBrowser.vue';
+import { CHART_TYPE_LABELS } from '../charts/chart-types.js';
 import { normalizeChartOptions } from '../charts/chart-options.js';
 import { readChartColors } from '../charts/theme-colors.js';
 import { chartOptionMessages, chartTypeMessages } from '../i18n/app-copy.js';
@@ -79,12 +79,8 @@ const resultLocale = computed(() => resultLanguage?.resultLocale.value ?? props.
 const rt = computed(() => createTranslator(resultLocale.value));
 const resultTypeCopy = computed(() => chartTypeMessages[resultLocale.value] || chartTypeMessages.en);
 const resultTypeLabel = (kind) => (CHART_TYPE_LABELS[kind] ? rt.value(CHART_TYPE_LABELS[kind]) : resultTypeCopy.value['label.' + kind] || kind);
-// The type picker: the analysis picker with the chart types' groups, names and needs.
 const typeCopy = computed(() => chartTypeMessages[props.locale] || chartTypeMessages.en);
-const typeSearch = ref('');
-const typeLabel = (kind) => (CHART_TYPE_LABELS[kind] ? t.value(CHART_TYPE_LABELS[kind]) : typeCopy.value['label.' + kind] || kind);
-const typeNote = (kind) => typeCopy.value['note.' + kind] || '';
-const typeGroups = computed(() => chartTypeGroups({ search: typeSearch.value, label: typeLabel, note: typeNote, groupLabel: (id) => typeCopy.value['group.' + id] }));
+const typeLabel = (kind, locale = props.locale) => (CHART_TYPE_LABELS[kind] ? createTranslator(locale)(CHART_TYPE_LABELS[kind]) : (chartTypeMessages[locale] ?? chartTypeMessages.en)['label.' + kind] ?? kind);
 const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 const categoricalVariables = computed(() => props.dataset.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const barVariables = computed(() => categoricalVariables.value.length ? categoricalVariables.value : props.dataset.variables.filter((v) => v.role !== 'id'));
@@ -107,11 +103,11 @@ const horizontal = computed(() => HORIZONTAL_KINDS.includes(chartType.value) && 
 const slots = computed(() => CHART_KINDS[chartType.value]?.slots ?? null);
 const usesGroup = computed(() => (slots.value ? Boolean(slots.value.group) : GROUP_KINDS.includes(chartType.value)));
 // Columns of dates; all of them where none looks like one, so that the way they are written can still be chosen.
-const timeVariables = computed(() => {
-  const dates = props.dataset.variables.filter(({ name }) => looksLikeDates(props.dataset.rows.map((row) => row[name])));
-  return dates.length ? dates : props.dataset.variables;
-});
+const dateVariables = computed(() => props.dataset.variables.filter(({ name }) => looksLikeDates(props.dataset.rows.map((row) => row[name]))));
+const timeVariables = computed(() => (dateVariables.value.length ? dateVariables.value : props.dataset.variables));
 const slotColumns = (slot) => ({ numeric: numericVariables.value, category: categoricalVariables.value, any: props.dataset.variables.filter((v) => v.role !== 'id'), time: timeVariables.value })[slot.kind];
+// For the type picker: what the data has.
+const columnCounts = computed(() => ({ numeric: numericVariables.value.length, category: categoricalVariables.value.length, any: slotColumns({ kind: 'any' }).length, time: dateVariables.value.length }));
 const namesPoints = computed(() => ['scatter', 'bubble'].includes(chartType.value));
 const labelVariable = computed(() => props.dataset.variables.find((v) => v.id === (namesPoints.value ? options.value.pointNames : options.value.labelBy)));
 function chooseType(kind) {
@@ -428,8 +424,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
       <div ref="figureElement" class="chart-builder-figure" :class="{ 'chart-builder-figure--sticky': stickyFigure }" :style="{ '--chart-sticky-top': stickyTop + 'px' }">
         <div class="chart-controls">
           <!-- The type picker sits in the centre heading, right of the view switch (as the analysis picker). -->
-          <Teleport v-if="typePicker" to="#centre-nav-picker" defer><AnalysisPicker v-model:search="typeSearch" :section="chartType" :groups="typeGroups" :locale="locale" :t="t" id-prefix="chart-type-picker" class-prefix="chart-type-picker"
-            :texts="{ title: typeCopy.title, search: typeCopy.search, empty: typeCopy.empty }" :item-label="typeLabel" :item-note="typeNote" :current-label="typeLabel(chartType)" @select="chooseType" /></Teleport>
+          <Teleport v-if="typePicker" to="#centre-nav-picker" defer><ChartTypeBrowser :kind="chartType" :locale="locale" :copy="typeCopy" :label="typeLabel" :columns="columnCounts" @select="chooseType" /></Teleport>
           <template v-if="slots">
             <ChartColumnField v-if="slots.x" id="chart-x" v-model="xVariableId" :label="optionCopy[slots.x.label]" :variables="slotColumns(slots.x)" :dataset="dataset" :locale="locale" :empty="slots.x.optional ? t('none') : ''" />
             <ChartColumnField v-if="slots.y" id="chart-y" v-model="yVariableId" :label="optionCopy[slots.y.label]" :variables="slotColumns(slots.y)" :dataset="dataset" :locale="locale" :empty="slots.y.optional ? t('none') : ''" />

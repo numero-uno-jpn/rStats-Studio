@@ -123,7 +123,7 @@ async function expectNotebookLatest(notebook) {
   }
 }
 
-// The chart type is chosen in its picker (components/AnalysisPicker.vue with the chart types).
+// The chart type is chosen in its picker (components/ChartTypeBrowser.vue).
 function chartTypeChooser(page) {
   return {
     async selectOption(kind) {

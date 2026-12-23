@@ -1,0 +1,59 @@
+/* The dialogs that choose from many things: components/AnalysisBrowser.vue and ChartTypeBrowser.vue. */
+.browser-panel { width: min(76rem, calc(100vw - 2rem)); max-width: none; max-height: none; overflow: hidden; }
+.browser-panel::backdrop { background: rgb(0 0 0 / .25); }
+.browser { display: grid; grid-template: auto minmax(0, 1fr) / 15rem minmax(0, 1fr); height: min(56rem, 88vh); }
+.browser-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 16px; border-bottom: 1px solid var(--theme-border); }
+.browser-search { flex: 1 1 18rem; }
+.browser-search input { width: 100%; }
+.browser-areas { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; overflow-y: auto; border-right: 1px solid var(--theme-border); }
+.browser-areas button {
+  display: flex; align-items: center; gap: 8px; min-height: 40px; flex: none; padding: 6px 10px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--theme-text-primary); font: inherit; font-size: 15px; line-height: 1.35; text-align: left; cursor: pointer;
+}
+.browser-areas button:hover { background: var(--theme-btn-secondary-hover); }
+.browser-areas button[aria-current] { background: var(--theme-bg-secondary); box-shadow: inset 3px 0 0 var(--theme-brand-primary); font-weight: 700; }
+.browser-area-icon { flex: none; width: 1.25rem; color: var(--theme-brand-primary); text-align: center; }
+.browser-content { padding: 16px 20px 24px; overflow-y: auto; }
+.browser-content:focus { outline: none; }
+.browser-title { margin-bottom: 12px; }
+.browser-title h2 { margin: 0; font-size: 20px; }
+.browser-back { display: none; }
+.browser-content h3 { margin: 0 0 4px; padding: 0 8px; color: var(--theme-text-primary); font-size: 15px; font-weight: 700; }
+.browser-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.browser-recent h3 { margin: 0; }
+.browser-content h3 small { margin-left: 12px; color: var(--theme-text-secondary); font-size: 13px; font-weight: 400; }
+.browser-group { margin-bottom: 20px; }
+/* The first page: short groups in columns, none of them split. An area: its headings one below the other. */
+.browser[data-area='common'] .browser-groups { columns: 17rem; column-gap: 20px; }
+.browser[data-area='common'] .browser-group { break-inside: avoid; }
+.browser:not([data-area='common']) .browser-group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0 12px; }
+.browser:not([data-area='common']) .browser-group + .browser-group { padding-top: 16px; border-top: 1px solid var(--theme-border); }
+.browser-content ul { margin: 0; padding: 0; list-style: none; }
+.browser-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; min-height: 32px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--theme-text-primary); font: inherit; line-height: 1.45; text-align: left; cursor: pointer;
+}
+.browser-item:hover { background: var(--theme-btn-secondary-hover); }
+.browser-item[aria-current] { border-color: var(--theme-brand-primary); font-weight: 700; }
+.browser-name { font-size: 15px; }
+.browser-note { color: var(--theme-text-secondary); font-size: 13px; font-weight: 400; }
+.browser-note mark { background: transparent; color: var(--theme-text-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.browser-found { max-width: 56rem; }
+.browser-found .browser-item { padding-block: 7px; }
+.browser-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.browser-place { color: var(--theme-text-secondary); font-size: 13px; font-weight: 400; }
+.browser-count { margin: 0 0 8px; padding: 0 8px; color: var(--theme-text-secondary); font-size: 14px; }
+.browser button:focus-visible, .browser-trigger:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 1px; }
+@media (max-width: 720px) {
+  .browser-panel { width: calc(100vw - 1rem); }
+  .browser { display: block; height: calc(100dvh - 2rem); overflow-y: auto; }
+  .browser-head { position: sticky; top: 0; z-index: 1; padding: 12px; background: var(--theme-bg-primary); }
+  .browser-search { flex-basis: 100%; }
+  .browser-areas { display: grid; grid-template-columns: 1fr 1fr; padding: 8px; overflow: visible; border-right: 0; border-bottom: 1px solid var(--theme-border); }
+  .browser-areas button { min-height: 44px; }
+  .browser-areas button[data-area-button='common'] { display: none; }
+  .browser:not([data-area='common']) .browser-areas { display: none; }
+  .browser-content { padding: 12px; overflow: visible; }
+  .browser-back { display: inline-flex; align-items: center; gap: 6px; }
+  .browser-item { min-height: 44px; justify-content: center; }
+}

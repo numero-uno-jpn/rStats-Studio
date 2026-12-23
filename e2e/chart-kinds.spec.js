@@ -125,3 +125,25 @@ test('three dimensions: dragging and the arrow keys turn the cube, and the setti
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#chart-option-viewTurn')).toHaveValue('55');
 });
+
+test('the type picker: pictures, the search reads the descriptions, and missing columns are named', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('input[data-kind="data"]').setInputFiles({ name: 'few.csv', mimeType: 'text/csv', buffer: Buffer.from(`w,g\n${Array.from({ length: 24 }, (_, i) => `${50 + i * 1.5},${'ab'[i % 2]}`).join('\n')}`) });
+  await page.locator('.import-dialog button').last().click();
+  await page.locator('.centre-view-switch [data-view="charts"]:visible, .centre-view-switch [data-view="chart"]:visible').first().click();
+  await page.locator('.chart-type-picker-button:visible').click();
+  const panel = page.locator('.chart-type-picker-panel');
+  await expect(panel.locator('[data-section]')).toHaveCount(await panel.locator('.chart-card-picture > :first-child').count());
+  await expect(panel.locator('[data-section="scatter"]')).toContainText('Needed: 2 numeric');
+  await expect(panel.locator('[data-section="histogram"]')).not.toHaveAttribute('data-missing');
+  await panel.locator('[data-area-button="part"]').click();
+  await expect(panel.locator('[data-section]')).toHaveCount(6);
+  // The name of a group finds its types, and the lines are read.
+  await panel.getByRole('searchbox').fill('flows');
+  await expect(panel.locator('[data-section="sankey"]')).toHaveCount(1);
+  await panel.getByRole('searchbox').fill('back to back');
+  await expect(panel.locator('[data-section]')).toHaveCount(1);
+  await panel.getByRole('searchbox').press('Enter');
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator('.chart-type-picker-button')).toContainText('pyramid');
+});

@@ -11,7 +11,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - その後に足した種類: CONSORT 図 (`charts/consort.js`、`ConsortForm.vue`)、日付の折れ線と傾向線 (`charts/types/timeline.js`)
 - 3 次元の散布図・バブルとヒストグラム (`charts/projection-3d.js`、`charts/types/{scatter3d,histogram3d}.js`、`PlotChart.vue` の `turnable`)。Reactive stat にある 3 次元の回帰直線と確率楕円体はまだない
 - バブルチャート、日付ごとの件数 (`charts/types/{bubble,datecount}.js`)、前からある種類の設定 (`chart-kinds.js` の `BASIC_KIND_FIELDS`)
-- 残り: 3 次元の回帰直線・確率楕円体と散布図の確率楕円 (rStats.js の計算が要る)、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md`、Deming・Passing–Bablok・直交回帰の依頼 (`claude-code-work`)
+- 種類を選ぶ画面は `ChartTypeBrowser.vue` (見本の絵 `charts/chart-thumbnails.js`、足りない列の判定は `chart-types.js` の `missingColumns`)
+- 残り: 3 次元の回帰直線・確率楕円体と散布図の確率楕円 (rStats.js の計算が要る)、`docs/CHART_COVERAGE.ja.md`、Deming・Passing–Bablok・直交回帰の依頼 (`claude-code-work`)
 - 未確認: R や Reactive stat との値の見比べ、日本語と英語以外の新しい文言の母語話者による確認、E2E 全件の通し
 - `16d3c4ce` の CI は 294 件中 1 件が失敗 (`e2e/presets.spec.js:197`、「解析を実行」の後に結果が出ない)。手元では負荷をかけた 36 回を含め再現しない。原因は未確定
 

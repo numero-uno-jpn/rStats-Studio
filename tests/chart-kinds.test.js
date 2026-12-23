@@ -4,7 +4,8 @@ import { chartData, chartDataTable } from '../src/charts/chart-data.js';
 import { chartBuilderSpec } from '../src/charts/chart-builder.js';
 import { CHART_KINDS } from '../src/charts/chart-kinds.js';
 import { columnFor, columnListFor, nameColumnFor } from '../src/charts/chart-columns.js';
-import { chartTypeGroups } from '../src/charts/chart-types.js';
+import { CHART_THUMBNAILS } from '../src/charts/chart-thumbnails.js';
+import { CHART_TYPE_GROUPS, missingColumns } from '../src/charts/chart-types.js';
 import { defaultChartOptions } from '../src/charts/chart-options.js';
 import { lens, proportionalCircles, setValue } from '../src/charts/types/venn.js';
 import { hasLoop } from '../src/charts/types/flows.js';
@@ -27,7 +28,9 @@ const before = { xVariable: column('pre'), yVariable: column('post') };
 test('every text of the chart types is there in eight languages, and every type is in the picker', () => {
   const short = Object.entries(CHART_KIND_TEXTS).filter(([, texts]) => texts.length !== 8 || texts.some((text) => !text)).map(([key]) => key);
   assert.deepEqual(short, []);
-  const listed = chartTypeGroups({ search: '', label: (kind) => kind, note: () => '', groupLabel: (id) => id }).flatMap(({ methods }) => methods.map(({ id }) => id));
+  const listed = CHART_TYPE_GROUPS.flatMap(({ kinds }) => kinds);
+  assert.deepEqual(Object.keys(CHART_THUMBNAILS).sort(), [...new Set(listed)].sort());
+  for (const kind of listed) assert.ok(CHART_KIND_TEXTS[`note.${kind}`], kind);
   for (const kind of Object.keys(CHART_KINDS)) {
     assert.ok(listed.includes(kind), kind);
     for (const key of [`label.${kind}`, `note.${kind}`, ...Object.values(CHART_KINDS[kind].slots).map(({ label }) => label)]) assert.ok(CHART_KIND_TEXTS[key], key);
@@ -283,4 +286,10 @@ test('line: repeated x put together per group; scatter: the equation of the fitt
   const { layers } = await run('scatter', [1, 2, 3, 4, 5].map((x, i) => ({ x, y: [2, 4, 5, 4, 6][i], g: `p${i}` })), { xVariable: column('x'), yVariable: column('y'), labelVariable: column('g', 'text') }, { trend: true });
   assert.equal(equationText(layers.equations[0]), 'y = 1.8 + 0.8x (R² = 0.727)');
   assert.deepEqual(layers.names, ['p0', 'p1', 'p2', 'p3', 'p4']);
+});
+
+test('the picker says which columns a type lacks', () => {
+  const columns = { numeric: 2, category: 1, any: 3, time: 0 };
+  assert.deepEqual(['scatter', 'pie', 'consort', 'swimmer', 'sankey', 'summary'].flatMap((kind) => missingColumns(kind, columns)), []);
+  assert.deepEqual(['bubble', 'scatter3d', 'mosaic', 'timeline'].map((kind) => missingColumns(kind, columns)), [[['numeric', 3]], [['numeric', 3]], [['category', 2]], [['time', 1]]]);
 });
