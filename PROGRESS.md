@@ -3781,3 +3781,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 仕様は `docs/UI_SPECIFICATION.ja.md` §37、構成は `docs/ARCHITECTURE.md`。次は第 2 段階 (平均・SD・人数、件数と総数)
 - 開発サーバーが編集途中のファイルを返し続け、画面が動かなかったことがある (ソースは正しかった)。画面を見てもらう前に http://localhost:8770/rStats-Studio/ を実際に開いて確かめる
 - 未 push: `44c7c2c8`、`95808d40`、直接入力のコミット。push はユーザーに確認してから
+
+## 分析を選ぶ画面の作り直し (2026-12-23)
+- 約 740 項目の長い一覧をやめ、左に分野、右に中身の画面にした。最初は「よく使う分析」。検索は初心者向けの解説の文も探す (Reactive stat にならう)。仕様は `docs/UI_SPECIFICATION.ja.md` §38
+- 主なファイル: `src/components/AnalysisBrowser.vue`、`src/data/analysis-areas.js` (分野の表)、`src/services/{analysis-list,analysis-search,guide-texts}.js`、`src/i18n/analysis-browser.js`、`tests/analysis-areas.test.js`、`e2e/analysis-browser.spec.js`
+- 日本語以外の新しい文言は、母語話者が確認していない。生成フォームの名前は、日本語以外では英語のまま (以前から)
+- ユーザーの返事待ち: 結果の下の「試作段階です」の注意書きを消し、「このアプリについて」に移す案。push

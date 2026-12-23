@@ -78,6 +78,7 @@ import MoreOptions from '../../components/fields/MoreOptions.vue';
 | `src/analyses/registry.js` | `'chisq': { run: chisqRun, format: chisqFormat }` (format がなければ run だけ) |
 | `src/analyses/forms.js` | `'chisq': ChisqForm` |
 | `src/data/analysis-catalogue.js` | 該当する分類の `methods` に `{ id: 'chisq', terms: [...] }`。terms には英語と日本語の検索語を入れる |
+| `src/data/analysis-areas.js` | 「分析」の画面での場所。分野の小見出しに `@chisq` を 1 か所と、`COMMON` (よく使う分析) に置く |
 | `src/i18n/messages.js` | 分析名 (キーは分析 ID) とフォームの文言を 8 言語で |
 | `src/data/analysis-help.js` | 分析の説明を 8 言語で |
 | `src/services/beginner-guides.js` | `DEDICATED_GUIDES` に、設定ごとの詳しい解説の概念 ID (合うものがなければ空) |

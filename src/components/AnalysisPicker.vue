@@ -1,8 +1,7 @@
 <script setup>
 import AppIcon from './AppIcon.vue';
-// Analysis picker: a button with the current analysis that opens a dialog over the whole app (not clipped by
-// the centre pane) with category cards, each listing its analyses with what they need from the data. The search
-// box filters by name, synonym or research intent (data/analysis-catalogue.js). Keyboard: the search box gets
+// The picker of the chart types (the analyses have AnalysisBrowser.vue): a button with the current one that opens a
+// dialog over the whole app (not clipped by the centre pane) with category cards. Keyboard: the search box gets
 // focus, ↓/↑ move through the analyses, Enter chooses, Escape or a click outside closes and returns to the button.
 // The chart builder uses it for the chart types too: its texts, item names and notes, and class prefix come as props.
 import { computed, nextTick, ref } from 'vue';

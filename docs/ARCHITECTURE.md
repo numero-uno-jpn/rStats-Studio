@@ -89,6 +89,12 @@ e2e/                      Playwright のテスト
 - 計算に使ったデータは版ごとに 1 回だけ保存する (`services/dataset-versions.js`。内容の署名で重複を除き、どのカードも使わない版は消し、合計 50MB を超えたら古い版から使った列だけに縮める)。プロジェクトファイルと IndexedDB の保存に含まれる。「作成時のデータを読み込む」はこの版を `commitDatasetChange` で戻す (Undo できる)
 - 別のデータで作ったカードを今のデータで動かすときは、列を名前で対応づけて設定の列 ID を置き換える (`services/column-mapping.js`)。名前が合わなければ「列を対応づける」で選ぶ。GLM・Cox の式は組み立て直す
 
+## 分析を選ぶ画面
+
+- `components/AnalysisBrowser.vue` が画面、`data/analysis-areas.js` が分野と小見出しの表 (すべての分析がちょうど 1 か所)
+- `services/analysis-list.js` が名前・1 行の説明・検索の語・解説の文をまとめ、`services/analysis-search.js` が探して順番を付ける。解説の文は、画面を開いたときに表示中の言語だけ読む (`services/guide-texts.js`)
+- 専用画面とその検索の語は、今までどおり `data/analysis-catalogue.js`
+
 ## 直接入力 (件数の表)
 
 - `composables/useDirectEntry.js` が、左ペインのタブ、表の種類、入力のたびの計算 (`runAnalysis({ draft: true })`)、「記録に残す」(`keepDraft`) を受け持つ。表そのものは分析の設定 `directTable`、使うかどうかは `contingencySource`

@@ -3,7 +3,7 @@
 // to use it first, the rest folded. The texts of one language are one file, loaded when a guide is first shown.
 import { computed, ref, useId, watch } from 'vue';
 import { beginnerGuideMessages } from '../i18n/help/beginner-guide.js';
-import { guideLocale } from '../services/beginner-guides.js';
+import { loadGuideTexts } from '../services/guide-texts.js';
 
 const props = defineProps({
   /** Concept ids, the one that fits the settings first. */
@@ -11,7 +11,6 @@ const props = defineProps({
   locale: { type: String, required: true },
 });
 
-const files = import.meta.glob('../data/beginner-guides/locales/*.json', { import: 'default' });
 const copy = computed(() => beginnerGuideMessages[props.locale] ?? beginnerGuideMessages.en);
 const fieldId = useId();
 const entries = ref(null); // Map: concept id → texts, in the current language
@@ -22,8 +21,8 @@ watch(() => props.locale, async (locale) => {
   entries.value = null;
   failed.value = false;
   try {
-    const { entries: list } = await files[`../data/beginner-guides/locales/${guideLocale(locale)}.json`]();
-    if (props.locale === locale) entries.value = new Map(list.map((entry) => [entry.id, entry]));
+    const texts = await loadGuideTexts(locale);
+    if (props.locale === locale) entries.value = texts;
   } catch {
     if (props.locale === locale) failed.value = true;
   }

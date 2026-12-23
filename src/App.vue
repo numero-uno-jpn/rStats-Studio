@@ -16,7 +16,7 @@ import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
-import AnalysisPicker from './components/AnalysisPicker.vue';
+import AnalysisBrowser from './components/AnalysisBrowser.vue';
 import ErrorBanner from './components/ErrorBanner.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
 import AppIcon from './components/AppIcon.vue';
@@ -38,7 +38,6 @@ import { useResultLanguage } from './composables/useResultLanguage.js';
 const logoUrl = import.meta.env.BASE_URL + 'logo-64.png';
 import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
-import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
 import { useTheme } from './composables/useTheme.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
@@ -71,7 +70,6 @@ import ResumeDialog from './components/ResumeDialog.vue';
 import { useWorkSession } from './composables/useWorkSession.js';
 import { analysisModuleFor } from './analyses/registry.js';
 import { analysisFormFor } from './analyses/forms.js';
-import { catalogueWithGenerated } from './generated/catalog.js';
 import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, centrePaneToggleLabelMessages, variableInspectorMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
@@ -296,8 +294,6 @@ const notebookOpen = ref(false);
 const notebookDrawerViewport = ref(false);
 const notebookMobileToggleRef = ref(null);
 const notebookInspectorRef = ref(null);
-const analysisSearch = ref('');
-const expandedAnalysisGroups = ref(['describe', 'compare']);
 const worksheetRef = ref(null);
 
 const tx = computed(() => createTranslator(locale.value));
@@ -344,19 +340,12 @@ function showInspectedColumn(id) {
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦',label:dataMenuCopy.value.overview},{id:'chart',icon:'◩',label:dataMenuCopy.value.chart},{id:'table-one',icon:'▤',label:dataMenuCopy.value.tableOne}] },
 ]);
-const visibleAnalysisGroups = computed(() => searchAnalysisCatalogue(
-  catalogueWithGenerated(analysisCatalogue),
-  analysisSearch.value,
-  (id) => t(id),
-).map((group) => ({ ...group, label: t(group.labelKey) })));
-function analysisGroupExpanded(id) {
-  return Boolean(analysisSearch.value.trim()) || expandedAnalysisGroups.value.includes(id);
-}
-function toggleAnalysisGroup(id) {
-  if (analysisSearch.value.trim()) return;
-  expandedAnalysisGroups.value = expandedAnalysisGroups.value.includes(id)
-    ? expandedAnalysisGroups.value.filter((item) => item !== id)
-    : [...expandedAnalysisGroups.value, id];
+// The side menu of narrow screens opens the same dialog as the analysis view.
+async function chooseFromMenu() {
+  closeMobileNavigation(false);
+  if (!analysisViewActive.value) choosingAnalysis.value = true;
+  await nextTick();
+  void analysisPickerRef.value?.show();
 }
 
 function readLocale() {
@@ -823,20 +812,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.label }}</span>
         </button>
       </section>
-      <section class="nav-group analysis-catalogue">
+      <section class="nav-group">
         <h2>{{ t('analyses') }}</h2>
-        <label class="analysis-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
-        <div v-for="group in visibleAnalysisGroups" :key="group.id" class="analysis-category">
-          <button class="analysis-category-toggle" :aria-expanded="analysisGroupExpanded(group.id)" @click="toggleAnalysisGroup(group.id)">
-            <span class="analysis-category-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span><span class="analysis-category-count">{{ group.methods.length }}</span><span class="analysis-category-chevron" aria-hidden="true">{{ analysisGroupExpanded(group.id) ? '−' : '+' }}</span>
-          </button>
-          <div v-if="analysisGroupExpanded(group.id)" class="analysis-category-items">
-            <button v-for="item in group.methods" :key="item.id" class="nav-item analysis-method" :class="{active:section===item.id}" :aria-current="section===item.id ? 'page' : undefined" @click="navigate(item.id)">
-              <span>{{ t(item.id) }}</span>
-            </button>
-          </div>
-        </div>
-        <p v-if="!visibleAnalysisGroups.length" class="analysis-search-empty">{{ t('noAnalysisMatches') }}</p>
+        <button type="button" class="nav-item" :class="{ active: analysisViewActive }" aria-haspopup="dialog" @click="chooseFromMenu"><span class="nav-icon" aria-hidden="true">∑</span><span>{{ t('chooseAnalysis') }}</span></button>
       </section>
     </div>
     <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats Studio {{ STUDIO_VERSION }}</small></div>
@@ -924,9 +902,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button type="button" data-view="analysis" :aria-pressed="analysisViewActive" @click="showCentreView('analysis')">{{ centreViewCopy.analysis }}</button>
       </div>
       <div id="centre-nav-picker" class="centre-nav-picker">
-        <AnalysisPicker v-if="analysisViewActive" ref="analysisPickerRef" v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate">
+        <AnalysisBrowser v-if="analysisViewActive" ref="analysisPickerRef" :section="section" :locale="locale" :t="t" @select="navigate">
           <template #top="{ hide }"><button type="button" class="test-wizard-open ui-button ui-button--primary self-start" @click="hide(); openTestWizard()">{{ testWizardCopy }}</button></template>
-        </AnalysisPicker>
+        </AnalysisBrowser>
         <button v-if="analysisViewActive" type="button" class="test-wizard-open ui-button ui-button--secondary" @click="openTestWizard">{{ testWizardCopy }}</button>
       </div>
       <PaneExpandButton :expanded="centrePaneExpanded" :label="centrePaneToggleLabel" @toggle="togglePaneExpanded('centre')" />

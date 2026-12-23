@@ -20,21 +20,3 @@ export function generatedSectionLabel(section, locale) {
   const binding = bindingFor(section);
   return binding ? bindingText(binding.title, locale) : null;
 }
-
-/** The generated analyses for the analysis catalogue, by Studio category: { category, id, terms }. */
-export function generatedCatalogueMethods() {
-  return bindings.map((binding) => ({
-    category: binding.category,
-    id: generatedSection(binding),
-    terms: [binding.fn, ...Object.values(binding.terms ?? {}).flat()],
-  }));
-}
-
-/** The analysis catalogue with the generated analyses added to their categories (after the dedicated ones). */
-export function catalogueWithGenerated(groups) {
-  const methods = generatedCatalogueMethods();
-  return groups.map((group) => ({
-    ...group,
-    methods: [...group.methods, ...methods.filter((method) => method.category === group.id).map(({ id, terms }) => ({ id, terms }))],
-  }));
-}

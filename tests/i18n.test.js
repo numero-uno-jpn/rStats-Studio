@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createTranslator, getLocaleTranslationCoverage, supportedLocales } from '../src/i18n/messages.js';
 import { jspreadsheetDictionaries } from '../src/i18n/jspreadsheet.js';
 import * as appCopy from '../src/i18n/app-copy.js';
-import { analysisCatalogue, searchAnalysisCatalogue } from '../src/data/analysis-catalogue.js';
+import { analysisCatalogue } from '../src/data/analysis-catalogue.js';
 
 const requiredUiKeys = [
   'importPreview', 'variableName', 'deleteVariable', 'deleteVariableConfirm',
@@ -80,18 +80,10 @@ test('every analysis category and method has a label in all eight locales', () =
   }
 });
 
-test('every analysis method has unique identity and searchable research terms', () => {
+test('every analysis method has unique identity and search terms', () => {
   const methods = analysisCatalogue.flatMap((group) => group.methods);
-  const ids = methods.map((method) => method.id);
-  assert.equal(new Set(ids).size, ids.length, 'Analysis method IDs must be unique');
-  for (const method of methods) {
-    assert.ok(method.terms.length > 0, method.id + ' needs searchable terms');
-    for (const term of method.terms) {
-      const results = searchAnalysisCatalogue(analysisCatalogue, term, (key) => key);
-      assert.ok(results.some((group) => group.methods.some((candidate) => candidate.id === method.id)),
-        method.id + ' is not searchable by ' + term);
-    }
-  }
+  assert.equal(new Set(methods.map((method) => method.id)).size, methods.length, 'Analysis method IDs must be unique');
+  for (const method of methods) assert.ok(method.terms.length > 0, method.id + ' needs searchable terms');
 });
 
 test('every app-copy catalog covers all eight locales with the same keys as English', () => {
@@ -110,10 +102,4 @@ test('every catalogue analysis has a "what you need" hint', async () => {
   for (const method of analysisCatalogue.flatMap((group) => group.methods)) {
     assert.ok(analysisNeedMessages.en[method.id], method.id + ' needs a hint');
   }
-});
-
-test('the search ignores spaces and full-width letters', () => {
-  const found = (query) => searchAnalysisCatalogue(analysisCatalogue, query, (key) => key).flatMap((group) => group.methods.map(({ id }) => id));
-  for (const query of ['t検定', 't 検定', 'ｔ　検定', 'T Test', 'ttest']) assert.ok(found(query).includes('ttests'), query);
-  assert.deepEqual(found('  '), analysisCatalogue.flatMap((group) => group.methods.map(({ id }) => id)));
 });

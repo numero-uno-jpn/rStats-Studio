@@ -99,18 +99,3 @@ export const analysisCatalogue = [
     methods: [],
   },
 ];
-
-// Spaces and full-width letters do not matter: "t 検定", "t検定" and "ｔ検定" find the same analyses.
-const searchable = (text) => String(text ?? '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
-
-export function searchAnalysisCatalogue(groups, query, translate) {
-  const q = searchable(query);
-  return groups.map((group) => ({
-    ...group,
-    methods: group.methods.filter((method) => {
-      if (!q) return true;
-      const terms = [translate(method.id), ...method.terms];
-      return terms.some((term) => searchable(term).includes(q));
-    }),
-  })).filter((group) => group.methods.length);
-}

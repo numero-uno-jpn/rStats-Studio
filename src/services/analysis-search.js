@@ -1,0 +1,56 @@
+// The search of the "Analysis" dialog: names, search terms and the texts of the beginner guides, so that a question
+// in the reader's own words finds the method (as the search of Reactive stat, which reads its descriptions too).
+
+/**
+ * One spelling for what a reader takes as the same: spaces, hyphens and middle dots do not count, nor do width
+ * (ｔ = t), accents (é = e), and in Japanese hiragana or katakana and small kana.
+ */
+export function searchKey(text) {
+  return String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
+    .toLowerCase()
+    .replace(/[\u30a1-\u30f6]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60))
+    .replace(/[ぁぃぅぇぉっゃゅょゎ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) + 1))
+    .replace(/[\s\-‐‑‒–—−・･·ー=’']/g, '');
+}
+
+/**
+ * The analyses that match, the best first: the name itself, a name that contains the words, a search term, then a
+ * description. Within each, the order of `items`.
+ * @param {{ id: string, name: string, terms: string[], texts: string[] }[]} items
+ * @returns {{ id: string, text: string }[]} `text` is the sentence that matched when neither name nor term did
+ */
+export function searchAnalyses(items, query) {
+  const whole = searchKey(query);
+  if (!whole) return [];
+  // Several words may stand apart ("paired categories"); a lone letter ("t 検定") says too little by itself.
+  const words = String(query).trim().split(/\s+/).map(searchKey).filter(Boolean);
+  const apart = words.length > 1 && words.every((word) => word.length > 1) ? words : null;
+  const found = [];
+  for (const { id, name, terms, texts } of items) {
+    const ownName = searchKey(name);
+    const ownTerms = terms.map(searchKey);
+    let rank = -1;
+    let text = '';
+    if (ownName === whole || ownTerms.includes(whole)) rank = 0;
+    else if (ownName.includes(whole)) rank = 1;
+    else if (ownTerms.some((term) => term.includes(whole))) rank = 2;
+    else {
+      const own = [ownName, ...ownTerms].join(' ');
+      if (apart?.every((word) => own.includes(word))) rank = 3;
+      else {
+        text = texts.find((item) => searchKey(item).includes(whole))
+          ?? (apart && texts.find((item) => { const key = searchKey(item); return apart.every((word) => key.includes(word) || own.includes(word)); })) ?? '';
+        if (text) rank = 4;
+      }
+    }
+    if (rank >= 0) found.push({ id, text, rank });
+  }
+  return found.sort((a, b) => a.rank - b.rank).map(({ id, text }) => ({ id, text }));
+}
+
+/** A text cut at the words as typed, to mark them: [before, match, after]; no match gives [text, '', '']. */
+export function markMatch(text, query) {
+  const word = String(query).trim();
+  const at = word ? text.toLowerCase().indexOf(word.toLowerCase()) : -1;
+  return at < 0 ? [text, '', ''] : [text.slice(0, at), text.slice(at, at + word.length), text.slice(at + word.length)];
+}

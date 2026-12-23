@@ -5,7 +5,7 @@ import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui
 import * as rstatsTests from '@numero-uno-jpn/rstats/tests';
 import * as rstatsEmmeans from '@numero-uno-jpn/rstats/emmeans';
 import { bindings } from '../src/generated/bindings/index.js';
-import { bindingFor, catalogueWithGenerated, generatedSectionLabel } from '../src/generated/catalog.js';
+import { bindingFor, generatedSectionLabel } from '../src/generated/catalog.js';
 import { createFormState, formulaNames, overloadBinding, resolveCall, stateColumnIds } from '../src/generated/form-state.js';
 import { entryPointOf, functionMetadata, notebookModels } from '../src/generated/run.js';
 import { analysisCatalogue } from '../src/data/analysis-catalogue.js';
@@ -165,9 +165,7 @@ test('bindings: every overload, path and category exists, with English and Japan
   }
 });
 
-test('the catalogue lists generated analyses in their categories; t() names them', () => {
-  const compare = catalogueWithGenerated(analysisCatalogue).find((group) => group.id === 'compare');
-  assert.ok(compare.methods.some((method) => method.id === 'rs:tTest' && method.terms.includes('t検定')));
+test('t() names the generated analyses', () => {
   assert.equal(generatedSectionLabel('rs:tTest', 'ja'), 't 検定 (全オプション)');
   assert.equal(createTranslator('de')('rs:coxph'), 'Cox proportional hazards model');
   assert.equal(createTranslator('en')('rs:unknown'), 'rs:unknown');

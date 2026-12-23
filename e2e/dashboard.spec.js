@@ -674,10 +674,10 @@ test('the analysis pane expands to the whole workspace and restores the three pa
   await expect(inspector).toBeVisible();
 });
 
-test('analysis picker shows category cards, searches by research intent and works from the keyboard', async ({ page }) => {
+test('the analysis dialog shows the common analyses, searches by research intent and works from the keyboard', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const panel = await openAnalysisPicker(page);
-  await expect(panel.locator('.analysis-picker-group')).toHaveCount(10);
+  await expect(panel.locator('.browser-group')).toHaveCount(12);
   await expect(panel.locator('[data-section="ttests"]')).toContainText('two groups');
   const search = panel.getByRole('searchbox');
   await expect(search).toBeFocused();

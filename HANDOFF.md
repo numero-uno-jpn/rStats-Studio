@@ -4,6 +4,12 @@ Updated 2026-12-23
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 分析を選ぶ画面の作り直し (2026-12-23)
+- 約 740 項目の長い一覧をやめ、左に分野、右に中身の画面にした。最初は「よく使う分析」。検索は初心者向けの解説の文も探す (Reactive stat にならう)。仕様は `docs/UI_SPECIFICATION.ja.md` §38
+- 主なファイル: `src/components/AnalysisBrowser.vue`、`src/data/analysis-areas.js` (分野の表)、`src/services/{analysis-list,analysis-search,guide-texts}.js`、`src/i18n/analysis-browser.js`、`tests/analysis-areas.test.js`、`e2e/analysis-browser.spec.js`
+- 日本語以外の新しい文言は、母語話者が確認していない。生成フォームの名前は、日本語以外では英語のまま (以前から)
+- ユーザーの返事待ち: 結果の下の「試作段階です」の注意書きを消し、「このアプリについて」に移す案。push
+
 ## 直接入力 第 1 段階 (2026-12-23)
 - 動くもの: 左ペインのタブ「データ | 直接入力」、4 種類の表 (分割表、同じ人の 2 回の回答、2 人の評価の一致、検査の精度)、入力のたびの計算、「記録に残す」、表の貼り付けとプレビュー、「データ」メニューの「貼り付けて読み込む」。McNemar、κ、2 × 2 の比と差は、データの列からの分割表にも出る
 - 主なファイル: `src/composables/useDirectEntry.js`、`src/components/{DirectEntryPane,CountTable,PasteTableDialog}.vue`、`src/services/{count-table,pasted-table}.js`、`src/i18n/direct-entry.js`
