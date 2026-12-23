@@ -6,9 +6,10 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## State on 2026-12-23 (start here)
 
-- `work/vue3-dashboard-foundation` is pushed up to `3612183d`; its CI (run 51187070400, all E2E tests) passed. The commits after it are local: tables of the rank tests, contingency tables, generalized linear models and Cox regression, the Boschloo fix, the jamovi policy
-- `main` = production = `4eabd722`. **It still calculates wrong results** in `spectrum` / `specPgram`, in Boschloo's test (contingency tables and Table 1) and with contrasts chosen for (generalized) linear models (sections below)
-- Next step: push (ask first), wait for CI, the user looks at the preview; then ask whether to fast-forward `main` (production). Every push needs the user's OK
+- `work/vue3-dashboard-foundation` is pushed up to `473299b6`; its CI (run 51211797182, all E2E tests) passed. The commits after it are local: the beginner guides, publishing from `main` only
+- **Only `main` is published from now on** (user decision 2026-12-23, `.github/workflows/pages.yml`). Until then a push to the work branch replaced the public site too (one URL for both): the site still serves `473299b6` of the work branch until `main` is next deployed
+- `main` = `4eabd722`. **That version calculates wrong results** in `spectrum` / `specPgram`, in Boschloo's test (contingency tables and Table 1) and with contrasts chosen for (generalized) linear models (sections below)
+- Next step: finish the beginner guides, push (ask first), wait for CI, the user looks at the screens on the local server; then ask whether to fast-forward `main` (public). Do not deploy `main` at `4eabd722` again: it would bring the wrong results back. Every push needs the user's OK
 - jamovi / jmv / JASP: follow `docs/JAMOVI_REFERENCE_POLICY.ja.md` (no source code); the branch `jamovi-format-info` is not merged
 - Other open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 - Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
@@ -150,7 +151,7 @@ All committed and pushed (head `43aae1fb` on `work/vue3-dashboard-foundation`). 
 - Feedback to send: `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` (rStats.js format()), `FEEDBACK_RSTATS_UI_0.2.0.ja.md` (rstats-ui metadata)
 
 PR #1: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft, do not merge without explicit authorization)
-Preview: https://numero-uno-jpn.github.io/rStats-Studio/
+Public site: https://numero-uno-jpn.github.io/rStats-Studio/
 
 ## 2026-12-15 — Handover from ChatGPT to Claude Code
 

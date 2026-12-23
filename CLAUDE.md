@@ -8,7 +8,7 @@ rStats.js を使ったブラウザ完結型の統計ワークベンチであり�
 - PR #1 (Draft) は明示的な許可なくマージしない
 - 例外: `work/rstats-ui` は rStats.js 1.46.0 と rstats-ui 0.2.0 を組み込む作業のブランチ (2026-12-17〜。`work/vue3-dashboard-foundation` から切った)。区切りごとに `work/vue3-dashboard-foundation` へマージする。計画は `docs/rstats-ui/PLAN.ja.md`。ChatGPT に頼む作業もこのブランチで行う
 - `work/presets` (生成フォームの分析のプリセット。ChatGPT に頼んだ作業) は 2026-12-19 に終わり、`work/vue3-dashboard-foundation` へマージしてブランチは消した。決まりと記録は `docs/presets/`。例を足すときは、その時点の `work/vue3-dashboard-foundation` から切り直す
-- push はユーザーに確認してから行う。work ブランチへの push は GitHub Pages のプレビューへ自動デプロイされる
+- push はユーザーに確認してから行う。GitHub Pages (https://numero-uno-jpn.github.io/rStats-Studio/) へ公開されるのは `main` だけ (ユーザーの決定 2026-12-23)。work ブランチへの push では CI (テストとビルド) だけが動く。画面は手元の開発サーバーで見る
 
 ## ライセンス (2026-12-22、ユーザーの決定)
 - rStats Studio は 0.3.0 から PolyForm Noncommercial 1.0.0 (`LICENSE`)。個人と非営利の組織 (教育・研究・公的機関・慈善団体) は無料、企業の利用は有料の商用ライセンス。0.2.0 までは MIT (タグ `v0.2.0`)
