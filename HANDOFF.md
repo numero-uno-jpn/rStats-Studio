@@ -5,13 +5,13 @@ Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
 ## データの変換 第 1 段階 (2026-12-23)
-- 動くもの: 「変換」の画面で、数値を変換・区切って分類・値を置き換える・式で計算。元の列の右に新しい列を作る。元の値を直すと連動し、作り方の直しと「値として固定」ができる。仕様は `docs/UI_SPECIFICATION.ja.md` §39、構成は `docs/ARCHITECTURE.md`
+- 動くもの: 左ペインの「メニュー」→「新しい列を作る」の画面で、数値を変換・区切って分類・値を置き換える・式で計算。元の列の右に新しい列を作る。元の値を直すと連動し、作り方の直しと「値として固定」ができる。仕様は `docs/UI_SPECIFICATION.ja.md` §39、構成は `docs/ARCHITECTURE.md`
 - 主なファイル: `src/components/DataTransformDialog.vue`、`src/components/transforms/`、`src/services/transforms/`、`src/i18n/data-transform.js`、`src/composables/useDatasetEditing.js`。前の `ComputedColumnDialog.vue` は外した
 - 確認したこと: 標準化・順位・対数・分類・分位点などが R 4.5.2 と一致 (`tests/transforms.test.js`)。連動・改名・削除・固定 (`tests/derived-columns.test.js`)、保存と開き直し、記録の「古い」の印 (`e2e/data-transform.spec.js`)。1 万行で境界線の移動は約 0.03 秒。日・英・独、明暗、高コントラスト、スマートフォン幅を目視
 - 境界の扱いと式は、Reactive stat のコードを読んで比べた (画面で同じデータを動かした比較はしていない)
 - 未確認: 日本語と英語以外の新しい文言の母語話者による確認。E2E 全件の通しは push 後の CI
 - 次: ユーザーに触ってもらい、画面の形を固めてから第 2 段階 (複数の列の合計・平均、カテゴリの組み合わせ、日付の差、文字から数値)。第 3・第 4 段階は §39
-- **以前からの不具合 (未修正、公開中の版にもある)**: ワークシートの端で一部が隠れたセルに打ち始めると、表が横に動き、Jspreadsheet の `scrollControls` が編集を閉じるので、先頭の文字が消える (「123」が「23」になる)。直し方の案: 選んだセルの全体を先に見える位置へ動かす
+- **以前からの不具合 (未修正、公開中の版にもある)**: ワークシートの右端に接するセル (全体が見えていても) に打ち始めると、表が横に 1 ピクセルでも動き、Jspreadsheet の `scrollControls` が編集を閉じるので、先頭の文字が消える (「123」が「23」になる)。直し方の案: 選んだセルの全体を先に見える位置へ動かす
 
 ## 分析を選ぶ画面の作り直し (2026-12-23)
 - 約 740 項目の長い一覧をやめ、左に分野、右に中身の画面にした。最初は「よく使う分析」。検索は初心者向けの解説の文も探す (Reactive stat にならう)。仕様は `docs/UI_SPECIFICATION.ja.md` §38

@@ -65,7 +65,7 @@ function begin() {
   } else {
     const variable = choices.value.find((item) => item.id === variableId);
     op.value = wanted ?? (variable && !isNumeric(variable) ? 'recode' : 'number');
-    draft.source = variable?.id ?? '';
+    draft.source = op.value === 'cut' && !isNumeric(variable) ? '' : variable?.id ?? '';
     draft.sources = isNumeric(variable) ? [variable.id] : [];
   }
   chosen.value = Boolean(wanted || edited);

@@ -88,7 +88,7 @@ const section = ref('data');
 const selectedVariableId = ref('score');
 const theme = useTheme();
 // App-wide undo/redo timeline (data edits, definitions, Notebook operations).
-// Columns made from others (components/DataTransformDialog.vue): opened from the worksheet's heading and right-click menu
+// Columns made from others (components/DataTransformDialog.vue): opened from the menu of the data, the worksheet's right-click menu
 // and from the column details, with the operation and the column already chosen.
 const transformRequest = ref(null);
 const transformCopy = computed(() => transformText(locale.value));
@@ -490,6 +490,7 @@ function applyRowFilter(expression) {
 const centerView = computed(() => (['data', 'variables'].includes(section.value) ? 'overview' : ['chart', 'table-one'].includes(section.value) ? section.value : 'analysis'));
 const dataMenuCopy = computed(() => dataMenuMessages[locale.value] || dataMenuMessages.en);
 function onDataMenuAction(id) {
+  if (id.startsWith('transform-')) { openTransform({ op: id.slice('transform-'.length), variableId: selectedVariableId.value }); return; }
   const actions = {
     'export-csv': exportCsv, 'export-tsv': exportTsv,
     'add-row': addRow, 'add-variable': addVariable,
@@ -890,13 +891,13 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </div>
     <section class="analysis-layout" :aria-label="t('analyses')">
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
-        <div class="analysis-worksheet-heading"><div><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /><PaneExpandButton :expanded="dataPaneExpanded" :label="dataPaneToggleLabel" @toggle="togglePaneExpanded('data')" /></div>
+        <div class="analysis-worksheet-heading"><div><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><PaneExpandButton :expanded="dataPaneExpanded" :label="dataPaneToggleLabel" @toggle="togglePaneExpanded('data')" /></div>
         <div class="left-pane-tab-row">
         <div ref="leftTabs" class="left-pane-tabs" role="tablist" :aria-label="directCopy('tabs')" @keydown="onLeftTabKeydown">
           <button id="left-tab-data" type="button" role="tab" aria-controls="left-panel-data" :aria-selected="directActive ? 'false' : 'true'" :tabindex="directActive ? -1 : 0" @click="directEntry.show('data')">{{ directCopy('tabData') }}</button>
           <button id="left-tab-direct" type="button" role="tab" aria-controls="left-panel-direct" :aria-selected="directActive ? 'true' : 'false'" :tabindex="directActive ? 0 : -1" @click="directEntry.show('direct')">{{ directCopy('tabDirect') }}</button>
         </div>
-        <button v-if="!directActive" type="button" class="transform-button" @click="openTransform({ variableId: selectedVariableId })">{{ transformCopy('open') }}</button>
+        <div class="left-pane-menu"><DataMenu :new-columns="!directActive" v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /></div>
         </div>
         <div v-if="directActive" id="left-panel-direct" role="tabpanel" aria-labelledby="left-tab-direct"><DirectEntryPane :entry="directEntry" :locale="locale" /></div>
         <div v-show="!directActive" id="left-panel-data" role="tabpanel" aria-labelledby="left-tab-data">

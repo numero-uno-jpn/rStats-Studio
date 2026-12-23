@@ -1,12 +1,13 @@
 <script setup>
 import AppIcon from './AppIcon.vue';
-// The "Data" menu at the top of the worksheet pane: files (read, write, save), editing (rows,
-// variables, change history) and the centre views about the data (overview, chart). It replaces the
+// The menu of the data, beside the tabs of the worksheet pane: files (read, write, save), new columns made from others
+// (components/DataTransformDialog.vue), editing (rows, variables, change history) and the centre views about the data (overview, chart). It replaces the
 // separate Data screen. Menu button pattern: Enter/Space/↓ opens and focuses the first item, ↑/↓
 // move, Home/End jump, Esc closes and returns to the button, Tab closes.
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { dataMenuMessages, sampleDataMessages } from '../i18n/app-copy.js';
+import { transformText } from '../i18n/data-transform.js';
 import { directText } from '../i18n/direct-entry.js';
 
 const props = defineProps({
@@ -16,6 +17,8 @@ const props = defineProps({
   showRowNamesToggle: { type: Boolean, default: false },
   rowNamesLabel: { type: String, default: '' },
   includeRowNames: { type: Boolean, default: false },
+  // New columns are offered where the worksheet is seen, not beside the direct input.
+  newColumns: { type: Boolean, default: true },
 });
 const emit = defineEmits(['action', 'import-data', 'update:includeRowNames']);
 const copy = computed(() => dataMenuMessages[props.locale] || dataMenuMessages.en);
@@ -40,6 +43,7 @@ const groups = computed(() => [
     { id: 'export-csv', label: props.t('exportCsv') },
     { id: 'export-tsv', label: props.t('exportTsv') },
   ] },
+  ...(props.newColumns ? [{ label: transformText(props.locale)('open'), items: ['number', 'cut', 'recode', 'expression'].map((op) => ({ id: 'transform-' + op, label: transformText(props.locale)('op.' + op) + '…' })) }] : []),
   { label: copy.value.edit, items: [
     { id: 'add-row', label: props.t('addRow') },
     { id: 'add-variable', label: props.t('addColumn') },
@@ -105,7 +109,7 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
 <template>
   <div class="data-menu relative">
     <button ref="button" type="button" class="data-menu-button" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :aria-label="copy.menuLabel"
-      @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ copy.menu }} <AppIcon name="open" /></button>
+      @click="open ? close() : show(0)" @keydown="onButtonKeydown"><AppIcon name="menu" /> {{ copy.menu }}</button>
     <Teleport to="body">
       <div v-show="open" ref="menu" class="data-menu-list" role="menu" :aria-label="copy.menuLabel" @keydown="onMenuKeydown">
         <div v-for="group in groups" :key="group.label" role="group" :aria-label="group.label" class="data-menu-group">

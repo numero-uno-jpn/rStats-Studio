@@ -13,9 +13,9 @@ test.beforeEach(({ page }) => { errors = []; page.on('pageerror', (error) => err
 test.afterEach(() => { expect(errors).toEqual([]); });
 
 async function type(page, column, text) {
-  // The whole cell in view first: the grid ends an edit that makes it scroll.
+  // Away from the edges first: the grid ends an edit that makes it scroll, even by a pixel (known bug, HANDOFF.md).
   const target = await cell(page, column);
-  await target.evaluate((element) => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  await target.evaluate((element) => element.scrollIntoView({ block: 'nearest', inline: 'center' }));
   await target.click();
   await page.keyboard.type(text);
   await page.keyboard.press('Enter');
@@ -102,15 +102,15 @@ test('values are joined, and the operation keeps the column when it changes', as
   await expect(header(page, 'Severity_recoded')).toBeVisible();
 });
 
-test('a narrow screen shows the operations first, then the settings', async ({ page }) => {
+test('a narrow screen shows the settings of the operation chosen in the menu, and goes back to the others', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/rStats-Studio/');
-  await page.locator('.transform-button').click();
+  await page.getByRole('button', { name: 'Data menu' }).click();
+  await page.getByRole('menuitem', { name: 'Transform numbers…' }).click();
   const dialog = page.locator('.transform-dialog');
-  await expect(dialog.locator('.transform-settings')).toBeHidden();
-  await dialog.locator('[data-operation="number"]').click();
   await expect(dialog.locator('.transform-settings')).toBeVisible();
   await dialog.locator('.transform-back').click();
+  await expect(dialog.locator('.transform-settings')).toBeHidden();
   await expect(dialog.locator('[data-operation="cut"]')).toBeVisible();
 });
 

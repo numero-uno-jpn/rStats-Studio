@@ -780,6 +780,13 @@ ol.report-sections.sortable-list{gap:10px}
 .worksheet-header-sort:hover,.worksheet-header-sort:focus-visible{background:var(--theme-bg-secondary);color:var(--theme-text-primary)}
 .worksheet-header-sort:not([data-sort=none]){color:var(--theme-brand-primary);font-weight:700}
 .worksheet-header-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The worksheet's right-click menu (jSuites) looks like the menus of the app (components/DataMenu.vue). */
+body .jcontextmenu{padding:6px;border:1px solid var(--theme-border-hover);border-radius:8px;background:var(--theme-bg-primary);color:var(--theme-text-primary);font-size:14px;box-shadow:0 12px 28px var(--theme-shadow-large)}
+body .jcontextmenu>div{width:auto;min-width:15rem;min-height:36px;padding:6px 10px;border-radius:5px;font-family:inherit;font-size:14px;line-height:1.5;cursor:pointer}
+body .jcontextmenu>div::before{content:none}
+body .jcontextmenu>div a{color:inherit}
+body .jcontextmenu>div:hover{background:var(--theme-btn-secondary-hover)}
+body .jcontextmenu hr{margin:4px 0;border:0;border-top:1px solid var(--theme-border)}
 /* Columns made from others: read-only, but to be read. */
 .worksheet-host .jss_worksheet>tbody>tr>td.readonly{color:var(--theme-text-secondary)}
 .worksheet-header-derived{flex:none;color:var(--theme-brand-primary);font-size:12px}
@@ -842,10 +849,7 @@ ol.report-sections.sortable-list{gap:10px}
 .data-centre{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--theme-bg-primary)}
 .data-centre-title{margin:0 0 12px;font-size:18px}
 .data-overview .column-overview{margin-top:16px}
-.analysis-worksheet-heading .data-menu{flex:none}
-.transform-button{flex:none;min-height:36px;padding:4px 12px;border:1px solid var(--theme-input-border);border-radius:8px;background:var(--theme-bg-primary);color:var(--theme-text-primary);font-size:14px;font-weight:700;cursor:pointer}
-.transform-button:hover{background:var(--theme-btn-secondary-hover)}
-.transform-button:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
+.left-pane-menu .data-menu{flex:none}
 .analysis-worksheet-pane>.data-variable-details{margin-top:12px;padding:0 12px 12px;border:1px solid var(--line);border-radius:8px;background:var(--theme-bg-primary)}
 .variable-details-summary{padding:10px 0;font-size:14px;font-weight:700;cursor:pointer}
 /* The selected Notebook block's title, notes and commands sit at the top of the result (no right-pane editor). */
@@ -1067,8 +1071,8 @@ ol.notebook-block-list.sortable-list{display:flex;flex-direction:column;gap:0}
 details.rstats-output{margin:14px 0}
 details.rstats-output>summary{width:fit-content;min-height:32px;padding:4px 0;color:var(--theme-text-secondary);font-size:14px;font-weight:700;cursor:pointer}
 /* The left pane's tabs: the data, or a table of counts typed by hand (components/DirectEntryPane.vue). */
-.left-pane-tab-row{display:flex;align-items:center;gap:8px;margin:4px 0 8px;border-bottom:1px solid var(--line)}
-.left-pane-tab-row .transform-button{margin-left:auto}
+.left-pane-tab-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px;border-bottom:1px solid var(--line)}
+.left-pane-menu{display:flex;align-items:center;gap:4px;margin-left:auto;padding:4px 0}
 .left-pane-tabs{display:flex;gap:4px}
 .left-pane-tabs [role="tab"]{min-height:44px;margin-bottom:-1px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--theme-text-primary);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .left-pane-tabs [role="tab"]:hover{background:var(--theme-btn-secondary-hover)}
