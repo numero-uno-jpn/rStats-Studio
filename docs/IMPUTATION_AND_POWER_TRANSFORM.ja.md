@@ -2,7 +2,7 @@
 
 データの変換の第 4 段階 (欠損値の補完、Box–Cox、Yeo–Johnson) の下調べ。使った版は rStats.js 1.47.0、R 4.5.2 (MASS 7.3-65、car 3.1-5、forecast 9.0.2、VIM 7.3.1、zoo 1.9-1、imputeTS 3.4)。1.49.1 の公開パッケージの関数名も調べ、ここで足りないとした関数は増えていなかった。
 
-まだ何も実装していない。§3 は rStats.js への依頼の案で、送っていない。
+まだ何も実装していない。**保留中** (ユーザーの決定 2026-12-23): rStats.js を先に直し、そろってから Studio で作れる範囲を作る。§3 の 1 と 4 は、エージェント間の連絡用リポジトリ `numero-uno-jpn/claude-code-work` の Issue #12 (べき変換) と #13 (カルマン平滑化) で依頼した。2 と 3 は送っていない。
 
 ## 1. まとめ
 
@@ -67,8 +67,8 @@ R の `forecast::BoxCox.lambda(x, method = "loglik")` は、`x` が時系列 (`t
 - rStats.js の ROADMAP は、それだけで 1 つのライブラリの規模があるとして mice を対象外にしている。入れるならこの決定を変えることになる
 - Studio 側も、m 組のデータで同じ分析を繰り返してまとめる仕組みが要る。列を足すだけでは済まず、第 4 段階とは別の計画にするのがよい
 
-### 4. `structTS`: 先頭が欠損の系列 (優先度は低い)
-- 先頭が欠損だと「the first value of the time series must not be missing」で止まる。`imputeTS::na_kalman` は先頭も埋める
+### 4. カルマン平滑化の補完: 先頭が欠損の系列
+- `structTS` は、先頭が欠損だと「the first value of the time series must not be missing」で止まる。R の `StructTS` も同じなので誤りではない。`imputeTS::na_kalman` は先頭も埋めるので、これに当たる関数を依頼した
 - 例: `NA, 1, NA, 4, 9, NA, NA, 20, NA` → 1.000000, 1, 1.815281, 4, 9, 12.878127, 16.502501, 20, 23.535928 (R では最適化の収束の警告が出る)
 - ないうちは、先頭が欠損の列ではこの方法を選べなくし、理由を出す
 
