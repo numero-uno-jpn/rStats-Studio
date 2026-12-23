@@ -55,6 +55,8 @@ export function useAnalysisOptions(dataset) {
   const coxSurvivalConfType = ref('log');
   const coxSurvivalConfInt = ref(0.95);
   const coxSurvivalTimes = ref('');
+  const coxSubgroupExposureVariable = ref('');
+  const coxSubgroupVariables = ref([]);
   const glmResponseVariable = ref('score');
   const glmPredictorVariables = ref(['age']);
   const glmFamily = ref('gaussian');
@@ -451,6 +453,8 @@ export function useAnalysisOptions(dataset) {
     coxSurvivalConfType,
     coxSurvivalConfInt,
     coxSurvivalTimes,
+    coxSubgroupExposureVariable,
+    coxSubgroupVariables,
     glmResponseVariable,
     glmPredictorVariables,
     glmFamily,

@@ -24,7 +24,7 @@ const NONE = { x: false, y: false };
 export const CHART_KIND_AXES = {
   ridgeline: { x: true, y: false }, dumbbell: { x: true, y: false }, pyramid: { x: true, y: false }, pareto: { x: false, y: true }, waterfall: { x: false, y: true },
   pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE, consort: NONE, scatter3d: NONE, histogram3d: NONE, bubble: { x: true, y: true }, datecount: { x: false, y: true },
-  contour: { x: true, y: true }, parallel: { x: false, y: true }, swimmer: { x: true, y: false }, timeline: { x: false, y: true },
+  contour: { x: true, y: true }, parallel: { x: false, y: true }, swimmer: { x: true, y: false }, timeline: { x: false, y: true }, balance: { x: true, y: false },
 };
 
 // The view of a cube: also set by dragging the chart (PlotChart "turnable"). view: changes the drawing, not the data.
@@ -240,6 +240,16 @@ export const CHART_KINDS = {
   consort: {
     slots: {}, plain: true, manual: true,
     fields: [field('consort', 'consortReasons', 'checkbox', { default: true }), field('consort', 'consortStages', 'checkbox', { default: true })],
+  },
+  balance: {
+    slots: { group: { label: 'slot.treatment', kind: 'category', hint: 'treatment', two: true }, columns: { label: 'slot.covariates', kind: 'any', min: 1, max: 20, start: 5, order: '' } },
+    colours: true,
+    fields: [
+      field('balance', 'balanceTreated', 'groupLevel', { default: '' }),
+      field('balance', 'balanceEstimand', 'select', { default: 'ATT', choices: ['ATT', 'ATC', 'ATE'] }),
+      field('balance', 'balanceMatches', 'range', { default: 1, min: 1, max: 5, step: 1 }),
+      field('balance', 'balanceCaliper', 'number', { default: 0.2, min: 0, max: 5, step: 0.05, placeholder: 'refNone' }),
+    ],
   },
   swimmer: {
     slots: { x: { label: 'slot.duration', kind: 'numeric', hint: 'duration' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true }, columns: { label: 'slot.events', kind: 'numeric', min: 0, max: 6, start: 0, order: '' } },

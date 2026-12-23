@@ -136,7 +136,7 @@ const {
   survivalScale, survivalStartVariable, survivalIdVariable, survivalWeightsVariable, coxTimeVariable,
   coxStatusVariable, coxPredictorVariables, coxStrataVariable, coxFormula, coxTies, coxConfLevel, coxRobust,
   coxZphTransform, coxZphGlobal, coxSurvivalProfiles, coxSurvivalConfType, coxSurvivalConfInt,
-  coxSurvivalTimes, glmResponseVariable, glmPredictorVariables, glmFamily, glmLink, glmQuasiVariance, glmTheta,
+  coxSurvivalTimes, coxSubgroupExposureVariable, coxSubgroupVariables, glmResponseVariable, glmPredictorVariables, glmFamily, glmLink, glmQuasiVariance, glmTheta,
   glmPower, glmFormula, glmWeights, glmOffset, glmNaAction, glmStart, glmEpsilon, glmMaxit, glmFactorContrast,
   glmLevels, glmShowConfint, glmConfidence, glmConfintTest, glmShowAnova, glmAnovaTest, glmDispersion,
   blandAltmanXVariable, blandAltmanYVariable, blandAltmanTwo, blandAltmanMode, blandAltmanConfLevel,

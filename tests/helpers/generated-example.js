@@ -1,9 +1,10 @@
 // Runs the examples of the generated analyses under Node, as "Load example" and a run would (the metadata from disk).
 import { readFileSync } from 'node:fs';
 import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
-import { exampleFormState, generatedPresets } from '../../src/generated/examples.js';
+import { exampleFormState, modelPreset } from '../../src/generated/examples.js';
 import { resolveCall } from '../../src/generated/form-state.js';
 import { entryPointOf, functionMetadata, notebookModels } from '../../src/generated/run.js';
+import { slopesFor } from '../../src/generated/slopes.js';
 import { builtinDatasets } from '../../src/data/analysis-presets.js';
 import { presetDatasetToData, presetDatasets } from '../../src/data/preset-datasets/index.js';
 import { sampleDataset } from './sample-data.js';
@@ -36,7 +37,7 @@ export async function runExample({ binding, overload, example }, dataset, depth 
     modelCards[path] = [];
     for (const fn of [names].flat()) {
       if (typeof fn !== 'string') throw new Error(`models.${path}: write the name of a function (or a list of names), not ${JSON.stringify(fn)}`);
-      const model = generatedPresets('rs:' + fn)[0];
+      const model = modelPreset(example, path, fn);
       if (!model) throw new Error(`models.${path}: ${fn} has no example`);
       const value = await runExample(model.generated, dataset, depth + 1);
       const id = `card-${path}-${modelCards[path].length}-${fn}`;
@@ -52,7 +53,9 @@ export async function runExample({ binding, overload, example }, dataset, depth 
   const resolved = resolveCall({ definition, overloadMetadata, overload, state, dataset, models: notebookModels(records) });
   if (resolved.problems.length) throw new Error(JSON.stringify(resolved.problems));
   const fn = (await api(entryPointOf(functionMetadata(data, binding.fn))))[binding.fn];
-  const outcome = invokeUiFunction(fn, definition, resolved.values, resolved.context);
+  let given;
+  const outcome = invokeUiFunction((...args) => { given = args; return fn(...args); }, definition, resolved.values, resolved.context);
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.errors.map((item) => item.message)));
+  made.slopes = await slopesFor(binding.fn, given, outcome.value, api);
   return outcome.value;
 }

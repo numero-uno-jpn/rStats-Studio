@@ -117,8 +117,9 @@ test('difficult data: missing values, one value in a group, one group, long name
   for (const figure of analysisFigures(record, 'en')) await drawn(figure, 'p');
 });
 
+const typed = (fn, values, result) => ({ section: 'rs:' + fn, options: { generatedForms: { ['rs:' + fn]: { values, slots: {} } } }, result: { kind: 'generated', values: result } });
+
 test('power curve, predictive values and a distribution: the values of R 4.5.2 and of Bayes', async () => {
-  const typed = (fn, values, result) => ({ section: 'rs:' + fn, options: { generatedForms: { ['rs:' + fn]: { values, slots: {} } } }, result: { kind: 'generated', values: result } });
   const input = { delta: 0.5, sd: 1, power: 0.8 };
   const [power] = analysisFigures(typed('powerTTest', { 'options.delta': 0.5, 'options.sd': 1, 'options.power': 0.8 }, rs.powerTTest(input)), 'en');
   const { data: { layers } } = await drawn(power);
@@ -133,6 +134,28 @@ test('power curve, predictive values and a distribution: the values of R 4.5.2 a
   const { predictiveFigure } = await import('../src/analyses/predictive-values.js');
   const { data } = await drawn(predictiveFigure([[90, 20], [10, 80]], { T: (key) => key, W: (key) => key }));
   near(data.layers.lines.find(({ x: share, name }) => share === 1 && name === 'accuracy.ppv').y, 100 * (0.9 * 0.01) / (0.9 * 0.01 + 0.2 * 0.99));
+});
+
+test('sample sizes: the curve goes through the result; none where no size can reach the power', async () => {
+  const curveOf = async (fn, values, result) => {
+    const [figure] = analysisFigures(typed(fn, values, result), 'en');
+    const { data: { layers: { lines } } } = await drawn(figure);
+    return { figure, at: (x) => lines.find((point) => Math.abs(point.x - x) < 1e-9)?.y, lines };
+  };
+  // 249 pairs, the smallest number that reaches the power.
+  const paired = { pb: 0.2, pc: 0.1, power: 0.8, 'options.nmax': 2000 };
+  const size = tests.ssizePaired2x2(0.2, 0.1, 0.8);
+  const { figure, at, lines } = await curveOf('ssizePaired2x2', paired, size);
+  assert.equal(figure.options.refX, 249); near(at(249), 100 * size.power); assert.ok(lines.at(-1).y > 95);
+  // Groups of different sizes: the ratio stays.
+  const trial = { nE: 200, nC: 100, pE: 0.2, pC: 0.3, RR: 0.7 };
+  const unequal = await curveOf('powerCT', trial, tests.powerCT(200, 100, 0.2, 0.3, 0.7));
+  const { x, y: power } = unequal.lines[40];
+  near(power, 100 * tests.powerCT(x, x / 2, 0.2, 0.3, 0.7));
+  const equivalence = { alpha: 0.05, beta: 0.2, sigma: 10, k: 2, delta: 3, margin: 0.5 };
+  const means = await curveOf('twoSampleMeanEquivalence', equivalence, tests.twoSampleMeanEquivalence(0.05, 0.2, 10, 2, 3, 0.5));
+  near(means.at(tests.twoSampleMeanEquivalence(0.05, 0.2, 10, 2, 3, 0.5)), 80);
+  assert.deepEqual(analysisFigures(typed('twoSampleMeanEquivalence', { ...equivalence, margin: 4 }, tests.twoSampleMeanEquivalence(0.05, 0.2, 10, 2, 3, 4)), 'en'), []);
 });
 
 test('charts for a result: they suit its columns, repeat no figure and need columns still in the data', async () => {

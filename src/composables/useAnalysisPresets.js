@@ -5,7 +5,7 @@ import {
 } from '../data/analysis-presets.js';
 import { chartExampleLabel, chartExampleRequest } from '../data/chart-examples.js';
 import { presetDatasetToData, presetDatasets } from '../data/preset-datasets/index.js';
-import { exampleFormState, generatedPresets } from '../generated/examples.js';
+import { exampleFormState, generatedPresets, modelPreset } from '../generated/examples.js';
 import { functionMetadata } from '../generated/run.js';
 import { resetSectionOptions } from '../services/section-options.js';
 import { fetchSampleDataset, fillTemplate, findSampleEntry, sampleDataErrorMessage, sampleDatasetCached } from '../services/sample-datasets.js';
@@ -82,7 +82,7 @@ export function useAnalysisPresets(ctx) {
     for (const [path, names] of Object.entries(preset.generated.example.models ?? {})) {
       modelCards[path] = [];
       for (const fn of [names].flat()) {
-        const model = generatedPresets('rs:' + fn)[0];
+        const model = modelPreset(preset.generated.example, path, fn);
         if (!model) throw new Error('No example for the fitted model: ' + fn);
         const state = await formFor(model.generated.binding, model.generated.overload, model.generated.example, {});
         section.value = model.section;

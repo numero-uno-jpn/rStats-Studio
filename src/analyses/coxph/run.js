@@ -1,9 +1,12 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
+import { optionText } from '../../i18n/options/index.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { formulaLevels, orderedLevels } from '../../services/data-definitions.js';
+import { inputErrorCopy, variableChecks } from '../require-variables.js';
 import { eventLevels, storedEventValue } from '../../services/event-coding.js';
+import { coxSubgroups } from './subgroups.js';
 
-export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
+export async function run({ api, executionDataset, executionLocale, executionOptions, getOption, locale, t }) {
   let result;
   if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
   const confLevel = Number(getOption('coxConfLevel'));
@@ -29,13 +32,20 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
       throw new Error(error.code ? t(error.code) : error.message);
     }
   }
-  const fit = api.tests.coxph(formula, formulaData, {
-    ties: getOption('coxTies'),
-    confLevel,
-    robust: getOption('coxRobust'),
-    naAction: 'omit',
-    levels: formulaLevels(formula, levels),
-  });
+  const modelOptions = { ties: getOption('coxTies'), confLevel, robust: getOption('coxRobust'), naAction: 'omit' };
+  const fit = api.tests.coxph(formula, formulaData, { ...modelOptions, levels: formulaLevels(formula, levels) });
+  const subgroupIds = getOption('coxSubgroupVariables') ?? [];
+  let subgroups = null;
+  if (subgroupIds.length) {
+    const { subgroupExposure: exposure, subgroupComplex: complex, subgroupCategories: categories } = inputErrorCopy(executionLocale);
+    const { variable } = variableChecks({ executionDataset, getOption, t: (key) => (key === 'coxSubgroupExposureVariable' ? optionText(executionLocale)('label.coxSubgroupExposureVariable') : t(key)), executionLocale });
+    const named = (item) => ({ variable: item, alias: analysisFrame.keyFor(item.id) });
+    subgroups = coxSubgroups({
+      api, formula, data: formulaData, levels, options: modelOptions, words: { exposure, complex, categories },
+      exposure: named(variable('coxSubgroupExposureVariable', 'coxSubgroupExposureVariable')),
+      columns: subgroupIds.map((id) => executionDataset.variables.find((item) => item.id === id)).filter(Boolean).map(named),
+    });
+  }
   const plotApi = await loadRStatsPlot();
   const plotData = plotApi.coxphForestData(fit);
   if (!plotData.layers.rows.length) throw new Error(t('coxNeedsPredictor'));
@@ -131,6 +141,6 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
       adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
     }
   }
-  result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula };
+  result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(subgroups ? { subgroups } : {}) };
   return result;
 }

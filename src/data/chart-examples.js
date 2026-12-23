@@ -55,6 +55,7 @@ export const chartExamples = [
   { id: 'chart-venn', kind: 'venn', data: students, settings: { columns: [col('internet'), col('famsup'), col('activities')], vennValue1: 'yes', vennValue2: 'yes', vennValue3: 'yes' } },
   // Medical research
   { id: 'chart-consort', kind: 'consort', textKey: 'example.consort', settings: {} },
+  { id: 'chart-balance', kind: 'balance', data: made('treated-older-patients'), settings: { group: col('treatment'), columns: [col('age'), col('sex'), col('bmi'), col('diabetes'), col('systolic')] } },
   { id: 'chart-datecount', kind: 'datecount', data: made('outbreak-line-list'), settings: { x: col('onset'), group: col('classification') } },
   { id: 'chart-swimmer', kind: 'swimmer', data: made('tumour-response-trial'), settings: { x: col('months'), group: col('arm'), columns: [col('response'), col('progression')], labelBy: col('patient') } },
   // Time

@@ -24,9 +24,9 @@ import { sampleDataset } from './helpers/sample-data.js';
 // and called once with rStats.js. The rStats.js sample datasets are downloaded once (tests/helpers/sample-data.js);
 // without the network the test is skipped.
 /** The figures of a result, drawn as components/ResultFigures.vue does. */
-async function drawFigures(fn, dataset, state, values) {
+async function drawFigures(fn, dataset, { state, slopes }, values) {
   const section = 'rs:' + fn;
-  const record = { section, options: { generatedForms: { [section]: state } }, inputSnapshot: { dataset }, result: { kind: 'generated', fn, values } };
+  const record = { section, options: { generatedForms: { [section]: state } }, inputSnapshot: { dataset }, result: { kind: 'generated', fn, values, ...(slopes ? { slopes } : {}) } };
   const rt = createTranslator('en');
   const figures = analysisFigures(record, 'en');
   const api = { core: rs, tests: rsTests };
@@ -64,7 +64,7 @@ test('every example loads its data and runs with rStats.js', async (t) => {
         const made = {};
         const value = await runExample(preset.generated, dataset, 0, made);
         const from = performance.now();
-        const figures = await drawFigures(binding.fn, dataset, made.state, value);
+        const figures = await drawFigures(binding.fn, dataset, made, value);
         drawing += performance.now() - from;
         if (figures.length) without.delete(binding.fn);
       } catch (error) {

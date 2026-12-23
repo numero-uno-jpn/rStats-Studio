@@ -14,7 +14,7 @@ const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaC
  */
 export function useAnalysisChoices(ctx) {
   const {
-    analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable,
+    analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable, coxSubgroupExposureVariable, coxSubgroupVariables,
     coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, frequencyTestLevel, frequencyVariable,
     glmFormula, glmLevels, glmPredictorVariables, glmResponseVariable, groupVariable, locale, metaEffectVariable,
     metaSeVariable, metaStudyVariable, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
@@ -148,6 +148,8 @@ export function useAnalysisChoices(ctx) {
     // Without such columns no formula is left from the data before.
     coxFormula.value = coxFormulaOfChoice();
     coxSurvivalProfiles.value = [];
+    coxSubgroupExposureVariable.value = '';
+    coxSubgroupVariables.value = [];
     // The columns that are left to choose do not keep the name of a column of the data before.
     const ids = new Set(imported.variables.map((variable) => variable.id));
     for (const [name, option] of Object.entries(ctx.analysisOptionRefs)) {

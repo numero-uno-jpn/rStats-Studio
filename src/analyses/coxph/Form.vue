@@ -16,7 +16,7 @@ import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 
 const {
-  addCoxSurvivalProfile, coxEventValue, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, removeCoxSurvivalProfile, t,
+  addCoxSurvivalProfile, coxSubgroupExposureVariable, coxSubgroupVariables, coxEventValue, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, removeCoxSurvivalProfile, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const nameOf = (variable) => variable.label || variable.name;
@@ -25,6 +25,9 @@ const levelsOf = (variable) => orderedLevels(variable, cellsOf(variable));
 const isBlank = (value) => value === '' || value === null || value === undefined;
 const levelChoices = (variable, value) => [...(isBlank(value) ? [{ value: '', name: t('selectValue') }] : []), ...levelsOf(variable).map((level) => ({ value: level, name: level }))];
 const candidates = computed(() => ({ ids: dataset.value.variables.filter((v) => ![coxTimeVariable.value, coxStatusVariable.value, coxStrataVariable.value].includes(v.id)).map((v) => v.id), reason: 'used' }));
+// What can be compared in subgroups is a covariate of the model.
+const comparable = computed(() => coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter(Boolean));
+const dividing = computed(() => ({ ids: dataset.value.variables.filter((v) => ![coxTimeVariable.value, coxStatusVariable.value, coxSubgroupExposureVariable.value].includes(v.id)).map((v) => v.id), reason: 'used' }));
 function middle(variable) {
   const numbers = cellsOf(variable).filter((value) => typeof value === 'number' && Number.isFinite(value)).sort((a, b) => a - b);
   return numbers.length ? numbers[Math.floor((numbers.length - 1) / 2)] : '';
@@ -45,6 +48,8 @@ function addProfile() {
   <ColumnField id="cox-strata-variable" name="coxStrataVariable" label="survivalGroup" kind="category" empty="none" :exclude="[coxStatusVariable, coxTimeVariable]" />
   <FormulaField id="cox-formula" name="coxFormula" label="formula" help="formula" :build="coxFormulaOfChoice" hint="coxFormulaHint" />
   <NumberField id="cox-confidence" name="coxConfLevel" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
+  <ColumnField id="cox-subgroup-exposure" name="coxSubgroupExposureVariable" :label-text="O('label.coxSubgroupExposureVariable')" :variables="comparable" empty="none" />
+  <ColumnListPicker v-if="coxSubgroupExposureVariable || coxSubgroupVariables.length" id="cox-subgroups" v-model="coxSubgroupVariables" kind="factors" :hint="O('field.coxSubgroupVariables')" :label="O('label.coxSubgroupVariables')" :max="8" :accepts="dividing" :dataset="dataset" :locale="locale" />
   <FormField id="cox-profiles" :label="O('label.coxProfiles')" help="coxProfiles" group>
     <p v-if="!coxProfileFormulaSupported" class="option-field-note">{{ O('cox.profiles.strata') }}</p>
     <p v-else-if="!coxProfileVariables.length" class="option-field-note">{{ t('coxProfileNoCovariates') }}</p>

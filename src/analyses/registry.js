@@ -12,6 +12,7 @@ import { regressionTables } from './correlation-regression/table.js';
 import { run as coxphRun } from './coxph/run.js';
 import { format as coxphFormat } from './coxph/format.js';
 import { coxTables } from './coxph/table.js';
+import { figures as coxFigures } from './coxph/figures.js';
 import { run as cumincRun } from './cuminc/run.js';
 import { format as cumincFormat } from './cuminc/format.js';
 import { run as decompositionRun } from './decomposition/run.js';
@@ -82,7 +83,7 @@ export const analysisRegistry = {
   'bland-altman': { run: blandAltmanRun },
   'contingency': { run: contingencyRun, tables: contingencyTables, figures: contingencyFigures },
   'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat, figures: correlationFigures },
-  'coxph': { run: coxphRun, format: coxphFormat, tables: coxTables },
+  'coxph': { run: coxphRun, format: coxphFormat, tables: coxTables, figures: coxFigures },
   'cuminc': { run: cumincRun, format: cumincFormat },
   'decomposition': { run: decompositionRun },
   'descriptives': { run: descriptivesRun, figures: descriptivesFigures },
@@ -142,7 +143,7 @@ export function analysisFigures(record, locale) {
   const figures = record ? analysisModuleFor(record.section)?.figures : null;
   if (!figures || (record.result?.values ?? null) === null) return [];
   try {
-    return figures(record, { T: resultFigureText(locale), W: resultTableText(locale), t: createTranslator(locale) });
+    return figures(record, { T: resultFigureText(locale), W: resultTableText(locale), t: createTranslator(locale), locale });
   } catch (error) {
     console.warn('The figures of the result could not be made.', error);
     return [];

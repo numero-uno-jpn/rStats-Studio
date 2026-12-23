@@ -35,6 +35,13 @@ export function generatedPresets(section) {
   }));
 }
 
+/** The example that makes a fitted model for another example: the function's own, or with the formula `modelFormulas` gives (an interaction, say). */
+export function modelPreset(example, path, fn) {
+  const model = generatedPresets('rs:' + fn)[0];
+  const formula = example.modelFormulas?.[path];
+  return model && formula ? { ...model, generated: { ...model.generated, example: { ...model.generated.example, formula } } } : model;
+}
+
 /** The menu label of a generated example: its own label, or the overload's, then the columns it uses. */
 export function generatedPresetLabel(preset, locale, dataName) {
   const { overload, example } = preset.generated;
@@ -66,7 +73,8 @@ export function exampleFormState({ definition, overload, example, variables, mod
     return variable.id;
   };
   const state = createFormState(definition, overload);
-  for (const [slot, names] of Object.entries(example.slots ?? {})) {
+  if (example.formula) state.formula = example.formula;
+  for (const [slot, names] of Object.entries(example.formula ? {} : example.slots ?? {})) {
     state.slots[slot] = Array.isArray(names) ? names.map(idOf) : idOf(names);
   }
   for (const [path, names] of Object.entries(example.columns ?? {})) {
@@ -75,7 +83,7 @@ export function exampleFormState({ definition, overload, example, variables, mod
     else if (kind === 'values' || kind === 'name') state.values[path] = { column: idOf([names].flat()[0]) };
   }
   for (const [path, value] of Object.entries(example.values ?? {})) state.values[path] = value;
-  for (const [name, levels] of Object.entries(example.levels ?? {})) state.levels[idOf(name)] = levels;
+  for (const [name, levels] of Object.entries(example.formula ? {} : example.levels ?? {})) state.levels[idOf(name)] = levels;
   for (const [path, cards] of Object.entries(modelCards)) {
     const list = [cards].flat();
     state.values[path] = modelSpec(overload, path)?.multiple ? { cards: list } : { card: list[0] };

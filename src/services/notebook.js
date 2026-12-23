@@ -62,7 +62,7 @@ export function restoreAnalysisOptions(refs, options) {
   if (Object.hasOwn(options, 'nonparametricAlternative')) options = { ...ADDED_LATER, ...options };
   if (Object.hasOwn(options, 'contingencyRowVariable')) options = { contingencySource: 'data', ...options };
   // The event was always 1 before it could be chosen.
-  if (Object.hasOwn(options, 'coxStatusVariable')) options = { coxEventValue: '1', ...options };
+  if (Object.hasOwn(options, 'coxStatusVariable')) options = { coxEventValue: '1', coxSubgroupExposureVariable: '', coxSubgroupVariables: [], ...options };
   if (Object.hasOwn(options, 'survivalStatusVariable')) options = { survivalEventValue: '1', ...options };
   // The table typed by hand stays when a card that did not use it is opened.
   if (options.contingencySource !== 'direct') { const { directTable: _unused, ...others } = options; options = others; }

@@ -133,7 +133,9 @@ function chooseType(kind) {
   // The names of the rows, where the type writes them and none are chosen.
   if (!options.value.labelBy && CHART_KINDS[kind].fields.some(({ key }) => key === 'labelBy')) options.value = { ...options.value, labelBy: nameColumnFor(props.dataset.variables, chartRows.value)?.id ?? '' };
 }
-const columnVariables = computed(() => (slots.value?.columns ? options.value.columns.map((id) => slotColumns(slots.value.columns).find((v) => v.id === id)).filter(Boolean) : []));
+const columnVariables = computed(() => (slots.value?.columns ? options.value.columns.map((id) => listColumns.value.find((v) => v.id === id)).filter(Boolean) : []));
+// Those the list of columns offers: not the column of the groups.
+const listColumns = computed(() => (slots.value?.columns ? slotColumns(slots.value.columns).filter(({ id }) => !slots.value.group || id !== groupVariableId.value) : []));
 const setColumns = (columns) => { options.value = { ...options.value, columns }; };
 const slotRefs = { x: xVariableId, y: yVariableId, group: groupVariableId };
 /** The columns a type starts with (charts/chart-columns.js). One that may be left out starts empty unless its name fits. */
@@ -469,8 +471,8 @@ onBeforeUnmount(() => { computeVersion += 1; });
       </div>
       <ChartOptionsPanel :dataset="dataset" v-model="options" :context="optionContext" :locale="locale" :t="t">
         <ConsortForm v-if="chartType === 'consort'" :model-value="options.consort" :locale="locale" @update:model-value="(consort) => { options = { ...options, consort }; }" />
-        <ColumnListPicker v-if="slots?.columns" id="chart-columns" :model-value="options.columns" :label="optionCopy[slots.columns.label]" :hint="optionCopy[slots.columns.label + 'Hint']" :kind="slots.columns.kind === 'numeric' ? 'variables' : 'factors'"
-          :accepts="{ ids: slotColumns(slots.columns).map((v) => v.id), reason: 'scale' }" :required="slots.columns.min > 0" :min="slots.columns.min" :max="slots.columns.max" :order="slots.columns.order" :dataset="dataset" :locale="locale" @update:model-value="setColumns" />
+        <ColumnListPicker v-if="slots?.columns" id="chart-columns" :model-value="options.columns" :label="optionCopy[slots.columns.label]" :hint="optionCopy[slots.columns.label + 'Hint']" :kind="{ numeric: 'variables', any: 'predictors' }[slots.columns.kind] ?? 'factors'"
+          :accepts="{ ids: listColumns.map((v) => v.id), reason: 'scale' }" :required="slots.columns.min > 0" :min="slots.columns.min" :max="slots.columns.max" :order="slots.columns.order" :dataset="dataset" :locale="locale" @update:model-value="setColumns" />
       </ChartOptionsPanel>
     </div>
     <p v-if="brushedCount !== null" class="chart-brush-status" role="status">{{ optionCopy[markedBy === 'brush' ? 'brushed' : brushedCount === 1 ? 'markedOne' : 'marked'].replace('{n}', brushedCount) }}

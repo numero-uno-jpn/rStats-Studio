@@ -8,6 +8,7 @@ import { columnPickerLabel } from '../i18n/column-picker.js';
 import { columnCountProblem, columnLimits } from '../services/column-candidates.js';
 import { bindingFor, bindingText } from './catalog.js';
 import { overloadBinding, resolveCall } from './form-state.js';
+import { slopesFor } from './slopes.js';
 // ui-metadata.js uses Vite's import.meta.glob, so it is loaded only when a call is prepared (not under Node).
 
 /** The metadata of a function in a manifest (rstats-ui `functions[]`). */
@@ -102,7 +103,9 @@ export async function run({ executionDataset, executionOptions, executionSection
     throw new Error(call.problems.map((problem) => copy[problem.code].replace('{path}', definition.controls.find((control) => control.path === problem.path)?.label ?? problem.path)).join('\n'));
   }
   const api = await loadRStatsArea(entryPointOf(metadata));
-  const outcome = invokeUiFunction(api[binding.fn], definition, call.values, call.context);
+  let given;
+  const outcome = invokeUiFunction((...args) => { given = args; return api[binding.fn](...args); }, definition, call.values, call.context);
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
-  return { kind: 'generated', fn: binding.fn, overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

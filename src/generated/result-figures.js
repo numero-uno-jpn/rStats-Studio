@@ -32,20 +32,68 @@ function powerFigure({ T, fn, state, value }) {
   const { power: _power, ...typed } = typedOptions(state);
   const kept = Object.fromEntries(Object.entries(value).filter(([key, item]) => !['power', 'note', 'method', 'warnings', 'dataUsage'].includes(key) && item !== null));
   const xLabel = T(keys.length > 1 ? 'sizeFirst' : fn === 'pwrF2Test' ? 'sizeDf' : /each/.test(value.note ?? '') ? 'sizeEach' : 'size');
+  return powerCurve({ T, xLabel, size: sizes[0], power: value.power, powerAt: ({ core }, size) => core[fn]({ ...typed, ...kept, ...Object.fromEntries(keys.map((key, i) => [key, (size * sizes[i]) / sizes[0]])) }).power });
+}
+
+/** The curve through the result. powerAt(api, size) gives the power of a size; sizeAt(api, power) is for functions that only give the size. */
+function powerCurve({ T, xLabel, size, power, powerAt, sizeAt, whole = false }) {
+  if (!Number.isFinite(size) || size <= 0 || !(power > 0 && power <= 1)) return [];
   return [{
     id: 'powerCurve', label: T('powerCurve'), kind: 'curve', note: T('powerNote'),
-    options: { yMin: 0, yMax: 100, refX: sizes[0], refXLabel: shownNumber(sizes[0]), refY: 100 * value.power, refYLabel: `${shownNumber(100 * value.power)}%` },
-    payload: ({ core }) => {
-      const power = (size) => {
-        const at = Object.fromEntries(keys.map((key, i) => [key, (size * sizes[i]) / sizes[0]]));
-        try { return 100 * core[fn]({ ...typed, ...kept, ...at }).power; } catch { return NaN; }
-      };
-      let to = 2 * sizes[0];
-      while (power(to) < 97 && to < 8 * sizes[0]) to *= 1.4;
-      const lines = steps(Math.min(2, sizes[0]), to, 80).map((x) => ({ x, y: power(x) })).filter(({ y }) => Number.isFinite(y));
-      return curve({ xLabel, yLabel: T('power'), layers: { lines } });
+    options: { yMin: 0, yMax: 100, refX: size, refXLabel: shownNumber(size), refY: 100 * power, refYLabel: `${shownNumber(100 * power)}%` },
+    payload: (api) => {
+      const at = (x) => { try { return 100 * powerAt(api, whole ? Math.round(x) : x); } catch { return NaN; } };
+      let lines;
+      if (sizeAt) {
+        const of = (y) => { try { return sizeAt(api, y); } catch { return NaN; } }; // a power below the level
+        lines = [...new Set([...steps(0.02, 0.98, 96), power])].sort((a, b) => a - b).map((y) => ({ x: of(y), y: 100 * y }));
+      }
+      else {
+        let to = 2 * size;
+        while (at(to) < 97 && to < 8 * size) to *= 1.4;
+        const sizes = steps(Math.min(2, size), to, 80);
+        lines = (whole ? [...new Set([...sizes.map(Math.round), size])].sort((a, b) => a - b) : sizes).map((x) => ({ x, y: at(x) }));
+      }
+      return curve({ xLabel, yLabel: T('power'), layers: { lines: lines.filter(({ x, y }) => Number.isFinite(x) && Number.isFinite(y)) } });
     },
   }];
+}
+
+// Functions with their arguments in a row: `size` from the arguments (those that give the power) or from the result (those
+// that give the size), and the power of another size. `v`: the arguments by name, `o`: the options.
+const valueOf = (value) => (typeof value === 'number' ? value : value?.power);
+const SURVIVAL = {
+  CT: { sizes: ['nE'], label: 'sizeFirst', size: (value) => value.nE, power: (tests, n, v, o) => tests.powerCT(n, n / v.ratio, v.pE, v.pC, v.RR, o) },
+  Epi: { sizes: ['n'], size: (value) => value, power: (tests, n, v, o) => tests.powerEpi(n, v.theta, v.p, v.psi, v.rho2, o) },
+  Stratify: { sizes: ['n'], size: (value) => value, power: (tests, n, v, o) => tests.powerStratify(n, v.timeUnit, v.gVec, v.PVec, v.HR, v.lambda0Vec, o) },
+  EpiInt: { sizes: ['n'], size: (value) => value.n, power: (tests, n, v, o) => tests.powerEpiInt(n, v.theta, v.psi, v.covariates, o) },
+  Paired2x2: { sizes: ['npairs'], label: 'sizePairs', whole: true, size: (value) => value.npairs, power: (tests, n, v, o) => tests.powerPaired2x2(v.pb, v.pc, n, o) },
+};
+const argumentsOf = (state) => Object.fromEntries(Object.entries(state.values ?? {}).filter(([path]) => !path.includes('.')));
+function argumentPowerFigure({ T, fn, state, value }) {
+  const { sizes: [sizeName], label = 'size', whole, size, power } = SURVIVAL[fn.replace(/^(?:power|ssize)/, '')];
+  const [v, o] = [argumentsOf(state), typedOptions(state)];
+  const gives = fn.startsWith('power');
+  v.ratio = gives ? v.nE / v.nC : v.k;
+  // nmax is where the search for a size ends.
+  const { power: _power, nmax: _nmax, ...options } = o;
+  return powerCurve({ T, whole, xLabel: T(label), size: gives ? v[sizeName] : size(value), power: gives ? valueOf(value) : value.power ?? v.power, powerAt: ({ tests }, n) => valueOf(power(tests, n, v, options)) });
+}
+
+// Sample sizes with the power given as beta: their curve is the size of each power. `possible`: with the true difference
+// beyond the limit no size reaches the power, although a number is given.
+const BY_BETA = {
+  mcnemarSampleSize: { label: () => 'sizePairs', order: ['psai', 'paid'], possible: () => true },
+  coxEquivalence: { label: () => 'size', order: ['loghr', 'p1', 'd', 'delta'], possible: (v) => Math.abs(v.loghr) < v.delta },
+  twoSampleMeanEquivalence: { label: (v) => (v.k === 1 ? 'sizeEach' : 'sizeFirst'), order: ['sigma', 'k', 'delta', 'margin'], possible: (v) => Math.abs(v.margin) < v.delta },
+  twoSampleProportionEquivalence: { label: (v) => (v.k === 1 ? 'sizeEach' : 'sizeFirst'), order: ['p1', 'p2', 'k', 'delta', 'margin'], possible: (v) => Math.abs(v.delta) < v.margin },
+  twoSampleSurvivalEquivalence: { label: (v) => (v.k === 1 ? 'sizeEach' : 'sizeSecond'), order: ['lam1', 'lam2', 'k', 'ttotal', 'taccrual', 'gamma', 'margin'], possible: (v) => Math.abs(v.lam1 - v.lam2) < v.margin },
+};
+function betaPowerFigure({ T, fn, state, value }) {
+  const { label, order, possible } = BY_BETA[fn];
+  const v = argumentsOf(state);
+  if (!possible(v)) return [];
+  return powerCurve({ T, xLabel: T(label(v)), size: value, power: 1 - v.beta, sizeAt: ({ tests }, power) => tests[fn](v.alpha, 1 - power, ...order.map((name) => v[name])) });
 }
 
 // ---- Distributions: the density (or the probabilities), with what was asked for.
@@ -212,7 +260,59 @@ export function residualFigures({ T, residuals, fitted }) {
   ];
 }
 
+// ---- Simple slopes: the model's lines at the moderator's values, and the slope along the moderator (generated/slopes.js).
+function slopeFigures({ T, record, column }) {
+  const { slopes } = record.result;
+  const [pred, modx] = [column('options.pred'), column('options.modx')];
+  if (!slopes || !pred || !modx) return [];
+  const all = record.inputSnapshot?.dataset?.variables ?? [];
+  const named2 = [...formulaNames(all)].find(([, name]) => name === slopes.outcome)?.[0];
+  const outcome = all.find(({ id }) => id === named2);
+  const outcomeName = outcome ? nameOf(outcome) : slopes.outcome;
+  const nameAt = (at) => `${nameOf(modx)} = ${shownNumber(at)}`;
+  const groups = [...new Set(slopes.lines.map(({ at }) => nameAt(at)))];
+  const [low, high] = [slopes.along[0], slopes.along.at(-1)];
+  const ends = range(slopes.along.flatMap(({ lower, upper }) => [lower, upper]).filter(Number.isFinite));
+  return [
+    ...(groups.length ? [{ id: 'simpleSlopes', label: T('simpleSlopes'), kind: 'curve', options: {}, note: T('simpleSlopesNote'),
+      payload: curve({ xLabel: nameOf(pred), yLabel: slopes.family === 'binomial' ? `${outcomeName} (${T('probabilityOf')})` : outcomeName, ...named(groups), layers: { groups: groups.length > 1 ? groups : [], lines: slopes.lines.map(({ at, x, y }) => ({ x, y, name: nameAt(at) })) } }) }] : []),
+    ...(high.at > low.at ? [{ id: 'slopeAlong', label: T('slopeAlong'), kind: 'curve', options: { refY: 0 },
+      note: [T('slopeAlongNote', { level: Number((100 * slopes.level).toFixed(4)) }), ...(slopes.bounds.length ? [T('slopeBounds', { values: slopes.bounds.map(shownNumber).join(', ') })] : [])].join(' '),
+      payload: curve({ xLabel: nameOf(modx), yLabel: `${T('slopeOf', { name: nameOf(pred) })}${slopes.link === 'identity' ? '' : ` (${slopes.link})`}`, layers: {
+        lines: slopes.along.map(({ at, slope }) => ({ x: at, y: slope })), bands: [slopes.along.map(({ at, lower, upper }) => ({ x: at, lower, upper }))],
+        segments: slopes.bounds.map((x) => ({ x1: x, x2: x, y1: ends[0], y2: ends[1], dashed: true })),
+      } }) }] : []),
+  ];
+}
+
 const MADE = {
+  simSlopes: slopeFigures,
+  johnsonNeyman: slopeFigures,
+  /** The score in the two groups, for all rows and for the pairs; a row used in several pairs counts in each. */
+  match({ T, value, rows, column }) {
+    const [treatment, score] = [column('tr'), column('x')];
+    if (!treatment || !score || !rows || !value.indexTreated?.length) return [];
+    const used = rows.filter((row) => isNumber(row[score.name]) && row[treatment.name] !== null && row[treatment.name] !== undefined && row[treatment.name] !== '');
+    if (used.length !== value.nobs) return [];
+    const stages = [T('before'), T('after')];
+    const made = [...used.map((row) => [stages[0], row]), ...[...value.indexTreated, ...value.indexControl].map((at) => [stages[1], used[at - 1]])]
+      .map(([stage, row]) => ({ __stage: stage, __score: Number(row[score.name]), __group: String(row[treatment.name]) }));
+    const treated = String(used[value.indexTreated[0] - 1][treatment.name]);
+    const control = String(used[value.indexControl[0] - 1][treatment.name]);
+    return [{ id: 'matchedScores', label: T('matchedScores'), kind: 'box', rows: made, xCategorical: true,
+      x: madeColumn('__stage', T('matching'), { type: 'text', role: 'nominal', levels: stages }), y: madeColumn('__score', nameOf(score)), group: madeColumn('__group', nameOf(treatment), { type: 'text', role: 'nominal', levels: [control, treated] }),
+      options: { boxPoints: 'all', pointSize: pointSizeFor(used.length / 2) }, note: T('matchedScoresNote', { pairs: value.indexTreated.length }) }];
+  },
+  powerFree1wayTest({ T, state, value }) {
+    const { power: _power, ...options } = typedOptions(state);
+    return powerCurve({ T, whole: true, xLabel: T('sizeFirst'), size: value.n, power: value.power, powerAt: ({ tests }, n) => tests.powerFree1wayTest(n, { ...options, delta: value.delta }).power });
+  },
+  // Only from the numbers typed in: the curves of a fitted ROC curve come from its data.
+  powerRocTest({ T, state, value }) {
+    if (!Number.isFinite(value.auc) || !(value.ncontrols > 0) || state.values?.curve || state.values?.roc1) return [];
+    const { power: _power, ...options } = typedOptions(state);
+    return powerCurve({ T, whole: true, xLabel: T('sizeCases'), size: value.ncases, power: value.power, powerAt: ({ tests }, n) => tests.powerRocTest({ ...options, auc: value.auc, ncases: n, ncontrols: (n * value.ncontrols) / value.ncases }).power });
+  },
   diagnosticTests({ T, W, rows, columns }) {
     const table = rows?.filter((row) => columns.every((column) => isNumber(row[column.name]))).map((row) => columns.map((column) => Number(row[column.name])));
     return table?.length === 2 && columns.length === 2 ? [predictiveFigure(table, { T, W })] : [];
@@ -298,6 +398,8 @@ function crrName(name, index, value, columns) {
 }
 const add = (names, make) => names.forEach((name) => { MADE[name] ??= make; });
 add(POWER, powerFigure);
+add(['powerCT', 'ssizeCT', 'powerEpi', 'ssizeEpi', 'powerStratify', 'ssizeStratify', 'powerEpiInt', 'powerPaired2x2', 'ssizePaired2x2'], argumentPowerFigure);
+add(Object.keys(BY_BETA), betaPowerFigure);
 add(Object.keys(FAMILIES).flatMap((family) => ['d', 'p', 'q'].map((letter) => letter + family)), distributionFigure);
 add(['forecast', 'meanf', 'naive', 'snaive', 'rwf', 'ses', 'holt', 'hw', 'thetaf', 'croston', 'stlf', 'forecastEts', 'forecastStlm', 'forecastFromArima', 'forecastStlm'], forecastFigure);
 add(['stl', 'mstl', 'decompose'], decompositionFigures);

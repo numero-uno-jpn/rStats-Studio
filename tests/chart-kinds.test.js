@@ -90,12 +90,12 @@ test('each type draws (and has its table) with missing values, one value and lon
   const Plot = new Proxy({}, { get: () => (...args) => ({ args }) });
   for (const kind of Object.keys(CHART_KINDS)) {
     const { x, y, group, columns: list } = CHART_KINDS[kind].slots;
-    const columns = { sizeVariable: kind === 'bubble' ? column('n') : undefined, columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post'), ...(list.max === 3 ? [column('n')] : [])] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind === 'time' ? column('day', 'text') : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
+    const columns = { sizeVariable: kind === 'bubble' ? column('n') : undefined, columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post'), ...(list.max === 3 ? [column('n')] : [])] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind === 'time' ? column('day', 'text') : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(!x || x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
     for (const rows of [many, one]) {
       let payload;
       try { payload = await run(kind, rows, columns); } catch (error) {
         // Some need more than one value, and say so.
-        assert.ok(rows === one && ['ridgeline', 'pyramid', 'contour'].includes(kind), `${kind}: ${error.stack}`);
+        assert.ok(rows === one && ['ridgeline', 'pyramid', 'contour', 'balance'].includes(kind), `${kind}: ${error.stack}`);
         continue;
       }
       const spec = chartBuilderSpec(Plot, { width: 600, height: 330, colors: {}, locale: 'en' }, { ...payload, options: defaultChartOptions() });
@@ -110,6 +110,8 @@ test('a type starts with columns whose names fit, and never groups by a column t
   const rows = Array.from({ length: 20 }, (_, i) => ({ id: `P${i}`, site: i % 3, 前: i, 後: i + 1, 年齢: 40 + i }));
   const numeric = [column('年齢'), column('前'), column('後')];
   assert.equal(columnFor(CHART_KINDS.dumbbell.slots.x, numeric, { rows, current: '年齢' }).id, '前');
+  const pairs = rows.map((row, i) => ({ ...row, sex: i % 2 }));
+  assert.equal(columnFor(CHART_KINDS.balance.slots.group, [column('site'), column('sex')], { rows: pairs, current: 'site' }).id, 'sex');
   assert.equal(columnFor(CHART_KINDS.waterfall.slots.y, numeric, { rows }).id, '後');
   const categories = [column('id', 'text'), column('site', 'factor')];
   assert.equal(columnFor(CHART_KINDS.ridgeline.slots.group, categories, { rows, current: 'id' }).id, 'site');
