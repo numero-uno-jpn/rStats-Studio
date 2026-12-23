@@ -64,7 +64,9 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
         .map((point) => ({ group, x: point.x, y: point.y * scale(groupValues.length) })));
     }
   }
-  yScaleValues = bars.map((bar) => bar.y).concat((layers.normal ?? []).map((point) => point.y), (layers.kernel ?? []).map((point) => point.y));
+  // Stacked bars reach the sum of their parts.
+  const heights = settings.arrangement === 'stack' && levels.length ? overall.layers.bars.map(({ x0 }) => bars.filter((bar) => bar.x0 === x0).reduce((sum, { y }) => sum + y, 0)) : bars.map((bar) => bar.y);
+  yScaleValues = heights.concat((layers.normal ?? []).map((point) => point.y), (layers.kernel ?? []).map((point) => point.y));
   const optionCopy = chartOptionMessages[resultLocale] || chartOptionMessages.en;
   yLabel = optionCopy['yValue.' + settings.yValue] + (cumulative ? ' (' + optionCopy.cumulative + ')' : '');
   groupField = levels.length ? groupName : undefined;

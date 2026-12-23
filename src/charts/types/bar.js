@@ -1,9 +1,8 @@
 // Bars per category (and group): counts, or means or sums of a column.
 import { loadRStats } from '../../services/rstats.js';
-import { categoryLevels } from '../../services/frequencies.js';
 import { chartOptionMessages } from '../../i18n/app-copy.js';
 import { readable } from '../theme-colors.js';
-import { asColumn } from '../chart-values.js';
+import { asColumn, hasMissing, levelOrder } from '../chart-values.js';
 
 export async function data({ data, xVariable, yVariable, groupVariable, options, t, rt, resultLocale }) {
   let layers;
@@ -22,13 +21,12 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   if (withValue && !yVariable) throw new Error(t('noNumeric'));
   const groupName = groupVariable && groupVariable.id !== xVariable.id ? groupVariable.name : null;
   const present = (value) => value !== null && value !== undefined && value !== '';
-  const rows = data.filter((row) => present(row[xName]) && (!groupName || present(row[groupName])) && (!withValue || Number.isFinite(Number(row[yVariable.name]))));
+  const rows = data.filter((row) => present(row[xName]) && (!groupName || present(row[groupName])) && (!withValue || (present(row[yVariable.name]) && Number.isFinite(Number(row[yVariable.name])))));
   const api = withValue ? await loadRStats() : null;
   const categories = [...new Set(rows.map((row) => String(row[xName])))];
-  const naturalOrder = (values) => [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const groupValues = [...new Set(groupName ? rows.map((row) => String(row[groupName])) : [])];
   // Groups in the column's own order (as the legend), so the bars and the legend read the same way.
-  const groups = groupName ? (categoryLevels(groupVariable, groupValues)?.filter((level) => groupValues.includes(level)) ?? naturalOrder(groupValues)) : [null];
+  const groups = groupName ? levelOrder(groupVariable, groupValues) : [null];
   let bars = [];
   for (const category of categories) {
     for (const group of groups) {
@@ -49,17 +47,21 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   }
   // Category order: by height (largest first) or the column's own order (an ordered column's levels, else natural).
   const order = settings.barSort === 'level'
-    ? (categoryLevels(xVariable, categories) ?? naturalOrder(categories))
+    ? levelOrder(xVariable, categories)
     : [...categories].sort((a, b) => bars.filter((item) => item.x === b).reduce((s, item) => s + item.y, 0) - bars.filter((item) => item.x === a).reduce((s, item) => s + item.y, 0));
-  layers = { bars, order: order.filter((category) => categories.includes(category)), groups };
+  layers = { bars, order, groups };
   const optionCopy = chartOptionMessages[resultLocale] || chartOptionMessages.en;
   const valueName = settings.barValue === 'count' ? rt('count') : optionCopy['barValue.' + settings.barValue] + ': ' + (yVariable.label || yVariable.name);
   yLabel = percent ? valueName + ' (%)' : valueName;
-  yScaleValues = bars.flatMap((item) => [item.y, item.lower, item.upper]).filter(Number.isFinite);
+  // Stacked bars reach the sum of their parts (those below zero are stacked downwards).
+  const stacked = groupName && settings.barArrangement !== 'dodge';
+  const reach = (category, side) => bars.filter((item) => item.x === category && item.y * side > 0).reduce((sum, item) => sum + item.y, 0);
+  yScaleValues = [...(stacked ? categories.flatMap((category) => [reach(category, 1), reach(category, -1)]) : bars.map((item) => item.y)), ...bars.flatMap((item) => [item.lower, item.upper])].filter(Number.isFinite);
   groupField = groupName ?? undefined;
   targetRows = rows;
   targetColumns.x = asColumn(xVariable);
   if (groupName) targetColumns.group = asColumn(groupVariable);
+  if (withValue && hasMissing(yVariable, data)) targetColumns.y = asColumn(yVariable);
   return { layers, yLabel, yScaleValues, groupField, targetRows, targetColumns, xLabel };
 }
 

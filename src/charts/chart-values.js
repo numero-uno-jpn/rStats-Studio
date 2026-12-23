@@ -1,10 +1,19 @@
 // What the chart types (charts/types/) share: the order of a column's groups, and the shape of points.
 import { categoryLevels } from '../services/frequencies.js';
 
-/** The groups' values (as text) in the column's own order: an ordered column's levels, else natural order; only those in the rows. */
+/**
+ * Values (as text, without repeats) in the column's own order: an ordered column's levels, else natural order. Values the
+ * list of levels does not have (typed after it was made) come after it: no row is left out of a chart because of the list.
+ */
+export function levelOrder(variable, values) {
+  const natural = [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const listed = categoryLevels(variable, values)?.filter((level) => values.includes(level)) ?? [];
+  return [...listed, ...natural.filter((level) => !listed.includes(level))];
+}
+
+/** The groups' values (as text) in the column's own order (levelOrder); only those in the rows. */
 export function groupLevels(variable, rows) {
-  const values = [...new Set(rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))];
-  return categoryLevels(variable, values)?.filter((level) => values.includes(level)) ?? values.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return levelOrder(variable, [...new Set(rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))]);
 }
 
 /** The group column's own values (a number stays a number, as in the rows the points are drawn from) in its order. */
@@ -12,6 +21,9 @@ export const rawGroups = (variable, rows) => groupLevels(variable, rows).map((le
 
 /** A column as charts/chart-targets.js needs it. */
 export const asColumn = (variable) => ({ name: variable.name, numeric: ['number', 'integer'].includes(variable.type) });
+
+/** Whether some row has no value in the column. */
+export const hasMissing = (variable, rows) => rows.some((row) => [null, undefined, ''].includes(row[variable.name]));
 
 // Symbols drawn with a line only (no fill): their colour goes to the stroke.
 const STROKE_SYMBOLS = ['times'];

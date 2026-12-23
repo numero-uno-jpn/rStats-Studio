@@ -1,7 +1,7 @@
 // Box plots per category and group, with points, means, notches and violins (rStats.js boxplotData).
 import { loadRStats, loadRStatsPlot } from '../../services/rstats.js';
 import { beeswarmOffsets, jitterOffsets } from '../chart-layout.js';
-import { asColumn, groupLevels, shaped } from '../chart-values.js';
+import { asColumn, groupLevels, hasMissing, shaped } from '../chart-values.js';
 
 export async function data({ data, xVariable, yVariable, groupVariable, xCategorical, options, t, rt }) {
   let layers;
@@ -66,11 +66,12 @@ export async function data({ data, xVariable, yVariable, groupVariable, xCategor
   targetRows = valid;
   if (category) targetColumns.x = asColumn(category);
   if (groups.length) targetColumns.group = asColumn(groupVariable);
+  if (hasMissing(yVariable, data)) targetColumns.y = asColumn(yVariable);
   xLabel = category ? (category.label || category.name) : groups.length ? (groupVariable.label || groupVariable.name) : rt('allObservations');
   return { layers, xLabel, yScaleValues, groupField, targetRows, targetColumns, yLabel };
 }
 
-export function draw({ P, context, layers, o, r, strokeWidth, opacity, ink, colourField, horizontal }) {
+export function draw({ P, within, context, layers, o, r, strokeWidth, opacity, ink, colourField, horizontal }) {
   let marks = [];
   let xAxis = {};
   const extra = {};
@@ -91,7 +92,7 @@ export function draw({ P, context, layers, o, r, strokeWidth, opacity, ink, colo
     P.ruleX(boxes, { x: 'xi', y1: 'lower', y2: 'upper', ...outline, strokeWidth }),
     P.rect(boxes, { x1: (d) => d.xi - half, x2: (d) => d.xi + half, y1: 'q1', y2: 'q3', ...colour, fillOpacity: 0.16 * opacity, ...outline, strokeWidth, tip: true }),
     ...(o.notch ? [P.rect(boxes.filter((d) => Number.isFinite(d.notchLower) && Number.isFinite(d.notchUpper)), { x1: (d) => d.xi - half * 0.55, x2: (d) => d.xi + half * 0.55, y1: 'notchLower', y2: 'notchUpper', fill: 'currentColor', fillOpacity: 0.22 * opacity })] : []),
-    P.ruleY(boxes, { y: 'median', x1: (d) => d.xi - half, x2: (d) => d.xi + half, stroke: 'currentColor', strokeWidth: strokeWidth + 1 }),
+    P.ruleY(boxes.filter((d) => within.y(d.median)), { y: 'median', x1: (d) => d.xi - half, x2: (d) => d.xi + half, stroke: 'currentColor', strokeWidth: strokeWidth + 1 }),
     ...(o.boxPoints === 'all' && layers.points ? [P.dot(layers.points, shaped({ x: (d) => at(d) + d.offset * spread, y: 'y', r, ...colour, fillOpacity: 0.55 * opacity }, o.pointShape))] : []),
     ...(o.boxPoints === 'outliers' ? [P.dot(layers.outliers, shaped({ x: at, y: 'y', r, ...colour, fillOpacity: opacity }, o.pointShape))] : []),
     ...(layers.means && o.boxMean !== 'none' ? [P.dot(layers.means, { x: at, y: 'mean', symbol: 'diamond', r: r + 2, fill: context.colors?.background || 'white', stroke: 'currentColor', strokeWidth: 1.5, tip: true })] : []),

@@ -100,7 +100,7 @@ function reset() {
             <span><label :for="id(field)">{{ label(field) }}</label><output v-if="field.type === 'range'" :for="id(field)">{{ modelValue[field.key] }}</output></span>
             <AnalysisVariablePicker v-if="['column', 'categoryColumn', 'anyColumn'].includes(field.type)" :id="id(field)" :model-value="modelValue[field.key] || ''" :variables="columnsOf(field)" :dataset="dataset" :locale="locale" allow-empty :empty-label="t('none')" :preview="false" @update:model-value="set(field, $event)" />
             <select v-else-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
-              <option v-for="choice in field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
+              <option v-for="choice in field.choicesFor?.(modelValue) ?? field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
             </select>
             <select v-else-if="field.type === 'groupLevel' || field.type === 'columnLevel'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option value="">{{ copy.auto }}</option>

@@ -1,6 +1,6 @@
 // The time each person was followed, one bar per person, with what happened when as marks on it.
 import { chartKindText } from '../../i18n/chart-kinds.js';
-import { namesOf, namesWidth, present, shownNumber } from '../chart-names.js';
+import { columnNames, namesOf, namesWidth, present, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
 
 export const EVENT_SHAPES = ['circle', 'triangle', 'diamond', 'square', 'star', 'cross'];
@@ -13,7 +13,7 @@ export async function data({ data, xVariable, groupVariable, labelVariable, colu
   const usable = data.map((row, index) => ({ row, name: names[index], at: index })).filter(({ row }) => numeric(row[xVariable.name]) && Number(row[xVariable.name]) >= 0 && (!groupVariable || present(row[groupVariable.name])));
   if (!usable.length) throw new Error(t('chartNeedsTwoObservations'));
   const groups = groupVariable ? groupLevels(groupVariable, usable.map(({ row }) => row)) : null;
-  const events = columnVariables.map((v) => v.label || v.name);
+  const events = columnNames(columnVariables);
   const people = usable.map(({ row, name, at }) => ({ __rowId: row.__rowId, name, at, time: Number(row[xVariable.name]), ...(groups ? { group: String(row[groupVariable.name]) } : {}), row }));
   people.sort((a, b) => (groups && options.swimmerSort === 'group' ? groups.indexOf(a.group) - groups.indexOf(b.group) : 0) || (options.swimmerSort === 'none' ? 0 : b.time - a.time) || a.at - b.at);
   const marks = people.flatMap((person, i) => columnVariables.flatMap((column, e) => (numeric(person.row[column.name]) ? [{ i, name: person.name, event: events[e], time: Number(person.row[column.name]) }] : [])));

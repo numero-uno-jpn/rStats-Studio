@@ -49,7 +49,7 @@ async function autocorrelation({ kind, data, xVariable, yVariable, t, rt, acfTyp
     : rStatsTimeseriesModule.pacf(values, { naAction: naAction, ...lagOption });
   const correlationData = rStatsPlotModule.acfPlotData(fit);
   layers = { band: correlationData.layers.band, bars: correlationData.layers.bars };
-  xLabel = correlationData.meta.xLabel;
+  xLabel = rt('lag');
   yLabel = kind === 'acf' && acfType === 'covariance' ? rt('autocovariance') : correlationData.meta.yLabel;
   xScaleValues = correlationData.layers.bars.map((point) => Number(point.lag));
   yScaleValues = correlationData.layers.bars.map((point) => Number(point.acf)).concat(correlationData.layers.band.flatMap((point) => [Number(point.lower), Number(point.upper)]));

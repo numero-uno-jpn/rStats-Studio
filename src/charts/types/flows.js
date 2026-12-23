@@ -1,7 +1,7 @@
 // Flows between categories. "sankey": each row is a flow from one place to another; "alluvial": each row passes through
 // several columns of categories, from left to right. "chord" shows the flows of the first kind around a circle.
 import { chartKindText } from '../../i18n/chart-kinds.js';
-import { namesWidth, present, shortened, shownNumber } from '../chart-names.js';
+import { columnNames, namesWidth, present, shortened, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
 import { haloText, svgMark } from '../svg-mark.js';
 
@@ -53,7 +53,7 @@ export async function data({ kind, data, xVariable, groupVariable, yVariable, co
     }
     const list = [...flows.values()].sort((a, b) => a.column - b.column || levels[0].indexOf(a.group) - levels[0].indexOf(b.group));
     return {
-      layers: { nodes, flows: list, groups: levels[0], columns: columnVariables.map((v) => v.label || v.name), headings }, groupField: levels[0].length <= 6 ? '__colour' : undefined,
+      layers: { nodes, flows: list, groups: levels[0], columns: columnNames(columnVariables), headings }, groupField: levels[0].length <= 6 ? '__colour' : undefined,
       height: Math.max(330, Math.max(...levels.map((names) => names.length)) * 34 + 60), xLabel: '', yLabel: '',
     };
   }

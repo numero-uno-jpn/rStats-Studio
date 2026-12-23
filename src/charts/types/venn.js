@@ -1,7 +1,7 @@
 // How two or three sets overlap: a column per set, a row belongs to it when the column has the chosen value. The circles
 // are placed here; each region's number stands where the region has the most room.
 import { chartKindText } from '../../i18n/chart-kinds.js';
-import { present, shortened, textWidth } from '../chart-names.js';
+import { columnNames, present, shortened, textWidth } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
 import { haloText, svgMark } from '../svg-mark.js';
 
@@ -64,7 +64,8 @@ export async function data({ data, columnVariables = [], options, t, locale, res
   const rows = data.filter((row) => columns.every(({ name }) => present(row[name])));
   if (!rows.length) throw new Error(t('chartNeedsTwoObservations'));
   const values = columns.map((column, i) => setValue(groupLevels(column, rows), options[`vennValue${i + 1}`]));
-  const names = columns.map((column, i) => (YES.test(values[i]) ? column.label || column.name : `${column.label || column.name} = ${values[i]}`));
+  const labels = columnNames(columns);
+  const names = columns.map((_, i) => (YES.test(values[i]) ? labels[i] : `${labels[i]} = ${values[i]}`));
   const counts = {};
   for (const row of rows) { const region = columns.map(({ name }, i) => (String(row[name]) === values[i] ? 1 : 0)).join(''); counts[region] = (counts[region] ?? 0) + 1; }
   const inside = (test) => Object.entries(counts).reduce((sum, [region, n]) => sum + (test(region) ? n : 0), 0);

@@ -1,6 +1,7 @@
 // The figures of the generated analyses that compare groups or repeated measurements (analyses/figures-shared.js), read
 // from the form state kept in the options: options.generatedForms[section] { overloadId, values, slots }.
 import { categoryColumn, columnOf, groupFigures, isNumber, isPresent, madeColumn, nameOf, pointSizeFor, rowsOf } from '../analyses/figures-shared.js';
+import { columnNames } from '../charts/chart-names.js';
 import { pairedFigures } from '../analyses/ttests/figures.js';
 import { RESULT_FIGURE_FUNCTIONS, residualFigures, resultFigures } from './result-figures.js';
 
@@ -26,12 +27,13 @@ function repeatedFigure({ T, rows, subject, outcome, x, group, options = {} }) {
   };
 }
 
-function factorialFigures({ T, record, rows, outcome, factors }) {
+/** `others`: the model's covariates; a row without one of them is not in the fit, and so not in its figures. */
+function factorialFigures({ T, record, rows, outcome, factors, others = [] }) {
   const [x, group] = factors;
   const { residuals, fittedValues } = record.result.values;
   const found = [];
   if (x) {
-    const used = rows.filter((row) => isNumber(row[outcome.name]) && [x, group].filter(Boolean).every((column) => isPresent(row[column.name])));
+    const used = rows.filter((row) => isNumber(row[outcome.name]) && [...factors, ...others].every((column) => isPresent(row[column.name])));
     const pointSize = pointSizeFor(used.length / 4);
     found.push(
       { id: group ? 'interaction' : 'means', label: T(group ? 'interaction' : 'means'), kind: 'summary', rows: used, x, y: outcome, group, xCategorical: true, source: true, options: { summaryElement: group ? 'line' : 'point', summaryPoints: !group, pointSize: pointSize + 1 } },
@@ -41,8 +43,17 @@ function factorialFigures({ T, record, rows, outcome, factors }) {
   return [...found, ...residualFigures({ T, residuals, fitted: fittedValues }).reverse()];
 }
 
+/** The rows a model used, by its own record of the rows it left out (a subject without all of its measurements goes whole). */
+function rowsInModel(rows, { dataUsage } = {}) {
+  const dropped = dataUsage?.nInput === rows.length ? dataUsage.dropped ?? [] : [];
+  if (dropped.some((item) => item.rows?.length !== item.count)) return rows;
+  const out = new Set(dropped.flatMap((item) => item.rows));
+  return rows.filter((_, index) => !out.has(index));
+}
+
 const MADE = {
-  aovEz({ T, rows, column, columns }) {
+  aovEz({ T, record, rows: given, column, columns }) {
+    const rows = rowsInModel(given, record.result.values);
     const [subject, outcome] = [column('options.id'), column('options.dv')];
     const [within, between] = [columns('options.within'), columns('options.between')];
     if (!subject || !outcome) return [];
@@ -51,7 +62,7 @@ const MADE = {
   },
   aov({ T, record, rows, slot }) {
     const [outcome] = slot('response');
-    return outcome ? factorialFigures({ T, record, rows, outcome, factors: slot('predictors').filter(isCategory) }) : [];
+    return outcome ? factorialFigures({ T, record, rows, outcome, factors: slot('predictors').filter(isCategory), others: slot('predictors').filter((column) => !isCategory(column)) }) : [];
   },
   friedmanTest({ T, rows, columns, slot }) {
     const measured = columns('y');
@@ -88,8 +99,9 @@ function compared(ranks) {
     if (!x) return [];
     if (y && state.values?.['options.paired']) return pairedFigures({ T, rows, columns: [x, y] });
     const columns = [x, y].filter(Boolean);
-    const long = columns.flatMap((item) => rows.filter((row) => isNumber(row[item.name])).map((row) => ({ __value: Number(row[item.name]), __column: nameOf(item) })));
-    const made = groupFigures({ T, rows: long, outcome: madeColumn('__value', columns.length > 1 ? T('value') : nameOf(x)), grouping: categoryColumn('__column', T('measurement'), columns.map(nameOf)) });
+    const names = columnNames(columns);
+    const long = columns.flatMap((item, i) => rows.filter((row) => isNumber(row[item.name])).map((row) => ({ __value: Number(row[item.name]), __column: names[i] })));
+    const made = groupFigures({ T, rows: long, outcome: madeColumn('__value', columns.length > 1 ? T('value') : nameOf(x)), grouping: categoryColumn('__column', T('measurement'), names) });
     return order(made).map((figure) => ({ ...figure, source: false }));
   };
 }

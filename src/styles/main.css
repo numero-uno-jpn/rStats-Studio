@@ -501,7 +501,7 @@ img.brand-logo{display:block;padding:0;background:none;object-fit:contain}
 
 
 /* Accessible variable selector with a selected-variable distribution preview. */
-.analysis-variable-picker{display:grid;gap:7px;min-width:0}
+.analysis-variable-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
 .analysis-variable-picker>select{width:100%;min-width:0}
 .analysis-variable-preview{
   display:grid;grid-template-columns:minmax(0,1fr) 48px 28px;grid-template-rows:auto auto;

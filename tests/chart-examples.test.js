@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as io from '@numero-uno-jpn/rstats/io';
-import { chartBuilderSpec } from '../src/charts/chart-builder.js';
-import { chartData, chartDataTable } from '../src/charts/chart-data.js';
+import { chartBuilderSpec, HORIZONTAL_KINDS } from '../src/charts/chart-builder.js';
+import { chartData, chartDataTable, sharedExtent } from '../src/charts/chart-data.js';
 import { CHART_KINDS } from '../src/charts/chart-kinds.js';
 import { CHART_OPTIONS, chartOptionSections, defaultChartOptions, exampleChartOptions, LOOK_OPTIONS, normalizeChartOptions } from '../src/charts/chart-options.js';
 import { CHART_TYPE_GROUPS } from '../src/charts/chart-types.js';
@@ -93,6 +93,21 @@ test('every example is computed and drawn from its data, without anything left o
     assert.ok(chartBuilderSpec(Plot, { width: 640, height: 330, colors: {}, locale: 'en' }, { ...payload, options }).marks.length, example.id);
     assert.ok(chartDataTable(payload, 'Group').rows.length, example.id);
     if (example.data?.dataset || !example.data) assert.doesNotMatch(payload.summary, /left out|could not|later|add up/, example.id);
+  }
+});
+
+test('the range that panels share holds every point drawn in them', async () => {
+  const Plot = new Proxy({}, { get: () => (...args) => ({ args }) });
+  for (const example of chartExamples) {
+    const { payload, options } = await draw(example, dataOf(example));
+    for (const summaryPoints of [options.summaryPoints, true]) {
+      const horizontal = HORIZONTAL_KINDS.includes(example.kind) && options.orientation === 'horizontal';
+      const [x, y] = ['xExtent', 'yExtent'].map((key) => sharedExtent([payload], key, horizontal));
+      const settings = { ...options, summaryPoints };
+      if (y) [settings[horizontal ? 'xMin' : 'yMin'], settings[horizontal ? 'xMax' : 'yMax']] = y;
+      if (x && payload.needsNumericX) [settings.xMin, settings.xMax] = x;
+      assert.equal(chartBuilderSpec(Plot, { width: 640, height: 330, colors: {}, locale: 'en' }, { ...payload, options: settings }).outside, 0, example.id);
+    }
   }
 });
 

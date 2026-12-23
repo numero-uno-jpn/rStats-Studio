@@ -1,3 +1,4 @@
+import { columnNames } from '../../charts/chart-names.js';
 import { columnOf, groupFigures, isNumber, madeColumn, categoryColumn, nameOf, pointSizeFor, rowsOf } from '../figures-shared.js';
 
 /** The figures of a t-test. */
@@ -32,7 +33,7 @@ export function figures(record, { T }) {
 /** The same subjects measured twice or more: their lines, and for two measurements the differences (first − second). */
 export function pairedFigures({ T, rows, columns, confLevel = 0.95, nullValue = 0, pValue, kind = 'summary' }) {
   const complete = rows.filter((row) => columns.every((column) => isNumber(row[column.name])));
-  const names = columns.map(nameOf);
+  const names = columnNames(columns);
   const time = categoryColumn('__time', T('measurement'), names);
   const value = madeColumn('__value', T('value'));
   const long = complete.flatMap((row, index) => columns.map((column, at) => ({ __rowId: row.__rowId, __time: names[at], __value: Number(row[column.name]), __subject: String(index) })));

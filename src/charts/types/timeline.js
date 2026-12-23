@@ -3,7 +3,7 @@
 import { loadRStats, loadRStatsArea } from '../../services/rstats.js';
 import { readDate } from '../../services/transforms/dates.js';
 import { chartKindText } from '../../i18n/chart-kinds.js';
-import { present } from '../chart-names.js';
+import { columnNames, present, textWidth } from '../chart-names.js';
 import { groupLevels, shaped } from '../chart-values.js';
 
 const DAY = 86400000;
@@ -50,9 +50,10 @@ export async function data({ data, xVariable, groupVariable, columnVariables = [
   const points = [];
   const trends = [];
   let repeated = 0;
-  for (const variable of columnVariables) {
+  const columnName = columnNames(columnVariables);
+  for (const [i, variable] of columnVariables.entries()) {
     for (const level of levels) {
-      const name = variable.label || variable.name;
+      const name = columnName[i];
       const group = level === null ? name : columnVariables.length > 1 ? `${name}: ${level}` : String(level);
       const byTime = new Map();
       for (const { row, at } of rows) {
@@ -82,15 +83,21 @@ export async function data({ data, xVariable, groupVariable, columnVariables = [
   };
 }
 
-/** The labels of the time axis: the time, day, month or year, and below it what changed (the day or the year). */
-export function timeTicks(locale, timesOnly) {
+/** The width the time axis has on the screen: that of the chart without its margins and a legend on the right. */
+export const axisRoom = (context, o, beside) => ({ width: (context?.width ?? Infinity) - 90 - (beside && o.legend && o.legendPosition === 'right' ? 160 : 0), fontSize: o.fontSize });
+
+/**
+ * The labels of the time axis: the time, day, month or year, and below it what changed (the day or the year). Where the
+ * labels would run into each other, every second (third, …) one is left (`room`: axisRoom; `span`: the axis's length in ms, if more than the ticks').
+ */
+export function timeTicks(locale, timesOnly, { width = Infinity, fontSize = 12, span = 0 } = {}) {
   const form = (options) => { const f = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }); return (date) => f.format(date); };
   const time = form({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const day = form({ month: 'short', day: 'numeric' });
   const month = form({ month: 'short' });
   const year = form({ year: 'numeric' });
-  return (value, index, all) => {
-    const [date, before] = [new Date(value), index ? new Date(all[index - 1]) : null];
+  const text = (value, previous, all) => {
+    const [date, before] = [new Date(value), previous === null ? null : new Date(previous)];
     if (timesOnly) return time(date);
     const some = (test) => all.some((other) => test(new Date(other)));
     const newYear = !before || before.getUTCFullYear() !== date.getUTCFullYear();
@@ -99,6 +106,19 @@ export function timeTicks(locale, timesOnly) {
     if (some((d) => d.getUTCMonth())) return `${month(date)}${newYear ? `\n${year(date)}` : ''}`;
     return year(date);
   };
+  const labels = (all) => {
+    const perMs = width / Math.max(span, Number(all.at(-1)) - Number(all[0]), 1);
+    for (let step = 1; ; step += 1) {
+      const shown = all.map((value, i) => (i % step ? '' : text(value, i ? all[i - step] : null, all)));
+      const wide = shown.map((label) => Math.max(...label.split('\n').map((line) => textWidth(line, fontSize))));
+      if (step >= all.length || all.every((value, i) => i % step || !i || (Number(value) - Number(all[i - step])) * perMs >= (wide[i] + wide[i - step]) / 2 + 6)) return shown;
+    }
+  };
+  let made = null;
+  return (value, index, all) => {
+    if (made?.all !== all) made = { all, labels: labels(Array.from(all)) };
+    return made.labels[index];
+  };
 }
 
 const fullDate = (locale, timesOnly, withTime) => {
@@ -106,7 +126,7 @@ const fullDate = (locale, timesOnly, withTime) => {
   return (value) => f.format(new Date(value));
 };
 
-export function draw({ Plot, data, layers, o, r, strokeWidth, opacity, ink, colourField }) {
+export function draw({ Plot, within, context, data, layers, o, r, strokeWidth, opacity, ink, colourField }) {
   const { points, trends, groups, timesOnly, locale, only, most } = layers;
   const stroke = colourField && !only ? { stroke: 'group' } : { stroke: ink };
   const shapes = o.shapeByGroup && !only ? 'group' : null;
@@ -120,9 +140,9 @@ export function draw({ Plot, data, layers, o, r, strokeWidth, opacity, ink, colo
       Plot.line(points, { x: 'x', y: 'y', z: 'group', ...stroke, strokeWidth, strokeOpacity: opacity * faint }),
       ...(dots ? [Plot.dot(shown, shaped({ x: 'x', y: 'y', r, fillOpacity: opacity * faint, fill: stroke.stroke }, o.pointShape, shapes))] : []),
       Plot.line(trends, { x: 'x', y: 'y', z: 'group', ...stroke, strokeWidth: strokeWidth + 1, strokeDasharray: '6,4' }),
-      Plot.tip(shown, Plot.pointer({ x: 'x', y: 'y', title: (d) => `${only ? '' : `${d.group}\n`}${date(d.x)}\n${data.yLabel || ''}${data.yLabel ? ': ' : ''}${Number(d.y.toPrecision(6))}` })),
+      Plot.tip(shown.filter(({ y }) => within.y(y)), Plot.pointer({ x: 'x', y: 'y', title: (d) => `${only ? '' : `${d.group}\n`}${date(d.x)}\n${data.yLabel || ''}${data.yLabel ? ': ' : ''}${Number(d.y.toPrecision(6))}` })),
     ],
-    xAxis: { type: 'utc', nice: true, tickFormat: timeTicks(locale, timesOnly) },
+    xAxis: { type: 'utc', nice: true, tickFormat: timeTicks(locale, timesOnly, axisRoom(context, o, colourField && !only)) },
     extra: {
       marginBottom: 60,
       ...(colourField ? { color: { domain: groups, legend: o.legend && !only } } : {}),

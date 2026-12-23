@@ -29,6 +29,18 @@ export function shortened(text, fontSize, width) {
   return kept ? `${kept}…` : '';
 }
 
+/** The columns' names for a chart that tells them apart by it: the label, with the column's own name where a label repeats. */
+export function columnNames(variables) {
+  const labels = variables.map((variable) => variable.label || variable.name);
+  const used = new Set();
+  return variables.map(({ name }, i) => {
+    let text = labels.filter((label) => label === labels[i]).length > 1 && name !== labels[i] ? `${labels[i]} (${name})` : labels[i];
+    for (let k = 2; used.has(text); k += 1) text = `${labels[i]} (${k})`;
+    used.add(text);
+    return text;
+  });
+}
+
 export const present = (value) => value !== null && value !== undefined && value !== '';
 /** A number for a label: at most four figures, a real minus sign. */
 export const shownNumber = (value) => String(Number.isInteger(value) ? value : Number(value.toPrecision(4))).replace('-', '−');

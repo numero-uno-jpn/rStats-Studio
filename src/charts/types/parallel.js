@@ -1,6 +1,6 @@
 // Several numeric columns side by side, one line per row.
 import { chartKindText } from '../../i18n/chart-kinds.js';
-import { present, shownNumber } from '../chart-names.js';
+import { columnNames, present, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
 
 const MOST = 2000;
@@ -19,7 +19,8 @@ export async function data({ data, columnVariables = [], groupVariable, options,
   const own = options.parallelRange === 'each';
   const ranges = values.map(range);
   const whole = range(ranges.flat());
-  const axes = columnVariables.map((v, i) => ({ i, name: v.label || v.name, min: ranges[i][0], max: ranges[i][1] }));
+  const names = columnNames(columnVariables);
+  const axes = columnVariables.map((_, i) => ({ i, name: names[i], min: ranges[i][0], max: ranges[i][1] }));
   const place = (value, i) => (own ? (ranges[i][1] > ranges[i][0] ? (value - ranges[i][0]) / (ranges[i][1] - ranges[i][0]) : 0.5) : value);
   const points = rows.flatMap((row, line) => columnVariables.map((_, i) => ({ line, i, y: place(values[i][line], i), value: values[i][line], ...(by ? { group: String(row[by]) } : {}) })));
   return {

@@ -2411,3 +2411,13 @@ Object.assign(translations.es, { home: 'Inicio / proyecto' });
 Object.assign(translations.de, { home: 'Start / Projekt' });
 Object.assign(translations.fr, { home: 'Accueil / projet' });
 Object.assign(translations['pt-BR'], { home: 'Início / projeto' });
+
+// The heading of what a time series chart does with missing values.
+Object.assign(translations.en, { missingValues: 'Missing values' });
+Object.assign(translations.ja, { missingValues: '欠損値' });
+Object.assign(translations.zh, { missingValues: '缺失值' });
+Object.assign(translations.ko, { missingValues: '결측값' });
+Object.assign(translations.es, { missingValues: 'Valores ausentes' });
+Object.assign(translations.de, { missingValues: 'Fehlende Werte' });
+Object.assign(translations.fr, { missingValues: 'Valeurs manquantes' });
+Object.assign(translations['pt-BR'], { missingValues: 'Valores ausentes' });

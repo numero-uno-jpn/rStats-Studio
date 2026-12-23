@@ -1,6 +1,6 @@
 // The shares of nested categories as rectangles: the first column outside, the next ones within it.
 import { chartKindText } from '../../i18n/chart-kinds.js';
-import { namesWidth, present, shortened, shownNumber } from '../chart-names.js';
+import { columnNames, namesWidth, present, shortened, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
 import { svgMark } from '../svg-mark.js';
 import { readable } from '../theme-colors.js';
@@ -34,7 +34,7 @@ export async function data({ data, columnVariables = [], yVariable, t, locale, r
   leaves.sort((a, b) => b.n - a.n);
   const groups = groupLevels(columnVariables[0], usable);
   return {
-    layers: { tree, leaves, total, groups, headings: { levels: columnVariables.map((v) => v.label || v.name), n: yVariable ? yVariable.label || yVariable.name : chartKindText(resultLocale)('text.count') } },
+    layers: { tree, leaves, total, groups, headings: { levels: columnNames(columnVariables), n: yVariable ? yVariable.label || yVariable.name : chartKindText(resultLocale)('text.count') } },
     // The rectangles have their names on them; more of them than colours are drawn in one.
     groupField: groups.length <= 6 ? '__colour' : undefined, xLabel: '', yLabel: '',
   };

@@ -46,5 +46,25 @@ export async function chartData(context) {
   };
 }
 
+/**
+ * The range panels share on one axis (`key`: 'xExtent' or 'yExtent', the values' axis), padded a little: from 0 for bars;
+ * on a log scale by a factor, since below 0 there is nothing to draw. Null without values.
+ */
+export function sharedExtent(payloads, key, horizontal = false) {
+  const values = payloads.flatMap((payload) => payload[key] ?? []).filter(Number.isFinite);
+  if (!values.length) return null;
+  let [min, max] = range(values);
+  const scale = payloads[0][(key === 'xExtent') !== horizontal ? 'xScaleType' : 'yScaleType'];
+  if (scale === 'log' && min > 0) {
+    const factor = (max / min) ** 0.04 > 1 ? (max / min) ** 0.04 : 2;
+    return [min / factor, max * factor];
+  }
+  if (key === 'yExtent' && payloads.some((payload) => payload.zeroBased)) min = Math.min(0, min);
+  const pad = (max - min) * 0.04 || 1;
+  // A square root has no values below 0 either.
+  const from = (key === 'yExtent' && min === 0) || (scale === 'sqrt' && min >= 0 && min < pad) ? Math.min(min, 0) : min - pad;
+  return [from, max + pad];
+}
+
 /** The chart's data as a table (PlotChart's "Show data as a table"). */
 export const chartDataTable = (payload, groupLabel) => (payload ? CHART_TYPES[payload.kind].table(payload, groupLabel ?? payload.groupField) : { columns: [], rows: [] });

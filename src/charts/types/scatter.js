@@ -104,7 +104,8 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
   if (settings.marginal && settings.xScale === 'linear' && settings.yScale === 'linear' && valid.length > 1) {
     const { histPlotData } = await loadRStatsPlot();
     const cells = (values) => histPlotData(values).layers.bars.map(({ x0, x1, count }) => ({ from: x0, to: x1, n: count }));
-    layers.marginal = { x: cells(xScaleValues), y: cells(yScaleValues) };
+    // Of the points alone: the scale values also hold the edge of the regions.
+    layers.marginal = { x: cells(valid.map((row) => Number(row[xField]))), y: cells(valid.map((row) => Number(row[yField]))) };
   }
   return { layers, needsNumericX, xScaleValues, yScaleValues, xField, yField, groupField, sizeField, colorValueField, xLabel, yLabel, summary };
 }
@@ -112,7 +113,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
 /** y = a + bx (R² = …), after the group's name; R² only where the line explains y (least squares). */
 export const equationText = ({ group, intercept, slope, r2 }) => `${group ? `${group}: ` : ''}y = ${shownNumber(intercept)} ${slope < 0 ? '−' : '+'} ${shownNumber(Math.abs(slope))}x${r2 === undefined ? '' : ` (R² = ${r2.toFixed(3)})`}`;
 
-export function draw({ Plot, context, data, layers, o, r, strokeWidth, opacity, ink, colourField, groupField }) {
+export function draw({ Plot, within, context, data, layers, o, r, strokeWidth, opacity, ink, colourField, groupField }) {
   let marks = [];
   const extra = {};
   const equations = o.trendEquation ? (layers.equations ?? []).map(equationText) : [];
@@ -132,7 +133,7 @@ export function draw({ Plot, context, data, layers, o, r, strokeWidth, opacity, 
     ...(layers.bands?.length ? [Plot.line(layers.bands, { x: 'x', y: 'fit', strokeWidth, ...groupStyle(layers.bands, 'stroke') })] : []),
     ...(layers.smooth?.length ? [Plot.line(layers.smooth, { x: 'x', y: 'y', strokeWidth, strokeDasharray: '6,3', ...groupStyle(layers.smooth, 'stroke') })] : []),
     points,
-    ...(layers.names || equations.length ? [nameLabels((layers.names ?? []).map((name, i) => ({ x: Number(layers.valid[i][data.xField]), y: Number(layers.valid[i][data.yField]), name, r: data.sizeField ? 6 : r })), { fontSize: o.fontSize, background: context.colors?.background, lines: equations })] : []),
+    ...(layers.names || equations.length ? [nameLabels((layers.names ?? []).map((name, i) => ({ x: Number(layers.valid[i][data.xField]), y: Number(layers.valid[i][data.yField]), name, r: data.sizeField ? 6 : r })).filter((point) => within.x(point.x) && within.y(point.y)), { fontSize: o.fontSize, background: context.colors?.background, lines: equations })] : []),
   ];
   // The distributions of both columns, beyond the largest values: the axes are numbered only where the points are.
   let xAxis = {};

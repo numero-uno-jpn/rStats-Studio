@@ -3,7 +3,7 @@ import { chartKindText } from '../../i18n/chart-kinds.js';
 import { readDate } from '../../services/transforms/dates.js';
 import { present, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
-import { timeTicks } from './timeline.js';
+import { axisRoom, timeTicks } from './timeline.js';
 
 const DAY = 86400000;
 export const DATE_UNITS = ['day', 'week', 'month', 'quarter', 'year'];
@@ -70,8 +70,8 @@ export function draw({ Plot, context, layers, o, opacity, ink, colourField }) {
         title: (d) => `${rangeText(d, unit, locale)}\n${d.group ? `${d.group}: ` : ''}${shownNumber(d.y)}`, tip: true })),
       Plot.ruleY([0]),
     ],
-    xAxis: { type: 'utc', tickFormat: timeTicks(locale, false) },
-    extra: { marginBottom: 60, ...(colourField ? { color: { domain: groups, legend: o.legend } } : {}) },
+    xAxis: { type: 'utc', tickFormat: timeTicks(locale, false, { ...axisRoom(context, o, colourField), span: Math.max(...bars.map(({ to }) => to)) - Math.min(...bars.map(({ from }) => from)) }) },
+    extra: { marginBottom: 60, marginRight: 32, ...(colourField ? { color: { domain: groups, legend: o.legend } } : {}) },
   };
 }
 

@@ -1,9 +1,8 @@
 // Means or medians with an interval per category (and group), as points, lines or bars.
 import { loadRStats } from '../../services/rstats.js';
-import { categoryLevels } from '../../services/frequencies.js';
 import { chartOptionMessages } from '../../i18n/app-copy.js';
 import { jitterOffsets } from '../chart-layout.js';
-import { asColumn, shaped } from '../chart-values.js';
+import { asColumn, hasMissing, levelOrder, shaped } from '../chart-values.js';
 
 export async function data({ data, xVariable, yVariable, groupVariable, options, t, resultLocale }) {
   let layers;
@@ -24,11 +23,10 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   const rows = data.filter((row) => present(row[xName]) && Number.isFinite(Number(row[yName])) && present(row[yName]) && (!groupName || present(row[groupName])));
   if (!rows.length) throw new Error(t('noNumeric'));
   const api = await loadRStats();
-  const naturalOrder = (values) => [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const categoryValues = [...new Set(rows.map((row) => String(row[xName])))];
-  const categories = categoryLevels(xVariable, categoryValues)?.filter((level) => categoryValues.includes(level)) ?? naturalOrder(categoryValues);
+  const categories = levelOrder(xVariable, categoryValues);
   const groupValues = groupName ? [...new Set(rows.map((row) => String(row[groupName])))] : [];
-  const groups = groupName ? (categoryLevels(groupVariable, groupValues)?.filter((level) => groupValues.includes(level)) ?? naturalOrder(groupValues)) : [null];
+  const groups = groupName ? levelOrder(groupVariable, groupValues) : [null];
   const level = Number(settings.ciLevel);
   const points = [];
   const cells = [];
@@ -71,10 +69,11 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   targetRows = rows;
   targetColumns.x = asColumn(xVariable);
   if (groupName) targetColumns.group = asColumn(groupVariable);
+  if (hasMissing(yVariable, data)) targetColumns.y = asColumn(yVariable);
   return { layers, xLabel, yLabel, yScaleValues, groupField, targetRows, targetColumns };
 }
 
-export function draw({ P, layers, o, r, strokeWidth, opacity, ink, colourField, horizontal }) {
+export function draw({ P, within, layers, o, r, strokeWidth, opacity, ink, colourField, horizontal }) {
   let marks = [];
   let xAxis = {};
   const extra = {};
@@ -99,8 +98,8 @@ export function draw({ P, layers, o, r, strokeWidth, opacity, ink, colourField, 
     ...(o.summaryElement === 'line' ? [P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth, strokeOpacity: opacity })] : []),
     ...(withInterval.length ? [
       P.ruleX(withInterval, { x: at, y1: 'lower', y2: 'upper', ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
-      P.ruleY(withInterval, { y: 'lower', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
-      P.ruleY(withInterval, { y: 'upper', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
+      P.ruleY(withInterval.filter((d) => within.y(d.lower)), { y: 'lower', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
+      P.ruleY(withInterval.filter((d) => within.y(d.upper)), { y: 'upper', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
     ] : []),
     ...(o.summaryElement === 'bar' ? [] : [P.dot(layers.cells, shaped({ x: at, y: 'y', r: r + 1, ...colour, fillOpacity: opacity, tip: true }, o.pointShape))]),
   ];

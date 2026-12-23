@@ -66,7 +66,7 @@ test('the settings reach the figure: title, axis names and ranges, grid, text si
   assert.equal(dots.options.r, 6);
   assert.equal(dots.options.fillOpacity, 0.5);
   assert.equal(dots.options.fill, 'g');
-  assert.deepEqual(spec.color, { legend: true });
+  assert.deepEqual(spec.color, { type: 'categorical', legend: true }, 'groups in numbers, too, have a colour each');
   const single = chartBuilderSpec(Plot, {}, { ...payload, options: { colorMode: 'single' } });
   assert.equal(single.marks.find((mark) => mark.mark === 'dot').options.fill, 'currentColor', 'no theme colours given: the text colour');
   assert.equal(single.color, undefined);

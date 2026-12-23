@@ -5,10 +5,11 @@ import AnalysisPresetButton from './AnalysisPresetButton.vue';
 import PlotChart from './PlotChart.vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import { chartBuilderSpec, HORIZONTAL_KINDS } from '../charts/chart-builder.js';
-import { chartData, chartDataTable } from '../charts/chart-data.js';
+import { chartData, chartDataTable, sharedExtent } from '../charts/chart-data.js';
 import { columnFor, columnListFor, nameColumnFor, isGrouping } from '../charts/chart-columns.js';
 import { CHART_KIND_AXES, CHART_KIND_FIELDS, CHART_KINDS } from '../charts/chart-kinds.js';
 import { groupLevels } from '../charts/chart-values.js';
+import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { looksLikeDates } from '../services/transforms/dates.js';
 import ConsortForm from './ConsortForm.vue';
 import ColumnListPicker from './ColumnListPicker.vue';
@@ -22,8 +23,7 @@ import { readChartColors } from '../charts/theme-colors.js';
 import { chartOptionMessages, chartTypeMessages, sampleDataMessages } from '../i18n/app-copy.js';
 import { chartKindText } from '../i18n/chart-kinds.js';
 import { chartExampleLabel, chartExamplesFor, TOOL_SETTINGS } from '../data/chart-examples.js';
-import { categoryLevels } from '../services/frequencies.js';
-import { chartTarget, equalsCondition } from '../charts/chart-targets.js';
+import { chartTarget, equalsCondition, targetFilters } from '../charts/chart-targets.js';
 import { notify } from '../composables/useNotifications.js';
 
 // select-rows: row ids to mark in the worksheet; reveal-row: a row to show there; row-filter: the new row filter.
@@ -72,7 +72,6 @@ watch(() => props.request, (request) => {
   }
   emit('request-done');
 }, { immediate: true });
-const chartSummary = ref('');
 const chartError = ref('');
 const chartStatus = ref('idle');
 const chartPayload = ref(null);
@@ -92,6 +91,10 @@ const exampleCopy = computed(() => sampleDataMessages[props.locale] || sampleDat
 const examples = computed(() => chartExamplesFor(chartType.value).map((preset) => ({ preset, label: chartExampleLabel(preset, t.value, props.locale) })));
 const typeCopy = computed(() => chartTypeMessages[props.locale] || chartTypeMessages.en);
 const typeLabel = (kind, locale = props.locale) => (CHART_TYPE_LABELS[kind] ? createTranslator(locale)(CHART_TYPE_LABELS[kind]) : (chartTypeMessages[locale] ?? chartTypeMessages.en)['label.' + kind] ?? kind);
+// The rows a chart is drawn from: missing codes and ranges are missing here as in the analyses. The row filter is not used
+// (docs/UI_SPECIFICATION.ja.md §26); a note says so while there is one.
+const chartRows = computed(() => buildAnalysisDataset({ ...props.dataset, rowFilter: null }).dataset.rows);
+const unfilteredNote = computed(() => (props.dataset.rowFilter?.expression?.trim() && !CHART_KINDS[chartType.value]?.manual ? chartKindText(props.locale)('text.filterUnused', { n: chartRows.value.length }) : ''));
 const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 const categoricalVariables = computed(() => props.dataset.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const barVariables = computed(() => categoricalVariables.value.length ? categoricalVariables.value : props.dataset.variables.filter((v) => v.role !== 'id'));
@@ -114,7 +117,7 @@ const horizontal = computed(() => HORIZONTAL_KINDS.includes(chartType.value) && 
 const slots = computed(() => CHART_KINDS[chartType.value]?.slots ?? null);
 const usesGroup = computed(() => (slots.value ? Boolean(slots.value.group) : GROUP_KINDS.includes(chartType.value)));
 // Columns of dates; all of them where none looks like one, so that the way they are written can still be chosen.
-const dateVariables = computed(() => props.dataset.variables.filter(({ name }) => looksLikeDates(props.dataset.rows.map((row) => row[name]))));
+const dateVariables = computed(() => props.dataset.variables.filter(({ name }) => looksLikeDates(chartRows.value.map((row) => row[name]))));
 const timeVariables = computed(() => (dateVariables.value.length ? dateVariables.value : props.dataset.variables));
 const slotColumns = (slot) => ({ numeric: numericVariables.value, category: categoricalVariables.value, any: props.dataset.variables.filter((v) => v.role !== 'id'), time: timeVariables.value })[slot.kind];
 // For the type picker: what the data has.
@@ -128,7 +131,7 @@ function chooseType(kind) {
   // The size of the bubbles: a third numeric column.
   if (kind === 'bubble' && !sizeVariable.value) options.value = { ...options.value, sizeBy: numericVariables.value.find(({ id }) => ![xVariableId.value, yVariableId.value].includes(id))?.id ?? '' };
   // The names of the rows, where the type writes them and none are chosen.
-  if (!options.value.labelBy && CHART_KINDS[kind].fields.some(({ key }) => key === 'labelBy')) options.value = { ...options.value, labelBy: nameColumnFor(props.dataset.variables, props.dataset.rows)?.id ?? '' };
+  if (!options.value.labelBy && CHART_KINDS[kind].fields.some(({ key }) => key === 'labelBy')) options.value = { ...options.value, labelBy: nameColumnFor(props.dataset.variables, chartRows.value)?.id ?? '' };
 }
 const columnVariables = computed(() => (slots.value?.columns ? options.value.columns.map((id) => slotColumns(slots.value.columns).find((v) => v.id === id)).filter(Boolean) : []));
 const setColumns = (columns) => { options.value = { ...options.value, columns }; };
@@ -138,12 +141,12 @@ function fillSlots() {
   const used = new Set();
   for (const [name, slot] of Object.entries(slots.value)) {
     if (name === 'columns') {
-      const columns = columnListFor(slot, slotColumns(slot), { rows: props.dataset.rows, used, current: options.value.columns });
+      const columns = columnListFor(slot, slotColumns(slot), { rows: chartRows.value, used, current: options.value.columns });
       // Only a real change: the chart is computed after each one, and comes back here while a column is missing.
       if (columns.join('|') !== options.value.columns.join('|')) setColumns(columns);
       continue;
     }
-    const id = columnFor(slot, slotColumns(slot), { rows: props.dataset.rows, used, current: slotRefs[name].value })?.id ?? '';
+    const id = columnFor(slot, slotColumns(slot), { rows: chartRows.value, used, current: slotRefs[name].value })?.id ?? '';
     slotRefs[name].value = id;
     if (id) used.add(id);
   }
@@ -158,8 +161,8 @@ const optionContext = computed(() => ({
   manual: Boolean(CHART_KINDS[chartType.value]?.manual),
   named: Boolean(CHART_KINDS[chartType.value]?.named),
   columnNames: columnVariables.value.map((v) => v.label || v.name),
-  columnLevels: chartType.value === 'venn' ? columnVariables.value.map((v) => groupLevels(v, props.dataset.rows)) : [],
-  groupLevels: slots.value && groupVariable.value ? groupLevels(groupVariable.value, props.dataset.rows) : [],
+  columnLevels: chartType.value === 'venn' ? columnVariables.value.map((v) => groupLevels(v, chartRows.value)) : [],
+  groupLevels: slots.value && groupVariable.value ? groupLevels(groupVariable.value, chartRows.value) : [],
   numericX: CHART_KIND_AXES[chartType.value]?.x ?? (horizontal.value || !['bar', 'box', 'summary'].includes(chartType.value)),
   numericY: CHART_KIND_AXES[chartType.value]?.y ?? !horizontal.value,
   numericColumns: numericVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
@@ -205,6 +208,8 @@ function contextMenuFor(payload) {
     const target = chartTarget(payload, datum);
     if (!target?.rowIds.length) return null;
     const copy = optionCopy.value;
+    // Only conditions that choose the very rows the element stands for.
+    const { keep, drop } = targetFilters(target, { ...props.dataset, rows: chartRows.value });
     const filterWith = (condition) => () => {
       const current = props.dataset.rowFilter?.expression?.trim();
       const expression = current ? `(${current}) & ${condition}` : condition;
@@ -215,10 +220,8 @@ function contextMenuFor(payload) {
       target.single
         ? { id: 'reveal', label: copy['context.reveal'], run: () => { markRows(target.rowIds, 'menu'); emit('reveal-row', { variableId: (xVariable.value ?? yVariable.value)?.id, rowId: target.rowIds[0] }); } }
         : { id: 'mark', label: copy['context.mark'].replace('{n}', target.rowIds.length), run: () => markRows(target.rowIds, 'menu') },
-      ...(target.condition ? [
-        { id: 'keep', label: copy['context.keep'], run: filterWith(target.condition) },
-        { id: 'drop', label: copy['context.drop'], run: filterWith(`!(${target.condition})`) },
-      ] : []),
+      ...(keep ? [{ id: 'keep', label: copy['context.keep'], run: filterWith(keep) }] : []),
+      ...(drop ? [{ id: 'drop', label: copy['context.drop'], run: filterWith(drop) }] : []),
       ...(brushedCount.value !== null ? [{ id: 'clear', label: copy['context.clear'], run: clearBrush }] : []),
     ];
   };
@@ -270,7 +273,7 @@ const panelColumns = computed(() => (options.value.facetColumns === 'auto' ? Mat
 const colorVariable = computed(() => (['scatter', 'bubble'].includes(chartType.value) ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
 const responseLevels = computed(() => {
   if (!xVariable.value) return [];
-  return [...new Set(props.dataset.rows.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))].sort();
+  return [...new Set(chartRows.value.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))].sort();
 });
 
 /** After the data changed (or a saved chart was opened): only columns that are gone are chosen again. */
@@ -286,7 +289,7 @@ function initializeVariables() {
   const allowedX = ['bar', 'summary'].includes(chartType.value) ? barVariables.value : ['roc', 'box'].includes(chartType.value) ? categoricalVariables.value : numericVariables.value;
   // A box plot's X column (its categories) is optional: none by default.
   if (!allowedX.some((v) => v.id === xVariableId.value) && !(chartType.value === 'box' && xVariableId.value === '')) {
-    xVariableId.value = chartType.value === 'box' ? '' : (['bar', 'summary'].includes(chartType.value) && allowedX.find((v) => isGrouping(v, props.dataset.rows))?.id) || allowedX[0]?.id || '';
+    xVariableId.value = chartType.value === 'box' ? '' : (['bar', 'summary'].includes(chartType.value) && allowedX.find((v) => isGrouping(v, chartRows.value))?.id) || allowedX[0]?.id || '';
   }
   if (!yVariableId.value || !numericVariables.value.some((v) => v.id === yVariableId.value)) {
     yVariableId.value = numericVariables.value[1]?.id || numericVariables.value[0]?.id || '';
@@ -313,7 +316,7 @@ function validRows() {
     slots.value || chartType.value === 'scatter' ? labelVariable.value?.name : null,
     ...columnVariables.value.map((v) => v.name),
   ].filter(Boolean))];
-  return props.dataset.rows.map((row) => {
+  return chartRows.value.map((row) => {
     // The row id: points chosen on the chart are shown in the worksheet (brush).
     const item = { __rowId: row.__rowId };
     for (const name of names) {
@@ -324,11 +327,20 @@ function validRows() {
   });
 }
 
-const chartSpec = computed(() => {
-  const payload = chartPayload.value;
-  const settings = { ...options.value };
-  return (Plot, context) => chartBuilderSpec(Plot, context, { ...payload, options: settings });
-});
+// Points outside the axis ranges are not drawn (charts/axis-range.js): how many, by panel ('' without panels), known once
+// the chart is drawn.
+const outsideCounts = ref({});
+function countingSpec(payload, settings, key) {
+  return (Plot, context) => {
+    const spec = chartBuilderSpec(Plot, context, { ...payload, options: settings });
+    if ((outsideCounts.value[key] ?? 0) !== spec.outside) outsideCounts.value = { ...outsideCounts.value, [key]: spec.outside };
+    return spec;
+  };
+}
+/** What stands with a chart: its own summary, and the points left out. */
+const summaryOf = (payload, key) => [payload?.summary, outsideCounts.value[key] ? chartKindText(props.locale)('text.outOfRange', { n: outsideCounts.value[key] }) : ''].filter(Boolean).join(' ');
+const chartSummary = computed(() => (chartPanels.value.length ? '' : summaryOf(chartPayload.value, '')));
+const chartSpec = computed(() => countingSpec(chartPayload.value, { ...options.value }, ''));
 /** A cube dragged, or turned with the arrow keys: degrees. */
 function turnView([turn, tilt]) {
   options.value = { ...options.value, viewTurn: (Math.round(options.value.viewTurn + turn) + 360) % 360, viewTilt: Math.min(90, Math.max(0, Math.round(options.value.viewTilt + tilt))) };
@@ -339,15 +351,7 @@ const tableFor = (payload) => chartDataTable(payload, groupVariable.value?.label
 // numeric x axes, padded a little.
 const sharedExtents = computed(() => {
   const payloads = chartPanels.value.map((panel) => panel.payload).filter(Boolean);
-  const join = (key) => {
-    const values = payloads.flatMap((payload) => payload[key] ?? []).filter(Number.isFinite);
-    if (!values.length) return null;
-    let [min, max] = [Math.min(...values), Math.max(...values)];
-    if (key === 'yExtent' && payloads.some((payload) => payload.zeroBased)) min = Math.min(0, min);
-    const pad = (max - min) * 0.04 || 1;
-    return [min - (key === 'yExtent' && min === 0 ? 0 : pad), max + pad];
-  };
-  return { x: join('xExtent'), y: join('yExtent') };
+  return { x: sharedExtent(payloads, 'xExtent', horizontal.value), y: sharedExtent(payloads, 'yExtent', horizontal.value) };
 });
 function panelSpec(panel) {
   const settings = { ...options.value };
@@ -356,14 +360,13 @@ function panelSpec(panel) {
   const [valueMin, valueMax] = horizontal.value ? ['xMin', 'xMax'] : ['yMin', 'yMax'];
   if (y && (settings[valueMin] === null || settings[valueMax] === null)) [settings[valueMin], settings[valueMax]] = y;
   if (x && panel.payload.needsNumericX && (settings.xMin === null || settings.xMax === null)) [settings.xMin, settings.xMax] = x;
-  return (Plot, context) => chartBuilderSpec(Plot, context, { ...panel.payload, options: settings });
+  return countingSpec(panel.payload, settings, panel.level);
 }
 
 async function computeChart() {
   const version = ++computeVersion;
   initializeVariables();
   chartError.value = '';
-  chartSummary.value = '';
   chartStatus.value = 'loading';
   try {
     await computePanels(validRows(), version);
@@ -386,14 +389,12 @@ async function computePanels(data, version) {
     if (version !== computeVersion) return;
     chartPayload.value = payload;
   } else {
-    const present = (value) => value !== null && value !== undefined && value !== '';
-    const values = [...new Set(data.map((row) => row[facet.name]).filter(present).map(String))];
-    const levels = categoryLevels(facet, values)?.filter((level) => values.includes(level)) ?? [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const levels = groupLevels(facet, data);
     const facetColumn = { name: facet.name, numeric: ['number', 'integer'].includes(facet.type) };
     for (const level of levels) {
       try {
         const payload = await buildPayload(data.filter((row) => String(row[facet.name]) === level));
-        panels.push({ level, payload: { ...payload, facetCondition: equalsCondition(facetColumn, level) } });
+        panels.push({ level, payload: { ...payload, facetCondition: equalsCondition(facetColumn, level), facetColumn } });
       } catch (error) {
         panels.push({ level, error: error.message || String(error) });
       }
@@ -404,13 +405,14 @@ async function computePanels(data, version) {
     chartPayload.value = first.payload;
   }
   chartPanels.value = panels;
+  outsideCounts.value = {};
   chartTitle.value = rt.value('chartTitle') + ': ' + resultTypeLabel(chartType.value);
   chartStatus.value = 'ready';
 }
 
 /** One chart's data from rows (all the rows, or one panel's), see charts/types/. */
 async function buildPayload(data) {
-  const payload = await chartData({
+  return chartData({
     kind: chartType.value, data, xVariable: xVariable.value, yVariable: slots.value && !slots.value.y ? undefined : yVariable.value,
     groupVariable: slots.value && !slots.value.group ? undefined : groupVariable.value, labelVariable: labelVariable.value, columnVariables: columnVariables.value, locale: props.locale,
     sizeVariable: sizeVariable.value, colorVariable: colorVariable.value,
@@ -419,11 +421,9 @@ async function buildPayload(data) {
     positiveLevel: positiveLevel.value, responseLevels: responseLevels.value, rocDirection: rocDirection.value,
     acfType: acfType.value, naAction: naAction.value, lagMax: lagMax.value,
   });
-  chartSummary.value = payload.summary;
-  return payload;
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, options.value.labelBy, options.value.columns.join('|'), JSON.stringify(options.value.consort), chartType.value === 'consort' && options.value.fontSize, ...CHART_KIND_FIELDS.filter(({ view }) => !view).map(({ key }) => options.value[key]), positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale, resultLocale.value], computeChart);
+watch(() => [chartRows.value, props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.arrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, options.value.labelBy, options.value.columns.join('|'), JSON.stringify(options.value.consort), chartType.value === 'consort' && options.value.fontSize, ...CHART_KIND_FIELDS.filter(({ view }) => !view).map(({ key }) => options.value[key]), positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale, resultLocale.value], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>
@@ -461,9 +461,11 @@ onBeforeUnmount(() => { computeVersion += 1; });
             <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>
             <PlotChart v-if="panel.payload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :export-size="exportSize" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
             <p v-else class="chart-error">{{ panel.error }}</p>
+            <p v-if="summaryOf(panel.payload, panel.level)" class="chart-summary">{{ summaryOf(panel.payload, panel.level) }}</p>
           </figure>
         </div>
         <PlotChart v-else-if="chartPayload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
+        <p v-if="unfilteredNote" class="chart-hint chart-unfiltered">{{ unfilteredNote }}</p>
       </div>
       <ChartOptionsPanel :dataset="dataset" v-model="options" :context="optionContext" :locale="locale" :t="t">
         <ConsortForm v-if="chartType === 'consort'" :model-value="options.consort" :locale="locale" @update:model-value="(consort) => { options = { ...options, consort }; }" />

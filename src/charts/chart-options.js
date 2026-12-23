@@ -29,12 +29,15 @@ const cells = ({ kind }) => ['histogram', 'histogram3d'].includes(kind);
 const bar = ({ kind }) => kind === 'bar';
 const summary = ({ kind }) => kind === 'summary';
 
+// Around a median: the SD, the SE and the confidence interval are those of the mean.
+const MEDIAN_INTERVALS = ['none', 'iqr'];
+
 /** "How to draw": the settings of one chart type. */
 export const DRAWING_OPTIONS = [
   { key: 'orientation', type: 'select', default: 'vertical', choices: ['vertical', 'horizontal'], label: 'orientation', when: ({ kind }) => ['bar', 'box', 'summary'].includes(kind) },
   { key: 'summaryStat', type: 'select', default: 'mean', choices: ['mean', 'median'], label: 'summaryStat', when: summary },
   { key: 'summaryElement', type: 'select', default: 'point', choices: ['point', 'line', 'bar'], label: 'summaryElement', when: summary },
-  { key: 'summaryInterval', type: 'select', default: 'ci', choices: ['none', 'sd', 'se', 'ci', 'iqr'], label: 'summaryInterval', when: summary },
+  { key: 'summaryInterval', type: 'select', default: 'ci', choices: ['none', 'sd', 'se', 'ci', 'iqr'], choicesFor: (options) => (options?.summaryStat === 'median' ? MEDIAN_INTERVALS : null), label: 'summaryInterval', when: summary },
   { key: 'ciLevel', type: 'select', default: '0.95', choices: ['0.9', '0.95', '0.99'], label: 'ciLevel', when: (context, options) => (summary(context) && options?.summaryInterval === 'ci') || (bar(context) && options?.errorBar === 'ci') },
   { key: 'summaryPoints', type: 'checkbox', default: false, label: 'summaryPoints', when: summary },
   { key: 'dodge', type: 'range', default: 0.15, min: 0, max: 0.4, step: 0.05, label: 'dodge', when: (context) => summary(context) && context.hasGroup },
@@ -161,6 +164,7 @@ export function normalizeChartOptions(saved) {
     if (field.type === 'range' && (value < field.min || value > field.max)) continue;
     options[field.key] = value;
   }
+  if (options.summaryStat === 'median' && !MEDIAN_INTERVALS.includes(options.summaryInterval)) options.summaryInterval = 'iqr';
   return options;
 }
 
