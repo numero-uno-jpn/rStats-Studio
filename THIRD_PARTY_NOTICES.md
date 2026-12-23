@@ -19,6 +19,7 @@ rStats Studio 0.3.0 and later are licensed under the PolyForm Noncommercial Lice
 | Floating UI (@floating-ui/dom) | 1.8.0 | MIT | https://github.com/floating-ui/floating-ui |
 | Observable Plot | 0.6.19 | ISC | https://github.com/observablehq/plot |
 | rStats.js | 1.47.0 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/main/LICENSE |
+| rStats.js bibliography (`docs/references`, copied to `src/data/references/`) | v1.49.1 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/v1.49.1/LICENSE |
 | rstats-ui (@numero-uno-jpn/rstats-ui) | 0.3.0 | MIT | LICENSE in the npm package |
 
 ## Jspreadsheet edition boundary

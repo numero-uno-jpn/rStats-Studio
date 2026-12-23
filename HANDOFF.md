@@ -6,16 +6,22 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## State on 2026-12-23 (start here)
 
-- `work/vue3-dashboard-foundation` is pushed up to `473299b6`; its CI (run 51211797182, all E2E tests) passed. The commits after it are local: the beginner guides, publishing from `main` only
+- `work/vue3-dashboard-foundation` is pushed up to `473299b6`; its CI (run 51211797182, all E2E tests) passed. The commits after it are local: the beginner guides and the literature (spec §35), publishing from `main` only
 - **Only `main` is published from now on** (user decision 2026-12-23, `.github/workflows/pages.yml`). Until then a push to the work branch replaced the public site too (one URL for both): the site still serves `473299b6` of the work branch until `main` is next deployed
 - `main` = `4eabd722`. **That version calculates wrong results** in `spectrum` / `specPgram`, in Boschloo's test (contingency tables and Table 1) and with contrasts chosen for (generalized) linear models (sections below)
-- Next step: finish the beginner guides, push (ask first), wait for CI, the user looks at the screens on the local server; then ask whether to fast-forward `main` (public). Do not deploy `main` at `4eabd722` again: it would bring the wrong results back. Every push needs the user's OK
+- Next step: push (ask first), wait for CI, the user looks at the screens on the local server; then ask whether to fast-forward `main` (public). Do not deploy `main` at `4eabd722` again: it would bring the wrong results back. Every push needs the user's OK
 - jamovi / jmv / JASP: follow `docs/JAMOVI_REFERENCE_POLICY.ja.md` (no source code); the branch `jamovi-format-info` is not merged
 - Other open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 - Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
 - `work/rstats-ui` is local at `28ce0b00` (behind; fast-forward it before the next rStats.js work)
 
-## 2026-12-23 — Article tables of the rank tests, contingency tables, GLM and Cox (local)
+## 2026-12-23 — Beginner guides and literature under "About this analysis" (local)
+
+- Spec §35. Data `src/data/beginner-guides/` (from ChatGPT's `work/beginner-guides-data`, English rewritten, translations made anew) and `src/data/references/` (rStats.js `docs/references`, `v1.49.1`; written by `scripts/method-references.mjs`, do not edit)
+- Which text belongs to which analysis: `src/services/beginner-guides.js`, `src/services/method-references.js`; tests `tests/beginner-guides.test.js`, `tests/method-references.test.js`, `e2e/beginner-guides.spec.js`
+- No guide covers the linear-by-linear association test. The languages other than Japanese and English have not been read by native speakers
+
+## 2026-12-23 — Article tables of the rank tests, contingency tables, GLM and Cox (pushed)
 
 - `src/analyses/glm/table.js`, `src/analyses/coxph/table.js`, names of coefficients `src/analyses/coefficient-names.js`; tests: `tests/result-tables-models.test.js`. Profile intervals agree with the exact roots, not to the last digits with R's interpolated `confint`
 - `src/analyses/group-comparison/nonparametric-table.js`, `src/analyses/contingency/table.js`; tests with values from R: `tests/result-tables-categorical.test.js`

@@ -80,6 +80,8 @@ import MoreOptions from '../../components/fields/MoreOptions.vue';
 | `src/data/analysis-catalogue.js` | 該当する分類の `methods` に `{ id: 'chisq', terms: [...] }`。terms には英語と日本語の検索語を入れる |
 | `src/i18n/messages.js` | 分析名 (キーは分析 ID) とフォームの文言を 8 言語で |
 | `src/data/analysis-help.js` | 分析の説明を 8 言語で |
+| `src/services/beginner-guides.js` | `DEDICATED_GUIDES` に、設定ごとの詳しい解説の概念 ID (合うものがなければ空) |
+| `src/services/method-references.js` | `DEDICATED_FUNCTIONS` に、分析が呼ぶ rStats.js の関数。書いた後に `node scripts/method-references.mjs` |
 | `src/services/analysis-dependencies.js` | `knownSections` に、どの列に依存するかを返す関数。登録しない場合はデータ全体に依存する扱いになり、どの列を変えても再計算される |
 | `src/data/analysis-presets.js` | 例を 1 つ以上 (必須。`tests/analysis-presets.test.js` が確認する)。rStats.js のサンプルデータ (`data: { sample: '<id>' }`) で合うものがあればそれを使い、なければ `data/sample.js` に生成関数を足して `data: { builtin: '<key>' }`。設定値は ref 名で書き、列は `{ column: '列名' }` |
 

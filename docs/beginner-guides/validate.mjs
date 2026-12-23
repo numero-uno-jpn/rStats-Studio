@@ -168,6 +168,29 @@ for (const [index, locale] of companionLocales.entries()) {
 }
 
 const decisions = new Set(["method", "support", "context_only", "excluded"]);
+// The texts are read by people who fill in a form: no function names, argument names or code. `camelCase` words
+// that are proper names go into `properNames`.
+const properNames = new Set([]);
+const codePatterns = [/`/, /\b\w+ ?= ?(?:true|false|TRUE|FALSE|null|NULL|fail|omit)\b/, /\b[A-Za-z]\w*\.[a-z]\w*(?:\.\w+)*\(/];
+const camelCase = /\b[a-z]+[0-9]*[A-Z][A-Za-z0-9]*\b/g;
+const englishById = new Map(entries.map((entry) => [entry.id, entry]));
+for (const { locale, entries: list } of [englishFile, ...companionLocales]) {
+  for (const entry of list) {
+    const label = `${locale} ${entry.id}`;
+    for (const key of localeArrayKeys) {
+      unique(entry[key], `${label}.${key}`);
+      // Every item of the English is translated.
+      const expected = englishById.get(entry.id)?.[key].length;
+      if (entry[key].length !== expected) fail(`${label}.${key}: ${entry[key].length} items, English has ${expected}`);
+    }
+    for (const text of [...localeTextKeys, ...localeArrayKeys].flatMap((key) => entry[key])) {
+      const names = (text.match(camelCase) ?? []).filter((word) => !properNames.has(word));
+      if (names.length || codePatterns.some((pattern) => pattern.test(text))) fail(`${label}: code in the text: ${text.slice(0, 80)}`);
+      if (locale === "ja" && /[\uff08\uff09]/.test(text)) fail(`${label}: full-width parentheses: ${text.slice(0, 80)}`);
+    }
+  }
+}
+
 const auditIds = audit.entries.map((x) => x.id);
 unique(auditIds, "export audit IDs");
 if (audit.entries.length !== 923) fail(`export audit: expected 923 entries, got ${audit.entries.length}`);

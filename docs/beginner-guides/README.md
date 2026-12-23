@@ -1,5 +1,14 @@
 # Data format (schema 0.1.0)
 
+**Used by rStats Studio since 2026-12-23.** The data files (`concepts.json`, `locales/`) are in `src/data/beginner-guides/`;
+this folder keeps the schemas, the checker and the records of how they were made.
+
+- After a change of `exports` in `concepts.json`: `node scripts/beginner-guide-index.mjs`. After any change: `node docs/beginner-guides/validate.mjs`
+- On 2026-12-23 the English was rewritten for readers who fill in a form (no function names or code, no repetition; claims
+  about the software checked against rStats.js 1.47.0), and the seven translations were made anew from it. `reviews/`,
+  `PROGRESS.md` and `WORK_LOG.md` describe the texts before that
+- Every list has the same number of items in every language
+
 The dataset is split into language-neutral method metadata and locale-specific explanatory text.
 
 - `concepts.json`: an array of concept records, each with schemaVersion, stable ID, rStats.js exports, structured data contract, evidence references and review status.
