@@ -1,7 +1,8 @@
 // The figures of the generated analyses that compare groups or repeated measurements (analyses/figures-shared.js), read
 // from the form state kept in the options: options.generatedForms[section] { overloadId, values, slots }.
-import { columnOf, groupFigures, isNumber, isPresent, madeColumn, nameOf, pointSizeFor, rowsOf } from '../analyses/figures-shared.js';
+import { categoryColumn, columnOf, groupFigures, isNumber, isPresent, madeColumn, nameOf, pointSizeFor, rowsOf } from '../analyses/figures-shared.js';
 import { pairedFigures } from '../analyses/ttests/figures.js';
+import { RESULT_FIGURE_FUNCTIONS, residualFigures, resultFigures } from './result-figures.js';
 
 const isCategory = (variable) => ['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type);
 const MEDIANS = { summaryStat: 'median', summaryInterval: 'iqr' };
@@ -37,15 +38,7 @@ function factorialFigures({ T, record, rows, outcome, factors }) {
       { id: 'box', label: T('box'), kind: 'box', rows: used, y: outcome, ...(group ? { x, group, xCategorical: true } : { group: x }), source: true, options: { boxPoints: 'all', pointSize, legend: Boolean(group) } },
     );
   }
-  if (Array.isArray(residuals) && residuals.length === fittedValues?.length) {
-    const points = residuals.map((residual, index) => ({ __residual: residual, __fitted: fittedValues[index] }));
-    const residual = madeColumn('__residual', T('residual'));
-    found.push(
-      { id: 'residualsQq', label: T('residualsQq'), kind: 'qq', rows: points, x: residual, options: { pointSize: pointSizeFor(points.length) } },
-      { id: 'residualsFitted', label: T('residualsFitted'), kind: 'scatter', rows: points, x: madeColumn('__fitted', T('fittedValue')), y: residual, options: { refY: 0, pointSize: pointSizeFor(points.length) } },
-    );
-  }
-  return found;
+  return [...found, ...residualFigures({ T, residuals, fitted: fittedValues }).reverse()];
 }
 
 const MADE = {
@@ -84,16 +77,42 @@ const MADE = {
 };
 MADE.quadeTest = MADE.friedmanTest;
 
-export function generatedFigures(record, { T }) {
-  const make = MADE[record.section?.slice(3)];
+/** An outcome by groups, or two columns of values: means first, or the box plot for tests of ranks. */
+function compared(ranks) {
+  return ({ T, rows, state, column, slot }) => {
+    const outcome = slot('response')[0] ?? column('x') ?? column('y');
+    const grouping = slot('group')[0] ?? column('g') ?? column('group');
+    const order = ({ means, box, histogram, qq }) => (ranks ? [box, histogram] : [means, box, histogram, qq]);
+    if (outcome && grouping) return order(groupFigures({ T, rows, outcome, grouping }));
+    const [x, y] = [column('x'), column('y')];
+    if (!x) return [];
+    if (y && state.values?.['options.paired']) return pairedFigures({ T, rows, columns: [x, y] });
+    const columns = [x, y].filter(Boolean);
+    const long = columns.flatMap((item) => rows.filter((row) => isNumber(row[item.name])).map((row) => ({ __value: Number(row[item.name]), __column: nameOf(item) })));
+    const made = groupFigures({ T, rows: long, outcome: madeColumn('__value', columns.length > 1 ? T('value') : nameOf(x)), grouping: categoryColumn('__column', T('measurement'), columns.map(nameOf)) });
+    return order(made).map((figure) => ({ ...figure, source: false }));
+  };
+}
+for (const fn of ['tTest', 'onewayTest', 'leveneTest', 'bartlettTest', 'varTest', 'pairwiseTTest', 'tukeyTest', 'gamesHowellTest', 'dunnettTest', 'glhtDunnett', 'scheffeTest', 'scheffePostHoc', 'tamhaneT2Test', 'williamsTest', 'cohensD', 'hedgesG', 'tTOST', 'tost', 'zTest', 'TukeyHSD']) MADE[fn] ??= compared(false);
+for (const fn of ['kruskalTest', 'jonckheereTest', 'moodTest', 'flignerTest', 'ansariTest', 'dunnTest', 'dscfAllPairsTest', 'kwAllPairsDunnTest', 'kwAllPairsNemenyiTest', 'kwAllPairsConoverTest', 'kwManyOneDunnTest', 'kwManyOneConoverTest', 'manyOneUTest', 'shirleyWilliamsTest', 'pairwiseWilcoxTest', 'brunnerMunzelTest', 'wilcoxTOST', 'ksTest', 'ranktest']) MADE[fn] ??= compared(true);
+/** The functions with a figure of either kind (docs/CHART_COVERAGE.ja.md). */
+export const FIGURE_FUNCTIONS = [...new Set([...Object.keys(MADE), ...RESULT_FIGURE_FUNCTIONS])];
+
+export function generatedFigures(record, { T, W, t }) {
+  const fn = record.section?.slice(3);
+  const make = Object.hasOwn(MADE, fn) ? MADE[fn] : null;
   const state = record.options?.generatedForms?.[record.section];
-  const rows = make && state && !state.formula ? rowsOf(record) : null;
-  if (!rows) return [];
+  if (!state) return [];
+  const rows = rowsOf(record);
   const find = (ids) => [ids].flat().filter(Boolean).map((id) => columnOf(record, id)).filter(Boolean);
-  return make({
-    T, record, rows, state,
+  const input = {
+    T, W, t, fn, record, rows, state, value: record.result.values,
     column: (path) => find(state.values?.[path]?.column)[0],
     columns: (path) => find(state.values?.[path]?.columns),
     slot: (name) => find(state.slots?.[name]),
-  });
+  };
+  // A formula the user wrote is not taken apart, so its columns are not known here.
+  const groups = make && rows && !state.formula ? make(input) : [];
+  const chosen = Object.values(state.values ?? {}).flatMap((item) => find(item?.columns ?? item?.column ?? []));
+  return [...resultFigures({ ...input, columns: [...new Set(chosen)] }), ...groups];
 }

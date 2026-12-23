@@ -116,3 +116,21 @@ test('difficult data: missing values, one value in a group, one group, long name
   const record = ttest({ mode: 'independent', varEqual: false }, rows, [name, 'B']);
   for (const figure of analysisFigures(record, 'en')) await drawn(figure, 'p');
 });
+
+test('power curve, predictive values and a distribution: the values of R 4.5.2 and of Bayes', async () => {
+  const typed = (fn, values, result) => ({ section: 'rs:' + fn, options: { generatedForms: { ['rs:' + fn]: { values, slots: {} } } }, result: { kind: 'generated', values: result } });
+  const input = { delta: 0.5, sd: 1, power: 0.8 };
+  const [power] = analysisFigures(typed('powerTTest', { 'options.delta': 0.5, 'options.sd': 1, 'options.power': 0.8 }, rs.powerTTest(input)), 'en');
+  const { data: { layers } } = await drawn(power);
+  assert.ok(Math.abs(rs.powerTTest({ n: 30, delta: 0.5, sd: 1 }).power - 0.477840985941) < 1e-9);
+  // Between two points of the curve lies power.t.test(n = 30, delta = 0.5, sd = 1).
+  const at = layers.lines.findIndex(({ x: n }) => n >= 30);
+  assert.ok(layers.lines[at - 1].y <= 47.7840985941 && 47.7840985941 <= layers.lines[at].y, JSON.stringify(layers.lines.slice(at - 1, at + 1)));
+  // P(X <= 0) is 0.5 and its quantile 0: a result of 0 has its figure as well.
+  const [zero] = analysisFigures(typed('qnorm', { p: 0.5 }, 0), 'en');
+  assert.equal(zero.note, 'P(X ≤ 0) = 0.5');
+  await drawn(zero);
+  const { predictiveFigure } = await import('../src/analyses/predictive-values.js');
+  const { data } = await drawn(predictiveFigure([[90, 20], [10, 80]], { T: (key) => key, W: (key) => key }));
+  near(data.layers.lines.find(({ x: share, name }) => share === 1 && name === 'accuracy.ppv').y, 100 * (0.9 * 0.01) / (0.9 * 0.01 + 0.2 * 0.99));
+});

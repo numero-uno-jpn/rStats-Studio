@@ -78,8 +78,8 @@ export function chartBuilderSpec(Plot, context, data) {
     style: { fontSize: o.fontSize + 'px' },
     ...extra,
     ...(colourField && !data.colorValueField ? { color: { legend: o.legend, ...(extra.color || {}), ...(o.palette !== 'theme' || o.paletteOrder ? { range: groupRange() } : {}) } } : {}),
-    x: { label: o.xLabel || xLabel, ...(needsNumericX ? { nice: !xDomain, type: xScaleType } : {}), labelOffset: 44, ...(xDomain ? { domain: xDomain, clamp: true } : {}), ...xAxis },
-    y: { label: o.yLabel || yLabel, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}), ...yAxis },
+    x: { label: o.xLabel || xLabel || null, ...(needsNumericX ? { nice: !xDomain, type: xScaleType } : {}), labelOffset: 44, ...(xDomain ? { domain: xDomain, clamp: true } : {}), ...xAxis },
+    y: { label: o.yLabel || yLabel || null, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}), ...yAxis },
     marks,
   };
   // The legend below or on the right (PlotChart moves it); on the right, one item per row (a ramp narrower).

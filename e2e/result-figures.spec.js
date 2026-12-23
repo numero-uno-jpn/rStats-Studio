@@ -64,3 +64,18 @@ for (const section of ['anova', 'nonparametric', 'descriptives', 'correlation', 
     expect(errors).toEqual([]);
   });
 }
+
+test('a sample size typed in a generated form has its power curve, without any data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
+  const panel = page.locator('.analysis-picker-panel:visible').first();
+  if (!(await panel.count())) await page.locator('.analysis-picker-button:visible').first().click();
+  await panel.getByRole('searchbox').fill('pwrTTest');
+  await panel.locator('[data-section="rs:pwrTTest"]').click();
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.locator('.analysis-preset-item').first().click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await ready(page);
+  await expect(figures(page)).toHaveAttribute('data-figure', 'powerCurve');
+  await expect(figures(page)).toContainText('63.77');
+});

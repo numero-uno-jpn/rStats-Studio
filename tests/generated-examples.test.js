@@ -6,6 +6,15 @@ import { bindings } from '../src/generated/bindings/index.js';
 import { exampleFormState, generatedPresets } from '../src/generated/examples.js';
 import { overloadKey, resolveCall } from '../src/generated/form-state.js';
 import { entryPointOf, functionMetadata, notebookModels } from '../src/generated/run.js';
+import * as Plot from '@observablehq/plot';
+import * as rs from '@numero-uno-jpn/rstats';
+import * as rsTests from '@numero-uno-jpn/rstats/tests';
+import { analysisFigures } from '../src/analyses/registry.js';
+import { chartBuilderSpec } from '../src/charts/chart-builder.js';
+import { chartData, chartDataTable } from '../src/charts/chart-data.js';
+import { defaultChartOptions } from '../src/charts/chart-options.js';
+import { FIGURE_FUNCTIONS } from '../src/generated/figures.js';
+import { createTranslator } from '../src/i18n/messages.js';
 import { applyPresetColumns, builtinDatasets } from '../src/data/analysis-presets.js';
 import { presetDatasetToData, presetDatasets } from '../src/data/preset-datasets/index.js';
 import { validateDataset } from '../src/data/validation.js';
@@ -35,7 +44,7 @@ async function exampleData(data) {
 }
 
 // Run one example on `dataset`: its fitted models first (as Notebook cards), then the call.
-async function runExample({ binding, overload, example }, dataset, depth = 0) {
+async function runExample({ binding, overload, example }, dataset, depth = 0, made = {}) {
   const records = [];
   const modelCards = {};
   for (const [path, names] of Object.entries(example.models ?? {})) {
@@ -55,12 +64,34 @@ async function runExample({ binding, overload, example }, dataset, depth = 0) {
   const definition = resolveUiDefinition(data, binding.fn, overload.id);
   const overloadMetadata = functionMetadata(data, binding.fn).overloads.find((item) => item.id === overload.id);
   const state = exampleFormState({ definition, overload, example, variables: dataset.variables, modelCards });
+  made.state = state;
   const resolved = resolveCall({ definition, overloadMetadata, overload, state, dataset, models: notebookModels(records) });
   if (resolved.problems.length) throw new Error(JSON.stringify(resolved.problems));
   const fn = (await api(entryPointOf(functionMetadata(data, binding.fn))))[binding.fn];
   const outcome = invokeUiFunction(fn, definition, resolved.values, resolved.context);
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.errors.map((item) => item.message)));
   return outcome.value;
+}
+
+/** The figures of a result, drawn as components/ResultFigures.vue does. */
+async function drawFigures(fn, dataset, state, values) {
+  const section = 'rs:' + fn;
+  const record = { section, options: { generatedForms: { [section]: state } }, inputSnapshot: { dataset }, result: { kind: 'generated', fn, values } };
+  const rt = createTranslator('en');
+  const figures = analysisFigures(record, 'en');
+  const api = { core: rs, tests: rsTests };
+  for (const figure of figures) {
+    const { payload: given, context, kind, rows, x, y, group, xCategorical = false } = figure;
+    const options = { ...defaultChartOptions(), ...figure.options };
+    const data = given
+      ? { kind, xScaleType: 'linear', yScaleType: 'linear', summary: '', ...(typeof given === 'function' ? await given(api) : given), ...(given.numeric ? { needsNumericX: true } : {}) }
+      : await chartData({ ...context, kind, data: typeof rows === 'function' ? rows(api) : rows, xVariable: x, yVariable: y, groupVariable: group, xCategorical, options, t: rt, rt, resultLocale: 'en' });
+    const spec = chartBuilderSpec(Plot, { width: 640, height: 320, colors: {} }, { ...data, options, pairs: figure.pairs, locale: 'en' });
+    if (!spec.marks.flat(Infinity).filter(Boolean).length) throw new Error(`${figure.id} has no marks`);
+    if (!chartDataTable(data, 'g').rows.length) throw new Error(`${figure.id} has an empty table`);
+    if (/undefined|NaN/.test(`${figure.label} ${figure.note ?? ''} ${data.xLabel} ${data.yLabel}`)) throw new Error(`${figure.id}: a text is missing: ${figure.note} ${data.xLabel} ${data.yLabel}`);
+  }
+  return figures.map(({ id }) => id);
 }
 
 test('every example loads its data and runs with rStats.js', async (t) => {
@@ -71,6 +102,8 @@ test('every example loads its data and runs with rStats.js', async (t) => {
     return;
   }
   const failures = [];
+  const without = new Set(FIGURE_FUNCTIONS);
+  let drawing = 0;
   let count = 0;
   for (const binding of bindings) {
     for (const preset of generatedPresets('rs:' + binding.fn)) {
@@ -78,7 +111,12 @@ test('every example loads its data and runs with rStats.js', async (t) => {
       const name = `${binding.fn} ${overloadKey(preset.generated.overload)}`;
       try {
         const dataset = applyPresetColumns(preset, await exampleData(preset.data));
-        await runExample(preset.generated, dataset);
+        const made = {};
+        const value = await runExample(preset.generated, dataset, 0, made);
+        const from = performance.now();
+        const figures = await drawFigures(binding.fn, dataset, made.state, value);
+        drawing += performance.now() - from;
+        if (figures.length) without.delete(binding.fn);
       } catch (error) {
         failures.push(`${name}: ${error.message}`);
       }
@@ -86,6 +124,8 @@ test('every example loads its data and runs with rStats.js', async (t) => {
   }
   assert.ok(count > 0, 'some bindings have examples');
   assert.deepEqual(failures, []);
+  t.diagnostic(`figures drawn in ${Math.round(drawing)} ms`);
+  assert.deepEqual([...without].filter((fn) => bindings.some((item) => item.fn === fn && item.overloads.some((overload) => overload.example))), [], 'functions with figures show one for an example');
 });
 
 test('example shapes: known data, model names with examples, made datasets well formed', () => {

@@ -51,7 +51,7 @@ export async function data({ kind, data, xVariable, yVariable, groupVariable, op
         summary = rt('normalReferenceUnavailable');
       }
     }
-    yLabel = plotData.meta?.yLabel || rt('density');
+    yLabel = rt('density');
   } else if (kind === 'ecdf') {
     layers = { steps: tagged('steps') };
     yScaleValues = layers.steps.map((point) => Number(point.y));

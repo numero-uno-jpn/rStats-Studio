@@ -1,4 +1,5 @@
 import { mosaicLayers } from '../../charts/types/mosaic.js';
+import { predictiveFigure } from '../predictive-values.js';
 import { isPairedTest } from '../../services/contingency.js';
 
 const sum = (values) => values.reduce((total, value) => total + value, 0);
@@ -17,6 +18,7 @@ export function figures(record, { T, W, t }) {
       .map(({ name, estimate, interval }) => ({ name, estimate: 100 * estimate, lower: 100 * interval?.[0], upper: 100 * interval?.[1] }));
     return [
       { id: 'accuracy', label: T('accuracy'), kind: 'estimates', options: { xMin: 0, xMax: 100 }, payload: { layers: { rows: shares.map((row) => ({ ...row, text: estimateText(row, '%') })) }, xLabel: `% (${W('ci', { level: Math.round(100 * values.confLevel) })})`, yLabel: '', numeric: true } },
+      predictiveFigure(counts, { T, W }),
       agreement(),
     ];
   }

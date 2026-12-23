@@ -13,7 +13,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - バブルチャート、日付ごとの件数 (`charts/types/{bubble,datecount}.js`)、前からある種類の設定 (`chart-kinds.js` の `BASIC_KIND_FIELDS`)
 - 種類を選ぶ画面は `ChartTypeBrowser.vue` (見本の絵 `charts/chart-thumbnails.js`、足りない列の判定は `chart-types.js` の `missingColumns`)
 - 散布図の直交・Deming・Passing–Bablok の直線 (`mcreg`) と確率楕円、3 次元の直線と楕円体 (`charts/spread.js`)。`claude-code-work` の #16 は、`mcreg` を見落として出した誤りの依頼で、取り下げ済み
-- 残り: `docs/CHART_COVERAGE.ja.md` (分析ごとの図を Reactive stat と見比べる)、分析から「この結果に合うグラフ」
+- 関数ごとの画面の結果にも図を付けた (`src/generated/result-figures.js`)。Reactive stat との見比べと、まだない図は `docs/CHART_COVERAGE.ja.md`
+- 残り: 上の文書の「まだないもの」、分析から「この結果に合うグラフ」をグラフ作成で開く
 - 未確認: R や Reactive stat との値の見比べ、日本語と英語以外の新しい文言の母語話者による確認、E2E 全件の通し
 - `16d3c4ce` の CI は 294 件中 1 件が失敗 (`e2e/presets.spec.js:197`、「解析を実行」の後に結果が出ない)。手元では負荷をかけた 36 回を含め再現しない。原因は未確定
 

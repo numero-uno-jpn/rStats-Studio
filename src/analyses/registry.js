@@ -139,7 +139,7 @@ export function analysisTables(record, locale, variables = []) {
 /** The figures of a Notebook record in one language; [] for an analysis without them, or a result without its data. */
 export function analysisFigures(record, locale) {
   const figures = record ? analysisModuleFor(record.section)?.figures : null;
-  if (!figures || !record.result?.values) return [];
+  if (!figures || (record.result?.values ?? null) === null) return [];
   try {
     return figures(record, { T: resultFigureText(locale), W: resultTableText(locale), t: createTranslator(locale) });
   } catch (error) {

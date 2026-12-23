@@ -1,0 +1,338 @@
+// The figures the generated analyses make from their result: power curves, distributions, ROC curves, fitted curves,
+// forecasts, intervals, trees, … One family of functions shares one figure; figures.js adds those that compare groups.
+import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
+import { isNumber, madeColumn, nameOf, pointSizeFor } from '../analyses/figures-shared.js';
+import { estimateText } from '../analyses/contingency/figures.js';
+import { predictiveFigure } from '../analyses/predictive-values.js';
+import { shownNumber } from '../charts/chart-names.js';
+import { formulaColumnIds, formulaNames } from './form-state.js';
+
+const steps = (from, to, count = 160) => Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
+const range = (values) => values.reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
+const curve = (more) => ({ needsNumericX: true, ...more });
+/** Lines with a name each: coloured, with a legend. */
+const named = (groups) => (groups.length > 1 ? { groupField: 'name', groupLabel: '' } : {});
+
+/** The options typed in the form: { 'options.sd': 1 } → { sd: 1 }. */
+function typedOptions(state) {
+  const found = { ...(state.values?.options && typeof state.values.options === 'object' ? state.values.options : {}) };
+  for (const [path, value] of Object.entries(state.values ?? {})) {
+    if (path.startsWith('options.') && value !== null && value !== undefined && value !== '') found[path.slice(8)] = value;
+  }
+  return found;
+}
+
+// ---- Power and sample size: the power at other sample sizes, everything else as in the result.
+const SIZE_KEYS = { pwrF2Test: ['v'], pwrChisqTest: ['N'], pwrT2nTest: ['n1', 'n2'], pwr2p2nTest: ['n1', 'n2'] };
+const POWER = ['powerTTest', 'powerPropTest', 'powerAnovaTest', 'pwrTTest', 'pwrT2nTest', 'pwrNormTest', 'pwrAnovaTest', 'pwrF2Test', 'pwr2pTest', 'pwr2p2nTest', 'pwrPTest', 'pwrChisqTest', 'pwrRTest'];
+function powerFigure({ T, fn, state, value }) {
+  const keys = SIZE_KEYS[fn] ?? ['n'];
+  const sizes = keys.map((key) => value[key]);
+  if (!sizes.every((size) => Number.isFinite(size) && size > 0) || !Number.isFinite(value.power)) return [];
+  const { power: _power, ...typed } = typedOptions(state);
+  const kept = Object.fromEntries(Object.entries(value).filter(([key, item]) => !['power', 'note', 'method', 'warnings', 'dataUsage'].includes(key) && item !== null));
+  const xLabel = T(keys.length > 1 ? 'sizeFirst' : fn === 'pwrF2Test' ? 'sizeDf' : /each/.test(value.note ?? '') ? 'sizeEach' : 'size');
+  return [{
+    id: 'powerCurve', label: T('powerCurve'), kind: 'curve', note: T('powerNote'),
+    options: { yMin: 0, yMax: 100, refX: sizes[0], refXLabel: shownNumber(sizes[0]), refY: 100 * value.power, refYLabel: `${shownNumber(100 * value.power)}%` },
+    payload: ({ core }) => {
+      const power = (size) => {
+        const at = Object.fromEntries(keys.map((key, i) => [key, (size * sizes[i]) / sizes[0]]));
+        try { return 100 * core[fn]({ ...typed, ...kept, ...at }).power; } catch { return NaN; }
+      };
+      let to = 2 * sizes[0];
+      while (power(to) < 97 && to < 8 * sizes[0]) to *= 1.4;
+      const lines = steps(Math.min(2, sizes[0]), to, 80).map((x) => ({ x, y: power(x) })).filter(({ y }) => Number.isFinite(y));
+      return curve({ xLabel, yLabel: T('power'), layers: { lines } });
+    },
+  }];
+}
+
+// ---- Distributions: the density (or the probabilities), with what was asked for.
+const FAMILIES = {
+  norm: [], t: ['df'], chisq: ['df'], f: ['df1', 'df2'], exp: [], gamma: ['shape'], beta: ['shape1', 'shape2'], lnorm: [], weibull: ['shape'], unif: [], logis: [], cauchy: [], laplace: [],
+  triang: [], pareto: [], kumar: ['a', 'b'], invgamma: ['alpha'], arcsine: [],
+  binom: ['size', 'prob'], pois: ['lambda'], geom: ['prob'], nbinom: ['size'], hyper: ['m', 'n', 'k'], signrank: ['n'], wilcox: ['m', 'n'],
+};
+const DISCRETE = ['binom', 'pois', 'geom', 'nbinom', 'hyper', 'signrank', 'wilcox'];
+const one = (value) => (Array.isArray(value) && value.length === 1 ? value[0] : value);
+function distributionFigure({ T, fn, state, value }) {
+  const [letter, family] = [fn[0], fn.slice(1)];
+  const { log: _log, logP, lowerTail = true, ...options } = typedOptions(state);
+  const given = FAMILIES[family].map((name) => one(state.values?.[name]));
+  if ([...given, ...Object.values(options).map(one)].some((item) => Array.isArray(item)) || given.some((item) => !Number.isFinite(item))) return [];
+  const parameters = Object.fromEntries(Object.entries(options).map(([key, item]) => [key, one(item)]));
+  const asked = [letter === 'q' ? value : state.values?.[letter === 'd' ? 'x' : 'q']].flat().filter((item) => Number.isFinite(item));
+  if (!asked.length) return [];
+  const single = asked.length === 1 && letter !== 'd' ? asked[0] : null;
+  const probability = single === null ? null : one(letter === 'p' ? value : state.values?.p);
+  const discrete = DISCRETE.includes(family);
+  return [{
+    id: 'distribution', label: T('distribution'), kind: 'curve',
+    options: single === null ? { pointSize: 4 } : { refX: single, refXLabel: shownNumber(single) },
+    ...(Number.isFinite(probability) ? { note: `P(X ${lowerTail ? '≤' : '>'} ${shownNumber(single)}) = ${shownNumber(logP ? Math.exp(probability) : probability)}` } : {}),
+    payload: ({ core }) => {
+      const density = (x) => core[`d${family}`](x, ...given, parameters);
+      const [low, high] = core[`q${family}`]([0.001, 0.999], ...given, parameters);
+      const inside = (x) => single === null || (lowerTail ? x <= single : x > single);
+      const labels = { xLabel: 'x', yLabel: T(discrete ? 'probabilityOf' : 'density') };
+      if (discrete) {
+        const [from, to] = range([low, high, ...asked.filter((x) => x >= low - (high - low) && x <= high + (high - low))]);
+        const every = Math.max(1, Math.ceil((to - from + 1) / 400));
+        const xs = Array.from({ length: Math.floor((to - from) / every) + 1 }, (_, i) => from + i * every);
+        return curve({ ...labels, layers: { bars: density(xs).map((y, i) => ({ x: xs[i], y, inside: inside(xs[i]) })) } });
+      }
+      const [from, to] = range([low, high, ...asked.filter((x) => x >= low - (high - low) && x <= high + (high - low))]);
+      const xs = [...new Set([...steps(from, to, 300), ...asked.filter((x) => x >= from && x <= to)])].sort((a, b) => a - b);
+      const all = density(xs).map((y, i) => ({ x: xs[i], y }));
+      // Some densities rise without end at a bound (χ² with 1 degree of freedom): the curve is cut there.
+      const middle = Math.max(...all.slice(Math.floor(all.length / 4), Math.ceil((3 * all.length) / 4)).map(({ y }) => y));
+      const top = Math.max(...density(core[`q${family}`]([0.1, 0.25, 0.5, 0.75, 0.9], ...given, parameters)), middle) * 4;
+      const lines = all.filter(({ y }) => Number.isFinite(y) && y <= top);
+      return curve({ ...labels, layers: { lines, ...(single === null ? { points: lines.filter(({ x }) => asked.includes(x)) } : { area: lines.filter(({ x }) => (lowerTail ? x <= single : x >= single)) }) } });
+    },
+  }];
+}
+
+// ---- ROC curves.
+const diagonal = [{ x1: 0, y1: 0, x2: 1, y2: 1, dashed: true }];
+const rocAxes = (t, W) => ({ xLabel: t('falsePositiveRate'), yLabel: W('accuracy.sensitivity') });
+/** A result read from a file has null for the infinite thresholds at the two ends. */
+const withEnds = (fit) => ({ ...fit, thresholds: fit.thresholds.map((value, i) => value ?? ((i === 0) === (fit.direction === '<') ? -Infinity : Infinity)) });
+function rocFigures({ T, W, t, value, columns }) {
+  const fit = withEnds(value);
+  const named2 = [W('accuracy.sensitivity'), W('accuracy.specificity')];
+  const predictor = columns.find(({ type }) => ['number', 'integer'].includes(type));
+  const measure = madeColumn('__value', predictor ? nameOf(predictor) : T('value'));
+  const outcome = madeColumn('__level', T('outcome'), { type: 'text', role: 'nominal', levels: fit.levels.map(String) });
+  const rows = [...fit.controls.map((item) => ({ __value: item, __level: String(fit.levels[0]) })), ...fit.cases.map((item) => ({ __value: item, __level: String(fit.levels[1]) }))];
+  return [
+    { id: 'roc', label: T('roc'), kind: 'roc', options: {}, note: `AUC = ${shownNumber(fit.auc)}`,
+      payload: async () => {
+        const { layers } = (await loadRStatsPlot()).rocPlotData(fit);
+        return { ...rocAxes(t, W), layers: { diagonal: layers.diagonal, curve: layers.curve, best: layers.best } };
+      } },
+    { id: 'threshold', label: T('threshold'), kind: 'curve', options: { yMin: 0, yMax: 1 }, note: T('thresholdNote'),
+      payload: curve({ xLabel: `${T('thresholdOf')}: ${nameOf(measure)}`, yLabel: '', ...named(named2), layers: {
+        groups: named2,
+        lines: [fit.sensitivities, fit.specificities].flatMap((values, k) => values.map((y, i) => ({ x: fit.thresholds[i], y, name: named2[k] })).filter(({ x }) => Number.isFinite(x))),
+      } }) },
+    { id: 'byOutcome', label: T('byOutcome'), kind: 'box', rows, y: measure, group: outcome, options: { boxPoints: 'all', violin: true, pointSize: pointSizeFor(rows.length / 2), legend: false } },
+  ];
+}
+function rocLines({ T, W, t, value, fn }) {
+  const curves = fn === 'timeROC' ? value.times.map((time, i) => ({ name: `t = ${shownNumber(time)} (AUC ${shownNumber(value.auc1[i] ?? NaN)})`, x: value.fp1[i], y: value.tp[i] }))
+    : fn === 'survivalROC' ? [{ name: `t = ${shownNumber(value.predictTime)}`, x: value.fp, y: value.tp }]
+      : [{ name: 'ROC', x: value.specificities.map((item) => 1 - item), y: value.sensitivities }];
+  const usable = curves.filter(({ x, y }) => x.some(Number.isFinite) && y.some(Number.isFinite));
+  if (!usable.length) return [];
+  const groups = usable.map(({ name }) => name);
+  return [{ id: 'roc', label: T('roc'), kind: 'curve', options: { xMin: 0, xMax: 1, yMin: 0, yMax: 1 }, ...(Number.isFinite(value.auc) ? { note: `AUC = ${shownNumber(value.auc)}` } : {}),
+    payload: curve({ ...rocAxes(t, W), ...named(groups), layers: { groups: groups.length > 1 ? groups : [], segments: diagonal,
+      lines: usable.flatMap(({ name, x, y }) => x.map((at, i) => ({ x: at, y: y[i], name })).filter((d) => Number.isFinite(d.x) && Number.isFinite(d.y)).sort((a, b) => a.x - b.x || a.y - b.y)) } }) }];
+}
+
+// ---- Intervals, one per line.
+function estimatesFigure({ T, id = 'intervals', rows, reference, log = false, xLabel, note }) {
+  const lines = rows.filter(({ estimate }) => Number.isFinite(estimate)).map((row) => ({ ...row, text: estimateText(row) }));
+  if (!lines.length || lines.length > 60) return [];
+  return [{ id, label: T(id), kind: 'estimates', height: Math.max(220, 90 + 52 * lines.length), options: {}, ...(note ? { note } : {}), payload: { layers: { rows: lines, reference, log }, xLabel, yLabel: '', numeric: true } }];
+}
+/** The rows of a table of estimated marginal means, trends or contrasts ({ columns, data }). */
+function marginalRows({ columns, data }) {
+  const at = columns.indexOf('SE') - 1;
+  const [lower, upper] = ['LCL', 'UCL'].map((end) => columns.find((name) => name.endsWith(end) || name === `${end === 'LCL' ? 'lower' : 'upper'}.CL`));
+  if (at < 1 || !lower || !upper) return null;
+  return { label: columns[at], rows: data[columns[at]].map((estimate, i) => ({ name: columns.slice(0, at).map((name) => data[name][i]).join(', '), estimate, lower: data[lower][i], upper: data[upper][i] })) };
+}
+function marginalFigure({ T, fn, value }) {
+  const contrasts = value.estType === 'pairs' || value.estType === 'contrast' || value.columns?.[0] === 'contrast';
+  const xLabel = T(contrasts ? 'difference' : 'estimateCi');
+  if (value.columns) {
+    const made = marginalRows(value);
+    return made ? estimatesFigure({ T, rows: made.rows, reference: contrasts ? 0 : undefined, xLabel }) : [];
+  }
+  // A grid read from a file has lost its functions.
+  if (!value.emmGrid || typeof value.model?.rowsOf !== 'function' || value.linfct.length > 60) return [];
+  return [{ id: 'intervals', label: T('intervals'), kind: 'estimates', height: Math.max(220, 90 + 52 * value.linfct.length), options: {},
+    payload: async () => {
+      const made = marginalRows((await loadRStatsArea('emmeans')).emmConfint(value));
+      if (!made) throw new Error(T('noIntervals'));
+      return { layers: { rows: made.rows.map((row) => ({ ...row, text: estimateText(row) })), reference: contrasts || fn === 'emtrends' ? 0 : undefined, log: false }, xLabel, yLabel: '', numeric: true };
+    } }];
+}
+
+// ---- Time series.
+const seriesOf = (rows, variable) => rows.map((row) => (isNumber(row[variable.name]) ? Number(row[variable.name]) : NaN));
+const line = (values, name, from = 1) => values.map((y, i) => ({ x: from + i, y, ...(name ? { name } : {}) })).filter(({ y }) => Number.isFinite(y));
+function forecastFigure({ T, rows, value, columns }) {
+  if (!Array.isArray(value.mean)) return [];
+  const [series] = columns;
+  const before = rows && series ? seriesOf(rows, series) : [];
+  const start = before.length + 1;
+  const groups = before.length ? [T('observed'), T('forecast')] : [];
+  const last = before.at(-1);
+  // Widest interval first, so the narrow one lies on it.
+  const bands = (value.level ?? []).map((_, k) => k).reverse().map((k) => value.mean.map((_, i) => ({ x: start + i, lower: value.lower?.[i]?.[k], upper: value.upper?.[i]?.[k] })).filter(({ lower, upper }) => Number.isFinite(lower) && Number.isFinite(upper)));
+  return [{ id: 'forecast', label: T('forecast'), kind: 'curve', options: {}, ...(bands.some((band) => band.length) ? { note: T('forecastNote', { levels: value.level.map((level) => `${shownNumber(level)}%`).join(' / ') }) } : {}),
+    payload: curve({ xLabel: T('time'), yLabel: series ? nameOf(series) : '', ...named(groups), layers: { groups, bands: bands.filter((band) => band.length),
+      lines: [...(before.length ? line(before, groups[0]) : []), ...(Number.isFinite(last) ? [{ x: start - 1, y: last, name: groups[1] }] : []), ...line(value.mean, groups[1], start)] } }) }];
+}
+function decompositionFigures({ T, value }) {
+  const remainder = value.remainder ?? value.random;
+  if (![value.trend, value.seasonal, remainder].every((part) => Array.isArray(part) && !Array.isArray(part[0]))) return [];
+  const { trend, seasonal } = value;
+  const x = value.x ?? value.data ?? trend.map((item, i) => item + seasonal[i] + remainder[i]);
+  const groups = [T('observed'), T('trend')];
+  const part = (id, values) => ({ id, label: T(id), kind: 'curve', options: id === 'remainder' ? { refY: 0 } : {}, payload: curve({ xLabel: T('time'), yLabel: T(id), layers: { lines: line(values) } }) });
+  return [
+    { id: 'trend', label: T('trend'), kind: 'curve', options: {}, payload: curve({ xLabel: T('time'), yLabel: '', ...named(groups), layers: { groups, lines: [...line(x, groups[0]), ...line(trend, groups[1])] } }) },
+    part('seasonal', seasonal), part('remainder', remainder),
+  ];
+}
+
+// ---- A curve through the points of two columns.
+function curveFigure({ T, x, y, rows, value, fitted, at }) {
+  if (!x || !y || !rows) return [];
+  const used = rows.filter((row) => isNumber(row[x.name]) && isNumber(row[y.name]));
+  const points = used.map((row) => ({ x: Number(row[x.name]), y: Number(row[y.name]) }));
+  const lines = (fitted ? (fitted.length === used.length ? fitted.map((item, i) => ({ x: points[i].x, y: item })) : []) : value.x.map((item, i) => ({ x: item, y: at[i] })))
+    .filter((d) => Number.isFinite(d.x) && Number.isFinite(d.y)).sort((a, b) => a.x - b.x);
+  if (!lines.length) return [];
+  return [{ id: 'fittedCurve', label: T('fittedCurve'), kind: 'curve', options: { pointSize: pointSizeFor(points.length) }, payload: curve({ xLabel: nameOf(x), yLabel: nameOf(y), layers: { points, lines } }) }];
+}
+export function residualFigures({ T, residuals, fitted }) {
+  if (!Array.isArray(residuals) || residuals.length < 3 || residuals.length !== fitted?.length || Array.isArray(residuals[0])) return [];
+  const points = residuals.map((residual, index) => ({ __residual: residual, __fitted: fitted[index] }));
+  const residual = madeColumn('__residual', T('residual'));
+  const pointSize = pointSizeFor(points.length);
+  return [
+    { id: 'residualsFitted', label: T('residualsFitted'), kind: 'scatter', rows: points, x: madeColumn('__fitted', T('fittedValue')), y: residual, options: { refY: 0, pointSize } },
+    { id: 'residualsQq', label: T('residualsQq'), kind: 'qq', rows: points, x: residual, options: { pointSize } },
+  ];
+}
+
+const MADE = {
+  diagnosticTests({ T, W, rows, columns }) {
+    const table = rows?.filter((row) => columns.every((column) => isNumber(row[column.name]))).map((row) => columns.map((column) => Number(row[column.name])));
+    return table?.length === 2 && columns.length === 2 ? [predictiveFigure(table, { T, W })] : [];
+  },
+  roc: rocFigures, survivalROC: rocLines, timeROC: rocLines, smoothRoc: rocLines,
+  timeROCAucCurve: ({ T, value }) => [{ id: 'aucOverTime', label: T('aucOverTime'), kind: 'curve', options: { refY: 0.5 },
+    payload: curve({ xLabel: T('time'), yLabel: 'AUC', layers: { lines: value.times.map((x, i) => ({ x, y: value.auc[i] })).filter(({ y }) => Number.isFinite(y)), bands: [value.times.map((x, i) => ({ x, lower: value.lower[i], upper: value.upper[i] })).filter(({ lower, upper }) => Number.isFinite(lower) && Number.isFinite(upper))] } }) }],
+  mcreg({ T, rows, value, column }) {
+    const [x, y] = [column('x'), column('y')];
+    if (!x || !y || !rows) return [];
+    const used = rows.filter((row) => isNumber(row[x.name]) && isNumber(row[y.name]));
+    const points = used.map((row) => ({ x: Number(row[x.name]), y: Number(row[y.name]) }));
+    if (!points.length) return [];
+    const [low, high] = range(points.map((point) => point.x));
+    const { intercept: { estimate: a }, slope: { estimate: b } } = value;
+    return [{ id: 'scatter', label: T('scatter'), kind: 'curve', options: { pointSize: pointSizeFor(points.length) }, note: T('identityNote'),
+      payload: curve({ xLabel: nameOf(x), yLabel: nameOf(y), layers: { points, lines: [low, high].map((at) => ({ x: at, y: a + b * at })), segments: [{ x1: low, y1: low, x2: high, y2: high, dashed: true }] } }) }];
+  },
+  balTab({ T, value }) {
+    const adjusted = value.diffAdj.some(Number.isFinite);
+    const groups = [T('before'), ...(adjusted ? [T('after')] : [])];
+    const lines = [value.diffUn, ...(adjusted ? [value.diffAdj] : [])].flatMap((values, k) => values.map((x, i) => ({ x, name: value.rows[i], group: groups[k] })).filter(({ x }) => Number.isFinite(x)));
+    return lines.length ? [{ id: 'balance', label: T('balance'), kind: 'balance', height: Math.max(240, 100 + 30 * value.rows.length), options: {}, note: T('balanceNote'), payload: { xLabel: T('balanceAxis'), yLabel: '', numeric: true, groupField: 'group', groupLabel: '', layers: { groups, rows: lines, names: value.rows } } }] : [];
+  },
+  weightit({ T, value }) {
+    if (!value.ps?.some(Number.isFinite)) return [];
+    return [{ id: 'propensity', label: T('propensity'), kind: 'histogram', rows: value.ps.map((score, i) => ({ __score: score, __group: String(value.treat[i]) })), x: madeColumn('__score', T('propensity')),
+      group: madeColumn('__group', T('group'), { type: 'text', role: 'nominal', levels: [...new Set(value.treat.map(String))].sort() }), options: {}, note: T('propensityNote') }];
+  },
+  TukeyHSD: ({ T, value }) => estimatesFigure({ T, xLabel: T('difference'), reference: 0, rows: value.names.map((name, i) => ({ name, estimate: value.diff[i], lower: value.lwr[i], upper: value.upr[i] })) }),
+  coxph: ({ T, value }) => estimatesFigure({ T, xLabel: T('hazard'), reference: 1, log: true, rows: (value.names ?? value.coefNames ?? []).map((name, i) => ({ name, estimate: Math.exp(value.coefficients[i]), lower: value.lower[i], upper: value.upper[i] })) }),
+  crr: ({ T, value, columns }) => estimatesFigure({ T, xLabel: T('subHazard'), reference: 1, log: true, rows: value.names.map((name, i) => ({ name: crrName(name, i, value, columns), estimate: value.expCoef[i], lower: value.lower[i], upper: value.upper[i] })) }),
+  btAbilities: ({ T, value }) => [{ id: 'abilities', label: T('abilities'), kind: 'estimates', height: Math.max(220, 90 + 52 * value.levels.length), options: {}, note: T('abilitiesNote'),
+    payload: ({ core }) => {
+      const z = core.qnorm(0.975);
+      const rows = value.levels.map((name, i) => ({ name: String(name), estimate: value.ability[i], ...(value.se[i] > 0 ? { lower: value.ability[i] - z * value.se[i], upper: value.ability[i] + z * value.se[i] } : {}) }))
+        .sort((a, b) => b.estimate - a.estimate).map((row) => ({ ...row, text: estimateText(row) }));
+      return { layers: { rows, reference: 0, log: false }, xLabel: T('abilities'), yLabel: '', numeric: true };
+    } }],
+  glmnet({ T, value, column, columns }) {
+    if (!value.beta?.length || !Number.isFinite(value.beta[0]?.[0])) return [];
+    const x = columns.filter((item) => item.id !== column('y')?.id);
+    const names = value.beta[0].map((_, j) => (x.length === value.beta[0].length ? nameOf(x[j]) : `x${j + 1}`));
+    if (names.length > 30) return [];
+    return [{ id: 'coefficientPath', label: T('coefficientPath'), kind: 'curve', options: { refY: 0 }, note: T('pathNote'),
+      payload: curve({ xLabel: 'log(λ)', yLabel: T('coefficients'), ...named(names), layers: { groups: names.length > 1 ? names : [], lines: names.flatMap((name, j) => value.lambda.map((lambda, i) => ({ x: Math.log(lambda), y: value.beta[i][j], name }))) } }) }];
+  },
+  cvGlmnet: ({ T, value }) => {
+    const xs = value.lambda.map(Math.log);
+    return [{ id: 'validation', label: T('validation'), kind: 'curve', options: { refX: Math.log(value.lambdaMin), refXLabel: 'min' }, note: T('validationNote'),
+      payload: curve({ xLabel: 'log(λ)', yLabel: T('validationError'), layers: { lines: xs.map((x, i) => ({ x, y: value.cvm[i] })), bands: [xs.map((x, i) => ({ x, lower: value.cvlo[i], upper: value.cvup[i] }))], segments: [{ x1: Math.log(value.lambda1se), x2: Math.log(value.lambda1se), y1: Math.min(...value.cvlo), y2: Math.max(...value.cvup), dashed: true }] } }) }];
+  },
+  hclust: ({ T, value }) => (value.order.length > 400 ? [] : [{ id: 'tree', label: T('tree'), kind: 'curve', options: { grid: false }, height: 420,
+    payload: async () => {
+      const { layers: { segments, leaves } } = (await loadRStatsPlot()).dendrogramData(value);
+      return curve({ xLabel: '', yLabel: T('height'), layers: { segments, labels: leaves.length <= 60 ? leaves.map(({ x, y, label }) => ({ x, y, text: String(label ?? '') })) : [] } });
+    } }]),
+  silhouette({ T, value }) {
+    const order = value.silWidth.map((y, i) => ({ y, name: String(value.cluster[i]) })).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }) || b.y - a.y);
+    const groups = [...new Set(order.map(({ name }) => name))];
+    return [{ id: 'silhouette', label: T('silhouette'), kind: 'curve', options: { refY: value.avgWidth, refYLabel: shownNumber(value.avgWidth) }, note: T('silhouetteNote'),
+      payload: curve({ xLabel: T('byCluster'), yLabel: T('silhouette'), ...named(groups), layers: { groups: groups.length > 1 ? groups : [], bars: order.map((item, i) => ({ ...item, x: i + 1 })) } }) }];
+  },
+  nls({ T, value, rows, state, record }) {
+    const all = record.inputSnapshot?.dataset?.variables ?? [];
+    const formula = state.formula ?? '';
+    const ids = formulaColumnIds(formula, formulaNames(all));
+    const [y] = formulaColumnIds(formula.split('~')[0], formulaNames(all));
+    const x = ids.filter((id) => id !== y);
+    const find = (id) => all.find((item) => item.id === id);
+    return [...(x.length === 1 ? curveFigure({ T, x: find(x[0]), y: find(y), rows, value, fitted: value.fitted }) : []), ...residualFigures({ T, residuals: value.residuals, fitted: value.fitted })];
+  },
+  loess({ T, value, rows, columns, column }) {
+    const x = columns.filter((item) => item.id !== column('y')?.id);
+    return [...(x.length === 1 ? curveFigure({ T, x: x[0], y: column('y'), rows, value, fitted: value.fitted }) : []), ...residualFigures({ T, residuals: value.residuals, fitted: value.fitted })];
+  },
+  isoreg: ({ T, value, rows, column }) => curveFigure({ T, x: column('x'), y: column('y'), rows, value: { x: value.isOrd ? value.x : value.ord.map((at) => value.x[at - 1]) }, at: value.yf }),
+};
+/** "cov12" → the name of the second column. */
+function crrName(name, index, value, columns) {
+  const covariates = columns.slice(2);
+  return covariates.length === value.names.length ? nameOf(covariates[index]) : name;
+}
+const add = (names, make) => names.forEach((name) => { MADE[name] ??= make; });
+add(POWER, powerFigure);
+add(Object.keys(FAMILIES).flatMap((family) => ['d', 'p', 'q'].map((letter) => letter + family)), distributionFigure);
+add(['forecast', 'meanf', 'naive', 'snaive', 'rwf', 'ses', 'holt', 'hw', 'thetaf', 'croston', 'stlf', 'forecastEts', 'forecastStlm', 'forecastFromArima', 'forecastStlm'], forecastFigure);
+add(['stl', 'mstl', 'decompose'], decompositionFigures);
+add(['lowess', 'ksmooth', 'supsmu', 'smoothSpline'], ({ T, value, rows, column }) => [...curveFigure({ T, x: column('x'), y: column('y'), rows, value, at: value.y }), ...residualFigures({ T, residuals: value.residuals, fitted: value.fitted })]);
+add(['lm', 'lmer', 'rlm'], ({ T, value }) => residualFigures({ T, residuals: value.residuals, fitted: value.fitted ?? value.fittedValues }));
+add(['geeglm'], ({ T, value }) => (value.family === 'gaussian' ? residualFigures({ T, residuals: value.residuals, fitted: value.fitted ?? value.fittedValues }) : []));
+add(['emmeans', 'emtrends', 'pairs', 'contrast', 'regrid', 'emmConfint', 'emmSummary'], marginalFigure);
+add(['acf', 'pacf', 'ccf'], ({ T, t, value, fn }) => [{ id: 'correlogram', label: T('correlogram'), kind: fn, options: {},
+  payload: async () => {
+    const { layers, meta } = (await loadRStatsPlot()).acfPlotData(value);
+    return curve({ xLabel: t('lag'), yLabel: meta.yLabel, layers: { band: layers.band, bars: layers.bars } });
+  } }]);
+
+// One column: its distribution.
+const alone = (ids) => ({ T, rows, column, columns, slot }) => {
+  const x = column('x') ?? slot('response')[0] ?? columns[0];
+  if (!x || !rows || columns.length > 1 || !['number', 'integer'].includes(x.type)) return [];
+  const used = rows.filter((row) => isNumber(row[x.name]));
+  const kinds = { histogram: { kind: 'histogram' }, density: { kind: 'density' }, ecdf: { kind: 'ecdf' }, qq: { kind: 'qq', options: { pointSize: pointSizeFor(used.length) } }, box: { kind: 'box', options: { boxPoints: 'all', legend: false } } };
+  return used.length < 2 ? [] : ids.map((id) => ({ id, label: T(id), rows: used, source: true, options: {}, ...kinds[id], ...(id === 'box' ? { y: x } : { x }) }));
+};
+add(['shapiroTest', 'adTest', 'lillieTest', 'cvmTest', 'sfTest', 'pearsonTest', 'jarqueBeraTest'], alone(['qq', 'histogram']));
+add(['density'], alone(['density']));
+add(['ecdf'], alone(['ecdf']));
+add(['qqnorm', 'qqline'], alone(['qq']));
+add(['hist', 'bwNrd', 'bwNrd0', 'skewness', 'kurtosis', 'mean', 'sd', 'median', 'variance'], alone(['histogram', 'box']));
+add(['boxplotStats', 'fivenum', 'quantile', 'IQR', 'mad', 'grubbsTest'], alone(['box', 'histogram']));
+
+MADE.corTest = ({ T, slot, column, rows }) => {
+  const [x, y] = [slot('x')[0] ?? column('x'), slot('y')[0] ?? column('y')];
+  if (!x || !y || !rows || x.id === y.id) return [];
+  const used = rows.filter((row) => isNumber(row[x.name]) && isNumber(row[y.name]));
+  return [{ id: 'scatter', label: T('scatter'), kind: 'scatter', rows: used, x, y, source: true, options: { trend: true, band: true, marginal: true, pointSize: pointSizeFor(used.length) }, note: T('lineNote') }];
+};
+
+export const RESULT_FIGURE_FUNCTIONS = Object.keys(MADE);
+/** input: { fn, T, W, t, record, state, rows, value, column(path), columns (all chosen, in the order of the form), slot(name) } */
+export const resultFigures = (input) => (Object.hasOwn(MADE, input.fn) ? MADE[input.fn](input) : []);
