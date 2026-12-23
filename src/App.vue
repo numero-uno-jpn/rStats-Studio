@@ -284,7 +284,7 @@ function showCentreView(view) {
   choosingAnalysis.value = false;
   navigate(['chart', 'table-one'].includes(view) ? view : 'data');
 }
-// A figure of a result, opened in the chart builder.
+// A figure of a result, or an example (useAnalysisPresets), opened in the chart builder.
 const chartRequest = ref(null);
 provide('openResultFigure', async (request) => {
   chartRequest.value = request;
@@ -772,10 +772,10 @@ function reviewCardSettings() {
 // Report figures: drawn off screen with the result panels (components/ReportFigureCapture.vue).
 const reportFigureCapture = ref(null);
 const captureReportFigures = (records) => reportFigureCapture.value?.capture(records) ?? Promise.resolve(new Map());
-const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset } = useAnalysisPresets({
+const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset, loadChartExample } = useAnalysisPresets({
   analysisError, analysisOptionDefaults: analysisOptionState.analysisOptionDefaults, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
   builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
-  onSampleOpened: () => navigate('data'),
+  onSampleOpened: () => navigate('data'), showChart: (request) => { chartRequest.value = request; },
 });
 // Loaded when it is first opened, with the words of all its questions.
 const TestWizard = defineAsyncComponent(() => import('./components/TestWizard.vue'));
@@ -959,7 +959,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </section>
       </section>
       <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
-        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" :request="chartRequest" @request-done="chartRequest = null" @select-rows="(ids) => worksheetRef?.markRows(ids)"
+        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" :request="chartRequest" :example-busy="presetBusy" @request-done="chartRequest = null" @load-example="loadChartExample" @select-rows="(ids) => worksheetRef?.markRows(ids)"
           @reveal-row="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)" @row-filter="applyRowFilter" />
       </section>
       <section v-else-if="centerView==='table-one'" class="data-centre data-table-one" :aria-label="dataMenuCopy.tableOne">

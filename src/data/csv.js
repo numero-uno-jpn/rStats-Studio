@@ -1,3 +1,5 @@
+import { columnTitle } from '../services/column-title.js';
+
 function detectDelimiter(input) {
   let quoted = false;
   const counts = { ',': 0, ';': 0, '\t': 0 };
@@ -156,7 +158,9 @@ export function serializeDelimited(dataset, delimiter = ',', { includeRowNames =
     throw new Error('Only comma and tab delimiters are supported for export.');
   }
   const names = dataset.variables.map((variable) => variable.name);
-  const headers = includeRowNames ? ['', ...names] : names;
+  // The names as the worksheet shows them ("年齢 (歳)", not "年齢..歳.").
+  const titles = dataset.variables.map((variable) => columnTitle(variable, dataset.variables));
+  const headers = includeRowNames ? ['', ...titles] : titles;
   return [
     headers.map((name) => escapeDelimited(name, delimiter)).join(delimiter),
     ...dataset.rows.map((row) => [

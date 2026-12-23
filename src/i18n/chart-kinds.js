@@ -50,6 +50,8 @@ export const CHART_KIND_TEXTS = {
   'missing.any': ['{n} of any kind', '列 {n} つ', '任意列 {n} 个', '열 {n}개', '{n} de cualquier tipo', '{n} beliebige', '{n} de tout type', '{n} de qualquer tipo'],
   'missing.time': ['{n} with dates', '日付の列 {n} つ', '日期列 {n} 个', '날짜 열 {n}개', '{n} con fechas', '{n} mit Datum', '{n} de dates', '{n} com datas'],
   'text.missing': ['This data has too few columns. Needed: {list}', 'このデータでは列が足りません。必要: {list}', '此数据的列不足。需要：{list}', '이 데이터에는 열이 부족합니다. 필요: {list}', 'Faltan columnas en estos datos. Se necesitan: {list}', 'Diesen Daten fehlen Spalten. Benötigt: {list}', 'Il manque des colonnes à ces données. Requis : {list}', 'Faltam colunas nestes dados. Necessário: {list}'],
+  'text.examples': ['Examples for this chart', 'このグラフの例', '此图表的示例', '이 차트의 예제', 'Ejemplos para este gráfico', 'Beispiele für dieses Diagramm', 'Exemples pour ce graphique', 'Exemplos para este gráfico'],
+  'example.consort': ['Trial with two groups (170 randomized)', '2 群の比較試験 (170 人を割り付け)', '两组比较试验（170 人随机分组）', '두 집단 비교 시험(170명 배정)', 'Ensayo con dos grupos (170 aleatorizados)', 'Studie mit zwei Gruppen (170 randomisiert)', 'Essai à deux groupes (170 randomisés)', 'Ensaio com dois grupos (170 randomizados)'],
   'text.missingJoin': [', ', '、', '、', ', ', ', ', ', ', ', ', ', '],
   'text.allTypes': ['All types', 'すべての種類', '所有类型', '모든 종류', 'Todos los tipos', 'Alle Typen', 'Tous les types', 'Todos os tipos'],
   'text.typesFound': ['Chart types found: {n}', '{n} 種類', '找到 {n} 种图表', '{n}종', 'Tipos encontrados: {n}', 'Gefundene Typen: {n}', 'Types trouvés : {n}', 'Tipos encontrados: {n}'],

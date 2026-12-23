@@ -7,7 +7,6 @@
 import { loadRStats } from '../rstats.js';
 import { isUserMissing } from '../data-definitions.js';
 import { defaultNumericRole } from '../column-role.js';
-import { renameInExpression } from '../row-filter.js';
 import { OPERATIONS } from './operations.js';
 
 export const isLive = (variable) => variable?.derivedFrom?.live === true;
@@ -109,14 +108,4 @@ export function refreshDerived(dataset, engine, { previousVariables = dataset.va
   };
   for (const variable of dataset.variables) visit(variable.id, []);
   return { dataset: rows === dataset.rows && variables === dataset.variables ? dataset : { ...dataset, variables, rows }, fixed };
-}
-
-/** The variables after a column's new name: expressions that read the column follow it. */
-export function renameInRecipes(variables, id, oldName, newName) {
-  const before = variables.map((variable) => (variable.id === id ? { ...variable, name: oldName } : variable));
-  return variables.map((variable) => {
-    if (!isLive(variable) || variable.derivedFrom.op !== 'expression' || !variable.derivedFrom.sources.includes(id)) return variable;
-    const { params } = variable.derivedFrom;
-    return { ...variable, derivedFrom: { ...variable.derivedFrom, params: { ...params, expression: renameInExpression(params.expression, oldName, newName, before) } } };
-  });
 }

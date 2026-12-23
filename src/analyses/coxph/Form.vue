@@ -13,13 +13,14 @@ import NumberListField from '../../components/fields/NumberListField.vue';
 import TextField from '../../components/fields/TextField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { orderedLevels } from '../../services/data-definitions.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const {
   addCoxSurvivalProfile, coxEventValue, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, removeCoxSurvivalProfile, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const nameOf = (variable) => variable.label || variable.name;
-const cellsOf = (variable) => dataset.value.rows.map((row) => row[variable.name]);
+const cellsOf = (variable) => usedRows(dataset.value).map((row) => row[variable.name]);
 const levelsOf = (variable) => orderedLevels(variable, cellsOf(variable));
 const isBlank = (value) => value === '' || value === null || value === undefined;
 const levelChoices = (variable, value) => [...(isBlank(value) ? [{ value: '', name: t('selectValue') }] : []), ...levelsOf(variable).map((level) => ({ value: level, name: level }))];

@@ -4,12 +4,13 @@ import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { orderedLevels } from '../../services/data-definitions.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const { dataset, frequencyTestLevel, frequencyVariable, t } = inject('analysisContext');
 const levels = computed(() => {
   const variable = dataset.value.variables.find((item) => item.id === frequencyVariable.value);
   if (!variable) return [];
-  const found = orderedLevels(variable, dataset.value.rows.map((row) => row[variable.name]));
+  const found = orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name]));
   // A number with two values (0 and 1) is a category here even when it is measured as an amount.
   return variable.role !== 'continuous' || found.length === 2 ? found : [];
 });

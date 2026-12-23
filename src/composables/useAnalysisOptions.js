@@ -1,4 +1,5 @@
 import { emptyTable } from '../services/count-table.js';
+import { usedRows } from '../services/used-rows.js';
 import { computed, ref, watch } from 'vue';
 
 /**
@@ -238,13 +239,16 @@ export function useAnalysisOptions(dataset) {
   const networkConfidence = ref(0.95);
   const networkSmallValues = ref('desirable');
   const networkExponentiate = ref(false);
-  const networkTreatments = computed(() => {
+  const treatmentsIn = (rows) => {
     const a = dataset.value.variables.find((v) => v.id === networkTreatment1Variable.value);
     const b = dataset.value.variables.find((v) => v.id === networkTreatment2Variable.value);
     if (!a || !b) return [];
-    return [...new Set(dataset.value.rows.flatMap((row) => [row[a.name], row[b.name]]).filter((value) => value !== null && value !== '').map(String))].sort();
-  });
-  watch(networkTreatments, (treatments) => {
+    return [...new Set(rows.flatMap((row) => [row[a.name], row[b.name]]).filter((value) => value !== null && value !== '').map(String))].sort();
+  };
+  const networkTreatments = computed(() => treatmentsIn(usedRows(dataset.value)));
+  // A reference that only the rows left out have stays chosen, and the run asks for another: none is put in its place unseen.
+  const allNetworkTreatments = computed(() => treatmentsIn(dataset.value.rows));
+  watch(allNetworkTreatments, (treatments) => {
     if (!treatments.includes(networkReferenceGroup.value)) networkReferenceGroup.value = treatments[0] ?? '';
   });
   const glmLinkChoicesByFamily = {

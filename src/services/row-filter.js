@@ -72,8 +72,9 @@ function columnNames(variables) {
     let plain = null;
     try { plain = parseRowFilter(name, { columnFunctions: true }); } catch { /* only a name */ }
     const reads = plain && plain.ast.type !== 'column' && plain.columns.every((column) => known.has(column));
-    if (reads && !plain.columns.length) return [];
-    return [{ name, column, folded: fold(name), calculation: Boolean(reads) }];
+    // T and F are only short names for TRUE and FALSE: a column of that name comes first, as in R.
+    if (reads && !plain.columns.length && !['T', 'F'].includes(name)) return [];
+    return [{ name, column, folded: fold(name), calculation: Boolean(reads && plain.columns.length) }];
   }).sort((a, b) => b.name.length - a.name.length);
 }
 function nameAt(source, folded, start, names) {
@@ -242,8 +243,13 @@ function asNumber(value) {
   if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value);
   return undefined;
 }
+// Files and calculated columns hold TRUE and FALSE as text.
+const LOGICAL_TEXT = new Map([['TRUE', true], ['true', true], ['T', true], ['FALSE', false], ['false', false], ['F', false]]);
+const logicalText = (value) => (typeof value === 'string' ? LOGICAL_TEXT.get(value.trim()) : undefined);
 function compare(op, a, b) {
   if (isNA(a) || isNA(b)) return null;
+  if (typeof a === 'boolean') b = logicalText(b) ?? b;
+  if (typeof b === 'boolean') a = logicalText(a) ?? a;
   const x = asNumber(a);
   const y = asNumber(b);
   let order;
@@ -266,6 +272,8 @@ function asLogical(value, node) {
   if (isNA(value)) return null;
   if (typeof value === 'boolean') return value;
   if (typeof value === 'number') return value !== 0;
+  const logical = logicalText(value);
+  if (logical !== undefined) return logical;
   throw new RowFilterError('notLogical', node.start);
 }
 function valuesEqual(a, b) {
@@ -352,8 +360,9 @@ function evaluate(node, row) {
 export function compileRowFilter(expression, variables) {
   const { columns, value: evaluateRow } = compileRowExpression(expression, variables);
   const test = (row) => {
-    const value = evaluateRow(row);
+    let value = evaluateRow(row);
     if (isNA(value)) return null;
+    value = logicalText(value) ?? value;
     if (typeof value !== 'boolean') throw new RowFilterError('notLogical', 0);
     return value;
   };
@@ -449,11 +458,23 @@ export function quoteColumnName(name) {
 }
 /** The text that is read as this column of the data: the name shown in the app, as it is, wherever possible. */
 export function columnText(variable, variables) {
-  const isRead = (text) => {
-    const { columns } = readColumns(text, variables);
-    return columns.length === 1 && columns[0].name === variable.name && columns[0].start === 0 && columns[0].end === text.length;
-  };
-  return [variable.label, variable.name].find((text) => text && isRead(text)) ?? quoteColumnName(variable.name);
+  return [variable.label, variable.name].find((text) => text && readsAs(text, variable, variables)) ?? quoteColumnName(variable.name);
+}
+function readsAs(text, variable, variables) {
+  const { columns } = readColumns(text, variables);
+  return columns.length === 1 && columns[0].name === variable.name && columns[0].start === 0 && columns[0].end === text.length;
+}
+/**
+ * The expression for the columns as they are named after a change (`before`, `after`: the variables, matched by id): each
+ * column in it that would be read as another one, or not at all, gets its text of now. Columns that are gone stay.
+ */
+export function followNames(expression, before, after) {
+  return readColumns(expression, before).columns.reduceRight((result, { start, end, name }) => {
+    const old = before.find((item) => item.name === name);
+    const now = after.find(({ id }) => id === old.id);
+    if (!now || (now.name === old.name && readsAs(expression.slice(start, end), now, after))) return result;
+    return result.slice(0, start) + columnText(now, after) + result.slice(end);
+  }, expression);
 }
 
 /** The expression with a column's name replaced (its place in texts and in function names is left alone). */

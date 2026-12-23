@@ -16,6 +16,8 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'),
   });
   const fit = api.tests.metareg(baseFit, paired.map((item) => [item.moderator]));
+  // One moderator, without a name of its own in the output.
+  if (fit.beta?.rowNames?.length === 2) fit.beta.rowNames[1] = moderator.label || moderator.name;
   result = { kind: 'meta-regression', values: fit, moderatorName: moderator.label || moderator.name, exponentiate: getOption('metaRegExponentiate'), omitted: executionDataset.rows.length - paired.length };
   return result;
 }

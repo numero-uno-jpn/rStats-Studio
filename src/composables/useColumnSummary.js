@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue';
+import { valuesInUse } from '../services/data-definitions.js';
 import { buildFrequencyTable } from '../services/frequencies.js';
 import { loadRStats, runNormalitySuite, summarize } from '../services/rstats.js';
 
@@ -45,7 +46,7 @@ export function useColumnSummary(ctx) {
       const rows = selectedRowRange.value
         ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
         : dataset.value.rows;
-      const values = rows.map((row) => row[variable.name]);
+      const values = valuesInUse(variable, rows);
       if (isContinuous) {
         selectedSummary.value = summarize(values, api.core);
         selectedNormality.value = runNormalitySuite(values, api.tests);

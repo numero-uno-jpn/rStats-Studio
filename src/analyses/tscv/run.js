@@ -1,19 +1,13 @@
 import { loadRStatsTimeSeries } from '../../services/rstats.js';
 import { supportedLocales } from '../../i18n/messages.js';
+import { orderedByTime } from '../../services/time-order.js';
 
 export async function run({ api, executionDataset, getOption, locale, t }) {
   let result;
   const valueVariable = executionDataset.variables.find((v) => v.id === getOption('tscvValueVariable'));
   const orderVariable = executionDataset.variables.find((v) => v.id === getOption('tscvOrderVariable'));
   if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('tscvNumericSeriesRequired'));
-  let orderedRows = executionDataset.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
-  if (orderVariable) orderedRows.sort((a, b) => {
-    const av = a.order, bv = b.order;
-    if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
-    if (bv === null || bv === undefined || bv === '') return -1;
-    if (typeof av === 'number' && typeof bv === 'number') return av - bv || a.index - b.index;
-    return String(av).localeCompare(String(bv), locale.value, { numeric:true }) || a.index - b.index;
-  });
+  const orderedRows = orderedByTime(executionDataset, orderVariable, { locale: locale.value });
   const rawValues = orderedRows.map(({ row }) => row[valueVariable.name]);
   if (rawValues.some((v) => v !== null && v !== undefined && v !== '' && !Number.isFinite(Number(v)))) throw new Error(t('tscvNumericSeriesRequired'));
   const values = rawValues.map((v) => v === null || v === undefined || v === '' ? NaN : Number(v));

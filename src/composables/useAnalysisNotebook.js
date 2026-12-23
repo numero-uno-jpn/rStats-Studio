@@ -183,7 +183,7 @@ export function useAnalysisNotebook(ctx) {
       const api = await loadRStats();
       const result = await analysisModuleFor(card.section).run({
         executionDataset: buildAnalysisDataset(data).dataset, getOption: (name) => options[name], rs: api.core, t, api, locale, executionLocale: card.locale || locale.value,
-        executionSection: card.section, executionOptions: options, numericColumnVariables, forecastCompareAvailableMethods, notebookRecords: records,
+        executionSection: card.section, executionOptions: options, numericColumnVariables, forecastCompareAvailableMethods, notebookRecords: records, sourceRows: data.rows,
       });
       // The same model, or none: a random part or another version of the engine would give other numbers than the card shows.
       if (formatAnalysisResult(card.section, result, 'en', api) !== card.result.formattedByLocale?.en) return null;
@@ -356,6 +356,7 @@ export function useAnalysisNotebook(ctx) {
         result = await analysisModule.run({
           executionDataset, getOption, rs, t, api, locale, executionLocale, executionSection, executionOptions,
           numericColumnVariables, forecastCompareAvailableMethods, notebookRecords,
+          sourceRows: sourceDataset.rows,
         });
       } else {
         throw new Error(t('comingSoon'));

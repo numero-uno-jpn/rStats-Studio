@@ -7,6 +7,7 @@ import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { isOrderedWords, orderCodes, orderedLevels } from '../../services/data-definitions.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const {
   dataset, groupVariable, locale, nonparametricAdjust, nonparametricConfInt, nonparametricCorrect, nonparametricExact, nonparametricGroupCount, nonparametricPostHoc, nonparametricTwoGroupTest, numericVariables, outcomeVariable,
@@ -17,8 +18,8 @@ const outcomeVariables = computed(() => [...numericVariables.value, ...dataset.v
 const groups = computed(() => {
   const [outcome, group] = [outcomeVariable.value, groupVariable.value].map((id) => dataset.value.variables.find((variable) => variable.id === id));
   if (!outcome || !group) return [];
-  const labels = dataset.value.rows.map((row) => row[group.name]);
-  const cells = dataset.value.rows.map((row) => row[outcome.name]);
+  const labels = usedRows(dataset.value).map((row) => row[group.name]);
+  const cells = usedRows(dataset.value).map((row) => row[outcome.name]);
   const values = isOrderedWords(outcome) ? orderCodes(outcome, cells) : cells;
   return orderedLevels(group, labels).map((level) => ({ level, values: values.filter((value, index) => String(labels[index]) === level && typeof value === 'number' && Number.isFinite(value)) }));
 });

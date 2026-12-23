@@ -38,8 +38,8 @@ test('new rows do not inherit source metadata and deleted rows disappear',()=>{
 });
 
 
-test('blank text cells remain empty strings while blank numeric cells become missing',()=>{
+test('emptied cells become missing, in text and in numeric columns',()=>{
   const rows=mergeWorksheetRows([['r1','','']],variables,[{__rowId:'r1',Score:1,Group:'A'}]);
   assert.equal(rows[0].Score,null);
-  assert.equal(rows[0].Group,'');
+  assert.equal(rows[0].Group,null);
 });

@@ -1,4 +1,5 @@
-import { formulaLevels, orderedLevels as definedLevelOrder } from '../../services/data-definitions.js';
+import { formulaContrasts, formulaLevels, orderedLevels as definedLevelOrder } from '../../services/data-definitions.js';
+import { modelOrder, readOrder, shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
@@ -33,14 +34,17 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       return parsed;
     };
     const levels = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
-    if (!levels[responseAlias]) {
-      levels[responseAlias] = definedLevelOrder(response, executionDataset.rows.map((row) => row[response.name]));
-    }
+    // A kept order is completed with the categories that came later, as the form shows it: their rows would be left out.
+    const orderOf = (variable) => shownOrder(levels[keyFor(variable.id)], definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name])));
+    levels[responseAlias] = orderOf(response);
     // A list of levels makes categories of coded numbers, too (the probability plot reads no factor()).
     for (const variable of predictors) {
       const coded = ['nominal','ordinal'].includes(variable.role);
-      if (!coded && !(['factor','text'].includes(variable.type) && variable.levels?.length)) continue;
-      levels[keyFor(variable.id)] ??= definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
+      const words = ['factor','text'].includes(variable.type);
+      // An order kept while the column was a category does not make one of a measurement.
+      if (!coded && !words) { delete levels[keyFor(variable.id)]; continue; }
+      if (!coded && !variable.levels?.length && !levels[keyFor(variable.id)]) continue;
+      levels[keyFor(variable.id)] = orderOf(variable);
     }
     if (Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string' || !value) || new Set(values).size !== values.length)) throw new Error(t('ordinalLevelsInvalid'));
     const contrasts = parseJsonObject(getOption('ordinalContrasts'), 'ordinalContrastsInvalid');
@@ -141,16 +145,17 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       const alias = keyFor(variable.id);
       const contrast = getOption('regressionContrasts')?.[variable.id];
       if (contrast) contrasts[alias] = contrast;
-      const rawLevels = String(getOption('regressionLevels')?.[variable.id] || '').trim();
-      if (rawLevels) {
-        const orderedLevels = rawLevels.split(',').map((value) => value.trim());
+      const keptLevels = getOption('regressionLevels')?.[variable.id];
+      if (Array.isArray(keptLevels) ? keptLevels.length : String(keptLevels || '').trim()) {
+        const own = modelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
+        const orderedLevels = readOrder(keptLevels, own);
         if (!orderedLevels.length || orderedLevels.some((value) => !value) || new Set(orderedLevels).size !== orderedLevels.length) throw new Error(t('regressionLevelOrderInvalid'));
-        levels[alias] = orderedLevels;
+        levels[alias] = shownOrder(orderedLevels, own);
       } else if (variable.levels?.length) {
         levels[alias] = definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
       }
     }
-    if (Object.keys(contrasts).length) lmOptions.contrasts = formulaLevels(formula, contrasts);
+    if (Object.keys(contrasts).length) lmOptions.contrasts = formulaContrasts(formula, contrasts);
     if (Object.keys(levels).length) lmOptions.levels = formulaLevels(formula, levels);
     const values = rs.lm(formula, data, lmOptions);
     const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
@@ -174,11 +179,12 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       if (!advancedEmmOptions || typeof advancedEmmOptions !== 'object' || Array.isArray(advancedEmmOptions)) throw new Error(t('regressionEmmOptionsInvalid'));
       const emmeansApi = await loadRStatsArea('emmeans');
       const specs = selectedVariables.map((variable) => keyFor(variable.id));
+      const intervalAdjust = advancedEmmOptions.adjust ?? getOption('regressionEmmAdjust');
       const emmOptions = { ...advancedEmmOptions, weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
       const grid = emmeansApi.emmeans(values, specs, emmOptions);
-      const summary = emmeansApi.emmSummary(grid, { level:emmLevel, type:getOption('regressionEmmType'), infer:[true,false] });
+      const summary = emmeansApi.emmSummary(grid, { level:emmLevel, type:getOption('regressionEmmType'), infer:[true,false], adjust:intervalAdjust });
       const emmPlotData = plotApi.emmPlotData(grid, {
-        level:emmLevel, type:getOption('regressionEmmType'), adjust:getOption('regressionEmmAdjust'),
+        level:emmLevel, type:getOption('regressionEmmType'), adjust:intervalAdjust,
         comparisons:Boolean(getOption('regressionEmmComparisons')),
         comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha,
       });
@@ -191,7 +197,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       emm = { grid, summary, plotData:emmPlotData, interactionData,
         variableNames:selectedVariables.map((variable) => variable.label || variable.name),
         options:{ variables:selectedIds, byVariable:byId, weights:getOption('regressionEmmWeights'), level:emmLevel,
-          type:getOption('regressionEmmType'), adjust:getOption('regressionEmmAdjust'),
+          type:getOption('regressionEmmType'), adjust:intervalAdjust,
           comparisons:Boolean(getOption('regressionEmmComparisons')),
           comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha, advancedOptionsJson:getOption('regressionEmmAdvancedOptionsJson') } };
     }

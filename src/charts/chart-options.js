@@ -132,6 +132,18 @@ export function defaultChartOptions() {
   return Object.fromEntries(CHART_OPTIONS.map((field) => [field.key, field.default]));
 }
 
+/**
+ * The looks a user likes for a chart, which say nothing about its data: an example (data/chart-examples.js) keeps them.
+ * All other settings, also those that could hide the example's groups (one colour, no legend) or its data (an axis
+ * range, panels), go back to their defaults.
+ */
+export const LOOK_OPTIONS = ['palette', 'paletteOrder', 'gradientBase', 'opacity', 'pointShape', 'pointSize', 'lineWidth', 'legendPosition', 'grid', 'fontSize', 'imageWidth', 'imageHeight', 'imageResolution'];
+
+/** The options of an example: the defaults, the looks of `current`, then the example's settings. */
+export const exampleChartOptions = (current, settings) => ({
+  ...defaultChartOptions(), ...Object.fromEntries(LOOK_OPTIONS.filter((key) => current?.[key] !== undefined).map((key) => [key, current[key]])), ...settings,
+});
+
 /** The settings with the saved values that are still valid (a removed field or a choice that no longer exists is dropped). */
 export function normalizeChartOptions(saved) {
   const options = defaultChartOptions();

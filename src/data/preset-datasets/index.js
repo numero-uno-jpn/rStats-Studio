@@ -1,4 +1,5 @@
-// Small datasets made for the examples of the generated analyses (docs/presets/PRESETS_BRIEF.md), used only when
+// Small datasets made for the examples of the generated analyses (docs/presets/PRESETS_BRIEF.md) and of the chart types
+// (data/chart-examples.js, which also name them in the eight UI languages), used only when
 // no rStats.js sample dataset and no built-in dataset fits. Each file holds the data itself (no code): name,
 // description, how it was made, what was checked, the variables and the rows (arrays in the variables' order).
 import { defaultNumericRole } from '../../services/column-role.js';
@@ -44,8 +45,19 @@ import basicVectors from './basic-vectors.js';
 import generalizedQStudies from './generalized-q-studies.js';
 import mediationRegressionDemo from './mediation-regression-demo.js';
 import spectralSeries from './spectral-series.js';
+import bloodPressureFollowUp from './blood-pressure-follow-up.js';
+import careCascade from './care-cascade.js';
+import clinicControlRates from './clinic-control-rates.js';
+import dailyHeatVisits from './daily-heat-visits.js';
+import outbreakLineList from './outbreak-line-list.js';
+import patientPathways from './patient-pathways.js';
+import symptomSeverityVisits from './symptom-severity-visits.js';
+import townPopulation from './town-population.js';
+import tumourResponseTrial from './tumour-response-trial.js';
+import wardIncidentReports from './ward-incident-reports.js';
+import wardTransfers from './ward-transfers.js';
 
-export const presetDatasets = Object.fromEntries([ar1AcfSequence, monthlyWhiteNoiseResiduals, simpleFirstDifferences, forecastErrorPairs, logTransformedLevelSeries, monthlySeasonalGaps, monthlyResidualSigns, monthlySeasonalOutliers, periodicSplineCycle, runningMedianEndpoints, causalBalanceStudy, pairedTestAgreement, diagnosticAccuracyTable, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, coxmeClinicSurvival, fourObjectDistanceMatrix, sixObjectClusterDistanceMatrix, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored, ordinalLongitudinal, longitudinalMixed, numericalStress, basicVectors, generalizedQStudies, mediationRegressionDemo, spectralSeries].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([ar1AcfSequence, monthlyWhiteNoiseResiduals, simpleFirstDifferences, forecastErrorPairs, logTransformedLevelSeries, monthlySeasonalGaps, monthlyResidualSigns, monthlySeasonalOutliers, periodicSplineCycle, runningMedianEndpoints, causalBalanceStudy, pairedTestAgreement, diagnosticAccuracyTable, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, coxmeClinicSurvival, fourObjectDistanceMatrix, sixObjectClusterDistanceMatrix, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored, ordinalLongitudinal, longitudinalMixed, numericalStress, basicVectors, generalizedQStudies, mediationRegressionDemo, spectralSeries, bloodPressureFollowUp, careCascade, clinicControlRates, dailyHeatVisits, outbreakLineList, patientPathways, symptomSeverityVisits, townPopulation, tumourResponseTrial, wardIncidentReports, wardTransfers].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {

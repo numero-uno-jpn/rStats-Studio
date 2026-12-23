@@ -10,6 +10,7 @@ import NumberField from '../../components/fields/NumberField.vue';
 import NumberListField from '../../components/fields/NumberListField.vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import { optionText } from '../../i18n/options/index.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const {
   dataset, glmFamily, glmFormula, glmFormulaOfChoice, glmLink, glmLinkChoices, glmLinkChoicesByFamily, glmPredictorVariables, glmResponseVariable, glmShowAnova, glmShowConfint, locale, t,
@@ -20,7 +21,7 @@ const isFactor = (variable) => ['factor', 'text'].includes(variable.type) || ['n
 const factors = computed(() => dataset.value.variables.filter((variable) => glmPredictorVariables.value.includes(variable.id) && variable.id !== glmResponseVariable.value && isFactor(variable)));
 const values = computed(() => {
   const response = dataset.value.variables.find((variable) => variable.id === glmResponseVariable.value);
-  return response ? dataset.value.rows.map((row) => row[response.name]).filter((value) => typeof value === 'number' && Number.isFinite(value)) : [];
+  return response ? usedRows(dataset.value).map((row) => row[response.name]).filter((value) => typeof value === 'number' && Number.isFinite(value)) : [];
 });
 // The response against the chosen family, before running: the same conditions as run.js.
 const problem = computed(() => {

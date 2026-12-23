@@ -82,11 +82,14 @@ const chartTable = computed(() => {
 const silhouetteWidths = computed(() => {
   const silhouette = props.result.silhouette;
   if (!silhouette) return [];
+  // The names of the table below: a number is the row of the worksheet. Bars need one name each.
+  const names = (props.result.partition.names ?? []).map((name) => (name !== '' && Number.isFinite(Number(name)) ? Number(name) : name));
+  const own = new Set(names).size === silhouette.silWidth.length;
   return silhouette.silWidth.map((width, index) => ({
-    observation: index + 1,
+    observation: own ? names[index] : index + 1,
     width,
     cluster: silhouette.cluster[index],
-    titleLabel: labels().observations + ' ' + (index + 1) + ': ' + width.toFixed(3),
+    titleLabel: labels().observations + ' ' + (names[index] ?? index + 1) + ': ' + width.toFixed(3),
   }));
 });
 const silhouetteChartSpec = computed(() => {

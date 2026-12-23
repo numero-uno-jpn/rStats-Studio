@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import { createTranslator } from '../i18n/messages.js';
+import { valuesInUse } from '../services/data-definitions.js';
 import { loadRStats, summarize } from '../services/rstats.js';
 import { buildFrequencyTable, categoryLevels, orderFrequencyRows } from '../services/frequencies.js';
 
@@ -28,7 +29,7 @@ const isContinuous = computed(() => ['number', 'integer'].includes(props.variabl
 const isCategorical = computed(() => props.variable.role !== 'id'
   && (['nominal', 'ordinal'].includes(props.variable.role) || ['factor', 'text'].includes(props.variable.type)));
 const kind = computed(() => isContinuous.value ? 'numeric' : 'categorical');
-const values = computed(() => props.rows.map((row) => row[props.variable.name]));
+const values = computed(() => valuesInUse(props.variable, props.rows));
 // An ordered column lists its categories in order (up to 5); others the 3 most frequent.
 const topCategories = computed(() => {
   const rows = categoricalSummary.value?.rows || [];

@@ -495,13 +495,13 @@ test('ISO date cells are localized for display while the stored data stays uncha
   const project = await page.evaluate(() => window.__rStatsStudioTest.project());
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
   expect(['date', 'datetime']).toContain(dateVariable.source.type);
-  expect(project.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
+  expect(project.dataset.rows[0].visit_date).toBe('2024-01-02');
 
   await setUiLocale(page, 'ja');
   const localizedWorksheetText = await worksheet.innerText();
   expect(localizedWorksheetText.includes('2024年1月2日') || localizedWorksheetText.includes('2024/01/02')).toBe(true);
   const savedAgain = await page.evaluate(() => window.__rStatsStudioTest.project());
-  expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
+  expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02');
 });
 
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
@@ -3230,7 +3230,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(formulaRecord.options.regressionNaAction).toBe('exclude');
   expect(formulaRecord.options.regressionContrasts.group).toBe('contr.sum');
   await expect(rows).toContainText(['切片', 'Age (years)', 'Treatment group: 対比 1']);
-  expect(formulaRecord.options.regressionLevels.group).toBe('Treatment,Control');
+  expect(formulaRecord.options.regressionLevels.group).toEqual(['Treatment', 'Control']);
   expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.result.values.weights).toHaveLength(24);
 

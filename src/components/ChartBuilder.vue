@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import AnalysisPresetButton from './AnalysisPresetButton.vue';
 import PlotChart from './PlotChart.vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import { chartBuilderSpec, HORIZONTAL_KINDS } from '../charts/chart-builder.js';
@@ -18,21 +19,25 @@ import ChartTypeBrowser from './ChartTypeBrowser.vue';
 import { CHART_TYPE_LABELS } from '../charts/chart-types.js';
 import { normalizeChartOptions } from '../charts/chart-options.js';
 import { readChartColors } from '../charts/theme-colors.js';
-import { chartOptionMessages, chartTypeMessages } from '../i18n/app-copy.js';
+import { chartOptionMessages, chartTypeMessages, sampleDataMessages } from '../i18n/app-copy.js';
+import { chartKindText } from '../i18n/chart-kinds.js';
+import { chartExampleLabel, chartExamplesFor, TOOL_SETTINGS } from '../data/chart-examples.js';
 import { categoryLevels } from '../services/frequencies.js';
 import { chartTarget, equalsCondition } from '../charts/chart-targets.js';
 import { notify } from '../composables/useNotifications.js';
 
 // select-rows: row ids to mark in the worksheet; reveal-row: a row to show there; row-filter: the new row filter.
-// request-done: the figure asked for (`request`) is shown.
-const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter', 'request-done']);
+// request-done: the figure asked for (`request`) is shown. load-example: (example, the settings of its type now).
+const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter', 'request-done', 'load-example']);
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   // Whether the type picker shows in the centre heading (not while the analysis picker takes its place).
   typePicker: { type: Boolean, default: true },
-  // A figure of a result to open here: { kind, x, y, group (column ids), options }.
+  // A figure of a result to open here: { kind, x, y, group (column ids), options }; an example also has `tool`
+  // (data/chart-examples.js), and all its options.
   request: { type: Object, default: null },
+  exampleBusy: { type: Boolean, default: false },
 });
 const chartType = ref('histogram');
 const xVariableId = ref('');
@@ -52,18 +57,21 @@ const options = computed({
   set: (values) => { optionsByKind.value = { ...optionsByKind.value, [chartType.value]: normalizeChartOptions(values) }; },
 });
 watch(optionsByKind, (values) => { try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(values)); } catch { /* a preference only */ } });
+const positiveLevel = ref(TOOL_SETTINGS.positiveLevel);
+const rocDirection = ref(TOOL_SETTINGS.rocDirection);
+const acfType = ref(TOOL_SETTINGS.acfType);
+const naAction = ref(TOOL_SETTINGS.naAction);
+const lagMax = ref(TOOL_SETTINGS.lagMax);
 watch(() => props.request, (request) => {
   if (!request) return;
   chartType.value = request.kind;
   [xVariableId.value, yVariableId.value, groupVariableId.value] = [request.x, request.y, request.group];
   options.value = { ...options.value, facetBy: '', ...request.options };
+  if (request.tool) {
+    ({ positiveLevel: positiveLevel.value, rocDirection: rocDirection.value, acfType: acfType.value, naAction: naAction.value, lagMax: lagMax.value } = request.tool);
+  }
   emit('request-done');
 }, { immediate: true });
-const positiveLevel = ref('');
-const rocDirection = ref('auto');
-const acfType = ref('correlation');
-const naAction = ref('fail');
-const lagMax = ref('');
 const chartSummary = ref('');
 const chartError = ref('');
 const chartStatus = ref('idle');
@@ -79,6 +87,9 @@ const resultLocale = computed(() => resultLanguage?.resultLocale.value ?? props.
 const rt = computed(() => createTranslator(resultLocale.value));
 const resultTypeCopy = computed(() => chartTypeMessages[resultLocale.value] || chartTypeMessages.en);
 const resultTypeLabel = (kind) => (CHART_TYPE_LABELS[kind] ? rt.value(CHART_TYPE_LABELS[kind]) : resultTypeCopy.value['label.' + kind] || kind);
+// "Load example": those of the chosen type (App.vue loads them, as the analyses' examples).
+const exampleCopy = computed(() => sampleDataMessages[props.locale] || sampleDataMessages.en);
+const examples = computed(() => chartExamplesFor(chartType.value).map((preset) => ({ preset, label: chartExampleLabel(preset, t.value, props.locale) })));
 const typeCopy = computed(() => chartTypeMessages[props.locale] || chartTypeMessages.en);
 const typeLabel = (kind, locale = props.locale) => (CHART_TYPE_LABELS[kind] ? createTranslator(locale)(CHART_TYPE_LABELS[kind]) : (chartTypeMessages[locale] ?? chartTypeMessages.en)['label.' + kind] ?? kind);
 const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
@@ -127,7 +138,9 @@ function fillSlots() {
   const used = new Set();
   for (const [name, slot] of Object.entries(slots.value)) {
     if (name === 'columns') {
-      setColumns(columnListFor(slot, slotColumns(slot), { rows: props.dataset.rows, used, current: options.value.columns }));
+      const columns = columnListFor(slot, slotColumns(slot), { rows: props.dataset.rows, used, current: options.value.columns });
+      // Only a real change: the chart is computed after each one, and comes back here while a column is missing.
+      if (columns.join('|') !== options.value.columns.join('|')) setColumns(columns);
       continue;
     }
     const id = columnFor(slot, slotColumns(slot), { rows: props.dataset.rows, used, current: slotRefs[name].value })?.id ?? '';
@@ -419,6 +432,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
   <section class="chart-builder" aria-labelledby="chart-builder-title" :data-chart-status="chartStatus">
     <div class="chart-builder-heading">
       <div><h2 id="chart-builder-title">{{ typeLabel(chartType) }}</h2></div>
+      <AnalysisPresetButton :presets="examples" :busy="exampleBusy" :label="exampleCopy.loadExample" :menu-label="chartKindText(locale)('text.examples')" @choose="(example) => emit('load-example', example, options)" />
     </div>
     <div class="chart-builder-body">
       <div ref="figureElement" class="chart-builder-figure" :class="{ 'chart-builder-figure--sticky': stickyFigure }" :style="{ '--chart-sticky-top': stickyTop + 'px' }">

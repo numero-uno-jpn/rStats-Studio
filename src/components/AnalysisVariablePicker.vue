@@ -3,6 +3,7 @@ import AppIcon from './AppIcon.vue';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { cardStatusMessages, variableInspectorMessages } from '../i18n/app-copy.js';
 import { openVariableInspector } from '../composables/useVariableInspector.js';
+import { valuesInUse } from '../services/data-definitions.js';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import ColumnRow from './ColumnRow.vue';
 import { createTranslator } from '../i18n/messages.js';
@@ -39,7 +40,7 @@ const translator = computed(() => createTranslator(props.locale));
 const t = (key) => translator.value(key);
 const variableName = (variable) => variable.label || variable.name;
 const typeLabel = (variable) => t(variable.type === 'number' ? 'numeric' : variable.type);
-const valuesOf = (variable) => props.dataset.rows.map((row) => row[variable.name]);
+const valuesOf = (variable) => valuesInUse(variable, props.dataset.rows);
 
 const selectedVariable = computed(() => props.variables.find((variable) => variable.id === props.modelValue) || null);
 // A column the open Notebook card used that is not in the current data (App: analysisMissingColumns):

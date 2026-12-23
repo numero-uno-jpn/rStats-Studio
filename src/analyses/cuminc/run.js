@@ -23,9 +23,12 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   const times = valid.map((row) => Number(row[time.name]));
   const statusValues = valid.map((row) => row[status.name]);
   const statusLevels = [...new Map(statusValues.map((value) => [String(value), value])).values()];
-  const cencodeOption = String(getOption('cumincCencode'));
-  const cencode = statusLevels.find((value) => String(value) === cencodeOption) ?? statusLevels[0];
-  if (cencode === undefined) throw new Error(t('cumincCencodeRequired'));
+  const cencodeOption = String(getOption('cumincCencode') ?? '');
+  if (!cencodeOption) throw new Error(t('cumincCencodeRequired'));
+  // A censoring value that no row used has (left out by the row filter, say) means that nobody is censored. Another value
+  // must not take its place: it would be an event.
+  const observedCencode = statusLevels.find((value) => String(value) === cencodeOption);
+  const cencode = observedCencode ?? (statusLevels.every((value) => typeof value === 'number') && Number.isFinite(Number(cencodeOption)) ? Number(cencodeOption) : cencodeOption);
   if (!statusLevels.some((value) => String(value) !== String(cencode))) throw new Error(t('cumincNeedsEventCause'));
   const groups = grouping ? valid.map((row) => row[grouping.name]) : undefined;
   const strataValues = strata ? valid.map((row) => row[strata.name]) : undefined;
@@ -62,6 +65,7 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
     if (!requestedTimes.length || requestedTimes.some((value) => !Number.isFinite(value) || value < 0)) throw new Error(t('coxSurvivalTimesInvalid'));
     timepoints = api.tests.timepoints(fit, requestedTimes);
   }
-  result = { kind: 'cuminc', values: fit, plotData, plotFit: { warnings: fit.warnings, medianRows: [] }, curveSummaries, tests: fit.tests || [], timepoints };
+  result = { kind: 'cuminc', values: fit, plotData, plotFit: { warnings: fit.warnings, medianRows: [] }, curveSummaries, tests: fit.tests || [], timepoints,
+    ...(observedCencode === undefined ? { dataNotes: [{ key: 'cumincNoCensoring', values: { value: cencodeOption } }] } : {}) };
   return result;
 }

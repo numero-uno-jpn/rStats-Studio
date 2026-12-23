@@ -33,26 +33,41 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: test -s dist/index.html
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Run browser smoke tests
-        run: npm run test:e2e
-      - name: Print Playwright failure contexts
-        if: failure()
-        run: |
-          if [ -d test-results ]; then
-            find test-results -type f -name 'error-context.md' -print -exec cat {} \;
-          fi
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
+  # All browser tests take more than 15 minutes in one run: a third in each job.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+      - name: Print Playwright failure contexts
+        if: failure()
+        run: |
+          if [ -d test-results ]; then
+            find test-results -type f -name 'error-context.md' -print -exec cat {} \;
+          fi
   deploy:
     timeout-minutes: 5
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: [build, e2e]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

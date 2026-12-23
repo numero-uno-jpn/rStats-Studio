@@ -5,12 +5,13 @@ import ColumnField from '../../components/fields/ColumnField.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { orderedLevels } from '../../services/data-definitions.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const { dataset, groupVariable, locale, numericVariables, outcomeVariable, pairedVariable, ttestMode } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const columnOf = (id) => dataset.value.variables.find((variable) => variable.id === id);
 const nameOf = (variable) => variable.label || variable.name;
-const groups = computed(() => { const variable = columnOf(groupVariable.value); return variable ? orderedLevels(variable, dataset.value.rows.map((row) => row[variable.name])) : []; });
+const groups = computed(() => { const variable = columnOf(groupVariable.value); return variable ? orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name])) : []; });
 // What is subtracted from what: it decides the sign of the difference and the meaning of "less" and "greater".
 const difference = computed(() => {
   const [first, second] = [columnOf(outcomeVariable.value), columnOf(pairedVariable.value)];

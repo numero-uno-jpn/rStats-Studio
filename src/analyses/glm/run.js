@@ -1,4 +1,5 @@
-import { formulaLevels, orderedLevels } from '../../services/data-definitions.js';
+import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
+import { modelOrder, shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { variableChecks } from '../require-variables.js';
@@ -34,15 +35,23 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
       throw new Error(t('glmLevelsInvalid'));
     }
   }
-  if (!levelsText) {
-    const formulaTerms = new Set(String(getOption('glmFormula') || '').split(/[^A-Za-z0-9_.]+/));
-    for (const variable of executionDataset.variables) {
-      if (variable.id === response.id || !variable.levels?.length) continue;
-      const alias = analysisKeyFor(variable.id);
-      if (!formulaTerms.has(alias)) continue;
-      levels ??= {};
-      levels[alias] = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
+  // Each factor of the formula: the order kept for it, completed with the categories that came later (as the form shows
+  // it), or else the order defined for the column. The order of one factor does not touch the others.
+  const formulaTerms = new Set(String(getOption('glmFormula') || '').split(/[^A-Za-z0-9_.]+/));
+  for (const variable of executionDataset.variables) {
+    const alias = analysisKeyFor(variable.id);
+    if (variable.id === response.id || !formulaTerms.has(alias)) continue;
+    const kept = Array.isArray(levels?.[alias]) ? levels[alias] : null;
+    // A list of levels would make categories of a measurement (an order defined before its scale was changed).
+    // Written as factor(v3) it is meant as one, and the order kept for it holds.
+    const measured = variable.role === 'continuous' && ['number', 'integer'].includes(variable.type);
+    if (measured && !(kept && new RegExp(`\\bfactor\\s*\\(\\s*${alias}\\s*\\)`).test(getOption('glmFormula')))) {
+      if (kept) delete levels[alias];
+      continue;
     }
+    if (!kept && !variable.levels?.length) continue;
+    levels ??= {};
+    levels[alias] = shownOrder(kept, modelOrder(variable, executionDataset.rows.map((row) => row[variable.name])));
   }
   if (levels) levels = formulaLevels(getOption('glmFormula'), levels);
   const contrasts = {};
@@ -50,10 +59,11 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     for (const variable of executionDataset.variables) {
       if (variable.id !== response.id && (['factor', 'text'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role))) {
         const alias = analysisKeyFor(variable.id);
-        if (getOption('glmFormula').includes(alias)) contrasts[alias] = getOption('glmFactorContrast');
+        contrasts[alias] = getOption('glmFactorContrast');
       }
     }
   }
+  const formulaContrast = formulaContrasts(getOption('glmFormula'), contrasts);
   const family = getOption('glmFamily') === 'quasi'
     ? { family: 'quasi', variance: getOption('glmQuasiVariance') }
     : getOption('glmFamily') === 'negative.binomial'
@@ -64,7 +74,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     family, link, naAction: getOption('glmNaAction'), epsilon, maxit,
     ...(getOption('glmWeights') ? { weights: analysisKeyFor(getOption('glmWeights')) } : {}),
     ...(getOption('glmOffset') ? { offset: analysisKeyFor(getOption('glmOffset')) } : {}),
-    ...(start ? { start } : {}), ...(Object.keys(contrasts).length ? { contrasts: formulaLevels(getOption('glmFormula'), contrasts) } : {}), ...(levels ? { levels } : {}),
+    ...(start ? { start } : {}), ...(Object.keys(formulaContrast).length ? { contrasts: formulaContrast } : {}), ...(levels ? { levels } : {}),
   };
   const fit = rs.glm(getOption('glmFormula'), data, glmOptions);
   const summary = rs.glmSummary(fit);

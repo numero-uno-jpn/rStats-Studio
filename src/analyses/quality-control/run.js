@@ -1,4 +1,27 @@
+import { listNote } from '../../services/data-notes.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
+
+// One missing point would make every later sum or average missing, too: the chart is calculated from the points there are,
+// and each of them gets its own number back (a missing point is an empty place in it).
+const present = (values) => values.flatMap((value, index) => (value === null ? [] : [index]));
+const pick = (values, places) => places.map((index) => values[index]);
+function withGaps(fit, places, count, newPlaces = [], newCount = 0) {
+  const spread = (values, at, length) => { const out = Array(length).fill(NaN); at.forEach((place, index) => { out[place] = values[index]; }); return out; };
+  const all = [...places, ...newPlaces.map((place) => count + place)];
+  const whole = (values) => (values?.length === all.length ? spread(values, all, count + newCount) : values);
+  fit.statistics = spread(fit.statistics, places, count);
+  fit.newstatistics = spread(fit.newstatistics ?? [], newPlaces, newCount);
+  if (fit.sizes?.length === places.length) fit.sizes = spread(fit.sizes, places, count);
+  if (fit.newsizes?.length === newPlaces.length) fit.newsizes = spread(fit.newsizes, newPlaces, newCount);
+  for (const key of ['pos', 'neg', 'y', 'sigma']) if (Array.isArray(fit[key])) fit[key] = whole(fit[key]);
+  if (fit.limits) for (const key of ['lcl', 'ucl']) if (Array.isArray(fit.limits[key]) && fit.limits[key].length > 1) fit.limits[key] = whole(fit.limits[key]);
+  const numbered = (points) => points.map((point) => all[point - 1] + 1);
+  if (Array.isArray(fit.violations)) fit.violations = numbered(fit.violations);
+  else for (const key of Object.keys(fit.violations ?? {})) if (Array.isArray(fit.violations[key])) fit.violations[key] = numbered(fit.violations[key]);
+  return fit;
+}
+/** The numbers of the missing points between the others: empty rows at the end are no points. */
+const gapsIn = (values, places) => values.flatMap((value, index) => (value === null && index < (places.at(-1) ?? 0) ? [index + 1] : []));
 
 export async function run({ api, executionDataset, getOption, locale, rs, t }) {
   let result;
@@ -30,7 +53,15 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
   const confidenceLevel = confidenceText ? Number(confidenceText) : undefined;
   if (confidenceText && !(confidenceLevel > 0 && confidenceLevel < 1)) throw new Error(t('qualityControlConfidenceInvalid'));
   const plotApi = await loadRStatsPlot();
+  const dataNotes = [];
   let fit, plotData, capability = null, capabilityError = '', qccType = getOption('qualityQccType');
+  const pointChart = (chart, options) => {
+    if (!values.includes(null)) return chart(values, options);
+    const places = present(values);
+    const gaps = gapsIn(values, places);
+    if (gaps.length) dataNotes.push(listNote('qualityPointsLeftOut', gaps));
+    return withGaps(chart(pick(values, places), options), places, values.length);
+  };
   if (getOption('qualityChartType') === 'shewhart') {
     const groupVariable = executionDataset.variables.find((item) => item.id === getOption('qualitySubgroupVariable'));
     const sizeVariable = executionDataset.variables.find((item) => item.id === getOption('qualitySizeVariable'));
@@ -53,33 +84,20 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
       if (['xbar', 'R', 'S'].includes(qccType)) {
         return { data: groupedRows.map((rows) => rows.map((row) => numericValue(row, valueColumn.name))), labels };
       }
-      if (['p', 'np'].includes(qccType)) {
-        if (sizeColumn) {
-          const validGroups = groupedRows.map((rows) => rows.filter((row) => numericValue(row, valueColumn.name) !== null && numericValue(row, sizeColumn.name) !== null));
-          return {
-            data: validGroups.map((rows) => rows.reduce((sum, row) => sum + numericValue(row, valueColumn.name), 0)),
-            sizes: validGroups.map((rows) => rows.reduce((sum, row) => sum + numericValue(row, sizeColumn.name), 0)),
-            labels,
-          };
-        }
-        const groupedValues = groupedRows.map((rows) => rows.map((row) => numericValue(row, valueColumn.name)).filter((value) => value !== null));
-        if (groupedValues.some((group) => group.some((value) => value !== 0 && value !== 1))) throw new Error(t('qualityControlBinaryRequired'));
+      if (['p', 'np', 'c', 'u'].includes(qccType)) {
+        // The count and its sample size come from the same rows; a group without any is not a group with 0.
+        const sized = Boolean(sizeColumn) && qccType !== 'c';
+        const usable = (row) => numericValue(row, valueColumn.name) !== null && (!sized || numericValue(row, sizeColumn.name) !== null);
+        const groups = groupedRows.map((rows, index) => ({ label: labels[index], rows: rows.filter(usable) })).filter((group) => group.rows.length);
+        if (!groups.length) throw new Error(t('qualityControlGroupsRequired'));
+        const total = (rows, column) => rows.reduce((sum, row) => sum + numericValue(row, column.name), 0);
+        if (['p', 'np'].includes(qccType) && !sized && groups.some(({ rows }) => rows.some((row) => ![0, 1].includes(numericValue(row, valueColumn.name))))) throw new Error(t('qualityControlBinaryRequired'));
         return {
-          data: groupedValues.map((group) => group.reduce((sum, value) => sum + value, 0)),
-          sizes: groupedValues.map((group) => group.length),
-          labels,
-        };
-      }
-      if (['c', 'u'].includes(qccType)) {
-        const validGroups = groupedRows.map((rows) => rows.filter((row) => numericValue(row, valueColumn.name) !== null));
-        return {
-          data: validGroups.map((rows) => rows.reduce((sum, row) => sum + numericValue(row, valueColumn.name), 0)),
-          ...(qccType === 'u' ? {
-            sizes: sizeColumn
-              ? groupedRows.map((rows) => rows.filter((row) => numericValue(row, valueColumn.name) !== null && numericValue(row, sizeColumn.name) !== null).reduce((sum, row) => sum + numericValue(row, sizeColumn.name), 0))
-              : validGroups.map((rows) => rows.length),
-          } : {}),
-          labels,
+          data: groups.map(({ rows }) => total(rows, valueColumn)),
+          ...(qccType === 'c' ? {} : { sizes: groups.map(({ rows }) => (sized ? total(rows, sizeColumn) : rows.length)) }),
+          labels: groups.map(({ label }) => label),
+          emptyGroups: labels.filter((label) => !groups.some((group) => group.label === label)),
+          halfRows: sized ? groupedRows.flat().filter((row) => (numericValue(row, valueColumn.name) === null) !== (numericValue(row, sizeColumn.name) === null)).length : 0,
         };
       }
       throw new Error(t('qualityControlGroupedTypeInvalid'));
@@ -114,8 +132,19 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
       ...(newDataInput?.sizes ? { newsizes: newDataInput.sizes } : {}),
       ...(newDataInput?.labels ? { newlabels: newDataInput.labels } : {}),
     };
+    const missingGroups = (baselineInput.emptyGroups ?? []).filter((label) => !newDataInput || newDataInput.emptyGroups.includes(label));
+    if (missingGroups.length) dataNotes.push(listNote('qualityGroupsLeftOut', missingGroups));
+    const halfRows = (baselineInput.halfRows ?? 0) + (newDataInput?.halfRows ?? 0);
+    if (halfRows) dataNotes.push({ key: 'qualityRowsLeftOut', values: { count: halfRows } });
     const qccData = baselineInput.data;
-    fit = rs.qcc(qccData, qccOptions);
+    if (qccType === 'g' && !groupVariable && (qccData.includes(null) || newDataInput?.data.includes(null))) {
+      const places = present(qccData);
+      const newValues = newDataInput?.data ?? [];
+      const newPlaces = present(newValues);
+      const gaps = gapsIn(qccData, places);
+      if (gaps.length) dataNotes.push(listNote('qualityPointsLeftOut', gaps));
+      fit = withGaps(rs.qcc(pick(qccData, places), { ...qccOptions, ...(newDataInput ? { newdata: pick(newValues, newPlaces) } : {}) }), places, qccData.length, newPlaces, newValues.length);
+    } else fit = rs.qcc(qccData, qccOptions);
     plotData = plotApi.qccPlotData(fit);
     if (['xbar.one', 'xbar'].includes(qccType)) {
       const lslText = String(getOption('qualityLSL') ?? '').trim();
@@ -142,12 +171,12 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
       }
     }
   } else if (getOption('qualityChartType') === 'cusum') {
-    fit = rs.cusum(values, { ...(stdDev === undefined ? {} : { stdDev }), headStart: Number(getOption('qualityHeadStart')), decisionInterval: Number(getOption('qualityDecisionInterval')), seShift: Number(getOption('qualitySeShift')), ...(center === undefined ? {} : { center }) });
+    fit = pointChart(rs.cusum, { ...(stdDev === undefined ? {} : { stdDev }), headStart: Number(getOption('qualityHeadStart')), decisionInterval: Number(getOption('qualityDecisionInterval')), seShift: Number(getOption('qualitySeShift')), ...(center === undefined ? {} : { center }) });
     plotData = plotApi.cusumPlotData(fit);
   } else if (getOption('qualityChartType') === 'ewma') {
-    fit = rs.ewma(values, { ...(stdDev === undefined ? {} : { stdDev }), lambda: Number(getOption('qualityLambda')), nsigmas: Number(getOption('qualityNSigmas')), ...(center === undefined ? {} : { center }) });
+    fit = pointChart(rs.ewma, { ...(stdDev === undefined ? {} : { stdDev }), lambda: Number(getOption('qualityLambda')), nsigmas: Number(getOption('qualityNSigmas')), ...(center === undefined ? {} : { center }) });
     plotData = plotApi.ewmaPlotData(fit);
   } else throw new Error(t('qualityControlChartInvalid'));
-  result = { kind: 'quality-control', chartType: getOption('qualityChartType'), qccType, values: fit, plotData, capability, capabilityError, formatted: api.formatResult(fit, locale.value) };
+  result = { kind: 'quality-control', chartType: getOption('qualityChartType'), qccType, values: fit, plotData, capability, capabilityError, formatted: api.formatResult(fit, locale.value), ...(dataNotes.length ? { dataNotes } : {}) };
   return result;
 }

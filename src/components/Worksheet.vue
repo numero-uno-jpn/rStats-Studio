@@ -105,8 +105,15 @@ function configData() {
   };
 }
 
+// Whether the grid shows the columns the dataset has now (not while it is being drawn again for others).
+let mountedVersion = 0;
+const isCurrent = () => Boolean(worksheetInstance) && mountedVersion === mountVersion;
+// A change that came from the grid: the watch below leaves it to the check after it.
+let ownChange = false;
+
 function syncFromInstance(instance) {
-  if (writingRowIds) return;
+  if (writingRowIds || !isCurrent()) return;
+  keepShownRows(instance);
   let rows;
   writingRowIds = true;
   try {
@@ -124,7 +131,35 @@ function syncFromInstance(instance) {
   } finally {
     writingRowIds = false;
   }
+  ownChange = true;
   emit('change', rows);
+  // The cell shows what was stored: " " in a numeric column is a missing value, "1.0" is 1.
+  nextTick(() => { ownChange = false; syncToInstance(); });
+}
+
+// The dataset holds the values; the grid shows them. After any change that did not come from the grid (undo, rows removed
+// by "Tidy the data", another project, …) the cells are written again, else the next edit would put the old ones back.
+function syncToInstance() {
+  if (!isCurrent() || writingRowIds) return;
+  const grid = worksheetInstance.options.data;
+  const { rows, variables } = props.dataset;
+  if (grid.length !== rows.length || rows.some((row, y) => grid[y][0] !== row.__rowId)) { mountGrid({ keepPlace: true }); return; }
+  writingRowIds = true;
+  try {
+    rows.forEach((row, y) => {
+      variables.forEach(({ name }, index) => {
+        const value = row[name] ?? '';
+        if (String(grid[y][index + 1] ?? '') !== String(value)) worksheetInstance.setValueFromCoords(index + 1, y, value, true);
+      });
+    });
+  } finally { writingRowIds = false; }
+}
+
+// While a filter under the headers hides rows, Jspreadsheet keeps the places of those shown (`results`) and does not move
+// them when rows are added or removed. The rows shown are those in the table.
+const isShown = (instance, y) => Boolean(instance.rows?.[y]?.element?.parentNode);
+function keepShownRows(instance) {
+  if (instance.results) instance.results = instance.rows.flatMap((_, y) => (isShown(instance, y) ? [y] : []));
 }
 
 // Header mini distributions: each data column header shows the column name and a
@@ -230,23 +265,7 @@ watch(() => props.dataset.revision, () => {
   else if (sortState.variableId) { sortState.variableId = null; sortState.direction = null; refreshSortButtons(); }
 });
 
-// The cells of columns made from others follow the data (they are read-only, so nothing else writes them).
-watch(() => props.dataset.revision, () => {
-  const live = props.dataset.variables.flatMap((variable, index) => (isLive(variable) ? [{ x: index + 1, name: variable.name }] : []));
-  if (!live.length || !worksheetInstance) return;
-  const grid = worksheetInstance.options.data;
-  if (grid.length !== props.dataset.rows.length) return;
-  writingRowIds = true;
-  try {
-    props.dataset.rows.forEach((row, y) => {
-      if (grid[y][0] !== row.__rowId) return;
-      for (const { x, name } of live) {
-        const value = row[name] ?? '';
-        if (String(grid[y][x] ?? '') !== String(value)) worksheetInstance.setValueFromCoords(x, y, value, true);
-      }
-    });
-  } finally { writingRowIds = false; }
-}, { flush: 'post' });
+watch([() => props.dataset.rows, () => props.dataset.revision], () => { if (!ownChange) syncToInstance(); }, { flush: 'post' });
 
 // Right-click menu (replaces Jspreadsheet's default). Grid column x is data column x - 1
 // (column 0 holds the hidden row ids).
@@ -381,13 +400,27 @@ watch(() => props.dataset.revision, async () => {
 function deleteSelectedRows(instance, fallbackRow) {
   const [, y1, , y2] = instance.getSelection?.() || [];
   const from = Number.isInteger(y1) ? Math.min(y1, y2) : fallbackRow;
-  const count = Number.isInteger(y1) ? Math.abs(y2 - y1) + 1 : 1;
-  if (count >= props.dataset.rows.length) return;
-  instance.deleteRow(from, count);
+  const to = Number.isInteger(y1) ? Math.max(y1, y2) : fallbackRow;
+  // Rows between them that a filter hides are not selected.
+  const chosen = [];
+  for (let y = from; y <= to; y += 1) if (isShown(instance, y)) chosen.push(y);
+  if (!chosen.length || chosen.length >= props.dataset.rows.length) return;
+  writingRowIds = true;
+  deletingRows = true;
+  try {
+    // From the last run of neighbours to the first, so that the places stay right.
+    while (chosen.length) {
+      const last = chosen.pop();
+      let first = last;
+      while (chosen.at(-1) === first - 1) first = chosen.pop();
+      instance.deleteRow(first, last - first + 1);
+    }
+  } finally { writingRowIds = false; deletingRows = false; }
   syncFromInstance(instance);
 }
+let deletingRows = false;
 
-async function mountGrid() {
+async function mountGrid({ keepPlace = false } = {}) {
   const element = host.value;
   if (!element) return;
   const request = ++mountVersion;
@@ -395,6 +428,7 @@ async function mountGrid() {
   const library = await jspreadsheetPromise;
   if (request !== mountVersion || !element.isConnected) return;
   jspreadsheet = library.default || library;
+  const place = keepPlace && worksheetInstance?.content ? [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] : null;
   clearHeaderMinis();
   if (workbook) jspreadsheet.destroy(element);
   const config = configData();
@@ -406,6 +440,13 @@ async function mountGrid() {
     onchange: syncFromInstance,
     oninsertrow: syncFromInstance,
     ondeleterow: syncFromInstance,
+    // The Delete key takes the selected rows as neighbours, also those a filter hides between them.
+    onbeforedeleterow(instance) {
+      if (deletingRows || !instance.results) return true;
+      const [, y] = instance.getSelection?.() || [];
+      queueMicrotask(() => deleteSelectedRows(instance, y));
+      return false;
+    },
     onmoverow: syncFromInstance,
     onsort: syncFromInstance,
     onmovecolumn(instance, from, to, count) {
@@ -423,6 +464,9 @@ async function mountGrid() {
       if (!element.isConnected) { jspreadsheet.destroy(element); return; }
       if (request !== mountVersion) return;
       worksheetInstance = spreadsheet.worksheets?.[0] || null;
+      mountedVersion = request;
+      // Undo is the app's (useUndoHistory): the grid's own would take back another step.
+      if (worksheetInstance) Object.assign(worksheetInstance, { ignoreHistory: true, history: [], historyIndex: -1 });
       if (worksheetInstance?.hideColumn) {
         worksheetInstance.hideColumn(0);
         props.dataset.variables.forEach((variable, index) => { if (variable.excluded) worksheetInstance.hideColumn(index + 1); });
@@ -458,6 +502,7 @@ async function mountGrid() {
       secureFormulas: true,
     }],
   });
+  if (place && worksheetInstance?.content) [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] = place;
   if (revealOnMount) { const id = revealOnMount; revealOnMount = null; revealCell(id); }
 }
 
@@ -467,10 +512,10 @@ function onGridScroll(event) {
   if (worksheetInstance?.edition && host.value.querySelector('td.editor > input, td.editor > textarea')) event.stopPropagation();
 }
 
-onMounted(mountGrid);
+onMounted(() => mountGrid());
 // Remount when the columns or their definitions change (missing codes change how cells are marked).
 watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, titleOf(v), v.type, v.role, v.excluded ? 1 : 0,
-  isLive(v) ? 1 : 0, JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, mountGrid);
+  isLive(v) ? 1 : 0, JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, () => mountGrid());
 onBeforeUnmount(() => {
   mountVersion += 1;
   clearHeaderMinis();

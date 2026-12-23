@@ -1,7 +1,7 @@
 import { formatMultivariateSummary, runMultivariateAnalysis } from '../../services/multivariate-analysis.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 
-export async function run({ executionDataset, executionLocale, executionOptions, getOption, rs }) {
+export async function run({ sourceRows, executionDataset, executionLocale, executionOptions, getOption, rs }) {
   let result;
   const multivariateApi = await loadRStatsArea('multivariate');
   const plotApi = await loadRStatsPlot();
@@ -62,7 +62,7 @@ export async function run({ executionDataset, executionLocale, executionOptions,
     mdsAdd: getOption('multivariateMdsAdd'),
     mdsXRet: getOption('multivariateMdsXRet'),
   };
-  const multivariateResult = await runMultivariateAnalysis(executionDataset, multivariateOptions, { core: rs, multivariate: multivariateApi, plot: plotApi });
+  const multivariateResult = await runMultivariateAnalysis(executionDataset, multivariateOptions, { core: rs, multivariate: multivariateApi, plot: plotApi, sourceRows });
   if (multivariateResult.randomness) executionOptions.multivariateSeed = String(multivariateResult.randomness.seed);
   result = { ...multivariateResult, values: multivariateResult.fit, formatted: formatMultivariateSummary(multivariateResult, executionLocale) };
   return result;

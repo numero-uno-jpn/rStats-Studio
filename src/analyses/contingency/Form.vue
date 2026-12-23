@@ -7,6 +7,7 @@ import { contingencyTestName } from '../../i18n/contingency-tests.js';
 import { directText } from '../../i18n/direct-entry.js';
 import { CONTINGENCY_TESTS, contingencyProblem, crossTable, isPairedTest } from '../../services/contingency.js';
 import { orderedLevels } from '../../services/data-definitions.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const { contingencyColumnVariable, contingencyRowVariable, contingencyTest, dataset, locale, t } = inject('analysisContext');
 // The table typed in the left pane (composables/useDirectEntry.js) instead of two columns of the data.
@@ -16,13 +17,13 @@ const D = computed(() => directText(locale.value));
 const O = computed(() => optionText(locale.value));
 const tests = computed(() => (isDirect.value ? directTests.value : CONTINGENCY_TESTS).map((test) => ({ value: test, name: contingencyTestName(locale.value, test), note: O.value(`choice.contingencyTest.${test}.note`) })));
 const columnOf = (id) => dataset.value.variables.find((variable) => variable.id === id);
-const levelsOf = (id) => { const variable = columnOf(id); return variable ? orderedLevels(variable, dataset.value.rows.map((row) => row[variable.name])).map((level) => ({ value: level, name: level })) : []; };
+const levelsOf = (id) => { const variable = columnOf(id); return variable ? orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name])).map((level) => ({ value: level, name: level })) : []; };
 const variables = computed(() => dataset.value.variables.filter((variable) => variable.role !== 'id' && (variable.role !== 'continuous' || new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size === 2)));
 // Why the chosen test cannot be used on this table, before running: the same rule as run.js.
 const problem = computed(() => {
   if (isDirect.value) return null;
   const [rows, columns] = [columnOf(contingencyRowVariable.value), columnOf(contingencyColumnVariable.value)];
-  return rows && columns ? contingencyProblem(contingencyTest.value, crossTable(rows, columns, dataset.value.rows, { square: isPairedTest(contingencyTest.value) })) : null;
+  return rows && columns ? contingencyProblem(contingencyTest.value, crossTable(rows, columns, usedRows(dataset.value), { square: isPairedTest(contingencyTest.value) })) : null;
 });
 </script>
 

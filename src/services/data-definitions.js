@@ -23,6 +23,12 @@ export function isUserMissing(variable, value) {
   return false;
 }
 
+/** The values of a column with its user-defined missing values taken as missing (for summaries of a whole column). */
+export function valuesInUse(variable, rows) {
+  const coded = variable.missingCodes?.length || variable.missingRange;
+  return rows.map((row) => (coded && isUserMissing(variable, row[variable.name]) ? null : row[variable.name]));
+}
+
 /**
  * Category order: the variable's levels first (in their order), then values that occur but are
  * not listed: numbers by their size, words in order of first appearance. Levels that do not occur are kept only with
@@ -35,6 +41,15 @@ export function isUserMissing(variable, value) {
 export function formulaLevels(formula, levels) {
   const terms = Object.entries(levels).filter(([name]) => new RegExp(`\\bfactor\\s*\\(\\s*${name}\\s*\\)`).test(formula)).map(([name, values]) => [`factor(${name})`, values]);
   return { ...levels, ...Object.fromEntries(terms) };
+}
+
+/** The contrasts of the factors in a formula, each under the name it has there only: any other name is reported as absent. */
+export function formulaContrasts(formula, contrasts) {
+  return Object.fromEntries(Object.entries(contrasts).flatMap(([name, value]) => {
+    const factor = new RegExp(`\\bfactor\\s*\\(\\s*${name}\\s*\\)`, 'g');
+    const bare = new RegExp(`\\b${name}\\b`).test(formula.split('~').slice(1).join('~').replace(factor, ''));
+    return [...(factor.test(formula) ? [[`factor(${name})`, value]] : []), ...(bare ? [[name, value]] : [])];
+  }));
 }
 
 export function orderedLevels(variable, values, { includeUnobserved = false } = {}) {
@@ -79,9 +94,19 @@ const cache = new WeakMap();
  */
 export function buildAnalysisDataset(dataset) {
   if (cache.has(dataset)) return cache.get(dataset);
-  const coded = dataset.variables.filter((variable) => variable.missingCodes?.length || variable.missingRange);
+  // Also the columns hidden from the lists, which the filter may use (allVariables: see App.vue analysisChoiceDataset).
+  const all = dataset.allVariables ?? dataset.variables;
+  const coded = all.filter((variable) => variable.missingCodes?.length || variable.missingRange);
   const userMissingCounts = Object.fromEntries(coded.map((variable) => [variable.id, 0]));
   let rows = dataset.rows;
+  // An empty cell is missing also in a column of text ("" there is no category of its own).
+  const isEmptyText = (value) => typeof value === 'string' && value.trim() === '';
+  if (rows.some((row) => all.some(({ name }) => isEmptyText(row[name])))) {
+    rows = rows.map((row) => {
+      const empty = all.filter(({ name }) => isEmptyText(row[name]));
+      return empty.length ? { ...row, ...Object.fromEntries(empty.map(({ name }) => [name, null])) } : row;
+    });
+  }
   if (coded.length) {
     rows = rows.map((row) => {
       let copy = null;
@@ -95,11 +120,10 @@ export function buildAnalysisDataset(dataset) {
       return copy ?? row;
     });
   }
-  // The filter may use columns that are hidden from the lists (allVariables: see App.vue analysisChoiceDataset).
   const expression = dataset.rowFilter?.expression?.trim() || '';
   let filterColumns = [];
   if (expression) {
-    const compiled = compileRowFilter(expression, dataset.allVariables ?? dataset.variables);
+    const compiled = compileRowFilter(expression, all);
     filterColumns = compiled.columns;
     rows = rows.filter((row) => compiled.test(row) === true);
   }
