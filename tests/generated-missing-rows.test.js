@@ -64,6 +64,8 @@ function agrees(gap, complete) {
 }
 
 // Functions for which leaving out the row is not the right answer to compare with, and why.
+// clmm takes about 5 s a call; clm, without random effects, reads its columns the same way. sample draws at random.
+const SKIPPED = new Set(['clmm', 'sample']);
 const samples = 'two independent samples: the value beside the empty cell belongs to the other sample';
 const study = 'a study without its numbers stays listed, without an estimate';
 const OTHER_MEANING = {
@@ -81,7 +83,8 @@ test('an empty cell changes nothing for the other rows: every function of severa
   t.after(() => { console.warn = warn; });
   const problems = [];
   let compared = 0;
-  for (const binding of bindings) {
+  let offline = false;
+  for (const binding of bindings.filter(({ fn }) => !SKIPPED.has(fn))) {
     for (const preset of generatedPresets('rs:' + binding.fn)) {
       const { overload, example } = preset.generated;
       const paths = Object.entries(overload.columns ?? {}).filter(([, kind]) => isValueKind(kind));
@@ -89,7 +92,7 @@ test('an empty cell changes nothing for the other rows: every function of severa
       if (!preset.data || (together < 2 && !paths.some(([, kind]) => kind === 'matrix'))) continue;
       const name = `${binding.fn} ${overloadKey(overload)}`;
       let dataset;
-      try { dataset = applyPresetColumns(preset, await exampleData(preset.data)); } catch { continue; }
+      try { dataset = applyPresetColumns(preset, await exampleData(preset.data)); } catch { offline = true; continue; }
       const generated = { ...preset.generated, binding };
       const optional = paths.filter(([path]) => !example.columns?.[path]);
       const used = paths.flatMap(([path]) => [example.columns?.[path] ?? []].flat());
@@ -99,10 +102,8 @@ test('an empty cell changes nothing for the other rows: every function of severa
         ...used.map((column) => [column, (state) => state]),
         ...optional.flatMap(([path, kind]) => extra.map(([column]) => [column, (state) => ({ ...state, values: { ...state.values, [path]: kind === 'matrix' ? { columns: ['id ' + column] } : { column: 'id ' + column } } }), path])),
       ];
-      const start = performance.now();
       let records;
       try { records = await modelRecords(example, wide); await call(generated, wide, { records }); } catch { continue; }
-      if (performance.now() - start > 400) continue;
       const at = Math.min(6, wide.rows.length - 2);
       const cut = { ...wide, rows: wide.rows.filter((_, i) => i !== at) };
       for (const [column, change, path] of tries) {
@@ -121,7 +122,8 @@ test('an empty cell changes nothing for the other rows: every function of severa
   assert.ok(compared > 100, `only ${compared} compared`);
   const names = new Set(problems.map((item) => item.split(' ')[0]));
   assert.deepEqual(problems.filter((item) => !OTHER_MEANING[item.split(' ')[0]]), []);
-  assert.deepEqual(Object.keys(OTHER_MEANING).filter((name) => !names.has(name) && name !== 'kmeans'), [], 'exceptions no longer needed');
+  // Without the network, the sample datasets may be missing.
+  if (!offline) assert.deepEqual(Object.keys(OTHER_MEANING).filter((name) => !names.has(name) && name !== 'kmeans'), [], 'exceptions no longer needed');
 });
 
 const presetOf = (fn, key) => generatedPresets('rs:' + fn).find((item) => !key || overloadKey(item.generated.overload) === key);
