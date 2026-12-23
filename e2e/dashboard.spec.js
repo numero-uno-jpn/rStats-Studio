@@ -886,7 +886,6 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await expect(provenance).toContainText('データセットの版');
   await expect(provenance).toContainText('実行日時');
   await expect(results).toContainText(/検定/);
-  await expect(page.locator('.result-note')).toBeVisible();
   await page.locator('#ttest-mode').selectOption('oneSample');
   await page.locator('#ttest-mu').fill('20');
   await page.locator('.run-button').click();

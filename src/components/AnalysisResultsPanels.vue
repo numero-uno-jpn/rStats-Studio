@@ -301,5 +301,4 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
     </div>
     <SurvivalComparison v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparison" :comparison="analysisResult.result.comparison" :rho="analysisResult.result.rho" :locale="locale" />
     <p v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparisonUnavailable" class="field-hint">{{ analysisResult.result.comparisonUnavailableReason }}</p>
-    <div class="result-note">{{ t('resultWarning') }}</div>
 </template>

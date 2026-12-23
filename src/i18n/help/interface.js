@@ -1,6 +1,5 @@
 export const interfaceHelp = {
  en:{
-  dataMenu:{label:'Explanation of data operations',text:'Import data, export tables, edit rows or columns, make new columns from others, inspect change history, and switch the data view.'},
   missingCodes:{label:'About missing-value codes',text:'Add values that should be treated as missing during analysis. The original cell values remain unchanged; only the analysis data treats these codes as missing.'},
   levelOrder:{label:'About category order',text:'Arrange category levels in the intended order. The first level is used as the reference level in analyses that need one.'},
   worksheetSearch:{label:'About worksheet search',text:'Search the worksheet to find matching cell values. Searching does not change the data or limit which rows are analysed.'},
@@ -14,7 +13,6 @@ export const interfaceHelp = {
   theme:{label:'About display themes',text:'Choose a light or dark appearance, or follow your operating system setting. This changes the display only, not the data or analysis results.'}
  },
  ja:{
-  dataMenu:{label:'データの操作の説明',text:'データの読み込み・書き出し、行や列の編集、ほかの列からの新しい列の作成、変更履歴の確認、データ表示の切り替えを行います。'},
   missingCodes:{label:'欠損コードについて',text:'解析時に欠損値として扱う値を登録します。元のセルの値は変更されず、解析用データでのみ欠損として扱われます。'},
   levelOrder:{label:'水準の順序について',text:'カテゴリの水準を意図した順序に並べます。基準水準が必要な解析では、先頭の水準が基準になります。'},
   worksheetSearch:{label:'ワークシート検索について',text:'セルの値を検索して該当箇所を探します。検索してもデータは変更されず、解析対象の行も絞り込まれません。'},
@@ -28,7 +26,6 @@ export const interfaceHelp = {
   theme:{label:'表示テーマについて',text:'ライト・ダーク、またはOSの設定に合わせた表示を選べます。変更されるのは画面表示だけで、データや解析結果には影響しません。'}
  },
  zh:{
-  dataMenu:{label:'数据操作说明',text:'可导入或导出数据、编辑行列、由其他列生成新列、查看更改历史并切换数据视图。'},
   missingCodes:{label:'关于缺失值代码',text:'添加在分析中应视为缺失的值。原始单元格不会改变，只有分析数据会将这些代码视为缺失。'},
   levelOrder:{label:'关于类别顺序',text:'按需要排列类别水平。需要参考水平的分析会将第一个水平作为参考。'},
   worksheetSearch:{label:'关于工作表搜索',text:'搜索单元格值以定位匹配内容。搜索不会修改数据，也不会筛选分析所用的行。'},
@@ -42,7 +39,6 @@ export const interfaceHelp = {
   theme:{label:'关于显示主题',text:'选择浅色、深色或跟随操作系统设置。此设置只改变显示，不影响数据或分析结果。'}
  },
  ko:{
-  dataMenu:{label:'데이터 작업 설명',text:'데이터 가져오기·내보내기, 행과 열 편집, 다른 열로 새 열 만들기, 변경 기록 확인 및 데이터 보기 전환을 수행합니다.'},
   missingCodes:{label:'결측값 코드 안내',text:'분석에서 결측으로 처리할 값을 등록합니다. 원본 셀 값은 바뀌지 않으며 분석용 데이터에서만 결측으로 취급됩니다.'},
   levelOrder:{label:'범주 순서 안내',text:'범주 수준을 원하는 순서로 정렬합니다. 기준 수준이 필요한 분석에서는 첫 번째 수준이 기준이 됩니다.'},
   worksheetSearch:{label:'워크시트 검색 안내',text:'셀 값을 검색해 일치하는 위치를 찾습니다. 검색은 데이터를 변경하거나 분석 행을 필터링하지 않습니다.'},
@@ -56,7 +52,6 @@ export const interfaceHelp = {
   theme:{label:'표시 테마 안내',text:'밝게, 어둡게 또는 운영체제 설정에 맞춘 표시를 선택합니다. 화면 표시만 바뀌며 데이터나 분석 결과에는 영향을 주지 않습니다.'}
  },
  es:{
-  dataMenu:{label:'Explicación de las operaciones de datos',text:'Permite importar y exportar datos, editar filas y columnas, crear columnas a partir de otras, consultar el historial y cambiar la vista.'},
   missingCodes:{label:'Acerca de los códigos ausentes',text:'Añada los valores que deben tratarse como ausentes en el análisis. Las celdas originales no cambian; solo se consideran ausentes en los datos de análisis.'},
   levelOrder:{label:'Acerca del orden de categorías',text:'Ordene los niveles según corresponda. En los análisis que requieren una referencia, se utiliza el primer nivel.'},
   worksheetSearch:{label:'Acerca de la búsqueda',text:'Busque valores de celdas para localizar coincidencias. La búsqueda no modifica los datos ni filtra las filas analizadas.'},
@@ -70,7 +65,6 @@ export const interfaceHelp = {
   theme:{label:'Acerca de los temas',text:'Elija un aspecto claro, oscuro o el del sistema operativo. Solo cambia la presentación, no los datos ni los resultados.'}
  },
  de:{
-  dataMenu:{label:'Erläuterung der Datenaktionen',text:'Daten importieren und exportieren, Zeilen und Spalten bearbeiten, neue Spalten aus anderen erstellen, Änderungsverlauf prüfen und Datenansicht wechseln.'},
   missingCodes:{label:'Zu Fehlwert-Codes',text:'Legen Sie Werte fest, die in Analysen als fehlend gelten sollen. Originalzellen bleiben unverändert; nur die Analysedaten behandeln diese Codes als fehlend.'},
   levelOrder:{label:'Zur Kategorienreihenfolge',text:'Ordnen Sie die Kategorien in der gewünschten Reihenfolge. Bei Analysen mit Referenzkategorie wird die erste Ausprägung verwendet.'},
   worksheetSearch:{label:'Zur Arbeitsblattsuche',text:'Suchen Sie Zellwerte, um Treffer zu finden. Die Suche ändert keine Daten und filtert keine Analysezeilen.'},
@@ -84,7 +78,6 @@ export const interfaceHelp = {
   theme:{label:'Zu Darstellungsthemen',text:'Wählen Sie hell, dunkel oder die Systemeinstellung. Dies ändert nur die Darstellung, nicht Daten oder Analyseergebnisse.'}
  },
  fr:{
-  dataMenu:{label:'Explication des opérations sur les données',text:'Importez ou exportez des données, modifiez lignes et colonnes, créez des colonnes à partir d’autres, consultez l’historique et changez de vue.'},
   missingCodes:{label:'À propos des codes manquants',text:'Ajoutez les valeurs à traiter comme manquantes lors des analyses. Les cellules d’origine restent inchangées ; seuls les jeux de données d’analyse les considèrent comme manquantes.'},
   levelOrder:{label:'À propos de l’ordre des modalités',text:'Ordonnez les modalités comme prévu. Dans les analyses nécessitant une référence, la première modalité est utilisée.'},
   worksheetSearch:{label:'À propos de la recherche',text:'Recherchez des valeurs de cellule pour localiser les correspondances. La recherche ne modifie pas les données et ne filtre pas les lignes analysées.'},
@@ -98,7 +91,6 @@ export const interfaceHelp = {
   theme:{label:'À propos des thèmes',text:'Choisissez un affichage clair, sombre ou celui du système. Seule la présentation change, pas les données ni les résultats.'}
  },
  'pt-BR':{
-  dataMenu:{label:'Explicação das operações de dados',text:'Importe e exporte dados, edite linhas e colunas, crie colunas a partir de outras, consulte o histórico e alterne a visualização.'},
   missingCodes:{label:'Sobre códigos de ausência',text:'Adicione valores que devem ser tratados como ausentes nas análises. As células originais permanecem iguais; apenas os dados de análise tratam esses códigos como ausentes.'},
   levelOrder:{label:'Sobre a ordem das categorias',text:'Organize os níveis na ordem desejada. Nas análises que precisam de uma referência, o primeiro nível é usado como referência.'},
   worksheetSearch:{label:'Sobre a busca na planilha',text:'Pesquise valores de células para localizar correspondências. A busca não altera os dados nem filtra as linhas analisadas.'},

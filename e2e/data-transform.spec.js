@@ -13,10 +13,7 @@ test.beforeEach(({ page }) => { errors = []; page.on('pageerror', (error) => err
 test.afterEach(() => { expect(errors).toEqual([]); });
 
 async function type(page, column, text) {
-  // Away from the edges first: the grid ends an edit that makes it scroll, even by a pixel (known bug, HANDOFF.md).
-  const target = await cell(page, column);
-  await target.evaluate((element) => element.scrollIntoView({ block: 'nearest', inline: 'center' }));
-  await target.click();
+  await (await cell(page, column)).click();
   await page.keyboard.type(text);
   await page.keyboard.press('Enter');
 }
@@ -150,4 +147,23 @@ test('an analysis of such a column is out of date once its source is corrected',
   await type(page, 'Age', '90');
   await expect(await cell(page, 'Age_3groups')).toHaveText('52 or more');
   await expect(page.locator('.card-status-band')).toHaveAttribute('data-state', 'stale');
+});
+
+test('every character typed at the edge of the grid is kept', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  for (const column of ['Age', 'Score', 'Follow-up']) {
+    const target = await cell(page, column);
+    // The cell ends exactly at the edge: opening its text box scrolls the grid.
+    await target.evaluate((element) => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    await target.click();
+    await page.keyboard.type('123', { delay: 40 });
+    await page.keyboard.press('Tab');
+    await expect(target).toHaveText('123');
+  }
+  // The arrow keys to a column out of sight, then typing at once.
+  await (await cell(page, 'Subject', 1)).click();
+  for (let i = 0; i < 4; i += 1) await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('456', { delay: 40 });
+  await page.keyboard.press('Enter');
+  await expect(await cell(page, 'Follow-up', 1)).toHaveText('456');
 });

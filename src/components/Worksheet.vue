@@ -457,6 +457,12 @@ async function mountGrid() {
   if (revealOnMount) { const id = revealOnMount; revealOnMount = null; revealCell(id); }
 }
 
+// Jspreadsheet ends an edit when the grid scrolls (its lists and calendars would stay behind). A text box stands in its
+// cell and moves with it: opening one at the edge of the grid scrolls by a pixel, and the first character was lost.
+function onGridScroll(event) {
+  if (worksheetInstance?.edition && host.value.querySelector('td.editor > input, td.editor > textarea')) event.stopPropagation();
+}
+
 onMounted(mountGrid);
 // Remount when the columns or their definitions change (missing codes change how cells are marked).
 watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, v.type, v.role, v.excluded ? 1 : 0,
@@ -527,7 +533,7 @@ defineExpose({ insertRow, revealCell, revealNext, markRows });
       <button type="submit" class="worksheet-search-button secondary-button">{{ menuCopy.searchButton }}</button>
       <button v-if="searchQuery || searchDraft" type="button" class="worksheet-search-clear text-button" :aria-label="menuCopy.searchClear" :title="menuCopy.searchClear" @click="clearSearch"><AppIcon name="close" /></button>
     </form>
-    <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel"></div>
+    <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel" @scroll.capture="onGridScroll"></div>
     <WorksheetSearchDialog :open="searchOpen" :query="searchQuery" :matches="searchMatches" :total="searchTotal" :locale="locale" @go="goToMatch" @close="searchOpen = false" />
   </div>
 </template>
