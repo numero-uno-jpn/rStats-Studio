@@ -158,6 +158,9 @@ export function createTableOneFormatter({ locale = 'en', label, options }) {
 
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// A name with a tab or a line break would push the values after it into other cells.
+const oneLine = (cell) => String(cell).replace(/\s*[\t\r\n]+\s*/g, ' ');
+
 /** The table as text: tab-separated (spreadsheets), CSV, Markdown or HTML. */
 export function tableOneClipboard({ header, body, notes, marked }, kind) {
   if (kind === 'csv') {
@@ -165,7 +168,7 @@ export function tableOneClipboard({ header, body, notes, marked }, kind) {
     return [header, ...body, ...notes.map((note) => [note])].map((cells) => cells.map((cell) => quote(String(cell))).join(',')).join('\r\n');
   }
   if (kind === 'markdown') {
-    const line = (cells) => '| ' + cells.map((cell) => String(cell).replace(/\|/g, '\\|')).join(' | ') + ' |';
+    const line = (cells) => '| ' + cells.map((cell) => oneLine(cell).replace(/\|/g, '\\|')).join(' | ') + ' |';
     return [line(header), line(header.map(() => '---')), ...body.map(line), '', ...notes].join('\n');
   }
   if (kind === 'html') {
@@ -178,7 +181,7 @@ export function tableOneClipboard({ header, body, notes, marked }, kind) {
     const noteLines = marked ? marked.notes.map(({ mark, text }) => `${sup(mark)} ${escapeHtml(text)}`) : notes.map(escapeHtml);
     return `<table><thead>${cellHtml(header.map(escapeHtml), 'th')}</thead><tbody>${body.map(bodyRow).join('')}</tbody></table>` + (noteLines.length ? `<p>${noteLines.join('<br>')}</p>` : '');
   }
-  return [header, ...body, ...notes.map((note) => [note])].map((cells) => cells.join('\t')).join('\n');
+  return [header, ...body, ...notes.map((note) => [note])].map((cells) => cells.map(oneLine).join('\t')).join('\n');
 }
 
 /** The table as a text file: { text, type, extension }. A byte order mark lets spreadsheets read the letters rightly. */

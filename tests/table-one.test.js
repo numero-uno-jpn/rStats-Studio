@@ -431,3 +431,10 @@ test('the image: lines are broken at spaces and between Japanese characters; the
   const narrow = layoutImage(matrix, matrix.columnKeys.map(() => 48), (text) => text.length * 7);
   assert.ok(narrow.rows.some((row) => row.height > layout.rows[0].height));
 });
+
+test('a line break or a tab in a name does not move the values of a copied table', () => {
+  const matrix = { header: ['', 'Treatment\n(n = 3)'], body: [['Site\tA', '1 (33.3)']], notes: [] };
+  assert.equal(tableOneClipboard(matrix, 'tsv'), '\tTreatment (n = 3)\nSite A\t1 (33.3)');
+  assert.equal(tableOneClipboard(matrix, 'markdown').trimEnd().split('\n').length, 3);
+  assert.match(tableOneClipboard(matrix, 'csv'), /"Treatment\n\(n = 3\)"/);
+});
