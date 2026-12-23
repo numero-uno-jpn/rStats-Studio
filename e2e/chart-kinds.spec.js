@@ -65,3 +65,24 @@ test('a list of columns: adding and removing one redraws the chart; flows that l
   await choose(page, 'sankey');
   await expect(page.locator('.chart-builder')).toContainText('Use the chord diagram');
 });
+
+test('CONSORT diagram: typed numbers are drawn, those that do not add up are said, and they are kept', async ({ page }) => {
+  await openCharts(page);
+  await choose(page, 'consort');
+  const figure = page.locator('.chart-plot svg[role="img"]');
+  await expect(figure).toContainText('Randomized');
+  await expect(figure).toContainText('(n = 170)');
+  await page.locator('#consort-assessed').fill('210');
+  await page.locator('#consort-assessed').press('Tab');
+  await expect(figure).toContainText('(n = 180)');
+  await expect(page.locator('.chart-builder')).toContainText('The groups add up to 170, but 180 were randomized.');
+  await page.locator('#consort-0-label').fill('Aspirin');
+  await page.locator('#consort-0-label').press('Tab');
+  await expect(figure).toContainText('Aspirin');
+  await page.locator('#consort-design').selectOption('crossover');
+  await expect(figure).toContainText('Washout');
+  await page.reload();
+  await page.locator('.centre-view-switch [data-view="charts"]:visible, .centre-view-switch [data-view="chart"]:visible').first().click();
+  await choose(page, 'consort');
+  await expect(page.locator('#consort-assessed')).toHaveValue('210');
+});

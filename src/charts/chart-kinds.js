@@ -6,6 +6,7 @@
 // hint (the names such columns usually have, charts/chart-columns.js) }.
 // slots.columns: several columns in an order, { label, kind, min, max, start (how many are chosen at first), order (a key of
 // i18n/column-picker.js), two (prefer those with two values) }.
+// manual: drawn from typed numbers (charts/consort.js), not from the data.
 // colours: what is coloured is not (only) the group column. plain: no axes. named: the names are on the shapes, no legend.
 
 const only = (kind) => (context) => context.kind === kind;
@@ -19,7 +20,7 @@ const NONE = { x: false, y: false };
 /** Which axes are numeric (the others hold names): the settings of an axis show only for a numeric one. */
 export const CHART_KIND_AXES = {
   ridgeline: { x: true, y: false }, dumbbell: { x: true, y: false }, pyramid: { x: true, y: false }, pareto: { x: false, y: true }, waterfall: { x: false, y: true },
-  pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE,
+  pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE, consort: NONE,
   contour: { x: true, y: true }, parallel: { x: false, y: true }, swimmer: { x: true, y: false },
 };
 
@@ -167,6 +168,10 @@ export const CHART_KINDS = {
       field('venn', 'vennFill', 'checkbox', { default: true }),
       field('venn', 'vennSize', 'range', { default: 1, min: 0.5, max: 1, step: 0.05 }),
     ],
+  },
+  consort: {
+    slots: {}, plain: true, manual: true,
+    fields: [field('consort', 'consortReasons', 'checkbox', { default: true }), field('consort', 'consortStages', 'checkbox', { default: true })],
   },
   swimmer: {
     slots: { x: { label: 'slot.duration', kind: 'numeric', hint: 'duration' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true }, columns: { label: 'slot.events', kind: 'numeric', min: 0, max: 6, start: 0, order: '' } },

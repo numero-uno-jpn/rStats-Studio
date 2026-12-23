@@ -8,6 +8,9 @@ import { chartTypeGroups } from '../src/charts/chart-types.js';
 import { defaultChartOptions } from '../src/charts/chart-options.js';
 import { lens, proportionalCircles, setValue } from '../src/charts/types/venn.js';
 import { hasLoop } from '../src/charts/types/flows.js';
+import { consortLayout, consortProblems, normalizeConsort, reasonSum, wrapped } from '../src/charts/consort.js';
+import { textWidth } from '../src/charts/chart-names.js';
+import { chartKindText } from '../src/i18n/chart-kinds.js';
 import { classify } from '../src/charts/types/waterfall.js';
 import { CHART_KIND_TEXTS } from '../src/i18n/chart-kinds.js';
 
@@ -170,4 +173,36 @@ test('lists of columns start with those that group the rows; two values first fo
   assert.deepEqual(columnListFor(CHART_KINDS.treemap.slots.columns, all.slice(0, 3), { rows, current: ['site', 'gone'] }), ['site']);
   assert.deepEqual(columnListFor(CHART_KINDS.swimmer.slots.columns, [all[3]], { rows }), []);
   assert.equal(nameColumnFor(all, rows).id, 'id');
+});
+
+test('CONSORT: the example adds up in every design; numbers that do not are said', () => {
+  const T = chartKindText('en');
+  const example = normalizeConsort({}, T);
+  for (const design of ['parallel', 'single', 'crossover']) assert.deepEqual(consortProblems({ ...example, design }, T), [], design);
+  const [first, second] = example.arms;
+  const wrong = { ...example, excluded: 29, arms: [{ ...first, lost: 90, lostReasons: '' }, { ...second, analysed: 80, notAnalysed: 6 }] };
+  assert.deepEqual(consortProblems(wrong, T), [
+    'Enrollment: the reasons for “Excluded” add up to 30, not 29.', 'The groups add up to 170, but 171 were randomized.',
+    'Group A: “Lost to follow-up” (90) is more than “Allocated” (85).', 'Group B: “Analysed + Excluded from analysis” (86) is more than “Allocated” (85).',
+  ]);
+  assert.equal(reasonSum('a: 3\nb (2)'), 5);
+  assert.equal(reasonSum('a: 3\nother'), null);
+  const saved = normalizeConsort({ design: 'parallel', groups: 9, assessed: -4, excluded: 'x', arms: [{ allocated: 2.4 }] }, T);
+  assert.deepEqual([saved.groups, saved.assessed, saved.excluded, saved.arms.length, saved.arms[0].allocated], [6, 0, 0, 6, 2]);
+});
+
+test('CONSORT: no box overlaps another and every line fits its box, in each language and design', () => {
+  for (const locale of ['en', 'ja', 'de']) {
+    const T = chartKindText(locale);
+    for (const [design, groups] of [['parallel', 2], ['parallel', 6], ['single', 2], ['crossover', 2]]) {
+      const { boxes, width, height } = consortLayout({ ...normalizeConsort({ ...normalizeConsort({}, T), groups }, T), design }, T);
+      for (const [i, a] of boxes.entries()) {
+        assert.ok(a.x >= 0 && a.x + a.w <= width && a.y + a.h <= height, `${locale} ${design} ${groups}`);
+        for (const line of a.lines) assert.ok(textWidth(line.text, 12) <= a.w - 16, line.text);
+        for (const b of boxes.slice(i + 1)) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${locale} ${design} ${groups}`);
+      }
+    }
+  }
+  assert.deepEqual(wrapped('one two three', 10, 42), ['one two', 'three']);
+  assert.equal(wrapped('x'.repeat(50), 10, 60).join(''), 'x'.repeat(50));
 });

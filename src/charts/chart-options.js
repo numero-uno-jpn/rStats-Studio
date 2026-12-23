@@ -14,6 +14,7 @@ import { PALETTE_IDS } from './palettes.js';
 const SCALES = ['linear', 'log', 'sqrt', 'symlog'];
 const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf', ...Object.keys(CHART_KINDS)];
 const withAxes = ({ plain }) => !plain;
+const fromData = ({ manual }) => !manual;
 const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc', 'dumbbell', 'pareto', 'contour', 'swimmer'];
 // The chart types whose data are drawn as points (their shape is a setting).
 const WITH_SHAPES = ['qq', 'scatter', 'line', 'box', 'summary'];
@@ -68,6 +69,8 @@ export const DRAWING_OPTIONS = [
   { key: 'heatValue', type: 'internal', default: 'count', choices: ['count', 'mean'] },
   // The columns of the types that take a list of them (slots.columns, chosen in the panel).
   { key: 'columns', type: 'internal', default: [] },
+  // The numbers typed for the CONSORT diagram (charts/consort.js); without a design, its example.
+  { key: 'consort', type: 'internal', default: {} },
   ...CHART_KIND_FIELDS,
   // Set by the figures of a result (components/ResultFigures.vue): brackets with p-values (charts/brackets.js), and the
   // column that tells the subjects apart, whose values are joined.
@@ -78,19 +81,19 @@ export const DRAWING_OPTIONS = [
 
 /** "Appearance": common to every chart type. */
 export const APPEARANCE_OPTIONS = [
-  { key: 'facetBy', type: 'categoryColumn', default: '', label: 'facetBy' },
+  { key: 'facetBy', type: 'categoryColumn', default: '', label: 'facetBy', when: fromData },
   { key: 'facetColumns', type: 'select', default: 'auto', choices: ['auto', '1', '2', '3', '4'], label: 'facetColumns', when: (context, options) => Boolean(options?.facetBy) },
   { key: 'title', type: 'text', default: '', label: 'title' },
   { key: 'xLabel', type: 'text', default: '', label: 'xLabel', when: withAxes },
   { key: 'yLabel', type: 'text', default: '', label: 'yLabel', when: withAxes },
   // The palette (charts/palettes.js) with its order (dragged in the panel) and, for "gradient", the base colour.
-  { key: 'palette', type: 'palette', default: 'theme', choices: PALETTE_IDS, label: 'palette' },
+  { key: 'palette', type: 'palette', default: 'theme', choices: PALETTE_IDS, label: 'palette', when: fromData },
   { key: 'paletteOrder', type: 'internal', default: null },
   { key: 'gradientBase', type: 'internal', default: null },
   { key: 'colorMode', type: 'select', default: 'group', choices: ['group', 'single'], label: 'colorMode', when: ({ hasGroup }) => hasGroup },
   { key: 'legend', type: 'checkbox', default: true, label: 'legend', when: ({ hasGroup, named }) => hasGroup && !named },
   { key: 'legendPosition', type: 'select', default: 'top', choices: ['top', 'bottom', 'right'], label: 'legendPosition', when: ({ hasGroup, named }, options) => hasGroup && !named && options?.legend !== false },
-  { key: 'opacity', type: 'range', default: 1, min: 0.1, max: 1, step: 0.05, label: 'opacity' },
+  { key: 'opacity', type: 'range', default: 1, min: 0.1, max: 1, step: 0.05, label: 'opacity', when: fromData },
   { key: 'pointShape', type: 'select', default: 'circle', choices: ['circle', 'square', 'triangle', 'diamond', 'star', 'cross', 'times'], label: 'pointShape', when: ({ kind }) => WITH_SHAPES.includes(kind) },
   { key: 'shapeByGroup', type: 'checkbox', default: false, label: 'shapeByGroup', when: ({ kind, hasGroup }) => hasGroup && ['scatter', 'line'].includes(kind) },
   { key: 'pointSize', type: 'range', default: 3, min: 1, max: 10, step: 0.5, label: 'pointSize', when: ({ kind }) => WITH_POINTS.includes(kind) },
@@ -132,6 +135,7 @@ export function normalizeChartOptions(saved) {
     if (value === undefined) continue;
     if ((field.type === 'select' || field.type === 'palette') && !field.choices.includes(value)) continue;
     if (field.key === 'columns' && !(Array.isArray(value) && value.every((id) => typeof id === 'string'))) continue;
+    if (field.key === 'consort' && (typeof value !== 'object' || value === null)) continue;
     if (field.key === 'paletteOrder' && value !== null && !(Array.isArray(value) && value.every(Number.isInteger))) continue;
     if (field.key === 'gradientBase' && value !== null && !/^#[0-9a-f]{6}$/i.test(String(value))) continue;
     if (field.type === 'checkbox' && typeof value !== 'boolean') continue;

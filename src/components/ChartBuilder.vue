@@ -8,6 +8,7 @@ import { chartData, chartDataTable } from '../charts/chart-data.js';
 import { columnFor, columnListFor, nameColumnFor } from '../charts/chart-columns.js';
 import { CHART_KIND_AXES, CHART_KIND_FIELDS, CHART_KINDS } from '../charts/chart-kinds.js';
 import { groupLevels } from '../charts/chart-values.js';
+import ConsortForm from './ConsortForm.vue';
 import ColumnListPicker from './ColumnListPicker.vue';
 import ChartColumnField from './ChartColumnField.vue';
 import SettingTip from './SettingTip.vue';
@@ -135,6 +136,7 @@ const optionContext = computed(() => ({
   groupChosen: Boolean(groupVariable.value),
   yChosen: Boolean(yVariable.value),
   plain: Boolean(CHART_KINDS[chartType.value]?.plain),
+  manual: Boolean(CHART_KINDS[chartType.value]?.manual),
   named: Boolean(CHART_KINDS[chartType.value]?.named),
   columnNames: columnVariables.value.map((v) => v.label || v.name),
   columnLevels: chartType.value === 'venn' ? columnVariables.value.map((v) => groupLevels(v, props.dataset.rows)) : [],
@@ -398,7 +400,7 @@ async function buildPayload(data) {
   return payload;
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, options.value.labelBy, options.value.columns.join('|'), ...CHART_KIND_FIELDS.map(({ key }) => options.value[key]), positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale, resultLocale.value], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, options.value.labelBy, options.value.columns.join('|'), JSON.stringify(options.value.consort), chartType.value === 'consort' && options.value.fontSize, ...CHART_KIND_FIELDS.map(({ key }) => options.value[key]), positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale, resultLocale.value], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>
@@ -441,6 +443,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
         <PlotChart v-else-if="chartPayload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
       </div>
       <ChartOptionsPanel :dataset="dataset" v-model="options" :context="optionContext" :locale="locale" :t="t">
+        <ConsortForm v-if="chartType === 'consort'" :model-value="options.consort" :locale="locale" @update:model-value="(consort) => { options = { ...options, consort }; }" />
         <ColumnListPicker v-if="slots?.columns" id="chart-columns" :model-value="options.columns" :label="optionCopy[slots.columns.label]" :hint="optionCopy[slots.columns.label + 'Hint']" :kind="slots.columns.kind === 'numeric' ? 'variables' : 'factors'"
           :accepts="{ ids: slotColumns(slots.columns).map((v) => v.id), reason: 'scale' }" :required="slots.columns.min > 0" :min="slots.columns.min" :max="slots.columns.max" :order="slots.columns.order" :dataset="dataset" :locale="locale" @update:model-value="setColumns" />
       </ChartOptionsPanel>

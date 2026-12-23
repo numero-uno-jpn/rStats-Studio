@@ -4,6 +4,7 @@ import * as bar from './bar.js';
 import * as box from './box.js';
 import * as correlogram from './correlogram.js';
 import * as curves from './curves.js';
+import * as consort from './consort.js';
 import * as contour from './contour.js';
 import * as dumbbell from './dumbbell.js';
 import * as estimates from './estimates.js';
@@ -28,7 +29,7 @@ import * as waterfall from './waterfall.js';
 
 export const CHART_TYPES = {
   histogram, density: curves, ecdf: curves, qq: curves, bar, summary, box, scatter, line, roc,
-  ridgeline, dumbbell, pyramid, pareto, waterfall, pie, treemap, funnel, contour, parallel, sankey: flows, alluvial: flows, chord: flows, venn, swimmer,
+  ridgeline, dumbbell, pyramid, pareto, waterfall, pie, treemap, funnel, contour, parallel, sankey: flows, alluvial: flows, chord: flows, venn, swimmer, consort,
   mosaic, heatmap, estimates,
   acf: correlogram, pacf: correlogram, ccf: correlogram,
 };
