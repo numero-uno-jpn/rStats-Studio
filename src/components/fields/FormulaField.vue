@@ -19,8 +19,11 @@ const aliases = computed(() => formulaAliases(context.dataset.value));
 const built = computed(() => props.build?.() ?? '');
 const compact = (text) => String(text).replace(/\s+/g, '');
 const byHand = computed(() => Boolean(props.build && value.value.trim() && compact(value.value) !== compact(built.value)));
-// While the columns change, the formula has been written for them already (composables/useAnalysisChoices.js).
-watch([built, settingsRestored], ([now, restored], [was, before]) => { if (restored === before && props.build && now && (!value.value.trim() || compact(value.value) === compact(was))) value.value = now; });
+// Did the field follow the choice before this change? While the columns change, a formula written by hand is written for the new
+// ones first (composables/useAnalysisChoices.js) and can then read as the formula of the choice before.
+let followed = true;
+watch([value, built], () => { followed = !byHand.value; }, { immediate: true, flush: 'post' });
+watch([built, settingsRestored], ([now, restored], [was, before]) => { if (restored === before && props.build && now && (!value.value.trim() || (followed && compact(value.value) === compact(was)))) value.value = now; });
 const readable = computed(() => {
   const names = new Map(aliases.value.map(({ alias, variable }) => [alias, variable.label || variable.name]));
   return value.value.replace(/factor\s*\(\s*(v\d+)\s*\)/g, '$1').replace(/\bv\d+\b/g, (alias) => names.get(alias) ?? alias);

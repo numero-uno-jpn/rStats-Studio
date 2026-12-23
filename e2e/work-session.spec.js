@@ -161,3 +161,56 @@ test('a work too large for the browser is explained, with the project file as th
   await expect(page.locator('.app-toast[data-tone="error"]')).toContainText('too large to save in this browser');
   await expect(status(page)).toContainText('Unsaved changes');
 });
+
+test('opening another work while a change is about to be saved: neither work is saved over the other', async ({ page }) => {
+  // Reading a saved work takes longer than the pause before an autosave, as with a large one.
+  await page.addInitScript(() => {
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function slowGet(key) {
+      if (this.name !== 'projects' || !window.slowRead) return get.call(this, key);
+      const until = Date.now() + 3500;
+      const request = { result: undefined, onsuccess: null, onerror: null };
+      const wait = () => {
+        // The transaction ends unless it is asked something.
+        this.count().onsuccess = () => {
+          if (Date.now() < until) { wait(); return; }
+          const read = get.call(this, key);
+          read.onsuccess = () => { request.result = read.result; request.onsuccess?.({ target: request }); };
+        };
+      };
+      wait();
+      return request;
+    };
+  });
+  await page.goto('/rStats-Studio/');
+  const stored = () => page.evaluate(() => new Promise((resolve) => {
+    const open = indexedDB.open('rStatsStudio');
+    open.onsuccess = () => {
+      const request = open.result.transaction('works').objectStore('works').getAll();
+      request.onsuccess = () => { open.result.close(); resolve(request.result.map((work) => work.rows).sort((a, b) => a - b)); };
+    };
+  }));
+  await workMenu(page, 'Save in this browser');
+  await expect.poll(stored).toEqual([24]);
+  // The second work: a project file opened is a work of its own.
+  const project = await page.evaluate(() => {
+    const { manifest, integrity, ...rest } = window.__rStatsStudioTest.project();
+    return { ...rest, dataset: { ...rest.dataset, id: 'second', rows: rest.dataset.rows.slice(0, 10) } };
+  });
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'second.rstatsproj', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('10 rows');
+  await page.getByRole('checkbox', { name: 'Autosave' }).check();
+  await workMenu(page, 'Save in this browser');
+  await expect.poll(stored).toEqual([10, 24]);
+
+  await page.evaluate(() => { window.slowRead = true; });
+  await runDescriptives(page);
+  await workMenu(page, 'Resume…');
+  await page.locator('.resume-open').last().click();
+  await page.getByRole('button', { name: 'Open', exact: true }).last().click();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows', { timeout: 15000 });
+  await page.evaluate(() => { window.slowRead = false; });
+  await workMenu(page, 'Save in this browser');
+  await page.waitForTimeout(500);
+  expect(await stored()).toEqual([10, 24]);
+});
