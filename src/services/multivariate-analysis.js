@@ -155,9 +155,11 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const coordinateType = options.caCoordinateType || 'symmetric';
     const axis1 = parseOptionalNumber(options.caAxis1, 'CA horizontal axis') ?? 1;
     const requestedAxis2 = parseOptionalNumber(options.caAxis2, 'CA vertical axis');
-    const axis2 = requestedAxis2 ?? (fit.sv.length > 1 ? 2 : undefined);
-    if (!Number.isInteger(axis1) || axis1 < 1 || axis1 > fit.sv.length
-      || (axis2 !== undefined && (!Number.isInteger(axis2) || axis2 < 1 || axis2 > fit.sv.length || axis2 === axis1))) {
+    // The coordinates have the dimensions kept, not all there are.
+    const kept = Math.min(dimensions, fit.sv.length);
+    const axis2 = requestedAxis2 ?? (kept > 1 ? 2 : undefined);
+    if (!Number.isInteger(axis1) || axis1 < 1 || axis1 > kept
+      || (axis2 !== undefined && (!Number.isInteger(axis2) || axis2 < 1 || axis2 > kept || axis2 === axis1))) {
       throw new RangeError('Choose available, distinct CA coordinate dimensions.');
     }
     const coordinateDimensions = axis2 === undefined ? [axis1] : [axis1, axis2];

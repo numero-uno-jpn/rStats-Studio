@@ -219,6 +219,8 @@ test('correspondence analysis: supplementary categories are kept by name (C-14)'
   assert.deepEqual((await run('1')).sv, named.sv); // kept as a place until 0.3.0
   const without = await run('["X"]', { rowFilter: { expression: 'a != "X"' } });
   assert.deepEqual([without.rownames, without.rowsup ?? []], [['A', 'B', 'C'], []]);
+  // One dimension kept of the two there are: a map of one axis, no error.
+  assert.equal((await run('', {}, 1)).nd, 1);
   near(without.sv, multivariate.ca([[5, 8, 3], [4, 4, 9], [2, 6, 7]], { nd: 2 }).sv);
 });
 
