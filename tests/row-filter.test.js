@@ -106,7 +106,7 @@ test('column names are read without backticks, the longest first', async () => {
   const names = ['年齢', '年齢 (歳)', '2回目', '前', '後', '前-後', 'HbA1c-2', '1', 'T', 'log', 'sex', 'Q1 良い?'].map((name) => ({ name }));
   const read = (expression) => readColumns(expression, names).columns.map(({ name }) => name);
   assert.deepEqual(read('年齢 (歳) > 3 & 年齢 > 2 | 2回目 == 1'), ['年齢 (歳)', '年齢', '2回目']);
-  assert.deepEqual(read('Q1 良い? == "sex" & HbA1c-2 > T'), ['Q1 良い?', 'HbA1c-2'], 'texts, numbers and constants are no columns');
+  assert.deepEqual(read('Q1 良い? == "sex" & HbA1c-2 > T'), ['Q1 良い?', 'HbA1c-2', 'T'], 'texts, numbers and constants are no columns, but T is one where the data have it');
   assert.deepEqual(read('log(前) > log'), ['前', 'log']);
   assert.deepEqual(read('年齢層 > 1'), [], 'a part of a longer word is no column');
   // What could already be read as a calculation stays one, and is reported.

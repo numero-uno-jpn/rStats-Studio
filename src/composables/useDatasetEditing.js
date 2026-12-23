@@ -3,9 +3,11 @@ import { computed, ref, toRaw, watch } from 'vue';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
-import { parseRowFilter, renameInExpression } from '../services/row-filter.js';
-import { isFileName } from '../services/column-title.js';
-import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isLive, loadCore, loadedCore, refreshDerived, renameInRecipes } from '../services/transforms/derived-columns.js';
+import { followNames, parseRowFilter } from '../services/row-filter.js';
+import { isUserMissing } from '../services/data-definitions.js';
+import { decimalSign, isPlainNumber, readNumber } from '../services/transforms/number-text.js';
+import { columnTitle, isFileName } from '../services/column-title.js';
+import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isLive, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
 import { notify } from './useNotifications.js';
 import { cardStatusMessages, uiMessages, worksheetEditMessages } from '../i18n/app-copy.js';
@@ -263,14 +265,32 @@ export function useDatasetEditing(ctx) {
     const inWorksheet = Boolean(worksheetRef.value?.$el?.contains(target));
     const editingText = target?.isContentEditable
       || target?.matches?.('input, textarea, select, [contenteditable="true"]');
-    if (editingText && !inWorksheet) return;
+    // Text being typed, also in a cell, is undone by the browser.
+    if (editingText && (!inWorksheet || target.closest('td.editor'))) return;
     event.preventDefault();
     if (key === 'y' || (key === 'z' && event.shiftKey)) redo();
     else undo();
   }
 
   function onWorksheetChange(rows) {
-    commitDatasetChange({ ...dataset.value, rows }, { historyGroup: 'worksheet' });
+    // What was typed has to fit its column: 2.5 makes a column of whole numbers one of decimals; words in a numeric column
+    // (other than its codes for missing values) become missing, with a notice.
+    const lost = new Map();
+    const variables = dataset.value.variables.map((variable) => {
+      if (!['number', 'integer'].includes(variable.type) || isLive(variable)) return variable;
+      let decimals = false;
+      rows.forEach((row, index) => {
+        const value = row[variable.name];
+        if (value === null || value === undefined) return;
+        if (typeof value === 'string' && !isUserMissing(variable, value) && !isPlainNumber(value)) {
+          rows[index] = { ...rows[index], [variable.name]: null };
+          lost.set(variable, (lost.get(variable) ?? 0) + 1);
+        } else if (variable.type === 'integer' && Number.isFinite(Number(value)) && !Number.isInteger(Number(value))) decimals = true;
+      });
+      return decimals ? { ...variable, type: 'number' } : variable;
+    });
+    commitDatasetChange({ ...dataset.value, variables, rows }, { historyGroup: 'worksheet' });
+    for (const [variable, n] of lost) notify(fill((worksheetEditMessages[locale.value] || worksheetEditMessages.en).convertedToMissing, { n, name: columnTitle(variable, variables) }), { tone: 'warning' });
   }
 
   function addRow() {
@@ -294,7 +314,7 @@ export function useDatasetEditing(ctx) {
     const variables = dataset.value.variables.slice();
     variables.splice(Math.max(0, Math.min(position, variables.length)), 0, variable);
     const rows = dataset.value.rows.map((row, index) => ({ ...row, [name]: values ? values[index] ?? null : null }));
-    commitDatasetChange({ ...dataset.value, variables, rows });
+    commitDatasetChange(keepExpressions({ ...dataset.value, variables, rows }));
     selectedVariableId.value = variable.id;
     return variable;
   }
@@ -302,7 +322,25 @@ export function useDatasetEditing(ctx) {
   // ---------- columns made from others (services/transforms/) ----------
   function nameProblem(name, exceptId = null) {
     if (!name || name === '__rowId') return t('reservedName');
-    return dataset.value.variables.some((item) => item.id !== exceptId && item.name === name) ? t('duplicateName') : '';
+    // Nor the name another column is shown with.
+    const { variables } = dataset.value;
+    return variables.some((item) => item.id !== exceptId && (item.name === name || columnTitle(item, variables) === name)) ? t('duplicateName') : '';
+  }
+  // The row filter and the calculated columns read columns by their names: after a new name, or a new column, each
+  // expression is written so that it reads the same columns as before.
+  function keepExpressions(next) {
+    const before = dataset.value.variables;
+    const expression = next.rowFilter?.expression;
+    return {
+      ...next,
+      ...(expression ? { rowFilter: { ...next.rowFilter, expression: followNames(expression, before, next.variables) } } : {}),
+      variables: next.variables.map((variable) => {
+        if (!isLive(variable) || variable.derivedFrom.op !== 'expression') return variable;
+        const { params } = variable.derivedFrom;
+        const followed = followNames(params.expression, before, next.variables);
+        return followed === params.expression ? variable : { ...variable, derivedFrom: { ...variable.derivedFrom, params: { ...params, expression: followed } } };
+      }),
+    };
   }
   const derivedVariable = (base, recipe, result) => {
     const { levels: _old, ...rest } = base;
@@ -324,7 +362,7 @@ export function useDatasetEditing(ctx) {
       rows = rows.map((row, index) => ({ ...row, [name]: result.values[index] }));
       made.push(variable);
     }
-    commitDatasetChange({ ...dataset.value, variables, rows });
+    commitDatasetChange(keepExpressions({ ...dataset.value, variables, rows }));
     selectedVariableId.value = made[0].id;
     return made;
   }
@@ -337,14 +375,14 @@ export function useDatasetEditing(ctx) {
     if (recipe.sources.some((source) => source === id || dependentsOf(dataset.value.variables, id).has(source))) return null;
     const result = computeDerived(recipe, dataset.value, loadedCore());
     const base = { ...variable, name, label: variable.label === variable.name ? name : variable.label };
-    const variables = renameInRecipes(dataset.value.variables.map((item) => (item.id === id ? derivedVariable(base, recipe, result) : item)), id, variable.name, name);
+    const variables = dataset.value.variables.map((item) => (item.id === id ? derivedVariable(base, recipe, result) : item));
     const rows = dataset.value.rows.map((row, index) => {
       const next = { ...row };
       delete next[variable.name];
       next[name] = result.values[index];
       return next;
     });
-    commitDatasetChange({ ...dataset.value, variables, rows });
+    commitDatasetChange(keepExpressions({ ...dataset.value, variables, rows }));
     return variable;
   }
   /** Keep the values of a derived column as they are now: its cells can be edited and it no longer follows its sources. */
@@ -353,17 +391,19 @@ export function useDatasetEditing(ctx) {
     commitDatasetChange({ ...dataset.value, variables: variables.map((item) => (item.id === id && isLive(item) ? fixedVariable(item, variables) : item)) });
   }
 
-  // Convert a column's stored values. To numbers: text such as "1,234" or full-width digits is
-  // read as a number; values that cannot be read become missing (the count is reported).
+  // Convert a column's stored values. To numbers: text such as "1,234", "1,5" (where the column writes decimals so) or
+  // full-width digits is read as a number; values that cannot be read become missing (the count is reported).
   function convertVariableValues(variableId, nextType) {
     const variable = dataset.value.variables.find((item) => item.id === variableId);
     if (!variable || isLive(variable) || !['number', 'text'].includes(nextType)) return;
     let lost = 0;
+    const decimal = decimalSign(dataset.value.rows.map((row) => row[variable.name]));
     const toNumber = (value) => {
-      if (value === null || value === undefined || value === '') return null;
+      if (value === null || value === undefined || String(value).trim() === '') return null;
       if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-      const text = String(value).trim().replace(/[０-９．－＋]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xFEE0)).replace(/,/g, '');
-      const number = text === '' ? NaN : Number(text);
+      // Only a number: one with a unit or words around it is for "Take the number out of a text".
+      const text = String(value).normalize('NFKC').trim();
+      const number = /^[-+−]?[\d.,'’ ]+(e[-+]?\d+)?$/i.test(text) ? readNumber(text, decimal) : null;
       if (Number.isFinite(number)) return number;
       lost += 1;
       return null;
@@ -389,10 +429,9 @@ export function useDatasetEditing(ctx) {
   function updateVariableName(nextName) {
     const variable = selectedVariable.value;
     const name = nextName.trim();
-    if (!variable || !name || name === '__rowId' || dataset.value.variables.some((item) => item.id !== variable.id && item.name === name)) {
-      notify(t(name === '__rowId' ? 'reservedName' : 'duplicateName'), { tone: 'error' });
-      return;
-    }
+    if (!variable) return;
+    const problem = nameProblem(name, variable.id);
+    if (problem) { notify(problem, { tone: 'error' }); return; }
     if (name === variable.name) return;
     const oldName = variable.name;
     const rows = dataset.value.rows.map((row) => {
@@ -400,15 +439,11 @@ export function useDatasetEditing(ctx) {
       delete updated[oldName];
       return updated;
     });
-    // The row filter reads the column by its name, too.
-    const filter = dataset.value.rowFilter?.expression;
-    commitDatasetChange({
+    commitDatasetChange(keepExpressions({
       ...dataset.value,
-      ...(filter ? { rowFilter: { ...dataset.value.rowFilter, expression: renameInExpression(filter, oldName, name, dataset.value.variables) } } : {}),
-      variables: renameInRecipes(dataset.value.variables, variable.id, oldName, name)
-        .map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName || isFileName(variable) ? name : item.label } : item),
+      variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName || isFileName(variable) ? name : item.label } : item),
       rows,
-    }, { auditAction: 'edit' });
+    }), { auditAction: 'edit' });
   }
 
   function handleVariableNameChange(event) {
@@ -441,10 +476,11 @@ export function useDatasetEditing(ctx) {
   function updateVariableType(nextType) {
     const variable = selectedVariable.value;
     if (!variable || isLive(variable) || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
+    const isEmpty = (value) => value === null || value === undefined || String(value).trim() === '';
     const values = dataset.value.rows.map((row) => row[variable.name]);
     if (['number', 'integer'].includes(nextType)) {
-      const invalid = values.some((value) => value !== null && value !== '' &&
-        (!Number.isFinite(Number(value)) || (nextType === 'integer' && !Number.isInteger(Number(value)))));
+      const invalid = values.some((value) => !isEmpty(value) &&
+        (!isPlainNumber(value) || !Number.isFinite(Number(value)) || (nextType === 'integer' && !Number.isInteger(Number(value)))));
       if (invalid) {
         notify(nextType === 'integer' ? t('invalidInteger') : t('invalidNumber'), { tone: 'error' });
         return;
@@ -454,7 +490,7 @@ export function useDatasetEditing(ctx) {
     const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (['number', 'integer'].includes(nextType) ? defaultNumericRole(values) : 'nominal');
     const rows = dataset.value.rows.map((row) => {
       const value = row[variable.name];
-      const converted = value === null || value === '' ? null :
+      const converted = isEmpty(value) ? null :
         ['number', 'integer'].includes(nextType) ? Number(value) : String(value);
       const updated = { ...row, [variable.name]: converted };
       if (updated.__importMeta) {

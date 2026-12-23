@@ -127,10 +127,74 @@ export function makeVariables(parsed, kind, options = {}) {
       label: meta.label || meta.name,
       type,
       role: numeric ? defaultNumericRole(parsed.data[meta.name] || []) : temporal ? 'ordinal' : 'nominal',
-      source: sourceMetadata(meta),
+      source: sourceMetadata(meta.sourceType ? { ...meta, type: meta.sourceType } : meta),
       ...(!numeric && importedLevels(parsed.levels?.[meta.name]) ? { levels: importedLevels(parsed.levels[meta.name]) } : {}),
     };
   });
+}
+
+const DELIMITED = ['csv', 'csv2', 'tsv', 'tab', 'txt'];
+/**
+ * A delimited file read again where R's rules would change the data without a word:
+ * - every row ends with a separator too many ("1,2,3,"): R takes the first column as row names and moves the names by one;
+ * - whole numbers that are names: with leading zeros (0012), or longer than a number can hold (16 digits and more).
+ * What the reader was told (row names, column classes) is left alone. Returns the result, with a warning for each.
+ */
+export function readDelimitedSafely(io, bytes, extension, options, first) {
+  if (!DELIMITED.includes(extension)) return first;
+  let result = first;
+  let { delimited = {} } = options;
+  const read = (more) => readByExtension(io, bytes, extension, { ...options, delimited: { ...delimited, ...more } }).result;
+  const warnings = [];
+  const last = result.columns.at(-1);
+  const blank = (value) => value === null || value === undefined || value === '';
+  if (delimited.rowNames === undefined && result.rowNames && result.columns.length > 1 && result.data[last.name].every(blank)) {
+    // Without row names every name moves back to its column; the empty last one is left out.
+    const whole = read({ rowNames: null });
+    if (whole.columns.length === result.columns.length + 1) {
+      const names = result.columns.map(({ name }) => name);
+      const columns = names.map((name, index) => ({ ...whole.columns[index], name }));
+      const levels = Object.fromEntries(names.flatMap((name, index) => (whole.levels?.[whole.columns[index].name] ? [[name, whole.levels[whole.columns[index].name]]] : [])));
+      const data = Object.fromEntries(names.map((name, index) => [name, whole.data[whole.columns[index].name]]));
+      // R reads row names as text: the first column by its values.
+      const numbers = data[names[0]].map((value) => (blank(value) ? null : Number(value)));
+      if (data[names[0]].every((value) => blank(value) || /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(value)) && !data[names[0]].some((value) => /^\s*0\d|\d{16}/.test(value ?? ''))) {
+        data[names[0]] = numbers;
+        columns[0] = { ...columns[0], type: 'numeric' };
+      }
+      result = { ...whole, columns, data, levels, rowNames: null };
+      warnings.push('Every row ends with a separator that the header does not have; the empty last column was left out.');
+      return { ...result, warnings: [...(result.warnings || []), ...warnings] };
+    }
+  }
+  if (delimited.colClasses !== undefined) return result;
+  const numeric = result.columns.filter(({ type }) => type === 'integer' || type === 'numeric');
+  // Quick look first: most files have no such number.
+  if (!numeric.length || !/(^|[^\d.])0\d|\d{16}/m.test(new TextDecoder('latin1').decode(bytes))) return result;
+  const text = read({ colClasses: 'character' });
+  const names = numeric.map(({ name }) => name).filter((name) => (text.data[name] || []).some((value) => {
+    const plain = String(value ?? '').normalize('NFKC').trim();
+    return /^0\d+$/.test(plain) || (/^[-+]?\d{16,}$/.test(plain) && !Number.isSafeInteger(Number(plain)));
+  }));
+  if (!names.length) return result;
+  result = read({ colClasses: Object.fromEntries(names.map((name) => [name, 'character'])) });
+  return { ...result, warnings: [...(result.warnings || []), 'Kept as text, because numbers would lose leading zeros or digits: ' + names.join(', ')] };
+}
+
+/** Excel dates without a time as dates only ("2024-01-06", not "2024-01-06T00:00:00Z"); columns with times are date-times. */
+export function tidyExcelDates(result) {
+  const data = { ...result.data };
+  const columns = result.columns.map((column) => {
+    if (column.type !== 'date') return column;
+    const values = data[column.name] || [];
+    if (!values.some((value) => typeof value === 'string' && value.includes('T'))) return column;
+    if (values.every((value) => typeof value !== 'string' || /^\d{4}-\d{2}-\d{2}(T00:00:00(\.0+)?Z?)?$/.test(value))) {
+      data[column.name] = values.map((value) => (typeof value === 'string' ? value.slice(0, 10) : value));
+      return column;
+    }
+    return { ...column, sourceType: 'datetime' };
+  });
+  return { ...result, columns, data };
 }
 
 function valuesAreNonInteger(values) {
@@ -218,7 +282,8 @@ export async function readDataFile(file, options = {}) {
   const bytes = await file.arrayBuffer();
   const availableSheets = extension === 'xlsx' ? io.excelSheets(bytes) : null;
   const readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
-  const { result, format, kind } = readByExtension(io, bytes, extension, readOptions);
+  const { result: first, format, kind } = readByExtension(io, bytes, extension, readOptions);
+  const result = kind === 'xlsx' ? tidyExcelDates(first) : kind === 'table' ? readDelimitedSafely(io, bytes, extension, readOptions, first) : first;
   if (kind === 'table') originalNames(io, bytes, extension, readOptions, result);
   const variables = makeVariables(result, kind, readOptions);
   if (!variables.length) throw new Error('The selected file contains no columns.');

@@ -2,6 +2,7 @@
 // the column pickers. columnDistribution() keeps the results while the data stay the same: a list of many columns draws
 // and explains each one from one calculation.
 import { toRaw } from 'vue';
+import { valuesInUse } from './data-definitions.js';
 import { loadRStats, loadRStatsPlot, summarize } from './rstats.js';
 import { buildFrequencyTable, categoryLevels, orderedPosition, orderFrequencyRows } from './frequencies.js';
 import { distributionKind } from './mini-distribution.js';
@@ -39,10 +40,10 @@ export function columnDistribution(dataset, variable) {
   const rows = toRaw(dataset.rows);
   let entry = kept.get(rows);
   if (!entry || entry.revision !== dataset.revision) kept.set(rows, (entry = { revision: dataset.revision, columns: new Map() }));
-  const key = JSON.stringify([variable.id, variable.name, variable.type, variable.role, variable.levels]);
+  const key = JSON.stringify([variable.id, variable.name, variable.type, variable.role, variable.levels, variable.missingCodes, variable.missingRange]);
   if (!entry.columns.has(key)) {
     const { columns } = entry;
-    columns.set(key, distributionOf({ values: rows.map((row) => row[variable.name]), kind, variable }).catch((error) => { columns.delete(key); throw error; }));
+    columns.set(key, distributionOf({ values: valuesInUse(variable, rows), kind, variable }).catch((error) => { columns.delete(key); throw error; }));
   }
   return entry.columns.get(key);
 }

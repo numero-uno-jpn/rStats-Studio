@@ -245,6 +245,7 @@ export function joined(dataset, other, { keys, keep = 'left', name = dataset.nam
         column.variable = { ...column.variable, type: 'text', role: variable.role === 'continuous' ? 'nominal' : variable.role };
         column.values = column.values.map((value) => (isBlank(value) ? null : String(value)));
       } else if (!isNumeric(variable)) column.values = column.values.map((value) => (isBlank(value) ? null : String(value)));
+      else if (variable.type === 'integer' && column.values.some((value) => !isBlank(value) && !Number.isInteger(Number(value)))) column.variable = { ...column.variable, type: 'number' };
     }
     return column;
   });

@@ -41,9 +41,11 @@ export function formatTemporalValue(value, sourceType, locale = 'en') {
     }
     if (sourceType === 'datetime') {
       const date = new Date(value);
+      // The readers write the clock time of the file with a "Z": it is shown as it is, not moved to the reader's time zone.
+      const zone = /Z$/i.test(value) ? { timeZone: 'UTC' } : {};
       return Number.isNaN(date.getTime())
         ? value
-        : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+        : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', ...zone }).format(date);
     }
     if (sourceType === 'time') {
       const time = parseTimeOnly(value);

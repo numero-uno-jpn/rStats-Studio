@@ -495,7 +495,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
   const project = await page.evaluate(() => window.__rStatsStudioTest.project());
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
   expect(['date', 'datetime']).toContain(dateVariable.source.type);
-  expect(project.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
+  expect(project.dataset.rows[0].visit_date).toBe('2024-01-02');
 
   await setUiLocale(page, 'ja');
   const localizedWorksheetText = await worksheet.innerText();
