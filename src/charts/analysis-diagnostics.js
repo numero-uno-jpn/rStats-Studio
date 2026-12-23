@@ -1,9 +1,9 @@
 // Regression diagnostic panels (residuals vs. fitted, QQ, scale-location, leverage), from
 // rStats.js /plot diagnostics data (result.plotData.layers). Colours come from PlotChart.
 
-const rowTitle = (labels) => (d) => labels.row + ' ' + (d.index + 1);
+const rowTitle = (labels) => (d) => labels.row + ' ' + d.row;
 
-/** data: { points: [{ x, y, index }], smooth: [{ x, y }], labels: { x, y, row } } */
+/** data: { points: [{ x, y, row }], smooth: [{ x, y }], labels: { x, y, row } } */
 export function residualsFittedSpec(Plot, context, { points, smooth, labels }) {
   return {
     marginLeft: 48,
@@ -19,7 +19,7 @@ export function residualsFittedSpec(Plot, context, { points, smooth, labels }) {
   };
 }
 
-/** data: { points: [{ x, y, index }], labels: { x, y, row } } */
+/** data: { points: [{ x, y, row }], labels: { x, y, row } } */
 export function qqSpec(Plot, context, { points, labels }) {
   return {
     marginLeft: 48,
@@ -33,7 +33,7 @@ export function qqSpec(Plot, context, { points, labels }) {
   };
 }
 
-/** data: { points: [{ x, y, index }], smooth: [{ x, y }], labels: { x, y, row } } */
+/** data: { points: [{ x, y, row }], smooth: [{ x, y }], labels: { x, y, row } } */
 export function scaleLocationSpec(Plot, context, { points, smooth, labels }) {
   return {
     marginLeft: 48,

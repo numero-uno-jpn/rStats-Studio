@@ -7,6 +7,8 @@ import { blandAltmanSpec } from '../charts/bland-altman.js';
 const props = defineProps({
   fit: { type: Object, required: true },
   plotData: { type: Object, required: true },
+  // The worksheet's row of each pair (analyses/row-numbers.js).
+  rowNumbers: { type: Array, required: true },
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
@@ -17,7 +19,7 @@ const intervalRows = computed(() => props.plotData.layers.intervals.map((interva
   lower: interval.lower,
   upper: interval.upper,
 })));
-const points = computed(() => props.plotData.layers.points.map((point, index) => ({ ...point, index: index + 1 })));
+const points = computed(() => props.plotData.layers.points.map((point, index) => ({ ...point, index: props.rowNumbers[index] })));
 const lineRows = computed(() => props.plotData.layers.lines.map((line) => ({
   kind: line.kind,
   kindKey: line.kind === 'lower limit' ? 'blandAltmanLower' : line.kind === 'upper limit' ? 'blandAltmanUpper' : 'blandAltmanMeanDifference',

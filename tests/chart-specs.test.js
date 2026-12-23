@@ -35,7 +35,7 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     labels: { x: 'Time', y: 'Survival', censored: 'Censored' },
   });
   const diagnosticsLabels = { x: 'Fitted', y: 'Residual', row: 'Row' };
-  const diagnosticsData = { points: [{ x: 1, y: 0.1, index: 0 }], smooth: [{ x: 1, y: 0 }], contours: [{ x: 1, y: 0, level: 0.5, side: 'upper' }], labels: diagnosticsLabels };
+  const diagnosticsData = { points: [{ x: 1, y: 0.1, row: 1 }], smooth: [{ x: 1, y: 0 }], contours: [{ x: 1, y: 0, level: 0.5, side: 'upper' }], labels: diagnosticsLabels };
   const diagnostics = [
     residualsFittedSpec(Plot, context, diagnosticsData),
     qqSpec(Plot, context, diagnosticsData),
@@ -125,10 +125,10 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
 
 test('regression diagnostics: the row title uses the translated label', () => {
   const spec = residualsFittedSpec(Plot, context, {
-    points: [{ x: 1, y: 0.1, index: 2 }], smooth: [], labels: { x: 'Fitted', y: 'Residual', row: 'Row' },
+    points: [{ x: 1, y: 0.1, row: 3 }], smooth: [], labels: { x: 'Fitted', y: 'Residual', row: 'Row' },
   });
   const dot = spec.marks.find((mark) => mark.mark === 'dot');
-  assert.equal(dot.options.title({ index: 2 }), 'Row 3');
+  assert.equal(dot.options.title({ row: 3 }), 'Row 3');
 });
 
 test('Bland–Altman: limit lines dashed, the mean difference solid, the legend in the line labels', () => {

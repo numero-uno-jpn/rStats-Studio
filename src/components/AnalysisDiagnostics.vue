@@ -6,6 +6,8 @@ import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '..
 
 const props = defineProps({
   plotData: { type: Object, required: true },
+  // The worksheet's row of each row given to the analysis (analyses/row-numbers.js); null when it is not known.
+  rowNumbers: { type: Array, default: null },
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
@@ -19,7 +21,7 @@ const panels = [
 
 const charts = computed(() => panels.map((panel) => {
   const labels = { x: t.value(panel.x), y: t.value(panel.y), row: t.value('row') };
-  const points = props.plotData.layers[panel.id];
+  const points = props.plotData.layers[panel.id].map((point) => ({ ...point, row: props.rowNumbers?.[point.index] ?? '—' }));
   const data = panel.id === 'qq'
     ? { points, labels }
     : panel.id === 'leverage'
@@ -32,7 +34,7 @@ const charts = computed(() => panels.map((panel) => {
     spec: (Plot, context) => panel.spec(Plot, context, data),
     table: {
       columns: [
-        { key: 'index', label: labels.row, format: (value) => value + 1 },
+        { key: 'row', label: labels.row },
         { key: 'x', label: labels.x },
         { key: 'y', label: labels.y },
       ],

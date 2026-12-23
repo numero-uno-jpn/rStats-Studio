@@ -5,6 +5,8 @@ import { linearRegressionCalibrationSpec, linearRegressionCoefficientsSpec } fro
 
 const props = defineProps({
   result: { type: Object, required: true },
+  // The worksheet's row of each fitted value (analyses/row-numbers.js).
+  rowNumbers: { type: Array, required: true },
   locale: { type: String, default: 'en' },
 });
 
@@ -126,8 +128,9 @@ const coefficientChartTable = computed(() => ({
   rows: coefficientRows.value,
 }));
 
+const calibrationPoints = computed(() => (props.result.calibrationData ?? []).map((point) => ({ ...point, row: props.rowNumbers[point.row - 1] })));
 const calibrationChartSpec = computed(() => {
-  const data = props.result.calibrationData ?? [];
+  const data = calibrationPoints.value;
   const values = data.flatMap((point) => [point.x, point.y]);
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -146,7 +149,7 @@ const calibrationChartTable = computed(() => ({
     { key: 'x', label: t('fitted') },
     { key: 'y', label: t('observed') },
   ],
-  rows: props.result.calibrationData ?? [],
+  rows: calibrationPoints.value,
 }));
 </script>
 

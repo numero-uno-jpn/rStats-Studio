@@ -13,6 +13,8 @@ const props = defineProps({
   anovaError: { type: String, default: '' },
   calibrationData: { type: Array, default: () => [] },
   calibrationSmooth: { type: Array, default: () => [] },
+  // The worksheet's row of each fitted value (analyses/row-numbers.js).
+  rowNumbers: { type: Array, required: true },
   // Without the coefficients and the fit, where the result tables have them.
   withCoefficients: { type: Boolean, default: true },
   locale: { type: String, default: 'en' },
@@ -37,15 +39,16 @@ const coefficientRows = computed(() => {
 const points = computed(() => (props.fit.fittedValues || []).map((fitted, i) => ({
   fitted,
   residual: props.fit.residuals?.[i],
-  row: i + 1,
+  row: props.rowNumbers[i],
 })).filter((d) => Number.isFinite(d.fitted) && Number.isFinite(d.residual)));
 
+const calibrationPoints = computed(() => props.calibrationData.map((point) => ({ ...point, row: props.rowNumbers[point.row - 1] })));
 const calibrationChartSpec = computed(() => {
   const values = props.calibrationData.flatMap((point) => [point.x, point.y]).filter(Number.isFinite);
   const min = Math.min(...values), max = Math.max(...values);
   const reference = min < max ? [{ x: min, y: min }, { x: max, y: max }] : [];
   const data = {
-    points: props.calibrationData,
+    points: calibrationPoints.value,
     smooth: props.calibrationSmooth,
     reference,
     labels: { x: t.value('glmFitted'), y: t.value('glmObserved'), row: t.value('row') },
@@ -58,7 +61,7 @@ const calibrationChartTable = computed(() => ({
     { key: 'x', label: t.value('glmFitted') },
     { key: 'y', label: t.value('glmObserved') },
   ],
-  rows: props.calibrationData,
+  rows: calibrationPoints.value,
 }));
 const residualChartSpec = computed(() => {
   const data = { points: points.value, labels: { x: t.value('glmFitted'), y: t.value('glmWorkingResidual'), row: t.value('row') } };
