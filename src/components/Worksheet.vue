@@ -1,7 +1,7 @@
 <script setup>
 import AppIcon from './AppIcon.vue';
 import { iconHtml } from './icons.js';
-import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from 'vue';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import WorksheetSearchDialog from './WorksheetSearchDialog.vue';
 import { distributionKind } from '../services/mini-distribution.js';
@@ -35,6 +35,10 @@ const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-
 const menuCopy = computed(() => worksheetEditMessages[props.locale] || worksheetEditMessages.en);
 const T = computed(() => transformText(props.locale));
 const inspectorCopy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
+// The rows and the columns without Vue's proxies: every cell is read after every edit, which takes seconds through them.
+const plainRows = () => toRaw(toRaw(props.dataset).rows).map(toRaw);
+const plainVariables = () => toRaw(toRaw(props.dataset).variables).map(toRaw);
+
 const host = ref(null);
 let jspreadsheet = null;
 let jspreadsheetPromise = null;
@@ -111,6 +115,15 @@ const isCurrent = () => Boolean(worksheetInstance) && mountedVersion === mountVe
 // A change that came from the grid: the watch below leaves it to the check after it.
 let ownChange = false;
 
+// The grid tells of a paste cell by cell: read once after all of it, it is one change (one step of Undo, one notice).
+let queued = false;
+function queueSync(instance) {
+  if (writingRowIds) return;
+  keepShownRows(instance);
+  if (queued) return;
+  queued = true;
+  queueMicrotask(() => { queued = false; if (instance === worksheetInstance) syncFromInstance(instance); });
+}
 function syncFromInstance(instance) {
   if (writingRowIds || !isCurrent()) return;
   keepShownRows(instance);
@@ -127,7 +140,7 @@ function syncFromInstance(instance) {
       usedRowIds.add(rowId);
       return [rowId, ...values.slice(1)];
     });
-    rows = mergeWorksheetRows(cells, props.dataset.variables, props.dataset.rows);
+    rows = mergeWorksheetRows(cells, plainVariables(), plainRows());
   } finally {
     writingRowIds = false;
   }
@@ -142,7 +155,7 @@ function syncFromInstance(instance) {
 function syncToInstance() {
   if (!isCurrent() || writingRowIds) return;
   const grid = worksheetInstance.options.data;
-  const { rows, variables } = props.dataset;
+  const [rows, variables] = [plainRows(), plainVariables()];
   if (grid.length !== rows.length || rows.some((row, y) => grid[y][0] !== row.__rowId)) { mountGrid({ keepPlace: true }); return; }
   writingRowIds = true;
   try {
@@ -169,8 +182,8 @@ function clearHeaderMinis() {
   for (const mini of headerMinis.splice(0)) mini.app.unmount();
 }
 function columnValues(name) {
-  const variable = props.dataset.variables.find((item) => item.name === name);
-  return props.dataset.rows.map((row) => (variable && isUserMissing(variable, row[name]) ? null : row[name]));
+  const variable = plainVariables().find((item) => item.name === name);
+  return plainRows().map((row) => (variable && isUserMissing(variable, row[name]) ? null : row[name]));
 }
 function updateHeaderOffset(element) {
   // Two sticky header rows (titles, filters): the filter row sits below the title row.
@@ -437,9 +450,11 @@ async function mountGrid({ keepPlace = false } = {}) {
   // No Jspreadsheet toolbar (fonts, borders, its own undo): Studio's toolbar above holds the search.
   workbook = jspreadsheet(element, {
     contextMenu,
-    onchange: syncFromInstance,
-    oninsertrow: syncFromInstance,
-    ondeleterow: syncFromInstance,
+    // Text that begins with "=" is text: as a formula it would show another value than the data hold.
+    parseFormulas: false,
+    onchange: queueSync,
+    oninsertrow: queueSync,
+    ondeleterow: queueSync,
     // The Delete key takes the selected rows as neighbours, also those a filter hides between them.
     onbeforedeleterow(instance) {
       if (deletingRows || !instance.results) return true;
@@ -447,8 +462,8 @@ async function mountGrid({ keepPlace = false } = {}) {
       queueMicrotask(() => deleteSelectedRows(instance, y));
       return false;
     },
-    onmoverow: syncFromInstance,
-    onsort: syncFromInstance,
+    onmoverow: queueSync,
+    onsort: queueSync,
     onmovecolumn(instance, from, to, count) {
       const variables = props.dataset.variables.slice();
       const fromIndex = from - 1;
@@ -498,8 +513,7 @@ async function mountGrid({ keepPlace = false } = {}) {
       allowDeleteColumn: false,
       allowRenameColumn: false,
       editable: true,
-      parseFormulas: true,
-      secureFormulas: true,
+      secureFormulas: false,
     }],
   });
   if (place && worksheetInstance?.content) [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] = place;

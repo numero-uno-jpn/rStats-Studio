@@ -276,7 +276,7 @@ export function useDatasetEditing(ctx) {
     // What was typed has to fit its column: 2.5 makes a column of whole numbers one of decimals; words in a numeric column
     // (other than its codes for missing values) become missing, with a notice.
     const lost = new Map();
-    const variables = dataset.value.variables.map((variable) => {
+    const variables = toRaw(dataset.value.variables).map(toRaw).map((variable) => {
       if (!['number', 'integer'].includes(variable.type) || isLive(variable)) return variable;
       let decimals = false;
       rows.forEach((row, index) => {

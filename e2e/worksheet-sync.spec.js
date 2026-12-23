@@ -110,3 +110,23 @@ test('a missing value of a text column stays missing when another cell is edited
   await expect.poll(() => stored(page)).toEqual(['A,7', ',2', 'B,3']);
   expect((await project(page)).dataset.rows[1].g).toBeNull();
 });
+
+test('a paste is one change: one notice, one step of Undo', async ({ page }) => {
+  await load(page, CSV);
+  await cell(page, 2, 1).click();
+  await page.evaluate(() => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', 'n/a|21;n/a|31;6|40'.replaceAll('|', '\t').replaceAll(';', '\n'));
+    document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  });
+  await expectRows(page, ['A,3,10', 'B,,21', 'C,,31', ',6,40']);
+  await expect(page.locator('.app-toast', { hasText: 'could not be read' })).toHaveText(/^2 value/);
+  await undoOutside(page);
+  await expectRows(page, ['A,3,10', 'B,1,20', 'C,2,30']);
+});
+
+test('text that begins with "=" is text, in the sheet too', async ({ page }) => {
+  await load(page, 'g,x\n=A2,1\nB,2\nC,3\n');
+  await edit(page, 1, 1, '=abc');
+  await expectRows(page, ['=A2,1', '=abc,2', 'C,3']);
+});
