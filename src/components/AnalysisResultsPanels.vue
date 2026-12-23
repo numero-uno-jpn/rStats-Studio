@@ -34,6 +34,7 @@ import SurvivalComparison from './SurvivalComparison.vue';
 
 import { computed } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
+import { dataNoteTexts } from '../services/data-notes.js';
 import { shortNames, usedColumns } from '../services/result-names.js';
 import { directText } from '../i18n/direct-entry.js';
 import { analysisFigures, analysisTables } from '../analyses/registry.js';
@@ -75,6 +76,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
 </script>
 
 <template>
+    <p v-for="note in dataNoteTexts(analysisResult.result, locale)" :key="note" class="result-note" role="note">{{ note }}</p>
     <ResultTable v-for="table in tables" :key="analysisResult.id + table.id" :table="table" :locale="locale" :ui-locale="uiLocale || locale" :file-name="'rstats-studio-' + analysisResult.section" />
     <ResultFigures v-if="figures.length" :record="analysisResult" :figures="figures" :variables="dataset.variables" :rows="dataset.rows" :locale="locale" :ui-locale="uiLocale || locale" />
     <component :is="tables.length ? 'details' : 'div'" class="rstats-output">

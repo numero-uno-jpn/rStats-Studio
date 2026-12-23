@@ -2,6 +2,7 @@ import { computed, watch } from 'vue';
 import { orderedLevels } from '../services/data-definitions.js';
 import { createTranslator } from '../i18n/messages.js';
 import { toAnalysisData } from '../services/analysisData.js';
+import { usedRows } from '../services/used-rows.js';
 
 const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns)$|^regressionWeights$/;
 
@@ -24,13 +25,21 @@ export function useAnalysisChoices(ctx) {
   } = ctx;
   const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 
-  const cumincStatusLevels = computed(() => {
+  // The values of the status column in the rows used. The censoring value stays among them when the row filter leaves none of
+  // its rows: another one, an event, must not be put in its place.
+  const statusLevelsIn = (rows) => {
     const status = dataset.value.variables.find((variable) => variable.id === cumincStatusVariable.value);
     if (!status) return [];
-    return [...new Set(dataset.value.rows.map((row) => row[status.name]).filter((value) => value !== null && value !== undefined && value !== '' && !(typeof value === 'number' && Number.isNaN(value))).map((value) => String(value)))];
+    return [...new Set(rows.map((row) => row[status.name]).filter((value) => value !== null && value !== undefined && value !== '' && !(typeof value === 'number' && Number.isNaN(value))).map((value) => String(value)))];
+  };
+  const allCumincStatusLevels = computed(() => statusLevelsIn(dataset.value.rows));
+  const cumincStatusLevels = computed(() => {
+    const used = statusLevelsIn(usedRows(dataset.value));
+    const censoring = String(cumincCencode.value);
+    return used.includes(censoring) || !allCumincStatusLevels.value.includes(censoring) ? used : [...used, censoring];
   });
 
-  watch(cumincStatusLevels, (levels) => {
+  watch(allCumincStatusLevels, (levels) => {
     if (!levels.includes(String(cumincCencode.value))) cumincCencode.value = levels.includes('0') ? '0' : (levels[0] || '');
   }, { immediate: true });
 
@@ -56,7 +65,7 @@ export function useAnalysisChoices(ctx) {
   });
 
   function coxProfileLevels(variable) {
-    return [...new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map((value) => String(value)))];
+    return [...new Set(usedRows(dataset.value).map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map((value) => String(value)))];
   }
 
   function addCoxSurvivalProfile() {
@@ -72,7 +81,7 @@ export function useAnalysisChoices(ctx) {
   const nonparametricGroupCount = computed(() => {
     const variable = dataset.value.variables.find((v) => v.id === groupVariable.value);
     if (!variable) return 0;
-    return new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size;
+    return new Set(usedRows(dataset.value).map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size;
   });
 
   function applyDatasetDefaults(imported) {

@@ -43,6 +43,15 @@ export function formulaLevels(formula, levels) {
   return { ...levels, ...Object.fromEntries(terms) };
 }
 
+/** The contrasts of the factors in a formula, each under the name it has there only: any other name is reported as absent. */
+export function formulaContrasts(formula, contrasts) {
+  return Object.fromEntries(Object.entries(contrasts).flatMap(([name, value]) => {
+    const factor = new RegExp(`\\bfactor\\s*\\(\\s*${name}\\s*\\)`, 'g');
+    const bare = new RegExp(`\\b${name}\\b`).test(formula.split('~').slice(1).join('~').replace(factor, ''));
+    return [...(factor.test(formula) ? [[`factor(${name})`, value]] : []), ...(bare ? [[name, value]] : [])];
+  }));
+}
+
 export function orderedLevels(variable, values, { includeUnobserved = false } = {}) {
   const observed = [];
   const seen = new Set();

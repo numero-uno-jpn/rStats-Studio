@@ -1,19 +1,14 @@
 import { createAnalysisSeed, isValidAnalysisSeed } from '../../services/analysis-seed.js';
 import { createTranslator, supportedLocales } from '../../i18n/messages.js';
 import { loadRStatsTimeSeries } from '../../services/rstats.js';
+import { orderedByTime } from '../../services/time-order.js';
 
 export async function run({ executionDataset, executionOptions, forecastCompareAvailableMethods, getOption, locale, numericColumnVariables, t }) {
   let result;
   const valueVariable = executionDataset.variables.find((v) => v.id === getOption('forecastCompareValueVariable'));
   const orderVariable = executionDataset.variables.find((v) => v.id === getOption('forecastCompareOrderVariable'));
   if (!valueVariable || !['number','integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('etsNumericSeriesRequired'));
-  const orderedRows = executionDataset.rows.map((row,index) => ({ row,index,order:orderVariable ? row[orderVariable.name] : index })).sort((a,b) => {
-    const av=a.order,bv=b.order;
-    if (av===null || av===undefined || av==='') return bv===null || bv===undefined || bv==='' ? a.index-b.index : 1;
-    if (bv===null || bv===undefined || bv==='') return -1;
-    if (typeof av==='number' && typeof bv==='number') return av-bv || a.index-b.index;
-    return String(av).localeCompare(String(bv),locale.value,{numeric:true}) || a.index-b.index;
-  });
+  const orderedRows = orderedByTime(executionDataset, orderVariable, { locale: locale.value });
   const rawValues = orderedRows.map(({row}) => row[valueVariable.name]);
   if (rawValues.some((v) => v!==null && v!==undefined && v!=='' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
   const values = rawValues.map((v) => v===null || v===undefined || v==='' ? NaN : Number(v));
@@ -50,7 +45,6 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
   }
   const etsModelCode=String(getOption('etsModel')).toUpperCase();
   const etsLambdaValue=getOption('etsLambda')===''?undefined:Number(getOption('etsLambda'));
-  const etsNmseValue=Number(getOption('etsNmse'));
   const etsFixed={alpha:getOption('etsAlpha')===''?undefined:Number(getOption('etsAlpha')),beta:getOption('etsBeta')===''?undefined:Number(getOption('etsBeta')),
     gamma:getOption('etsGamma')===''?undefined:Number(getOption('etsGamma')),phi:getOption('etsPhi')===''?undefined:Number(getOption('etsPhi'))};
   const etsNpathsValue=getOption('etsNpaths')===''?undefined:Number(getOption('etsNpaths'));
@@ -92,7 +86,6 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
     (getOption('etsDamped')==='yes'&&etsModelCode[1]==='N')||
     (etsModelCode.includes('M')&&values.some(v=>Number.isFinite(v)&&v<=0))||
     (etsLambdaValue!==undefined&&(!Number.isFinite(etsLambdaValue)||values.some(v=>Number.isFinite(v)&&v<=0)))||
-    !Number.isInteger(etsNmseValue)||etsNmseValue<1||etsNmseValue>30||
     Object.values(etsFixed).some(v=>v!==undefined&&!Number.isFinite(v))||
     (etsNpathsValue!==undefined&&(!Number.isInteger(etsNpathsValue)||etsNpathsValue<1))||
     (etsSeedValue!==undefined&&!isValidAnalysisSeed(etsSeedValue)))) throw new Error(t('etsInvalidForecastOptions'));
@@ -117,7 +110,7 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
       ...(autoD===undefined?{}:{d:autoD}),...(autoSeasonalD===undefined?{}:{D:autoSeasonalD}),
       ...(getOption('arimaLambda')==='auto'?{lambda:'auto'}:{}),biasadj:getOption('arimaBiasAdj'),
       ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
-    if(id==='ets') return {frequency,model:etsModelCode,ic:getOption('etsIc'),nmse:etsNmseValue,optCrit:getOption('etsOptCrit'),
+    if(id==='ets') return {frequency,model:etsModelCode,ic:getOption('etsIc'),optCrit:getOption('etsOptCrit'),
       additiveOnly:getOption('etsAdditiveOnly'),allowMultiplicativeTrend:getOption('etsAllowMultiplicativeTrend'),restrict:getOption('etsRestrict'),biasadj:getOption('etsForecastBiasAdj'),
       ...(getOption('etsDamped')==='auto'?{}:{damped:getOption('etsDamped')==='yes'}),...(etsLambdaValue===undefined?{}:{lambda:etsLambdaValue}),
       ...(etsFixed.alpha===undefined?{}:{alpha:etsFixed.alpha}),...(etsFixed.beta===undefined?{}:{beta:etsFixed.beta}),

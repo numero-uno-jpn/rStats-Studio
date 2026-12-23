@@ -43,8 +43,10 @@ export function describeCoefficients(fit, columns, T) {
   const xlevels = fit.formulaInfo?.xlevels ?? {};
   const contrasts = fit.fitOptions?.contrasts ?? {};
   const treatment = (part) => (contrasts[part] ?? 'contr.treatment') === 'contr.treatment';
+  // Polynomial contrasts are named by their degree, as in R: size.L, size.Q, size.C, size^4.
+  const degrees = (part) => (contrasts[part] === 'contr.poly' ? xlevels[part].slice(1).map((_, i) => ['.L', '.Q', '.C'][i] ?? `^${i + 1}`) : []);
   // The longest first: "ab" is not the category "a" followed by something else.
-  const choices = (part) => (xlevels[part] ? [...xlevels[part].map(String), ...xlevels[part].map((_, i) => String(i + 1))].sort((a, b) => b.length - a.length) : ['']);
+  const choices = (part) => (xlevels[part] ? [...degrees(part), ...xlevels[part].map(String), ...xlevels[part].map((_, i) => String(i + 1))].sort((a, b) => b.length - a.length) : ['']);
   return fit.coefNames.map((name, index) => {
     if (name === '(Intercept)') return { name: T('intercept'), compares: false };
     const term = fit.termLabels?.[fit.assign?.[index] - 1];
@@ -54,7 +56,7 @@ export function describeCoefficients(fit, columns, T) {
     // Without an intercept a factor has a coefficient for every category, whatever its contrasts.
     const [part] = parts;
     const everyCategory = parts.length === 1 && xlevels[part]?.length === fit.assign.filter((item) => item === fit.assign[index]).length;
-    const texts = parts.map((one, i) => withNames(one, columns) + (levels[i] ? `: ${treatment(one) || everyCategory ? '' : `${T('contrast')} `}${levels[i]}` : ''));
+    const texts = parts.map((one, i) => withNames(one, columns) + (degrees(one).includes(levels[i]) ? levels[i] : levels[i] ? `: ${treatment(one) || everyCategory ? '' : `${T('contrast')} `}${levels[i]}` : ''));
     // A factor on its own, whose first category has no coefficient, is compared with that category.
     const first = xlevels[part]?.[0];
     const reference = parts.length === 1 && levels[0] && treatment(part) && !everyCategory;

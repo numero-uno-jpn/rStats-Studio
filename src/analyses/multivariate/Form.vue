@@ -10,6 +10,7 @@ import NumberListField from '../../components/fields/NumberListField.vue';
 import TextField from '../../components/fields/TextField.vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import { optionText } from '../../i18n/options/index.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const {
   dataset, locale, multivariateCaColumns, multivariateCaRows, multivariateClusters, multivariateDistance, multivariateHeight, multivariateKmeansX, multivariateKmeansY, multivariateLdaGrouping, multivariateLdaPredictors, multivariateMdsDistance, multivariateMethod, multivariatePredictors, multivariateResponses, multivariateVariables, t,
@@ -31,7 +32,7 @@ const caLevels = (id) => {
   const [rows, columns] = columnsOf([multivariateCaRows.value, multivariateCaColumns.value]);
   if (!rows || !columns) return [];
   const own = id === rows.id ? rows : columns;
-  return [...new Set(dataset.value.rows.filter((row) => !blank(row[rows.name]) && !blank(row[columns.name])).map((row) => String(row[own.name])))];
+  return [...new Set(usedRows(dataset.value).filter((row) => !blank(row[rows.name]) && !blank(row[columns.name])).map((row) => String(row[own.name])))];
 };
 const caRowLevels = computed(() => caLevels(multivariateCaRows.value));
 const caColumnLevels = computed(() => caLevels(multivariateCaColumns.value));
@@ -39,7 +40,7 @@ const caAxes = computed(() => Math.max(1, Math.min(caRowLevels.value.length, caC
 // The classes in the order lda() has them (the text of the values, sorted), which is that of the prior probabilities.
 const classes = computed(() => {
   const [grouping] = columnsOf([multivariateLdaGrouping.value]);
-  return grouping ? [...new Set(dataset.value.rows.map((row) => row[grouping.name]).filter((value) => !blank(value)).map(String))].sort() : [];
+  return grouping ? [...new Set(usedRows(dataset.value).map((row) => row[grouping.name]).filter((value) => !blank(value)).map(String))].sort() : [];
 });
 // A tree is cut by the number of groups or by a height: run.js takes exactly one of them.
 const cutBy = ref(String(multivariateHeight.value ?? '') === '' ? 'k' : 'h');

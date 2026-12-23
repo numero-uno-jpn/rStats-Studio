@@ -16,6 +16,7 @@ import { formulaAliases } from '../../services/analysisData.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { buildLinearFormula, plainTerms, sameFormula } from '../../services/linear-formula.js';
 import { settingsRestored } from '../../services/settings-restored.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const {
   dataset, locale, ordinalContrasts, ordinalFormula, ordinalPlotAt, ordinalPlotVariable, ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, outcomeVariable, predictorVariable, regressionContrasts, regressionEmmByVariable, regressionEmmComparisons, regressionEmmEnabled, regressionEmmType, regressionEmmVariables, regressionFactorVariables, regressionFormula, regressionIntercept, regressionModelType, t,
@@ -24,7 +25,7 @@ const O = computed(() => optionText(locale.value));
 const nameOf = (variable) => variable.label || variable.name;
 const isNumber = (variable) => ['number', 'integer'].includes(variable.type);
 const isCategory = (variable) => ['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type);
-const levelsOf = (variable) => orderedLevels(variable, dataset.value.rows.map((row) => row[variable.name]));
+const levelsOf = (variable) => orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name]));
 const variableOf = (id) => dataset.value.variables.find((variable) => variable.id === id);
 const aliases = computed(() => new Map(formulaAliases(dataset.value).map(({ variable, alias }) => [variable.id, alias])));
 const models = computed(() => [['linear', 'regressionLinearModel'], ['ordinal', 'regressionOrdinalLogistic']].map(([value, key]) => ({ value, name: t(key), note: O.value(`choice.regressionModelType.${value}.note`) })));
@@ -91,11 +92,11 @@ watch(ordinalStart, (text) => {
   <ChoiceField id="regression-model-type" name="regressionModelType" label="regressionModelType" :values="models" />
   <template v-if="regressionModelType === 'ordinal'">
     <ColumnField id="ordinal-response" name="ordinalResponseVariable" label="ordinalResponseVariable" kind="category" required />
-    <FactorOrderField id="ordinal-levels" outcome name="ordinalLevels" :label-text="O('label.ordinalOrder')" help="ordinalOrder" :variables="ordinalResponse" empty="{}" />
+    <FactorOrderField id="ordinal-levels" outcome as-listed name="ordinalLevels" :label-text="O('label.ordinalOrder')" help="ordinalOrder" :variables="ordinalResponse" empty="{}" />
     <ColumnListPicker id="ordinal-predictors" v-model="ordinalPredictorVariables" kind="predictors" required :min="1" :label="t('ordinalPredictorVariables')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== ordinalResponseVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
     <ChoiceField id="ordinal-method" name="ordinalMethod" label="ordinalMethod" :values="['logistic', 'probit', 'cloglog', 'loglog', 'cauchit']" code />
     <FormulaField id="ordinal-formula" :model-value="ordinalFormula.trim() ? ordinalFormula : ordinalFormulaOfChoice()" label="formula" help="formula" :build="ordinalFormulaOfChoice" @update:model-value="ordinalFormula = kept($event, ordinalFormulaOfChoice())" />
-    <FactorOrderField id="ordinal-factor-levels" name="ordinalLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="ordinalFactors" empty="{}">
+    <FactorOrderField id="ordinal-factor-levels" as-listed name="ordinalLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="ordinalFactors" empty="{}">
       <template #default="{ variable }">
         <ChoiceField :id="'ordinal-contrast-' + variable.id" :model-value="contrasts[aliases.get(variable.id)] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="ordinalContrasts = withEntry(contrasts, variable, $event)" />
       </template>

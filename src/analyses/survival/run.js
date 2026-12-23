@@ -7,11 +7,11 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   const status = executionDataset.variables.find((v) => v.id === getOption('survivalStatusVariable'));
   const grouping = executionDataset.variables.find((v) => v.id === getOption('survivalGroupVariable'));
   const start = executionDataset.variables.find((v) => v.id === getOption('survivalStartVariable'));
-  const subjectId = executionDataset.variables.find((v) => v.id === getOption('survivalIdVariable'));
+  // The ID is asked for (and shown) only with a start time; one chosen before is not used without it.
+  const subjectId = start ? executionDataset.variables.find((v) => v.id === getOption('survivalIdVariable')) : undefined;
   const weight = executionDataset.variables.find((v) => v.id === getOption('survivalWeightsVariable'));
   if (!time || !status || !['number', 'integer'].includes(time.type)) throw new Error(t('survivalNeedsTimeStatus'));
   if (start && !['number', 'integer'].includes(start.type)) throw new Error(t('survivalStartInvalid'));
-  if (subjectId && !start) throw new Error(t('survivalIdRequiresStart'));
   if (weight && !['number', 'integer'].includes(weight.type)) throw new Error(t('survivalWeightsInvalid'));
   const confInt = Number(getOption('survivalConfInt'));
   if (!(confInt > 0 && confInt < 1)) throw new Error(t('survivalConfIntInvalid'));

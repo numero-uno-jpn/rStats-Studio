@@ -1,6 +1,6 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { toAnalysisData } from '../../services/analysisData.js';
-import { orderedLevels } from '../../services/data-definitions.js';
+import { formulaLevels, orderedLevels } from '../../services/data-definitions.js';
 import { eventLevels, storedEventValue } from '../../services/event-coding.js';
 
 export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
@@ -34,7 +34,7 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
     confLevel,
     robust: getOption('coxRobust'),
     naAction: 'omit',
-    levels,
+    levels: formulaLevels(formula, levels),
   });
   const plotApi = await loadRStatsPlot();
   const plotData = plotApi.coxphForestData(fit);

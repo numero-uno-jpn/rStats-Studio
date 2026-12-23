@@ -149,6 +149,7 @@ e2e/                      Playwright のテスト
 - 変数: `missingCodes` (欠損とみなす値。文字として比較)、`missingRange` (数値の範囲)、`levels` (カテゴリの順序。先頭が基準)、`excluded` (使わない列。一覧から外すだけ)
 - データ: `rowFilter.expression` (解析に使う行の条件。R / dplyr 風。`services/row-filter.js`。列名は `columnNames` がデータの列と照らして読み、画面は `readColumns` で色を付ける。式を読む処理には `variables` を渡す。仕様書 §41)
 - `buildAnalysisDataset(dataset)` (`services/data-definitions.js`) が、欠損コードを欠損に変え、次に行の条件を当てはめた解析用のデータを返します。`runAnalysis` はこれを `executionDataset` として各分析に渡します
+- 計算の側が値や群を外したときは、結果の `dataNotes` (`[{ key, values }]`。文は `i18n/data-notes.js`) に残す。`services/data-notes.js` が結果の言語で文にし、結果の上と本文の末尾に出す。設定の選択肢は `services/used-rows.js`、時系列の並べ替えは `services/time-order.js` を使う (仕様書 §44)
 - 定義の変更も `commitDatasetChange` を通るので、変更履歴・Undo・依存する分析の再計算にそのまま乗ります
 
 ## 分析の実行の流れ

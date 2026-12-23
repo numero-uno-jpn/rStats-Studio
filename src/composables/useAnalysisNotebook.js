@@ -248,6 +248,7 @@ export function useAnalysisNotebook(ctx) {
         result = await analysisModule.run({
           executionDataset, getOption, rs, t, api, locale, executionLocale, executionSection, executionOptions,
           numericColumnVariables, forecastCompareAvailableMethods, notebookRecords: analysisHistory.value,
+          sourceRows: sourceDataset.rows,
         });
       } else {
         throw new Error(t('comingSoon'));

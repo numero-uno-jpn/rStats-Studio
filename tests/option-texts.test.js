@@ -68,7 +68,7 @@ test('the order of the categories is kept only where it differs from the data', 
   assert.equal(writeOrders(withOrder(orders, 'v2', own, own), 'json'), '');
   assert.equal(readOrders('{"v2":', 'json'), null);
   assert.deepEqual(readOrders({ group: 'b, a', other: '' }, 'list'), { group: ['b', 'a'] });
-  assert.deepEqual(writeOrders({ group: ['b', 'a'] }, 'list'), { group: 'b,a' });
+  assert.deepEqual(writeOrders({ group: ['b', 'a'] }, 'list'), { group: ['b', 'a'] });
   assert.deepEqual(shownOrder(['High', 'Gone'], own), ['High', 'Control', 'Low']);
 });
 

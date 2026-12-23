@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { distinctValues, suggestEventValue } from '../services/event-coding.js';
+import { usedRows } from '../services/used-rows.js';
 
 // "Which value of the status variable means the event?" — lists the values that actually occur
 // in the column, so status columns coded as 1/0, 2/1, dead/alive, あり/なし … all work without
@@ -18,13 +19,15 @@ const translator = computed(() => createTranslator(props.locale));
 const t = (key) => translator.value(key);
 
 const variable = computed(() => props.dataset.variables.find((candidate) => candidate.id === props.variableId) || null);
-const values = computed(() => variable.value ? distinctValues(props.dataset.rows, variable.value.name) : []);
+const values = computed(() => variable.value ? distinctValues(usedRows(props.dataset), variable.value.name) : []);
 const valueKeys = computed(() => values.value.map(String));
+// A value that only rows left out have is still the event: the run says that no row used has it.
+const known = computed(() => variable.value ? distinctValues(props.dataset.rows, variable.value.name).map(String) : []);
 
 // Keep a valid choice; otherwise suggest a recognised event value, or leave it unselected.
 watch([() => props.variableId, () => valueKeys.value.join('\u0000')], () => {
   if (!variable.value) return;
-  if (valueKeys.value.includes(props.modelValue)) return;
+  if (known.value.includes(props.modelValue)) return;
   const suggestion = suggestEventValue(values.value) ?? '';
   if (suggestion !== props.modelValue) emit('update:modelValue', suggestion);
 }, { immediate: true });
@@ -33,7 +36,7 @@ const problem = computed(() => {
   if (!variable.value) return '';
   if (!values.value.length) return t('eventValueNoValues');
   if (values.value.length > 2) return t('statusTooManyValues');
-  if (!valueKeys.value.includes(props.modelValue)) return t('eventValueRequired');
+  if (!valueKeys.value.includes(props.modelValue)) return t(known.value.includes(props.modelValue) ? 'eventValueNotObserved' : 'eventValueRequired');
   return '';
 });
 </script>

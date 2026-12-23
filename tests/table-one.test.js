@@ -111,14 +111,16 @@ test('trend tests use the ordered levels and groups: Cochran–Armitage, linear-
   close(jt.result.pValue, tests.jonckheereTest([...A, ...finite(B), ...C, 60], [...A.map(() => 'low'), ...finite(B).map(() => 'mid'), ...C.map(() => 'high'), 'low'], { levels: ['low', 'mid', 'high'], variant: 'clinfun' }).pValue);
 });
 
-test('SMD: tableOneSmd for two groups, the mean of the pairs for three; none with hidden levels', () => {
+test('SMD: tableOneSmd for two groups, the mean of the pairs for three; none with hidden levels, unless one is shown', () => {
   const model = buildTableOne(dataset, settings({ targets: [target('v2'), target('v3')], options: { showSMD: true } }), rs);
   const smd = model.rows.find((row) => row.kind === 'continuous').smd;
   const pair = (a, b) => causal.tableOneSmd([...a, ...b], [...a.map(() => 0), ...b.map(() => 1)]);
   assert.equal(smd.pairs.length, 3);
   close(smd.value, (pair(A, B) + pair(A, C) + pair(B, C)) / 3);
   assert.ok(Number.isFinite(model.rows.find((row) => row.kind === 'categorical').smd.value));
-  const hidden = buildTableOne(dataset, settings({ targets: [target('v3', { levels: [{ value: 'F', enabled: true }, { value: 'M', enabled: false }] })], options: { showSMD: true } }), rs);
+  const one = buildTableOne(dataset, settings({ targets: [target('v3', { levels: [{ value: 'F', enabled: true }, { value: 'M', enabled: false }] })], options: { showSMD: true } }), rs);
+  close(one.rows.find((row) => row.kind === 'categorical').smd.value, model.rows.find((row) => row.kind === 'categorical').smd.value);
+  const hidden = buildTableOne(dataset, settings({ targets: [target('v4', { levels: [{ value: 'I', enabled: true }, { value: 'II', enabled: true }, { value: 'III', enabled: false }] })], options: { showSMD: true } }), rs);
   assert.equal(hidden.rows.find((row) => row.kind === 'categorical').smd, null);
 });
 

@@ -3230,7 +3230,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(formulaRecord.options.regressionNaAction).toBe('exclude');
   expect(formulaRecord.options.regressionContrasts.group).toBe('contr.sum');
   await expect(rows).toContainText(['切片', 'Age (years)', 'Treatment group: 対比 1']);
-  expect(formulaRecord.options.regressionLevels.group).toBe('Treatment,Control');
+  expect(formulaRecord.options.regressionLevels.group).toEqual(['Treatment', 'Control']);
   expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.result.values.weights).toHaveLength(24);
 

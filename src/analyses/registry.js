@@ -57,6 +57,7 @@ import { tables as ttestsTables } from './ttests/table.js';
 import { createTranslator } from '../i18n/messages.js';
 import { RESULT_TABLE_LOCALES, resultTableText } from '../i18n/result-tables.js';
 import { resultFigureText } from '../i18n/result-figures.js';
+import { dataNoteTexts } from '../services/data-notes.js';
 import { createResultFormatter, resultMatrix } from '../services/result-table.js';
 
 /**
@@ -160,5 +161,7 @@ export function analysisTableTexts(record) {
 export function formatAnalysisResult(section, result, code, api) {
   const options = formatOptionsFor(result);
   const format = analysisModuleFor(section)?.format;
-  return format ? format(result, code, { api, options }) : api.formatResult(result.values, code, options);
+  const text = format ? format(result, code, { api, options }) : api.formatResult(result.values, code, options);
+  // What was done with the data (services/data-notes.js) goes wherever the text goes: the copy, the report.
+  return [text, ...dataNoteTexts(result, code)].join('\n\n');
 }

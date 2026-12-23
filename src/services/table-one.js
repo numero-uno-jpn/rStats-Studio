@@ -351,8 +351,9 @@ export function buildTableOne(dataset, settings, rs) {
       let invalid = 0;
       for (const column of columns) {
         if (column.continuousColumn) {
-          const pairs = column.rows.map((row) => [Number(row[variable.name]), Number(row[column.variable.name])])
-            .filter(([a, b]) => !isMissing(a) && !isMissing(b) && Number.isFinite(a) && Number.isFinite(b));
+          // Missing values are looked for before the conversion: Number(null) is 0.
+          const pairs = column.rows.map((row) => [row[variable.name], row[column.variable.name]])
+            .filter((pair) => !pair.some(isMissing)).map((pair) => pair.map(Number)).filter((pair) => pair.every(Number.isFinite));
           let estimate = NaN;
           if (pairs.length >= 3) {
             try { estimate = rs.tests.corTest(pairs.map((pair) => pair[0]), pairs.map((pair) => pair[1]), { method: target.summary === 'median' ? 'spearman' : 'pearson' }).estimate; } catch { /* left empty */ }
@@ -417,13 +418,20 @@ export function buildTableOne(dataset, settings, rs) {
       // Trend tests: the ordered levels (never "Other") by the ordered groups (never "Other").
       const trend = ['cochran-armitage', 'linear-by-linear', 'spearman', 'kendall'].includes(test);
       const trendColumns = groupOrdered ? smdGroups : testColumns;
+      const trendLevels = levelRows.filter((level) => !level.other);
+      const countOf = (column, level) => perColumn.get(column.key).counts.get(level.key);
       const used = trend
-        ? levelRows.filter((level) => !level.other).map((level) => trendColumns.map((column) => perColumn.get(column.key).counts.get(level.key)))
+        ? trendLevels.map((level) => trendColumns.map((column) => countOf(column, level)))
         : table;
+      // One level: it is tested against the rest, as in `table`.
+      if (trend && trendLevels.length === 1) used.push(trendColumns.map((column) => perColumn.get(column.key).denominator - countOf(column, trendLevels[0])));
       result = categoricalTest(rs, test, used, { levelScores: used.map((_, index) => index + 1), groupScores: (used[0] ?? []).map((_, index) => index + 1) });
       noteTest(test);
     }
-    const smd = options.showSMD && !hasHidden ? smdOf(rs, smdGroups, (row) => textOf(row[variable.name]), true) : null;
+    // One level shown: the difference of "this level or not", as the test. With other hidden levels there is no SMD.
+    const only = hasHidden && enabled.length === 1 ? enabled[0] : null;
+    const smdValue = (row) => { const text = textOf(row[variable.name]); return text === null || only === null ? text : String(text === only); };
+    const smd = options.showSMD && (!hasHidden || only !== null) ? smdOf(rs, smdGroups, smdValue, true) : null;
     rows.push({ kind: 'categorical', column: variable.id, label: variable.label || variable.name, target, test, result, smd, levelItems: items, expected, levelCount: testLevels.length, groupCount: testColumns.length, testedCount: table.flat().reduce((sum, n) => sum + n, 0), testedColumns: testColumns.map((column) => column.key),
       // The chi-squared approximation is doubtful: a hint next to p; the test itself is not changed.
       smallExpected: Boolean(result) && test === 'chisq' && expectedTooSmall(expected) });

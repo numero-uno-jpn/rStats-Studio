@@ -6,11 +6,19 @@ function selectedVariables(dataset, ids) {
   return dataset.variables.filter((variable) => wanted.has(variable.id));
 }
 
-function completeNumericRows(dataset, variables, labelVariable) {
+/** The number a row has in the worksheet; without `sourceRows`, among the rows of the analysis. */
+function rowNumbers(dataset, sourceRows) {
+  const places = new Map((sourceRows ?? []).map((row, index) => [row.__rowId, index + 1]));
+  return (row, index) => (row.__rowId === undefined ? undefined : places.get(row.__rowId)) ?? index + 1;
+}
+
+function completeNumericRows(dataset, variables, labelVariable, sourceRows) {
+  const numberOf = rowNumbers(dataset, sourceRows);
+  const numbers = [];
   const rows = [];
   const labels = [];
   let excludedRows = 0;
-  for (const row of dataset.rows) {
+  for (const [index, row] of dataset.rows.entries()) {
     const values = variables.map((variable) => {
       const value = row[variable.name];
       return value === null || value === undefined || value === '' ? NaN : Number(value);
@@ -20,9 +28,10 @@ function completeNumericRows(dataset, variables, labelVariable) {
       continue;
     }
     rows.push(values);
-    labels.push(labelVariable ? String(row[labelVariable.name] ?? '') : String(rows.length));
+    numbers.push(numberOf(row, index));
+    labels.push(labelVariable ? String(row[labelVariable.name] ?? '') : String(numbers.at(-1)));
   }
-  return { rows, labels, excludedRows };
+  return { rows, labels, numbers, excludedRows };
 }
 
 function parseOptionalNumber(value, label) {
@@ -57,6 +66,14 @@ function parseIndexList(value, label) {
   }
   return values;
 }
+/** The categories chosen by name (a JSON list), as their places; one that no row used has is not there. Until 0.3.0: their places. */
+function parseCategoryPlaces(value, categories, label) {
+  if (!String(value ?? '').trim().startsWith('[')) return parseIndexList(value, label);
+  let names;
+  try { names = JSON.parse(value); } catch { throw new RangeError(label + ' cannot be read.'); }
+  const places = categories.flatMap((category, index) => (names.map(String).includes(category) ? [index + 1] : []));
+  return places.length ? places : undefined;
+}
 function parseMembers(value) {
   if (!String(value || '').trim()) return undefined;
   const values = String(value).split(/[,;\s]+/).filter(Boolean).map(Number);
@@ -70,7 +87,7 @@ function parseMembers(value) {
  * Data preparation is limited to complete-case filtering and type coercion.
  * Every multivariate statistical operation is delegated to rStats.js.
  */
-export async function runMultivariateAnalysis(dataset, options, { core, multivariate, plot }) {
+export async function runMultivariateAnalysis(dataset, options, { core, multivariate, plot, sourceRows }) {
   if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows)) {
     throw new TypeError('A valid dataset is required.');
   }
@@ -81,7 +98,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     if (variables.some((variable) => !['number', 'integer'].includes(variable.type))) throw new TypeError('All MDS variables must be numeric.');
     const labelVariable = dataset.variables.find((variable) => variable.id === options.labelVariable);
     if (labelVariable && variables.some((variable) => variable.id === labelVariable.id)) throw new RangeError('The MDS label variable must not be one of the numeric analysis variables.');
-    const prepared = completeNumericRows(dataset, variables, labelVariable);
+    const prepared = completeNumericRows(dataset, variables, labelVariable, sourceRows);
     if (prepared.rows.length < 2) throw new RangeError('At least two complete observations are required for MDS.');
     const dimensions = Number(options.mdsDimensions ?? 2);
     if (!Number.isInteger(dimensions) || dimensions < 1 || dimensions >= prepared.rows.length) throw new RangeError('MDS dimensions must be an integer between 1 and the number of complete observations minus one.');
@@ -125,8 +142,8 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const values = Array.from({ length: rowLevels.length }, () => new Array(columnLevels.length).fill(0));
     for (const [rowLevel, columnLevel] of validRows) values[rowIndex.get(rowLevel)][columnIndex.get(columnLevel)] += 1;
     const table = { rows: rowLevels, cols: columnLevels, values };
-    const supRows = parseIndexList(options.caSupRows, 'Supplementary row indexes');
-    const supColumns = parseIndexList(options.caSupColumns, 'Supplementary column indexes');
+    const supRows = parseCategoryPlaces(options.caSupRows, rowLevels, 'Supplementary row indexes');
+    const supColumns = parseCategoryPlaces(options.caSupColumns, columnLevels, 'Supplementary column indexes');
     const activeRowCount = rowLevels.length - (supRows?.length || 0);
     const activeColumnCount = columnLevels.length - (supColumns?.length || 0);
     const dimensions = parseOptionalNumber(options.caDimensions, 'CA dimensions') ?? 2;
@@ -260,7 +277,9 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const data = toAnalysisData(dataset);
     const responseKeys = responses.map((variable) => data.keyFor(variable.id));
     const predictorKeys = predictors.map((variable) => data.keyFor(variable.id));
-    const formula = 'cbind(' + responseKeys.join(', ') + ') ~ ' + predictorKeys.join(' + ');
+    // Coded numbers are categories, as in the regressions.
+    const terms = predictors.map((variable, index) => (['number', 'integer'].includes(variable.type) && ['nominal', 'ordinal'].includes(variable.role) ? 'factor(' + predictorKeys[index] + ')' : predictorKeys[index]));
+    const formula = 'cbind(' + responseKeys.join(', ') + ') ~ ' + terms.join(' + ');
     const tol = parseOptionalNumber(options.manovaTol, 'MANOVA tolerance');
     const manovaOptions = {
       naAction: options.manovaNaAction || 'omit',
@@ -296,7 +315,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
   if (labelVariable && variables.some((variable) => variable.id === labelVariable.id)) {
     throw new RangeError('The label variable must not be one of the numeric analysis variables.');
   }
-  const prepared = completeNumericRows(dataset, variables, labelVariable);
+  const prepared = completeNumericRows(dataset, variables, labelVariable, sourceRows);
   if (prepared.rows.length < 2) throw new RangeError('At least two complete observations are required.');
 
   if (options.method === 'pca') {
@@ -325,6 +344,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       pcBiplot: options.pcBiplot === true,
       variableNames: variables.map((variable) => variable.label || variable.name),
     });
+    plotData.layers.observations?.forEach((point, index) => { point.index = prepared.numbers[index] ?? point.index; });
     return {
       kind: 'multivariate-pca',
       fit,
