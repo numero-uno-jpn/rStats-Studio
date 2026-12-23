@@ -4,7 +4,6 @@
 // same names proposed first. The caller runs the analysis as a new card with the mapped settings.
 import { computed, nextTick, ref, watch } from 'vue';
 import { cardStatusMessages } from '../i18n/app-copy.js';
-import { FORMULA_SECTIONS } from '../services/column-mapping.js';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -26,7 +25,6 @@ const usedColumns = computed(() => {
 });
 const currentColumns = computed(() => props.dataset.variables.filter((variable) => !variable.excluded));
 const complete = computed(() => usedColumns.value.every((variable) => choices.value[variable.id]));
-const formulaNote = computed(() => Boolean(props.record && (FORMULA_SECTIONS[props.record.section] || String(props.record.options?.regressionFormula || '').trim() || String(props.record.options?.ordinalFormula || '').trim())));
 
 watch(() => props.open, async (open) => {
   if (open) {
@@ -70,7 +68,6 @@ function apply() {
           </tbody>
         </table>
       </div>
-      <p v-if="formulaNote" class="m-0 ui-help">{{ copy.mappingFormula }}</p>
       <p v-if="!complete" class="m-0 text-sm" role="status">{{ copy.mappingIncomplete }}</p>
       <div class="flex justify-end gap-2">
         <button type="button" class="ui-button ui-button--secondary" @click="emit('close')">{{ copy.cancel }}</button>

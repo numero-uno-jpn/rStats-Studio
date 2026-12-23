@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
@@ -69,7 +69,6 @@ import { creationDataset } from './services/dataset-versions.js';
 import { latestUndoId, undoIfLatest } from './composables/useUndoHistory.js';
 import { confirmDialog, notify } from './composables/useNotifications.js';
 import { classifyCard } from './services/analysis-signature.js';
-import { columnMappingByName, FORMULA_SECTIONS, remapOptionColumns } from './services/column-mapping.js';
 import ResumeDialog from './components/ResumeDialog.vue';
 import { useWorkSession } from './composables/useWorkSession.js';
 import { analysisModuleFor } from './analyses/registry.js';
@@ -433,7 +432,7 @@ const {
   runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
   recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
-  rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
+  rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory, useCardSettings,
   formatDate, downloadResults, copyResults, printResults, datasetVersions,
 } = useAnalysisNotebook({
   ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, resultLocale, notebookCopy,
@@ -712,8 +711,8 @@ const workCopy = computed(() => workMessages[locale.value] || workMessages.en);
 // Notebook card states with the current data (services/analysis-signature.js): the band above the
 // result and the badges in the Notebook list.
 const cardCopy = computed(() => cardStatusMessages[locale.value] || cardStatusMessages.en);
-const cardStates = computed(() => new Map(analysisHistory.value.map((record) => [record.id, classifyCard(record, dataset.value)])));
-const activeCardStatus = computed(() => (analysisResult.value ? cardStates.value.get(analysisResult.value.id) ?? classifyCard(analysisResult.value, dataset.value) : null));
+const cardStates = computed(() => new Map(analysisHistory.value.map((record) => [record.id, classifyCard(record, dataset.value, analysisHistory.value)])));
+const activeCardStatus = computed(() => (analysisResult.value ? cardStates.value.get(analysisResult.value.id) ?? classifyCard(analysisResult.value, dataset.value, analysisHistory.value) : null));
 // [class, icon (components/icons.js), text key] of each card state's badge in the Notebook.
 const CARD_BADGES = { latest: ['notebook-latest', 'latest', 'badgeLatest'], running: ['notebook-running', 'running', 'badgeRunning'], stale: ['notebook-stale', 'stale', 'badgeStale'], blocked: ['notebook-blocked', 'failed', 'badgeBlocked'], otherData: ['notebook-other', 'otherData', 'badgeOtherData'], error: ['notebook-error', 'failed', 'badgeError'] };
 function cardBadge(record) {
@@ -736,15 +735,7 @@ provide('analysisMissingColumns', missingColumnNames);
 // A card made from other data takes the current data's columns of the same names, or the columns
 // chosen in "Match columns" (mapping: card column id → current column id).
 async function runCardAsNew(record, mapping = null) {
-  openHistory(record);
-  if (mapping || (record.datasetId && record.datasetId !== dataset.value.id)) {
-    const { options } = remapOptionColumns(record.options, mapping ?? columnMappingByName(record, dataset.value));
-    for (const [key, value] of Object.entries(options)) {
-      if (analysisOptionState.analysisOptionRefs[key]) analysisOptionState.analysisOptionRefs[key].value = structuredClone(toRaw(value));
-    }
-    const builder = { buildGlmFormula, buildCoxFormula }[FORMULA_SECTIONS[record.section]];
-    builder?.();
-  }
+  if (!useCardSettings(record, mapping)) return;
   await nextTick();
   await runAndShowResults();
 }
@@ -782,7 +773,7 @@ function reviewCardSettings() {
 const reportFigureCapture = ref(null);
 const captureReportFigures = (records) => reportFigureCapture.value?.capture(records) ?? Promise.resolve(new Map());
 const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset } = useAnalysisPresets({
-  analysisError, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
+  analysisError, analysisOptionDefaults: analysisOptionState.analysisOptionDefaults, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
   builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
   onSampleOpened: () => navigate('data'),
 });

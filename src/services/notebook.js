@@ -1,4 +1,7 @@
+import { bindingFor } from '../generated/catalog.js';
+import { readsRowOrder } from '../generated/row-order.js';
 import { isValidAnalysisDependencies } from './analysis-dependencies.js';
+import { analysisSignature } from './analysis-signature.js';
 
 const editableFields = new Set(['title', 'comment']);
 
@@ -14,14 +17,14 @@ export function duplicateNotebookBlock(blocks, id, {
 } = {}) {
   const index = blocks.findIndex((block) => block.id === id);
   if (index < 0) return { blocks, block: null };
-  const source = blocks[index];
+  const source = settledBlock(blocks[index]);
   const copy = {
     ...source,
     id: idFactory(),
     title: (source.title || source.label || 'Analysis') + ' — ' + copySuffix,
     comment: source.comment || '',
     createdAt,
-    options: source.options ? structuredClone(source.options) : {},
+    options: source.options ? cloneOptionValue(source.options) : {},
   };
   const next = [...blocks];
   next.splice(index + 1, 0, copy);
@@ -32,9 +35,16 @@ export function removeNotebookBlock(blocks, id) {
   return blocks.filter((block) => block.id !== id);
 }
 
-function cloneOptionValue(value) {
-  if (value === null || value === undefined || typeof value !== 'object') return value;
-  return structuredClone(value);
+/** A card as it was before a run that no longer goes on (it was deleted or copied while computing). */
+export function settledBlock(block) {
+  return block?.status === 'running' ? { ...block, status: block.statusBeforeRun || 'stale', statusBeforeRun: null, errorMessage: null } : block;
+}
+
+// Settings are plain data. Copied by hand: structuredClone refuses Vue's proxies, which a list edited in a form can hold.
+export function cloneOptionValue(value) {
+  if (Array.isArray(value)) return value.map(cloneOptionValue);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, cloneOptionValue(item)]));
+  return value;
 }
 
 export function snapshotAnalysisOptions(refs, unwrap = (value) => value) {
@@ -51,6 +61,9 @@ export function restoreAnalysisOptions(refs, options) {
   if (Object.hasOwn(options, 'frequencyVariable')) options = { frequencyTestLevel: '', ...options };
   if (Object.hasOwn(options, 'nonparametricAlternative')) options = { ...ADDED_LATER, ...options };
   if (Object.hasOwn(options, 'contingencyRowVariable')) options = { contingencySource: 'data', ...options };
+  // The event was always 1 before it could be chosen.
+  if (Object.hasOwn(options, 'coxStatusVariable')) options = { coxEventValue: '1', ...options };
+  if (Object.hasOwn(options, 'survivalStatusVariable')) options = { survivalEventValue: '1', ...options };
   // The table typed by hand stays when a card that did not use it is opened.
   if (options.contingencySource !== 'direct') { const { directTable: _unused, ...others } = options; options = others; }
   let restored = 0;
@@ -65,7 +78,7 @@ export function restoreAnalysisOptions(refs, options) {
 }
 
 export function replaceNotebookBlock(blocks, id, patch) {
-  const allowed = ['dataDefinitions', 'options', 'result', 'revision', 'inputRevision', 'resultRevision', 'updatedAt', 'engineName', 'engineVersion', 'studioVersion', 'locale', 'datasetId', 'dependencies', 'inputSnapshot', 'signature', 'errorSignature', 'recalculated', 'datasetVersion', 'comparisonOf', 'comparison', 'status', 'statusBeforeRun', 'fixed', 'fixedAtRevision', 'staleRevision', 'errorMessage', 'errorDetail', 'figure'];
+  const allowed = ['dataDefinitions', 'options', 'result', 'revision', 'inputRevision', 'resultRevision', 'updatedAt', 'engineName', 'engineVersion', 'studioVersion', 'locale', 'datasetId', 'dependencies', 'inputSnapshot', 'formulaColumns', 'signature', 'errorSignature', 'recalculated', 'datasetVersion', 'comparisonOf', 'comparison', 'status', 'statusBeforeRun', 'fixed', 'fixedAtRevision', 'staleRevision', 'errorMessage', 'errorDetail', 'figure'];
   if (!patch || typeof patch !== 'object') return blocks;
   const changes = Object.fromEntries(allowed.filter((key) => Object.hasOwn(patch, key)).map((key) => [key, patch[key]]));
   if (!Object.keys(changes).length) return blocks;
@@ -87,13 +100,25 @@ export function isNotebookBackgroundExecutionCurrent(start, current) {
     && current.status === 'running';
 }
 
+// A generated analysis that reads the rows in their order, saved before that was known: from now on it does. Its signature is
+// made again from the data kept with it; without them the card is out of date.
+function withRowOrder(block) {
+  const binding = bindingFor(block.section);
+  const { dependencies, signature } = block;
+  if (!binding || !signature || !dependencies || dependencies.datasetWide || dependencies.independent || dependencies.rowOrderSensitive || !readsRowOrder(binding)) return block;
+  const next = { ...dependencies, rowOrderSensitive: true };
+  const data = block.inputSnapshot?.dataset;
+  const known = Boolean(data) && analysisSignature(data, dependencies) === signature;
+  return { ...block, dependencies: next, signature: known ? analysisSignature(data, next) : 'unknown-row-order' };
+}
+
 export function normalizeNotebookBlocksOnLoad(blocks, {
   datasetId,
   revision,
   dependencyVersion = 2,
 } = {}) {
   if (!Array.isArray(blocks)) return [];
-  return blocks.map((block) => {
+  return blocks.map(withRowOrder).map((block) => {
     const sameDataset = block.datasetId === datasetId;
     const interrupted = block.status === 'running';
     const currentDependencies = isValidAnalysisDependencies(block.dependencies, dependencyVersion);

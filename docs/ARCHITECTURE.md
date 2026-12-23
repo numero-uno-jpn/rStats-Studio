@@ -90,6 +90,7 @@ e2e/                      Playwright のテスト
 - カードの最新の状態は保存せず、表示のたびに判定する (`App.vue` の `cardStates`)。結果の上の帯 (`CardStatusBand.vue`) と一覧のバッジに出す
 - 計算に使ったデータは版ごとに 1 回だけ保存する (`services/dataset-versions.js`。内容の署名で重複を除き、どのカードも使わない版は消し、合計 50MB を超えたら古い版から使った列だけに縮める)。プロジェクトファイルと IndexedDB の保存に含まれる。「作成時のデータを読み込む」はこの版を `commitDatasetChange` で戻す (Undo できる)
 - 別のデータで作ったカードを今のデータで動かすときは、列を名前で対応づけて設定の列 ID を置き換える (`services/column-mapping.js`)。名前が合わなければ「列を対応づける」で選ぶ。GLM・Cox の式は組み立て直す
+- 式の中の列 (v1, v2, …) は `services/formula-columns.js`、別のカードのモデルを使うカードは `services/card-models.js`、行の順序は `generated/row-order.js` (`docs/NOTEBOOK_DATA_CHANGES.ja.md` 5.1〜5.3)
 
 ## 分析を選ぶ画面
 

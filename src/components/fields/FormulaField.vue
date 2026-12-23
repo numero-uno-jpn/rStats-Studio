@@ -19,6 +19,7 @@ const aliases = computed(() => formulaAliases(context.dataset.value));
 const built = computed(() => props.build?.() ?? '');
 const compact = (text) => String(text).replace(/\s+/g, '');
 const byHand = computed(() => Boolean(props.build && value.value.trim() && compact(value.value) !== compact(built.value)));
+// While the columns change, the formula has been written for them already (composables/useAnalysisChoices.js).
 watch([built, settingsRestored], ([now, restored], [was, before]) => { if (restored === before && props.build && now && (!value.value.trim() || compact(value.value) === compact(was))) value.value = now; });
 const readable = computed(() => {
   const names = new Map(aliases.value.map(({ alias, variable }) => [alias, variable.label || variable.name]));

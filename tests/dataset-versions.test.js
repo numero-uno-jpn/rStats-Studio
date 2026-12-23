@@ -63,3 +63,14 @@ test('project files carry the versions; files without them still open', () => {
   assert.deepEqual(parseProjectSnapshot(older).datasetVersions, {});
   assert.throws(() => parseProjectSnapshot({ ...older, datasetVersions: { bad: { savedAt: 1 } } }));
 });
+
+test('a reduced version is replaced by the whole data when another card is made from them', () => {
+  const first = addVersion({}, dataset(), [], { dependencies: { columnIds: ['score'] }, recordId: 'a', limit: 100 });
+  assert.equal(first.versions[first.key].reduced, true);
+  const cards = [card('a', first.key)];
+  const both = addVersion(first.versions, dataset(), cards, { dependencies: { columnIds: ['note'] }, recordId: 'b', limit: 100 });
+  assert.equal(both.key, first.key);
+  assert.deepEqual(creationDataset(card('b', both.key), both.versions).dataset.variables.map((v) => v.id), ['score', 'note']);
+  const whole = addVersion(first.versions, dataset(), cards, { dependencies: { datasetWide: true, columnIds: [] }, recordId: 'c', limit: 100 });
+  assert.equal(whole.versions[whole.key].reduced, false);
+});

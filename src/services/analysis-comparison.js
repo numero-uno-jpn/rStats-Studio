@@ -4,6 +4,9 @@ const ADDED_LATER = new Set(['result.testInfo.summary', 'result.nonparametricInf
 export function compareAnalysisResults(savedResult, currentResult, {
   maxDifferences = 100,
   comparedAt = new Date().toISOString(),
+  // Is this the name (v1, v2, …) of a column that the analysis did not use? A result can list all columns of its data, and
+  // those kept with a card are the used ones only.
+  isUnusedName = () => false,
 } = {}) {
   if (savedResult === undefined || currentResult === undefined) {
     throw new TypeError('Both saved and current analysis results are required.');
@@ -27,8 +30,12 @@ export function compareAnalysisResults(savedResult, currentResult, {
     differences.push(item);
   };
 
+  const onlyUnused = (key, value) => isUnusedName(key)
+    || (value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0 && Object.keys(value).every(isUnusedName));
   const visit = (before, after, path) => {
     if (Object.is(before, after)) return;
+    // A file saved before infinite numbers were kept holds null for them.
+    if (before === null && typeof after === 'number' && !Number.isFinite(after)) return;
     if (typeof before === 'number' && typeof after === 'number') {
       record(path, before, after, 'number');
       return;
@@ -44,8 +51,11 @@ export function compareAnalysisResults(savedResult, currentResult, {
     if (beforeObject && afterObject && !Array.isArray(before) && !Array.isArray(after)) {
       const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
       for (const key of keys) {
-        const hasBefore = Object.hasOwn(before, key);
-        const hasAfter = Object.hasOwn(after, key);
+        // A saved file leaves out what is undefined.
+        const hasBefore = before[key] !== undefined;
+        const hasAfter = after[key] !== undefined;
+        if (!hasBefore && !hasAfter) continue;
+        if (hasBefore !== hasAfter && onlyUnused(key, hasBefore ? before[key] : after[key])) continue;
         if (!hasBefore && ADDED_LATER.has(path + '.' + key)) continue;
         if (!hasBefore || !hasAfter) record(path ? path + '.' + key : key, hasBefore ? before[key] : undefined, hasAfter ? after[key] : undefined, 'presence');
         else visit(before[key], after[key], path ? path + '.' + key : key);

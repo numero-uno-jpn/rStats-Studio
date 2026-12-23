@@ -66,7 +66,8 @@ export function pruneVersions(versions, records, limit = DATASET_VERSIONS_LIMIT)
 export function addVersion(versions, dataset, records, { dependencies = null, recordId = null, limit = DATASET_VERSIONS_LIMIT, now = new Date().toISOString() } = {}) {
   const key = datasetVersionKey(dataset);
   const next = { ...(versions || {}) };
-  if (!next[key]) next[key] = { dataset: clone(dataset), savedAt: now, reduced: false };
+  // A reduced version may lack columns that this card uses: all of them are at hand now.
+  if (!next[key] || next[key].reduced) next[key] = { dataset: clone(dataset), savedAt: now, reduced: false };
   const others = records.filter((record) => record.id !== recordId);
   return { key, versions: pruneVersions(next, [...others, { datasetVersion: key, dependencies }], limit) };
 }
@@ -80,6 +81,6 @@ export function creationDataset(record, versions) {
   if (version) return { dataset: clone(version.dataset), reduced: Boolean(version.reduced) };
   const snapshot = record?.inputSnapshot?.dataset;
   if (!snapshot?.variables?.length) return null;
-  const { revision: _revision, ...rest } = clone(snapshot);
+  const { revision: _revision, columnPositions: _positions, ...rest } = clone(snapshot);
   return { dataset: { ...rest, revision: 0 }, reduced: true };
 }

@@ -3,7 +3,8 @@
 // A signature summarises the data an analysis read: the dataset id, each used column's id, type, role
 // and definitions (missing codes and range, level order, excluded), the row filter, and the used
 // columns' values row by row (keyed by row id; in row order only for analyses that depend on order).
-// Column names are not part of it, so renaming a column keeps a card up to date.
+// Column names are not part of it, so renaming a column keeps a card up to date. A card that uses the fitted model of another
+// card is as up to date as that one (services/card-models.js).
 //
 // A card's state is then one of:
 //   latest     ① computed from the current data
@@ -12,6 +13,7 @@
 //   blocked    ④ it cannot be recalculated as it is (reasons: a column is missing, no longer numeric, excluded)
 //   otherData  ⑤ made from another dataset (another file or project)
 //   error      ⑥ recalculated with the current data and failed
+import { modelsChanged } from './card-models.js';
 
 const FNV_OFFSET = 0x811c9dc5;
 const FNV_PRIME = 0x01000193;
@@ -37,6 +39,13 @@ function createHasher() {
     },
     digest: () => a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0'),
   };
+}
+
+/** A short text that differs for different plain data. */
+export function contentKey(value) {
+  const hasher = createHasher();
+  hasher.add([value]);
+  return hasher.digest();
 }
 
 const NUMERIC_TYPES = new Set(['number', 'integer']);
@@ -112,8 +121,14 @@ export function canRunOnCurrent(record, dataset) {
 /**
  * The card's state with the current data: { state, reasons, canRunOnCurrent }.
  * Cards without a signature (made before signatures existed) keep their stored status.
+ * `records`: the Notebook. With it, a card that used the fitted model of another card is out of date with that model.
  */
-export function classifyCard(record, dataset) {
+export function classifyCard(record, dataset, records = null) {
+  const own = classifyByData(record, dataset);
+  return own.state === 'latest' && records && modelsChanged(record, dataset, records) ? { state: 'stale', reasons: [] } : own;
+}
+
+function classifyByData(record, dataset) {
   if (!record) return { state: 'latest', reasons: [] };
   if (record.status === 'running') return { state: 'running', reasons: [] };
   // Made from a table typed by hand: always as its settings say, whatever the data are.

@@ -4,6 +4,7 @@ import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats }
 import { analysisModuleFor, formatAnalysisResult } from '../analyses/registry.js';
 import { bindingFor } from '../generated/catalog.js';
 import { overloadBinding, stateColumnIds } from '../generated/form-state.js';
+import { readsRowOrder } from '../generated/row-order.js';
 import { compareAnalysisResults } from '../services/analysis-comparison.js';
 import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue, withRowFilterDependencies } from '../services/analysis-dependencies.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
@@ -11,9 +12,12 @@ import { parseRowFilter } from '../services/row-filter.js';
 import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
+import { modelCardIds, modelsUsed, resultKey } from '../services/card-models.js';
+import { columnMappingByName, remapOptionColumns } from '../services/column-mapping.js';
 import { addVersion } from '../services/dataset-versions.js';
+import { formulaColumns, missingInFormula, rewriteSettings, savedFormulaColumns, usedFormulaColumns, withoutMissingColumns } from '../services/formula-columns.js';
 import { settingsRestored } from '../services/settings-restored.js';
-import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
+import { cloneOptionValue, createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, settledBlock, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
 import { isRStatsError } from '../services/rstats-areas.js';
@@ -101,8 +105,9 @@ export function useAnalysisNotebook(ctx) {
    * changed cards become stale and wait for the user (the band offers rerun, duplicate and run, or fix):
    * nothing is recalculated without being asked.
    * Returns the cards that became blocked by this change (for the notice).
+   * dataChanged false: after a card was calculated, for the cards that use its model.
    */
-  function reclassifyCards() {
+  function reclassifyCards({ dataChanged = true } = {}) {
     const newlyBlocked = [];
     let changed = false;
     const next = analysisHistory.value.map((block) => {
@@ -111,11 +116,11 @@ export function useAnalysisNotebook(ctx) {
       // A card computing while the data change computes stale data: its run is dropped (it is no longer
       // 'running') and the card waits as stale.
       if (block.status === 'running') {
-        if (block.fixed || block.datasetId !== dataset.value.id) return block;
+        if (!dataChanged || block.fixed || block.datasetId !== dataset.value.id) return block;
         changed = true;
         return { ...block, status: 'stale', statusBeforeRun: null, staleRevision: dataset.value.revision, errorMessage: null };
       }
-      const { state, reasons } = classifyCard(block, dataset.value);
+      const { state, reasons } = classifyCard(block, dataset.value, analysisHistory.value);
       const status = state === 'otherData' ? block.status : state;
       if (state === 'blocked' && block.status !== 'blocked' && !block.fixed) newlyBlocked.push({ block, reasons });
       if (status === block.status) return block;
@@ -145,6 +150,101 @@ export function useAnalysisNotebook(ctx) {
     return isRStatsError(error) ? { message: inputErrorCopy(messageLocale).notCalculated, detail: message } : { message, detail: '' };
   }
 
+  // The settings of a card, its formulas written for the present columns (services/formula-columns.js).
+  function presentSettings(record, { mapping = null, options = record.options, data = dataset.value } = {}) {
+    if (!options) return options;
+    return rewriteSettings(options, { from: savedFormulaColumns(record, datasetVersions.value, dataset.value), to: formulaColumns(data), mapping, section: record.section });
+  }
+
+  // The models of other cards (services/card-models.js). A saved work holds what a model shows, not the parts that further
+  // analyses calculate with: a model that was not made in this session is calculated again from the data kept with its card.
+  const liveModels = new WeakSet();
+  const revivedModels = new Map();
+  const cardOf = (id) => analysisHistory.value.find((record) => record.id === id);
+  const modelError = (key, card) => new Error(fillMessage(inputErrorCopy(locale.value)[key], { name: card?.title || card?.label || '' }));
+  async function liveModel(card) {
+    const saved = toRaw(card.result?.values);
+    if (!saved || typeof saved !== 'object' || liveModels.has(saved)) return { of: saved, values: saved };
+    const known = revivedModels.get(card.id);
+    if (known?.of === saved) return known;
+    const kept = card.inputSnapshot?.dataset;
+    if (!kept?.variables?.length) return null;
+    try {
+      const data = cloneOptionValue(kept);
+      const options = cloneOptionValue(presentSettings(card, { data }));
+      const records = [];
+      for (const id of modelCardIds(card.section, options)) {
+        const model = cardOf(id);
+        const used = card.dependencies?.models?.find((item) => item.id === id);
+        const live = model && (!used || used.key === resultKey(model)) ? await liveModel(model) : null;
+        if (!live) return null;
+        records.push({ ...toRaw(model), result: { ...toRaw(model.result), values: live.values } });
+      }
+      const api = await loadRStats();
+      const result = await analysisModuleFor(card.section).run({
+        executionDataset: buildAnalysisDataset(data).dataset, getOption: (name) => options[name], rs: api.core, t, api, locale, executionLocale: card.locale || locale.value,
+        executionSection: card.section, executionOptions: options, numericColumnVariables, forecastCompareAvailableMethods, notebookRecords: records,
+      });
+      // The same model, or none: a random part or another version of the engine would give other numbers than the card shows.
+      if (formatAnalysisResult(card.section, result, 'en', api) !== card.result.formattedByLocale?.en) return null;
+      const live = { of: saved, values: toRaw(result.values) };
+      revivedModels.set(card.id, live);
+      return live;
+    } catch { return null; }
+  }
+  async function recalculateModel(id, path) {
+    const card = cardOf(id);
+    await readyModels(modelCardIds(card.section, card.options), { path });
+    const ownsQueue = !executionState.backgroundQueueRunning;
+    const activeBefore = executionState.activeBackgroundRecordId;
+    executionState.backgroundQueueRunning = true;
+    executionState.activeBackgroundRecordId = id;
+    try {
+      await runAnalysis({ targetRecordId: id, background: true });
+    } finally {
+      if (executionState.activeBackgroundRecordId === id) executionState.activeBackgroundRecordId = activeBefore;
+      if (ownsQueue) {
+        executionState.backgroundQueueRunning = false;
+        if (analysisStatus.value !== 'running') void drainNotebookRecalculationQueue();
+      }
+    }
+    if (cardOf(id)?.status !== 'latest') throw modelError('modelFailed', card);
+  }
+  /**
+   * The Notebook with the models of these cards ready to be used. A model that is out of date is calculated first; a fixed one
+   * stays as it is, so nothing is calculated with it. A background run cannot start another one (`recalculate` false): the
+   * queue has made its models ready. `comparedTo`: a saved result calculated again needs the models it had.
+   */
+  async function readyModels(ids, { path = [], comparedTo = null, recalculate = true } = {}) {
+    const values = new Map();
+    for (const id of ids) {
+      const card = cardOf(id);
+      if (!card) continue; // The form says that the model is missing.
+      if (path.includes(id)) throw modelError('modelFailed', card);
+      const next = [...path, id];
+      if (comparedTo) {
+        const used = comparedTo.dependencies?.models?.find((item) => item.id === id);
+        if (used && used.key !== resultKey(card)) throw modelError('modelFailed', card);
+      } else {
+        // A model made from other data can be chosen for its predictions on these.
+        const { state } = classifyCard(card, dataset.value, analysisHistory.value);
+        if (!['latest', 'otherData'].includes(state)) {
+          if (card.fixed) throw modelError('modelFixed', card);
+          if (!recalculate || state === 'blocked') throw modelError('modelFailed', card);
+          await recalculateModel(id, next);
+        }
+      }
+      let live = await liveModel(cardOf(id) ?? card);
+      if (!live && recalculate && !comparedTo && !card.fixed && card.datasetId === dataset.value.id) {
+        await recalculateModel(id, next);
+        live = await liveModel(cardOf(id) ?? card);
+      }
+      if (!live) throw modelError('modelFailed', card);
+      values.set(id, live.values);
+    }
+    return analysisHistory.value.map((record) => (values.has(record.id) ? { ...toRaw(record), result: { ...toRaw(record.result), values: values.get(record.id) } } : record));
+  }
+
   // `draft`: the result is shown but not put into the Notebook (keepDraft does), and the one before stays until then.
   async function runAnalysis({ draft = false, targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, comparisonSourceRecord = null, localeOverride = null } = {}) {
     const initialTarget = targetRecordId
@@ -165,20 +265,24 @@ export function useAnalysisNotebook(ctx) {
     const sourceDataset = datasetOverride || dataset.value;
     let executionDataset = sourceDataset;
     const executionSection = background ? initialTarget.section : section.value;
-    const executionOptions = background
-      ? structuredClone(toRaw(initialTarget.options || {}))
-      : snapshotAnalysisOptions(analysisOptionRefs, toRaw);
+    const executionColumns = formulaColumns(sourceDataset);
+    // A comparison calculates the saved settings on the saved data: the form keeps them written for the present data.
+    const executionOptions = withoutMissingColumns(background || isolatedExecution
+      ? cloneOptionValue(presentSettings(initialTarget ?? comparisonSource, { options: toRaw((initialTarget ?? comparisonSource).options) || {}, data: sourceDataset }))
+      : snapshotAnalysisOptions(analysisOptionRefs, toRaw));
     const getOption = (name) => executionOptions[name];
     const startingDatasetRevision = executionDataset.revision;
     const generatedBinding = bindingFor(executionSection);
     const generatedState = executionOptions.generatedForms?.[executionSection];
+    const modelIds = generatedBinding ? modelCardIds(executionSection, executionOptions) : [];
     const executionDependencies = createAnalysisDependencies({
       section: executionSection,
       options: executionOptions,
       dataset: executionDataset,
       ...(generatedBinding ? {
         columnIds: stateColumnIds(generatedState, overloadBinding(generatedBinding, generatedState?.overloadId), executionDataset, analysisHistory.value),
-        rowOrderSensitive: generatedBinding.rowOrder ?? generatedBinding.area === 'timeseries',
+        rowOrderSensitive: readsRowOrder(generatedBinding),
+        datasetWide: modelIds.some((id) => cardOf(id)?.dependencies?.datasetWide),
       } : {}),
     });
     // A table typed by hand: neither the data nor the row filter has a part in it.
@@ -241,13 +345,17 @@ export function useAnalysisNotebook(ctx) {
       const engineVersion = RSTATS_ENGINE_VERSION;
       const studioVersion = STUDIO_VERSION;
       const executionLocale = localeOverride || locale.value;
+      const absent = missingInFormula(executionSection, executionOptions);
+      if (absent.length && !independent) throw new Error(fillMessage(inputErrorCopy(executionLocale).formulaColumnsMissing, { columns: absent.join(', ') }));
+      const notebookRecords = modelIds.length ? await readyModels(modelIds, { path: targetRecordId ? [targetRecordId] : [], comparedTo: isolatedExecution ? comparisonSource : null, recalculate: !background }) : analysisHistory.value;
+      const dependencies = modelIds.length ? { ...rowFilterDependencies, models: modelsUsed(modelIds, analysisHistory.value) } : rowFilterDependencies;
       const rs = api.core;
       let result;
       const analysisModule = analysisModuleFor(executionSection);
       if (analysisModule) {
         result = await analysisModule.run({
           executionDataset, getOption, rs, t, api, locale, executionLocale, executionSection, executionOptions,
-          numericColumnVariables, forecastCompareAvailableMethods, notebookRecords: analysisHistory.value,
+          numericColumnVariables, forecastCompareAvailableMethods, notebookRecords,
         });
       } else {
         throw new Error(t('comingSoon'));
@@ -285,9 +393,10 @@ export function useAnalysisNotebook(ctx) {
       }
       const timestamp = new Date().toISOString();
       const savedOptions = structuredClone(executionOptions);
+      const usedColumns = usedFormulaColumns(savedOptions, executionColumns);
+      if (generatedBinding?.fits && result.values && typeof result.values === 'object') liveModels.add(toRaw(result.values));
       const version = independent ? { versions: datasetVersions.value, key: null } : addVersion(datasetVersions.value, toRaw(sourceDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
       datasetVersions.value = version.versions;
-      const dependencies = rowFilterDependencies;
       const record = existing
         ? {
             ...existing,
@@ -302,6 +411,7 @@ export function useAnalysisNotebook(ctx) {
             options: savedOptions,
             dependencies,
             inputSnapshot: executionInputSnapshot,
+            formulaColumns: usedColumns,
             signature: executionSignature,
             errorSignature: null,
             datasetVersion: version.key,
@@ -325,6 +435,7 @@ export function useAnalysisNotebook(ctx) {
             options: savedOptions,
             dependencies,
             inputSnapshot: executionInputSnapshot,
+            formulaColumns: usedColumns,
             signature: executionSignature,
             errorSignature: null,
             datasetVersion: version.key,
@@ -335,7 +446,7 @@ export function useAnalysisNotebook(ctx) {
             fixedAtRevision: comparisonSource ? startingDatasetRevision : null,
             comparisonOf: comparisonSource?.id || null,
             comparison: comparisonSource ? {
-              ...compareAnalysisResults(comparisonSource.result, result),
+              ...compareAnalysisResults(comparisonSource.result, result, { isUnusedName: (name) => /^v[0-9]+$/.test(name) && !executionColumns.some(({ alias }) => alias === name) }),
               sourceEngineName: comparisonSource.engineName || null,
               sourceEngineVersion: comparisonSource.engineVersion || null,
               currentEngineName: engineName,
@@ -348,7 +459,7 @@ export function useAnalysisNotebook(ctx) {
       if (existing) {
         analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
           revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,
-          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, signature: record.signature, errorSignature: null, datasetVersion: record.datasetVersion, recalculated: record.recalculated, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
+          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, formulaColumns: record.formulaColumns, signature: record.signature, errorSignature: null, datasetVersion: record.datasetVersion, recalculated: record.recalculated, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
         });
       } else if (draft) {
         record.draft = true;
@@ -361,6 +472,7 @@ export function useAnalysisNotebook(ctx) {
         analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
       }
       if (!background) analysisStatus.value = 'done';
+      if (!draft) reclassifyCards({ dataChanged: false });
     } catch (error) {
       if (background ? executionId !== executionState.backgroundExecutionSequence : executionId !== executionState.analysisExecutionSequence) {
         return;
@@ -443,6 +555,10 @@ export function useAnalysisNotebook(ctx) {
         if (!block || block.fixed || block.status !== 'stale') continue;
         executionState.activeBackgroundRecordId = id;
         try {
+          // The models first: a background run in a background run would end this one.
+          const models = modelCardIds(block.section, block.options);
+          try { if (models.length) await readyModels(models, { path: [id] }); } catch { /* the run says why */ }
+          if (cardOf(id)?.status !== 'stale') continue;
           await runAnalysis({ targetRecordId: id, background: true });
         } catch (error) {
           const current = analysisHistory.value.find((record) => record.id === id);
@@ -471,7 +587,7 @@ export function useAnalysisNotebook(ctx) {
     const resultRevision = current.resultRevision ?? current.revision;
     const datasetMatches = current.datasetId === dataset.value.id;
     // Back to live: a signed card takes its state with the current data; older cards compare revisions.
-    const liveState = current.signature ? classifyCard({ ...current, fixed: false }, dataset.value).state : null;
+    const liveState = current.signature ? classifyCard({ ...current, fixed: false }, dataset.value, analysisHistory.value).state : null;
     const needsRefresh = !fixed && (liveState ? liveState === 'stale' || liveState === 'otherData' : (!datasetMatches || resultRevision !== dataset.value.revision));
     const status = fixed ? (liveState && liveState !== 'otherData' ? liveState : 'latest')
       : liveState === 'blocked' || liveState === 'error' ? liveState
@@ -540,8 +656,9 @@ export function useAnalysisNotebook(ctx) {
   function insertBlockAt(block, index) {
     if (analysisHistory.value.some((item) => item.id === block.id)) return;
     const blocks = analysisHistory.value.slice();
-    blocks.splice(Math.max(0, Math.min(index, blocks.length)), 0, block);
+    blocks.splice(Math.max(0, Math.min(index, blocks.length)), 0, settledBlock(block));
     analysisHistory.value = blocks;
+    if (dataset.value) reclassifyCards({ dataChanged: false });
     openHistory(block);
   }
   const blockName = (block) => block?.title || block?.label || '';
@@ -609,11 +726,7 @@ export function useAnalysisNotebook(ctx) {
       return;
     }
     openHistory(record);
-    const originalDataset = structuredClone(toRaw(snapshot.dataset));
-    const savedOptions = record.options || {};
-    restoreAnalysisOptions(analysisOptionRefs, toRaw(savedOptions));
-    settingsRestored.value += 1;
-    section.value = record.section;
+    const originalDataset = cloneOptionValue(toRaw(snapshot.dataset));
     runAnalysis({
       datasetOverride: originalDataset,
       comparisonSourceId: record.id,
@@ -642,7 +755,7 @@ export function useAnalysisNotebook(ctx) {
     settleInterruptedNotebookExecution();
     const currentRecord = analysisHistory.value.find((item) => item.id === record.id) || record;
     executionState.analysisExecutionSequence += 1;
-    restoreAnalysisOptions(analysisOptionRefs, toRaw(currentRecord.options));
+    restoreAnalysisOptions(analysisOptionRefs, presentSettings(currentRecord));
     settingsRestored.value += 1;
     section.value = currentRecord.section;
     analysisResult.value = currentRecord;
@@ -652,6 +765,24 @@ export function useAnalysisNotebook(ctx) {
     closeNotebookPanel(false);
     void nextTick(() => document.querySelector('#main-content h1')?.focus());
     void drainNotebookRecalculationQueue();
+  }
+  /**
+   * Put a card's settings into the form for the present data, to run them as a new card. Made from other data, or with
+   * `mapping` (the card's column id → a present one): its columns become the present ones, of the same names when not mapped.
+   * False when it cannot be run on them: its model was made from the other data.
+   */
+  function useCardSettings(record, mapping = null) {
+    openHistory(record);
+    if (!mapping && (!record.datasetId || record.datasetId === dataset.value.id)) return true;
+    const columns = mapping ?? columnMappingByName(record, dataset.value);
+    const { options } = remapOptionColumns(toRaw(record.options), columns);
+    restoreAnalysisOptions(analysisOptionRefs, presentSettings(record, { mapping: columns, options }));
+    settingsRestored.value += 1;
+    const model = record.datasetId !== dataset.value.id && modelCardIds(record.section, record.options).map(cardOf).find((card) => card?.datasetId === record.datasetId);
+    if (!model) return true;
+    analysisError.value = modelError('modelOtherData', model).message;
+    analysisStatus.value = 'error';
+    return false;
   }
   function formatDate(value) {
     return new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
@@ -678,7 +809,7 @@ export function useAnalysisNotebook(ctx) {
     runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
     recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
-    rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
+    rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory, useCardSettings,
     formatDate, downloadResults, copyResults, printResults,
   };
 }

@@ -59,6 +59,9 @@ export function useWorkSession(ctx) {
   let changes = 0;
   let loading = false;
   let autosaveTimer = 0;
+  // Another work is being opened: nothing is saved until it is there, and a save still going on does not bring the work before back.
+  let opening = 0;
+  let running = Promise.resolve();
 
   watch(dataset, () => { if (!loading) { changes += 1; dirty.value = true; } });
   watch([analysisHistory, reportDrafts], () => { if (!loading) { changes += 1; dirty.value = true; } }, { deep: true });
@@ -78,8 +81,13 @@ export function useWorkSession(ctx) {
     return fill(copy.value.errorFailed, { detail: failure.detail || failure.code });
   }
 
-  async function saveToBrowser({ auto = false } = {}) {
-    if (saving.value) return false;
+  function saveToBrowser(options) {
+    if (saving.value || opening) return Promise.resolve(false);
+    const save = saveNow(options);
+    running = save;
+    return save;
+  }
+  async function saveNow({ auto = false } = {}) {
     if (validateDataset(dataset.value).length) { notify(t('datasetInvalid'), { tone: 'error' }); return false; }
     saving.value = true;
     const changesAtStart = changes;
@@ -116,7 +124,7 @@ export function useWorkSession(ctx) {
   // Autosave: a moment after the last change, while the box is ticked.
   function scheduleAutosave() {
     clearTimeout(autosaveTimer);
-    if (!autosave.value || !dirty.value) return;
+    if (opening || !autosave.value || !dirty.value) return;
     autosaveTimer = setTimeout(async () => {
       if (saving.value) { scheduleAutosave(); return; }
       await saveToBrowser({ auto: true });
@@ -132,7 +140,20 @@ export function useWorkSession(ctx) {
     if (workId.value) { try { await updateWork(workId.value, { autosave: value }); } catch { /* stored at the next save */ } }
   }
 
-  async function loadWork(meta, { quiet = false } = {}) {
+  // `open` replaces the work: the save going on is finished first, and none begins meanwhile.
+  async function whileOpening(open) {
+    opening += 1;
+    clearTimeout(autosaveTimer);
+    try {
+      await running;
+      return await open();
+    } finally {
+      opening -= 1;
+      scheduleAutosave();
+    }
+  }
+  const loadWork = (meta, options) => whileOpening(() => loadWorkNow(meta, options));
+  async function loadWorkNow(meta, { quiet = false } = {}) {
     const project = parseProjectSnapshot(await getProject(meta.id));
     loading = true;
     try {
@@ -217,7 +238,8 @@ export function useWorkSession(ctx) {
   // A .rstatsproj file: written → the work is saved (in that file).
   function markExported() { dirty.value = false; }
   // A project file opened: a new work, not yet saved in this browser (the file holds it).
-  async function startFromFile(load) {
+  const startFromFile = (load) => whileOpening(() => startFromFileNow(load));
+  async function startFromFileNow(load) {
     loading = true;
     let loaded = false;
     try {

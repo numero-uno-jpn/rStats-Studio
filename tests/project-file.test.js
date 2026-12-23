@@ -217,3 +217,14 @@ test('project report version history is bounded and validated', () => {
     reports: [{ ...base, versions: Array.from({ length: 6 }, (_, index) => ({ savedAt: String(index), snapshot: { ...base } })) }],
   }), /version history is malformed/);
 });
+
+test('infinite and undefined numbers in the results are the same after a file is saved and opened', () => {
+  const values = { estimate: [1.5, Infinity, -Infinity], p: NaN, none: null, text: 'Infinity', nested: { limits: [[0.2, Infinity]] } };
+  const source = createProjectSnapshot(dataset, [{ id: 'a', section: 'glm', revision: 0, result: { values } }]);
+  const opened = parseProjectSnapshot(JSON.parse(JSON.stringify(source)));
+  assert.deepEqual(opened.notebook[0].result.values, values);
+  // A file from before: null stays null.
+  const { integrity: _integrity, manifest: _manifest, ...old } = JSON.parse(JSON.stringify(source));
+  old.notebook[0].result.values = { estimate: [1.5, null] };
+  assert.deepEqual(parseProjectSnapshot(old).notebook[0].result.values, { estimate: [1.5, null] });
+});

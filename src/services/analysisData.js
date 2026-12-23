@@ -1,7 +1,10 @@
+// The data kept with a card hold only the columns used, with their positions among all columns then (columnPositions).
+const aliasAt = (dataset, id, index) => `v${dataset.columnPositions?.[id] ?? index + 1}`;
+
 /** [{ variable, alias }] of the columns shown; the numbers count all columns, as in toAnalysisData. */
 export function formulaAliases(dataset) {
-  const all = dataset.allVariables ?? dataset.variables;
-  return dataset.variables.map((variable) => ({ variable, alias: `v${all.findIndex((item) => item.id === variable.id) + 1}` }));
+  const places = new Map((dataset.allVariables ?? dataset.variables).map(({ id }, index) => [id, index]));
+  return dataset.variables.map((variable) => ({ variable, alias: aliasAt(dataset, variable.id, places.get(variable.id)) }));
 }
 
 export function toAnalysisData(dataset) {
@@ -9,7 +12,7 @@ export function toAnalysisData(dataset) {
   const keyByVariableId = {};
   // Runs count all columns; a dataset without the columns marked "not used" carries them as allVariables.
   (dataset.allVariables ?? dataset.variables).forEach((variable, index) => {
-    const key = 'v' + (index + 1);
+    const key = aliasAt(dataset, variable.id, index);
     keyByVariableId[variable.id] = key;
     data[key] = dataset.rows.map((row) => row[variable.name] ?? null);
   });

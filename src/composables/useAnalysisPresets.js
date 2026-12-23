@@ -6,6 +6,7 @@ import {
 import { presetDatasetToData, presetDatasets } from '../data/preset-datasets/index.js';
 import { exampleFormState, generatedPresets } from '../generated/examples.js';
 import { functionMetadata } from '../generated/run.js';
+import { resetSectionOptions } from '../services/section-options.js';
 import { fetchSampleDataset, fillTemplate, findSampleEntry, sampleDataErrorMessage, sampleDatasetCached } from '../services/sample-datasets.js';
 import { confirmDialog, notify } from './useNotifications.js';
 
@@ -16,7 +17,7 @@ import { confirmDialog, notify } from './useNotifications.js';
  */
 export function useAnalysisPresets(ctx) {
   const {
-    analysisError, analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults, builders,
+    analysisError, analysisOptionDefaults, analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults, builders,
     commitDatasetChange, dataset, locale, onSampleOpened, runAnalysis, section, t,
   } = ctx;
   const copy = computed(() => sampleDataMessages[locale.value] || sampleDataMessages.en);
@@ -114,6 +115,7 @@ export function useAnalysisPresets(ctx) {
       const same = sameDatasetContent(dataset.value, next);
       const settings = resolvePresetSettings(preset, (same ? dataset.value : next).variables);
       if (!same) replaceDataset(next);
+      resetSectionOptions({ section: preset.section, refs: analysisOptionRefs, defaults: analysisOptionDefaults, applyDatasetDefaults, dataset: dataset.value });
       for (const [key, value] of Object.entries(settings)) analysisOptionRefs[key].value = value;
       for (const name of preset.after || []) builders[name]();
       if (preset.generated) await applyGeneratedExample(preset);

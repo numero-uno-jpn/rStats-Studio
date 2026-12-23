@@ -7,6 +7,18 @@ function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+// JSON has no infinite or undefined numbers (it would write null): in the results (of the cards, and of the cards in reports) they are written as
+// { "$number": "Infinity" }, "-Infinity" or "NaN". Files saved before that hold null and are read as they are.
+const NUMBERS = { Infinity, '-Infinity': -Infinity, NaN };
+const writeNumbers = (value) => JSON.parse(JSON.stringify(value, (_, item) => (typeof item === 'number' && !Number.isFinite(item) ? { $number: String(item) } : item)));
+function readNumbers(value) {
+  if (Array.isArray(value)) return value.map(readNumbers);
+  if (!value || typeof value !== 'object') return value;
+  const keys = Object.keys(value);
+  if (keys.length === 1 && keys[0] === '$number' && Object.hasOwn(NUMBERS, value.$number)) return NUMBERS[value.$number];
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, readNumbers(item)]));
+}
+
 function stableStringify(value) {
   if (Array.isArray(value)) return '[' + value.map((item) => item === undefined ? 'null' : stableStringify(item)).join(',') + ']';
   if (value && typeof value === 'object') {
@@ -164,10 +176,10 @@ export function createProjectSnapshot(dataset, notebook = [], {
     software: { name: 'rStats Studio', version: studioVersion },
     preferences: { locale },
     dataset: cloneJson(dataset),
-    notebook: cloneJson(notebook),
+    notebook: writeNumbers(notebook),
     datasetHistory: cloneJson(datasetHistory),
     datasetAudit: cloneJson(datasetAudit),
-    reports: cloneJson(reports),
+    reports: writeNumbers(reports),
     // Optional (added 2026-12-17): the data each card was computed from (services/dataset-versions.js).
     datasetVersions: cloneJson(datasetVersions),
     manifest: {
@@ -247,6 +259,8 @@ export function parseProjectSnapshot(value) {
   assertDataset(project.dataset);
   if (!Array.isArray(project.notebook)) throw new TypeError('Project notebook must be an array.');
   assertProjectManifest(project);
+  project.notebook = readNumbers(project.notebook);
+  if (project.reports) project.reports = readNumbers(project.reports);
   if (!project.datasetHistory) project.datasetHistory = { undo: [], redo: [] };
   if (!project.datasetAudit) project.datasetAudit = [];
   if (!Array.isArray(project.datasetHistory.undo) || !Array.isArray(project.datasetHistory.redo)) {

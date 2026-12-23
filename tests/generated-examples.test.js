@@ -1,11 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
 import { bindings } from '../src/generated/bindings/index.js';
-import { exampleFormState, generatedPresets } from '../src/generated/examples.js';
-import { overloadKey, resolveCall } from '../src/generated/form-state.js';
-import { entryPointOf, functionMetadata, notebookModels } from '../src/generated/run.js';
+import { generatedPresets } from '../src/generated/examples.js';
+import { overloadKey } from '../src/generated/form-state.js';
 import * as Plot from '@observablehq/plot';
 import * as rs from '@numero-uno-jpn/rstats';
 import * as rsTests from '@numero-uno-jpn/rstats/tests';
@@ -18,61 +16,13 @@ import { createTranslator } from '../src/i18n/messages.js';
 import { applyPresetColumns, builtinDatasets } from '../src/data/analysis-presets.js';
 import { presetDatasetToData, presetDatasets } from '../src/data/preset-datasets/index.js';
 import { validateDataset } from '../src/data/validation.js';
+import { exampleData, runExample } from './helpers/generated-example.js';
 import { sampleDataset } from './helpers/sample-data.js';
 
 // Every example of the generated analyses (docs/presets/PRESETS_BRIEF.md) is loaded as "Load example" loads it
 // (its data, the column names turned into IDs, the fitted models it uses made first from their own examples)
 // and called once with rStats.js. The rStats.js sample datasets are downloaded once (tests/helpers/sample-data.js);
 // without the network the test is skipped.
-const metadataDir = new URL('../node_modules/@numero-uno-jpn/rstats-ui/metadata/', import.meta.url);
-const manifests = {};
-const manifest = (area) => (manifests[area] ??= JSON.parse(readFileSync(new URL(area + '.json', metadataDir), 'utf8')));
-const apis = {};
-const api = async (entry) => (apis[entry] ??= await import('@numero-uno-jpn/rstats/' + entry));
-const datasets = new Map();
-
-async function exampleData(data) {
-  if (!data) return { id: 'none', variables: [], rows: [] };
-  const key = JSON.stringify(data);
-  if (!datasets.has(key)) {
-    if (data.sample) datasets.set(key, await sampleDataset(data.sample));
-    else if (data.builtin) datasets.set(key, builtinDatasets[data.builtin]());
-    else if (data.dataset) datasets.set(key, presetDatasetToData(presetDatasets[data.dataset]));
-    else throw new Error('Unknown data: ' + key);
-  }
-  return datasets.get(key);
-}
-
-// Run one example on `dataset`: its fitted models first (as Notebook cards), then the call.
-async function runExample({ binding, overload, example }, dataset, depth = 0, made = {}) {
-  const records = [];
-  const modelCards = {};
-  for (const [path, names] of Object.entries(example.models ?? {})) {
-    if (depth > 3) throw new Error('fitted models refer to each other');
-    modelCards[path] = [];
-    for (const fn of [names].flat()) {
-      if (typeof fn !== 'string') throw new Error(`models.${path}: write the name of a function (or a list of names), not ${JSON.stringify(fn)}`);
-      const model = generatedPresets('rs:' + fn)[0];
-      if (!model) throw new Error(`models.${path}: ${fn} has no example`);
-      const value = await runExample(model.generated, dataset, depth + 1);
-      const id = `card-${path}-${modelCards[path].length}-${fn}`;
-      records.push({ id, section: 'rs:' + fn, result: { values: value }, dependencies: { columnIds: [] } });
-      modelCards[path].push(id);
-    }
-  }
-  const data = manifest(binding.area);
-  const definition = resolveUiDefinition(data, binding.fn, overload.id);
-  const overloadMetadata = functionMetadata(data, binding.fn).overloads.find((item) => item.id === overload.id);
-  const state = exampleFormState({ definition, overload, example, variables: dataset.variables, modelCards });
-  made.state = state;
-  const resolved = resolveCall({ definition, overloadMetadata, overload, state, dataset, models: notebookModels(records) });
-  if (resolved.problems.length) throw new Error(JSON.stringify(resolved.problems));
-  const fn = (await api(entryPointOf(functionMetadata(data, binding.fn))))[binding.fn];
-  const outcome = invokeUiFunction(fn, definition, resolved.values, resolved.context);
-  if (!outcome.ok) throw new Error(JSON.stringify(outcome.errors.map((item) => item.message)));
-  return outcome.value;
-}
-
 /** The figures of a result, drawn as components/ResultFigures.vue does. */
 async function drawFigures(fn, dataset, state, values) {
   const section = 'rs:' + fn;
