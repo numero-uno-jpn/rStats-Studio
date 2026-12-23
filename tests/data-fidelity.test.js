@@ -206,3 +206,13 @@ test('a text of spaces only is missing in the summaries of a column, as in the a
   assert.deepEqual(valuesInUse(variable, rows).map((value) => value || null), ['a', null, null, null]);
   assert.deepEqual(buildAnalysisDataset({ variables: [variable], rows }).dataset.rows.map((row) => row.g), ['a', null, null, null]);
 });
+
+test('a measurement whose value labels are only for missing values is a measurement', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const extension of ['sav', 'por', 'dta']) {
+    const bytes = new Uint8Array(await readFile(new URL('fixtures/reader/survey.' + extension, import.meta.url)));
+    const { result, kind } = readByExtension(io, bytes, extension, {});
+    const role = (name) => makeVariables(result, kind).find((item) => item.name === name).role;
+    assert.deepEqual([role('age'), role('sex')], ['continuous', 'nominal'], extension);
+  }
+});

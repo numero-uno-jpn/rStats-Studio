@@ -102,7 +102,8 @@ export function makeVariables(parsed, kind, options = {}) {
       const values = parsed.data[meta.name] || [];
       const temporal = ['date', 'datetime', 'time'].includes(meta.type);
       const numeric = meta.type === 'numeric' || (temporal && options.statistical?.dates === 'number');
-      const labelled = Boolean(meta.valueLabels?.length);
+      // Labels of missing values only (99 "Refused") do not make categories of a measurement.
+      const labelled = Boolean(meta.valueLabels?.some(({ value }) => value !== null && value !== undefined && !matchesUserMissing(value, meta.userMissing)));
       return {
         id: crypto.randomUUID(),
         name: uniqueName(meta.name, index),
