@@ -2,7 +2,7 @@
 // rstats-ui call. The state is what a Notebook card and a project file keep, so it holds references, not
 // data: a column is its variable ID, a data frame is "the current data", a fitted model is a card ID. Just
 // before the call, resolveCall turns them into the column values, the data frame and the fit.
-import { defaultBinaryLevels, distinctLevelValues, inferColumnScales } from '@numero-uno-jpn/rstats-ui';
+import { defaultBinaryLevels, distinctLevelValues, getVisibleUiControls, inferColumnScales } from '@numero-uno-jpn/rstats-ui';
 
 export const CURRENT_DATA = 'current';
 
@@ -240,7 +240,11 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
   const names = formulaNames(dataset.allVariables ?? dataset.variables);
   const variableById = new Map(dataset.variables.map((variable) => [variable.id, variable]));
   // Samples in words (groups, answers) take no missing value: a row without one is left out of all the samples of the call.
-  const sampleIds = definition.controls.filter((control) => ['values', 'matrix'].includes(controlKind(control, overload)))
+  // Only of the fields shown: what a hidden one still holds is not passed (rstats-ui) and leaves no row out.
+  const card = definition.controls.filter((control) => controlKind(control, overload) === 'model').flatMap((control) => [state.values?.[control.path]?.card, ...(state.values?.[control.path]?.cards ?? [])]).filter(Boolean)[0];
+  const shownClass = models.find((item) => item.id === card)?.fitClass;
+  const shown = new Set(getVisibleUiControls(definition, state.values ?? {}, shownClass ? { fitClass: shownClass } : {}).map((control) => control.path));
+  const sampleIds = definition.controls.filter((control) => shown.has(control.path) && ['values', 'matrix'].includes(controlKind(control, overload)))
     .flatMap((control) => [state.values?.[control.path]?.columns ?? state.values?.[control.path]?.column].flat()).filter((id) => variableById.has(id));
   const words = [...new Set(sampleIds)].map((id) => variableById.get(id)).filter((variable) => !['number', 'integer'].includes(variable.type));
   const entries = levelEntries(overloadMetadata, overload, state, dataset).filter((entry) => entry.levels?.length);
@@ -248,9 +252,11 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
   const samples = [...new Set(sampleIds)].map((id) => variableById.get(id));
   const lists = entries.filter((entry) => sampleIds.includes(entry.columnId)).flatMap((entry) => (entry.columnIds ?? [entry.columnId]).map((id) => ({ variable: variableById.get(id), known: new Set(entry.levels.map(String)) })));
   const isUnlisted = (row) => lists.some(({ variable, known }) => !isMissing(row[variable.name]) && !known.has(String(row[variable.name])));
-  // A function that refuses missing values gets the rows complete in all the samples of the call (`missing: 'leaveOut'`).
-  const completeOnly = Object.entries(overload.columnKinds ?? {}).some(([path, spec]) => spec.missing === 'leaveOut' && state.values?.[path]?.columns?.length);
-  const sampleRows = dataset.rows.filter((row) => isComplete(row, completeOnly ? samples : words) && !(isUnlisted(row) && !isComplete(row, samples)));
+  // A function that refuses missing values gets the rows complete in all the samples of the call (`missing: 'leaveOut'`,
+  // of a field of several columns or of the whole call).
+  const completeOnly = overload.missing === 'leaveOut' || Object.entries(overload.columnKinds ?? {}).some(([path, spec]) => spec.missing === 'leaveOut' && shown.has(path) && state.values?.[path]?.columns?.length);
+  // A fitted model has its own rows, and a column given with it has as many: none is left out here.
+  const sampleRows = shownClass ? dataset.rows : dataset.rows.filter((row) => isComplete(row, completeOnly ? samples : words) && !(isUnlisted(row) && !isComplete(row, samples)));
   // A missing value is NaN in a numeric column (rStats.js samples are numbers) and null in other columns.
   const columnValues = (id, rows = sampleRows) => {
     const variable = variableById.get(id);
@@ -284,7 +290,8 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       }
     } else if (kind === 'data') {
       wholeData = !overload.formula;
-      values[control.path] = Object.fromEntries(dataset.variables.map((variable) => [names.get(variable.id), columnValues(variable.id, dataset.rows)]));
+      // The same rows as the columns given beside the data frame.
+      values[control.path] = Object.fromEntries(dataset.variables.map((variable) => [names.get(variable.id), columnValues(variable.id)]));
     } else if (kind === 'model') {
       const multiple = modelSpec(overload, control.path).multiple;
       const ids = multiple ? stored?.cards ?? [] : [stored?.card].filter(Boolean);
