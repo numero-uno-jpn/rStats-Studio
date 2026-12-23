@@ -146,6 +146,7 @@ export function readDelimitedSafely(io, bytes, extension, options, first) {
   let { delimited = {} } = options;
   const read = (more) => readByExtension(io, bytes, extension, { ...options, delimited: { ...delimited, ...more } }).result;
   const warnings = [];
+  let source = null;
   const last = result.columns.at(-1);
   const blank = (value) => value === null || value === undefined || value === '';
   if (delimited.rowNames === undefined && result.rowNames && result.columns.length > 1 && result.data[last.name].every(blank)) {
@@ -157,28 +158,47 @@ export function readDelimitedSafely(io, bytes, extension, options, first) {
       const levels = Object.fromEntries(names.flatMap((name, index) => (whole.levels?.[whole.columns[index].name] ? [[name, whole.levels[whole.columns[index].name]]] : [])));
       const data = Object.fromEntries(names.map((name, index) => [name, whole.data[whole.columns[index].name]]));
       // R reads row names as text: the first column by its values.
-      const numbers = data[names[0]].map((value) => (blank(value) ? null : Number(value)));
-      if (data[names[0]].every((value) => blank(value) || /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(value)) && !data[names[0]].some((value) => /^\s*0\d|\d{16}/.test(value ?? ''))) {
-        data[names[0]] = numbers;
+      const point = delimited.dec ?? (extension === 'csv2' ? ',' : '.');
+      const texts = data[names[0]].map((value) => (blank(value) ? null : String(value).trim().replace(point, '.')));
+      if (texts.some((text) => text !== null) && texts.every((text) => text === null || /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) && !keepsText(texts)) {
+        data[names[0]] = texts.map((text) => (text === null ? null : Number(text)));
         columns[0] = { ...columns[0], type: 'numeric' };
       }
       result = { ...whole, columns, data, levels, rowNames: null };
+      // The columns as they are called in this reading, for the one as text below.
+      source = Object.fromEntries(names.map((name, index) => [name, whole.columns[index].name]));
+      delimited = { ...delimited, rowNames: null };
       warnings.push('Every row ends with a separator that the header does not have; the empty last column was left out.');
-      return { ...result, warnings: [...(result.warnings || []), ...warnings] };
     }
   }
-  if (delimited.colClasses !== undefined) return result;
+  const done = () => (warnings.length ? { ...result, warnings: [...(result.warnings || []), ...warnings] } : result);
+  if (delimited.colClasses !== undefined) return done();
   const numeric = result.columns.filter(({ type }) => type === 'integer' || type === 'numeric');
   // Quick look first: most files have no such number.
-  if (!numeric.length || !/(^|[^\d.])0\d|\d{16}/m.test(new TextDecoder('latin1').decode(bytes))) return result;
+  if (!numeric.length || !/(^|[^\d.])0\d|\d{16}/m.test(plainDigits(bytes, result.encoding))) return done();
   const text = read({ colClasses: 'character' });
-  const names = numeric.map(({ name }) => name).filter((name) => (text.data[name] || []).some((value) => {
-    const plain = String(value ?? '').normalize('NFKC').trim();
-    return /^0\d+$/.test(plain) || (/^[-+]?\d{16,}$/.test(plain) && !Number.isSafeInteger(Number(plain)));
-  }));
-  if (!names.length) return result;
-  result = read({ colClasses: Object.fromEntries(names.map((name) => [name, 'character'])) });
-  return { ...result, warnings: [...(result.warnings || []), 'Kept as text, because numbers would lose leading zeros or digits: ' + names.join(', ')] };
+  const textOf = (name) => text.data[source?.[name] ?? name] || [];
+  const names = numeric.map(({ name }) => name).filter((name) => keepsText(textOf(name)));
+  if (!names.length) return done();
+  // Only these columns: the others stay as they were read, also one of the same name in the file.
+  result = {
+    ...result,
+    columns: result.columns.map((column) => (names.includes(column.name) ? { ...column, type: 'character' } : column)),
+    data: { ...result.data, ...Object.fromEntries(names.map((name) => [name, textOf(name)])) },
+  };
+  warnings.push('Kept as text, because numbers would lose leading zeros or digits: ' + names.join(', '));
+  return done();
+}
+/** Whether these texts of whole numbers are names: 0012, or more digits than a number holds. Decimals (0012.5) are amounts. */
+function keepsText(values) {
+  const texts = values.map((value) => String(value ?? '').normalize('NFKC').trim()).filter(Boolean);
+  return texts.every((text) => /^[-+]?\d+$/.test(text)) && texts.some((text) => /^0\d/.test(text) || (/\d{16}/.test(text) && !Number.isSafeInteger(Number(text))));
+}
+/** The text of a file with ordinary digits, also from UTF-16 and from full-width digits. */
+function plainDigits(bytes, encoding) {
+  let decoder;
+  try { decoder = new TextDecoder(encoding || 'utf-8'); } catch { decoder = new TextDecoder('utf-8'); }
+  return decoder.decode(bytes).replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xFEE0));
 }
 
 /** Excel dates without a time as dates only ("2024-01-06", not "2024-01-06T00:00:00Z"); columns with times are date-times. */

@@ -176,3 +176,33 @@ test('a file written and read again has the names shown and the zeros of its IDs
   const read = readText(text);
   assert.deepEqual([read.variables[0].label, read.column('id')], ['年齢 (歳)', ['007', '012']]);
 });
+
+test('only whole numbers with a leading zero are names: padded decimals are amounts, columns of one name are apart', () => {
+  const padded = readText('v,w\n0012.5,1\n0013,2\n');
+  assert.deepEqual([padded.column('v'), padded.type('v')], [[12.5, 13], 'number']);
+  const twice = readText('a,a\n001,1\n002,2\n');
+  assert.deepEqual(twice.variables.map(({ type }) => type), ['text', 'integer']);
+  assert.deepEqual(twice.rows.map((row) => twice.variables.map(({ name }) => row[name])), [['001', 1], ['002', 2]]);
+});
+
+test('a separator too many: decimal commas and the names of the other columns are read as without it', () => {
+  const comma = readText('a;b;c\n1,5;2,5;3;\n4,5;5;6;\n', {}, 'csv2');
+  assert.deepEqual([comma.column('a'), comma.type('a'), comma.column('b')], [[1.5, 4.5], 'number', [2.5, 5]]);
+  const names = readText('a,id\n1,007,\n4,012,\n');
+  assert.deepEqual([names.column('a'), names.column('id')], [[1, 4], ['007', '012']]);
+});
+
+test('leading zeros stay in a file of UTF-16 and in full-width digits', () => {
+  const text = '\ufeffid,x\n001,1\n002,2\n';
+  const bytes = Uint16Array.from(text, (ch) => ch.charCodeAt(0)).buffer;
+  const { result } = readByExtension(io, bytes, 'csv', {});
+  assert.deepEqual(readDelimitedSafely(io, bytes, 'csv', {}, result).data.id, ['001', '002']);
+  assert.deepEqual(readText('id,x\n００１,1\n００２,2\n').column('id'), ['００１', '００２']);
+});
+
+test('a text of spaces only is missing in the summaries of a column, as in the analyses', () => {
+  const variable = column('g', 'text');
+  const rows = [{ g: 'a' }, { g: ' ' }, { g: '' }, { g: null }];
+  assert.deepEqual(valuesInUse(variable, rows).map((value) => value || null), ['a', null, null, null]);
+  assert.deepEqual(buildAnalysisDataset({ variables: [variable], rows }).dataset.rows.map((row) => row.g), ['a', null, null, null]);
+});

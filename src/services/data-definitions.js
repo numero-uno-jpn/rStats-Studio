@@ -10,6 +10,8 @@ import { compileRowFilter } from './row-filter.js';
 const isBlank = (value) => value === null || value === undefined || value === ''
   || (typeof value === 'number' && Number.isNaN(value));
 
+const isEmptyText = (value) => typeof value === 'string' && value.trim() === '';
+
 /** True when the value is one of the variable's user-defined missing codes or in its missing range. */
 export function isUserMissing(variable, value) {
   if (isBlank(value)) return false;
@@ -26,7 +28,9 @@ export function isUserMissing(variable, value) {
 /** The values of a column with its user-defined missing values taken as missing (for summaries of a whole column). */
 export function valuesInUse(variable, rows) {
   const coded = variable.missingCodes?.length || variable.missingRange;
-  return rows.map((row) => (coded && isUserMissing(variable, row[variable.name]) ? null : row[variable.name]));
+  // A text of spaces only is empty, as in the analyses (buildAnalysisDataset).
+  const missing = (value) => isEmptyText(value) || (coded && isUserMissing(variable, value));
+  return rows.map((row) => (missing(row[variable.name]) ? null : row[variable.name]));
 }
 
 /**
@@ -100,7 +104,6 @@ export function buildAnalysisDataset(dataset) {
   const userMissingCounts = Object.fromEntries(coded.map((variable) => [variable.id, 0]));
   let rows = dataset.rows;
   // An empty cell is missing also in a column of text ("" there is no category of its own).
-  const isEmptyText = (value) => typeof value === 'string' && value.trim() === '';
   if (rows.some((row) => all.some(({ name }) => isEmptyText(row[name])))) {
     rows = rows.map((row) => {
       const empty = all.filter(({ name }) => isEmptyText(row[name]));
