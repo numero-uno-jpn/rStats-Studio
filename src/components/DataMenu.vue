@@ -7,6 +7,7 @@ import AppIcon from './AppIcon.vue';
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { dataMenuMessages, sampleDataMessages } from '../i18n/app-copy.js';
+import { reshapeText } from '../i18n/data-reshape.js';
 import { transformText } from '../i18n/data-transform.js';
 import { directText } from '../i18n/direct-entry.js';
 
@@ -44,7 +45,7 @@ const groups = computed(() => [
     { id: 'export-tsv', label: props.t('exportTsv') },
   ] },
   { label: copy.value.edit, items: [
-    ...(props.newColumns ? [{ id: 'new-column', label: transformText(props.locale)('open') + '…' }] : []),
+    ...(props.newColumns ? [{ id: 'new-column', label: transformText(props.locale)('open') + '…' }, { id: 'rearrange', label: reshapeText(props.locale)('open') + '…' }] : []),
     { id: 'add-row', label: props.t('addRow') },
     { id: 'add-variable', label: props.t('addColumn') },
     { id: 'history', label: props.historyLabel },

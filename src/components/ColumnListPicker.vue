@@ -27,6 +27,7 @@ const props = defineProps({
   accepts: { type: Object, default: null },
   // What the order means (`order.*` in i18n/column-picker.js); empty where it changes nothing.
   order: { type: String, default: '' },
+  hint: { type: String, default: '' }, // instead of the text of the kind
 });
 const emit = defineEmits(['update:modelValue']);
 const FILTER_FROM = 9;
@@ -79,7 +80,7 @@ function onListKeydown(event) {
 <template>
   <fieldset :id="id" class="column-list-picker" :class="{ 'is-invalid': attempted && problem }" :aria-describedby="`${hintId} ${statusId}`" :data-short="problem ? '' : undefined">
     <legend>{{ label }}<span v-if="required" aria-hidden="true"> *</span></legend>
-    <p :id="hintId" class="column-list-hint">{{ L('kind.' + kind) }} <strong v-if="countText">{{ countText }}</strong></p>
+    <p :id="hintId" class="column-list-hint">{{ hint || L('kind.' + kind) }} <strong v-if="countText">{{ countText }}</strong></p>
 
     <div class="column-list-tools">
       <input v-if="found.candidates.length >= FILTER_FROM" v-model="search" type="search" :aria-label="L('filter')" :placeholder="L('filter')">

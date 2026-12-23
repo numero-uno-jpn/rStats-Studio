@@ -16,6 +16,8 @@ import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import DataTransformDialog from './components/DataTransformDialog.vue';
+import DataReshapeDialog from './components/DataReshapeDialog.vue';
+import { reshapeText } from './i18n/data-reshape.js';
 import AnalysisBrowser from './components/AnalysisBrowser.vue';
 import ErrorBanner from './components/ErrorBanner.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
@@ -106,6 +108,18 @@ function createColumns(columns) {
 }
 function changeColumn(id, change) {
   if (updateDerivedColumn(id, change)) transformRequest.value = null;
+}
+// Rows and columns deleted, or the whole table made anew (components/DataReshapeDialog.vue).
+const reshapeOpen = ref(false);
+function applyReshape({ op, dataset: next, count }) {
+  const other = next.id !== dataset.value.id;
+  reshapeOpen.value = false;
+  commitDatasetChange(next);
+  if (other) applyDatasetDefaults(next);
+  else if (!next.variables.some(({ id }) => id === selectedVariableId.value)) selectedVariableId.value = next.variables[0].id;
+  const T = reshapeText(locale.value);
+  const entryId = latestUndoId();
+  notify(other ? T('done.other', { what: T('op.' + op) }) : T('done.' + op, { n: count }), { tone: 'success', action: { label: uiCopy.value.undo, handler: () => undoIfLatest(entryId) } });
 }
 const analysisOptionState = useAnalysisOptions(dataset);
 const {
@@ -490,6 +504,7 @@ function applyRowFilter(expression) {
 const centerView = computed(() => (['data', 'variables'].includes(section.value) ? 'overview' : ['chart', 'table-one'].includes(section.value) ? section.value : 'analysis'));
 const dataMenuCopy = computed(() => dataMenuMessages[locale.value] || dataMenuMessages.en);
 function onDataMenuAction(id) {
+  if (id === 'rearrange') { closeVariableInspector(); reshapeOpen.value = true; return; }
   if (id === 'new-column') { openTransform({ variableId: selectedVariableId.value, suggested: true }); return; }
   const actions = {
     'export-csv': exportCsv, 'export-tsv': exportTsv,
@@ -1121,6 +1136,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)"
   @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn" />
 <DataTransformDialog :open="Boolean(transformRequest)" :request="transformRequest ?? undefined" :dataset="dataset" :locale="locale" @create="createColumns" @update="changeColumn" @close="transformRequest = null" />
+<DataReshapeDialog :open="reshapeOpen" :dataset="dataset" :locale="locale" @apply="applyReshape" @close="reshapeOpen = false" />
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 <ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber: formatResultNumber, formatPvalue: formatPValue, locale: resultLocale, notebookCopy, percentageWidth, regressionCoefficientRows, t: rt, uiT: t }" />
 </div>

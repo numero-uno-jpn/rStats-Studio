@@ -9,6 +9,8 @@ const props = defineProps({
   locale: { type: String, required: true },
   variables: { type: Array, required: true },
   problem: { type: String, default: '' },
+  label: { type: String, default: '' }, // instead of those of "Calculate"
+  hint: { type: String, default: '' },
 });
 const T = computed(() => transformText(props.locale));
 const input = ref(null);
@@ -32,11 +34,11 @@ async function insert(text) {
 
 <template>
   <div class="transform-field">
-    <label for="transform-expression">{{ T('expression') }}</label>
+    <label for="transform-expression">{{ label || T('expression') }}</label>
     <textarea id="transform-expression" ref="input" v-model="expression" class="transform-input transform-expression" rows="3" spellcheck="false" autocomplete="off"
       aria-describedby="transform-expression-hint transform-expression-problem" :aria-invalid="problem ? 'true' : 'false'"></textarea>
     <p id="transform-expression-problem" class="transform-problem" aria-live="polite">{{ problem }}</p>
-    <p id="transform-expression-hint" class="transform-note">{{ T('expressionHint') }}</p>
+    <p id="transform-expression-hint" class="transform-note">{{ hint || T('expressionHint') }}</p>
   </div>
   <section v-for="[title, items] in [
     [T('columns'), variables.map(({ name }) => [name, quoteColumnName(name)])],

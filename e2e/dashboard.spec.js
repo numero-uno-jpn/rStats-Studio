@@ -4152,7 +4152,7 @@ test('worksheet right-click menu adds computed columns, rows and conversions, al
 
   await scoreHeader.click({ button: 'right' });
   await menu.getByText('Calculate a new column…', { exact: true }).click();
-  const dialog = page.locator('.transform-dialog');
+  const dialog = page.locator('.transform-dialog:not(.reshape-dialog)');
   await expect(dialog).toBeVisible();
   await dialog.locator('#transform-name').fill('double_score');
   await dialog.locator('#transform-expression').fill('Score * ');

@@ -24,7 +24,7 @@ async function workMenu(page, name) {
 async function fromMenu(page, column, item) {
   await header(page, column).click({ button: 'right' });
   await page.locator('.jcontextmenu').getByText(item, { exact: true }).click();
-  const dialog = page.locator('.transform-dialog');
+  const dialog = page.locator('.transform-dialog:not(.reshape-dialog)');
   await expect(dialog).toBeVisible();
   return dialog;
 }
@@ -104,7 +104,7 @@ test('a narrow screen shows the operations first, then the settings of the chose
   await page.goto('/rStats-Studio/');
   await page.getByRole('button', { name: 'Data menu' }).click();
   await page.getByRole('menuitem', { name: 'Make a new column…' }).click();
-  const dialog = page.locator('.transform-dialog');
+  const dialog = page.locator('.transform-dialog:not(.reshape-dialog)');
   await expect(dialog.locator('.transform-settings')).toBeHidden();
   await dialog.locator('[data-operation="number"]').click();
   await expect(dialog.locator('.transform-settings')).toBeVisible();
@@ -260,7 +260,7 @@ test('one item of the menu opens the dialog; operations that need other data say
   await page.goto('/rStats-Studio/');
   await page.locator('.data-menu-button').click();
   await page.getByRole('menuitem', { name: 'Make a new column…' }).click();
-  const dialog = page.locator('.transform-dialog');
+  const dialog = page.locator('.transform-dialog:not(.reshape-dialog)');
   await expect(dialog.locator('[data-operation="dates"]')).toBeDisabled();
   await expect(dialog.locator('[data-operation="dates"]')).toContainText('Needs a column of dates or times');
   // The column that happens to be selected is not taken for one of the questions.

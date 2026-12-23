@@ -27,6 +27,7 @@ const RULES = {
   codes: (variable, values) => RULES.numeric(variable, values) ?? RULES.classes(variable, values),
   notId: () => null,
   any: () => null,
+  all: () => null, // empty columns too
 };
 
 // kind of a field (`kind.*` in i18n/column-picker.js says what to choose) → the rule of its columns
@@ -34,7 +35,7 @@ export const COLUMN_KINDS = {
   items: 'numeric', conditions: 'numeric', binaryConditions: 'binary', variables: 'numeric', covariates: 'numeric', modelColumns: 'numeric',
   ratings: 'numeric', raters: 'classes', raterCodes: 'codes', counts: 'counts', squareCounts: 'counts', wins: 'counts', cells: 'numeric',
   distances: 'numeric', covariance: 'numeric', series: 'numeric', subgroups: 'numeric', scores: 'numeric', contrasts: 'numeric',
-  factors: 'classes', dimensions: 'classes', predictors: 'notId', terms: 'any', columns: 'any',
+  factors: 'classes', dimensions: 'classes', predictors: 'notId', terms: 'any', columns: 'any', anyColumn: 'all',
 };
 
 /**
@@ -47,7 +48,7 @@ export function columnCandidates(dataset, kind, accepts = null) {
   const left = [];
   for (const variable of dataset.variables) {
     const values = dataset.rows.map((row) => row[variable.name]).filter((value) => !isMissing(value));
-    const why = variable.role === 'id' && rule !== 'any' ? { reason: 'identifier' } : !values.length ? { reason: 'empty' } : RULES[rule](variable, values) ?? (accepts && !accepts.ids.includes(variable.id) ? { reason: accepts.reason } : null);
+    const why = rule === 'all' ? null : variable.role === 'id' && rule !== 'any' ? { reason: 'identifier' } : !values.length ? { reason: 'empty' } : RULES[rule](variable, values) ?? (accepts && !accepts.ids.includes(variable.id) ? { reason: accepts.reason } : null);
     if (why) left.push({ variable, ...why });
     else candidates.push(variable);
   }

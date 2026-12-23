@@ -187,3 +187,4 @@ e2e/                      Playwright のテスト
 - 計算エンジンが読み込まれる前の変更は、そのまま確定し、読み込み後に計算を追いつかせる
 - ワークシートは作った列を読まない (`worksheet-sync.js`)。値の変化はグリッドへ書き戻す (`Worksheet.vue`)
 - 操作を足すとき: `OPERATIONS` に計算、`components/transforms/` に設定、`DataTransformDialog.vue` に作り方と名前、`i18n/data-transform.js` に 8 言語の文言
+- `services/transforms/reshape.js` はデータ全体の作り直し (行・列の削除、縦横の変換、集計、結合。仕様書 §40)。どれもデータを受け取って新しいデータを返す。`App.applyReshape` が `commitDatasetChange` で確定する。画面は `DataReshapeDialog.vue`、文言は `i18n/data-reshape.js`
