@@ -1,22 +1,39 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-23
+Updated 2026-12-24
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## グラフの種類を増やす (2026-12-23、作業中)
+## ここから始める (2026-12-24)
+**状態**
+- `a72a1b52` まで push 済み。その CI (run 51383960950) は、このメモを書いた時点で実行中。結果を `gh run view 51383960950` で確かめる。1 つ前の `14a516d9` は E2E 全 300 件が成功
+- 未 push: `360d6cbb` (結果から「この結果に合うほかのグラフ」を開く) と、このメモのコミット。単体テスト全 759 件と関係する E2E 19 件は合格。push の許可を尋ねたところで、返事はまだない
+- `main` への反映と公開は、ユーザーが「まだです」と答えたまま。公開中の版 (`473299b6`) には、データシートの右端のセルで先頭の文字が消える不具合が残る (作業ブランチでは修正済み)。今の `main` (`4eabd722`) はそれより古く、誤った結果を出すので、そのまま再公開しない
+
+**次にすること**
+1. グラフの計画の残り: `docs/CHART_COVERAGE.ja.md` の「まだないもの」のうち、今の計算エンジンで作れるもの (傾向スコアマッチング後のバランス、サブグループごとのハザード比、単純傾斜、生存曲線などの標本サイズの曲線)
+2. 新しい図の値を R や Reactive stat と見比べる
+3. 欠損値の補完、Box–Cox、Yeo–Johnson: rStats.js 1.49.2 の公開待ち (2026-12-24 の npm の最新は 1.49.1)。関数の名前と注意点は `claude-code-work` の Issue #12・#13 の返事、下調べは `docs/IMPUTATION_AND_POWER_TRANSFORM.ja.md`
+4. 直接入力の第 2・3 段階 (平均・SD・人数、件数と総数、群ごとの生の値、相関行列)
+
+**このセッションで分かったユーザーの好み**
+- スクリーンショットを撮ったら、まとめて 1 ページで見せる
+- 下向き三角のアイコン、横に長いボタン、増えすぎたメニューの項目や説明アイコンは避ける。選んだ機能の名前は設定の上に大きく出す
+- 言葉は例を添えて分かりやすく。Reactive stat にある工夫は、先にその画面を読んで取り入れる
+
+## グラフの種類を増やす (2026-12-23〜24)
 - 足した 17 種: リッジライン、ダンベル、人口ピラミッド、パレート図、ウォーターフォール、円・ドーナツ、ツリーマップ、ファネル、モザイク図、ヒートマップ、等高線図、平行座標、サンキー図、沖積図、コード図、ベン図、スイマープロット。仕様は `docs/UI_SPECIFICATION.ja.md` §43、作りは `docs/ARCHITECTURE.md`「グラフの種類と、結果に付く図」
 - 依存を 4 つ足した (d3-shape・d3-hierarchy・d3-chord・d3-sankey、版は固定)。種類を選んだときだけ読み込む
 - テスト: `tests/chart-kinds.test.js`、`e2e/chart-kinds.spec.js`。日本語 (明) とドイツ語 (暗い配色) を目視
 - その後に足した種類: CONSORT 図 (`charts/consort.js`、`ConsortForm.vue`)、日付の折れ線と傾向線 (`charts/types/timeline.js`)
-- 3 次元の散布図・バブルとヒストグラム (`charts/projection-3d.js`、`charts/types/{scatter3d,histogram3d}.js`、`PlotChart.vue` の `turnable`)。Reactive stat にある 3 次元の回帰直線と確率楕円体はまだない
+- 3 次元の散布図・バブルとヒストグラム (`charts/projection-3d.js`、`charts/types/{scatter3d,histogram3d}.js`、`PlotChart.vue` の `turnable`)
 - バブルチャート、日付ごとの件数 (`charts/types/{bubble,datecount}.js`)、前からある種類の設定 (`chart-kinds.js` の `BASIC_KIND_FIELDS`)
 - 種類を選ぶ画面は `ChartTypeBrowser.vue` (見本の絵 `charts/chart-thumbnails.js`、足りない列の判定は `chart-types.js` の `missingColumns`)
 - 散布図の直交・Deming・Passing–Bablok の直線 (`mcreg`) と確率楕円、3 次元の直線と楕円体 (`charts/spread.js`)。`claude-code-work` の #16 は、`mcreg` を見落として出した誤りの依頼で、取り下げ済み
 - 関数ごとの画面の結果にも図を付けた (`src/generated/result-figures.js`)。Reactive stat との見比べと、まだない図は `docs/CHART_COVERAGE.ja.md`
 - 結果から「この結果に合うほかのグラフ」を開ける (`src/analyses/related-charts.js`)
 - 残り: 上の文書の「まだないもの」
-- 未確認: R や Reactive stat との値の見比べ、日本語と英語以外の新しい文言の母語話者による確認、E2E 全件の通し
+- 未確認: R や Reactive stat との値の見比べ (一致を確かめたのは平均の信頼区間、ロジスティック回帰の予測、検出力の例 1 つ、Deming・Passing–Bablok)、日本語と英語以外の新しい文言の母語話者による確認
 - `16d3c4ce` の CI は 294 件中 1 件が失敗 (`e2e/presets.spec.js:197`、「解析を実行」の後に結果が出ない)。手元では負荷をかけた 36 回を含め再現しない。原因は未確定
 
 ## 分析の結果に付く図 (2026-12-23)
@@ -24,7 +41,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 決定: 分析の図を先に、地図は作らない、p 値の線は付けられるが初めはなし
 - あわせて直した 3 点: 式の全角の記号、列の名前を変えたときの絞り込みの式、データシートの見出し (§41)
 - 確認: 平均の信頼区間と、ロジスティック回帰の予測の曲線が R 4.5.2 と一致 (`tests/result-figures.test.js`)。E2E は `e2e/result-figures.spec.js`。1 万行で図の切り替えは約 0.5 秒以内
-- 次: ユーザーに見てもらってから、グラフの種類を増やす (Reactive stat の 25 種のうち地図を除く)、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md`。Deming・Passing–Bablok 回帰は rStats.js に関数がなく、`claude-code-work` へ依頼する
+- 次: ユーザーに見てもらってから、グラフの種類を増やす (Reactive stat の 25 種のうち地図を除く)、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md` (いずれも済み。上の節)
 - 未確認: 日本語と英語以外の新しい文言の母語話者による確認。E2E 全件の通しは push 後の CI
 
 ## 行の絞り込み: 列名をそのまま書ける (2026-12-23)
@@ -68,7 +85,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 開発サーバーが編集途中のファイルを返し続け、画面が動かなかったことがある (ソースは正しかった)。画面を見てもらう前に http://localhost:8770/rStats-Studio/ を実際に開いて確かめる
 - 未 push: `44c7c2c8`、`95808d40`、直接入力のコミット。push はユーザーに確認してから
 
-## State on 2026-12-23 (start here)
+## State on 2026-12-23
 
 - `work/vue3-dashboard-foundation` is pushed up to `473299b6`; its CI (run 51211797182, all E2E tests) passed. The commits after it are local: the beginner guides and the literature (spec §35), publishing from `main` only
 - **Only `main` is published from now on** (user decision 2026-12-23, `.github/workflows/pages.yml`). Until then a push to the work branch replaced the public site too (one URL for both): the site still serves `473299b6` of the work branch until `main` is next deployed
