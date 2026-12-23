@@ -13,6 +13,8 @@ const props = defineProps({
   anovaError: { type: String, default: '' },
   calibrationData: { type: Array, default: () => [] },
   calibrationSmooth: { type: Array, default: () => [] },
+  // Without the coefficients and the fit, where the result tables have them.
+  withCoefficients: { type: Boolean, default: true },
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
@@ -74,8 +76,8 @@ const residualChartTable = computed(() => ({
 
 <template>
   <section class="glm-results" aria-labelledby="glm-results-title">
-    <h3 id="glm-results-title">{{ t('glmCoefficients') }}</h3>
-    <div class="glm-table-wrap">
+    <h3 v-if="withCoefficients" id="glm-results-title">{{ t('glmCoefficients') }}</h3>
+    <div v-if="withCoefficients" class="glm-table-wrap">
       <table class="glm-table">
         <thead><tr><th scope="col">{{ t('term') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('stdError') }}</th><th scope="col">{{ summary.statisticName }}</th><th scope="col">{{ t('p') }}</th><th v-if="confint" scope="col">{{ t('ciLowerLimit') }}</th><th v-if="confint" scope="col">{{ t('ciUpperLimit') }}</th></tr></thead>
         <tbody>
@@ -85,7 +87,7 @@ const residualChartTable = computed(() => ({
         </tbody>
       </table>
     </div>
-    <p v-if="confintError" class="glm-warnings">{{ t('glmConfintUnavailable') }} {{ confintError }}</p>
+    <p v-if="withCoefficients && confintError" class="glm-warnings">{{ t('glmConfintUnavailable') }} {{ confintError }}</p>
     <section v-if="anova || anovaError" class="glm-anova-section">
       <h3>{{ t('glmAnova') }}</h3>
       <div v-if="anova" class="glm-table-wrap">
@@ -97,7 +99,7 @@ const residualChartTable = computed(() => ({
       <p v-if="anovaError" class="glm-warnings">{{ t('glmAnovaUnavailable') }} {{ anovaError }}</p>
       <ul v-if="anova?.warnings?.length" class="glm-warnings"><li v-for="(warning, index) in anova.warnings" :key="index">{{ warning }}</li></ul>
     </section>
-    <h3 class="glm-plot-title">{{ t('glmCalibrationPlot') }}</h3>
+    <h3 :id="withCoefficients ? undefined : 'glm-results-title'" class="glm-plot-title">{{ t('glmCalibrationPlot') }}</h3>
     <PlotChart :spec="calibrationChartSpec" :title="t('glmCalibrationPlot')" :table="calibrationChartTable" :locale="locale" :height="300" host-class="glm-plot-host glm-calibration-host" filename="glm-calibration" />
     <h3 class="glm-plot-title">{{ t('glmResidualPlot') }}</h3>
     <p class="glm-hint">{{ t('glmWorkingResidualHint') }}</p>
@@ -113,7 +115,7 @@ const residualChartTable = computed(() => ({
       <div><dt>{{ t('iterations') }}</dt><dd>{{ fit.iter }}</dd></div>
       <div><dt>{{ t('converged') }}</dt><dd>{{ fit.converged ? t('yes') : t('no') }}</dd></div>
     </dl>
-    <ul v-if="fit.warnings?.length || summary.warnings?.length" class="glm-warnings">
+    <ul v-if="withCoefficients && (fit.warnings?.length || summary.warnings?.length)" class="glm-warnings">
       <li v-for="(warning, index) in [...(fit.warnings || []), ...(summary.warnings || [])]" :key="index">{{ warning }}</li>
     </ul>
   </section>

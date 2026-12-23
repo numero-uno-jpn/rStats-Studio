@@ -44,7 +44,7 @@ test('a t-test: its tables are copied and saved, its output is folded, a column 
 
 test('the tables fit a phone: only their own frame scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const section of ['ttests', 'anova', 'regression', 'nonparametric']) {
+  for (const section of ['ttests', 'anova', 'regression', 'nonparametric', 'glm', 'coxph']) {
     await run(page, section);
     expect(await page.locator('.results-card').evaluate((card) => card.scrollWidth - card.clientWidth), section).toBeLessThanOrEqual(1);
   }

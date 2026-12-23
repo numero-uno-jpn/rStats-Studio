@@ -8,6 +8,15 @@ export function nameOfColumn(record, id) {
   return variable ? variable.label || variable.name : '';
 }
 
+/**
+ * The unit of a ratio (services/result-table.js): two decimals from 1 upwards, more for a small ratio or a precise one.
+ * `stdError`: that of its logarithm.
+ */
+export function ratioUnit(ratio, stdError) {
+  const sizes = [1, ratio, 10 * ratio * stdError].filter((size) => Number.isFinite(size) && size > 0);
+  return Math.min(...sizes);
+}
+
 /** The unit whose decimals suit all of these values (services/result-table.js): the smallest that is not zero. */
 export function smallestUnit(values) {
   const sizes = values.map(Math.abs).filter((size) => Number.isFinite(size) && size > 0);

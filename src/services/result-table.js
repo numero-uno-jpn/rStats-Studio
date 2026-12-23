@@ -1,5 +1,6 @@
 // The result tables of an analysis (src/analyses/<id>/table.js) as text. A table keeps its values as numbers:
 //   { id, title, columns: [{ key, label, type }], rows: [{ [key]: value, unit?, strong? }], notes: [text] }
+// A column with a scale of its own names the field of the row that holds its unit: { key, label, type, unit: 'ratioUnit' }.
 // Column types: text, integer, estimate (as many decimals as the row's `unit` asks for, usually its standard error),
 // interval ([low, high], as the estimate), share ([count, percentage]), statistic, df, ratio (R²) and p. How each is written is decided only here.
 
@@ -70,7 +71,7 @@ export function createResultFormatter(locale = 'en', { minus = '−' } = {}) {
 export function resultMatrix(table, locale, { minus = '−' } = {}) {
   const format = createResultFormatter(locale, { minus });
   const { columns, rows } = table;
-  const body = rows.map((row) => columns.map(({ key, type }) => format.cell(row[key], type, row.unit)));
+  const body = rows.map((row) => columns.map(({ key, type, unit = 'unit' }) => format.cell(row[key], type, row[unit])));
   const tail = (text) => { const at = text.lastIndexOf(format.point); return at < 0 ? '' : text.slice(at); };
   const pads = body.map(() => columns.map(() => ''));
   columns.forEach(({ type }, column) => {

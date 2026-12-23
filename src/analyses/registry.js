@@ -10,6 +10,7 @@ import { format as correlationRegressionFormat } from './correlation-regression/
 import { regressionTables } from './correlation-regression/table.js';
 import { run as coxphRun } from './coxph/run.js';
 import { format as coxphFormat } from './coxph/format.js';
+import { coxTables } from './coxph/table.js';
 import { run as cumincRun } from './cuminc/run.js';
 import { format as cumincFormat } from './cuminc/format.js';
 import { run as decompositionRun } from './decomposition/run.js';
@@ -20,6 +21,7 @@ import { run as forecastComparisonRun } from './forecast-comparison/run.js';
 import { format as frequenciesFormat } from './frequencies/format.js';
 import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
+import { glmTables } from './glm/table.js';
 import { run as groupComparisonRun } from './group-comparison/run.js';
 import { anovaTables } from './group-comparison/table.js';
 import { nonparametricTables } from './group-comparison/nonparametric-table.js';
@@ -68,14 +70,14 @@ export const analysisRegistry = {
   'bland-altman': { run: blandAltmanRun },
   'contingency': { run: contingencyRun, tables: contingencyTables },
   'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat },
-  'coxph': { run: coxphRun, format: coxphFormat },
+  'coxph': { run: coxphRun, format: coxphFormat, tables: coxTables },
   'cuminc': { run: cumincRun, format: cumincFormat },
   'decomposition': { run: decompositionRun },
   'descriptives': { run: descriptivesRun },
   'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun },
   'frequencies': { run: frequenciesRun, format: frequenciesFormat },
-  'glm': { run: glmRun },
+  'glm': { run: glmRun, tables: glmTables },
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },
   'meta-influence': { run: metaInfluenceRun, format: metaInfluenceFormat },

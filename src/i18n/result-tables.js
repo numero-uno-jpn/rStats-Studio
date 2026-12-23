@@ -69,6 +69,21 @@ export const RESULT_TABLE_TEXTS = {
   'accuracy.accuracy': ['Accuracy', '正診率', '准确率', '정확도', 'Exactitud', 'Korrektklassifikationsrate', 'Exactitude', 'Acurácia'],
   'accuracy.prevalence': ['Prevalence in the data', 'データでの有病率', '数据中的患病率', '자료에서의 유병률', 'Prevalencia en los datos', 'Prävalenz in den Daten', 'Prévalence dans les données', 'Prevalência nos dados'],
   positiveIs: ['Positive test: {positive}; disease present: {disease}', '検査が陽性: {positive}、病気がある: {disease}', '检查阳性: {positive}；患病: {disease}', '검사 양성: {positive}, 질병 있음: {disease}', 'Prueba positiva: {positive}; enfermedad presente: {disease}', 'Test positiv: {positive}; Krankheit vorhanden: {disease}', 'Examen positif : {positive} ; maladie présente : {disease}', 'Teste positivo: {positive}; doença presente: {disease}'],
+  logistic: ['{name}: logistic regression', '{name}: ロジスティック回帰', '{name}: 逻辑回归', '{name}: 로지스틱 회귀', '{name}: regresión logística', '{name}: logistische Regression', '{name} : régression logistique', '{name}: regressão logística'],
+  glm: ['{name}: generalized linear model', '{name}: 一般化線形モデル', '{name}: 广义线性模型', '{name}: 일반화 선형 모형', '{name}: modelo lineal generalizado', '{name}: generalisiertes lineares Modell', '{name} : modèle linéaire généralisé', '{name}: modelo linear generalizado'],
+  cox: ['{name}: Cox regression', '{name}: Cox 回帰', '{name}: Cox 回归', '{name}: Cox 회귀', '{name}: regresión de Cox', '{name}: Cox-Regression', '{name} : régression de Cox', '{name}: regressão de Cox'],
+  rateRatio: ['Rate ratio', '率比', '率比', '율비', 'Razón de tasas', 'Ratenverhältnis', 'Rapport de taux', 'Razão de taxas'],
+  riskRatio: ['Risk ratio', 'リスク比', '风险比', '위험비', 'Razón de riesgos', 'Relatives Risiko', 'Risque relatif', 'Razão de riscos'],
+  meanRatio: ['Ratio of means', '平均の比', '均值之比', '평균의 비', 'Razón de medias', 'Verhältnis der Mittelwerte', 'Rapport des moyennes', 'Razão de médias'],
+  'ciBy.LRT': ['Confidence intervals by profile likelihood', '信頼区間はプロファイル尤度による', '置信区间由剖面似然法得出', '신뢰구간은 프로파일 가능도에 의함', 'Intervalos de confianza por verosimilitud perfilada', 'Konfidenzintervalle nach Profil-Likelihood', 'Intervalles de confiance par vraisemblance profilée', 'Intervalos de confiança por verossimilhança perfilada'],
+  'ciBy.Rao': ['Confidence intervals by the score test', '信頼区間はスコア検定による', '置信区间由得分检验得出', '신뢰구간은 스코어 검정에 의함', 'Intervalos de confianza por la prueba de puntuación', 'Konfidenzintervalle nach dem Score-Test', 'Intervalles de confiance par le test du score', 'Intervalos de confiança pelo teste escore'],
+  offset: ['Offset: {name}', 'オフセット: {name}', '偏移量: {name}', '오프셋: {name}', 'Offset: {name}', 'Offset: {name}', 'Offset : {name}', 'Offset: {name}'],
+  notConverged: ['The estimation did not converge: do not rely on these values.', '推定が収束していません。この値は当てになりません。', '估计未收敛，这些值不可靠。', '추정이 수렴하지 않았습니다. 이 값은 믿을 수 없습니다.', 'La estimación no convergió: no confíe en estos valores.', 'Die Schätzung ist nicht konvergiert: Diese Werte sind nicht verlässlich.', 'L’estimation n’a pas convergé : ces valeurs ne sont pas fiables.', 'A estimativa não convergiu: não confie nestes valores.'],
+  stratified: ['Stratified by {name}', '層別: {name}', '按 {name} 分层', '층화: {name}', 'Estratificado por {name}', 'Stratifiziert nach {name}', 'Stratifié selon {name}', 'Estratificado por {name}'],
+  ties: ['Ties: {method}', '同時刻の扱い: {method}', '同时事件的处理: {method}', '동시 사건 처리: {method}', 'Empates: {method}', 'Bindungen: {method}', 'Ex æquo : {method}', 'Empates: {method}'],
+  robustSe: ['Robust standard errors', 'ロバスト標準誤差', '稳健标准误', '로버스트 표준오차', 'Errores estándar robustos', 'Robuste Standardfehler', 'Erreurs types robustes', 'Erros padrão robustos'],
+  'modelTest.lr': ['Test of the whole model: likelihood ratio test', 'モデル全体の検定: 尤度比検定', '整体模型检验: 似然比检验', '전체 모형 검정: 가능도비 검정', 'Prueba del modelo completo: razón de verosimilitudes', 'Test des Gesamtmodells: Likelihood-Quotienten-Test', 'Test du modèle entier : rapport de vraisemblance', 'Teste do modelo completo: razão de verossimilhança'],
+  'modelTest.wald': ['Test of the whole model: Wald test', 'モデル全体の検定: Wald 検定', '整体模型检验: Wald 检验', '전체 모형 검정: Wald 검정', 'Prueba del modelo completo: prueba de Wald', 'Test des Gesamtmodells: Wald-Test', 'Test du modèle entier : test de Wald', 'Teste do modelo completo: teste de Wald'],
 };
 
 /** Several remarks in one line. */

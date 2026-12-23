@@ -2,6 +2,7 @@ import { joinRemarks } from '../../i18n/result-tables.js';
 import { tableOneLabel } from '../../i18n/table-one.js';
 import { approximationDoubtful } from '../../services/contingency.js';
 import { fisherReplicates, simulatesFisher } from '../../services/fisher.js';
+import { ratioUnit } from '../table-shared.js';
 
 const ACCURACY = ['sensitivity', 'specificity', 'ppv', 'npv', 'lrPos', 'lrNeg', 'accuracy', 'prevalence'];
 const sum = (values) => values.reduce((total, value) => total + value, 0);
@@ -39,7 +40,7 @@ export function contingencyTables(record, { T, t, format }) {
       rows: ACCURACY.map((key) => {
         const estimate = values[key].estimate ?? (infinite[key] ? Infinity : null);
         const interval = values[key].confInt?.map((limit, i) => limit ?? (i === 1 && infinite[key] ? Infinity : null));
-        return { name: T(`accuracy.${key}`), estimate, interval, unit: key.startsWith('lr') && Number.isFinite(estimate) && estimate > 0 ? estimate : 0.5 };
+        return { name: T(`accuracy.${key}`), estimate, interval, unit: key.startsWith('lr') ? ratioUnit(estimate) : 0.5 };
       }),
       notes: [T('positiveIs', { positive: rows[0], disease: columns[0] }), ...(values.warnings ?? []).map(String)],
     }];
@@ -61,7 +62,7 @@ export function contingencyTables(record, { T, t, format }) {
     if (twoByTwo && values.confInt) {
       row.estimate = values.estimate ?? Infinity;
       row.interval = [values.confInt[0], values.confInt[1] ?? Infinity];
-      row.unit = Number.isFinite(row.estimate) && row.estimate > 0 ? row.estimate : undefined;
+      row.unit = ratioUnit(row.estimate);
       shown = [{ key: 'estimate', label: T('oddsRatio'), type: 'estimate' }, ci, p];
       about.push(T('oddsRatioIs', between));
     } else if (test === 'fisher' && simulatesFisher(counts)) about.push(T('simulatedP', { n: format.number(fisherReplicates(counts), 0) }));

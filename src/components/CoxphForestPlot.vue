@@ -8,6 +8,8 @@ const props = defineProps({
   plotData: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   confLevel: { type: Number, default: 0.95 },
+  // Without the table, where the result tables have it.
+  withTable: { type: Boolean, default: true },
 });
 const t = computed(() => createTranslator(props.locale));
 const rows = computed(() => props.plotData.layers.rows.map((row) => ({
@@ -37,7 +39,7 @@ const chartTable = computed(() => ({
   <section class="cox-forest-plot" aria-labelledby="cox-forest-title">
     <h3 id="cox-forest-title">{{ t('coxForestPlot') }}</h3>
     <PlotChart :spec="chartSpec" :title="t('coxForestPlot')" :table="chartTable" :locale="locale" :height="chartHeight" host-class="cox-forest-plot-host" filename="cox-forest-plot" />
-    <div class="cox-forest-table-wrap">
+    <div v-if="withTable" class="cox-forest-table-wrap">
       <table class="cox-forest-table">
         <thead><tr><th>{{ t('variable') }}</th><th>{{ t('hazardRatio') }}</th><th>{{ t('coxLowerCI') }} ({{ fmt(confLevel * 100) }}%)</th><th>{{ t('coxUpperCI') }} ({{ fmt(confLevel * 100) }}%)</th><th>{{ t('p') }}</th></tr></thead>
         <tbody>

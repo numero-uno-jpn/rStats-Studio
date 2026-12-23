@@ -3731,3 +3731,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 確認: R 4.5.2 の値と一致 (`chisq.test`、`fisher.test`、`Exact`、`coin`、`DescTools`、`epiR`、`wilcox.test`、`lawstat`、`PMCMRplus`)。単体テスト 647 件と関係する E2E 13 件が通過。E2E の全件は push 後の CI
 - 日英以外の訳は母語話者の確認なし
 - `docs/JAMOVI_REFERENCE_POLICY.ja.md`: `jamovi-format-info` の閲覧ポリシーを、今のライセンスに合わせて書き直した。ブランチはマージしない
+
+## 2026-12-23 — 論文向けの表: 第 4 段 (一般化線形モデル・Cox 回帰)
+
+- `src/analyses/glm/table.js`、`src/analyses/coxph/table.js`。係数の名前の処理は `src/analyses/coefficient-names.js` に移し、線形回帰と共用。仕様書 §34
+- 表と重なる以前の係数の表・フォレストプロットの下の表・適合度の値は出さない。分散分析表、図、比例ハザード性の検定は今までどおり
+- 確認: R 4.5.2 の `glm` と `survival::coxph` (層別・ロバスト) の値と一致。ロジスティック回帰のプロファイル尤度の区間は R の `confint` と 0.1% ほど違うが、尤度の方程式を直接解いた値と一致する (R は補間による近似)
+- 日英以外の訳は母語話者の確認なし

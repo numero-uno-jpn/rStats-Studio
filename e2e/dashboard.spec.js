@@ -1740,7 +1740,9 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   const host = forest.locator('.cox-forest-plot-host');
   await expect.poll(async () => (await host.getAttribute('data-rendered')) || (await host.getAttribute('data-render-error'))).toBe('true');
   await expect(host.locator('svg')).toBeVisible();
-  await expect(forest.locator('.cox-forest-table tbody tr')).toHaveCount(1);
+  await expect(page.locator('[data-table="coefficients"] tbody tr')).toHaveCount(1);
+  await expect(page.locator('[data-table="coefficients"]')).toContainText('Stratified by');
+  await expect(forest.locator('.cox-forest-table')).toHaveCount(0);
   await setUiLocale(page, 'ja');
   await expect(forest).toContainText('Coxハザード比フォレストプロット');
 });
@@ -1888,8 +1890,8 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.getByRole('checkbox', { name: 'Include global proportional-hazards test' }).uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
-  await expect(page.locator('.cox-forest-table')).toContainText('Lower CI (90%)');
-  await expect(page.locator('.cox-forest-table')).toContainText('Upper CI (90%)');
+  const hazards = page.locator('[data-table="coefficients"]');
+  for (const text of ['90% CI', 'Ties: Breslow', 'Robust standard errors']) await expect(hazards).toContainText(text);
   await expect.poll(() => page.evaluate(() => {
     const records = window.__rStatsStudioTest.project().notebook;
     return records[0]?.options?.coxTies;
@@ -2106,7 +2108,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   await expect(page.locator('.rstats-formatted-output')).toContainText('Null deviance:', { timeout: 15000 });
   const results = page.locator('.glm-results');
   await expect(results).toBeVisible();
-  await expect(results.locator('.glm-table').first().locator('tbody tr')).toHaveCount(2);
+  await expect(page.locator('[data-table="coefficients"] tbody tr')).toHaveCount(2);
   const calibration = results.locator('.glm-calibration-host');
   await expect.poll(async () => (await calibration.getAttribute('data-rendered')) || (await calibration.getAttribute('data-render-error'))).toBe('true');
   await expect(calibration.locator('svg')).toHaveAttribute('role', 'img');
@@ -2116,7 +2118,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   await page.locator('#glm-family').selectOption('binomial');
   await expect(page.locator('#glm-link')).toHaveValue('logit');
   await setUiLocale(page, 'ja');
-  await expect(results).toContainText('モデル係数');
+  await expect(page.locator('[data-table="fit"]')).toContainText('モデルの当てはまり');
 });
 
 
@@ -2149,9 +2151,10 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Null deviance:', { timeout: 15000 });
   await expect(page.locator('.glm-results')).toBeVisible();
-  await expect(page.locator('.glm-table').first().locator('thead th')).toHaveCount(7);
+  await expect(page.locator('[data-table="coefficients"] thead th')).toHaveCount(6);
+  await expect(page.locator('[data-table="coefficients"]')).toContainText('Offset: ');
   expect(await page.locator('.glm-anova-table tbody tr').count()).toBeGreaterThan(1);
-  await expect(page.locator('.glm-results')).not.toContainText('Profile-likelihood intervals could not be calculated');
+  await expect(page.locator('[data-table="coefficients"]')).not.toContainText('Profile-likelihood intervals could not be calculated');
 });
 
 test('GLM exposes quasi and negative-binomial families with engine-defined options', async ({ page }) => {

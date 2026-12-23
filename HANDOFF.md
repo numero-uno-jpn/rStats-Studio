@@ -6,25 +6,24 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## State on 2026-12-23 (start here)
 
-- `work/vue3-dashboard-foundation` is pushed up to `3612183d`; its CI (run 51187070400, all E2E tests) passed. The commits after it are local: tables of the rank tests and contingency tables, the Boschloo fix, the jamovi policy
+- `work/vue3-dashboard-foundation` is pushed up to `3612183d`; its CI (run 51187070400, all E2E tests) passed. The commits after it are local: tables of the rank tests, contingency tables, generalized linear models and Cox regression, the Boschloo fix, the jamovi policy
 - `main` = production = `4eabd722`. **It still calculates wrong results** in `spectrum` / `specPgram`, in Boschloo's test (contingency tables and Table 1) and with contrasts chosen for (generalized) linear models (sections below)
 - Next step: push (ask first), wait for CI, the user looks at the preview; then ask whether to fast-forward `main` (production). Every push needs the user's OK
-- Waiting for the user's answer:
-  - Whether logistic and Cox regression get article tables next
 - jamovi / jmv / JASP: follow `docs/JAMOVI_REFERENCE_POLICY.ja.md` (no source code); the branch `jamovi-format-info` is not merged
 - Other open items: rStats.js 1.48.0 (see its section below; then the named correlation matrix in the pairs grid); chart annotations at free positions, common look for analysis figures, check on a real phone
 - Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
 - `work/rstats-ui` is local at `28ce0b00` (behind; fast-forward it before the next rStats.js work)
 
-## 2026-12-23 — Article tables of the rank tests and contingency tables (local)
+## 2026-12-23 — Article tables of the rank tests, contingency tables, GLM and Cox (local)
 
+- `src/analyses/glm/table.js`, `src/analyses/coxph/table.js`, names of coefficients `src/analyses/coefficient-names.js`; tests: `tests/result-tables-models.test.js`. Profile intervals agree with the exact roots, not to the last digits with R's interpolated `confint`
 - `src/analyses/group-comparison/nonparametric-table.js`, `src/analyses/contingency/table.js`; tests with values from R: `tests/result-tables-categorical.test.js`
 - **Wrong results in production up to `4eabd722`**, fixed here: Boschloo's test took the rows (outcome) as the two groups, in the contingency analysis and Table 1 (`boschlooTestOf` in `src/services/fisher.js`)
 
 ## 2026-12-23 — Results as tables for an article (`456e80e3`..`3612183d`, pushed)
 
 - Spec §34. `src/analyses/<id>/table.js` (t-tests, ANOVA, linear regression) + `tables` in `registry.js`; how numbers are written: `src/services/result-table.js`; words: `src/i18n/result-tables.js`; screen: `ResultTable.vue`; the `format()` output is folded below. Tests: `tests/result-tables.test.js` (values from R), `e2e/result-tables.spec.js`
-- Next candidates: logistic regression, Cox. Not decided: effect sizes, APA style
+- Not decided: effect sizes, APA style
 - `columnPositions` in saved inputs: v1, v2, … count all columns, a saved input has only those used
 - **Wrong results in production up to `4eabd722`**, fixed here: the contrasts chosen for a linear or generalized linear model were not used when the formula has `factor(v2)`; printing a result began with a blank page
 
