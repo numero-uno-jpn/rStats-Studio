@@ -3,7 +3,7 @@ export default {
   fn: 'tTest',
   area: 'tests',
   category: 'compare',
-  title: { en: 't-test', ja: 't 検定' },
+  title: { en: "t-test (all options)", ja: "t 検定 (全オプション)" },
   terms: {
     en: ['t test', 'two groups', 'mean difference', 'welch', 'student', 'one sample', 'paired'],
     ja: ['t検定', '2群', '平均の差', 'ウェルチ', '1標本', '対応のある'],

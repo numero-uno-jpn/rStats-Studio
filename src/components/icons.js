@@ -3,14 +3,13 @@
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
   faArrowDown, faArrowLeft, faArrowRight, faArrowUp, faArrowUpRightFromSquare, faBars, faCaretDown, faCheck,
-  faCircleInfo, faCircleXmark, faClone, faCopy, faDownLeftAndUpRightToCenter, faFlask, faGear,
+  faCircleInfo, faCircleXmark, faClone, faCopy, faDownLeftAndUpRightToCenter, faGear,
   faGripVertical, faLock, faRotate, faSort, faSortDown, faSortUp, faThumbtack, faThumbtackSlash,
   faTriangleExclamation, faUpRightAndDownLeftFromCenter, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
 export const icons = {
   menu: faBars,
-  apiLab: faFlask,
   settings: faGear,
   info: faCircleInfo,
   expand: faUpRightAndDownLeftFromCenter,

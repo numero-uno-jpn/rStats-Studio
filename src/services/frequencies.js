@@ -1,7 +1,7 @@
 // Encode labels as integer codes (a data representation step only), then delegate all counts
 // to rStats.js table(). This module must not implement frequency statistics itself.
 export function buildFrequencyTable(values, table, { levels: levelOrder = null } = {}) {
-  if (typeof table !== 'function') throw new TypeError('rStats.js table() is required for categorical summaries.');
+  if (typeof table !== 'function') throw new TypeError('The function table() is required for categorical summaries.');
   const levels = [];
   const codesByKey = new Map();
   const codes = values.map((value) => {

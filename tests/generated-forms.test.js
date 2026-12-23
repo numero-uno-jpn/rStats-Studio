@@ -168,8 +168,8 @@ test('bindings: every overload, path and category exists, with English and Japan
 test('the catalogue lists generated analyses in their categories; t() names them', () => {
   const compare = catalogueWithGenerated(analysisCatalogue).find((group) => group.id === 'compare');
   assert.ok(compare.methods.some((method) => method.id === 'rs:tTest' && method.terms.includes('t検定')));
-  assert.equal(generatedSectionLabel('rs:tTest', 'ja'), 't 検定 (tTest)');
-  assert.equal(createTranslator('de')('rs:coxph'), 'Cox proportional hazards model (coxph)');
+  assert.equal(generatedSectionLabel('rs:tTest', 'ja'), 't 検定 (全オプション)');
+  assert.equal(createTranslator('de')('rs:coxph'), 'Cox proportional hazards model');
   assert.equal(createTranslator('en')('rs:unknown'), 'rs:unknown');
 });
 

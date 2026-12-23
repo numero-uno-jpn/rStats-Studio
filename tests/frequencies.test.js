@@ -30,7 +30,7 @@ test('keeps numeric and text category labels distinct', async () => {
 });
 
 test('refuses to calculate frequencies without the engine API', () => {
-  assert.throws(() => buildFrequencyTable(['A', 'B']), /rStats.js table/);
+  assert.throws(() => buildFrequencyTable(['A', 'B']), /function table\(\) is required/);
 });
 
 test('defined levels order the table and show unobserved levels with zero counts', async () => {

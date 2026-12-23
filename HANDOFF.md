@@ -15,6 +15,11 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - Tag `v0.2.0` = last MIT version; 0.3.0 onwards PolyForm Noncommercial
 - `work/rstats-ui` is local at `28ce0b00` (behind; fast-forward it before the next rStats.js work)
 
+## 2026-12-23 — The screen no longer names rStats.js or its functions (local)
+
+- Spec §36, checked by `tests/ui-wording.test.js`. New texts must not name the library; a new generated form needs a name of its own
+- A failed run keeps `errorMessage` (what to do) and `errorDetail` (the engine's words); older cards have the engine's words inside `errorMessage`
+
 ## 2026-12-23 — Beginner guides and literature under "About this analysis" (local)
 
 - Spec §35. Data `src/data/beginner-guides/` (from ChatGPT's `work/beginner-guides-data`, English rewritten, translations made anew) and `src/data/references/` (rStats.js `docs/references`, `v1.49.1`; written by `scripts/method-references.mjs`, do not edit)

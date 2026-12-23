@@ -3,7 +3,7 @@
 export const RESULT_TABLE_LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
 
 export const RESULT_TABLE_TEXTS = {
-  output: ['rStats.js output', 'rStats.js の出力', 'rStats.js 输出', 'rStats.js 출력', 'Salida de rStats.js', 'Ausgabe von rStats.js', 'Sortie de rStats.js', 'Saída do rStats.js'],
+  output: ['Detailed output', '詳しい出力', '详细输出', '자세한 출력', 'Salida detallada', 'Ausführliche Ausgabe', 'Sortie détaillée', 'Saída detalhada'],
   ci: ['{level}% CI', '{level}% 信頼区間', '{level}% 置信区间', '{level}% 신뢰구간', 'IC del {level} %', '{level}-%-KI', 'IC à {level} %', 'IC de {level}%'],
   df: ['df', '自由度', '自由度', '자유도', 'gl', 'df', 'ddl', 'gl'],
   meanDifference: ['Mean difference', '平均の差', '均值差', '평균 차이', 'Diferencia de medias', 'Mittelwertdifferenz', 'Différence des moyennes', 'Diferença de médias'],

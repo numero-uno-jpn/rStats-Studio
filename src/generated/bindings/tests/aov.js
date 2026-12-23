@@ -3,7 +3,7 @@ export default {
   fn: 'aov',
   area: 'tests',
   category: 'compare',
-  title: { en: 'Analysis of variance', ja: '分散分析' },
+  title: { en: "Analysis of variance (all options)", ja: "分散分析 (全オプション)" },
   terms: {
     en: ['ANOVA', 'analysis of variance', 'one-way', 'factorial', 'linear model'],
     ja: ['分散分析', '一元配置', '要因計画', '線形モデル', 'ANOVA'],

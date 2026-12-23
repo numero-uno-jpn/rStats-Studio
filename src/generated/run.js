@@ -27,7 +27,7 @@ export function notebookModels(records, locale = 'en') {
     if (!binding?.fits || !record.result?.values) return [];
     return [{
       id: record.id,
-      label: `${record.title || bindingText(binding.title, locale)} · ${binding.fn}`,
+      label: record.title || bindingText(binding.title, locale),
       fitClass: binding.fn,
       value: record.result.values,
       columnIds: record.dependencies?.columnIds ?? [],

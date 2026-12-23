@@ -12,6 +12,16 @@ const OUT = new URL('../src/data/references/', import.meta.url);
 // Studio's locale codes → the bibliography's.
 const LOCALES = { en: 'en', ja: 'ja', zh: 'zh-Hans', ko: 'ko', es: 'es', de: 'de', fr: 'fr', 'pt-BR': 'pt-BR' };
 
+/**
+ * A note without its sentences about rStats.js and its functions ("... is the source of rStats.js's `aovEz`"),
+ * which are for the library's developers. A note that says nothing else is left out.
+ */
+export function readerNote(note) {
+  const DOT = String.fromCharCode(1);
+  const sentences = note.replaceAll('rStats.js', 'rStats' + DOT + 'js').split(/(?<=[。！？])|(?<=[.!?][)»”"]?)\s+(?=[\p{Lu}\p{Lo}`«“¿¡]|rStats)/u);
+  return sentences.filter((sentence) => !sentence.includes('rStats' + DOT + 'js')).join(/[。]/.test(note) ? '' : ' ').trim();
+}
+
 /** Every function whose works the app can show. */
 export const shownFunctions = () => [...new Set([...bindings.map((binding) => binding.fn), ...Object.values(DEDICATED_FUNCTIONS).flat()])].sort();
 
@@ -40,7 +50,7 @@ async function run(tag) {
     return [id, work];
   })));
   for (const [locale, tagName] of Object.entries(LOCALES)) {
-    await write(`notes/${locale}.json`, Object.fromEntries(ids.map((id) => [id, references[id].note[tagName]])));
+    await write(`notes/${locale}.json`, Object.fromEntries(ids.map((id) => [id, readerNote(references[id].note[tagName])]).filter(([, note]) => note)));
   }
   await write('source.json', { repository: 'https://github.com/numero-uno-jpn/rStats.js', tag, path: 'docs/references' });
   console.log(`${Object.keys(byFunction).length} functions, ${ids.length} works (${tag})`);

@@ -3,7 +3,7 @@ export default {
   fn: 'coxEquality',
   area: 'tests',
   category: 'survival',
-  title: { en: 'Cox model equality sample size', ja: 'Cox モデルの同等性検定の標本サイズ' },
+  title: { en: "Cox model equality sample size", ja: "Cox モデルの差の検定の標本サイズ" },
   terms: {
     en: ['Cox model', 'sample size', 'equality test', 'hazard ratio', 'power'],
     ja: ['Coxモデル', '標本サイズ', '同等性検定', 'ハザード比', '検出力'],

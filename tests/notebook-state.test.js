@@ -79,10 +79,10 @@ test('patch allowlist and failure states preserve the previous result', () => {
   assert.equal(patched.title, 'Saved');
   assert.equal(patched.result.summary, 'previous');
   assert.deepEqual(createNotebookFailurePatch('engine failed'), {
-    status: 'error', statusBeforeRun: null, staleRevision: null, errorMessage: 'engine failed',
+    status: 'error', statusBeforeRun: null, staleRevision: null, errorMessage: 'engine failed', errorDetail: null,
   });
   assert.deepEqual(createNotebookFailurePatch('obsolete', { inputsChanged: true, currentRevision: 9 }), {
-    status: 'stale', statusBeforeRun: null, staleRevision: 9, errorMessage: null,
+    status: 'stale', statusBeforeRun: null, staleRevision: 9, errorMessage: null, errorDetail: null,
   });
 });
 

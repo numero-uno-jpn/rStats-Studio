@@ -33,7 +33,7 @@ function compareLabels(a, b) {
 
 function summarize(values, descriptive) {
   if (typeof descriptive?.mean !== 'function' || typeof descriptive?.sd !== 'function') {
-    throw new TypeError('rStats.js descriptive APIs are unavailable.');
+    throw new TypeError('The descriptive statistics are unavailable.');
   }
   return {
     n: values.length,

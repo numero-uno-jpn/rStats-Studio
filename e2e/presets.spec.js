@@ -37,7 +37,7 @@ async function loadExample(page, name) {
 // Confirm the download and wait until the example is in (loading replaces any result).
 async function confirmDownload(page) {
   const dialog = page.locator('.app-dialog');
-  await expect(dialog).toContainText('rStats.js site');
+  await expect(dialog).toContainText('sample data site (github.io)');
   await dialog.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('and the example settings');
 }
@@ -168,7 +168,7 @@ test('an example that uses a fitted model makes the model card first (emmeans of
   await loadGeneratedExample(page, /Mean body mass by species/);
   await confirmDownload(page);
   await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
-  await expect(page.locator('#research-notebook .notebook-block')).toContainText('Linear model (lm)');
+  await expect(page.locator('#research-notebook .notebook-block')).toContainText('Linear model');
   await expect(page.locator('#generated-object')).not.toHaveValue('');
   await runAndExpectOutput(page, 'emmean');
 });

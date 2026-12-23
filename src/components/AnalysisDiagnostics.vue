@@ -44,7 +44,7 @@ const charts = computed(() => panels.map((panel) => {
 
 <template>
   <section class="analysis-diagnostics" aria-labelledby="diagnostics-title">
-    <div class="diagnostics-heading"><h3 id="diagnostics-title">{{ t('diagnosticsTitle') }}</h3><p>{{ t('diagnosticsHint') }}</p></div>
+    <div class="diagnostics-heading"><h3 id="diagnostics-title">{{ t('diagnosticsTitle') }}</h3></div>
     <div class="diagnostics-grid">
       <article v-for="panel in charts" :key="panel.id" class="diagnostic-panel">
         <h4>{{ t(panel.titleKey) }}</h4>

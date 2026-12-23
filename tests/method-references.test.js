@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { shownFunctions } from '../scripts/method-references.mjs';
+import { readerNote, shownFunctions } from '../scripts/method-references.mjs';
 import { analysisRegistry } from '../src/analyses/registry.js';
 import { methodReferenceMessages } from '../src/i18n/help/method-references.js';
 import { supportedLocales } from '../src/i18n/messages.js';
@@ -15,6 +15,12 @@ const works = json('works.json');
 const LOCALES = supportedLocales.map(({ code }) => code);
 const idsOf = (section, settings = {}) => referencesFor(section, settings, byFunction).map(({ id }) => id);
 
+test('a note keeps its sentences about the work and loses those about the library', () => {
+  assert.equal(readerNote('It introduces a test. It is the source of rStats.js\'s `tTest`. It covers small samples.'), 'It introduces a test. It covers small samples.');
+  assert.equal(readerNote('検定を導いた論文。rStats.jsの`tTest`の出典である。小標本を扱う。'), '検定を導いた論文。小標本を扱う。');
+  assert.equal(readerNote('검정을 제안한 논문이다. rStats.js의 `tTest`의 출처이다.'), '검정을 제안한 논문이다.');
+});
+
 test('the data hold every work they name, with a note in all eight languages', () => {
   const shown = new Set(shownFunctions());
   for (const [fn, refs] of Object.entries(byFunction)) {
@@ -27,8 +33,10 @@ test('the data hold every work they name, with a note in all eight languages', (
   assert.deepEqual(readdirSync(new URL('notes/', DATA)).sort(), LOCALES.map((code) => `${code}.json`).sort());
   for (const code of LOCALES) {
     const notes = json(`notes/${code}.json`);
-    assert.deepEqual(Object.keys(notes), Object.keys(works), code);
-    for (const [id, note] of Object.entries(notes)) assert.ok(note?.trim(), `${code}: ${id}`);
+    // A note only about how the library uses the work is left out.
+    const missing = Object.keys(works).filter((id) => !notes[id]);
+    assert.ok(missing.length <= 1, `${code}: ${missing}`);
+    for (const [id, note] of Object.entries(notes)) assert.ok(works[id] && note.trim(), `${code}: ${id}`);
     assert.deepEqual(Object.keys(methodReferenceMessages[code]), Object.keys(methodReferenceMessages.en), code);
     assert.equal(methodReferenceMessages[code].roles.length, REFERENCE_ROLES.length, code);
   }

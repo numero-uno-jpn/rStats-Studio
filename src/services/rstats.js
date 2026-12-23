@@ -46,7 +46,7 @@ export function loadRStats() {
       };
     }).catch((error) => {
       apiPromise = undefined;
-      throw new Error('rStats.js could not be loaded: ' + error.message);
+      throw new Error('The statistics engine could not be loaded: ' + error.message);
     });
   }
   return apiPromise;

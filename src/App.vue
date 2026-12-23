@@ -17,6 +17,7 @@ import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
 import AnalysisPicker from './components/AnalysisPicker.vue';
+import ErrorBanner from './components/ErrorBanner.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
 import AppIcon from './components/AppIcon.vue';
 import AppToastHost from './components/AppToastHost.vue';
@@ -322,7 +323,7 @@ const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSett
 const uiCopy = computed(() => uiMessages[locale.value] || uiMessages.en);
 const THIRD_PARTY_LICENSES_URL = import.meta.env.BASE_URL + 'third-party-licenses.txt';
 const aboutCopy = computed(() => aboutMessages[locale.value] || aboutMessages.en);
-// API Lab: the rStats.js demo, which calls every function from a generated form.
+// The demo of the statistics engine (every function, for developers): linked from "About this app" only.
 const RSTATS_DEMO_URL = 'https://numero-uno-jpn.github.io/rStats.js/demo/';
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
 const selectedVariableValues = computed(() => (selectedVariable.value ? dataset.value.rows.map((row) => row[selectedVariable.value.name]) : []));
@@ -399,7 +400,7 @@ function handleSettingsDialogKeydown(event) {
   }
 }
 const {
-  analysisResult, analysisHistory, analysisError, analysisStatus, stale,
+  analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
   interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
   runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
@@ -813,14 +814,14 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <p v-if="!visibleAnalysisGroups.length" class="analysis-search-empty">{{ t('noAnalysisMatches') }}</p>
       </section>
     </div>
-    <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats.js · MIT</small></div>
+    <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats Studio {{ STUDIO_VERSION }}</small></div>
   </aside>
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="closeMobileNavigation(true)"></div>
   <main id="main-content" class="main-column" tabindex="-1" :aria-hidden="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen">
     <header class="topbar">
       <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation"><AppIcon name="menu" /></button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><img class="topbar-brand-mark brand-logo" :src="logoUrl" alt="" width="29" height="29"><strong>rStats Studio</strong></button><span class="beta-badge" tabindex="0" :title="aboutCopy.betaNote" :aria-label="aboutCopy.betaNote">{{ aboutCopy.beta }}</span></div>
       <div class="topbar-right">
-        <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy') + ' ' + sampleDataCopy.privacyNote"><template #trigger><i aria-hidden="true"></i></template></InfoTip><a class="topbar-icon api-lab-link" :href="RSTATS_DEMO_URL" target="_blank" rel="noopener" :aria-label="t('apiLab') + ' (' + uiCopy.newTab + ')'" :title="t('apiLab') + ' (' + uiCopy.newTab + ')'"><AppIcon name="apiLab" /></a><button ref="settingsButtonRef" type="button" class="topbar-icon settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><AppIcon name="settings" /></button>
+        <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy') + ' ' + sampleDataCopy.privacyNote"><template #trigger><i aria-hidden="true"></i></template></InfoTip><button ref="settingsButtonRef" type="button" class="topbar-icon settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><AppIcon name="settings" /></button>
         <button ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
@@ -965,7 +966,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
              </template>
           </div>
         </div>
-        <div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
+        <ErrorBanner v-if="analysisError" :message="analysisError" :detail="analysisErrorDetail" :locale="locale" /><ErrorBanner v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" :message="analysisResult.errorMessage" :detail="analysisResult.errorDetail || ''" :locale="locale" />
         <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatResultNumber" :format-pvalue="formatPValue" :locale="resultLocale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="rt" :ui-t="t" :ui-locale="locale" />
         <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
           <h3>{{ notebookCopy.comparison }}</h3>

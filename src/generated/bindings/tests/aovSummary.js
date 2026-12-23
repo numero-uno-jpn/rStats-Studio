@@ -3,7 +3,7 @@ export default {
   fn: 'aovSummary',
   area: 'tests',
   category: 'compare',
-  title: { en: 'ANOVA summary', ja: '分散分析表' },
+  title: { en: "ANOVA summary", ja: "分散分析の要約表" },
   terms: {
     en: ['ANOVA table', 'analysis of variance', 'model summary', 'residuals'],
     ja: ['分散分析表', '分散分析', 'モデル要約', '残差'],

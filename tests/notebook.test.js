@@ -221,7 +221,9 @@ test('analysis failures settle as error unless their inputs changed during execu
     statusBeforeRun: null,
     staleRevision: null,
     errorMessage: 'Invalid model option',
+    errorDetail: null,
   });
+  assert.equal(createNotebookFailurePatch('Could not be calculated', { detail: 'data are constant' }).errorDetail, 'data are constant');
   assert.deepEqual(createNotebookFailurePatch('discard this error', {
     inputsChanged: true,
     currentRevision: 11,
@@ -230,5 +232,6 @@ test('analysis failures settle as error unless their inputs changed during execu
     statusBeforeRun: null,
     staleRevision: 11,
     errorMessage: null,
+    errorDetail: null,
   });
 });

@@ -53,11 +53,11 @@ function withTaggedErrors(namespace) {
 
 export function loadRStatsArea(area) {
   const loader = loaders[area];
-  if (!loader) return Promise.reject(new Error('Unknown rStats.js entry point: ' + area));
+  if (!loader) return Promise.reject(new Error('Unknown part of the statistics engine: ' + area));
   if (!modulePromises.has(area)) {
     modulePromises.set(area, loader().then(withTaggedErrors).catch((error) => {
       modulePromises.delete(area);
-      throw new Error('Could not load rStats.js /' + area + ': ' + error.message);
+      throw new Error('The statistics engine could not be loaded (' + area + '): ' + error.message);
     }));
   }
   return modulePromises.get(area);

@@ -210,7 +210,7 @@ test('v1, v2, … are the positions among all columns, though a record keeps onl
   assert.deepEqual(names({ ...inputSnapshot, dataset: rest }, 'v4 ~ 1'), []);
 });
 
-test('a report keeps the tables as text in 8 languages, escaped, before the output of rStats.js', () => {
+test('a report keeps the tables as text in 8 languages, escaped, before the detailed output', () => {
   const record = regression('v1 ~ v2');
   record.inputSnapshot.dataset.variables[1].name = '<b>群</b>';
   const tables = analysisTableTexts(record);
@@ -218,7 +218,7 @@ test('a report keeps the tables as text in 8 languages, escaped, before the outp
   const section = { included: true, includeResult: true, sourceBlockId: 'x', snapshot: { result: { formattedByLocale: { en: 'OUTPUT', de: 'AUSGABE' }, tables: JSON.parse(JSON.stringify(tables)) } } };
   const html = serializeReportHtml({ sections: [section] }, 'de');
   assert.ok(html.includes('&lt;b&gt;群&lt;/b&gt;: b (Referenz: a)') && !html.includes('<b>群'));
-  assert.ok(html.indexOf('<caption>') < html.indexOf('Ausgabe von rStats.js') && html.indexOf('Ausgabe von rStats.js') < html.indexOf('AUSGABE'));
+  assert.ok(html.indexOf('<caption>') < html.indexOf('Ausführliche Ausgabe') && html.indexOf('Ausführliche Ausgabe') < html.indexOf('AUSGABE'));
   // Reports saved earlier, and analyses without tables, are as they were.
   delete section.snapshot.result.tables;
   assert.ok(!serializeReportHtml({ sections: [section] }, 'de').includes('<caption>'));

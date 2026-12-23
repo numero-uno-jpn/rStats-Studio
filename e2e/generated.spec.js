@@ -33,7 +33,7 @@ async function shot(page, name) {
 test('tTest: two groups from the outcome and group columns, then the paired form', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await openGenerated(page, 'tTest');
-  await expect(page.locator('.options-card h2')).toHaveText('t-test (tTest)');
+  await expect(page.locator('.options-card h2')).toHaveText('t-test (all options)');
   await chooseVariable(page, 'generated-slot-response', 'score');
   await chooseVariable(page, 'generated-slot-group', 'group');
   await expect(page.locator('.generated-formula-preview')).toHaveText('Score ~ Group');
@@ -67,7 +67,7 @@ test('coxph: Surv(time, event) ~ covariates from the slots, with the event value
   await shot(page, 'coxph');
   await run(page);
   await expect(page.locator('.rstats-formatted-output')).toContainText('exp(coef)');
-  await expect(page.locator('.notebook-block-list')).toContainText('Cox proportional hazards model (coxph)');
+  await expect(page.locator('.notebook-block-list')).toContainText('Cox proportional hazards model');
 });
 
 test('emmeans: means of an lm card from the Notebook', async ({ page }) => {

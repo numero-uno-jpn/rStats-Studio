@@ -15,10 +15,10 @@ export function bindingFor(section) {
 /** A binding's text in a locale (bindings have English and Japanese; other locales show the English). */
 export const bindingText = (text, locale) => text?.[locale] ?? text?.en ?? '';
 
-/** The name of a generated analysis, with the rStats.js function: "t-test (tTest)". */
+/** The name of a generated analysis. The function name is not shown (it is a search term); tests/ui-wording.test.js keeps the names apart. */
 export function generatedSectionLabel(section, locale) {
   const binding = bindingFor(section);
-  return binding ? `${bindingText(binding.title, locale)} (${binding.fn})` : null;
+  return binding ? bindingText(binding.title, locale) : null;
 }
 
 /** The generated analyses for the analysis catalogue, by Studio category: { category, id, terms }. */

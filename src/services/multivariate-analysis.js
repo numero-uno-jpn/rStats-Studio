@@ -395,7 +395,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const seedProvided = options.seed !== '' && options.seed !== null && options.seed !== undefined;
     const seed = seedProvided ? Number(options.seed) : createAnalysisSeed();
     if (!isValidAnalysisSeed(seed)) throw new RangeError('The random seed must be a valid non-negative 32-bit integer.');
-    if (typeof core.setSeed !== 'function') throw new TypeError('rStats.js setSeed() is unavailable.');
+    if (typeof core.setSeed !== 'function') throw new TypeError('The random seed cannot be set.');
     core.setSeed(seed);
     const fit = multivariate.kmeans({
       rows: prepared.labels,

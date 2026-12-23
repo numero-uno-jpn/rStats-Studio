@@ -39,6 +39,9 @@ export function useAnalysisNotebook(ctx) {
   // The data each card was computed from, once per version (services/dataset-versions.js).
   const datasetVersions = ref({});
   const analysisError = ref('');
+  // The engine's own words behind analysisError ('' when Studio's message says it all).
+  const analysisErrorDetail = ref('');
+  watch(analysisError, (message) => { if (!message) analysisErrorDetail.value = ''; });
   const analysisStatus = ref('idle');
   // Execution bookkeeping (plain object, not reactive).
   const executionState = {
@@ -135,11 +138,11 @@ export function useAnalysisNotebook(ctx) {
     }
     return reclassifyCards();
   }
-  // An error raised inside rStats.js keeps its message and is marked as coming from rStats.js, with a hint
-  // to review the inputs; Studio's own checks already say what to fix.
+  // An error raised inside rStats.js: what to do next, and its own words as the detail (shown folded).
+  // Studio's own checks already say what to fix.
   function runErrorMessage(error, messageLocale = locale.value) {
     const message = error?.message || String(error);
-    return isRStatsError(error) ? fillMessage(inputErrorCopy(messageLocale).fromRStats, { message }) : message;
+    return isRStatsError(error) ? { message: inputErrorCopy(messageLocale).notCalculated, detail: message } : { message, detail: '' };
   }
 
   async function runAnalysis({ targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, comparisonSourceRecord = null, localeOverride = null } = {}) {
@@ -249,6 +252,7 @@ export function useAnalysisNotebook(ctx) {
       if (!isCurrentExecution()) {
         if (!background && executionId === executionState.analysisExecutionSequence) {
           analysisError.value = notebookCopy.value.changedDuringRun;
+          analysisErrorDetail.value = '';
           analysisStatus.value = 'error';
           if (targetRecordId) {
             analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
@@ -354,12 +358,15 @@ export function useAnalysisNotebook(ctx) {
         : isolatedExecution
           ? false
           : dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
+      const failure = runErrorMessage(error, localeOverride || locale.value);
       if (!background) {
-        analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : runErrorMessage(error, localeOverride || locale.value);
+        analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : failure.message;
+        analysisErrorDetail.value = inputsChanged ? '' : failure.detail;
       }
       if (targetRecordId && currentTarget) {
         const failurePatch = {
-          ...createNotebookFailurePatch(runErrorMessage(error, localeOverride || locale.value), {
+          ...createNotebookFailurePatch(failure.message, {
+            detail: failure.detail,
             inputsChanged,
             currentRevision: dataset.value.revision,
           }),
@@ -414,8 +421,9 @@ export function useAnalysisNotebook(ctx) {
         } catch (error) {
           const current = analysisHistory.value.find((record) => record.id === id);
           if (current?.status === 'running') {
+            const { message, detail } = runErrorMessage(error);
             analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
-              status: 'error', statusBeforeRun: null, errorMessage: runErrorMessage(error),
+              status: 'error', statusBeforeRun: null, errorMessage: message, errorDetail: detail || null,
               errorSignature: current.dependencies ? analysisSignature(dataset.value, current.dependencies) : null,
             });
           }
@@ -639,7 +647,7 @@ export function useAnalysisNotebook(ctx) {
   function printResults(){window.print();}
   return {
     datasetVersions,
-    analysisResult, analysisHistory, analysisError, analysisStatus, stale,
+    analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
     interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
     runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,

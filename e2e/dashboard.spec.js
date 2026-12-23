@@ -4218,7 +4218,7 @@ test('input errors name the field, the problem and the fix', async ({ page }) =>
   await expect(error).toContainText('right-click menu');
 });
 
-test('an error raised inside rStats.js is shown unchanged and marked as coming from rStats.js', async ({ page }) => {
+test('an error raised in a calculation says what to do; the original words are folded under it', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('#analysis-row-filter-input').fill('Score == 18');
   await page.locator('.row-filter-bar').first().getByRole('button', { name: 'Apply' }).click();
@@ -4226,7 +4226,11 @@ test('an error raised inside rStats.js is shown unchanged and marked as coming f
   await page.locator('#ttest-mode').selectOption('oneSample');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const error = page.locator('.error-banner');
-  await expect(error).toContainText(/^Error from rStats\.js: “data are essentially constant” Check the selected columns and settings, then run again\.$/);
+  await expect(error).toContainText('The analysis could not be calculated. Check the selected columns and settings, then run again.');
+  await expect(error).not.toContainText('rStats.js');
+  await expect(error.getByText('data are essentially constant')).toBeHidden();
+  await error.getByText('Details of the error').click();
+  await expect(error.getByText('data are essentially constant')).toBeVisible();
 });
 
 test('worksheet search highlights matching cells, lists them and jumps to one without filtering rows', async ({ page }) => {
@@ -4328,10 +4332,12 @@ test('the Data menu works from the keyboard and switches the centre between over
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(button).toBeFocused();
-  // The header has no Data/Analysis tabs; API Lab opens the rStats.js demo in a new tab.
-  const apiLab = page.getByRole('link', { name: /API Lab/ });
-  await expect(apiLab).toHaveAttribute('href', 'https://numero-uno-jpn.github.io/rStats.js/demo/');
-  await expect(apiLab).toHaveAttribute('target', '_blank');
+  // The header has no Data/Analysis tabs; the demo for developers is linked from "About this app" only.
+  await expect(page.locator('.topbar a')).toHaveCount(0);
+  await page.locator('.settings-button').click();
+  const demo = page.locator('.settings-about a[href="https://numero-uno-jpn.github.io/rStats.js/demo/"]');
+  await expect(demo).toHaveAttribute('target', '_blank');
+  await page.keyboard.press('Escape');
   await expect(page.locator('.view-switch button')).toHaveCount(0);
 });
 

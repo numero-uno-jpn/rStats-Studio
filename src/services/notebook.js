@@ -62,7 +62,7 @@ export function restoreAnalysisOptions(refs, options) {
 }
 
 export function replaceNotebookBlock(blocks, id, patch) {
-  const allowed = ['dataDefinitions', 'options', 'result', 'revision', 'inputRevision', 'resultRevision', 'updatedAt', 'engineName', 'engineVersion', 'studioVersion', 'locale', 'datasetId', 'dependencies', 'inputSnapshot', 'signature', 'errorSignature', 'recalculated', 'datasetVersion', 'comparisonOf', 'comparison', 'status', 'statusBeforeRun', 'fixed', 'fixedAtRevision', 'staleRevision', 'errorMessage'];
+  const allowed = ['dataDefinitions', 'options', 'result', 'revision', 'inputRevision', 'resultRevision', 'updatedAt', 'engineName', 'engineVersion', 'studioVersion', 'locale', 'datasetId', 'dependencies', 'inputSnapshot', 'signature', 'errorSignature', 'recalculated', 'datasetVersion', 'comparisonOf', 'comparison', 'status', 'statusBeforeRun', 'fixed', 'fixedAtRevision', 'staleRevision', 'errorMessage', 'errorDetail'];
   if (!patch || typeof patch !== 'object') return blocks;
   const changes = Object.fromEntries(allowed.filter((key) => Object.hasOwn(patch, key)).map((key) => [key, patch[key]]));
   if (!Object.keys(changes).length) return blocks;
@@ -119,11 +119,14 @@ export function normalizeNotebookBlocksOnLoad(blocks, {
 export function createNotebookFailurePatch(errorMessage, {
   inputsChanged = false,
   currentRevision = null,
+  detail = '',
 } = {}) {
   return {
     status: inputsChanged ? 'stale' : 'error',
     statusBeforeRun: null,
     staleRevision: inputsChanged ? currentRevision : null,
     errorMessage: inputsChanged ? null : String(errorMessage || 'Analysis failed'),
+    // The engine's own words, shown folded under the message.
+    errorDetail: inputsChanged ? null : detail || null,
   };
 }

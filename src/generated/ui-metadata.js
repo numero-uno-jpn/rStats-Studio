@@ -21,12 +21,19 @@ export function loadUiManifest(area) {
   return manifests.get(area);
 }
 
+// A few descriptions name the library ("rStats.js always works on the blocks"): the reader knows the app.
+function withAppName(value) {
+  if (typeof value === 'string') return value.replaceAll('rStats.js', 'rStats Studio');
+  if (Array.isArray(value)) return value.map(withAppName);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withAppName(item)]));
+  return value;
+}
 const resources = new Map();
 function loadResource(locale, name) {
   const key = `${locale}/${name}`;
   if (!resources.has(key)) {
     const load = localeFiles[`/node_modules/@numero-uno-jpn/rstats-ui/locales/${key}.json`];
-    resources.set(key, load ? load() : Promise.resolve(null));
+    resources.set(key, load ? load().then(withAppName) : Promise.resolve(null));
   }
   return resources.get(key);
 }

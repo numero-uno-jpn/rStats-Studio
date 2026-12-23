@@ -120,7 +120,7 @@ export function analysisTables(record, locale, variables = []) {
   try {
     return tables({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) });
   } catch (error) {
-    console.warn('The result tables could not be made; the output of rStats.js is shown instead.', error);
+    console.warn('The result tables could not be made; the detailed output is shown instead.', error);
     return [];
   }
 }

@@ -8,7 +8,7 @@ async function loadIo() {
   if (!ioPromise) {
     ioPromise = import(/* @vite-ignore */ CDN + '/dist/entries/io.js').catch((error) => {
       ioPromise = undefined;
-      throw new Error('rStats.js data readers could not be loaded: ' + error.message);
+      throw new Error('The file readers could not be loaded: ' + error.message);
     });
   }
   return ioPromise;
