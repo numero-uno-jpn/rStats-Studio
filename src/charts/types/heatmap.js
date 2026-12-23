@@ -1,0 +1,58 @@
+// Heat map of a value per pair of categories: counts, or the mean of a column (rStats.js); the figures of a result give
+// their own values (standardized residuals, agreement, correlations), with `diverging` for values around zero.
+import { loadRStats } from '../../services/rstats.js';
+import { asColumn, groupLevels } from '../chart-values.js';
+import { orderedColor, readable } from '../theme-colors.js';
+
+export async function data({ data, xVariable, groupVariable, yVariable, options, t, rt }) {
+  if (!xVariable || !groupVariable || xVariable.id === groupVariable.id) throw new Error(t('chartNeedsX'));
+  const present = (value) => value !== null && value !== undefined && value !== '';
+  const means = options.heatValue === 'mean';
+  if (means && !yVariable) throw new Error(t('noNumeric'));
+  const rows = data.filter((row) => present(row[xVariable.name]) && present(row[groupVariable.name]) && (!means || (present(row[yVariable.name]) && Number.isFinite(Number(row[yVariable.name])))));
+  const order = groupLevels(xVariable, rows);
+  const groups = groupLevels(groupVariable, rows);
+  const api = means ? await loadRStats() : null;
+  const cells = order.flatMap((x) => groups.flatMap((group) => {
+    const cell = rows.filter((row) => String(row[xVariable.name]) === x && String(row[groupVariable.name]) === group);
+    if (means && !cell.length) return [];
+    return [{ x, group, n: cell.length, value: means ? api.core.mean(cell.map((row) => Number(row[yVariable.name]))) : cell.length }];
+  }));
+  return { layers: { cells, order, groups }, xLabel: xVariable.label || xVariable.name, yLabel: groupVariable.label || groupVariable.name, valueLabel: means ? yVariable.label || yVariable.name : rt('count'), targetRows: rows, targetColumns: { x: asColumn(xVariable), group: asColumn(groupVariable) } };
+}
+
+const shown = (value) => plain(value).replace('-', '−');
+const plain = (value) => (Number.isInteger(value) ? String(value) : Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(2));
+
+export function draw({ Plot, context, data, layers, o }) {
+  const { cells, order, groups, diverging, limit } = layers;
+  const values = cells.map((cell) => cell.value).filter(Number.isFinite);
+  const [min, max] = [Math.min(...values), Math.max(...values)];
+  const size = limit ?? Math.max(Math.abs(min), Math.abs(max), 1e-9);
+  const { orderedLow = '#bae2ff', categorical = '#1d4ed8', background = '#ffffff' } = context.colors ?? {};
+  // Red below zero, blue above, the background at zero; one hue from light to dark for the rest.
+  const colour = diverging
+    ? (value) => orderedMix(background, value < 0 ? '#b2182b' : '#2166ac', Math.min(1, Math.abs(value) / size))
+    : (value) => orderedColor(orderedLow, categorical, max > min ? (value - min) / (max - min) : 0.5);
+  const drawn = cells.filter((cell) => Number.isFinite(cell.value));
+  const roomy = order.length <= 14;
+  return {
+    marks: [
+      Plot.cell(drawn, { x: 'x', y: 'group', fill: (d) => colour(d.value), inset: 1, channels: { [data.valueLabel ?? 'value']: 'value' }, tip: { format: { fill: false } } }),
+      ...(roomy ? [Plot.text(drawn, { x: 'x', y: 'group', text: (d) => d.text ?? shown(d.value), fill: (d) => readable(colour(d.value)), fontSize: o.fontSize + 1 })] : []),
+    ],
+    xAxis: { domain: order, type: 'band', grid: false, padding: 0.02 },
+    extra: { grid: false, marginLeft: Math.round(Math.min(200, Math.max(58, 24 + Math.max(0, ...groups.map((name) => String(name).length)) * 0.62 * o.fontSize))), color: { type: 'identity', legend: false } },
+    yAxis: { domain: groups, type: 'band', nice: false, grid: false, padding: 0.02 },
+  };
+}
+
+const channels = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+function orderedMix(low, high, position) {
+  if (!/^#[0-9a-f]{6}$/i.test(low)) low = '#ffffff';
+  const [a, b] = [channels(low), channels(high)];
+  return `#${a.map((value, i) => Math.round(value + (b[i] - value) * position).toString(16).padStart(2, '0')).join('')}`;
+}
+export function table({ layers, xLabel, yLabel, valueLabel }) {
+  return { columns: [{ key: 'x', label: xLabel }, { key: 'group', label: yLabel }, { key: 'value', label: valueLabel ?? 'value' }], rows: layers.cells };
+}

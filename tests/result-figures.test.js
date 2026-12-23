@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as Plot from '@observablehq/plot';
+import * as rs from '@numero-uno-jpn/rstats';
+import * as tests from '@numero-uno-jpn/rstats/tests';
+import { analysisFigures } from '../src/analyses/registry.js';
+import { chartBuilderSpec } from '../src/charts/chart-builder.js';
+import { chartData, chartDataTable } from '../src/charts/chart-data.js';
+import { defaultChartOptions } from '../src/charts/chart-options.js';
+import { createTranslator } from '../src/i18n/messages.js';
+import { runTTestAnalysis } from '../src/services/ttest-analysis.js';
+
+const near = (actual, expected, message = '') => assert.ok(Math.abs(actual - expected) <= 1e-8 * Math.max(1, Math.abs(expected)), `${message} ${actual} ≠ ${expected}`);
+const number = (id, name, label) => ({ id, name, label, type: 'number', role: 'continuous' });
+const variables = [number('a', 'score', '得点'), { id: 'b', name: 'group', type: 'text', role: 'nominal' }, number('c', 'later')];
+const x = [18.2, 24.1, 16.7, 28.3, 21.9, 19.4];
+const y = [31.5, 19.8, 27.2, 35.6, 29.9, 40.3];
+const long = [...x.map((score) => ({ score, group: 'A' })), ...y.map((score) => ({ score, group: 'B' }))].map((row, index) => ({ __rowId: `r${index}`, later: null, ...row }));
+const wide = x.map((score, index) => ({ __rowId: `r${index}`, score, group: 'A', later: y[index] }));
+
+function ttest(input, rows, groups = []) {
+  const { values, ...testInfo } = runTTestAnalysis({ firstValues: x, secondValues: y, mu: 0, alternative: 'two.sided', confLevel: 0.95, ...input }, rs.tTest, rs);
+  return {
+    section: 'ttests', options: { outcomeVariable: 'a', groupVariable: 'b', pairedVariable: 'c' },
+    inputSnapshot: { dataset: { id: 'd', variables, rows } }, result: { kind: 'test', values, groups, testInfo },
+  };
+}
+
+/** What components/ResultFigures.vue does: the data of the figure, then its chart. */
+async function drawn(figure, significance = 'none') {
+  const rt = createTranslator('en');
+  const options = { ...defaultChartOptions(), ...figure.options, significance };
+  const { payload: given, context, kind, rows, x: xVariable, y: yVariable, group: groupVariable, xCategorical = false } = figure;
+  const api = { core: rs, tests };
+  const data = given
+    ? { kind, xScaleType: 'linear', yScaleType: 'linear', summary: '', ...(typeof given === 'function' ? await given(api) : given), ...(given.numeric ? { needsNumericX: true } : {}) }
+    : await chartData({ ...context, kind, data: typeof rows === 'function' ? rows(api) : rows, xVariable, yVariable, groupVariable, xCategorical, options, t: rt, rt, resultLocale: 'en' });
+  const spec = chartBuilderSpec(Plot, { width: 640, height: 320, colors: {} }, { ...data, options, pairs: figure.pairs, locale: 'en' });
+  assert.ok(spec.marks.flat(Infinity).filter(Boolean).length, `${figure.id} has marks`);
+  const table = chartDataTable(data, 'g');
+  assert.ok(table.columns.length && table.rows.length, `${figure.id} has its table`);
+  return { data, spec };
+}
+
+test('t-test figures: the means and intervals are those of R (4.5.2, t.test)', async () => {
+  const record = ttest({ mode: 'independent', varEqual: false }, long, ['A', 'B']);
+  const figures = analysisFigures(record, 'en');
+  assert.deepEqual(figures.map(({ id }) => id), ['means', 'box', 'histogram', 'qq']);
+  const { data } = await drawn(figures[0]);
+  const text = JSON.stringify(data.layers);
+  const numbers = (text.match(/-?\d+\.\d+/g) ?? []).map(Number);
+  for (const expected of [16.9446593878, 25.9220072788, 23.3182074290, 38.1151259043]) {
+    assert.ok(numbers.some((value) => Math.abs(value - expected) < 1e-8), `${expected} in ${text.slice(0, 400)}`);
+  }
+  for (const figure of figures) await drawn(figure, 'p');
+});
+
+test('paired and one-sample figures; a saved record has the same ones; a record without its rows has none', async () => {
+  const paired = ttest({ mode: 'paired' }, wide);
+  for (const record of [paired, JSON.parse(JSON.stringify(paired))]) {
+    const figures = analysisFigures(record, 'ja');
+    assert.deepEqual(figures.map(({ id }) => id), ['paired', 'differences', 'differencesQq']);
+    for (const figure of figures) await drawn(figure, 'stars');
+  }
+  const one = analysisFigures(ttest({ mode: 'oneSample', mu: 20 }, wide), 'en');
+  for (const figure of one) await drawn(figure);
+  const bare = ttest({ mode: 'independent' }, undefined, ['A', 'B']);
+  assert.deepEqual(analysisFigures(bare, 'en'), []);
+});
+
+test('logistic regression: the fitted curve and its band are those of R (predict, type = "link")', async () => {
+  const outcome = [0, 0, 1, 0, 1, 1, 0, 1, 1, 1];
+  const dose = [1, 2, 2.5, 3, 3.5, 4, 4.2, 5, 6, 7];
+  const fit = rs.glm('v1 ~ v2', { v1: outcome, v2: dose }, { family: 'binomial' });
+  const columns = [number('a', 'y'), number('b', 'dose')];
+  const record = {
+    section: 'glm', options: { glmConfidence: 0.95 }, tableLocale: 'en',
+    inputSnapshot: { dataset: { id: 'd', variables: columns, rows: dose.map((value, index) => ({ __rowId: `r${index}`, y: outcome[index], dose: value })) } },
+    result: { kind: 'glm', values: rs.glmSummary(fit), fit, confint: null },
+  };
+  const figures = analysisFigures(record, 'en');
+  assert.deepEqual(figures.map(({ id }) => id), ['coefficients', 'probability', 'roc']);
+  const { data } = await drawn(figures[1]);
+  const { bands } = data.layers;
+  [[0, 0.0823205127243, 0.00218442802059, 0.786130821954], [39, 0.7129954565995, 0.27913771190907, 0.940960634425], [79, 0.9868272015561, 0.22452718132937, 0.999948411392]].forEach(([at, mean, low, high]) => {
+    near(bands[at].fit, mean); near(bands[at].confLower, low); near(bands[at].confUpper, high);
+  });
+  for (const figure of figures) await drawn(figure);
+});
+
+test('generated repeated-measures and paired rank tests: one line for each subject', async () => {
+  const columns = [{ id: 's', name: 'subject', type: 'text', role: 'nominal' }, { id: 't', name: 'time', type: 'text', role: 'nominal' }, number('v', 'value'), number('w', 'after')];
+  const rows = x.flatMap((value, index) => [{ subject: `s${index}`, time: 'before', value, after: y[index] }, { subject: `s${index}`, time: 'after', value: y[index], after: y[index] }])
+    .map((row, index) => ({ __rowId: `r${index}`, ...row }));
+  const make = (section, state) => ({ section, options: { generatedForms: { [section]: { values: {}, slots: {}, ...state } } }, inputSnapshot: { dataset: { id: 'd', variables: columns, rows } }, result: { kind: 'generated', values: { pValue: 0.03 } } });
+  const cases = [
+    [make('rs:aovEz', { values: { 'options.id': { column: 's' }, 'options.dv': { column: 'v' }, 'options.within': { columns: ['t'] } } }), ['repeated']],
+    [make('rs:friedmanTest', { slots: { response: 'v', group: 't', block: 's' } }), ['repeated']],
+    [make('rs:friedmanTest', { values: { y: { columns: ['v', 'w'] } } }), ['paired']],
+    [make('rs:wilcoxTest', { values: { x: { column: 'v' }, y: { column: 'w' }, 'options.paired': true } }), ['paired', 'differences', 'differencesQq']],
+    [make('rs:wilcoxTest', { slots: { response: 'v', group: 't' } }), ['box', 'histogram']],
+    [make('rs:aov', { slots: { response: 'v', predictors: ['t', 's'] } }), ['interaction', 'box']],
+    // A formula the user wrote is not taken apart.
+    [make('rs:aov', { formula: 'v ~ t', slots: { response: 'v', predictors: ['t'] } }), []],
+  ];
+  for (const [record, ids] of cases) {
+    const figures = analysisFigures(record, 'en');
+    assert.deepEqual(figures.map(({ id }) => id), ids, record.section);
+    for (const figure of figures) await drawn(figure, 'p');
+  }
+});
+
+test('difficult data: missing values, one value in a group, one group, long names', async () => {
+  const name = 'A very long name of a group that does not fit under its place on the axis';
+  const rows = [{ score: 1, group: name }, { score: null, group: name }, { score: 3, group: 'B' }, { score: 4, group: 'B' }, { score: 5, group: null }].map((row, index) => ({ __rowId: `r${index}`, later: null, ...row }));
+  const record = ttest({ mode: 'independent', varEqual: false }, rows, [name, 'B']);
+  for (const figure of analysisFigures(record, 'en')) await drawn(figure, 'p');
+});

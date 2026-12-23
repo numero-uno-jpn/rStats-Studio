@@ -18,12 +18,15 @@ import { chartTarget, equalsCondition } from '../charts/chart-targets.js';
 import { notify } from '../composables/useNotifications.js';
 
 // select-rows: row ids to mark in the worksheet; reveal-row: a row to show there; row-filter: the new row filter.
-const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter']);
+// request-done: the figure asked for (`request`) is shown.
+const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter', 'request-done']);
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   // Whether the type picker shows in the centre heading (not while the analysis picker takes its place).
   typePicker: { type: Boolean, default: true },
+  // A figure of a result to open here: { kind, x, y, group (column ids), options }.
+  request: { type: Object, default: null },
 });
 const chartType = ref('histogram');
 const xVariableId = ref('');
@@ -43,6 +46,13 @@ const options = computed({
   set: (values) => { optionsByKind.value = { ...optionsByKind.value, [chartType.value]: normalizeChartOptions(values) }; },
 });
 watch(optionsByKind, (values) => { try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(values)); } catch { /* a preference only */ } });
+watch(() => props.request, (request) => {
+  if (!request) return;
+  chartType.value = request.kind;
+  [xVariableId.value, yVariableId.value, groupVariableId.value] = [request.x, request.y, request.group];
+  options.value = { ...options.value, facetBy: '', ...request.options };
+  emit('request-done');
+}, { immediate: true });
 const positiveLevel = ref('');
 const rocDirection = ref('auto');
 const acfType = ref('correlation');

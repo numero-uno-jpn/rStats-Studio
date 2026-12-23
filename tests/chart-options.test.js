@@ -169,7 +169,7 @@ test('bar settings: groups side by side (facets), stacked, error bars and value 
   const stack = chartBuilderSpec(Plot, {}, { ...base, options: { barArrangement: 'stack', barLabels: true } });
   assert.equal(stack.marks[0].options.y1, undefined, 'stacked bars');
   assert.deepEqual(stack.x.domain, ['b', 'a']);
-  assert.equal(stack.marks.some((mark) => mark.mark === 'text'), false);
+  assert.ok(stack.marks.some((mark) => mark.mark === 'text'), 'labels in the parts');
 });
 
 test('palettes: fixed sets, the theme, a gradient from a base colour; the user order; one colour is the first', async () => {

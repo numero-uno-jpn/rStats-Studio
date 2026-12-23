@@ -56,12 +56,17 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
       }
     }
   }
-  layers = { cells, points, categories, groups };
+  // The values of the same subject, to be joined by a line.
+  const subjects = settings.subjectBy
+    ? rows.map((row) => ({ x: String(row[xName]), group: groupName ? String(row[groupName]) : null, y: Number(row[yName]), subject: String(row[settings.subjectBy]) }))
+      .sort((a, b) => categories.indexOf(a.x) - categories.indexOf(b.x))
+    : null;
+  layers = { cells, points, categories, groups, ...(subjects ? { subjects } : {}) };
   const optionCopy = chartOptionMessages[resultLocale] || chartOptionMessages.en;
   const intervalName = settings.summaryInterval === 'ci' ? Math.round(level * 100) + '% ' + optionCopy['summaryInterval.ci'] : optionCopy['summaryInterval.' + settings.summaryInterval];
   yLabel = optionCopy['summaryStat.' + settings.summaryStat] + ': ' + (yVariable.label || yVariable.name) + (settings.summaryInterval === 'none' ? '' : ' (' + intervalName + ')');
   xLabel = xVariable.label || xVariable.name;
-  yScaleValues = cells.flatMap((cell) => [cell.y, cell.lower, cell.upper]).concat(points.map((point) => point.y)).filter(Number.isFinite);
+  yScaleValues = cells.flatMap((cell) => [cell.y, cell.lower, cell.upper]).concat(points.map((point) => point.y), subjects?.map((point) => point.y) ?? []).filter(Number.isFinite);
   groupField = groupName ?? undefined;
   targetRows = rows;
   targetColumns.x = asColumn(xVariable);
@@ -84,6 +89,11 @@ export function draw({ P, layers, o, r, strokeWidth, opacity, ink, colourField, 
   const half = Math.max(0.06, Math.min(0.3, (k > 1 ? step : 0.5) * 0.4));
   const withInterval = layers.cells.filter((d) => Number.isFinite(d.lower));
   marks = [
+    ...(layers.subjects ? [
+      P.line(layers.subjects, { x: at, y: 'y', z: 'subject', stroke: colourField ? 'group' : 'currentColor', strokeWidth: 1, strokeOpacity: layers.subjects.length > 400 ? 0.12 : 0.3 }),
+      P.dot(layers.subjects, { x: at, y: 'y', r: 2, ...(colourField ? { fill: 'group' } : { fill: 'currentColor' }), fillOpacity: 0.4 }),
+      P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth: strokeWidth + 1 }),
+    ] : []),
     ...(o.summaryElement === 'bar' ? [P.rectY(layers.cells, { x1: (d) => at(d) - half, x2: (d) => at(d) + half, y1: 0, y2: 'y', ...colour, fillOpacity: 0.85 * opacity, tip: true }), P.ruleY([0])] : []),
     ...(o.summaryPoints && layers.points?.length ? [P.dot(layers.points, shaped({ x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...colour, fillOpacity: 0.35 * opacity }, o.pointShape))] : []),
     ...(o.summaryElement === 'line' ? [P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth, strokeOpacity: opacity })] : []),

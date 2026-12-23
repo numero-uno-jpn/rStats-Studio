@@ -5,6 +5,7 @@
 // `data.options`) choose colours, sizes, axes and labels.
 import { axisDomain, defaultChartOptions } from './chart-options.js';
 import { paletteColors } from './palettes.js';
+import { bracketMarks } from './brackets.js';
 import { CHART_TYPES } from './types/index.js';
 import { orientedPlot, swapAxes, swapAxisSettings } from './chart-orientation.js';
 
@@ -38,7 +39,10 @@ export function chartBuilderSpec(Plot, context, data) {
   // The palette (settings "palette", in the user's order): groups take its colours in order; one colour is its first.
   const palette = paletteColors(o.palette, { series: context.colors?.series, base: o.gradientBase || context.colors?.categorical, background: context.colors?.background, order: o.paletteOrder });
   const ink = palette[0] || 'currentColor';
-  const { marks, xAxis = {}, extra = {} } = CHART_TYPES[kind].draw({ Plot, P, context, data, kind, layers, o, r, strokeWidth, opacity, ink, colourField, groupField, horizontal, xLabel });
+  // The colour of a group, for a text on it.
+  const groupColour = (group) => { const range = groupRange(); return colourField ? range[Math.max(0, (layers.groups ?? []).indexOf(group)) % range.length] : ink; };
+  const { marks, xAxis = {}, yAxis = {}, extra = {} } = CHART_TYPES[kind].draw({ Plot, P, context, data, kind, layers, o, r, strokeWidth, opacity, ink, colourField, groupField, horizontal, xLabel, groupColour });
+  if (data.pairs?.length) marks.push(...bracketMarks(P, { pairs: data.pairs, categories: layers.categories ?? [], extent: data.yExtent, mode: settings.significance, locale: data.locale }));
   // A gradient spreads its steps over the groups (end to end), so few groups still differ clearly.
   function groupRange() {
     if (o.palette !== 'gradient') return palette;
@@ -74,8 +78,8 @@ export function chartBuilderSpec(Plot, context, data) {
     style: { fontSize: o.fontSize + 'px' },
     ...extra,
     ...(colourField && !data.colorValueField ? { color: { legend: o.legend, ...(extra.color || {}), ...(o.palette !== 'theme' || o.paletteOrder ? { range: groupRange() } : {}) } } : {}),
-    x: { label: o.xLabel || xLabel, ...(needsNumericX ? { nice: !xDomain, type: xScaleType } : {}), ...(xDomain ? { domain: xDomain, clamp: true } : {}), ...xAxis },
-    y: { label: o.yLabel || yLabel, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}) },
+    x: { label: o.xLabel || xLabel, ...(needsNumericX ? { nice: !xDomain, type: xScaleType } : {}), labelOffset: 44, ...(xDomain ? { domain: xDomain, clamp: true } : {}), ...xAxis },
+    y: { label: o.yLabel || yLabel, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}), ...yAxis },
     marks,
   };
   // The legend below or on the right (PlotChart moves it); on the right, one item per row (a ramp narrower).

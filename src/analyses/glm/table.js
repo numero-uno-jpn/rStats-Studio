@@ -3,7 +3,7 @@ import { describeCoefficients, withNames } from '../coefficient-names.js';
 import { nameOfColumn, ratioUnit } from '../table-shared.js';
 
 /** What the exponential of a coefficient is (a key of i18n/result-tables.js); null for a link without a ratio. */
-function ratioOf({ family, link }) {
+export function ratioOf({ family, link }) {
   const binomial = /binomial/.test(family) && !/^negative/i.test(family);
   if (link === 'logit') return 'oddsRatio';
   if (link !== 'log') return null;

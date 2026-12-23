@@ -1,5 +1,6 @@
 import { run as arimaRun } from './arima/run.js';
 import { bindingFor } from '../generated/catalog.js';
+import { generatedFigures } from '../generated/figures.js';
 import { format as generatedFormat, run as generatedRun } from '../generated/run.js';
 import { format as arimaFormat } from './arima/format.js';
 import { run as blandAltmanRun } from './bland-altman/run.js';
@@ -21,6 +22,7 @@ import { run as forecastComparisonRun } from './forecast-comparison/run.js';
 import { format as frequenciesFormat } from './frequencies/format.js';
 import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
+import { figures as glmFigures } from './glm/figures.js';
 import { glmTables } from './glm/table.js';
 import { run as groupComparisonRun } from './group-comparison/run.js';
 import { anovaTables } from './group-comparison/table.js';
@@ -45,9 +47,16 @@ import { run as survivalRun } from './survival/run.js';
 import { format as survivalFormat } from './survival/format.js';
 import { run as tscvRun } from './tscv/run.js';
 import { run as ttestsRun } from './ttests/run.js';
+import { figures as ttestsFigures } from './ttests/figures.js';
+import { figures as contingencyFigures } from './contingency/figures.js';
+import { correlationFigures, regressionFigures } from './correlation-regression/figures.js';
+import { figures as descriptivesFigures } from './descriptives/figures.js';
+import { figures as frequenciesFigures } from './frequencies/figures.js';
+import { anovaFigures, nonparametricFigures } from './group-comparison/figures.js';
 import { tables as ttestsTables } from './ttests/table.js';
 import { createTranslator } from '../i18n/messages.js';
 import { RESULT_TABLE_LOCALES, resultTableText } from '../i18n/result-tables.js';
+import { resultFigureText } from '../i18n/result-figures.js';
 import { createResultFormatter, resultMatrix } from '../services/result-table.js';
 
 /**
@@ -60,24 +69,26 @@ import { createResultFormatter, resultMatrix } from '../services/result-table.js
  *   Without it the rStats.js formatter is used on `result.values`, with `options`.
  * - `tables(record, { T, t, format })` (optional) returns the result as tables for an article (services/result-table.js),
  *   shown above the formatted output, which is then folded.
+ * - `figures(record, { T, W, t })` (optional; the words of the figures, of the tables and of the app) returns the figures of the result (analyses/figures-shared.js), shown below the
+ *   tables (components/ResultFigures.vue).
  *
  * anova/nonparametric share group-comparison/ and correlation/regression share
  * correlation-regression/, as they did in the original runAnalysis branches.
  */
 export const analysisRegistry = {
-  'anova': { run: groupComparisonRun, tables: anovaTables },
+  'anova': { run: groupComparisonRun, tables: anovaTables, figures: anovaFigures },
   'arima': { run: arimaRun, format: arimaFormat },
   'bland-altman': { run: blandAltmanRun },
-  'contingency': { run: contingencyRun, tables: contingencyTables },
-  'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat },
+  'contingency': { run: contingencyRun, tables: contingencyTables, figures: contingencyFigures },
+  'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat, figures: correlationFigures },
   'coxph': { run: coxphRun, format: coxphFormat, tables: coxTables },
   'cuminc': { run: cumincRun, format: cumincFormat },
   'decomposition': { run: decompositionRun },
-  'descriptives': { run: descriptivesRun },
+  'descriptives': { run: descriptivesRun, figures: descriptivesFigures },
   'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun },
-  'frequencies': { run: frequenciesRun, format: frequenciesFormat },
-  'glm': { run: glmRun, tables: glmTables },
+  'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures },
+  'glm': { run: glmRun, tables: glmTables, figures: glmFigures },
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },
   'meta-influence': { run: metaInfluenceRun, format: metaInfluenceFormat },
@@ -85,19 +96,19 @@ export const analysisRegistry = {
   'meta-subgroup': { run: metaSubgroupRun },
   'multivariate': { run: multivariateRun, format: multivariateFormat },
   'network-meta': { run: networkMetaRun },
-  'nonparametric': { run: groupComparisonRun, tables: nonparametricTables },
+  'nonparametric': { run: groupComparisonRun, tables: nonparametricTables, figures: nonparametricFigures },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
-  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: regressionTables },
+  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: regressionTables, figures: regressionFigures },
   'spectral-analysis': { run: spectralAnalysisRun },
   'stationarity': { run: stationarityRun },
   'survival': { run: survivalRun, format: survivalFormat },
   'tscv': { run: tscvRun },
-  'ttests': { run: ttestsRun, tables: ttestsTables },
+  'ttests': { run: ttestsRun, tables: ttestsTables, figures: ttestsFigures },
 };
 
 // Generated analyses (sections `rs:<function name>`, src/generated/) share one module.
-const generatedModule = { run: generatedRun, format: generatedFormat };
+const generatedModule = { run: generatedRun, format: generatedFormat, figures: generatedFigures };
 
 /** The run/format module of a section: a dedicated analysis or a generated one. */
 export function analysisModuleFor(section) {
@@ -121,6 +132,18 @@ export function analysisTables(record, locale, variables = []) {
     return tables({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) });
   } catch (error) {
     console.warn('The result tables could not be made; the detailed output is shown instead.', error);
+    return [];
+  }
+}
+
+/** The figures of a Notebook record in one language; [] for an analysis without them, or a result without its data. */
+export function analysisFigures(record, locale) {
+  const figures = record ? analysisModuleFor(record.section)?.figures : null;
+  if (!figures || !record.result?.values) return [];
+  try {
+    return figures(record, { T: resultFigureText(locale), W: resultTableText(locale), t: createTranslator(locale) });
+  } catch (error) {
+    console.warn('The figures of the result could not be made.', error);
     return [];
   }
 }

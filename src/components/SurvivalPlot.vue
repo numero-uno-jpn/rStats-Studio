@@ -1,10 +1,14 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import PlotChart from './PlotChart.vue';
 import { survivalSpec } from '../charts/survival.js';
+import { PALETTE_IDS, paletteColors } from '../charts/palettes.js';
+import { chartOptionMessages } from '../i18n/app-copy.js';
 
 const props = defineProps({
+  // The record of the result: the palette is kept with it.
+  record: { type: Object, default: null },
   plotData: { type: Object, required: true },
   tableData: { type: Object, default: null },
   fit: { type: Object, required: true },
@@ -46,7 +50,24 @@ function riskValue(group, time) {
 function formatTime(value) {
   return new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(value);
 }
+const saveChoice = inject('saveResultFigure', null);
+const palette = ref('theme');
+watch(() => props.record?.figure?.palette, (id) => { palette.value = PALETTE_IDS.includes(id) ? id : 'theme'; }, { immediate: true });
+function choosePalette(id) {
+  palette.value = id;
+  if (props.record) saveChoice?.(props.record.id, { ...(props.record.figure ?? {}), palette: id });
+}
+const paletteTexts = computed(() => chartOptionMessages[props.locale] ?? chartOptionMessages.en);
+// Colours along the one-colour gradient are taken far apart; the other palettes in their order.
+function rangeOf(colors) {
+  const all = paletteColors(palette.value, { series: colors?.series, base: colors?.categorical, background: colors?.background });
+  const count = groups.value.length;
+  return palette.value === 'gradient' && count > 1 && count < all.length
+    ? groups.value.map((_, index) => all[Math.round((index * (all.length - 1)) / (count - 1))])
+    : all;
+}
 const chartSpec = computed(() => {
+  const chosen = palette.value;
   const layers = props.plotData.layers;
   const data = {
     steps: layers.steps,
@@ -60,7 +81,7 @@ const chartSpec = computed(() => {
       censored: t.value('censored'),
     },
   };
-  return (Plot, context) => survivalSpec(Plot, context, data);
+  return (Plot, context) => survivalSpec(Plot, context, { ...data, range: chosen === 'theme' ? undefined : rangeOf(context.colors) });
 });
 const chartTable = computed(() => ({
   columns: [
@@ -79,6 +100,8 @@ const chartTable = computed(() => ({
     <div class="survival-plot-heading">
       <h3 id="survival-plot-title">{{ t(titleKey) }}</h3>
       <span v-if="showCensorHint">{{ t('censorMarksHint') }}</span>
+      <label v-if="record && groups.length > 1" class="survival-palette"><span>{{ paletteTexts.palette }}</span>
+        <select :value="palette" @change="choosePalette($event.target.value)"><option v-for="id in PALETTE_IDS" :key="id" :value="id">{{ paletteTexts[`palette.${id}`] }}</option></select></label>
     </div>
     <PlotChart :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" :height="360" host-class="survival-plot-host" filename="survival-curve" />
     <section v-if="showSummaryTable" class="survival-summary-section" aria-labelledby="survival-summary-title">
@@ -125,6 +148,9 @@ const chartTable = computed(() => ({
 .survival-plot-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .survival-plot-heading h3, .survival-risk-section h4 { margin: 0; font-size: 1rem; }
 .survival-plot-heading span { color: var(--muted, #586579); font-size: .875rem; }
+.survival-palette { display: flex; align-items: center; gap: 8px; color: var(--theme-text-primary); font-size: 14px; }
+.survival-palette select { width: auto; min-height: 40px; }
+@media print { .survival-palette { display: none; } }
 .survival-plot :deep(.survival-plot-host) { min-height: 280px; width: 100%; margin-top: .75rem; }
 .survival-summary-section, .survival-risk-section { margin-top: 1rem; }
 .survival-summary-section h4, .survival-risk-section h4 { margin: 0; font-size: .95rem; }

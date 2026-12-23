@@ -285,6 +285,9 @@ function showCentreView(view) {
   choosingAnalysis.value = false;
   navigate(['chart', 'table-one'].includes(view) ? view : 'data');
 }
+// A figure of a result, opened in the chart builder.
+const chartRequest = ref(null);
+provide('openResultFigure', (request) => { chartRequest.value = request; showCentreView('chart'); });
 const centrePaneToggleLabel = computed(() => paneToggleLabel(centrePaneToggleLabelMessages, centrePaneExpanded.value, 'Expand analysis area'));
 function togglePaneExpanded(pane) {
   const apply = async () => {
@@ -420,7 +423,7 @@ function handleSettingsDialogKeydown(event) {
 const {
   analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
   interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
-  runAnalysis, keepDraft, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
+  runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
   recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
   rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
@@ -530,6 +533,7 @@ const runStatusAnnouncement = computed(() => {
 });
 const failedRuns = ref(0);
 provide('analysisFailedRuns', failedRuns);
+provide('saveResultFigure', saveResultFigure);
 // Run from the button: on success, bring the results heading into view and focus it.
 async function runAndShowResults() {
   await runAnalysis();
@@ -957,7 +961,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </section>
       </section>
       <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
-        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" @select-rows="(ids) => worksheetRef?.markRows(ids)"
+        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" :request="chartRequest" @request-done="chartRequest = null" @select-rows="(ids) => worksheetRef?.markRows(ids)"
           @reveal-row="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)" @row-filter="applyRowFilter" />
       </section>
       <section v-else-if="centerView==='table-one'" class="data-centre data-table-one" :aria-label="dataMenuCopy.tableOne">

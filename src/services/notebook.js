@@ -65,7 +65,7 @@ export function restoreAnalysisOptions(refs, options) {
 }
 
 export function replaceNotebookBlock(blocks, id, patch) {
-  const allowed = ['dataDefinitions', 'options', 'result', 'revision', 'inputRevision', 'resultRevision', 'updatedAt', 'engineName', 'engineVersion', 'studioVersion', 'locale', 'datasetId', 'dependencies', 'inputSnapshot', 'signature', 'errorSignature', 'recalculated', 'datasetVersion', 'comparisonOf', 'comparison', 'status', 'statusBeforeRun', 'fixed', 'fixedAtRevision', 'staleRevision', 'errorMessage', 'errorDetail'];
+  const allowed = ['dataDefinitions', 'options', 'result', 'revision', 'inputRevision', 'resultRevision', 'updatedAt', 'engineName', 'engineVersion', 'studioVersion', 'locale', 'datasetId', 'dependencies', 'inputSnapshot', 'signature', 'errorSignature', 'recalculated', 'datasetVersion', 'comparisonOf', 'comparison', 'status', 'statusBeforeRun', 'fixed', 'fixedAtRevision', 'staleRevision', 'errorMessage', 'errorDetail', 'figure'];
   if (!patch || typeof patch !== 'object') return blocks;
   const changes = Object.fromEntries(allowed.filter((key) => Object.hasOwn(patch, key)).map((key) => [key, patch[key]]));
   if (!Object.keys(changes).length) return blocks;

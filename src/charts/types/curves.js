@@ -55,7 +55,7 @@ export async function data({ kind, data, xVariable, yVariable, groupVariable, op
   } else if (kind === 'ecdf') {
     layers = { steps: tagged('steps') };
     yScaleValues = layers.steps.map((point) => Number(point.y));
-    yLabel = plotData.meta?.yLabel || rt('cumulativeProbability');
+    yLabel = rt('cumulativeProbability');
   } else {
     layers = { points: tagged('points'), line: tagged('line') };
     xScaleValues = layers.points.map((point) => Number(point.x));

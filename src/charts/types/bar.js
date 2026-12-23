@@ -2,6 +2,7 @@
 import { loadRStats } from '../../services/rstats.js';
 import { categoryLevels } from '../../services/frequencies.js';
 import { chartOptionMessages } from '../../i18n/app-copy.js';
+import { readable } from '../theme-colors.js';
 import { asColumn } from '../chart-values.js';
 
 export async function data({ data, xVariable, yVariable, groupVariable, options, t, rt, resultLocale }) {
@@ -62,7 +63,17 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   return { layers, yLabel, yScaleValues, groupField, targetRows, targetColumns, xLabel };
 }
 
-export function draw({ P, layers, o, strokeWidth, opacity, ink, colourField, xLabel }) {
+/** The number in the middle of each part of a stacked bar, where it has room. */
+function stackedLabels({ Plot, horizontal, layers, percent, groupColour }) {
+  const sums = new Map();
+  for (const { x, y } of layers.bars) sums.set(x, (sums.get(x) ?? 0) + y);
+  const tallest = Math.max(...sums.values());
+  const text = (d) => (d.y / tallest < 0.06 ? '' : percent ? `${d.y.toFixed(0)}%` : Number.isInteger(d.y) ? String(d.y) : d.y.toPrecision(3));
+  const style = { z: 'group', text, fill: (d) => readable(groupColour(d.group)) };
+  return horizontal ? Plot.text(layers.bars, Plot.stackX({ y: 'x', x: 'y', ...style })) : Plot.text(layers.bars, Plot.stackY({ x: 'x', y: 'y', ...style }));
+}
+
+export function draw({ Plot, P, groupColour, horizontal, layers, o, strokeWidth, opacity, ink, colourField, xLabel }) {
   let marks = [];
   let xAxis = {};
   const extra = {};
@@ -76,6 +87,7 @@ export function draw({ P, layers, o, strokeWidth, opacity, ink, colourField, xLa
     P.barY(layers.bars, { ...position, y: 'y', ...colour, fillOpacity: opacity, ...(grouped && !side ? {} : { y1: 0, y2: 'y' }), tip: true }),
     ...(layers.bars.some((d) => Number.isFinite(d.lower)) ? [P.ruleX(layers.bars.filter((d) => Number.isFinite(d.lower)), { ...position, y1: 'lower', y2: 'upper', stroke: 'currentColor', strokeWidth })] : []),
     ...(o.barLabels && (!grouped || side) ? [P.text(layers.bars, { ...position, y: (d) => (Number.isFinite(d.upper) ? Math.max(d.y, d.upper) : d.y), text: label, dy: -8, fill: 'currentColor' })] : []),
+    ...(o.barLabels && grouped && !side ? [stackedLabels({ Plot, horizontal, layers, percent: o.barArrangement === 'percent', groupColour })] : []),
     P.ruleY([0]),
   ];
   if (side) {

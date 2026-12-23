@@ -4,12 +4,20 @@ Updated 2026-12-23
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 分析の結果に付く図 (2026-12-23)
+- グラフの充実 (ユーザーの依頼) の前半。よく使う分析の結果の下に図を付けた。仕様は `docs/UI_SPECIFICATION.ja.md` §42、作りは `docs/ARCHITECTURE.md`「グラフの種類と、結果に付く図」
+- 決定: 分析の図を先に、地図は作らない、p 値の線は付けられるが初めはなし
+- あわせて直した 3 点: 式の全角の記号、列の名前を変えたときの絞り込みの式、データシートの見出し (§41)
+- 確認: 平均の信頼区間と、ロジスティック回帰の予測の曲線が R 4.5.2 と一致 (`tests/result-figures.test.js`)。E2E は `e2e/result-figures.spec.js`。1 万行で図の切り替えは約 0.5 秒以内
+- 次: ユーザーに見てもらってから、グラフの種類を増やす (Reactive stat の 25 種のうち地図を除く)、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md`。Deming・Passing–Bablok 回帰は rStats.js に関数がなく、`claude-code-work` へ依頼する
+- 未確認: 日本語と英語以外の新しい文言の母語話者による確認。E2E 全件の通しは push 後の CI
+
 ## 行の絞り込み: 列名をそのまま書ける (2026-12-23)
 - 列名はバッククオートなしで書ける (空白・かっこ・全角も)。画面に出る名前 (label) と内部の名前 (name) の両方を読む。読み取った列には背景色を付ける。「式で計算」と「条件に合う行」も同じ。`src/services/row-filter.js` (`columnNames`・`readColumns`・`columnText`)、`src/components/ExpressionInput.vue`
 - 「前-後」のように、ほかの列の計算とも読める名前は計算として読み、そう知らせる (保存済みの式の意味を変えないため)
 - 絞り込みで外れた行は、薄い灰色の背景と薄い文字にする (`Worksheet.vue` の `showFilteredRows`)
 - 確認: 単体テスト全 725 件、絞り込みとデータシートに関係する E2E。日・独、暗い配色・高コントラスト・狭い幅を目視。仕様は `docs/UI_SPECIFICATION.ja.md` §41。未 push。E2E 全件の通しは push 後の CI。日本語と英語以外の新しい文言は母語話者の確認なし
-- 気づいた点 (未修正): 絞り込みに使っている列の名前を変えると、絞り込みの式は変わらずエラーになる (以前から)
+- その後に直した点: 絞り込みに使っている列の名前を変えると、式も新しい名前になる
 
 ## データの変換 第 2 段階 (2026-12-23)
 - 足した操作: 文字から数値を取り出す、列の合計・平均 (逆転項目、必要な回答数)、カテゴリを組み合わせる、日付・時刻計算。仕様は `docs/UI_SPECIFICATION.ja.md` §39

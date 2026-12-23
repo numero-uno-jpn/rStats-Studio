@@ -60,6 +60,11 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
     }
     if (bands.length) layers.bands = bands;
   }
+  if (settings.marginal && settings.xScale === 'linear' && settings.yScale === 'linear' && valid.length > 1) {
+    const { histPlotData } = await loadRStatsPlot();
+    const cells = (values) => histPlotData(values).layers.bars.map(({ x0, x1, count }) => ({ from: x0, to: x1, n: count }));
+    layers.marginal = { x: cells(xScaleValues), y: cells(yScaleValues) };
+  }
   return { layers, needsNumericX, xScaleValues, yScaleValues, xField, yField, groupField, sizeField, colorValueField, xLabel, yLabel };
 }
 
@@ -76,15 +81,36 @@ export function draw({ Plot, context, data, layers, o, r, strokeWidth, opacity, 
   const groupStyle = (rows, channel) => (byGroup(rows) ? { z: 'group', ...(colourField && !valueColour ? { [channel]: 'group' } : { [channel]: ink }) } : { [channel]: ink });
   marks = [
     ...(layers.bands?.length && o.band ? [Plot.areaY(layers.bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...groupStyle(layers.bands, 'fill'), fillOpacity: 0.14 * opacity })] : []),
+    ...(layers.bands?.length && o.predictionBand ? ['predLower', 'predUpper'].map((limit) => Plot.line(layers.bands, { x: 'x', y: limit, strokeWidth: 1, strokeDasharray: '3,3', ...groupStyle(layers.bands, 'stroke') })) : []),
     ...(layers.bands?.length ? [Plot.line(layers.bands, { x: 'x', y: 'fit', strokeWidth, ...groupStyle(layers.bands, 'stroke') })] : []),
     ...(layers.smooth?.length ? [Plot.line(layers.smooth, { x: 'x', y: 'y', strokeWidth, strokeDasharray: '6,3', ...groupStyle(layers.smooth, 'stroke') })] : []),
     points,
   ];
+  // The distributions of both columns, beyond the largest values: the axes are numbered only where the points are.
+  let xAxis = {};
+  let yAxis = {};
+  if (layers.marginal && o.marginal && o.xScale === 'linear' && o.yScale === 'linear' && ![o.xMin, o.xMax, o.yMin, o.yMax].some(Number.isFinite)) {
+    const side = (cells) => {
+      const [min, max] = [cells[0].from, cells.at(-1).to];
+      const span = max - min || 1;
+      const highest = Math.max(...cells.map(({ n }) => n), 1);
+      const base = max + span * 0.05;
+      return { domain: [min - span * 0.02, base + span * 0.17], base, bars: cells.map((cell) => ({ ...cell, end: base + (span * 0.17 * cell.n) / highest })), ticks: cells.map(({ from }) => from).concat(max).filter((_, index, all) => index % Math.ceil(all.length / 9) === 0) };
+    };
+    const [across, up] = [side(layers.marginal.x), side(layers.marginal.y)];
+    const style = { fill: ink, fillOpacity: 0.35 * opacity, inset: 0.5 };
+    marks.push(
+      Plot.rect(across.bars, { x1: 'from', x2: 'to', y1: up.base, y2: (d) => up.base + ((d.end - across.base) / (across.domain[1] - across.base)) * (up.domain[1] - up.base), ...style }),
+      Plot.rect(up.bars, { y1: 'from', y2: 'to', x1: across.base, x2: (d) => across.base + ((d.end - up.base) / (up.domain[1] - up.base)) * (across.domain[1] - across.base), ...style }),
+    );
+    xAxis = { domain: across.domain, ticks: across.ticks, nice: false };
+    yAxis = { domain: up.domain, ticks: up.ticks, nice: false };
+  }
   if (data.sizeField) extra.r = { range: [2, r * 3] };
   if (colourField && !valueColour && layers.groups) extra.color = { domain: layers.groups, legend: o.legend };
   if (shapeColumn) extra.symbol = { legend: o.legend, ...(layers.groups ? { domain: layers.groups } : {}) };
   if (valueColour) extra.color = { type: 'linear', range: [context.colors?.orderedLow || '#bae2ff', context.colors?.categorical || '#1d4ed8'], legend: o.legend, label: data.colorLabel };
-  return { marks, extra };
+  return { marks, extra, xAxis, yAxis };
 }
 
 export function table({ layers, xField, yField, xLabel, yLabel }) {

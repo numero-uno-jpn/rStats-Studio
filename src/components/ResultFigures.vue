@@ -1,0 +1,121 @@
+<script setup>
+// The figures of a result (src/analyses/<id>/figures.js), one at a time below its tables. The chosen figure and the
+// brackets are kept with the record (`figure`), so the Notebook, the project file and the report have the same one.
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue';
+import PlotChart from './PlotChart.vue';
+import { chartBuilderSpec } from '../charts/chart-builder.js';
+import { chartData, chartDataTable } from '../charts/chart-data.js';
+import { defaultChartOptions } from '../charts/chart-options.js';
+import { MAX_BRACKETS } from '../charts/brackets.js';
+import { loadRStats } from '../services/rstats.js';
+import { createTranslator } from '../i18n/messages.js';
+import { resultFigureText } from '../i18n/result-figures.js';
+
+const props = defineProps({
+  record: { type: Object, required: true },
+  figures: { type: Array, required: true },
+  // The columns of the present data: a figure of columns still there opens in the chart builder.
+  variables: { type: Array, default: () => [] },
+  locale: { type: String, required: true },
+  uiLocale: { type: String, required: true },
+});
+const saveChoice = inject('saveResultFigure', null);
+const openChart = inject('openResultFigure', null);
+
+const L = computed(() => resultFigureText(props.uiLocale));
+const T = computed(() => resultFigureText(props.locale));
+const choice = ref({ ...(props.record.figure ?? {}) });
+watch(() => [props.record.id, props.record.figure], () => { choice.value = { ...(props.record.figure ?? {}) }; });
+function choose(patch) {
+  choice.value = { ...choice.value, ...patch };
+  saveChoice?.(props.record.id, { ...choice.value });
+}
+
+const figure = computed(() => props.figures.find((item) => item.id === choice.value.id) ?? props.figures[0]);
+// Only pairs with a p-value have a line: a test may give none (Brunner–Munzel without any overlap).
+const pairs = computed(() => (figure.value.pairs ?? []).filter(({ pValue }) => Number.isFinite(pValue)));
+const significance = computed(() => (pairs.value.length ? choice.value.significance ?? 'none' : 'none'));
+const options = computed(() => ({ ...defaultChartOptions(), ...figure.value.options, significance: significance.value }));
+
+const payload = ref(null);
+const error = ref('');
+const loading = ref(true);
+let version = 0;
+watch([figure, () => props.locale], async () => {
+  const run = ++version;
+  loading.value = true;
+  const { kind, rows, x, y, group, xCategorical = false } = figure.value;
+  const rt = createTranslator(props.locale);
+  try {
+    const { payload: given, context } = figure.value;
+    const api = typeof given === 'function' || typeof rows === 'function' ? await loadRStats() : null;
+    const data = given ? { kind, xScaleType: 'linear', yScaleType: 'linear', summary: '', ...(typeof given === 'function' ? await given(api) : given), ...(given.numeric ? { needsNumericX: true } : {}) } : await chartData({ ...context, kind, data: typeof rows === 'function' ? rows(api) : rows, xVariable: x, yVariable: y, groupVariable: group, xCategorical, options: options.value, t: createTranslator(props.uiLocale), rt, resultLocale: props.locale });
+    if (run !== version) return;
+    payload.value = data;
+    error.value = '';
+  } catch (failure) {
+    if (run !== version) return;
+    payload.value = null;
+    error.value = failure.message || String(failure);
+  }
+  loading.value = false;
+}, { immediate: true });
+onBeforeUnmount(() => { version += 1; });
+
+const spec = computed(() => {
+  const data = { ...payload.value, options: options.value, pairs: pairs.value, locale: props.locale };
+  return (Plot, context) => chartBuilderSpec(Plot, context, data);
+});
+const table = computed(() => chartDataTable(payload.value, payload.value?.groupLabel || figure.value.group?.label || figure.value.group?.name));
+const title = computed(() => {
+  const about = [figure.value.y, figure.value.x].find((column) => column && !column.id.startsWith('figure:'));
+  return (about ? `${about.label || about.name}: ` : '') + figure.value.label;
+});
+const notes = computed(() => (significance.value === 'none' ? [] : [
+  significance.value === 'stars' ? T.value('starsNote') : '',
+  figure.value.adjusted ? T.value('adjusted') : '',
+  pairs.value.length > MAX_BRACKETS ? T.value('onlySmall') : '',
+].filter(Boolean)));
+
+const columns = computed(() => [figure.value.x, figure.value.y, figure.value.group].filter(Boolean));
+const canOpen = computed(() => Boolean(openChart && figure.value.source) && columns.value.every((column) => props.variables.some((item) => item.id === column.id)));
+function open() {
+  const { kind, x, y, group, options: settings } = figure.value;
+  openChart({ kind, x: x?.id ?? '', y: y?.id ?? '', group: group?.id ?? '', options: settings });
+}
+const names = computed(() => props.figures.map((item) => ({ id: item.id, label: L.value(item.id) })));
+</script>
+
+<template>
+  <section class="result-figures" :aria-label="L('figures')" :data-figure="figure.id" :data-figure-loading="loading">
+    <div class="result-figures-bar">
+      <div v-if="figures.length > 1" class="result-figures-choice" role="group" :aria-label="L('figures')">
+        <button v-for="item in names" :key="item.id" type="button" :data-figure-choice="item.id" :aria-pressed="item.id === figure.id" @click="choose({ id: item.id })">{{ item.label }}</button>
+      </div>
+      <label v-if="pairs.length" class="result-figures-lines"><span>{{ L('significance') }}</span>
+        <select :value="significance" data-figure-significance @change="choose({ significance: $event.target.value })">
+          <option v-for="mode in ['none', 'p', 'stars']" :key="mode" :value="mode">{{ L(`significance.${mode}`) }}</option>
+        </select></label>
+    </div>
+    <PlotChart v-if="payload" :spec="spec" :title="title" :summary="payload.summary" :table="table" :height="figure.height ?? 340" :locale="locale" :filename="`rstats-studio-${record.section.replace(/[^\w-]+/g, '-')}-${figure.id}`" host-class="result-figure-chart" />
+    <p v-else-if="error" class="result-figures-note" role="status">{{ L('notDrawn', { reason: error }) }}</p>
+    <p v-if="figure.note" class="result-figures-note">{{ figure.note }}</p>
+    <p v-for="note in notes" :key="note" class="result-figures-note">{{ note }}</p>
+    <p v-if="figure.needsPostHoc" class="result-figures-note is-hint">{{ L('needsPostHoc') }}</p>
+    <button v-if="canOpen" type="button" class="ui-button ui-button--text result-figures-open" @click="open">{{ L('openInChart') }}</button>
+  </section>
+</template>
+
+<style scoped>
+.result-figures { margin: 14px 0 28px; }
+.result-figures-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 10px; }
+.result-figures-choice { display: flex; flex-wrap: wrap; gap: 4px; }
+.result-figures-choice button { min-height: 40px; padding: 4px 14px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; font-size: 14px; cursor: pointer; }
+.result-figures-choice button:hover { background: var(--theme-btn-secondary-hover); }
+.result-figures-choice button[aria-pressed="true"] { border-color: var(--theme-btn-primary-bg); background: var(--theme-btn-primary-bg); color: var(--theme-btn-primary-text); font-weight: 700; }
+.result-figures-choice button:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
+.result-figures-lines { display: flex; align-items: center; gap: 8px; color: var(--theme-text-primary); font-size: 14px; }
+.result-figures-lines select { width: auto; min-height: 40px; }
+.result-figures-note { margin: 6px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
+@media print { .result-figures-bar, .result-figures-open, .is-hint { display: none; } .result-figures { break-inside: avoid; } }
+</style>

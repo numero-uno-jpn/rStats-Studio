@@ -92,6 +92,9 @@ import MoreOptions from '../../components/fields/MoreOptions.vue';
 
 rStats.js の `format()` の出力は自動で表示されます。表や図を添える場合は、`src/components/` に結果用のコンポーネントを作り、`src/components/AnalysisResultsPanels.vue` から `kind` で出し分けます。図のデータは rStats.js の `/plot` の関数を使います。
 
+### 結果に図を付ける
+`src/analyses/<id>/figures.js` に `figures(record, { T, W, t })` を書き、`registry.js` の `figures` に登録する。図の配列を返し、先頭が初めに出る図になる。データは `rowsOf(record)`、列は `columnOf(record, id)` で取る (`figures-shared.js`)。図の名前は `src/i18n/result-figures.js` に 8 言語で足す。`tests/result-figures.test.js` に、R の値との比較と描画の確認を足す。
+
 ## 8. テスト
 
 - `tests/`: `run()` がデータと設定から正しい引数を作って rStats.js を呼ぶこと (列の選択、欠損の除外、群の水準、オプション)。統計量そのものを独自の参照値と照合することはしない (計画書 §2)

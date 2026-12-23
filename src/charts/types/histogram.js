@@ -91,7 +91,7 @@ export function draw({ Plot, layers, o, strokeWidth, opacity, ink, colourField }
       : Plot.rectY(layers.bars, { x1: 'x0', x2: 'x1', y1: 0, y2: y, ...colour, fillOpacity: (k > 1 ? 0.45 : 1) * opacity, insetLeft: 0.5, insetRight: 0.5, tip: true });
   marks = [
     bars,
-    ...(layers.normal?.length ? [Plot.line(layers.normal, { x: 'x', y: 'y', z: 'group', ...line, strokeWidth, strokeDasharray: '5,4' })] : []),
+    ...(layers.normal?.length ? [Plot.line(layers.normal, { x: 'x', y: 'y', z: 'group', ...(colourField ? line : { stroke: 'currentColor' }), strokeWidth, strokeDasharray: '5,4' })] : []),
     ...(layers.kernel?.length ? [Plot.line(layers.kernel, { x: 'x', y: 'y', z: 'group', ...line, strokeWidth })] : []),
     Plot.ruleY([0]),
   ];

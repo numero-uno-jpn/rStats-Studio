@@ -18,6 +18,8 @@ const records = ref([]);
 const root = ref(null);
 
 function chartsSettled() {
+  // A figure of a result computes its data first (components/ResultFigures.vue).
+  if (root.value?.querySelector('[data-figure-loading="true"]')) return false;
   const hosts = [...(root.value?.querySelectorAll('.plot-chart-host') ?? [])];
   return hosts.every((host) => host.dataset.rendered === 'true' || host.dataset.renderError);
 }

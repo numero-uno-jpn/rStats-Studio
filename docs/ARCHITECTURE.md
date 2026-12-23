@@ -122,6 +122,13 @@ e2e/                      Playwright のテスト
 - レポートの図: カードをレポートに加える (または更新する) とき、`components/ReportFigureCapture.vue` が画面の外でそのカードの結果を同じ結果の部品で描き (標準の色)、各図の SVG を節の `snapshot.figures` に保存する。HTML の書き出し (`services/report-export.js`) はそれを埋め込む
 - 計画と進み具合は `docs/CHART_WRAPPER_PLAN.ja.md`
 
+### グラフの種類と、結果に付く図
+- グラフの種類は 1 種 1 ファイル (`src/charts/types/<kind>.js`)。`data(context)` が計算、`draw(...)` が描き方、`table(...)` が「表で見る」の列。`charts/chart-data.js` と `charts/chart-builder.js` は共通部分だけ
+- 結果の図は `src/analyses/<id>/figures.js` (生成フォームは `src/generated/figures.js`) が作り、`registry.js` の `analysisFigures` から `components/ResultFigures.vue` が描く。グラフ作成と同じ種類を使う。形は `src/analyses/figures-shared.js` の冒頭
+- 結果には保存しない。記録の `inputSnapshot` から毎回作り、選んだ図と設定だけを記録の `figure` に残す
+- `mosaic`・`heatmap`・`estimates` は結果の図でだけ使う種類。グラフ作成の一覧にはまだない
+- レポートは `ReportFigureCapture.vue` が画面外で同じ部品を描いて取り込む。図の計算中は `data-figure-loading` を見て待つ
+
 ## サンプルデータと例
 
 - rStats.js のサンプルデータは Studio に同梱せず、選んだときだけ `https://numero-uno-jpn.github.io/rStats.js/datasets/` から取得する (`services/sample-datasets.js`)。`catalog.json` で一覧・行数・ライセンス・出典を得て、`data.csv` をインポートと同じ `readDataFile` で読む。読んだデータの `importMetadata.sampleDataset` に出典とライセンスを残す。取得したものはセッション中メモリに置く

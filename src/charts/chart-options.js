@@ -36,7 +36,7 @@ export const DRAWING_OPTIONS = [
   { key: 'errorBar', type: 'select', default: 'none', choices: ['none', 'sd', 'se', 'ci'], label: 'errorBar', when: (context, options) => bar(context) && options?.barValue === 'mean' },
   { key: 'barArrangement', type: 'select', default: 'dodge', choices: ['dodge', 'stack', 'percent'], label: 'barArrangement', when: (context) => bar(context) && context.hasGroup },
   { key: 'barSort', type: 'select', default: 'value', choices: ['value', 'level'], label: 'barSort', when: bar },
-  { key: 'barLabels', type: 'checkbox', default: false, label: 'barLabels', when: (context, options) => bar(context) && !(context.hasGroup && ['stack', 'percent'].includes(options?.barArrangement)) },
+  { key: 'barLabels', type: 'checkbox', default: false, label: 'barLabels', when: bar },
   { key: 'breaks', type: 'select', default: 'Sturges', choices: ['Sturges', 'Scott', 'FD', 'count', 'width'], label: 'breaks', when: histogram },
   { key: 'binCount', type: 'number', default: 20, label: 'binCount', when: (context, options) => histogram(context) && options?.breaks === 'count' },
   { key: 'binWidth', type: 'number', default: null, label: 'binWidth', when: (context, options) => histogram(context) && options?.breaks === 'width' },
@@ -55,11 +55,18 @@ export const DRAWING_OPTIONS = [
   { key: 'violin', type: 'checkbox', default: false, label: 'violin', when: box },
   { key: 'trend', type: 'checkbox', default: false, appLabel: 'showLinearFit', when: ({ kind }) => kind === 'scatter' },
   { key: 'band', type: 'checkbox', default: true, label: 'band', when: ({ kind }, options) => kind === 'scatter' && options?.trend },
+  { key: 'predictionBand', type: 'checkbox', default: false, label: 'predictionBand', when: ({ kind }, options) => kind === 'scatter' && options?.trend },
   { key: 'smooth', type: 'checkbox', default: false, label: 'smooth', when: ({ kind }) => kind === 'scatter' },
   { key: 'smoothSpan', type: 'range', default: 0.65, min: 0.1, max: 1, step: 0.05, label: 'smoothSpan', when: ({ kind }, options) => kind === 'scatter' && options?.smooth },
   { key: 'fitByGroup', type: 'checkbox', default: true, label: 'fitByGroup', when: ({ kind, hasGroup }, options) => kind === 'scatter' && hasGroup && (options?.trend || options?.smooth) },
   { key: 'sizeBy', type: 'column', default: '', label: 'sizeBy', when: ({ kind }) => kind === 'scatter' },
   { key: 'colorBy', type: 'column', default: '', label: 'colorBy', when: ({ kind }) => kind === 'scatter' },
+  { key: 'marginal', type: 'checkbox', default: false, label: 'marginal', when: ({ kind }, options) => kind === 'scatter' && options?.xScale === 'linear' && options?.yScale === 'linear' },
+  { key: 'heatValue', type: 'select', default: 'count', choices: ['count', 'mean'], label: 'heatValue', when: ({ kind }) => kind === 'heatmap' },
+  // Set by the figures of a result (components/ResultFigures.vue): brackets with p-values (charts/brackets.js), and the
+  // column that tells the subjects apart, whose values are joined.
+  { key: 'significance', type: 'internal', default: 'none' },
+  { key: 'subjectBy', type: 'internal', default: '' },
   { key: 'normalReference', type: 'checkbox', default: true, appLabel: 'normalReferenceCurve', when: ({ kind }) => kind === 'density' },
 ];
 

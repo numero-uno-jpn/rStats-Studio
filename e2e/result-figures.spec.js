@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test';
+
+// The figures below the tables of a result (docs/UI_SPECIFICATION.ja.md §42).
+const figures = (page) => page.locator('.result-figures');
+const ready = async (page) => {
+  await expect(figures(page).locator('svg[role="img"], figure svg, svg').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('[data-figure-loading="true"]')).toHaveCount(0);
+};
+async function run(page, section) {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
+  await page.locator(`.analysis-picker-panel [data-section="${section}"]`).first().click();
+  await page.locator('.run-button').click();
+  await ready(page);
+}
+
+test('a t-test shows its means at once; another figure and the p-value are chosen and kept with the result', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await run(page, 'ttests');
+  const choice = (id) => page.locator(`[data-figure-choice="${id}"]`);
+  await expect(choice('means')).toHaveAttribute('aria-pressed', 'true');
+  await expect(figures(page)).not.toContainText('p < 0.001');
+  await choice('box').click();
+  await page.locator('[data-figure-significance]').selectOption('p');
+  await expect(figures(page)).toContainText(/p\s*<\s*0\.001/);
+  for (const id of ['histogram', 'qq', 'box']) { await choice(id).click(); await ready(page); }
+
+  // The report has the chosen figure.
+  await page.locator('.notebook-report-button').click();
+  const kept = page.frameLocator('.report-preview-frame').locator('figure.report-plot');
+  await expect(kept.first()).toBeVisible({ timeout: 15000 });
+  await expect(kept.first()).toContainText('Box plot');
+  await page.keyboard.press('Escape');
+  expect(errors).toEqual([]);
+});
+
+test('a figure opens in the chart builder with its columns', async ({ page }) => {
+  await run(page, 'ttests');
+  await page.locator('.result-figures-open').click();
+  await expect(page.locator('.chart-builder').first()).toBeVisible();
+  await expect(page.locator('.chart-builder svg').first()).toBeVisible({ timeout: 15000 });
+});
+
+test('typed counts have the figures of a contingency table, and keep the chosen one while the counts change', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('tab', { name: 'Direct input' }).click();
+  const cell = (i, j) => page.locator(`[data-cell="${i}:${j}"]`);
+  for (const [i, row] of [[12, 10], [3, 12]].entries()) for (const [j, value] of row.entries()) await cell(i, j).fill(String(value));
+  await ready(page);
+  await page.locator('[data-figure-choice="ratios"]').click();
+  await expect(figures(page)).toContainText('4.80 [1.05, 21.9]');
+  await cell(1, 0).fill('4');
+  await expect(figures(page)).not.toContainText('4.80 [1.05, 21.9]');
+  await expect(page.locator('[data-figure-choice="ratios"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+for (const section of ['anova', 'nonparametric', 'descriptives', 'correlation', 'regression', 'glm']) {
+  test(`${section}: every figure is drawn`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await run(page, section);
+    for (const button of await page.locator('[data-figure-choice]').all()) { await button.click(); await ready(page); await expect(figures(page).locator('p[role="status"]')).toHaveCount(0); }
+    expect(errors).toEqual([]);
+  });
+}

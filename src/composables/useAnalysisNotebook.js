@@ -205,6 +205,7 @@ export function useAnalysisNotebook(ctx) {
         { executionId: executionState.analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
       );
     };
+    const shownFigure = draft && analysisResult.value?.draft && analysisResult.value.section === executionSection ? toRaw(analysisResult.value.figure) : null;
     if (!background) {
       analysisStatus.value = 'running';
       analysisError.value = '';
@@ -351,6 +352,8 @@ export function useAnalysisNotebook(ctx) {
         });
       } else if (draft) {
         record.draft = true;
+        // The figure chosen for the typed table stays while its numbers change.
+        if (shownFigure) record.figure = shownFigure;
       } else {
         analysisHistory.value = [record, ...analysisHistory.value];
       }
@@ -391,6 +394,11 @@ export function useAnalysisNotebook(ctx) {
       if (!background) analysisStatus.value = 'error';
     }
     if (!background) void drainNotebookRecalculationQueue();
+  }
+  /** The figure shown with a result and its settings (components/ResultFigures.vue): how it is shown, not a new result. */
+  function saveResultFigure(id, figure) {
+    analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, { figure });
+    if (analysisResult.value?.id === id) analysisResult.value = analysisHistory.value.find((record) => record.id === id) ?? { ...analysisResult.value, figure };
   }
   /** Puts the shown draft into the Notebook. */
   function keepDraft() {
@@ -667,7 +675,7 @@ export function useAnalysisNotebook(ctx) {
     datasetVersions,
     analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
     interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
-    runAnalysis, keepDraft, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
+    runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
     recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
     rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
