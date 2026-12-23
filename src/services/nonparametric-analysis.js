@@ -54,7 +54,7 @@ export function runNonparametricAnalysis({
   pAdjustMethod = 'auto',
   nemenyiDist = 'Tukey',
   levels: levelOrder = null,
-}, api) {
+}, api, descriptives = null) {
   if (!api || typeof api.wilcoxTest !== 'function' || typeof api.kruskalTest !== 'function') {
     throw new TypeError('The nonparametric test APIs are not available.');
   }
@@ -99,6 +99,11 @@ export function runNonparametricAnalysis({
     invalidRows,
     excludedRows: missingRows + invalidRows,
     groupCount: levels.length,
+    // Quartiles as R's default (type 7), as in Table 1.
+    ...(descriptives ? { summary: groupSamples.map((sample) => {
+      const [q1, q3] = descriptives.quantile(sample, [0.25, 0.75]);
+      return { median: descriptives.median(sample), q1, q3 };
+    }) } : {}),
   };
 
   if (levels.length === 2 && twoGroupTest === 'brunner-munzel') {

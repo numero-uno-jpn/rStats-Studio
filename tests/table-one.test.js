@@ -201,6 +201,8 @@ test("2×2: 'N − 1' χ², and Fisher when an expected count is below 1; other 
   close(row.result.pValue, tests.fisherTest(sparse).pValue);
   assert.equal(fromCounts(sparse)({ test: 'chisq' }).test, 'chisq');
   assert.equal(fromCounts(sparse)({}, { twoByTwoTest: 'boschloo' }).test, 'boschloo');
+  // R 4.5.2: exact.test(matrix(c(12, 7, 5, 16), 2), method = "boschloo", cond.row = FALSE), the groups in the columns.
+  assert.ok(Math.abs(fromCounts([[12, 5], [7, 16]])({}, { twoByTwoTest: 'boschloo' }).result.pValue - 0.0163410240632) < 1e-7);
   // Exactly 1 is not below 1: [[2, 0], [8, 10]] has expected counts 1 and 9.
   const edge = fromCounts([[2, 0], [8, 10]])();
   close(edge.expected.min, 1);

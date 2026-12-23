@@ -44,7 +44,7 @@ test('a t-test: its tables are copied and saved, its output is folded, a column 
 
 test('the tables fit a phone: only their own frame scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const section of ['ttests', 'anova', 'regression']) {
+  for (const section of ['ttests', 'anova', 'regression', 'nonparametric']) {
     await run(page, section);
     expect(await page.locator('.results-card').evaluate((card) => card.scrollWidth - card.clientWidth), section).toBeLessThanOrEqual(1);
   }
@@ -57,4 +57,21 @@ test('a report has the tables in the language of the result, then the output', a
   await expect(preview.locator('.paper table')).toHaveCount(2);
   await expect(preview.locator('.paper tbody th').nth(1)).toHaveText('Age (years)');
   await expect(preview.locator('pre.result')).toContainText('v4 ~ v3');
+});
+
+test('a contingency table: counts, test and expected counts, also on a phone', async ({ page }) => {
+  const rows = Array.from({ length: 48 }, (_, i) => [i % 2 ? 'drug' : 'placebo', (i * 7) % 5 < (i % 2 ? 3 : 1) ? 'yes' : 'no'].join(','));
+  await page.goto('/rStats-Studio/');
+  await page.locator('input[data-kind="data"]').setInputFiles({ name: 'cured.csv', mimeType: 'text/csv', buffer: Buffer.from(['arm,cured', ...rows].join('\n')) });
+  await page.getByRole('button', { name: 'Import data' }).click();
+  await expect(page.locator('.data-overview')).toBeVisible();
+  await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
+  await page.locator('.analysis-picker-panel [data-section="contingency"]').first().click();
+  await page.locator('.run-button').click();
+  await expect(page.locator('[data-table="counts"] tbody tr')).toHaveCount(2, { timeout: 15000 });
+  await expect(page.locator('[data-table="test"]')).toContainText('Chosen automatically');
+  await expect(page.locator('[data-table="expected"] tbody tr')).toHaveCount(2);
+  await expect(page.locator('.contingency-results-panel')).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator('.results-card').evaluate((card) => card.scrollWidth - card.clientWidth)).toBeLessThanOrEqual(1);
 });

@@ -944,18 +944,17 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
 
   await expect(page.locator('#nonparametric-two-group-test')).toHaveValue('brunner-munzel');
   await page.locator('.run-button').click();
-  await expect(page.locator('.nonparametric-results-panel')).toContainText('Brunner–Munzel', { timeout: 15000 });
+  const results = page.locator('[data-table="test"]');
+  await expect(results).toContainText('Brunner–Munzel', { timeout: 15000 });
+  await expect(results).toContainText('Relative effect');
   await page.locator('#nonparametric-two-group-test').selectOption('wilcoxon');
   await page.locator('.more-options > summary').click();
   await expect(page.locator('#nonparametric-exact')).toHaveValue('auto');
   await page.locator('.run-button').click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('.ttest-info-panel')).toContainText('Wilcoxon');
-  await expect(page.locator('.ttest-info-panel')).toContainText('excluded');
-  const results = page.locator('.nonparametric-results-panel');
-  await expect(results).toBeVisible();
-  await expect(results).toContainText('Wilcoxon');
-  await expect(results).toContainText('p-value');
+  await expect(results).toContainText('Wilcoxon', { timeout: 15000 });
+  await expect(results.locator('tbody [data-column="p"]')).not.toHaveText('—');
+  await expect(page.locator('[data-table="summary"]')).toContainText('Median');
+  await expect(page.locator('.nonparametric-results-panel')).toHaveCount(0);
 
   await page.locator('#nonparametric-alternative').selectOption('greater');
   await page.locator('#nonparametric-exact').selectOption('exact');
@@ -963,8 +962,9 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await expect(page.locator('#nonparametric-confidence')).toBeVisible();
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Wilcoxon');
-  await expect(results).toContainText('Hodges–Lehmann location-shift estimate');
-  await expect(results).toContainText('Confidence interval');
+  await expect(results).toContainText('Hodges–Lehmann estimate');
+  await expect(results).toContainText('% CI');
+  await expect(results).toContainText('exact p');
 
   await setUiLocale(page, 'ja');
   // The exact p-value uses no correction, so the setting is not offered with it.
@@ -996,11 +996,11 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await selectAnalysis(page, 'nonparametric');
   await expect(page.locator('#nonparametric-posthoc')).toHaveValue('dunn');
   await page.locator('.run-button').click();
-  await expect(page.locator('.ttest-info-panel')).toContainText('Kruskal');
-  const results = page.locator('.nonparametric-results-panel');
-  await expect(results).toContainText('Kruskal-Wallis chi-squared');
-  await expect(results).toContainText('Degrees of freedom');
-  const pairs = page.locator('.nonparametric-pairwise-table tbody tr');
+  const results = page.locator('[data-table="test"]');
+  await expect(results).toContainText('Kruskal–Wallis');
+  await expect(results.locator('tbody [data-column="statistic"]')).toHaveText('7.20');
+  await expect(results.locator('tbody [data-column="df"]')).toHaveText('2');
+  const pairs = page.locator('[data-table="pairs"] tbody tr');
   await expect(pairs).toHaveCount(3);
 
   await page.locator('#nonparametric-posthoc').selectOption('conover');

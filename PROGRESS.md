@@ -3720,3 +3720,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - 線形回帰と一般化線形モデルで、式が `factor(v2)` の形のとき、選んだ対比が使われず既定 (基準との比較) で計算されていた。`contrasts` も `formulaLevels` で `factor(v2)` の名前に合わせた。R 4.5.2 の `lm` / `glm` の係数と一致。本番 `4eabd722` にもある誤り。順序回帰は `factor()` を使わないので影響なし
 - 結果の印刷/PDF の 1 ページ目が白紙になっていた。印刷しない部分が見えないだけで場所を取っていたため、場所ごと消した
+
+## 2026-12-23 — 論文向けの表: 第 3 段 (ノンパラメトリック検定・分割表)
+
+- ユーザーの承認で続けた。表は `src/analyses/group-comparison/nonparametric-table.js` と `src/analyses/contingency/table.js`。仕様書 §34
+- ノンパラメトリックの結果に、群ごとの中央値と四分位数 (`nonparametricInfo.summary`) を足した。以前の保存は n だけの表になる
+- 件数と割合のセルの型 `share` を `src/services/result-table.js` に足した。表と重なる以前の結果欄は出さない
+- **直した誤り** (本番 `4eabd722` にもある): Boschloo の正確検定で、群の列でなく結果の行を「比べる 2 群」として計算していた。分割表の検定と Table 1 の両方。p 値が変わる (例: 0.0186 → 0.0163)。以前の結果は計算し直しが要る。ほかの 2 × 2 の検定は、行と列を入れ替えても同じなので影響なし
+- 見本データの既定のままノンパラメトリックを実行すると、2 群がまったく重ならず Brunner–Munzel の p 値が出ない。理由を表の注に出した
+- 確認: R 4.5.2 の値と一致 (`chisq.test`、`fisher.test`、`Exact`、`coin`、`DescTools`、`epiR`、`wilcox.test`、`lawstat`、`PMCMRplus`)。単体テスト 647 件と関係する E2E 13 件が通過。E2E の全件は push 後の CI
+- 日英以外の訳は母語話者の確認なし
+- `docs/JAMOVI_REFERENCE_POLICY.ja.md`: `jamovi-format-info` の閲覧ポリシーを、今のライセンスに合わせて書き直した。ブランチはマージしない

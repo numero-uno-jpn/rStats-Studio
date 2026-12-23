@@ -1,6 +1,6 @@
 import { runAnovaAnalysis } from '../../services/anova-analysis.js';
 import { runNonparametricAnalysis } from '../../services/nonparametric-analysis.js';
-import { isOrderedWords, orderCodes } from '../../services/data-definitions.js';
+import { isOrderedWords, orderCodes, orderedLevels } from '../../services/data-definitions.js';
 import { variableChecks } from '../require-variables.js';
 
 const NONPARAMETRIC_NAMES = { wilcoxon: 'wilcoxonRankSum', 'brunner-munzel': 'brunnerMunzel', kruskal: 'kruskalWallis' };
@@ -42,13 +42,14 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       pAdjustMethod: getOption('nonparametricAdjust'),
       nemenyiDist: getOption('nonparametricNemenyiDist'),
       levels: grouping.levels,
-    }, api.tests);
+    }, api.tests, rs);
     result = {
       kind: 'formatted',
       values: nonparametric.values,
       detail: t(NONPARAMETRIC_NAMES[nonparametric.kind]),
       formatted: api.formatResult(nonparametric.values, locale.value),
-      nonparametricInfo: { ...nonparametric.sampleInfo, kind: nonparametric.kind, alternative: nonparametric.alternative },
+      nonparametricInfo: { ...nonparametric.sampleInfo, kind: nonparametric.kind, alternative: nonparametric.alternative,
+        ...(ranked ? { outcomeLevels: orderedLevels(outcome, executionDataset.rows.map((row) => row[outcome.name])) } : {}) },
       groupSummary: nonparametric.groupSummary,
       pairwise: nonparametric.pairwise,
       postHoc: nonparametric.postHoc,

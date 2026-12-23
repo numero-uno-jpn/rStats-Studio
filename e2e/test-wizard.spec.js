@@ -68,8 +68,8 @@ test('2 × 2 table: the counts are on the card, the contingency analysis runs th
   await expect(card(page, 'result')).toHaveAttribute('data-test', 'n-1-chisq');
   await expect(card(page, 'result').locator('table')).toContainText('yes');
   await runWizard(page);
-  await expect(page.locator('.contingency-results-panel h3')).toContainText('N − 1');
-  await expect(page.locator('.contingency-table tbody tr')).toHaveCount(3);
+  await expect(page.locator('[data-table="test"]')).toContainText('N − 1');
+  await expect(page.locator('[data-table="counts"] tbody tr')).toHaveCount(2);
   expect(errors).toEqual([]);
 });
 

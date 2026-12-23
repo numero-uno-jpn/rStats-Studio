@@ -1,6 +1,6 @@
 // The test of a contingency table (section `contingency`): the table of two categorical columns, counted here, and the
 // chosen rStats.js test on it. "auto" is the test the Table 1 wizard recommends for the same table, so that the two agree.
-import { fisherTestOf } from './fisher.js';
+import { boschlooTestOf, fisherTestOf } from './fisher.js';
 import { suggestCategorical } from './table-one-wizard.js';
 import { expectedCounts, expectedTooSmall } from './table-one.js';
 import { orderedLevels } from './data-definitions.js';
@@ -42,6 +42,12 @@ export function contingencyProblem(test, { rows, columns }) {
   return null;
 }
 
+/**
+ * Whether the chi-squared approximation is doubtful for a result of this analysis ({ test, expected, small }).
+ * The N−1 test holds down to expected counts of 1 (Campbell 2007), the others to 5.
+ */
+export const approximationDoubtful = ({ test, expected, small }) => (test === 'n-1-chisq' ? Boolean(expected?.flat().some((value) => value < 1)) : Boolean(small) && test.includes('chisq'));
+
 /** Runs the test: { test (the one used), values (the rStats.js result), expected }. */
 export function runContingency(table, test, rs) {
   const { counts, rows, columns } = table;
@@ -57,7 +63,7 @@ export function runContingency(table, test, rs) {
     'chisq-yates': () => t.chisqTest(counts, { correct: true }),
     fisher: () => fisherTestOf(rs, counts),
     'fisher-midp': () => t.fisherTest(counts, { midp: true }),
-    boschloo: () => t.boschlooTest(counts),
+    boschloo: () => boschlooTestOf(rs, counts),
     // The share of the first of the two levels along the other column's levels, in their order.
     'cochran-armitage': () => (columns.length === 2
       ? t.propTrendTest(counts.map((row) => row[0]), counts.map(sum), scores(rows))

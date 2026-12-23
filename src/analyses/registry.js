@@ -4,6 +4,7 @@ import { format as generatedFormat, run as generatedRun } from '../generated/run
 import { format as arimaFormat } from './arima/format.js';
 import { run as blandAltmanRun } from './bland-altman/run.js';
 import { run as contingencyRun } from './contingency/run.js';
+import { contingencyTables } from './contingency/table.js';
 import { run as correlationRegressionRun } from './correlation-regression/run.js';
 import { format as correlationRegressionFormat } from './correlation-regression/format.js';
 import { regressionTables } from './correlation-regression/table.js';
@@ -21,6 +22,7 @@ import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
 import { run as groupComparisonRun } from './group-comparison/run.js';
 import { anovaTables } from './group-comparison/table.js';
+import { nonparametricTables } from './group-comparison/nonparametric-table.js';
 import { run as metaRun } from './meta/run.js';
 import { run as metaCumulativeRun } from './meta-cumulative/run.js';
 import { format as metaCumulativeFormat } from './meta-cumulative/format.js';
@@ -64,7 +66,7 @@ export const analysisRegistry = {
   'anova': { run: groupComparisonRun, tables: anovaTables },
   'arima': { run: arimaRun, format: arimaFormat },
   'bland-altman': { run: blandAltmanRun },
-  'contingency': { run: contingencyRun },
+  'contingency': { run: contingencyRun, tables: contingencyTables },
   'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat },
   'coxph': { run: coxphRun, format: coxphFormat },
   'cuminc': { run: cumincRun, format: cumincFormat },
@@ -81,7 +83,7 @@ export const analysisRegistry = {
   'meta-subgroup': { run: metaSubgroupRun },
   'multivariate': { run: multivariateRun, format: multivariateFormat },
   'network-meta': { run: networkMetaRun },
-  'nonparametric': { run: groupComparisonRun },
+  'nonparametric': { run: groupComparisonRun, tables: nonparametricTables },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
   'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: regressionTables },

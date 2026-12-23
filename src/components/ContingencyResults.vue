@@ -2,6 +2,7 @@
 // The cross table of a contingency-table test: counts, column percentages and the counts expected without a difference.
 import { computed } from 'vue';
 import { tableOneLabel } from '../i18n/table-one.js';
+import { approximationDoubtful } from '../services/contingency.js';
 
 const props = defineProps({
   result: { type: Object, required: true },
@@ -10,8 +11,7 @@ const props = defineProps({
 });
 const table = computed(() => props.result.contingency);
 const OWN_NAMES = { 'stuart-maxwell': 'contingencyStuartMaxwell', accuracy: 'contingencyAccuracy' };
-// The N−1 test holds down to expected counts of 1 (Campbell 2007), the others to 5.
-const doubtful = computed(() => table.value.test === 'n-1-chisq' ? table.value.expected?.flat().some((value) => value < 1) : table.value.small && table.value.test.includes('chisq'));
+const doubtful = computed(() => approximationDoubtful(table.value));
 const testName = computed(() => (OWN_NAMES[table.value.test] ? props.t(OWN_NAMES[table.value.test]) : tableOneLabel(props.locale)('tableOneTest.' + table.value.test)));
 const totals = computed(() => table.value.columns.map((_, j) => table.value.counts.reduce((sum, row) => sum + row[j], 0)));
 const format = (value, digits) => new Intl.NumberFormat(props.locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);

@@ -1,7 +1,7 @@
 // The result tables of an analysis (src/analyses/<id>/table.js) as text. A table keeps its values as numbers:
 //   { id, title, columns: [{ key, label, type }], rows: [{ [key]: value, unit?, strong? }], notes: [text] }
 // Column types: text, integer, estimate (as many decimals as the row's `unit` asks for, usually its standard error),
-// interval ([low, high], as the estimate), statistic, df, ratio (R²) and p. How each is written is decided only here.
+// interval ([low, high], as the estimate), share ([count, percentage]), statistic, df, ratio (R²) and p. How each is written is decided only here.
 
 const DASH = '—';
 const SIGNIFICANT = 3;
@@ -48,10 +48,11 @@ export function createResultFormatter(locale = 'en', { minus = '−' } = {}) {
     if (type === 'text' || typeof value === 'string') return String(value ?? '');
     if (type === 'integer') return number(value, 0);
     if (type === 'interval') {
-      if (!Array.isArray(value)) return DASH;
+      if (!Array.isArray(value) || value.every((limit) => typeof limit !== 'number' || Number.isNaN(limit))) return DASH;
       // A comma would be read as a decimal point where that is one.
       return `[${estimate(value, unit).join(point === ',' ? '; ' : ', ')}]`;
     }
+    if (type === 'share') return Array.isArray(value) ? `${number(value[0], 0)} (${number(value[1], 1)})` : DASH;
     if (type === 'statistic') return number(value, 2);
     if (type === 'df') return number(value, Number.isInteger(value) ? 0 : 1);
     if (type === 'ratio') return number(value, 3);
@@ -73,7 +74,7 @@ export function resultMatrix(table, locale, { minus = '−' } = {}) {
   const tail = (text) => { const at = text.lastIndexOf(format.point); return at < 0 ? '' : text.slice(at); };
   const pads = body.map(() => columns.map(() => ''));
   columns.forEach(({ type }, column) => {
-    if (['text', 'interval', 'p', 'integer'].includes(type)) return;
+    if (['text', 'interval', 'share', 'p', 'integer'].includes(type)) return;
     const plain = body.map((cells) => (/^[−-]?\d+(\D\d+)?$/.test(cells[column]) ? tail(cells[column]) : null));
     const longest = Math.max(0, ...plain.map((text) => text?.length ?? 0));
     plain.forEach((text, row) => { if (text !== null && text.length < longest) pads[row][column] = (text ? '' : format.point) + '0'.repeat(longest - (text.length || 1)); });

@@ -65,7 +65,7 @@ const userMissingSummary = computed(() => {
 });
 const outputText = computed(() => props.analysisResult.result?.formattedByLocale?.[props.locale] ?? props.analysisResult.result?.formatted ?? '');
 const names = computed(() => shortNames(props.analysisResult, outputText.value));
-// The result as tables for an article (three analyses so far); the output of rStats.js is then folded below them.
+// The result as tables for an article (registry.js, `tables`); the output of rStats.js is then folded below them.
 const tables = computed(() => analysisTables(props.analysisResult, props.locale, props.dataset.variables));
 // The figures of a regression have the short names too: what they stand for is not folded with the output.
 const namesBelow = computed(() => tables.value.length > 0 && names.value.length > 0 && props.analysisResult.result?.kind === 'regression');
@@ -115,7 +115,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
     <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :locale="locale" />
      <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :locale="locale" />
     <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="analysisResult.result" :locale="locale" />
-    <ContingencyResults v-if="analysisResult.result.kind==='contingency'" :result="analysisResult.result" :locale="locale" :t="t" />
+    <ContingencyResults v-if="!tables.length && analysisResult.result.kind==='contingency'" :result="analysisResult.result" :locale="locale" :t="t" />
     <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
       <h3>{{ t('frequencies') }}</h3>
       <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
@@ -160,7 +160,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
         <tbody><tr v-for="item in analysisResult.result.groupSummary" :key="item.group"><th scope="row">{{ item.group }}</th><td>{{ item.n }}</td><td>{{ formatNumber(item.mean) }}</td><td>{{ formatNumber(item.sd) }}</td></tr></tbody>
       </table>
     </section>
-    <section v-if="analysisResult.result.nonparametricInfo" class="distribution-fit-panel nonparametric-results-panel">
+    <section v-if="!tables.length && analysisResult.result.nonparametricInfo" class="distribution-fit-panel nonparametric-results-panel">
       <h3>{{ t({ wilcoxon: 'wilcoxonRankSum', 'brunner-munzel': 'brunnerMunzel' }[analysisResult.result.nonparametricInfo.kind] ?? 'kruskalWallis') }}</h3>
       <table class="distribution-fit-table">
         <tbody>
@@ -175,19 +175,19 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
       <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
       <p v-if="analysisResult.result.postHoc?.warnings?.length">{{ analysisResult.result.postHoc.warnings.join(' · ') }}</p>
     </section>
-    <section v-if="analysisResult.result.nonparametricInfo" class="ttest-info-panel">
+    <section v-if="!tables.length && analysisResult.result.nonparametricInfo" class="ttest-info-panel">
       <strong>{{ t('anovaSampleInfo') }}</strong>
       <p>{{ t('n') }} = {{ analysisResult.result.nonparametricInfo.completeRows }} / {{ analysisResult.result.nonparametricInfo.totalRows }} · {{ t('anovaGroupCount') }} = {{ analysisResult.result.nonparametricInfo.groupCount }}</p>
       <p>{{ t('nonparametricMissingRows') }} = {{ analysisResult.result.nonparametricInfo.missingRows }} · {{ t('nonparametricInvalidRows') }} = {{ analysisResult.result.nonparametricInfo.invalidRows }}</p>
       <p>{{ t({ wilcoxon: 'wilcoxonRankSum', 'brunner-munzel': 'brunnerMunzel' }[analysisResult.result.nonparametricInfo.kind] ?? 'kruskalWallis') }}<span v-if="analysisResult.result.postHoc"> · {{ t('nonparametricPostHoc') }}: {{ t(analysisResult.result.postHoc.method==='dunn' ? 'nonparametricDunn' : analysisResult.result.postHoc.method==='conover' ? 'nonparametricConover' : 'nonparametricNemenyi') }}</span></p>
     </section>
-    <section v-if="analysisResult.result.nonparametricInfo && analysisResult.result.groupSummary?.length" class="distribution-fit-panel">
+    <section v-if="!tables.length && analysisResult.result.nonparametricInfo && analysisResult.result.groupSummary?.length" class="distribution-fit-panel">
       <h3>{{ t('anovaGroupSummary') }}</h3>
       <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }}</th><th>{{ t('n') }}</th></tr></thead>
         <tbody><tr v-for="item in analysisResult.result.groupSummary" :key="item.group"><th scope="row">{{ item.group }}</th><td>{{ item.n }}</td></tr></tbody>
       </table>
     </section>
-    <section v-if="analysisResult.result.nonparametricInfo && analysisResult.result.pairwise?.length" class="distribution-fit-panel">
+    <section v-if="!tables.length && analysisResult.result.nonparametricInfo && analysisResult.result.pairwise?.length" class="distribution-fit-panel">
       <h3>{{ t('anovaPairwise') }}</h3>
       <table class="distribution-fit-table nonparametric-pairwise-table"><thead><tr><th>{{ t('group') }} 1</th><th>{{ t('group') }} 2</th><th>{{ t('nonparametricStatistic') }}</th><th>{{ t('nonparametricPValue') }}</th></tr></thead>
         <tbody><tr v-for="(pair,index) in analysisResult.result.pairwise" :key="index"><td>{{ pair.group1 }}</td><td>{{ pair.group2 }}</td><td>{{ formatNumber(pair.statistic) }}</td><td>{{ formatPValue(pair.pValue, locale) }}</td></tr></tbody>

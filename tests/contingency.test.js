@@ -29,7 +29,8 @@ test('2 × 2: every test is the rStats.js one on the counts, in the order of the
   const data = dataset(counts, ['yes', 'no'], ['drug', 'placebo']);
   const direct = {
     'n-1-chisq': T.chisqTest(counts, { nMinus1: true }), chisq: T.chisqTest(counts, { correct: false }), 'chisq-yates': T.chisqTest(counts, { correct: true }),
-    fisher: T.fisherTest(counts), 'fisher-midp': T.fisherTest(counts, { midp: true }), boschloo: T.boschlooTest(counts),
+    fisher: T.fisherTest(counts), 'fisher-midp': T.fisherTest(counts, { midp: true }), // Its two groups are the rows of rStats.js: the columns here (R: exact.test(m, method = "boschloo", cond.row = FALSE)).
+    boschloo: T.boschlooTest([[12, 7], [5, 9]]),
   };
   for (const [name, expected] of Object.entries(direct)) {
     const result = await execute(data, name);

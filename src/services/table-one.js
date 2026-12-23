@@ -3,7 +3,7 @@
 //
 // buildTableOne(dataset, settings, rs) returns a model of the table (columns, rows, cells, tests, notes); the text of
 // the cells is made by services/table-one-format.js. `rs` holds the rStats.js entry points { tests, descriptive, causal }.
-import { fisherTestOf } from './fisher.js';
+import { boschlooTestOf, fisherTestOf } from './fisher.js';
 import { orderedLevels } from './data-definitions.js';
 
 export const TABLE_ONE_LIMITS = { groups: 50, levels: 50, cells: 10000 };
@@ -258,7 +258,7 @@ function categoricalTest(rs, test, table, { levelScores, groupScores }) {
     case 'chisq-yates': return attempt(() => t.chisqTest(counts, { correct: true }));
     case 'boschloo':
       if (total > BOSCHLOO_MAX_N) return { pValue: NaN, error: `Boschloo's test is offered for N ≤ ${BOSCHLOO_MAX_N}` };
-      return attempt(() => t.boschlooTest(counts));
+      return attempt(() => boschlooTestOf(rs, counts));
     case 'cochran-armitage': {
       // Two groups: the events of the first group by ordered level; two levels: the first level by ordered group.
       if (table[0].length === 2) return attempt(() => t.propTrendTest(table.map((row) => row[0]), table.map((row) => row[0] + row[1]), levelScores));

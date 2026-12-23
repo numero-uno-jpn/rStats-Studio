@@ -1,5 +1,5 @@
 // Fields that results saved by earlier versions do not have.
-const ADDED_LATER = new Set(['result.testInfo.summary']);
+const ADDED_LATER = new Set(['result.testInfo.summary', 'result.nonparametricInfo.summary', 'result.nonparametricInfo.outcomeLevels']);
 
 export function compareAnalysisResults(savedResult, currentResult, {
   maxDifferences = 100,
