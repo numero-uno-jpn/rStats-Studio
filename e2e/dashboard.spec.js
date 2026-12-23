@@ -501,7 +501,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
   const localizedWorksheetText = await worksheet.innerText();
   expect(localizedWorksheetText.includes('2024年1月2日') || localizedWorksheetText.includes('2024/01/02')).toBe(true);
   const savedAgain = await page.evaluate(() => window.__rStatsStudioTest.project());
-  expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
+  expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02');
 });
 
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
