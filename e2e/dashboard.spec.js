@@ -476,6 +476,22 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
   expect(project.dataset.importMetadata.options.xlsx.dates).toBe('number');
 });
 
+test('merged cells of an Excel sheet are said before the import, for the chosen sheet, and their values stay as read', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const base64 = await readFile(new URL('../tests/fixtures/reader/merged.xlsx.base64', import.meta.url), 'utf8');
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'merged.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(base64.trim(), 'base64') });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.import-warnings')).toContainText('merged cells (A2:A3, A4:A5)');
+  await dialog.locator('.import-sheet-select select').selectOption('Plain');
+  await expect(dialog.locator('.import-warnings')).toHaveCount(0);
+  await dialog.locator('.import-sheet-select select').selectOption('Visits & notes');
+  await expect(dialog.locator('.import-warnings')).toContainText('A4:A5');
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+  const { dataset } = await page.evaluate(() => window.__rStatsStudioTest.project());
+  expect(dataset.rows.map(({ group }) => group || null)).toEqual(['A', null, 'B', null]);
+});
+
 test('ISO date cells are localized for display while the stored data stays unchanged', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');

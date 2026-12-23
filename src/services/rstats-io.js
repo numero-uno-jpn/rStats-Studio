@@ -1,4 +1,5 @@
 import { defaultNumericRole } from './column-role.js';
+import { mergedCells } from './xlsx-merged.js';
 
 const VERSION = '1.47.0';
 const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
@@ -310,6 +311,7 @@ export async function readDataFile(file, options = {}) {
   if (!variables.length) throw new Error('The selected file contains no columns.');
   const imported = buildImportedRows(result, variables, kind, readOptions);
   const rows = imported.rows;
+  const merged = kind === 'xlsx' ? await mergedCells(bytes, readOptions.xlsx?.sheet ?? availableSheets?.[0]) : [];
   const metadata = {
     sourceFile: file.name,
     sourceFormat: format,
@@ -322,6 +324,8 @@ export async function readDataFile(file, options = {}) {
     fileLabel: result.label ?? null,
     options: effectiveImportOptions(extension, readOptions),
     warnings: [...(result.warnings || []), ...imported.warnings],
+    // Said in the language of the screen (i18n/data-reshape.js: mergedCellsNote).
+    ...(merged.length ? { mergedCells: { count: merged.length, ranges: merged.slice(0, 5) } } : {}),
   };
   return {
     id: crypto.randomUUID(),

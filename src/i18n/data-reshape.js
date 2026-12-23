@@ -98,6 +98,16 @@ export const RESHAPE_TEXTS = {
   otherFile: ['The other file', '結合するファイル', '要合并的文件', '결합할 파일', 'El otro archivo', 'Die andere Datei', 'L’autre fichier', 'O outro arquivo'],
   fileNote: ['CSV, Excel, SPSS, SAS or Stata. The file is read in this browser and is not sent anywhere.', 'CSV、Excel、SPSS、SAS、Stata を読めます。ファイルはこのブラウザの中だけで読み、外へは送りません。', '支持 CSV、Excel、SPSS、SAS、Stata。文件仅在本浏览器中读取，不会外传。', 'CSV, Excel, SPSS, SAS, Stata를 읽습니다. 파일은 이 브라우저 안에서만 읽고 밖으로 보내지 않습니다.', 'CSV, Excel, SPSS, SAS o Stata. El archivo se lee en este navegador y no se envía a ningún sitio.', 'CSV, Excel, SPSS, SAS oder Stata. Die Datei wird nur in diesem Browser gelesen und nirgendwohin gesendet.', 'CSV, Excel, SPSS, SAS ou Stata. Le fichier est lu dans ce navigateur et n’est envoyé nulle part.', 'CSV, Excel, SPSS, SAS ou Stata. O arquivo é lido neste navegador e não é enviado a lugar nenhum.'],
   reading: ['Reading the file…', 'ファイルを読んでいます…', '正在读取文件…', '파일을 읽는 중…', 'Leyendo el archivo…', 'Datei wird gelesen …', 'Lecture du fichier…', 'Lendo o arquivo…'],
+  mergedCells: [
+    'This sheet has merged cells ({ranges}). Their value was put in the upper left cell only, and the other cells are missing values. Fill them in after importing if they should have the same value.',
+    'このシートには結合されたセルがあります ({ranges})。値は左上のセルだけに入れ、ほかのセルは欠損にしました。同じ値にするときは、読み込んだ後で入力してください。',
+    '此工作表含有合并单元格 ({ranges})。其值只放入左上角的单元格，其余单元格为缺失值。如需相同的值，请在导入后填写。',
+    '이 시트에는 병합된 셀이 있습니다({ranges}). 값은 왼쪽 위 셀에만 넣고 나머지 셀은 결측으로 두었습니다. 같은 값이어야 하면 가져온 뒤에 입력하세요.',
+    'Esta hoja tiene celdas combinadas ({ranges}). Su valor se puso solo en la celda superior izquierda y las demás son valores perdidos. Si deben tener el mismo valor, complételas después de importar.',
+    'Dieses Blatt enthält verbundene Zellen ({ranges}). Ihr Wert steht nur in der Zelle oben links, die übrigen Zellen sind fehlende Werte. Sollen sie denselben Wert haben, füllen Sie sie nach dem Import aus.',
+    'Cette feuille contient des cellules fusionnées ({ranges}). Leur valeur a été mise dans la seule cellule en haut à gauche ; les autres sont des valeurs manquantes. Si elles doivent avoir la même valeur, remplissez-les après l’importation.',
+    'Esta planilha tem células mescladas ({ranges}). O valor foi colocado só na célula superior esquerda, e as outras são valores ausentes. Se devem ter o mesmo valor, preencha-as depois de importar.',
+  ],
   cannotRead: ['The file could not be read.', 'ファイルを読めませんでした。', '无法读取该文件。', '파일을 읽지 못했습니다.', 'No se pudo leer el archivo.', 'Die Datei konnte nicht gelesen werden.', 'Le fichier n’a pas pu être lu.', 'Não foi possível ler o arquivo.'],
   sheet: ['Sheet', 'シート', '工作表', '시트', 'Hoja', 'Tabellenblatt', 'Feuille', 'Planilha'],
   keys: ['Columns that match the rows', '行を対応させる列 (ID など)', '用于匹配行的列（ID 等）', '행을 맞추는 열(ID 등)', 'Columnas que emparejan las filas', 'Spalten, die die Zeilen zuordnen', 'Colonnes qui font correspondre les lignes', 'Colunas que associam as linhas'],
@@ -134,6 +144,12 @@ export const RESHAPE_TEXTS = {
   'done.columns': ['{n} columns were deleted.', '{n} 列を削除しました。', '已删除 {n} 列。', '{n}열을 삭제했습니다.', 'Se eliminaron {n} columnas.', '{n} Spalten wurden gelöscht.', '{n} colonnes ont été supprimées.', '{n} colunas foram excluídas.'],
   'done.other': ['The data were replaced: {what}', 'データを置き換えました: {what}', '数据已替换：{what}', '데이터를 바꾸었습니다: {what}', 'Se reemplazaron los datos: {what}', 'Die Daten wurden ersetzt: {what}', 'Les données ont été remplacées : {what}', 'Os dados foram substituídos: {what}'],
 };
+
+/** That a sheet has merged cells (importMetadata.mergedCells of services/rstats-io.js); empty when it has none. */
+export function mergedCellsNote(metadata, locale) {
+  const { count, ranges } = metadata?.mergedCells ?? {};
+  return count ? reshapeText(locale)('mergedCells', { ranges: ranges.join(', ') + (count > ranges.length ? `, … (${count})` : '') }) : '';
+}
 
 /** reshapeText(locale)(key, values) */
 export function reshapeText(locale) {

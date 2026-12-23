@@ -1,7 +1,7 @@
 <script setup>
 // Settings of "Join another file": the file, which columns say that two rows belong together, and which rows stay.
 import { computed, ref } from 'vue';
-import { reshapeText } from '../../i18n/data-reshape.js';
+import { mergedCellsNote, reshapeText } from '../../i18n/data-reshape.js';
 import { readDataFile } from '../../services/rstats-io.js';
 
 const params = defineModel({ type: Object, required: true }); // { other, keys: [[id, id]], keep }
@@ -44,6 +44,7 @@ const setKey = (at, side, id) => set({ keys: params.value.keys.map((pair, i) => 
   <template v-if="params.other">
     <label v-if="params.other.importMetadata.availableSheets?.length > 1" class="transform-field">{{ T('sheet') }}
       <select class="transform-input" :value="params.other.importMetadata.sheet" @change="open({ xlsx: { sheet: $event.target.value } })"><option v-for="sheet in params.other.importMetadata.availableSheets" :key="sheet">{{ sheet }}</option></select></label>
+    <p v-if="mergedCellsNote(params.other.importMetadata, locale)" class="transform-note">{{ mergedCellsNote(params.other.importMetadata, locale) }}</p>
     <fieldset class="join-keys">
       <legend>{{ T('keys') }}</legend>
       <p class="transform-note">{{ T('keysNote') }}</p>
