@@ -2,7 +2,7 @@
 // values: { values, type, levels?, role? }. What is statistics (scale, rank, quantile, findInterval, mean, sd) is rStats.js.
 import { compileRowExpression } from '../row-filter.js';
 import { orderedLevels } from '../data-definitions.js';
-import { readDate, timeBetween } from './dates.js';
+import { DATE_METHODS, readDate, timeBetween } from './dates.js';
 import { readNumber } from './number-text.js';
 
 const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
@@ -177,22 +177,23 @@ function combineColumns(sources, { separator, incomplete = 'missing' }, { rows }
 }
 
 // ---------- dates ----------
-/** params: { start, end: null for the next source column, or a fixed date; order, unit, whole, plusOne, absolute } */
-function betweenDates(sources, { start = null, end = null, order = 'dmy', unit, whole = true, plusOne = false, absolute = false }, { rows }) {
-  const columns = sources.slice();
-  const side = (fixed) => {
-    if (fixed !== null) { const date = readDate(fixed); return () => date; }
-    const { values } = columns.shift();
-    return (index) => readDate(values[index], order);
-  };
-  const [from, to] = [side(start), side(end)];
+/**
+ * params: { constant: null for the second source column, or a fixed date or time; formats: of the columns; unit; method; whole }.
+ * What is left of a unit is cut off before the sign is turned and one is added, as in Reactive stat.
+ */
+function betweenDates([first, second], { constant = null, formats, unit, method, whole = true }, { rows }) {
+  if (!DATE_METHODS.includes(method)) throw new TypeError('Unknown method: ' + method);
+  const fixed = constant === null ? null : readDate(constant);
+  const [subtract, plus] = method.split('+');
   return numbersResult(rows.map((_, index) => {
-    const [a, b] = [from(index), to(index)];
+    const a = readDate(first.values[index], formats[0]);
+    const b = constant === null ? readDate(second.values[index], formats[1]) : fixed;
     if (!a || !b || a.time !== b.time) return null;
-    let value = timeBetween(a.ms, b.ms, unit);
-    if (whole) value = Math.trunc(value) + 0;
-    if (absolute) value = Math.abs(value);
-    return plusOne ? value + 1 : value;
+    let value = timeBetween(b.ms, a.ms, unit);
+    if (whole) value = Math.trunc(value);
+    if (subtract === '2-1') value = -value;
+    if (subtract === 'abs') value = Math.abs(value);
+    return value + (plus ? 1 : 0);
   }));
 }
 

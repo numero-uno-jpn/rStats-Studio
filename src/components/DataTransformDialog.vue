@@ -19,7 +19,7 @@ import { rowFilterMessages } from '../i18n/app-copy.js';
 import { TRANSFORM_OPERATIONS, groupLabels, transformText } from '../i18n/data-transform.js';
 import { isUserMissing, orderedLevels } from '../services/data-definitions.js';
 import { compileRowExpression } from '../services/row-filter.js';
-import { dayMonthOrder, looksLikeDates } from '../services/transforms/dates.js';
+import { dayMonthOrder, looksLikeDates, readDate } from '../services/transforms/dates.js';
 import { decimalSign } from '../services/transforms/number-text.js';
 import { computeDerived, dependentsOf, loadCore } from '../services/transforms/derived-columns.js';
 import { numberOf, suggestBreaks } from '../services/transforms/operations.js';
@@ -28,7 +28,7 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   dataset: { type: Object, required: true },
   locale: { type: String, required: true },
-  request: { type: Object, default: () => ({}) }, // { op, variableId } or { editId }
+  request: { type: Object, default: () => ({}) }, // { op, variableId, suggested: only the selected column, not one asked for } or { editId }
 });
 const emit = defineEmits(['create', 'update', 'close']);
 const T = computed(() => transformText(props.locale));
@@ -44,8 +44,6 @@ const chosen = ref(false); // on a narrow screen: the operations first, then the
 const draft = reactive({});
 let opener = null;
 
-const emptySide = () => ({ kind: 'column', id: '', date: '', time: '' });
-const fixedSide = (text) => { const [, date, time] = /^(\S*-\S*)?\s*(\S*:\S*)?$/.exec(text) ?? []; return { kind: 'fixed', id: '', date: date ?? '', time: time ?? '' }; };
 function begin() {
   const { op: wanted, variableId, editId } = props.request;
   Object.assign(draft, {
@@ -57,7 +55,7 @@ function begin() {
     items: [], // the columns of a sum or a combination, in order
     total: { stat: 'sum', reversed: [], low: null, high: null, need: null },
     combine: { separator: ' × ', incomplete: 'missing' },
-    dates: { start: emptySide(), end: emptySide(), unit: 'days', order: null, whole: true, plusOne: false, absolute: false },
+    dates: { first: { id: '', format: 'auto' }, second: { id: '', format: 'auto' }, source: 'column', date: '', time: '', unit: 'days', method: '1-2', whole: true },
     parse: { decimal: null },
   });
   const edited = props.dataset.variables.find((variable) => variable.id === editId);
@@ -75,10 +73,10 @@ function begin() {
     if (made === 'total') draft.total = { ...params, reversed: params.reversed.slice(), need: params.need < sources.length ? params.need : null };
     if (made === 'combine' || made === 'parse') draft[made] = { ...params };
     if (made === 'dates') {
-      const ids = sources.slice();
-      const side = (fixed) => (fixed === null ? { ...emptySide(), id: ids.shift() } : fixedSide(fixed));
-      const { start, end, ...rest } = params;
-      draft.dates = { ...rest, start: side(start), end: side(end) };
+      const { constant, formats, unit, method, whole } = params;
+      const [, date, time] = /^(\S*-\S*)?\s*(\S*:\S*)?$/.exec(constant ?? '');
+      const column = (i) => ({ id: sources[i] ?? '', format: formats[i] ?? 'auto' });
+      draft.dates = { first: column(0), second: column(1), source: constant === null ? 'column' : 'constant', date: date ?? '', time: time ?? '', unit, method, whole };
     }
     if (made === 'cut') {
       const { breaks, labels, closed, style = 'words' } = params;
@@ -128,9 +126,9 @@ function carryOver(next) {
   const usable = (id) => columnsFor.value[next].some((variable) => variable.id === id);
   if (SEVERAL_INTO_ONE.includes(next)) {
     draft.items = draft.items.filter(usable);
-    if (!draft.items.length) draft.items = (draft.sources.length > 1 ? draft.sources : [draft.source]).filter(usable);
+    if (!draft.items.length) draft.items = (draft.sources.length > 1 ? draft.sources : [draft.source]).filter((id) => usable(id) && !(props.request.suggested && id === props.request.variableId));
   } else if (next === 'dates') {
-    if (!draft.dates.start.id && usable(draft.source)) draft.dates = { ...draft.dates, start: { ...draft.dates.start, id: draft.source } };
+    if (!draft.dates.first.id && usable(draft.source)) draft.dates = { ...draft.dates, first: { id: draft.source, format: 'auto' } };
   } else if (!usable(draft.source)) draft.source = '';
 }
 function chooseOperation(next) {
@@ -202,15 +200,34 @@ const combineClash = computed(() => {
   });
 });
 
-const dateSides = computed(() => ['start', 'end'].map((name) => {
-  const side = draft.dates[name];
-  if (side.kind === 'column') return { id: variableOf(side.id)?.id ?? '', ready: Boolean(variableOf(side.id)) };
-  const fixed = [side.date, side.time].filter(Boolean).join(' ');
-  return { fixed, ready: Boolean(fixed) };
-}));
-const dateColumns = computed(() => dateSides.value.filter(({ id }) => id).map(({ id }) => variableOf(id)));
-const foundOrder = computed(() => (op.value === 'dates' ? dayMonthOrder(dateColumns.value.flatMap(valuesOf)) : null));
-const dateOrder = computed(() => draft.dates.order ?? foundOrder.value?.order ?? (props.locale === 'en' ? 'mdy' : 'dmy'));
+// Two dates: (1) is a column, (2) a column or a constant.
+const dateColumns = computed(() => {
+  const { first, second, source: from } = draft.dates;
+  return [first, ...(from === 'column' ? [second] : [])].map(({ id, format }) => {
+    const variable = variableOf(id);
+    if (!variable) return null;
+    const values = valuesOf(variable).filter((value) => value !== null && value !== undefined && value !== '');
+    // Dates such as 5/12/2023: the other values of the column may tell which number is the day.
+    const found = format === 'auto' ? dayMonthOrder(values) : null;
+    const used = found ? found.order ?? (props.locale === 'en' ? 'mdy' : 'dmy') : format;
+    const dates = values.map((value) => readDate(value, used));
+    const iso = ({ ms, time }) => { const text = new Date(ms).toISOString(); return time ? text.slice(11, 16) : text.slice(0, 10) + (text.slice(11, 16) === '00:00' ? '' : ' ' + text.slice(11, 16)); };
+    // How a value was understood, where it is written in another way.
+    const at = dates.findIndex((date, i) => date && iso(date) !== String(values[i]));
+    return {
+      variable, format: used, time: Boolean(dates.find(Boolean)?.time), read: dates.filter(Boolean).length, total: values.length, ambiguous: Boolean(found && !found.order),
+      example: at < 0 ? '' : `${values[at]} → ${iso(dates[at])}`,
+    };
+  });
+});
+const dateConstant = computed(() => (draft.dates.source === 'constant' ? [draft.dates.date, draft.dates.time].filter(Boolean).join(' ') : null));
+const constantProblem = computed(() => {
+  const [first] = dateColumns.value;
+  if (!dateConstant.value || !first?.read) return '';
+  if (!first.time && !draft.dates.date) return T.value('constantNeedsDate');
+  return first.time && draft.dates.date ? T.value('constantNeedsTime') : '';
+});
+const dateNames = computed(() => [0, 1].map((i) => dateColumns.value[i]?.variable.name ?? (i === 1 && dateConstant.value ? dateConstant.value : T.value('dateTime', { n: i + 1 }))));
 const decimal = computed(() => draft.parse.decimal ?? decimalSign(op.value === 'parse' ? sourceValues.value : []));
 
 const expressionCheck = computed(() => {
@@ -232,9 +249,8 @@ const recipeFor = (id) => {
   if (op.value === 'total') return { op: 'total', sources: items.value.map((variable) => variable.id), params: { stat: draft.total.stat, reversed: reversedItems.value.slice(), ...(reversedItems.value.length ? range.value : { low: null, high: null }), need: neededAnswers.value } };
   if (op.value === 'combine') return { op: 'combine', sources: items.value.map((variable) => variable.id), params: { ...draft.combine } };
   if (op.value === 'dates') {
-    const { unit, whole, plusOne, absolute } = draft.dates;
-    const [start, end] = dateSides.value.map(({ fixed }) => fixed ?? null);
-    return { op: 'dates', sources: dateColumns.value.map((variable) => variable.id), params: { start, end, order: dateOrder.value, unit, whole, plusOne, absolute } };
+    const { unit, method, whole } = draft.dates;
+    return { op: 'dates', sources: dateColumns.value.map(({ variable }) => variable.id), params: { constant: dateConstant.value, formats: dateColumns.value.map(({ format }) => format), unit, method, whole } };
   }
   return { op: 'expression', sources: expressionCheck.value.columns.map((name) => choices.value.find((variable) => variable.name === name).id), params: { expression: draft.expression.trim() } };
 };
@@ -243,7 +259,11 @@ const recodeEmpty = computed(() => op.value === 'recode' && !Object.keys(draft.r
 const unchosen = computed(() => {
   if (op.value === 'expression') return '';
   if (SEVERAL_INTO_ONE.includes(op.value)) return items.value.length < 2 ? T.value('chooseTwo') : '';
-  if (op.value === 'dates') return dateSides.value.every(({ ready }) => ready) && dateColumns.value.length ? '' : T.value('chooseDates');
+  if (op.value === 'dates') {
+    const missing = dateColumns.value.findIndex((column) => !column);
+    if (missing >= 0) return T.value('chooseDate', { n: missing + 1 });
+    return dateConstant.value === '' ? T.value('chooseConstant') : constantProblem.value;
+  }
   return source.value ? '' : T.value('chooseColumn');
 });
 const outcome = computed(() => {
@@ -264,7 +284,7 @@ const expressionProblem = computed(() => {
 });
 const previewSources = computed(() => {
   const variables = op.value === 'expression' ? expressionCheck.value.columns.map((name) => choices.value.find((variable) => variable.name === name))
-    : SEVERAL_INTO_ONE.includes(op.value) ? items.value : op.value === 'dates' ? dateColumns.value : source.value ? [source.value] : [];
+    : SEVERAL_INTO_ONE.includes(op.value) ? items.value : op.value === 'dates' ? dateColumns.value.filter(Boolean).map(({ variable }) => variable) : source.value ? [source.value] : [];
   return variables.map((variable) => {
     const values = valuesOf(variable);
     return { name: variable.name, values, numeric: isNumeric(variable) && op.value !== 'recode', levels: orderedLevels(variable, values) };
@@ -290,7 +310,7 @@ const autoName = (id) => {
   if (op.value === 'expression') return freeName('computed_' + (props.dataset.variables.length + 1));
   if (op.value === 'total') return freeName(`${commonStart(items.value.map((variable) => variable.name))}_${T.value('suffix.' + draft.total.stat)}`);
   if (op.value === 'combine') return items.value.length ? freeName(items.value.map((variable) => variable.name).join('_')) : '';
-  if (op.value === 'dates') return dateColumns.value.length ? freeName(`${dateColumns.value.map((variable) => variable.name).join('_')}_${T.value('unit.' + draft.dates.unit)}`) : '';
+  if (op.value === 'dates') return dateColumns.value[0] ? freeName([T.value('suffix.dates'), ...dateColumns.value.filter(Boolean).map(({ variable }) => variable.name), ...(draft.dates.source === 'constant' ? [T.value('suffix.constant')] : [])].join('_')) : '';
   const base = variableOf(id)?.name;
   if (!base) return '';
   const { fn, to } = draft.number;
@@ -327,6 +347,7 @@ function submit() {
       <div class="transform-body">
         <div ref="settings" class="transform-settings" tabindex="-1" role="group" :aria-label="T('op.' + op)">
           <button type="button" class="transform-back ui-button ui-button--text" @click="chosen = false"><AppIcon name="previous" /> {{ T('back') }}</button>
+          <header class="transform-heading"><h3>{{ T('op.' + op) }}</h3><p class="transform-note">{{ T(`op.${op}.about`) }}</p></header>
           <ColumnListPicker v-if="several" id="transform-sources" v-model="draft.sources" :dataset="{ ...dataset, variables: offered }" :locale="locale" :label="T('sources')" required />
           <ColumnListPicker v-else-if="SEVERAL_INTO_ONE.includes(op)" id="transform-items" :key="op" v-model="draft.items" :dataset="{ ...dataset, variables: offered }" :locale="locale" :label="T('sources')" :kind="op === 'combine' ? 'columns' : 'variables'" :min="2" required :order="op === 'combine' ? 'output' : ''" />
           <div v-else-if="!['expression', 'dates'].includes(op)" class="transform-field">
@@ -339,7 +360,7 @@ function submit() {
           <ParseSettings v-else-if="op === 'parse' && source" v-model="draft.parse" :locale="locale" :values="sourceValues" :decimal="decimal" />
           <TotalSettings v-else-if="op === 'total'" v-model="draft.total" :locale="locale" :columns="items" v-bind="reversedItems.length ? range : {}" :need="neededAnswers" :outside="outsideRange" />
           <CombineSettings v-else-if="op === 'combine'" v-model="draft.combine" :locale="locale" :clash="combineClash" />
-          <DateSettings v-else-if="op === 'dates'" v-model="draft.dates" :locale="locale" :dataset="dataset" :variables="offered" :order="dateOrder" :asks-order="Boolean(foundOrder)" />
+          <DateSettings v-else-if="op === 'dates'" v-model="draft.dates" :locale="locale" :dataset="dataset" :variables="offered" :readings="{ first: dateColumns[0], second: dateColumns[1] ?? null }" :names="dateNames" :problem="constantProblem" />
           <ExpressionSettings v-else-if="op === 'expression'" v-model="draft.expression" :locale="locale" :variables="choices" :problem="expressionProblem" />
         </div>
         <div class="transform-preview" aria-live="off">
@@ -386,6 +407,8 @@ function submit() {
 .transform-settings, .transform-preview { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 16px 20px 24px; overflow-y: auto; }
 .transform-settings > :deep(*), .transform-preview > :deep(*) { flex: none; }
 .transform-settings:focus { outline: none; }
+.transform-heading { position: sticky; z-index: 2; top: -16px; margin: -16px -20px 0; padding: 16px 20px 10px; border-bottom: 1px solid var(--theme-border); background: var(--theme-bg-primary); }
+.transform-heading h3 { margin: 0; font-size: 20px; }
 .transform-preview { background: var(--theme-bg-secondary); }
 .transform-back { display: none; align-self: flex-start; }
 .transform-layout :deep(.transform-field) { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; }
@@ -407,6 +430,7 @@ function submit() {
   .transform-layout[data-chosen] .transform-operations { display: none; }
   .transform-layout[data-chosen] .transform-body { display: block; overflow-y: auto; }
   .transform-settings, .transform-preview { overflow: visible; }
+  .transform-heading { top: 0; margin-top: 0; padding-top: 4px; }
   .transform-back { display: inline-flex; }
   .transform-layout > footer { flex-wrap: wrap; padding: 10px 16px; }
   .transform-layout:not([data-chosen]) > footer { display: none; }

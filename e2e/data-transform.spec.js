@@ -99,12 +99,14 @@ test('values are joined, and the operation keeps the column when it changes', as
   await expect(header(page, 'Severity_recoded')).toBeVisible();
 });
 
-test('a narrow screen shows the settings of the operation chosen in the menu, and goes back to the others', async ({ page }) => {
+test('a narrow screen shows the operations first, then the settings of the chosen one, and goes back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/rStats-Studio/');
   await page.getByRole('button', { name: 'Data menu' }).click();
-  await page.getByRole('menuitem', { name: 'Transform numbers…' }).click();
+  await page.getByRole('menuitem', { name: 'Make a new column…' }).click();
   const dialog = page.locator('.transform-dialog');
+  await expect(dialog.locator('.transform-settings')).toBeHidden();
+  await dialog.locator('[data-operation="number"]').click();
   await expect(dialog.locator('.transform-settings')).toBeVisible();
   await dialog.locator('.transform-back').click();
   await expect(dialog.locator('.transform-settings')).toBeHidden();
@@ -189,7 +191,11 @@ test('the sum of questionnaire items, one reversed, follows a corrected answer',
   const add = dialog.getByRole('button', { name: 'Add column' });
   await expect(add).toBeDisabled(); // one column is not enough
   for (const name of ['q2', 'q3']) await dialog.locator('.column-list-options').getByRole('checkbox', { name }).check();
+  // The name of the operation heads its settings.
+  await expect(dialog.locator('.transform-heading h3')).toHaveText('Sum or mean of columns');
+  await dialog.locator('.total-reversed summary').click();
   await dialog.locator('.total-reversed').getByRole('checkbox', { name: 'q2' }).check();
+  await expect(dialog.locator('.total-example')).toContainText('1 → 5, 2 → 4');
   await expect(dialog.locator('#transform-low')).toHaveValue('1');
   await expect(dialog.locator('#transform-high')).toHaveValue('5');
   await expect(dialog.locator('#transform-name')).toHaveValue('q_sum');
@@ -209,8 +215,13 @@ test('ages from dates, numbers from text and combined categories', async ({ page
   await openSurvey(page);
   let dialog = await fromMenu(page, 'born', 'Other ways to make a new column…');
   await dialog.locator('[data-operation="dates"]').click();
-  await dialog.locator('#transform-end').click();
-  await dialog.locator('[data-side="end"]').getByRole('option', { name: /^visit/ }).click();
+  const second = dialog.locator('[data-date="2"]');
+  await expect(dialog.locator('[data-date="1"]')).toContainText('3 / 4 (75%)');
+  await dialog.locator('#transform-date-2').click();
+  await second.getByRole('option', { name: /^visit/ }).click();
+  await expect(dialog.locator('#transform-name')).toHaveValue('difference_born_visit');
+  // The choices name the columns: which one is subtracted from which.
+  await dialog.locator('#transform-method').selectOption({ label: 'visit − born' });
   await dialog.locator('#transform-unit').selectOption('years');
   await expect(dialog.locator('.preview-lost')).toContainText('2000-13-01');
   await dialog.locator('#transform-name').fill('years_old');
@@ -234,17 +245,25 @@ test('ages from dates, numbers from text and combined categories', async ({ page
   // The making of a difference of dates comes back as it was, here with a fixed end.
   await fromMenu(page, 'years_old', 'Change how it is made…');
   await expect(dialog.locator('#transform-unit')).toHaveValue('years');
-  await dialog.locator('[data-side="end"]').getByRole('radio', { name: 'The same for all rows' }).check();
-  await dialog.locator('#transform-end-date').fill('2020-05-15');
+  await expect(dialog.locator('#transform-method')).toHaveValue('2-1');
+  await second.getByRole('radio', { name: 'Use a constant' }).check();
+  await dialog.locator('#transform-constant-time').fill('10:00');
+  await expect(second).toContainText('enter a date here too');
+  await dialog.locator('#transform-constant-time').fill('');
+  await dialog.locator('#transform-constant-date').fill('2020-05-15');
   await dialog.getByRole('button', { name: 'Change column' }).click();
   await expect(dialog).toBeHidden();
   expect(await columnValues(page, 'years_old')).toEqual(['30', '1', '40', '']);
 });
 
-test('operations that need other data say so', async ({ page }) => {
+test('one item of the menu opens the dialog; operations that need other data say so', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const dialog = await fromMenu(page, 'Age', 'Other ways to make a new column…');
+  await page.locator('.data-menu-button').click();
+  await page.getByRole('menuitem', { name: 'Make a new column…' }).click();
+  const dialog = page.locator('.transform-dialog');
   await expect(dialog.locator('[data-operation="dates"]')).toBeDisabled();
   await expect(dialog.locator('[data-operation="dates"]')).toContainText('Needs a column of dates or times');
-  await expect(dialog.locator('[data-operation="total"]')).toBeEnabled();
+  // The column that happens to be selected is not taken for one of the questions.
+  await dialog.locator('[data-operation="total"]').click();
+  await expect(dialog.locator('.column-list-options input:checked')).toHaveCount(0);
 });

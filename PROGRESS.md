@@ -3798,8 +3798,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 結果の下の「試作段階です」の注意書きは消し、β 版の説明 (β の印と「このアプリについて」) に「ほかの統計ソフトでも確かめる」と書いた (ユーザーの決定 2026-12-23)
 
 ## データの変換 第 2 段階 (2026-12-23)
-- 足した操作: 文字から数値を取り出す、列の合計・平均 (逆転項目、必要な回答数)、カテゴリを組み合わせる、日付・時刻の差。仕様は `docs/UI_SPECIFICATION.ja.md` §39
+- 足した操作: 文字から数値を取り出す、列の合計・平均 (逆転項目、必要な回答数)、カテゴリを組み合わせる、日付・時刻計算。仕様は `docs/UI_SPECIFICATION.ja.md` §39
 - 主なファイル: `src/services/transforms/{dates,number-text,operations}.js`、`src/components/transforms/{Parse,Total,Combine,Date}Settings.vue`、`tests/transforms-columns.test.js`、`e2e/data-transform.spec.js`
 - 確認したこと: 日付の差は R の lubridate、平均と合計は rowMeans、水準の順は interaction と一致 (2 月 29 日生まれのように、その日がない年月だけは決めごとが違う。§39)。単体テスト全 717 件。日・独、明暗、スマートフォン幅を目視
 - 未確認: 日本語と英語以外の新しい文言の母語話者による確認。E2E 全件の通しは push 後の CI
+- ユーザーの指摘で直したこと: メニューは「新しい列を作る…」の 1 項目に。選んだ操作の名前を設定の上に表示。日付の差は Reactive stat の「日付・時刻計算」の形 (日付時刻(1)・(2)、認識された件数、計算法) に作り直した。逆転項目は例で説明し、折りたたんだ
 - 次: 第 3 段階 (行の削除、縦横変換、集計、結合)

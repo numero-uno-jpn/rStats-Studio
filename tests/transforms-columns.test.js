@@ -38,16 +38,17 @@ test('time between dates (R: lubridate::time_length)', () => {
   const pairs = [['1990-05-15', '2023-05-14', 32.9972602739726, 395.9666666666666], ['2020-12-31', '2021-01-01', 0.0027397260274, 0.0322580645161], ['2023-03-10', '2023-01-05', -0.1753424657534, -2.1612903225806]];
   for (const [a, b, years, months] of pairs) near([timeBetween(readDate(a).ms, readDate(b).ms, 'years'), timeBetween(readDate(a).ms, readDate(b).ms, 'months')], [years, months]);
   const data = table({ born: ['1990-05-15', '1990-05-14', '平成2年5月14日', '2023-02-30', null], visit: ['2023-05-14', '2023-05-14', '2023/5/14', '2023-05-14', '2023-05-14'] });
-  const params = { start: null, end: null, order: 'dmy', unit: 'years', whole: true };
+  const params = { constant: null, formats: ['auto', 'auto'], unit: 'years', method: '2-1', whole: true };
   const ages = make(data, 'dates', params);
   assert.deepEqual(ages.values, [32, 33, 33, null, null]);
   assert.deepEqual(ages.lost, { count: 1, examples: ['2023-02-30, 2023-05-14'] });
   const born = table({ born: ['1990-05-15'] });
-  assert.deepEqual(make(born, 'dates', { ...params, end: '2023-05-15' }).values, [33]);
-  assert.deepEqual(make(born, 'dates', { ...params, start: '1990-05-17', unit: 'days' }).values, [-2]);
-  assert.deepEqual(make(born, 'dates', { ...params, start: '1990-05-17', unit: 'days', absolute: true, plusOne: true }).values, [3]);
+  const against = (constant, method, unit = 'days') => make(born, 'dates', { ...params, constant, method, unit }).values[0];
+  assert.equal(against('2023-05-15', '2-1', 'years'), 33);
+  assert.deepEqual(['1-2', '1-2+1', '2-1', '2-1+1', 'abs', 'abs+1'].map((method) => against('1990-05-17', method)), [-2, -1, 2, 3, 2, 3]);
+  assert.throws(() => against('1990-05-17', undefined), TypeError);
   // A time alone is not compared with a date.
-  assert.deepEqual(make(table({ a: ['9:30', '9:30'], b: ['午後1時15分', '2023-05-01'] }), 'dates', { ...params, unit: 'minutes' }).values, [225, null]);
+  assert.deepEqual(make(table({ a: ['午後1時15分', '9:30'], b: ['9:30', '2023-05-01'] }), 'dates', { ...params, method: '1-2', unit: 'minutes' }).values, [225, null]);
 });
 
 test('dates: what is read, and what is left', () => {
@@ -57,6 +58,7 @@ test('dates: what is read, and what is left', () => {
   assert.equal(day('平成元年1月8日'), '1989-01-08T00:00');
   assert.equal(day('2023-05-01 9:30 PM'), '2023-05-01T21:30');
   assert.equal(day('2023-05-01T09:30:00+09:00'), '2023-05-01T00:30');
+  assert.deepEqual([day('12/07/04', 'ymd2'), day('04/07/12', 'dmy2'), day('07/04/69', 'mdy2'), day('2012-07-04', 'ymd2')], ['2012-07-04T00:00', '2012-07-04T00:00', '1969-07-04T00:00', '2012-07-04T00:00']);
   for (const text of ['23/05/01', '2023-13-01', '2023-02-29', '2023-05', '2023-05-01 25:00', 'n/a', '', 35, null]) assert.equal(readDate(text), null, String(text));
   assert.deepEqual([dayMonthOrder(['1/2/2023', '13/2/2023']), dayMonthOrder(['1/13/2023']), dayMonthOrder(['1/2/2023']), dayMonthOrder(['2023-01-02'])], [{ order: 'dmy' }, { order: 'mdy' }, { order: null }, null]);
   assert.deepEqual([looksLikeDates(['2023-05-01', null, '2023-05-02']), looksLikeDates([35, 41]), looksLikeDates(['Control']), looksLikeDates([null])], [true, false, false, false]);

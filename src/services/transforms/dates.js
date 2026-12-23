@@ -5,15 +5,26 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const TIME = /^(?:T|\s+)?(?:(午前|午後|AM|PM)\s*)?(\d{1,2})[:時](\d{1,2})(?:[:分](\d{1,2}(?:\.\d+)?)秒?|分)?\s*(AM|PM)?\s*(Z|[+-]\d{2}:?\d{2})?$/i;
 const YEAR_LAST = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?!\d)/;
 
+// How the dates of a column are written. 'auto' reads every way that leaves no doubt; the others say what a number means:
+// the day or the month first, and a year of two digits (69 to 99 are 1969 to 1999, as in R and Day.js).
+export const DATE_FORMATS = ['auto', 'dmy', 'mdy', 'ymd2', 'dmy2', 'mdy2'];
+export const DATE_METHODS = ['1-2', '1-2+1', '2-1', '2-1+1', 'abs', 'abs+1'];
 export const DATE_UNITS = ['years', 'months', 'weeks', 'days', 'hours', 'minutes', 'seconds'];
 
-function dateParts(text, order) {
+function dateParts(text, format) {
+  if (format.endsWith('2')) {
+    const short = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/.exec(text);
+    if (short) {
+      const [year, month, day] = { ymd2: [1, 2, 3], dmy2: [3, 2, 1], mdy2: [3, 1, 2] }[format].map((place) => Number(short[place]));
+      return [short[0], year + (year > 68 ? 1900 : 2000), month, day];
+    }
+  }
   let match = /^(\d{4})(?:[-/.]|年\s*)(\d{1,2})(?:[-/.]|月\s*)(\d{1,2})日?(?!\d)/.exec(text) ?? /^(\d{4})(\d{2})(\d{2})(?!\d)/.exec(text);
   if (match) return [match[0], match[1], match[2], match[3]];
   match = /^(明治|大正|昭和|平成|令和|[MTSHR])\s*(\d{1,2}|元)(?:[-/.]|年\s*)(\d{1,2})(?:[-/.]|月\s*)(\d{1,2})日?(?!\d)/i.exec(text);
   if (match) return [match[0], (ERAS[match[1]] ?? ERAS[match[1].toUpperCase()]) + (match[2] === '元' ? 1 : Number(match[2])), match[3], match[4]];
   match = YEAR_LAST.exec(text);
-  if (match) return order === 'mdy' ? [match[0], match[3], match[1], match[2]] : [match[0], match[3], match[2], match[1]];
+  if (match) return format.startsWith('mdy') ? [match[0], match[3], match[1], match[2]] : [match[0], match[3], match[2], match[1]];
   match = /^(\d{1,2})[\s-]+([A-Za-z]{3})[a-z]*\.?,?[\s-]+(\d{4})(?!\d)/.exec(text);
   if (match) return [match[0], match[3], MONTHS.indexOf(match[2].toLowerCase()) + 1, match[1]];
   match = /^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})(?!\d)/.exec(text);
@@ -35,13 +46,13 @@ function timeOfDay(text) {
 
 /**
  * A date, a date with a time, or a time alone: { ms, time } with `time` true for a time alone; null when it cannot be read.
- * order: 'dmy' | 'mdy', for dates that end with the year. A year of two digits is not read: its century is a guess.
+ * format: DATE_FORMATS. A year of two digits is read only when the format says so: its century is a guess.
  */
-export function readDate(value, order = 'dmy') {
+export function readDate(value, format = 'auto') {
   if (value === null || value === undefined) return null;
   const text = String(value).normalize('NFKC').trim().replace(/\s*\([^)\d]*\)/, '');
   if (!text) return null;
-  const parts = dateParts(text, order);
+  const parts = dateParts(text, format);
   if (!parts) {
     const ms = timeOfDay(text);
     return ms === null ? null : { ms, time: true };
@@ -92,7 +103,7 @@ export function looksLikeDates(values) {
     some.push(value);
     if (some.length === 50) break;
   }
-  return some.length > 0 && some.filter((value) => readDate(value) ?? readDate(value, 'mdy')).length > some.length / 2;
+  return some.length > 0 && some.filter((value) => ['dmy2', 'mdy2', 'ymd2'].some((format) => readDate(value, format))).length > some.length / 2;
 }
 
 /** For dates that end with the year: { order: 'dmy' | 'mdy' | null when the values do not tell }; null when there are none. */
