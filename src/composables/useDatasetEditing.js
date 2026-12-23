@@ -3,7 +3,8 @@ import { computed, ref, toRaw, watch } from 'vue';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
-import { parseRowFilter } from '../services/row-filter.js';
+import { parseRowFilter, renameInExpression } from '../services/row-filter.js';
+import { isFileName } from '../services/column-title.js';
 import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isLive, loadCore, loadedCore, refreshDerived, renameInRecipes } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
 import { notify } from './useNotifications.js';
@@ -399,12 +400,15 @@ export function useDatasetEditing(ctx) {
       delete updated[oldName];
       return updated;
     });
+    // The row filter reads the column by its name, too.
+    const filter = dataset.value.rowFilter?.expression;
     commitDatasetChange({
       ...dataset.value,
+      ...(filter ? { rowFilter: { ...dataset.value.rowFilter, expression: renameInExpression(filter, oldName, name, dataset.value.variables) } } : {}),
       variables: renameInRecipes(dataset.value.variables, variable.id, oldName, name)
-        .map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName ? name : item.label } : item),
+        .map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName || isFileName(variable) ? name : item.label } : item),
       rows,
-    });
+    }, { auditAction: 'edit' });
   }
 
   function handleVariableNameChange(event) {

@@ -4,6 +4,7 @@
 //   age >= 40 & group == "Treatment"
 //   年齢 (歳) < 65 | severity == "High"
 //   !is.na(weight) & score %in% c(1, 2, 3)
+//   年齢＞＝４０ ＆ 群＝＝“治療”        (typed with a Japanese keyboard)
 //
 // A column name is written as it is, also with spaces and symbols: the text is compared with the names of the data, the
 // longest first (see columnNames). `Backticks` still work, and settle what can be read in two ways.
@@ -43,10 +44,14 @@ export const ROW_FUNCTIONS = [...FUNCTIONS.keys()];
 const CONSTANTS = { TRUE: true, FALSE: false, T: true, F: false, NA: null };
 
 // ---------- column names ----------
-const WORD = /^[A-Za-z_.À-￿][A-Za-z0-9_.À-￿]*$/;
-const isWordCharacter = (ch) => ch !== undefined && /[A-Za-z0-9_.À-￿]/.test(ch);
-// Full-width letters, digits and signs count as the ordinary ones. The length stays the same.
-const fold = (text) => text.replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+// Signs of one character for the operators of two; they are no letters.
+const SIGNS = { '≧': '>=', '≥': '>=', '≦': '<=', '≤': '<=', '≠': '!=' };
+const WORD = /^(?![≧≥≦≤≠])[A-Za-z_.\u00C0-\uFFFF](?:(?![≧≥≦≤≠])[A-Za-z0-9_.\u00C0-\uFFFF])*/;
+const isWordCharacter = (ch) => ch !== undefined && !SIGNS[ch] && /[A-Za-z0-9_.\u00C0-\uFFFF]/.test(ch);
+// What a Japanese keyboard types counts as the ordinary characters: full-width letters, digits and signs, curly quotes,
+// "、", "×", "÷" and the minus sign. The length stays the same.
+const TYPED = { '\u3000': ' ', '“': '"', '”': '"', '„': '"', '‘': "'", '’': "'", '、': ',', '×': '*', '÷': '/', '−': '-' };
+const fold = (text) => text.replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[\u3000“”„‘’、×÷−]/g, (ch) => TYPED[ch]);
 
 /**
  * The names an expression can hold as they are, the longest first. A name that already reads as a calculation or a value
@@ -83,12 +88,12 @@ function nameAt(source, folded, start, names) {
 
 // ---------- tokenizer ----------
 function tokenize(source, names = [], { tokens = [], calculations = new Set() } = {}) {
-  const folded = names.length ? fold(source) : source;
+  const folded = fold(source); // read here; the texts in quotes and the names are taken from the source
   const readable = names.filter((item) => !item.calculation);
   let i = 0;
   const push = (type, value, start, end) => tokens.push({ type, value, start, end });
   while (i < source.length) {
-    const ch = source[i];
+    const ch = folded[i];
     if (/\s/.test(ch)) { i++; continue; }
     const start = i;
     if (names.length && ch !== '"' && ch !== "'" && ch !== '`') {
@@ -97,16 +102,18 @@ function tokenize(source, names = [], { tokens = [], calculations = new Set() } 
       const item = nameAt(source, folded, i, readable);
       if (item) { i += item.name.length; push('name', item.column, start, i); continue; }
     }
-    if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(source[i + 1] ?? ''))) {
-      const match = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(source.slice(i));
+    if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(folded[i + 1] ?? ''))) {
+      const match = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(folded.slice(i));
       push('number', Number(match[0]), start);
       i += match[0].length;
       continue;
     }
     if (ch === '"' || ch === "'") {
+      // An ordinary quote ends at the next ordinary one, so a text may hold “ and ”; a typed one ends at any of its kind.
+      const text = source[i] === ch && source.includes(ch, i + 1) ? source : folded;
       let value = '';
       i++;
-      while (i < source.length && source[i] !== ch) {
+      while (i < source.length && text[i] !== ch) {
         if (source[i] === '\\' && i + 1 < source.length) { value += source[i + 1]; i += 2; continue; }
         value += source[i++];
       }
@@ -116,24 +123,26 @@ function tokenize(source, names = [], { tokens = [], calculations = new Set() } 
       continue;
     }
     if (ch === '`') {
-      const end = source.indexOf('`', i + 1);
+      const end = folded.indexOf('`', i + 1);
       if (end < 0) throw new RowFilterError('unterminatedBacktick', start);
       const quoted = source.slice(i + 1, end);
       push('name', names.find((item) => item.name === quoted)?.column ?? quoted, start, end + 1);
       i = end + 1;
       continue;
     }
-    if (/[A-Za-z_À-￿]/.test(ch) || (ch === '.' && /[A-Za-z_]/.test(source[i + 1] ?? ''))) {
-      const match = /^[A-Za-z_.À-￿][A-Za-z0-9_.À-￿]*/.exec(source.slice(i));
-      push('word', match[0], start, start + match[0].length);
-      i += match[0].length;
+    const word = ch === '.' && !/[A-Za-z_]/.test(folded[i + 1] ?? '') ? null : WORD.exec(folded.slice(i))?.[0];
+    if (word) {
+      const known = FUNCTIONS.has(word) || COLUMN_FUNCTIONS.includes(word) || Object.hasOwn(CONSTANTS, word);
+      i += word.length;
+      push('word', known ? word : source.slice(start, i), start, i);
       continue;
     }
-    if (source.startsWith('%in%', i)) { push('op', '%in%', start); i += 4; continue; }
-    const two = source.slice(i, i + 2);
+    if (folded.startsWith('%in%', i)) { push('op', '%in%', start); i += 4; continue; }
+    if (SIGNS[ch]) { push('op', SIGNS[ch], start); i++; continue; }
+    const two = folded.slice(i, i + 2);
     if (['==', '!=', '<=', '>=', '&&', '||'].includes(two)) { push('op', two, start); i += 2; continue; }
     if ('<>&|!+-*/^(),'.includes(ch)) { push('op', ch, start); i++; continue; }
-    throw new RowFilterError('unexpectedCharacter', start, ch);
+    throw new RowFilterError('unexpectedCharacter', start, source[i]);
   }
   tokens.push({ type: 'end', value: '', start: source.length });
   return tokens;
@@ -435,7 +444,7 @@ export function readColumns(expression, variables) {
  * them where the columns of the data are known.
  */
 export function quoteColumnName(name) {
-  const bare = WORD.test(name) && !(name[0] === '.' && Number(name[1]) >= 0) && !Object.hasOwn(CONSTANTS, name);
+  const bare = WORD.exec(fold(name))?.[0].length === name.length && !(name[0] === '.' && Number(name[1]) >= 0) && !Object.hasOwn(CONSTANTS, name);
   return bare ? name : '`' + name.replace(/`/g, '') + '`';
 }
 /** The text that is read as this column of the data: the name shown in the app, as it is, wherever possible. */

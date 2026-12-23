@@ -126,3 +126,26 @@ test('column names are read without backticks, the longest first', async () => {
   assert.equal(columnText(imported[1], imported), 'x', 'a label two columns share names neither');
   assert.equal(renameInExpression('年齢 (歳) * 2', '年齢..歳.', 'age', imported), 'age * 2');
 });
+
+test('what a Japanese keyboard types is read as the ordinary signs', async () => {
+  const { columnText, compileRowFilter, readColumns } = await import('../src/services/row-filter.js');
+  assert.deepEqual(keep('年齢 (歳)＜６５'), keep('年齢 (歳) < 65'));
+  assert.deepEqual(keep('年齢 (歳)≧４０　＆　group＝＝“Control”'), keep('年齢 (歳) >= 40 & group == "Control"'));
+  assert.deepEqual(keep('！ｉｓ．ｎａ（年齢 (歳)） ｜ group ％in％ ｃ（”Control”、’Treatment’）'), keep('!is.na(年齢 (歳)) | group %in% c("Control", "Treatment")'));
+  assert.deepEqual(keep('年齢 (歳)≠65'), keep('年齢 (歳) != 65'));
+  // A text in quotes stays as it is written.
+  const g = [{ name: 'g', type: 'text' }];
+  assert.equal(compileRowFilter('g == "Ａ＞Ｂ”"', g).test({ g: 'Ａ＞Ｂ”' }), true);
+  assert.equal(compileRowFilter('g == “治療”', g).test({ g: '治療' }), true);
+  assert.throws(() => compileRowFilter('g == “治療', g), (error) => error.code === 'unterminatedString');
+  const names = [{ name: '体重（kg）' }, { name: 'BMI≥25' }, { name: 'BMI' }];
+  assert.deepEqual(readColumns('体重(kg) > 1', names).columns.map(({ name }) => name), ['体重（kg）']);
+  assert.equal(columnText(names[1], names), '`BMI≥25`');
+});
+
+test('the worksheet shows the names of the file, not descriptions or shared names', async () => {
+  const { columnTitle } = await import('../src/services/column-title.js');
+  const titles = (...pairs) => { const list = pairs.map(([name, label], id) => ({ id, name, label })); return list.map((item) => columnTitle(item, list)); };
+  assert.deepEqual(titles(['年齢..歳.', '年齢 (歳)'], ['X2回目', '2回目'], ['Age', 'Age (years)'], ['g', 'g']), ['年齢 (歳)', '2回目', 'Age', 'g']);
+  assert.deepEqual(titles(['a.b', 'a b'], ['a.b.1', 'a b']), ['a.b', 'a.b.1']);
+});

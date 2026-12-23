@@ -11,6 +11,7 @@ import { formatTemporalValue } from '../services/temporal-display.js';
 import { buildAnalysisDataset, isUserMissing } from '../services/data-definitions.js';
 import { isLive } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
+import { columnTitle } from '../services/column-title.js';
 import { rowFilterMessages, variableInspectorMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
@@ -65,9 +66,10 @@ const hasMissingDefinition = (variable) => Boolean(variable.missingCodes?.length
 // first values, about 7.5px per character at the worksheet's 14px (twice for full-width characters), with a
 // little padding; between 64 and 220px.
 const textWidth = (text) => [...String(text)].reduce((sum, char) => sum + (/[ᄀ-￯]/u.test(char) ? 14 : 7.5), 0);
+const titleOf = (variable) => columnTitle(variable, props.dataset.variables);
 function columnWidth(variable) {
   // The name, the mini distribution's box and the sort button (with the gaps between them).
-  const header = textWidth(variable.name) + (distributionKind(variable) ? 44 : 0) + 24 + 20;
+  const header = textWidth(titleOf(variable)) + (distributionKind(variable) ? 44 : 0) + 24 + 20;
   let content = 0;
   for (const row of props.dataset.rows.slice(0, 200)) {
     const value = row[variable.name];
@@ -88,7 +90,7 @@ function configData() {
         const renderTemporal = !numeric && ['date', 'datetime', 'time'].includes(temporalType);
         return {
           type: numeric ? 'numeric' : 'text',
-          title: v.name,
+          title: titleOf(v),
           width: columnWidth(v),
           readOnly: isLive(v),
           ...(renderTemporal || hasMissingDefinition(v) ? {
@@ -150,7 +152,7 @@ function decorateHeaders(element) {
     if (!cell || variable.excluded) return;
     const name = document.createElement('span');
     name.className = 'worksheet-header-name';
-    name.textContent = variable.name;
+    name.textContent = titleOf(variable);
     const wrapper = document.createElement('span');
     wrapper.className = 'worksheet-header-cell';
     if (isLive(variable)) {
@@ -203,7 +205,7 @@ function showSortState(button, variable) {
   button.innerHTML = iconHtml(direction === 'asc' ? 'sortAscending' : direction === 'desc' ? 'sortDescending' : 'sort');
   button.dataset.sort = direction ?? 'none';
   const next = direction === 'asc' ? copy.sortDescending : copy.sortAscending;
-  button.setAttribute('aria-label', next + ': ' + variable.name);
+  button.setAttribute('aria-label', next + ': ' + titleOf(variable));
   button.title = next;
 }
 function refreshSortButtons() {
@@ -331,7 +333,7 @@ function highlightMatches() {
       if (!text.toLocaleLowerCase().includes(query)) return;
       cell.classList.add('worksheet-search-hit');
       highlightedCells.push(cell);
-      matches.push({ x: index + 1, y, row: y + 1, column: variable.name, value: text });
+      matches.push({ x: index + 1, y, row: y + 1, column: titleOf(variable), value: text });
     });
   });
   return matches;
@@ -467,7 +469,7 @@ function onGridScroll(event) {
 
 onMounted(mountGrid);
 // Remount when the columns or their definitions change (missing codes change how cells are marked).
-watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, v.type, v.role, v.excluded ? 1 : 0,
+watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, titleOf(v), v.type, v.role, v.excluded ? 1 : 0,
   isLive(v) ? 1 : 0, JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, mountGrid);
 onBeforeUnmount(() => {
   mountVersion += 1;

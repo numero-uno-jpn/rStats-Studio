@@ -57,3 +57,14 @@ test('the rows left out are greyed, and follow edits and undoing', async ({ page
   await page.locator('.row-filter-bar').getByRole('button', { name: 'すべての行を使う' }).click();
   await expect(out(page)).toHaveCount(0);
 });
+
+test('full-width signs work; the sheet shows the file\'s names; a new name goes into the filter', async ({ page }) => {
+  await load(page);
+  const title = page.locator('.worksheet-host thead tr:first-child td[data-x="2"] .worksheet-header-name');
+  await expect(title).toHaveText('年齢 (歳)');
+  await input(page).fill('年齢 (歳)＞４０　＆　前≧５');
+  await expect(columns(page)).toHaveText(['年齢 (歳)', '前']);
+  await expect(page.locator('#analysis-row-filter-status')).toContainText('1 / 全 4 行');
+  await input(page).press('Enter');
+  await expect(out(page)).toHaveCount(3);
+});

@@ -46,6 +46,16 @@ test('a new name of the source goes into the expression; without the source the 
   assert.deepEqual(column('double'), [20, 40, 60]);
 });
 
+test('a new name of the column goes into the row filter, and back with undo', () => {
+  const { dataset, editing } = setup();
+  const filter = () => dataset.value.rowFilter?.expression;
+  editing.commitDatasetChange({ ...dataset.value, rowFilter: { expression: 'a > 10 & g != "a"' } });
+  editing.updateVariableName('my a');
+  assert.equal(filter(), 'my a > 10 & g != "a"');
+  editing.undoDatasetEdit();
+  assert.deepEqual([filter(), dataset.value.variables[0].name], ['a > 10 & g != "a"', 'a']);
+});
+
 test('changing how a column is made; fixing it; no circles; no name twice', () => {
   const { editing, column, variable, setValue } = setup();
   editing.createDerivedColumns([{ name: 'b', recipe: expression('a * 2') }]);
