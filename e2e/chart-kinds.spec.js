@@ -23,7 +23,7 @@ test('each of the added chart types draws with the columns it starts with, witho
   await openCharts(page);
   const host = page.locator('.chart-plot');
   for (const [kind, title] of [['ridgeline', 'Ridgeline'], ['dumbbell', 'Dumbbell'], ['pyramid', 'pyramid'], ['pareto', 'Pareto'], ['waterfall', 'Waterfall'],
-    ['pie', 'Pie'], ['treemap', 'Treemap'], ['funnel', 'Funnel'], ['mosaic', 'Mosaic'], ['heatmap', 'Heat map'], ['contour', 'Contour'], ['parallel', 'Parallel'], ['alluvial', 'Alluvial'], ['chord', 'Chord'], ['venn', 'Venn'], ['swimmer', 'Swimmer']]) {
+    ['bubble', 'Bubble'], ['pie', 'Pie'], ['treemap', 'Treemap'], ['funnel', 'Funnel'], ['mosaic', 'Mosaic'], ['heatmap', 'Heat map'], ['contour', 'Contour'], ['parallel', 'Parallel'], ['alluvial', 'Alluvial'], ['chord', 'Chord'], ['venn', 'Venn'], ['swimmer', 'Swimmer']]) {
     await choose(page, kind);
     await expect(host.locator('svg[role="img"]'), kind).toHaveAttribute('aria-label', new RegExp(title));
     expect(await host.locator('svg[role="img"]').locator('rect, circle, path').count(), kind).toBeGreaterThan(2);

@@ -5,7 +5,7 @@ import PlotChart from './PlotChart.vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import { chartBuilderSpec, HORIZONTAL_KINDS } from '../charts/chart-builder.js';
 import { chartData, chartDataTable } from '../charts/chart-data.js';
-import { columnFor, columnListFor, nameColumnFor } from '../charts/chart-columns.js';
+import { columnFor, columnListFor, nameColumnFor, isGrouping } from '../charts/chart-columns.js';
 import { CHART_KIND_AXES, CHART_KIND_FIELDS, CHART_KINDS } from '../charts/chart-kinds.js';
 import { groupLevels } from '../charts/chart-values.js';
 import { looksLikeDates } from '../services/transforms/dates.js';
@@ -112,11 +112,14 @@ const timeVariables = computed(() => {
   return dates.length ? dates : props.dataset.variables;
 });
 const slotColumns = (slot) => ({ numeric: numericVariables.value, category: categoricalVariables.value, any: props.dataset.variables.filter((v) => v.role !== 'id'), time: timeVariables.value })[slot.kind];
-const labelVariable = computed(() => props.dataset.variables.find((v) => v.id === options.value.labelBy));
+const namesPoints = computed(() => ['scatter', 'bubble'].includes(chartType.value));
+const labelVariable = computed(() => props.dataset.variables.find((v) => v.id === (namesPoints.value ? options.value.pointNames : options.value.labelBy)));
 function chooseType(kind) {
   chartType.value = kind;
   if (!slots.value) return;
   fillSlots();
+  // The size of the bubbles: a third numeric column.
+  if (kind === 'bubble' && !sizeVariable.value) options.value = { ...options.value, sizeBy: numericVariables.value.find(({ id }) => ![xVariableId.value, yVariableId.value].includes(id))?.id ?? '' };
   // The names of the rows, where the type writes them and none are chosen.
   if (!options.value.labelBy && CHART_KINDS[kind].fields.some(({ key }) => key === 'labelBy')) options.value = { ...options.value, labelBy: nameColumnFor(props.dataset.variables, props.dataset.rows)?.id ?? '' };
 }
@@ -155,7 +158,7 @@ const optionContext = computed(() => ({
   colors: themeColors.value,
 }));
 // The columns chosen in the settings that set the points' size and colour (scatter plot).
-const sizeVariable = computed(() => (['scatter', 'scatter3d'].includes(chartType.value) ? numericVariables.value.find((v) => v.id === options.value.sizeBy) : undefined));
+const sizeVariable = computed(() => (['scatter', 'scatter3d', 'bubble'].includes(chartType.value) ? numericVariables.value.find((v) => v.id === options.value.sizeBy) : undefined));
 // The column the chart is split into panels by (one chart per value, in the column's order).
 const facetVariable = computed(() => categoricalVariables.value.find((v) => v.id === options.value.facetBy));
 const chartPanels = ref([]);
@@ -255,7 +258,7 @@ onBeforeUnmount(() => {
 // The saved image's size and PNG resolution (settings "imageWidth", "imageHeight", "imageResolution").
 const exportSize = computed(() => ({ width: options.value.imageWidth, height: options.value.imageHeight, scale: Number(options.value.imageResolution) }));
 const panelColumns = computed(() => (options.value.facetColumns === 'auto' ? Math.min(Math.max(chartPanels.value.length, 1), 2) : Number(options.value.facetColumns)));
-const colorVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
+const colorVariable = computed(() => (['scatter', 'bubble'].includes(chartType.value) ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
 const responseLevels = computed(() => {
   if (!xVariable.value) return [];
   return [...new Set(props.dataset.rows.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))].sort();
@@ -274,7 +277,7 @@ function initializeVariables() {
   const allowedX = ['bar', 'summary'].includes(chartType.value) ? barVariables.value : ['roc', 'box'].includes(chartType.value) ? categoricalVariables.value : numericVariables.value;
   // A box plot's X column (its categories) is optional: none by default.
   if (!allowedX.some((v) => v.id === xVariableId.value) && !(chartType.value === 'box' && xVariableId.value === '')) {
-    xVariableId.value = chartType.value === 'box' ? '' : allowedX[0]?.id || '';
+    xVariableId.value = chartType.value === 'box' ? '' : (['bar', 'summary'].includes(chartType.value) && allowedX.find((v) => isGrouping(v, props.dataset.rows))?.id) || allowedX[0]?.id || '';
   }
   if (!yVariableId.value || !numericVariables.value.some((v) => v.id === yVariableId.value)) {
     yVariableId.value = numericVariables.value[1]?.id || numericVariables.value[0]?.id || '';
@@ -298,7 +301,7 @@ function validRows() {
     sizeVariable.value?.name,
     colorVariable.value?.name,
     facetVariable.value?.name,
-    slots.value ? labelVariable.value?.name : null,
+    slots.value || chartType.value === 'scatter' ? labelVariable.value?.name : null,
     ...columnVariables.value.map((v) => v.name),
   ].filter(Boolean))];
   return props.dataset.rows.map((row) => {

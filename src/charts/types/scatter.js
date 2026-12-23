@@ -1,8 +1,10 @@
 // Scatter plot with fits (rStats.js lm, lowess), size and colour columns.
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
+import { namesOf, shownNumber } from '../chart-names.js';
+import { nameLabels } from '../svg-mark.js';
 import { rawGroups, shaped } from '../chart-values.js';
 
-export async function data({ data, xVariable, yVariable, groupVariable, sizeVariable, colorVariable, options, t }) {
+export async function data({ data, xVariable, yVariable, groupVariable, sizeVariable, colorVariable, labelVariable, options, t }) {
   let layers;
   let needsNumericX;
   let xScaleValues;
@@ -22,7 +24,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
   const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.name])) && Number.isFinite(Number(row[yVariable.name])) && row[xVariable.name] !== null && row[yVariable.name] !== null);
   xScaleValues = valid.map((row) => Number(row[xVariable.name]));
   yScaleValues = valid.map((row) => Number(row[yVariable.name]));
-  layers = { valid, ...(groupVariable ? { groups: rawGroups(groupVariable, valid) } : {}) };
+  layers = { valid, ...(groupVariable ? { groups: rawGroups(groupVariable, valid) } : {}), ...(labelVariable ? { names: namesOf(valid, labelVariable) } : {}) };
   // Fits (rStats.js lm + predictionBandData) and smoothing curves (rStats.js lowess), for each group or for all.
   const settings = options;
   const byGroup = Boolean(groupVariable) && settings.fitByGroup;
@@ -46,12 +48,14 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
     const rStatsPlotModule = await loadRStatsPlot();
     const groups = fitGroups;
     const bands = [];
+    layers.equations = [];
     for (const group of groups) {
       const subset = subsetOf(group);
       const xs = subset.map((row) => Number(row[xVariable.name]));
       const ys = subset.map((row) => Number(row[yVariable.name]));
       if (subset.length < 3 || new Set(xs).size < 2) continue;
       const fit = rStatsTestModule.lm(xs, ys);
+      layers.equations.push({ group: byGroup ? String(group) : '', intercept: fit.coefficients[0], slope: fit.coefficients[1], r2: fit.rSquared });
       const min = Math.min(...xs);
       const max = Math.max(...xs);
       const grid = Array.from({ length: 80 }, (_, i) => min + (max - min) * i / 79);
@@ -68,15 +72,19 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
   return { layers, needsNumericX, xScaleValues, yScaleValues, xField, yField, groupField, sizeField, colorValueField, xLabel, yLabel };
 }
 
+/** y = a + bx (R² = …), after the group's name. */
+export const equationText = ({ group, intercept, slope, r2 }) => `${group ? `${group}: ` : ''}y = ${shownNumber(intercept)} ${slope < 0 ? '−' : '+'} ${shownNumber(Math.abs(slope))}x (R² = ${r2.toFixed(3)})`;
+
 export function draw({ Plot, context, data, layers, o, r, strokeWidth, opacity, ink, colourField, groupField }) {
   let marks = [];
   const extra = {};
+  const equations = o.trendEquation ? (layers.equations ?? []).map(equationText) : [];
   // A numeric column can set the points' size (area) and colour (from the theme's light to its categorical colour);
   // the colour column takes over from the groups' colours.
   const valueColour = data.colorValueField;
   const fill = valueColour ? { fill: valueColour } : colourField ? { fill: colourField } : { fill: ink };
   const shapeColumn = o.shapeByGroup && groupField ? groupField : null;
-  const points = Plot.dot(layers.valid, shaped({ x: data.xField, y: data.yField, tip: true, r: data.sizeField || r, fillOpacity: opacity, ...fill }, o.pointShape, shapeColumn));
+  const points = Plot.dot(layers.valid, shaped({ x: data.xField, y: data.yField, tip: true, r: data.sizeField || r, fillOpacity: opacity * (o.bubble ? (o.bubbleOutline ? 0 : 0.5) : 1), ...fill, ...(o.bubble ? { stroke: fill.fill, strokeWidth: 1.2 } : {}) }, o.pointShape, shapeColumn));
   const byGroup = (rows) => rows?.some((row) => 'group' in row);
   const groupStyle = (rows, channel) => (byGroup(rows) ? { z: 'group', ...(colourField && !valueColour ? { [channel]: 'group' } : { [channel]: ink }) } : { [channel]: ink });
   marks = [
@@ -85,6 +93,7 @@ export function draw({ Plot, context, data, layers, o, r, strokeWidth, opacity, 
     ...(layers.bands?.length ? [Plot.line(layers.bands, { x: 'x', y: 'fit', strokeWidth, ...groupStyle(layers.bands, 'stroke') })] : []),
     ...(layers.smooth?.length ? [Plot.line(layers.smooth, { x: 'x', y: 'y', strokeWidth, strokeDasharray: '6,3', ...groupStyle(layers.smooth, 'stroke') })] : []),
     points,
+    ...(layers.names || equations.length ? [nameLabels((layers.names ?? []).map((name, i) => ({ x: Number(layers.valid[i][data.xField]), y: Number(layers.valid[i][data.yField]), name, r: data.sizeField ? 6 : r })), { fontSize: o.fontSize, background: context.colors?.background, lines: equations })] : []),
   ];
   // The distributions of both columns, beyond the largest values: the axes are numbered only where the points are.
   let xAxis = {};

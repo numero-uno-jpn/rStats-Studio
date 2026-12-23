@@ -65,8 +65,8 @@ export const DRAWING_OPTIONS = [
   { key: 'smooth', type: 'checkbox', default: false, label: 'smooth', when: ({ kind }) => kind === 'scatter' },
   { key: 'smoothSpan', type: 'range', default: 0.65, min: 0.1, max: 1, step: 0.05, label: 'smoothSpan', when: ({ kind }, options) => kind === 'scatter' && options?.smooth },
   { key: 'fitByGroup', type: 'checkbox', default: true, label: 'fitByGroup', when: ({ kind, hasGroup }, options) => kind === 'scatter' && hasGroup && (options?.trend || options?.smooth) },
-  { key: 'sizeBy', type: 'column', default: '', label: 'sizeBy', when: ({ kind }) => ['scatter', 'scatter3d'].includes(kind) },
-  { key: 'colorBy', type: 'column', default: '', label: 'colorBy', when: ({ kind }) => kind === 'scatter' },
+  { key: 'sizeBy', type: 'column', default: '', label: 'sizeBy', when: ({ kind }) => ['scatter', 'scatter3d', 'bubble'].includes(kind) },
+  { key: 'colorBy', type: 'column', default: '', label: 'colorBy', when: ({ kind }) => ['scatter', 'bubble'].includes(kind) },
   { key: 'marginal', type: 'checkbox', default: false, label: 'marginal', when: ({ kind }, options) => kind === 'scatter' && options?.xScale === 'linear' && options?.yScale === 'linear' },
   { key: 'heatValue', type: 'internal', default: 'count', choices: ['count', 'mean'] },
   // The columns of the types that take a list of them (slots.columns, chosen in the panel).

@@ -93,6 +93,7 @@ export function draw({ Plot, layers, o, strokeWidth, opacity, ink, colourField }
     bars,
     ...(layers.normal?.length ? [Plot.line(layers.normal, { x: 'x', y: 'y', z: 'group', ...(colourField ? line : { stroke: 'currentColor' }), strokeWidth, strokeDasharray: '5,4' })] : []),
     ...(layers.kernel?.length ? [Plot.line(layers.kernel, { x: 'x', y: 'y', z: 'group', ...line, strokeWidth })] : []),
+    ...(o.histogramLabels && k === 1 ? [Plot.text(layers.bars.filter((d) => d.count), { x: (d) => (d.x0 + d.x1) / 2, y, text: (d) => (o.yValue === 'count' ? String(d[y]) : Number(d[y]).toPrecision(2)), dy: -8, fill: 'currentColor' })] : []),
     Plot.ruleY([0]),
   ];
   return { marks };

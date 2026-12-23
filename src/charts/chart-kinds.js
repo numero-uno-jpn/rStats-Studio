@@ -23,7 +23,7 @@ const NONE = { x: false, y: false };
 /** Which axes are numeric (the others hold names): the settings of an axis show only for a numeric one. */
 export const CHART_KIND_AXES = {
   ridgeline: { x: true, y: false }, dumbbell: { x: true, y: false }, pyramid: { x: true, y: false }, pareto: { x: false, y: true }, waterfall: { x: false, y: true },
-  pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE, consort: NONE, scatter3d: NONE, histogram3d: NONE,
+  pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE, consort: NONE, scatter3d: NONE, histogram3d: NONE, bubble: { x: true, y: true }, datecount: { x: false, y: true },
   contour: { x: true, y: true }, parallel: { x: false, y: true }, swimmer: { x: true, y: false }, timeline: { x: false, y: true },
 };
 
@@ -37,6 +37,19 @@ const flowFields = (kind) => [
   field(kind, 'flowValues', 'checkbox', { default: true }),
   field(kind, 'flowThickness', 'range', { default: 14, min: 4, max: 40, step: 1 }),
   field(kind, 'flowGap', 'range', { default: 12, min: 0, max: 40, step: 1 }),
+];
+
+/** More settings of the types that have no entry below (their others are in charts/chart-options.js). */
+const BASIC_KIND_FIELDS = [
+  field('bar', 'barLabelPlace', 'select', { default: 'above', choices: ['above', 'middle'], when: ({ hasGroup }, options) => options?.barLabels && (!hasGroup || options.barArrangement === 'dodge') }),
+  field('bar', 'barOutline', 'range', { default: 0, min: 0, max: 3, step: 0.5 }),
+  field('histogram', 'histogramLabels', 'checkbox', { default: false, when: ({ hasGroup }) => !hasGroup }),
+  field('scatter', 'trendEquation', 'checkbox', { default: false, when: (_, options) => options?.trend }),
+  field('line', 'lineRepeat', 'select', { default: 'none', choices: ['none', 'mean', 'median', 'sum'] }),
+  field('line', 'linePoints', 'checkbox', { default: true }),
+  field('line', 'lineReverse', 'checkbox', { default: false }),
+  // Its own key: "labelBy" is filled in by the types that always write the names.
+  field('scatter', 'pointNames', 'anyColumn', { default: '' }),
 ];
 
 export const CHART_KINDS = {
@@ -178,6 +191,21 @@ export const CHART_KINDS = {
       field('venn', 'vennSize', 'range', { default: 1, min: 0.5, max: 1, step: 0.05 }),
     ],
   },
+  bubble: {
+    slots: { x: { label: 'slot.horizontal', kind: 'numeric' }, y: { label: 'slot.vertical', kind: 'numeric' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
+    fields: [
+      field('bubble', 'bubbleMax', 'range', { default: 36, min: 10, max: 90, step: 2 }),
+      field('bubble', 'bubbleOutline', 'checkbox', { default: false }),
+      field('bubble', 'pointNames', 'anyColumn', { default: '' }),
+    ],
+  },
+  datecount: {
+    slots: { x: { label: 'slot.time', kind: 'time' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true }, y: { label: 'slot.amountOptional', kind: 'numeric', optional: true, hint: 'amount' } },
+    fields: [
+      field('datecount', 'timeFormat', 'select', { default: 'auto', choices: DATE_FORMATS }),
+      field('datecount', 'dateUnit', 'select', { default: 'auto', choices: ['auto', 'day', 'week', 'month', 'quarter', 'year'] }),
+    ],
+  },
   timeline: {
     slots: { x: { label: 'slot.time', kind: 'time' }, columns: { label: 'slot.series', kind: 'numeric', min: 1, max: 8, start: 1, order: '' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
     colours: true,
@@ -221,7 +249,7 @@ export const CHART_KINDS = {
 };
 
 /** The settings of these types; one that several types share is one field that applies to each. */
-export const CHART_KIND_FIELDS = Object.values(Object.values(CHART_KINDS).flatMap(({ fields }) => fields).reduce((found, item) => {
+export const CHART_KIND_FIELDS = Object.values([...BASIC_KIND_FIELDS, ...Object.values(CHART_KINDS).flatMap(({ fields }) => fields)].reduce((found, item) => {
   const earlier = found[item.key];
   found[item.key] = earlier ? { ...earlier, when: (...args) => earlier.when(...args) || item.when(...args) } : item;
   return found;

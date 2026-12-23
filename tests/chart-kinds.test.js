@@ -11,6 +11,8 @@ import { hasLoop } from '../src/charts/types/flows.js';
 import { consortLayout, consortProblems, normalizeConsort, reasonSum, wrapped } from '../src/charts/consort.js';
 import { textWidth } from '../src/charts/chart-names.js';
 import { chartKindText } from '../src/i18n/chart-kinds.js';
+import { unitFor, unitStart } from '../src/charts/types/datecount.js';
+import { equationText } from '../src/charts/types/scatter.js';
 import { farSides, place, projection } from '../src/charts/projection-3d.js';
 import { timeTicks, trendOf } from '../src/charts/types/timeline.js';
 import { classify } from '../src/charts/types/waterfall.js';
@@ -84,7 +86,7 @@ test('each type draws (and has its table) with missing values, one value and lon
   const Plot = new Proxy({}, { get: () => (...args) => ({ args }) });
   for (const kind of Object.keys(CHART_KINDS)) {
     const { x, y, group, columns: list } = CHART_KINDS[kind].slots;
-    const columns = { columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post'), ...(list.max === 3 ? [column('n')] : [])] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind === 'time' ? column('day', 'text') : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
+    const columns = { sizeVariable: kind === 'bubble' ? column('n') : undefined, columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post'), ...(list.max === 3 ? [column('n')] : [])] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind === 'time' ? column('day', 'text') : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
     for (const rows of [many, one]) {
       let payload;
       try { payload = await run(kind, rows, columns); } catch (error) {
@@ -258,4 +260,27 @@ test('three dimensions: from the side, from above and turned; bars are counted i
   assert.deepEqual(['a', 'b'].map((g) => layers.bars.filter(({ group }) => group === g).reduce((sum, { count }) => sum + count, 0)), [10, 30]);
   const percent = (await run('histogram3d', rows, columns, { depthUnit: 'percent' })).layers.bars.filter(({ group }) => group === 'b').reduce((sum, { height }) => sum + height, 0);
   assert.ok(Math.abs(percent - 100) < 1e-9);
+});
+
+test('counts by date: calendar units, amounts, groups; the unit follows the length', async () => {
+  const at = (text) => Date.parse(`${text}T00:00Z`);
+  const starts = (day) => ['day', 'week', 'month', 'quarter', 'year'].map((unit) => [0, 1].map((step) => new Date(unitStart(at(day) + 5e7, unit, step)).toISOString().slice(0, 10)).join(' '));
+  assert.deepEqual(starts('2023-12-31'), ['2023-12-31 2024-01-01', '2023-12-25 2024-01-01', '2023-12-01 2024-01-01', '2023-10-01 2024-01-01', '2023-01-01 2024-01-01']);
+  assert.deepEqual(['2024-01-20', '2024-12-01', '2027-12-01', '2036-01-01', '2090-01-01'].map((end) => unitFor(at('2024-01-01'), at(end))), ['day', 'week', 'month', 'quarter', 'year']);
+  const rows = [{ d: '2024-01-01', g: 'a', n: 2 }, { d: '2024-01-07', g: 'a', n: 3 }, { d: '2024-01-08', g: 'b', n: 4 }, { d: 'none', g: 'b', n: 4 }];
+  const columns = { xVariable: column('d', 'text'), groupVariable: column('g', 'text') };
+  const counted = await run('datecount', rows, columns, { dateUnit: 'week' });
+  assert.deepEqual(counted.layers.bars.map(({ group, y }) => [group, y]), [['a', 2], ['b', 1]]);
+  assert.match(counted.summary, /could not be read: 1/);
+  assert.deepEqual((await run('datecount', rows, { ...columns, yVariable: column('n') }, { dateUnit: 'week' })).layers.bars.map(({ y }) => y), [5, 4]);
+});
+
+test('line: repeated x put together per group; scatter: the equation of the fitted line and names', async () => {
+  const rows = [{ x: 2, y: 4, g: 'a' }, { x: 1, y: 1, g: 'a' }, { x: 1, y: 3, g: 'a' }, { x: 1, y: 9, g: 'b' }];
+  const columns = { xVariable: column('x'), yVariable: column('y'), groupVariable: column('g', 'text') };
+  assert.equal((await run('line', rows, columns)).layers.valid.length, 4);
+  assert.deepEqual((await run('line', rows, columns, { lineRepeat: 'mean' })).layers.valid.map(({ x, y, g }) => [x, y, g]), [[1, 2, 'a'], [1, 9, 'b'], [2, 4, 'a']]);
+  const { layers } = await run('scatter', [1, 2, 3, 4, 5].map((x, i) => ({ x, y: [2, 4, 5, 4, 6][i], g: `p${i}` })), { xVariable: column('x'), yVariable: column('y'), labelVariable: column('g', 'text') }, { trend: true });
+  assert.equal(equationText(layers.equations[0]), 'y = 1.8 + 0.8x (R² = 0.727)');
+  assert.deepEqual(layers.names, ['p0', 'p1', 'p2', 'p3', 'p4']);
 });

@@ -84,9 +84,9 @@ export function draw({ Plot, P, groupColour, horizontal, layers, o, strokeWidth,
   const side = grouped && o.barArrangement === 'dodge';
   const position = side ? { fx: 'x', x: 'group' } : { x: 'x' };
   marks = [
-    P.barY(layers.bars, { ...position, y: 'y', ...colour, fillOpacity: opacity, ...(grouped && !side ? {} : { y1: 0, y2: 'y' }), tip: true }),
+    P.barY(layers.bars, { ...position, y: 'y', ...colour, fillOpacity: opacity, ...(o.barOutline ? { stroke: 'currentColor', strokeWidth: o.barOutline } : {}), ...(grouped && !side ? {} : { y1: 0, y2: 'y' }), tip: true }),
     ...(layers.bars.some((d) => Number.isFinite(d.lower)) ? [P.ruleX(layers.bars.filter((d) => Number.isFinite(d.lower)), { ...position, y1: 'lower', y2: 'upper', stroke: 'currentColor', strokeWidth })] : []),
-    ...(o.barLabels && (!grouped || side) ? [P.text(layers.bars, { ...position, y: (d) => (Number.isFinite(d.upper) ? Math.max(d.y, d.upper) : d.y), text: label, dy: -8, fill: 'currentColor' })] : []),
+    ...(o.barLabels && (!grouped || side) ? [P.text(layers.bars, { ...position, ...(o.barLabelPlace === 'middle' ? { y: (d) => d.y / 2, text: label, fill: (d) => readable(colourField && grouped ? groupColour(d.group) : ink) } : { y: (d) => (Number.isFinite(d.upper) ? Math.max(d.y, d.upper) : d.y), text: label, dy: -8, fill: 'currentColor' }) })] : []),
     ...(o.barLabels && grouped && !side ? [stackedLabels({ Plot, horizontal, layers, percent: o.barArrangement === 'percent', groupColour })] : []),
     P.ruleY([0]),
   ];
