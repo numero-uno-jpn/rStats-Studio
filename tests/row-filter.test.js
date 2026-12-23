@@ -91,3 +91,9 @@ test('row expressions compute values with arithmetic, functions and ifelse', asy
   assert.throws(() => compileRowExpression('ifelse(w)', variables), (error) => error.code === 'wrongArgumentCount');
   assert.throws(() => compileRowExpression('mean(w)', variables), (error) => error.code === 'unknownFunction');
 });
+
+test('powers and signs bind as in R', async () => {
+  const { compileRowExpression } = await import('../src/services/row-filter.js');
+  const value = (expression) => compileRowExpression(expression, variables).value(rows[0]);
+  assert.deepEqual(['-2^2', '2^3^2', '2^-1', '-2^-2', '2*3^2', 'floor(-1.5)', 'ceiling(-1.5)'].map(value), [-4, 512, 0.5, -0.25, 18, -2, -1]);
+});

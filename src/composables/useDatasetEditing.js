@@ -1,9 +1,11 @@
 import { defaultNumericRole } from '../services/column-role.js';
-import { computed, ref, toRaw } from 'vue';
+import { computed, ref, toRaw, watch } from 'vue';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
-import { compileRowExpression, parseRowFilter } from '../services/row-filter.js';
+import { parseRowFilter } from '../services/row-filter.js';
+import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isLive, loadCore, loadedCore, refreshDerived, renameInRecipes } from '../services/transforms/derived-columns.js';
+import { transformText } from '../i18n/data-transform.js';
 import { notify } from './useNotifications.js';
 import { cardStatusMessages, uiMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import { latestUndoId, recordUndo, redo, registerUndoDomain, undo, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
@@ -39,8 +41,28 @@ export function useDatasetEditing(ctx) {
     action: auditActionFilter.value,
   }).slice().reverse());
 
+  // Columns made from others are computed again before every change is recorded, so that they, the cards that use them and
+  // the history agree. Until the engine is loaded the change is taken as it is, and followed by the calculation.
+  let waiting = false;
+  function followSources(next, previous) {
+    if (!hasLiveColumns(next)) return next;
+    const engine = loadedCore();
+    if (!engine) {
+      if (!waiting) {
+        waiting = true;
+        loadCore().then(() => { waiting = false; commitDatasetChange(dataset.value, { recordHistory: false }); }, () => { waiting = false; });
+      }
+      return next;
+    }
+    const { dataset: refreshed, fixed } = refreshDerived({ ...next, variables: toRaw(next.variables), rows: toRaw(next.rows) }, engine, { previousVariables: previous.variables });
+    if (fixed.length) notify(transformText(locale.value)('nowFixed', { names: fixed.join(', ') }), { tone: 'warning' });
+    return refreshed;
+  }
+  watch(() => hasLiveColumns(dataset.value), (live) => { if (live) loadCore().catch(() => {}); }, { immediate: true });
+
   function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup = null, auditAction = null } = {}) {
     const previous = dataset.value;
+    nextDataset = followSources(nextDataset, previous);
     const nextRevision = previous.revision + 1;
     const timestamp = Date.now();
     const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);
@@ -266,8 +288,8 @@ export function useDatasetEditing(ctx) {
 
   // A new column at position (default: last). values: one value per row (default: empty).
   function insertVariable({ position = dataset.value.variables.length, name = unusedVariableName(), type = 'text', values = null,
-    role = ['number', 'integer'].includes(type) ? defaultNumericRole(values ?? []) : 'nominal', derivedFrom = null } = {}) {
-    const variable = { id: crypto.randomUUID(), name, type, role, label: name, ...(derivedFrom ? { derivedFrom } : {}) };
+    role = ['number', 'integer'].includes(type) ? defaultNumericRole(values ?? []) : 'nominal' } = {}) {
+    const variable = { id: crypto.randomUUID(), name, type, role, label: name };
     const variables = dataset.value.variables.slice();
     variables.splice(Math.max(0, Math.min(position, variables.length)), 0, variable);
     const rows = dataset.value.rows.map((row, index) => ({ ...row, [name]: values ? values[index] ?? null : null }));
@@ -276,28 +298,65 @@ export function useDatasetEditing(ctx) {
     return variable;
   }
 
-  // A column computed once from an expression (services/row-filter.js language). The values are
-  // stored like any other column; the expression is kept in variable.derivedFrom for provenance.
-  function addComputedVariable({ name, expression, position }) {
-    const trimmed = name.trim();
-    if (!trimmed || trimmed === '__rowId' || dataset.value.variables.some((item) => item.name === trimmed)) {
-      notify(t(trimmed === '__rowId' ? 'reservedName' : 'duplicateName'), { tone: 'error' });
-      return null;
+  // ---------- columns made from others (services/transforms/) ----------
+  function nameProblem(name, exceptId = null) {
+    if (!name || name === '__rowId') return t('reservedName');
+    return dataset.value.variables.some((item) => item.id !== exceptId && item.name === name) ? t('duplicateName') : '';
+  }
+  const derivedVariable = (base, recipe, result) => {
+    const { levels: _old, ...rest } = base;
+    return { ...rest, type: result.type, role: result.role, ...(result.levels.length ? { levels: result.levels } : {}), derivedFrom: { live: true, ...recipe } };
+  };
+  /** New columns, each to the right of its source: [{ name, recipe }]. One step of the change history. */
+  function createDerivedColumns(columns) {
+    const engine = loadedCore();
+    let { variables, rows } = toRaw(dataset.value);
+    const made = [];
+    for (const { name, recipe } of columns) {
+      const problem = nameProblem(name) || (made.some((item) => item.name === name) ? t('duplicateName') : '');
+      if (problem) { notify(problem, { tone: 'error' }); return null; }
+      const result = computeDerived(recipe, dataset.value, engine);
+      const variable = derivedVariable({ id: crypto.randomUUID(), name, label: name }, recipe, result);
+      const at = Math.max(-1, ...recipe.sources.map((id) => variables.findIndex((item) => item.id === id)));
+      variables = variables.slice();
+      variables.splice(at < 0 ? variables.length : at + 1, 0, variable);
+      rows = rows.map((row, index) => ({ ...row, [name]: result.values[index] }));
+      made.push(variable);
     }
-    const { value } = compileRowExpression(expression, dataset.value.variables);
-    const raw = dataset.value.rows.map((row) => value(row));
-    const present = raw.filter((item) => item !== null);
-    const numeric = present.every((item) => typeof item === 'number');
-    const values = raw.map((item) => (item === null ? null : typeof item === 'boolean' ? (item ? 'TRUE' : 'FALSE') : numeric ? item : String(item)));
-    const type = numeric && present.length ? (present.every(Number.isInteger) ? 'integer' : 'number') : 'text';
-    return insertVariable({ position, name: trimmed, type, values, derivedFrom: { expression: expression.trim() } });
+    commitDatasetChange({ ...dataset.value, variables, rows });
+    selectedVariableId.value = made[0].id;
+    return made;
+  }
+  /** Another way of making a derived column (and perhaps another name). */
+  function updateDerivedColumn(id, { name, recipe }) {
+    const variable = dataset.value.variables.find((item) => item.id === id);
+    if (!variable) return null;
+    const problem = nameProblem(name, id);
+    if (problem) { notify(problem, { tone: 'error' }); return null; }
+    if (recipe.sources.some((source) => source === id || dependentsOf(dataset.value.variables, id).has(source))) return null;
+    const result = computeDerived(recipe, dataset.value, loadedCore());
+    const base = { ...variable, name, label: variable.label === variable.name ? name : variable.label };
+    const variables = renameInRecipes(dataset.value.variables.map((item) => (item.id === id ? derivedVariable(base, recipe, result) : item)), id, variable.name, name);
+    const rows = dataset.value.rows.map((row, index) => {
+      const next = { ...row };
+      delete next[variable.name];
+      next[name] = result.values[index];
+      return next;
+    });
+    commitDatasetChange({ ...dataset.value, variables, rows });
+    return variable;
+  }
+  /** Keep the values of a derived column as they are now: its cells can be edited and it no longer follows its sources. */
+  function fixDerivedColumn(id) {
+    const { variables } = dataset.value;
+    commitDatasetChange({ ...dataset.value, variables: variables.map((item) => (item.id === id && isLive(item) ? fixedVariable(item, variables) : item)) });
   }
 
   // Convert a column's stored values. To numbers: text such as "1,234" or full-width digits is
   // read as a number; values that cannot be read become missing (the count is reported).
   function convertVariableValues(variableId, nextType) {
     const variable = dataset.value.variables.find((item) => item.id === variableId);
-    if (!variable || !['number', 'text'].includes(nextType)) return;
+    if (!variable || isLive(variable) || !['number', 'text'].includes(nextType)) return;
     let lost = 0;
     const toNumber = (value) => {
       if (value === null || value === undefined || value === '') return null;
@@ -342,7 +401,8 @@ export function useDatasetEditing(ctx) {
     });
     commitDatasetChange({
       ...dataset.value,
-      variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName ? name : item.label } : item),
+      variables: renameInRecipes(dataset.value.variables, variable.id, oldName, name)
+        .map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName ? name : item.label } : item),
       rows,
     });
   }
@@ -376,7 +436,7 @@ export function useDatasetEditing(ctx) {
 
   function updateVariableType(nextType) {
     const variable = selectedVariable.value;
-    if (!variable || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
+    if (!variable || isLive(variable) || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
     const values = dataset.value.rows.map((row) => row[variable.name]);
     if (['number', 'integer'].includes(nextType)) {
       const invalid = values.some((value) => value !== null && value !== '' &&
@@ -445,7 +505,7 @@ export function useDatasetEditing(ctx) {
     commitDatasetChange({ ...dataset.value, variables });
   }
   return {
-    updateVariableDefinition, setVariablesExcluded, insertVariable, addComputedVariable, convertVariableValues,
+    updateVariableDefinition, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
     datasetHistory, datasetAudit, historyPanelOpen, hasLegacyAuditEntries, auditSearch, auditActionFilter,
     auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
     exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,

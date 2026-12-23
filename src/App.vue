@@ -15,7 +15,7 @@ import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
-import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
+import DataTransformDialog from './components/DataTransformDialog.vue';
 import AnalysisBrowser from './components/AnalysisBrowser.vue';
 import ErrorBanner from './components/ErrorBanner.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
@@ -62,7 +62,9 @@ import DirectEntryPane from './components/DirectEntryPane.vue';
 import PasteTableDialog from './components/PasteTableDialog.vue';
 import { useDirectEntry } from './composables/useDirectEntry.js';
 import { directText } from './i18n/direct-entry.js';
+import { transformText } from './i18n/data-transform.js';
 import { creationDataset } from './services/dataset-versions.js';
+import { latestUndoId, undoIfLatest } from './composables/useUndoHistory.js';
 import { confirmDialog, notify } from './composables/useNotifications.js';
 import { classifyCard } from './services/analysis-signature.js';
 import { columnMappingByName, FORMULA_SECTIONS, remapOptionColumns } from './services/column-mapping.js';
@@ -86,15 +88,24 @@ const section = ref('data');
 const selectedVariableId = ref('score');
 const theme = useTheme();
 // App-wide undo/redo timeline (data edits, definitions, Notebook operations).
-// Worksheet right-click "New column from an expression…": the dialog asks for the name and expression.
-const computedColumnDialog = ref({ open: false, position: undefined, name: '' });
-function openComputedColumnDialog({ position }) {
-  let index = dataset.value.variables.length + 1;
-  while (dataset.value.variables.some((variable) => variable.name === 'computed_' + index)) index += 1;
-  computedColumnDialog.value = { open: true, position, name: 'computed_' + index };
+// Columns made from others (components/DataTransformDialog.vue): opened from the worksheet's heading and right-click menu
+// and from the column details, with the operation and the column already chosen.
+const transformRequest = ref(null);
+const transformCopy = computed(() => transformText(locale.value));
+function openTransform(request = {}) {
+  closeVariableInspector();
+  transformRequest.value = request;
 }
-function createComputedColumn({ name, expression }) {
-  if (addComputedVariable({ name, expression, position: computedColumnDialog.value.position })) computedColumnDialog.value.open = false;
+function createColumns(columns) {
+  const made = createDerivedColumns(columns);
+  if (!made) return;
+  transformRequest.value = null;
+  const entryId = latestUndoId();
+  notify(transformCopy.value('added', { names: made.map(({ name }) => name).join(', ') }), { tone: 'success', action: { label: uiCopy.value.undo, handler: () => undoIfLatest(entryId) } });
+  worksheetRef.value?.revealNext(made[0].id);
+}
+function changeColumn(id, change) {
+  if (updateDerivedColumn(id, change)) transformRequest.value = null;
 }
 const analysisOptionState = useAnalysisOptions(dataset);
 const {
@@ -429,7 +440,7 @@ const {
   auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
   exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,
   handleDatasetHistoryShortcut, onWorksheetChange, addRow, addVariable, onVariableReorder, updateVariableName,
-  handleVariableNameChange, deleteVariable, updateVariableType, updateVariableRole, updateVariableDefinition, setVariablesExcluded, insertVariable, addComputedVariable, convertVariableValues,
+  handleVariableNameChange, deleteVariable, updateVariableType, updateVariableRole, updateVariableDefinition, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
 } = useDatasetEditing({
   dataset, locale, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable, selectedVariableId,
   t, worksheetRef,
@@ -880,13 +891,16 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section class="analysis-layout" :aria-label="t('analyses')">
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
         <div class="analysis-worksheet-heading"><div><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /><PaneExpandButton :expanded="dataPaneExpanded" :label="dataPaneToggleLabel" @toggle="togglePaneExpanded('data')" /></div>
+        <div class="left-pane-tab-row">
         <div ref="leftTabs" class="left-pane-tabs" role="tablist" :aria-label="directCopy('tabs')" @keydown="onLeftTabKeydown">
           <button id="left-tab-data" type="button" role="tab" aria-controls="left-panel-data" :aria-selected="directActive ? 'false' : 'true'" :tabindex="directActive ? -1 : 0" @click="directEntry.show('data')">{{ directCopy('tabData') }}</button>
           <button id="left-tab-direct" type="button" role="tab" aria-controls="left-panel-direct" :aria-selected="directActive ? 'true' : 'false'" :tabindex="directActive ? 0 : -1" @click="directEntry.show('direct')">{{ directCopy('tabDirect') }}</button>
         </div>
+        <button v-if="!directActive" type="button" class="transform-button" @click="openTransform({ variableId: selectedVariableId })">{{ transformCopy('open') }}</button>
+        </div>
         <div v-if="directActive" id="left-panel-direct" role="tabpanel" aria-labelledby="left-tab-direct"><DirectEntryPane :entry="directEntry" :locale="locale" /></div>
         <div v-show="!directActive" id="left-panel-data" role="tabpanel" aria-labelledby="left-tab-data">
-        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
+        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @transform-variable="(variableId, op) => openTransform({ variableId, op })" @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn" />
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
         </div>
@@ -1103,8 +1117,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <VariableInspectorDialog :open="inspectorOpen" :dataset="dataset" :variable-id="inspectorVariableId" :locale="locale" @close="closeVariableInspector()"
   @select="showInspectedColumn" @reveal="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)"
   @rename="updateVariableName" @set-type="updateVariableType" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"
-  @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)" />
-<ComputedColumnDialog :open="computedColumnDialog.open" :dataset="dataset" :locale="locale" :default-name="computedColumnDialog.name" @create="createComputedColumn" @close="computedColumnDialog.open = false" />
+  @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)"
+  @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn" />
+<DataTransformDialog :open="Boolean(transformRequest)" :request="transformRequest ?? undefined" :dataset="dataset" :locale="locale" @create="createColumns" @update="changeColumn" @close="transformRequest = null" />
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 <ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber: formatResultNumber, formatPvalue: formatPValue, locale: resultLocale, notebookCopy, percentageWidth, regressionCoefficientRows, t: rt, uiT: t }" />
 </div>

@@ -9,6 +9,8 @@ import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
 import { isUserMissing } from '../services/data-definitions.js';
+import { isLive } from '../services/transforms/derived-columns.js';
+import { transformText } from '../i18n/data-transform.js';
 import { variableInspectorMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
@@ -28,8 +30,9 @@ const worksheetRegionLabel = computed(() => ({
 // Column operations change the dataset's variables, so they go to the parent; row operations
 // edit the grid and are synchronised like typing.
 const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-variables',
-  'insert-variable', 'delete-variable', 'convert-variable', 'exclude-variable', 'compute-variable', 'set-role', 'inspect-variable']);
+  'insert-variable', 'delete-variable', 'convert-variable', 'exclude-variable', 'transform-variable', 'edit-transform', 'fix-transform', 'set-role', 'inspect-variable']);
 const menuCopy = computed(() => worksheetEditMessages[props.locale] || worksheetEditMessages.en);
+const T = computed(() => transformText(props.locale));
 const inspectorCopy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
 const host = ref(null);
 let jspreadsheet = null;
@@ -87,6 +90,7 @@ function configData() {
           type: numeric ? 'numeric' : 'text',
           title: v.name,
           width: columnWidth(v),
+          readOnly: isLive(v),
           ...(renderTemporal || hasMissingDefinition(v) ? {
             render: (cell, value) => {
               if (renderTemporal) renderTemporalCell(cell, value, temporalType, props.locale);
@@ -149,6 +153,13 @@ function decorateHeaders(element) {
     name.textContent = variable.name;
     const wrapper = document.createElement('span');
     wrapper.className = 'worksheet-header-cell';
+    if (isLive(variable)) {
+      const mark = document.createElement('span');
+      mark.className = 'worksheet-header-derived';
+      mark.innerHTML = iconHtml('derived');
+      mark.title = T.value('followsSources');
+      wrapper.append(mark);
+    }
     wrapper.append(name);
     if (kind) {
       const host = document.createElement('span');
@@ -217,6 +228,24 @@ watch(() => props.dataset.revision, () => {
   else if (sortState.variableId) { sortState.variableId = null; sortState.direction = null; refreshSortButtons(); }
 });
 
+// The cells of columns made from others follow the data (they are read-only, so nothing else writes them).
+watch(() => props.dataset.revision, () => {
+  const live = props.dataset.variables.flatMap((variable, index) => (isLive(variable) ? [{ x: index + 1, name: variable.name }] : []));
+  if (!live.length || !worksheetInstance) return;
+  const grid = worksheetInstance.options.data;
+  if (grid.length !== props.dataset.rows.length) return;
+  writingRowIds = true;
+  try {
+    props.dataset.rows.forEach((row, y) => {
+      if (grid[y][0] !== row.__rowId) return;
+      for (const { x, name } of live) {
+        const value = row[name] ?? '';
+        if (String(grid[y][x] ?? '') !== String(value)) worksheetInstance.setValueFromCoords(x, y, value, true);
+      }
+    });
+  } finally { writingRowIds = false; }
+}, { flush: 'post' });
+
 // Right-click menu (replaces Jspreadsheet's default). Grid column x is data column x - 1
 // (column 0 holds the hidden row ids).
 function contextMenu(instance, colIndex, rowIndex, event, items, role) {
@@ -235,14 +264,24 @@ function contextMenu(instance, colIndex, rowIndex, event, items, role) {
       { type: 'line' },
       { title: copy.insertColumnLeft, onclick: () => emit('insert-variable', { position }) },
       { title: copy.insertColumnRight, onclick: () => emit('insert-variable', { position: position + 1 }) },
-      { title: copy.computeColumn, onclick: () => emit('compute-variable', { position: position + 1 }) },
+      { type: 'line' },
+      ...(isLive(variable) ? [
+        { title: T.value('menu.edit'), onclick: () => emit('edit-transform', variable.id) },
+        { title: T.value('menu.fix'), onclick: () => emit('fix-transform', variable.id) },
+      ] : []),
+      ...(['number', 'integer'].includes(variable.type) ? [
+        { title: T.value('menu.number'), onclick: () => emit('transform-variable', variable.id, 'number') },
+        { title: T.value('menu.cut'), onclick: () => emit('transform-variable', variable.id, 'cut') },
+      ] : []),
+      { title: T.value('menu.recode'), onclick: () => emit('transform-variable', variable.id, 'recode') },
+      { title: T.value('menu.expression'), onclick: () => emit('transform-variable', variable.id, 'expression') },
       { type: 'line' },
       { title: copy.sortAscending, onclick: () => sortColumn(variable.id, 'asc') },
       { title: copy.sortDescending, onclick: () => sortColumn(variable.id, 'desc') },
       { type: 'line' },
-      ['number', 'integer'].includes(variable.type)
+      ...(isLive(variable) ? [] : [['number', 'integer'].includes(variable.type)
         ? { title: copy.convertToText, onclick: () => emit('convert-variable', variable.id, 'text') }
-        : { title: copy.convertToNumber, onclick: () => emit('convert-variable', variable.id, 'number') },
+        : { title: copy.convertToNumber, onclick: () => emit('convert-variable', variable.id, 'number') }]),
       // A numeric column can be analysed as numbers or as ordered categories; the values stay as they are.
       ...(['number', 'integer'].includes(variable.type) && ['continuous', 'ordinal'].includes(variable.role)
         ? [variable.role === 'ordinal'
@@ -415,12 +454,13 @@ async function mountGrid() {
       secureFormulas: true,
     }],
   });
+  if (revealOnMount) { const id = revealOnMount; revealOnMount = null; revealCell(id); }
 }
 
 onMounted(mountGrid);
 // Remount when the columns or their definitions change (missing codes change how cells are marked).
 watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, v.type, v.role, v.excluded ? 1 : 0,
-  JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, mountGrid);
+  isLive(v) ? 1 : 0, JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, mountGrid);
 onBeforeUnmount(() => {
   mountVersion += 1;
   clearHeaderMinis();
@@ -450,6 +490,9 @@ function revealCell(variableId, rowId = null) {
   if (row < 0) return;
   selectAndScroll(column + 1, row);
 }
+// A column just added is shown as soon as the grid is drawn again for it.
+let revealOnMount = null;
+function revealNext(variableId) { revealOnMount = variableId; }
 
 // Rows chosen on a chart (brush): their row is marked; the first is scrolled into view. An empty list clears them.
 let markedRows = [];
@@ -474,7 +517,7 @@ function markRows(rowIds) {
   }
 }
 
-defineExpose({ insertRow, revealCell, markRows });
+defineExpose({ insertRow, revealCell, revealNext, markRows });
 </script>
 
 <template>

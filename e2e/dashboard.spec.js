@@ -4152,16 +4152,16 @@ test('worksheet right-click menu adds computed columns, rows and conversions, al
   const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
 
   await scoreHeader.click({ button: 'right' });
-  await menu.getByText('New column from an expression…', { exact: true }).click();
-  const dialog = page.locator('.computed-column-dialog');
+  await menu.getByText('Calculate a new column…', { exact: true }).click();
+  const dialog = page.locator('.transform-dialog');
   await expect(dialog).toBeVisible();
-  await dialog.locator('#computed-column-name').fill('double_score');
-  await dialog.locator('#computed-column-expression').fill('Score * ');
-  await expect(dialog.locator('#computed-column-status')).toContainText('ends too early');
-  await expect(dialog.locator('.computed-column-create')).toBeDisabled();
-  await dialog.locator('#computed-column-expression').fill('Score * 2');
-  await expect(dialog.locator('#computed-column-status')).toContainText('36, 48');
-  await dialog.locator('.computed-column-create').click();
+  await dialog.locator('#transform-name').fill('double_score');
+  await dialog.locator('#transform-expression').fill('Score * ');
+  await expect(dialog.locator('#transform-expression-problem')).toContainText('ends too early');
+  await expect(dialog.locator('.transform-submit')).toBeDisabled();
+  await dialog.locator('#transform-expression').fill('Score * 2');
+  await expect(dialog.locator('.preview-rows')).toContainText('36');
+  await dialog.locator('.transform-submit').click();
   await expect(dialog).toBeHidden();
   await expect(card).toContainText('8 Variables');
   await expect(page.locator('.worksheet-host thead tr:first-child td[data-x="5"]')).toContainText('double_score');

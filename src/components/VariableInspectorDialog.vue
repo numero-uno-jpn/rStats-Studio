@@ -8,6 +8,8 @@ import { computed, nextTick, ref, watch } from 'vue';
 import VariableDistributionCharts from './VariableDistributionCharts.vue';
 import VariableDefinitionsEditor from './VariableDefinitionsEditor.vue';
 import { provenanceLabelMessages, variableInspectorMessages } from '../i18n/app-copy.js';
+import { originText, transformText } from '../i18n/data-transform.js';
+import { isLive } from '../services/transforms/derived-columns.js';
 import { createTranslator } from '../i18n/messages.js';
 import { useColumnSummary } from '../composables/useColumnSummary.js';
 import { loadRStatsArea } from '../services/rstats-areas.js';
@@ -21,8 +23,9 @@ const props = defineProps({
   variableId: { type: String, default: null },
   locale: { type: String, default: 'en' },
 });
-const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'set-type', 'set-role', 'update-definition', 'set-excluded']);
+const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'set-type', 'set-role', 'update-definition', 'set-excluded', 'edit-transform', 'fix-transform']);
 const copy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
+const T = computed(() => transformText(props.locale));
 const provenance = computed(() => provenanceLabelMessages[props.locale] || provenanceLabelMessages.en || {});
 const t = computed(() => createTranslator(props.locale));
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
@@ -231,10 +234,18 @@ function onNameChange(event) {
           <section class="variable-inspector-section" aria-labelledby="variable-inspector-definition">
             <h3 id="variable-inspector-definition">{{ copy.definition }}</h3>
             <p v-if="variable.label" class="variable-label">{{ t('label') }}: {{ variable.label }}</p>
+            <div v-if="variable.derivedFrom" class="variable-inspector-origin">
+              <p><strong>{{ T('origin') }}</strong> <code>{{ originText(locale, variable, dataset.variables) }}</code></p>
+              <p class="form-hint">{{ T(isLive(variable) ? 'followsSources' : 'originFixed') }}</p>
+              <div v-if="isLive(variable)">
+                <button type="button" class="ui-button ui-button--secondary" @click="emit('edit-transform', variable.id)">{{ T('menu.edit') }}</button>
+                <button type="button" class="ui-button ui-button--secondary" @click="emit('fix-transform', variable.id)">{{ T('menu.fix') }}</button>
+              </div>
+            </div>
             <div class="variable-inspector-fields">
               <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="variable.name" @change="onNameChange"></label>
               <label class="inspector-control"><span>{{ t('type') }}</span>
-                <select :value="variable.type" @change="emit('set-type', $event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select>
+                <select :value="variable.type" :disabled="isLive(variable)" @change="emit('set-type', $event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select>
               </label>
               <label class="inspector-control"><span>{{ t('role') }}</span>
                 <select :value="variable.role" @change="emit('set-role', $event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!isNumeric">{{ t('continuous') }}</option></select>

@@ -1,0 +1,153 @@
+import { readFile } from 'node:fs/promises';
+import { test, expect } from '@playwright/test';
+
+// Columns made from others (src/components/DataTransformDialog.vue): made in one dialog, they follow their source.
+const header = (page, name) => page.locator('.worksheet-host thead tr:first-child td[data-x]').filter({ hasText: name }).first();
+async function cell(page, name, row = 0) {
+  const x = await header(page, name).getAttribute('data-x');
+  return page.locator(`.worksheet-host tbody td[data-x="${x}"][data-y="${row}"]`);
+}
+// Nothing may fail behind the dialog either.
+let errors;
+test.beforeEach(({ page }) => { errors = []; page.on('pageerror', (error) => errors.push(error.message)); });
+test.afterEach(() => { expect(errors).toEqual([]); });
+
+async function type(page, column, text) {
+  // The whole cell in view first: the grid ends an edit that makes it scroll.
+  const target = await cell(page, column);
+  await target.evaluate((element) => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  await target.click();
+  await page.keyboard.type(text);
+  await page.keyboard.press('Enter');
+}
+async function workMenu(page, name) {
+  await page.getByRole('button', { name: 'Work menu' }).click();
+  await page.getByRole('menu', { name: 'Work menu' }).getByRole('menuitem', { name, exact: true }).click();
+}
+async function fromMenu(page, column, item) {
+  await header(page, column).click({ button: 'right' });
+  await page.locator('.jcontextmenu').getByText(item, { exact: true }).click();
+  const dialog = page.locator('.transform-dialog');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test('groups from cut points follow the corrected value, and their making can be changed or ended', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  let dialog = await fromMenu(page, 'Age', 'Divide into groups…');
+  await dialog.locator('#transform-groups').selectOption('2');
+  await expect(dialog.locator('.transform-cut-point')).toHaveCount(1);
+  await dialog.locator('.transform-cut-point').fill('50');
+  await expect(dialog.locator('#transform-cut-method')).toHaveValue('manual');
+  await expect(dialog.locator('[data-part="after"]')).toContainText('under 50');
+  // The line in the histogram moves with the arrow keys, and the names go along.
+  const line = dialog.getByRole('slider', { name: 'Cut point 1' });
+  await line.focus();
+  await page.keyboard.press('ArrowRight');
+  const moved = await line.getAttribute('aria-valuenow');
+  expect(Number(moved)).toBeGreaterThan(50);
+  await expect(dialog.locator('.transform-group-name').first()).toHaveValue('under ' + moved);
+  await dialog.locator('.transform-cut-point').fill('50');
+  await expect(dialog.locator('#transform-name')).toHaveValue('Age_2groups');
+  await dialog.locator('.transform-submit').click();
+  await expect(dialog).toBeHidden();
+
+  await expect(header(page, 'Age_2groups').locator('.worksheet-header-derived')).toBeVisible();
+  await expect(await cell(page, 'Age_2groups')).toHaveText('under 50');
+  await type(page, 'Age', '80');
+  await expect(await cell(page, 'Age_2groups')).toHaveText('50 or more');
+  await page.locator('.analysis-worksheet-heading strong').click();
+  await page.keyboard.press('Control+Z');
+  await expect(await cell(page, 'Age_2groups')).toHaveText('under 50');
+
+  dialog = await fromMenu(page, 'Age_2groups', 'Change how it is made…');
+  await expect(dialog.locator('.transform-cut-point')).toHaveValue('50');
+  await dialog.locator('.transform-cut-point').fill('30');
+  await dialog.locator('.transform-submit').click();
+  await expect(await cell(page, 'Age_2groups')).toHaveText('30 or more');
+
+  await header(page, 'Age_2groups').click({ button: 'right' });
+  await page.locator('.jcontextmenu').getByText('Keep as fixed values', { exact: true }).click();
+  await expect(header(page, 'Age_2groups').locator('.worksheet-header-derived')).toHaveCount(0);
+});
+
+test('several columns are standardized at once', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const dialog = await fromMenu(page, 'Age', 'Transform the numbers…');
+  await dialog.locator('#transform-sources').getByRole('checkbox', { name: /Outcome score/ }).check();
+  await dialog.getByRole('radio', { name: /Standardize/ }).check();
+  await expect(dialog.locator('.transform-names')).toContainText('Age_z, Score_z');
+  await expect(dialog.locator('[data-part="after"]')).toContainText('Mean 0, SD 1');
+  await dialog.getByRole('button', { name: 'Add 2 columns' }).click();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('9 Variables');
+  await expect(header(page, 'Age_z')).toBeVisible();
+  await page.locator('.app-toast').filter({ hasText: 'Age_z, Score_z' }).getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('7 Variables');
+});
+
+test('values are joined, and the operation keeps the column when it changes', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const dialog = await fromMenu(page, 'Severity', 'Replace values…');
+  await expect(dialog.locator('.transform-submit')).toBeDisabled();
+  await dialog.getByRole('checkbox', { name: 'Select Low' }).check();
+  await dialog.getByRole('checkbox', { name: 'Select Medium' }).check();
+  await dialog.getByLabel('Join the selected values as').fill('Not high');
+  await dialog.locator('.recode-join').click();
+  await expect(dialog.locator('[data-part="after"]')).toContainText('Not high');
+  await expect(dialog.locator('[data-part="after"]')).not.toContainText('Medium');
+  await dialog.locator('[data-operation="expression"]').click();
+  await dialog.locator('[data-operation="recode"]').click();
+  await expect(dialog.getByLabel('New value for Low')).toHaveValue('Not high');
+  await dialog.locator('.transform-submit').click();
+  await expect(header(page, 'Severity_recoded')).toBeVisible();
+});
+
+test('a narrow screen shows the operations first, then the settings', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/rStats-Studio/');
+  await page.locator('.transform-button').click();
+  const dialog = page.locator('.transform-dialog');
+  await expect(dialog.locator('.transform-settings')).toBeHidden();
+  await dialog.locator('[data-operation="number"]').click();
+  await expect(dialog.locator('.transform-settings')).toBeVisible();
+  await dialog.locator('.transform-back').click();
+  await expect(dialog.locator('[data-operation="cut"]')).toBeVisible();
+});
+
+test('a saved project keeps how a column is made, and the column goes on following', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const dialog = await fromMenu(page, 'Age', 'Calculate a new column…');
+  await dialog.locator('#transform-expression').fill('Age * 2');
+  await dialog.locator('#transform-name').fill('twice');
+  await dialog.locator('.transform-submit').click();
+  await expect(await cell(page, 'twice')).toHaveText('84');
+  const download = page.waitForEvent('download');
+  await workMenu(page, 'Export project (.rstatsproj)');
+  const buffer = await readFile(await (await download).path());
+  await page.reload();
+  await expect(header(page, 'twice')).toHaveCount(0);
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'saved.rstatsproj', mimeType: 'application/json', buffer });
+  await expect(header(page, 'twice').locator('.worksheet-header-derived')).toBeVisible();
+  await type(page, 'Age', '10');
+  await expect(await cell(page, 'twice')).toHaveText('20');
+});
+
+test('an analysis of such a column is out of date once its source is corrected', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const dialog = await fromMenu(page, 'Age', 'Divide into groups…');
+  await dialog.locator('.transform-submit').click();
+  await expect(header(page, 'Age_3groups')).toBeVisible();
+  await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
+  await page.locator('.analysis-picker-button:visible').first().click({ timeout: 2000 }).catch(() => {});
+  await page.locator('.analysis-picker-panel [data-section="frequencies"]').first().click();
+  await page.locator('#frequency-variable').click();
+  await page.locator('#frequency-variable-listbox [role="option"]').filter({ hasText: 'Age_3groups' }).click();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.frequency-results-table')).toContainText('under 43');
+  await type(page, 'Age', '41'); // still in the same group
+  await expect(await cell(page, 'Age')).toHaveText('41');
+  await expect(page.locator('.card-status-band')).toHaveCount(0);
+  await type(page, 'Age', '90');
+  await expect(await cell(page, 'Age_3groups')).toHaveText('52 or more');
+  await expect(page.locator('.card-status-band')).toHaveAttribute('data-state', 'stale');
+});

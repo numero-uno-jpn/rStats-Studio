@@ -7,6 +7,8 @@ export function mergeWorksheetRows(cells, variables, previousRows = []) {
     row.__rowId = rowId;
     const importMeta = { ...(previous?.__importMeta || {}) };
     variables.forEach((variable, columnIndex) => {
+      // A column made from others is computed, never read from the grid (which may still show its last values).
+      if (variable.derivedFrom?.live) { row[variable.name] ??= null; return; }
       const rawValue = values[columnIndex + 1] ?? '';
       const value = rawValue === ''
         ? (variable.type === 'text' ? '' : null)

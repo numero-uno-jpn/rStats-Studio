@@ -5,8 +5,9 @@
 //   `年齢 (歳)` < 65 | severity == "High"
 //   !is.na(weight) & score %in% c(1, 2, 3)
 //
-// The same language computes new columns (compileRowExpression): arithmetic, comparisons and
-// log(), log10(), exp(), sqrt(), abs(), round(x, digits), as.numeric(), ifelse(test, yes, no).
+// The same language computes new columns (compileRowExpression): arithmetic (with ^), comparisons, the functions
+// below and, only there, mean(), sd(), median(), min(), max() and sum() of a whole column. These leave missing
+// values out (as na.rm = TRUE in R).
 //
 // Semantics (as dplyr::filter): comparisons with a missing value give NA, logic is three-valued
 // (FALSE & NA is FALSE, TRUE | NA is TRUE), and a row is kept only when the condition is TRUE.
@@ -25,8 +26,17 @@ export class RowFilterError extends Error {
 const FUNCTIONS = new Map([
   ['c', null], ['is.na', [1]], ['log', [1]], ['log10', [1]], ['exp', [1]], ['sqrt', [1]], ['abs', [1]],
   ['round', [1, 2]], ['as.numeric', [1]], ['ifelse', [3]],
+  ['log2', [1]], ['floor', [1]], ['ceiling', [1]], ['sin', [1]], ['cos', [1]], ['tan', [1]], ['asin', [1]], ['acos', [1]], ['atan', [1]],
+  ['pmin', null], ['pmax', null],
 ]);
-const MATH = { log: Math.log, log10: Math.log10, exp: Math.exp, sqrt: Math.sqrt, abs: Math.abs };
+const MATH = {
+  log: Math.log, log10: Math.log10, log2: Math.log2, exp: Math.exp, sqrt: Math.sqrt, abs: Math.abs, floor: Math.floor, ceiling: Math.ceil,
+  sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, pmin: Math.min, pmax: Math.max,
+};
+/** Functions of a whole column: one number for all rows. */
+export const COLUMN_FUNCTIONS = ['mean', 'sd', 'median', 'min', 'max', 'sum'];
+/** Functions of the values of one row. */
+export const ROW_FUNCTIONS = [...FUNCTIONS.keys()];
 const CONSTANTS = { TRUE: true, FALSE: false, T: true, F: false, NA: null };
 
 // ---------- tokenizer ----------
@@ -72,7 +82,7 @@ function tokenize(source) {
     if (source.startsWith('%in%', i)) { push('op', '%in%', start); i += 4; continue; }
     const two = source.slice(i, i + 2);
     if (['==', '!=', '<=', '>=', '&&', '||'].includes(two)) { push('op', two, start); i += 2; continue; }
-    if ('<>&|!+-*/(),'.includes(ch)) { push('op', ch, start); i++; continue; }
+    if ('<>&|!+-*/^(),'.includes(ch)) { push('op', ch, start); i++; continue; }
     throw new RowFilterError('unexpectedCharacter', start, ch);
   }
   tokens.push({ type: 'end', value: '', start: source.length });
@@ -87,10 +97,11 @@ const BINARY = {
   '%in%': 5,
   '+': 6, '-': 6,
   '*': 7, '/': 7,
+  '^': 9, // above the unary minus (8), as in R: -2^2 is -4
 };
 
 /** Parse an expression. Returns { ast, columns, positions }: the referenced column names and where each first appears. */
-export function parseRowFilter(expression) {
+export function parseRowFilter(expression, { columnFunctions = false } = {}) {
   const source = String(expression ?? '');
   if (!source.trim()) throw new RowFilterError('empty', 0);
   const tokens = tokenize(source);
@@ -113,16 +124,17 @@ export function parseRowFilter(expression) {
     if (token.type === 'name') { if (!columns.has(token.value)) columns.set(token.value, token.start); return { type: 'column', name: token.value, start: token.start }; }
     if (token.type === 'word') {
       if (peek().type === 'op' && peek().value === '(') {
-        if (!FUNCTIONS.has(token.value)) throw new RowFilterError('unknownFunction', token.start, token.value);
+        const ofColumn = columnFunctions && COLUMN_FUNCTIONS.includes(token.value);
+        if (!ofColumn && !FUNCTIONS.has(token.value)) throw new RowFilterError('unknownFunction', token.start, token.value);
         next();
         const args = [];
         if (!(peek().type === 'op' && peek().value === ')')) {
           do { args.push(parseExpression(0)); } while (peek().type === 'op' && peek().value === ',' && next());
         }
         expect(')');
-        const arity = FUNCTIONS.get(token.value);
-        if (arity && !arity.includes(args.length)) throw new RowFilterError('wrongArgumentCount', token.start, token.value);
-        return { type: 'call', name: token.value, args, start: token.start };
+        const arity = ofColumn ? [1] : FUNCTIONS.get(token.value);
+        if ((arity && !arity.includes(args.length)) || (['pmin', 'pmax'].includes(token.value) && !args.length)) throw new RowFilterError('wrongArgumentCount', token.start, token.value);
+        return { type: ofColumn ? 'column-call' : 'call', name: token.value, args, start: token.start };
       }
       if (Object.prototype.hasOwnProperty.call(CONSTANTS, token.value)) return { type: 'literal', value: CONSTANTS[token.value], start: token.start };
       if (!columns.has(token.value)) columns.set(token.value, token.start);
@@ -141,7 +153,7 @@ export function parseRowFilter(expression) {
     }
     throw new RowFilterError(token.type === 'end' ? 'unexpectedEnd' : 'unexpectedToken', token.start, token.value);
   }
-  // Precedence climbing; all binary operators are left-associative.
+  // Precedence climbing; all binary operators but ^ are left-associative.
   function parseExpression(minPrecedence) {
     let left = parsePrimary();
     for (;;) {
@@ -149,7 +161,7 @@ export function parseRowFilter(expression) {
       const precedence = token.type === 'op' ? BINARY[token.value] : undefined;
       if (precedence === undefined || precedence < minPrecedence) break;
       next();
-      const right = parseExpression(precedence + 1);
+      const right = parseExpression(token.value === '^' ? precedence : precedence + 1);
       left = { type: 'binary', op: token.value, left, right, start: token.start };
       // Comparisons do not chain in R (a < b < c is an error).
       if (precedence === 4 && peek().type === 'op' && BINARY[peek().value] === 4) {
@@ -204,6 +216,7 @@ function valuesEqual(a, b) {
 
 function evaluate(node, row) {
   switch (node.type) {
+    case 'column-call': return node.value();
     case 'literal': return node.value;
     case 'column': return row(node.name);
     case 'call': {
@@ -226,7 +239,7 @@ function evaluate(node, row) {
         const factor = 10 ** (numbers[1] ?? 0);
         return Math.round(numbers[0] * factor) / factor;
       }
-      const result = MATH[node.name](numbers[0]);
+      const result = MATH[node.name](...numbers);
       return Number.isFinite(result) ? result : null;
     }
     case 'unary': {
@@ -269,6 +282,7 @@ function evaluate(node, row) {
   if (op === '+') return x + y;
   if (op === '-') return x - y;
   if (op === '*') return x * y;
+  if (op === '^') { const power = x ** y; return Number.isFinite(power) ? power : null; }
   return y === 0 ? null : x / y;
 }
 
@@ -287,24 +301,54 @@ export function compileRowFilter(expression, variables) {
   return { columns, test };
 }
 
+// mean(x), sd(x), …: computed once, when first needed, from the values of all rows (missing ones left out).
+function prepareColumnCalls(node, rows, cell, core) {
+  if (!node || typeof node !== 'object') return;
+  for (const child of [node.left, node.right, node.operand, ...(node.args ?? [])]) prepareColumnCalls(child, rows, cell, core);
+  if (node.type !== 'column-call') return;
+  let known;
+  node.value = () => {
+    if (known !== undefined) return known;
+    const numbers = [];
+    for (const row of rows) {
+      const item = evaluate(node.args[0], cell(row));
+      if (Array.isArray(item)) throw new RowFilterError('vectorNotAllowed', node.start);
+      if (isNA(item)) continue;
+      const number = asNumber(item);
+      if (number === undefined) throw new RowFilterError('notNumeric', node.start);
+      numbers.push(number);
+    }
+    const result = numbers.length ? core[node.name]?.(numbers) ?? COLUMN_ARITHMETIC[node.name](numbers) : null;
+    known = Number.isFinite(result) ? result : null;
+    return known;
+  };
+}
+const COLUMN_ARITHMETIC = {
+  min: (values) => values.reduce((a, b) => Math.min(a, b)),
+  max: (values) => values.reduce((a, b) => Math.max(a, b)),
+  sum: (values) => values.reduce((a, b) => a + b, 0),
+};
+
 /**
  * Compile an expression that gives one value per row (a number, TRUE/FALSE, text or null for
  * NA), e.g. for a computed column: `weight / (height * height)`, `ifelse(age >= 65, "65+", "<65")`.
  */
-export function compileRowExpression(expression, variables) {
-  const { ast, columns, positions } = parseRowFilter(expression);
+export function compileRowExpression(expression, variables, { rows = null, core = null } = {}) {
+  const { ast, columns, positions } = parseRowFilter(expression, { columnFunctions: Boolean(rows && core) });
   const byName = new Map(variables.map((variable) => [variable.name, variable]));
   for (const name of columns) {
     if (!byName.has(name)) throw new RowFilterError('unknownColumn', positions.get(name), name);
   }
   const numeric = new Set(variables.filter((variable) => ['number', 'integer'].includes(variable.type)).map((variable) => variable.name));
+  const cell = (row) => (name) => {
+    const raw = row[name];
+    if (isNA(raw) || raw === '') return null;
+    if (numeric.has(name)) { const number = Number(raw); return Number.isFinite(number) ? number : null; }
+    return raw;
+  };
+  prepareColumnCalls(ast, rows, cell, core);
   const value = (row) => {
-    const result = evaluate(ast, (name) => {
-      const raw = row[name];
-      if (isNA(raw) || raw === '') return null;
-      if (numeric.has(name)) { const number = Number(raw); return Number.isFinite(number) ? number : null; }
-      return raw;
-    });
+    const result = evaluate(ast, cell(row));
     if (Array.isArray(result)) throw new RowFilterError('vectorNotAllowed', 0);
     return isNA(result) ? null : result;
   };
@@ -321,4 +365,21 @@ export function applyRowFilter(rows, variables, expression) {
 /** Quote a column name for an expression: plain R names stay bare, others get backticks. */
 export function quoteColumnName(name) {
   return /^[A-Za-z.][A-Za-z0-9._]*$/.test(name) && !/^\.\d/.test(name) && !(name in CONSTANTS) ? name : '`' + name.replace(/`/g, '') + '`';
+}
+
+/** The expression with a column's name replaced (its place in texts and in function names is left alone). */
+export function renameInExpression(expression, oldName, newName) {
+  const tokens = tokenize(expression);
+  let result = expression;
+  for (let i = tokens.length - 1; i >= 0; i -= 1) {
+    const { type, value, start } = tokens[i];
+    if (value !== oldName) continue;
+    const next = tokens[i + 1];
+    if (type === 'word' && !(next?.type === 'op' && next.value === '(') && !(value in CONSTANTS)) {
+      result = result.slice(0, start) + quoteColumnName(newName) + result.slice(start + value.length);
+    } else if (type === 'name') {
+      result = result.slice(0, start) + quoteColumnName(newName) + result.slice(start + value.length + 2);
+    }
+  }
+  return result;
 }

@@ -179,3 +179,11 @@ e2e/                      Playwright のテスト
 ## 今後の変更予定
 
 計画書の Phase 5 で、設定フォーム (`Form.vue`) を rStats.js の共通仕様 (rStats-CS) と UI ランタイム (`rstats-ui`) から生成する形に置き換える予定です。そのとき、Studio が型宣言を独自に解析している仕組み (`scripts/generate-rstats-api-metadata.mjs` と `src/data/rstats-api-*.js`) は廃止します。
+
+## データの変換 (列から作った列)
+
+- 作り方は `variable.derivedFrom` の `{ live: true, op, sources: [列の ID], params }`。`{ expression }` だけの列 (2026-12 より前) は値のまま
+- `services/transforms/operations.js` が操作ごとの計算 (画面なし。統計の計算は rStats.js)、`derived-columns.js` が連動。`useDatasetEditing.commitDatasetChange` が確定の前に `refreshDerived` を呼ぶので、記録の状態・変更履歴・元に戻すは今までの仕組みのまま働く
+- 計算エンジンが読み込まれる前の変更は、そのまま確定し、読み込み後に計算を追いつかせる
+- ワークシートは作った列を読まない (`worksheet-sync.js`)。値の変化はグリッドへ書き戻す (`Worksheet.vue`)
+- 操作を足すとき: `OPERATIONS` に計算、`components/transforms/` に設定、`DataTransformDialog.vue` に作り方と名前、`i18n/data-transform.js` に 8 言語の文言

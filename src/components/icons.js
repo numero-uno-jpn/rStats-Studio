@@ -4,7 +4,7 @@ import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
   faArrowDown, faArrowLeft, faArrowRight, faArrowUp, faArrowUpRightFromSquare, faBars, faCaretDown, faCheck,
   faCircleInfo, faCircleXmark, faClone, faCopy, faDownLeftAndUpRightToCenter, faDownload, faGear,
-  faGripVertical, faLock, faRotate, faSort, faSortDown, faSortUp, faThumbtack, faThumbtackSlash,
+  faGripVertical, faLock, faRotate, faWandMagicSparkles, faSort, faSortDown, faSortUp, faThumbtack, faThumbtackSlash,
   faTriangleExclamation, faUpRightAndDownLeftFromCenter, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -36,6 +36,7 @@ export const icons = {
   running: faRotate,
   otherData: faClone,
   fixed: faLock,
+  derived: faWandMagicSparkles,
 };
 
 /** An icon as an SVG string (hidden from assistive technology), for DOM built outside Vue. */
