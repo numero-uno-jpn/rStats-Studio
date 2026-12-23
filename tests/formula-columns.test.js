@@ -41,8 +41,9 @@ test('a position that nothing is known about is marked in the analysis itself; s
   assert.deepEqual(next, { glmFormula: '«v4» ~ «v3»' });
 });
 
-test('other data: the columns chosen for those of the card', () => {
+test('other data: the columns of the same names, or those chosen for the columns of the card', () => {
   const to = formulaColumns(data(['Age', 'Score', 'Other'], 'new-'));
+  assert.equal(rewriteSettings({ glmFormula: 'v4 ~ v3 + v2' }, { from, to, section: 'glm' }).glmFormula, 'v2 ~ v1 + «Group»');
   const next = rewriteSettings({ glmFormula: 'v4 ~ v3' }, { from, to, mapping: new Map([['Score', 'new-Score'], ['Age', 'new-Other']]), section: 'glm' });
   assert.equal(next.glmFormula, 'v2 ~ v3');
 });

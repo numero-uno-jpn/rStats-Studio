@@ -33,6 +33,12 @@ async function modelAndMeans(app) {
   assert.ok(means, app.error());
   return { model, means };
 }
+// The work saved in a file and opened.
+function reopened(app) {
+  const project = parseProjectSnapshot(json(createProjectSnapshot(app.dataset.value, app.notebook.analysisHistory.value, { datasetVersions: app.notebook.datasetVersions.value })));
+  const cards = normalizeNotebookBlocksOnLoad(project.notebook, { datasetId: project.dataset.id, revision: project.dataset.revision });
+  return notebookApp(project.dataset, { cards, versions: project.datasetVersions });
+}
 const shown = (card) => card.result.formattedByLocale.en;
 
 for (const [name, section, settings] of [
@@ -225,8 +231,9 @@ test('after the work is saved and opened again, a model can still be used by oth
   const state = { overloadId: 'sig-01', values: {}, slots: {}, formula: 'Score ~ Age + (1 | Group)', levels: {} };
   const model = await app.run('rs:lmer', { generatedForms: { 'rs:lmer': state } });
   assert.ok(model, app.error());
-  const project = parseProjectSnapshot(json(createProjectSnapshot(app.dataset.value, app.notebook.analysisHistory.value, { datasetVersions: app.notebook.datasetVersions.value })));
-  const opened = notebookApp(project.dataset, { cards: normalizeNotebookBlocksOnLoad(project.notebook, project.dataset), versions: project.datasetVersions });
+  const { means } = await modelAndMeans(app);
+  const opened = reopened(app);
+  assert.equal(opened.state(means), 'latest');
   const saved = json(opened.card(model));
   assert.equal(opened.state(model), 'latest');
   const { bindingFor } = await import('../src/generated/catalog.js');
@@ -254,7 +261,7 @@ test('a control chart is out of date when the rows are put in another order; so 
   const start = createSampleDataset();
   const before = { ...old, dependencies, signature: analysisSignature(old.inputSnapshot.dataset, dependencies) };
   const same = { ...start, id: old.datasetId, rows: json(old.inputSnapshot.dataset.rows).map((row, index) => ({ ...start.rows[index], ...row })) };
-  const [kept] = normalizeNotebookBlocksOnLoad([before], same);
+  const [kept] = normalizeNotebookBlocksOnLoad([before], { datasetId: same.id, revision: same.revision });
   assert.equal(kept.dependencies.rowOrderSensitive, true);
   assert.equal(notebookApp(same, { cards: [kept] }).state(kept), 'latest');
   assert.equal(notebookApp({ ...same, rows: sorted.rows }, { cards: [kept] }).state(kept), 'stale');

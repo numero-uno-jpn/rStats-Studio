@@ -7,8 +7,8 @@ function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-// JSON has no infinite or undefined numbers (it would write null): in the results (of the cards, and of the cards in reports) they are written as
-// { "$number": "Infinity" }, "-Infinity" or "NaN". Files saved before that hold null and are read as they are.
+// JSON has no infinite or undefined numbers (it would write null): in the results (of the cards, and of the cards in reports)
+// they are written as { "$number": "Infinity" }, "-Infinity" or "NaN". Files saved before that hold null and are read as they are.
 const NUMBERS = { Infinity, '-Infinity': -Infinity, NaN };
 const writeNumbers = (value) => JSON.parse(JSON.stringify(value, (_, item) => (typeof item === 'number' && !Number.isFinite(item) ? { $number: String(item) } : item)));
 function readNumbers(value) {

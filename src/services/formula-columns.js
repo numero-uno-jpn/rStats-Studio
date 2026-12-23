@@ -65,7 +65,8 @@ export function rewriteSettings(options, { from, to, mapping = null, section = n
   const byName = new Map(from.map((column) => [column.name, column]));
   const toId = new Map(to.map((column) => [column.id, column]));
   const toLabel = new Map(to.map((column) => [column.label, column]));
-  const target = (column) => toId.get(mapping?.get(column.id) ?? column.id);
+  // Opened on other data without a mapping: the column of the same name, as it is found again after «Name».
+  const target = (column) => toId.get(mapping?.get(column.id) ?? column.id) ?? (mapping ? undefined : toLabel.get(column.label));
   let unknown = false;
   const position = (word, mark) => {
     if (word === null) return toLabel.get(mark)?.alias;
