@@ -1062,7 +1062,7 @@ export const analysisHelp = {
    use: "Modelliert eine numerische Antwort mit der gewählten Verteilungsfamilie und Linkfunktion, etwa Binomial, Poisson oder Gamma.",
    data: "Eine Zielgröße und Prädiktoren. Die Verteilungsfamilie richtet sich nach der Zielgröße: Binomial für 0/1-Zielgrößen, Poisson oder negative Binomialverteilung für Zählungen, Gauß oder Gamma für stetige Werte.",
    assumptions: "Die gewählte Familie und Linkfunktion passen zur Zielgröße, die Beobachtungen sind unabhängig, und bei Zählmodellen entspricht die Varianz der Annahme der Familie (Quasi-Poisson oder negative Binomialverteilung verwenden, wenn Zählungen überdispers sind).",
-   reading: "Die Koeffizienten beziehen sich auf die Linkskala: Bei logistischer Regression werden sie exponiert, um Odds Ratios zu erhalten; bei Zählmodellen mit Log-Link erhält man so Rate Ratios. Lesen Sie sie mit ihren Konfidenzintervallen, und verwenden Sie die Deviance-Tabelle, um Terme zu vergleichen.",
+   reading: "Die Koeffizienten beziehen sich auf die Linkskala: Bei logistischer Regression werden sie exponentiert, um Odds Ratios zu erhalten; bei Zählmodellen mit Log-Link erhält man so Rate Ratios. Lesen Sie sie mit ihren Konfidenzintervallen, und verwenden Sie die Deviance-Tabelle, um Terme zu vergleichen.",
    cautions: "Prüfen Sie Konvergenz und Separation (sehr große Koeffizienten und Standardfehler in der logistischen Regression). Odds Ratios sind keine Risikoverhältnisse, wenn das Ereignis häufig ist.",
   },
   "survival": {
@@ -1139,7 +1139,7 @@ export const analysisHelp = {
    use: "Prüft Small-Study-Effekte mit ausgewählten Asymmetrietests und kann eine Trim-and-Fill-Sensitivitätsanalyse ergänzen.",
    data: "Studienbezogene Effekte und Standardfehler; etwa mindestens zehn Studien, damit die Tests aussagekräftig sind.",
    assumptions: "Die Tests und das Trim-and-Fill-Verfahren setzen voraus, dass Effekte kleiner Studien aus selektiver Publikation stammen, obwohl Heterogenität und Zufall dasselbe Muster erzeugen können.",
-   reading: "Lesen Sie den Funneltrichter-Plot auf Asymmetrie, den Asymmetrietest (Egger, Begg-Rangkorrelation oder Thompson) und die Trim-and-Fill-Schätzung als Sensitivitätsprüfung, wie sich die gepoolte Schätzung ändern könnte.",
+   reading: "Lesen Sie den Funnel-Plot auf Asymmetrie, den Asymmetrietest (Egger, Begg-Rangkorrelation oder Thompson) und die Trim-and-Fill-Schätzung als Sensitivitätsprüfung, wie sich die gepoolte Schätzung ändern könnte.",
    cautions: "Asymmetrie beweist keinen Publikationsbias, und ein nicht signifikanter Test schließt ihn nicht aus, besonders bei wenigen Studien. Berichten Sie die Trim-and-Fill-Schätzung nicht als korrigierten Effekt.",
   },
   "arima": {
