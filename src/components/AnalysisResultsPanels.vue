@@ -76,7 +76,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
 
 <template>
     <ResultTable v-for="table in tables" :key="analysisResult.id + table.id" :table="table" :locale="locale" :ui-locale="uiLocale || locale" :file-name="'rstats-studio-' + analysisResult.section" />
-    <ResultFigures v-if="figures.length" :record="analysisResult" :figures="figures" :variables="dataset.variables" :locale="locale" :ui-locale="uiLocale || locale" />
+    <ResultFigures v-if="figures.length" :record="analysisResult" :figures="figures" :variables="dataset.variables" :rows="dataset.rows" :locale="locale" :ui-locale="uiLocale || locale" />
     <component :is="tables.length ? 'details' : 'div'" class="rstats-output">
       <summary v-if="tables.length">{{ resultTableText(uiLocale || locale)('output') }}</summary>
       <p v-if="names.length && !namesBelow" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>

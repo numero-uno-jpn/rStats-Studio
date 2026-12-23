@@ -134,3 +134,16 @@ test('power curve, predictive values and a distribution: the values of R 4.5.2 a
   const { data } = await drawn(predictiveFigure([[90, 20], [10, 80]], { T: (key) => key, W: (key) => key }));
   near(data.layers.lines.find(({ x: share, name }) => share === 1 && name === 'accuracy.ppv').y, 100 * (0.9 * 0.01) / (0.9 * 0.01 + 0.2 * 0.99));
 });
+
+test('charts for a result: they suit its columns, repeat no figure and need columns still in the data', async () => {
+  const { relatedCharts } = await import('../src/analyses/related-charts.js');
+  const variables = [['a', 'integer', 'continuous'], ['b', 'number', 'continuous'], ['g', 'factor', 'nominal'], ['h', 'factor', 'nominal']].map(([id, type, role]) => ({ id, name: id, type, role }));
+  const rows = Array.from({ length: 40 }, (_, i) => ({ a: i, b: (i * 2) % 7, g: 'xy'[i % 2], h: 'pqr'[i % 3] }));
+  const kinds = (slots, figures = [{ id: 'means', kind: 'summary', source: true }]) => relatedCharts({ section: 'rs:x', options: { generatedForms: { 'rs:x': { slots, values: {} } } } }, figures, variables, rows).map(({ kind }) => kind);
+  assert.deepEqual(kinds({ y: 'a', g: 'g' }), ['ridgeline', 'box', 'density']);
+  assert.deepEqual(kinds({ y: 'a', g: ['g', 'h'] }), ['heatmap', 'ridgeline', 'box']);
+  assert.deepEqual(kinds({ x: ['a', 'b'] }, [{ id: 'paired', kind: 'paired', source: true }]), ['dumbbell', 'scatter', 'contour']);
+  assert.deepEqual(kinds({ x: ['g', 'h'] }), ['heatmap', 'mosaic', 'alluvial']);
+  assert.deepEqual(kinds({ x: 'removed' }), []);
+  assert.deepEqual(kinds({ x: 'a' }, [{ id: 'forecast', kind: 'curve' }]), []);
+});

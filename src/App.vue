@@ -287,7 +287,14 @@ function showCentreView(view) {
 }
 // A figure of a result, opened in the chart builder.
 const chartRequest = ref(null);
-provide('openResultFigure', (request) => { chartRequest.value = request; showCentreView('chart'); });
+provide('openResultFigure', async (request) => {
+  chartRequest.value = request;
+  showCentreView('chart');
+  await nextTick();
+  // The chart is seen from its top, not from where the result was read (the page scrolls on narrow screens, the pane on wide ones).
+  document.querySelector('.centre-pane')?.scrollIntoView({ block: 'start' });
+  for (let element = document.querySelector('.chart-builder')?.parentElement; element && !element.matches('.app-frame'); element = element.parentElement) element.scrollTop = 0;
+});
 const centrePaneToggleLabel = computed(() => paneToggleLabel(centrePaneToggleLabelMessages, centrePaneExpanded.value, 'Expand analysis area'));
 function togglePaneExpanded(pane) {
   const apply = async () => {

@@ -79,3 +79,13 @@ test('a sample size typed in a generated form has its power curve, without any d
   await expect(figures(page)).toHaveAttribute('data-figure', 'powerCurve');
   await expect(figures(page)).toContainText('63.77');
 });
+
+test('another chart for the result opens in the chart tool with its columns', async ({ page }) => {
+  await run(page, 'ttests');
+  await page.locator('[data-related-chart="ridgeline"]').click();
+  await expect(page.locator('.chart-builder svg').first()).toBeVisible({ timeout: 15000 });
+  // Seen from the top, not from where the result was read.
+  await expect(page.locator('#chart-builder-title')).toBeInViewport();
+  await expect(page.locator('#chart-x')).toHaveAttribute('data-value', /./);
+  await expect(page.locator('#chart-group')).toHaveAttribute('data-value', /./);
+});

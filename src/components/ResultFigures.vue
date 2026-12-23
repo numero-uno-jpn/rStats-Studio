@@ -10,12 +10,16 @@ import { MAX_BRACKETS } from '../charts/brackets.js';
 import { loadRStats } from '../services/rstats.js';
 import { createTranslator } from '../i18n/messages.js';
 import { resultFigureText } from '../i18n/result-figures.js';
+import { chartTypeMessages } from '../i18n/app-copy.js';
+import { CHART_TYPE_LABELS } from '../charts/chart-types.js';
+import { relatedCharts } from '../analyses/related-charts.js';
 
 const props = defineProps({
   record: { type: Object, required: true },
   figures: { type: Array, required: true },
   // The columns of the present data: a figure of columns still there opens in the chart builder.
   variables: { type: Array, default: () => [] },
+  rows: { type: Array, default: () => [] },
   locale: { type: String, required: true },
   uiLocale: { type: String, required: true },
 });
@@ -83,6 +87,9 @@ function open() {
   const { kind, x, y, group, options: settings } = figure.value;
   openChart({ kind, x: x?.id ?? '', y: y?.id ?? '', group: group?.id ?? '', options: settings });
 }
+// Other types of the chart tool that suit the columns of this analysis.
+const related = computed(() => (openChart ? relatedCharts(props.record, props.figures, props.variables, props.rows) : []));
+const typeLabel = (kind) => (CHART_TYPE_LABELS[kind] ? createTranslator(props.uiLocale)(CHART_TYPE_LABELS[kind]) : (chartTypeMessages[props.uiLocale] ?? chartTypeMessages.en)[`label.${kind}`] ?? kind);
 const names = computed(() => props.figures.map((item) => ({ id: item.id, label: L.value(item.id) })));
 </script>
 
@@ -103,6 +110,10 @@ const names = computed(() => props.figures.map((item) => ({ id: item.id, label: 
     <p v-for="note in notes" :key="note" class="result-figures-note">{{ note }}</p>
     <p v-if="figure.needsPostHoc" class="result-figures-note is-hint">{{ L('needsPostHoc') }}</p>
     <button v-if="canOpen" type="button" class="ui-button ui-button--text result-figures-open" @click="open">{{ L('openInChart') }}</button>
+    <div v-if="related.length" class="result-figures-related" role="group" :aria-label="L('related')">
+      <span>{{ L('related') }}</span>
+      <button v-for="chart in related" :key="chart.kind" type="button" class="ui-button ui-button--text" :data-related-chart="chart.kind" @click="openChart(chart)">{{ typeLabel(chart.kind) }}</button>
+    </div>
   </section>
 </template>
 
@@ -116,6 +127,7 @@ const names = computed(() => props.figures.map((item) => ({ id: item.id, label: 
 .result-figures-choice button:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .result-figures-lines { display: flex; align-items: center; gap: 8px; color: var(--theme-text-primary); font-size: 14px; }
 .result-figures-lines select { width: auto; min-height: 40px; }
+.result-figures-related { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; color: var(--theme-text-secondary); font-size: 14px; }
 .result-figures-note { margin: 6px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
-@media print { .result-figures-bar, .result-figures-open, .is-hint { display: none; } .result-figures { break-inside: avoid; } }
+@media print { .result-figures-bar, .result-figures-open, .result-figures-related, .is-hint { display: none; } .result-figures { break-inside: avoid; } }
 </style>
