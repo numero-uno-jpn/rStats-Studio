@@ -2659,7 +2659,7 @@ test('Croston, SBA, and SBJ compare intermittent demand without fabricated inter
   await expect(results).toContainText('point forecasts only');
   await expect(results.locator('.forecast-future-table')).toContainText('—');
   await setUiLocale(page, 'ja');
-  await expect(results).toContainText('予測区間は提供されません');
+  await expect(results).toContainText('予測区間は出ません');
   await setUiLocale(page, 'en');
 });
 

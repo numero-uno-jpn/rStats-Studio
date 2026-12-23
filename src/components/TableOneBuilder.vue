@@ -408,7 +408,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 .table-one-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .table-one-body { grid-template-columns: minmax(0, 1fr); } }
 .table-one-figure { min-width: 0; display: grid; gap: 10px; }
-.table-one-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.table-one-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .table-one-table th[scope="row"] { white-space: pre; font-weight: 400; background: transparent; color: var(--ink); }
 .table-one-table .table-one-row--continuous th[scope="row"], .table-one-table .table-one-row--categorical th[scope="row"], .table-one-table .table-one-row--n th[scope="row"] { font-weight: 700; }
 /* As wide as its content, also on a wide screen; a wider table scrolls in its frame. */

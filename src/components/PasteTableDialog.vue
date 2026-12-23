@@ -136,7 +136,8 @@ watch(() => props.open, async (open) => {
 .paste-area { flex: 1 1 auto; min-height: 0; resize: none; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
 .paste-settings { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
 .paste-settings label { display: inline-flex; align-items: center; gap: 6px; }
-.paste-settings select { width: auto; min-width: 64px; }
+.paste-settings select { box-sizing: border-box; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-input-border); border-radius: 8px; background: var(--theme-input-bg); color: var(--theme-text-primary); font: inherit; min-width: 64px; }
+.paste-settings select:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .paste-tables { flex: 1 1 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-content: start; gap: 16px 24px; min-height: 0; overflow: auto; }
 .paste-tables section { min-width: 0; }
 .paste-tables table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }

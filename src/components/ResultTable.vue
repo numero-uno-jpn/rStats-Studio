@@ -71,11 +71,10 @@ async function save(kind) {
 </template>
 
 <style scoped>
-/* As wide as its table, so that the menu stands at the table's side; a wider table scrolls in its frame. */
+/* As wide as its table, and the menu beside its title; a wider table scrolls in its frame. */
 .result-figure-table { width: fit-content; min-width: min(100%, 24rem); max-width: 100%; margin: 14px 0 24px; }
-.paper-table-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 16px; margin-bottom: 6px; }
+.paper-table-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 .paper-table-head figcaption { min-width: 0; overflow-wrap: anywhere; color: var(--theme-text-primary); font-size: 16px; font-weight: 700; }
-.paper-table-head :deep(.table-one-export) { min-height: 32px; padding: 4px 12px; font-size: 13px; }
 .paper-table-scroll { max-width: 100%; overflow-x: auto; }
 .paper-table { border-collapse: collapse; border-block: 2px solid var(--theme-text-primary); color: var(--theme-text-primary); font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .paper-table th, .paper-table td { padding: 8px 12px; text-align: right; vertical-align: top; white-space: nowrap; }

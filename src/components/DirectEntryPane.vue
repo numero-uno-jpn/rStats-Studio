@@ -63,9 +63,10 @@ const isEmpty = computed(() => tableProblem(table.value) === 'empty');
 .direct-entry-intro { color: var(--theme-text-primary); font-size: 14px; line-height: 1.7; }
 .direct-entry-note { color: var(--theme-text-secondary); font-size: 13px; line-height: 1.6; }
 .direct-entry-kind { display: grid; gap: 4px; width: 100%; font-size: 14px; font-weight: 700; }
-.direct-entry-kind select { width: 100%; max-width: 26rem; font-weight: 400; }
+.direct-entry-kind select { box-sizing: border-box; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-input-border); border-radius: 8px; background: var(--theme-input-bg); color: var(--theme-text-primary); font: inherit; width: 100%; max-width: 26rem; font-weight: 400; }
+.direct-entry-kind select:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .direct-entry-groups { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; border: 0; font-size: 14px; }
 .direct-entry-groups legend { float: left; margin-right: 8px; padding: 0; font-weight: 700; }
 .direct-entry-groups label { display: inline-flex; align-items: center; gap: 6px; }
-.direct-entry-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.direct-entry-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
 </style>

@@ -1,5 +1,5 @@
 <script setup>
-// "Copy / save" of Table 1: one menu with a row per format and two actions in each, copy and save as a file. Menu button
+// "Copy / save" of a table: an icon button, whose name is its tooltip, and one menu with a row per format and two actions in each, copy and save as a file. Menu button
 // pattern as the "Data" menu (DataMenu.vue): Enter/Space/↓ opens, ↑/↓ move between the formats, ←/→ between copy and
 // save, Home/End jump, Esc closes and returns to the button, Tab closes. It only says what was chosen.
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
@@ -79,8 +79,8 @@ onBeforeUnmount(() => close(false));
 </script>
 
 <template>
-  <button ref="button" type="button" class="table-one-export ui-button ui-button--secondary" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'"
-    @click="open ? close() : show()" @keydown="onButtonKeydown">{{ label('tableOneExport') }} <AppIcon name="open" /></button>
+  <button ref="button" type="button" class="table-one-export ui-icon-button" :aria-label="label('tableOneExport')" :title="label('tableOneExport')" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'"
+    @click="open ? close() : show()" @keydown="onButtonKeydown"><AppIcon name="export" /></button>
   <Teleport to="body">
     <div v-if="open" ref="menu" class="table-one-export-menu" role="menu" :aria-label="label('tableOneExport')" @keydown="onMenuKeydown">
       <div v-for="format in formats" :key="format.id" class="table-one-export-row" role="group" :aria-label="format.name" :data-format="format.id">
@@ -93,7 +93,7 @@ onBeforeUnmount(() => close(false));
 </template>
 
 <style scoped>
-.table-one-export { display: inline-flex; align-items: center; gap: 6px; }
+.table-one-export { flex: none; }
 .table-one-export-menu {
   position: fixed; top: 0; left: 0; z-index: 80; display: grid; grid-template-columns: 1fr auto auto; gap: 4px 6px; max-width: calc(100vw - 16px); max-height: 80vh; overflow: auto;
   padding: 10px 12px; border: 1px solid var(--theme-border-hover); border-radius: 8px; background: var(--theme-bg-primary); color: var(--theme-text-primary);

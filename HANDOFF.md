@@ -4,11 +4,14 @@ Updated 2026-12-23
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## 直接入力 第 1 段階 (2026-12-23、途中)
+## 直接入力 第 1 段階 (2026-12-23)
 - 動くもの: 左ペインのタブ「データ | 直接入力」、4 種類の表 (分割表、同じ人の 2 回の回答、2 人の評価の一致、検査の精度)、入力のたびの計算、「記録に残す」、表の貼り付けとプレビュー、「データ」メニューの「貼り付けて読み込む」。McNemar、κ、2 × 2 の比と差は、データの列からの分割表にも出る
 - 主なファイル: `src/composables/useDirectEntry.js`、`src/components/{DirectEntryPane,CountTable,PasteTableDialog}.vue`、`src/services/{count-table,pasted-table}.js`、`src/i18n/direct-entry.js`
-- 確認したこと: 値は R 4.5.2 と Reactive stat の例に一致 (`tests/direct-entry.test.js`)。`e2e/direct-entry.spec.js` 4 件が通過
-- 残り: 単体テスト全件の流し直し (最後の全件では 1 件が失敗し、直した後は関係する 2 ファイルだけ確認)、分割表・記録・データの読み込みに関係するほかの E2E、独・英・スマートフォン幅の画面の確認、実際の Web ページからの貼り付け、仕様書 §37 と `docs/ARCHITECTURE.md` (jamovi の公式ガイド https://docs.jamovi.org/spss2jamovi/s2j_frequencies.html を 2026-12-23 に見たことも書く)
+- 確認したこと: 値は R 4.5.2 と Reactive stat の例に一致 (`tests/direct-entry.test.js`)。単体テスト全 691 件、E2E は全ファイルを分けて流して通過 (予測モデルの比較の 1 件は `44c7c2c8` で変えた文言に期待値が追いついていなかったので直した)。Wikipedia (英・日) の数値の表 4 つを実際にコピーして貼り、見出しと合計を見分けた。日・英・独とスマートフォン幅の画面を目視
+- 未確認: 暗い配色と高コントラストの目視、日本語と英語以外の訳の母語話者による確認。E2E 全件を 1 度に流すのは push 後の CI
+- 表の「コピー・保存」は表題の横のアイコンだけのボタンにした (ユーザーの指示)
+- 仕様は `docs/UI_SPECIFICATION.ja.md` §37、構成は `docs/ARCHITECTURE.md`。次は第 2 段階 (平均・SD・人数、件数と総数)
+- 開発サーバーが編集途中のファイルを返し続け、画面が動かなかったことがある (ソースは正しかった)。画面を見てもらう前に http://localhost:8770/rStats-Studio/ を実際に開いて確かめる
 - 未 push: `44c7c2c8`、`95808d40`、直接入力のコミット。push はユーザーに確認してから
 
 ## State on 2026-12-23 (start here)

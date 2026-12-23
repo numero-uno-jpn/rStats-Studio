@@ -108,7 +108,7 @@ function onPaste(event, row, column) {
           </th>
           <td v-for="(columnName, j) in names.columns.slice(0, shown.columns)" :key="j"
             :class="{ 'in-use': inUse(i, j), 'last-row': inUse(i, j) && i === used.rows - 1, 'last-column': inUse(i, j) && j === used.columns - 1 }">
-            <input type="text" inputmode="numeric" autocomplete="off" :data-cell="i + ':' + j" :value="cellText(i, j)" :placeholder="inUse(i, j) ? '0' : ''" :aria-label="rowName + ' × ' + columnName"
+            <input type="text" inputmode="numeric" size="1" autocomplete="off" :data-cell="i + ':' + j" :value="cellText(i, j)" :placeholder="inUse(i, j) ? '0' : ''" :aria-label="rowName + ' × ' + columnName"
               @focus="$event.target.select()" @input="onInput($event, i, j)" @compositionend="onInput($event, i, j)" @blur="leave(i, j)" @keydown="onKeydown($event, i, j)" @paste="onPaste($event, i, j)">
           </td>
         </tr>
@@ -132,7 +132,9 @@ function onPaste(event, row, column) {
 .count-table-corner span + span { text-align: right; }
 .count-table input { box-sizing: border-box; width: 100%; min-height: 36px; margin: 0; padding: 4px 8px; border: 0; border-radius: 0; background: transparent; color: var(--theme-text-primary); font: inherit; font-size: 15px; }
 .count-table td input { text-align: right; }
-.count-table th input { text-overflow: ellipsis; }
+/* A column is as wide as its name, within limits. */
+.count-table th input { width: 96px; text-overflow: ellipsis; }
+@supports (field-sizing: content) { .count-table th input { field-sizing: content; width: auto; min-width: 88px; max-width: 200px; } }
 .count-table input::placeholder { color: var(--theme-text-secondary); opacity: 1; }
 .count-table input:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: -3px; }
 @media (forced-colors: active) { .count-table td.last-row, .count-table td.last-column { border-color: Highlight; } }

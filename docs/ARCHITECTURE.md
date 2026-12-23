@@ -89,6 +89,14 @@ e2e/                      Playwright のテスト
 - 計算に使ったデータは版ごとに 1 回だけ保存する (`services/dataset-versions.js`。内容の署名で重複を除き、どのカードも使わない版は消し、合計 50MB を超えたら古い版から使った列だけに縮める)。プロジェクトファイルと IndexedDB の保存に含まれる。「作成時のデータを読み込む」はこの版を `commitDatasetChange` で戻す (Undo できる)
 - 別のデータで作ったカードを今のデータで動かすときは、列を名前で対応づけて設定の列 ID を置き換える (`services/column-mapping.js`)。名前が合わなければ「列を対応づける」で選ぶ。GLM・Cox の式は組み立て直す
 
+## 直接入力 (件数の表)
+
+- `composables/useDirectEntry.js` が、左ペインのタブ、表の種類、入力のたびの計算 (`runAnalysis({ draft: true })`)、「記録に残す」(`keepDraft`) を受け持つ。表そのものは分析の設定 `directTable`、使うかどうかは `contingencySource`
+- 画面は `components/DirectEntryPane.vue` (左ペイン)、`CountTable.vue` (表)、`PasteTableDialog.vue` (貼り付け。データの貼り付けも同じ部品)
+- 画面のない関数: `services/count-table.js` (使う範囲、数の読み取り、名前、種類の変更)、`services/pasted-table.js` (HTML と文字の表、見出しと合計の見分け)
+- 計算は `services/contingency.js` が、データの列からの分割表と共通に行う。群が行にある表は、計算の前に向きを変え、期待度数を元の向きに戻す
+- 直接入力の記録の依存関係は `independent: true` (`services/analysis-dependencies.js`)。データの入力の写しと版は持たない
+
 ## 保存と再開
 
 - 保存の単位は「作業」(データ、Notebook、変更履歴、レポートの下書き。中身は `.rstatsproj` と同じプロジェクト)。ブラウザへの保存は利用者の操作 (Notebook のペインの「作業 ▾」の「このブラウザに保存」) か、作業ごとに選ぶ自動保存 (既定オフ) だけで行う。黙って保存しない (共用 PC のため)
