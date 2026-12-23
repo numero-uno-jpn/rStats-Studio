@@ -613,6 +613,47 @@ test('the centre view switch: Data overview, Chart and Analysis; the analysis pi
   await expect(page.locator('.analysis-picker-button')).toContainText('Descriptive');
 });
 
+test('the expand buttons stay in view while their pane scrolls, also in the expanded pane', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 420 });
+  await page.goto('/rStats-Studio/');
+  // The chart builder is longer than the pane, expanded or not.
+  await dataMenu(page, 'Chart');
+  await expect(page.locator('.chart-plot svg').first()).toBeVisible();
+  const scrollToEnd = (name) => page.getByRole('button', { name }).evaluate((button) => {
+    let node = button.parentElement;
+    while (node && !(/(auto|scroll)/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 20)) node = node.parentElement;
+    if (node) node.scrollTop = node.scrollHeight;
+    return node?.scrollTop ?? 0;
+  });
+  for (const expand of ['Expand data area', 'Expand analysis area']) {
+    const button = page.getByRole('button', { name: expand });
+    const before = await button.boundingBox();
+    expect(await scrollToEnd(expand)).toBeGreaterThan(0);
+    // At the same place, and not covered (the click reaches it).
+    expect(Math.abs((await button.boundingBox()).y - before.y)).toBeLessThanOrEqual(1);
+    await button.click();
+    const restore = page.getByRole('button', { name: 'Restore three panes' });
+    await expect(restore).toBeVisible();
+    expect(await scrollToEnd('Restore three panes')).toBeGreaterThan(0);
+    await expect(restore).toBeInViewport({ ratio: 1 });
+    await restore.click();
+    await expect(button).toBeVisible();
+  }
+});
+
+test('a long change history scrolls on its own and leaves the panes in view', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/rStats-Studio/');
+  for (let i = 0; i < 4; i += 1) await dataMenu(page, 'Add row');
+  await dataMenu(page, 'Change history');
+  const panel = page.locator('.dataset-history-panel');
+  expect(await panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  await expect(page.getByRole('button', { name: 'Expand data area' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Expand analysis area' })).toBeInViewport({ ratio: 1 });
+  await panel.locator('.dataset-audit-list > li').last().scrollIntoViewIfNeeded();
+  await expect(panel.locator('.dataset-audit-list > li').last()).toBeInViewport();
+});
+
 test('the analysis pane expands to the whole workspace and restores the three panes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/rStats-Studio/');

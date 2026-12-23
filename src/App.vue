@@ -269,6 +269,15 @@ function togglePaneExpanded(pane) {
   if (document.startViewTransition && !reduceMotion) document.startViewTransition(apply);
   else void apply();
 }
+// The centre's heading stays at the top of its pane; its height (one or two lines) keeps what is scrolled to below it.
+const centreNavRef = ref(null);
+const centreNavHeight = ref(60);
+watch(centreNavRef, (nav, _, onCleanup) => {
+  if (!nav) return;
+  const observer = new ResizeObserver(() => { if (nav.offsetHeight) centreNavHeight.value = nav.offsetHeight; });
+  observer.observe(nav);
+  onCleanup(() => observer.disconnect());
+});
 const mobileNavOpen = ref(false);
 const mobileViewport = ref(false);
 const settingsOpen = ref(false);
@@ -873,8 +882,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </aside>
       <div class="pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-label="paneResizeLabel" :aria-valuemin="LEFT_PANE_WIDTH.min" :aria-valuemax="LEFT_PANE_WIDTH.max" :aria-valuenow="leftPaneWidth"
         @pointerdown="startLeftPaneResize" @pointermove="moveLeftPaneResize" @pointerup="stopLeftPaneResize" @pointercancel="stopLeftPaneResize" @keydown="resizeLeftPaneWithKeyboard"></div>
-      <div class="centre-pane">
-      <nav class="analysis-top-nav" :aria-label="t('workspace')">
+      <div class="centre-pane" :style="{ '--centre-nav-height': centreNavHeight + 'px' }">
+      <nav ref="centreNavRef" class="analysis-top-nav" :aria-label="t('workspace')">
       <div class="centre-view-switch" role="group" :aria-label="centreViewCopy.view">
         <button type="button" data-view="overview" :aria-pressed="centerView==='overview' && !choosingAnalysis" @click="showCentreView('overview')">{{ dataMenuCopy.overview }}</button>
         <button type="button" data-view="chart" :aria-pressed="centerView==='chart' && !choosingAnalysis" @click="showCentreView('chart')">{{ dataMenuCopy.chart }}</button>

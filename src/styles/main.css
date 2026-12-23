@@ -755,6 +755,7 @@ ol.report-sections.sortable-list{gap:10px}
 
 /* Keep the results heading clear of the fixed 44px header when it is scrolled into view. */
 .results-card .results-heading h2{scroll-margin-top:60px}
+@media(min-width:1181px){.results-card .results-heading h2{scroll-margin-top:0}}
 
 /* Variable picker: a select-only combobox whose options show a mini distribution. */
 .variable-combobox{position:relative}
@@ -860,6 +861,8 @@ ol.report-sections.sortable-list{gap:10px}
   /* clip, not hidden: focusing a heading must not scroll the column itself. */
   .app-frame-analysis>.main-column{height:100vh;overflow:clip;display:flex;flex-direction:column}
   .app-frame-analysis>.main-column>.analysis-layout{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;padding-bottom:8px}
+  /* The change history above the panes scrolls on its own; a long one must not push the panes out of the window. */
+  .app-frame-analysis>.main-column>.dataset-history-panel{flex:none;max-height:45vh;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
   .app-frame-analysis:not(.data-pane-expanded) .analysis-layout>.analysis-worksheet-pane{position:static;grid-row:1;max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .app-frame-analysis .analysis-layout>.centre-pane{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
   .app-frame-analysis .analysis-layout>.centre-pane>*{flex:none}
@@ -1015,7 +1018,12 @@ ol.notebook-block-list.sortable-list{display:flex;flex-direction:column;gap:0}
 /* Beside the other panes: what does not fit (long words, a wide left pane) goes to a second line; nothing leaves the pane.
    The expand button keeps its place at the right end of the first line. */
 @media(min-width:1181px){
-  .app-frame-analysis .analysis-layout .analysis-top-nav{position:relative;display:flex;flex-wrap:wrap;justify-content:flex-start;padding-right:40px}
+  /* The headings (with the expand buttons) stay at the top while their pane scrolls. What is scrolled to stops below
+     them; App.vue measures the centre's heading (it can take two lines). */
+  .analysis-worksheet-pane{padding-top:0;scroll-padding-top:60px}
+  .analysis-worksheet-heading{position:sticky;top:0;z-index:15;padding-top:8px;background:var(--theme-bg-primary)}
+  .app-frame-analysis .analysis-layout>.centre-pane{scroll-padding-top:calc(var(--centre-nav-height,60px) + 8px)}
+  .app-frame-analysis .analysis-layout .analysis-top-nav{position:sticky;top:0;z-index:15;display:flex;flex-wrap:wrap;justify-content:flex-start;padding-right:40px}
   .analysis-top-nav>.pane-expand-button{position:absolute;top:10px;right:0}
   .analysis-top-nav>.centre-nav-picker{flex:1 1 13rem;max-width:24rem}
   .analysis-top-nav>.centre-nav-picker:has(>.test-wizard-open){flex-basis:22rem;max-width:40rem}

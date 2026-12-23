@@ -177,17 +177,21 @@ function updateSticky() {
   if (!element) return;
   narrowScreen.value = window.matchMedia(NARROW).matches;
   const parent = scrollingParent(element);
-  // Scrolling with the page: below a header fixed (or stuck) at its top.
-  const header = parent ? 0 : [...document.querySelectorAll('.topbar')].find((bar) => ['fixed', 'sticky'].includes(getComputedStyle(bar).position) && bar.getClientRects().length)?.offsetHeight ?? 0;
+  // Below the header fixed (or stuck) at the top of what scrolls: the pane's heading, or the page's bar.
+  const headers = parent ? parent.querySelectorAll('.analysis-top-nav') : document.querySelectorAll('.topbar');
+  const header = [...headers].find((bar) => ['fixed', 'sticky'].includes(getComputedStyle(bar).position) && bar.getClientRects().length)?.offsetHeight ?? 0;
   const room = (parent ? parent.clientHeight : window.innerHeight) - header;
-  // Right below the page's header (the figure has its own top padding there), or a little inside the pane.
-  stickyTop.value = parent ? 8 : header;
+  // Right below the page's header (the figure has its own top padding there), or a little below the pane's.
+  stickyTop.value = parent ? header + 8 : header;
   stickyFigure.value = element.offsetHeight <= room * (narrowScreen.value ? 0.65 : 0.9);
 }
 let figureObserver;
 onMounted(() => {
   figureObserver = new ResizeObserver(updateSticky);
   if (figureElement.value) figureObserver.observe(figureElement.value);
+  // The pane's heading takes one or two lines.
+  const heading = figureElement.value?.closest('.centre-pane')?.querySelector('.analysis-top-nav');
+  if (heading) figureObserver.observe(heading);
   window.addEventListener('resize', updateSticky);
 });
 onBeforeUnmount(() => {
