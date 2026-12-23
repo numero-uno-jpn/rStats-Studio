@@ -3868,5 +3868,5 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - マッチングの結果に前後の点数の図、単純傾斜の 2 つの関数に直線と傾きの図 (`src/generated/slopes.js`)、Cox 回帰にサブグループの表と森林図 (`src/analyses/coxph/{subgroups,figures}.js`)、標本サイズ・検出力の関数に曲線
 - 例に当てはめ結果の式を書けるようにした (`modelFormulas`)
 - R 4.5.2 との照合: バランス (Matching・cobalt。64 組すべてと標準化差が一致)、単純傾斜 (interactions・lm)、サブグループ (survival)。Matching の既定は近い相手もくじで選ぶので、`distance.tolerance = 0` で比べた
-- 確認: 単体テスト全件、`e2e/new-figures.spec.js` と関係する E2E。新しい図を目視
-- 未確認: 日本語と英語以外の新しい文言の母語話者による確認。E2E 全件の通しは push 後の CI
+- 確認: 単体テスト全件、`e2e/new-figures.spec.js` と関係する E2E。新しい図を目視。push 後の CI (run 51450321420、`37c02a4f`) は成功、E2E は全 334 件が合格
+- 未確認: 日本語と英語以外の新しい文言の母語話者による確認
