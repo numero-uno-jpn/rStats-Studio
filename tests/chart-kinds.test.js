@@ -14,6 +14,7 @@ import { textWidth } from '../src/charts/chart-names.js';
 import { chartKindText } from '../src/i18n/chart-kinds.js';
 import { unitFor, unitStart } from '../src/charts/types/datecount.js';
 import { equationText } from '../src/charts/types/scatter.js';
+import { regionRings, silhouette } from '../src/charts/spread.js';
 import { farSides, place, projection } from '../src/charts/projection-3d.js';
 import { timeTicks, trendOf } from '../src/charts/types/timeline.js';
 import { classify } from '../src/charts/types/waterfall.js';
@@ -292,4 +293,43 @@ test('the picker says which columns a type lacks', () => {
   const columns = { numeric: 2, category: 1, any: 3, time: 0 };
   assert.deepEqual(['scatter', 'pie', 'consort', 'swimmer', 'sankey', 'summary'].flatMap((kind) => missingColumns(kind, columns)), []);
   assert.deepEqual(['bubble', 'scatter3d', 'mosaic', 'timeline'].map((kind) => missingColumns(kind, columns)), [[['numeric', 3]], [['numeric', 3]], [['category', 2]], [['time', 1]]]);
+});
+
+test('scatter: Deming and Passing–Bablok lines as R mcr, the region as √(2 F) around the means', async () => {
+  const [x, y] = [[1.2, 2.5, 3.1, 4.8, 5.0, 6.7, 7.9, 9.4, 10.2, 12.6, 14.1, 15.5], [1.5, 2.2, 3.6, 4.5, 5.9, 6.4, 8.8, 9.1, 11.3, 12.2, 15.0, 16.1]];
+  const rows = x.map((value, i) => ({ x: value, y: y[i] }));
+  const fitted = async (options) => (await run('scatter', rows, { xVariable: column('x'), yVariable: column('y') }, { trend: true, ...options }));
+  const near = (actual, expected) => actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) < 1e-6, `${value} ${expected[i]}`));
+  const line = async (options) => { const { equations: [{ intercept, slope }] } = (await fitted(options)).layers; return [intercept, slope]; };
+  near(await line({ trendMethod: 'orthogonal' }), [0.02564164, 1.03540108]);
+  near(await line({ trendMethod: 'deming', demingRatio: 2 }), [0.007159892, 1.037785820]);
+  near(await line({ trendMethod: 'passing' }), [0.3913481, 1.0040241]);
+  const passing = await fitted({ trendMethod: 'passing' });
+  assert.equal(equationText(passing.layers.equations[0]), 'y = 0.3913 + 1.004x');
+  assert.match(passing.summary, /slope 1.004 \(95% CI 0.9605 to 1.105\)/);
+  await assert.rejects(run('scatter', [...rows, { x: -1, y: 1 }], { xVariable: column('x'), yVariable: column('y') }, { trend: true, trendMethod: 'passing' }), /0 or more/);
+  // Every point of the outline has the same distance from the means, measured by the covariance (R: sqrt(2 * qf(.95, 2, 11))).
+  const { regions } = (await fitted({ trend: false, ellipseLevel: '0.95' })).layers;
+  const mean = (list) => list.reduce((a, b) => a + b) / list.length;
+  const [mx, my] = [mean(x), mean(y)];
+  const cov = (a, ma, b, mb) => a.reduce((sum, value, i) => sum + (value - ma) * (b[i] - mb), 0) / 11;
+  const [sxx, syy, sxy] = [cov(x, mx, x, mx), cov(y, my, y, my), cov(x, mx, y, my)];
+  for (const point of regions) {
+    const [dx, dy] = [point.x - mx, point.y - my];
+    assert.ok(Math.abs(Math.sqrt((syy * dx * dx - 2 * sxy * dx * dy + sxx * dy * dy) / (sxx * syy - sxy * sxy)) - 2.82216156769753) < 1e-6);
+  }
+});
+
+test('three dimensions: the line along the points and the region; points on a line have no region', async () => {
+  const rows = Array.from({ length: 20 }, (_, i) => ({ a: i, b: 2 * i, c: 3 * i, d: (i * 7) % 11, e: (i * 5) % 13 }));
+  const cube = async (names) => (await run('scatter3d', rows, { columnVariables: names.map((name) => column(name)) }, { cubeLine: true, ellipseLevel: '0.95' })).layers.spreads[0];
+  const straight = await cube(['a', 'b', 'c']);
+  assert.deepEqual(straight.line.map((point) => point.map((value) => Math.round(value * 1e6) / 1e6 + 0)).sort((p, q) => p[0] - q[0]), [[0, 0, 0], [19, 38, 57]]);
+  assert.equal(straight.region, null);
+  // The outline on the screen touches the net of the surface from outside.
+  const { region } = await cube(['a', 'd', 'e']);
+  const across = ([x, , z]) => ({ x, y: -z });
+  const widest = (points) => Math.max(...points.map(({ x }) => x));
+  assert.ok(Math.abs(widest(silhouette(region, across)) - region.centre[0] - Math.hypot(...region.axes.map((axis) => axis[0]))) < 1e-9);
+  assert.ok(widest(regionRings(region).flat().map(across)) <= widest(silhouette(region, across)) + 1e-9);
 });

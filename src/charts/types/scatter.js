@@ -1,10 +1,15 @@
-// Scatter plot with fits (rStats.js lm, lowess), size and colour columns.
+// Scatter plot with fits (rStats.js lm, mcreg, lowess), regions (charts/spread.js), size and colour columns.
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
+import { chartKindText } from '../../i18n/chart-kinds.js';
 import { namesOf, shownNumber } from '../chart-names.js';
+import { regionOf, regionRings } from '../spread.js';
 import { nameLabels } from '../svg-mark.js';
 import { rawGroups, shaped } from '../chart-values.js';
 
-export async function data({ data, xVariable, yVariable, groupVariable, sizeVariable, colorVariable, labelVariable, options, t }) {
+/** The most points of a Passing–Bablok line: it compares every pair. */
+const MOST_PAIRED = 2000;
+
+export async function data({ data, xVariable, yVariable, groupVariable, sizeVariable, colorVariable, labelVariable, options, t, locale, resultLocale }) {
   let layers;
   let needsNumericX;
   let xScaleValues;
@@ -41,6 +46,17 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
       return curve.x.map((x, index) => ({ x, y: curve.y[index], ...(byGroup ? { group } : {}) }));
     });
   }
+  if (settings.ellipseLevel !== 'none') {
+    const { core } = await loadRStats();
+    layers.regions = fitGroups.flatMap((group) => {
+      const subset = subsetOf(group);
+      return regionRings(regionOf(core, [xField, yField].map((name) => subset.map((row) => Number(row[name]))), Number(settings.ellipseLevel)))
+        .flat().map(([x, y]) => ({ x, y, ...(byGroup ? { group } : {}) }));
+    });
+    xScaleValues.push(...layers.regions.map(({ x }) => x));
+    yScaleValues.push(...layers.regions.map(({ y }) => y));
+  }
+  let summary;
   sizeField = sizeVariable?.name;
   colorValueField = colorVariable?.name;
   if (settings.trend && valid.length >= 3) {
@@ -49,11 +65,31 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
     const groups = fitGroups;
     const bands = [];
     layers.equations = [];
+    const errorsInBoth = settings.trendMethod !== 'ols';
+    if (settings.trendMethod === 'passing') {
+      const say = chartKindText(locale ?? resultLocale);
+      if (valid.some((row) => Number(row[xField]) < 0 || Number(row[yField]) < 0)) throw new Error(say('text.passingNegative'));
+      if (groups.some((group) => subsetOf(group).length > MOST_PAIRED)) throw new Error(say('text.passingMost', { n: MOST_PAIRED }));
+    }
+    const intervals = [];
     for (const group of groups) {
       const subset = subsetOf(group);
       const xs = subset.map((row) => Number(row[xVariable.name]));
       const ys = subset.map((row) => Number(row[yVariable.name]));
       if (subset.length < 3 || new Set(xs).size < 2) continue;
+      if (errorsInBoth) {
+        if (new Set(ys).size < 2) continue;
+        const { slope, intercept } = rStatsTestModule.mcreg(xs, ys, {
+          methodReg: settings.trendMethod === 'passing' ? 'PaBa' : 'Deming', methodCi: 'analytical', ...(settings.trendMethod === 'deming' ? { errorRatio: settings.demingRatio > 0 ? settings.demingRatio : 1 } : {}),
+        });
+        layers.equations.push({ group: byGroup ? String(group) : '', intercept: intercept.estimate, slope: slope.estimate });
+        intervals.push(chartKindText(resultLocale)('text.lineIntervals', {
+          group: byGroup ? `${group}: ` : '', ...Object.fromEntries([['slope', slope], ['intercept', intercept]].flatMap(([key, { estimate, confInt }]) => [[key, shownNumber(estimate)], [`${key}Low`, shownNumber(confInt[0])], [`${key}High`, shownNumber(confInt[1])]])),
+        }));
+        const ends = [Math.min(...xs), Math.max(...xs)];
+        bands.push(...ends.map((x) => ({ x, fit: intercept.estimate + slope.estimate * x, ...(byGroup ? { group } : {}) })));
+        continue;
+      }
       const fit = rStatsTestModule.lm(xs, ys);
       layers.equations.push({ group: byGroup ? String(group) : '', intercept: fit.coefficients[0], slope: fit.coefficients[1], r2: fit.rSquared });
       const min = Math.min(...xs);
@@ -63,17 +99,18 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
       bands.push(...band.map((point) => ({ ...point, ...(byGroup ? { group } : {}) })));
     }
     if (bands.length) layers.bands = bands;
+    if (intervals.length) summary = intervals.join(' ');
   }
   if (settings.marginal && settings.xScale === 'linear' && settings.yScale === 'linear' && valid.length > 1) {
     const { histPlotData } = await loadRStatsPlot();
     const cells = (values) => histPlotData(values).layers.bars.map(({ x0, x1, count }) => ({ from: x0, to: x1, n: count }));
     layers.marginal = { x: cells(xScaleValues), y: cells(yScaleValues) };
   }
-  return { layers, needsNumericX, xScaleValues, yScaleValues, xField, yField, groupField, sizeField, colorValueField, xLabel, yLabel };
+  return { layers, needsNumericX, xScaleValues, yScaleValues, xField, yField, groupField, sizeField, colorValueField, xLabel, yLabel, summary };
 }
 
-/** y = a + bx (R² = …), after the group's name. */
-export const equationText = ({ group, intercept, slope, r2 }) => `${group ? `${group}: ` : ''}y = ${shownNumber(intercept)} ${slope < 0 ? '−' : '+'} ${shownNumber(Math.abs(slope))}x (R² = ${r2.toFixed(3)})`;
+/** y = a + bx (R² = …), after the group's name; R² only where the line explains y (least squares). */
+export const equationText = ({ group, intercept, slope, r2 }) => `${group ? `${group}: ` : ''}y = ${shownNumber(intercept)} ${slope < 0 ? '−' : '+'} ${shownNumber(Math.abs(slope))}x${r2 === undefined ? '' : ` (R² = ${r2.toFixed(3)})`}`;
 
 export function draw({ Plot, context, data, layers, o, r, strokeWidth, opacity, ink, colourField, groupField }) {
   let marks = [];
@@ -87,9 +124,11 @@ export function draw({ Plot, context, data, layers, o, r, strokeWidth, opacity, 
   const points = Plot.dot(layers.valid, shaped({ x: data.xField, y: data.yField, tip: true, r: data.sizeField || r, fillOpacity: opacity * (o.bubble ? (o.bubbleOutline ? 0 : 0.5) : 1), ...fill, ...(o.bubble ? { stroke: fill.fill, strokeWidth: 1.2 } : {}) }, o.pointShape, shapeColumn));
   const byGroup = (rows) => rows?.some((row) => 'group' in row);
   const groupStyle = (rows, channel) => (byGroup(rows) ? { z: 'group', ...(colourField && !valueColour ? { [channel]: 'group' } : { [channel]: ink }) } : { [channel]: ink });
+  const banded = layers.bands?.length && 'confLower' in layers.bands[0];
   marks = [
-    ...(layers.bands?.length && o.band ? [Plot.areaY(layers.bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...groupStyle(layers.bands, 'fill'), fillOpacity: 0.14 * opacity })] : []),
-    ...(layers.bands?.length && o.predictionBand ? ['predLower', 'predUpper'].map((limit) => Plot.line(layers.bands, { x: 'x', y: limit, strokeWidth: 1, strokeDasharray: '3,3', ...groupStyle(layers.bands, 'stroke') })) : []),
+    ...(layers.regions?.length ? [Plot.line(layers.regions, { x: 'x', y: 'y', strokeWidth: Math.max(1.2, strokeWidth * 0.8), fillOpacity: 0.07, curve: 'linear-closed', ...groupStyle(layers.regions, 'stroke'), ...groupStyle(layers.regions, 'fill') })] : []),
+    ...(banded && o.band ? [Plot.areaY(layers.bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...groupStyle(layers.bands, 'fill'), fillOpacity: 0.14 * opacity })] : []),
+    ...(banded && o.predictionBand ? ['predLower', 'predUpper'].map((limit) => Plot.line(layers.bands, { x: 'x', y: limit, strokeWidth: 1, strokeDasharray: '3,3', ...groupStyle(layers.bands, 'stroke') })) : []),
     ...(layers.bands?.length ? [Plot.line(layers.bands, { x: 'x', y: 'fit', strokeWidth, ...groupStyle(layers.bands, 'stroke') })] : []),
     ...(layers.smooth?.length ? [Plot.line(layers.smooth, { x: 'x', y: 'y', strokeWidth, strokeDasharray: '6,3', ...groupStyle(layers.smooth, 'stroke') })] : []),
     points,

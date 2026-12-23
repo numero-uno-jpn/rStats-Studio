@@ -4,6 +4,7 @@ import { chartKindText } from '../../i18n/chart-kinds.js';
 import { present, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
 import { drawFrame } from '../projection-3d.js';
+import { longestLine, regionOf, regionRings, silhouette } from '../spread.js';
 import { legendMark, svgMark } from '../svg-mark.js';
 
 const MOST = 3000;
@@ -15,7 +16,7 @@ export function roundAxis(pretty, values, label) {
   return { label, min: ticks[0], max: ticks.at(-1), ticks: ticks.map((at) => ({ at, text: shownNumber(at) })) };
 }
 
-export async function data({ data, columnVariables = [], groupVariable, sizeVariable, t, locale, resultLocale }) {
+export async function data({ data, columnVariables = [], groupVariable, sizeVariable, options, t, locale, resultLocale }) {
   const say = chartKindText(locale ?? resultLocale);
   if (columnVariables.length < 3) throw new Error(say('text.threeColumns'));
   const used = [...columnVariables.slice(0, 3), ...(sizeVariable ? [sizeVariable] : [])];
@@ -25,24 +26,39 @@ export async function data({ data, columnVariables = [], groupVariable, sizeVari
   if (sizeVariable && rows.some((row) => Number(row[sizeVariable.name]) < 0)) throw new Error(say('text.notNegative'));
   const groups = by ? groupLevels(groupVariable, rows) : null;
   const all = rows.length;
-  const { pretty } = (await loadRStats()).core;
-  const [x, y, z] = used.map(({ name, label }) => roundAxis(pretty, rows.map((row) => Number(row[name])), label || name));
+  const { core } = await loadRStats();
+  // For each group or for all: the line along the cloud and the region around it.
+  const byGroup = Boolean(by) && options.fitByGroup;
+  const spreads = (byGroup ? groups : [null]).map((group) => {
+    const columns = used.slice(0, 3).map(({ name }) => (byGroup ? rows.filter((row) => String(row[by]) === group) : rows).map((row) => Number(row[name])));
+    return { group, line: options.cubeLine ? longestLine(core, columns) : null, region: options.ellipseLevel !== 'none' ? regionOf(core, columns, Number(options.ellipseLevel)) : null };
+  });
+  const beyond = spreads.flatMap(({ line, region }) => [...(line ?? []), ...regionRings(region).flat()]);
+  const [x, y, z] = used.map(({ name, label }, i) => roundAxis(core.pretty, rows.map((row) => Number(row[name])).concat(i < 3 ? beyond.map((point) => point[i]) : []), label || name));
   if (all > MOST) rows = Array.from({ length: MOST }, (_, i) => rows[Math.floor((i * all) / MOST)]);
   const points = rows.map((row) => {
     const [px, py, pz, size] = used.map(({ name }) => Number(row[name]));
     return { x: px, y: py, z: pz, ...(sizeVariable ? { size } : {}), ...(by ? { group: String(row[by]) } : {}) };
   });
   return {
-    layers: { points, axes: { x, y, z }, groups, size: sizeVariable ? sizeVariable.label || sizeVariable.name : '' }, groupField: by, height: 420, xLabel: '', yLabel: '',
+    layers: { points, axes: { x, y, z }, spreads, groups, size: sizeVariable ? sizeVariable.label || sizeVariable.name : '' }, groupField: by, height: 420, xLabel: '', yLabel: '',
     summary: all > MOST ? say('text.somePoints', { shown: MOST, all }) : '',
   };
 }
 
 export function draw({ Plot, context, layers, o, r, opacity, ink, colourField, groupColour }) {
-  const { points, axes, groups, size } = layers;
+  const { points, axes, groups, size, spreads = [] } = layers;
   const largest = size ? points.reduce((most, point) => Math.max(most, point.size), 0) || 1 : 0;
   const mark = svgMark(({ add, ...box }) => {
     const at = drawFrame(add, axes, box, { turn: o.viewTurn, tilt: o.viewTilt, fontSize: o.fontSize, grid: o.grid });
+    const path = (list) => list.map(({ x, y }, i) => `${i ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`).join('');
+    const styles = spreads.map(({ group }) => (colourField && group !== null ? groupColour(group) : ink));
+    spreads.forEach(({ region }, i) => {
+      if (!region) return;
+      const drawn = regionRings(region).map((ring) => ring.map((point) => at(...point)));
+      add('path', { d: `${path(silhouette(region, (point) => at(...point)))}Z`, fill: styles[i], 'fill-opacity': 0.1, stroke: styles[i], 'stroke-width': 1.2 });
+      for (const ring of drawn) add('path', { d: path(ring), fill: 'none', stroke: styles[i], 'stroke-opacity': 0.25, 'stroke-width': 0.8 });
+    });
     const placed = points.map((point) => ({ ...point, p: at(point.x, point.y, point.z) })).sort((a, b) => b.p.depth - a.p.depth);
     for (const { p, ...point } of placed) {
       const colour = colourField ? groupColour(point.group) : ink;
@@ -56,6 +72,7 @@ export function draw({ Plot, context, layers, o, r, opacity, ink, colourField, g
         title: [...(point.group ? [point.group] : []), ...['x', 'y', 'z'].map((key) => `${axes[key].label}: ${shownNumber(point[key])}`), ...(size ? [`${size}: ${shownNumber(point.size)}`] : [])].join('\n'),
       });
     }
+    spreads.forEach(({ line }, i) => { if (line) add('path', { d: path(line.map((point) => at(...point))), fill: 'none', stroke: styles[i], 'stroke-width': 2.4, 'stroke-linecap': 'round' }); });
   });
   return { marks: [mark, legendMark(Plot)], xAxis: { axis: null }, yAxis: { axis: null }, extra: { grid: false, marginLeft: 8, marginRight: 8, marginTop: 34, marginBottom: 8, ...(colourField ? { color: { domain: groups, legend: o.legend } } : {}) } };
 }

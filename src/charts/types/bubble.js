@@ -11,7 +11,7 @@ export async function data(context) {
   if (rows.some((row) => Number(row[sizeVariable.name]) < 0)) throw new Error(say('text.notNegative'));
   // The large ones first, so that they do not cover the small ones.
   rows.sort((a, b) => Number(b[sizeVariable.name]) - Number(a[sizeVariable.name]));
-  const { trend, smooth, marginal, ...options } = context.options;
+  const options = { ...context.options, trend: false, smooth: false, marginal: false, ellipseLevel: 'none' };
   return { ...(await scatter.data({ ...context, data: rows, options })), sizeLabel: sizeVariable.label || sizeVariable.name };
 }
 

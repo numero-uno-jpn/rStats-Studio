@@ -39,12 +39,15 @@ const flowFields = (kind) => [
   field(kind, 'flowGap', 'range', { default: 12, min: 0, max: 40, step: 1 }),
 ];
 
+/** The share of the points a region holds (charts/spread.js). */
+const ELLIPSE_LEVELS = ['none', '0.5', '0.8', '0.9', '0.95', '0.99'];
+
 /** More settings of the types that have no entry below (their others are in charts/chart-options.js). */
 const BASIC_KIND_FIELDS = [
   field('bar', 'barLabelPlace', 'select', { default: 'above', choices: ['above', 'middle'], when: ({ hasGroup }, options) => options?.barLabels && (!hasGroup || options.barArrangement === 'dodge') }),
   field('bar', 'barOutline', 'range', { default: 0, min: 0, max: 3, step: 0.5 }),
   field('histogram', 'histogramLabels', 'checkbox', { default: false, when: ({ hasGroup }) => !hasGroup }),
-  field('scatter', 'trendEquation', 'checkbox', { default: false, when: (_, options) => options?.trend }),
+  field('scatter', 'ellipseLevel', 'select', { default: 'none', choices: ELLIPSE_LEVELS }),
   field('line', 'lineRepeat', 'select', { default: 'none', choices: ['none', 'mean', 'median', 'sum'] }),
   field('line', 'linePoints', 'checkbox', { default: true }),
   field('line', 'lineReverse', 'checkbox', { default: false }),
@@ -223,7 +226,7 @@ export const CHART_KINDS = {
   scatter3d: {
     slots: { columns: { label: 'slot.cube', kind: 'numeric', min: 3, max: 3, start: 3, order: 'cube' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
     plain: true, turns: true,
-    fields: [...viewFields('scatter3d'), { ...field('scatter3d', 'viewDrop', 'checkbox', { default: false }), view: true }],
+    fields: [field('scatter3d', 'cubeLine', 'checkbox', { default: false }), field('scatter3d', 'ellipseLevel', 'select', { default: 'none', choices: ELLIPSE_LEVELS }), ...viewFields('scatter3d'), { ...field('scatter3d', 'viewDrop', 'checkbox', { default: false }), view: true }],
   },
   histogram3d: {
     slots: { x: { label: 'slot.value', kind: 'numeric' }, group: { label: 'slot.group', kind: 'category' } },
