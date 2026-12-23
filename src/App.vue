@@ -7,6 +7,9 @@ import { analysisHelp } from './i18n/help/analysis.js';
 import { beginnerGuideMessages } from './i18n/help/beginner-guide.js';
 import guidesByExport from './data/beginner-guides/by-export.json';
 import { GUIDE_SETTINGS, guideConceptsFor } from './services/beginner-guides.js';
+import { methodReferenceMessages } from './i18n/help/method-references.js';
+import referencesByFunction from './data/references/by-function.json';
+import { REFERENCE_SETTINGS, referencesFor } from './services/method-references.js';
 import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
@@ -52,6 +55,7 @@ import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
 import WorkMenu from './components/WorkMenu.vue';
 import BeginnerGuide from './components/BeginnerGuide.vue';
+import MethodReferences from './components/MethodReferences.vue';
 import CardStatusBand from './components/CardStatusBand.vue';
 import ColumnMappingDialog from './components/ColumnMappingDialog.vue';
 import { creationDataset } from './services/dataset-versions.js';
@@ -290,14 +294,19 @@ const analysisMethodHelp = computed(() => {
   const entry = localeHelp[section.value] || analysisHelp.en[section.value];
   return entry ? { label: localeHelp.label, sections: localeHelp.sections, ...entry } : null;
 });
-const guideConcepts = computed(() => guideConceptsFor(section.value, {
-  ...Object.fromEntries(GUIDE_SETTINGS.map((name) => [name, analysisOptionState[name].value])),
+// The settings that say which method the guide and the literature are about.
+const methodSettings = (names) => ({
+  ...Object.fromEntries(names.map((name) => [name, analysisOptionState[name].value])),
   nonparametricGroupCount: nonparametricGroupCount.value,
-}, guidesByExport, analysisOptionState.generatedForms.value?.[section.value]));
+});
+const guideConcepts = computed(() => guideConceptsFor(section.value, methodSettings(GUIDE_SETTINGS), guidesByExport, analysisOptionState.generatedForms.value?.[section.value]));
+const methodReferences = computed(() => referencesFor(section.value, methodSettings(REFERENCE_SETTINGS), referencesByFunction));
+const methodReferenceCopy = computed(() => methodReferenceMessages[locale.value] || methodReferenceMessages.en);
 const beginnerGuideCopy = computed(() => beginnerGuideMessages[locale.value] || beginnerGuideMessages.en);
-// The guide's texts load when it is first opened.
+// The guide's texts and the literature load when they are first opened.
 const methodHelpOpen = ref(false);
 const guideOpen = ref(false);
+const referencesOpen = ref(false);
 const reportButtonLabel = computed(() => reportButtonLabels[locale.value] || 'Create report');
 const notebookCopy = computed(() => notebookCopyMessages[locale.value] || {});
 const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSettingMessages.en);
@@ -906,8 +915,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </section>
       <template v-else>
       <!-- About this analysis: the short text of a dedicated analysis with the detailed guide folded below it;
-           a generated form has the guide only. -->
-      <details v-if="analysisMethodHelp || guideConcepts.length" class="analysis-method-help" :open="methodHelpOpen" @toggle="methodHelpOpen = $event.currentTarget.open">
+           a generated form has the guide only. Below them, the literature. -->
+      <details v-if="analysisMethodHelp || guideConcepts.length || methodReferences.length" class="analysis-method-help" :open="methodHelpOpen" @toggle="methodHelpOpen = $event.currentTarget.open">
         <summary>{{ analysisHelp[locale]?.label || analysisHelp.en.label }}</summary>
         <dl v-if="analysisMethodHelp" class="analysis-help-sections">
           <template v-for="key in ['use', 'data', 'assumptions', 'reading', 'cautions']" :key="key">
@@ -920,6 +929,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <BeginnerGuide v-if="methodHelpOpen && guideOpen" :concepts="guideConcepts" :locale="locale" />
         </details>
         <BeginnerGuide v-else-if="methodHelpOpen && guideConcepts.length" :concepts="guideConcepts" :locale="locale" />
+        <details v-if="methodReferences.length" class="method-references-fold" :open="referencesOpen" @toggle="referencesOpen = $event.currentTarget.open">
+          <summary>{{ methodReferenceCopy.title }}</summary>
+          <MethodReferences v-if="methodHelpOpen && referencesOpen" :references="methodReferences" :locale="locale" />
+        </details>
       </details>
       <aside class="options-card">
         <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" />

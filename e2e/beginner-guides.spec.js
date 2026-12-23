@@ -51,9 +51,32 @@ test('a generated form shows the guide of its function, in the language of the a
   await expect(guide(page).locator('p').first()).toContainText(/[一-鿿]/);
 });
 
-test('a function without a guide shows no help', async ({ page }) => {
+test('a function with neither a guide nor literature shows no help; one with literature only shows that', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await openAnalysis(page, 'rs:dnorm', 'dnorm');
-  await expect(page.locator('.generated-form[data-function="dnorm"] .form-field').first()).toBeVisible();
+  await openAnalysis(page, 'rs:cumsum', 'cumsum');
+  await expect(page.locator('.generated-form[data-function="cumsum"] .form-field').first()).toBeVisible();
   await expect(help(page)).toHaveCount(0);
+  await openAnalysis(page, 'rs:dnorm', 'dnorm');
+  await help(page).locator(':scope > summary').click();
+  await expect(help(page).locator('.method-references-fold')).toBeVisible();
+  await expect(guide(page)).toHaveCount(0);
+});
+
+test('the literature is listed under the guide and follows the settings and the language', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openAnalysis(page, 'nonparametric');
+  await help(page).locator(':scope > summary').click();
+  const references = page.locator('.method-references');
+  await expect(references).toHaveCount(0);
+  await help(page).locator('.method-references-fold > summary').click();
+  await expect(references.locator('li').first()).toContainText('Brunner E, Munzel U (2000)');
+  await expect(references.locator('a[href^="https://doi.org/"]').first()).toHaveAttribute('rel', 'noopener noreferrer');
+  await references.locator('details summary').first().click();
+  await expect(references.locator('details p').first()).toBeVisible();
+  await page.locator('#nonparametric-two-group-test').selectOption('wilcoxon');
+  await expect(references).not.toContainText('Munzel');
+  await expect(references).toContainText('Wilcoxon');
+  await setUiLocale(page, 'ja');
+  await expect(references.locator('h4').first()).toHaveText('手法の原典');
+  await expect(references.locator('details p').first()).toContainText(/[ぁ-ん]/);
 });

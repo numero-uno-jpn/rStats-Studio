@@ -530,12 +530,16 @@ img.brand-logo{display:block;padding:0;background:none;object-fit:contain}
 .analysis-method-help p{max-width:100ch;margin:0;padding:0 0 10px;color:var(--theme-text-secondary);font-size:14px;line-height:1.65}
 /* The beginner guide inside it: its parts fold on their own */
 .analysis-method-help details:not([open])>summary::after{content:'+'}
-.beginner-guide-fold{border-top:1px solid var(--theme-border)}
-.beginner-guide{max-width:100ch;color:var(--theme-text-secondary);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.beginner-guide-fold,.method-references-fold{border-top:1px solid var(--theme-border)}
+.beginner-guide,.method-references{max-width:100ch;color:var(--theme-text-secondary);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
 .beginner-guide-title{display:block;padding:0 0 4px;color:var(--theme-text-primary)}
-.beginner-guide h4{margin:0 0 2px;color:var(--theme-text-primary);font-size:14px;font-weight:700}
-.beginner-guide ul{margin:0;padding:0 0 10px 1.3em;list-style:disc}
+.beginner-guide h4,.method-references h4{margin:0 0 2px;color:var(--theme-text-primary);font-size:14px;font-weight:700}
+.beginner-guide ul,.method-references ul{margin:0;padding:0 0 10px 1.3em;list-style:disc}
 .beginner-guide li+li{margin-top:4px}
+.method-references li+li{margin-top:8px}
+.method-references a{color:var(--theme-brand-primary)}
+.method-references li summary{min-height:28px;justify-content:flex-start;font-weight:400}
+.method-references li summary::after{margin-left:0}
 .beginner-guide details{border-top:1px solid var(--theme-border)}
 .beginner-guide-choice{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:0 0 10px}
 .beginner-guide-choice label{color:var(--theme-text-primary);font-weight:700}
