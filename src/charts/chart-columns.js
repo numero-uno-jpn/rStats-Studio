@@ -29,7 +29,7 @@ export function columnFor(slot, columns, { rows, used = new Set(), current = '' 
   const named = slot.hint && free.find(({ name, label }) => HINTS[slot.hint].test(label || name));
   if (named) return named;
   if (slot.optional) return undefined;
-  const fits = slot.kind === 'numeric' ? () => true : (variable) => isGrouping(variable, rows);
+  const fits = ['numeric', 'time'].includes(slot.kind) ? () => true : (variable) => isGrouping(variable, rows);
   const kept = free.find(({ id }) => id === current);
   if (kept && fits(kept)) return kept;
   const names = free.filter(({ type, role }) => slot.kind === 'any' && (['factor', 'text'].includes(type) || ['nominal', 'ordinal'].includes(role)));

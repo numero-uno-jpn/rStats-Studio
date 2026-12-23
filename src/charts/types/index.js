@@ -23,13 +23,14 @@ import * as roc from './roc.js';
 import * as scatter from './scatter.js';
 import * as summary from './summary.js';
 import * as swimmer from './swimmer.js';
+import * as timeline from './timeline.js';
 import * as treemap from './treemap.js';
 import * as venn from './venn.js';
 import * as waterfall from './waterfall.js';
 
 export const CHART_TYPES = {
   histogram, density: curves, ecdf: curves, qq: curves, bar, summary, box, scatter, line, roc,
-  ridgeline, dumbbell, pyramid, pareto, waterfall, pie, treemap, funnel, contour, parallel, sankey: flows, alluvial: flows, chord: flows, venn, swimmer, consort,
+  ridgeline, dumbbell, pyramid, pareto, waterfall, pie, treemap, funnel, contour, parallel, sankey: flows, alluvial: flows, chord: flows, venn, swimmer, consort, timeline,
   mosaic, heatmap, estimates,
   acf: correlogram, pacf: correlogram, ccf: correlogram,
 };

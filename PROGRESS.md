@@ -3829,3 +3829,7 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 残り: 日付の軸の折れ線と傾向線、CONSORT 図、3 次元、今ある種類の補強、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md`、Deming・Passing–Bablok・直交回帰の依頼 (`claude-code-work`)
 - 未確認: R や Reactive stat との値の見比べ、日本語と英語以外の新しい文言の母語話者による確認、E2E 全件の通し
 - `16d3c4ce` の CI は 294 件中 1 件が失敗 (`e2e/presets.spec.js:197`、「解析を実行」の後に結果が出ない)。手元では負荷をかけた 36 回を含め再現しない。原因は未確定
+
+## CONSORT 図と日付の折れ線 (2026-12-23)
+- 入力した人数から描く CONSORT 図と、日付の軸の折れ線 (傾向線つき) を足した。仕様書 §43
+- 確認: 関係する単体テストと `e2e/chart-kinds.spec.js`。日・独・英の画面を目視 (暗い配色は独だけ)。傾向線は、式の分かっているデータで元の式に戻ることを確かめた。R や Reactive stat との見比べは未実施

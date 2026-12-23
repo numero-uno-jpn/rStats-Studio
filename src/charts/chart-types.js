@@ -9,7 +9,7 @@ export const CHART_TYPE_GROUPS = [
   { id: 'relation', icon: '⋰', kinds: ['scatter', 'line', 'contour', 'heatmap', 'parallel'] },
   { id: 'flow', icon: '⇶', kinds: ['sankey', 'alluvial', 'chord', 'venn'] },
   { id: 'medical', icon: '✚', kinds: ['consort', 'swimmer', 'waterfall', 'pyramid'] },
-  { id: 'time', icon: '↗', kinds: ['line', 'acf', 'pacf', 'ccf'] },
+  { id: 'time', icon: '↗', kinds: ['timeline', 'line', 'acf', 'pacf', 'ccf'] },
   { id: 'diagnostic', icon: '✓', kinds: ['roc', 'qq'] },
 ];
 

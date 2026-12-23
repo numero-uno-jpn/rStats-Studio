@@ -8,6 +8,7 @@ import { chartData, chartDataTable } from '../charts/chart-data.js';
 import { columnFor, columnListFor, nameColumnFor } from '../charts/chart-columns.js';
 import { CHART_KIND_AXES, CHART_KIND_FIELDS, CHART_KINDS } from '../charts/chart-kinds.js';
 import { groupLevels } from '../charts/chart-values.js';
+import { looksLikeDates } from '../services/transforms/dates.js';
 import ConsortForm from './ConsortForm.vue';
 import ColumnListPicker from './ColumnListPicker.vue';
 import ChartColumnField from './ChartColumnField.vue';
@@ -105,7 +106,12 @@ const horizontal = computed(() => HORIZONTAL_KINDS.includes(chartType.value) && 
 // The columns of the types in charts/chart-kinds.js: what each takes, and those that may be left out.
 const slots = computed(() => CHART_KINDS[chartType.value]?.slots ?? null);
 const usesGroup = computed(() => (slots.value ? Boolean(slots.value.group) : GROUP_KINDS.includes(chartType.value)));
-const slotColumns = (slot) => ({ numeric: numericVariables.value, category: categoricalVariables.value, any: props.dataset.variables.filter((v) => v.role !== 'id') })[slot.kind];
+// Columns of dates; all of them where none looks like one, so that the way they are written can still be chosen.
+const timeVariables = computed(() => {
+  const dates = props.dataset.variables.filter(({ name }) => looksLikeDates(props.dataset.rows.map((row) => row[name])));
+  return dates.length ? dates : props.dataset.variables;
+});
+const slotColumns = (slot) => ({ numeric: numericVariables.value, category: categoricalVariables.value, any: props.dataset.variables.filter((v) => v.role !== 'id'), time: timeVariables.value })[slot.kind];
 const labelVariable = computed(() => props.dataset.variables.find((v) => v.id === options.value.labelBy));
 function chooseType(kind) {
   chartType.value = kind;

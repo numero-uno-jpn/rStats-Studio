@@ -2,12 +2,14 @@
 // charts/chart-options.js). Data only: how they are computed and drawn is in charts/types/<kind>.js, their words in
 // i18n/chart-kinds.js.
 //
-// slots: { x, y, group }, each { label (a key of chartOptionMessages), kind: 'numeric' | 'category' | 'any', optional,
+// slots: { x, y, group }, each { label (a key of chartOptionMessages), kind: 'numeric' | 'category' | 'any' | 'time' (dates or times), optional,
 // hint (the names such columns usually have, charts/chart-columns.js) }.
 // slots.columns: several columns in an order, { label, kind, min, max, start (how many are chosen at first), order (a key of
 // i18n/column-picker.js), two (prefer those with two values) }.
 // manual: drawn from typed numbers (charts/consort.js), not from the data.
 // colours: what is coloured is not (only) the group column. plain: no axes. named: the names are on the shapes, no legend.
+
+import { DATE_FORMATS } from '../services/transforms/dates.js';
 
 const only = (kind) => (context) => context.kind === kind;
 const field = (kind, key, type, more) => {
@@ -21,7 +23,7 @@ const NONE = { x: false, y: false };
 export const CHART_KIND_AXES = {
   ridgeline: { x: true, y: false }, dumbbell: { x: true, y: false }, pyramid: { x: true, y: false }, pareto: { x: false, y: true }, waterfall: { x: false, y: true },
   pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE, consort: NONE,
-  contour: { x: true, y: true }, parallel: { x: false, y: true }, swimmer: { x: true, y: false },
+  contour: { x: true, y: true }, parallel: { x: false, y: true }, swimmer: { x: true, y: false }, timeline: { x: false, y: true },
 };
 
 const flowFields = (kind) => [
@@ -167,6 +169,20 @@ export const CHART_KINDS = {
       field('venn', 'vennProportional', 'checkbox', { default: false }),
       field('venn', 'vennFill', 'checkbox', { default: true }),
       field('venn', 'vennSize', 'range', { default: 1, min: 0.5, max: 1, step: 0.05 }),
+    ],
+  },
+  timeline: {
+    slots: { x: { label: 'slot.time', kind: 'time' }, columns: { label: 'slot.series', kind: 'numeric', min: 1, max: 8, start: 1, order: '' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
+    colours: true,
+    fields: [
+      field('timeline', 'timeFormat', 'select', { default: 'auto', choices: DATE_FORMATS }),
+      field('timeline', 'timeRepeat', 'select', { default: 'mean', choices: ['mean', 'median', 'sum'] }),
+      field('timeline', 'timeGaps', 'checkbox', { default: true }),
+      field('timeline', 'timePoints', 'select', { default: 'auto', choices: ['auto', 'show', 'hide'] }),
+      field('timeline', 'timeTrend', 'select', { default: 'none', choices: ['none', 'linear', 'quadratic', 'smooth', 'moving'] }),
+      field('timeline', 'timeSmooth', 'range', { default: 0.5, min: 0.1, max: 1, step: 0.05, when: (_, options) => options?.timeTrend === 'smooth' }),
+      field('timeline', 'timeWindow', 'range', { default: 7, min: 2, max: 30, step: 1, when: (_, options) => options?.timeTrend === 'moving' }),
+      field('timeline', 'timeTrendLog', 'checkbox', { default: false, when: (_, options) => ['linear', 'quadratic', 'smooth'].includes(options?.timeTrend) }),
     ],
   },
   consort: {

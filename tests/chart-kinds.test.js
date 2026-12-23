@@ -11,6 +11,7 @@ import { hasLoop } from '../src/charts/types/flows.js';
 import { consortLayout, consortProblems, normalizeConsort, reasonSum, wrapped } from '../src/charts/consort.js';
 import { textWidth } from '../src/charts/chart-names.js';
 import { chartKindText } from '../src/i18n/chart-kinds.js';
+import { timeTicks, trendOf } from '../src/charts/types/timeline.js';
 import { classify } from '../src/charts/types/waterfall.js';
 import { CHART_KIND_TEXTS } from '../src/i18n/chart-kinds.js';
 
@@ -77,12 +78,12 @@ test('dumbbell: ordered by the difference, without the noise of decimals; ridgel
 
 test('each type draws (and has its table) with missing values, one value and long names', async () => {
   const long = 'とても長い名前の施設'.repeat(6);
-  const many = Array.from({ length: 30 }, (_, i) => ({ pre: i % 7 ? 10 + i : null, post: i % 5 ? 12 + ((i * 7) % 20) : null, g: i % 2 ? long : 'b', h: ['x', 'y', null][i % 3], n: 1 }));
-  const one = [{ pre: 3, post: 4, g: 'b', h: 'x', n: 1 }];
+  const many = Array.from({ length: 30 }, (_, i) => ({ pre: i % 7 ? 10 + i : null, post: i % 5 ? 12 + ((i * 7) % 20) : null, g: i % 2 ? long : 'b', h: ['x', 'y', null][i % 3], n: 1, day: i % 9 ? `2024-02-${String(1 + (i % 28)).padStart(2, '0')}` : null }));
+  const one = [{ pre: 3, post: 4, g: 'b', h: 'x', n: 1, day: '2024-02-01' }];
   const Plot = new Proxy({}, { get: () => (...args) => ({ args }) });
   for (const kind of Object.keys(CHART_KINDS)) {
     const { x, y, group, columns: list } = CHART_KINDS[kind].slots;
-    const columns = { columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post')] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
+    const columns = { columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post')] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind === 'time' ? column('day', 'text') : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
     for (const rows of [many, one]) {
       let payload;
       try { payload = await run(kind, rows, columns); } catch (error) {
@@ -205,4 +206,36 @@ test('CONSORT: no box overlaps another and every line fits its box, in each lang
   }
   assert.deepEqual(wrapped('one two three', 10, 42), ['one two', 'three']);
   assert.equal(wrapped('x'.repeat(50), 10, 60).join(''), 'x'.repeat(50));
+});
+
+test('dates: sorted, gaps kept, repeated times put together, unread dates said, times alone', async () => {
+  const columns = { xVariable: column('day', 'text'), columnVariables: [column('a'), column('b')] };
+  const rows = [{ day: '2024-01-03', a: 5, b: 1 }, { day: '2024-01-01', a: 1, b: 2 }, { day: '2024-01-02', a: null, b: 3 }, { day: '2024/1/3', a: 7, b: null }, { day: 'later', a: 9, b: 9 }];
+  const { layers, summary } = await run('timeline', rows, columns);
+  assert.deepEqual(layers.groups, ['a', 'b']);
+  assert.deepEqual(layers.points.filter(({ group }) => group === 'a').map(({ x, y, n }) => [new Date(x).toISOString().slice(0, 10), y, n]), [['2024-01-01', 1, 1], ['2024-01-02', null, 0], ['2024-01-03', 6, 2]]);
+  assert.match(summary, /could not be read: 1\..*mean of several values: 1\./);
+  assert.equal((await run('timeline', rows, columns, { timeRepeat: 'sum', timeGaps: false })).layers.points.length, 5);
+  assert.equal((await run('timeline', [{ day: '08:30', a: 1 }, { day: '21:00', a: 2 }], { ...columns, columnVariables: [column('a')] })).layers.timesOnly, true);
+  await assert.rejects(run('timeline', [{ day: 'x', a: 1 }], columns), /No dates/);
+});
+
+test('dates: the trends give back a line, a parabola, growth by a rate and the means of a window', async () => {
+  const DAY = 86400000;
+  const start = Date.UTC(2024, 0, 1);
+  const series = (f) => Array.from({ length: 21 }, (_, i) => ({ x: start + i * DAY, y: f(i) }));
+  const options = { ...defaultChartOptions(), timeWindow: 3 };
+  const close = (points, f) => { assert.ok(points.length > 10); for (const { x, y } of points) assert.ok(Math.abs(y - f((x - start) / DAY)) < 1e-6 * Math.max(1, Math.abs(y)), `${y}`); };
+  close(await trendOf(series((d) => 3 + 2 * d), { ...options, timeTrend: 'linear' }), (d) => 3 + 2 * d);
+  close(await trendOf(series((d) => 1 - d + d * d), { ...options, timeTrend: 'quadratic' }), (d) => 1 - d + d * d);
+  close(await trendOf(series((d) => 5 * 1.3 ** d), { ...options, timeTrend: 'linear', timeTrendLog: true }), (d) => 5 * 1.3 ** d);
+  close(await trendOf(series((d) => 3 + 2 * d), { ...options, timeTrend: 'moving' }), (d) => 3 + 2 * (d - 1));
+  assert.deepEqual(await trendOf(series(() => 1).slice(0, 1), { ...options, timeTrend: 'linear' }), []);
+});
+
+test('dates: the axis says the year once, and the day under the hours', () => {
+  const ticks = (...dates) => { const all = dates.map((date) => new Date(`${date}Z`)); return all.map((date, i) => timeTicks('en', false)(date, i, all)); };
+  assert.deepEqual(ticks('2023-11-01T00:00', '2023-12-01T00:00', '2024-01-01T00:00'), ['Nov\n2023', 'Dec', 'Jan\n2024']);
+  assert.deepEqual(ticks('2024-01-01T12:00', '2024-01-02T00:00', '2024-01-02T12:00'), ['12:00\nJan 1', '00:00\nJan 2', '12:00']);
+  assert.deepEqual(ticks('2022-01-01T00:00', '2024-01-01T00:00'), ['2022', '2024']);
 });

@@ -1,6 +1,8 @@
 // The words of the chart types in charts/chart-kinds.js: names and notes for the type picker (label.*, note.*), the
 // columns (slot.*), the settings, and the texts in the charts (text.*).
 // [en, ja, zh, ko, es, de, fr, pt-BR]
+import { DATE_FORMATS } from '../services/transforms/dates.js';
+import { TRANSFORM_TEXTS } from './data-transform.js';
 import { RESULT_TABLE_LOCALES } from './result-tables.js';
 
 export const CHART_KIND_TEXTS = {
@@ -20,6 +22,8 @@ export const CHART_KIND_TEXTS = {
   'group.medical': ['Clinical research', '医学研究', '医学研究', '의학 연구', 'Investigación clínica', 'Klinische Forschung', 'Recherche clinique', 'Pesquisa clínica'],
   'label.consort': ['CONSORT flow diagram', 'CONSORT 図 (試験の流れ)', 'CONSORT 流程图', 'CONSORT 흐름도', 'Diagrama de flujo CONSORT', 'CONSORT-Flussdiagramm', 'Diagramme de flux CONSORT', 'Fluxograma CONSORT'],
   'note.consort': ['How many took part, left and were analysed in a trial; you type the numbers', '試験に何人が参加し、抜け、解析されたか。人数を入力して作る', '试验中参加、退出和分析的人数；手动输入数字', '임상시험에 참여·이탈·분석된 인원, 숫자를 직접 입력', 'Cuántos participaron, salieron y se analizaron en un ensayo; se escriben los números', 'Wie viele an einer Studie teilnahmen, ausschieden und ausgewertet wurden; Zahlen werden eingetippt', 'Combien ont participé, quitté et été analysés dans un essai ; les nombres sont saisis', 'Quantos participaram, saíram e foram analisados num ensaio; os números são digitados'],
+  'label.timeline': ['Lines over dates', '日付の折れ線 (時系列)', '日期折线图 (时间序列)', '날짜별 꺾은선', 'Líneas por fecha', 'Linien über Datum', 'Courbes selon la date', 'Linhas por data'],
+  'note.timeline': ['How values change over dates or times, with a trend line; a date column', '値が日付や時刻とともにどう変わるか。傾向線も引ける。日付の列', '数值随日期或时间的变化，可加趋势线；需要日期列', '날짜·시각에 따른 값의 변화와 추세선. 날짜 열', 'Cómo cambian los valores con las fechas, con línea de tendencia; una columna de fechas', 'Wie sich Werte über Datum oder Zeit ändern, mit Trendlinie; eine Datumsspalte', 'L’évolution des valeurs selon la date, avec une tendance ; une colonne de dates', 'Como os valores mudam com as datas, com linha de tendência; uma coluna de datas'],
   'label.pie': ['Pie or doughnut chart', '円グラフ・ドーナツ', '饼图、环形图', '원그래프·도넛', 'Gráfico circular o de anillo', 'Kreis- oder Ringdiagramm', 'Camembert ou anneau', 'Gráfico de pizza ou rosca'],
   'note.pie': ['The shares of a few categories in the whole', '少ない数のカテゴリの、全体に占める割合', '少数类别占整体的比例', '적은 수의 범주가 전체에서 차지하는 비율', 'La parte de unas pocas categorías en el total', 'Anteile weniger Kategorien am Ganzen', 'La part de quelques catégories dans le total', 'A parte de poucas categorias no total'],
   'label.treemap': ['Treemap', 'ツリーマップ', '矩形树图', '트리맵', 'Mapa de árbol', 'Treemap', 'Carte proportionnelle', 'Mapa de árvore'],
@@ -183,6 +187,29 @@ export const CHART_KIND_TEXTS = {
   'consort.problem.over': ['{place}: “{what}” ({n}) is more than “{of}” ({m}).', '{place}: 「{what}」({n}) が「{of}」({m}) より多くなっています。', '{place}：“{what}” ({n}) 多于“{of}” ({m})。', '{place}: ‘{what}’({n})이(가) ‘{of}’({m})보다 많습니다.', '{place}: «{what}» ({n}) supera «{of}» ({m}).', '{place}: „{what}“ ({n}) ist größer als „{of}“ ({m}).', '{place} : « {what} » ({n}) dépasse « {of} » ({m}).', '{place}: “{what}” ({n}) é maior que “{of}” ({m}).'],
   'consort.problem.sum': ['The groups add up to {n}, but {m} were randomized.', '割り付けた人数の合計 ({n}) が、無作為割り付けの人数 ({m}) と合いません。', '各组合计 {n} 人，但随机分配了 {m} 人。', '배정 인원의 합({n})이 무작위 배정 인원({m})과 다릅니다.', 'Los grupos suman {n}, pero se aleatorizaron {m}.', 'Die Gruppen ergeben zusammen {n}, randomisiert wurden aber {m}.', 'Les groupes totalisent {n}, mais {m} ont été randomisés.', 'Os grupos somam {n}, mas {m} foram randomizados.'],
   'consort.problem.reasons': ['{place}: the reasons for “{what}” add up to {m}, not {n}.', '{place}: 「{what}」の理由の合計 ({m}) が、人数 ({n}) と合いません。', '{place}：“{what}”的原因合计为 {m}，而不是 {n}。', '{place}: ‘{what}’의 이유 합계({m})가 인원({n})과 다릅니다.', '{place}: los motivos de «{what}» suman {m}, no {n}.', '{place}: Die Gründe für „{what}“ ergeben {m}, nicht {n}.', '{place} : les raisons de « {what} » totalisent {m}, et non {n}.', '{place}: os motivos de “{what}” somam {m}, não {n}.'],
+  'slot.time': ['Dates or times', '日付・時刻の列', '日期或时间', '날짜·시각 열', 'Fechas u horas', 'Datum oder Uhrzeit', 'Dates ou heures', 'Datas ou horas'],
+  'slot.series': ['Values (one line each)', '値の列 (1 列が 1 本の線)', '数值 (每列一条线)', '값(열마다 선 하나)', 'Valores (una línea cada uno)', 'Werte (je eine Linie)', 'Valeurs (une courbe chacune)', 'Valores (uma linha cada)'],
+  'slot.seriesHint': ['Columns on the same scale, e.g. morning and evening blood pressure', '同じ単位の列を選びます。例: 朝の血圧と夜の血圧', '请选择单位相同的列，例如早晚血压', '같은 단위의 열. 예: 아침·저녁 혈압', 'Columnas en la misma escala, p. ej. presión de mañana y noche', 'Spalten derselben Skala, z. B. Blutdruck morgens und abends', 'Des colonnes de même échelle, p. ex. tension du matin et du soir', 'Colunas na mesma escala, p. ex. pressão de manhã e à noite'],
+  timeFormat: ['How the dates are written', '日付・時刻の書き方', '日期和时间的写法', '날짜·시각 표기', 'Cómo están escritas las fechas', 'Schreibweise der Daten', 'Écriture des dates', 'Como as datas estão escritas'],
+  ...Object.fromEntries(DATE_FORMATS.map((format) => [`timeFormat.${format}`, TRANSFORM_TEXTS[`format.${format}`]])),
+  timeRepeat: ['Several values at the same time', '同じ日時に値が複数あるとき', '同一时间有多个值时', '같은 시각에 값이 여럿일 때', 'Varios valores a la misma hora', 'Mehrere Werte zur selben Zeit', 'Plusieurs valeurs au même moment', 'Vários valores no mesmo momento'],
+  'timeRepeat.mean': ['Their mean', '平均', '取平均值', '평균', 'Su media', 'Mittelwert', 'Leur moyenne', 'A média'],
+  'timeRepeat.median': ['Their median', '中央値', '取中位数', '중앙값', 'Su mediana', 'Median', 'Leur médiane', 'A mediana'],
+  'timeRepeat.sum': ['Their sum', '合計', '取合计', '합계', 'Su suma', 'Summe', 'Leur somme', 'A soma'],
+  timeGaps: ['Break the line where a value is missing', '値がない所で線を切る', '缺失值处断开折线', '값이 없는 곳에서 선 끊기', 'Cortar la línea donde falta un valor', 'Linie bei fehlendem Wert unterbrechen', 'Interrompre la courbe où une valeur manque', 'Interromper a linha onde falta um valor'],
+  timePoints: ['Points', '点', '数据点', '점', 'Puntos', 'Punkte', 'Points', 'Pontos'],
+  'timePoints.auto': ['Where there are few', '少ないときだけ表示', '数量少时显示', '적을 때만 표시', 'Si son pocos', 'Bei wenigen Werten', 'S’il y en a peu', 'Se forem poucos'],
+  'timePoints.show': ['Show', '表示する', '显示', '표시', 'Mostrar', 'Anzeigen', 'Afficher', 'Mostrar'],
+  'timePoints.hide': ['Hide', '表示しない', '隐藏', '숨김', 'Ocultar', 'Ausblenden', 'Masquer', 'Ocultar'],
+  timeTrend: ['Trend line', '傾向線', '趋势线', '추세선', 'Línea de tendencia', 'Trendlinie', 'Ligne de tendance', 'Linha de tendência'],
+  'timeTrend.none': ['None', 'なし', '无', '없음', 'Ninguna', 'Keine', 'Aucune', 'Nenhuma'],
+  'timeTrend.linear': ['Straight line', '直線', '直线', '직선', 'Recta', 'Gerade', 'Droite', 'Reta'],
+  'timeTrend.quadratic': ['Curve (quadratic)', '曲線 (二次関数)', '曲线 (二次函数)', '곡선(이차함수)', 'Curva (cuadrática)', 'Kurve (quadratisch)', 'Courbe (quadratique)', 'Curva (quadrática)'],
+  'timeTrend.smooth': ['Smooth curve (LOWESS)', 'なめらかな曲線 (LOWESS)', '平滑曲线 (LOWESS)', '매끄러운 곡선(LOWESS)', 'Curva suave (LOWESS)', 'Glatte Kurve (LOWESS)', 'Courbe lissée (LOWESS)', 'Curva suave (LOWESS)'],
+  'timeTrend.moving': ['Moving average', '移動平均', '移动平均', '이동평균', 'Media móvil', 'Gleitender Mittelwert', 'Moyenne mobile', 'Média móvel'],
+  timeSmooth: ['Smoothness', 'なめらかさ', '平滑程度', '매끄러운 정도', 'Suavidad', 'Glättung', 'Lissage', 'Suavidade'],
+  timeWindow: ['Values averaged (up to that date)', '平均する値の数 (その日まで)', '求平均的数据个数 (截至当日)', '평균할 값의 수(그날까지)', 'Valores promediados (hasta esa fecha)', 'Gemittelte Werte (bis zu diesem Datum)', 'Valeurs moyennées (jusqu’à cette date)', 'Valores na média (até essa data)'],
+  timeTrendLog: ['Fit the trend on a log scale (for growth by a rate)', '対数にして傾向線を求める (何倍にも増えるデータ向き)', '在对数尺度上拟合趋势 (适合按倍数增长的数据)', '로그 척도로 추세 계산(배수로 느는 데이터용)', 'Ajustar la tendencia en escala logarítmica (crecimiento por una tasa)', 'Trend auf Log-Skala anpassen (für Wachstum um einen Faktor)', 'Ajuster la tendance sur une échelle log (croissance par un taux)', 'Ajustar a tendência em escala log (crescimento por uma taxa)'],
   pieHole: ['Hole in the middle (doughnut)', '中央の穴 (ドーナツ)', '中间的孔 (环形)', '가운데 구멍(도넛)', 'Hueco central (anillo)', 'Loch in der Mitte (Ring)', 'Trou central (anneau)', 'Furo central (rosca)'],
   pieSort: ['Order', '並び順', '排列顺序', '정렬 순서', 'Orden', 'Reihenfolge', 'Ordre', 'Ordem'],
   'pieSort.value': ['Largest first', '大きい順', '从大到小', '큰 순서', 'De mayor a menor', 'Größte zuerst', 'Du plus grand au plus petit', 'Do maior ao menor'],
@@ -249,6 +276,14 @@ export const CHART_KIND_TEXTS = {
   'text.others': ['Others ({n})', 'その他 ({n} 項目)', '其他 ({n} 项)', '기타({n}개)', 'Otros ({n})', 'Übrige ({n})', 'Autres ({n})', 'Outros ({n})'],
   'text.ofFirst': ['% of the first stage', '最初の段階に対する %', '占第一阶段的 %', '첫 단계 대비 %', '% de la primera etapa', '% der ersten Stufe', '% de la première étape', '% da primeira etapa'],
   'text.ofPrevious': ['% of the stage before', '1 つ前の段階に対する %', '占前一阶段的 %', '앞 단계 대비 %', '% de la etapa anterior', '% der Stufe davor', '% de l’étape précédente', '% da etapa anterior'],
+  'text.chooseValues': ['Choose a date column and a numeric column.', '日付の列と、数値の列を選んでください。', '请选择日期列和数值列。', '날짜 열과 숫자 열을 선택하세요.', 'Elija una columna de fechas y una numérica.', 'Wählen Sie eine Datumsspalte und eine numerische Spalte.', 'Choisissez une colonne de dates et une colonne numérique.', 'Escolha uma coluna de datas e uma numérica.'],
+  'text.noDates': ['No dates could be read in this column. Choose another column, or how the dates are written.', 'この列から日付を読み取れませんでした。別の列か、日付の書き方を選んでください。', '无法从该列读取日期。请选择其他列或日期的写法。', '이 열에서 날짜를 읽지 못했습니다. 다른 열이나 날짜 표기를 선택하세요.', 'No se pudieron leer fechas en esta columna. Elija otra columna o cómo están escritas.', 'In dieser Spalte ließ sich kein Datum lesen. Wählen Sie eine andere Spalte oder die Schreibweise.', 'Aucune date lisible dans cette colonne. Choisissez une autre colonne ou l’écriture des dates.', 'Não foi possível ler datas nesta coluna. Escolha outra coluna ou como as datas estão escritas.'],
+  'text.unreadDates': ['Dates that could not be read: {n}.', '日付を読み取れなかった行: {n}。', '无法读取日期的行：{n}。', '날짜를 읽지 못한 행: {n}.', 'Fechas que no se pudieron leer: {n}.', 'Nicht lesbare Datumsangaben: {n}.', 'Dates illisibles : {n}.', 'Datas que não puderam ser lidas: {n}.'],
+  'text.repeated.mean': ['Points that are the mean of several values: {n}.', '複数の値の平均で示した点: {n}。', '以多个值的平均值表示的点：{n}。', '여러 값의 평균으로 표시한 점: {n}.', 'Puntos que son la media de varios valores: {n}.', 'Punkte, die Mittelwerte mehrerer Werte sind: {n}.', 'Points correspondant à la moyenne de plusieurs valeurs : {n}.', 'Pontos que são a média de vários valores: {n}.'],
+  'text.repeated.median': ['Points that are the median of several values: {n}.', '複数の値の中央値で示した点: {n}。', '以多个值的中位数表示的点：{n}。', '여러 값의 중앙값으로 표시한 점: {n}.', 'Puntos que son la mediana de varios valores: {n}.', 'Punkte, die Mediane mehrerer Werte sind: {n}.', 'Points correspondant à la médiane de plusieurs valeurs : {n}.', 'Pontos que são a mediana de vários valores: {n}.'],
+  'text.repeated.sum': ['Points that are the sum of several values: {n}.', '複数の値の合計で示した点: {n}。', '以多个值的合计表示的点：{n}。', '여러 값의 합계로 표시한 점: {n}.', 'Puntos que son la suma de varios valores: {n}.', 'Punkte, die Summen mehrerer Werte sind: {n}.', 'Points correspondant à la somme de plusieurs valeurs : {n}.', 'Pontos que são a soma de vários valores: {n}.'],
+  'text.series': ['Line', '線', '折线', '선', 'Línea', 'Linie', 'Courbe', 'Linha'],
+  'text.value': ['Value', '値', '数值', '값', 'Valor', 'Wert', 'Valeur', 'Valor'],
   'text.twoColumns': ['Choose at least two columns.', '列を 2 つ以上選んでください。', '请至少选择两列。', '열을 2개 이상 선택하세요.', 'Elija al menos dos columnas.', 'Wählen Sie mindestens zwei Spalten.', 'Choisissez au moins deux colonnes.', 'Escolha pelo menos duas colunas.'],
   'text.someLines': ['{shown} of {all} rows are drawn, evenly spread.', '{all} 行のうち、等間隔に選んだ {shown} 行を描いています。', '共 {all} 行，均匀抽取 {shown} 行绘制。', '{all}행 중 일정한 간격으로 고른 {shown}행을 그렸습니다.', 'Se dibujan {shown} de {all} filas, repartidas uniformemente.', '{shown} von {all} Zeilen sind gezeichnet, gleichmäßig verteilt.', '{shown} lignes sur {all} sont tracées, réparties régulièrement.', '{shown} de {all} linhas são desenhadas, distribuídas uniformemente.'],
   'text.from': ['From', '元', '来源', '출발', 'De', 'Von', 'De', 'De'],

@@ -86,3 +86,19 @@ test('CONSORT diagram: typed numbers are drawn, those that do not add up are sai
   await choose(page, 'consort');
   await expect(page.locator('#consort-assessed')).toHaveValue('210');
 });
+
+test('lines over dates: the date column is found, two columns are two lines, a trend is added', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const days = Array.from({ length: 30 }, (_, i) => `${i % 7},2024-${String(1 + Math.floor(i / 15)).padStart(2, '0')}-${String(1 + (i % 15)).padStart(2, '0')},${(120 + ((i * 7) % 30) / 2).toFixed(1)},${(110 + ((i * 11) % 30) / 2).toFixed(1)}`);
+  await page.locator('input[data-kind="data"]').setInputFiles({ name: 'days.csv', mimeType: 'text/csv', buffer: Buffer.from(['week,visit,morning,evening', ...days].join('\n')) });
+  await page.locator('.import-dialog button').last().click();
+  await expect(page.locator('.import-dialog')).toHaveCount(0);
+  await page.locator('.centre-view-switch [data-view="charts"]:visible, .centre-view-switch [data-view="chart"]:visible').first().click();
+  await choose(page, 'timeline');
+  await expect(page.locator('#chart-x')).toContainText('visit');
+  const lines = page.locator('.chart-plot svg[role="img"] g[aria-label="line"] path');
+  await expect(lines).toHaveCount(1);
+  await page.locator('#chart-option-timeTrend').selectOption('moving');
+  await expect(lines).toHaveCount(2);
+  await expect(page.locator('.chart-plot svg[role="img"]')).toContainText('2024');
+});
