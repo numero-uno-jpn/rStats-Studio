@@ -59,6 +59,7 @@ export function createAnalysisExport(record, dataset, { exportedAt = new Date().
             __rowId: row.__rowId,
             ...Object.fromEntries(selectedVariables.map((variable) => [variable.name, row[variable.name]])),
           })),
+          ...(dataset.rowFilter?.expression ? { rowFilter: { expression: dataset.rowFilter.expression } } : {}),
         },
         dependencies: { ...dependencies },
       };

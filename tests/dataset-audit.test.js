@@ -191,3 +191,10 @@ test('audit log append enforces retention and clones incoming entries', () => {
   third.changes[0].type = 'mutated';
   assert.equal(log[1].changes[0].type, 'row-removed');
 });
+
+test('adding and removing rows or columns is not recorded as a new order', () => {
+  const after = structuredClone(before);
+  after.rows = [{ __rowId: 'r3', score: 1, group: 'C' }, after.rows[1]];
+  after.variables = [after.variables[1]];
+  assert.deepEqual(createDatasetAuditEntry(before, after).changes.map(({ type }) => type), ['row-removed', 'row-added', 'column-removed']);
+});

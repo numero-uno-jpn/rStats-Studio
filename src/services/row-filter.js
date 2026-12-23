@@ -469,7 +469,14 @@ function readsAs(text, variable, variables) {
  * column in it that would be read as another one, or not at all, gets its text of now. Columns that are gone stay.
  */
 export function followNames(expression, before, after) {
-  return readColumns(expression, before).columns.reduceRight((result, { start, end, name }) => {
+  const { columns } = readColumns(expression, before);
+  // T and F, short for TRUE and FALSE, stay that when a column of the name comes.
+  const tokens = [];
+  try { tokenize(expression, columnNames(before), { tokens }); } catch (error) { if (!(error instanceof RowFilterError)) throw error; }
+  const constants = tokens.filter(({ type, value }) => type === 'word' && ['T', 'F'].includes(value) && readColumns(value, after).columns.length)
+    .map((token) => ({ ...token, text: token.value === 'T' ? 'TRUE' : 'FALSE' }));
+  return [...columns, ...constants].sort((a, b) => a.start - b.start).reduceRight((result, { start, end, name, text }) => {
+    if (text) return result.slice(0, start) + text + result.slice(end);
     const old = before.find((item) => item.name === name);
     const now = after.find(({ id }) => id === old.id);
     if (!now || (now.name === old.name && readsAs(expression.slice(start, end), now, after))) return result;

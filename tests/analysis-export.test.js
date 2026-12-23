@@ -161,3 +161,8 @@ test('analysis export validates its record and dataset arguments', () => {
   assert.throws(() => createAnalysisExport(null, dataset), /analysis record/);
   assert.throws(() => createAnalysisExport(record(), null), /valid dataset/);
 });
+
+test('the row filter goes with the data put together for an export', () => {
+  const filtered = { ...dataset, rowFilter: { expression: 'group == "A"' } };
+  assert.deepEqual(createAnalysisExport(record({ inputRevision: 4, resultRevision: 4 }), filtered).inputSnapshot.dataset.rowFilter, { expression: 'group == "A"' });
+});

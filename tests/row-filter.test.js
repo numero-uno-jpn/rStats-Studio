@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyRowFilter, compileRowFilter, parseRowFilter, quoteColumnName, RowFilterError } from '../src/services/row-filter.js';
+import { applyRowFilter, compileRowFilter, followNames, parseRowFilter, quoteColumnName, RowFilterError } from '../src/services/row-filter.js';
 
 const variables = [
   { name: 'age', type: 'number' },
@@ -148,4 +148,11 @@ test('the worksheet shows the names of the file, not descriptions or shared name
   const titles = (...pairs) => { const list = pairs.map(([name, label], id) => ({ id, name, label })); return list.map((item) => columnTitle(item, list)); };
   assert.deepEqual(titles(['年齢..歳.', '年齢 (歳)'], ['X2回目', '2回目'], ['Age', 'Age (years)'], ['g', 'g']), ['年齢 (歳)', '2回目', 'Age', 'g']);
   assert.deepEqual(titles(['a.b', 'a b'], ['a.b.1', 'a b']), ['a.b', 'a.b.1']);
+});
+
+test('T and F keep meaning TRUE and FALSE when a column of that name comes', () => {
+  const before = [{ id: 'a', name: 'smoker', type: 'text' }];
+  const after = [...before, { id: 'b', name: 'T', type: 'number' }];
+  assert.equal(followNames('smoker == T | smoker == "T"', before, after), 'smoker == TRUE | smoker == "T"');
+  assert.equal(followNames('smoker == T', before, [...before, { id: 'b', name: 'x', type: 'number' }]), 'smoker == T');
 });

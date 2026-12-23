@@ -83,10 +83,12 @@ export function createDatasetAuditEntry(before, after, {
     const beforeVariableIds = before.variables.map((variable) => variable.id);
     const afterVariableIds = after.variables.map((variable) => variable.id);
 
-    if (!sameValue(beforeRowIds, afterRowIds)) {
+    // Only what is on both sides can have moved: added and removed lines are told of below.
+    const moved = (one, other, inOne, inOther) => !sameValue(one.filter((id) => inOther.has(id)), other.filter((id) => inOne.has(id)));
+    if (moved(beforeRowIds, afterRowIds, beforeRows, afterRows)) {
       push({ type: 'row-order', beforeCount: beforeRowIds.length, afterCount: afterRowIds.length });
     }
-    if (!sameValue(beforeVariableIds, afterVariableIds)) {
+    if (moved(beforeVariableIds, afterVariableIds, beforeVariables, afterVariables)) {
       push({ type: 'column-order', beforeCount: beforeVariableIds.length, afterCount: afterVariableIds.length });
     }
 
