@@ -137,3 +137,19 @@ test('the signature is remembered per data object (no recomputation)', () => {
   data.rows[0].Score = 999; // mutating in place is not how the app changes data; the cached value stays
   assert.equal(analysisSignature(data, card.dependencies), first);
 });
+
+test('a column that is not used in analyses can still be read by the row filter', () => {
+  const data = { ...baseDataset(), rowFilter: { expression: 'Age > 30' } };
+  data.variables[2].excluded = true;
+  const options = { ttestMode: 'independent', outcomeVariable: 'score', groupVariable: 'group' };
+  const dependencies = withRowFilterDependencies(createAnalysisDependencies({ section: 'ttests', options, dataset: data }), data, ['Age']);
+  const card = cardFor(data, 'ttests', options, { dependencies, inputSnapshot: createAnalysisInputSnapshot(data, dependencies), signature: analysisSignature(data, dependencies) });
+  assert.equal(state(card, data), 'latest');
+  const edited = edit(data, (d) => ({ rows: d.rows.map((r) => ({ ...r, Score: r.Score + 1 })) }));
+  assert.equal(state(card, edited), 'stale');
+  // Saved before the filter's columns were kept apart.
+  const { filterOnlyColumnIds: _new, ...before } = dependencies;
+  assert.equal(state({ ...card, dependencies: before }, edited), 'stale');
+  // A column of the analysis itself still blocks it.
+  assert.equal(state(card, edit(data, (d) => ({ variables: d.variables.map((v) => (v.id === 'score' ? { ...v, excluded: true } : v)) }))), 'blocked');
+});

@@ -106,7 +106,8 @@ export function blockingReasons(record, dataset) {
     const now = dataset.variables.find((variable) => variable.id === id);
     if (!now) reasons.push({ kind: 'missing', columnId: id, name });
     else if (before && NUMERIC_TYPES.has(before.type) && !NUMERIC_TYPES.has(now.type)) reasons.push({ kind: 'notNumeric', columnId: id, name: now.name });
-    else if (now.excluded) reasons.push({ kind: 'excluded', columnId: id, name: now.name });
+    // The row filter may read a column that is not used in analyses. Cards from before that was kept: it was so when they were made.
+    else if (now.excluded && !(dependencies.filterOnlyColumnIds ? dependencies.filterOnlyColumnIds.includes(id) : before?.excluded)) reasons.push({ kind: 'excluded', columnId: id, name: now.name });
   }
   return reasons;
 }

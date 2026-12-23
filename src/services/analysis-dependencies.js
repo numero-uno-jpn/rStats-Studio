@@ -160,6 +160,8 @@ export function withRowFilterDependencies(dependencies, dataset, filterColumnNam
     ...dependencies,
     columnIds: uniqueIds([...dependencies.columnIds, ...ids]),
     metadataColumnIds: uniqueIds([...dependencies.metadataColumnIds, ...ids]),
+    // Read by the row filter only, which also reads columns marked as not used (analysis-signature.js blockingReasons).
+    filterOnlyColumnIds: ids.filter((id) => !dependencies.columnIds.includes(id)),
   };
 }
 
