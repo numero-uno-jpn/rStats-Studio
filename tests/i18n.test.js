@@ -111,3 +111,9 @@ test('every catalogue analysis has a "what you need" hint', async () => {
     assert.ok(analysisNeedMessages.en[method.id], method.id + ' needs a hint');
   }
 });
+
+test('the search ignores spaces and full-width letters', () => {
+  const found = (query) => searchAnalysisCatalogue(analysisCatalogue, query, (key) => key).flatMap((group) => group.methods.map(({ id }) => id));
+  for (const query of ['t検定', 't 検定', 'ｔ　検定', 'T Test', 'ttest']) assert.ok(found(query).includes('ttests'), query);
+  assert.deepEqual(found('  '), analysisCatalogue.flatMap((group) => group.methods.map(({ id }) => id)));
+});
