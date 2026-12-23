@@ -137,6 +137,8 @@ e2e/                      Playwright のテスト
 - rStats.js のサンプルデータは Studio に同梱せず、選んだときだけ `https://numero-uno-jpn.github.io/rStats.js/datasets/` から取得する (`services/sample-datasets.js`)。`catalog.json` で一覧・行数・ライセンス・出典を得て、`data.csv` をインポートと同じ `readDataFile` で読む。読んだデータの `importMetadata.sampleDataset` に出典とライセンスを残す。取得したものはセッション中メモリに置く
 - 読み込む前にライセンスと出典を見せる: データのメニューからはダイアログ (`SampleDataDialog.vue`)、分析の例からは確認ダイアログ
 - 分析の例 (`data/analysis-presets.js`) は「データ (rStats.js のサンプル、または `data/sample.js` で生成する Studio の例) + 設定値」。設定値のキーは `useAnalysisOptions` の ref 名。列は名前で書き、読み込んだときに列 ID に解決する。0/1 の列を群として使うときなどは `columns` で尺度を上書きする。v1, v2… を使う式 (Cox、GLM) は `after` で組み立て直す
+- グラフの例 (`data/chart-examples.js`) も同じ形で書き、同じ処理 (`useAnalysisPresets` の `bringPresetData`) で読み込む。選べる種類には必ず 1 つ以上置く (`tests/chart-examples.test.js`)。`settings` は x・y・group の列と、`charts/chart-options.js` の設定。書いていない設定は既定値に戻す。見た目の好み (`LOOK_OPTIONS`: 配色、点と線の大きさ、文字の大きさ、目盛り線、凡例の位置、画像の大きさ) だけは利用者のものを残すので、例には書かない。CONSORT 図の例は `data` のない、設定だけの例
+- グラフの例のためのデータは `data/preset-datasets/` に置き、名前を 8 言語で付け、合成データと分かるようにする。グラフ作成へは `ChartBuilder` の `request` で渡す (結果の図を開くときと同じ口)
 - 列名は rStats.js の `readCsv` を通した後の名前で書く (R の `check.names` により `sepal length` は `sepal.length` になる)。単体テストは `tests/fixtures/sample-datasets/` の写しを同じ読み込みにかけて、例が指す列の実在を確かめる
 - 読み込みは `commitDatasetChange` を通すので変更履歴に残り、Ctrl+Z で戻せる。読み込み中は実行ボタンを止める (読み込みが結果を空にするため)
 

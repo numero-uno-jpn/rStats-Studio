@@ -3,6 +3,7 @@ import { sampleDataMessages } from '../i18n/app-copy.js';
 import {
   applyPresetColumns, builtinDatasets, presetDataName, presetLabel, presetsFor, resolvePresetSettings, sameDatasetContent,
 } from '../data/analysis-presets.js';
+import { chartExampleLabel, chartExampleRequest } from '../data/chart-examples.js';
 import { presetDatasetToData, presetDatasets } from '../data/preset-datasets/index.js';
 import { exampleFormState, generatedPresets } from '../generated/examples.js';
 import { functionMetadata } from '../generated/run.js';
@@ -11,13 +12,13 @@ import { confirmDialog, notify } from './useNotifications.js';
 
 /**
  * The rStats.js sample datasets (Data menu) and the examples for each analysis (data + settings,
- * data/analysis-presets.js). Loading replaces the data through commitDatasetChange, so it is
- * recorded in the change history and can be undone.
+ * data/analysis-presets.js) and each chart type (data/chart-examples.js). Loading replaces the data through
+ * commitDatasetChange, so it is recorded in the change history and can be undone.
  */
 export function useAnalysisPresets(ctx) {
   const {
     analysisError, analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults, builders,
-    commitDatasetChange, dataset, locale, onSampleOpened, runAnalysis, section, t,
+    commitDatasetChange, dataset, locale, onSampleOpened, runAnalysis, section, showChart, t,
   } = ctx;
   const copy = computed(() => sampleDataMessages[locale.value] || sampleDataMessages.en);
   const sampleDialogOpen = ref(false);
@@ -96,33 +97,29 @@ export function useAnalysisPresets(ctx) {
     setForm(target, state);
   }
 
-  async function loadPreset(preset) {
+  /**
+   * Bring in an example's data (unless they are the data already open) and give its settings with the columns' IDs;
+   * null when the download was cancelled. Without data (typed values only) the current data stay.
+   */
+  async function bringPresetData(preset) {
+    if (!preset.data) return { same: true, settings: resolvePresetSettings(preset, []) };
+    const loaded = await presetDataset(preset);
+    if (!loaded) return null;
+    // Resolve everything before touching the app state, so a missing column changes nothing.
+    const next = applyPresetColumns(preset, loaded);
+    // The same data as now (rows, columns and values): only the settings are applied, the data stay as they are.
+    const same = sameDatasetContent(dataset.value, next);
+    const settings = resolvePresetSettings(preset, (same ? dataset.value : next).variables);
+    if (!same) replaceDataset(next);
+    return { same, settings };
+  }
+
+  /** Load an example, one at a time; what goes wrong is said in a toast. */
+  async function loading(preset, load) {
     if (!preset || presetBusy.value) return;
     presetBusy.value = true;
     try {
-      // A generated example without data keeps the current data (functions of typed values only).
-      if (preset.generated && !preset.data) {
-        await applyGeneratedExample(preset);
-        notify(fillTemplate(copy.value.exampleSettingsLoaded, { name: presetLabel(preset, t, locale.value) }), { tone: 'success' });
-        return;
-      }
-      const loaded = await presetDataset(preset);
-      if (!loaded) return;
-      // Resolve everything before touching the app state, so a missing column changes nothing.
-      const next = applyPresetColumns(preset, loaded);
-      // The same data as now (rows, columns and values): only the settings are applied, the data stay as they are.
-      const same = sameDatasetContent(dataset.value, next);
-      const settings = resolvePresetSettings(preset, (same ? dataset.value : next).variables);
-      if (!same) replaceDataset(next);
-      for (const [key, value] of Object.entries(settings)) analysisOptionRefs[key].value = value;
-      for (const name of preset.after || []) builders[name]();
-      if (preset.generated) await applyGeneratedExample(preset);
-      // The cards of fitted models made for the example stay in the Notebook; the form starts without a result.
-      analysisResult.value = null;
-      analysisError.value = '';
-      analysisStatus.value = 'idle';
-      const name = presetDataName(preset, locale.value);
-      notify(fillTemplate(same ? copy.value.exampleSettingsLoaded : copy.value.exampleDataLoaded, { name }), { tone: 'success' });
+      await load();
     } catch (error) {
       const message = error?.code === 'missing-column'
         ? fillTemplate(copy.value.exampleMissingColumn, { column: error.column })
@@ -132,6 +129,35 @@ export function useAnalysisPresets(ctx) {
       presetBusy.value = false;
     }
   }
+  const notifyLoaded = (same, name) => notify(fillTemplate(same ? copy.value.exampleSettingsLoaded : copy.value.exampleDataLoaded, { name }), { tone: 'success' });
 
-  return { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset };
+  /** An example of a chart type; `currentOptions`: the type's settings now, whose looks are kept. */
+  const loadChartExample = (example, currentOptions) => loading(example, async () => {
+    const brought = await bringPresetData(example);
+    if (!brought) return;
+    showChart(chartExampleRequest(example, brought.settings, currentOptions));
+    notifyLoaded(brought.same, example.data ? presetDataName(example, locale.value) : chartExampleLabel(example, t, locale.value));
+  });
+
+  const loadPreset = (preset) => loading(preset, async () => {
+    // A generated example without data keeps the current data (functions of typed values only).
+    if (preset.generated && !preset.data) {
+      await applyGeneratedExample(preset);
+      notifyLoaded(true, presetLabel(preset, t, locale.value));
+      return;
+    }
+    const brought = await bringPresetData(preset);
+    if (!brought) return;
+    const { same, settings } = brought;
+    for (const [key, value] of Object.entries(settings)) analysisOptionRefs[key].value = value;
+    for (const name of preset.after || []) builders[name]();
+    if (preset.generated) await applyGeneratedExample(preset);
+    // The cards of fitted models made for the example stay in the Notebook; the form starts without a result.
+    analysisResult.value = null;
+    analysisError.value = '';
+    analysisStatus.value = 'idle';
+    notifyLoaded(same, presetDataName(preset, locale.value));
+  });
+
+  return { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset, loadChartExample };
 }

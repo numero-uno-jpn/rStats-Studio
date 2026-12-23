@@ -39,6 +39,7 @@ export const sampleDatasetNames = {
   'palmer-penguins': 'Palmer penguins',
   iris: 'Iris',
   'student-performance': 'Student performance',
+  'breast-cancer-wisconsin-diagnostic': 'Breast cancer (Wisconsin)',
   'survival-cohort': 'Synthetic survival cohort',
   'meta-analysis': 'Synthetic meta-analysis',
 };
@@ -260,7 +261,7 @@ export function presetLabel(preset, t, locale = 'en') {
   if (preset.labelKey) return t(preset.labelKey);
   const columns = presetColumns(preset);
   const shown = columns.slice(0, 3).join(', ') + (columns.length > 3 ? ', …' : '');
-  return presetDataName(preset) + ' — ' + shown;
+  return presetDataName(preset, locale) + ' — ' + shown;
 }
 
 export function missingColumnError(name) {
