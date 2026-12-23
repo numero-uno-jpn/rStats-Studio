@@ -7,7 +7,7 @@ import AppIcon from './AppIcon.vue';
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { dataMenuMessages, sampleDataMessages } from '../i18n/app-copy.js';
-import { transformText } from '../i18n/data-transform.js';
+import { TRANSFORM_OPERATIONS, transformText } from '../i18n/data-transform.js';
 import { directText } from '../i18n/direct-entry.js';
 
 const props = defineProps({
@@ -43,7 +43,7 @@ const groups = computed(() => [
     { id: 'export-csv', label: props.t('exportCsv') },
     { id: 'export-tsv', label: props.t('exportTsv') },
   ] },
-  ...(props.newColumns ? [{ label: transformText(props.locale)('open'), items: ['number', 'cut', 'recode', 'expression'].map((op) => ({ id: 'transform-' + op, label: transformText(props.locale)('op.' + op) + '…' })) }] : []),
+  ...(props.newColumns ? [{ label: transformText(props.locale)('open'), items: TRANSFORM_OPERATIONS.map((op) => ({ id: 'transform-' + op, label: transformText(props.locale)('op.' + op) + '…' })) }] : []),
   { label: copy.value.edit, items: [
     { id: 'add-row', label: props.t('addRow') },
     { id: 'add-variable', label: props.t('addColumn') },

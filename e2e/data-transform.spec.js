@@ -167,3 +167,84 @@ test('every character typed at the edge of the grid is kept', async ({ page }) =
   await page.keyboard.press('Enter');
   await expect(await cell(page, 'Follow-up', 1)).toHaveText('456');
 });
+
+const SURVEY = `id,sex,stage,born,visit,price,q1,q2,q3
+1,F,I,1990-05-15,2023-05-14,"1,200円",1,5,3
+2,M,II,令和元年5月1日,2023/5/14,<500,2,4,
+3,F,II,1980/2/29,2023-05-14,三千五百,5,1,4
+4,M,I,2000-13-01,2023-05-14,80kg,4,2,5
+`;
+async function openSurvey(page) {
+  await page.goto('/rStats-Studio/');
+  await page.locator('input[data-kind="data"]').setInputFiles({ name: 'survey.csv', mimeType: 'text/csv', buffer: Buffer.from(SURVEY) });
+  await page.getByRole('button', { name: 'Import data' }).last().click();
+  await expect(header(page, 'born')).toBeVisible();
+}
+const columnValues = (page, name) => Promise.all([0, 1, 2, 3].map(async (row) => (await cell(page, name, row)).textContent()));
+
+test('the sum of questionnaire items, one reversed, follows a corrected answer', async ({ page }) => {
+  await openSurvey(page);
+  const dialog = await fromMenu(page, 'q1', 'Other ways to make a new column…');
+  await dialog.locator('[data-operation="total"]').click();
+  const add = dialog.getByRole('button', { name: 'Add column' });
+  await expect(add).toBeDisabled(); // one column is not enough
+  for (const name of ['q2', 'q3']) await dialog.locator('.column-list-options').getByRole('checkbox', { name }).check();
+  await dialog.locator('.total-reversed').getByRole('checkbox', { name: 'q2' }).check();
+  await expect(dialog.locator('#transform-low')).toHaveValue('1');
+  await expect(dialog.locator('#transform-high')).toHaveValue('5');
+  await expect(dialog.locator('#transform-name')).toHaveValue('q_sum');
+  await dialog.locator('#transform-need').selectOption('2');
+  await add.click();
+  await expect(dialog).toBeHidden();
+  expect(await columnValues(page, 'q_sum')).toEqual(['5', '6', '14', '13']);
+  await type(page, 'q1', '3');
+  await expect(await cell(page, 'q_sum')).toHaveText('7');
+  // Opened again, the dialog shows how the column was made.
+  await fromMenu(page, 'q_sum', 'Change how it is made…');
+  await expect(dialog.locator('#transform-need')).toHaveValue('2');
+  await expect(dialog.locator('.total-reversed').getByRole('checkbox', { name: 'q2' })).toBeChecked();
+});
+
+test('ages from dates, numbers from text and combined categories', async ({ page }) => {
+  await openSurvey(page);
+  let dialog = await fromMenu(page, 'born', 'Other ways to make a new column…');
+  await dialog.locator('[data-operation="dates"]').click();
+  await dialog.locator('#transform-end').click();
+  await dialog.locator('[data-side="end"]').getByRole('option', { name: /^visit/ }).click();
+  await dialog.locator('#transform-unit').selectOption('years');
+  await expect(dialog.locator('.preview-lost')).toContainText('2000-13-01');
+  await dialog.locator('#transform-name').fill('years_old');
+  await dialog.getByRole('button', { name: 'Add column' }).click();
+  await expect(dialog).toBeHidden();
+  expect(await columnValues(page, 'years_old')).toEqual(['32', '4', '43', '']);
+
+  dialog = await fromMenu(page, 'price', 'Take the numbers from the text…');
+  await expect(dialog.locator('.parse-table tbody tr').first()).toContainText('<500');
+  await dialog.getByRole('button', { name: 'Add column' }).click();
+  await expect(dialog).toBeHidden();
+  expect(await columnValues(page, 'price_number')).toEqual(['1200', '', '3500', '80']);
+
+  dialog = await fromMenu(page, 'sex', 'Other ways to make a new column…');
+  await dialog.locator('[data-operation="combine"]').click();
+  await dialog.locator('.column-list-options').getByRole('checkbox', { name: 'stage' }).check();
+  await expect(dialog.locator('[data-part="after"]')).toContainText('F × II');
+  await dialog.getByRole('button', { name: 'Add column' }).click();
+  await expect(dialog).toBeHidden();
+  expect(await columnValues(page, 'sex_stage')).toEqual(['F × I', 'M × II', 'F × II', 'M × I']);
+  // The making of a difference of dates comes back as it was, here with a fixed end.
+  await fromMenu(page, 'years_old', 'Change how it is made…');
+  await expect(dialog.locator('#transform-unit')).toHaveValue('years');
+  await dialog.locator('[data-side="end"]').getByRole('radio', { name: 'The same for all rows' }).check();
+  await dialog.locator('#transform-end-date').fill('2020-05-15');
+  await dialog.getByRole('button', { name: 'Change column' }).click();
+  await expect(dialog).toBeHidden();
+  expect(await columnValues(page, 'years_old')).toEqual(['30', '1', '40', '']);
+});
+
+test('operations that need other data say so', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const dialog = await fromMenu(page, 'Age', 'Other ways to make a new column…');
+  await expect(dialog.locator('[data-operation="dates"]')).toBeDisabled();
+  await expect(dialog.locator('[data-operation="dates"]')).toContainText('Needs a column of dates or times');
+  await expect(dialog.locator('[data-operation="total"]')).toBeEnabled();
+});

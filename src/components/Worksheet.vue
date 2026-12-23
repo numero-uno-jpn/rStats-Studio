@@ -272,9 +272,10 @@ function contextMenu(instance, colIndex, rowIndex, event, items, role) {
       ...(['number', 'integer'].includes(variable.type) ? [
         { title: T.value('menu.number'), onclick: () => emit('transform-variable', variable.id, 'number') },
         { title: T.value('menu.cut'), onclick: () => emit('transform-variable', variable.id, 'cut') },
-      ] : []),
+      ] : [{ title: T.value('menu.parse'), onclick: () => emit('transform-variable', variable.id, 'parse') }]),
       { title: T.value('menu.recode'), onclick: () => emit('transform-variable', variable.id, 'recode') },
       { title: T.value('menu.expression'), onclick: () => emit('transform-variable', variable.id, 'expression') },
+      { title: T.value('menu.other'), onclick: () => emit('transform-variable', variable.id) },
       { type: 'line' },
       { title: copy.sortAscending, onclick: () => sortColumn(variable.id, 'asc') },
       { title: copy.sortDescending, onclick: () => sortColumn(variable.id, 'desc') },

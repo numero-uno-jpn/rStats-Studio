@@ -3796,3 +3796,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 次: ユーザーに触ってもらい、画面の形を固めてから第 2 段階 (複数の列の合計・平均、カテゴリの組み合わせ、日付の差、文字から数値)。第 3・第 4 段階は §39
 - 直した不具合 (公開中の版にはまだある): ワークシートの右端に接するセルに打ち始めると表が 1 ピクセル動き、Jspreadsheet が編集を閉じるので、先頭の文字が消えた (「123」が「23」)。文字の入力中は、表が動いても編集を閉じない (`Worksheet.vue` の `onGridScroll`)
 - 結果の下の「試作段階です」の注意書きは消し、β 版の説明 (β の印と「このアプリについて」) に「ほかの統計ソフトでも確かめる」と書いた (ユーザーの決定 2026-12-23)
+
+## データの変換 第 2 段階 (2026-12-23)
+- 足した操作: 文字から数値を取り出す、列の合計・平均 (逆転項目、必要な回答数)、カテゴリを組み合わせる、日付・時刻の差。仕様は `docs/UI_SPECIFICATION.ja.md` §39
+- 主なファイル: `src/services/transforms/{dates,number-text,operations}.js`、`src/components/transforms/{Parse,Total,Combine,Date}Settings.vue`、`tests/transforms-columns.test.js`、`e2e/data-transform.spec.js`
+- 確認したこと: 日付の差は R の lubridate、平均と合計は rowMeans、水準の順は interaction と一致 (2 月 29 日生まれのように、その日がない年月だけは決めごとが違う。§39)。単体テスト全 717 件。日・独、明暗、スマートフォン幅を目視
+- 未確認: 日本語と英語以外の新しい文言の母語話者による確認。E2E 全件の通しは push 後の CI
+- 次: 第 3 段階 (行の削除、縦横変換、集計、結合)

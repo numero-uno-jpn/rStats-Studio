@@ -183,7 +183,7 @@ e2e/                      Playwright のテスト
 ## データの変換 (列から作った列)
 
 - 作り方は `variable.derivedFrom` の `{ live: true, op, sources: [列の ID], params }`。`{ expression }` だけの列 (2026-12 より前) は値のまま
-- `services/transforms/operations.js` が操作ごとの計算 (画面なし。統計の計算は rStats.js)、`derived-columns.js` が連動。`useDatasetEditing.commitDatasetChange` が確定の前に `refreshDerived` を呼ぶので、記録の状態・変更履歴・元に戻すは今までの仕組みのまま働く
+- `services/transforms/operations.js` が操作ごとの計算 (画面なし。統計の計算は rStats.js)、`dates.js` が日付の読み取りと差、`number-text.js` が文字の中の数の読み取り、`derived-columns.js` が連動。`useDatasetEditing.commitDatasetChange` が確定の前に `refreshDerived` を呼ぶので、記録の状態・変更履歴・元に戻すは今までの仕組みのまま働く
 - 計算エンジンが読み込まれる前の変更は、そのまま確定し、読み込み後に計算を追いつかせる
 - ワークシートは作った列を読まない (`worksheet-sync.js`)。値の変化はグリッドへ書き戻す (`Worksheet.vue`)
 - 操作を足すとき: `OPERATIONS` に計算、`components/transforms/` に設定、`DataTransformDialog.vue` に作り方と名前、`i18n/data-transform.js` に 8 言語の文言

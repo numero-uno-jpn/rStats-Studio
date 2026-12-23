@@ -2,6 +2,9 @@
 // [en, ja, zh, ko, es, de, fr, pt-BR]
 export const TRANSFORM_LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
 
+// The operations, in the order of the menu and of the dialog.
+export const TRANSFORM_OPERATIONS = ['number', 'cut', 'recode', 'parse', 'total', 'combine', 'dates', 'expression'];
+
 export const TRANSFORM_TEXTS = {
   open: ['Make a new column', '新しい列を作る', '生成新列', '새 열 만들기', 'Crear una columna nueva', 'Neue Spalte erstellen', 'Créer une nouvelle colonne', 'Criar uma nova coluna'],
   title: ['New column from the data', 'データから新しい列を作る', '由数据生成新列', '데이터로 새 열 만들기', 'Nueva columna a partir de los datos', 'Neue Spalte aus den Daten', 'Nouvelle colonne à partir des données', 'Nova coluna a partir dos dados'],
@@ -139,6 +142,68 @@ export const TRANSFORM_TEXTS = {
   badCuts: ['Fill in every cut point, from small to large.', '境界をすべて、小さい順に入れてください。', '请从小到大填写所有分界点。', '경계를 모두 작은 순서로 입력하세요.', 'Rellene todos los puntos de corte, de menor a mayor.', 'Alle Grenzen ausfüllen, von klein nach groß.', 'Indiquez tous les seuils, du plus petit au plus grand.', 'Preencha todos os pontos de corte, do menor ao maior.'],
   noChange: ['Change at least one value.', '新しい値を 1 つ以上変えてください。', '请至少更改一个值。', '값을 하나 이상 바꾸세요.', 'Cambie al menos un valor.', 'Mindestens einen Wert ändern.', 'Modifiez au moins une valeur.', 'Altere pelo menos um valor.'],
   chooseColumn: ['Choose a column.', '列を選んでください。', '请选择列。', '열을 선택하세요.', 'Elija una columna.', 'Eine Spalte wählen.', 'Choisissez une colonne.', 'Escolha uma coluna.'],
+  'op.total': ['Sum or mean of columns', '列の合計・平均', '多列求和或均值', '열의 합계·평균', 'Suma o media de columnas', 'Summe oder Mittelwert von Spalten', 'Somme ou moyenne de colonnes', 'Soma ou média de colunas'],
+  'op.total.note': ['Questionnaire scores, repeated measurements', '質問紙の得点、くり返しの測定', '问卷得分、重复测量', '설문지 점수, 반복 측정', 'Puntuaciones de cuestionarios, medidas repetidas', 'Fragebogenwerte, wiederholte Messungen', 'Scores de questionnaires, mesures répétées', 'Pontuações de questionários, medidas repetidas'],
+  'op.combine': ['Combine categories', 'カテゴリを組み合わせる', '组合类别', '범주 조합하기', 'Combinar categorías', 'Kategorien kombinieren', 'Combiner des catégories', 'Combinar categorias'],
+  'op.combine.note': ['Sex × age group; join texts', '性別 × 年齢層など。文字もつなげる', '性别 × 年龄组；连接文本', '성별 × 연령대, 글자 잇기', 'Sexo × grupo de edad; unir textos', 'Geschlecht × Altersgruppe; Texte verbinden', 'Sexe × classe d’âge ; joindre des textes', 'Sexo × faixa etária; juntar textos'],
+  'op.dates': ['Time between dates', '日付・時刻の差', '日期或时间之差', '날짜·시각의 차이', 'Tiempo entre fechas', 'Zeit zwischen Daten', 'Durée entre deux dates', 'Tempo entre datas'],
+  'op.dates.note': ['Age, days in hospital, time to event', '満年齢、入院日数、発生までの期間', '周岁、住院天数、至事件时间', '만 나이, 입원 일수, 사건까지의 기간', 'Edad, días de ingreso, tiempo hasta el evento', 'Alter, Krankenhaustage, Zeit bis zum Ereignis', 'Âge, durée d’hospitalisation, délai de survenue', 'Idade, dias de internação, tempo até o evento'],
+  'op.parse': ['Numbers from text', '文字から数値を取り出す', '从文本提取数值', '글자에서 수치 꺼내기', 'Números a partir de texto', 'Zahlen aus Text', 'Nombres à partir de texte', 'Números a partir de texto'],
+  'op.parse.note': ['“1,200 kg” → 1200', '「1,200円」「三十五」→ 1200、35', '“1,200元”“三十五”→ 1200、35', '‘1,200원’ → 1200', '«1,200 kg» → 1200', '„1,200 kg“ → 1200', '« 1,200 kg » → 1200', '“1,200 kg” → 1200'],
+  needsTwoNumbers: ['Needs two columns of numbers', '数値の列が 2 つ以上必要です', '需要至少两个数值列', '수치 열이 2개 이상 필요합니다', 'Requiere dos columnas numéricas', 'Benötigt zwei Zahlenspalten', 'Nécessite deux colonnes numériques', 'Requer duas colunas numéricas'],
+  needsTwoColumns: ['Needs two columns', '列が 2 つ以上必要です', '需要至少两列', '열이 2개 이상 필요합니다', 'Requiere dos columnas', 'Benötigt zwei Spalten', 'Nécessite deux colonnes', 'Requer duas colunas'],
+  needsText: ['Needs a column of text', '文字の列が必要です', '需要文本列', '글자 열이 필요합니다', 'Requiere una columna de texto', 'Benötigt eine Textspalte', 'Nécessite une colonne de texte', 'Requer uma coluna de texto'],
+  needsDates: ['Needs a column of dates or times', '日付か時刻の列が必要です', '需要日期或时间列', '날짜나 시각 열이 필요합니다', 'Requiere una columna de fechas u horas', 'Benötigt eine Spalte mit Daten oder Uhrzeiten', 'Nécessite une colonne de dates ou d’heures', 'Requer uma coluna de datas ou horas'],
+  chooseTwo: ['Choose two or more columns.', '列を 2 つ以上選んでください。', '请选择两列或更多。', '열을 2개 이상 선택하세요.', 'Elija dos o más columnas.', 'Zwei oder mehr Spalten wählen.', 'Choisissez au moins deux colonnes.', 'Escolha duas ou mais colunas.'],
+  chooseDates: ['Choose the start and the end; at least one is a column.', '開始と終了を決めてください。少なくとも片方は列にします。', '请指定开始和结束，至少一个为列。', '시작과 끝을 정하세요. 적어도 하나는 열이어야 합니다.', 'Elija el inicio y el fin; al menos uno debe ser una columna.', 'Anfang und Ende wählen; mindestens eines ist eine Spalte.', 'Choisissez le début et la fin ; au moins l’un des deux est une colonne.', 'Escolha o início e o fim; pelo menos um deve ser uma coluna.'],
+  stat: ['For each row', '1 行ごとに求める値', '每行计算', '행마다 구할 값', 'Para cada fila', 'Für jede Zeile', 'Pour chaque ligne', 'Para cada linha'],
+  'stat.sum': ['Sum', '合計', '合计', '합계', 'Suma', 'Summe', 'Somme', 'Soma'],
+  'stat.mean': ['Mean', '平均', '均值', '평균', 'Media', 'Mittelwert', 'Moyenne', 'Média'],
+  need: ['Answers a row needs', '必要な回答の数', '每行所需的回答数', '필요한 응답 수', 'Respuestas necesarias por fila', 'Nötige Antworten je Zeile', 'Réponses nécessaires par ligne', 'Respostas necessárias por linha'],
+  needAll: ['{n} (all)', '{n} (すべて)', '{n}（全部）', '{n}(전부)', '{n} (todas)', '{n} (alle)', '{n} (toutes)', '{n} (todas)'],
+  needNote: ['Rows with fewer answers become missing.', '回答がこれより少ない行は欠損にします。', '回答数不足的行设为缺失。', '응답이 이보다 적은 행은 결측으로 합니다.', 'Las filas con menos respuestas quedan como perdidas.', 'Zeilen mit weniger Antworten werden fehlend.', 'Les lignes avec moins de réponses deviennent manquantes.', 'As linhas com menos respostas ficam ausentes.'],
+  needSum: ['Rows with fewer answers become missing. In a row with some answers missing, the sum is the mean of the others × the number of columns.', '回答がこれより少ない行は欠損にします。一部だけ欠けた行の合計は、残りの回答の平均 × 列の数とします。', '回答数不足的行设为缺失。部分缺失的行，其合计为其余回答的均值 × 列数。', '응답이 이보다 적은 행은 결측으로 합니다. 일부만 빠진 행의 합계는 나머지 응답의 평균 × 열 수로 합니다.', 'Las filas con menos respuestas quedan como perdidas. Si faltan algunas, la suma es la media de las demás × el número de columnas.', 'Zeilen mit weniger Antworten werden fehlend. Fehlen einzelne Antworten, ist die Summe der Mittelwert der übrigen × Anzahl der Spalten.', 'Les lignes avec moins de réponses deviennent manquantes. S’il en manque quelques-unes, la somme est la moyenne des autres × le nombre de colonnes.', 'As linhas com menos respostas ficam ausentes. Se faltarem algumas, a soma é a média das outras × o número de colunas.'],
+  reversed: ['Reversed items', '逆転項目', '反向计分题', '역문항', 'Ítems inversos', 'Umgepolte Items', 'Items inversés', 'Itens invertidos'],
+  low: ['Lowest possible answer', '回答の最小値', '最小可能回答', '응답의 최솟값', 'Respuesta mínima posible', 'Kleinste mögliche Antwort', 'Réponse minimale possible', 'Menor resposta possível'],
+  high: ['Highest possible answer', '回答の最大値', '最大可能回答', '응답의 최댓값', 'Respuesta máxima posible', 'Größte mögliche Antwort', 'Réponse maximale possible', 'Maior resposta possível'],
+  reversedNote: ['Reversed: {low} + {high} − answer. The limits were taken from the data: check that they are those of the questionnaire.', '逆転した値 = {low} + {high} − 回答。最小値と最大値は、初めはデータから入れます。質問紙の選択肢の範囲と合っているか確かめてください。', '反向值 = {low} + {high} − 回答。最小值和最大值初始取自数据，请核对是否与问卷选项范围一致。', '역변환한 값 = {low} + {high} − 응답. 최솟값과 최댓값은 처음에 데이터에서 가져옵니다. 설문지의 선택지 범위와 맞는지 확인하세요.', 'Invertido: {low} + {high} − respuesta. Los límites se toman de los datos: compruebe que son los del cuestionario.', 'Umgepolt: {low} + {high} − Antwort. Die Grenzen stammen zunächst aus den Daten: Prüfen Sie, ob sie zum Fragebogen passen.', 'Inversé : {low} + {high} − réponse. Les limites viennent d’abord des données : vérifiez qu’elles sont celles du questionnaire.', 'Invertido: {low} + {high} − resposta. Os limites vêm inicialmente dos dados: confira se são os do questionário.'],
+  outside: ['{n} answer(s) of the reversed items are outside these limits.', '逆転項目に、この範囲を外れる回答が {n} 個あります。', '反向计分题中有 {n} 个回答超出此范围。', '역문항에 이 범위를 벗어난 응답이 {n}개 있습니다.', '{n} respuesta(s) de los ítems inversos están fuera de estos límites.', '{n} Antwort(en) der umgepolten Items liegen außerhalb dieser Grenzen.', '{n} réponse(s) des items inversés sont hors de ces limites.', '{n} resposta(s) dos itens invertidos estão fora desses limites.'],
+  separator: ['Between the values', '値のつなぎ方', '值之间的连接符', '값을 잇는 방법', 'Entre los valores', 'Zwischen den Werten', 'Entre les valeurs', 'Entre os valores'],
+  incomplete: ['When one value is missing', 'どれかが欠損のとき', '有值缺失时', '하나라도 결측일 때', 'Si falta un valor', 'Wenn ein Wert fehlt', 'Si une valeur manque', 'Se faltar um valor'],
+  'incomplete.missing': ['the new value is missing', '新しい値も欠損にする', '新值也设为缺失', '새 값도 결측으로', 'el valor nuevo queda como perdido', 'fehlt auch der neue Wert', 'la nouvelle valeur est manquante', 'o novo valor fica ausente'],
+  'incomplete.join': ['the other values are joined', '残りの値だけをつなぐ', '只连接其余的值', '나머지 값만 잇기', 'se unen los demás valores', 'werden die übrigen verbunden', 'les autres valeurs sont jointes', 'os outros valores são juntados'],
+  clash: ['Different combinations give the same text. Choose another way to join them.', '違う組み合わせが同じ文字になります。つなぎ方を変えてください。', '不同的组合得到了相同的文本，请更换连接方式。', '서로 다른 조합이 같은 글자가 됩니다. 잇는 방법을 바꾸세요.', 'Combinaciones distintas dan el mismo texto. Elija otra forma de unirlas.', 'Verschiedene Kombinationen ergeben denselben Text. Wählen Sie eine andere Verbindung.', 'Des combinaisons différentes donnent le même texte. Choisissez une autre liaison.', 'Combinações diferentes dão o mesmo texto. Escolha outra forma de juntar.'],
+  start: ['Start', '開始', '开始', '시작', 'Inicio', 'Anfang', 'Début', 'Início'],
+  end: ['End', '終了', '结束', '끝', 'Fin', 'Ende', 'Fin', 'Fim'],
+  'side.column': ['A column', '列から', '取自列', '열에서', 'Una columna', 'Eine Spalte', 'Une colonne', 'Uma coluna'],
+  'side.fixed': ['The same for all rows', '全員同じ日時', '所有行相同', '모든 행에 같은 일시', 'Igual para todas las filas', 'Für alle Zeilen gleich', 'Identique pour toutes les lignes', 'Igual para todas as linhas'],
+  fixedDate: ['date', '日付', '日期', '날짜', 'fecha', 'Datum', 'date', 'data'],
+  fixedTime: ['time (optional)', '時刻 (任意)', '时间（可选）', '시각(선택)', 'hora (opcional)', 'Uhrzeit (optional)', 'heure (facultative)', 'hora (opcional)'],
+  dateOrder: ['How 5/12/2023 is read', '5/12/2023 の読み方', '5/12/2023 的读法', '5/12/2023 읽는 법', 'Cómo se lee 5/12/2023', 'So wird 5/12/2023 gelesen', 'Lecture de 5/12/2023', 'Como ler 5/12/2023'],
+  'order.dmy': ['5 December (day first)', '12 月 5 日 (日が先)', '12 月 5 日（日在前）', '12월 5일(일이 먼저)', '5 de diciembre (primero el día)', '5. Dezember (Tag zuerst)', '5 décembre (jour d’abord)', '5 de dezembro (dia primeiro)'],
+  'order.mdy': ['May 12 (month first)', '5 月 12 日 (月が先)', '5 月 12 日（月在前）', '5월 12일(월이 먼저)', '12 de mayo (primero el mes)', '12. Mai (Monat zuerst)', '12 mai (mois d’abord)', '12 de maio (mês primeiro)'],
+  unit: ['Unit', '単位', '单位', '단위', 'Unidad', 'Einheit', 'Unité', 'Unidade'],
+  fraction: ['Incomplete units', '端数', '不足一个单位的部分', '끝수', 'Unidades incompletas', 'Angefangene Einheiten', 'Unités incomplètes', 'Unidades incompletas'],
+  'fraction.whole': ['Leave out (as for age)', '切り捨てる (満年齢と同じ)', '舍去（与周岁相同）', '버리기(만 나이와 같음)', 'Omitir (como en la edad)', 'Weglassen (wie beim Alter)', 'Ignorer (comme pour l’âge)', 'Descartar (como na idade)'],
+  'fraction.decimals': ['Keep as decimals', '小数で残す', '保留小数', '소수로 남기기', 'Conservar como decimales', 'Als Dezimalstellen behalten', 'Conserver en décimales', 'Manter como decimais'],
+  plusOne: ['Count the first one too (+1)', '初日も数える (+1)', '首日也计入（+1）', '첫날도 세기(+1)', 'Contar también el primero (+1)', 'Den ersten mitzählen (+1)', 'Compter aussi le premier (+1)', 'Contar também o primeiro (+1)'],
+  absolute: ['Never negative', 'マイナスにしない (絶対値)', '不取负值（绝对值）', '음수로 하지 않기(절댓값)', 'Nunca negativo (valor absoluto)', 'Nie negativ (Betrag)', 'Jamais négatif (valeur absolue)', 'Nunca negativo (valor absoluto)'],
+  datesNote: ['Years and months are counted by the calendar. Dates with a year of two digits are not read.', '年と月は暦どおりに数えます。西暦と和暦を読めます。年が 2 桁の西暦は読みません。', '年和月按日历计算。不读取两位数年份的日期。', '연과 월은 달력대로 셉니다. 연도가 두 자리인 날짜는 읽지 않습니다.', 'Los años y los meses se cuentan según el calendario. No se leen fechas con el año de dos cifras.', 'Jahre und Monate zählen nach dem Kalender. Daten mit zweistelliger Jahreszahl werden nicht gelesen.', 'Les années et les mois suivent le calendrier. Les dates dont l’année a deux chiffres ne sont pas lues.', 'Anos e meses seguem o calendário. Datas com ano de dois dígitos não são lidas.'],
+  decimal: ['Decimal sign', '小数点', '小数点', '소수점', 'Signo decimal', 'Dezimalzeichen', 'Signe décimal', 'Sinal decimal'],
+  'decimal.point': ['Point (1,234.5)', 'ピリオド (1,234.5)', '句点（1,234.5）', '마침표(1,234.5)', 'Punto (1,234.5)', 'Punkt (1,234.5)', 'Point (1,234.5)', 'Ponto (1,234.5)'],
+  'decimal.comma': ['Comma (1.234,5)', 'カンマ (1.234,5)', '逗号（1.234,5）', '쉼표(1.234,5)', 'Coma (1.234,5)', 'Komma (1.234,5)', 'Virgule (1.234,5)', 'Vírgula (1.234,5)'],
+  parseNote: ['Units and signs around the number are left out. A limit (<0.5), a range (5-10) or two numbers (120/80) become missing.', '前後の単位や記号は除きます。漢数字も読めます。「<0.5」「5〜10」「120/80」のように 1 つの数に決められない値は、欠損にします。', '去除数字前后的单位和符号，也可读取汉字数字。“<0.5”“5–10”“120/80”等无法确定为一个数的值设为缺失。', '앞뒤의 단위와 기호는 뺍니다. ‘<0.5’, ‘5~10’, ‘120/80’처럼 하나의 수로 정할 수 없는 값은 결측으로 합니다.', 'Se omiten las unidades y los signos. Un límite (<0.5), un intervalo (5-10) o dos números (120/80) quedan como perdidos.', 'Einheiten und Zeichen werden weggelassen. Eine Grenze (<0.5), ein Bereich (5-10) oder zwei Zahlen (120/80) werden fehlend.', 'Les unités et les signes sont ignorés. Une limite (<0.5), un intervalle (5-10) ou deux nombres (120/80) deviennent manquants.', 'As unidades e os sinais são omitidos. Um limite (<0.5), um intervalo (5-10) ou dois números (120/80) ficam ausentes.'],
+  readAs: ['Read as', '読み取った数', '读取为', '읽은 수', 'Se lee como', 'Gelesen als', 'Lu comme', 'Lido como'],
+  'menu.parse': ['Take the numbers from the text…', '文字から数値を取り出す…', '从文本提取数值…', '글자에서 수치 꺼내기…', 'Obtener números del texto…', 'Zahlen aus dem Text lesen …', 'Extraire les nombres du texte…', 'Extrair números do texto…'],
+  'menu.other': ['Other ways to make a new column…', 'ほかの方法で新しい列を作る…', '用其他方式生成新列…', '다른 방법으로 새 열 만들기…', 'Otras formas de crear una columna…', 'Neue Spalte auf andere Weise …', 'Autres façons de créer une colonne…', 'Outras formas de criar uma coluna…'],
+  'is.total': ['{what} of {sources}', '{sources} の{what}', '{sources} 的{what}', '{sources}의 {what}', '{what} de {sources}', '{what} von {sources}', '{what} de {sources}', '{what} de {sources}'],
+  'is.reversed': ['reversed: {names}', '逆転項目: {names}', '反向计分：{names}', '역문항: {names}', 'inversos: {names}', 'umgepolt: {names}', 'inversés : {names}', 'invertidos: {names}'],
+  'is.combine': ['{sources} combined', '{sources} の組み合わせ', '{sources} 的组合', '{sources}의 조합', '{sources} combinadas', '{sources} kombiniert', '{sources} combinées', '{sources} combinadas'],
+  'is.dates': ['From {start} to {end}, in {unit}', '{start} から {end} まで (単位: {unit})', '从 {start} 到 {end}（单位：{unit}）', '{start}부터 {end}까지(단위: {unit})', 'De {start} a {end}, en {unit}', 'Von {start} bis {end}, in {unit}', 'De {start} à {end}, en {unit}', 'De {start} a {end}, em {unit}'],
+  'is.parse': ['Numbers in the text of {source}', '{source} の文字から取り出した数値', '从 {source} 的文本提取的数值', '{source}의 글자에서 꺼낸 수치', 'Números del texto de {source}', 'Zahlen aus dem Text von {source}', 'Nombres du texte de {source}', 'Números do texto de {source}'],
+  'suffix.sum': ['sum', '合計', '合计', '합계', 'suma', 'Summe', 'somme', 'soma'],
+  'suffix.mean': ['mean', '平均', '均值', '평균', 'media', 'Mittel', 'moyenne', 'media'],
+  'suffix.parse': ['number', '数値', '数值', '수치', 'numero', 'Zahl', 'nombre', 'numero'],
 };
 
 const cache = new Map();
@@ -180,5 +245,16 @@ export function originText(locale, variable, variables) {
   if (origin.op === 'number') return T('is.number', { source, what: T('fn.' + origin.params.fn) + (origin.params.add ? ` (+ ${origin.params.add})` : '') + (origin.params.fn === 'timeUnit' ? ` (${T('unit.' + origin.params.from)} → ${T('unit.' + origin.params.to)})` : '') });
   if (origin.op === 'cut') return T('is.cut', { source, breaks: origin.params.breaks.join(', ') });
   if (origin.op === 'recode') return T('is.recode', { source });
+  if (origin.op === 'parse') return T('is.parse', { source });
+  if (origin.op === 'combine') return T('is.combine', { sources: names.join(', ') });
+  if (origin.op === 'total') {
+    const reversed = names.filter((_, i) => origin.params.reversed.includes(origin.sources?.[i]));
+    return T('is.total', { sources: names.join(', '), what: T('stat.' + origin.params.stat) }) + (reversed.length ? ` (${T('is.reversed', { names: reversed.join(', ') })})` : '');
+  }
+  if (origin.op === 'dates') {
+    const rest = names.slice();
+    const [start, end] = [origin.params.start ?? rest.shift(), origin.params.end ?? rest.shift()];
+    return T('is.dates', { start, end, unit: T('unit.' + origin.params.unit) });
+  }
   return origin.params?.expression ?? origin.expression ?? '';
 }

@@ -1,0 +1,49 @@
+<script setup>
+// Settings of "Sum or mean of columns": the statistic, the items to turn around and how many answers a row needs.
+import { computed } from 'vue';
+import { transformText } from '../../i18n/data-transform.js';
+
+const params = defineModel({ type: Object, required: true }); // { stat, reversed, low, high, need }, null: not chosen
+const props = defineProps({
+  locale: { type: String, required: true },
+  columns: { type: Array, required: true }, // the chosen variables
+  low: { type: Number, default: null }, // in use
+  high: { type: Number, default: null },
+  need: { type: Number, required: true },
+  outside: { type: Number, default: 0 }, // values of reversed items beyond the range
+});
+const T = computed(() => transformText(props.locale));
+const set = (patch) => { params.value = { ...params.value, ...patch }; };
+const reversed = computed(() => props.columns.filter(({ id }) => params.value.reversed.includes(id)));
+const toggle = (id) => set({ reversed: params.value.reversed.includes(id) ? params.value.reversed.filter((item) => item !== id) : [...params.value.reversed, id] });
+const number = (text) => (text.trim() === '' || !Number.isFinite(Number(text)) ? null : Number(text));
+</script>
+
+<template>
+  <fieldset class="transform-choices">
+    <legend>{{ T('stat') }}</legend>
+    <label v-for="stat in ['sum', 'mean']" :key="stat"><input type="radio" name="transform-stat" :value="stat" :checked="params.stat === stat" @change="set({ stat })"> {{ T('stat.' + stat) }}</label>
+  </fieldset>
+  <div v-if="columns.length > 1" class="transform-field">
+    <label for="transform-need">{{ T('need') }}</label>
+    <select id="transform-need" class="transform-input" :value="need" aria-describedby="transform-need-note" @change="set({ need: Number($event.target.value) === columns.length ? null : Number($event.target.value) })">
+      <option v-for="n in columns.length" :key="n" :value="n">{{ n === columns.length ? T('needAll', { n }) : n }}</option></select>
+    <p id="transform-need-note" class="transform-note">{{ need < columns.length && params.stat === 'sum' ? T('needSum') : T('needNote') }}</p>
+  </div>
+  <fieldset v-if="columns.length" class="transform-choices total-reversed">
+    <legend>{{ T('reversed') }}</legend>
+    <label v-for="{ id, name } in columns" :key="id"><input type="checkbox" :checked="params.reversed.includes(id)" @change="toggle(id)"> {{ name }}</label>
+  </fieldset>
+  <div v-if="reversed.length" class="transform-field">
+    <div class="transform-pair">
+      <label>{{ T('low') }} <input id="transform-low" class="transform-input is-number" type="number" step="any" :value="low" @change="set({ low: number($event.target.value) })"></label>
+      <label>{{ T('high') }} <input id="transform-high" class="transform-input is-number" type="number" step="any" :value="high" @change="set({ high: number($event.target.value) })"></label>
+    </div>
+    <p class="transform-note">{{ T('reversedNote', { low, high }) }}</p>
+    <p v-if="outside" class="transform-problem" role="status">{{ T('outside', { n: outside }) }}</p>
+  </div>
+</template>
+
+<style scoped>
+.total-reversed label { overflow-wrap: anywhere; }
+</style>

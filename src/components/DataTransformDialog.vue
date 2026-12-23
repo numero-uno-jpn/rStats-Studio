@@ -6,15 +6,21 @@ import { computed, nextTick, reactive, ref, shallowRef, watch } from 'vue';
 import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
 import AppIcon from './AppIcon.vue';
 import ColumnListPicker from './ColumnListPicker.vue';
+import CombineSettings from './transforms/CombineSettings.vue';
 import CutSettings from './transforms/CutSettings.vue';
+import DateSettings from './transforms/DateSettings.vue';
 import ExpressionSettings from './transforms/ExpressionSettings.vue';
 import NumberSettings from './transforms/NumberSettings.vue';
+import ParseSettings from './transforms/ParseSettings.vue';
 import RecodeSettings from './transforms/RecodeSettings.vue';
+import TotalSettings from './transforms/TotalSettings.vue';
 import TransformPreview from './transforms/TransformPreview.vue';
 import { rowFilterMessages } from '../i18n/app-copy.js';
-import { groupLabels, transformText } from '../i18n/data-transform.js';
+import { TRANSFORM_OPERATIONS, groupLabels, transformText } from '../i18n/data-transform.js';
 import { isUserMissing, orderedLevels } from '../services/data-definitions.js';
 import { compileRowExpression } from '../services/row-filter.js';
+import { dayMonthOrder, looksLikeDates } from '../services/transforms/dates.js';
+import { decimalSign } from '../services/transforms/number-text.js';
 import { computeDerived, dependentsOf, loadCore } from '../services/transforms/derived-columns.js';
 import { numberOf, suggestBreaks } from '../services/transforms/operations.js';
 
@@ -26,7 +32,8 @@ const props = defineProps({
 });
 const emit = defineEmits(['create', 'update', 'close']);
 const T = computed(() => transformText(props.locale));
-const OPERATIONS = ['number', 'cut', 'recode', 'expression'];
+const OPERATIONS = TRANSFORM_OPERATIONS;
+const SEVERAL_INTO_ONE = ['total', 'combine'];
 const isNumeric = (variable) => ['number', 'integer'].includes(variable?.type);
 
 const element = ref(null);
@@ -37,6 +44,8 @@ const chosen = ref(false); // on a narrow screen: the operations first, then the
 const draft = reactive({});
 let opener = null;
 
+const emptySide = () => ({ kind: 'column', id: '', date: '', time: '' });
+const fixedSide = (text) => { const [, date, time] = /^(\S*-\S*)?\s*(\S*:\S*)?$/.exec(text) ?? []; return { kind: 'fixed', id: '', date: date ?? '', time: time ?? '' }; };
 function begin() {
   const { op: wanted, variableId, editId } = props.request;
   Object.assign(draft, {
@@ -45,6 +54,11 @@ function begin() {
     cut: { method: 'count', groups: 3, breaks: [], closed: 'left', style: 'words', own: [] },
     recode: { map: {}, others: 'keep', otherValue: '' },
     expression: '',
+    items: [], // the columns of a sum or a combination, in order
+    total: { stat: 'sum', reversed: [], low: null, high: null, need: null },
+    combine: { separator: ' × ', incomplete: 'missing' },
+    dates: { start: emptySide(), end: emptySide(), unit: 'days', order: null, whole: true, plusOne: false, absolute: false },
+    parse: { decimal: null },
   });
   const edited = props.dataset.variables.find((variable) => variable.id === editId);
   if (edited) {
@@ -57,6 +71,15 @@ function begin() {
     if (made === 'number') Object.assign(draft.number, params);
     if (made === 'recode') draft.recode = { map: { ...params.map }, others: params.others, otherValue: params.otherValue };
     if (made === 'expression') draft.expression = params.expression;
+    if (SEVERAL_INTO_ONE.includes(made)) draft.items = sources.slice();
+    if (made === 'total') draft.total = { ...params, reversed: params.reversed.slice(), need: params.need < sources.length ? params.need : null };
+    if (made === 'combine' || made === 'parse') draft[made] = { ...params };
+    if (made === 'dates') {
+      const ids = sources.slice();
+      const side = (fixed) => (fixed === null ? { ...emptySide(), id: ids.shift() } : fixedSide(fixed));
+      const { start, end, ...rest } = params;
+      draft.dates = { ...rest, start: side(start), end: side(end) };
+    }
     if (made === 'cut') {
       const { breaks, labels, closed, style = 'words' } = params;
       const kept = style !== 'own' && groupLabels(props.locale, breaks, closed, style).join('\n') === labels.join('\n');
@@ -65,8 +88,9 @@ function begin() {
   } else {
     const variable = choices.value.find((item) => item.id === variableId);
     op.value = wanted ?? (variable && !isNumeric(variable) ? 'recode' : 'number');
-    draft.source = op.value === 'cut' && !isNumeric(variable) ? '' : variable?.id ?? '';
+    draft.source = variable?.id ?? '';
     draft.sources = isNumeric(variable) ? [variable.id] : [];
+    carryOver(op.value);
   }
   chosen.value = Boolean(wanted || edited);
 }
@@ -89,16 +113,32 @@ const choices = computed(() => {
   const own = editId.value ? dependentsOf(props.dataset.variables, editId.value) : new Set();
   return props.dataset.variables.filter((variable) => !variable.excluded && variable.id !== editId.value && !own.has(variable.id));
 });
-const offered = computed(() => (op.value === 'cut' || op.value === 'number' ? choices.value.filter(isNumeric) : choices.value));
-const anyNumbers = computed(() => choices.value.some(isNumeric));
+const columnsFor = computed(() => {
+  const numbers = choices.value.filter(isNumeric);
+  const dates = props.open ? choices.value.filter((variable) => looksLikeDates(props.dataset.rows.map((row) => row[variable.name]))) : [];
+  return { number: numbers, cut: numbers, total: numbers.filter((variable) => variable.role !== 'id'), parse: choices.value.filter((variable) => !isNumeric(variable)), dates, recode: choices.value, combine: choices.value, expression: choices.value };
+});
+const offered = computed(() => columnsFor.value[op.value]);
+/** Why an operation cannot be used with these data; '' when it can. */
+const NEEDS = { number: [1, 'needsNumbers'], cut: [1, 'needsNumbers'], total: [2, 'needsTwoNumbers'], parse: [1, 'needsText'], dates: [1, 'needsDates'], combine: [2, 'needsTwoColumns'] };
+const lacks = (item) => (NEEDS[item] && columnsFor.value[item].length < NEEDS[item][0] ? T.value(NEEDS[item][1]) : '');
 const variableOf = (id) => choices.value.find((variable) => variable.id === id);
 const several = computed(() => op.value === 'number' && !editId.value);
+function carryOver(next) {
+  const usable = (id) => columnsFor.value[next].some((variable) => variable.id === id);
+  if (SEVERAL_INTO_ONE.includes(next)) {
+    draft.items = draft.items.filter(usable);
+    if (!draft.items.length) draft.items = (draft.sources.length > 1 ? draft.sources : [draft.source]).filter(usable);
+  } else if (next === 'dates') {
+    if (!draft.dates.start.id && usable(draft.source)) draft.dates = { ...draft.dates, start: { ...draft.dates.start, id: draft.source } };
+  } else if (!usable(draft.source)) draft.source = '';
+}
 function chooseOperation(next) {
   // The column chosen so far goes along, where the operation can use it.
   if (several.value) { if (draft.sources.length && !draft.sources.includes(draft.source)) [draft.source] = draft.sources; }
   op.value = next;
   if (next === 'number' && !draft.sources.includes(draft.source)) draft.sources = isNumeric(variableOf(draft.source)) ? [draft.source] : [];
-  if (next === 'cut' && !isNumeric(variableOf(draft.source))) draft.source = '';
+  carryOver(next);
   chosen.value = true;
   nextTick(() => settings.value?.focus({ preventScroll: true }));
 }
@@ -138,6 +178,41 @@ const recodeNumeric = computed(() => {
   return results.length > 0 && results.every((text) => numberOf(text) !== null) && (isNumeric(source.value) || Object.keys(map).length > 0);
 });
 
+// Several columns into one.
+const items = computed(() => draft.items.map(variableOf).filter(Boolean));
+const itemNumbers = computed(() => (op.value === 'total' ? new Map(items.value.map((variable) => [variable.id, valuesOf(variable).map(numberOf).filter((value) => value !== null)])) : new Map()));
+const range = computed(() => {
+  const all = [...itemNumbers.value.values()].flat();
+  return { low: draft.total.low ?? all.reduce((a, b) => Math.min(a, b), Infinity), high: draft.total.high ?? all.reduce((a, b) => Math.max(a, b), -Infinity) };
+});
+const reversedItems = computed(() => draft.total.reversed.filter((id) => itemNumbers.value.has(id)));
+const outsideRange = computed(() => reversedItems.value.flatMap((id) => itemNumbers.value.get(id)).filter((value) => value < range.value.low || value > range.value.high).length);
+const neededAnswers = computed(() => Math.min(draft.total.need ?? items.value.length, items.value.length));
+// Two combinations that become the same text: "a_b" + "c" and "a" + "b_c".
+const combineClash = computed(() => {
+  if (op.value !== 'combine' || items.value.length < 2) return false;
+  const columns = items.value.map(valuesOf);
+  const found = new Map();
+  return props.dataset.rows.some((_, index) => {
+    const parts = columns.map((values) => values[index] ?? '').map(String);
+    if (draft.combine.incomplete === 'missing' && parts.includes('')) return false;
+    const [text, key] = [parts.filter((part) => part !== '').join(draft.combine.separator), JSON.stringify(parts)];
+    if (!found.has(text)) found.set(text, key);
+    return found.get(text) !== key;
+  });
+});
+
+const dateSides = computed(() => ['start', 'end'].map((name) => {
+  const side = draft.dates[name];
+  if (side.kind === 'column') return { id: variableOf(side.id)?.id ?? '', ready: Boolean(variableOf(side.id)) };
+  const fixed = [side.date, side.time].filter(Boolean).join(' ');
+  return { fixed, ready: Boolean(fixed) };
+}));
+const dateColumns = computed(() => dateSides.value.filter(({ id }) => id).map(({ id }) => variableOf(id)));
+const foundOrder = computed(() => (op.value === 'dates' ? dayMonthOrder(dateColumns.value.flatMap(valuesOf)) : null));
+const dateOrder = computed(() => draft.dates.order ?? foundOrder.value?.order ?? (props.locale === 'en' ? 'mdy' : 'dmy'));
+const decimal = computed(() => draft.parse.decimal ?? decimalSign(op.value === 'parse' ? sourceValues.value : []));
+
 const expressionCheck = computed(() => {
   if (op.value !== 'expression' || !draft.expression.trim() || !core.value) return { columns: [], error: null };
   try {
@@ -153,13 +228,28 @@ const recipeFor = (id) => {
   }
   if (op.value === 'cut') return { op: 'cut', sources: [id], params: { breaks: draft.cut.breaks.slice(), labels: cutLabels.value.map((name) => name.trim()), closed: draft.cut.closed, style: draft.cut.style } };
   if (op.value === 'recode') return { op: 'recode', sources: [id], params: { map: { ...draft.recode.map }, others: draft.recode.others, otherValue: draft.recode.otherValue, numeric: recodeNumeric.value } };
+  if (op.value === 'parse') return { op: 'parse', sources: [id], params: { decimal: decimal.value } };
+  if (op.value === 'total') return { op: 'total', sources: items.value.map((variable) => variable.id), params: { stat: draft.total.stat, reversed: reversedItems.value.slice(), ...(reversedItems.value.length ? range.value : { low: null, high: null }), need: neededAnswers.value } };
+  if (op.value === 'combine') return { op: 'combine', sources: items.value.map((variable) => variable.id), params: { ...draft.combine } };
+  if (op.value === 'dates') {
+    const { unit, whole, plusOne, absolute } = draft.dates;
+    const [start, end] = dateSides.value.map(({ fixed }) => fixed ?? null);
+    return { op: 'dates', sources: dateColumns.value.map((variable) => variable.id), params: { start, end, order: dateOrder.value, unit, whole, plusOne, absolute } };
+  }
   return { op: 'expression', sources: expressionCheck.value.columns.map((name) => choices.value.find((variable) => variable.name === name).id), params: { expression: draft.expression.trim() } };
 };
 const recodeEmpty = computed(() => op.value === 'recode' && !Object.keys(draft.recode.map).length && draft.recode.others === 'keep');
+/** What is still to be chosen; '' when the new column can be computed. */
+const unchosen = computed(() => {
+  if (op.value === 'expression') return '';
+  if (SEVERAL_INTO_ONE.includes(op.value)) return items.value.length < 2 ? T.value('chooseTwo') : '';
+  if (op.value === 'dates') return dateSides.value.every(({ ready }) => ready) && dateColumns.value.length ? '' : T.value('chooseDates');
+  return source.value ? '' : T.value('chooseColumn');
+});
 const outcome = computed(() => {
   if (!core.value || !props.open) return { result: null, error: null };
   if (op.value === 'expression') { if (!draft.expression.trim() || expressionCheck.value.error) return { result: null, error: expressionCheck.value.error }; }
-  else if (!source.value || (op.value === 'cut' && cutProblem.value)) return { result: null, error: null };
+  else if (unchosen.value || (op.value === 'cut' && cutProblem.value)) return { result: null, error: null };
   try { return { result: computeDerived(recipeFor(shownId.value), props.dataset, core.value), error: null }; } catch (error) {
     if (!error.code) throw error;
     return { result: null, error };
@@ -173,7 +263,8 @@ const expressionProblem = computed(() => {
   return fill(copy.errorAt, { position: error.position + 1 }) + fill(copy[error.code] || error.code, { detail: error.detail });
 });
 const previewSources = computed(() => {
-  const variables = op.value === 'expression' ? expressionCheck.value.columns.map((name) => choices.value.find((variable) => variable.name === name)) : source.value ? [source.value] : [];
+  const variables = op.value === 'expression' ? expressionCheck.value.columns.map((name) => choices.value.find((variable) => variable.name === name))
+    : SEVERAL_INTO_ONE.includes(op.value) ? items.value : op.value === 'dates' ? dateColumns.value : source.value ? [source.value] : [];
   return variables.map((variable) => {
     const values = valuesOf(variable);
     return { name: variable.name, values, numeric: isNumeric(variable) && op.value !== 'recode', levels: orderedLevels(variable, values) };
@@ -188,12 +279,23 @@ function freeName(wanted) {
   for (let n = 2; taken.has(name); n += 1) name = `${wanted}_${n}`;
   return name;
 }
+/** What the names begin with, without the number that follows: Q1, Q2 → Q. The first name when they have nothing in common. */
+function commonStart(names) {
+  if (!names.length) return '';
+  let start = names[0];
+  for (const item of names) while (!item.startsWith(start)) start = start.slice(0, -1);
+  return start.replace(/[\s_.\-\d]+$/, '') || names[0];
+}
 const autoName = (id) => {
   if (op.value === 'expression') return freeName('computed_' + (props.dataset.variables.length + 1));
+  if (op.value === 'total') return freeName(`${commonStart(items.value.map((variable) => variable.name))}_${T.value('suffix.' + draft.total.stat)}`);
+  if (op.value === 'combine') return items.value.length ? freeName(items.value.map((variable) => variable.name).join('_')) : '';
+  if (op.value === 'dates') return dateColumns.value.length ? freeName(`${dateColumns.value.map((variable) => variable.name).join('_')}_${T.value('unit.' + draft.dates.unit)}`) : '';
   const base = variableOf(id)?.name;
   if (!base) return '';
   const { fn, to } = draft.number;
   if (op.value === 'number') return freeName(`${base}_${fn === 'timeUnit' ? to : SUFFIX[fn]}`);
+  if (op.value === 'parse') return freeName(`${base}_${T.value('suffix.parse')}`);
   return freeName(`${base}_${op.value === 'cut' ? T.value('suffix.groups', { n: draft.cut.breaks.length + 1 }) : T.value('suffix.recode')}`);
 };
 const severalNames = computed(() => (several.value && draft.sources.length > 1 ? draft.sources.map(autoName) : null));
@@ -201,7 +303,7 @@ const name = computed(() => (draft.named ? draft.name : autoName(shownId.value))
 const nameTaken = computed(() => !severalNames.value && props.dataset.variables.some((variable) => variable.id !== editId.value && variable.name === name.value.trim()));
 const hint = computed(() => {
   if (outcome.value.result) return recodeEmpty.value ? T.value('noChange') : nameTaken.value ? T.value('nameTaken') : '';
-  return op.value !== 'expression' && !source.value ? T.value('chooseColumn') : '';
+  return unchosen.value;
 });
 const ready = computed(() => Boolean(outcome.value.result) && !recodeEmpty.value && (Boolean(severalNames.value) || (name.value.trim() && !nameTaken.value)));
 function submit() {
@@ -219,20 +321,25 @@ function submit() {
         <button type="button" class="ui-button ui-button--secondary" @click="emit('close')">{{ T('close') }}</button>
       </header>
       <nav class="transform-operations" :aria-label="T('operations')">
-        <button v-for="item in OPERATIONS" :key="item" type="button" :data-operation="item" :aria-current="item === op ? 'true' : undefined" :disabled="!anyNumbers && ['number', 'cut'].includes(item)" @click="chooseOperation(item)">
-          <strong>{{ T('op.' + item) }}</strong><small>{{ !anyNumbers && ['number', 'cut'].includes(item) ? T('needsNumbers') : T(`op.${item}.note`) }}</small></button>
+        <button v-for="item in OPERATIONS" :key="item" type="button" :data-operation="item" :aria-current="item === op ? 'true' : undefined" :disabled="Boolean(lacks(item))" @click="chooseOperation(item)">
+          <strong>{{ T('op.' + item) }}</strong><small>{{ lacks(item) || T(`op.${item}.note`) }}</small></button>
       </nav>
       <div class="transform-body">
         <div ref="settings" class="transform-settings" tabindex="-1" role="group" :aria-label="T('op.' + op)">
           <button type="button" class="transform-back ui-button ui-button--text" @click="chosen = false"><AppIcon name="previous" /> {{ T('back') }}</button>
           <ColumnListPicker v-if="several" id="transform-sources" v-model="draft.sources" :dataset="{ ...dataset, variables: offered }" :locale="locale" :label="T('sources')" required />
-          <div v-else-if="op !== 'expression'" class="transform-field">
+          <ColumnListPicker v-else-if="SEVERAL_INTO_ONE.includes(op)" id="transform-items" :key="op" v-model="draft.items" :dataset="{ ...dataset, variables: offered }" :locale="locale" :label="T('sources')" :kind="op === 'combine' ? 'columns' : 'variables'" :min="2" required :order="op === 'combine' ? 'output' : ''" />
+          <div v-else-if="!['expression', 'dates'].includes(op)" class="transform-field">
             <label for="transform-source">{{ T('source') }}</label>
             <AnalysisVariablePicker id="transform-source" v-model="draft.source" :variables="offered" :dataset="dataset" :locale="locale" :preview="false" />
           </div>
           <NumberSettings v-if="op === 'number'" v-model="draft.number" :locale="locale" />
           <CutSettings v-else-if="op === 'cut' && source" v-model="draft.cut" :locale="locale" :labels="cutLabels" :problem="draft.cut.breaks.length ? cutProblem : ''" />
           <RecodeSettings v-else-if="op === 'recode' && source" v-model="draft.recode" :locale="locale" :counts="counts" />
+          <ParseSettings v-else-if="op === 'parse' && source" v-model="draft.parse" :locale="locale" :values="sourceValues" :decimal="decimal" />
+          <TotalSettings v-else-if="op === 'total'" v-model="draft.total" :locale="locale" :columns="items" v-bind="reversedItems.length ? range : {}" :need="neededAnswers" :outside="outsideRange" />
+          <CombineSettings v-else-if="op === 'combine'" v-model="draft.combine" :locale="locale" :clash="combineClash" />
+          <DateSettings v-else-if="op === 'dates'" v-model="draft.dates" :locale="locale" :dataset="dataset" :variables="offered" :order="dateOrder" :asks-order="Boolean(foundOrder)" />
           <ExpressionSettings v-else-if="op === 'expression'" v-model="draft.expression" :locale="locale" :variables="choices" :problem="expressionProblem" />
         </div>
         <div class="transform-preview" aria-live="off">
@@ -241,7 +348,7 @@ function submit() {
             <label v-if="several && draft.sources.length > 1" class="transform-field">{{ T('before') }}
               <select class="transform-input" :value="shownId" @change="draft.shownSource = $event.target.value"><option v-for="id in draft.sources" :key="id" :value="id">{{ variableOf(id)?.name }}</option></select></label>
             <TransformPreview :core="core" :locale="locale" :sources="previewSources" :result="outcome.result" :result-name="severalNames ? autoName(shownId) : name" :breaks="op === 'cut' ? draft.cut.breaks : null"
-              :draw-source="op !== 'expression'" @move="moveBreak" />
+              :draw-source="['number', 'cut', 'recode'].includes(op)" @move="moveBreak" />
           </template>
         </div>
       </div>

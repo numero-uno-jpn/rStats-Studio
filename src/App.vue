@@ -490,7 +490,12 @@ function applyRowFilter(expression) {
 const centerView = computed(() => (['data', 'variables'].includes(section.value) ? 'overview' : ['chart', 'table-one'].includes(section.value) ? section.value : 'analysis'));
 const dataMenuCopy = computed(() => dataMenuMessages[locale.value] || dataMenuMessages.en);
 function onDataMenuAction(id) {
-  if (id.startsWith('transform-')) { openTransform({ op: id.slice('transform-'.length), variableId: selectedVariableId.value }); return; }
+  if (id.startsWith('transform-')) {
+    const op = id.slice('transform-'.length);
+    // For several columns nothing is chosen beforehand: the selected one need not belong to them.
+    openTransform({ op, variableId: ['total', 'combine'].includes(op) ? null : selectedVariableId.value });
+    return;
+  }
   const actions = {
     'export-csv': exportCsv, 'export-tsv': exportTsv,
     'add-row': addRow, 'add-variable': addVariable,

@@ -2,6 +2,8 @@
 // values: { values, type, levels?, role? }. What is statistics (scale, rank, quantile, findInterval, mean, sd) is rStats.js.
 import { compileRowExpression } from '../row-filter.js';
 import { orderedLevels } from '../data-definitions.js';
+import { readDate, timeBetween } from './dates.js';
+import { readNumber } from './number-text.js';
 
 const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
 /** A stored value as a number, or null. */
@@ -143,4 +145,61 @@ function calculate(sources, { expression }, { core, rows, variables, lenient }) 
   return { values: raw.map((item) => (item === null ? null : typeof item === 'boolean' ? (item ? 'TRUE' : 'FALSE') : String(item))), type: 'text', role: 'nominal' };
 }
 
-export const OPERATIONS = { number: transformNumbers, cut: cutNumbers, recode: recodeValues, expression: calculate };
+// ---------- several columns, row by row ----------
+/**
+ * params: { stat: 'sum' | 'mean', reversed: [ids], low, high, need }. A reversed item is low + high - x. Rows with fewer
+ * than `need` answers are missing; in the others the sum is the mean of the answers times the number of columns.
+ */
+function totalOfColumns(sources, { stat, reversed = [], low, high, need }, { core, rows }) {
+  const columns = sources.map(({ variable, values }) => values.map(numberOf).map((value) => (value !== null && reversed.includes(variable.id) ? low + high - value : value)));
+  return numbersResult(rows.map((_, index) => {
+    const answers = columns.map((values) => values[index]).filter((value) => value !== null);
+    if (!answers.length || answers.length < Math.min(need ?? columns.length, columns.length)) return null;
+    if (stat === 'mean') return core.mean(answers);
+    return answers.length === columns.length ? core.sum(answers) : core.mean(answers) * columns.length;
+  }));
+}
+
+/** params: { separator, incomplete: 'missing' | 'join' }. The categories keep the order of those they are made of. */
+function combineColumns(sources, { separator, incomplete = 'missing' }, { rows }) {
+  const orders = sources.map(({ variable, values }) => new Map(orderedLevels(variable, values).map((level, place) => [level, place])));
+  const levels = new Map();
+  const values = rows.map((_, index) => {
+    const parts = sources.map((source) => (isBlank(source.values[index]) ? null : String(source.values[index])));
+    const present = parts.filter((part) => part !== null);
+    if (!present.length || (incomplete === 'missing' && present.length < parts.length)) return null;
+    const text = present.join(separator);
+    if (!levels.has(text)) levels.set(text, parts.map((part, i) => (part === null ? Infinity : orders[i].get(part))));
+    return text;
+  });
+  const inOrder = ([, a], [, b]) => { const at = a.findIndex((place, i) => place !== b[i]); return at < 0 ? 0 : a[at] < b[at] ? -1 : 1; };
+  return { values, type: 'text', role: 'nominal', levels: [...levels].sort(inOrder).map(([text]) => text) };
+}
+
+// ---------- dates ----------
+/** params: { start, end: null for the next source column, or a fixed date; order, unit, whole, plusOne, absolute } */
+function betweenDates(sources, { start = null, end = null, order = 'dmy', unit, whole = true, plusOne = false, absolute = false }, { rows }) {
+  const columns = sources.slice();
+  const side = (fixed) => {
+    if (fixed !== null) { const date = readDate(fixed); return () => date; }
+    const { values } = columns.shift();
+    return (index) => readDate(values[index], order);
+  };
+  const [from, to] = [side(start), side(end)];
+  return numbersResult(rows.map((_, index) => {
+    const [a, b] = [from(index), to(index)];
+    if (!a || !b || a.time !== b.time) return null;
+    let value = timeBetween(a.ms, b.ms, unit);
+    if (whole) value = Math.trunc(value) + 0;
+    if (absolute) value = Math.abs(value);
+    return plusOne ? value + 1 : value;
+  }));
+}
+
+/** params: { decimal: '.' | ',' } */
+const numbersInText = ([source], { decimal }) => numbersResult(source.values.map((value) => (isBlank(value) ? null : finite(readNumber(value, decimal) ?? NaN))));
+
+export const OPERATIONS = {
+  number: transformNumbers, cut: cutNumbers, recode: recodeValues, parse: numbersInText,
+  total: totalOfColumns, combine: combineColumns, dates: betweenDates, expression: calculate,
+};
