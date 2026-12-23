@@ -1,0 +1,92 @@
+// Scatter plot with fits (rStats.js lm, lowess), size and colour columns.
+import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
+import { rawGroups, shaped } from '../chart-values.js';
+
+export async function data({ data, xVariable, yVariable, groupVariable, sizeVariable, colorVariable, options, t }) {
+  let layers;
+  let needsNumericX;
+  let xScaleValues;
+  let yScaleValues;
+  let xField;
+  let yField;
+  let groupField;
+  let sizeField;
+  let colorValueField;
+  let xLabel = xVariable?.label || xVariable?.name || '';
+  let yLabel = yVariable?.label || yVariable?.name || '';
+  if (!xVariable || !yVariable || xVariable.id === yVariable.id) throw new Error(t('chartNeedsTwoNumeric'));
+  needsNumericX = true;
+  xField = xVariable.name;
+  yField = yVariable.name;
+  groupField = groupVariable?.name;
+  const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.name])) && Number.isFinite(Number(row[yVariable.name])) && row[xVariable.name] !== null && row[yVariable.name] !== null);
+  xScaleValues = valid.map((row) => Number(row[xVariable.name]));
+  yScaleValues = valid.map((row) => Number(row[yVariable.name]));
+  layers = { valid, ...(groupVariable ? { groups: rawGroups(groupVariable, valid) } : {}) };
+  // Fits (rStats.js lm + predictionBandData) and smoothing curves (rStats.js lowess), for each group or for all.
+  const settings = options;
+  const byGroup = Boolean(groupVariable) && settings.fitByGroup;
+  const fitGroups = byGroup
+    ? [...new Set(valid.map((row) => row[groupVariable.name]).filter((value) => value !== null && value !== undefined && value !== ''))]
+    : [null];
+  const subsetOf = (group) => (byGroup ? valid.filter((row) => row[groupVariable.name] === group) : valid);
+  if (settings.smooth && valid.length >= 3) {
+    const api = await loadRStats();
+    layers.smooth = fitGroups.flatMap((group) => {
+      const subset = subsetOf(group);
+      if (subset.length < 3) return [];
+      const curve = api.core.lowess(subset.map((row) => Number(row[xVariable.name])), subset.map((row) => Number(row[yVariable.name])), { f: settings.smoothSpan });
+      return curve.x.map((x, index) => ({ x, y: curve.y[index], ...(byGroup ? { group } : {}) }));
+    });
+  }
+  sizeField = sizeVariable?.name;
+  colorValueField = colorVariable?.name;
+  if (settings.trend && valid.length >= 3) {
+    const rStatsTestModule = await loadRStatsArea('tests');
+    const rStatsPlotModule = await loadRStatsPlot();
+    const groups = fitGroups;
+    const bands = [];
+    for (const group of groups) {
+      const subset = subsetOf(group);
+      const xs = subset.map((row) => Number(row[xVariable.name]));
+      const ys = subset.map((row) => Number(row[yVariable.name]));
+      if (subset.length < 3 || new Set(xs).size < 2) continue;
+      const fit = rStatsTestModule.lm(xs, ys);
+      const min = Math.min(...xs);
+      const max = Math.max(...xs);
+      const grid = Array.from({ length: 80 }, (_, i) => min + (max - min) * i / 79);
+      const band = rStatsPlotModule.predictionBandData(fit, grid).layers.band;
+      bands.push(...band.map((point) => ({ ...point, ...(byGroup ? { group } : {}) })));
+    }
+    if (bands.length) layers.bands = bands;
+  }
+  return { layers, needsNumericX, xScaleValues, yScaleValues, xField, yField, groupField, sizeField, colorValueField, xLabel, yLabel };
+}
+
+export function draw({ Plot, context, data, layers, o, r, strokeWidth, opacity, ink, colourField, groupField }) {
+  let marks = [];
+  const extra = {};
+  // A numeric column can set the points' size (area) and colour (from the theme's light to its categorical colour);
+  // the colour column takes over from the groups' colours.
+  const valueColour = data.colorValueField;
+  const fill = valueColour ? { fill: valueColour } : colourField ? { fill: colourField } : { fill: ink };
+  const shapeColumn = o.shapeByGroup && groupField ? groupField : null;
+  const points = Plot.dot(layers.valid, shaped({ x: data.xField, y: data.yField, tip: true, r: data.sizeField || r, fillOpacity: opacity, ...fill }, o.pointShape, shapeColumn));
+  const byGroup = (rows) => rows?.some((row) => 'group' in row);
+  const groupStyle = (rows, channel) => (byGroup(rows) ? { z: 'group', ...(colourField && !valueColour ? { [channel]: 'group' } : { [channel]: ink }) } : { [channel]: ink });
+  marks = [
+    ...(layers.bands?.length && o.band ? [Plot.areaY(layers.bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...groupStyle(layers.bands, 'fill'), fillOpacity: 0.14 * opacity })] : []),
+    ...(layers.bands?.length ? [Plot.line(layers.bands, { x: 'x', y: 'fit', strokeWidth, ...groupStyle(layers.bands, 'stroke') })] : []),
+    ...(layers.smooth?.length ? [Plot.line(layers.smooth, { x: 'x', y: 'y', strokeWidth, strokeDasharray: '6,3', ...groupStyle(layers.smooth, 'stroke') })] : []),
+    points,
+  ];
+  if (data.sizeField) extra.r = { range: [2, r * 3] };
+  if (colourField && !valueColour && layers.groups) extra.color = { domain: layers.groups, legend: o.legend };
+  if (shapeColumn) extra.symbol = { legend: o.legend, ...(layers.groups ? { domain: layers.groups } : {}) };
+  if (valueColour) extra.color = { type: 'linear', range: [context.colors?.orderedLow || '#bae2ff', context.colors?.categorical || '#1d4ed8'], legend: o.legend, label: data.colorLabel };
+  return { marks, extra };
+}
+
+export function table({ layers, xField, yField, xLabel, yLabel }) {
+  return { columns: [{ key: xField, label: xLabel }, { key: yField, label: yLabel }], rows: layers.valid };
+}
