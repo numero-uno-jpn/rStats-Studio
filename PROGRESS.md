@@ -3822,3 +3822,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 次: ユーザーに見てもらってから、グラフの種類を増やす (Reactive stat の 25 種のうち地図を除く)、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md`。Deming・Passing–Bablok 回帰は rStats.js に関数がなく、`claude-code-work` へ依頼する
 - 未確認: 日本語と英語以外の新しい文言の母語話者による確認。E2E 全件の通しは push 後の CI
 
+## グラフの種類を増やす (2026-12-23、作業中)
+- 足した 17 種: リッジライン、ダンベル、人口ピラミッド、パレート図、ウォーターフォール、円・ドーナツ、ツリーマップ、ファネル、モザイク図、ヒートマップ、等高線図、平行座標、サンキー図、沖積図、コード図、ベン図、スイマープロット。仕様は `docs/UI_SPECIFICATION.ja.md` §43、作りは `docs/ARCHITECTURE.md`「グラフの種類と、結果に付く図」
+- 依存を 4 つ足した (d3-shape・d3-hierarchy・d3-chord・d3-sankey、版は固定)。種類を選んだときだけ読み込む
+- テスト: `tests/chart-kinds.test.js`、`e2e/chart-kinds.spec.js`。日本語 (明) とドイツ語 (暗い配色) を目視
+- 残り: 日付の軸の折れ線と傾向線、CONSORT 図、3 次元、今ある種類の補強、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md`、Deming・Passing–Bablok・直交回帰の依頼 (`claude-code-work`)
+- 未確認: R や Reactive stat との値の見比べ、日本語と英語以外の新しい文言の母語話者による確認、E2E 全件の通し
+- `16d3c4ce` の CI は 294 件中 1 件が失敗 (`e2e/presets.spec.js:197`、「解析を実行」の後に結果が出ない)。手元では負荷をかけた 36 回を含め再現しない。原因は未確定

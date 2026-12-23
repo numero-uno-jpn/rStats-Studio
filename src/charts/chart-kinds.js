@@ -4,7 +4,9 @@
 //
 // slots: { x, y, group }, each { label (a key of chartOptionMessages), kind: 'numeric' | 'category' | 'any', optional,
 // hint (the names such columns usually have, charts/chart-columns.js) }.
-// tall: the chart grows with its lines (payload.height). colours: what is coloured is not (only) the group column.
+// slots.columns: several columns in an order, { label, kind, min, max, start (how many are chosen at first), order (a key of
+// i18n/column-picker.js), two (prefer those with two values) }.
+// colours: what is coloured is not (only) the group column. plain: no axes. named: the names are on the shapes, no legend.
 
 const only = (kind) => (context) => context.kind === kind;
 const field = (kind, key, type, more) => {
@@ -12,10 +14,20 @@ const field = (kind, key, type, more) => {
   return { key, type, label: key, ...rest, when: (context, options) => only(kind)(context) && (!when || when(context, options)) };
 };
 
+const NONE = { x: false, y: false };
+
 /** Which axes are numeric (the others hold names): the settings of an axis show only for a numeric one. */
 export const CHART_KIND_AXES = {
   ridgeline: { x: true, y: false }, dumbbell: { x: true, y: false }, pyramid: { x: true, y: false }, pareto: { x: false, y: true }, waterfall: { x: false, y: true },
+  pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE,
+  contour: { x: true, y: true }, parallel: { x: false, y: true }, swimmer: { x: true, y: false },
 };
+
+const flowFields = (kind) => [
+  field(kind, 'flowValues', 'checkbox', { default: true }),
+  field(kind, 'flowThickness', 'range', { default: 14, min: 4, max: 40, step: 1 }),
+  field(kind, 'flowGap', 'range', { default: 12, min: 0, max: 40, step: 1 }),
+];
 
 export const CHART_KINDS = {
   ridgeline: {
@@ -30,7 +42,7 @@ export const CHART_KINDS = {
   },
   dumbbell: {
     slots: { x: { label: 'slot.before', kind: 'numeric', hint: 'before' }, y: { label: 'slot.after', kind: 'numeric', hint: 'after' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
-    tall: true, colours: true,
+    colours: true,
     fields: [
       field('dumbbell', 'labelBy', 'anyColumn', { default: '' }),
       field('dumbbell', 'dumbbellSort', 'select', { default: 'largest', choices: ['largest', 'smallest', 'before', 'after', 'label', 'none'] }),
@@ -72,6 +84,96 @@ export const CHART_KINDS = {
       field('waterfall', 'waterfallNames', 'select', { default: 'none', choices: ['none', 'axis', 'value'] }),
       field('waterfall', 'labelBy', 'anyColumn', { default: '', when: (_, options) => options?.waterfallNames === 'axis' }),
       field('waterfall', 'waterfallAscending', 'checkbox', { default: false }),
+    ],
+  },
+  pie: {
+    slots: { x: { label: 'slot.category', kind: 'any' }, y: { label: 'slot.amountOptional', kind: 'numeric', optional: true } },
+    colours: true, plain: true,
+    fields: [
+      field('pie', 'pieHole', 'range', { default: 0, min: 0, max: 0.8, step: 0.05 }),
+      field('pie', 'pieSort', 'select', { default: 'value', choices: ['value', 'level'] }),
+      field('pie', 'pieMost', 'range', { default: 6, min: 2, max: 12, step: 1 }),
+      field('pie', 'pieNames', 'checkbox', { default: true }),
+      field('pie', 'pieValues', 'select', { default: 'percent', choices: ['percent', 'value', 'both', 'none'] }),
+      field('pie', 'pieDirection', 'select', { default: 'right', choices: ['right', 'left'] }),
+    ],
+  },
+  treemap: {
+    slots: { columns: { label: 'slot.nested', kind: 'category', min: 1, max: 4, start: 2, order: 'outerToInner' }, y: { label: 'slot.amountOptional', kind: 'numeric', optional: true } },
+    colours: true, plain: true, named: true,
+    fields: [field('treemap', 'treemapValues', 'checkbox', { default: true })],
+  },
+  funnel: {
+    slots: { x: { label: 'slot.stage', kind: 'any' }, y: { label: 'slot.peopleOptional', kind: 'numeric', optional: true, hint: 'amount' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
+    plain: true,
+    fields: [
+      field('funnel', 'funnelShape', 'select', { default: 'bars', choices: ['bars', 'area'] }),
+      field('funnel', 'funnelConnector', 'checkbox', { default: true, when: (_, options) => options?.funnelShape !== 'area' }),
+      field('funnel', 'funnelOrder', 'select', { default: 'auto', choices: ['auto', 'data', 'value', 'level'] }),
+      field('funnel', 'funnelText', 'select', { default: 'both', choices: ['both', 'value', 'first', 'previous', 'none'] }),
+    ],
+  },
+  mosaic: {
+    slots: { x: { label: 'slot.category', kind: 'category' }, group: { label: 'slot.divided', kind: 'category' } },
+    plain: true, fields: [],
+  },
+  heatmap: {
+    slots: { x: { label: 'slot.across', kind: 'category' }, group: { label: 'slot.down', kind: 'category' }, y: { label: 'slot.cellOptional', kind: 'numeric', optional: true } },
+    fields: [
+      field('heatmap', 'heatStat', 'select', { default: 'mean', choices: ['mean', 'median', 'sum'], when: ({ yChosen }) => yChosen }),
+      field('heatmap', 'heatSort', 'select', { default: 'none', choices: ['none', 'descending', 'ascending'] }),
+      field('heatmap', 'heatText', 'checkbox', { default: true }),
+    ],
+  },
+  contour: {
+    slots: { x: { label: 'slot.horizontal', kind: 'numeric' }, y: { label: 'slot.vertical', kind: 'numeric' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
+    fields: [
+      field('contour', 'contourFill', 'checkbox', { default: true }),
+      field('contour', 'contourLines', 'checkbox', { default: true }),
+      field('contour', 'contourPoints', 'checkbox', { default: true }),
+      field('contour', 'contourCount', 'range', { default: 10, min: 3, max: 30, step: 1 }),
+      field('contour', 'contourSmooth', 'range', { default: 20, min: 5, max: 60, step: 5 }),
+    ],
+  },
+  parallel: {
+    slots: { columns: { label: 'slot.axes', kind: 'numeric', min: 2, max: 12, start: 4, order: 'leftToRight' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
+    fields: [field('parallel', 'parallelRange', 'select', { default: 'each', choices: ['each', 'total'] })],
+  },
+  sankey: {
+    slots: { x: { label: 'slot.from', kind: 'any', hint: 'from' }, group: { label: 'slot.to', kind: 'any', hint: 'to' }, y: { label: 'slot.amountOptional', kind: 'numeric', optional: true, hint: 'amount' } },
+    colours: true, plain: true, named: true,
+    fields: flowFields('sankey'),
+  },
+  alluvial: {
+    slots: { columns: { label: 'slot.steps', kind: 'category', min: 2, max: 6, start: 3, order: 'leftToRight' }, y: { label: 'slot.amountOptional', kind: 'numeric', optional: true } },
+    colours: true, plain: true, named: true,
+    fields: flowFields('alluvial'),
+  },
+  chord: {
+    slots: { x: { label: 'slot.from', kind: 'any', hint: 'from' }, group: { label: 'slot.to', kind: 'any', hint: 'to' }, y: { label: 'slot.amountOptional', kind: 'numeric', optional: true, hint: 'amount' } },
+    colours: true, plain: true, named: true,
+    fields: [
+      field('chord', 'chordArrow', 'checkbox', { default: true }),
+      field('chord', 'chordRotate', 'range', { default: 0, min: 0, max: 350, step: 10 }),
+    ],
+  },
+  venn: {
+    slots: { columns: { label: 'slot.sets', kind: 'category', min: 2, max: 3, start: 3, two: true, order: 'sets' } },
+    colours: true, plain: true, named: true,
+    fields: [
+      ...[0, 1, 2].map((column) => ({ ...field('venn', `vennValue${column + 1}`, 'columnLevel', { default: '', when: ({ columnLevels }) => Boolean(columnLevels?.[column]) }), label: 'vennValue', column })),
+      field('venn', 'vennPercent', 'checkbox', { default: false }),
+      field('venn', 'vennProportional', 'checkbox', { default: false }),
+      field('venn', 'vennFill', 'checkbox', { default: true }),
+      field('venn', 'vennSize', 'range', { default: 1, min: 0.5, max: 1, step: 0.05 }),
+    ],
+  },
+  swimmer: {
+    slots: { x: { label: 'slot.duration', kind: 'numeric', hint: 'duration' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true }, columns: { label: 'slot.events', kind: 'numeric', min: 0, max: 6, start: 0, order: '' } },
+    fields: [
+      field('swimmer', 'labelBy', 'anyColumn', { default: '' }),
+      field('swimmer', 'swimmerSort', 'select', { default: 'total', choices: ['total', 'group', 'none'] }),
+      field('swimmer', 'swimmerWidth', 'range', { default: 0.7, min: 0.2, max: 1, step: 0.05 }),
     ],
   },
 };

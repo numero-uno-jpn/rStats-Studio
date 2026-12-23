@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import { chartData, chartDataTable } from '../src/charts/chart-data.js';
 import { chartBuilderSpec } from '../src/charts/chart-builder.js';
 import { CHART_KINDS } from '../src/charts/chart-kinds.js';
-import { columnFor } from '../src/charts/chart-columns.js';
+import { columnFor, columnListFor, nameColumnFor } from '../src/charts/chart-columns.js';
 import { chartTypeGroups } from '../src/charts/chart-types.js';
 import { defaultChartOptions } from '../src/charts/chart-options.js';
+import { lens, proportionalCircles, setValue } from '../src/charts/types/venn.js';
+import { hasLoop } from '../src/charts/types/flows.js';
 import { classify } from '../src/charts/types/waterfall.js';
 import { CHART_KIND_TEXTS } from '../src/i18n/chart-kinds.js';
 
 const column = (name, type = 'number') => ({ id: name, name, label: name, type, role: type === 'number' ? 'continuous' : 'nominal' });
 const run = (kind, rows, columns, options = {}) => chartData({
-  kind, data: rows.map((row, __rowId) => ({ ...row, __rowId })), options: { ...defaultChartOptions(), ...options }, t: (key) => key, locale: 'en', resultLocale: 'en', ...columns,
+  kind, data: rows.map((row, __rowId) => ({ ...row, __rowId })), options: { ...defaultChartOptions(), ...options }, t: (key) => key, rt: (key) => key, locale: 'en', resultLocale: 'en', ...columns,
 });
 const before = { xVariable: column('pre'), yVariable: column('post') };
 
@@ -72,17 +74,17 @@ test('dumbbell: ordered by the difference, without the noise of decimals; ridgel
 
 test('each type draws (and has its table) with missing values, one value and long names', async () => {
   const long = 'とても長い名前の施設'.repeat(6);
-  const many = Array.from({ length: 30 }, (_, i) => ({ pre: i % 7 ? 10 + i : null, post: i % 5 ? 12 + ((i * 7) % 20) : null, g: i % 2 ? long : 'b', n: 1 }));
-  const one = [{ pre: 3, post: 4, g: 'b', n: 1 }];
+  const many = Array.from({ length: 30 }, (_, i) => ({ pre: i % 7 ? 10 + i : null, post: i % 5 ? 12 + ((i * 7) % 20) : null, g: i % 2 ? long : 'b', h: ['x', 'y', null][i % 3], n: 1 }));
+  const one = [{ pre: 3, post: 4, g: 'b', h: 'x', n: 1 }];
   const Plot = new Proxy({}, { get: () => (...args) => ({ args }) });
   for (const kind of Object.keys(CHART_KINDS)) {
-    const { x, y, group } = CHART_KINDS[kind].slots;
-    const columns = { xVariable: x.kind === 'any' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column('g', 'text') : undefined };
+    const { x, y, group, columns: list } = CHART_KINDS[kind].slots;
+    const columns = { columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post')] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
     for (const rows of [many, one]) {
       let payload;
       try { payload = await run(kind, rows, columns); } catch (error) {
-        // Two of them need more than one value, and say so.
-        assert.ok(rows === one && ['ridgeline', 'pyramid'].includes(kind), `${kind}: ${error.stack}`);
+        // Some need more than one value, and say so.
+        assert.ok(rows === one && ['ridgeline', 'pyramid', 'contour'].includes(kind), `${kind}: ${error.stack}`);
         continue;
       }
       const spec = chartBuilderSpec(Plot, { width: 600, height: 330, colors: {}, locale: 'en' }, { ...payload, options: defaultChartOptions() });
@@ -101,4 +103,71 @@ test('a type starts with columns whose names fit, and never groups by a column t
   const categories = [column('id', 'text'), column('site', 'factor')];
   assert.equal(columnFor(CHART_KINDS.ridgeline.slots.group, categories, { rows, current: 'id' }).id, 'site');
   assert.equal(columnFor(CHART_KINDS.dumbbell.slots.group, categories, { rows, current: 'site' }), undefined);
+});
+
+test('pie: the smallest categories become one, the shares stay 100 %; an amount below zero is an error', async () => {
+  const rows = ['a', 'a', 'a', 'b', 'b', 'c', 'd', null].map((g) => ({ g, n: 2 }));
+  const { parts } = (await run('pie', rows, { xVariable: column('g', 'text') }, { pieMost: 3 })).layers;
+  assert.deepEqual(parts.map(({ name, n }) => [name, n]), [['a', 3], ['b', 2], ['Others (2)', 2]]);
+  assert.ok(Math.abs(parts.reduce((sum, { percent }) => sum + percent, 0) - 100) < 1e-9);
+  await assert.rejects(run('pie', [{ g: 'a', n: -1 }], { xVariable: column('g', 'text'), yVariable: column('n') }));
+});
+
+test('treemap: every row is in one leaf; funnel: typed totals keep their order, counted rows start with the largest', async () => {
+  const rows = Array.from({ length: 24 }, (_, i) => ({ a: 'xy'[i % 2], b: 'pqr'[i % 3] }));
+  const { leaves } = (await run('treemap', rows, { columnVariables: [column('a', 'text'), column('b', 'text')] })).layers;
+  assert.equal(leaves.length, 6);
+  assert.equal(leaves.reduce((sum, { n }) => sum + n, 0), 24);
+  const stages = [['treated', 30], ['screened', 120], ['eligible', 60]].map(([stage, n]) => ({ stage, n }));
+  const typed = (await run('funnel', stages, { xVariable: column('stage', 'text'), yVariable: column('n') })).layers.stages;
+  assert.deepEqual(typed.map(({ name }) => name), ['treated', 'screened', 'eligible']);
+  const sorted = (await run('funnel', stages, { xVariable: column('stage', 'text'), yVariable: column('n') }, { funnelOrder: 'value' })).layers.stages;
+  assert.deepEqual(sorted.map(({ ofFirst, ofPrevious }) => [ofFirst, ofPrevious]), [[100, null], [50, 50], [25, 50]]);
+});
+
+test('flows: rows of the same pair are added, a loop is refused by the Sankey diagram only; alluvial keeps the total at each step', async () => {
+  const rows = [['A', 'B', 3], ['A', 'B', 2], ['B', 'C', 4]].map(([from, to, n]) => ({ from, to, n }));
+  const columns = { xVariable: column('from', 'text'), groupVariable: column('to', 'text'), yVariable: column('n') };
+  assert.deepEqual((await run('sankey', rows, columns)).layers.flows.map(({ from, to, n }) => [from, to, n]), [['A', 'B', 5], ['B', 'C', 4]]);
+  assert.equal(hasLoop([{ from: 'A', to: 'B' }, { from: 'A', to: 'C' }, { from: 'B', to: 'C' }]), false);
+  const back = [...rows, { from: 'C', to: 'A', n: 1 }];
+  await assert.rejects(run('sankey', back, columns), /chord diagram/);
+  assert.equal((await run('chord', back, columns)).layers.flows.length, 3);
+  const people = Array.from({ length: 30 }, (_, i) => ({ a: 'xy'[i % 2], b: 'pqr'[i % 3], c: 'mn'[i % 5 ? 0 : 1] }));
+  const { flows } = (await run('alluvial', people, { columnVariables: ['a', 'b', 'c'].map((name) => column(name, 'text')) })).layers;
+  for (const step of [1, 2]) assert.equal(flows.filter((flow) => flow.column === step).reduce((sum, { n }) => sum + n, 0), 30);
+});
+
+test('venn: the regions add to the rows, "yes" values are found, the circles follow the numbers', async () => {
+  const rows = [['あり', 1], ['あり', 0], ['なし', 1], ['なし', 0], ['あり', 1], [null, 1]].map(([a, b]) => ({ a, b }));
+  const { regions, sizes } = (await run('venn', rows, { columnVariables: [column('a', 'text'), column('b', 'text')] })).layers;
+  assert.deepEqual(regions.map(({ region, n }) => [region, n]), [['11', 2], ['10', 1], ['01', 1], ['00', 1]]);
+  assert.deepEqual(sizes, [3, 3]);
+  assert.equal(setValue(['No', 'Yes'], ''), 'Yes');
+  assert.equal(setValue(['No', 'Yes'], 'No'), 'No');
+  const [a, b] = proportionalCircles([100, 50], () => 20);
+  assert.ok(Math.abs(b.r ** 2 / a.r ** 2 - 0.5) < 1e-9);
+  assert.ok(Math.abs(lens(a.r, b.r, b.x - a.x) / Math.PI - 0.2) < 1e-6);
+  assert.equal(proportionalCircles([10, 0], () => 0), null);
+});
+
+test('heat map: mean, median or sum of a column, and the order by value; swimmer: events after the end are said', async () => {
+  const rows = [['x', 'p', 1], ['x', 'p', 2], ['x', 'p', 9], ['y', 'p', 20]].map(([g, h, n]) => ({ g, h, n }));
+  const columns = { xVariable: column('g', 'text'), groupVariable: column('h', 'text'), yVariable: column('n') };
+  const value = async (options) => (await run('heatmap', rows, columns, options)).layers.cells.map((cell) => cell.value);
+  assert.deepEqual(await value({}), [4, 20]);
+  assert.deepEqual(await value({ heatStat: 'median' }), [2, 20]);
+  assert.deepEqual(await value({ heatStat: 'sum', heatSort: 'descending' }), [20, 12]);
+  const { layers, summary } = await run('swimmer', [{ t: 5, e: 7 }, { t: 9, e: 2 }, { t: null, e: 1 }], { xVariable: column('t'), columnVariables: [column('e')] });
+  assert.deepEqual(layers.people.map(({ time }) => time), [9, 5]);
+  assert.match(summary, /^1 events are later/);
+});
+
+test('lists of columns start with those that group the rows; two values first for the Venn diagram; names of rows are found', () => {
+  const rows = Array.from({ length: 20 }, (_, i) => ({ id: `P${i}`, site: i % 3, yes: i % 2, age: i }));
+  const all = [column('id', 'text'), column('site', 'factor'), column('yes', 'factor'), column('age')];
+  assert.deepEqual(columnListFor(CHART_KINDS.venn.slots.columns, all.slice(0, 3), { rows }), ['yes', 'site']);
+  assert.deepEqual(columnListFor(CHART_KINDS.treemap.slots.columns, all.slice(0, 3), { rows, current: ['site', 'gone'] }), ['site']);
+  assert.deepEqual(columnListFor(CHART_KINDS.swimmer.slots.columns, [all[3]], { rows }), []);
+  assert.equal(nameColumnFor(all, rows).id, 'id');
 });

@@ -2,7 +2,7 @@
 // (components/ChartOptionsPanel.vue): "how to draw" for each chart type and "appearance" common to every type.
 // Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox' | 'column': a numeric column of the data,
 // from context.numericColumns | 'categoryColumn': from context.categoryColumns | 'anyColumn': any column | 'groupLevel':
-// a value of the group column, from context.groupLevels), default, choices or min/max/step,
+// a value of the group column, from context.groupLevels | 'columnLevel': a value of the listed column `column`), default, choices or min/max/step,
 // `label` (a key of chartOptionMessages, i18n/app-copy.js; or of the app messages with `appLabel`), and `when`
 // ({ kind, hasGroup, numericX, numericY }, settings) => whether it applies (numericY is false only for a horizontal
 // chart, whose vertical axis holds the categories). Statistics never come from here: the values only choose what
@@ -13,10 +13,11 @@ import { PALETTE_IDS } from './palettes.js';
 
 const SCALES = ['linear', 'log', 'sqrt', 'symlog'];
 const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf', ...Object.keys(CHART_KINDS)];
-const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc', 'dumbbell', 'pareto'];
+const withAxes = ({ plain }) => !plain;
+const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc', 'dumbbell', 'pareto', 'contour', 'swimmer'];
 // The chart types whose data are drawn as points (their shape is a setting).
 const WITH_SHAPES = ['qq', 'scatter', 'line', 'box', 'summary'];
-const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'pacf', 'ccf', 'ridgeline', 'dumbbell', 'pareto'];
+const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'pacf', 'ccf', 'ridgeline', 'dumbbell', 'pareto', 'contour', 'parallel', 'venn'];
 
 const box = ({ kind }) => kind === 'box';
 const allPoints = (context, options) => box(context) && options?.boxPoints === 'all';
@@ -64,7 +65,9 @@ export const DRAWING_OPTIONS = [
   { key: 'sizeBy', type: 'column', default: '', label: 'sizeBy', when: ({ kind }) => kind === 'scatter' },
   { key: 'colorBy', type: 'column', default: '', label: 'colorBy', when: ({ kind }) => kind === 'scatter' },
   { key: 'marginal', type: 'checkbox', default: false, label: 'marginal', when: ({ kind }, options) => kind === 'scatter' && options?.xScale === 'linear' && options?.yScale === 'linear' },
-  { key: 'heatValue', type: 'select', default: 'count', choices: ['count', 'mean'], label: 'heatValue', when: ({ kind }) => kind === 'heatmap' },
+  { key: 'heatValue', type: 'internal', default: 'count', choices: ['count', 'mean'] },
+  // The columns of the types that take a list of them (slots.columns, chosen in the panel).
+  { key: 'columns', type: 'internal', default: [] },
   ...CHART_KIND_FIELDS,
   // Set by the figures of a result (components/ResultFigures.vue): brackets with p-values (charts/brackets.js), and the
   // column that tells the subjects apart, whose values are joined.
@@ -78,15 +81,15 @@ export const APPEARANCE_OPTIONS = [
   { key: 'facetBy', type: 'categoryColumn', default: '', label: 'facetBy' },
   { key: 'facetColumns', type: 'select', default: 'auto', choices: ['auto', '1', '2', '3', '4'], label: 'facetColumns', when: (context, options) => Boolean(options?.facetBy) },
   { key: 'title', type: 'text', default: '', label: 'title' },
-  { key: 'xLabel', type: 'text', default: '', label: 'xLabel' },
-  { key: 'yLabel', type: 'text', default: '', label: 'yLabel' },
+  { key: 'xLabel', type: 'text', default: '', label: 'xLabel', when: withAxes },
+  { key: 'yLabel', type: 'text', default: '', label: 'yLabel', when: withAxes },
   // The palette (charts/palettes.js) with its order (dragged in the panel) and, for "gradient", the base colour.
   { key: 'palette', type: 'palette', default: 'theme', choices: PALETTE_IDS, label: 'palette' },
   { key: 'paletteOrder', type: 'internal', default: null },
   { key: 'gradientBase', type: 'internal', default: null },
   { key: 'colorMode', type: 'select', default: 'group', choices: ['group', 'single'], label: 'colorMode', when: ({ hasGroup }) => hasGroup },
-  { key: 'legend', type: 'checkbox', default: true, label: 'legend', when: ({ hasGroup }) => hasGroup },
-  { key: 'legendPosition', type: 'select', default: 'top', choices: ['top', 'bottom', 'right'], label: 'legendPosition', when: ({ hasGroup }, options) => hasGroup && options?.legend !== false },
+  { key: 'legend', type: 'checkbox', default: true, label: 'legend', when: ({ hasGroup, named }) => hasGroup && !named },
+  { key: 'legendPosition', type: 'select', default: 'top', choices: ['top', 'bottom', 'right'], label: 'legendPosition', when: ({ hasGroup, named }, options) => hasGroup && !named && options?.legend !== false },
   { key: 'opacity', type: 'range', default: 1, min: 0.1, max: 1, step: 0.05, label: 'opacity' },
   { key: 'pointShape', type: 'select', default: 'circle', choices: ['circle', 'square', 'triangle', 'diamond', 'star', 'cross', 'times'], label: 'pointShape', when: ({ kind }) => WITH_SHAPES.includes(kind) },
   { key: 'shapeByGroup', type: 'checkbox', default: false, label: 'shapeByGroup', when: ({ kind, hasGroup }) => hasGroup && ['scatter', 'line'].includes(kind) },
@@ -103,7 +106,7 @@ export const APPEARANCE_OPTIONS = [
   { key: 'refYLabel', type: 'text', default: '', label: 'refYLabel', placeholder: 'refNone', when: ({ numericY }, options) => numericY !== false && Number.isFinite(options?.refY) },
   { key: 'refX', type: 'number', default: null, label: 'refX', placeholder: 'refNone', when: ({ numericX }) => numericX },
   { key: 'refXLabel', type: 'text', default: '', label: 'refXLabel', placeholder: 'refNone', when: ({ numericX }, options) => numericX && Number.isFinite(options?.refX) },
-  { key: 'grid', type: 'checkbox', default: true, label: 'grid' },
+  { key: 'grid', type: 'checkbox', default: true, label: 'grid', when: withAxes },
   { key: 'fontSize', type: 'range', default: 12, min: 9, max: 20, step: 1, label: 'fontSize' },
   // The saved and copied image (PlotChart's menu): its size (empty: as shown) and the PNG's resolution.
   { key: 'imageWidth', type: 'number', default: null, label: 'imageWidth', placeholder: 'imageAsShown' },
@@ -128,10 +131,11 @@ export function normalizeChartOptions(saved) {
     const value = saved?.[field.key];
     if (value === undefined) continue;
     if ((field.type === 'select' || field.type === 'palette') && !field.choices.includes(value)) continue;
+    if (field.key === 'columns' && !(Array.isArray(value) && value.every((id) => typeof id === 'string'))) continue;
     if (field.key === 'paletteOrder' && value !== null && !(Array.isArray(value) && value.every(Number.isInteger))) continue;
     if (field.key === 'gradientBase' && value !== null && !/^#[0-9a-f]{6}$/i.test(String(value))) continue;
     if (field.type === 'checkbox' && typeof value !== 'boolean') continue;
-    if (['text', 'column', 'categoryColumn', 'anyColumn', 'groupLevel'].includes(field.type) && typeof value !== 'string') continue;
+    if (['text', 'column', 'categoryColumn', 'anyColumn', 'groupLevel', 'columnLevel'].includes(field.type) && typeof value !== 'string') continue;
     if ((field.type === 'range' || field.type === 'number') && value !== null && !Number.isFinite(value)) continue;
     if (field.type === 'range' && (value < field.min || value > field.max)) continue;
     options[field.key] = value;

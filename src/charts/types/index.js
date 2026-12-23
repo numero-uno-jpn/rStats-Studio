@@ -4,23 +4,31 @@ import * as bar from './bar.js';
 import * as box from './box.js';
 import * as correlogram from './correlogram.js';
 import * as curves from './curves.js';
+import * as contour from './contour.js';
 import * as dumbbell from './dumbbell.js';
 import * as estimates from './estimates.js';
+import * as flows from './flows.js';
+import * as funnel from './funnel.js';
 import * as heatmap from './heatmap.js';
 import * as histogram from './histogram.js';
 import * as line from './line.js';
 import * as mosaic from './mosaic.js';
+import * as parallel from './parallel.js';
 import * as pareto from './pareto.js';
+import * as pie from './pie.js';
 import * as pyramid from './pyramid.js';
 import * as ridgeline from './ridgeline.js';
 import * as roc from './roc.js';
 import * as scatter from './scatter.js';
 import * as summary from './summary.js';
+import * as swimmer from './swimmer.js';
+import * as treemap from './treemap.js';
+import * as venn from './venn.js';
 import * as waterfall from './waterfall.js';
 
 export const CHART_TYPES = {
   histogram, density: curves, ecdf: curves, qq: curves, bar, summary, box, scatter, line, roc,
-  ridgeline, dumbbell, pyramid, pareto, waterfall,
+  ridgeline, dumbbell, pyramid, pareto, waterfall, pie, treemap, funnel, contour, parallel, sankey: flows, alluvial: flows, chord: flows, venn, swimmer,
   mosaic, heatmap, estimates,
   acf: correlogram, pacf: correlogram, ccf: correlogram,
 };

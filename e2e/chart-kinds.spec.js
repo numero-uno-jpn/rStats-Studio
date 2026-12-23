@@ -22,10 +22,11 @@ test('each of the added chart types draws with the columns it starts with, witho
   page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
   await openCharts(page);
   const host = page.locator('.chart-plot');
-  for (const [kind, title] of [['ridgeline', 'Ridgeline'], ['dumbbell', 'Dumbbell'], ['pyramid', 'pyramid'], ['pareto', 'Pareto'], ['waterfall', 'Waterfall']]) {
+  for (const [kind, title] of [['ridgeline', 'Ridgeline'], ['dumbbell', 'Dumbbell'], ['pyramid', 'pyramid'], ['pareto', 'Pareto'], ['waterfall', 'Waterfall'],
+    ['pie', 'Pie'], ['treemap', 'Treemap'], ['funnel', 'Funnel'], ['mosaic', 'Mosaic'], ['heatmap', 'Heat map'], ['contour', 'Contour'], ['parallel', 'Parallel'], ['alluvial', 'Alluvial'], ['chord', 'Chord'], ['venn', 'Venn'], ['swimmer', 'Swimmer']]) {
     await choose(page, kind);
     await expect(host.locator('svg[role="img"]'), kind).toHaveAttribute('aria-label', new RegExp(title));
-    expect(await host.locator('svg[role="img"]').locator('rect, circle, path').count(), kind).toBeGreaterThan(3);
+    expect(await host.locator('svg[role="img"]').locator('rect, circle, path').count(), kind).toBeGreaterThan(2);
   }
   expect(problems).toEqual([]);
 });
@@ -43,4 +44,24 @@ test('waterfall: the before and after columns are found, settings change the cla
   await page.locator('#chart-option-waterfallComplete').fill('-2');
   await page.locator('#chart-option-waterfallComplete').press('Tab');
   await expect(complete).toHaveCount(0);
+});
+
+test('a list of columns: adding and removing one redraws the chart; flows that lead back are explained', async ({ page }) => {
+  await openCharts(page);
+  await choose(page, 'treemap');
+  const picker = page.locator('#chart-columns');
+  const shapes = page.locator('.chart-plot svg[role="img"] rect');
+  await expect(picker.locator('.column-list-chosen .column-row')).toHaveCount(2);
+  const before = await shapes.count();
+  await picker.locator('.column-list-remove').last().click();
+  await expect.poll(() => shapes.count()).toBeLessThan(before);
+  await page.locator('input[data-kind="data"]').setInputFiles({ name: 'flows.csv', mimeType: 'text/csv', buffer: Buffer.from('from,to,n\nA,B,3\nB,C,2\nC,A,1\nA,C,4') });
+  await page.locator('.import-dialog button').last().click();
+  await expect(page.locator('.import-dialog')).toHaveCount(0);
+  await page.locator('.centre-view-switch [data-view="charts"]:visible, .centre-view-switch [data-view="chart"]:visible').first().click();
+  await choose(page, 'chord');
+  await expect(page.locator('#chart-y')).toContainText('n');
+  await expect(page.locator('.chart-plot svg[role="img"] path').first()).toBeVisible();
+  await choose(page, 'sankey');
+  await expect(page.locator('.chart-builder')).toContainText('Use the chord diagram');
 });

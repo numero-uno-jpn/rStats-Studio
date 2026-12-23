@@ -123,6 +123,7 @@ e2e/                      Playwright のテスト
 - 計画と進み具合は `docs/CHART_WRAPPER_PLAN.ja.md`
 
 ### グラフの種類と、結果に付く図
+- 2026-12-23 以降に足した種類は `src/charts/chart-kinds.js` に、選ぶ列 (`slots`。順番のある複数の列は `slots.columns`) と設定 (`fields`) を宣言する。文言は `src/i18n/chart-kinds.js`、初めに選ぶ列は `src/charts/chart-columns.js`。Plot にない形 (扇形、帯、円の重なり) は `src/charts/svg-mark.js` で Plot のマークとして描く。D3 の部品は、その種類を選んだときだけ読み込む (`src/charts/d3-layouts.js`)
 - グラフの種類は 1 種 1 ファイル (`src/charts/types/<kind>.js`)。`data(context)` が計算、`draw(...)` が描き方、`table(...)` が「表で見る」の列。`charts/chart-data.js` と `charts/chart-builder.js` は共通部分だけ
 - 結果の図は `src/analyses/<id>/figures.js` (生成フォームは `src/generated/figures.js`) が作り、`registry.js` の `analysisFigures` から `components/ResultFigures.vue` が描く。グラフ作成と同じ種類を使う。形は `src/analyses/figures-shared.js` の冒頭
 - 結果には保存しない。記録の `inputSnapshot` から毎回作り、選んだ図と設定だけを記録の `figure` に残す

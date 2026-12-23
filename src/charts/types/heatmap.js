@@ -7,16 +7,36 @@ import { orderedColor, readable } from '../theme-colors.js';
 export async function data({ data, xVariable, groupVariable, yVariable, options, t, rt }) {
   if (!xVariable || !groupVariable || xVariable.id === groupVariable.id) throw new Error(t('chartNeedsX'));
   const present = (value) => value !== null && value !== undefined && value !== '';
-  const means = options.heatValue === 'mean';
+  // The mean, median or sum of a column where one is chosen.
+  const means = options.heatValue === 'mean' || Boolean(yVariable);
   if (means && !yVariable) throw new Error(t('noNumeric'));
   const rows = data.filter((row) => present(row[xVariable.name]) && present(row[groupVariable.name]) && (!means || (present(row[yVariable.name]) && Number.isFinite(Number(row[yVariable.name])))));
-  const order = groupLevels(xVariable, rows);
-  const groups = groupLevels(groupVariable, rows);
+  if (!rows.length) throw new Error(t('chartNeedsTwoObservations'));
+  let order = groupLevels(xVariable, rows);
+  let groups = groupLevels(groupVariable, rows);
   const api = means ? await loadRStats() : null;
+  const stat = (cell) => {
+    const values = cell.map((row) => Number(row[yVariable.name]));
+    return options.heatStat === 'sum' ? values.reduce((sum, value) => sum + value, 0) : api.core[options.heatStat === 'median' ? 'median' : 'mean'](values);
+  };
+  const byCell = new Map();
+  for (const row of rows) {
+    const key = JSON.stringify([String(row[xVariable.name]), String(row[groupVariable.name])]);
+    if (byCell.has(key)) byCell.get(key).push(row); else byCell.set(key, [row]);
+  }
+  if (['ascending', 'descending'].includes(options.heatSort)) {
+    // By the value of a whole column or row of the map.
+    const sorted = (levels, variable) => {
+      const worth = new Map(levels.map((level) => { const line = rows.filter((row) => String(row[variable.name]) === level); return [level, means ? stat(line) : line.length]; }));
+      return [...levels].sort((a, b) => (options.heatSort === 'ascending' ? 1 : -1) * (worth.get(a) - worth.get(b)));
+    };
+    order = sorted(order, xVariable);
+    groups = sorted(groups, groupVariable);
+  }
   const cells = order.flatMap((x) => groups.flatMap((group) => {
-    const cell = rows.filter((row) => String(row[xVariable.name]) === x && String(row[groupVariable.name]) === group);
+    const cell = byCell.get(JSON.stringify([x, group])) ?? [];
     if (means && !cell.length) return [];
-    return [{ x, group, n: cell.length, value: means ? api.core.mean(cell.map((row) => Number(row[yVariable.name]))) : cell.length }];
+    return [{ x, group, n: cell.length, value: means ? stat(cell) : cell.length }];
   }));
   return { layers: { cells, order, groups }, xLabel: xVariable.label || xVariable.name, yLabel: groupVariable.label || groupVariable.name, valueLabel: means ? yVariable.label || yVariable.name : rt('count'), targetRows: rows, targetColumns: { x: asColumn(xVariable), group: asColumn(groupVariable) } };
 }
@@ -35,7 +55,7 @@ export function draw({ Plot, context, data, layers, o }) {
     ? (value) => orderedMix(background, value < 0 ? '#b2182b' : '#2166ac', Math.min(1, Math.abs(value) / size))
     : (value) => orderedColor(orderedLow, categorical, max > min ? (value - min) / (max - min) : 0.5);
   const drawn = cells.filter((cell) => Number.isFinite(cell.value));
-  const roomy = order.length <= 14;
+  const roomy = order.length <= 14 && o.heatText !== false;
   return {
     marks: [
       Plot.cell(drawn, { x: 'x', y: 'group', fill: (d) => colour(d.value), inset: 1, channels: { [data.valueLabel ?? 'value']: 'value' }, tip: { format: { fill: false } } }),

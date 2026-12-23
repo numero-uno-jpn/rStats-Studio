@@ -27,7 +27,11 @@ const copy = computed(() => chartOptionMessages[props.locale] || chartOptionMess
 const sections = computed(() => (props.sections ?? chartOptionSections)(props.context, props.modelValue));
 // On a narrow screen the sections start closed (the chart stays in view above them; open the one you need).
 const startOpen = typeof window === 'undefined' || !window.matchMedia?.('(max-width: 900px)').matches;
-const label = (field) => (field.appLabel ? props.t(field.appLabel) : copy.value[field.label]);
+const label = (field) => {
+  if (field.appLabel) return props.t(field.appLabel);
+  return field.type === 'columnLevel' ? copy.value[field.label].replace('{column}', props.context.columnNames?.[field.column] ?? '') : copy.value[field.label];
+};
+const levelsFor = (field) => (field.type === 'columnLevel' ? props.context.columnLevels?.[field.column] : props.context.groupLevels) ?? [];
 const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`] ?? choice);
 const id = (field) => props.idPrefix + field.key;
 function columnsOf(field) {
@@ -67,6 +71,7 @@ function reset() {
 
 <template>
   <aside class="chart-options" :aria-label="copy.panel">
+    <slot></slot>
     <details v-for="section in sections" :key="section.id" class="chart-options-section" :open="startOpen">
       <summary>{{ copy[section.id] }}</summary>
       <div class="chart-options-fields">
@@ -97,9 +102,9 @@ function reset() {
             <select v-else-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option v-for="choice in field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
             </select>
-            <select v-else-if="field.type === 'groupLevel'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+            <select v-else-if="field.type === 'groupLevel' || field.type === 'columnLevel'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option value="">{{ copy.auto }}</option>
-              <option v-for="level in context.groupLevels ?? []" :key="level" :value="level">{{ level }}</option>
+              <option v-for="level in levelsFor(field)" :key="level" :value="level">{{ level }}</option>
             </select>
             <input v-else-if="field.type === 'range'" :id="id(field)" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">
             <input v-else-if="field.type === 'number'" :id="id(field)" type="number" step="any" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key] ?? ''" @change="set(field, $event.target.value)">

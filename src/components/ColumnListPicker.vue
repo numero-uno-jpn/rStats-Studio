@@ -137,6 +137,9 @@ function onListKeydown(event) {
 .column-list-tools input { flex: 1 1 10rem; min-width: 0; min-height: 40px; padding: 6px 10px; border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; }
 .column-list-count { margin-right: auto; font-variant-numeric: tabular-nums; }
 .column-list-options { max-height: 22rem; margin: 0; padding: 4px; overflow-y: auto; border: 1px solid var(--theme-input-border); border-radius: 8px; list-style: none; }
+.column-list-picker { container-type: inline-size; }
+/* A narrow panel: the names of the chosen columns first; their distributions are in the list above. */
+@container (max-width: 300px) { .column-list-picker :deep(.column-list-chosen .column-row-main > :last-child:not(.column-row-name)) { display: none; } }
 .column-list-picker :deep(.column-list-chosen) { padding: 4px; border: 1px solid var(--theme-input-border); border-radius: 8px; }
 .column-list-options input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--theme-brand-primary); }
 .column-list-picker :is(input, summary, button):focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }

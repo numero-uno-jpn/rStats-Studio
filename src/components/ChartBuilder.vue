@@ -5,9 +5,10 @@ import PlotChart from './PlotChart.vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import { chartBuilderSpec, HORIZONTAL_KINDS } from '../charts/chart-builder.js';
 import { chartData, chartDataTable } from '../charts/chart-data.js';
-import { columnFor } from '../charts/chart-columns.js';
+import { columnFor, columnListFor, nameColumnFor } from '../charts/chart-columns.js';
 import { CHART_KIND_AXES, CHART_KIND_FIELDS, CHART_KINDS } from '../charts/chart-kinds.js';
 import { groupLevels } from '../charts/chart-values.js';
+import ColumnListPicker from './ColumnListPicker.vue';
 import ChartColumnField from './ChartColumnField.vue';
 import SettingTip from './SettingTip.vue';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
@@ -107,13 +108,22 @@ const slotColumns = (slot) => ({ numeric: numericVariables.value, category: cate
 const labelVariable = computed(() => props.dataset.variables.find((v) => v.id === options.value.labelBy));
 function chooseType(kind) {
   chartType.value = kind;
-  if (slots.value) fillSlots();
+  if (!slots.value) return;
+  fillSlots();
+  // The names of the rows, where the type writes them and none are chosen.
+  if (!options.value.labelBy && CHART_KINDS[kind].fields.some(({ key }) => key === 'labelBy')) options.value = { ...options.value, labelBy: nameColumnFor(props.dataset.variables, props.dataset.rows)?.id ?? '' };
 }
+const columnVariables = computed(() => (slots.value?.columns ? options.value.columns.map((id) => slotColumns(slots.value.columns).find((v) => v.id === id)).filter(Boolean) : []));
+const setColumns = (columns) => { options.value = { ...options.value, columns }; };
 const slotRefs = { x: xVariableId, y: yVariableId, group: groupVariableId };
 /** The columns a type starts with (charts/chart-columns.js). One that may be left out starts empty unless its name fits. */
 function fillSlots() {
   const used = new Set();
   for (const [name, slot] of Object.entries(slots.value)) {
+    if (name === 'columns') {
+      setColumns(columnListFor(slot, slotColumns(slot), { rows: props.dataset.rows, used, current: options.value.columns }));
+      continue;
+    }
     const id = columnFor(slot, slotColumns(slot), { rows: props.dataset.rows, used, current: slotRefs[name].value })?.id ?? '';
     slotRefs[name].value = id;
     if (id) used.add(id);
@@ -124,6 +134,10 @@ const optionContext = computed(() => ({
   hasGroup: (Boolean(groupVariable.value) && usesGroup.value) || Boolean(CHART_KINDS[chartType.value]?.colours),
   groupChosen: Boolean(groupVariable.value),
   yChosen: Boolean(yVariable.value),
+  plain: Boolean(CHART_KINDS[chartType.value]?.plain),
+  named: Boolean(CHART_KINDS[chartType.value]?.named),
+  columnNames: columnVariables.value.map((v) => v.label || v.name),
+  columnLevels: chartType.value === 'venn' ? columnVariables.value.map((v) => groupLevels(v, props.dataset.rows)) : [],
   groupLevels: slots.value && groupVariable.value ? groupLevels(groupVariable.value, props.dataset.rows) : [],
   numericX: CHART_KIND_AXES[chartType.value]?.x ?? (horizontal.value || !['bar', 'box', 'summary'].includes(chartType.value)),
   numericY: CHART_KIND_AXES[chartType.value]?.y ?? !horizontal.value,
@@ -240,7 +254,10 @@ const responseLevels = computed(() => {
 
 /** After the data changed (or a saved chart was opened): only columns that are gone are chosen again. */
 function initializeSlots() {
-  const fits = Object.entries(slots.value).every(([name, slot]) => (slot.optional && !slotRefs[name].value) || slotColumns(slot).some((v) => v.id === slotRefs[name].value));
+  const fits = Object.entries(slots.value).every(([name, slot]) => {
+    if (name === 'columns') return columnVariables.value.length === options.value.columns.length;
+    return (slot.optional && !slotRefs[name].value) || slotColumns(slot).some((v) => v.id === slotRefs[name].value);
+  });
   if (!fits) fillSlots();
 }
 function initializeVariables() {
@@ -273,6 +290,7 @@ function validRows() {
     colorVariable.value?.name,
     facetVariable.value?.name,
     slots.value ? labelVariable.value?.name : null,
+    ...columnVariables.value.map((v) => v.name),
   ].filter(Boolean))];
   return props.dataset.rows.map((row) => {
     // The row id: points chosen on the chart are shown in the worksheet (brush).
@@ -369,7 +387,7 @@ async function computePanels(data, version) {
 async function buildPayload(data) {
   const payload = await chartData({
     kind: chartType.value, data, xVariable: xVariable.value, yVariable: slots.value && !slots.value.y ? undefined : yVariable.value,
-    groupVariable: slots.value && !slots.value.group ? undefined : groupVariable.value, labelVariable: labelVariable.value, locale: props.locale,
+    groupVariable: slots.value && !slots.value.group ? undefined : groupVariable.value, labelVariable: labelVariable.value, columnVariables: columnVariables.value, locale: props.locale,
     sizeVariable: sizeVariable.value, colorVariable: colorVariable.value,
     xCategorical: categoricalVariables.value.some((v) => v.id === xVariableId.value), options: options.value,
     t: t.value, rt: rt.value, resultLocale: resultLocale.value,
@@ -380,7 +398,7 @@ async function buildPayload(data) {
   return payload;
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, options.value.labelBy, ...CHART_KIND_FIELDS.map(({ key }) => options.value[key]), positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale, resultLocale.value], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, options.value.labelBy, options.value.columns.join('|'), ...CHART_KIND_FIELDS.map(({ key }) => options.value[key]), positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale, resultLocale.value], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>
@@ -422,7 +440,10 @@ onBeforeUnmount(() => { computeVersion += 1; });
         </div>
         <PlotChart v-else-if="chartPayload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
       </div>
-      <ChartOptionsPanel :dataset="dataset" v-model="options" :context="optionContext" :locale="locale" :t="t" />
+      <ChartOptionsPanel :dataset="dataset" v-model="options" :context="optionContext" :locale="locale" :t="t">
+        <ColumnListPicker v-if="slots?.columns" id="chart-columns" :model-value="options.columns" :label="optionCopy[slots.columns.label]" :hint="optionCopy[slots.columns.label + 'Hint']" :kind="slots.columns.kind === 'numeric' ? 'variables' : 'factors'"
+          :accepts="{ ids: slotColumns(slots.columns).map((v) => v.id), reason: 'scale' }" :required="slots.columns.min > 0" :min="slots.columns.min" :max="slots.columns.max" :order="slots.columns.order" :dataset="dataset" :locale="locale" @update:model-value="setColumns" />
+      </ChartOptionsPanel>
     </div>
     <p v-if="brushedCount !== null" class="chart-brush-status" role="status">{{ optionCopy[markedBy === 'brush' ? 'brushed' : brushedCount === 1 ? 'markedOne' : 'marked'].replace('{n}', brushedCount) }}
       <button type="button" class="ui-button ui-button--text" @click="clearBrush">{{ optionCopy[markedBy === 'brush' ? 'brushClear' : 'context.clear'] }}</button></p>
