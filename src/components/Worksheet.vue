@@ -8,10 +8,10 @@ import { distributionKind } from '../services/mini-distribution.js';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
-import { isUserMissing } from '../services/data-definitions.js';
+import { buildAnalysisDataset, isUserMissing } from '../services/data-definitions.js';
 import { isLive } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
-import { variableInspectorMessages, worksheetEditMessages } from '../i18n/app-copy.js';
+import { rowFilterMessages, variableInspectorMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.themes.css';
@@ -426,6 +426,7 @@ async function mountGrid() {
         props.dataset.variables.forEach((variable, index) => { if (variable.excluded) worksheetInstance.hideColumn(index + 1); });
       }
       decorateHeaders(element);
+      showFilteredRows();
       if (searchQuery.value) highlightMatches();
     },
     onselection(instance, x1, y1, x2, y2) {
@@ -500,6 +501,29 @@ function revealCell(variableId, rowId = null) {
 // A column just added is shown as soon as the grid is drawn again for it.
 let revealOnMount = null;
 function revealNext(variableId) { revealOnMount = variableId; }
+
+// The rows the row filter leaves out are greyed; the row number says why.
+const keptRows = computed(() => {
+  if (!props.dataset.rowFilter?.expression?.trim()) return null;
+  try { return new Set(buildAnalysisDataset(props.dataset).dataset.rows.map((row) => row.__rowId)); } catch { return null; /* the filter bar tells the error */ }
+});
+let outRows = [];
+function showFilteredRows() {
+  for (const { row, number } of outRows) { row.classList.remove('worksheet-row-out'); number?.removeAttribute('title'); }
+  outRows = [];
+  if (!worksheetInstance || !keptRows.value) return;
+  const title = (rowFilterMessages[props.locale] || rowFilterMessages.en).leftOut;
+  props.dataset.rows.forEach((item, index) => {
+    if (keptRows.value.has(item.__rowId)) return;
+    const row = worksheetInstance.getCellFromCoords(1, index)?.closest('tr');
+    if (!row) return;
+    const number = row.querySelector('td');
+    row.classList.add('worksheet-row-out');
+    if (number) number.title = title;
+    outRows.push({ row, number });
+  });
+}
+watch([keptRows, () => props.dataset.revision], showFilteredRows, { flush: 'post' });
 
 // Rows chosen on a chart (brush): their row is marked; the first is scrolled into view. An empty list clears them.
 let markedRows = [];

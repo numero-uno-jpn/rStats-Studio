@@ -185,7 +185,7 @@ export function useAnalysisNotebook(ctx) {
     const independent = Boolean(executionDependencies.independent);
     let filterColumnNames = [];
     try {
-      if (sourceDataset.rowFilter?.expression?.trim()) filterColumnNames = parseRowFilter(sourceDataset.rowFilter.expression).columns;
+      if (sourceDataset.rowFilter?.expression?.trim()) filterColumnNames = parseRowFilter(sourceDataset.rowFilter.expression, { variables: sourceDataset.allVariables ?? sourceDataset.variables }).columns;
     } catch { /* reported when the analysis runs */ }
     const rowFilterDependencies = withRowFilterDependencies(executionDependencies, sourceDataset, filterColumnNames);
     const executionInputSnapshot = independent ? null : createAnalysisInputSnapshot(sourceDataset, rowFilterDependencies);

@@ -2,8 +2,11 @@
 // No eval or new Function: a small tokenizer, a Pratt-style parser and a tree evaluator.
 //
 //   age >= 40 & group == "Treatment"
-//   `年齢 (歳)` < 65 | severity == "High"
+//   年齢 (歳) < 65 | severity == "High"
 //   !is.na(weight) & score %in% c(1, 2, 3)
+//
+// A column name is written as it is, also with spaces and symbols: the text is compared with the names of the data, the
+// longest first (see columnNames). `Backticks` still work, and settle what can be read in two ways.
 //
 // The same language computes new columns (compileRowExpression): arithmetic (with ^), comparisons, the functions
 // below and, only there, mean(), sd(), median(), min(), max() and sum() of a whole column. These leave missing
@@ -39,15 +42,61 @@ export const COLUMN_FUNCTIONS = ['mean', 'sd', 'median', 'min', 'max', 'sum'];
 export const ROW_FUNCTIONS = [...FUNCTIONS.keys()];
 const CONSTANTS = { TRUE: true, FALSE: false, T: true, F: false, NA: null };
 
+// ---------- column names ----------
+const WORD = /^[A-Za-z_.À-￿][A-Za-z0-9_.À-￿]*$/;
+const isWordCharacter = (ch) => ch !== undefined && /[A-Za-z0-9_.À-￿]/.test(ch);
+// Full-width letters, digits and signs count as the ordinary ones. The length stays the same.
+const fold = (text) => text.replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+
+/**
+ * The names an expression can hold as they are, the longest first. A name that already reads as a calculation or a value
+ * ("A-B" beside the columns A and B, "1", "TRUE") is left to that reading, so expressions keep the meaning they had
+ * before names were read this way. Those that read other columns are given with `calculation: true`.
+ *
+ * A column has two names: `name`, which the data use, and `label`, the one of the file ("年齢 (歳)" for "年齢..歳."), which
+ * most of the app shows. Both are read; a label only where it is not the name or the label of another column.
+ */
+function columnNames(variables) {
+  const known = new Map(variables.map(({ name }) => [name, name]));
+  const labels = variables.map(({ label }) => label);
+  for (const { name, label } of variables) {
+    if (label && !known.has(label) && labels.indexOf(label) === labels.lastIndexOf(label)) known.set(label, name);
+  }
+  return [...known].flatMap(([name, column]) => {
+    if (!/[\p{L}\p{N}]/u.test(name)) return [];
+    let plain = null;
+    try { plain = parseRowFilter(name, { columnFunctions: true }); } catch { /* only a name */ }
+    const reads = plain && plain.ast.type !== 'column' && plain.columns.every((column) => known.has(column));
+    if (reads && !plain.columns.length) return [];
+    return [{ name, column, folded: fold(name), calculation: Boolean(reads) }];
+  }).sort((a, b) => b.name.length - a.name.length);
+}
+function nameAt(source, folded, start, names) {
+  const found = names.filter((item) => folded.startsWith(item.folded, start)
+    && !(isWordCharacter(item.folded.at(-1)) && isWordCharacter(folded[start + item.name.length])));
+  const longest = found.filter((item) => item.name.length === found[0].name.length);
+  const item = longest.find(({ name }) => source.startsWith(name, start)) ?? longest[0];
+  // log(x) is the function, also beside a column "log".
+  const isCall = item && (FUNCTIONS.has(item.name) || COLUMN_FUNCTIONS.includes(item.name)) && /^\s*\(/.test(source.slice(start + item.name.length));
+  return isCall ? undefined : item;
+}
+
 // ---------- tokenizer ----------
-function tokenize(source) {
-  const tokens = [];
+function tokenize(source, names = [], { tokens = [], calculations = new Set() } = {}) {
+  const folded = names.length ? fold(source) : source;
+  const readable = names.filter((item) => !item.calculation);
   let i = 0;
-  const push = (type, value, start) => tokens.push({ type, value, start });
+  const push = (type, value, start, end) => tokens.push({ type, value, start, end });
   while (i < source.length) {
     const ch = source[i];
     if (/\s/.test(ch)) { i++; continue; }
     const start = i;
+    if (names.length && ch !== '"' && ch !== "'" && ch !== '`') {
+      const longest = nameAt(source, folded, i, names);
+      if (longest?.calculation) calculations.add(longest.name);
+      const item = nameAt(source, folded, i, readable);
+      if (item) { i += item.name.length; push('name', item.column, start, i); continue; }
+    }
     if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(source[i + 1] ?? ''))) {
       const match = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(source.slice(i));
       push('number', Number(match[0]), start);
@@ -69,13 +118,14 @@ function tokenize(source) {
     if (ch === '`') {
       const end = source.indexOf('`', i + 1);
       if (end < 0) throw new RowFilterError('unterminatedBacktick', start);
-      push('name', source.slice(i + 1, end), start);
+      const quoted = source.slice(i + 1, end);
+      push('name', names.find((item) => item.name === quoted)?.column ?? quoted, start, end + 1);
       i = end + 1;
       continue;
     }
     if (/[A-Za-z_À-￿]/.test(ch) || (ch === '.' && /[A-Za-z_]/.test(source[i + 1] ?? ''))) {
       const match = /^[A-Za-z_.À-￿][A-Za-z0-9_.À-￿]*/.exec(source.slice(i));
-      push('word', match[0], start);
+      push('word', match[0], start, start + match[0].length);
       i += match[0].length;
       continue;
     }
@@ -100,11 +150,11 @@ const BINARY = {
   '^': 9, // above the unary minus (8), as in R: -2^2 is -4
 };
 
-/** Parse an expression. Returns { ast, columns, positions }: the referenced column names and where each first appears. */
-export function parseRowFilter(expression, { columnFunctions = false } = {}) {
+/** Parse an expression; `variables` are the columns of the data. Returns { ast, columns, positions }: the referenced column names and where each first appears. */
+export function parseRowFilter(expression, { columnFunctions = false, variables = [] } = {}) {
   const source = String(expression ?? '');
   if (!source.trim()) throw new RowFilterError('empty', 0);
-  const tokens = tokenize(source);
+  const tokens = tokenize(source, columnNames(variables));
   let index = 0;
   const peek = () => tokens[index];
   const next = () => tokens[index++];
@@ -334,7 +384,7 @@ const COLUMN_ARITHMETIC = {
  * NA), e.g. for a computed column: `weight / (height * height)`, `ifelse(age >= 65, "65+", "<65")`.
  */
 export function compileRowExpression(expression, variables, { rows = null, core = null } = {}) {
-  const { ast, columns, positions } = parseRowFilter(expression, { columnFunctions: Boolean(rows && core) });
+  const { ast, columns, positions } = parseRowFilter(expression, { columnFunctions: Boolean(rows && core), variables });
   const byName = new Map(variables.map((variable) => [variable.name, variable]));
   for (const name of columns) {
     if (!byName.has(name)) throw new RowFilterError('unknownColumn', positions.get(name), name);
@@ -362,24 +412,45 @@ export function applyRowFilter(rows, variables, expression) {
   return { rows: kept, excluded: rows.length - kept.length, columns };
 }
 
-/** Quote a column name for an expression: plain R names stay bare, others get backticks. */
+/**
+ * The parts of an expression read as columns, also while it is being written: { columns: [{ start, end, name }],
+ * calculations }. `calculations` are column names in it that were read as calculations ("A-B" beside A and B).
+ */
+export function readColumns(expression, variables) {
+  const known = variables.map((variable) => variable.name);
+  const tokens = [];
+  const calculations = new Set();
+  try { tokenize(String(expression ?? ''), columnNames(variables), { tokens, calculations }); } catch (error) { if (!(error instanceof RowFilterError)) throw error; }
+  const columns = tokens.filter(({ type, value }, index) => {
+    if (!known.includes(value)) return false;
+    if (type === 'name') return true;
+    const next = tokens[index + 1];
+    return type === 'word' && !Object.hasOwn(CONSTANTS, value) && !(next?.type === 'op' && next.value === '(');
+  }).map(({ start, end, value }) => ({ start, end, name: value }));
+  return { columns, calculations: [...calculations] };
+}
+
+/**
+ * A column name as it is put into an expression: names of more than one word get backticks. columnText() does without
+ * them where the columns of the data are known.
+ */
 export function quoteColumnName(name) {
-  return /^[A-Za-z.][A-Za-z0-9._]*$/.test(name) && !/^\.\d/.test(name) && !(name in CONSTANTS) ? name : '`' + name.replace(/`/g, '') + '`';
+  const bare = WORD.test(name) && !(name[0] === '.' && Number(name[1]) >= 0) && !Object.hasOwn(CONSTANTS, name);
+  return bare ? name : '`' + name.replace(/`/g, '') + '`';
+}
+/** The text that is read as this column of the data: the name shown in the app, as it is, wherever possible. */
+export function columnText(variable, variables) {
+  const isRead = (text) => {
+    const { columns } = readColumns(text, variables);
+    return columns.length === 1 && columns[0].name === variable.name && columns[0].start === 0 && columns[0].end === text.length;
+  };
+  return [variable.label, variable.name].find((text) => text && isRead(text)) ?? quoteColumnName(variable.name);
 }
 
 /** The expression with a column's name replaced (its place in texts and in function names is left alone). */
-export function renameInExpression(expression, oldName, newName) {
-  const tokens = tokenize(expression);
-  let result = expression;
-  for (let i = tokens.length - 1; i >= 0; i -= 1) {
-    const { type, value, start } = tokens[i];
-    if (value !== oldName) continue;
-    const next = tokens[i + 1];
-    if (type === 'word' && !(next?.type === 'op' && next.value === '(') && !(value in CONSTANTS)) {
-      result = result.slice(0, start) + quoteColumnName(newName) + result.slice(start + value.length);
-    } else if (type === 'name') {
-      result = result.slice(0, start) + quoteColumnName(newName) + result.slice(start + value.length + 2);
-    }
-  }
-  return result;
+export function renameInExpression(expression, oldName, newName, variables = [{ name: oldName }]) {
+  const renamed = { name: newName };
+  const text = columnText(renamed, variables.map((variable) => (variable.name === oldName ? renamed : variable)));
+  return readColumns(expression, variables).columns.filter(({ name }) => name === oldName)
+    .reduceRight((result, { start, end }) => result.slice(0, start) + text + result.slice(end), expression);
 }

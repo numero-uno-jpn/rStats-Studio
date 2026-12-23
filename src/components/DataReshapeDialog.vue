@@ -125,7 +125,7 @@ const outcome = computed(() => {
     if (!draft.columns.length) return problem('chooseColumns');
     if (draft.columns.length >= variables.value.length) return problem('allColumns');
     let filtered = [];
-    try { filtered = dataset.rowFilter?.expression ? parseRowFilter(dataset.rowFilter.expression).columns : []; } catch { /* a filter that cannot be read uses none */ }
+    try { filtered = dataset.rowFilter?.expression ? parseRowFilter(dataset.rowFilter.expression, { variables: variables.value }).columns : []; } catch { /* a filter that cannot be read uses none */ }
     const used = variables.value.filter((variable) => draft.columns.includes(variable.id) && filtered.includes(variable.name));
     return used.length ? problem('usedByFilter', { names: used.map((variable) => variable.name).join(', ') }) : { problem: '', result: withoutColumns(dataset, draft.columns) };
   }

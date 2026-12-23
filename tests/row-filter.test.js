@@ -97,3 +97,32 @@ test('powers and signs bind as in R', async () => {
   const value = (expression) => compileRowExpression(expression, variables).value(rows[0]);
   assert.deepEqual(['-2^2', '2^3^2', '2^-1', '-2^-2', '2*3^2', 'floor(-1.5)', 'ceiling(-1.5)'].map(value), [-4, 512, 0.5, -0.25, 18, -2, -1]);
 });
+
+test('column names are read without backticks, the longest first', async () => {
+  const { columnText, readColumns, renameInExpression } = await import('../src/services/row-filter.js');
+  assert.deepEqual(keep('年齢 (歳) < 65'), [0, 1]);
+  assert.deepEqual(keep('年齢　（歳） < 65 & group == "Control"'), [1], 'typed in full width');
+  assert.deepEqual(keep('is.na(年齢 (歳)) | 年齢 (歳) - 1 > 60'), [2, 3]);
+  const names = ['年齢', '年齢 (歳)', '2回目', '前', '後', '前-後', 'HbA1c-2', '1', 'T', 'log', 'sex', 'Q1 良い?'].map((name) => ({ name }));
+  const read = (expression) => readColumns(expression, names).columns.map(({ name }) => name);
+  assert.deepEqual(read('年齢 (歳) > 3 & 年齢 > 2 | 2回目 == 1'), ['年齢 (歳)', '年齢', '2回目']);
+  assert.deepEqual(read('Q1 良い? == "sex" & HbA1c-2 > T'), ['Q1 良い?', 'HbA1c-2'], 'texts, numbers and constants are no columns');
+  assert.deepEqual(read('log(前) > log'), ['前', 'log']);
+  assert.deepEqual(read('年齢層 > 1'), [], 'a part of a longer word is no column');
+  // What could already be read as a calculation stays one, and is reported.
+  assert.deepEqual(readColumns('前-後 > 0', names), { columns: [{ start: 0, end: 1, name: '前' }, { start: 2, end: 3, name: '後' }], calculations: ['前-後'] });
+  assert.deepEqual(read('`前-後` > 0'), ['前-後']);
+  // Also while it is being written.
+  assert.deepEqual(read('年齢 (歳) > "あ'), ['年齢 (歳)']);
+  assert.equal(columnText({ name: '年齢 (歳)' }, names), '年齢 (歳)');
+  assert.equal(columnText({ name: '前-後' }, names), '`前-後`');
+  assert.equal(columnText({ name: '1' }, names), '`1`');
+  assert.equal(quoteColumnName('年齢'), '年齢');
+  assert.equal(renameInExpression('年齢 (歳) + 年齢', '年齢 (歳)', '満年齢 [年]', names), '満年齢 [年] + 年齢');
+  // The names of a file are changed on import and kept as labels, which the app shows: both are read.
+  const imported = [{ name: '年齢..歳.', label: '年齢 (歳)' }, { name: 'x', label: 'y' }, { name: 'y', label: 'y' }];
+  assert.deepEqual(readColumns('年齢 (歳) > 年齢..歳. + `年齢 (歳)` + y', imported).columns.map(({ name }) => name), ['年齢..歳.', '年齢..歳.', '年齢..歳.', 'y']);
+  assert.equal(columnText(imported[0], imported), '年齢 (歳)');
+  assert.equal(columnText(imported[1], imported), 'x', 'a label two columns share names neither');
+  assert.equal(renameInExpression('年齢 (歳) * 2', '年齢..歳.', 'age', imported), 'age * 2');
+});

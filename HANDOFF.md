@@ -4,6 +4,13 @@ Updated 2026-12-23
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
+## 行の絞り込み: 列名をそのまま書ける (2026-12-23)
+- 列名はバッククオートなしで書ける (空白・かっこ・全角も)。画面に出る名前 (label) と内部の名前 (name) の両方を読む。読み取った列には背景色を付ける。「式で計算」と「条件に合う行」も同じ。`src/services/row-filter.js` (`columnNames`・`readColumns`・`columnText`)、`src/components/ExpressionInput.vue`
+- 「前-後」のように、ほかの列の計算とも読める名前は計算として読み、そう知らせる (保存済みの式の意味を変えないため)
+- 絞り込みで外れた行は、薄い灰色の背景と薄い文字にする (`Worksheet.vue` の `showFilteredRows`)
+- 残り: `e2e/dashboard.spec.js` の絞り込みに関係するテストを流す (未実行)、仕様書と `docs/ARCHITECTURE.md` への記載、狭い幅と高コントラストの画面の目視、未 push
+- 気づいた点 (未修正): 絞り込みに使っている列の名前を変えると、絞り込みの式は変わらずエラーになる (以前から)
+
 ## データの変換 第 2 段階 (2026-12-23)
 - 足した操作: 文字から数値を取り出す、列の合計・平均 (逆転項目、必要な回答数)、カテゴリを組み合わせる、日付・時刻計算。仕様は `docs/UI_SPECIFICATION.ja.md` §39
 - 主なファイル: `src/services/transforms/{dates,number-text,operations}.js`、`src/components/transforms/{Parse,Total,Combine,Date}Settings.vue`、`tests/transforms-columns.test.js`、`e2e/data-transform.spec.js`

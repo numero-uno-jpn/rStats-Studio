@@ -2,7 +2,9 @@
 // Settings of "Calculate": the expression (services/row-filter.js), with the columns and functions to put into it.
 import { computed, nextTick, ref } from 'vue';
 import { transformText } from '../../i18n/data-transform.js';
-import { COLUMN_FUNCTIONS, quoteColumnName } from '../../services/row-filter.js';
+import { rowFilterMessages } from '../../i18n/app-copy.js';
+import ExpressionInput from '../ExpressionInput.vue';
+import { COLUMN_FUNCTIONS, columnText, readColumns } from '../../services/row-filter.js';
 
 const expression = defineModel({ type: String, required: true });
 const props = defineProps({
@@ -13,7 +15,10 @@ const props = defineProps({
   hint: { type: String, default: '' },
 });
 const T = computed(() => transformText(props.locale));
-const input = ref(null);
+const copy = computed(() => rowFilterMessages[props.locale] || rowFilterMessages.en);
+const calculation = computed(() => readColumns(expression.value, props.variables).calculations[0]);
+const field = ref(null);
+const input = computed(() => field.value?.element);
 const SIGNS = ['+', '-', '*', '/', '^', '(', ')', '==', '<', '>=', '&', '|'];
 const FUNCTIONS = ['log', 'log10', 'log2', 'exp', 'sqrt', 'abs', 'round', 'floor', 'ceiling', 'pmin', 'pmax', 'ifelse', 'is.na', 'as.numeric', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan'];
 async function insert(text) {
@@ -35,13 +40,14 @@ async function insert(text) {
 <template>
   <div class="transform-field">
     <label for="transform-expression">{{ label || T('expression') }}</label>
-    <textarea id="transform-expression" ref="input" v-model="expression" class="transform-input transform-expression" rows="3" spellcheck="false" autocomplete="off"
-      aria-describedby="transform-expression-hint transform-expression-problem" :aria-invalid="problem ? 'true' : 'false'"></textarea>
+    <ExpressionInput id="transform-expression" ref="field" v-model="expression" multiline class="transform-input transform-expression" rows="3" :variables="variables"
+      aria-describedby="transform-expression-hint transform-expression-problem" :aria-invalid="problem ? 'true' : 'false'" />
     <p id="transform-expression-problem" class="transform-problem" aria-live="polite">{{ problem }}</p>
-    <p id="transform-expression-hint" class="transform-note">{{ hint || T('expressionHint') }}</p>
+    <p id="transform-expression-hint" class="transform-note">{{ hint || T('expressionHint') }} {{ copy.columnHelp }}</p>
+    <p v-if="calculation" class="transform-note" role="status">{{ copy.readAsCalculation.replace('{detail}', () => calculation) }}</p>
   </div>
   <section v-for="[title, items] in [
-    [T('columns'), variables.map(({ name }) => [name, quoteColumnName(name)])],
+    [T('columns'), variables.map((variable) => [variable.label || variable.name, columnText(variable, variables)])],
     [T('rowFunctions'), [...SIGNS.map((sign) => [sign, sign]), ...FUNCTIONS.map((name) => [name, name + '()'])]],
     [T('columnFunctions'), COLUMN_FUNCTIONS.map((name) => [name, name + '()'])],
   ]" :key="title" class="transform-chips" role="group" :aria-label="title">
@@ -51,7 +57,6 @@ async function insert(text) {
 </template>
 
 <style scoped>
-.transform-expression { width: 100%; padding: 8px 12px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 16px; line-height: 1.6; }
 .transform-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .transform-chips h4 { flex: 1 0 100%; }
 .transform-chips button { min-height: 32px; padding: 3px 10px; border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font-size: 14px; cursor: pointer; overflow-wrap: anywhere; }

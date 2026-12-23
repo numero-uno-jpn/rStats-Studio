@@ -113,9 +113,10 @@ export function refreshDerived(dataset, engine, { previousVariables = dataset.va
 
 /** The variables after a column's new name: expressions that read the column follow it. */
 export function renameInRecipes(variables, id, oldName, newName) {
+  const before = variables.map((variable) => (variable.id === id ? { ...variable, name: oldName } : variable));
   return variables.map((variable) => {
     if (!isLive(variable) || variable.derivedFrom.op !== 'expression' || !variable.derivedFrom.sources.includes(id)) return variable;
     const { params } = variable.derivedFrom;
-    return { ...variable, derivedFrom: { ...variable.derivedFrom, params: { ...params, expression: renameInExpression(params.expression, oldName, newName) } } };
+    return { ...variable, derivedFrom: { ...variable.derivedFrom, params: { ...params, expression: renameInExpression(params.expression, oldName, newName, before) } } };
   });
 }

@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test';
+
+const CSV = '患者番号,年齢 (歳),前,後,前-後\n1,30,5,6,1\n2,70,4,3,1\n3,,7,9,2\n4,52,6,8,2\n';
+async function load(page) {
+  await page.addInitScript(() => localStorage.setItem('rStatsStudioLocale', 'ja'));
+  await page.goto('/rStats-Studio/');
+  await page.locator('input[data-kind="data"]').first().setInputFiles({ name: 'f.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) });
+  await page.locator('.import-dialog').getByRole('button', { name: /取り込|読み込/ }).last().click();
+  await expect(page.locator('.import-dialog')).toHaveCount(0);
+}
+const input = (page) => page.locator('#analysis-row-filter-input');
+const columns = (page) => page.locator('.row-filter-bar mark');
+const out = (page) => page.locator('.worksheet-host tr.worksheet-row-out');
+
+test('column names need no backticks, and what is read as a column is coloured', async ({ page }) => {
+  await load(page);
+  await input(page).fill('年齢 (歳) > 40 & 前 > 5');
+  await expect(columns(page)).toHaveText(['年齢 (歳)', '前']);
+  await expect(page.locator('#analysis-row-filter-status')).toContainText('1 / 全 4 行');
+  // The coloured copy lies exactly behind the text.
+  const [copy, box] = await Promise.all([page.locator('.row-filter-bar .expression-input-colours').boundingBox(), input(page).boundingBox()]);
+  expect(copy).toEqual(box);
+
+  await input(page).fill('前-後 > 0');
+  await expect(columns(page)).toHaveText(['前', '後']);
+  await expect(page.locator('.row-filter-bar')).toContainText('「前-後」は計算として読み取りました');
+
+  // From the list: a name goes in as it is, but for one that can be read in two ways.
+  await input(page).fill('');
+  await page.locator('.row-filter-helpers > summary').click();
+  await page.locator('.row-filter-chip', { hasText: '年齢 (歳)' }).click();
+  await expect(input(page)).toHaveValue('年齢 (歳)');
+  await input(page).fill('');
+  await page.locator('.row-filter-chip', { hasText: '前-後' }).click();
+  await expect(input(page)).toHaveValue('前.後'); // its name in the data
+  await expect(columns(page)).toHaveText(['前.後']);
+});
+
+test('the rows left out are greyed, and follow edits and undoing', async ({ page }) => {
+  await load(page);
+  await expect(out(page)).toHaveCount(0);
+  await input(page).fill('年齢 (歳) > 40');
+  await expect(out(page)).toHaveCount(0); // not before it is applied
+  await input(page).press('Enter');
+  await expect(out(page)).toHaveCount(2);
+  await expect(out(page).first().locator('td').first()).toHaveAttribute('title', '行の絞り込みで外れた行');
+  const colour = (row) => row.locator('td').nth(2).evaluate((cell) => getComputedStyle(cell).backgroundColor);
+  const rows = page.locator('.worksheet-host .jss_worksheet > tbody > tr');
+  expect(await colour(rows.nth(0))).not.toBe(await colour(rows.nth(1)));
+
+  // An edit that brings a row back into the condition.
+  await rows.nth(0).locator('td').nth(3).dblclick();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('60');
+  await page.keyboard.press('Enter');
+  await expect(out(page)).toHaveCount(1);
+  await page.locator('.row-filter-bar').getByRole('button', { name: 'すべての行を使う' }).click();
+  await expect(out(page)).toHaveCount(0);
+});

@@ -119,7 +119,7 @@ export function useDatasetEditing(ctx) {
     const { rowFilter: _filterExpression, ...auditSummary } = historySummary;
     if (rowFilterChanged) {
       try {
-        auditSummary.rowFilterColumns = nextFilter ? parseRowFilter(nextFilter).columns : [];
+        auditSummary.rowFilterColumns = nextFilter ? parseRowFilter(nextFilter, { variables: nextDataset.variables }).columns : [];
       } catch { auditSummary.rowFilterColumns = []; }
     }
     const auditEntry = createDatasetAuditEntry(toRaw(previous), toRaw({ ...nextDataset, revision: nextRevision }), {

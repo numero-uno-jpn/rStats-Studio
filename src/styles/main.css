@@ -810,7 +810,8 @@ body .jcontextmenu hr{margin:4px 0;border:0;border-top:1px solid var(--theme-bor
 .row-filter-active{padding:2px 8px;border-radius:999px;background:var(--theme-warning-bg);color:var(--theme-warning-text);font-size:14px;font-weight:700}
 .row-filter-help{margin:4px 0 8px;color:var(--theme-text-secondary);font-size:14px;line-height:1.5}
 .row-filter-input-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.row-filter-input{flex:1 1 220px;min-width:0;min-height:36px;padding:6px 9px;border:1px solid var(--theme-input-border);border-radius:6px;background:var(--theme-bg-primary);color:var(--theme-text-primary);font:14px/1.4 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.row-filter-input-row>.expression-input{flex:1 1 220px}
+.row-filter-input{min-height:36px;padding:6px 9px;border:1px solid var(--theme-input-border);border-radius:6px;background:var(--theme-bg-primary);color:var(--theme-text-primary);font:14px/1.4 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
 .row-filter-input[aria-invalid=true]{border-color:var(--theme-error)}
 .row-filter-input-row .secondary-button{margin:0}
 .row-filter-status{min-height:1.4em;margin:6px 0 0;color:var(--theme-text-primary);font-size:14px}
@@ -824,6 +825,9 @@ body .jcontextmenu hr{margin:4px 0;border:0;border-top:1px solid var(--theme-bor
 .row-filter-values{display:flex;align-items:center;gap:6px;font-size:14px}
 .row-filter-values select{min-height:30px;border:1px solid var(--theme-input-border);border-radius:6px;padding:3px 6px;background:var(--theme-bg-primary);font-size:14px}
 
+/* Rows the row filter leaves out. Selected cells, search hits and rows marked on a chart keep their own colour. */
+.worksheet-host tr.worksheet-row-out>td:where(:not(.highlight)){background:var(--theme-bg-secondary)}
+.worksheet-host tr.worksheet-row-out>td,.worksheet-host .jss_worksheet>tbody>tr.worksheet-row-out>td.readonly{color:color-mix(in srgb,var(--theme-text-primary) 65%,var(--theme-bg-primary))}
 /* Worksheet cells holding a user-defined missing code: value kept, marked as missing. */
 .worksheet-host td.worksheet-user-missing {
   background: var(--theme-warning-bg);

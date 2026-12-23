@@ -29,6 +29,9 @@ dialog.transform-dialog::backdrop { background: rgb(13 28 47 / 0.45); }
 .transform-dialog .transform-layout .transform-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: end; gap: 12px 16px; font-size: 14px; }
 .transform-dialog .transform-layout .transform-input { box-sizing: border-box; min-height: 40px; padding: 6px 10px; border: 1px solid var(--theme-input-border); border-radius: 8px; background: var(--theme-input-bg); color: var(--theme-text-primary); font-size: 15px; font-weight: 400; }
 .transform-dialog .transform-layout .transform-input:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
+/* Also on the coloured copy behind the box (components/ExpressionInput.vue): both need the same measures. */
+.transform-dialog .transform-layout .transform-input.transform-expression { padding: 8px 12px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 16px; line-height: 1.6; }
+.transform-dialog .transform-layout .expression-input-colours.transform-expression { border-color: transparent; color: transparent; resize: none; }
 .transform-dialog .transform-layout .transform-input.is-number { width: 9rem; font-variant-numeric: tabular-nums; }
 .transform-dialog .transform-layout .transform-note { margin: 0; color: var(--theme-text-secondary); font-size: 14px; font-weight: 400; line-height: 1.6; }
 .transform-dialog .transform-layout .transform-problem, .transform-dialog .transform-note.is-problem { margin: 0; color: var(--theme-error); font-size: 14px; font-weight: 400; }

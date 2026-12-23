@@ -3806,3 +3806,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 第 3 段階 (「データを整理する…」、仕様書 §40): 行の削除、列の削除、横持ち ⇄ 縦持ち、群ごとの集計、別のファイルとの結合。値は R (tidyr・merge・quantile) と比べた。E2E は `e2e/data-reshape.spec.js`
 - 第 4 段階の下調べ: `docs/IMPUTATION_AND_POWER_TRANSFORM.ja.md`。`boxCoxLambda` は時系列向けで、行の順で λ が変わるため普通の列には使えない。平均・中央値・最頻値・補間は今の rStats.js でできる。べき変換の λ、k 近傍法、多重代入は足りない
 - 第 4 段階は保留 (ユーザーの決定 2026-12-23)。先に rStats.js を直す。依頼: `numero-uno-jpn/claude-code-work` の Issue #12 (Box–Cox の λ と Yeo–Johnson)、#13 (先頭が欠損でも使えるカルマン平滑化)。返事と新しい版が出たら、版を上げてから「欠損値を埋める」と「数値を変換」に足す
+
+## 行の絞り込み: 列名をそのまま書ける (2026-12-23)
+- 列名はバッククオートなしで書ける (空白・かっこ・全角も)。画面に出る名前 (label) と内部の名前 (name) の両方を読む。読み取った列には背景色を付ける。「式で計算」と「条件に合う行」も同じ。`src/services/row-filter.js` (`columnNames`・`readColumns`・`columnText`)、`src/components/ExpressionInput.vue`
+- 「前-後」のように、ほかの列の計算とも読める名前は計算として読み、そう知らせる (保存済みの式の意味を変えないため)
+- 絞り込みで外れた行は、薄い灰色の背景と薄い文字にする (`Worksheet.vue` の `showFilteredRows`)
+- 残り: `e2e/dashboard.spec.js` の絞り込みに関係するテストを流す (未実行)、仕様書と `docs/ARCHITECTURE.md` への記載、狭い幅と高コントラストの画面の目視、未 push
+- 気づいた点 (未修正): 絞り込みに使っている列の名前を変えると、絞り込みの式は変わらずエラーになる (以前から)

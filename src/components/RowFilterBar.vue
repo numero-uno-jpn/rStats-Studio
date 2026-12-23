@@ -1,10 +1,11 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { rowFilterMessages, uiMessages } from '../i18n/app-copy.js';
+import ExpressionInput from './ExpressionInput.vue';
 import InfoTip from './InfoTip.vue';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { distinctValues } from '../services/event-coding.js';
-import { quoteColumnName } from '../services/row-filter.js';
+import { columnText, readColumns } from '../services/row-filter.js';
 
 // "Row filter": the dataset row filter (services/row-filter.js), edited in the data pane.
 // The draft is checked as you type; Apply commits it through the dataset change history.
@@ -41,6 +42,8 @@ const errorText = computed(() => {
   if (!error) return '';
   return fill(copy.value.errorAt, { position: error.position + 1 }) + fill(copy.value[error.code] || error.code, { detail: error.detail });
 });
+// A column name in it that was read as a calculation ("A-B" beside A and B).
+const calculation = computed(() => readColumns(draft.value, props.dataset.variables).calculations[0]);
 const dirty = computed(() => draft.value.trim() !== appliedExpression.value);
 
 const operators = ['==', '!=', '<', '<=', '>', '>=', '&', '|', '!', '%in% c()', 'is.na()'];
@@ -53,7 +56,7 @@ const valueChoices = computed(() => {
 });
 
 async function insert(text) {
-  const element = input.value;
+  const element = input.value?.element;
   const start = element?.selectionStart ?? draft.value.length;
   const end = element?.selectionEnd ?? draft.value.length;
   const before = draft.value.slice(0, start);
@@ -88,9 +91,9 @@ function clear() {
       </span>
     </div>
     <div class="row-filter-input-row">
-      <input :id="idPrefix + '-input'" ref="input" v-model="draft" class="row-filter-input" type="text" spellcheck="false" :placeholder="copy.placeholder"
-        autocomplete="off" :aria-describedby="idPrefix + '-help ' + idPrefix + '-status'" :aria-invalid="preview.error ? 'true' : 'false'"
-        @keydown.enter.prevent="apply">
+      <ExpressionInput :id="idPrefix + '-input'" ref="input" v-model="draft" class="row-filter-input" :variables="dataset.variables" :placeholder="copy.placeholder"
+        :aria-describedby="idPrefix + '-help ' + idPrefix + '-status'" :aria-invalid="preview.error ? 'true' : 'false'"
+        @keydown.enter.prevent="apply" />
       <button type="button" class="secondary-button" :disabled="!dirty || Boolean(preview.error)" @click="apply">{{ copy.apply }}</button>
       <button v-if="appliedExpression || draft" type="button" class="text-button" @click="clear">{{ copy.clear }}</button>
     </div>
@@ -98,13 +101,15 @@ function clear() {
       <template v-if="preview.error">{{ errorText }}</template>
       <template v-else-if="draft.trim()">{{ fill(copy.preview, { n: preview.info.includedRows, total: preview.info.totalRows }) }}</template>
     </p>
+    <p v-if="calculation" class="row-filter-help" role="status">{{ fill(copy.readAsCalculation, { detail: calculation }) }}</p>
     <details class="row-filter-helpers">
       <summary>{{ copy.columns }} · {{ copy.operators }} · {{ copy.valuesOf }}</summary>
       <p :id="idPrefix + '-help'" class="row-filter-help">{{ copy.help }}</p>
+      <p class="row-filter-help">{{ copy.columnHelp }}</p>
       <p class="row-filter-help">{{ copy.insertHelp }}</p>
       <div class="row-filter-chips" role="group" :aria-label="copy.columns">
         <button v-for="variable in dataset.variables" :key="variable.id" type="button" class="row-filter-chip"
-          @click="insert(quoteColumnName(variable.name))">{{ variable.name }}</button>
+          @click="insert(columnText(variable, dataset.variables))">{{ variable.label || variable.name }}</button>
       </div>
       <div class="row-filter-chips" role="group" :aria-label="copy.operators">
         <button v-for="operator in operators" :key="operator" type="button" class="row-filter-chip is-code" @click="insert(operator)">{{ operator }}</button>

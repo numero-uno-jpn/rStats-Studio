@@ -38,7 +38,7 @@ test('a new name of the source goes into the expression; without the source the 
   const { dataset, editing, column, variable } = setup();
   editing.createDerivedColumns([{ name: 'double', recipe: expression('a * 2') }]);
   editing.updateVariableName('my a');
-  assert.equal(variable('double').derivedFrom.params.expression, '`my a` * 2');
+  assert.equal(variable('double').derivedFrom.params.expression, 'my a * 2');
   assert.deepEqual(column('double'), [20, 40, 60]);
   editing.commitDatasetChange({ ...dataset.value, variables: dataset.value.variables.filter((item) => item.id !== 'a'), rows: dataset.value.rows });
   assert.equal(isLive(variable('double')), false);
