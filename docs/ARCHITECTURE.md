@@ -135,7 +135,7 @@ e2e/                      Playwright のテスト
 元データは読み込んだ値・編集した値のまま 1 つだけ持ち、解析での扱いは「定義」として別に持ちます (SPSS の変数ビューや R の haven と同じ考え方)。
 
 - 変数: `missingCodes` (欠損とみなす値。文字として比較)、`missingRange` (数値の範囲)、`levels` (カテゴリの順序。先頭が基準)、`excluded` (使わない列。一覧から外すだけ)
-- データ: `rowFilter.expression` (解析に使う行の条件。R / dplyr 風。`services/row-filter.js`)
+- データ: `rowFilter.expression` (解析に使う行の条件。R / dplyr 風。`services/row-filter.js`。列名は `columnNames` がデータの列と照らして読み、画面は `readColumns` で色を付ける。式を読む処理には `variables` を渡す。仕様書 §41)
 - `buildAnalysisDataset(dataset)` (`services/data-definitions.js`) が、欠損コードを欠損に変え、次に行の条件を当てはめた解析用のデータを返します。`runAnalysis` はこれを `executionDataset` として各分析に渡します
 - 定義の変更も `commitDatasetChange` を通るので、変更履歴・Undo・依存する分析の再計算にそのまま乗ります
 

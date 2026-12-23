@@ -3811,5 +3811,5 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 列名はバッククオートなしで書ける (空白・かっこ・全角も)。画面に出る名前 (label) と内部の名前 (name) の両方を読む。読み取った列には背景色を付ける。「式で計算」と「条件に合う行」も同じ。`src/services/row-filter.js` (`columnNames`・`readColumns`・`columnText`)、`src/components/ExpressionInput.vue`
 - 「前-後」のように、ほかの列の計算とも読める名前は計算として読み、そう知らせる (保存済みの式の意味を変えないため)
 - 絞り込みで外れた行は、薄い灰色の背景と薄い文字にする (`Worksheet.vue` の `showFilteredRows`)
-- 残り: `e2e/dashboard.spec.js` の絞り込みに関係するテストを流す (未実行)、仕様書と `docs/ARCHITECTURE.md` への記載、狭い幅と高コントラストの画面の目視、未 push
+- 確認: 単体テスト全 725 件、絞り込みとデータシートに関係する E2E。日・独、暗い配色・高コントラスト・狭い幅を目視。仕様は `docs/UI_SPECIFICATION.ja.md` §41。未 push。E2E 全件の通しは push 後の CI。日本語と英語以外の新しい文言は母語話者の確認なし
 - 気づいた点 (未修正): 絞り込みに使っている列の名前を変えると、絞り込みの式は変わらずエラーになる (以前から)
