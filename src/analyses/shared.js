@@ -10,3 +10,13 @@ export function buildCalibrationPlotData(predicted, observed, descriptiveApi) {
 }
 
 export function rowHasNumber(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)); }
+
+/** The name of a study (by its row): its own, or the number of its row in the worksheet (`sourceRows`: all rows, before the row filter). */
+export function studyLabeller(dataset, study, sourceRows) {
+  const rows = sourceRows ?? dataset.rows;
+  const numbers = new Map(rows.map((row, index) => [row.__rowId ?? row, index + 1]));
+  return (row) => {
+    const name = study ? row[study.name] : null;
+    return name !== null && name !== undefined && name !== '' ? String(name) : 'Study ' + (numbers.get(row.__rowId ?? row) ?? dataset.rows.indexOf(row) + 1);
+  };
+}

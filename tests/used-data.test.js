@@ -286,3 +286,12 @@ test('comparing forecasts: the known future values go with their own columns, an
   // etsNmse belongs to the form of ETS alone and changes no forecast.
   await runAnalysis('forecast-comparison', data, { ...options, forecastCompareModels: ['ets', 'naive'], forecastCompareFrequency: 1, forecastCompareHorizon: 1, etsNmse: 99 });
 });
+
+test('a study without a name goes by its row in the worksheet, whatever rows are left out or put in order', async () => {
+  const columns = [column('y'), column('se'), column('year'), words('name')];
+  const data = table(columns, [[0.2, 0.1, 2003, null], [null, 0.1, 2001, null], [0.4, 0.2, 2002, 'Lee'], [0.3, 0.1, 2000, null], [9, 0.1, 1999, null]], { rowFilter: { expression: 'year > 1999' } });
+  const options = { metaEffectVariable: 'y', metaSeVariable: 'se', metaStudyVariable: 'name', metaCumulativeOrderVariable: 'year' };
+  assert.deepEqual((await runAnalysis('meta-cumulative', data, options)).result.studyLabels, ['Study 4', 'Lee', 'Study 1']);
+  assert.deepEqual((await runAnalysis('meta-influence', data, options)).result.studyLabels, ['Study 1', 'Lee', 'Study 4']);
+  assert.match(JSON.stringify((await runAnalysis('meta', data, options)).result.forestData), /Study 1.*Lee.*Study 4/);
+});

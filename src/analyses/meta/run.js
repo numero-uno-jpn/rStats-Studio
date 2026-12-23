@@ -1,8 +1,8 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
-import { rowHasNumber } from '../shared.js';
+import { rowHasNumber, studyLabeller } from '../shared.js';
 import { variableChecks } from '../require-variables.js';
 
-export async function run({ api, executionDataset, executionLocale, getOption, locale, t }) {
+export async function run({ api, executionDataset, executionLocale, getOption, locale, sourceRows, t }) {
   let result;
   if (getOption('metaInputMode') === 'binary') {
     const method = String(getOption('metaBinaryMethod') || 'MH');
@@ -17,10 +17,11 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     const variables = variableIds.map((id) => executionDataset.variables.find((variable) => variable.id === id));
     if (variables.some((variable) => !variable || !['number', 'integer'].includes(variable.type))) throw new Error(t('metaBinaryVariablesRequired'));
     const study = executionDataset.variables.find((variable) => variable.id === getOption('metaStudyVariable'));
+    const studyLabel = studyLabeller(executionDataset, study, sourceRows);
     const paired = executionDataset.rows.map((row) => ({ row })).filter((item) => variables.every((variable) => rowHasNumber(item.row[variable.name])));
     if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
     const arrays = variables.map((variable) => paired.map((item) => Number(item.row[variable.name])));
-    const labels = paired.map((item, index) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (index + 1));
+    const labels = paired.map((item) => studyLabel(item.row));
     const level = Number(getOption('metaBinaryLevel')), add = Number(getOption('metaBinaryAdd'));
     if (!(level > 0 && level < 100) || !(add >= 0)) throw new Error(t('metaBinaryOptionsInvalid'));
     let advancedOptions;
@@ -54,6 +55,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   const effect = check.variable('metaEffectVariable', 'metaEffectVariable', { numeric: true });
   const se = check.variable('metaSeVariable', 'metaSeVariable', { numeric: true });
   const study = executionDataset.variables.find((v) => v.id === getOption('metaStudyVariable'));
+  const studyLabel = studyLabeller(executionDataset, study, sourceRows);
   const paired = executionDataset.rows.map((row, index) => ({ row, index, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
     .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
   if (paired.some((item) => item.se < 0)) throw new Error(t('metaNegativeSe'));
@@ -62,8 +64,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   if (paired.filter((item) => item.se > 0).length < 2) throw new Error(t('metaNeedsTwoStudies'));
   const estimates = paired.map((item) => item.effect);
   const standardErrors = paired.map((item) => item.se);
-  const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
-    ? String(item.row[study.name]) : 'Study ' + (i + 1));
+  const labels = paired.map((item) => studyLabel(item.row));
   const confidence = Number(getOption('metaConfidence'));
   if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
   const fit = api.tests.metagen(estimates, standardErrors, {
