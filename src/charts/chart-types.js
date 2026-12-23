@@ -3,8 +3,8 @@
 // in more than one group.
 
 export const CHART_TYPE_GROUPS = [
-  { id: 'distribution', icon: '∿', kinds: ['histogram', 'density', 'ecdf', 'qq', 'box'] },
-  { id: 'compare', icon: '▥', kinds: ['summary', 'bar', 'box'] },
+  { id: 'distribution', icon: '∿', kinds: ['histogram', 'density', 'ecdf', 'qq', 'box', 'ridgeline', 'pyramid'] },
+  { id: 'compare', icon: '▥', kinds: ['summary', 'bar', 'box', 'dumbbell', 'waterfall', 'pareto'] },
   { id: 'relation', icon: '⋰', kinds: ['scatter', 'line'] },
   { id: 'time', icon: '↗', kinds: ['line', 'acf', 'pacf', 'ccf'] },
   { id: 'diagnostic', icon: '✓', kinds: ['roc', 'qq'] },

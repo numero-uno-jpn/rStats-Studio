@@ -1,8 +1,9 @@
 // The data of one chart (chartBuilderSpec draws them): what the chart type computes from the rows, with the scales and extents.
 import { CHART_TYPES } from './types/index.js';
+import { CHART_KINDS } from './chart-kinds.js';
 import { HORIZONTAL_KINDS } from './chart-builder.js';
 
-const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf'];
+const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf', ...Object.keys(CHART_KINDS)];
 const ZERO_BASED = ['histogram', 'bar', 'acf', 'pacf', 'ccf'];
 const range = (values = []) => {
   const finite = values.filter(Number.isFinite);
@@ -11,7 +12,7 @@ const range = (values = []) => {
 
 /**
  * context: { kind, data (the rows), xVariable, yVariable, groupVariable, sizeVariable, colorVariable, xCategorical,
- *   options (charts/chart-options.js), t (messages of errors), rt and resultLocale (the chart's own texts), and what one
+ *   options (charts/chart-options.js), labelVariable (names of single rows), t and locale (messages of errors), rt and resultLocale (the chart's own texts), and what one
  *   type needs: positiveLevel, responseLevels, rocDirection, acfType, naAction, lagMax }
  */
 export async function chartData(context) {

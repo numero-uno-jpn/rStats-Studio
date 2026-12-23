@@ -1,3 +1,4 @@
+import { chartKindTexts } from './chart-kinds.js';
 // Per-locale UI copy that App.vue and its composables select by locale.
 // Every catalog must cover all eight locales with the same keys (tests/i18n.test.js).
 
@@ -1182,3 +1183,5 @@ const pairsOptionWords = {
   'pt-BR': { pairsMethod: 'Correlação', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: 'Células da tabela cruzada', 'pairsHeatmap.count': 'Contagens', 'pairsHeatmap.percent': '% do total', pairsCellSize: 'Tamanho da célula (px)' },
 };
 for (const [code, words] of Object.entries(pairsOptionWords)) Object.assign(chartOptionMessages[code], words);
+// The chart types of charts/chart-kinds.js have their words in a file of their own.
+for (const code of Object.keys(chartOptionMessages)) { const words = chartKindTexts(code); Object.assign(chartOptionMessages[code], words); Object.assign(chartTypeMessages[code], words); }

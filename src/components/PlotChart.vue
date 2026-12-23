@@ -391,6 +391,8 @@ onBeforeUnmount(() => {
 .plot-chart-menu-button:hover, .plot-chart-menu-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
 .plot-chart-host { min-height: 120px; }
 .plot-chart-host :deep(svg) { max-width: 100%; height: auto; }
+/* Without the browser's own margin, a chart with a legend is as wide as one without. */
+.plot-chart-host :deep(figure) { margin-inline: 0; }
 /* A legend on the right: the chart and its legend side by side, titles above both. */
 .plot-chart-host :deep(.plot-chart-legend-right), .plot-chart-dialog-host :deep(.plot-chart-legend-right) { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 12px; margin-inline: 0; }
 .plot-chart-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)), .plot-chart-dialog-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)) { flex-basis: 100%; }

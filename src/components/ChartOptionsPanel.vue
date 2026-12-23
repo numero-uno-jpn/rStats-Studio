@@ -31,6 +31,7 @@ const label = (field) => (field.appLabel ? props.t(field.appLabel) : copy.value[
 const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`] ?? choice);
 const id = (field) => props.idPrefix + field.key;
 function columnsOf(field) {
+  if (field.type === 'anyColumn') return props.dataset?.variables ?? [];
   const listed = (field.type === 'column' ? props.context.numericColumns : props.context.categoryColumns) || [];
   return listed.map((column) => props.dataset?.variables.find((variable) => variable.id === column.id)).filter(Boolean);
 }
@@ -92,9 +93,13 @@ function reset() {
           </label>
           <div v-else class="chart-options-field">
             <span><label :for="id(field)">{{ label(field) }}</label><output v-if="field.type === 'range'" :for="id(field)">{{ modelValue[field.key] }}</output></span>
-            <AnalysisVariablePicker v-if="field.type === 'column' || field.type === 'categoryColumn'" :id="id(field)" :model-value="modelValue[field.key] || ''" :variables="columnsOf(field)" :dataset="dataset" :locale="locale" allow-empty :empty-label="t('none')" :preview="false" @update:model-value="set(field, $event)" />
+            <AnalysisVariablePicker v-if="['column', 'categoryColumn', 'anyColumn'].includes(field.type)" :id="id(field)" :model-value="modelValue[field.key] || ''" :variables="columnsOf(field)" :dataset="dataset" :locale="locale" allow-empty :empty-label="t('none')" :preview="false" @update:model-value="set(field, $event)" />
             <select v-else-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option v-for="choice in field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
+            </select>
+            <select v-else-if="field.type === 'groupLevel'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+              <option value="">{{ copy.auto }}</option>
+              <option v-for="level in context.groupLevels ?? []" :key="level" :value="level">{{ level }}</option>
             </select>
             <input v-else-if="field.type === 'range'" :id="id(field)" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">
             <input v-else-if="field.type === 'number'" :id="id(field)" type="number" step="any" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key] ?? ''" @change="set(field, $event.target.value)">

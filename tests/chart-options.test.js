@@ -24,7 +24,7 @@ test('every chart setting has a label (and labelled choices) in the eight langua
     }
   }
   for (const field of CHART_OPTIONS) {
-    if (!['text', 'number', 'range', 'select', 'checkbox', 'column', 'categoryColumn', 'palette', 'internal'].includes(field.type)) problems.push(`${field.key}: type`);
+    if (!['text', 'number', 'range', 'select', 'checkbox', 'column', 'categoryColumn', 'anyColumn', 'groupLevel', 'palette', 'internal'].includes(field.type)) problems.push(`${field.key}: type`);
     if (!('default' in field)) problems.push(`${field.key}: default`);
   }
   assert.deepEqual(problems, []);

@@ -1,20 +1,22 @@
 // The settings of the chart builder (components/ChartBuilder.vue), as definitions the settings panel is drawn from
 // (components/ChartOptionsPanel.vue): "how to draw" for each chart type and "appearance" common to every type.
 // Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox' | 'column': a numeric column of the data,
-// from context.numericColumns | 'categoryColumn': from context.categoryColumns), default, choices or min/max/step,
+// from context.numericColumns | 'categoryColumn': from context.categoryColumns | 'anyColumn': any column | 'groupLevel':
+// a value of the group column, from context.groupLevels), default, choices or min/max/step,
 // `label` (a key of chartOptionMessages, i18n/app-copy.js; or of the app messages with `appLabel`), and `when`
 // ({ kind, hasGroup, numericX, numericY }, settings) => whether it applies (numericY is false only for a horizontal
 // chart, whose vertical axis holds the categories). Statistics never come from here: the values only choose what
 // rStats.js computes (a fit line, a reference curve) and how the result is drawn.
 
+import { CHART_KINDS, CHART_KIND_FIELDS } from './chart-kinds.js';
 import { PALETTE_IDS } from './palettes.js';
 
 const SCALES = ['linear', 'log', 'sqrt', 'symlog'];
-const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf'];
-const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc'];
+const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf', ...Object.keys(CHART_KINDS)];
+const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc', 'dumbbell', 'pareto'];
 // The chart types whose data are drawn as points (their shape is a setting).
 const WITH_SHAPES = ['qq', 'scatter', 'line', 'box', 'summary'];
-const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'pacf', 'ccf'];
+const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'pacf', 'ccf', 'ridgeline', 'dumbbell', 'pareto'];
 
 const box = ({ kind }) => kind === 'box';
 const allPoints = (context, options) => box(context) && options?.boxPoints === 'all';
@@ -63,6 +65,7 @@ export const DRAWING_OPTIONS = [
   { key: 'colorBy', type: 'column', default: '', label: 'colorBy', when: ({ kind }) => kind === 'scatter' },
   { key: 'marginal', type: 'checkbox', default: false, label: 'marginal', when: ({ kind }, options) => kind === 'scatter' && options?.xScale === 'linear' && options?.yScale === 'linear' },
   { key: 'heatValue', type: 'select', default: 'count', choices: ['count', 'mean'], label: 'heatValue', when: ({ kind }) => kind === 'heatmap' },
+  ...CHART_KIND_FIELDS,
   // Set by the figures of a result (components/ResultFigures.vue): brackets with p-values (charts/brackets.js), and the
   // column that tells the subjects apart, whose values are joined.
   { key: 'significance', type: 'internal', default: 'none' },
@@ -128,7 +131,7 @@ export function normalizeChartOptions(saved) {
     if (field.key === 'paletteOrder' && value !== null && !(Array.isArray(value) && value.every(Number.isInteger))) continue;
     if (field.key === 'gradientBase' && value !== null && !/^#[0-9a-f]{6}$/i.test(String(value))) continue;
     if (field.type === 'checkbox' && typeof value !== 'boolean') continue;
-    if (['text', 'column', 'categoryColumn'].includes(field.type) && typeof value !== 'string') continue;
+    if (['text', 'column', 'categoryColumn', 'anyColumn', 'groupLevel'].includes(field.type) && typeof value !== 'string') continue;
     if ((field.type === 'range' || field.type === 'number') && value !== null && !Number.isFinite(value)) continue;
     if (field.type === 'range' && (value < field.min || value > field.max)) continue;
     options[field.key] = value;

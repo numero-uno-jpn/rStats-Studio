@@ -1,0 +1,46 @@
+import { test, expect } from '@playwright/test';
+
+// The chart types of charts/chart-kinds.js in the chart tool.
+const rows = Array.from({ length: 40 }, (_, i) => [`P${i + 1}`, ['North', 'South', 'East', 'West'][i % 4], i % 2 ? 'M' : 'F', 20 + ((i * 13) % 60), 50 + ((i * 7) % 20), i % 10 ? 40 + ((i * 11) % 35) : 0, ['Slip', 'Slip', 'Slip', 'Lapse', 'Rule'][i % 5]].join(','));
+const csv = ['id,site,sex,age,before,after,cause', ...rows].join('\n');
+
+async function openCharts(page) {
+  await page.goto('/rStats-Studio/');
+  await page.locator('input[data-kind="data"]').setInputFiles({ name: 'kinds.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.locator('.import-dialog button').last().click();
+  await expect(page.locator('.import-dialog')).toHaveCount(0);
+  await page.locator('.centre-view-switch [data-view="charts"]:visible, .centre-view-switch [data-view="chart"]:visible').first().click();
+}
+async function choose(page, kind) {
+  await page.locator('.chart-type-picker-button:visible, #centre-nav-picker button:visible').first().click();
+  await page.locator(`[data-section="${kind}"]:visible`).first().click();
+}
+
+test('each of the added chart types draws with the columns it starts with, without errors', async ({ page }) => {
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
+  await openCharts(page);
+  const host = page.locator('.chart-plot');
+  for (const [kind, title] of [['ridgeline', 'Ridgeline'], ['dumbbell', 'Dumbbell'], ['pyramid', 'pyramid'], ['pareto', 'Pareto'], ['waterfall', 'Waterfall']]) {
+    await choose(page, kind);
+    await expect(host.locator('svg[role="img"]'), kind).toHaveAttribute('aria-label', new RegExp(title));
+    expect(await host.locator('svg[role="img"]').locator('rect, circle, path').count(), kind).toBeGreaterThan(3);
+  }
+  expect(problems).toEqual([]);
+});
+
+test('waterfall: the before and after columns are found, settings change the classes, the table has the changes', async ({ page }) => {
+  await openCharts(page);
+  await choose(page, 'waterfall');
+  await expect(page.locator('#chart-x')).toContainText('before');
+  await expect(page.locator('#chart-y')).toContainText('after');
+  const chart = page.locator('.plot-chart').filter({ has: page.locator('.chart-plot') });
+  await chart.locator('.plot-chart-menu-button').click();
+  await page.locator('.plot-chart-menu [data-action="table"]').click();
+  const complete = chart.locator('.plot-chart-table tbody tr', { hasText: 'Complete response' });
+  await expect(complete).toHaveCount(4);
+  await page.locator('#chart-option-waterfallComplete').fill('-2');
+  await page.locator('#chart-option-waterfallComplete').press('Tab');
+  await expect(complete).toHaveCount(0);
+});
