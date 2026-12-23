@@ -1,0 +1,1097 @@
+{
+ "Anova": [
+  "model.anova"
+ ],
+ "ICC": [
+  "agreement.reliability"
+ ],
+ "IQR": [
+  "describe.location-spread"
+ ],
+ "TukeyHSD": [
+  "test.posthoc.all-pairs"
+ ],
+ "acf": [
+  "timeseries.autocorrelation"
+ ],
+ "adTest": [
+  "test.normality-distribution"
+ ],
+ "adfTest": [
+  "timeseries.stationarity"
+ ],
+ "anova": [
+  "model.anova"
+ ],
+ "ansariTest": [
+  "test.scale.two-sample"
+ ],
+ "aov": [
+  "model.anova"
+ ],
+ "aovEz": [
+  "model.repeated-anova"
+ ],
+ "ar": [
+  "timeseries.autoregressive"
+ ],
+ "arima": [
+  "timeseries.forecast"
+ ],
+ "arima0": [
+  "timeseries.forecast"
+ ],
+ "auc": [
+  "diagnostic.roc"
+ ],
+ "autoArima": [
+  "timeseries.forecast"
+ ],
+ "bartlettTest": [
+  "test.variance"
+ ],
+ "baujat": [
+  "meta.influence"
+ ],
+ "betareg": [
+  "model.beta"
+ ],
+ "binomCI": [
+  "effect.odds-risk-rate"
+ ],
+ "binomDiffCI": [
+  "effect.odds-risk-rate"
+ ],
+ "binomDiffEquivalenceTest": [
+  "test.equivalence",
+  "test.equivalence.proportion"
+ ],
+ "binomRatioCI": [
+  "effect.odds-risk-rate"
+ ],
+ "blandAltman": [
+  "agreement.bland-altman"
+ ],
+ "blandAltmanRegression": [
+  "agreement.bland-altman"
+ ],
+ "blandAltmanRepeated": [
+  "agreement.bland-altman"
+ ],
+ "bootTTOST": [
+  "test.equivalence",
+  "test.equivalence.mean"
+ ],
+ "boschlooTest": [
+  "test.contingency.independence"
+ ],
+ "boxTest": [
+  "timeseries.autocorrelation"
+ ],
+ "boxplotStats": [
+  "describe.outliers"
+ ],
+ "brunnerMunzelTest": [
+  "test.brunner-munzel"
+ ],
+ "btm": [
+  "model.paired-comparison"
+ ],
+ "ca": [
+  "multivariate.correspondence"
+ ],
+ "ccf": [
+  "timeseries.autocorrelation"
+ ],
+ "ciAuc": [
+  "diagnostic.roc"
+ ],
+ "ckmeans": [
+  "multivariate.cluster"
+ ],
+ "clm": [
+  "model.ordinal"
+ ],
+ "clmm": [
+  "model.mixed.ordinal"
+ ],
+ "cmdscale": [
+  "multivariate.mds"
+ ],
+ "cochranQTest": [
+  "test.proportion.paired"
+ ],
+ "cohensD": [
+  "effect.standardized",
+  "effect.standardized.mean"
+ ],
+ "contrast": [
+  "model.emmeans"
+ ],
+ "corTest": [
+  "association.correlation"
+ ],
+ "coxEquality": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "coxEquivalence": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "coxNis": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "coxZph": [
+  "test.survival.ph"
+ ],
+ "coxme": [
+  "model.survival.frailty"
+ ],
+ "coxph": [
+  "model.survival.cox",
+  "model.survival.time-dependent"
+ ],
+ "cpgram": [
+  "timeseries.spectral"
+ ],
+ "cronbachAlpha": [
+  "agreement.internal-consistency"
+ ],
+ "croston": [
+  "timeseries.forecast.intermittent"
+ ],
+ "crr": [
+  "model.survival.competing"
+ ],
+ "cuminc": [
+  "model.survival.competing",
+  "test.survival.gray"
+ ],
+ "cusum": [
+  "control.cusum-ewma"
+ ],
+ "cv": [
+  "describe.location-spread"
+ ],
+ "cvmTest": [
+  "test.normality-distribution"
+ ],
+ "decompDesign": [
+  "meta.network"
+ ],
+ "decompose": [
+  "timeseries.decomposition"
+ ],
+ "density": [
+  "describe.distribution-visual"
+ ],
+ "diagnosticTests": [
+  "diagnostic.test-accuracy"
+ ],
+ "discomb": [
+  "meta.network"
+ ],
+ "dmTest": [
+  "timeseries.forecast.evaluation"
+ ],
+ "dscfAllPairsTest": [
+  "test.posthoc.rank-all-pairs"
+ ],
+ "dunnTest": [
+  "test.posthoc.rank-all-pairs"
+ ],
+ "dunnettTest": [
+  "test.posthoc.many-to-one"
+ ],
+ "ecdf": [
+  "describe.distribution-visual"
+ ],
+ "emmTest": [
+  "model.emmeans"
+ ],
+ "emmeans": [
+  "model.emmeans"
+ ],
+ "emtrends": [
+  "model.emmeans"
+ ],
+ "epiSsequb": [
+  "power.trial"
+ ],
+ "epiSsequc": [
+  "power.trial"
+ ],
+ "epiSsninfb": [
+  "power.trial"
+ ],
+ "epiSsninfc": [
+  "power.trial"
+ ],
+ "epiSssimpleestb": [
+  "power.trial",
+  "power.trial.precision.proportion"
+ ],
+ "epiSssimpleestc": [
+  "power.trial",
+  "power.trial.precision.mean"
+ ],
+ "epiSssupb": [
+  "power.trial"
+ ],
+ "epiSssupc": [
+  "power.trial"
+ ],
+ "epsilonSquared": [
+  "effect.standardized",
+  "effect.standardized.anova"
+ ],
+ "esH": [
+  "effect.standardized",
+  "effect.standardized.proportion"
+ ],
+ "esW1": [
+  "effect.standardized",
+  "effect.standardized.proportion"
+ ],
+ "esW2": [
+  "effect.standardized",
+  "effect.standardized.proportion"
+ ],
+ "escalc": [
+  "meta.effect-size"
+ ],
+ "etaSquared": [
+  "effect.standardized",
+  "effect.standardized.anova"
+ ],
+ "ets": [
+  "timeseries.forecast"
+ ],
+ "ewma": [
+  "control.cusum-ewma"
+ ],
+ "factanal": [
+  "multivariate.factor-analysis"
+ ],
+ "fivenum": [
+  "describe.location-spread"
+ ],
+ "flignerTest": [
+  "test.variance"
+ ],
+ "forecast": [
+  "timeseries.forecast"
+ ],
+ "forecastArima": [
+  "timeseries.forecast"
+ ],
+ "forecastEts": [
+  "timeseries.forecast"
+ ],
+ "forecastFromArima": [
+  "timeseries.forecast"
+ ],
+ "forecastStlm": [
+  "timeseries.forecast"
+ ],
+ "frdAllPairsConoverTest": [
+  "test.posthoc.blocked-all-pairs"
+ ],
+ "frdAllPairsNemenyiTest": [
+  "test.posthoc.blocked-all-pairs"
+ ],
+ "frdManyOneNemenyiTest": [
+  "test.posthoc.blocked-many-to-one"
+ ],
+ "free1way": [
+  "model.free1way"
+ ],
+ "friedmanTest": [
+  "test.rank.blocked"
+ ],
+ "gTest": [
+  "test.contingency.independence",
+  "test.goodness-of-fit"
+ ],
+ "gamesHowellTest": [
+  "test.posthoc.all-pairs"
+ ],
+ "geeglm": [
+  "model.gee"
+ ],
+ "genqInterval": [
+  "meta.heterogeneity"
+ ],
+ "geometricMean": [
+  "describe.location-spread"
+ ],
+ "glhtDunnett": [
+  "test.posthoc.many-to-one"
+ ],
+ "glm": [
+  "model.generalized-linear",
+  "model.logistic",
+  "model.poisson",
+  "model.quasi-poisson",
+  "model.gamma",
+  "model.negative-binomial"
+ ],
+ "glmNb": [
+  "model.negative-binomial"
+ ],
+ "glmer": [
+  "model.mixed.generalized"
+ ],
+ "glmnet": [
+  "model.penalized"
+ ],
+ "goodmanKruskalGamma": [
+  "association.ordinal"
+ ],
+ "grubbsTest": [
+  "test.grubbs-outlier"
+ ],
+ "gsdesignBinomial": [
+  "power.trial",
+  "power.trial.phase2-sequential"
+ ],
+ "gsdesignNormal": [
+  "power.trial",
+  "power.trial.phase2-sequential"
+ ],
+ "gsdesignSurvival": [
+  "power.trial",
+  "power.trial.phase2-sequential"
+ ],
+ "hclust": [
+  "multivariate.cluster"
+ ],
+ "hedgesG": [
+  "effect.standardized",
+  "effect.standardized.mean"
+ ],
+ "heterogeneityIntervals": [
+  "meta.heterogeneity"
+ ],
+ "hist": [
+  "describe.distribution-visual"
+ ],
+ "holt": [
+  "timeseries.forecast"
+ ],
+ "holtWinters": [
+  "timeseries.forecast"
+ ],
+ "hw": [
+  "timeseries.forecast"
+ ],
+ "icc": [
+  "agreement.reliability"
+ ],
+ "interpSpline": [
+  "smoothing.spline-isotonic"
+ ],
+ "isoMDS": [
+  "multivariate.mds"
+ ],
+ "isoreg": [
+  "smoothing.isotonic"
+ ],
+ "jarqueBeraTest": [
+  "test.normality-distribution"
+ ],
+ "johnsonNeyman": [
+  "model.interaction-probing"
+ ],
+ "jointTests": [
+  "model.emmeans"
+ ],
+ "jonckheereTest": [
+  "test.rank.trend"
+ ],
+ "kappa2": [
+  "agreement.categorical"
+ ],
+ "kappamFleiss": [
+  "agreement.categorical"
+ ],
+ "kendallW": [
+  "agreement.categorical"
+ ],
+ "kmeans": [
+  "multivariate.cluster"
+ ],
+ "kpssTest": [
+  "timeseries.stationarity"
+ ],
+ "kruskalTest": [
+  "test.rank.k-sample"
+ ],
+ "ksTest": [
+  "test.normality-distribution",
+  "test.distribution-equality"
+ ],
+ "ksmooth": [
+  "smoothing.loess-kernel"
+ ],
+ "kurtosis": [
+  "describe.distribution-shape"
+ ],
+ "kwAllPairsConoverTest": [
+  "test.posthoc.rank-all-pairs"
+ ],
+ "kwAllPairsDunnTest": [
+  "test.posthoc.rank-all-pairs"
+ ],
+ "kwAllPairsNemenyiTest": [
+  "test.posthoc.rank-all-pairs"
+ ],
+ "kwManyOneConoverTest": [
+  "test.posthoc.rank-many-to-one"
+ ],
+ "kwManyOneDunnTest": [
+  "test.posthoc.rank-many-to-one"
+ ],
+ "lda": [
+  "multivariate.lda"
+ ],
+ "leveneTest": [
+  "test.variance"
+ ],
+ "lillieTest": [
+  "test.normality-distribution"
+ ],
+ "line": [
+  "model.resistant-line"
+ ],
+ "lm": [
+  "model.linear.regression"
+ ],
+ "lmer": [
+  "model.mixed.linear"
+ ],
+ "loess": [
+  "smoothing.loess-kernel"
+ ],
+ "logTOST": [
+  "test.equivalence",
+  "test.equivalence.mean"
+ ],
+ "loglin": [
+  "model.loglinear"
+ ],
+ "loglm": [
+  "model.loglinear"
+ ],
+ "lowess": [
+  "smoothing.loess-kernel"
+ ],
+ "mad": [
+  "describe.location-spread"
+ ],
+ "manova": [
+  "multivariate.manova"
+ ],
+ "manyOneUTest": [
+  "test.posthoc.rank-many-to-one"
+ ],
+ "match": [
+  "causal.matching"
+ ],
+ "mcnemarSampleSize": [
+  "power.trial",
+  "power.trial.paired-binary"
+ ],
+ "mcnemarTest": [
+  "test.proportion.paired"
+ ],
+ "mcreg": [
+  "agreement.method-comparison"
+ ],
+ "mean": [
+  "describe.location-spread"
+ ],
+ "meanAD": [
+  "describe.location-spread"
+ ],
+ "meanf": [
+  "timeseries.forecast"
+ ],
+ "median": [
+  "describe.location-spread"
+ ],
+ "medianChart": [
+  "control.shewhart"
+ ],
+ "mediate": [
+  "causal.mediation"
+ ],
+ "mediationMonteCarlo": [
+  "causal.mediation.product"
+ ],
+ "medpolish": [
+  "model.medpolish"
+ ],
+ "metabias": [
+  "meta.publication-bias"
+ ],
+ "metabin": [
+  "meta.random_effects",
+  "meta.binary-comparison"
+ ],
+ "metacont": [
+  "meta.random_effects",
+  "meta.continuous"
+ ],
+ "metacor": [
+  "meta.random_effects",
+  "meta.correlation"
+ ],
+ "metacum": [
+  "meta.influence"
+ ],
+ "metagen": [
+  "meta.random_effects"
+ ],
+ "metainc": [
+  "meta.random_effects",
+  "meta.incidence-rate"
+ ],
+ "metainf": [
+  "meta.influence"
+ ],
+ "metamean": [
+  "meta.random_effects",
+  "meta.single-mean"
+ ],
+ "metaprop": [
+  "meta.random_effects",
+  "meta.proportion"
+ ],
+ "metapropGlmm": [
+  "meta.random_effects",
+  "meta.sparse.single-proportion"
+ ],
+ "metarate": [
+  "meta.random_effects",
+  "meta.single-incidence-rate"
+ ],
+ "metareg": [
+  "meta.moderator"
+ ],
+ "moderatedMediation": [
+  "causal.moderated-mediation"
+ ],
+ "modes": [
+  "describe.distribution-shape"
+ ],
+ "moodTest": [
+  "test.scale.two-sample"
+ ],
+ "mqcc": [
+  "control.multivariate"
+ ],
+ "mstl": [
+  "timeseries.decomposition"
+ ],
+ "multiclassRoc": [
+  "diagnostic.roc.multiclass"
+ ],
+ "multinom": [
+  "model.multinomial"
+ ],
+ "naInterp": [
+  "timeseries.missing-data"
+ ],
+ "naive": [
+  "timeseries.forecast"
+ ],
+ "naiveBayes": [
+  "multivariate.bayes-classifier"
+ ],
+ "netcomb": [
+  "meta.network"
+ ],
+ "netmeta": [
+  "meta.network"
+ ],
+ "nls": [
+  "model.nonlinear"
+ ],
+ "numDEpi": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "ocCurves": [
+  "control.cusum-ewma"
+ ],
+ "ocsbTest": [
+  "timeseries.stationarity"
+ ],
+ "oddsRatio": [
+  "effect.odds-risk-rate"
+ ],
+ "omega": [
+  "agreement.internal-consistency"
+ ],
+ "omegaSquared": [
+  "effect.standardized",
+  "effect.standardized.anova"
+ ],
+ "onewayTest": [
+  "model.anova"
+ ],
+ "pAdjust": [
+  "test.multiple-comparison",
+  "test.multiple-comparison-adjustment"
+ ],
+ "pacf": [
+  "timeseries.autocorrelation"
+ ],
+ "pageTest": [
+  "test.rank.trend.blocked"
+ ],
+ "pairs": [
+  "model.emmeans"
+ ],
+ "pairwisePropTest": [
+  "test.proportion.independent"
+ ],
+ "pairwiseTTest": [
+  "test.posthoc.pairwise-t"
+ ],
+ "pairwiseWilcoxTest": [
+  "test.posthoc.pairwise-wilcox"
+ ],
+ "paretoChart": [
+  "quality.pareto"
+ ],
+ "partialR": [
+  "association.partial-correlation"
+ ],
+ "pearsonTest": [
+  "test.normality-distribution"
+ ],
+ "ph2simon": [
+  "power.trial",
+  "power.trial.phase2-sequential"
+ ],
+ "ph2single": [
+  "power.trial",
+  "power.trial.phase2-sequential"
+ ],
+ "poTest": [
+  "timeseries.cointegration"
+ ],
+ "poissonTest": [
+  "test.poisson.rate"
+ ],
+ "polr": [
+  "model.ordinal"
+ ],
+ "polychor": [
+  "association.ordinal"
+ ],
+ "polyserial": [
+  "association.ordinal"
+ ],
+ "powerAnovaTest": [
+  "power.classical"
+ ],
+ "powerCT": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "powerEpi": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "powerEpiInt": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "powerFree1wayTest": [
+  "power.classical"
+ ],
+ "powerPaired2x2": [
+  "power.trial",
+  "power.trial.paired-binary"
+ ],
+ "powerPropTest": [
+  "power.classical"
+ ],
+ "powerStratify": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "powerTTest": [
+  "power.two_group_mean",
+  "power.classical"
+ ],
+ "ppTest": [
+  "timeseries.stationarity"
+ ],
+ "ppr": [
+  "model.projection-pursuit"
+ ],
+ "processCapability": [
+  "quality.process-capability"
+ ],
+ "propTest": [
+  "test.proportion.one",
+  "test.proportion.independent"
+ ],
+ "propTrendTest": [
+  "test.proportion.trend"
+ ],
+ "pwr2p2nTest": [
+  "power.classical"
+ ],
+ "pwr2pTest": [
+  "power.classical"
+ ],
+ "pwrAnovaTest": [
+  "power.classical"
+ ],
+ "pwrChisqTest": [
+  "power.classical"
+ ],
+ "pwrF2Test": [
+  "power.classical"
+ ],
+ "pwrNormTest": [
+  "power.classical"
+ ],
+ "pwrPTest": [
+  "power.classical"
+ ],
+ "pwrRTest": [
+  "power.classical"
+ ],
+ "pwrT2nTest": [
+  "power.classical"
+ ],
+ "pwrTTest": [
+  "power.classical"
+ ],
+ "qcc": [
+  "control.shewhart"
+ ],
+ "qccOverdispersionTest": [
+  "control.count-overdispersion"
+ ],
+ "quadeTest": [
+  "test.rank.blocked"
+ ],
+ "quantile": [
+  "describe.location-spread"
+ ],
+ "range": [
+  "describe.location-spread"
+ ],
+ "ranktest": [
+  "meta.publication-bias"
+ ],
+ "regtest": [
+  "meta.publication-bias"
+ ],
+ "rlm": [
+  "model.robust"
+ ],
+ "rma": [
+  "meta.random_effects",
+  "meta.heterogeneity"
+ ],
+ "rmaGlmm": [
+  "meta.random_effects",
+  "meta.sparse"
+ ],
+ "rmaMh": [
+  "meta.random_effects",
+  "meta.sparse"
+ ],
+ "rmaMv": [
+  "meta.multilevel",
+  "meta.multivariate"
+ ],
+ "rmaPeto": [
+  "meta.random_effects",
+  "meta.sparse"
+ ],
+ "rmst2": [
+  "model.survival.rmst"
+ ],
+ "robustRma": [
+  "meta.robust"
+ ],
+ "roc": [
+  "diagnostic.roc"
+ ],
+ "rocTest": [
+  "diagnostic.roc"
+ ],
+ "rq": [
+  "model.quantile"
+ ],
+ "runmed": [
+  "smoothing.running-median"
+ ],
+ "runsTest": [
+  "test.sequence-randomness"
+ ],
+ "rwf": [
+  "timeseries.forecast"
+ ],
+ "sammon": [
+  "multivariate.mds"
+ ],
+ "scheffePostHoc": [
+  "test.posthoc.all-pairs"
+ ],
+ "scheffeTest": [
+  "test.posthoc.all-pairs"
+ ],
+ "sd": [
+  "describe.location-spread"
+ ],
+ "seSpPPVNPV": [
+  "diagnostic.time-dependent"
+ ],
+ "selectionDesign": [
+  "power.trial",
+  "power.trial.phase2-sequential"
+ ],
+ "ses": [
+  "timeseries.forecast"
+ ],
+ "sfTest": [
+  "test.normality-distribution"
+ ],
+ "shapiroTest": [
+  "test.normality-distribution"
+ ],
+ "shirleyWilliamsTest": [
+  "test.dose-control.trend"
+ ],
+ "silhouette": [
+  "multivariate.cluster"
+ ],
+ "simSlopes": [
+  "model.interaction-probing"
+ ],
+ "skewness": [
+  "describe.distribution-shape"
+ ],
+ "smoothRoc": [
+  "diagnostic.roc"
+ ],
+ "smoothSpline": [
+  "smoothing.spline-isotonic"
+ ],
+ "snaive": [
+  "timeseries.forecast"
+ ],
+ "sobelTest": [
+  "causal.mediation.product"
+ ],
+ "specAr": [
+  "timeseries.spectral"
+ ],
+ "specPgram": [
+  "timeseries.spectral"
+ ],
+ "spectrum": [
+  "timeseries.spectral"
+ ],
+ "ssizeCT": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "ssizeEpi": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "ssizePaired2x2": [
+  "power.trial",
+  "power.trial.paired-binary"
+ ],
+ "ssizeStratify": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "stl": [
+  "timeseries.decomposition"
+ ],
+ "stlf": [
+  "timeseries.forecast"
+ ],
+ "stlm": [
+  "timeseries.forecast"
+ ],
+ "structTS": [
+  "timeseries.state-space"
+ ],
+ "stuartMaxwellTest": [
+  "test.proportion.paired"
+ ],
+ "supsmu": [
+  "smoothing.loess-kernel"
+ ],
+ "survSplit": [
+  "model.survival.time-dependent"
+ ],
+ "survdiff": [
+  "test.survival.log_rank"
+ ],
+ "survfit": [
+  "model.survival.kaplan_meier",
+  "model.survival.cox"
+ ],
+ "survivalROC": [
+  "diagnostic.time-dependent"
+ ],
+ "survreg": [
+  "model.survival.parametric"
+ ],
+ "tTOST": [
+  "test.equivalence",
+  "test.equivalence.mean"
+ ],
+ "tTest": [
+  "test.t_test.independent",
+  "test.t_test.paired",
+  "test.t.one_sample"
+ ],
+ "table": [
+  "describe.frequency"
+ ],
+ "tabulate": [
+  "describe.frequency"
+ ],
+ "tamhaneT2Test": [
+  "test.posthoc.all-pairs"
+ ],
+ "terasvirtaTest": [
+  "timeseries.nonlinearity"
+ ],
+ "thetaf": [
+  "timeseries.forecast"
+ ],
+ "timeROC": [
+  "diagnostic.time-dependent"
+ ],
+ "timeROCAucCurve": [
+  "diagnostic.time-dependent"
+ ],
+ "timeROCAucDiff": [
+  "diagnostic.time-dependent"
+ ],
+ "timeROCCompare": [
+  "diagnostic.time-dependent"
+ ],
+ "timeROCConfint": [
+  "diagnostic.time-dependent"
+ ],
+ "tobit": [
+  "model.tobit"
+ ],
+ "tost": [
+  "test.equivalence",
+  "test.equivalence.mean"
+ ],
+ "trimfill": [
+  "meta.publication-bias"
+ ],
+ "tsSmooth": [
+  "timeseries.state-space"
+ ],
+ "tsclean": [
+  "timeseries.outlier-cleaning"
+ ],
+ "tslm": [
+  "timeseries.forecast"
+ ],
+ "tsoutliers": [
+  "timeseries.outlier-cleaning"
+ ],
+ "tukeySmooth": [
+  "smoothing.running-median"
+ ],
+ "tukeyTest": [
+  "test.posthoc.all-pairs"
+ ],
+ "twoSampleMeanEquality": [
+  "power.two_group_mean",
+  "power.classical"
+ ],
+ "twoSampleMeanEquivalence": [
+  "power.trial"
+ ],
+ "twoSampleMeanNis": [
+  "power.trial"
+ ],
+ "twoSampleProportionEquality": [
+  "power.trial"
+ ],
+ "twoSampleProportionEquivalence": [
+  "power.trial"
+ ],
+ "twoSampleProportionNis": [
+  "power.trial"
+ ],
+ "twoSampleSurvivalEquality": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "twoSampleSurvivalEquivalence": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "twoSampleSurvivalNis": [
+  "power.trial",
+  "power.trial.survival"
+ ],
+ "varTest": [
+  "test.variance"
+ ],
+ "variance": [
+  "describe.location-spread"
+ ],
+ "vcalc": [
+  "meta.multivariate"
+ ],
+ "weightedMean": [
+  "describe.location-spread"
+ ],
+ "weightit": [
+  "causal.weighting"
+ ],
+ "whiteTest": [
+  "timeseries.nonlinearity"
+ ],
+ "wilcoxTOST": [
+  "test.equivalence",
+  "test.equivalence.rank"
+ ],
+ "wilcoxTest": [
+  "test.rank.independent",
+  "test.rank.paired"
+ ],
+ "williamsTest": [
+  "test.dose-control.trend"
+ ],
+ "wpCorrelation": [
+  "power.classical"
+ ],
+ "wpRmanova": [
+  "power.classical"
+ ],
+ "xtabs": [
+  "describe.frequency"
+ ],
+ "zTest": [
+  "test.z"
+ ]
+}

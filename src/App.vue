@@ -4,6 +4,9 @@ import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
 import { analysisHelp } from './i18n/help/analysis.js';
+import { beginnerGuideMessages } from './i18n/help/beginner-guide.js';
+import guidesByExport from './data/beginner-guides/by-export.json';
+import { GUIDE_SETTINGS, guideConceptsFor } from './services/beginner-guides.js';
 import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
@@ -48,6 +51,7 @@ import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
 import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
 import WorkMenu from './components/WorkMenu.vue';
+import BeginnerGuide from './components/BeginnerGuide.vue';
 import CardStatusBand from './components/CardStatusBand.vue';
 import ColumnMappingDialog from './components/ColumnMappingDialog.vue';
 import { creationDataset } from './services/dataset-versions.js';
@@ -286,6 +290,14 @@ const analysisMethodHelp = computed(() => {
   const entry = localeHelp[section.value] || analysisHelp.en[section.value];
   return entry ? { label: localeHelp.label, sections: localeHelp.sections, ...entry } : null;
 });
+const guideConcepts = computed(() => guideConceptsFor(section.value, {
+  ...Object.fromEntries(GUIDE_SETTINGS.map((name) => [name, analysisOptionState[name].value])),
+  nonparametricGroupCount: nonparametricGroupCount.value,
+}, guidesByExport, analysisOptionState.generatedForms.value?.[section.value]));
+const beginnerGuideCopy = computed(() => beginnerGuideMessages[locale.value] || beginnerGuideMessages.en);
+// The guide's texts load when it is first opened.
+const methodHelpOpen = ref(false);
+const guideOpen = ref(false);
 const reportButtonLabel = computed(() => reportButtonLabels[locale.value] || 'Create report');
 const notebookCopy = computed(() => notebookCopyMessages[locale.value] || {});
 const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSettingMessages.en);
@@ -893,14 +905,21 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <TableOneBuilder :dataset="analysisChoiceDataset" :locale="locale" />
       </section>
       <template v-else>
-      <details v-if="analysisMethodHelp" class="analysis-method-help">
-        <summary>{{ analysisMethodHelp.label }}</summary>
-        <dl class="analysis-help-sections">
+      <!-- About this analysis: the short text of a dedicated analysis with the detailed guide folded below it;
+           a generated form has the guide only. -->
+      <details v-if="analysisMethodHelp || guideConcepts.length" class="analysis-method-help" :open="methodHelpOpen" @toggle="methodHelpOpen = $event.currentTarget.open">
+        <summary>{{ analysisHelp[locale]?.label || analysisHelp.en.label }}</summary>
+        <dl v-if="analysisMethodHelp" class="analysis-help-sections">
           <template v-for="key in ['use', 'data', 'assumptions', 'reading', 'cautions']" :key="key">
             <dt>{{ analysisMethodHelp.sections[key] }}</dt>
             <dd>{{ analysisMethodHelp[key] }}</dd>
           </template>
         </dl>
+        <details v-if="analysisMethodHelp && guideConcepts.length" class="beginner-guide-fold" :open="guideOpen" @toggle="guideOpen = $event.currentTarget.open">
+          <summary>{{ beginnerGuideCopy.title }}</summary>
+          <BeginnerGuide v-if="methodHelpOpen && guideOpen" :concepts="guideConcepts" :locale="locale" />
+        </details>
+        <BeginnerGuide v-else-if="methodHelpOpen && guideConcepts.length" :concepts="guideConcepts" :locale="locale" />
       </details>
       <aside class="options-card">
         <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" />

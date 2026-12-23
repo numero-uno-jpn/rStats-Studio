@@ -293,7 +293,7 @@ test('analysis variable selector exposes an accessible engine-derived distributi
 
   const help = page.locator('.analysis-method-help');
   await expect(help).toBeVisible();
-  await help.locator('summary').focus();
+  await help.locator(':scope > summary').focus();
   await page.keyboard.press('Enter');
   await expect(help).toContainText('Summarizes the centre, spread, shape');
   await setUiLocale(page, 'ja');

@@ -528,6 +528,18 @@ img.brand-logo{display:block;padding:0;background:none;object-fit:contain}
 .analysis-method-help[open] summary::after{content:'−'}
 .analysis-method-help summary:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px;border-radius:4px}
 .analysis-method-help p{max-width:100ch;margin:0;padding:0 0 10px;color:var(--theme-text-secondary);font-size:14px;line-height:1.65}
+/* The beginner guide inside it: its parts fold on their own */
+.analysis-method-help details:not([open])>summary::after{content:'+'}
+.beginner-guide-fold{border-top:1px solid var(--theme-border)}
+.beginner-guide{max-width:100ch;color:var(--theme-text-secondary);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.beginner-guide-title{display:block;padding:0 0 4px;color:var(--theme-text-primary)}
+.beginner-guide h4{margin:0 0 2px;color:var(--theme-text-primary);font-size:14px;font-weight:700}
+.beginner-guide ul{margin:0;padding:0 0 10px 1.3em;list-style:disc}
+.beginner-guide li+li{margin-top:4px}
+.beginner-guide details{border-top:1px solid var(--theme-border)}
+.beginner-guide-choice{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:0 0 10px}
+.beginner-guide-choice label{color:var(--theme-text-primary);font-weight:700}
+.beginner-guide-choice select{flex:1 1 16em;min-width:0;max-width:100%;min-height:34px;padding:4px 8px;border:1px solid var(--theme-border);border-radius:5px;background:var(--theme-bg-primary);color:var(--theme-text-primary);font-size:14px}
 
 
 /* Data workspace shares the worksheet-first three-pane frame. */

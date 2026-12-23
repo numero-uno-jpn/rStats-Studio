@@ -39,11 +39,11 @@ const [conceptSchema, localeSchema, conceptsFile, englishFile, audit, inventoryT
   await Promise.all([
     readJson("./schema/concept.schema.json"),
     readJson("./schema/locale.schema.json"),
-    readJson("./data/concepts.json"),
-    readJson("./data/locales/en.json"),
+    readJson("../../src/data/beginner-guides/concepts.json"),
+    readJson("../../src/data/beginner-guides/locales/en.json"),
     readJson("./EXPORT_AUDIT.json"),
     readText("./INVENTORY.md"),
-    ...companionLocaleCodes.map((code) => readJson(`./data/locales/${code}.json`)),
+    ...companionLocaleCodes.map((code) => readJson(`../../src/data/beginner-guides/locales/${code}.json`)),
   ]);
 
 if (conceptSchema.$schema !== "https://json-schema.org/draft/2020-12/schema")
