@@ -86,6 +86,21 @@ function trimmed(table) {
   return { ...table, cells: used.slice(0, used.findLastIndex((row) => row.length) + 1) };
 }
 
+/** The table of this kind and these groups with what was read from a copied one (pasted-table.js readTable()). */
+export function fromPasted({ kind, groups }, { counts, rowNames, columnNames }) {
+  let [lines, names] = [counts, columnNames];
+  if (isSquareKind(kind)) {
+    // One list of names for both sides: rows written in another order than the columns come into theirs.
+    const order = columnNames.map((name) => rowNames.indexOf(name));
+    if (new Set(order).size === rowNames.length && !order.includes(-1)) lines = order.map((index) => counts[index]);
+    if (!columnNames.some(Boolean)) names = rowNames;
+  }
+  let table = putCells({ ...emptyTable(kind), groups }, lines.map((row) => row.map(String))).table;
+  if (!isSquareKind(kind)) rowNames.forEach((name, index) => { table = putName(table, 'rows', index, name); });
+  names.forEach((name, index) => { table = putName(table, 'columns', index, name); });
+  return table;
+}
+
 export function putName(table, side, index, name) {
   // The categories of a square table are the same on both sides: kept once.
   const key = side === 'rows' && !isSquareKind(table.kind) ? 'rowNames' : 'columnNames';

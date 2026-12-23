@@ -5,7 +5,7 @@ import { computed, ref, toRaw } from 'vue';
 import CountTable from './CountTable.vue';
 import PasteTableDialog from './PasteTableDialog.vue';
 import { directText } from '../i18n/direct-entry.js';
-import { TABLE_KINDS, emptyTable, putCells, putName, tableProblem } from '../services/count-table.js';
+import { TABLE_KINDS, fromPasted, tableProblem } from '../services/count-table.js';
 
 const props = defineProps({
   entry: { type: Object, required: true },
@@ -24,11 +24,8 @@ function openPaste(grid = null) {
   pasteOpen.value = true;
 }
 /** The table read in the dialog replaces the one that was there. */
-function take({ counts, rowNames, columnNames }) {
-  let next = putCells({ ...emptyTable(kind.value), groups: toRaw(table.value).groups }, counts.map((row) => row.map(String))).table;
-  rowNames.forEach((name, index) => { next = putName(next, 'rows', index, name); });
-  columnNames.forEach((name, index) => { next = putName(next, 'columns', index, name); });
-  setTable(next);
+function take(read) {
+  setTable(fromPasted({ kind: kind.value, groups: toRaw(table.value).groups }, read));
   pasteOpen.value = false;
 }
 const isEmpty = computed(() => tableProblem(table.value) === 'empty');

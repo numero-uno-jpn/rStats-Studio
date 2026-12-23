@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeSize, changeKind, countsOf, emptyTable, putCells, putName, readCount, readNumber, shownSize, tableNames, tableProblem } from '../src/services/count-table.js';
+import { activeSize, changeKind, countsOf, emptyTable, fromPasted, putCells, putName, readCount, readNumber, shownSize, tableNames, tableProblem } from '../src/services/count-table.js';
 import { expandSpans, guessReading, isPlainNumbers, readCell, readPastedText, readTable } from '../src/services/pasted-table.js';
 
 const fallback = (side, index) => `${side}${index + 1}`;
@@ -99,4 +99,12 @@ test('merged cells: a heading names each column it covers, a number is counted o
     [{ text: 'Yes' }, { text: 'No' }],
     [{ text: 'A' }, { text: '5', colspan: 2 }],
   ]), [['Group', 'Outcome', 'Outcome'], ['Group', 'Yes', 'No'], ['A', '5', '']]);
+});
+
+test('a pasted square table: the rows come into the order of the columns, and one list of names is enough', () => {
+  const read = (...lines) => { const grid = lines.map((line) => line.split(',')); return countsOf(fromPasted({ kind: 'paired', groups: 'rows' }, readTable(grid, guessReading(grid))), fallback); };
+  assert.deepEqual(read(',No,Yes', 'Yes,5,40', 'No,30,12'), { rows: ['No', 'Yes'], columns: ['No', 'Yes'], counts: [[30, 12], [5, 40]], n: 87 });
+  assert.deepEqual(read('Yes,40,5', 'No,12,30').columns, ['Yes', 'No']);
+  // Other names on the two sides: as they are written.
+  assert.deepEqual(read(',after no,after yes', 'before no,30,12', 'before yes,5,40').counts, [[30, 12], [5, 40]]);
 });
