@@ -10,12 +10,14 @@ import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme
 import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
 
-const emit = defineEmits(['brush']);
+const emit = defineEmits(['brush', 'turn']);
 const props = defineProps({
   spec: { type: Function, required: true },
   // Drag a rectangle over the chart to choose points: emits "brush" with { x: [from, to], y: [from, to] } in data
   // units, or null when the rectangle is cleared (a click without dragging).
   brush: { type: Boolean, default: false },
+  // A chart of three dimensions: dragging it, or the arrow keys, emit "turn" with [around, tilt] in degrees.
+  turnable: { type: Boolean, default: false },
   // Right-click on a chart element (the one Plot's tip points at, the chart's `value`): contextMenu(value) gives the
   // menu's items [{ id, label, run }], or nothing for an element without one (the browser's menu then shows).
   contextMenu: { type: Function, default: null },
@@ -288,6 +290,29 @@ function choose(item) {
 function onHostPointerDown(event) {
   if (props.contextMenu && event.button === 2) event.stopPropagation();
 }
+// Half a degree per px, from where the pointer was at the last whole degree. The drawing is replaced while it is
+// dragged, so the box around it takes the pointer.
+let turning = null;
+function onTurnStart(event) {
+  if (!props.turnable || event.button !== 0) return;
+  turning = [event.clientX, event.clientY];
+  event.currentTarget.setPointerCapture?.(event.pointerId);
+}
+function onTurnMove(event) {
+  if (!turning) return;
+  const step = [event.clientX - turning[0], event.clientY - turning[1]].map((px) => Math.trunc(px / 2));
+  if (!step[0] && !step[1]) return;
+  turning = turning.map((from, i) => from + step[i] * 2);
+  emit('turn', step);
+}
+function onTurnEnd() { turning = null; }
+function onTurnKey(event) {
+  const step = props.turnable && { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  emit('turn', step);
+}
+const turnHost = computed(() => (props.turnable ? { tabindex: 0, role: 'group', 'aria-label': props.title, class: 'plot-chart-turnable' } : {}));
 const contextOpen = ref(false);
 const contextItems = ref([]);
 const contextMenuElement = ref(null);
@@ -356,7 +381,8 @@ onBeforeUnmount(() => {
         :aria-label="fill(copy.menu, { title })" :title="copy.menuLabel" @click="menuOpen ? closeMenu() : openMenu(0)" @keydown="onButtonKeydown">…</button>
     </div>
     <p v-if="summary" :id="id + '-summary'" class="sr-only">{{ summary }}</p>
-    <div ref="host" class="plot-chart-host" :class="hostClass" @pointerdown.capture="onHostPointerDown" @contextmenu="onContextMenu"></div>
+    <div ref="host" class="plot-chart-host" :class="hostClass" @pointerdown.capture="onHostPointerDown" @contextmenu="onContextMenu"
+      v-bind="turnHost" @pointerdown="onTurnStart" @pointermove="onTurnMove" @pointerup="onTurnEnd" @pointercancel="onTurnEnd" @keydown="onTurnKey"></div>
     <div v-if="tableOpen && table?.rows?.length" class="plot-chart-table-wrap">
       <table class="plot-chart-table">
         <caption>{{ fill(copy.tableCaption, { title }) }}</caption>
@@ -375,7 +401,7 @@ onBeforeUnmount(() => {
     <dialog ref="dialog" class="plot-chart-dialog" :aria-label="title" @cancel.prevent="closeEnlarged">
       <div v-if="enlarged" class="plot-chart-dialog-body">
         <div class="plot-chart-dialog-heading"><h2>{{ title }}</h2><button type="button" class="plot-chart-close ui-button ui-button--secondary" @click="closeEnlarged">{{ copy.close }}</button></div>
-        <div ref="dialogHost" class="plot-chart-dialog-host"></div>
+        <div ref="dialogHost" class="plot-chart-dialog-host" v-bind="turnHost" @pointerdown="onTurnStart" @pointermove="onTurnMove" @pointerup="onTurnEnd" @pointercancel="onTurnEnd" @keydown="onTurnKey"></div>
       </div>
     </dialog>
   </div>
@@ -390,6 +416,10 @@ onBeforeUnmount(() => {
 }
 .plot-chart-menu-button:hover, .plot-chart-menu-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
 .plot-chart-host { min-height: 120px; }
+/* Dragged sideways to turn; a finger moving up or down still scrolls the page. */
+.plot-chart-turnable { cursor: grab; touch-action: pan-y; user-select: none; }
+.plot-chart-turnable:active { cursor: grabbing; }
+.plot-chart-turnable:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .plot-chart-host :deep(svg) { max-width: 100%; height: auto; }
 /* Without the browser's own margin, a chart with a legend is as wide as one without. */
 .plot-chart-host :deep(figure) { margin-inline: 0; }

@@ -11,6 +11,7 @@ import { hasLoop } from '../src/charts/types/flows.js';
 import { consortLayout, consortProblems, normalizeConsort, reasonSum, wrapped } from '../src/charts/consort.js';
 import { textWidth } from '../src/charts/chart-names.js';
 import { chartKindText } from '../src/i18n/chart-kinds.js';
+import { farSides, place, projection } from '../src/charts/projection-3d.js';
 import { timeTicks, trendOf } from '../src/charts/types/timeline.js';
 import { classify } from '../src/charts/types/waterfall.js';
 import { CHART_KIND_TEXTS } from '../src/i18n/chart-kinds.js';
@@ -83,7 +84,7 @@ test('each type draws (and has its table) with missing values, one value and lon
   const Plot = new Proxy({}, { get: () => (...args) => ({ args }) });
   for (const kind of Object.keys(CHART_KINDS)) {
     const { x, y, group, columns: list } = CHART_KINDS[kind].slots;
-    const columns = { columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post')] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind === 'time' ? column('day', 'text') : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
+    const columns = { columnVariables: !list ? [] : list.kind === 'numeric' ? [column('pre'), column('post'), ...(list.max === 3 ? [column('n')] : [])] : [column('g', 'text'), column('h', 'text')], xVariable: !x ? undefined : x.kind === 'time' ? column('day', 'text') : x.kind !== 'numeric' ? column('g', 'text') : column('pre'), yVariable: y && !y.optional ? column('post') : undefined, groupVariable: group && !group.optional ? column(x.kind === 'numeric' ? 'g' : 'h', 'text') : undefined };
     for (const rows of [many, one]) {
       let payload;
       try { payload = await run(kind, rows, columns); } catch (error) {
@@ -238,4 +239,23 @@ test('dates: the axis says the year once, and the day under the hours', () => {
   assert.deepEqual(ticks('2023-11-01T00:00', '2023-12-01T00:00', '2024-01-01T00:00'), ['Nov\n2023', 'Dec', 'Jan\n2024']);
   assert.deepEqual(ticks('2024-01-01T12:00', '2024-01-02T00:00', '2024-01-02T12:00'), ['12:00\nJan 1', '00:00\nJan 2', '12:00']);
   assert.deepEqual(ticks('2022-01-01T00:00', '2024-01-01T00:00'), ['2022', '2024']);
+});
+
+test('three dimensions: from the side, from above and turned; bars are counted in the same cells', async () => {
+  const near = (actual, expected) => Object.entries(expected).forEach(([key, value]) => assert.ok(Math.abs(actual[key] - value) < 1e-12, `${key}: ${actual[key]}`));
+  near(projection(0, 0)(0.3, 0.2, 0.1), { x: 0.3, y: -0.1, depth: 0.2 });
+  near(projection(0, 90)(0.3, 0.2, 0.1), { x: 0.3, y: -0.2, depth: -0.1 }); // the flat chart of x and y
+  near(projection(90, 0)(0.3, 0.2, 0.1), { x: -0.2, y: -0.1, depth: 0.3 });
+  for (const turn of [10, 100, 190, 280]) {
+    const at = projection(turn, 20);
+    const far = farSides(turn);
+    assert.ok(at(far.x, far.y, 0).depth > at(-far.x, -far.y, 0).depth && at(far.x, 0, 0).depth > at(-far.x, 0, 0).depth, String(turn));
+  }
+  assert.deepEqual([place({ min: 10, max: 20 }, 10), place({ min: 10, max: 20 }, 15), place({ min: 1, max: 1 }, 1)], [-0.5, 0, 0]);
+  const rows = Array.from({ length: 40 }, (_, i) => ({ v: i % 10, g: i < 10 ? 'a' : 'b' }));
+  const columns = { xVariable: column('v'), groupVariable: column('g', 'text') };
+  const { layers } = await run('histogram3d', rows, columns);
+  assert.deepEqual(['a', 'b'].map((g) => layers.bars.filter(({ group }) => group === g).reduce((sum, { count }) => sum + count, 0)), [10, 30]);
+  const percent = (await run('histogram3d', rows, columns, { depthUnit: 'percent' })).layers.bars.filter(({ group }) => group === 'b').reduce((sum, { height }) => sum + height, 0);
+  assert.ok(Math.abs(percent - 100) < 1e-9);
 });

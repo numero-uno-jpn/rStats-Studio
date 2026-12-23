@@ -142,6 +142,7 @@ const optionContext = computed(() => ({
   groupChosen: Boolean(groupVariable.value),
   yChosen: Boolean(yVariable.value),
   plain: Boolean(CHART_KINDS[chartType.value]?.plain),
+  turns: Boolean(CHART_KINDS[chartType.value]?.turns),
   manual: Boolean(CHART_KINDS[chartType.value]?.manual),
   named: Boolean(CHART_KINDS[chartType.value]?.named),
   columnNames: columnVariables.value.map((v) => v.label || v.name),
@@ -154,7 +155,7 @@ const optionContext = computed(() => ({
   colors: themeColors.value,
 }));
 // The columns chosen in the settings that set the points' size and colour (scatter plot).
-const sizeVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.sizeBy) : undefined));
+const sizeVariable = computed(() => (['scatter', 'scatter3d'].includes(chartType.value) ? numericVariables.value.find((v) => v.id === options.value.sizeBy) : undefined));
 // The column the chart is split into panels by (one chart per value, in the column's order).
 const facetVariable = computed(() => categoricalVariables.value.find((v) => v.id === options.value.facetBy));
 const chartPanels = ref([]);
@@ -316,6 +317,10 @@ const chartSpec = computed(() => {
   const settings = { ...options.value };
   return (Plot, context) => chartBuilderSpec(Plot, context, { ...payload, options: settings });
 });
+/** A cube dragged, or turned with the arrow keys: degrees. */
+function turnView([turn, tilt]) {
+  options.value = { ...options.value, viewTurn: (Math.round(options.value.viewTurn + turn) + 360) % 360, viewTilt: Math.min(90, Math.max(0, Math.round(options.value.viewTilt + tilt))) };
+}
 const chartTable = computed(() => tableFor(chartPayload.value));
 const tableFor = (payload) => chartDataTable(payload, groupVariable.value?.label);
 // Panels share their axes (unless a range is set): the y range of all panels (from 0 for bars), and the x range for
@@ -406,7 +411,7 @@ async function buildPayload(data) {
   return payload;
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, options.value.labelBy, options.value.columns.join('|'), JSON.stringify(options.value.consort), chartType.value === 'consort' && options.value.fontSize, ...CHART_KIND_FIELDS.map(({ key }) => options.value[key]), positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale, resultLocale.value], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, options.value.barValue, options.value.errorBar, options.value.barArrangement, options.value.barSort, options.value.ciLevel, options.value.summaryStat, options.value.summaryInterval, options.value.summaryPoints, options.value.facetBy, options.value.orientation, options.value.labelBy, options.value.columns.join('|'), JSON.stringify(options.value.consort), chartType.value === 'consort' && options.value.fontSize, ...CHART_KIND_FIELDS.filter(({ view }) => !view).map(({ key }) => options.value[key]), positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale, resultLocale.value], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>
@@ -442,11 +447,11 @@ onBeforeUnmount(() => { computeVersion += 1; });
         <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
           <figure v-for="panel in chartPanels" :key="panel.level" class="chart-panel">
             <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>
-            <PlotChart v-if="panel.payload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :export-size="exportSize" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
+            <PlotChart v-if="panel.payload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :export-size="exportSize" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
             <p v-else class="chart-error">{{ panel.error }}</p>
           </figure>
         </div>
-        <PlotChart v-else-if="chartPayload" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
+        <PlotChart v-else-if="chartPayload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
       </div>
       <ChartOptionsPanel :dataset="dataset" v-model="options" :context="optionContext" :locale="locale" :t="t">
         <ConsortForm v-if="chartType === 'consort'" :model-value="options.consort" :locale="locale" @update:model-value="(consort) => { options = { ...options, consort }; }" />
@@ -458,6 +463,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
       <button type="button" class="ui-button ui-button--text" @click="clearBrush">{{ optionCopy[markedBy === 'brush' ? 'brushClear' : 'context.clear'] }}</button></p>
     <p v-else-if="contextMenuOn && chartPayload" class="chart-hint">{{ (brushable ? optionCopy.brushHint + ' ' : '') + optionCopy.contextHint }}</p>
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
+    <p v-else-if="optionContext.turns" class="chart-hint">{{ optionCopy['text.turnHint'] }}</p>
     <p v-else class="chart-hint">{{ ['acf','pacf','ccf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
   </section>
 </template>

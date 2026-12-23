@@ -6,6 +6,7 @@
 // hint (the names such columns usually have, charts/chart-columns.js) }.
 // slots.columns: several columns in an order, { label, kind, min, max, start (how many are chosen at first), order (a key of
 // i18n/column-picker.js), two (prefer those with two values) }.
+// turns: a cube that can be dragged around (charts/projection-3d.js).
 // manual: drawn from typed numbers (charts/consort.js), not from the data.
 // colours: what is coloured is not (only) the group column. plain: no axes. named: the names are on the shapes, no legend.
 
@@ -22,9 +23,15 @@ const NONE = { x: false, y: false };
 /** Which axes are numeric (the others hold names): the settings of an axis show only for a numeric one. */
 export const CHART_KIND_AXES = {
   ridgeline: { x: true, y: false }, dumbbell: { x: true, y: false }, pyramid: { x: true, y: false }, pareto: { x: false, y: true }, waterfall: { x: false, y: true },
-  pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE, consort: NONE,
+  pie: NONE, treemap: NONE, funnel: NONE, mosaic: NONE, heatmap: NONE, sankey: NONE, alluvial: NONE, chord: NONE, venn: NONE, consort: NONE, scatter3d: NONE, histogram3d: NONE,
   contour: { x: true, y: true }, parallel: { x: false, y: true }, swimmer: { x: true, y: false }, timeline: { x: false, y: true },
 };
+
+// The view of a cube: also set by dragging the chart (PlotChart "turnable"). view: changes the drawing, not the data.
+const viewFields = (kind) => [
+  { ...field(kind, 'viewTurn', 'range', { default: 30, min: 0, max: 359, step: 1 }), view: true },
+  { ...field(kind, 'viewTilt', 'range', { default: 20, min: 0, max: 90, step: 1 }), view: true },
+];
 
 const flowFields = (kind) => [
   field(kind, 'flowValues', 'checkbox', { default: true }),
@@ -183,6 +190,20 @@ export const CHART_KINDS = {
       field('timeline', 'timeSmooth', 'range', { default: 0.5, min: 0.1, max: 1, step: 0.05, when: (_, options) => options?.timeTrend === 'smooth' }),
       field('timeline', 'timeWindow', 'range', { default: 7, min: 2, max: 30, step: 1, when: (_, options) => options?.timeTrend === 'moving' }),
       field('timeline', 'timeTrendLog', 'checkbox', { default: false, when: (_, options) => ['linear', 'quadratic', 'smooth'].includes(options?.timeTrend) }),
+    ],
+  },
+  scatter3d: {
+    slots: { columns: { label: 'slot.cube', kind: 'numeric', min: 3, max: 3, start: 3, order: 'cube' }, group: { label: 'slot.groupOptional', kind: 'category', optional: true } },
+    plain: true, turns: true,
+    fields: [...viewFields('scatter3d'), { ...field('scatter3d', 'viewDrop', 'checkbox', { default: false }), view: true }],
+  },
+  histogram3d: {
+    slots: { x: { label: 'slot.value', kind: 'numeric' }, group: { label: 'slot.group', kind: 'category' } },
+    plain: true, turns: true,
+    fields: [
+      ...viewFields('histogram3d'),
+      field('histogram3d', 'depthUnit', 'select', { default: 'count', choices: ['count', 'percent'] }),
+      { ...field('histogram3d', 'depthThickness', 'range', { default: 0.7, min: 0.1, max: 1, step: 0.05 }), view: true },
     ],
   },
   consort: {

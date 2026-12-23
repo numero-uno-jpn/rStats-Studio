@@ -14,8 +14,9 @@ import { PALETTE_IDS } from './palettes.js';
 const SCALES = ['linear', 'log', 'sqrt', 'symlog'];
 const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf', ...Object.keys(CHART_KINDS)];
 const withAxes = ({ plain }) => !plain;
+const withGrid = ({ plain, turns }) => !plain || turns;
 const fromData = ({ manual }) => !manual;
-const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc', 'dumbbell', 'pareto', 'contour', 'swimmer', 'timeline'];
+const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc', 'dumbbell', 'pareto', 'contour', 'swimmer', 'timeline', 'scatter3d'];
 // The chart types whose data are drawn as points (their shape is a setting).
 const WITH_SHAPES = ['qq', 'scatter', 'line', 'box', 'summary', 'timeline'];
 const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'pacf', 'ccf', 'ridgeline', 'dumbbell', 'pareto', 'contour', 'parallel', 'venn', 'timeline'];
@@ -24,6 +25,7 @@ const box = ({ kind }) => kind === 'box';
 const allPoints = (context, options) => box(context) && options?.boxPoints === 'all';
 
 const histogram = ({ kind }) => kind === 'histogram';
+const cells = ({ kind }) => ['histogram', 'histogram3d'].includes(kind);
 const bar = ({ kind }) => kind === 'bar';
 const summary = ({ kind }) => kind === 'summary';
 
@@ -41,10 +43,10 @@ export const DRAWING_OPTIONS = [
   { key: 'barArrangement', type: 'select', default: 'dodge', choices: ['dodge', 'stack', 'percent'], label: 'barArrangement', when: (context) => bar(context) && context.hasGroup },
   { key: 'barSort', type: 'select', default: 'value', choices: ['value', 'level'], label: 'barSort', when: bar },
   { key: 'barLabels', type: 'checkbox', default: false, label: 'barLabels', when: bar },
-  { key: 'breaks', type: 'select', default: 'Sturges', choices: ['Sturges', 'Scott', 'FD', 'count', 'width'], label: 'breaks', when: histogram },
-  { key: 'binCount', type: 'number', default: 20, label: 'binCount', when: (context, options) => histogram(context) && options?.breaks === 'count' },
-  { key: 'binWidth', type: 'number', default: null, label: 'binWidth', when: (context, options) => histogram(context) && options?.breaks === 'width' },
-  { key: 'binStart', type: 'number', default: null, label: 'binStart', when: (context, options) => histogram(context) && options?.breaks === 'width' },
+  { key: 'breaks', type: 'select', default: 'Sturges', choices: ['Sturges', 'Scott', 'FD', 'count', 'width'], label: 'breaks', when: cells },
+  { key: 'binCount', type: 'number', default: 20, label: 'binCount', when: (context, options) => cells(context) && options?.breaks === 'count' },
+  { key: 'binWidth', type: 'number', default: null, label: 'binWidth', when: (context, options) => cells(context) && options?.breaks === 'width' },
+  { key: 'binStart', type: 'number', default: null, label: 'binStart', when: (context, options) => cells(context) && options?.breaks === 'width' },
   { key: 'yValue', type: 'select', default: 'count', choices: ['count', 'proportion', 'density'], label: 'yValue', when: histogram },
   { key: 'cumulative', type: 'checkbox', default: false, label: 'cumulative', when: (context, options) => histogram(context) && options?.yValue !== 'density' },
   { key: 'arrangement', type: 'select', default: 'overlay', choices: ['overlay', 'stack', 'dodge'], label: 'arrangement', when: (context) => histogram(context) && context.hasGroup },
@@ -63,7 +65,7 @@ export const DRAWING_OPTIONS = [
   { key: 'smooth', type: 'checkbox', default: false, label: 'smooth', when: ({ kind }) => kind === 'scatter' },
   { key: 'smoothSpan', type: 'range', default: 0.65, min: 0.1, max: 1, step: 0.05, label: 'smoothSpan', when: ({ kind }, options) => kind === 'scatter' && options?.smooth },
   { key: 'fitByGroup', type: 'checkbox', default: true, label: 'fitByGroup', when: ({ kind, hasGroup }, options) => kind === 'scatter' && hasGroup && (options?.trend || options?.smooth) },
-  { key: 'sizeBy', type: 'column', default: '', label: 'sizeBy', when: ({ kind }) => kind === 'scatter' },
+  { key: 'sizeBy', type: 'column', default: '', label: 'sizeBy', when: ({ kind }) => ['scatter', 'scatter3d'].includes(kind) },
   { key: 'colorBy', type: 'column', default: '', label: 'colorBy', when: ({ kind }) => kind === 'scatter' },
   { key: 'marginal', type: 'checkbox', default: false, label: 'marginal', when: ({ kind }, options) => kind === 'scatter' && options?.xScale === 'linear' && options?.yScale === 'linear' },
   { key: 'heatValue', type: 'internal', default: 'count', choices: ['count', 'mean'] },
@@ -109,7 +111,7 @@ export const APPEARANCE_OPTIONS = [
   { key: 'refYLabel', type: 'text', default: '', label: 'refYLabel', placeholder: 'refNone', when: ({ numericY }, options) => numericY !== false && Number.isFinite(options?.refY) },
   { key: 'refX', type: 'number', default: null, label: 'refX', placeholder: 'refNone', when: ({ numericX }) => numericX },
   { key: 'refXLabel', type: 'text', default: '', label: 'refXLabel', placeholder: 'refNone', when: ({ numericX }, options) => numericX && Number.isFinite(options?.refX) },
-  { key: 'grid', type: 'checkbox', default: true, label: 'grid', when: withAxes },
+  { key: 'grid', type: 'checkbox', default: true, label: 'grid', when: withGrid },
   { key: 'fontSize', type: 'range', default: 12, min: 9, max: 20, step: 1, label: 'fontSize' },
   // The saved and copied image (PlotChart's menu): its size (empty: as shown) and the PNG's resolution.
   { key: 'imageWidth', type: 'number', default: null, label: 'imageWidth', placeholder: 'imageAsShown' },

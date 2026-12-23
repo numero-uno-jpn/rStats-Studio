@@ -9,7 +9,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 依存を 4 つ足した (d3-shape・d3-hierarchy・d3-chord・d3-sankey、版は固定)。種類を選んだときだけ読み込む
 - テスト: `tests/chart-kinds.test.js`、`e2e/chart-kinds.spec.js`。日本語 (明) とドイツ語 (暗い配色) を目視
 - その後に足した種類: CONSORT 図 (`charts/consort.js`、`ConsortForm.vue`)、日付の折れ線と傾向線 (`charts/types/timeline.js`)
-- 残り: 3 次元、今ある種類の補強、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md`、Deming・Passing–Bablok・直交回帰の依頼 (`claude-code-work`)
+- 3 次元の散布図・バブルとヒストグラム (`charts/projection-3d.js`、`charts/types/{scatter3d,histogram3d}.js`、`PlotChart.vue` の `turnable`)。Reactive stat にある 3 次元の回帰直線と確率楕円体はまだない
+- 残り: 今ある種類の補強、種類を選ぶ画面、`docs/CHART_COVERAGE.ja.md`、Deming・Passing–Bablok・直交回帰の依頼 (`claude-code-work`)
 - 未確認: R や Reactive stat との値の見比べ、日本語と英語以外の新しい文言の母語話者による確認、E2E 全件の通し
 - `16d3c4ce` の CI は 294 件中 1 件が失敗 (`e2e/presets.spec.js:197`、「解析を実行」の後に結果が出ない)。手元では負荷をかけた 36 回を含め再現しない。原因は未確定
 

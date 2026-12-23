@@ -102,3 +102,26 @@ test('lines over dates: the date column is found, two columns are two lines, a t
   await expect(lines).toHaveCount(2);
   await expect(page.locator('.chart-plot svg[role="img"]')).toContainText('2024');
 });
+
+test('three dimensions: dragging and the arrow keys turn the cube, and the settings follow', async ({ page }) => {
+  await openCharts(page);
+  await choose(page, 'histogram3d');
+  await expect(page.locator('.chart-plot svg[role="img"] path').nth(20)).toBeAttached();
+  await choose(page, 'scatter3d');
+  const host = page.locator('.chart-plot');
+  const point = host.locator('circle').first();
+  await expect(point).toBeAttached();
+  const before = await host.locator('svg[role="img"]').innerHTML();
+  await host.scrollIntoViewIfNeeded();
+  const box = await host.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 20, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('#chart-option-viewTurn')).toHaveValue('60');
+  await expect(page.locator('#chart-option-viewTilt')).toHaveValue('30');
+  await expect.poll(() => host.locator('svg[role="img"]').innerHTML()).not.toBe(before);
+  await host.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#chart-option-viewTurn')).toHaveValue('55');
+});
