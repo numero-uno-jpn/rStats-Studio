@@ -5,7 +5,7 @@ import { lmer } from '@numero-uno-jpn/rstats/mixed';
 import { chooseColumns } from './helpers/choose-columns.js';
 
 // What a researcher comes to do, from their own file to the result, without an example: the analysis is found by the
-// words they would type (its place in the list is not judged here), and the settings are only those of the task. The numbers must be those of the same call written
+// words they would type, and the settings are only those of the task. The numbers must be those of the same call written
 // here by hand, so a wrong column, level or order on the way is caught. (Sample size and partial correlation:
 // generated.spec.js.) The steps are counted; `most` is the number a task may take.
 const csv = (columns) => [Object.keys(columns).join(','), ...Object.values(columns)[0].map((_, row) => Object.values(columns).map((values) => values[row]).join(','))].join('\n');
@@ -29,6 +29,8 @@ function person(page) {
       const panel = page.locator('.analysis-picker-panel:visible').first();
       await step(panel.getByRole('searchbox').fill(words));
       await expect(panel.locator(`[data-section="${section}"]`).first()).toBeVisible();
+      const found = await panel.locator('[data-section]').evaluateAll((items) => items.map((item) => item.dataset.section));
+      expect(found.slice(0, 3), `"${words}" finds ${section}`).toContain(section);
       await step(panel.locator(`[data-section="${section}"]`).first().click());
     },
     async column(id, name) {
@@ -47,6 +49,7 @@ function person(page) {
     },
     check: (id) => step(page.locator('#' + id).check()),
     select: (id, value) => step(page.locator('#' + id).selectOption(value)),
+    press: (name) => step(page.getByRole('button', { name, exact: true }).click()),
     // The result of the card that the button makes.
     async run() {
       const cards = () => page.evaluate(() => window.__rStatsStudioTest.project().notebook);
@@ -110,22 +113,22 @@ test('mixed model: repeated measures, then the times compared pair by pair', asy
   await me.column('generated-slot-group', 'subject');
   const model = lmer('score ~ time + (1 | subject)', data);
   expectNumbers(await me.run(), { intercept: model.fixef[0], w8: model.fixef[2], se: model.coefTable.stdError[1], logLik: model.logLik });
-  await me.find('estimated marginal means', 'rs:emmeans');
-  await me.select('generated-object', { index: 1 });
-  await me.columns('generated-specs', ['time']);
+  // The model and its groups are filled in; the means and every pair with its p value come together.
+  await me.press('Compare the means of the groups');
+  await expect(page.locator('#generated-object')).not.toHaveValue('');
+  await expect(page.locator('.generated-missing')).toHaveCount(0);
   const means = emmeans(model, 'time');
-  expectNumbers(await me.run(), { variance: means.cov[0][0], covariance: means.cov[0][1] });
-  await me.find('pairwise comparisons', 'rs:pairs');
-  await me.select('generated-grid', { index: 1 });
-  await me.run();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('w0 - w8');
-  // The card of the comparisons has no p values: they come from the tests of it.
-  await me.find('tests of estimated marginal means', 'rs:emmTest');
-  const card = await page.locator('#generated-grid option').filter({ hasText: /pairwise/i }).first().getAttribute('value');
-  await me.select('generated-grid', card);
+  const result = await me.run();
+  expectNumbers(result, { variance: means.cov[0][0], covariance: means.cov[0][1] });
   const { data: rows } = emmTest(pairs(means));
-  expectNumbers(await me.run(), Object.fromEntries(['estimate', 'SE', 't.ratio', 'p.value'].flatMap((name) => rows[name].map((value, k) => [`${name} ${rows.contrast[k]}`, value]))));
-  done(me, 20);
+  expectNumbers(result.further, Object.fromEntries(['estimate', 'SE', 't.ratio', 'p.value'].flatMap((name) => rows[name].map((value, k) => [`${name} ${rows.contrast[k]}`, value]))));
+  await expect(page.locator('.rstats-formatted-output')).toContainText('w0 - w8');
+  await expect(page.locator('.rstats-formatted-output')).toContainText('p-value');
+  done(me, 9);
+  // The adjustment chosen in the form is that of the comparisons.
+  await page.locator('#generated-options-adjust').selectOption('bonferroni');
+  const { data: other } = emmTest(pairs(means, { adjust: 'bonferroni' }));
+  expectNumbers((await me.run()).further, Object.fromEntries(other['p.value'].map((value, k) => [`p ${k}`, value])));
 });
 
 test('agreement of two raters: Cohen kappa of labels', async ({ page }) => {
@@ -169,19 +172,24 @@ test('two by two table: Fisher test of two columns of words', async ({ page }) =
   done(me, 7);
 });
 
-test('logistic regression: an outcome of 1 and 0 on age and smoking', async ({ page }) => {
+test('logistic regression: a yes or no outcome on age and smoking', async ({ page }) => {
   const age = [34, 45, 52, 61, 38, 47, 66, 58, 41, 55, 63, 49, 36, 70, 44, 59, 51, 67, 39, 62];
   const smoker = [...'nynynnyynyynnynnyyny'].map((x) => (x === 'y' ? 'yes' : 'no'));
-  const disease = [...'nnyynnyynnyynynyynny'].map((x) => (x === 'y' ? 1 : 0));
+  const disease = [...'nnyynnyynnyynynyynny'].map((x) => (x === 'y' ? 'yes' : 'no'));
   const me = person(page);
   await me.bring({ age, smoker, disease });
   await me.find('logistic regression', 'glm');
   await me.column('glm-response-variable', 'disease');
   await me.columns('glm-predictors', ['age', 'smoker']);
-  const expected = rstats.glm('disease ~ age + smoker', { age, smoker, disease }, { family: 'binomial' });
-  await me.select('glm-family', 'binomial');
+  const expected = rstats.glm('disease ~ age + smoker', { age, smoker, disease: disease.map((x) => Number(x === 'yes')) }, { family: 'binomial' });
+  await me.press('Use “Binomial”');
+  await expect(page.locator('#glm-event-value')).toHaveAttribute('data-value', 'yes');
   expectNumbers(await me.run(), { intercept: expected.coefficients[0], age: expected.coefficients[1], smoker: expected.coefficients[2], aic: expected.aic });
+  await expect(page.locator('main')).toContainText('Probability modelled: disease = yes (against no)');
   done(me, 8);
+  // The other value: the signs turn.
+  await page.locator('#glm-event-value').getByRole('radio', { name: 'no' }).check();
+  expectNumbers(await me.run(), { intercept: -expected.coefficients[0], age: -expected.coefficients[1] });
 });
 
 test('diagnostic marker: ROC curve of a measurement', async ({ page }) => {

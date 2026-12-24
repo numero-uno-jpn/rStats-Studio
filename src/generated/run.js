@@ -81,7 +81,22 @@ const FURTHER = {
   lmer: [['mixed', 'lmerSummary'], ['mixed', 'confintLmer', { method: 'Wald' }]], glmer: [['mixed', 'glmerSummary'], ['mixed', 'confintGlmer', { method: 'Wald' }]], clmm: [['mixed', 'clmmSummary']],
   roc: [['tests', 'ciAuc']],
 };
-export async function furtherResults(fn, fit) {
+/**
+ * Means by group are looked at to compare them: the means with their intervals, then every pair with its difference, interval and
+ * p value, adjusted as chosen for the means or else by Tukey's method, the default of rStats.js. A table of comparisons alone gets its intervals and p values.
+ */
+function comparisons({ emmSummary, pairs }, fn, grid, adjust) {
+  if (fn !== 'emmeans') return [emmSummary(grid, { infer: [true, true] })];
+  const means = emmSummary(grid);
+  const compared = emmSummary(pairs(grid, adjust ? { adjust } : {}), { infer: [true, true] });
+  return compared.data?.contrast?.length ? [means, compared] : [means];
+}
+const GRIDS = ['emmeans', 'pairs', 'contrast'];
+/** `given`: the arguments the function was called with. */
+export async function furtherResults(fn, fit, given = []) {
+  if (GRIDS.includes(fn)) {
+    try { return comparisons(await loadRStatsArea('emmeans'), fn, fit, given[2]?.adjust); } catch { return []; }
+  }
   const found = [];
   for (const [area, name, options] of FURTHER[fn] ?? []) {
     const functions = await loadRStatsArea(area);
@@ -92,7 +107,9 @@ export async function furtherResults(fn, fit) {
 }
 /** rStats.js's text of the fit, then of its summary and intervals, and a note where rows were left out before the call. */
 export function format(result, code, { api, options }) {
-  const text = [result.values, ...(result.further ?? [])].map((values) => api.formatResult(values, code, options)).join('\n\n');
+  // The summary of a table of means repeats it, with the intervals.
+  const further = result.further ?? [];
+  const text = [...(GRIDS.includes(result.fn) && further.length ? [] : [result.values]), ...further].map((values) => api.formatResult(values, code, options)).join('\n\n');
   return result.leftOut ? `${text.trimEnd()}\n\n${columnPickerLabel(code)('leftOut', { n: result.leftOut, total: result.rowCount })}` : text;
 }
 
@@ -111,5 +128,5 @@ export async function run({ executionDataset, executionOptions, executionSection
   const outcome = invokeUiFunction((...args) => { given = args; return api[binding.fn](...args); }, definition, call.values, call.context);
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
   const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

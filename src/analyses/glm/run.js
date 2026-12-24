@@ -1,16 +1,23 @@
 import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
+import { distinctValues, eventLevels, storedEventValue } from '../../services/event-coding.js';
+import { optionText } from '../../i18n/options/index.js';
 import { shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { variableChecks } from '../require-variables.js';
 
-export async function run({ api, executionDataset, executionLocale, getOption, locale, rs, t }) {
+export async function run({ api, executionDataset, executionLocale, executionOptions, getOption, locale, rs, t }) {
   let result;
   const check = variableChecks({ executionDataset, getOption, t, executionLocale });
-  const response = check.variable('glmResponseVariable', 'glmResponse', { numeric: true });
+  const binary = ['binomial', 'quasibinomial'].includes(getOption('glmFamily'));
+  const response = check.variable('glmResponseVariable', 'glmResponse');
+  const inNumbers = ['number', 'integer'].includes(response.type);
+  // Only a yes/no model can take words: which of the two is modelled was chosen in the form.
+  if (!inNumbers && !binary) throw new Error(optionText(executionLocale)('glm.problem.words'));
   const observed = executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
-  if (!observed.length) check.noValues(response, 'glmResponse');
-  if (['binomial', 'quasibinomial'].includes(getOption('glmFamily')) && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
+  const kinds = distinctValues(executionDataset.rows, response.name);
+  if (inNumbers ? !observed.length : !kinds.length) check.noValues(response, 'glmResponse');
+  if (binary && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && kinds.length !== 2) throw new Error(t('glmBinaryRequired'));
   if (['poisson', 'quasipoisson', 'negative.binomial'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
   const theta = Number(getOption('glmTheta'));
   if (getOption('glmFamily') === 'negative.binomial' && !(theta > 0 && Number.isFinite(theta))) throw new Error(t('glmThetaInvalid'));
@@ -54,6 +61,28 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     levels[alias] = shownOrder(kept, orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name])));
   }
   if (levels) levels = formulaLevels(getOption('glmFormula'), levels);
+  // The value that is modelled, for the response column as it stands in the formula. 0 and 1 need no list unless 0 is meant.
+  let event = null;
+  const left = String(getOption('glmFormula')).split('~')[0].trim();
+  const written = executionDataset.variables.find((variable) => analysisKeyFor(variable.id) === left);
+  if (binary && written && written.id !== response.id) {
+    // Another column than the one the value was chosen for: only 1 against 0 is beyond doubt.
+    const plain = distinctValues(executionDataset.rows, written.name).every((value) => value === 0 || value === 1);
+    if (!plain || !['', '1'].includes(storedEventValue(executionOptions ?? {}, 'glmEventValue'))) throw new Error(optionText(executionLocale)('glm.problem.response'));
+  } else if (binary && !written && !inNumbers) {
+    throw new Error(optionText(executionLocale)('glm.problem.response'));
+  } else if (binary && kinds.length === 2 && written) {
+    const zeroOne = inNumbers && kinds.map(Number).every((value) => value === 0 || value === 1);
+    const chosen = storedEventValue(executionOptions ?? {}, 'glmEventValue') || (zeroOne ? '1' : '');
+    if (!zeroOne || chosen !== '1') {
+      let pair;
+      try { pair = eventLevels(kinds, chosen); } catch (error) { throw new Error(error.code ? optionText(executionLocale)('glm.problem.event') : error.message); }
+      levels = { ...levels, [analysisKeyFor(response.id)]: pair };
+      event = { value: String(pair[1]), other: String(pair[0]) };
+    }
+  } else if (binary && inNumbers && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && observed.some((value) => value !== 0 && value !== 1)) {
+    throw new Error(t('glmBinaryRequired'));
+  }
   const contrasts = {};
   if (getOption('glmFactorContrast')) {
     for (const variable of executionDataset.variables) {
@@ -100,6 +129,6 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     } catch (error) { anovaError = error.message || String(error); }
   }
   const calibration = buildCalibrationPlotData(fit.fittedValues, fit.y, rs);
-  result = { kind: 'glm', values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
+  result = { kind: 'glm', ...(event ? { event } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
   return result;
 }

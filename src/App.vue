@@ -14,6 +14,7 @@ import { REFERENCE_SETTINGS, fullForms, referencesFor } from './services/method-
 import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
+import { COMPARISON_SECTION, comparedFactors } from './services/model-comparison.js';
 import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import DataTransformDialog from './components/DataTransformDialog.vue';
@@ -137,7 +138,7 @@ const {
   survivalScale, survivalStartVariable, survivalIdVariable, survivalWeightsVariable, coxTimeVariable,
   coxStatusVariable, coxPredictorVariables, coxStrataVariable, coxFormula, coxTies, coxConfLevel, coxRobust,
   coxZphTransform, coxZphGlobal, coxSurvivalProfiles, coxSurvivalConfType, coxSurvivalConfInt,
-  coxSurvivalTimes, coxSubgroupExposureVariable, coxSubgroupVariables, glmResponseVariable, glmPredictorVariables, glmFamily, glmLink, glmQuasiVariance, glmTheta,
+  coxSurvivalTimes, coxSubgroupExposureVariable, coxSubgroupVariables, glmResponseVariable, glmEventValue, glmPredictorVariables, glmFamily, glmLink, glmQuasiVariance, glmTheta,
   glmPower, glmFormula, glmWeights, glmOffset, glmNaAction, glmStart, glmEpsilon, glmMaxit, glmFactorContrast,
   glmLevels, glmShowConfint, glmConfidence, glmConfintTest, glmShowAnova, glmAnovaTest, glmDispersion,
   blandAltmanXVariable, blandAltmanYVariable, blandAltmanTwo, blandAltmanMode, blandAltmanConfLevel,
@@ -781,9 +782,15 @@ const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPre
 });
 // Loaded when it is first opened, with the words of all its questions.
 const TestWizard = defineAsyncComponent(() => import('./components/TestWizard.vue'));
-const { testWizardOpen, testWizardData, testWizardAnswers, openTestWizard, closeTestWizard, applyTestWizard } = useTestWizard({
+const { openWithModel, testWizardOpen, testWizardData, testWizardAnswers, openTestWizard, closeTestWizard, applyTestWizard } = useTestWizard({
   analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults, updateVariableDefinition,
 });
+// From a mixed model to the means of its groups and their comparisons (services/model-comparison.js).
+const modelFactors = computed(() => comparedFactors(analysisResult.value, analysisChoiceDataset.value));
+function compareMeans() {
+  const { id } = analysisResult.value;
+  return openWithModel({ section: COMPARISON_SECTION, key: 'sig-03', path: 'object', card: id, columns: { specs: modelFactors.value.slice(0, 1).map(({ name }) => name) } });
+}
 const testWizardCopy = computed(() => testWizardOpenLabel(locale.value));
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
@@ -1020,6 +1027,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           </div>
         </div>
         <ErrorBanner v-if="analysisError" :message="analysisError" :detail="analysisErrorDetail" :locale="locale" /><ErrorBanner v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" :message="analysisResult.errorMessage" :detail="analysisResult.errorDetail || ''" :locale="locale" />
+        <p v-if="modelFactors" class="compare-means"><button type="button" class="ui-button ui-button--secondary" @click="compareMeans">{{ optionText(locale)('compareMeans') }}</button> <span class="ui-help">{{ optionText(locale)('compareMeans.help') }}</span></p>
         <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatResultNumber" :format-pvalue="formatPValue" :locale="resultLocale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="rt" :ui-t="t" :ui-locale="locale" />
         <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
           <h3>{{ notebookCopy.comparison }}</h3>

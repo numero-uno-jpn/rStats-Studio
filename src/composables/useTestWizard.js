@@ -64,5 +64,18 @@ export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndSho
     if (analysis.run) await runAndShowResults();
   }
 
-  return { testWizardOpen, testWizardData, testWizardAnswers, openTestWizard, closeTestWizard, applyTestWizard };
+  /** The settings of a generated analysis for a model of another card, and the analysis opened with them. */
+  async function openWithModel({ section, key, path, card, columns = {} }) {
+    try {
+      const state = await generatedForm({ section, key, example: { columns } });
+      state.values[path] = { card };
+      analysisOptionRefs.generatedForms.value = JSON.parse(JSON.stringify({ ...toRaw(analysisOptionRefs.generatedForms.value), [section]: state }));
+    } catch (error) {
+      notify(error.message || String(error), { tone: 'error' });
+      return;
+    }
+    navigate(section);
+  }
+
+  return { openWithModel, testWizardOpen, testWizardData, testWizardAnswers, openTestWizard, closeTestWizard, applyTestWizard };
 }

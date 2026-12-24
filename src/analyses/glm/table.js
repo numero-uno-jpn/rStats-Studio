@@ -50,6 +50,7 @@ export function glmTables(record, { T, t }) {
       rows,
       notes: [
         `${t('glmFamily')}: ${fit.family}, ${t('glmLink')}: ${fit.link}`,
+        result.event ? T('modelledValue', { name: outcome, ...result.event }) : '',
         confint ? T(`ciBy.${options.glmConfintTest === 'Rao' ? 'Rao' : 'LRT'}`) : '',
         confintError ? `⚠ ${t('glmConfintUnavailable')} ${confintError}` : '',
         weights ? T('weights', { name: weights }) : '',

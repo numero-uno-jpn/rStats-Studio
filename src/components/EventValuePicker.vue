@@ -13,6 +13,7 @@ const props = defineProps({
   dataset: { type: Object, required: true },
   variableId: { type: String, default: '' },
   locale: { type: String, default: 'en' },
+  words: { type: Object, default: () => ({}) }, // { title, help, required } where the value is not an event in time
 });
 const emit = defineEmits(['update:modelValue']);
 const translator = computed(() => createTranslator(props.locale));
@@ -36,7 +37,7 @@ const problem = computed(() => {
   if (!variable.value) return '';
   if (!values.value.length) return t('eventValueNoValues');
   if (values.value.length > 2) return t('statusTooManyValues');
-  if (!valueKeys.value.includes(props.modelValue)) return t(known.value.includes(props.modelValue) ? 'eventValueNotObserved' : 'eventValueRequired');
+  if (!valueKeys.value.includes(props.modelValue)) return props.words.required ?? t(known.value.includes(props.modelValue) ? 'eventValueNotObserved' : 'eventValueRequired');
   return '';
 });
 </script>
@@ -44,13 +45,13 @@ const problem = computed(() => {
 <template>
   <fieldset v-if="variable" :id="id" class="form-field event-value-picker" :data-value="modelValue"
     :aria-describedby="id + '-help' + (problem ? ' ' + id + '-problem' : '')">
-    <legend>{{ t('eventValue') }}</legend>
+    <legend>{{ words.title ?? t('eventValue') }}</legend>
     <label v-for="(value, index) in values" :key="valueKeys[index]">
       <input type="radio" :name="id" :value="valueKeys[index]" :checked="modelValue === valueKeys[index]"
         @change="emit('update:modelValue', valueKeys[index])">
       {{ value }}
     </label>
-    <small :id="id + '-help'">{{ t('eventValueHelp') }}</small>
+    <small :id="id + '-help'">{{ words.help ?? t('eventValueHelp') }}</small>
     <small v-if="problem" :id="id + '-problem'" class="event-value-problem">{{ problem }}</small>
   </fieldset>
 </template>

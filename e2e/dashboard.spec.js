@@ -2188,7 +2188,7 @@ test('GLM family controls update links and validate binomial response values', a
   await page.locator('#glm-family').selectOption('binomial');
   await expect(page.locator('#glm-link')).toHaveValue('logit');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.getByRole('alert')).toContainText('Binomial responses', { timeout: 10000 });
+  await expect(page.getByRole('alert')).toContainText('exactly two values', { timeout: 10000 });
   await page.locator('#glm-family').selectOption('poisson');
   await expect(page.locator('#glm-link')).toHaveValue('log');
 });

@@ -100,7 +100,7 @@ export const analysisPresets = [
   { id: 'cuminc-cohort', section: 'cuminc', data: { sample: 'survival-cohort' }, columns: { treatment: { role: 'nominal' } },
     settings: { cumincTimeVariable: col('follow_up_time'), cumincStatusVariable: col('event'), cumincCencode: '0', cumincGroupVariable: col('treatment') } },
   { id: 'glm-cohort', section: 'glm', data: { sample: 'survival-cohort' },
-    settings: { glmFamily: 'binomial', glmLink: 'logit', glmResponseVariable: col('event'), glmPredictorVariables: [col('age_years'), col('biomarker_z')] },
+    settings: { glmFamily: 'binomial', glmLink: 'logit', glmResponseVariable: col('event'), glmEventValue: '1', glmPredictorVariables: [col('age_years'), col('biomarker_z')] },
     after: ['buildGlmFormula'] },
   { id: 'meta-sample', section: 'meta', data: { sample: 'meta-analysis' },
     settings: { ...metaSample, metaExponentiate: true, metaPrediction: true } },

@@ -4,6 +4,7 @@ const ADDED = {
   frequencyTestAlternative: 'two.sided', frequencyTestConfidence: 0.95,
   contingencyAlternative: 'two.sided', contingencyConfidence: 0.95, contingencyPrevalence: '',
   coxWeights: '',
+  glmEventValue: '1',
   metaPooledConfidence: 0.95, metaMoreModeratorVariables: [],
   metaBinaryPooledAdd: 0.5, metaBinaryPooledTo: 'none', metaBinaryPooledDrop00: false,
   regressionEmmAt: '{}',

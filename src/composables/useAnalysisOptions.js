@@ -59,6 +59,7 @@ export function useAnalysisOptions(dataset) {
   const coxSubgroupExposureVariable = ref('');
   const coxSubgroupVariables = ref([]);
   const glmResponseVariable = ref('score');
+  const glmEventValue = ref('1');
   const glmPredictorVariables = ref(['age']);
   const glmFamily = ref('gaussian');
   const glmLink = ref('identity');
@@ -473,6 +474,7 @@ export function useAnalysisOptions(dataset) {
     coxSubgroupExposureVariable,
     coxSubgroupVariables,
     glmResponseVariable,
+    glmEventValue,
     glmPredictorVariables,
     glmFamily,
     glmLink,

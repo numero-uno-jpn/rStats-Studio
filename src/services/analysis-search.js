@@ -15,8 +15,9 @@ export function searchKey(text) {
 
 /**
  * The analyses that match, the best first: the name itself, a name that contains the words, a search term, then a
- * description. Within each, the order of `items`.
- * @param {{ id: string, name: string, terms: string[], texts: string[], only?: string }[]} items `only`: found by this word alone
+ * description. Of those that hold the words in a name or a term, the ones most people look for (`common`) come before the
+ * others. Within each, the order of `items`.
+ * @param {{ id: string, name: string, terms: string[], texts: string[], only?: string, common?: boolean }[]} items `only`: found by this word alone
  * @returns {{ id: string, text: string }[]} `text` is the sentence that matched when neither name nor term did
  */
 export function searchAnalyses(items, query) {
@@ -26,7 +27,7 @@ export function searchAnalyses(items, query) {
   const words = String(query).trim().split(/\s+/).map(searchKey).filter(Boolean);
   const apart = words.length > 1 && words.every((word) => word.length > 1) ? words : null;
   const found = [];
-  for (const { id, name, terms, texts, only } of items) {
+  for (const { id, name, terms, texts, only, common } of items) {
     if (only && searchKey(only) !== whole) continue;
     const ownName = searchKey(name);
     const ownTerms = terms.map(searchKey);
@@ -44,7 +45,7 @@ export function searchAnalyses(items, query) {
         if (text) rank = 4;
       }
     }
-    if (rank >= 0) found.push({ id, text, rank });
+    if (rank >= 0) found.push({ id, text, rank: common && rank > 0 && rank < 4 ? rank / 10 : rank });
   }
   return found.sort((a, b) => a.rank - b.rank).map(({ id, text }) => ({ id, text }));
 }
