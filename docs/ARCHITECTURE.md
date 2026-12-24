@@ -115,8 +115,10 @@ e2e/                      Playwright のテスト
 - 保存済みの作業の名前と自動保存の設定は、変えたタブだけが書く (`updateWork`)。保存では上書きしない
 - 作業を削除したら、ほかのタブへ知らせる (`deletedWorksChannel`、BroadcastChannel)。その作業を開いているタブは「未保存」に戻り、自動保存を止めて、そのことを通知に出す
 - グラフ、ペアの図、Table 1 の設定は、初めて読んだ時からタブごとに持つ (`services/tab-settings.js`、sessionStorage)。localStorage の値は、新しいタブの初めの値にだけ使う
+- 新しく保存する作業の名前が、保存済みのものと同じなら「(2)」を付ける (`saveTabWork`)
+- アプリの部品を読み込めなかったとき (新しい版の公開で古いファイルが消えたときなど) は、保存と再読み込みを案内する通知を出す (Vite の `vite:preloadError`)
 - 未保存の変更 (データ、Notebook、レポートの下書きの変化) があるとき、ページを離れる前にブラウザの確認 (`beforeunload`) を出す。ブラウザへの保存か `.rstatsproj` の書き出しで「保存済み」になる
-- 前の版の保存 (`localStorage` の `rStatsStudioProject`) は、初回の起動時に「以前の保存」として IndexedDB へ移す。Notebook だけの自動保存 (`rStatsStudioNotebook`) は消す
+- 前の版の保存 (`localStorage` の `rStatsStudioProject`) は、初回の起動時に「以前の保存」として IndexedDB へ移す。ID は中身から決めるので、2 つのタブが同時に移しても作業は 1 つになる (`addWork`)。Notebook だけの自動保存 (`rStatsStudioNotebook`) は消す
 - E2E 用に、自動操作のブラウザ (`navigator.webdriver`) のときだけ `window.__rStatsStudioTest.project()` で今の作業を読める
 
 ## 図

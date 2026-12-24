@@ -86,10 +86,13 @@ export async function getWork(id) {
   return { meta, project: entry.project };
 }
 
-/** Saves the work's list entry and contents together. */
-export async function saveWork(meta, project) {
-  await transaction(['works', 'projects'], 'readwrite', ({ works, projects }) => {
-    works.put(meta);
+const usedNames = async (works) => (await request(works.getAll())).map(({ name }) => name);
+
+/** Saves a work that is not there yet; one with the same id stays as it is. */
+export async function addWork(meta, project) {
+  await transaction(['works', 'projects'], 'readwrite', async ({ works, projects }) => {
+    if (await request(works.get(meta.id))) return;
+    works.put({ ...meta, name: uniqueWorkName(meta.name, await usedNames(works)) });
     projects.put({ id: meta.id, project });
   });
 }
@@ -97,7 +100,7 @@ export async function saveWork(meta, project) {
 /**
  * Saves a tab's work where saveTarget says, and returns its list entry, with `copied` when another tab's
  * save was kept and this one got a name of its own. Looking and writing are one transaction, so that no
- * other tab saves in between.
+ * other tab saves in between. A new work gets a name no other has.
  * fields: the list entry's fields; `name` and `autosave` are those of a new work: a saved one keeps its
  * own, which may have been changed in another tab (updateWork).
  */
@@ -107,7 +110,7 @@ export async function saveTabWork({ workId, knownSavedAt, fields, project, newId
     const { newWork } = saveTarget({ workId, knownSavedAt, stored });
     const copied = newWork && Boolean(workId);
     const meta = { ...fields, id: newWork ? newId() : workId };
-    if (copied) meta.name = uniqueWorkName(stored.name, (await request(works.getAll())).map(({ name }) => name));
+    if (newWork) meta.name = uniqueWorkName(copied ? stored.name : fields.name, await usedNames(works));
     else if (stored) Object.assign(meta, { name: stored.name, autosave: stored.autosave });
     works.put(meta);
     projects.put({ id: meta.id, project });

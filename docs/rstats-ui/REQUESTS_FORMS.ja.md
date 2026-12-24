@@ -1,52 +1,61 @@
 # rstats-ui への要望: 入力画面の点検で分かったこと (2026-12-24)
 
-rStats Studio で自動生成の全画面を点検したときの記録 (`docs/FORM_REVIEW.md`)。対象は rstats-ui 0.3.0 と rStats.js 1.47.0。まだ送っていない。
+rStats Studio で自動生成の全画面を点検したときの記録 (`docs/FORM_REVIEW.md`)。点検は rstats-ui 0.3.0 と rStats.js 1.47.0 で行い、送る前に rstats-ui 0.5.0 (`abdd14ac`) の `metadata/` と `locales/ja/` で、今も当てはまるかを確かめた。`dist/` は 0.3.0 と同じ。関数が受け付ける語は、1.47.0 の関数に渡して確かめた (1.49.0 では未確認)。`claude-code-work` の Issue #19 で送った。
 
-Studio の側では、画面が使えるように補っているものがある。rstats-ui が直ったら、補っている所は外せる。
+Studio の側では、画面が使えるように補っている。急ぎではない。直れば、補っている所を外せる。
 
-## 1. まとまった「オプション」が 1 つの文字の欄になっている
-分布の計算 (`dexp`・`pgamma`・`qunif` など) や `pAdjust` で、いくつもの設定が `options` という 1 つの欄 (composite) になる。中の設定に名前も説明もない。
+## 1. まとまった「オプション」が 1 つの欄になっている形が残っている
+- 分布の計算 51 関数 (`dexp`・`pgamma`・`qunif` など): 0.5.0 で足された `sig-02` は、`options.rate` のように 1 つずつの欄に分かれている。もとの `sig-01` は、`options` という 1 つの欄 (`composite-input`) のまま
+- `pAdjust` (`sig-01`): `options` が 1 つの欄 (`union-input`) のまま
+- 影響: 画面では JSON を打つしかない。`options.rate` のような、定義にないパスで値を渡すと、エラーなしで捨てられ、既定値で計算される
+- 要望: `sig-01` も `sig-02` と同じように分ける。定義にないパスの値が渡されたら、捨てずにエラーにする
 
-- 影響: 画面では JSON を打つしかない。`options.rate` のような中のパスで値を渡すと、エラーなしで捨てられ、既定値で計算される
-- 要望: ほかの関数と同じように、中の設定を 1 つずつの control にする。定義にないパスの値が渡されたら、捨てずにエラーにする
-- Studio で補っている所: `src/generated/definition.js` と `typed-choices.js` の `TYPED_PARTS`
+## 2. 決まった語を選ぶ設定に、選択肢が付いていない
+### 型には語が書いてあるもの
+`binomCI` の `options.method` は、型では `"wilson"`・`"wald"` などの union だが、定義は `union-input` で、`acceptedValues` も `choices` もない。Studio が型の定義から選択肢を作っている設定は 118 個あり、0.5.0 でもすべて同じ。
 
-## 2. 決まった語しか受け付けない設定が、文字だけの型になっている
-型が `string` なので、選択肢が分からない。関数に渡して確かめた語は次のとおり。
+- 要望: 型の union にある語を `acceptedValues` か `choices` に入れる。数も書ける設定 (`cusum` の `stdDev` など) は、それが分かるようにする
 
+### 型が `string` のもの
 | 設定 | 受け付ける語 |
 |---|---|
 | `dist` の method | euclidean, maximum, manhattan, canberra, binary, minkowski |
 | `hclust` の method | ward.D, ward.D2, single, complete, average, mcquitty, median, centroid |
 | `density`・`smoothRoc` の kernel | gaussian, epanechnikov, rectangular, triangular, biweight, cosine, optcosine |
 | `glmNb` の link | log, sqrt, identity |
-| `geeglm` の family と link | gaussian, binomial, poisson, Gamma, inverse.gaussian, quasibinomial, quasipoisson / identity, log, logit, probit, cloglog, cauchit, inverse, sqrt |
+| `geeglm` の family | gaussian, binomial, poisson, Gamma, inverse.gaussian, quasibinomial, quasipoisson |
+| `geeglm` の link | identity, log, logit, probit, cloglog, cauchit, inverse, sqrt |
 | `contrast` の method | eff, pairwise, revpairwise, trt.vs.ctrl, trt.vs.ctrlk, consec, poly, mean_chg, del.eff, identity (係数も書ける) |
 | `emmeans`・`emtrends` の weights | equal, proportional, outer, cells, flat (数の並びも書ける) |
-| `emmTest`・`emmSummary`・`emmConfint` の crossAdjust | none, sidak, bonferroni ほか |
+| `emmTest`・`emmSummary` の crossAdjust | none, sidak, bonferroni, holm, hochberg, hommel, BH, BY |
+| `emmConfint` の crossAdjust | none, sidak, bonferroni |
 
-- 要望: rStats.js の型を語の union にするか、rstats-ui の定義に選択肢を書く
-- 受け付ける語が 1 つしかない設定もある (`ldaPredict` の method は plug-in、`geeglm` の std.err は san.se)。欄にする必要がない
+- 要望: rStats.js の型を語の union にするか、定義に選択肢を書く
 
-## 3. 数の並びと 1 つの数の区別
-観測値の並びを受け取る欄の一部が、数の欄か文字の欄になっている。Studio は型の定義から見分けている (`TYPED_LISTS`)。
+## 3. 数の並びを受け取る欄の種類
+必須の引数で、型が数の並びなのに、数の並びの欄 (`numeric-vector-input`) になっていないものが 37 個ある。35 個は `array-input` (`dmultinom.x`・`pmvnorm.lower`・`gsdesignNormal.ifrac` など)、2 個は `union-input` (`cut.breaks`・`poissonTest.x`)。文字の並びと区別できない。
+
+- 要望: 数の並びだと定義から分かるようにする
 
 ## 4. 番号で指す引数
-`partialR` の `i`・`j` は、0 から数えた列の番号。画面で 1 と打つと 2 番目の列になり、間違いに気づけない。
+`partialR` の `i`・`j` は、0 から数えた列の番号。定義では、ただの数の欄 (`number-input`) になっている。画面で 1 と打つと 2 番目の列になり、間違いに気づけない。
 
 - 要望: 「ほかの引数の何番目の列か」という意味を定義に書く。Studio は列の名前で選ばせ、番号に直して渡している
 
 ## 5. 「1 つだけ空ける」計算
-検出力とサンプルサイズの関数は、n・検出力・効果量のうち 1 つだけを空けて渡す。定義ではどれも任意の欄で、この決まりが分からない。
+検出力とサンプルサイズの 22 関数は、n・検出力・効果量などのうち 1 つだけを空けて渡す。`powerTTest` では、`options` の説明の文に書いてあるだけで、欄はどれも任意。プログラムからは分からない。
 
-- 要望: 「このうち 1 つだけを空ける」という組を定義に書く。Studio はバインディングの `solves` に手で書いている (22 関数)
+- 要望: 「このうち 1 つだけを空ける」という組を定義に書く
+- 対象: `epiSsequb` `epiSsequc` `epiSsninfb` `epiSsninfc` `epiSssupb` `epiSssupc` `powerAnovaTest` `powerPropTest` `powerRocTest` `powerTTest` `pwr2p2nTest` `pwr2pTest` `pwrAnovaTest` `pwrChisqTest` `pwrF2Test` `pwrNormTest` `pwrPTest` `pwrRTest` `pwrT2nTest` `pwrTTest` `wpCorrelation` `wpRmanova`
 
-## 6. 文言
-| 今の文言 | 困ること |
-|---|---|
-| 「2 つ目の標本またはオプション」「成功数または表」「分割表または第1標本」 | 1 つの欄が 2 つの意味を持つ。どちらを入れるのか分からない |
-| 「追加の当てはめまたはオプション」 (`clmAnova`) | 同上 |
-| 「ネットワークメタanalysis結果」 | 英語が混じっている |
-| 検出力の説明の β と第二種の過誤率 | 関数によって表記が違う |
-| `TukeyHSD` と `tukeyTest` など | 画面の名前がほとんど同じで、違いが分からない |
-| 1 群あたりの人数か全体の人数か | 「観測数」「標本サイズ」だけでは分からない関数がある。検出力の計算では答えが 2 倍違う |
+## 6. 日本語の文言
+0.5.0 から、文言の元は rStats.js の `spec/rstats-cs/locales` にある。
+
+| 場所 | 今の文言 | 困ること |
+|---|---|---|
+| `wilcoxTest` の y | 2 つ目の標本またはオプション | 1 つの欄が 2 つの意味を持ち、どちらを入れるのか分からない |
+| `propTest` の x | 成功数または表 | 同上 |
+| `clmAnova` の rest | 追加の当てはめまたはオプション | 同上 |
+| `netrank` の fit | ネットワークメタanalysis結果 | 英語が混じっている |
+| `pwrTTest` の options.n | 観測数 | 名前だけでは、1 群あたりか全体か分からない (説明には「群ごと、または対の数」とある)。`powerTTest` は「群ごとの観測数」 |
+| `beta` (第 2 種の過誤の確率) | 「β (1 − 検出力)」「第 2 種の過誤の確率」「第二種の過誤の確率 (β)」 | 同じ意味の欄の名前が、関数によって違う (例: `coxEquality`、`coxNis`、`twoSampleSurvivalEquality`) |

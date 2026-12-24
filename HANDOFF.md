@@ -10,10 +10,10 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 入力画面の見直し (段階 1〜3 と、典型的な課題 12 個の詰まり) は実装済みで、ユーザーの確認済み。段階 4 (新しい専用画面) は不要と判断した
 - `main` への反映と公開は、ユーザーが「まだです」と答えたまま。公開中の版 (`473299b6`) には、データシートの右端のセルで先頭の文字が消える不具合が残る。今の `main` (`4eabd722`) はそれより古く、誤った結果を出すので、そのまま再公開しない
 
-**ユーザーの返事を待っていること (勝手に始めない)**
-1. 複数タブの不具合のうち、まだ試していない 3 つ (公開後の古い部品の読み込み失敗、同じファイルを 2 タブで保存、旧版の保存の引き継ぎ) も調べるか。ほかの 5 つは再現して直した (`PROGRESS.md` の「複数タブの不具合を直す」、`e2e/two-tabs.spec.js`)。ユーザーの確認待ち
-2. ChatGPT の指摘 (`claude-code-work` の Issue #18、open) に、直した結果を書き込んでよいか
-3. rstats-ui への要望 (`docs/rstats-ui/REQUESTS_FORMS.ja.md`) を送ってよいか
+**2026-12-24 に済んだこと**
+- 複数タブの不具合 8 つを、再現してから直した (`PROGRESS.md` の「複数タブの不具合を直す」「複数タブの残り 3 つを直す」、`e2e/two-tabs.spec.js`)
+- ChatGPT の指摘 (`claude-code-work` の Issue #18) に、直した結果を書いた。Issue は open のまま
+- rstats-ui への要望を `claude-code-work` の Issue #19 (macmini.local 宛て) で送った。返事待ち。0.5.0 が npm に出ている (Studio は 0.3.0 のまま。上げるかは未決)
 
 **入力画面の見直しで残っている確認**
 - 狭い画面と英語の表示を、目では見ていない (段階 3 と、詰まりの修正の画面)
@@ -38,7 +38,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 1. ソースコードのバグ出し (2026-12-24) は、見つかった不具合を直し終えた。一覧と確認の範囲は `PROGRESS.md` の「ソースコードのバグ出し: 結果と修正」、決めたことは仕様書 §46
    - ユーザーの方針: rStats.js は正しい前提で、画面の操作の後に、関数へ正しい引数が渡るかに重点を置く。`tests/helpers/engine-calls.js` で、渡った引数を記録して比べられる
    - `702b6e17` まで push 済みで、CI は成功 (run 51520826414)。その後、列の型・尺度・群の順序の不具合を直した (`PROGRESS.md` の「型・尺度・群の順序の修正」、仕様書 §47)。この分も push 済み
-   - ChatGPT の指摘は `claude-code-work` の Issue #18 (open のまま)。結果はまだ返していない
+   - ChatGPT の指摘は `claude-code-work` の Issue #18 (open のまま)。結果は返した
 2. 傾向スコア解析の全体 (`docs/PROPENSITY_SCORE_PLAN.ja.md`、未決の点あり)。グラフの計画の残りは `docs/CHART_COVERAGE.ja.md`「まだないもの」で、どれも計算エンジンに分析がないか、専用の図の設計が要る
 3. 新しい図の値を R や Reactive stat と見比べる
 4. 欠損値の補完、Box–Cox、Yeo–Johnson: rStats.js 1.49.2 の公開待ち (2026-12-24 の npm の最新は 1.49.1)。関数の名前と注意点は `claude-code-work` の Issue #12・#13 の返事、下調べは `docs/IMPUTATION_AND_POWER_TRANSFORM.ja.md`

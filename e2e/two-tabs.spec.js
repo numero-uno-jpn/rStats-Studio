@@ -159,3 +159,50 @@ test('a work saved elsewhere while the list was open: opened and saved without a
   await page.waitForTimeout(300);
   expect(await names(other)).toEqual(['Clinical study sample']);
 });
+
+test('one project file opened and saved in two tabs: the two works have names of their own', async ({ page, context }) => {
+  await page.goto('/rStats-Studio/');
+  const project = await page.evaluate(() => JSON.stringify(window.__rStatsStudioTest.project()));
+  const other = await context.newPage();
+  await other.goto('/rStats-Studio/');
+  for (const tab of [page, other]) {
+    await tab.locator('input.work-menu-file').setInputFiles({ name: 'same.rstatsproj', mimeType: 'application/json', buffer: Buffer.from(project) });
+    await expect(tab.locator('.app-toast').last()).toBeVisible();
+    await workMenu(tab, 'Save in this browser');
+    await expect(status(tab)).toContainText(/^Saved/);
+  }
+  expect(await names(page)).toEqual(['Clinical study sample', 'Clinical study sample (2)']);
+});
+
+test('the save of an earlier version, with two tabs opened at once, becomes one work', async ({ page, context }) => {
+  // The storage opens late, so that both tabs have read the old save before either has moved it.
+  await context.addInitScript(() => {
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function lateOpen(...args) {
+      const request = open.apply(this, args);
+      Object.defineProperty(request, 'onsuccess', { set(handler) { request.addEventListener('success', (event) => setTimeout(() => handler(event), window.name === 'late' ? 2500 : 0)); } });
+      return request;
+    };
+  });
+  await page.goto('/rStats-Studio/');
+  await page.evaluate(() => { localStorage.setItem('rStatsStudioProject', JSON.stringify(window.__rStatsStudioTest.project())); });
+  const tabs = [await context.newPage(), await context.newPage()];
+  for (const tab of tabs) await tab.evaluate(() => { window.name = 'late'; });
+  await Promise.all(tabs.map((tab) => tab.goto('/rStats-Studio/')));
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('rStatsStudioProject')), { timeout: 8000 }).toBeNull();
+  await page.waitForTimeout(1500);
+  expect(await names(page)).toHaveLength(1);
+});
+
+test('a part of the app that is no longer on the server: the message says to save and reload', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.analysis-worksheet-heading')).toBeVisible();
+  // A new version was published: the files of the open one are gone.
+  await page.route('**/assets/*.js', (route) => route.fulfill({ status: 404, body: '' }));
+  const failed = page.waitForResponse((response) => response.status() === 404);
+  await view(page, 'chart');
+  await page.locator('.chart-type-picker-button:visible, #centre-nav-picker button:visible').first().click();
+  await page.locator('[data-section="pie"]:visible').first().click();
+  await failed;
+  await expect(page.locator('.app-toast')).toContainText('Save your work, then reload the page');
+});

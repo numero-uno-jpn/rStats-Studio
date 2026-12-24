@@ -3,7 +3,7 @@ import { workMessages } from '../i18n/app-copy.js';
 import { parseProjectSnapshot } from '../services/project-file.js';
 import { validateDataset } from '../data/validation.js';
 import {
-  deletedWorksChannel, deleteWork, getWork, getWorkMeta, listWorks, saveTabWork, saveWork, toWorkStoreError, updateWork,
+  addWork, deletedWorksChannel, deleteWork, getWork, getWorkMeta, listWorks, saveTabWork, toWorkStoreError, updateWork,
 } from '../services/work-store.js';
 import { confirmDialog, notify } from './useNotifications.js';
 
@@ -17,12 +17,18 @@ const session = {
   set: (id) => { try { if (id) sessionStorage.setItem(SESSION_KEY, id); else sessionStorage.removeItem(SESSION_KEY); } catch { /* reload then starts empty */ } },
 };
 
+/** The same id for the same old save: two tabs that move it at once make one work of it. */
+async function legacyWorkId(raw) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return 'earlier-' + [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 /**
  * Moves the save of earlier versions (localStorage "Save locally") into the saved works, once, and
  * drops the Notebook's old automatic save (it was not kept together with its data).
  * storage: localStorage (or a stand-in in tests); save(meta, project) stores a work.
  */
-export async function migrateLegacySave(storage, save, { name, now = new Date().toISOString(), newId = () => crypto.randomUUID() } = {}) {
+export async function migrateLegacySave(storage, save, { name, now = new Date().toISOString(), newId = legacyWorkId } = {}) {
   let raw = null;
   try { raw = storage.getItem(LEGACY_PROJECT_KEY); } catch { return false; }
   try { storage.removeItem(LEGACY_NOTEBOOK_KEY); } catch { /* nothing to drop */ }
@@ -30,7 +36,7 @@ export async function migrateLegacySave(storage, save, { name, now = new Date().
   const project = parseProjectSnapshot(JSON.parse(raw));
   if (validateDataset(project.dataset).length) return false;
   await save({
-    id: newId(), name, savedAt: now, datasetName: project.dataset.name || '', rows: project.dataset.rows.length,
+    id: await newId(raw), name, savedAt: now, datasetName: project.dataset.name || '', rows: project.dataset.rows.length,
     columns: project.dataset.variables.length, blocks: project.notebook?.length ?? 0, autosave: false,
   }, project);
   storage.removeItem(LEGACY_PROJECT_KEY);
@@ -279,12 +285,15 @@ export function useWorkSession(ctx) {
     event.returnValue = '';
   }
   window.addEventListener('beforeunload', onBeforeUnload);
-  onBeforeUnmount(() => { window.removeEventListener('beforeunload', onBeforeUnload); deletedWorks.close(); clearTimeout(autosaveTimer); });
+  // A part of the app could not be loaded: after a new version is published, the files of the open one are gone.
+  function onPartMissing() { notify(copy.value.partMissing, { tone: 'error', timeout: 0 }); }
+  window.addEventListener('vite:preloadError', onPartMissing);
+  onBeforeUnmount(() => { window.removeEventListener('beforeunload', onBeforeUnload); window.removeEventListener('vite:preloadError', onPartMissing); deletedWorks.close(); clearTimeout(autosaveTimer); });
 
   /** At start: move an earlier version's save, then reopen this tab's work after a reload. */
   async function start() {
     try {
-      await migrateLegacySave(localStorage, saveWork, { name: copy.value.previousSave });
+      await migrateLegacySave(localStorage, addWork, { name: copy.value.previousSave });
     } catch { /* the old save stays where it was */ }
     const id = session.get();
     if (!id) return;
