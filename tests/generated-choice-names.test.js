@@ -18,7 +18,8 @@ function areaOf(area) {
 }
 const O = optionText('ja');
 // Names used as they are: abbreviations and numbered definitions that the setting's own explanation spells out.
-const AS_IS = new Set(['AIC', 'AICc', 'BIC', 'BIC 3.4.12', 'HC0', 'HC1', 'HC2', 'HC3', 'HC4', 'HC4m', 'HC5', 'Deming', 'Z(alpha)', 'Z(t_alpha)']);
+const AS_IS = new Set(['AIC', 'AICc', 'BIC', 'BIC 3.4.12', 'HC0', 'HC1', 'HC2', 'HC3', 'HC4', 'HC4m', 'HC5', 'Deming', 'Z(alpha)', 'Z(t_alpha)',
+  'Lloyd', 'Forgy', 'MacQueen', 'Wichmann-Hill', 'Marsaglia-Multicarry', 'Super-Duper', 'Knuth-TAOCP', 'Knuth-TAOCP-2002', 'Box-Muller', 'Kinderman-Ramage']);
 const NUMBERED = new Set(['IQR.type', 'quantile.type', 'kurtosis.type', 'skewness.type', 'timeROCAucCurve.fp', 'timeROCAucDiff.fp', 'ar.varMethod', 'grubbsTest.type', 'ckmeans.method']);
 
 test('the choices of the generated forms have names, not only the code words of R', () => {

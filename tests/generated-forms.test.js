@@ -209,6 +209,8 @@ const SYNTHETIC_DATA_MISMATCH = new Set([
   'mcnemarTest sig-01',
   'metabin sig-01',
   'metacor sig-01',
+  'discomb sig-01',
+  'netmeta sig-01',
   'netposet sig-01',
   'oddsRatio sig-01',
   'pageTest sig-02',

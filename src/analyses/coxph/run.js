@@ -42,6 +42,8 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   if (weights?.some((value) => value <= 0)) throw new Error(optionText(executionLocale)('cox.problem.weights'));
   // With weights that are not whole numbers, robust errors are the rule of the engine unless it is told otherwise.
   const robust = Boolean(getOption('coxRobust'));
+  const exact = getOption('coxTies') === 'exact';
+  if (exact && (weights || robust)) throw new Error(optionText(executionLocale)('cox.problem.exact'));
   const modelOptions = { ties: getOption('coxTies'), confLevel, ...(weights && !robust ? {} : { robust }), naAction: 'omit', ...(weights ? { weights } : {}) };
   const fit = api.tests.coxph(formula, formulaData, { ...modelOptions, levels: formulaLevels(formula, levels) });
   const subgroupIds = getOption('coxSubgroupVariables') ?? [];
@@ -64,7 +66,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   try {
     phDiagnostics = api.tests.coxZph(fit, { transform: getOption('coxZphTransform'), global: getOption('coxZphGlobal') });
   } catch (error) {
-    phDiagnosticError = error.message || String(error);
+    phDiagnosticError = exact ? optionText(executionLocale)('cox.problem.exactPh') : error.message || String(error);
   }
   let adjustedSurvival = null;
   let adjustedSurvivalError = '';

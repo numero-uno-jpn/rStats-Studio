@@ -1558,7 +1558,7 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 
 - 2 × 2 表: 標本の取り方で分けず、§27 の決定 (N−1 χ²) に合わせる。Boschloo と Fisher は「ほかの方法」
 - 2 群の順位の比較: 形が同じという仮定を求めない Brunner–Munzel。Wilcoxon 順位和は勧めない方法に置く
-- 変化した人が少ない McNemar: rStats.js 1.47.0 の `mcnemarTest` に正確法がないので、25 人未満なら注意を出す
+- 変化した人が少ない McNemar: rStats.js 1.49.2 の `mcnemarTest` に正確法がないので、25 人未満なら注意を出す
 - 回数の回帰: ポアソンや負の二項でなく準ポアソン。負の二項は、観察期間が同じときの「ほかの方法」
 - 因果の問い: 推薦を止めず、注意を添えて勧める
 

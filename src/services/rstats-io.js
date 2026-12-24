@@ -1,7 +1,7 @@
 import { defaultNumericRole } from './column-role.js';
 import { mergedCells } from './xlsx-merged.js';
 
-const VERSION = '1.47.0';
+const VERSION = '1.49.2';
 const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
 let ioPromise;
 

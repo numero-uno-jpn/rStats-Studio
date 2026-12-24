@@ -14,12 +14,15 @@ test('the choices read from the type definitions are up to date', () => {
 });
 
 test('a setting of a few words is chosen, a number is typed as a number, and free text stays text', () => {
-  const control = (path, extra = {}) => ({ path: 'options.' + path, widget: 'union-input', ...extra });
-  const type = shownControl(control('type', { defaultExpression: 'two.sample' }), 'powerTTest');
+  const control = (path, extra = {}, words = []) => ({ path: 'options.' + path, widget: 'union-input', ...(words.length ? { choices: words.map((value) => ({ value })) } : {}), ...extra });
+  const type = shownControl(control('type', { defaultExpression: 'two.sample' }, ['two.sample', 'one.sample', 'paired']), 'powerTTest');
   assert.deepEqual([type.widget, type.usual, type.choices.map(({ value }) => value)], ['select', 'two.sample', ['two.sample', 'one.sample', 'paired']]);
   assert.equal(shownControl(control('sigLevel'), 'powerTTest').widget, 'number-input');
-  const effect = shownControl(control('d'), 'pwrTTest');
+  const effect = shownControl(control('d', {}, ['small', 'medium', 'large']), 'pwrTTest');
   assert.deepEqual([effect.widget, effect.words.map(({ value }) => value)], ['number-input', ['small', 'medium', 'large']]);
+  // Beside words that are not all it takes, something of the user's own can be written.
+  assert.equal(shownControl(control('breaks', {}, ['Sturges']), 'hist').free, true);
+  assert.equal(type.free, undefined);
   // Several numbers at once, or names of the user's own, are still typed.
   assert.equal(shownControl(control('eqb'), 'tTOST').widget, 'union-input');
   assert.equal(shownControl(control('var', { widget: 'text-input' }), 'emtrends').widget, 'text-input');

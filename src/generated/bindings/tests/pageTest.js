@@ -8,6 +8,6 @@ export default {
   overloads: [
     { id: 'sig-01', label: { en: 'Blocks-by-treatments matrix', ja: 'ブロック×処置の行列' }, columns: { y: 'matrix' }, columnKinds: { y: { kind: 'conditions', min: 2, order: 'trend', missing: 'leaveOut' } }, example: { data: { dataset: 'paired-measurements' }, columns: { y: ['method_a', 'method_b'] } }},
     { id: 'sig-02', label: { en: 'Long-form observations', ja: '縦長形式の観測値' }, columns: { x: 'values', groups: 'values', blocks: 'values' }  , example: { data: { dataset: 'matched-binary-tests' }, columns: { x: 'risk_score', groups: 'case', blocks: 'matched_set' }, levels: { case: [0, 1] } }},
-    // sig-03 (a formula) takes no order of the treatments (rStats.js 1.47.0): words would be tested in alphabetical order.
+    // sig-03 (a formula) takes no order of the treatments (rStats.js 1.49.2): words would be tested in alphabetical order.
   ],
 };

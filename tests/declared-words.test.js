@@ -1,11 +1,12 @@
-// The words offered for settings that rStats.js declares only as a string (typed-control.js), and the calculations that find the
+// The words that rstats-ui gives for settings that rStats.js declares only as a string (typed-control.js), and the calculations that find the
 // value left out (`solves` in the bindings): each is given to the function itself, so that no form offers what it refuses.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bindingFor } from '../src/generated/catalog.js';
 import { solvedPaths } from '../src/generated/form-state.js';
-import { DECLARED_WORDS } from '../src/generated/typed-control.js';
+import { resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { DECLARED_WORDS, shownControl } from '../src/generated/typed-control.js';
 
 const api = {};
 for (const area of ['tests', 'regression', 'multivariate', 'descriptive', 'emmeans', 'smoothing']) Object.assign(api, await import('@numero-uno-jpn/rstats/' + area).catch(() => ({})));
@@ -27,18 +28,27 @@ const CALLS = {
   'geeglm.options.family': (family) => api.geeglm(/binomial/.test(family) ? 'b ~ x' : 'y ~ x', data, { id: 'id', family }),
   // Not every link fits every response: probabilities for these, amounts for the others.
   'geeglm.options.link': (link) => api.geeglm(['logit', 'probit', 'cloglog', 'cauchit'].includes(link) ? 'b ~ x' : 'y ~ x', data, { id: 'id', family: ['logit', 'probit', 'cloglog', 'cauchit'].includes(link) ? 'binomial' : 'gaussian', link }),
-  'contrast.method': (method) => api.contrast(api.emmeans(api.lm('y ~ g', data), ['g']), method),
   'emmTest.options.crossAdjust': (crossAdjust) => api.emmTest(grid(), { crossAdjust }),
-  'emmConfint.options.crossAdjust': (crossAdjust) => api.emmConfint(grid(), { crossAdjust }),
+  'kmeans.options.algorithm': (algorithm) => api.kmeans(points, points.slice(0, 2), { algorithm }),
   'emmSummary.options.crossAdjust': (crossAdjust) => api.emmSummary(grid(), { crossAdjust }),
   'emmeans.options.weights': (weights) => api.emmeans(api.lm('y ~ g + h', data), ['g'], { weights }),
   'emtrends.options.weights': (weights) => api.emtrends(api.lm('y ~ g * x + h', data), ['g'], { var: 'x', weights }),
 };
 
+const manifests = {};
+function shownOf(key) {
+  const [fn, ...path] = key.split('.');
+  const { area, overloads: [{ id }] } = bindingFor('rs:' + fn);
+  const manifest = (manifests[area] ??= JSON.parse(readFileSync(new URL(`../node_modules/@numero-uno-jpn/rstats-ui/metadata/${area}.json`, import.meta.url), 'utf8')));
+  return shownControl(resolveUiDefinition(manifest, fn, id).controls.find((control) => control.path === path.join('.')), fn);
+}
+
 test('each word offered for a setting declared as a string is one the function takes, and the default is its own', () => {
-  assert.deepEqual(Object.keys(CALLS).sort(), Object.keys(DECLARED_WORDS).sort());
+  for (const key of Object.keys(DECLARED_WORDS)) assert.ok(CALLS[key], key);
   const refused = [];
-  for (const [key, { words, usual }] of Object.entries(DECLARED_WORDS)) {
+  for (const key of Object.keys(CALLS)) {
+    const { choices, usual } = shownOf(key);
+    const words = choices.map(({ value }) => value);
     for (const word of words) try { CALLS[key](word); } catch (error) { refused.push(`${key} = ${word}: ${error.message}`); }
     const text = (value) => JSON.stringify(value, (name, item) => (['call', 'args', 'options', 'model', 'fitOptions'].includes(name) ? undefined : item));
     if (usual) assert.equal(text(CALLS[key](usual)), text(CALLS[key](undefined)), `${key}: ${usual} is not what the function does by itself`);

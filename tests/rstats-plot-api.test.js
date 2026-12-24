@@ -24,7 +24,7 @@ test('labbePlotData and baujatPlotData accept a Mantel-Haenszel meta-analysis fi
 test('FE RmaResult plot data reproduces metagen Baujat coordinates', () => {
   const yi = [0.2, 0.4, -0.1, 0.35];
   const se = [0.1, 0.15, 0.12, 0.18];
-  const meta = metagen(yi, se, { methodTau:'DL', methodTauCi:'Q', methodRandomCi:'classic' });
+  const meta = metagen(yi, se, { methodTau:'DL', methodTauCi:'QP', methodRandomCi:'classic' });
   const expected = baujat(meta);
   const fit = rma(yi, se.map((value) => value * value), { method:'FE', test:'z' });
   const plot = baujatPlotData(fit);

@@ -74,7 +74,7 @@ function addProfile() {
   </template>
   <MoreOptions>
     <ColumnField id="cox-weights" name="coxWeights" label="regressionWeights" kind="numeric" empty="none" :exclude="[coxTimeVariable, coxStatusVariable]" />
-    <ChoiceField id="cox-ties" name="coxTies" label="ties" :values="['efron', 'breslow']" />
+    <ChoiceField id="cox-ties" name="coxTies" label="ties" :values="['efron', 'breslow', 'exact']" />
     <CheckField id="cox-robust" name="coxRobust" label="robustVariance" />
     <ChoiceField id="cox-zph-transform" name="coxZphTransform" :label-text="O('label.coxZphTransform')" :values="['km', 'rank', 'identity', 'log']" code />
     <CheckField id="cox-zph-global" name="coxZphGlobal" label="globalPhTest" />

@@ -161,3 +161,28 @@ test('the fields drawn from a definition have their words', () => {
     }
   }
 });
+
+test('ties by the exact method: no weights and no robust errors, and the check of proportional hazards says why it is not there', async () => {
+  const settings = { coxTimeVariable: 'v-time', coxStatusVariable: 'v-event', coxEventValue: '1', coxPredictorVariables: ['v-x'], coxTies: 'exact' };
+  const fit = await run('coxph', settings);
+  assert.equal(fit.error, '');
+  assert.equal(optionsOf(fit, 'coxph').ties, 'exact');
+  assert.equal(fit.card.result.phDiagnosticError, OPTION_TEXTS.en['cox.problem.exactPh']);
+  for (const more of [{ coxWeights: 'v-w' }, { coxRobust: true }]) assert.equal((await run('coxph', { ...settings, ...more })).error, OPTION_TEXTS.en['cox.problem.exact']);
+});
+
+test('trim and fill: studies too many on the right are filled in on the left', async () => {
+  const source = data();
+  const te = [0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 1.2, 1.5];
+  const se = [0.05, 0.08, 0.1, 0.2, 0.25, 0.3, 0.4, 0.5];
+  source.rows = te.map((y, i) => ({ ...source.rows[i], y, se: se[i] }));
+  const settings = { metaEffectVariable: 'v-y', metaSeVariable: 'v-se', metaBiasTrimfill: true };
+  for (const side of ['auto', 'right']) {
+    const { card, error } = await run('publication-bias', { ...settings, metaBiasSide: side }, source);
+    assert.equal(error, '');
+    assert.equal(card.result.filledSide, 'left');
+    assert.equal(card.result.trimfill.k0, 4);
+    assert.ok(card.result.trimfill.TE.slice(8).every((effect) => effect < 0));
+  }
+  assert.equal((await run('publication-bias', { ...settings, metaBiasSide: 'left' }, source)).card.result.trimfill.k0, 0);
+});

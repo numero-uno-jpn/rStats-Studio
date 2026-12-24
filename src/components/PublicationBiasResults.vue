@@ -5,6 +5,7 @@ import { createTranslator } from '../i18n/messages.js';
 const props = defineProps({
   test: { type: Object, required: true },
   trimfill: { type: Object, default: null },
+  filledSide: { type: String, default: null },
   method: { type: String, default: 'Egger' },
   exponentiate: { type: Boolean, default: false },
   locale: { type: String, default: 'en' },
@@ -14,6 +15,7 @@ const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionD
 const raw = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
 const effect = (value) => Number.isFinite(value) ? nf.value.format(props.exponentiate ? Math.exp(value) : value) : '—';
 const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.value.format(value)) : '—';
+const filledSide = computed(() => props.filledSide ?? (props.trimfill?.side === 'left' ? 'right' : 'left'));
 const methodLabel = computed(() => t.value(props.method === 'Begg' ? 'metaBiasBegg' : props.method === 'Thompson' ? 'metaBiasThompson' : 'metaBiasEgger'));
 </script>
 
@@ -29,8 +31,8 @@ const methodLabel = computed(() => t.value(props.method === 'Begg' ? 'metaBiasBe
     </dl>
     <section v-if="trimfill" class="publication-bias-trimfill">
       <h3>{{ t('metaTrimfill') }}</h3>
-      <!-- `side` is where the small studies are in excess; the added ones go to the other side. -->
-      <p class="publication-bias-method">{{ t('metaTrimfillAdded') }}: <strong>{{ trimfill.k0 }}</strong> · {{ t('metaTrimfillSide') }}: <strong>{{ t(trimfill.side === 'left' ? 'metaTrimfillRight' : 'metaTrimfillLeft') }}</strong> · {{ t('studies') }}: {{ trimfill.meta.k }}</p>
+      <!-- Results of before 1.49.2 have no `filledSide`: their `side` is the one opposite to the added studies. -->
+      <p class="publication-bias-method">{{ t('metaTrimfillAdded') }}: <strong>{{ trimfill.k0 }}</strong> · {{ t('metaTrimfillSide') }}: <strong>{{ t(filledSide === 'right' ? 'metaTrimfillRight' : 'metaTrimfillLeft') }}</strong> · {{ t('studies') }}: {{ trimfill.meta.k }}</p>
       <div class="publication-bias-table-wrap">
         <table class="publication-bias-table">
           <thead><tr><th scope="col">{{ t('model') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('p') }}</th></tr></thead>

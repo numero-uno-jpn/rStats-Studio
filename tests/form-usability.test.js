@@ -82,6 +82,10 @@ test('a form saved before settings had fields of their own is shown and calculat
   assert.deepEqual(shown.values, { q: [1, 2], 'options.rate': 2, 'options.lowerTail': false });
   assert.deepEqual(saved.values.options, { rate: 2, lowerTail: false });
 
+  // The method of pAdjust was the whole setting.
+  const adjust = inEnglish.find(({ name }) => name === 'pAdjust sig-01');
+  assert.deepEqual(withParts({ overloadId: 'sig-01', values: { options: 'BH' }, slots: {}, formula: null, levels: {} }, adjust.definition, adjust.overload).values, { 'options.method': 'BH' });
+
   const partial = inEnglish.find(({ name }) => name === 'partialR sig-01');
   const old = { overloadId: 'sig-01', values: { x: { columns: ['a', 'b', 'c'] }, i: 0, j: 2 }, slots: {}, formula: null, levels: {} };
   const now = withParts(old, partial.definition, partial.overload);

@@ -28,7 +28,7 @@
 - カタログに載っていることは「検証済みワークフローがある」ことを意味しない。実装状況は正確に表示する
 
 ## 技術スタック
-Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.47.0 / @numero-uno-jpn/rstats-ui 0.3.0 / Observable Plot 0.6.19 / d3-shape・d3-hierarchy・d3-chord・d3-sankey (円・ツリーマップ・流れの図だけ) / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
+Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.49.2 / @numero-uno-jpn/rstats-ui 0.6.1 / Observable Plot 0.6.19 / d3-shape・d3-hierarchy・d3-chord・d3-sankey (円・ツリーマップ・流れの図だけ) / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
 
 ## コマンド
 - `npm ci` 依存のインストール (lockfile どおり)

@@ -56,7 +56,7 @@ export function controlKind(control, overload) {
 }
 
 /** A typed list of numbers may come from a column of numbers instead: its value is then { column }. */
-export const takesColumn = (control) => control.widget === 'numeric-vector-input' || Boolean(control.listOfNumbers);
+export const takesColumn = (control) => control.widget === 'numeric-vector-input' || (control.widget === 'union-input' && control.required && Boolean(control.valueKind));
 
 /**
  * The fitted models a control accepts: `models: { fit: ['lm', 'glm'] }` (one card) or

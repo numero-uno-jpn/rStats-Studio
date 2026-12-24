@@ -16,11 +16,13 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
   const biasTest = api.tests.metabias(overall, { method: getOption('metaBiasMethod') });
   let trimfill = null;
+  // The setting says where the studies are in excess; `side` of the calculation (since 1.49.2) is the side that is filled.
+  const filled = { right: 'left', left: 'right' }[getOption('metaBiasSide')];
   if (getOption('metaBiasTrimfill')) {
     const maxiter = Number(getOption('metaBiasMaxiter'));
     if (!Number.isInteger(maxiter) || maxiter < 1) throw new Error(t('metaBiasMaxiterInvalid'));
-    trimfill = api.tests.trimfill(overall, { ...metaOptions, maxiter, ...(getOption('metaBiasSide') === 'auto' ? {} : { side: getOption('metaBiasSide') }) });
+    trimfill = api.tests.trimfill(overall, { ...metaOptions, maxiter, ...(filled ? { side: filled } : {}) });
   }
-  result = { kind: 'publication-bias', values: biasTest, trimfill, method: getOption('metaBiasMethod'), exponentiate: getOption('metaBiasExponentiate') };
+  result = { kind: 'publication-bias', values: biasTest, trimfill, ...(trimfill ? { filledSide: trimfill.side } : {}), method: getOption('metaBiasMethod'), exponentiate: getOption('metaBiasExponentiate') };
   return result;
 }

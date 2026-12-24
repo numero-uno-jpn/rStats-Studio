@@ -1,37 +1,30 @@
-// rstats-ui 0.3.0 describes a setting that takes a few words, or a number or nothing, as text to type. What it takes is read
-// from the type definitions of rStats.js (typed-choices.js), so that it can be chosen, or typed as a number.
-import { TYPED_CHOICES, TYPED_NUMBERS } from './typed-choices.js';
+// rstats-ui gives the words that a setting takes (`choices`), but for many not whether they are all it takes. Whether there is
+// a number, or nothing, beside them is read from the type definitions of rStats.js (typed-choices.js), so that it can be
+// chosen, or typed as a number.
+import { TYPED_NUMBERS, TYPED_WORDS, TYPED_WORDS_OR_NUMBER } from './typed-choices.js';
 
 const EMM_ADJUST = ['tukey', 'sidak', 'bonferroni', 'holm', 'hochberg', 'hommel', 'BH', 'BY', 'scheffe', 'dunnettx', 'mvt', 'none'];
-const KERNELS = ['gaussian', 'epanechnikov', 'rectangular', 'triangular', 'biweight', 'cosine', 'optcosine'];
-// Declared only as a string, so that no type says what they take. tests/declared-words.test.js gives each word to the function.
-// `usual`: the documented default. `free`: something of the user's own can be written instead (coefficients, weights).
+// Declared only as a string, though nothing but the words is taken; for some the documented default, which the definition does
+// not give. tests/declared-words.test.js gives each word to the function.
 export const DECLARED_WORDS = {
-  'dist.options.method': { words: ['euclidean', 'maximum', 'manhattan', 'canberra', 'binary', 'minkowski'], usual: 'euclidean' },
-  'hclust.options.method': { words: ['ward.D2', 'ward.D', 'single', 'complete', 'average', 'mcquitty', 'median', 'centroid'], usual: 'complete' },
-  'density.options.kernel': { words: KERNELS },
-  'smoothRoc.options.kernel': { words: KERNELS },
-  'glmNb.options.link': { words: ['log', 'sqrt', 'identity'], usual: 'log' },
-  'geeglm.options.family': { words: ['gaussian', 'binomial', 'poisson', 'Gamma', 'inverse.gaussian', 'quasibinomial', 'quasipoisson'], usual: 'gaussian' },
-  'geeglm.options.link': { words: ['identity', 'log', 'logit', 'probit', 'cloglog', 'cauchit', 'inverse', 'sqrt'] },
-  'contrast.method': { words: ['eff', 'pairwise', 'revpairwise', 'trt.vs.ctrl', 'trt.vs.ctrlk', 'consec', 'poly', 'mean_chg', 'del.eff', 'identity'], free: true },
-  'emmTest.options.crossAdjust': { words: ['none', 'sidak', 'bonferroni', 'holm', 'hochberg', 'hommel', 'BH', 'BY'], usual: 'none' },
-  'emmConfint.options.crossAdjust': { words: ['none', 'sidak', 'bonferroni'], usual: 'none' },
-  'emmSummary.options.crossAdjust': { words: ['none', 'sidak', 'bonferroni', 'holm', 'hochberg', 'hommel', 'BH', 'BY'], usual: 'none' },
-  ...Object.fromEntries(['emmeans', 'emtrends'].map((fn) => [`${fn}.options.weights`, { words: ['equal', 'proportional', 'outer', 'cells', 'flat'], usual: 'equal', free: true }])),
+  'dist.options.method': 'euclidean', 'hclust.options.method': 'complete', 'glmNb.options.link': 'log', 'geeglm.options.family': 'gaussian',
+  'geeglm.options.link': undefined, 'emmTest.options.crossAdjust': 'none', 'emmSummary.options.crossAdjust': 'none',
+  'density.options.kernel': undefined, 'smoothRoc.options.kernel': undefined, 'kmeans.options.algorithm': 'Hartigan-Wong',
 };
 
 /**
  * The control as it is shown: `select` with `choices`, `number-input`, or `number-input` with `words` (a number, or one of a
- * few words). `usual` is the documented default of a setting that is passed only when it is changed.
+ * few words). `usual` is the documented default of a setting that is passed only when it is changed; with `free`, something
+ * of the user's own can be written instead of a choice (coefficients, weights, one word for each variable).
  */
 export function shownControl(control, fn) {
   if (!['union-input', 'text-input'].includes(control.widget)) return control;
   const key = `${fn}.${control.path}`;
-  const known = TYPED_CHOICES[key] ?? DECLARED_WORDS[key] ?? (/^emm|^contrast$|^pairs$|^emtrends$|^lsmeans$/.test(fn) && control.path === 'options.adjust' ? { words: EMM_ADJUST } : null);
-  if (!known) return TYPED_NUMBERS.has(key) ? { ...control, widget: 'number-input' } : control;
-  const word = control.defaultValue !== undefined ? undefined : known.usual ?? control.defaultExpression;
-  const usual = known.words.includes(word) ? { usual: word } : {};
-  const choices = known.words.map((value) => ({ value }));
-  return known.number ? { ...control, ...usual, widget: 'number-input', words: choices } : { ...control, ...usual, widget: 'select', choices, ...(known.free ? { free: true } : {}) };
+  const adjust = !control.choices && control.path === 'options.adjust' && /^emm|^contrast$|^pairs$|^emtrends$|^lsmeans$/.test(fn);
+  const choices = adjust ? EMM_ADJUST.map((value) => ({ value })) : control.choices ?? [];
+  if (!choices.length) return TYPED_NUMBERS.has(key) ? { ...control, widget: 'number-input' } : control;
+  const word = control.defaultValue !== undefined ? undefined : DECLARED_WORDS[key] ?? control.defaultExpression;
+  const usual = choices.some(({ value }) => value === word) ? { usual: word } : {};
+  if (TYPED_WORDS_OR_NUMBER.has(key)) return { ...control, ...usual, widget: 'number-input', words: choices };
+  return { ...control, ...usual, widget: 'select', choices, ...(adjust || TYPED_WORDS.has(key) || key in DECLARED_WORDS ? {} : { free: true }) };
 }

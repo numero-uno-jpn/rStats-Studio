@@ -111,7 +111,7 @@ const GIVEN = 'Filled in from the data and the other fields';
 const TUNING = 'For the calculation itself: “Open with all settings” has it';
 /** Settings of the functions behind the dedicated screens that have no field, and why. */
 export const LEFT_OUT = {
-  'tTest.paired': 'The first question of the screen', 'tTest.naAction': GIVEN, 'onewayTest.naAction': GIVEN, 'kruskalTest.naAction': GIVEN, 'corTest.naAction': GIVEN, 'wilcoxTest.naAction': GIVEN,
+  'tTest.paired': 'The first question of the screen', 'tTest.naAction': GIVEN, 'onewayTest.naAction': GIVEN, 'kruskalTest.naAction': GIVEN, 'corTest.naAction': GIVEN, 'wilcoxTest.naAction': GIVEN, 'wilcoxTest.digitsRank': TUNING,
   'gamesHowellTest.levels': GIVEN, 'tukeyTest.levels': GIVEN, 'wilcoxTest.levels': GIVEN, 'wilcoxTest.paired': 'The screen compares separate groups', 'tTest.levels': GIVEN,
   'brunnerMunzelTest.alternative': 'The same field as for the Wilcoxon test', 'brunnerMunzelTest.confLevel': 'The same field as for the Wilcoxon test',
   'kwAllPairsDunnTest.levels': GIVEN, 'kwAllPairsConoverTest.levels': GIVEN, 'kwAllPairsNemenyiTest.levels': GIVEN, 'kwAllPairsConoverTest.pAdjustMethod': 'The same field as for Dunn’s test',
@@ -131,11 +131,12 @@ export const LEFT_OUT = {
   'coxph.start': FORMULA, 'coxph.id': TUNING, 'coxph.init': TUNING, 'coxph.control.eps': TUNING, 'coxph.control.iterMax': TUNING, 'coxph.control.tolerChol': TUNING, 'coxph.control.tolerInf': TUNING, 'coxph.control.timefix': TUNING,
   'coxph.nocenter': TUNING, 'coxph.cluster': FORMULA, 'coxph.levels': GIVEN, 'coxph.tt': 'Needs a function', 'coxph.contrasts': TUNING, 'coxph.naAction': GIVEN, 'coxZph.terms': 'By coefficient', 'coxZph.collapseTerms': 'By term',
   ...Object.fromEntries(['confLevel', 'weights', 'ties', 'init', 'control.eps', 'control.iterMax', 'control.tolerChol', 'control.tolerInf', 'control.timefix', 'nocenter', 'robust', 'levels'].map((name) => [`survfitCoxph.${name}`, 'That of the model'])),
+  'survfitCoxph.scale': 'Times stay in the unit of the data', 'survfitCoxph.start': FORMULA, 'survfitCoxph.strata': FORMULA,
   'cuminc.levels': GIVEN,
   'metagen.levelPredict': 'With the confidence level', 'metagen.levelHetstat': 'With the confidence level', 'metagen.sm': 'The effect is what the column holds',
   'metabias.counts.e1': COUNTS, 'metabias.counts.n1': COUNTS, 'metabias.counts.e2': COUNTS, 'metabias.counts.n2': COUNTS,
   ...Object.fromEntries(['x1i', 't1i', 'x2i', 't2i', 'ai', 'bi', 'ci', 'di', 'n1i', 'n2i', 'slab'].map((name) => [`rmaMh.${name}`, FORMULA])),
-  'netmeta.level': 'With the confidence level', 'netmeta.levelPredict': 'With the confidence level', 'netmeta.tau2': TUNING, 'netrank.random': 'Follows the model that is shown',
+  'netmeta.sm': 'The effect is what the column holds', 'netmeta.level': 'With the confidence level', 'netmeta.levelPredict': 'With the confidence level', 'netmeta.tau2': TUNING, 'netrank.random': 'Follows the model that is shown',
   'qcc.labels': GIVEN, 'qcc.newlabels': GIVEN, 'processCapability.stdDev': 'That of the chart', 'processCapability.nsigmas': 'That of the chart',
   ...Object.fromEntries(['cusum', 'ewma'].flatMap((fn) => ['sizes', 'center', 'stdDev', 'newdata', 'newsizes', ...(fn === 'ewma' ? ['nsigmas'] : [])].map((name) => [`${fn}.${name}`, 'That of the Shewhart chart, or one value a row']))),
   'nsdiffs.frequency': GIVEN, 'mstl.frequency': 'The same field as for one season', 'mstl.sWindow': 'The same field as for one season', 'mstl.robust': 'The same field as for one season',
