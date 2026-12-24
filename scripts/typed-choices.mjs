@@ -19,13 +19,13 @@ function upToEnd(text, from, body = false) {
   }
   return text.slice(from);
 }
-function splitUnion(text) {
+function splitUnion(text, marks = '|') {
   const parts = [''];
   let depth = 0;
   for (const letter of text) {
     if ('({[<'.includes(letter)) depth += 1;
     if (')}]>'.includes(letter)) depth -= 1;
-    if (letter === '|' && !depth) parts.push(''); else parts[parts.length - 1] += letter;
+    if (marks.includes(letter) && !depth) parts.push(''); else parts[parts.length - 1] += letter;
   }
   return parts.map((part) => part.trim()).filter(Boolean);
 }
@@ -53,10 +53,15 @@ for (const file of readdirSync(dist, { recursive: true }).filter((name) => name.
 function propertiesOf(text, depth = 0) {
   if (depth > 8) return new Map();
   const plain = text.trim();
+  const [, wrapper, inner, names = ''] = /^(Omit|Pick|Partial|Readonly|Required)<([\s\S]+?)(?:,([\s\S]*))?>$/.exec(plain) ?? [];
+  if (wrapper) {
+    const chosen = new Set([...names.matchAll(/["']([\w$]+)["']/g)].map((match) => match[1]));
+    return new Map([...propertiesOf(inner, depth + 1)].filter(([name]) => (wrapper === 'Omit' ? !chosen.has(name) : wrapper !== 'Pick' || chosen.has(name))));
+  }
+  const parts = splitUnion(plain, '&|');
+  if (parts.length > 1) return new Map(parts.flatMap((part) => [...propertiesOf(part, depth + 1)]));
   if (plain.startsWith('{')) return members(plain.slice(1, -1));
-  const [, wrapper, inner] = /^(Omit|Pick|Partial|Readonly|Required)<([\s\S]+?)(?:,[\s\S]*)?>$/.exec(plain) ?? [];
-  if (wrapper) return propertiesOf(inner, depth + 1);
-  if (/[&|]/.test(plain)) return new Map(plain.split(/[&|]/).flatMap((part) => [...propertiesOf(part, depth + 1)]));
+  if (plain.startsWith('(')) return propertiesOf(plain.slice(1, -1), depth + 1);
   const known = types.get(plain);
   if (!known) return new Map();
   return known.text ? propertiesOf(known.text, depth + 1) : new Map([...known.extends.flatMap((name) => [...propertiesOf(name, depth + 1)]), ...known.properties]);
@@ -73,40 +78,71 @@ function accepted(text, depth = 0) {
       found.words.push(...inner.words);
       found.number ||= inner.number;
       found.other ||= inner.other;
-    } else found.other = true;
+    } else if (/^\w+Options$/.test(part) && text.includes('Method')) continue; // the same setting, inside an object
+    else found.other = true;
   }
   return { ...found, words: [...new Set(found.words)] };
 }
 
 const manifests = {};
 const choices = {};
-const numbers = [];
+const numbers = new Set();
+const lists = new Set();
+const composites = [];
+const describedIn = {}; // area → setting → [[function, overload]] that describe it on its own
+const isList = (type) => type.includes('[]') && splitUnion(type).every((part) => /^(number|(readonly )?number\[\])$/.test(part));
 for (const binding of bindings) {
   const manifest = (manifests[binding.area] ??= JSON.parse(readFileSync(new URL(`rstats-ui/metadata/${binding.area}.json`, packages), 'utf8')));
   const metadata = manifest.functions.find((item) => item.name === binding.fn);
   for (const overload of binding.overloads) {
     const { parameters } = metadata.overloads.find((item) => item.id === overload.id);
     for (const control of resolveUiDefinition(manifest, binding.fn, overload.id).controls) {
-      if (!['union-input', 'text-input'].includes(control.widget) || controlKind(control, overload) !== 'form' || overload.hidden?.includes(control.path) || control.requiresAdapter) continue;
       const [first, ...rest] = control.path.split('.');
+      if (first === 'options' && rest.length === 1) ((describedIn[binding.area] ??= {})[rest[0]] ??= []).push([binding.fn, overload.id]);
       const type = rest.reduce((text, name) => (text ? propertiesOf(text).get(name) : text), parameters.find((item) => item.name === first)?.typeText);
-      if (!type) continue;
-      const { words, number, other } = accepted(type);
+      if (!type || controlKind(control, overload) !== 'form' || overload.hidden?.includes(control.path)) continue;
       const key = `${binding.fn}.${control.path}`;
+      if (control.widget === 'composite-input') composites.push({ binding, overload, path: control.path, properties: propertiesOf(type) });
+      if (['array-input', 'union-input'].includes(control.widget) && control.required && isList(type)) lists.add(key);
+      if (!['union-input', 'text-input'].includes(control.widget) || control.requiresAdapter) continue;
+      const { words, number, other } = accepted(type);
       if (other) continue;
       if (words.length) choices[key] = { words, ...(number ? { number } : {}) };
-      else if (number) numbers.push(key);
+      else if (number) numbers.add(key);
     }
   }
 }
-const lines = Object.entries(choices).sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, value]) => `  '${key}': ${JSON.stringify(value)},`);
+// Settings that rstats-ui 0.3.0 gives as one text ("options"): their members, each with the function of the same area whose
+// words describe it (that of the same distribution first).
+const parts = {};
+for (const { binding, overload, path, properties } of composites) {
+  const stem = binding.fn.slice(1).toLowerCase();
+  const found = [...properties].flatMap(([name, type]) => {
+    const { words, number, other } = accepted(type);
+    if (name === 'levels') return [{ name, kind: 'levels', from: null }];
+    const kind = type === 'boolean' ? 'boolean' : /^(readonly )?string\[\]$/.test(type) ? 'names' : other ? null : words.length ? 'words' : number ? 'number' : null;
+    if (!kind) return [];
+    const donors = (describedIn[binding.area]?.[name] ?? []);
+    const from = donors.find(([fn]) => fn === binding.fn) ?? donors.find(([fn]) => fn.slice(1).toLowerCase() === stem) ?? donors.find(([fn]) => fn === binding.fn[0] + 'norm') ?? donors.find(([fn]) => fn.toLowerCase().endsWith(binding.fn.toLowerCase())) ?? donors[0] ?? null;
+    return [{ name, kind, ...(kind === 'words' ? { words } : {}), from }];
+  });
+  if (found.length) parts[`${binding.fn}/${overload.id}.${path}`] = found;
+}
+const linesOf = (object) => Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, value]) => `  '${key}': ${JSON.stringify(value)},`).join('\n');
+const setOf = (values) => `new Set(${JSON.stringify([...values].sort())})`;
 const text = `// Generated by scripts/typed-choices.mjs from the type definitions of rStats.js. Do not edit.
 // function.path → the words a setting takes, and whether it takes a number too.
 export const TYPED_CHOICES = {
-${lines.join('\n')}
+${linesOf(choices)}
 };
 // Settings that take one number.
-export const TYPED_NUMBERS = new Set(${JSON.stringify([...new Set(numbers)].sort())});
+export const TYPED_NUMBERS = ${setOf(numbers)};
+// Settings to be filled in that take a list of numbers.
+export const TYPED_LISTS = ${setOf(lists)};
+// function/overload.path of a setting given as one text → its members, and the [function, overload] whose words describe each.
+export const TYPED_PARTS = {
+${linesOf(parts)}
+};
 `;
 if (process.argv.includes('--print')) process.stdout.write(text);
 else writeFileSync(new URL('../src/generated/typed-choices.js', import.meta.url), text);

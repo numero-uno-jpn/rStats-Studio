@@ -38,12 +38,13 @@ export const overloadKey = (overload) => overload.key ?? overload.id;
 
 /** The overload entry of a binding by its key (the first one when the key is unknown). */
 export function overloadBinding(binding, key) {
-  return binding.overloads.find((item) => overloadKey(item) === key) ?? binding.overloads[0];
+  // `was`: forms taken away because this one asks the same; what was saved with them is read with this one.
+  return binding.overloads.find((item) => overloadKey(item) === key) ?? binding.overloads.find((item) => item.was?.includes(key)) ?? binding.overloads[0];
 }
 
 /**
  * How a control is filled: 'values' (a column's values), 'matrix' (several columns as rows of values), 'name' / 'names'
- * (column names), 'frame' (several columns by name), 'data', 'model', 'levels', 'formula' or 'form'.
+ * (column names), 'position' (which of the columns chosen in `positionIn`, counted from 0), 'frame' (several columns by name), 'data', 'model', 'levels', 'formula' or 'form'.
  */
 export function controlKind(control, overload) {
   if (overload.formula?.path === control.path) return 'formula';
@@ -55,7 +56,7 @@ export function controlKind(control, overload) {
 }
 
 /** A typed list of numbers may come from a column of numbers instead: its value is then { column }. */
-export const takesColumn = (control) => control.widget === 'numeric-vector-input';
+export const takesColumn = (control) => control.widget === 'numeric-vector-input' || Boolean(control.listOfNumbers);
 
 /**
  * The fitted models a control accepts: `models: { fit: ['lm', 'glm'] }` (one card) or
@@ -82,6 +83,16 @@ export function createFormState(definition, overload) {
   visit(definition.initialValues, '');
   // A formula without a template is written by the user (nls, getInitial): it starts empty, in the text field.
   return { overloadId: overloadKey(overload), values, slots: {}, formula: overload.formula && !overload.formula.template ? '' : null, levels: {} };
+}
+
+const isBlank = (value) => value === undefined || value === null || value === '';
+/**
+ * Of a calculation that finds the one value left out (`solves`: a sample size, the power or an effect), the paths of that value:
+ * the one the user chose (`solve` in the state), or the first that is empty.
+ */
+export function solvedPaths(overload, state) {
+  const groups = overload?.solves ?? [];
+  return groups.find((paths) => paths[0] === state?.solve) ?? groups.find((paths) => paths.every((path) => isBlank(state?.values?.[path]))) ?? [];
 }
 
 /** The formula of a template such as "Surv({time}, {event}) ~ {covariates}"; '' while a slot is empty. */
@@ -322,8 +333,10 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       values[control.path] = column.slice(0, column.findLastIndex((value) => !Number.isNaN(value)) + 1);
     } else if (kind === 'form') {
       if (stored !== undefined) values[control.path] = stored;
-    } else if (['values', 'matrix', 'name', 'names', 'frame'].includes(kind)) {
+    } else if (['values', 'matrix', 'name', 'names', 'position', 'frame'].includes(kind)) {
       const ids = [['names', 'matrix', 'frame'].includes(kind) ? stored?.columns : stored?.column].flat().filter(Boolean);
+      // What a form holds that was saved while the field was typed: the number of a column, or its name.
+      if ((kind === 'position' && typeof stored === 'number') || (kind === 'name' && typeof stored === 'string' && stored)) values[control.path] = stored;
       if (!ids.length) continue;
       if (ids.some((id) => !variableById.has(id))) { problems.push({ path: control.path, code: 'columnMissing' }); continue; }
       if (shown.has(control.path)) notUsed(control.path, ids);
@@ -338,6 +351,10 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
           const coded = isCoded(variableById.get(id)) && column.some((value) => !isMissing(value) && ![0, 1].includes(value));
           return [names.get(id), coded ? column.map((value) => (isMissing(value) ? null : String(value))) : column];
         }));
+      } else if (kind === 'position') {
+        const at = (state.values?.[overload.positionIn]?.columns ?? []).indexOf(ids[0]);
+        if (at < 0) problems.push({ path: control.path, code: 'columnMissing' });
+        else values[control.path] = at;
       } else if (kind === 'matrix') {
         const columns = ids.map((id) => columnValues(id));
         // rStats.js takes several time series as rows (`transpose`), everything else with the observations in rows.

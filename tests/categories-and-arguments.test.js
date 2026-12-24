@@ -6,7 +6,7 @@ import { nextTick } from 'vue';
 import { engineCalls } from './helpers/engine-calls.js';
 
 const { notebookApp, withColumn } = await import('./helpers/notebook-app.js');
-const { resolveUiDefinition } = await import('@numero-uno-jpn/rstats-ui');
+const { formDefinition } = await import('../src/generated/definition.js');
 const { bindings } = await import('../src/generated/bindings/index.js');
 const { exampleFormState } = await import('../src/generated/examples.js');
 const { readsWholeData, resolveCall, stateColumnIds } = await import('../src/generated/form-state.js');
@@ -112,7 +112,7 @@ function form(fn, dataset, example, change = (state) => state) {
   const manifest = JSON.parse(readFileSync(new URL(`../node_modules/@numero-uno-jpn/rstats-ui/metadata/${binding.area}.json`, import.meta.url)));
   const overload = binding.overloads.find((item) => (example.slots ? item.formula : true));
   const metadata = functionMetadata(manifest, fn);
-  const definition = resolveUiDefinition(manifest, fn, overload.id);
+  const definition = formDefinition(manifest, fn, overload.id);
   const state = change(exampleFormState({ definition, overload, example, variables: dataset.variables }));
   const call = resolveCall({ definition, overloadMetadata: metadata.overloads.find((item) => item.id === overload.id), overload, state, dataset });
   return { overload, state, call, columns: stateColumnIds(state, overload, dataset) };

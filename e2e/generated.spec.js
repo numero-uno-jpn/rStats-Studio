@@ -123,3 +123,34 @@ test('a list of numbers: typed, or taken from a column', async ({ page }) => {
   await run(page);
   await expect(page.locator('.rstats-formatted-output')).toContainText('0.975');
 });
+
+test('sample size: what to find is chosen, the rest is asked for, and the other way round', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'pwrTTest');
+  const form = page.locator('.generated-form');
+  const solve = form.getByLabel('What to find');
+  await expect(solve).toHaveValue('options.n');
+  await expect(page.locator('#generated-options-n')).toHaveCount(0);
+  await form.getByRole('button', { name: 'Medium' }).click();
+  await page.locator('#generated-options-power').fill('0.8');
+  await run(page);
+  await expect(page.locator('.rstats-formatted-output')).toContainText('63.77');
+  // The power of 30 per group: the power is no longer asked for, and its value is not passed.
+  await solve.selectOption('options.power');
+  await expect(page.locator('#generated-options-power')).toHaveCount(0);
+  await page.locator('#generated-options-n').fill('30');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output').filter({ hasText: '0.4779' })).toBeVisible({ timeout: 15000 });
+});
+
+test('partial correlation: the two columns are chosen by name among the columns of the calculation', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'partialR');
+  const form = page.locator('.generated-form');
+  for (const name of ['Age', 'Score', 'Follow-up']) await form.getByRole('checkbox', { name: new RegExp(name) }).first().check();
+  await chooseVariable(page, 'generated-i', 'score');
+  await page.locator('#generated-j').click();
+  await expect(page.locator('#generated-j-listbox [role="option"][data-value]:not([data-value=""])')).toHaveCount(3);
+  await page.locator('#generated-j-listbox [role="option"][data-value="age"]').click();
+  await run(page);
+});

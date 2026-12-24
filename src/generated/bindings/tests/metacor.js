@@ -4,5 +4,5 @@ export default {
   title: { en: "Meta-analysis of correlations", ja: "相関係数のメタアナリシス" },
   terms: { en: ["meta-analysis", "correlation", "Fisher z", "sample size", "pooled correlation"], ja: ["メタアナリシス", "相関係数", "Fisherのz", "標本サイズ", "統合相関"] },
   fits: true,
-  overloads: [{ id: 'sig-01', columns: { cor: 'values', n: 'values' }, example: { data: { dataset: 'meta-continuous-studies' }, columns: { cor: 'correlation', n: 'n_cor' } }}],
+  overloads: [{ id: 'sig-01', columns: { cor: 'values', n: 'values', 'options.studlab': 'values' }, example: { data: { dataset: 'meta-continuous-studies' }, columns: { cor: 'correlation', n: 'n_cor' } }}],
 };

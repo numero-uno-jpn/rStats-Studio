@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
+import { formDefinition } from '../src/generated/definition.js';
 import { bindings } from '../src/generated/bindings/index.js';
 import { exampleFormState } from '../src/generated/examples.js';
 import { resolveCall } from '../src/generated/form-state.js';
@@ -26,7 +27,7 @@ function callOf(fn, response, values = {}) {
   const manifest = JSON.parse(readFileSync(new URL(`../node_modules/@numero-uno-jpn/rstats-ui/metadata/${binding.area}.json`, import.meta.url)));
   const overload = binding.overloads.find((item) => item.formula);
   const metadata = functionMetadata(manifest, fn);
-  const definition = resolveUiDefinition(manifest, fn, overload.id);
+  const definition = formDefinition(manifest, fn, overload.id);
   const slots = Object.fromEntries(Object.entries(overload.formula.slots).map(([name, slot]) => [name, slot.role === 'response' ? response : slot.role === 'predictor' ? (slot.multiple ? ['age', 'visit'] : 'age') : 'person']));
   const state = exampleFormState({ definition, overload, example: { slots, values, ...(fn === 'geeglm' ? { columns: { 'options.id': 'person' } } : {}) }, variables: dataset.variables });
   return { metadata, definition, call: resolveCall({ definition, overloadMetadata: metadata.overloads.find((item) => item.id === overload.id), overload, state, dataset }) };

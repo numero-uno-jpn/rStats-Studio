@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ref } from 'vue';
-import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
+import { formDefinition } from '../../src/generated/definition.js';
 import { analysisModuleFor, formatAnalysisResult } from '../../src/analyses/registry.js';
 import { useAnalysisOptions } from '../../src/composables/useAnalysisOptions.js';
 import { bindingFor } from '../../src/generated/catalog.js';
@@ -128,7 +129,7 @@ export async function runOpened(analysis, dataset) {
     const binding = bindingFor(analysis.section);
     const overload = overloadBinding(binding, analysis.key);
     const data = manifest(binding.area);
-    const definition = resolveUiDefinition(data, binding.fn, overload.id);
+    const definition = formDefinition(data, binding.fn, overload.id);
     const metadata = functionMetadata(data, binding.fn);
     const state = exampleFormState({ definition, overload, example: analysis.example, variables: dataset.variables });
     const call = resolveCall({ definition, overloadMetadata: metadata.overloads.find((item) => item.id === overload.id), overload, state, dataset, models: [] });

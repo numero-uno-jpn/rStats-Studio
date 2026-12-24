@@ -39,6 +39,14 @@ const isWord = computed(() => Boolean(props.control.words) && typeof props.value
 const explained = computed(() => choices.value.filter((choice) => choice.code).map(({ value, label, code }) => ({ value, name: label, note: code })));
 const textOf = (value) => (value === undefined || value === null ? '' : typeof value === 'string' ? value : JSON.stringify(value));
 const numberOf = (text) => (text === '' ? undefined : Number(text));
+// A choice beside which something of the user's own can be written: a value that is none of the choices is that.
+const OWN = '…own';
+const writes = ref(false);
+const isOwn = computed(() => Boolean(props.control.free) && (writes.value || (props.value !== undefined && !choices.value.some((choice) => choice.value === props.value))));
+function choose(text) {
+  writes.value = text === OWN;
+  emit('update', text === OWN ? undefined : choiceValue(text));
+}
 // The documented default is shown as chosen, and stays the function's own: it is not passed.
 const choiceValue = (text) => (text === props.control.usual ? undefined : choices.value.find((choice) => String(choice.value) === text)?.value);
 const toggleWord = (word) => emit('update', props.value === word ? props.control.defaultValue : word);
@@ -74,9 +82,10 @@ if (more) {
   <FormField :id="fieldId" :label="control.label" :required="Boolean(control.required)" :inline="control.widget === 'checkbox'" :error="error" :note="note" :choices="explained" :current="value" :data-path="control.path">
     <template v-if="control.help" #tip><HelpText :text="control.help" /></template>
     <input v-if="control.widget === 'checkbox'" :id="fieldId" type="checkbox" :checked="value === true" @change="emit('update', $event.target.checked)">
-    <select v-else-if="control.widget === 'select'" :id="fieldId" :value="textOf(value ?? control.usual)" @change="emit('update', choiceValue($event.target.value))">
+    <select v-else-if="control.widget === 'select'" :id="fieldId" :value="isOwn ? OWN : textOf(value ?? control.usual)" @change="choose($event.target.value)">
       <option v-if="!control.required && control.defaultValue === undefined && !control.usual" value="">{{ engineDefault }}</option>
       <option v-for="choice in choices" :key="String(choice.value)" :value="String(choice.value)">{{ choice.label }}</option>
+      <option v-if="control.free" :value="OWN">{{ O('gen.label.own') }}</option>
     </select>
     <div v-else-if="isNumber" class="generated-number-row">
     <input :id="fieldId" class="generated-number" type="number" step="any" :min="control.min" :max="control.max" :placeholder="control.required || isWord ? undefined : optional"
@@ -92,6 +101,7 @@ if (more) {
       :allow-empty="true" :empty-label="ways.choose" @update:model-value="emit('update', $event ? { column: $event } : undefined)" />
     <input v-else-if="isText" :id="fieldId" type="text" spellcheck="false" autocomplete="off" :placeholder="control.required ? undefined : optional"
       :value="textOf(value)" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : note ? fieldId + '-note' : undefined" @change="emit('update', readTyped($event.target.value, control.widget))">
+    <input v-if="isOwn" type="text" class="generated-own" spellcheck="false" autocomplete="off" :aria-label="`${control.label}: ${O('gen.label.own')}`" :value="textOf(value)" @change="emit('update', readTyped($event.target.value, control.widget))">
   </FormField>
 </template>
 
@@ -99,6 +109,7 @@ if (more) {
 .generated-number-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .generated-number-row .generated-number { flex: 0 1 14rem; width: auto; min-width: 8rem; max-width: 14rem; }
 .generated-ways { margin-bottom: 6px; }
+.generated-own { margin-top: 6px; }
 .generated-words { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .generated-words button { min-width: 44px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--theme-input-border); border-radius: 999px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; font-size: 14px; cursor: pointer; }
 .generated-words button:hover { background: var(--theme-btn-secondary-hover); }

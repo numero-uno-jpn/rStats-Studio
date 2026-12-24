@@ -66,10 +66,10 @@ export function useAnalysisPresets(ctx) {
   // fitted models it uses (each becomes a Notebook card, chosen in the form).
   async function applyGeneratedExample(preset) {
     const { loadUiManifest } = await import('../generated/ui-metadata.js');
-    const { resolveUiDefinition } = await import('@numero-uno-jpn/rstats-ui');
+    const { formDefinition } = await import('../generated/definition.js');
     const formFor = async (binding, overload, example, modelCards) => {
       const manifest = await loadUiManifest(binding.area);
-      const definition = resolveUiDefinition(manifest, binding.fn, overload.id);
+      const definition = formDefinition(manifest, binding.fn, overload.id);
       if (!functionMetadata(manifest, binding.fn)) throw new Error('Unknown function: ' + binding.fn);
       return exampleFormState({ definition, overload, example, variables: dataset.value.variables, modelCards });
     };

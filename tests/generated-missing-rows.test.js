@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
+import { formDefinition } from '../src/generated/definition.js';
 import { bindings } from '../src/generated/bindings/index.js';
 import { exampleFormState, generatedPresets } from '../src/generated/examples.js';
 import { overloadKey, resolveCall } from '../src/generated/form-state.js';
@@ -26,7 +27,7 @@ async function call({ binding, overload, example }, dataset, { records = null, c
   for (const { path, id } of cards) (modelCards[path] ??= []).push(id);
   const data = manifest(binding.area);
   const metadata = functionMetadata(data, binding.fn);
-  const definition = resolveUiDefinition(data, binding.fn, overload.id);
+  const definition = formDefinition(data, binding.fn, overload.id);
   const overloadMetadata = metadata.overloads.find((item) => item.id === overload.id);
   const state = change(exampleFormState({ definition, overload, example, variables: dataset.variables, modelCards }));
   const resolved = resolveCall({ definition, overloadMetadata, overload, state, dataset, models: notebookModels(cards) });
@@ -45,8 +46,8 @@ async function modelRecords(example, dataset) {
   return records;
 }
 
-// The numbers of a result, without the record of the rows used.
-const BOOKKEEPING = /^(rows|usedRows|omitted|naAction|inputRowCount|nInput|nMissing|nOmitted|dataUsage|formulaInfo|call|data|index|missing)$/i;
+// The numbers of a result, without the record of the rows used and of the settings given (options).
+const BOOKKEEPING = /^(options|rows|usedRows|omitted|naAction|inputRowCount|nInput|nMissing|nOmitted|dataUsage|formulaInfo|call|data|index|missing)$/i;
 function numbers(value, path = '', found = new Map(), seen = new Set()) {
   if (typeof value === 'number') found.set(path, value);
   else if (value && typeof value === 'object' && !seen.has(value) && found.size < 4000) {

@@ -8,5 +8,5 @@ export default {
     en: ['AIC', 'model selection', 'degrees of freedom', 'linear model', 'generalized linear model'],
     ja: ['AIC', 'モデル選択', '自由度', '線形モデル', '一般化線形モデル'],
   },
-  overloads: [{ id: 'sig-01', models: { fit: ['lm', 'glm'] }, example: { data: { sample: 'palmer-penguins' }, models: { fit: 'lm' } } }],
+  overloads: [{ id: 'sig-01', more: ['options.scale'], models: { fit: ['lm', 'glm'] }, example: { data: { sample: 'palmer-penguins' }, models: { fit: 'lm' } } }],
 };

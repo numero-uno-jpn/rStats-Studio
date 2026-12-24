@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createUiLocalizationCatalog, createUiTranslator, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { createUiLocalizationCatalog, createUiTranslator } from '@numero-uno-jpn/rstats-ui';
+import { formDefinition } from '../src/generated/definition.js';
 import { bindings } from '../src/generated/bindings/index.js';
 import { choiceNames } from '../src/generated/choice-names.js';
 import { readTyped } from '../src/generated/typed-values.js';
@@ -37,11 +38,11 @@ test('the choices of the generated forms have names, not only the code words of 
         assert.ok(choices.length, setting);
         for (const { value, label } of choices) if (label === String(value) && !AS_IS.has(label) && !NUMBERED.has(setting)) missing.add(`${setting}=${value}`);
       });
-      walk(resolveUiDefinition(manifest, binding.fn, overload.id, translator).controls);
+      walk(formDefinition(manifest, binding.fn, overload.id, translator).controls);
     }
   }
   assert.deepEqual([...missing], []);
-  assert.deepEqual(Object.keys(OPTION_TEXT_FILES.generated).filter((key) => !used.has(key)), [], 'words that no form uses');
+  assert.deepEqual(Object.keys(OPTION_TEXT_FILES.generated).filter((key) => key.startsWith('choice.') && !used.has(key)), [], 'words that no form uses');
 });
 
 test('another spelling of a choice is listed only while it is the saved value', () => {

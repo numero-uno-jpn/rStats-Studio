@@ -10,7 +10,7 @@ export default {
   },
   overloads: [
     {
-      id: 'sig-01',
+      id: 'sig-01', more: ['options.scale'],
       models: { fit: ['lm', 'glm'] },
       example: { data: { sample: 'palmer-penguins' }, models: { fit: 'lm' }, values: { 'options.scope': '~ bill_depth_mm' } },
     },

@@ -47,7 +47,7 @@ if (more && kind.value !== 'form') {
   </ColumnListPicker>
   <FormField v-else :id="fieldId" :label="control.label" :required="required" :data-path="control.path">
     <template v-if="control.help" #tip><HelpText :text="control.help" /></template>
-    <AnalysisVariablePicker v-if="['values', 'name'].includes(kind)" :id="fieldId" :model-value="value?.column || ''" keeps-other :variables="variables" :dataset="dataset" :locale="locale"
+    <AnalysisVariablePicker v-if="['values', 'name', 'position'].includes(kind)" :id="fieldId" :model-value="value?.column || ''" keeps-other :variables="variables" :dataset="dataset" :locale="locale"
       :allow-empty="true" :empty-label="required ? copy.chooseColumn : copy.noColumn" @update:model-value="update($event ? { column: $event } : undefined)" />
     <template v-else-if="kind === 'model'">
       <ModelListPicker v-if="modelSpec(overload, control.path).multiple" :id="fieldId" :label="control.label" :model-value="value?.cards || []" :models="models" :locale="locale"

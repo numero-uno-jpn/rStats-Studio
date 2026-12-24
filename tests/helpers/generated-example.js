@@ -1,6 +1,7 @@
 // Runs the examples of the generated analyses under Node, as "Load example" and a run would (the metadata from disk).
 import { readFileSync } from 'node:fs';
-import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
+import { formDefinition } from '../../src/generated/definition.js';
 import { exampleFormState, modelPreset } from '../../src/generated/examples.js';
 import { resolveCall } from '../../src/generated/form-state.js';
 import { entryPointOf, functionMetadata, notebookModels } from '../../src/generated/run.js';
@@ -46,7 +47,7 @@ export async function runExample({ binding, overload, example }, dataset, depth 
     }
   }
   const data = manifest(binding.area);
-  const definition = resolveUiDefinition(data, binding.fn, overload.id);
+  const definition = formDefinition(data, binding.fn, overload.id);
   const overloadMetadata = functionMetadata(data, binding.fn).overloads.find((item) => item.id === overload.id);
   const state = exampleFormState({ definition, overload, example, variables: dataset.variables, modelCards });
   made.state = state;

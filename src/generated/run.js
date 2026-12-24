@@ -1,12 +1,13 @@
 // Run a generated analysis (section `rs:<function name>`): the form state kept in the options under
 // `generatedForms[section]` becomes the values of an rstats-ui call, checked by rstats-ui and passed to
 // the rStats.js function. The result is shown with rStats.js format() (the registry's default).
-import { formatUiInputError, invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { formatUiInputError, invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
 import { loadRStatsArea } from '../services/rstats-areas.js';
 import { cardStatusMessages, generatedMessages } from '../i18n/app-copy.js';
 import { columnPickerLabel } from '../i18n/column-picker.js';
 import { columnCountProblem, columnLimits } from '../services/column-candidates.js';
 import { bindingFor, bindingText } from './catalog.js';
+import { formDefinition, withParts } from './definition.js';
 import { overloadBinding, resolveCall } from './form-state.js';
 import { slopesFor } from './slopes.js';
 // ui-metadata.js uses Vite's import.meta.glob, so it is loaded only when a call is prepared (not under Node).
@@ -56,15 +57,17 @@ export function columnFieldMessages({ definition, overload, state, dataset, loca
 export async function prepareCall({ section, options, dataset, records, locale }) {
   const binding = bindingFor(section);
   const copy = generatedMessages[locale] || generatedMessages.en;
-  const state = options?.generatedForms?.[section];
+  const saved = options?.generatedForms?.[section];
   if (!binding) throw new Error(copy.unknownFunction);
-  if (!state) throw new Error(copy.notConfigured);
+  if (!saved) throw new Error(copy.notConfigured);
   const { loadUiManifest, loadUiTranslator } = await import('./ui-metadata.js');
   const manifest = await loadUiManifest(binding.area);
   const translator = await loadUiTranslator(locale, binding.area);
   const metadata = functionMetadata(manifest, binding.fn);
-  const overload = overloadBinding(binding, state.overloadId);
-  const definition = resolveUiDefinition(manifest, binding.fn, overload.id, translator);
+  const overload = overloadBinding(binding, saved.overloadId);
+  const definition = formDefinition(manifest, binding.fn, overload.id, translator);
+  // A record saved by an earlier version is calculated again as the form shows it.
+  const state = withParts(saved, definition, overload, dataset.variables);
   const overloadMetadata = metadata.overloads.find((item) => item.id === overload.id);
   const call = resolveCall({ definition, overloadMetadata, overload, state, dataset, models: notebookModels(records, locale) });
   return { binding, metadata, definition, overload, state, translator, call, copy };

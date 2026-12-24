@@ -29,10 +29,10 @@ export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndSho
   }
 
   async function generatedForm({ section, key, example }) {
-    const [{ loadUiManifest }, { resolveUiDefinition }] = await Promise.all([import('../generated/ui-metadata.js'), import('@numero-uno-jpn/rstats-ui')]);
+    const [{ loadUiManifest }, { formDefinition }] = await Promise.all([import('../generated/ui-metadata.js'), import('../generated/definition.js')]);
     const binding = bindingFor(section);
     const overload = overloadBinding(binding, key);
-    const definition = resolveUiDefinition(await loadUiManifest(binding.area), binding.fn, overload.id);
+    const definition = formDefinition(await loadUiManifest(binding.area), binding.fn, overload.id);
     return exampleFormState({ definition, overload, example, variables: dataset.value.variables });
   }
 

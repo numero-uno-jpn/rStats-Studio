@@ -4,19 +4,19 @@
 // the conditions under which they show. Columns, the data and fitted models are chosen with Studio's own
 // pickers (form-state.js keeps references to them). The state lives in the option `generatedForms`.
 import { computed, inject, ref, toRaw, watch } from 'vue';
-import { getVisibleUiControls, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import ColumnListPicker from '../components/ColumnListPicker.vue';
 import MoreOptions from '../components/fields/MoreOptions.vue';
 import GeneratedControl from './GeneratedControl.vue';
-import { tiersOf } from './field-tiers.js';
+import { controlsInSight, formDefinition, withParts } from './definition.js';
+import { inOrder, tiersOf } from './field-tiers.js';
 import { shownControl } from './typed-control.js';
 import SortableList from '../components/SortableList.vue';
 import { usedRows } from '../services/used-rows.js';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
-  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, stateFormula, takesColumn, variableScales,
+  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, solvedPaths, stateFormula, takesColumn, variableScales,
 } from './form-state.js';
 import { functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
@@ -42,7 +42,7 @@ watch([binding, locale], async ([current, code]) => {
 const state = computed(() => generatedForms.value?.[section.value] ?? null);
 const overload = computed(() => binding.value && overloadBinding(binding.value, state.value?.overloadId));
 const definition = computed(() => loaded.value && overload.value
-  ? resolveUiDefinition(loaded.value.manifest, binding.value.fn, overload.value.id, loaded.value.translator) : null);
+  ? formDefinition(loaded.value.manifest, binding.value.fn, overload.value.id, loaded.value.translator) : null);
 const overloadMetadata = computed(() => loaded.value && functionMetadata(loaded.value.manifest, binding.value.fn)?.overloads.find((item) => item.id === overload.value.id));
 
 // The state is plain JSON data (a card keeps it with structuredClone; reactive copies cannot be cloned).
@@ -51,17 +51,30 @@ function setState(next) {
 }
 // A new form (or one for another overload) starts from the overload's documented defaults.
 watch(definition, (current) => {
-  if (current && (!state.value || state.value.overloadId !== overloadKey(overload.value))) setState(createFormState(current, overload.value));
+  if (!current) return;
+  if (!state.value || ![overloadKey(overload.value), ...(overload.value.was ?? [])].includes(state.value.overloadId)) setState(createFormState(current, overload.value));
+  else {
+    const shown = withParts(state.value, current, overload.value, dataset.value.variables);
+    if (JSON.stringify(shown) !== JSON.stringify(state.value)) setState(shown);
+  }
 }, { immediate: true });
 
 function chooseOverload(id) {
   if (!loaded.value) return;
   const next = overloadBinding(binding.value, id);
-  setState(createFormState(resolveUiDefinition(loaded.value.manifest, binding.value.fn, next.id, loaded.value.translator), next));
+  setState(createFormState(formDefinition(loaded.value.manifest, binding.value.fn, next.id, loaded.value.translator), next));
 }
 const update = (path, value) => setState({ ...state.value, values: { ...state.value.values, [path]: value } });
 const updateSlot = (slot, value) => setState({ ...state.value, slots: { ...state.value.slots, [slot]: value } });
 const updateLevels = (columnId, levels) => setState({ ...state.value, levels: { ...state.value.levels, [columnId]: levels } });
+// The value that is to be found has no field; the others beside it have to be given.
+const solved = computed(() => solvedPaths(overload.value, state.value));
+const givenBeside = computed(() => (overload.value?.solves ?? []).flat().filter((path) => !solved.value.includes(path)));
+const solveName = (paths) => paths.map((path) => definition.value.controls.find((control) => control.path === path)?.label).join(' + ');
+function solveFor(first) {
+  const paths = overload.value.solves.find((item) => item[0] === first);
+  setState({ ...state.value, solve: first, values: { ...state.value.values, ...Object.fromEntries(paths.map((path) => [path, undefined])) } });
+}
 const orderLabel = (entry) => copy.value.levelOrder.replace('{column}', entry.variable.label || entry.variable.name);
 function moveLevel(entry, from, to) {
   const order = [...entry.levels];
@@ -85,15 +98,17 @@ const controls = computed(() => {
   const hidden = new Set(overload.value.hidden ?? []);
   const first = state.value.values[Object.keys(overload.value.models ?? {})[0]];
   const context = models.value.find((model) => model.id === (first?.card ?? first?.cards?.[0]));
-  return getVisibleUiControls(definition.value, state.value.values, context ? { fitClass: context.fitClass } : {})
+  return controlsInSight(definition.value, state.value.values, context ? { fitClass: context.fitClass } : {})
     .filter((control) => control.widget !== 'group' && !hidden.has(control.path) && controlKind(control, overload.value) !== 'levels')
     .filter((control) => !control.requiresAdapter || controlKind(control, overload.value) !== 'form' || control.widget === 'record-input')
-    .map((control) => (controlKind(control, overload.value) === 'form' ? shownControl(control, binding.value.fn) : control));
+    .map((control) => (controlKind(control, overload.value) === 'form' ? shownControl(control, binding.value.fn) : control))
+    .map((control) => (control.neededInPart ? { ...control, required: false } : control))
+    .filter((control) => !solved.value.includes(control.path))
+    .map((control) => (givenBeside.value.includes(control.path) ? { ...control, required: true } : control));
 });
-// The arguments first, then the settings; the data are always those of the worksheet, so that there is nothing to fill in.
+// The data are always those of the worksheet, so that there is nothing to fill in.
 const kindOf = (control) => controlKind(control, overload.value);
-const isSetting = (control) => control.path.includes('.') && kindOf(control) === 'form';
-const ordered = computed(() => controls.value.filter((control) => !['data', 'formula'].includes(kindOf(control))).sort((a, b) => Number(isSetting(a)) - Number(isSetting(b))));
+const ordered = computed(() => inOrder(controls.value.filter((control) => !['data', 'formula'].includes(kindOf(control))), kindOf));
 const tiers = computed(() => tiersOf(ordered.value, overload.value ?? {}, (control) => kindOf(control) !== 'form'));
 const formulaControl = computed(() => controls.value.find((control) => kindOf(control) === 'formula') ?? null);
 const onlyData = computed(() => !tiers.value.basic.length && !formulaControl.value && controls.value.some((control) => kindOf(control) === 'data'));
@@ -106,6 +121,7 @@ function controlProps(control) {
     control, overload: overload.value, fn: binding.value.fn, value: state.value.values[control.path], fieldId: fieldId(control.path), copy: copy.value,
     ...(overload.value.columnKinds?.[control.path] ? { picker: pickerProps(control.path) } : {}),
     ...(['values', 'name'].includes(kind) ? { variables: variablesFor(overload.value.scales?.[control.path] ?? control.acceptedScales) } : {}),
+    ...(kind === 'position' ? { variables: dataset.value.variables.filter(({ id }) => state.value.values[overload.value.positionIn]?.columns?.includes(id)) } : {}),
     ...(kind === 'form' && takesColumn(control) ? { variables: dataset.value.variables.filter((variable) => ['number', 'integer'].includes(variable.type) && !variable.excluded) } : {}),
     ...(kind === 'model' ? { models: modelsFor(control.path), makers: makersFor(control.path) } : {}),
   };
@@ -125,6 +141,13 @@ const missing = computed(() => {
     ...ordered.value.filter((control) => control.required && isEmpty(control)).map((control) => control.label),
   ];
 });
+const note = computed(() => (missing.value.length ? copy.value.stillNeeded.replace('{fields}', () => missing.value.join(', ')) : ''));
+// The longest one shown keeps its room. Leaving the last field takes the note away: a page scrolled to its end would get
+// shorter and move the Run button from under the click.
+const longestNote = ref('');
+watch([note, () => binding.value?.fn, copy], ([text, section, words], [, before, wordsBefore] = []) => {
+  if (section !== before || words !== wordsBefore || text.length > longestNote.value.length) longestNote.value = text;
+}, { immediate: true });
 
 const fieldId = (path) => 'generated-' + path.replace(/[^\w-]/g, '-');
 // What a picker of several columns needs of the binding's `columnKinds`. Terms come from the columns of the chosen model.
@@ -153,6 +176,14 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         <label :for="fieldId('overload')">{{ copy.overload }}</label>
         <select :id="fieldId('overload')" :value="overloadKey(overload)" @change="chooseOverload($event.target.value)">
           <option v-for="item in binding.overloads" :key="overloadKey(item)" :value="overloadKey(item)">{{ bindingText(item.label, locale) }}</option>
+        </select>
+      </div>
+
+      <div v-if="overload.solves" class="form-field">
+        <label :for="fieldId('solve')">{{ copy.solve }}</label>
+        <select :id="fieldId('solve')" :value="solved[0] ?? ''" @change="solveFor($event.target.value)">
+          <option v-if="!solved.length" value="" disabled></option>
+          <option v-for="paths in overload.solves" :key="paths[0]" :value="paths[0]">{{ solveName(paths) }}</option>
         </select>
       </div>
 
@@ -215,11 +246,13 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         </MoreOptions>
       </MoreOptions>
       <!-- Below the button: above it, the line would move the button from under the click that leaves the last field. -->
-      <Teleport defer to="#run-note"><p v-if="missing.length" class="generated-missing" role="status">{{ copy.stillNeeded.replace('{fields}', () => missing.join(', ')) }}</p></Teleport>
+      <Teleport defer to="#run-note"><div v-if="longestNote" class="generated-note"><p aria-hidden="true">{{ longestNote }}</p><p v-if="note" class="generated-missing" role="status">{{ note }}</p></div></Teleport>
     </template>
   </div>
 </template>
 
 <style scoped>
-.generated-missing { margin: 8px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
+.generated-note { display: grid; margin: 8px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
+.generated-note p { grid-area: 1 / 1; margin: 0; }
+.generated-note p[aria-hidden] { visibility: hidden; }
 </style>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { formDefinition } from '../src/generated/definition.js';
 import { readFileSync } from 'node:fs';
 import { bindings } from '../src/generated/bindings/index.js';
 import { exampleFormState } from '../src/generated/examples.js';
@@ -60,7 +60,7 @@ test('the columns of the examples are among the candidates, and their number is 
 test('too few columns and empty cells of a table stop before rStats.js, in the words of the field', () => {
   const messages = (fn, columns, rows, locale = 'ja') => {
     const { binding, overload } = overloads.find((item) => item.binding.fn === fn && item.overload.columnKinds);
-    const definition = resolveUiDefinition(manifest(binding.area), fn, overload.id);
+    const definition = formDefinition(manifest(binding.area), fn, overload.id);
     const dataset = { rows, variables: Object.keys(rows[0]).map((name) => variable(name, 'integer', 'continuous')) };
     const state = exampleFormState({ definition, overload, example: { columns }, variables: dataset.variables });
     return columnFieldMessages({ definition, overload, state, dataset, locale });
@@ -80,7 +80,7 @@ test('rows with a missing value are left out where the function takes none, and 
   // A blank in a column that was not chosen leaves nothing out.
   const { binding, overload } = overloads.find((item) => item.binding.fn === 'cronbachAlpha');
   const data = manifest(binding.area);
-  const definition = resolveUiDefinition(data, binding.fn, overload.id);
+  const definition = formDefinition(data, binding.fn, overload.id);
   const variables = ['a', 'b', 'c'].map((name) => variable(name, 'integer', 'continuous'));
   const leftOut = (x) => resolveCall({ definition, overload, overloadMetadata: functionMetadata(data, binding.fn).overloads[0], state: exampleFormState({ definition, overload, example: { columns: { x } }, variables }), dataset: { rows, variables } }).leftOut;
   assert.deepEqual([leftOut(['a', 'b']), leftOut(['b', 'c'])], [1, 0]);

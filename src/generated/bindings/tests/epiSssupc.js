@@ -8,5 +8,5 @@ export default {
     en: ['superiority', 'two means', 'sample size', 'statistical power', 'clinical trial'],
     ja: ['優越性', '2 平均', '標本サイズ', '検出力', '臨床試験'],
   },
-  overloads: [{ id: 'sig-01', example: { values: { treat: 74, control: 70, sigma: 12, delta: 3, 'options.power': 0.80, 'options.alpha': 0.05 } } }],
+  overloads: [{ id: 'sig-01', solves: [['options.n'], ['options.power']], example: { values: { treat: 74, control: 70, sigma: 12, delta: 3, 'options.power': 0.80, 'options.alpha': 0.05 } } }],
 };

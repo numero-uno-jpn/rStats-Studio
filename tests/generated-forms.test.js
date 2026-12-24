@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
+import { formDefinition } from '../src/generated/definition.js';
 import * as rstatsTests from '@numero-uno-jpn/rstats/tests';
 import * as rstatsEmmeans from '@numero-uno-jpn/rstats/emmeans';
 import { bindings } from '../src/generated/bindings/index.js';
@@ -43,7 +44,7 @@ function setup(fn, overloadId) {
   const binding = bindingFor('rs:' + fn);
   const data = manifest(binding.area);
   const overload = overloadBinding(binding, overloadId);
-  const definition = resolveUiDefinition(data, fn, overload.id);
+  const definition = formDefinition(data, fn, overload.id);
   const metadata = functionMetadata(data, fn);
   const overloadMetadata = metadata.overloads.find((item) => item.id === overload.id);
   return { binding, overload, definition, metadata, overloadMetadata, state: createFormState(definition, overload) };
@@ -158,11 +159,11 @@ test('bindings: every overload, path and category exists, with English and Japan
     for (const overload of binding.overloads) {
       const found = metadata.overloads.find((item) => item.id === overload.id);
       assert.ok(found, `${binding.fn} ${overload.id}`);
-      const paths = new Set(found.controls.map((control) => control.path));
+      const paths = new Set(formDefinition(manifest(binding.area), binding.fn, overload.id).controls.map((control) => control.path));
       if (binding.overloads.length > 1) for (const code of ['en', 'ja']) assert.ok(overload.label?.[code], `${binding.fn} ${overload.id} label.${code}`);
-      const used = [...Object.keys(overload.columns ?? {}), ...Object.keys(overload.models ?? {}), ...(overload.hidden ?? []), ...(overload.formula ? [overload.formula.path] : [])];
+      const used = [...Object.keys(overload.columns ?? {}), ...Object.keys(overload.models ?? {}), ...(overload.hidden ?? []), ...(overload.basic ?? []), ...(overload.more ?? []), ...(overload.solves ?? []).flat(), ...(overload.formula ? [overload.formula.path] : [])];
       for (const path of used) assert.ok(paths.has(path), `${binding.fn} ${overload.id}: ${path}`);
-      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'matrix', 'name', 'names', 'frame', 'data'].includes(kind), `${binding.fn}: ${kind}`);
+      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'matrix', 'name', 'names', 'position', 'frame', 'data'].includes(kind), `${binding.fn}: ${kind}`);
       for (const spec of Object.values(overload.models ?? {})) {
         const kinds = Array.isArray(spec) ? spec : spec.kinds;
         assert.ok(kinds?.length && kinds.every((kind) => typeof kind === 'string'), `${binding.fn} ${overload.id}: models`);
@@ -313,7 +314,7 @@ test('a control that takes several fitted models: anova of two lm cards', () => 
     { id: 'large', section: 'rs:lm', result: { values: large.outcome.value }, dependencies: { columnIds: large.resolved.columnIds } },
   ];
   const data = manifest('tests');
-  const definition = resolveUiDefinition(data, 'anova', 'sig-01');
+  const definition = formDefinition(data, 'anova', 'sig-01');
   const overload = { id: 'sig-01', models: { fit: ['lm'], fits: { kinds: ['lm'], multiple: true } } };
   const state = { ...createFormState(definition, overload), values: { fit: { card: 'small' }, fits: { cards: ['large'] } } };
   const resolved = resolveCall({ definition, overloadMetadata: null, overload, state, dataset, models: notebookModels(records) });
@@ -329,7 +330,7 @@ test('a control that takes several fitted models: anova of two lm cards', () => 
 test('several columns as a matrix (rows are observations): cronbachAlpha of three items', () => {
   const dataset = study();
   const data = manifest('tests');
-  const definition = resolveUiDefinition(data, 'cronbachAlpha', 'sig-01');
+  const definition = formDefinition(data, 'cronbachAlpha', 'sig-01');
   const overload = { id: 'sig-01', columns: { x: 'matrix' } };
   const state = { ...createFormState(definition, overload), values: { x: { columns: ['v-score', 'v-after', 'v-time'] } } };
   const resolved = resolveCall({ definition, overloadMetadata: null, overload, state, dataset });
@@ -345,7 +346,7 @@ test('an overload shown twice (by key) and a formula written by the user', () =>
   assert.equal(overloadBinding(binding, 'table').columns.x, 'matrix');
   assert.equal(overloadBinding(binding, 'sig-01').columns.x, 'values');
   const data = manifest('regression');
-  const definition = resolveUiDefinition(data, 'nls', 'sig-01');
+  const definition = formDefinition(data, 'nls', 'sig-01');
   const overload = { id: 'sig-01', formula: { path: 'formula' } };
   const state = createFormState(definition, overload);
   assert.equal(state.formula, '', 'no template: the formula starts as text');

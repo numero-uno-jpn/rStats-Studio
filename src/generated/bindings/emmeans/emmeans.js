@@ -11,7 +11,7 @@ export default {
   fits: true,
   overloads: [
     {
-      id: 'sig-03',
+      id: 'sig-03', more: ['options.df', 'options.sigma'],
       label: { en: 'Means of a fitted model', ja: '当てはめたモデルの平均' },
       models: { object: ['lm', 'aov', 'glm', 'manova', 'lmer', 'glmer', 'clm', 'clmm', 'polr', 'coxph', 'coxme', 'emmprep', 'refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] },
       columns: { specs: 'names', 'options.by': 'names', 'options.nuisance': 'names' }, columnKinds: { specs: { kind: 'terms' }, 'options.by': { kind: 'terms' }, 'options.nuisance': { kind: 'terms' } },
