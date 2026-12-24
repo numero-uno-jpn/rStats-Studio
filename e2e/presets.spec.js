@@ -29,9 +29,9 @@ async function selectAnalysis(page, section) {
   await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="' + section + '"]').click();
 }
 
-async function loadExample(page, name) {
+async function loadExample(page, id) {
   await page.getByRole('button', { name: 'Load example' }).click();
-  await page.getByRole('menu', { name: 'Examples for this analysis' }).getByRole('menuitem', { name, exact: true }).click();
+  await page.getByRole('menu', { name: 'Examples for this analysis' }).locator(`[data-preset="${id}"]`).click();
 }
 
 // Confirm the download and wait until the example is in (loading replaces any result).
@@ -52,7 +52,7 @@ test('nothing is downloaded until a sample is chosen', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: 'Load example' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Palmer penguins — body_mass_g, sex' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: /Do male and female penguins differ in body mass.*344 penguins.*Columns used: body_mass_g, sex/ })).toBeVisible();
   await page.keyboard.press('Escape');
   expect(requests).toEqual([]);
 });
@@ -61,9 +61,9 @@ test('t-test example: downloads the penguins after confirmation, sets the column
   await serveSamples(page);
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'ttests');
-  await loadExample(page, 'Palmer penguins — body_mass_g, sex');
+  await loadExample(page, 'ttests-penguins');
   await confirmDownload(page);
-  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the data "Palmer penguins" and the example settings.');
+  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the data "Body measurements of penguins" and the example settings.');
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText('Palmer Archipelago penguins (simplified)');
   await runAndExpectOutput(page, /Welch/);
 });
@@ -73,7 +73,7 @@ test('cancelling the download keeps the current data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const name = await page.locator('.analysis-worksheet-heading strong').textContent();
   await selectAnalysis(page, 'anova');
-  await loadExample(page, 'Palmer penguins — body_mass_g, species');
+  await loadExample(page, 'anova-penguins');
   await page.locator('.app-dialog').getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText(name);
 });
@@ -82,7 +82,7 @@ test('Cox example: the 0/1 treatment is a group and the formula is built from th
   await serveSamples(page);
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'coxph');
-  await loadExample(page, 'Synthetic survival cohort — follow_up_time, event, treatment, …');
+  await loadExample(page, 'coxph-cohort');
   await confirmDownload(page);
   await expect(page.locator('#cox-formula')).toHaveValue('Surv(v5, v6) ~ factor(v2) + v3 + v4');
   await runAndExpectOutput(page, 'Likelihood ratio test');
@@ -92,7 +92,7 @@ test('meta-analysis example from the rStats.js synthetic data runs', async ({ pa
   await serveSamples(page);
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'meta');
-  await loadExample(page, 'Synthetic meta-analysis — log_odds_ratio_cc, standard_error_cc, study_id');
+  await loadExample(page, 'meta-sample');
   await confirmDownload(page);
   await runAndExpectOutput(page, 'random effects');
 });
@@ -101,7 +101,7 @@ test('a Studio example loads without downloading anything', async ({ page }) => 
   const requests = await serveSamples(page);
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'arima');
-  await loadExample(page, 'Load synthetic monthly ARIMA example');
+  await loadExample(page, 'arima-builtin');
   await expect(page.locator('#arima-value-variable')).toHaveAttribute('data-value', 'value');
   await expect(page.locator('.app-dialog')).not.toBeVisible();
   expect(requests).toEqual([]);
@@ -128,8 +128,7 @@ test('a failed download is explained in a toast and the data stay', async ({ pag
   await page.goto('/rStats-Studio/');
   const name = await page.locator('.analysis-worksheet-heading strong').textContent();
   await selectAnalysis(page, 'descriptives');
-  await page.getByRole('button', { name: 'Load example' }).click();
-  await page.getByRole('menuitem', { name: 'Palmer penguins — body_mass_g' }).click();
+  await loadExample(page, 'descriptives-penguins');
   await expect(page.locator('.app-toast[data-tone="error"]')).toContainText('503');
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText(name);
 });
@@ -146,16 +145,12 @@ async function openGenerated(page, fn) {
   await expect(page.locator(`.generated-form[data-function="${fn}"]`)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Load example' })).toBeVisible();
 }
-async function loadGeneratedExample(page, name) {
-  await page.getByRole('button', { name: 'Load example' }).click();
-  await page.getByRole('menu', { name: 'Examples for this analysis' }).getByRole('menuitem', { name }).click();
-}
 
 test('a generated analysis loads its example: sample data, columns in the formula, category order', async ({ page }) => {
   await serveSamples(page);
   await page.goto('/rStats-Studio/');
   await openGenerated(page, 'tTest');
-  await loadGeneratedExample(page, /Two groups .*Palmer penguins — body_mass_g, sex/);
+  await loadExample(page, 'tTest:sig-02');
   await confirmDownload(page);
   await expect(page.locator('.generated-formula-preview')).toHaveText('body_mass_g ~ sex');
   await runAndExpectOutput(page, 'Welch Two Sample t-test');
@@ -165,7 +160,7 @@ test('an example that uses a fitted model makes the model card first (emmeans of
   await serveSamples(page);
   await page.goto('/rStats-Studio/');
   await openGenerated(page, 'emmeans');
-  await loadGeneratedExample(page, /Mean body mass by species/);
+  await loadExample(page, 'emmeans:sig-03');
   await confirmDownload(page);
   await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
   await expect(page.locator('#research-notebook .notebook-block')).toContainText('Linear model');
@@ -176,18 +171,18 @@ test('an example that uses a fitted model makes the model card first (emmeans of
 test('examples with data made for Studio, and with typed values only', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await openGenerated(page, 'mcnemarTest');
-  await loadGeneratedExample(page, /Contingency table: Paired test results/);
+  await loadExample(page, 'mcnemarTest:table');
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText('Paired test results (2 × 2 counts)');
   await runAndExpectOutput(page, 'McNemar');
   await openGenerated(page, 'pwrTTest');
-  await loadGeneratedExample(page, /Sample size for d = 0.5/);
+  await loadExample(page, 'pwrTTest:sig-01');
   await runAndExpectOutput(page, 'power');
 });
 
 test('an example whose made data has categories and counts loads and runs (free1way, basic-vectors)', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await openGenerated(page, 'free1way');
-  await loadGeneratedExample(page, /Synthetic basic vectors/);
+  await loadExample(page, 'free1way:sig-01');
   await expect(page.locator('.app-toast[data-tone="success"]')).toBeVisible();
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText('Synthetic basic vectors');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -198,16 +193,16 @@ test('choosing an example of the data already open applies only its settings (no
   await serveSamples(page);
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'ttests');
-  await loadExample(page, 'Palmer penguins — body_mass_g, sex');
+  await loadExample(page, 'ttests-penguins');
   await confirmDownload(page);
-  await loadExample(page, 'Palmer penguins — body_mass_g, sex');
+  await loadExample(page, 'ttests-penguins');
   await expect(page.locator('.app-dialog')).not.toBeVisible();
-  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the example settings for "Palmer penguins".');
+  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the example settings for "Body measurements of penguins".');
   await runAndExpectOutput(page, /Welch/);
   // Other data replace the open data; choosing the same example again applies only its settings.
   await openGenerated(page, 'free1way');
-  await loadGeneratedExample(page, /Synthetic basic vectors/);
+  await loadExample(page, 'free1way:sig-01');
   await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the data "Synthetic basic vectors" and the example settings.');
-  await loadGeneratedExample(page, /Synthetic basic vectors/);
+  await loadExample(page, 'free1way:sig-01');
   await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the example settings for "Synthetic basic vectors".');
 });

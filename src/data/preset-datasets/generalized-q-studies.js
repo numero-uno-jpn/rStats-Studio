@@ -1,8 +1,26 @@
 // Synthetic study-level effects, sampling variances, and sample sizes.
 export default {
   id: 'generalized-q-studies',
-  name: { en: 'Generalized Q interval study data', ja: '一般化 Q 区間の研究データ' },
-  description: { en: 'Twenty synthetic study effects with sampling variances, sample sizes, and clusters.', ja: '標本分散と標本サイズを持つ5件の合成研究効果量。' },
+  name: {
+    en: 'Generalized Q interval study data',
+    ja: '一般化 Q 区間の研究データ',
+    zh: '20 项研究的效应量（合成数据）',
+    ko: '연구 20건의 효과크기 (합성 데이터)',
+    es: 'Efectos de 20 estudios (datos sintéticos)',
+    de: 'Effekte aus 20 Studien (synthetische Daten)',
+    fr: 'Effets de 20 études (données synthétiques)',
+    'pt-BR': 'Efeitos de 20 estudos (dados sintéticos)',
+  },
+  description: {
+    en: 'Twenty synthetic study effects with sampling variances, sample sizes, and clusters.',
+    ja: '合成した 20 件の研究結果の、効果量、標本分散、研究のまとまり。',
+    zh: '20 个虚构研究结果的效应量、抽样方差和所属的组。',
+    ko: '가상 연구 결과 20건의 효과크기, 표본분산, 속한 묶음.',
+    es: '20 resultados ficticios de estudios con su efecto, varianza muestral y grupo de estudios.',
+    de: '20 fiktive Studienergebnisse mit Effekt, Stichprobenvarianz und Studiengruppe.',
+    fr: '20 résultats d’études fictifs avec effet, variance d’échantillonnage et groupe d’études.',
+    'pt-BR': '20 resultados fictícios de estudos com efeito, variância amostral e grupo de estudos.',
+  },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Twenty independent synthetic effect estimates with positive sampling variances and sample sizes.',
   checked: '20 rows; all variances and sample sizes are positive; effects span positive values; five clusters each contain four studies.',

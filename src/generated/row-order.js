@@ -4,7 +4,7 @@
 // tests/generated-row-order.test.js passes with it: every example gives the same result with the rows in other orders.
 export const ROW_ORDER_FREE = new Set([
   'ICC', 'IQR', 'auc', 'betaregConfint', 'betaregSummary', 'blandAltmanRepeated', 'boxplotStats', 'brunnerMunzelTest',
-  'btAbilities', 'bwNrd', 'bwNrd0', 'ciAuc', 'clmAnova', 'clmConfint', 'clmNominalTest', 'clmScaleTest', 'clmSummary',
+  'bwNrd', 'bwNrd0', 'ciAuc', 'clmAnova', 'clmConfint', 'clmNominalTest', 'clmScaleTest', 'clmSummary',
   'clmVcov', 'cochranQTest', 'cohensD', 'confintGlmer', 'confintLmer', 'confintRma', 'coords', 'coxZph', 'coxmeAnova',
   'cronbachAlpha', 'cv', 'cvmTest', 'decompDesign', 'density', 'discomb', 'dummyCoef', 'ecdf', 'extractAIC', 'fivenum',
   'frdAllPairsConoverTest', 'frdAllPairsNemenyiTest', 'frdManyOneNemenyiTest', 'free1wayConfint', 'free1waySummary',

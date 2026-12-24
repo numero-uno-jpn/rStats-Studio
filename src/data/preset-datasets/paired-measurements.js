@@ -1,10 +1,25 @@
 // Synthetic paired measurements for Bland–Altman and paired-sample examples.
 export default {
   id: 'paired-measurements',
-  name: { en: 'Paired method measurements', ja: '対応のある測定法の測定値' },
+  name: {
+    en: 'Paired method measurements',
+    ja: '対応のある測定法の測定値',
+    zh: '两种方法的成对测量',
+    ko: '두 측정법의 짝지은 측정값',
+    es: 'Medidas emparejadas de dos métodos',
+    de: 'Gepaarte Messungen zweier Methoden',
+    fr: 'Mesures appariées de deux méthodes',
+    'pt-BR': 'Medidas pareadas de dois métodos',
+  },
   description: {
     en: 'Two measurement methods applied to the same subjects on two occasions; each row is one paired occasion.',
     ja: '同じ対象を 2 回測定し、各回に 2 つの測定法を適用した合成データ。各行は対応する 1 回の測定。',
+    zh: '用两种方法对同一批对象各测量两次，每行为一次测量。',
+    ko: '같은 대상을 두 방법으로 두 번씩 측정. 한 행이 한 번의 측정.',
+    es: 'Dos métodos aplicados a las mismas personas en dos ocasiones; una fila por ocasión.',
+    de: 'Zwei Methoden, bei denselben Personen zu zwei Zeitpunkten angewandt; eine Zeile je Zeitpunkt.',
+    fr: 'Deux méthodes appliquées aux mêmes sujets à deux reprises ; une ligne par reprise.',
+    'pt-BR': 'Dois métodos aplicados às mesmas pessoas em duas ocasiões; uma linha por ocasião.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All 20 rows were written by hand: 10 subjects, two occasions each; method_b is close to method_a with small positive and negative differences.',

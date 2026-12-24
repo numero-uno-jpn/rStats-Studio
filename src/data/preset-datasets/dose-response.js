@@ -1,10 +1,25 @@
 // Synthetic dose-response observations for ordered nonparametric comparisons.
 export default {
   id: 'dose-response',
-  name: { en: 'Ordered dose-response groups', ja: '順序付き用量反応群' },
+  name: {
+    en: 'Ordered dose-response groups',
+    ja: '順序付き用量反応群',
+    zh: '按剂量递增的各组反应',
+    ko: '용량 순서로 나눈 군의 반응',
+    es: 'Respuesta según dosis creciente',
+    de: 'Reaktion bei steigender Dosis',
+    fr: 'Réponse selon la dose croissante',
+    'pt-BR': 'Resposta conforme a dose crescente',
+  },
   description: {
     en: 'Thirty-two independent observations across four ordered dose groups, with increasing response distributions.',
     ja: '4 つの順序付き用量群に各 8 件、合計 32 件の独立観測を持つ合成データ。用量とともに応答が増加する。',
+    zh: '4 个剂量组各 8 例、共 32 例虚构观测，剂量越高反应越大。',
+    ko: '네 용량 군에 8건씩, 가상의 관측 32건. 용량이 커질수록 반응도 커짐.',
+    es: '32 observaciones ficticias, ocho en cada una de cuatro dosis; la respuesta aumenta con la dosis.',
+    de: '32 fiktive Beobachtungen, je acht bei vier Dosen; die Reaktion steigt mit der Dosis.',
+    fr: '32 observations fictives, huit pour chacune des quatre doses ; la réponse augmente avec la dose.',
+    'pt-BR': '32 observações fictícias, oito em cada uma de quatro doses; a resposta aumenta com a dose.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All observations were written by hand to illustrate a control and three increasing dose groups; no real experiment or treatment is represented.',

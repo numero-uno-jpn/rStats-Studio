@@ -1,8 +1,26 @@
 // Synthetic example data for generated preset examples.
 export default {
   id: 'basic-vectors',
-  name: { en: 'Synthetic basic vectors', ja: 'Synthetic basic vectors' },
-  description: { en: 'Independent numeric samples, positive weights, p-values, and categorical and count variables for vector-oriented examples.', ja: 'Independent numeric samples, positive weights, and categorical and count variables for vector-oriented examples.' },
+  name: {
+    en: 'Synthetic basic vectors',
+    ja: '12 行の小さなデータ (合成データ)',
+    zh: '12 行小型数据（合成数据）',
+    ko: '12행의 작은 데이터 (합성 데이터)',
+    es: 'Datos pequeños de 12 filas (datos sintéticos)',
+    de: 'Kleiner Datensatz mit 12 Zeilen (synthetische Daten)',
+    fr: 'Petit jeu de 12 lignes (données synthétiques)',
+    'pt-BR': 'Dados pequenos de 12 linhas (dados sintéticos)',
+  },
+  description: {
+    en: 'Independent numeric samples, positive weights, p-values, and categorical and count variables for vector-oriented examples.',
+    ja: '簡単な計算に使う架空の数値、重み、p 値、群、回数。',
+    zh: '用于简单计算的虚构数值、权重、p 值、组别和次数。',
+    ko: '간단한 계산에 쓰는 가상의 수치, 가중치, p값, 군, 횟수.',
+    es: 'Números, pesos, valores p, grupos y recuentos ficticios para cálculos sencillos.',
+    de: 'Fiktive Zahlen, Gewichte, p-Werte, Gruppen und Anzahlen für einfache Berechnungen.',
+    fr: 'Nombres, poids, valeurs p, groupes et effectifs fictifs pour des calculs simples.',
+    'pt-BR': 'Números, pesos, valores p, grupos e contagens fictícios para cálculos simples.',
+  },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Twelve synthetic records with separate numeric samples, positive weights, alternating groups, ordered categories, and increasing binomial counts.',
   checked: '12 rows; x and y are finite numeric samples; all weights are positive; p-values are in (0, 1); each group has six rows; success counts are between zero and n.',

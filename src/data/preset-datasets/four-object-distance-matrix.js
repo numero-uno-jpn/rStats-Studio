@@ -1,10 +1,25 @@
 // Four-object Euclidean distance matrix for asDist and distance-based examples.
 export default {
   id: 'four-object-distance-matrix',
-  name: { en: 'Four-object Euclidean distance matrix', ja: '4対象のユークリッド距離行列' },
+  name: {
+    en: 'Four-object Euclidean distance matrix',
+    ja: '4対象のユークリッド距離行列',
+    zh: '4 个点之间的距离',
+    ko: '점 4개 사이의 거리',
+    es: 'Distancias entre cuatro puntos',
+    de: 'Abstände zwischen vier Punkten',
+    fr: 'Distances entre quatre points',
+    'pt-BR': 'Distâncias entre quatro pontos',
+  },
   description: {
     en: 'A symmetric 4 × 4 matrix of Euclidean distances among four fixed points in a plane.',
     ja: '平面上の 4 点間のユークリッド距離を並べた対称な 4 × 4 行列。',
+    zh: '平面上 4 个点两两之间的直线距离，列为 4 × 4 的表。',
+    ko: '평면 위 점 4개 사이의 직선 거리를 4 × 4 표로 정리.',
+    es: 'Distancia en línea recta entre cada par de cuatro puntos del plano, en una tabla 4 × 4.',
+    de: 'Luftlinienabstand zwischen je zwei von vier Punkten der Ebene, als 4 × 4-Tabelle.',
+    fr: 'Distance en ligne droite entre chaque paire de quatre points du plan, dans un tableau 4 × 4.',
+    'pt-BR': 'Distância em linha reta entre cada par de quatro pontos do plano, em uma tabela 4 × 4.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'The four fixed points are A=(0,0), B=(2,0), C=(4,2), and D=(3,2). Their pairwise Euclidean distances were calculated and stored literally to nine decimal places; the dataset contains the matrix itself, not code that generates it.',

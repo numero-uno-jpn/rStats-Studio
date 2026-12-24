@@ -1,10 +1,25 @@
 // Small synthetic count/mean vectors for negative-binomial theta estimators.
 export default {
   id: 'negative-binomial-theta',
-  name: { en: 'Negative-binomial theta example', ja: '負の二項 θ 推定例' },
+  name: {
+    en: 'Negative-binomial theta example',
+    ja: '負の二項 θ 推定例',
+    zh: '波动较大的计数（合成数据）',
+    ko: '크게 흩어진 횟수 (합성 데이터)',
+    es: 'Recuentos muy dispersos (datos sintéticos)',
+    de: 'Stark streuende Anzahlen (synthetische Daten)',
+    fr: 'Comptages très dispersés (données synthétiques)',
+    'pt-BR': 'Contagens muito dispersas (dados sintéticos)',
+  },
   description: {
     en: 'Eight overdispersed counts with the common fitted mean from an intercept-only Poisson model.',
     ja: '切片のみの Poisson モデルによる共通 fitted mean と、過分散を示す8件の合成計数。',
+    zh: '8 个波动大于泊松模型预期的虚构计数，以及它们共同的均值。',
+    ko: '포아송 모형의 예상보다 크게 흩어진 가상의 횟수 8개와 공통 평균.',
+    es: 'Ocho recuentos ficticios más dispersos de lo que espera un modelo de Poisson, con su media común.',
+    de: 'Acht fiktive Anzahlen, die stärker streuen als im Poisson-Modell erwartet, mit ihrem gemeinsamen Mittelwert.',
+    fr: 'Huit comptages fictifs plus dispersés que ne le prévoit un modèle de Poisson, avec leur moyenne commune.',
+    'pt-BR': 'Oito contagens fictícias mais dispersas do que um modelo de Poisson espera, com sua média comum.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'The count vector is a deterministic synthetic example. The fitted mean 4.875 is the sample mean (39/8), as from an intercept-only Poisson model.',

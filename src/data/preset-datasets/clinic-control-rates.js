@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'Twelve invented clinics: region, mean age, number of patients, and the percentage of patients with controlled blood pressure before and after a programme.',
     ja: '架空の 12 施設。地域、平均年齢、患者数、取り組みの前と後に血圧が目標に届いていた患者の割合 (%)。',
+    zh: '12 家虚构诊所：地区、平均年龄、患者数，以及改进前后血压达标患者的百分比。',
+    ko: '가상의 12개 시설: 지역, 평균 나이, 환자 수, 활동 전후에 혈압이 목표에 도달한 환자의 비율(%).',
+    es: '12 centros ficticios: región, edad media, número de pacientes y porcentaje con la presión controlada antes y después de un programa.',
+    de: '12 fiktive Praxen: Region, Durchschnittsalter, Patientenzahl und Anteil mit Blutdruck im Zielbereich vor und nach einem Programm.',
+    fr: '12 centres fictifs : région, âge moyen, nombre de patients et pourcentage de tensions à l’objectif avant et après un programme.',
+    'pt-BR': '12 clínicas fictícias: região, idade média, número de pacientes e porcentagem com a pressão na meta antes e depois de um programa.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Written by hand; no real people, places or records are represented.',

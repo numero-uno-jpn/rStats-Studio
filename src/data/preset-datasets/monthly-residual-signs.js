@@ -1,10 +1,25 @@
 // Sign sequence of the fixed monthly synthetic residuals.
 export default {
   id: 'monthly-residual-signs',
-  name: { en: 'Monthly residual sign sequence', ja: '月次残差の符号系列' },
+  name: {
+    en: 'Monthly residual sign sequence',
+    ja: '月次残差の符号系列',
+    zh: '月度残差的正负号',
+    ko: '월별 잔차의 부호',
+    es: 'Signos de residuos mensuales',
+    de: 'Vorzeichen monatlicher Residuen',
+    fr: 'Signes de résidus mensuels',
+    'pt-BR': 'Sinais de resíduos mensais',
+  },
   description: {
     en: 'A two-valued sequence indicating whether each of the 48 fixed monthly residuals is positive, for the Wald–Wolfowitz runs test.',
     ja: '48個の月次合成残差が正かどうかを示す二値系列。Wald–Wolfowitz 連検定用。',
+    zh: '48 个月度残差各自是否为正，用于检验正负出现的顺序是否随机。',
+    ko: '월별 잔차 48개가 각각 양수인지 여부. 부호의 순서가 무작위인지 검정하는 예.',
+    es: 'Si cada uno de 48 residuos mensuales es positivo, para comprobar si el orden de los signos es aleatorio.',
+    de: 'Ob jedes von 48 monatlichen Residuen positiv ist, um zu prüfen, ob die Reihenfolge der Vorzeichen zufällig ist.',
+    fr: 'Le signe positif ou non de 48 résidus mensuels, pour tester si l’ordre des signes est aléatoire.',
+    'pt-BR': 'Se cada um de 48 resíduos mensais é positivo, para testar se a ordem dos sinais é aleatória.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Each value is 1 when the corresponding monthly-white-noise-residuals value is positive and 0 otherwise. The 48 signs are stored literally; no runtime thresholding is performed.',

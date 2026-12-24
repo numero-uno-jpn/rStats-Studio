@@ -1,10 +1,25 @@
 // Ordinal repeated-measures data derived from the synthetic longitudinal cohort.
 export default {
   id: 'ordinal-longitudinal',
-  name: { en: 'Synthetic ordinal longitudinal cohort', ja: '合成順序縦断コホート' },
+  name: {
+    en: 'Synthetic ordinal longitudinal cohort',
+    ja: '合成順序縦断コホート',
+    zh: '重复的分级评价（合成数据）',
+    ko: '반복한 단계별 평가 (합성 데이터)',
+    es: 'Valoraciones por niveles repetidas (datos sintéticos)',
+    de: 'Wiederholte Stufenbewertungen (synthetische Daten)',
+    fr: 'Notations par niveaux répétées (données synthétiques)',
+    'pt-BR': 'Avaliações em níveis repetidas (dados sintéticos)',
+  },
   description: {
     en: 'Repeated ordinal ratings for 120 subjects, derived by discretising the outcome of the synthetic longitudinal mixed-model sample.',
     ja: '合成縦断混合モデル標本の応答を順序カテゴリ化した、120対象者の反復評価データ。',
+    zh: '对 120 名虚构对象多次进行的有序等级评价。',
+    ko: '가상의 대상 120명을 여러 번 순서 있는 단계로 평가한 데이터.',
+    es: '120 personas ficticias valoradas varias veces en niveles ordenados.',
+    de: '120 fiktive Personen, mehrmals in geordneten Stufen bewertet.',
+    fr: '120 sujets fictifs notés plusieurs fois sur des niveaux ordonnés.',
+    'pt-BR': '120 pessoas fictícias avaliadas várias vezes em níveis ordenados.',
   },
   license: 'CC0-1.0 (synthetic, derived from synthetic rStats.js sample data)',
   made: 'The subject, treatment, and time structure comes from the synthetic longitudinal-mixed sample. Its continuous outcome was discretised at fixed quintile cut points 10.11878576, 11.91261801, 13.21290711, and 14.74752249 to form five ordered rating categories. No real subjects are represented.',

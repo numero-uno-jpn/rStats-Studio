@@ -1,8 +1,26 @@
 // Synthetic example data for generated preset examples.
 export default {
   id: 'longitudinal-mixed',
-  name: { en: 'Synthetic longitudinal mixed-model data', ja: 'Synthetic longitudinal mixed-model data' },
-  description: { en: 'Four repeated measurements for each of 120 synthetic subjects, with treatment, time, baseline covariate, continuous outcome, and binary event.', ja: 'Four repeated measurements for each of 120 synthetic subjects, with treatment, time, baseline covariate, continuous outcome, and binary event.' },
+  name: {
+    en: 'Synthetic longitudinal mixed-model data',
+    ja: '同じ人をくり返し測ったデータ (合成データ)',
+    zh: '同一批人的重复测量（合成数据）',
+    ko: '같은 사람을 반복 측정한 데이터 (합성 데이터)',
+    es: 'Medidas repetidas de las mismas personas (datos sintéticos)',
+    de: 'Wiederholte Messungen derselben Personen (synthetische Daten)',
+    fr: 'Mesures répétées des mêmes personnes (données synthétiques)',
+    'pt-BR': 'Medidas repetidas das mesmas pessoas (dados sintéticos)',
+  },
+  description: {
+    en: 'Made-up people measured several times, one row per measurement: treatment, time, age, a numeric outcome and whether the event happened.',
+    ja: '架空の人を何回か測ったデータ。1 行が 1 回の測定で、治療、時点、年齢、数値の結果、イベントの有無を含む。',
+    zh: '虚构人员的多次测量，每行一次，含治疗、时间、年龄、数值结果和是否发生事件。',
+    ko: '가상의 사람을 여러 번 측정. 한 행이 한 번이며 치료, 시점, 나이, 수치 결과, 사건 여부를 포함.',
+    es: 'Personas ficticias medidas varias veces, una fila por medida: tratamiento, momento, edad, un resultado numérico y si ocurrió el evento.',
+    de: 'Fiktive Personen, mehrmals gemessen, eine Zeile je Messung: Behandlung, Zeitpunkt, Alter, ein Zahlenwert und ob das Ereignis eintrat.',
+    fr: 'Personnes fictives mesurées plusieurs fois, une ligne par mesure : traitement, moment, âge, un résultat numérique et la survenue de l’événement.',
+    'pt-BR': 'Pessoas fictícias medidas várias vezes, uma linha por medida: tratamento, momento, idade, um resultado numérico e se o evento ocorreu.',
+  },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Deterministic synthetic panel: 60 subjects, balanced treatment assignment, four visits, subject-level intercept and slope variation, and a binary event indicator. No real subjects are represented.',
   checked: '480 complete rows from 60 subjects; 60 subjects per treatment arm; four visits per subject; outcome is finite and event is binary.',

@@ -1,10 +1,25 @@
 // One closed cycle for periodic spline interpolation.
 export default {
   id: 'periodic-spline-cycle',
-  name: { en: 'Closed periodic spline cycle', ja: '周期スプライン用の閉じた1周期' },
+  name: {
+    en: 'Closed periodic spline cycle',
+    ja: '周期スプライン用の閉じた1周期',
+    zh: '周期曲线的一个周期',
+    ko: '주기 곡선의 한 주기',
+    es: 'Un ciclo de una curva periódica',
+    de: 'Ein Zyklus einer periodischen Kurve',
+    fr: 'Un cycle d’une courbe périodique',
+    'pt-BR': 'Um ciclo de uma curva periódica',
+  },
   description: {
     en: 'Eight ordered points sampled over one period without a duplicated endpoint, for periodic interpolation.',
-    ja: '両端の値が一致する1周期の9点。周期補間スプライン用。',
+    ja: '1 周期の中から順に取った 8 個の点。周期補間スプライン用。',
+    zh: '一个周期内按顺序取的 8 个点，用于周期插值。',
+    ko: '한 주기에서 순서대로 뽑은 점 8개. 주기 보간의 예.',
+    es: 'Ocho puntos ordenados de un periodo, para interpolación periódica.',
+    de: 'Acht geordnete Punkte aus einer Periode, für periodische Interpolation.',
+    fr: 'Huit points ordonnés sur une période, pour l’interpolation périodique.',
+    'pt-BR': 'Oito pontos ordenados de um período, para interpolação periódica.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'A fixed cosine-like cycle sampled at x=0,...,7 over a period of 8; the endpoint at x=8 is not duplicated.',

@@ -1,10 +1,25 @@
 // Paired synthetic forecast errors for Diebold-Mariano comparison.
 export default {
   id: 'forecast-error-pairs',
-  name: { en: 'Paired monthly forecast errors', ja: '月次予測誤差の対応ペア' },
+  name: {
+    en: 'Paired monthly forecast errors',
+    ja: '月次予測誤差の対応ペア',
+    zh: '成对的月度预测误差',
+    ko: '짝지은 월별 예측 오차',
+    es: 'Errores de pronóstico mensuales emparejados',
+    de: 'Gepaarte monatliche Prognosefehler',
+    fr: 'Erreurs de prévision mensuelles appariées',
+    'pt-BR': 'Erros de previsão mensais pareados',
+  },
   description: {
     en: 'Twenty-four aligned forecast-error pairs from two synthetic forecasting methods, for a one-step Diebold–Mariano test.',
     ja: '2つの合成予測法による24組の対応予測誤差。1期先の Diebold–Mariano 検定用。',
+    zh: '两种虚构预测方法对同样 24 个月的预测误差。',
+    ko: '가상의 두 예측 방법이 같은 24개월에 낸 예측 오차.',
+    es: 'Errores de dos métodos de pronóstico ficticios en los mismos 24 meses.',
+    de: 'Fehler zweier fiktiver Prognosemethoden für dieselben 24 Monate.',
+    fr: 'Erreurs de deux méthodes de prévision fictives pour les mêmes 24 mois.',
+    'pt-BR': 'Erros de dois métodos de previsão fictícios nos mesmos 24 meses.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Two fixed error sequences were specified for the same 24 monthly forecast origins and stored literally. Method A is generally more accurate but method B is better on a few origins; the values are synthetic, not claimed to be actual forecasts.',

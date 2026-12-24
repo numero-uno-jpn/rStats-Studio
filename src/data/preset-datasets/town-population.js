@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'An invented town: the number of people in each five-year age group and sex. The age is the first year of the group (65 means 65–69).',
     ja: '架空の町。5 歳ごとの年齢層と性別の人数。年齢は各層の初めの年 (65 は 65〜69 歳)。',
+    zh: '某虚构城镇按 5 岁年龄段和性别统计的人数。年龄为各段的起始年龄（65 表示 65 至 69 岁）。',
+    ko: '가상 마을의 5세 단위 나이대와 성별 인원수. 나이는 각 구간의 첫 나이(65는 65~69세).',
+    es: 'Habitantes de un pueblo ficticio por sexo y grupos de 5 años. La edad es la primera del grupo (65 significa de 65 a 69).',
+    de: 'Einwohner einer fiktiven Stadt nach Geschlecht und 5-Jahres-Gruppen. Das Alter ist das erste der Gruppe (65 steht für 65 bis 69).',
+    fr: 'Habitants d’une ville fictive par sexe et tranche de 5 ans. L’âge est le premier de la tranche (65 pour 65 à 69 ans).',
+    'pt-BR': 'Habitantes de uma cidade fictícia por sexo e faixas de 5 anos. A idade é a primeira da faixa (65 significa de 65 a 69).',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Written by hand; no real people, places or records are represented.',

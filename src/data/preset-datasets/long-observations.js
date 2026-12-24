@@ -1,10 +1,25 @@
 // Synthetic long-format repeated measurements for pivot_wider examples.
 export default {
   id: 'long-observations',
-  name: { en: 'Long-format paired measurements', ja: '縦長形式の対応測定' },
+  name: {
+    en: 'Long-format paired measurements',
+    ja: '縦長形式の対応測定',
+    zh: '长格式的成对测量',
+    ko: '긴 형식의 짝지은 측정값',
+    es: 'Medidas emparejadas en formato largo',
+    de: 'Gepaarte Messungen im Langformat',
+    fr: 'Mesures appariées au format long',
+    'pt-BR': 'Medidas pareadas em formato longo',
+  },
   description: {
     en: 'Two conditions measured on each of eight subjects, stored as one row per subject-condition pair.',
     ja: '8 人の各対象者を 2 条件で測定し、対象者・条件の組ごとに 1 行で記録したデータ。',
+    zh: '8 名对象在两种条件下的测量，每行为一名对象的一种条件。',
+    ko: '대상 8명을 두 조건에서 측정. 한 행이 한 사람의 한 조건.',
+    es: 'Ocho personas medidas en dos condiciones, una fila por persona y condición.',
+    de: 'Acht Personen unter zwei Bedingungen gemessen, eine Zeile je Person und Bedingung.',
+    fr: 'Huit sujets mesurés dans deux conditions, une ligne par sujet et condition.',
+    'pt-BR': 'Oito pessoas medidas em duas condições, uma linha por pessoa e condição.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All values were written by hand as a small example of paired repeated measurements; no real participants or measurements are represented.',

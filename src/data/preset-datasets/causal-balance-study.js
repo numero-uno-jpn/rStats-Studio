@@ -1,10 +1,25 @@
 // Fixed overlapping propensity-score sample arranged in twenty close pairs.
 export default {
   id: 'causal-balance-study',
-  name: { en: 'Overlapping treatment and covariate balance study', ja: '処置群の重なりを持つ共変量バランス研究' },
+  name: {
+    en: 'Overlapping treatment and covariate balance study',
+    ja: '処置群の重なりを持つ共変量バランス研究',
+    zh: '相似的治疗组与对照组（合成数据）',
+    ko: '비슷한 치료군과 대조군 (합성 데이터)',
+    es: 'Personas tratadas y no tratadas parecidas (datos sintéticos)',
+    de: 'Ähnliche Behandelte und Unbehandelte (synthetische Daten)',
+    fr: 'Personnes traitées et non traitées semblables (données synthétiques)',
+    'pt-BR': 'Pessoas tratadas e não tratadas parecidas (dados sintéticos)',
+  },
   description: {
     en: 'Forty synthetic units in twenty close treatment-score pairs, with age, a continuous moderator, and a binary sex covariate for matching and weighting examples.',
     ja: '傾向スコアが近い20組・40対象の合成データ。年齢、連続調整変数、二値共変量を含み、マッチングと重み付けの例に使う。',
+    zh: '40 名虚构对象，接受治疗的可能性相近的两两成对，含年龄、性别等，用于匹配和加权。',
+    ko: '치료받을 가능성이 비슷한 20쌍, 가상의 대상 40명. 나이와 성별 등을 포함하며 매칭과 가중의 예.',
+    es: '40 personas ficticias en 20 pares con probabilidad parecida de ser tratadas; edad, sexo y otra medida, para emparejar y ponderar.',
+    de: '40 fiktive Personen in 20 Paaren mit ähnlicher Behandlungswahrscheinlichkeit; Alter, Geschlecht und ein weiteres Maß, zum Matchen und Gewichten.',
+    fr: '40 personnes fictives en 20 paires de probabilité de traitement proche ; âge, sexe et une autre mesure, pour apparier et pondérer.',
+    'pt-BR': '40 pessoas fictícias em 20 pares com probabilidade parecida de tratamento; idade, sexo e outra medida, para pareamento e ponderação.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Twenty pairs were specified literally. Within each pair, the treated unit has a logit propensity score 0.05 higher, age 2 years higher, and moderator 0.1 higher; sex is shared. Pair scores span -1.50 to 1.40 with overlap between treatment groups. No random generator is used.',

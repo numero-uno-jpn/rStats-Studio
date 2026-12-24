@@ -1,10 +1,25 @@
 // Synthetic logistic dose-response data for getInitial.
 export default {
   id: 'self-start-logistic',
-  name: { en: 'Synthetic logistic dose-response', ja: '合成ロジスティック用量反応' },
+  name: {
+    en: 'Synthetic logistic dose-response',
+    ja: '合成ロジスティック用量反応',
+    zh: 'S 形剂量反应（合成数据）',
+    ko: 'S자 모양의 용량 반응 (합성 데이터)',
+    es: 'Respuesta a la dosis en forma de S (datos sintéticos)',
+    de: 'S-förmige Dosis-Wirkung (synthetische Daten)',
+    fr: 'Réponse à la dose en forme de S (données synthétiques)',
+    'pt-BR': 'Resposta à dose em forma de S (dados sintéticos)',
+  },
   description: {
     en: 'Thirty distinct dose levels with a smooth increasing response approaching an upper asymptote; a constant administered dose column is also included for pharmacokinetic self-start functions.',
     ja: '異なる30用量に対し、上限へ滑らかに漸近する応答を示す合成データ。',
+    zh: '30 个不同剂量下的虚构反应，反应随剂量平滑上升并趋近上限。',
+    ko: '서로 다른 30개 용량에서의 가상 반응. 용량과 함께 매끄럽게 커지며 상한에 가까워짐.',
+    es: 'Respuesta ficticia a 30 dosis distintas; sube suavemente hacia un máximo.',
+    de: 'Fiktive Reaktion auf 30 verschiedene Dosen; sie steigt gleichmäßig zu einem Höchstwert an.',
+    fr: 'Réponse fictive à 30 doses différentes ; elle monte régulièrement vers un maximum.',
+    'pt-BR': 'Resposta fictícia a 30 doses diferentes; sobe suavemente até um máximo.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Responses were specified as values near a three-parameter logistic curve with a small deterministic perturbation; no real experiment or treatment is represented.',

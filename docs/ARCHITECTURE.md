@@ -28,7 +28,7 @@ src/
     ChartTypeBrowser.vue  グラフの種類を選ぶ画面 (見本の絵は charts/chart-thumbnails.js)
                           2 つの操作は composables/useBrowserDialog.js、見た目は browser.css で共通
     NotebookRail.vue      折りたたんだ Notebook の細いバー
-    AnalysisPresetButton.vue  設定の見出しの「例を読み込む」(その分析の例のメニュー)
+    AnalysisPresetButton.vue  設定の見出しの「例を読み込む」(その分析の例のカード。文は data/example-cards.js と i18n/example-texts.js)
     SampleDataDialog.vue  データのメニュー「サンプルデータを開く…」(rStats.js のサンプルの一覧、ライセンスと出典)
   services/               rStats.js の読み込み、入出力、依存関係、Notebook のデータ操作など
   data/                   サンプルデータ、検証、CSV、分析カタログ、API カタログ

@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'Twenty-four invented patients: tumour size before treatment and at its smallest (or at progression), months on treatment, and the months of response and progression.',
     ja: '架空の患者 24 人。治療前と最良時の腫瘍径、治療を続けた月数、奏効した月と増悪した月。',
+    zh: '24 名虚构患者：治疗前和疗效最佳时的肿瘤大小、治疗月数、见效和恶化的月份。',
+    ko: '가상 환자 24명: 치료 전과 가장 좋았을 때의 종양 크기, 치료한 개월 수, 반응한 달과 악화된 달.',
+    es: '24 pacientes ficticios: tamaño del tumor antes y en la mejor respuesta, meses de tratamiento y mes de respuesta y de progresión.',
+    de: '24 fiktive Patienten: Tumorgröße vor der Behandlung und beim besten Ansprechen, Behandlungsmonate, Monat des Ansprechens und des Fortschreitens.',
+    fr: '24 patients fictifs : taille de la tumeur avant et à la meilleure réponse, mois de traitement, mois de réponse et de progression.',
+    'pt-BR': '24 pacientes fictícios: tamanho do tumor antes e na melhor resposta, meses de tratamento e mês de resposta e de progressão.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Planned changes from +42 % to −100 % were applied to random starting sizes (mulberry32, seed 11) and rounded to whole mm; longer treatment goes with larger shrinkage. The values are stored. No real people, places or records are represented.',

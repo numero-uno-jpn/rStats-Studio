@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bindings } from '../src/generated/bindings/index.js';
 import { generatedPresets } from '../src/generated/examples.js';
-import { overloadKey } from '../src/generated/form-state.js';
+import { modelSpec, overloadKey } from '../src/generated/form-state.js';
 import * as Plot from '@observablehq/plot';
 import * as rs from '@numero-uno-jpn/rstats';
 import * as rsTests from '@numero-uno-jpn/rstats/tests';
@@ -112,4 +112,39 @@ test('example shapes: known data, model names with examples, made datasets well 
     for (const error of validateDataset(presetDatasetToData(definition)).slice(0, 3)) problems.push(`dataset ${id}: ${error}`);
   }
   assert.deepEqual(problems, []);
+});
+
+test('the data of every example pass the check made before an analysis runs', async (t) => {
+  try {
+    await sampleDataset('palmer-penguins');
+  } catch (error) {
+    t.skip('the rStats.js sample datasets could not be downloaded: ' + error.message);
+    return;
+  }
+  const refused = [];
+  for (const binding of bindings) {
+    for (const preset of generatedPresets('rs:' + binding.fn).filter(({ data }) => data)) {
+      const errors = validateDataset(applyPresetColumns(preset, await exampleData(preset.data)));
+      if (errors.length) refused.push(`${preset.id}: ${errors[0]}`);
+    }
+  }
+  assert.deepEqual(refused, []);
+});
+
+test('a field for the result of another analysis: at least one analysis leaves such a result in the log', () => {
+  const kept = new Set(bindings.filter(({ fits }) => fits).map(({ fn }) => fn));
+  const never = bindings.flatMap((binding) => binding.overloads.flatMap((overload) => Object.keys(overload.models ?? {})
+    .filter((path) => !modelSpec(overload, path).kinds.some((fn) => kept.has(fn))).map((path) => `${binding.fn} ${path}`)));
+  assert.deepEqual(never, []);
+});
+
+test('the parts of a decomposition and quasi-variances are calculated from the results left in the log', async () => {
+  const bindingOf = (fn) => bindings.find((item) => item.fn === fn);
+  const uses = [['remainder', 'dec', 'mstl'], ['seasadj', 'dec', 'mstl'], ['seasonalComponent', 'dec', 'mstl'], ['trendcycle', 'dec', 'mstl'], ['qvcalc', 'object', 'btAbilities']];
+  for (const [fn, path, maker] of uses) {
+    const [made] = generatedPresets('rs:' + maker);
+    const [overload] = bindingOf(fn).overloads;
+    const value = await runExample({ binding: bindingOf(fn), overload, example: { models: { [path]: maker } } }, applyPresetColumns(made, await exampleData(made.data)));
+    assert.ok(Array.isArray(value) ? value.length : value.estimate.length, fn);
+  }
 });

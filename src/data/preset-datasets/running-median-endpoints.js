@@ -1,10 +1,25 @@
 // A small raw sequence and its fixed three-point running median.
 export default {
   id: 'running-median-endpoints',
-  name: { en: 'Running-median endpoint example', ja: '移動中央値の端点処理例' },
+  name: {
+    en: 'Running-median endpoint example',
+    ja: '移動中央値の端点処理例',
+    zh: '移动中位数的端点处理',
+    ko: '이동 중앙값의 끝점 처리',
+    es: 'Mediana móvil y sus extremos',
+    de: 'Gleitender Median und seine Endpunkte',
+    fr: 'Médiane mobile et ses extrémités',
+    'pt-BR': 'Mediana móvel e seus extremos',
+  },
   description: {
     en: 'A nine-value raw sequence and its three-point running-median result with kept endpoints, for endpoint smoothing.',
     ja: '端点を保持した3点移動中央値の例。元系列と平滑化後の値を併記。',
+    zh: '9 个原始值，以及保留端点的 3 点移动中位数。',
+    ko: '원래 값 9개와, 끝점을 그대로 둔 3점 이동 중앙값.',
+    es: 'Nueve valores originales y su mediana móvil de tres puntos, con los extremos conservados.',
+    de: 'Neun Rohwerte und ihr gleitender Median über drei Punkte mit beibehaltenen Endpunkten.',
+    fr: 'Neuf valeurs brutes et leur médiane mobile sur trois points, extrémités conservées.',
+    'pt-BR': 'Nove valores originais e a mediana móvel de três pontos, com os extremos mantidos.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'The raw values [0,10,0,1,2,3,20,4,5] are filtered with a three-point median. Interior positions use the median of each three-value window; the first and last values are kept.',

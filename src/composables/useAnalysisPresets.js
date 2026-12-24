@@ -1,9 +1,10 @@
-import { computed, ref, toRaw } from 'vue';
+import { computed, ref, toRaw, watch } from 'vue';
 import { sampleDataMessages } from '../i18n/app-copy.js';
 import {
-  applyPresetColumns, builtinDatasets, presetDataName, presetLabel, presetsFor, resolvePresetSettings, sameDatasetContent,
+  applyPresetColumns, builtinDatasets, presetLabel, presetsFor, resolvePresetSettings, sameDatasetContent,
 } from '../data/analysis-presets.js';
 import { chartExampleLabel, chartExampleRequest } from '../data/chart-examples.js';
+import { exampleCard, exampleDataName } from '../data/example-cards.js';
 import { presetDatasetToData, presetDatasets } from '../data/preset-datasets/index.js';
 import { exampleFormState, generatedPresets, modelPreset } from '../generated/examples.js';
 import { functionMetadata } from '../generated/run.js';
@@ -24,7 +25,24 @@ export function useAnalysisPresets(ctx) {
   const copy = computed(() => sampleDataMessages[locale.value] || sampleDataMessages.en);
   const sampleDialogOpen = ref(false);
   const presetBusy = ref(false);
-  const currentPresets = computed(() => presetsFor(section.value).map((preset) => ({ preset, label: presetLabel(preset, t, locale.value) })));
+  // The names of the fields that an example without data fills in (generated analyses: the texts are loaded with the form).
+  const controlNames = ref({});
+  watch([section, locale], async ([id, code]) => {
+    controlNames.value = {};
+    const typed = presetsFor(id).filter((preset) => preset.generated && !preset.data);
+    if (!typed.length) return;
+    try {
+      const { area, fn } = typed[0].generated.binding;
+      const [{ loadUiManifest, loadUiTranslator }, { formDefinition }] = await Promise.all([import('../generated/ui-metadata.js'), import('../generated/definition.js')]);
+      const [manifest, translator] = await Promise.all([loadUiManifest(area), loadUiTranslator(code, area)]);
+      if (section.value !== id || locale.value !== code) return;
+      controlNames.value = Object.fromEntries(typed.map((preset) => [preset.id, Object.fromEntries(formDefinition(manifest, fn, preset.generated.overload.id, translator).controls.map((control) => [control.path, control.label]))]));
+    } catch { /* the names of the settings stand in; the form itself says that its texts could not be loaded */ }
+  }, { immediate: true });
+  const currentPresets = computed(() => presetsFor(section.value).map((preset) => {
+    const label = presetLabel(preset, t, locale.value);
+    return { preset, label, card: exampleCard(preset, label, locale.value, controlNames.value[preset.id]) };
+  }));
 
   function replaceDataset(next) {
     commitDatasetChange(next, { auditAction: 'data-import' });
@@ -78,22 +96,28 @@ export function useAnalysisPresets(ctx) {
       analysisOptionRefs.generatedForms.value = JSON.parse(JSON.stringify({ ...toRaw(analysisOptionRefs.generatedForms.value), [key]: state }));
     };
     const target = section.value;
-    const modelCards = {};
-    for (const [path, names] of Object.entries(preset.generated.example.models ?? {})) {
-      modelCards[path] = [];
-      for (const fn of [names].flat()) {
-        const model = modelPreset(preset.generated.example, path, fn);
-        if (!model) throw new Error('No example for the fitted model: ' + fn);
-        const state = await formFor(model.generated.binding, model.generated.overload, model.generated.example, {});
-        section.value = model.section;
-        setForm(model.section, state);
-        await runAnalysis();
-        const card = analysisResult.value?.id;
-        section.value = target;
-        if (!card) throw new Error(analysisError.value || 'The fitted model could not be made: ' + fn);
-        modelCards[path].push(card);
+    // A model may need the result of another one itself (contrasts of the means of a linear model).
+    const makeModels = async (example, depth = 0) => {
+      if (depth > 3) throw new Error('The examples of the fitted models refer to each other.');
+      const modelCards = {};
+      for (const [path, names] of Object.entries(example.models ?? {})) {
+        modelCards[path] = [];
+        for (const fn of [names].flat()) {
+          const model = modelPreset(example, path, fn);
+          if (!model) throw new Error('No example for the fitted model: ' + fn);
+          const state = await formFor(model.generated.binding, model.generated.overload, model.generated.example, await makeModels(model.generated.example, depth + 1));
+          section.value = model.section;
+          setForm(model.section, state);
+          await runAnalysis();
+          const card = analysisResult.value?.id;
+          section.value = target;
+          if (!card) throw new Error(analysisError.value || 'The fitted model could not be made: ' + fn);
+          modelCards[path].push(card);
+        }
       }
-    }
+      return modelCards;
+    };
+    const modelCards = await makeModels(preset.generated.example);
     const state = await formFor(preset.generated.binding, preset.generated.overload, preset.generated.example, modelCards);
     setForm(target, state);
   }
@@ -138,14 +162,14 @@ export function useAnalysisPresets(ctx) {
     const brought = await bringPresetData(example);
     if (!brought) return;
     showChart(chartExampleRequest(example, brought.settings, currentOptions));
-    notifyLoaded(brought.same, example.data ? presetDataName(example, locale.value) : chartExampleLabel(example, t, locale.value));
+    notifyLoaded(brought.same, example.data ? exampleDataName(example, locale.value) : chartExampleLabel(example, t, locale.value));
   });
 
   const loadPreset = (preset) => loading(preset, async () => {
     // A generated example without data keeps the current data (functions of typed values only).
     if (preset.generated && !preset.data) {
       await applyGeneratedExample(preset);
-      notifyLoaded(true, presetLabel(preset, t, locale.value));
+      notifyLoaded(true, exampleCard(preset, presetLabel(preset, t, locale.value), locale.value).title);
       return;
     }
     const brought = await bringPresetData(preset);
@@ -158,7 +182,7 @@ export function useAnalysisPresets(ctx) {
     analysisResult.value = null;
     analysisError.value = '';
     analysisStatus.value = 'idle';
-    notifyLoaded(same, presetDataName(preset, locale.value));
+    notifyLoaded(same, exampleDataName(preset, locale.value));
   });
 
   return { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset, loadChartExample };

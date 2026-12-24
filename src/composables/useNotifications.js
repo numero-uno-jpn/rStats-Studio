@@ -1,6 +1,6 @@
 import { reactive } from 'vue';
 
-// App-wide messages: toasts (bottom-right) and confirmation dialogs, instead of the browser's
+// App-wide messages: toasts (top centre) and confirmation dialogs, instead of the browser's
 // alert() / confirm(). One shared state, rendered by AppToastHost.vue and AppDialogHost.vue.
 
 const DEFAULT_TIMEOUT = { info: 5000, success: 4000, warning: 7000, error: 9000 };

@@ -1,10 +1,25 @@
 // Synthetic right-censored survival cohort with clinic-level Gaussian frailty.
 export default {
   id: 'coxme-clinic-survival',
-  name: { en: 'Clinic-clustered survival cohort', ja: '施設クラスター付き生存コホート' },
+  name: {
+    en: 'Clinic-clustered survival cohort',
+    ja: '施設クラスター付き生存コホート',
+    zh: '10 家诊所患者的随访（合成数据）',
+    ko: '10개 시설 환자의 추적 (합성 데이터)',
+    es: 'Seguimiento de pacientes de 10 centros (datos sintéticos)',
+    de: 'Nachbeobachtung von Patienten aus 10 Praxen (synthetische Daten)',
+    fr: 'Suivi de patients de 10 centres (données synthétiques)',
+    'pt-BR': 'Acompanhamento de pacientes de 10 clínicas (dados sintéticos)',
+  },
   description: {
     en: 'Eighty synthetic patients from ten clinics, each followed to an event or right censoring, with treatment, age, a biomarker, and clinic-level clustering.',
     ja: '10 施設の各 8 人、計 80 人をイベント発生または右打ち切りまで追跡した合成データ。処置、年齢、バイオマーカー、施設クラスターを含む。',
+    zh: '10 家诊所各 8 名、共 80 名虚构患者的随访时间、事件、治疗、年龄和生物标志物。',
+    ko: '10개 시설 8명씩 가상 환자 80명의 추적 기간, 사건, 치료, 나이, 바이오마커.',
+    es: '80 pacientes ficticios, 8 por centro: tiempo de seguimiento, evento, tratamiento, edad y un biomarcador.',
+    de: '80 fiktive Patienten, 8 je Praxis: Beobachtungszeit, Ereignis, Behandlung, Alter und ein Biomarker.',
+    fr: '80 patients fictifs, 8 par centre : durée de suivi, événement, traitement, âge et biomarqueur.',
+    'pt-BR': '80 pacientes fictícios, 8 por clínica: tempo de acompanhamento, evento, tratamento, idade e um biomarcador.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All 80 rows were written as a fixed synthetic fixture: 10 clinics with 8 patients each, four treated and four control patients per clinic. Follow-up times include clinic-specific shifts; event and censoring patterns vary across clinics. No real people or organisations are represented.',

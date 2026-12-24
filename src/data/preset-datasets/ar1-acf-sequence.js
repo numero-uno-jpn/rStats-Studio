@@ -1,10 +1,25 @@
 // Theoretical autocorrelation sequence of a stationary AR(1) process.
 export default {
   id: 'ar1-acf-sequence',
-  name: { en: 'AR(1) theoretical autocorrelation sequence', ja: 'AR(1) 理論自己相関列' },
+  name: {
+    en: 'AR(1) theoretical autocorrelation sequence',
+    ja: 'AR(1) 理論自己相関列',
+    zh: 'AR(1) 理论自相关序列',
+    ko: 'AR(1) 이론적 자기상관 수열',
+    es: 'Autocorrelaciones teóricas de un AR(1)',
+    de: 'Theoretische Autokorrelationen eines AR(1)',
+    fr: 'Autocorrélations théoriques d’un AR(1)',
+    'pt-BR': 'Autocorrelações teóricas de um AR(1)',
+  },
   description: {
     en: 'The first eight autocorrelations of a stationary AR(1) process with coefficient 0.7.',
     ja: '係数 0.7 の定常 AR(1) 過程について、ラグ0から7までの理論自己相関。',
+    zh: '系数为 0.7 的平稳 AR(1) 过程在滞后 0 至 7 的自相关。',
+    ko: '계수가 0.7인 정상 AR(1) 과정의 시차 0부터 7까지의 자기상관.',
+    es: 'Las ocho primeras autocorrelaciones de un proceso AR(1) estacionario con coeficiente 0,7.',
+    de: 'Die ersten acht Autokorrelationen eines stationären AR(1)-Prozesses mit Koeffizient 0,7.',
+    fr: 'Les huit premières autocorrélations d’un processus AR(1) stationnaire de coefficient 0,7.',
+    'pt-BR': 'As oito primeiras autocorrelações de um processo AR(1) estacionário com coeficiente 0,7.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'The sequence is the theoretical AR(1) autocorrelation rho(k)=0.7^k for k=0,...,7. The eight values are stored literally; no process simulation or runtime generator is used.',

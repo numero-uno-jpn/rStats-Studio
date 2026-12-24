@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'Twenty-four invented patients on a new drug or placebo: systolic blood pressure at the start and after 1, 2, 3 and 6 months.',
     ja: '架空の患者 24 人 (新薬かプラセボ)。開始時と 1、2、3、6 か月後の収縮期血圧。',
+    zh: '24 名虚构患者（新药或安慰剂）在开始时及 1、2、3、6 个月后的收缩压。',
+    ko: '가상 환자 24명(신약 또는 위약)의 시작 때와 1, 2, 3, 6개월 뒤의 수축기 혈압.',
+    es: '24 pacientes ficticios (fármaco nuevo o placebo): presión sistólica al inicio y a los 1, 2, 3 y 6 meses.',
+    de: '24 fiktive Patienten (neues Medikament oder Placebo): systolischer Blutdruck zu Beginn und nach 1, 2, 3 und 6 Monaten.',
+    fr: '24 patients fictifs (nouveau médicament ou placebo) : tension systolique au départ, puis à 1, 2, 3 et 6 mois.',
+    'pt-BR': '24 pacientes fictícios (medicamento novo ou placebo): pressão sistólica no início e após 1, 2, 3 e 6 meses.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'A level for each pair of patients, one in each group (mean 152, SD 7 mmHg), plus the change planned for the group and month plus noise (SD 4), rounded to whole mmHg (mulberry32, seed 41). The values are stored. No real people, places or records are represented.',

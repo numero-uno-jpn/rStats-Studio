@@ -1,10 +1,25 @@
 // Three seasonal cycles with deliberate gaps for na.interp.
 export default {
   id: 'monthly-seasonal-gaps',
-  name: { en: 'Monthly seasonal series with gaps', ja: '欠測を含む月次季節系列' },
+  name: {
+    en: 'Monthly seasonal series with gaps',
+    ja: '欠測を含む月次季節系列',
+    zh: '有缺失的月度季节序列',
+    ko: '결측이 있는 월별 계절 자료',
+    es: 'Serie mensual estacional con huecos',
+    de: 'Monatliche Saisonreihe mit Lücken',
+    fr: 'Série mensuelle saisonnière avec des trous',
+    'pt-BR': 'Série mensal sazonal com lacunas',
+  },
   description: {
     en: 'Thirty-six monthly observations over three seasonal cycles, with three deliberately missing values for interpolation.',
     ja: '3周期分の36か月系列。補間例のため3か所を意図的に欠測にした。',
+    zh: '3 年共 36 个月的数值，特意留出 3 处缺失以便插补。',
+    ko: '3년간 36개월의 값. 보간의 예로 세 곳을 일부러 결측으로 둠.',
+    es: '36 meses en tres ciclos estacionales, con tres valores omitidos a propósito para interpolarlos.',
+    de: '36 Monate über drei Saisonzyklen, mit drei absichtlich fehlenden Werten zum Interpolieren.',
+    fr: '36 mois sur trois cycles saisonniers, avec trois valeurs volontairement manquantes à interpoler.',
+    'pt-BR': '36 meses em três ciclos sazonais, com três valores omitidos de propósito para interpolação.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'The observed values follow a 12-month seasonal pattern with a one-unit annual level increase. Months 5, 17, and 28 are deliberately missing; all other values are fixed literals.',

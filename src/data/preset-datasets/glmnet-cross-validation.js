@@ -1,10 +1,25 @@
 // Synthetic regression data with balanced folds for cvGlmnet.
 export default {
   id: 'glmnet-cross-validation',
-  name: { en: 'Synthetic regression data for cross-validation', ja: '交差検証用の合成回帰データ' },
+  name: {
+    en: 'Synthetic regression data for cross-validation',
+    ja: '交差検証用の合成回帰データ',
+    zh: '用于交叉验证的回归数据（合成数据）',
+    ko: '교차검증용 회귀 데이터 (합성 데이터)',
+    es: 'Datos de regresión para validación cruzada (datos sintéticos)',
+    de: 'Regressionsdaten zur Kreuzvalidierung (synthetische Daten)',
+    fr: 'Données de régression pour validation croisée (données synthétiques)',
+    'pt-BR': 'Dados de regressão para validação cruzada (dados sintéticos)',
+  },
   description: {
     en: 'Thirty observations, two continuous predictors, a continuous response, and five balanced cross-validation folds.',
     ja: '連続説明変数2列と連続応答を持つ30観測。交差検証用の5 foldを各6観測に割り当てた。',
+    zh: '30 个虚构观测：两个解释变量、一个结果，并平均分为 5 份。',
+    ko: '가상의 관측 30건: 설명변수 2개와 결과 1개, 다섯 묶음으로 고르게 나눔.',
+    es: '30 observaciones ficticias: dos predictores, una respuesta y cinco partes iguales.',
+    de: '30 fiktive Beobachtungen: zwei Prädiktoren, eine Zielgröße und fünf gleich große Teile.',
+    fr: '30 observations fictives : deux prédicteurs, une réponse et cinq parts égales.',
+    'pt-BR': '30 observações fictícias: dois preditores, uma resposta e cinco partes iguais.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Predictors and responses were written as a small deterministic synthetic linear-regression example with modest noise. Fold labels were assigned independently of predictor order, with six observations in each of five folds; no real observations are represented.',

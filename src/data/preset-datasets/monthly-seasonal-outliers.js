@@ -1,10 +1,25 @@
 // Three seasonal cycles with one deliberately inserted spike.
 export default {
   id: 'monthly-seasonal-outliers',
-  name: { en: 'Monthly seasonal series with an outlier', ja: '外れ値を含む月次季節系列' },
+  name: {
+    en: 'Monthly seasonal series with an outlier',
+    ja: '外れ値を含む月次季節系列',
+    zh: '含异常值的月度季节序列',
+    ko: '이상값이 있는 월별 계절 자료',
+    es: 'Serie mensual estacional con un valor atípico',
+    de: 'Monatliche Saisonreihe mit einem Ausreißer',
+    fr: 'Série mensuelle saisonnière avec une valeur aberrante',
+    'pt-BR': 'Série mensal sazonal com um valor atípico',
+  },
   description: {
     en: 'Thirty-six complete monthly observations with a stable seasonal pattern and one deliberately inserted high outlier.',
     ja: '安定した季節パターンを持つ36か月系列。1か所に意図的な高い外れ値を含む。',
+    zh: '36 个月的数值，季节规律稳定，特意加入 1 个偏高的异常值。',
+    ko: '계절 패턴이 안정된 36개월의 값. 일부러 높은 이상값 하나를 넣음.',
+    es: '36 meses con un patrón estacional estable y un valor alto añadido a propósito.',
+    de: '36 Monate mit stabilem Saisonmuster und einem absichtlich eingefügten hohen Ausreißer.',
+    fr: '36 mois au profil saisonnier stable, avec une valeur élevée ajoutée exprès.',
+    'pt-BR': '36 meses com padrão sazonal estável e um valor alto incluído de propósito.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'The underlying 12-month seasonal pattern repeats over three years with a one-unit annual increase. Month 18 is replaced by 55 instead of its baseline value 20 to create one isolated spike; all values are stored literally.',

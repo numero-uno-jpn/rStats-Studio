@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'The highest temperature and the number of emergency visits on each of 122 days in an invented town. The visits follow the temperature two days later.',
     ja: '架空の町の 122 日間の、日ごとの最高気温と救急の受診者数。受診者数は、2 日前の気温に合わせて増減する。',
+    zh: '某虚构城镇 122 天的每日最高气温和急诊人数，急诊人数随两天前的气温增减。',
+    ko: '가상 마을의 122일간 하루 최고기온과 응급실 방문자 수. 방문자 수는 이틀 전 기온에 따라 늘고 줄어듦.',
+    es: 'Temperatura máxima y visitas a urgencias de 122 días en un pueblo ficticio; las visitas siguen a la temperatura de dos días antes.',
+    de: 'Höchsttemperatur und Notaufnahmebesuche an 122 Tagen in einer fiktiven Stadt; die Besuche folgen der Temperatur von vor zwei Tagen.',
+    fr: 'Température maximale et passages aux urgences sur 122 jours dans une ville fictive ; les passages suivent la température de l’avant-veille.',
+    'pt-BR': 'Temperatura máxima e visitas à emergência em 122 dias de uma cidade fictícia; as visitas seguem a temperatura de dois dias antes.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Temperature: 29 °C plus a first-order autoregressive series (coefficient 0.78); visits: 24 + 2.6 × the deviation of the temperature two days before + noise (mulberry32, seed 29). The values are stored. No real people, places or records are represented.',

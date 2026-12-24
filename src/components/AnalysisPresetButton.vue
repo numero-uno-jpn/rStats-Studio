@@ -6,7 +6,7 @@ import { nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 
 const props = defineProps({
-  presets: { type: Array, default: () => [] }, // { preset, label }
+  presets: { type: Array, default: () => [] }, // { preset, label, card } (data/example-cards.js)
   busy: { type: Boolean, default: false },
   label: { type: String, required: true },
   menuLabel: { type: String, required: true },
@@ -72,7 +72,11 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
     <Teleport to="body">
       <div v-show="open" ref="menu" class="analysis-preset-list" role="menu" :aria-label="menuLabel" @keydown="onMenuKeydown">
         <button v-for="item in presets" :key="item.preset.id" type="button" role="menuitem" tabindex="-1" class="analysis-preset-item"
-          :data-preset="item.preset.id" @click="choose(item.preset)">{{ item.label }}</button>
+          :data-preset="item.preset.id" @click="choose(item.preset)">
+          <span class="analysis-preset-title">{{ item.card.title }}</span>
+          <span class="analysis-preset-data">{{ item.card.description }}</span>
+          <span v-if="item.card.uses" class="analysis-preset-uses">{{ item.card.uses.name }}: {{ item.card.uses.text }}</span>
+        </button>
       </div>
     </Teleport>
   </div>
@@ -87,14 +91,17 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
 .analysis-preset-button:hover, .analysis-preset-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
 .analysis-preset-button:disabled { cursor: progress; opacity: 0.7; }
 .analysis-preset-list {
-  position: fixed; z-index: 80; top: 0; left: 0; min-width: 15rem; max-width: min(32rem, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto;
+  position: fixed; z-index: 80; top: 0; left: 0; width: min(28rem, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto;
   padding: 6px; border: 1px solid var(--theme-border-hover); border-radius: 8px; background: var(--theme-bg-primary);
   box-shadow: 0 12px 28px var(--theme-shadow-large);
 }
 .analysis-preset-item {
-  display: block; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 5px;
-  background: transparent; color: var(--theme-text-primary); font-size: 14px; text-align: left; cursor: pointer;
+  display: grid; gap: 4px; width: 100%; min-height: 44px; padding: 12px 14px; border: 1px solid var(--theme-input-border); border-radius: 6px;
+  background: transparent; color: var(--theme-text-primary); font-size: 14px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; cursor: pointer;
 }
+.analysis-preset-item + .analysis-preset-item { margin-top: 6px; }
+.analysis-preset-title { font-size: 16px; font-weight: 700; }
+.analysis-preset-uses { color: var(--theme-text-secondary); }
 .analysis-preset-item:hover, .analysis-preset-item:focus { background: var(--theme-btn-secondary-hover); outline: none; }
 .analysis-preset-item:focus-visible { outline: 2px solid var(--dads-focus); outline-offset: -2px; }
 </style>

@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'The number of reports for each of eight causes in an invented hospital.',
     ja: '架空の病院の、8 つの原因ごとの報告件数。',
+    zh: '某虚构医院按 8 种原因统计的报告数。',
+    ko: '가상 병원의 여덟 가지 원인별 보고 건수.',
+    es: 'Número de notificaciones de un hospital ficticio por cada una de ocho causas.',
+    de: 'Zahl der Meldungen eines fiktiven Krankenhauses für acht Ursachen.',
+    fr: 'Nombre de signalements d’un hôpital fictif pour chacune de huit causes.',
+    'pt-BR': 'Número de notificações de um hospital fictício para cada uma de oito causas.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Written by hand; no real people, places or records are represented.',

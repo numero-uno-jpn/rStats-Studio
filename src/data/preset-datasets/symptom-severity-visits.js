@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'The severity at the start, after 3 months and after 6 months, with the number of invented patients who had each course.',
     ja: '開始時、3 か月後、6 か月後の重さの組み合わせと、その経過をたどった架空の患者数。',
+    zh: '开始时、3 个月后和 6 个月后严重程度的各种组合，以及对应的虚构患者人数。',
+    ko: '시작 때, 3개월 뒤, 6개월 뒤의 정도 조합과, 그 경과를 거친 가상 환자 수.',
+    es: 'Combinaciones de gravedad al inicio, a los 3 y a los 6 meses, con el número de pacientes ficticios de cada una.',
+    de: 'Kombinationen des Schweregrads zu Beginn, nach 3 und nach 6 Monaten, mit der Zahl fiktiver Patienten je Verlauf.',
+    fr: 'Combinaisons de gravité au départ, à 3 et à 6 mois, avec le nombre de patients fictifs pour chacune.',
+    'pt-BR': 'Combinações de gravidade no início, aos 3 e aos 6 meses, com o número de pacientes fictícios de cada uma.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Written by hand; no real people, places or records are represented.',

@@ -1,10 +1,25 @@
 // Synthetic study-level continuous outcomes and correlations for meta-analysis examples.
 export default {
   id: 'meta-continuous-studies',
-  name: { en: 'Continuous outcomes and correlations by study', ja: '研究別の連続アウトカムと相関' },
+  name: {
+    en: 'Continuous outcomes and correlations by study',
+    ja: '研究別の連続アウトカムと相関',
+    zh: '各研究的均值与相关系数',
+    ko: '연구별 평균과 상관계수',
+    es: 'Medias y correlaciones por estudio',
+    de: 'Mittelwerte und Korrelationen je Studie',
+    fr: 'Moyennes et corrélations par étude',
+    'pt-BR': 'Médias e correlações por estudo',
+  },
   description: {
     en: 'Eight synthetic studies with two-group means and standard deviations, plus a separate correlation and sample size for each study.',
     ja: '8 件の合成研究について、2 群の平均・標準偏差と、各研究の別の相関係数・標本サイズを収録。',
+    zh: '8 项虚构研究的两组均值和标准差，以及各研究的相关系数和样本量。',
+    ko: '가상 연구 8건의 두 군 평균과 표준편차, 그리고 연구별 상관계수와 표본 크기.',
+    es: 'Ocho estudios ficticios: media y desviación estándar de dos grupos, y una correlación con su tamaño muestral.',
+    de: 'Acht fiktive Studien: Mittelwert und Standardabweichung zweier Gruppen sowie eine Korrelation mit Stichprobengröße.',
+    fr: 'Huit études fictives : moyenne et écart-type de deux groupes, plus une corrélation et sa taille d’échantillon.',
+    'pt-BR': 'Oito estudos fictícios: média e desvio padrão de dois grupos, e uma correlação com seu tamanho de amostra.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All eight study summaries were written by hand. Group sample sizes and standard deviations are positive; group means are positive; correlations are strictly between -1 and 1.',

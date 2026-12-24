@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'An observational study made up for the chart of the covariate balance: 240 patients, whose treatment was more likely with a higher age, body mass index and blood pressure and with diabetes.',
     ja: '共変量のバランスの図のために作った観察研究のデータ。240 人で、年齢・BMI・血圧が高い人や糖尿病のある人ほど、治療を受けやすくしてある。',
+    zh: '240 人的虚构观察性研究：年龄、BMI、血压较高或患有糖尿病的人更容易接受治疗。',
+    ko: '240명의 가상 관찰 연구. 나이, BMI, 혈압이 높거나 당뇨병이 있을수록 치료를 받기 쉬움.',
+    es: 'Estudio observacional ficticio de 240 personas: las de más edad, IMC o presión, o con diabetes, reciben más a menudo el tratamiento.',
+    de: 'Fiktive Beobachtungsstudie mit 240 Personen: Ältere sowie Personen mit höherem BMI oder Blutdruck oder mit Diabetes werden eher behandelt.',
+    fr: 'Étude observationnelle fictive de 240 personnes : un âge, un IMC ou une tension élevés, ou un diabète, rendent le traitement plus fréquent.',
+    'pt-BR': 'Estudo observacional fictício com 240 pessoas: quem tem mais idade, IMC ou pressão, ou diabetes, recebe o tratamento com mais frequência.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'A multiplicative congruential generator (seed 2024) gave age (mean 64, SD 10), sex, BMI (mean 25, SD 3.5), diabetes, systolic blood pressure, and the treatment from a logistic model of age, BMI, diabetes and blood pressure. The rows are stored as made. logit_score is the logit of the propensity score of a logistic regression of the treatment on the five columns before it, to eight decimals.',

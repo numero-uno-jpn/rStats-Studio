@@ -1,8 +1,26 @@
 // Synthetic mediator and outcome data for causal regression examples.
 export default {
   id: 'mediation-regression-demo',
-  name: { en: 'Synthetic mediation regression data', ja: '媒介回帰分析用の合成データ' },
-  description: { en: 'Ninety complete observations with a binary treatment, continuous mediator, continuous outcome, a three-level moderator, and contrast basis vectors.', ja: '二値処置、連続媒介変数、連続アウトカム、3水準の調整変数を持つ90件の完全な合成観測。' },
+  name: {
+    en: 'Synthetic mediation regression data',
+    ja: '媒介回帰分析用の合成データ',
+    zh: '治疗、中间变量与结果（合成数据）',
+    ko: '치료, 중간 변수, 결과 (합성 데이터)',
+    es: 'Tratamiento, variable intermedia y resultado (datos sintéticos)',
+    de: 'Behandlung, Zwischengröße und Ergebnis (synthetische Daten)',
+    fr: 'Traitement, variable intermédiaire et résultat (données synthétiques)',
+    'pt-BR': 'Tratamento, variável intermediária e resultado (dados sintéticos)',
+  },
+  description: {
+    en: 'Ninety complete observations with a binary treatment, continuous mediator, continuous outcome, a three-level moderator, and contrast basis vectors.',
+    ja: '二値処置、連続媒介変数、連続アウトカム、3水準の調整変数を持つ90件の完全な合成観測。',
+    zh: '90 个虚构观测：是否接受治疗、治疗可能影响的中间变量、结果，以及分为 3 级的变量。',
+    ko: '가상의 관측 90건: 치료 여부, 치료가 영향을 줄 수 있는 중간 변수, 결과, 세 수준의 변수.',
+    es: '90 observaciones ficticias: tratamiento sí o no, una variable intermedia, un resultado y una variable de tres niveles.',
+    de: '90 fiktive Beobachtungen: Behandlung ja oder nein, eine Zwischengröße, ein Ergebnis und eine Größe mit drei Stufen.',
+    fr: '90 observations fictives : traitement oui ou non, une variable intermédiaire, un résultat et une variable à trois niveaux.',
+    'pt-BR': '90 observações fictícias: tratamento sim ou não, uma variável intermediária, um resultado e uma variável de três níveis.',
+  },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Deterministic synthetic data: treatment is balanced; bill_length_mm encodes treatment at 40 or 50; bill_depth_mm is a three-level moderator; flipper_length_mm is generated from treatment and moderator; body_mass_g depends on treatment, mediator, and species. No real subjects are represented.',
   checked: '90 complete rows; 45 observations per treatment; three species/moderator levels; continuous predictors vary within groups; mediator and outcome are finite numeric values; five contrast columns each sum to zero; no missing values.',

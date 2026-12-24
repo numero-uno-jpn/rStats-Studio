@@ -67,7 +67,7 @@ test('settings made before do not change the example; the looks stay', async ({ 
   // The next example of the same data asks nothing and leaves the data as they are.
   await choose(page, 'treemap');
   await loadExample(page);
-  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the example settings for "Palmer penguins".');
+  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the example settings for "Body measurements of penguins".');
   await expect(page.locator('#chart-columns .column-list-chosen .column-row')).toHaveCount(2);
 });
 

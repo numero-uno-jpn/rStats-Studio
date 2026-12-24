@@ -113,24 +113,30 @@ const tiers = computed(() => tiersOf(ordered.value, overload.value ?? {}, (contr
 const formulaControl = computed(() => controls.value.find((control) => kindOf(control) === 'formula') ?? null);
 const onlyData = computed(() => !tiers.value.basic.length && !formulaControl.value && controls.value.some((control) => kindOf(control) === 'data'));
 const hasMore = computed(() => Boolean(tiers.value.more.length || tiers.value.tuning.length || (formulaControl.value && !formulaEdited.value)));
-// The analyses that make a model for the field, by their names.
-const makersFor = (path) => modelSpec(overload.value, path).kinds.map((fn) => 'rs:' + fn).filter((id) => bindingFor(id)).map((id) => ({ section: id, name: bindingText(bindingFor(id).title, locale.value) }));
+// The analyses that make a model for the field, by their names (those whose results the log keeps for others).
+const makersFor = (path) => modelSpec(overload.value, path).kinds.map((fn) => 'rs:' + fn).filter((id) => bindingFor(id)?.fits).map((id) => ({ section: id, name: bindingText(bindingFor(id).title, locale.value) }));
 function controlProps(control) {
   const kind = kindOf(control);
   return {
     control, overload: overload.value, fn: binding.value.fn, value: state.value.values[control.path], fieldId: fieldId(control.path), copy: copy.value,
     ...(overload.value.columnKinds?.[control.path] ? { picker: pickerProps(control.path) } : {}),
     ...(['values', 'name'].includes(kind) ? { variables: variablesFor(overload.value.scales?.[control.path] ?? control.acceptedScales) } : {}),
-    ...(kind === 'position' ? { variables: dataset.value.variables.filter(({ id }) => state.value.values[overload.value.positionIn]?.columns?.includes(id)) } : {}),
+    ...(kind === 'position' ? { variables: dataset.value.variables.filter(({ id }) => state.value.values[overload.value.positionIn]?.columns?.includes(id)), columnsFrom: definition.value.controls.find(({ path }) => path === overload.value.positionIn)?.label } : {}),
     ...(kind === 'form' && takesColumn(control) ? { variables: dataset.value.variables.filter((variable) => ['number', 'integer'].includes(variable.type) && !variable.excluded) } : {}),
-    ...(kind === 'model' ? { models: modelsFor(control.path), makers: makersFor(control.path) } : {}),
+    ...(kind === 'model' ? { models: modelsFor(control.path), makers: makersFor(control.path), otherResults: analysisHistory.value.length > 0 } : {}),
   };
 }
 // What is still to be filled in, said beside the button that runs the analysis.
 const isEmpty = (control) => {
   const value = state.value.values[control.path];
   if (kindOf(control) === 'form') return value === undefined || value === null || value === '';
-  return !(value?.column || value?.columns?.length || value?.card || value?.cards?.length);
+  if (kindOf(control) === 'model') {
+    // One whose card was deleted has to be chosen again.
+    const ids = [value?.card, value?.cards].flat().filter(Boolean);
+    const known = new Set(modelsFor(control.path).map(({ id }) => id));
+    return !ids.length || ids.some((id) => !known.has(id));
+  }
+  return !(value?.column || value?.columns?.length);
 };
 const missing = computed(() => {
   if (!state.value || !definition.value) return [];

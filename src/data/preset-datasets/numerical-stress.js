@@ -1,8 +1,26 @@
 // Synthetic example data for generated preset examples.
 export default {
   id: 'numerical-stress',
-  name: { en: 'Synthetic numerical stress-test data', ja: 'Synthetic numerical stress-test data' },
-  description: { en: 'Finite numeric values with near-collinearity, extreme scales, outlying responses, a clean regression response, and three groups.', ja: 'Finite numeric values with near-collinearity, extreme scales, outlying responses, and three groups.' },
+  name: {
+    en: 'Synthetic numerical stress-test data',
+    ja: '計算しにくい数値のデータ (合成データ)',
+    zh: '难以计算的数值（合成数据）',
+    ko: '계산하기 까다로운 수치 (합성 데이터)',
+    es: 'Valores difíciles de calcular (datos sintéticos)',
+    de: 'Rechnerisch schwierige Werte (synthetische Daten)',
+    fr: 'Valeurs difficiles à calculer (données synthétiques)',
+    'pt-BR': 'Valores difíceis de calcular (dados sintéticos)',
+  },
+  description: {
+    en: 'Finite numeric values with near-collinearity, extreme scales, outlying responses, a clean regression response, and three groups.',
+    ja: '架空の数値 128 行。ほとんど同じ列、極端に大きい値や小さい値、外れ値、3 つの群を含む。',
+    zh: '128 行虚构数值：几乎相同的列、极大或极小的值、异常值，以及三个组。',
+    ko: '가상의 수치 128행: 거의 같은 열, 아주 크거나 작은 값, 이상값, 그리고 세 군.',
+    es: '128 filas ficticias con columnas casi iguales, valores muy grandes o pequeños, atípicos y tres grupos.',
+    de: '128 fiktive Zeilen mit fast gleichen Spalten, sehr großen oder kleinen Werten, Ausreißern und drei Gruppen.',
+    fr: '128 lignes fictives avec des colonnes presque identiques, des valeurs très grandes ou petites, des valeurs aberrantes et trois groupes.',
+    'pt-BR': '128 linhas fictícias com colunas quase iguais, valores muito grandes ou pequenos, atípicos e três grupos.',
+  },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Deterministic finite-valued fixture with near-collinearity, near-constant values, extreme scales, and occasional response outliers. No real observations are represented.',
   checked: '128 complete rows; x is strictly increasing; x_almost_duplicate differs only by 1e-10; response is finite and contains four deliberate high outliers; response_clean has strongly heteroscedastic, right-skewed residual variation across x for quantile inference and no missing values.',

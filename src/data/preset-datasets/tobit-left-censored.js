@@ -1,10 +1,25 @@
 // Synthetic left-censored continuous response for Tobit regression.
 export default {
   id: 'tobit-left-censored',
-  name: { en: 'Synthetic left-censored response', ja: '左打ち切り合成応答' },
+  name: {
+    en: 'Synthetic left-censored response',
+    ja: '左打ち切り合成応答',
+    zh: '低于 0 时记为 0 的结果（合成数据）',
+    ko: '0 이하를 0으로 기록한 결과 (합성 데이터)',
+    es: 'Respuesta registrada como cero si es menor (datos sintéticos)',
+    de: 'Zielgröße, unter null als null erfasst (synthetische Daten)',
+    fr: 'Réponse notée zéro si elle est inférieure (données synthétiques)',
+    'pt-BR': 'Resposta registrada como zero quando é menor (dados sintéticos)',
+  },
   description: {
     en: 'Forty observations from a latent linear response, with values at or below zero censored to zero.',
     ja: '潜在的な線形応答40観測のうち、0以下を0で左打ち切りした合成データ。',
+    zh: '40 个虚构观测，0 及以下的值都记录为 0。',
+    ko: '가상의 관측 40건. 0 이하의 값은 모두 0으로 기록됨.',
+    es: '40 observaciones ficticias; los valores de cero o menos se registran como cero.',
+    de: '40 fiktive Beobachtungen; Werte von null oder darunter sind als null erfasst.',
+    fr: '40 observations fictives ; les valeurs nulles ou négatives sont notées zéro.',
+    'pt-BR': '40 observações fictícias; valores de zero ou menos são registrados como zero.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'The latent response is -1.5 + 0.75 * x plus a small deterministic perturbation. The observed response is max(0, latent response); no real subjects or measurements are represented.',

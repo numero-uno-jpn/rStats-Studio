@@ -1,10 +1,25 @@
 // Synthetic observations and zero-sum contrast weights for seContrast.
 export default {
   id: 'se-contrast-demo',
-  name: { en: 'Synthetic data with observation contrasts', ja: '観測対比を含む合成データ' },
+  name: {
+    en: 'Synthetic data with observation contrasts',
+    ja: '観測対比を含む合成データ',
+    zh: '带对比权重的数据（合成数据）',
+    ko: '대비 가중치가 있는 데이터 (합성 데이터)',
+    es: 'Datos con pesos de contraste (datos sintéticos)',
+    de: 'Daten mit Kontrastgewichten (synthetische Daten)',
+    fr: 'Données avec poids de contraste (données synthétiques)',
+    'pt-BR': 'Dados com pesos de contraste (dados sintéticos)',
+  },
   description: {
     en: 'Twelve complete observations for a linear model, with two explicit zero-sum contrast-weight columns.',
     ja: '線形モデル用の欠測のない12観測と、合計0の対比重み列2本。',
+    zh: '用于线性模型的 12 个虚构观测，以及两列合计为 0 的对比权重。',
+    ko: '선형 모형용 가상의 관측 12건과, 합이 0인 대비 가중치 두 열.',
+    es: '12 observaciones ficticias para un modelo lineal, con dos columnas de pesos de contraste que suman cero.',
+    de: '12 fiktive Beobachtungen für ein lineares Modell, mit zwei Spalten von Kontrastgewichten mit Summe null.',
+    fr: '12 observations fictives pour un modèle linéaire, avec deux colonnes de poids de contraste de somme nulle.',
+    'pt-BR': '12 observações fictícias para um modelo linear, com duas colunas de pesos de contraste que somam zero.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All measurements and response values were specified as a small synthetic numeric example. The two contrast columns are explicit linear-combination weights, not real group labels or observed measurements.',

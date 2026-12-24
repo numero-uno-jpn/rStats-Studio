@@ -1,8 +1,26 @@
 // One synthetic time series stored as a single matrix row for spectral routines.
 export default {
   id: 'spectral-series',
-  name: { en: 'Synthetic spectral series', ja: 'スペクトル解析用合成系列' },
-  description: { en: 'One row containing 64 ordered numeric observations with two periodic components and deterministic noise.', ja: '2つの周期成分と決定論的ノイズを含む64個の数値観測を1行に格納したデータ。' },
+  name: {
+    en: 'Synthetic spectral series',
+    ja: 'スペクトル解析用合成系列',
+    zh: '含两种周期的序列（合成数据）',
+    ko: '두 가지 주기가 있는 자료 (합성 데이터)',
+    es: 'Serie con dos ciclos (datos sintéticos)',
+    de: 'Reihe mit zwei Zyklen (synthetische Daten)',
+    fr: 'Série à deux cycles (données synthétiques)',
+    'pt-BR': 'Série com dois ciclos (dados sintéticos)',
+  },
+  description: {
+    en: 'One row containing 64 ordered numeric observations with two periodic components and deterministic noise.',
+    ja: '2つの周期成分と決定論的ノイズを含む64個の数値観測を1行に格納したデータ。',
+    zh: '一行 64 个按顺序排列的虚构数值，含两种周期和噪声。',
+    ko: '순서대로 늘어놓은 가상의 수치 64개를 한 행에 담음. 두 주기와 잡음을 포함.',
+    es: 'Una fila con 64 valores ficticios ordenados, con dos ciclos y ruido.',
+    de: 'Eine Zeile mit 64 geordneten fiktiven Werten, mit zwei Zyklen und Rauschen.',
+    fr: 'Une ligne de 64 valeurs fictives ordonnées, avec deux cycles et du bruit.',
+    'pt-BR': 'Uma linha com 64 valores fictícios ordenados, com dois ciclos e ruído.',
+  },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'A deterministic sum of sinusoidal components with periods 16 and 7, plus a small non-periodic perturbation.',
   checked: 'One row and 64 finite numeric variables in temporal order; no missing values.',

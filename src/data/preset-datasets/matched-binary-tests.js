@@ -1,10 +1,25 @@
 // Synthetic matched binary outcomes and separate independent samples for examples of tests.
 export default {
   id: 'matched-binary-tests',
-  name: { en: 'Matched binary outcomes and independent samples', ja: '対応のある二値結果と独立標本' },
+  name: {
+    en: 'Matched binary outcomes and independent samples',
+    ja: '対応のある二値結果と独立標本',
+    zh: '配对的是否结果与独立样本',
+    ko: '짝지은 예/아니요 결과와 독립 표본',
+    es: 'Resultados de sí o no emparejados y muestras independientes',
+    de: 'Gepaarte Ja/Nein-Ergebnisse und unabhängige Stichproben',
+    fr: 'Résultats oui/non appariés et échantillons indépendants',
+    'pt-BR': 'Resultados de sim ou não pareados e amostras independentes',
+  },
   description: {
     en: 'Ten matched case-control pairs, three binary responses per subject, and two separately sampled numeric groups.',
     ja: '10 組の対応症例対照、各対象の 3 つの二値応答、および別々に得た 2 群の数値標本。',
+    zh: '10 对病例与对照，每人 3 个是否类结果，另有两组数值样本。',
+    ko: '환자와 대조 10쌍, 사람마다 예/아니요 결과 3개, 따로 뽑은 두 군의 수치 표본.',
+    es: 'Diez pares de caso y control, tres respuestas de sí o no por persona y dos grupos numéricos aparte.',
+    de: 'Zehn Fall-Kontroll-Paare, drei Ja/Nein-Antworten je Person und zwei getrennte Zahlengruppen.',
+    fr: 'Dix paires cas-témoin, trois réponses oui/non par sujet et deux groupes numériques distincts.',
+    'pt-BR': 'Dez pares de caso e controle, três respostas de sim ou não por pessoa e dois grupos numéricos à parte.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All 20 rows were written by hand. Each matched_set has one control (case 0) and one case (case 1). The three treatment responses are binary. sample_a and sample_b are two independently specified samples; their row positions do not indicate pairing.',

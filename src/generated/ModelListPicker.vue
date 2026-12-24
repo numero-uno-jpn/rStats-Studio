@@ -11,17 +11,20 @@ const props = defineProps({
   modelValue: { type: Array, default: () => [] },
   models: { type: Array, required: true }, // { id, label }
   label: { type: String, required: true },
+  goneLabel: { type: String, default: '' }, // stands for a chosen card that was deleted; it can only be taken out
   locale: { type: String, default: 'en' },
 });
 const emit = defineEmits(['update:modelValue']);
 const L = computed(() => columnPickerLabel(props.locale));
 const chosen = computed(() => props.modelValue.map((id) => props.models.find((model) => model.id === id)).filter(Boolean));
+const gone = computed(() => props.modelValue.filter((id) => !props.models.some((model) => model.id === id)));
 const toggle = (id) => emit('update:modelValue', props.modelValue.includes(id) ? props.modelValue.filter((item) => item !== id) : [...props.modelValue, id]);
 </script>
 
 <template>
   <div :id="id" class="model-list-picker" role="group" :aria-label="label">
     <label v-for="model in models" :key="model.id"><input type="checkbox" :value="model.id" :checked="modelValue.includes(model.id)" @change="toggle(model.id)"> <span>{{ model.label }}</span></label>
+    <label v-for="id in gone" :key="id" class="model-gone"><input type="checkbox" checked @change="toggle(id)"> <span>{{ goneLabel }}</span></label>
     <template v-if="chosen.length > 1">
       <p><strong>{{ L('chosenModels') }}</strong> ({{ L('order.models') }})</p>
       <SortableList :items="chosen" :item-key="(model) => model.id" :item-label="(model) => model.label" :label="L('chosenModels')" :locale="locale"

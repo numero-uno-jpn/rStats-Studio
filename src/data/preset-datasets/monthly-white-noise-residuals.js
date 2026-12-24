@@ -1,10 +1,25 @@
 // Fixed synthetic monthly white-noise residual sequence.
 export default {
   id: 'monthly-white-noise-residuals',
-  name: { en: 'Monthly synthetic white-noise-like residuals', ja: '月次の合成白色雑音様残差' },
+  name: {
+    en: 'Monthly synthetic white-noise-like residuals',
+    ja: '月次の合成白色雑音様残差',
+    zh: '月度残差（合成数据）',
+    ko: '월별 잔차 (합성 데이터)',
+    es: 'Residuos mensuales (datos sintéticos)',
+    de: 'Monatliche Residuen (synthetische Daten)',
+    fr: 'Résidus mensuels (données synthétiques)',
+    'pt-BR': 'Resíduos mensais (dados sintéticos)',
+  },
   description: {
     en: 'A fixed 48-value synthetic residual series for Ljung–Box diagnostics; it is not residual output from a fitted model.',
     ja: 'Ljung–Box 診断用の48個の固定合成残差。モデルを実際に当てはめて得た残差ではない。',
+    zh: '48 个看起来像随机噪声的合成残差，并非由实际拟合的模型得到。',
+    ko: '무작위 잡음처럼 보이는 합성 잔차 48개. 실제로 적합한 모형에서 얻은 것은 아님.',
+    es: '48 residuos sintéticos parecidos al ruido aleatorio; no provienen de un modelo ajustado.',
+    de: '48 synthetische Residuen, die wie Zufallsrauschen aussehen; sie stammen nicht aus einem angepassten Modell.',
+    fr: '48 résidus synthétiques semblables à un bruit aléatoire ; ils ne viennent pas d’un modèle ajusté.',
+    'pt-BR': '48 resíduos sintéticos parecidos com ruído aleatório; não vêm de um modelo ajustado.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'The 48 residual-like values were specified manually as a fixed sequence with both signs and varied magnitudes, then stored literally. No random-number generator or runtime data generation is used. This is a standalone diagnostic fixture, not residuals from a fitted model.',

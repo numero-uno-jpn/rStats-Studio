@@ -1,10 +1,25 @@
 // Synthetic cohort with right-censoring and two competing event causes.
 export default {
   id: 'competing-risks-cohort',
-  name: { en: 'Competing-risks cohort', ja: '競合リスクのコホート' },
+  name: {
+    en: 'Competing-risks cohort',
+    ja: '競合リスクのコホート',
+    zh: '两种可能结局的随访（合成数据）',
+    ko: '두 가지 사건이 있는 추적 (합성 데이터)',
+    es: 'Seguimiento con dos tipos de evento (datos sintéticos)',
+    de: 'Nachbeobachtung mit zwei Ereignisarten (synthetische Daten)',
+    fr: 'Suivi avec deux types d’événement (données synthétiques)',
+    'pt-BR': 'Acompanhamento com dois tipos de evento (dados sintéticos)',
+  },
   description: {
     en: 'Twenty-four synthetic participants followed until censoring or one of two competing event causes, with a binary treatment and age.',
     ja: '24 人の合成対象を打ち切りまたは 2 種類の競合イベントまで追跡したデータ。二値処置と年齢を含む。',
+    zh: '24 名虚构参与者，随访至两种事件之一发生或随访结束，含治疗和年龄。',
+    ko: '가상 참가자 24명을 두 사건 중 하나가 일어나거나 추적이 끝날 때까지 관찰. 치료와 나이 포함.',
+    es: '24 participantes ficticios seguidos hasta uno de dos eventos o el fin del seguimiento, con tratamiento y edad.',
+    de: '24 fiktive Teilnehmende, beobachtet bis zu einem von zwei Ereignissen oder zum Ende, mit Behandlung und Alter.',
+    fr: '24 participants fictifs suivis jusqu’à l’un de deux événements ou la fin du suivi, avec traitement et âge.',
+    'pt-BR': '24 participantes fictícios acompanhados até um de dois eventos ou o fim do acompanhamento, com tratamento e idade.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All 24 rows were written by hand. status is 0 for censoring, 1 for the event of interest, and 2 for the competing event. Treatment is balanced across groups; treatment_score is its numeric 0/1 coding for regression.',

@@ -1,10 +1,25 @@
 // Synthetic proportions for beta-regression examples; all responses are strictly inside (0, 1).
 export default {
   id: 'beta-proportions',
-  name: { en: 'Synthetic proportions for beta regression', ja: 'ベータ回帰用の合成比率データ' },
+  name: {
+    en: 'Synthetic proportions for beta regression',
+    ja: 'ベータ回帰用の合成比率データ',
+    zh: '0 到 1 之间的比例（合成数据）',
+    ko: '0과 1 사이의 비율 (합성 데이터)',
+    es: 'Proporciones entre cero y uno (datos sintéticos)',
+    de: 'Anteile zwischen null und eins (synthetische Daten)',
+    fr: 'Proportions entre zéro et un (données synthétiques)',
+    'pt-BR': 'Proporções entre zero e um (dados sintéticos)',
+  },
   description: {
     en: 'Twenty-four independent observations with a continuous predictor, a binary group, and proportions between zero and one.',
     ja: '連続説明変数・二値群・0と1の間の比率を持つ独立24観測。',
+    zh: '24 个虚构观测：一个 0 到 1 之间的比例、一个数值变量和两个组。',
+    ko: '가상의 관측 24건: 0과 1 사이의 비율, 수치 변수 하나, 두 군.',
+    es: '24 observaciones ficticias: una proporción entre cero y uno, una medida numérica y dos grupos.',
+    de: '24 fiktive Beobachtungen: ein Anteil zwischen null und eins, ein Zahlenwert und zwei Gruppen.',
+    fr: '24 observations fictives : une proportion entre zéro et un, une mesure numérique et deux groupes.',
+    'pt-BR': '24 observações fictícias: uma proporção entre zero e um, uma medida numérica e dois grupos.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All proportions and predictors were written by hand to illustrate beta regression; no real rates or study data are represented.',

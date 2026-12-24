@@ -14,6 +14,12 @@ export default {
   description: {
     en: 'One row per invented case: the day the illness began and whether the case is confirmed or probable.',
     ja: '架空の症例を 1 行に 1 人。発症日と、確定例か疑い例か。',
+    zh: '虚构病例，每行一人：发病日期，以及是确诊还是疑似。',
+    ko: '가상의 증례를 한 행에 한 명씩. 발병일과 확진인지 의심인지 여부.',
+    es: 'Casos ficticios, uno por fila: fecha de inicio y si es confirmado o sospechoso.',
+    de: 'Fiktive Fälle, einer je Zeile: Erkrankungsdatum und ob bestätigt oder Verdachtsfall.',
+    fr: 'Cas fictifs, un par ligne : date de début et cas confirmé ou suspect.',
+    'pt-BR': 'Casos fictícios, um por linha: data de início e se é confirmado ou suspeito.',
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'Written by hand; no real people, places or records are represented.',

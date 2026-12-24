@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { exampleCard } from '../data/example-cards.js';
 import AnalysisPresetButton from './AnalysisPresetButton.vue';
 import PlotChart from './PlotChart.vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
@@ -92,7 +93,10 @@ const resultTypeCopy = computed(() => chartTypeMessages[resultLocale.value] || c
 const resultTypeLabel = (kind) => (CHART_TYPE_LABELS[kind] ? rt.value(CHART_TYPE_LABELS[kind]) : resultTypeCopy.value['label.' + kind] || kind);
 // "Load example": those of the chosen type (App.vue loads them, as the analyses' examples).
 const exampleCopy = computed(() => sampleDataMessages[props.locale] || sampleDataMessages.en);
-const examples = computed(() => chartExamplesFor(chartType.value).map((preset) => ({ preset, label: chartExampleLabel(preset, t.value, props.locale) })));
+const examples = computed(() => chartExamplesFor(chartType.value).map((preset) => {
+  const label = chartExampleLabel(preset, t.value, props.locale);
+  return { preset, label, card: exampleCard(preset, label, props.locale) };
+}));
 const typeCopy = computed(() => chartTypeMessages[props.locale] || chartTypeMessages.en);
 const typeLabel = (kind, locale = props.locale) => (CHART_TYPE_LABELS[kind] ? createTranslator(locale)(CHART_TYPE_LABELS[kind]) : (chartTypeMessages[locale] ?? chartTypeMessages.en)['label.' + kind] ?? kind);
 // The rows a chart is drawn from: missing codes and ranges are missing here as in the analyses. The row filter is not used

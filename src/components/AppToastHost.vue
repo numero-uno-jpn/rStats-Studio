@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import { uiMessages } from '../i18n/app-copy.js';
 import { dismissToast, holdToast, useNotifications } from '../composables/useNotifications.js';
 
-// Toasts rise from the bottom centre as wide filled bars coloured by tone (theme.css --theme-toast-*).
+// Toasts come down from the top centre, where the header has nothing to press (at the bottom they covered the Run button), as wide filled bars coloured by tone (theme.css --theme-toast-*).
 // Errors are announced assertively, others politely.
 const props = defineProps({ locale: { type: String, default: 'en' } });
 const { state } = useNotifications();
@@ -17,7 +17,7 @@ function runAction(toast) {
 </script>
 
 <template>
-  <div class="pointer-events-none fixed bottom-4 left-1/2 z-[200] flex w-[min(800px,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2" aria-live="polite">
+  <div class="pointer-events-none fixed top-2 left-1/2 z-[200] flex w-[min(800px,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2" aria-live="polite">
     <TransitionGroup name="toast">
       <div v-for="toast in state.toasts" :key="toast.id" class="app-toast pointer-events-auto flex items-center gap-3 rounded-lg px-4 py-3 font-sans text-base"
         :role="toast.tone === 'error' ? 'alert' : 'status'" :data-tone="toast.tone"
@@ -42,7 +42,7 @@ function runAction(toast) {
 .toast-action:hover, .toast-close:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
 .toast-action:focus-visible, .toast-close:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .toast-enter-active, .toast-leave-active { transition: transform 0.22s ease, opacity 0.22s ease; }
-.toast-enter-from { transform: translateY(1.5rem); opacity: 0; }
+.toast-enter-from { transform: translateY(-1.5rem); opacity: 0; }
 .toast-leave-to { transform: translateX(1rem); opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .toast-enter-active, .toast-leave-active { transition: none; }
