@@ -1,3 +1,4 @@
+import { optionText } from '../../i18n/options/index.js';
 import { rowHasNumber } from '../shared.js';
 import { variableChecks } from '../require-variables.js';
 
@@ -21,6 +22,8 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   if (getOption('metaBiasTrimfill')) {
     const maxiter = Number(getOption('metaBiasMaxiter'));
     if (!Number.isInteger(maxiter) || maxiter < 1) throw new Error(t('metaBiasMaxiterInvalid'));
+    // The automatic side comes from how the effects change with the standard errors.
+    if (!filled && paired.every((item) => item.se === paired[0].se)) throw new Error(optionText(locale.value)('meta.problem.side'));
     trimfill = api.tests.trimfill(overall, { ...metaOptions, maxiter, ...(filled ? { side: filled } : {}) });
   }
   result = { kind: 'publication-bias', values: biasTest, trimfill, ...(trimfill ? { filledSide: trimfill.side } : {}), method: getOption('metaBiasMethod'), exponentiate: getOption('metaBiasExponentiate') };

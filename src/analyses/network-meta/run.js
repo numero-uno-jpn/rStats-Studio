@@ -42,7 +42,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   const graphData = plotApi.netgraphData({ trts: fit.trts, studlab: fit.studlab, treat1: fit.treat1, treat2: fit.treat2 });
   const ranking = api.tests.netrank(fit, { random: true, smallValues: getOption('networkSmallValues') });
   const split = api.tests.netsplit(fit);
-  const league = api.tests.netleague(fit, { random: true, digits: 3 });
+  const league = api.tests.netleague(fit, { random: true, digits: 3, exponentiate: getOption('networkExponentiate') ? 'always' : 'never' });
   result = { kind: 'network-meta', values: fit, graphData, ranking, split, league, smallValues: getOption('networkSmallValues'), exponentiate: getOption('networkExponentiate') };
   return result;
 }

@@ -192,3 +192,29 @@ test('comparing forecasts: a model that needs a season, or more values to start 
   assert.match((await run('forecast-comparison', settings)).error, /seasonal frequency of 2 or more: Holt–Winters/);
   assert.match((await run('forecast-comparison', { ...settings, forecastCompareFrequency: 12, forecastCompareInitialWindow: 10 })).error, /window of 15 or more/);
 });
+
+test('publication bias: with equal standard errors the side cannot be found automatically, and the message says so', async () => {
+  const source = data();
+  source.rows = [0.1, 0.3, 0.2, 0.5].map((y, i) => ({ ...source.rows[i], y, se: 0.2 }));
+  const settings = { metaEffectVariable: 'v-y', metaSeVariable: 'v-se', metaBiasTrimfill: true };
+  assert.equal((await run('publication-bias', { ...settings, metaBiasSide: 'auto' }, source)).error, OPTION_TEXTS.en['meta.problem.side']);
+  assert.equal((await run('publication-bias', { ...settings, metaBiasSide: 'left' }, source)).error, '');
+});
+
+test('quality control: a column without any value is an error, not a chart of nothing', async () => {
+  const source = data();
+  source.rows.forEach((row) => { row.y = null; });
+  assert.match((await run('quality-control', { qualityValueVariable: 'v-y' }, source)).error, /“y” .*has no numeric values/);
+});
+
+test('network meta-analysis: the league table follows the box for ratios, as the other tables do', async () => {
+  const source = data();
+  source.variables.push(V('t1', 'text', 'nominal'), V('t2', 'text', 'nominal'));
+  source.rows = [[0.5, 'A', 'B'], [0.3, 'A', 'C'], [0.2, 'B', 'C']].map(([y, t1, t2], i) => ({ ...source.rows[i], y, se: 0.1, t1, t2 }));
+  const settings = { metaEffectVariable: 'v-y', metaSeVariable: 'v-se', metaStudyVariable: '', networkTreatment1Variable: 'v-t1', networkTreatment2Variable: 'v-t2', networkReferenceGroup: 'A' };
+  for (const [networkExponentiate, first] of [[false, /^0\.367/], [true, /^1\.443/]]) {
+    const { card, error } = await run('network-meta', { ...settings, networkExponentiate }, source);
+    assert.equal(error, '');
+    assert.match(card.result.league[1][0], first);
+  }
+});

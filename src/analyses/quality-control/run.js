@@ -34,6 +34,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     return value === null || value === undefined || value === '' ? null : Number(value);
   };
   const values = executionDataset.rows.map((row) => numericValue(row, variable.name));
+  if (values.every((value) => value === null)) variableChecks({ executionDataset, getOption, t, executionLocale }).noValues(variable, 'qualityControlValue');
   const centerText = String(getOption('qualityCenter') ?? '').trim();
   const center = centerText ? Number(centerText) : undefined;
   if (centerText && !Number.isFinite(center)) throw new Error(t('qualityControlCenterInvalid'));
