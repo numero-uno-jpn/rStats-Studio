@@ -19,6 +19,7 @@ import { readStandardColors } from '../charts/theme-colors.js';
 import { PAIRS_SVG_MAX_POINTS, buildPairsGridSvg, mountOffscreen, pairsGridPointCount } from '../services/pairs-grid-export.js';
 import { canCopyImage, copyPng, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
+import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -30,13 +31,16 @@ const t = computed(() => createTranslator(props.locale));
 const rs = ref(null);
 loadRStatsAreas(['tests', 'causal', 'plot', 'descriptive', 'distributions']).then((areas) => { rs.value = areas; }).catch(() => {});
 
-// The settings, remembered in this browser.
+// The settings, remembered in this browser; each tab keeps its own while it is open.
 const STORAGE_KEY = 'rStatsStudioPairsOptions';
 function readOptions() {
-  try { return normalizePairsOptions(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); } catch { return defaultPairsOptions(); }
+  try { return normalizePairsOptions(tabSetting(STORAGE_KEY, () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'))); } catch { return defaultPairsOptions(); }
 }
 const options = ref(readOptions());
-watch(options, (value) => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); } catch { /* a preference only */ } }, { deep: true });
+watch(options, (value) => {
+  keepTabSetting(STORAGE_KEY, value);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); } catch { /* a preference only */ }
+}, { deep: true });
 
 // The data as analyses see them (missing codes and the row filter applied).
 const data = computed(() => { try { return buildAnalysisDataset(props.dataset).dataset; } catch { return props.dataset; } });

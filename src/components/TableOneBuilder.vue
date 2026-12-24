@@ -24,6 +24,7 @@ import TestPicker from './TestPicker.vue';
 import ColumnResizer from './ColumnResizer.vue';
 import TableOneExportMenu from './TableOneExportMenu.vue';
 import { moveItem } from '../services/sortable.js';
+import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -53,7 +54,8 @@ const valuesOf = (variable) => data.value.rows.map((row) => row[variable.name]);
 const nameOf = (variable) => variable?.label || variable?.name || '';
 const isNumeric = (variable) => ['number', 'integer'].includes(variable?.type);
 
-// The settings, remembered in this browser for each dataset (not in the Notebook or the project file).
+// The settings, remembered in this browser for each dataset (not in the Notebook or the project file);
+// each tab keeps its own while it is open.
 const STORAGE_KEY = 'rStatsStudioTableOne';
 function readStore() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
@@ -69,9 +71,12 @@ function normalize(saved) {
     columnWidths: { ...(saved?.columnWidths || {}) },
   };
 }
-const settings = ref(normalize(readStore()[props.dataset.id]));
-watch(() => props.dataset.id, (id) => { settings.value = normalize(readStore()[id]); });
+const tabKey = (id) => `${STORAGE_KEY}:${id}`;
+const savedSettings = (id) => normalize(tabSetting(tabKey(id), () => readStore()[id]));
+const settings = ref(savedSettings(props.dataset.id));
+watch(() => props.dataset.id, (id) => { settings.value = savedSettings(id); });
 watch(settings, (value) => {
+  keepTabSetting(tabKey(props.dataset.id), value);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readStore(), [props.dataset.id]: value })); } catch { /* a preference only */ }
 }, { deep: true });
 

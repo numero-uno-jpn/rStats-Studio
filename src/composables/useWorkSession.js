@@ -3,7 +3,7 @@ import { workMessages } from '../i18n/app-copy.js';
 import { parseProjectSnapshot } from '../services/project-file.js';
 import { validateDataset } from '../data/validation.js';
 import {
-  deleteWork, getProject, getWorkMeta, listWorks, saveTarget, saveWork, toWorkStoreError, uniqueWorkName, updateWork,
+  deletedWorksChannel, deleteWork, getWork, getWorkMeta, listWorks, saveTabWork, saveWork, toWorkStoreError, updateWork,
 } from '../services/work-store.js';
 import { confirmDialog, notify } from './useNotifications.js';
 
@@ -62,6 +62,7 @@ export function useWorkSession(ctx) {
   // Another work is being opened: nothing is saved until it is there, and a save still going on does not bring the work before back.
   let opening = 0;
   let running = Promise.resolve();
+  let opened = Promise.resolve(); // settles when the work being opened is there
 
   watch(dataset, () => { if (!loading) { changes += 1; dirty.value = true; } });
   watch([analysisHistory, reportDrafts], () => { if (!loading) { changes += 1; dirty.value = true; } }, { deep: true });
@@ -91,23 +92,22 @@ export function useWorkSession(ctx) {
     if (validateDataset(dataset.value).length) { notify(t('datasetInvalid'), { tone: 'error' }); return false; }
     saving.value = true;
     const changesAtStart = changes;
+    const autosaveAtStart = autosave.value;
     try {
       const project = JSON.parse(JSON.stringify(currentProject()));
-      const stored = workId.value ? await getWorkMeta(workId.value) : null;
-      const { newWork } = saveTarget({ workId: workId.value, knownSavedAt: savedAt.value, stored });
-      let id = workId.value;
-      let name = workName.value || dataset.value.name || copy.value.previousSave;
-      const copied = newWork && Boolean(workId.value);
-      if (newWork) {
-        id = crypto.randomUUID();
-        if (copied) name = uniqueWorkName(name, (await listWorks()).map((work) => work.name));
-      }
-      const time = new Date().toISOString();
-      await saveWork({
-        id, name, savedAt: time, datasetName: dataset.value.name || '', rows: dataset.value.rows.length,
-        columns: dataset.value.variables.length, blocks: analysisHistory.value.length, autosave: autosave.value,
-      }, project);
+      const { meta: { id, name, savedAt: time }, copied } = await saveTabWork({
+        workId: workId.value,
+        knownSavedAt: savedAt.value,
+        fields: {
+          name: workName.value || dataset.value.name || copy.value.previousSave, savedAt: new Date().toISOString(),
+          datasetName: dataset.value.name || '', rows: dataset.value.rows.length,
+          columns: dataset.value.variables.length, blocks: analysisHistory.value.length, autosave: autosaveAtStart,
+        },
+        project,
+      });
       setWork({ id, name, time, auto: autosave.value });
+      // Chosen during the save: a later save does not write it.
+      if (autosave.value !== autosaveAtStart) await setAutosave(autosave.value);
       if (changes === changesAtStart) dirty.value = false;
       if (copied) notify(fill(copy.value.savedAsCopy, { name }), { tone: 'info' });
       else if (!auto) notify(copy.value.saved, { tone: 'success' });
@@ -137,11 +137,16 @@ export function useWorkSession(ctx) {
   // The autosave choice belongs to the work: stored with it right away when the work is saved.
   async function setAutosave(value) {
     autosave.value = value;
-    if (workId.value) { try { await updateWork(workId.value, { autosave: value }); } catch { /* stored at the next save */ } }
+    if (workId.value) { try { await updateWork(workId.value, { autosave: value }); } catch { /* this tab still follows it */ } }
   }
 
   // `open` replaces the work: the save going on is finished first, and none begins meanwhile.
-  async function whileOpening(open) {
+  function whileOpening(open) {
+    const result = openAfterSave(open);
+    opened = result.catch(() => {});
+    return result;
+  }
+  async function openAfterSave(open) {
     opening += 1;
     clearTimeout(autosaveTimer);
     try {
@@ -153,8 +158,10 @@ export function useWorkSession(ctx) {
     }
   }
   const loadWork = (meta, options) => whileOpening(() => loadWorkNow(meta, options));
-  async function loadWorkNow(meta, { quiet = false } = {}) {
-    const project = parseProjectSnapshot(await getProject(meta.id));
+  // The list entry is read again with the contents: another tab may have saved the work since the list was shown.
+  async function loadWorkNow({ id }, { quiet = false } = {}) {
+    const { meta, project: saved } = await getWork(id);
+    const project = parseProjectSnapshot(saved);
     loading = true;
     try {
       applyProject(project);
@@ -227,6 +234,7 @@ export function useWorkSession(ctx) {
     if (!confirmed) return;
     try {
       await deleteWork(meta.id);
+      deletedWorks.tell(meta.id);
       // The open work is no longer saved anywhere in the browser.
       if (meta.id === workId.value) { setWork(); dirty.value = true; }
       await refreshWorks();
@@ -234,6 +242,19 @@ export function useWorkSession(ctx) {
       notify(errorMessage(error), { tone: 'error' });
     }
   }
+
+  // Deleted in another tab: the work open here is no longer saved. Autosave stops too, so that the work does not come
+  // back by itself. A save or opening going on is finished first; a work saved again since then stays as it is.
+  const deletedWorks = deletedWorksChannel(async (id) => {
+    await Promise.allSettled([running, opened]);
+    if (id !== workId.value) return;
+    try { if (await getWorkMeta(id)) return; } catch { /* not readable: not known to be saved */ }
+    if (id !== workId.value) return;
+    const name = workName.value;
+    setWork();
+    dirty.value = true;
+    notify(fill(copy.value.deletedElsewhere, { name }), { tone: 'info' });
+  });
 
   // A .rstatsproj file: written → the work is saved (in that file).
   function markExported() { dirty.value = false; }
@@ -258,7 +279,7 @@ export function useWorkSession(ctx) {
     event.returnValue = '';
   }
   window.addEventListener('beforeunload', onBeforeUnload);
-  onBeforeUnmount(() => { window.removeEventListener('beforeunload', onBeforeUnload); clearTimeout(autosaveTimer); });
+  onBeforeUnmount(() => { window.removeEventListener('beforeunload', onBeforeUnload); deletedWorks.close(); clearTimeout(autosaveTimer); });
 
   /** At start: move an earlier version's save, then reopen this tab's work after a reload. */
   async function start() {

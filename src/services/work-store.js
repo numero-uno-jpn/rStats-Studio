@@ -78,10 +78,12 @@ export async function getWorkMeta(id) {
   return transaction(['works'], 'readonly', async ({ works: store }, done) => done(await request(store.get(id)) ?? null));
 }
 
-export async function getProject(id) {
-  const entry = await transaction(['projects'], 'readonly', async ({ projects }, done) => done(await request(projects.get(id))));
-  if (!entry) throw new WorkStoreError('missing', id);
-  return entry.project;
+/** A work's list entry and contents, read together: another tab may save it meanwhile. */
+export async function getWork(id) {
+  const [meta, entry] = await transaction(['works', 'projects'], 'readonly', async ({ works, projects }, done) => (
+    done(await Promise.all([request(works.get(id)), request(projects.get(id))]))));
+  if (!meta || !entry) throw new WorkStoreError('missing', id);
+  return { meta, project: entry.project };
 }
 
 /** Saves the work's list entry and contents together. */
@@ -89,6 +91,27 @@ export async function saveWork(meta, project) {
   await transaction(['works', 'projects'], 'readwrite', ({ works, projects }) => {
     works.put(meta);
     projects.put({ id: meta.id, project });
+  });
+}
+
+/**
+ * Saves a tab's work where saveTarget says, and returns its list entry, with `copied` when another tab's
+ * save was kept and this one got a name of its own. Looking and writing are one transaction, so that no
+ * other tab saves in between.
+ * fields: the list entry's fields; `name` and `autosave` are those of a new work: a saved one keeps its
+ * own, which may have been changed in another tab (updateWork).
+ */
+export async function saveTabWork({ workId, knownSavedAt, fields, project, newId = () => crypto.randomUUID() }) {
+  return transaction(['works', 'projects'], 'readwrite', async ({ works, projects }, done) => {
+    const stored = workId ? await request(works.get(workId)) : undefined;
+    const { newWork } = saveTarget({ workId, knownSavedAt, stored });
+    const copied = newWork && Boolean(workId);
+    const meta = { ...fields, id: newWork ? newId() : workId };
+    if (copied) meta.name = uniqueWorkName(stored.name, (await request(works.getAll())).map(({ name }) => name));
+    else if (stored) Object.assign(meta, { name: stored.name, autosave: stored.autosave });
+    works.put(meta);
+    projects.put({ id: meta.id, project });
+    done({ meta, copied });
   });
 }
 
@@ -106,6 +129,17 @@ export async function deleteWork(id) {
     works.delete(id);
     projects.delete(id);
   });
+}
+
+/**
+ * Tells the other tabs of this browser that a work was deleted, and calls `onDeleted(id)` for those
+ * deleted there.
+ */
+export function deletedWorksChannel(onDeleted) {
+  if (typeof BroadcastChannel === 'undefined') return { tell() {}, close() {} };
+  const channel = new BroadcastChannel(DB_NAME + 'Works');
+  channel.onmessage = ({ data }) => { if (data?.deleted) onDeleted(data.deleted); };
+  return { tell: (id) => channel.postMessage({ deleted: id }), close: () => channel.close() };
 }
 
 /** "Name (2)", "Name (3)" … : the first name not already used. */

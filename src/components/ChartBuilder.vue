@@ -25,6 +25,7 @@ import { chartKindText } from '../i18n/chart-kinds.js';
 import { chartExampleLabel, chartExamplesFor, TOOL_SETTINGS } from '../data/chart-examples.js';
 import { chartTarget, equalsCondition, targetFilters } from '../charts/chart-targets.js';
 import { notify } from '../composables/useNotifications.js';
+import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
 
 // select-rows: row ids to mark in the worksheet; reveal-row: a row to show there; row-filter: the new row filter.
 // request-done: the figure asked for (`request`) is shown. load-example: (example, the settings of its type now).
@@ -43,11 +44,11 @@ const chartType = ref('histogram');
 const xVariableId = ref('');
 const yVariableId = ref('');
 const groupVariableId = ref('');
-// The settings (charts/chart-options.js), kept for each chart type and remembered in this browser.
+// The settings (charts/chart-options.js), kept for each chart type and remembered in this browser; each tab keeps its own while it is open.
 const OPTIONS_STORAGE_KEY = 'rStatsStudioChartOptions';
 function readSavedOptions() {
   try {
-    const saved = JSON.parse(localStorage.getItem(OPTIONS_STORAGE_KEY) || '{}');
+    const saved = tabSetting(OPTIONS_STORAGE_KEY, () => JSON.parse(localStorage.getItem(OPTIONS_STORAGE_KEY) || '{}'));
     return Object.fromEntries(Object.entries(saved).map(([kind, values]) => [kind, normalizeChartOptions(values)]));
   } catch { return {}; }
 }
@@ -56,7 +57,10 @@ const options = computed({
   get: () => optionsByKind.value[chartType.value] ?? normalizeChartOptions({}),
   set: (values) => { optionsByKind.value = { ...optionsByKind.value, [chartType.value]: normalizeChartOptions(values) }; },
 });
-watch(optionsByKind, (values) => { try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(values)); } catch { /* a preference only */ } });
+watch(optionsByKind, (values) => {
+  keepTabSetting(OPTIONS_STORAGE_KEY, values);
+  try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(values)); } catch { /* a preference only */ }
+});
 const positiveLevel = ref(TOOL_SETTINGS.positiveLevel);
 const rocDirection = ref(TOOL_SETTINGS.rocDirection);
 const acfType = ref(TOOL_SETTINGS.acfType);

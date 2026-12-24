@@ -111,7 +111,10 @@ e2e/                      Playwright のテスト
 - 保存の単位は「作業」(データ、Notebook、変更履歴、レポートの下書き。中身は `.rstatsproj` と同じプロジェクト)。ブラウザへの保存は利用者の操作 (Notebook のペインの「作業 ▾」の「このブラウザに保存」) か、作業ごとに選ぶ自動保存 (既定オフ) だけで行う。黙って保存しない (共用 PC のため)
 - 保存先は IndexedDB (`services/work-store.js`)。データベース `rStatsStudio` に、一覧用の `works` (名前、保存日時、行数・列数・ブロック数、自動保存) と中身の `projects` を分けて持つ。一覧を開くときに中身を読まない
 - タブごとの作業: 開いている作業の ID を sessionStorage に置き、再読み込みではその作業に戻る。新しいタブでは何も読み込まず、「再開…」から選ぶ
-- 別のタブが同じ作業を先に保存していたら上書きせず、「<名前> (2)」として新しい作業に保存する (`saveTarget`、`uniqueWorkName`)
+- 別のタブが同じ作業を先に保存していたら上書きせず、「<名前> (2)」として新しい作業に保存する (`saveTarget`、`uniqueWorkName`)。確認と書き込みは 1 つの処理 (トランザクション) で行い、間に別のタブの保存が入らないようにする (`saveTabWork`)
+- 保存済みの作業の名前と自動保存の設定は、変えたタブだけが書く (`updateWork`)。保存では上書きしない
+- 作業を削除したら、ほかのタブへ知らせる (`deletedWorksChannel`、BroadcastChannel)。その作業を開いているタブは「未保存」に戻り、自動保存を止めて、そのことを通知に出す
+- グラフ、ペアの図、Table 1 の設定は、初めて読んだ時からタブごとに持つ (`services/tab-settings.js`、sessionStorage)。localStorage の値は、新しいタブの初めの値にだけ使う
 - 未保存の変更 (データ、Notebook、レポートの下書きの変化) があるとき、ページを離れる前にブラウザの確認 (`beforeunload`) を出す。ブラウザへの保存か `.rstatsproj` の書き出しで「保存済み」になる
 - 前の版の保存 (`localStorage` の `rStatsStudioProject`) は、初回の起動時に「以前の保存」として IndexedDB へ移す。Notebook だけの自動保存 (`rStatsStudioNotebook`) は消す
 - E2E 用に、自動操作のブラウザ (`navigator.webdriver`) のときだけ `window.__rStatsStudioTest.project()` で今の作業を読める
