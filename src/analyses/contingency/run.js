@@ -1,5 +1,6 @@
+import { optionText } from '../../i18n/options/index.js';
 import { directAxes, directNames, directText } from '../../i18n/direct-entry.js';
-import { accuracyTable, contingencyProblem, crossTable, isPairedTest, runContingency } from '../../services/contingency.js';
+import { accuracyTable, contingencyProblem, contingencySettings, crossTable, isPairedTest, runContingency } from '../../services/contingency.js';
 import { countsOf, tableProblem } from '../../services/count-table.js';
 import { AnalysisInputError, variableChecks } from '../require-variables.js';
 
@@ -22,7 +23,7 @@ function tableTyped({ executionLocale, getOption }) {
 }
 
 export async function run(context) {
-  const { api, getOption, t } = context;
+  const { api, executionLocale, getOption, t } = context;
   const test = getOption('contingencyTest');
   const direct = getOption('contingencySource') === 'direct';
   let table = direct ? tableTyped(context) : tableOfData(context, test);
@@ -31,10 +32,16 @@ export async function run(context) {
   // A typed table of a diagnostic test has the positive result and the disease first.
   if (test === 'accuracy' && !direct) table = accuracyTable(table, getOption('contingencyPositive'), getOption('contingencyDisease'));
   if (!table) throw new AnalysisInputError(t('contingencyAccuracyLevels'));
-  const result = runContingency(table, test, api);
+  const applies = contingencySettings(test, table);
+  const confLevel = Number(getOption('contingencyConfidence') ?? 0.95);
+  if (applies.confLevel && !(confLevel > 0 && confLevel < 1)) throw new AnalysisInputError(t('metaConfidenceInvalid'));
+  const typedPrevalence = getOption('contingencyPrevalence') ?? '';
+  const prevalence = typedPrevalence === '' ? undefined : Number(typedPrevalence);
+  if (applies.prevalence && prevalence !== undefined && !(prevalence > 0 && prevalence < 1)) throw new AnalysisInputError(optionText(executionLocale)('contingency.problem.prevalence'));
+  const result = runContingency(table, test, api, { alternative: getOption('contingencyAlternative'), confLevel, prevalence });
   return {
     kind: 'contingency',
     values: result.values,
-    contingency: { ...table, test: result.test, automatic: test === 'auto', expected: result.expected?.matrix ?? null, small: result.small, effects: result.effects },
+    contingency: { ...table, test: result.test, automatic: test === 'auto', expected: result.expected?.matrix ?? null, small: result.small, effects: result.effects, ...(applies.prevalence && prevalence !== undefined ? { prevalence } : {}) },
   };
 }

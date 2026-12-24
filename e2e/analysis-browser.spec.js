@@ -17,7 +17,9 @@ test('an area lists its analyses under headings; the ones chosen last come back 
   await panel.locator('[data-area-button="compare"]').click();
   await expect(panel.locator('[data-area-button="compare"]')).toHaveAttribute('aria-current', 'true');
   await expect(panel.locator('[data-group="compare.ranks"] [data-section="rs:kruskalTest"]')).toBeVisible();
-  await expect(panel.locator('[data-section="rs:tTest"]')).toContainText('Also in');
+  // The t-test is listed once; the one with all settings opens from it, or is found by the name of its function.
+  await expect(panel.locator('[data-section="ttests"]')).toBeVisible();
+  await expect(panel.locator('[data-section="rs:tTest"]')).toHaveCount(0);
   await panel.locator('[data-section="rs:kruskalTest"]').click();
   await expect(panel).toHaveCount(0);
   await expect(page.locator('.generated-form[data-function="kruskalTest"]')).toBeVisible();
@@ -40,6 +42,18 @@ test('the search finds words that stand only in a description, and says where', 
   await panel.getByRole('searchbox').fill('kruskal wallis');
   await page.keyboard.press('Enter');
   await expect(panel).toHaveCount(0);
+});
+
+test('the screen with all settings opens from the dedicated one', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  let panel = await openDialog(page);
+  await panel.locator('[data-section="ttests"]').first().click();
+  await page.locator('.all-settings button').click();
+  await expect(page.locator('.generated-form[data-function="tTest"]')).toBeVisible();
+  await expect(page.locator('.all-settings')).toHaveCount(0);
+  panel = await openDialog(page);
+  await panel.getByRole('searchbox').fill('coxph');
+  await expect(panel.locator('[data-section="rs:coxph"]')).toBeVisible();
 });
 
 test('on a phone an area is a page of its own, and the side menu opens the same dialog', async ({ page }) => {

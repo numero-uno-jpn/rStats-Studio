@@ -9,7 +9,8 @@ import guidesByExport from './data/beginner-guides/by-export.json';
 import { GUIDE_SETTINGS, guideConceptsFor } from './services/beginner-guides.js';
 import { methodReferenceMessages } from './i18n/help/method-references.js';
 import referencesByFunction from './data/references/by-function.json';
-import { REFERENCE_SETTINGS, referencesFor } from './services/method-references.js';
+import { optionText } from './i18n/options/index.js';
+import { REFERENCE_SETTINGS, fullForms, referencesFor } from './services/method-references.js';
 import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
@@ -444,6 +445,7 @@ const directEntry = useDirectEntry({
 });
 provide('directEntry', directEntry);
 const { active: directActive, isDraft: directDraft, tableHint: directHint } = directEntry;
+const allSettings = computed(() => (directActive.value ? [] : fullForms(section.value, methodSettings(REFERENCE_SETTINGS))));
 const directCopy = computed(() => directText(locale.value));
 const leftTabs = ref(null);
 function onLeftTabKeydown(event) {
@@ -1000,6 +1002,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
         <button v-else class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
         <div id="run-note"></div>
+        <p v-if="allSettings.length" class="all-settings">{{ optionText(locale)('allSettings') }}: <button v-for="id in allSettings" :key="id" type="button" class="ui-button ui-button--text" @click="navigate(id)">{{ t(id) }}</button></p>
       </aside>
       <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
       <!-- The results area shows only once there is something in it: a result, an error, or a run under way. -->

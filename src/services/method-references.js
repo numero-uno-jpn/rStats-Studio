@@ -1,5 +1,6 @@
 // The literature behind an analysis: the works of rStats.js's bibliography (src/data/references/, written by
 // scripts/method-references.mjs) for the functions that the analysis calls.
+import { bindingFor } from '../generated/catalog.js';
 
 /** The rStats.js functions that each dedicated analysis calls for its statistics. */
 export const DEDICATED_FUNCTIONS = {
@@ -83,6 +84,13 @@ export function functionsOf(section, settings) {
   if (section?.startsWith('rs:')) return [section.slice(3)];
   if (!Object.hasOwn(DEDICATED_FUNCTIONS, section)) return [];
   return BY_SETTING[section]?.(settings) ?? DEDICATED_FUNCTIONS[section];
+}
+
+/** Functions behind a dedicated analysis with the current settings that have a generated screen: "Open with all settings". */
+export function fullForms(section, settings) {
+  // The tests of the descriptive statistics are analyses of their own in the list.
+  if (section?.startsWith('rs:') || section === 'descriptives') return [];
+  return functionsOf(section, settings).map((fn) => `rs:${fn}`).filter(bindingFor);
 }
 
 export const REFERENCE_ROLES = ['algorithm-or-method-source', 'theoretical-background', 'software-lineage', 'manual'];

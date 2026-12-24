@@ -73,7 +73,7 @@ const knownSections = new Map([
     }
     return requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable']);
   }],
-  ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'])],
+  ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'], ['metaMoreModeratorVariables'])],
   ['meta-subgroup', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaSubgroupVariable'])],
   ['publication-bias', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'])],
   ['meta-influence', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable'])],
@@ -96,7 +96,7 @@ const knownSections = new Map([
 // The columns chosen in the forms of the analyses whose cards depend on the whole data (those in a formula: formula-columns.js).
 const chosenBeside = {
   cuminc: () => ['cumincTimeVariable', 'cumincStatusVariable', 'cumincGroupVariable', 'cumincStrataVariable'],
-  coxph: (options) => (options.coxSubgroupVariables?.length ? ['coxSubgroupExposureVariable', 'coxSubgroupVariables'] : []),
+  coxph: (options) => ['coxWeights', ...(options.coxSubgroupVariables?.length ? ['coxSubgroupExposureVariable', 'coxSubgroupVariables'] : [])],
   glm: () => ['glmResponseVariable', 'glmWeights', 'glmOffset'],
   regression: (options) => (options.regressionModelType === 'ordinal'
     ? ['ordinalResponseVariable', 'ordinalPredictorVariables', 'ordinalWeights', 'ordinalOffset']

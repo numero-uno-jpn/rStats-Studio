@@ -1,0 +1,23 @@
+// Settings that an analysis was given after cards with it had been saved. A card without them was calculated with what is
+// written here, so it is opened and calculated again with that, whatever the form happens to show.
+const ADDED = {
+  frequencyTestAlternative: 'two.sided', frequencyTestConfidence: 0.95,
+  contingencyAlternative: 'two.sided', contingencyConfidence: 0.95, contingencyPrevalence: '',
+  coxWeights: '',
+  metaPooledConfidence: 0.95, metaMoreModeratorVariables: [],
+  metaBinaryPooledAdd: 0.5, metaBinaryPooledTo: 'none', metaBinaryPooledDrop00: false,
+  regressionEmmAt: '{}',
+  arimaSearchApproximation: 'auto',
+  tscvAutoD: '', tscvAutoSeasonalD: '', tscvAutoStartP: 2, tscvAutoStartQ: 2, tscvAutoStartSeasonalP: 1, tscvAutoStartSeasonalQ: 1,
+  tscvAlpha: '', tscvBeta: '', tscvGamma: '', tscvPhi: '', tscvAllowMultiplicativeTrend: false, tscvOptCrit: 'lik', tscvNmse: 3, tscvBiasAdj: false,
+};
+// These were settings of the forecast comparison only. A card keeps every setting there is: in an ARIMA card of that time they
+// are those of the other analysis, which had no part in it.
+const ARIMA_THEN = { arimaAutoD: '', arimaAutoSeasonalD: '', arimaStartP: 2, arimaStartQ: 2, arimaStartSeasonalP: 1, arimaStartSeasonalQ: 1, arimaAlpha: 0.05 };
+
+/** The settings of a card with those it could not have had. */
+export function withAddedSettings(options, section) {
+  if (!options || typeof options !== 'object') return options;
+  const then = section === 'arima' && !Object.hasOwn(options, 'arimaSearchApproximation') ? ARIMA_THEN : {};
+  return { ...structuredClone(ADDED), ...options, ...then };
+}

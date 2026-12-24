@@ -10,8 +10,12 @@ import TextField from '../../components/fields/TextField.vue';
 import { optionText } from '../../i18n/options/index.js';
 
 const context = inject('analysisContext');
-const { locale, metaBinaryMeasure, metaBinaryMethod, metaBinaryTo, metaBinaryUseGroupSizes, metaEffectVariable, metaInputMode, metaSeVariable, metaStudyVariable } = context;
+const { locale, metaBinaryAdvancedOptionsJson, metaBinaryMeasure, metaBinaryMethod, metaBinaryPooledTo, metaBinaryTo, metaBinaryUseGroupSizes, metaEffectVariable, metaInputMode, metaSeVariable, metaStudyVariable } = context;
 const O = computed(() => optionText(locale.value));
+// The names of the correction above; its notes are about the results of single studies.
+const pooledCorrections = computed(() => ['none', 'only0', 'if0all', 'all'].map((value) => ({ value, name: O.value(`choice.metaBinaryTo.${value}`) })));
+// Written by hand in an earlier version: shown while it holds something, since it still counts.
+const handWritten = computed(() => !['', '{}'].includes(metaBinaryAdvancedOptionsJson.value.trim()));
 // The columns the chosen measure needs: the same rule as run.js.
 const personTime = computed(() => metaBinaryMethod.value === 'MH' && ['IRR', 'IRD'].includes(metaBinaryMeasure.value));
 const groupSizes = computed(() => metaBinaryMethod.value === 'MH' && !personTime.value && metaBinaryUseGroupSizes.value);
@@ -48,10 +52,13 @@ const usedBeside = (column) => [...columns.value.filter((item) => item !== colum
       <ChoiceField id="meta-binary-to" name="metaBinaryTo" :label-text="O('label.metaBinaryTo')" :values="['only0', 'if0all', 'all', 'none']" code />
       <NumberField v-if="metaBinaryTo !== 'none'" id="meta-binary-add" name="metaBinaryAdd" :label-text="O('label.metaBinaryAdd')" :min="0" :step="0.1" />
       <CheckField id="meta-binary-drop00" name="metaBinaryDrop00" :label-text="O('label.metaBinaryDrop00')" />
+      <ChoiceField id="meta-binary-pooled-to" name="metaBinaryPooledTo" :label-text="O('label.metaBinaryPooledTo')" :values="pooledCorrections" />
+      <NumberField v-if="metaBinaryPooledTo !== 'none'" id="meta-binary-pooled-add" name="metaBinaryPooledAdd" :label-text="O('label.metaBinaryPooledAdd')" :min="0" :step="0.1" />
+      <CheckField id="meta-binary-pooled-drop00" name="metaBinaryPooledDrop00" :label-text="O('label.metaBinaryPooledDrop00')" />
       <CheckField v-if="metaBinaryMethod === 'MH' && ['OR', 'IRR'].includes(metaBinaryMeasure)" id="meta-binary-correct" name="metaBinaryCorrect" label="metaBinaryCorrect" />
       <CheckField id="meta-binary-flip" name="metaBinaryFlip" label="metaBinaryFlip" />
       <NumberListField id="meta-binary-plim" name="metaBinaryPlim" :label-text="O('label.metaBinaryPlim')" :items="[O('metaBinaryPlim.min'), O('metaBinaryPlim.max')]" json />
-      <TextField id="meta-binary-options" name="metaBinaryAdvancedOptionsJson" label="metaBinaryAdvancedOptions" :rows="2" json />
+      <TextField v-if="handWritten" id="meta-binary-options" name="metaBinaryAdvancedOptionsJson" label="metaBinaryAdvancedOptions" :rows="2" json />
     </MoreOptions>
   </template>
 </template>

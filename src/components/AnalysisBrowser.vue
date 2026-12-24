@@ -46,7 +46,7 @@ const groupsShown = computed(() => {
     ? COMMON.map(({ heading, list }) => ({ id: heading, list }))
     : Object.entries(AREAS.find(({ id }) => id === area.value).groups).map(([id, list]) => ({ id: `${area.value}.${id}`, list }));
   return groups.map(({ id, list }) => {
-    const members = sectionsIn(list).map((section) => itemOf.value.get(section));
+    const members = sectionsIn(list).map((section) => itemOf.value.get(section)).filter(({ only }) => !only);
     // What holds for the whole group is said once, beside its heading.
     const shared = members.length > 1 && members.every(({ note }) => note && note === members[0].note) ? members[0].note : '';
     return { id, label: W(id), note: shared, items: shared ? members.map((item) => ({ ...item, note: '' })) : members };

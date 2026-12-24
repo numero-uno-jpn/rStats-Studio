@@ -18,7 +18,9 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   if (new Set(groups).size < 2) throw new Error(t('metaSubgroupNeedsTwoGroups'));
   const estimates = paired.map((item) => item.effect);
   const standardErrors = paired.map((item) => item.se);
-  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
+  const confidence = Number(getOption('metaPooledConfidence') ?? 0.95);
+  if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
+  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), levelMa: confidence };
   const overall = api.tests.metagen(estimates, standardErrors, metaOptions);
   const fit = api.tests.metaSubgroup(overall, groups, (indices) => api.tests.metagen(indices.map((i) => estimates[i]), indices.map((i) => standardErrors[i]), metaOptions), {
     ...metaOptions, tauCommon: getOption('metaSubgroupTauCommon'),

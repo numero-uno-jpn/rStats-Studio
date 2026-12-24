@@ -7,9 +7,11 @@ import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { etsModelProblem, etsModelValues, notPositive, seriesValues } from '../ets/model-choice.js';
+import SearchFields from '../arima/SearchFields.vue';
+import FitFields from '../ets/FitFields.vue';
 
 const {
-  dataset, locale, tscvAdditiveOnly, tscvArimaD, tscvArimaMode, tscvArimaSeasonalD, tscvArimaSeasonalP, tscvArimaSeasonalQ, tscvAutoStationary, tscvAutoStepwise, tscvDamped, tscvFamily, tscvFrequency, tscvLambda, tscvModel, tscvOrderVariable, tscvRestrict, tscvValueVariable,
+  dataset, locale, tscvAdditiveOnly, tscvArimaD, tscvArimaMode, tscvArimaSeasonalD, tscvArimaSeasonalP, tscvArimaSeasonalQ, tscvDamped, tscvFamily, tscvFrequency, tscvLambda, tscvModel, tscvOrderVariable, tscvRestrict, tscvValueVariable,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const values = computed(() => seriesValues(dataset.value, tscvValueVariable.value));
@@ -75,40 +77,17 @@ const lambdaProblem = computed(() => (lambdaMode.value === 'auto' && tscvFamily.
     <p v-if="lambdaProblem" class="field-warning" role="status">{{ O(lambdaProblem) }}</p>
   </ChoiceField>
   <NumberField v-if="lambdaMode === 'number'" id="tscv-lambda" name="tscvLambda" :model-value="tscvLambda" @update:model-value="setLambda" help="boxCoxLambda" :label-text="O('label.boxCoxLambda')" empty="etsNoTransform" />
+  <CheckField v-if="lambdaMode !== 'none'" id="tscv-bias-adj" name="tscvBiasAdj" label="arimaBiasAdj" help="forecastBiasAdj" />
   <MoreOptions v-if="tscvFamily === 'ets'">
-    <ChoiceField id="tscv-ic" name="tscvIc" label="etsInformationCriterion" help="modelCriterion" set="modelCriterion" :values="['aicc', 'aic', 'bic']" />
-    <CheckField id="tscv-restrict" name="tscvRestrict" help="etsRestrict" :label-text="O('label.etsRestrict')" />
-    <CheckField id="tscv-additive-only" name="tscvAdditiveOnly" help="etsAdditiveOnly" :label-text="O('label.etsAdditiveOnly')" />
+    <FitFields id="tscv" of="tscv" />
   </MoreOptions>
   <MoreOptions v-else-if="tscvArimaMode === 'manual'">
     <ChoiceField id="tscv-arima-method" name="tscvArimaMethod" label="arimaMethod" help="arimaMethod" set="arimaMethod" :values="['CSS-ML', 'ML', 'CSS']" code />
   </MoreOptions>
   <MoreOptions v-else>
-    <ChoiceField id="tscv-auto-ic" name="tscvAutoIc" label="arimaInformationCriterion" help="modelCriterion" set="modelCriterion" :values="['aicc', 'aic', 'bic']" />
-    <CheckField id="tscv-auto-stepwise" name="tscvAutoStepwise" label="arimaStepwise" help="arimaStepwise" />
-    <CheckField id="tscv-auto-approximation" name="tscvAutoApproximation" label="arimaApproximation" help="arimaApproximation" />
-    <NumberField v-if="tscvAutoStepwise" id="tscv-auto-nmodels" name="tscvAutoNmodels" label="arimaNmodels" help="arimaNmodels" :min="4" :step="1" />
-    <NumberField v-else id="tscv-auto-max-order" name="tscvAutoMaxOrder" label="arimaMaxOrder" help="arimaMaxOrder" :min="0" :step="1" />
-    <div class="option-grid">
-      <NumberField id="tscv-auto-max-p" name="tscvAutoMaxP" help="arimaMax" :label-text="O('label.arimaMax', { name: 'p' })" :min="0" :step="1" />
-      <NumberField id="tscv-auto-max-q" name="tscvAutoMaxQ" help="arimaMax" :label-text="O('label.arimaMax', { name: 'q' })" :min="0" :step="1" />
-      <template v-if="seasonal">
-        <NumberField id="tscv-auto-max-sp" name="tscvAutoMaxSeasonalP" help="arimaMax" :label-text="O('label.arimaMax', { name: 'P' })" :min="0" :step="1" />
-        <NumberField id="tscv-auto-max-sq" name="tscvAutoMaxSeasonalQ" help="arimaMax" :label-text="O('label.arimaMax', { name: 'Q' })" :min="0" :step="1" />
-      </template>
-    </div>
-    <CheckField id="tscv-auto-stationary" name="tscvAutoStationary" label="arimaStationary" help="arimaStationary" />
-    <template v-if="!tscvAutoStationary">
-      <ChoiceField id="tscv-auto-test" name="tscvAutoTest" label="arimaUnitRootTest" help="unitRootTest" set="unitRootTest" :values="['kpss', 'adf', 'pp']" />
-      <NumberField id="tscv-auto-alpha" name="tscvAutoAlpha" label="stationAlpha" help="unitRootAlpha" :min="0.01" :max="0.1" :step="0.01" />
-      <ChoiceField v-if="seasonal" id="tscv-auto-seasonal-test" name="tscvAutoSeasonalTest" label="arimaSeasonalTest" help="seasonalDiffTest" set="seasonalDiffTest" :values="['seas', 'ocsb']" />
-      <div class="option-grid">
-        <NumberField id="tscv-auto-max-d" name="tscvAutoMaxD" label="arimaMaxD" help="arimaMaxD" :min="0" :step="1" />
-        <NumberField v-if="seasonal" id="tscv-auto-max-sd" name="tscvAutoMaxSeasonalD" label="arimaMaxSeasonalD" help="arimaMaxD" :min="0" :step="1" />
-      </div>
-      <CheckField id="tscv-auto-allow-drift" name="tscvAutoAllowDrift" label="arimaAllowDrift" help="arimaAllowDrift" />
-    </template>
-    <CheckField id="tscv-auto-allow-mean" name="tscvAutoAllowMean" label="arimaAllowMean" help="arimaAllowMean" />
+    <SearchFields id="tscv-auto" of="tscvAuto" :seasonal="seasonal" :fewest="4">
+      <CheckField id="tscv-auto-approximation" name="tscvAutoApproximation" label="arimaApproximation" help="arimaApproximation" />
+    </SearchFields>
   </MoreOptions>
 </template>
 

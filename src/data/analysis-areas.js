@@ -150,4 +150,17 @@ export const sectionsIn = (list) => list.split(' ').filter(Boolean).map(sectionO
 export const PLACES = new Map(AREAS.flatMap((area) => Object.entries(area.groups)
   .flatMap(([group, list]) => sectionsIn(list).map((section) => [section, { area: area.id, group: `${area.id}.${group}` }]))));
 /** The analyses of the first page, in its order. */
+/**
+ * Analyses that are the dedicated one again, with every setting of the function. The list and the search name the dedicated
+ * one only; the other opens from it ("Open with all settings") and is found by the name of its function.
+ */
+const SAME = {
+  ttests: 'tTest', anova: 'onewayTest', correlation: 'corTest', 'bland-altman': 'blandAltman', regression: 'lm polr', glm: 'glm',
+  survival: 'survfit', coxph: 'coxph', cuminc: 'cuminc', 'quality-control': 'qcc',
+  meta: 'metagen rmaMh rmaPeto', 'meta-regression': 'metareg', 'publication-bias': 'metabias', 'meta-influence': 'metainf', 'meta-cumulative': 'metacum', 'network-meta': 'netmeta',
+  stationarity: 'ndiffs nsdiffs', decomposition: 'stl mstl', 'spectral-analysis': 'specPgram specAr', arima: 'arima autoArima', ets: 'ets',
+};
+/** `rs:<function>` → the dedicated analysis it repeats. */
+export const SAME_AS = new Map(Object.entries(SAME).flatMap(([id, list]) => list.split(' ').map((fn) => [`rs:${fn}`, id])));
+
 export const COMMON_SECTIONS = COMMON.flatMap(({ list }) => sectionsIn(list));

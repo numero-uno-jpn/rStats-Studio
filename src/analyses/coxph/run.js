@@ -36,7 +36,13 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
       throw new Error(error.code ? t(error.code) : error.message);
     }
   }
-  const modelOptions = { ties: getOption('coxTies'), confLevel, robust: getOption('coxRobust'), naAction: 'omit' };
+  const checks = variableChecks({ executionDataset, getOption, t, executionLocale });
+  const weightVariable = checks.variable('coxWeights', 'regressionWeights', { numeric: true, optional: true });
+  const weights = weightVariable && formulaData[analysisFrame.keyFor(weightVariable.id)].map((value) => (value === null || value === undefined || value === '' ? NaN : Number(value)));
+  if (weights?.some((value) => value <= 0)) throw new Error(optionText(executionLocale)('cox.problem.weights'));
+  // With weights that are not whole numbers, robust errors are the rule of the engine unless it is told otherwise.
+  const robust = Boolean(getOption('coxRobust'));
+  const modelOptions = { ties: getOption('coxTies'), confLevel, ...(weights && !robust ? {} : { robust }), naAction: 'omit', ...(weights ? { weights } : {}) };
   const fit = api.tests.coxph(formula, formulaData, { ...modelOptions, levels: formulaLevels(formula, levels) });
   const subgroupIds = getOption('coxSubgroupVariables') ?? [];
   let subgroups = null;

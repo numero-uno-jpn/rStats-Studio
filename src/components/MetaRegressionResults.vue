@@ -19,7 +19,8 @@ const rows = computed(() => {
   const se = asArray(fit.se), z = asArray(fit.zval), p = asArray(fit.pval);
   const lower = asArray(fit['ci.lb']), upper = asArray(fit['ci.ub']);
   return fit.beta.rows.map((row, index) => ({
-    name: index === 0 ? t.value('intercept') : props.moderatorName,
+    // Results saved before there could be several moderators have one, with its name beside them.
+    name: index === 0 ? t.value('intercept') : fit.beta.rows.length === 2 ? props.moderatorName : fit.beta.rowNames[index],
     estimate: row[0], se: se[index], z: z[index], p: p[index], lower: lower[index], upper: upper[index],
   }));
 });

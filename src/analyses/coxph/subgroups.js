@@ -46,7 +46,7 @@ export function coxSubgroups({ api, formula, data, levels, options, exposure, co
     // A category that no row of the subgroup has would be a column of zeros. The status keeps both of its values.
     const found = (name, list) => list.filter((level) => part[name].some((value) => !isBlank(value) && String(value) === String(level)));
     const used = Object.fromEntries(names.filter((name) => orders[name]).map((name) => [name, mentions(response, name) ? orders[name] : found(name, orders[name])]));
-    return api.tests.coxph(`${response} ~ ${rightSide}`, part, { ...options, levels: formulaLevels(rightSide, used) });
+    return api.tests.coxph(`${response} ~ ${rightSide}`, part, { ...options, ...(options.weights && places ? { weights: places.map((at) => options.weights[at]) } : {}), levels: formulaLevels(rightSide, used) });
   }
   const without = (term) => terms.filter((item) => item !== exposureTerm && !term.includes(item));
 

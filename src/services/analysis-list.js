@@ -1,5 +1,5 @@
 // The analyses as the "Analysis" dialog lists and searches them: name, note, search terms and descriptions.
-import { COMMON_SECTIONS, PLACES } from '../data/analysis-areas.js';
+import { COMMON_SECTIONS, PLACES, SAME_AS } from '../data/analysis-areas.js';
 import { analysisCatalogue } from '../data/analysis-catalogue.js';
 import { bindingFor } from '../generated/catalog.js';
 import { browserText } from '../i18n/analysis-browser.js';
@@ -44,6 +44,8 @@ export function analysisItems(locale, t, byExport, guides) {
       id,
       name: t(id),
       note: noteOf(id, locale, t),
+      // Only its function's name finds it.
+      ...(SAME_AS.has(id) ? { only: id.slice(3) } : {}),
       terms: dedicatedTerms.get(id) ?? [binding.fn, ...Object.values(binding.terms ?? {}).flat()],
       texts: conceptsOf(id, byExport).map((concept) => guides.get(concept)).filter(Boolean)
         .flatMap(({ title, summary, question, whenToUse }) => [summary, question, title, ...(whenToUse ?? [])]),

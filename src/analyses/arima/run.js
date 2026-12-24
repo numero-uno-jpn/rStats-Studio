@@ -18,12 +18,24 @@ export async function run({ executionDataset, getOption, locale, t }) {
   const timeSeriesApi = await loadRStatsTimeSeries();
   let fit;
   if (getOption('arimaMode') === 'auto') {
+    const fixed = (name) => (String(getOption(name) ?? '').trim() === '' ? undefined : Number(getOption(name)));
+    const d = getOption('arimaStationary') ? undefined : fixed('arimaAutoD');
+    const D = getOption('arimaStationary') || frequency === 1 ? undefined : fixed('arimaAutoSeasonalD');
+    const starts = getOption('arimaStepwise') ? { startP: Number(getOption('arimaStartP')), startQ: Number(getOption('arimaStartQ')),
+      ...(frequency > 1 ? { startSeasonalP: Number(getOption('arimaStartSeasonalP')), startSeasonalQ: Number(getOption('arimaStartSeasonalQ')) } : {}) } : {};
+    const approximation = getOption('arimaSearchApproximation');
+    const alpha = Number(getOption('arimaAlpha'));
+    if ([d, D, ...Object.values(starts)].some((v) => v !== undefined && (!Number.isInteger(v) || v < 0))) throw new Error(t('arimaInvalidOrders'));
+    if (!getOption('arimaStationary') && d === undefined && !(alpha >= 0.01 && alpha <= 0.1)) throw new Error(t('tscvInvalidAutoOptions'));
     const autoOptions = { frequency, ic: getOption('arimaIc'), stepwise: getOption('arimaStepwise'),
       nmodels: Number(getOption('arimaNmodels')), maxP: Number(getOption('arimaMaxP')), maxQ: Number(getOption('arimaMaxQ')),
       maxSeasonalP: Number(getOption('arimaMaxSeasonalP')), maxSeasonalQ: Number(getOption('arimaMaxSeasonalQ')),
       maxOrder: Number(getOption('arimaMaxOrder')), maxD: Number(getOption('arimaMaxD')), maxSeasonalD: Number(getOption('arimaMaxSeasonalD')),
       test: getOption('arimaTest'), seasonalTest: getOption('arimaSeasonalTest'), stationary: getOption('arimaStationary'),
-      allowmean: getOption('arimaAllowMean'), allowdrift: getOption('arimaAllowDrift'),
+      allowmean: getOption('arimaAllowMean'), allowdrift: getOption('arimaAllowDrift'), alpha, ...starts,
+      ...(d === undefined ? {} : { d }), ...(D === undefined ? {} : { D }),
+      // Left to the calculation unless chosen: it depends on the length and the season of the series.
+      ...(approximation === 'auto' ? {} : { approximation: approximation === 'yes' }),
       ...(getOption('arimaLambda') === 'auto' ? { lambda: 'auto', biasadj: getOption('arimaBiasAdj') } : {}) };
     if (!getOption('arimaStepwise') && Number(autoOptions.maxOrder) < 0) throw new Error(t('arimaInvalidOrders'));
     if (getOption('arimaStepwise') && (!Number.isInteger(autoOptions.nmodels) || autoOptions.nmodels < 1)) throw new Error(t('arimaInvalidSearchLimit'));

@@ -9,10 +9,14 @@ import NumberField from '../../components/fields/NumberField.vue';
 import TextField from '../../components/fields/TextField.vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import { optionText } from '../../i18n/options/index.js';
-import { etsModelProblem, etsModelValues, notPositive, seriesValues } from '../ets/model-choice.js';
+import OrderFields from '../arima/OrderFields.vue';
+import SearchFields from '../arima/SearchFields.vue';
+import FitFields from '../ets/FitFields.vue';
+import ModelFields from '../ets/ModelFields.vue';
+import { notPositive, seriesValues } from '../ets/model-choice.js';
 
 const {
-  arimaAutoD, arimaAutoSeasonalD, arimaD, arimaIncludeConstant, arimaLambda, arimaMaxSeasonalD, arimaMaxSeasonalP, arimaMaxSeasonalQ, arimaSeasonal, arimaSeasonalD, arimaSeasonalP, arimaSeasonalQ, arimaStationary, arimaStepwise, dataset, etsAdditiveOnly, etsBeta, etsDamped, etsGamma, etsLambda, etsModel, etsPhi, etsRestrict, forecastCompareFrequency, forecastCompareFutureXreg, forecastCompareHoltExponential, forecastCompareHorizon, forecastCompareHwSeasonal, forecastCompareInitialWindow, forecastCompareModels, forecastCompareOrderVariable, forecastCompareReference, forecastCompareSesInitial, forecastCompareTslmSeason, forecastCompareTslmTrend, forecastCompareValueVariable, forecastCompareXregVariables, locale, t,
+  arimaIncludeConstant, arimaLambda, arimaMaxSeasonalD, arimaMaxSeasonalP, arimaMaxSeasonalQ, arimaSeasonal, arimaSeasonalD, arimaSeasonalP, arimaSeasonalQ, dataset, etsModel, forecastCompareFrequency, forecastCompareFutureXreg, forecastCompareHoltExponential, forecastCompareHorizon, forecastCompareHwSeasonal, forecastCompareInitialWindow, forecastCompareModels, forecastCompareOrderVariable, forecastCompareReference, forecastCompareSesInitial, forecastCompareTslmSeason, forecastCompareTslmTrend, forecastCompareValueVariable, forecastCompareXregVariables, locale, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const LEVELS = [80, 90, 95, 99].map((value) => ({ value, name: `${value}%` }));
@@ -43,15 +47,6 @@ const neededWindow = computed(() => {
     m > 1 && ((uses('arima') && seasonalOrders.value) || (uses('auto-arima') && autoSeasonal)) ? 2 * m + 1 : 0);
 });
 const windowProblem = computed(() => (Number(forecastCompareInitialWindow.value) < neededWindow.value ? O.value('forecast.problem.window', { n: neededWindow.value }) : ''));
-
-const limits = computed(() => ({ restrict: etsRestrict.value, additiveOnly: etsAdditiveOnly.value }));
-const models = computed(() => etsModelValues(O.value, etsModel.value, limits.value));
-const modelProblem = computed(() => etsModelProblem(etsModel.value, limits.value, forecastCompareFrequency.value, values.value));
-const trend = computed(() => etsModel.value[1] !== 'N');
-
-const dropSeasonal = () => { for (const order of [arimaSeasonalP, arimaSeasonalD, arimaSeasonalQ]) order.value = 0; };
-const differences = computed(() => Number(arimaD.value) + Number(arimaSeasonalD.value));
-const isEmpty = (value) => String(value ?? '').trim() === '';
 
 const xregNames = computed(() => forecastCompareXregVariables.value.map((id) => { const variable = dataset.value.variables.find((item) => item.id === id); return variable ? variable.label || variable.name : id; }).join(', '));
 const xregReady = computed(() => {
@@ -115,92 +110,20 @@ const xregReady = computed(() => {
     <NumberField id="fc-croston-alpha" name="forecastCompareCrostonAlpha" label="forecastCompareCrostonAlpha" :min="0" :max="1" :step="0.01" />
   </MoreOptions>
   <MoreOptions v-if="uses('ets')" :title="settingsOf('ets')" open>
-    <ChoiceField id="fc-ets-model" name="etsModel" label="etsModel" :values="models">
-      <p v-if="modelProblem" class="field-warning" role="status">{{ O(modelProblem) }}</p>
-    </ChoiceField>
-    <ChoiceField v-if="trend || etsDamped === 'yes'" id="fc-ets-damped" name="etsDamped" label="etsDamped" :values="['auto', 'yes', 'no']">
-      <p v-if="!trend" class="field-warning" role="status">{{ O('ets.problem.damped') }}</p>
-    </ChoiceField>
-    <NumberField id="fc-ets-lambda" name="etsLambda" help="boxCoxLambda" :label-text="O('label.boxCoxLambda')" empty="etsNoTransform">
-      <p v-if="etsLambda !== '' && positiveNeeded" class="field-warning" role="status">{{ O('series.problem.positive') }}</p>
-    </NumberField>
-    <CheckField v-if="etsLambda !== ''" id="fc-ets-bias-adj" name="etsForecastBiasAdj" label="etsForecastBiasAdj" help="forecastBiasAdj" />
-    <ChoiceField id="fc-ets-ic" name="etsIc" label="etsInformationCriterion" help="modelCriterion" set="modelCriterion" :values="['aicc', 'aic', 'bic']" />
-    <CheckField id="fc-ets-restrict" name="etsRestrict" :label-text="O('label.etsRestrict')" />
-    <CheckField id="fc-ets-additive-only" name="etsAdditiveOnly" :label-text="O('label.etsAdditiveOnly')" />
-    <CheckField v-if="etsModel[1] === 'Z' && !etsAdditiveOnly" id="fc-ets-multiplicative-trend" name="etsAllowMultiplicativeTrend" :label-text="O('label.etsAllowMultiplicativeTrend')" />
-    <ChoiceField id="fc-ets-optcrit" name="etsOptCrit" label="etsEstimationCriterion" :values="['lik', 'mse']" />
-    <div class="option-grid">
-      <NumberField id="fc-ets-alpha" name="etsAlpha" :label-text="O('label.etsAlpha')" :min="0.0001" :max="0.9999" empty="automatic" />
-      <NumberField v-if="trend || etsBeta !== ''" id="fc-ets-beta" name="etsBeta" :label-text="O('label.etsBeta')" :min="0.0001" :max="0.9999" empty="automatic" />
-      <NumberField v-if="!etsModel.endsWith('N') || etsGamma !== ''" id="fc-ets-gamma" name="etsGamma" :label-text="O('label.etsGamma')" :min="0.0001" :max="0.9999" empty="automatic" />
-      <NumberField v-if="(trend && etsDamped !== 'no') || etsPhi !== ''" id="fc-ets-phi" name="etsPhi" :label-text="O('label.etsPhi')" :min="0.8" :max="0.98" empty="automatic" />
-      <NumberField id="fc-ets-npaths" name="etsNpaths" :label-text="O('label.etsNpaths')" :min="1" :step="1" empty="automatic" />
-      <NumberField id="fc-ets-seed" name="etsSeed" label="etsRandomSeed" :min="-2147483647" :max="2147483647" :step="1" empty="automatic" />
-    </div>
+    <ModelFields id="fc-ets" :frequency="forecastCompareFrequency" :values="values" />
+    <FitFields id="fc-ets" :nmse="false" />
   </MoreOptions>
   <MoreOptions v-if="uses('arima')" :title="settingsOf('arima')" open>
-    <div class="option-grid arima-orders">
-      <NumberField id="fc-arima-p" name="arimaP" :label-text="O('label.arimaP')" :min="0" :step="1" />
-      <NumberField id="fc-arima-d" name="arimaD" :label-text="O('label.arimaD')" :min="0" :step="1" />
-      <NumberField id="fc-arima-q" name="arimaQ" :label-text="O('label.arimaQ')" :min="0" :step="1" />
-    </div>
-    <p v-if="!seasonal && seasonalOrders" class="field-warning fc-warning" role="status">{{ O('arima.problem.seasonal') }} <button type="button" class="ui-button ui-button--text" @click="dropSeasonal">{{ O('arima.use.nonseasonal') }}</button></p>
-    <div v-if="seasonal || seasonalOrders" class="option-grid arima-orders">
-      <NumberField id="fc-arima-sp" name="arimaSeasonalP" help="arimaSP" :label-text="O('label.arimaSP')" :min="0" :step="1" />
-      <NumberField id="fc-arima-sd" name="arimaSeasonalD" help="arimaSD" :label-text="O('label.arimaSD')" :min="0" :step="1" />
-      <NumberField id="fc-arima-sq" name="arimaSeasonalQ" help="arimaSQ" :label-text="O('label.arimaSQ')" :min="0" :step="1" />
-    </div>
-    <ChoiceField id="fc-arima-constant" name="arimaIncludeConstant" label="forecastCompareArimaConstant" :values="['auto', 'yes', 'no']" />
-    <template v-if="arimaIncludeConstant === 'auto'">
-      <CheckField v-if="differences === 0" id="fc-arima-include-mean" name="arimaIncludeMean" label="arimaIncludeMean" />
-      <CheckField v-if="differences < 2" id="fc-arima-include-drift" name="arimaIncludeDrift" label="arimaIncludeDrift" />
-    </template>
+    <OrderFields id="fc-arima" :seasonal="seasonal" :terms="arimaIncludeConstant === 'auto'">
+      <ChoiceField id="fc-arima-constant" name="arimaIncludeConstant" label="forecastCompareArimaConstant" :values="['auto', 'yes', 'no']" />
+    </OrderFields>
     <ChoiceField id="fc-arima-method" name="arimaMethod" label="arimaMethod" :values="['CSS-ML', 'ML', 'CSS']" code />
   </MoreOptions>
   <MoreOptions v-if="uses('auto-arima')" :title="settingsOf('auto-arima')">
     <CheckField id="fc-arima-seasonal" name="arimaSeasonal" label="forecastCompareArimaSeasonal" />
-    <ChoiceField id="fc-arima-ic" name="arimaIc" label="arimaInformationCriterion" help="modelCriterion" set="modelCriterion" :values="['aicc', 'aic', 'bic']" />
-    <CheckField id="fc-arima-stepwise" name="arimaStepwise" label="arimaStepwise" />
-    <CheckField id="fc-arima-approximation" name="arimaApproximation" label="arimaApproximation" />
-    <NumberField v-if="arimaStepwise" id="fc-arima-nmodels" name="arimaNmodels" label="arimaSearchLimit" :min="1" :step="1" />
-    <NumberField v-else id="fc-arima-max-order" name="arimaMaxOrder" label="arimaMaxOrder" :min="0" :step="1" />
-    <div class="option-grid">
-      <NumberField id="fc-arima-max-p" name="arimaMaxP" help="arimaMax" :label-text="O('label.arimaMax', { name: 'p' })" :min="0" :step="1" />
-      <NumberField id="fc-arima-max-q" name="arimaMaxQ" help="arimaMax" :label-text="O('label.arimaMax', { name: 'q' })" :min="0" :step="1" />
-      <template v-if="arimaSeasonal">
-        <NumberField id="fc-arima-max-P" name="arimaMaxSeasonalP" help="arimaMax" :label-text="O('label.arimaMax', { name: 'P' })" :min="0" :step="1" />
-        <NumberField id="fc-arima-max-Q" name="arimaMaxSeasonalQ" help="arimaMax" :label-text="O('label.arimaMax', { name: 'Q' })" :min="0" :step="1" />
-      </template>
-    </div>
-    <div v-if="arimaStepwise" class="option-grid">
-      <NumberField id="fc-arima-start-p" name="arimaStartP" help="arimaStart" :label-text="O('label.arimaStart', { name: 'p' })" :min="0" :step="1" />
-      <NumberField id="fc-arima-start-q" name="arimaStartQ" help="arimaStart" :label-text="O('label.arimaStart', { name: 'q' })" :min="0" :step="1" />
-      <template v-if="arimaSeasonal">
-        <NumberField id="fc-arima-start-P" name="arimaStartSeasonalP" help="arimaStart" :label-text="O('label.arimaStart', { name: 'P' })" :min="0" :step="1" />
-        <NumberField id="fc-arima-start-Q" name="arimaStartSeasonalQ" help="arimaStart" :label-text="O('label.arimaStart', { name: 'Q' })" :min="0" :step="1" />
-      </template>
-    </div>
-    <CheckField id="fc-arima-stationary" name="arimaStationary" label="arimaStationary" />
-    <template v-if="!arimaStationary">
-      <div class="option-grid">
-        <NumberField id="fc-arima-d-auto" name="arimaAutoD" label="forecastCompareArimaFixedD" help="arimaFixedD" :min="0" :step="1" empty="automatic" />
-        <NumberField v-if="arimaSeasonal" id="fc-arima-D-auto" name="arimaAutoSeasonalD" label="forecastCompareArimaFixedSeasonalD" help="arimaFixedD" :min="0" :step="1" empty="automatic" />
-      </div>
-      <template v-if="isEmpty(arimaAutoD)">
-        <ChoiceField id="fc-arima-test" name="arimaTest" label="arimaUnitRootTest" help="unitRootTest" set="unitRootTest" :values="['kpss', 'adf', 'pp']" />
-        <div class="option-grid">
-          <NumberField id="fc-arima-alpha" name="arimaAlpha" label="forecastCompareArimaAlpha" help="unitRootAlpha" :min="0.01" :max="0.1" :step="0.01" />
-          <NumberField id="fc-arima-max-d" name="arimaMaxD" label="arimaMaxDifferencing" :min="0" :step="1" />
-        </div>
-      </template>
-      <template v-if="arimaSeasonal && isEmpty(arimaAutoSeasonalD)">
-        <ChoiceField id="fc-arima-seasonal-test" name="arimaSeasonalTest" label="arimaSeasonalTest" help="seasonalDiffTest" set="seasonalDiffTest" :values="['seas', 'ocsb']" />
-        <NumberField id="fc-arima-max-D" name="arimaMaxSeasonalD" label="arimaMaxSeasonalDifferencing" help="arimaMaxD" :min="0" :step="1" />
-      </template>
-      <CheckField id="fc-arima-allow-drift" name="arimaAllowDrift" label="arimaAllowDrift" />
-    </template>
-    <CheckField id="fc-arima-allow-mean" name="arimaAllowMean" label="arimaAllowMean" />
+    <SearchFields id="fc-arima" :seasonal="arimaSeasonal">
+      <CheckField id="fc-arima-approximation" name="arimaApproximation" label="arimaApproximation" />
+    </SearchFields>
   </MoreOptions>
   <p v-if="uses('auto-arima') && arimaSeasonal && !seasonal" class="field-warning fc-warning" role="status">{{ O('arima.problem.autoSeasonal') }} <button type="button" class="ui-button ui-button--text" @click="arimaSeasonal = false">{{ O('arima.use.autoNonseasonal') }}</button></p>
   <template v-if="uses('arima', 'auto-arima')">

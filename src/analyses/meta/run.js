@@ -27,7 +27,12 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     let advancedOptions;
     try { advancedOptions = JSON.parse(String(getOption('metaBinaryAdvancedOptionsJson') || '{}')); } catch { throw new Error(t('metaBinaryOptionsInvalid')); }
     if (!advancedOptions || typeof advancedOptions !== 'object' || Array.isArray(advancedOptions)) throw new Error(t('metaBinaryOptionsInvalid'));
-    const commonOptions = { add, to:getOption('metaBinaryTo'), drop00:Boolean(getOption('metaBinaryDrop00')), level, slab:labels, ...advancedOptions };
+    // One value is for the estimates of the studies; a second one is for the pooled estimate.
+    const pooled = { add:Number(getOption('metaBinaryPooledTo') === 'none' ? 0 : getOption('metaBinaryPooledAdd') ?? 0), to:getOption('metaBinaryPooledTo') ?? 'none', drop00:Boolean(getOption('metaBinaryPooledDrop00')) };
+    if (!(pooled.add >= 0)) throw new Error(t('metaBinaryOptionsInvalid'));
+    const correctsPooled = pooled.to !== 'none' || pooled.drop00;
+    const both = (own, second) => (correctsPooled ? [own, second] : own);
+    const commonOptions = { add:both(add, pooled.add), to:both(getOption('metaBinaryTo'), pooled.to), drop00:both(Boolean(getOption('metaBinaryDrop00')), pooled.drop00), level, slab:labels, ...advancedOptions };
     // Only these measures have a test with the correction, and only for them the form shows it.
     const correction = ['OR', 'IRR'].includes(measure) ? { correct:Boolean(getOption('metaBinaryCorrect')) } : {};
     let fit;

@@ -18,6 +18,7 @@ import { addVersion } from '../services/dataset-versions.js';
 import { formulaColumns, missingInFormula, rewriteSettings, savedFormulaColumns, usedFormulaColumns, withoutMissingColumns } from '../services/formula-columns.js';
 import { followedFormulas, rebuiltFormulas } from '../services/model-formulas.js';
 import { settingsRestored } from '../services/settings-restored.js';
+import { withAddedSettings } from '../services/added-settings.js';
 import { cloneOptionValue, createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, settledBlock, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
@@ -154,7 +155,7 @@ export function useAnalysisNotebook(ctx) {
   // The settings of a card, its formulas written for the present columns (services/formula-columns.js).
   function presentSettings(record, { mapping = null, options = record.options, data = dataset.value } = {}) {
     if (!options) return options;
-    const written = rewriteSettings(options, { from: savedFormulaColumns(record, datasetVersions.value, dataset.value), to: formulaColumns(data), mapping, section: record.section });
+    const written = rewriteSettings(withAddedSettings(options, record.section), { from: savedFormulaColumns(record, datasetVersions.value, dataset.value), to: formulaColumns(data), mapping, section: record.section });
     // Built from the chosen columns: also for the types and scales they have now (services/model-formulas.js).
     const before = datasetVersions.value?.[record.datasetVersion]?.dataset ?? record.inputSnapshot?.dataset;
     if (mapping || !before?.variables?.length || !record.options) return written;

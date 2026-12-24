@@ -103,4 +103,6 @@ rStats.js の `format()` の出力は自動で表示されます。表や図を�
 
 ## 今後
 
+専用の画面の設定欄は、`src/data/engine-settings.js` に「設定の名前 → 関数の設定」を書き、`node scripts/engine-settings.mjs` を流します。欄を作らない設定は理由を `LEFT_OUT` に書きます (仕様書 §49)。
+
 新しい分析は、まず関数ごとの自動生成の画面 (`src/generated/bindings/`) で足ります。専用の画面を作るのは、操作の流れや結果の見せ方に理由があるときだけです (仕様書 §48)。

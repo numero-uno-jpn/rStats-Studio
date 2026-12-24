@@ -16,7 +16,9 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   if (paired.length < 2) throw new Error(t('metaCumulativeNeedsTwoStudies'));
   if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
   const studyLabels = paired.map((item) => studyLabel(item.row));
-  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), studlab: studyLabels };
+  const confidence = Number(getOption('metaPooledConfidence') ?? 0.95);
+  if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
+  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), levelMa: confidence, studlab: studyLabels };
   const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
   const cumulative = api.tests.metacum(overall, { pooled: getOption('metaCumulativePooled') });
   const orderName = order ? (order.label || order.name) : '';

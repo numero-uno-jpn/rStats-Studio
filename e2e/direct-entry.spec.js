@@ -18,6 +18,24 @@ const paste = (locator, text, html = '') => locator.evaluate((element, [plain, r
   element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
 }, [text, html]);
 
+test('typed counts: the settings of the test are offered when they count, and the result follows them', async ({ page }) => {
+  await openDirect(page);
+  await typeCounts(page, [[12, 5], [3, 14]]);
+  await expect(page.locator('#contingency-confidence')).toBeVisible();
+  await expect(page.locator('#contingency-alternative')).toHaveCount(0);
+  await page.locator('#contingency-test').selectOption('fisher');
+  const main = page.locator('[data-table="test"]');
+  await expect(main).toContainText('Fisher', { timeout: 15000 });
+  const twoSided = await main.textContent();
+  await page.locator('#contingency-alternative').selectOption('greater');
+  await expect(main).not.toHaveText(twoSided);
+  const effects = page.locator('[data-table="effects"]');
+  const usual = await effects.textContent();
+  await page.locator('#contingency-confidence').fill('0.9');
+  await expect(effects).not.toHaveText(usual);
+  await expect(effects).toContainText('90%');
+});
+
 test('typed counts: the result follows, and only "Keep" makes a card; the card opens the table again', async ({ page }) => {
   await openDirect(page);
   await expect(page.locator('.direct-hint')).toContainText('Type the counts');

@@ -12,7 +12,7 @@ const DELAY_MS = 300;
  * them. Every change is calculated after a moment and shown as a draft; only "Keep in the notebook" makes it a card.
  */
 export function useDirectEntry(ctx) {
-  const { analysisError, analysisResult, clearActiveResult, contingencySource, contingencyTest, directTable, interruptForegroundRun, keepDraft, locale, runAnalysis, section, t } = ctx;
+  const { analysisOptionDefaults, analysisError, analysisResult, clearActiveResult, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencySource, contingencyTest, directTable, interruptForegroundRun, keepDraft, locale, runAnalysis, section, t } = ctx;
   const D = computed(() => directText(locale.value));
   const active = computed(() => section.value === 'contingency' && contingencySource.value === 'direct');
   const kind = computed(() => directTable.value.kind);
@@ -69,8 +69,10 @@ export function useDirectEntry(ctx) {
     before = null;
   }
 
+  // Everything beside the table that changes the result.
+  const settings = { contingencyTest, contingencyAlternative, contingencyConfidence, contingencyPrevalence };
   const calculated = (record) => record?.section === 'contingency' && record.options?.contingencySource === 'direct'
-    && (!record.draft || record.locale === locale.value) && record.options.contingencyTest === contingencyTest.value
+    && (!record.draft || record.locale === locale.value) && Object.entries(settings).every(([name, setting]) => (record.options[name] ?? analysisOptionDefaults[name]) === setting.value)
     && JSON.stringify(record.options.directTable) === JSON.stringify(directTable.value);
   let timer = null;
   function calculate() {
@@ -83,7 +85,7 @@ export function useDirectEntry(ctx) {
     }
     void runAnalysis({ draft: true });
   }
-  watch([active, directTable, contingencyTest, locale], () => {
+  watch([active, directTable, ...Object.values(settings), locale], () => {
     clearTimeout(timer);
     if (active.value) timer = setTimeout(calculate, DELAY_MS);
   }, { immediate: true });
@@ -95,5 +97,5 @@ export function useDirectEntry(ctx) {
     keepDraft();
     notify(D.value('kept'), { tone: 'success' });
   }
-  return { active, axes, clear, isDraft, keep, kind, names, setKind, setTable, show, size, table: directTable, tableHint, testHint, tests };
+  return { active, axes, clear, counts: typed, isDraft, keep, kind, names, setKind, setTable, show, size, table: directTable, tableHint, testHint, tests };
 }

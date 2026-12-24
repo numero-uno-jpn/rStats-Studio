@@ -48,6 +48,7 @@ export function useAnalysisOptions(dataset) {
   const coxFormula = ref('Surv(v5, v6) ~ v3 + strata(v2)');
   const coxTies = ref('efron');
   const coxConfLevel = ref(0.95);
+  const coxWeights = ref('');
   const coxRobust = ref(false);
   const coxZphTransform = ref('km');
   const coxZphGlobal = ref(true);
@@ -145,7 +146,11 @@ export function useAnalysisOptions(dataset) {
   const metaBinaryFlip = ref(false);
   const metaBinaryPlim = ref('[0.5, 3.5]');
   const metaBinaryAdvancedOptionsJson = ref('{}');
+  // The correction of the pooled estimate, apart from that of each study.
+  const metaBinaryPooledAdd = ref(0.5), metaBinaryPooledTo = ref('none'), metaBinaryPooledDrop00 = ref(false);
   const metaModeratorVariable = ref('');
+  // The moderators after the first one.
+  const metaMoreModeratorVariables = ref([]);
   const metaRegExponentiate = ref(false);
   const metaSubgroupVariable = ref('');
   const metaSubgroupTauCommon = ref(false);
@@ -197,6 +202,9 @@ export function useAnalysisOptions(dataset) {
   const tscvAutoIc = ref('aicc'), tscvAutoStepwise = ref(true), tscvAutoNmodels = ref(10), tscvAutoApproximation = ref(true);
   const tscvAutoMaxP = ref(2), tscvAutoMaxQ = ref(2), tscvAutoMaxSeasonalP = ref(0), tscvAutoMaxSeasonalQ = ref(0), tscvAutoMaxOrder = ref(3);
   const tscvAutoMaxD = ref(2), tscvAutoMaxSeasonalD = ref(1), tscvAutoTest = ref('kpss'), tscvAutoSeasonalTest = ref('seas'), tscvAutoAlpha = ref(0.05);
+  const tscvAutoD = ref(''), tscvAutoSeasonalD = ref(''), tscvAutoStartP = ref(2), tscvAutoStartQ = ref(2), tscvAutoStartSeasonalP = ref(1), tscvAutoStartSeasonalQ = ref(1);
+  const tscvAlpha = ref(''), tscvBeta = ref(''), tscvGamma = ref(''), tscvPhi = ref('');
+  const tscvAllowMultiplicativeTrend = ref(false), tscvOptCrit = ref('lik'), tscvNmse = ref(3), tscvBiasAdj = ref(false);
   const tscvAutoStationary = ref(false), tscvAutoAllowMean = ref(true), tscvAutoAllowDrift = ref(true);
   const tscvValueVariable = ref('');
   const tscvOrderVariable = ref('');
@@ -222,6 +230,7 @@ export function useAnalysisOptions(dataset) {
   const arimaMethod = ref('CSS-ML'), arimaIncludeMean = ref(true), arimaIncludeDrift = ref(false);
   const arimaLambda = ref('none'), arimaBiasAdj = ref(false);
   const arimaMode = ref('manual');
+  const arimaSearchApproximation = ref('auto');
   const arimaApproximation = ref(false), arimaSeasonal = ref(true), arimaAlpha = ref(0.05);
   const arimaStartP = ref(2), arimaStartQ = ref(2), arimaStartSeasonalP = ref(1), arimaStartSeasonalQ = ref(1);
   const arimaAutoD = ref(''), arimaAutoSeasonalD = ref(''), arimaIncludeConstant = ref('auto');
@@ -233,6 +242,8 @@ export function useAnalysisOptions(dataset) {
   const metaTauCiMethod = ref('QP');
   const metaRandomCiMethod = ref('classic');
   const metaConfidence = ref(0.95);
+  // Of the subgroup, cumulative, influence and bias analyses.
+  const metaPooledConfidence = ref(0.95);
   const metaExponentiate = ref(false);
   const metaPrediction = ref(true);
   const networkTreatment1Variable = ref('');
@@ -272,8 +283,9 @@ export function useAnalysisOptions(dataset) {
   });
   const frequencyVariable = ref('group');
   // The exact binomial test of one category ('' = no test).
-  const frequencyTestLevel = ref(''), frequencyTestProportion = ref(0.5);
+  const frequencyTestLevel = ref(''), frequencyTestProportion = ref(0.5), frequencyTestAlternative = ref('two.sided'), frequencyTestConfidence = ref(0.95);
   const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto'), contingencyPositive = ref(''), contingencyDisease = ref('');
+  const contingencyAlternative = ref('two.sided'), contingencyConfidence = ref(0.95), contingencyPrevalence = ref('');
   // Two columns of the data ('data') or a table typed by hand ('direct', services/count-table.js).
   const contingencySource = ref('data'), directTable = ref(emptyTable());
   const multivariateMethod = ref('pca');
@@ -324,6 +336,8 @@ export function useAnalysisOptions(dataset) {
   const regressionEmmComparisonAdjust = ref('tukey');
   const regressionEmmAlpha = ref(0.05);
   const regressionEmmAdvancedOptionsJson = ref('{}');
+  // Formula name of a numeric column → the values the means are for, as typed: {"v3":"45, 60"}.
+  const regressionEmmAt = ref('{}');
   const regressionIntercept = ref(true);
   const regressionModelType = ref('linear');
   const ordinalResponseVariable = ref('severity');
@@ -395,6 +409,7 @@ export function useAnalysisOptions(dataset) {
     regressionEmmComparisonAdjust,
     regressionEmmAlpha,
     regressionEmmAdvancedOptionsJson,
+    regressionEmmAt,
     regressionIntercept,
     regressionModelType,
     ordinalResponseVariable,
@@ -447,6 +462,7 @@ export function useAnalysisOptions(dataset) {
     coxFormula,
     coxTies,
     coxConfLevel,
+    coxWeights,
     coxRobust,
     coxZphTransform,
     coxZphGlobal,
@@ -532,7 +548,9 @@ export function useAnalysisOptions(dataset) {
     metaBinaryFlip,
     metaBinaryPlim,
     metaBinaryAdvancedOptionsJson,
+    metaBinaryPooledAdd, metaBinaryPooledTo, metaBinaryPooledDrop00,
     metaModeratorVariable,
+    metaMoreModeratorVariables,
     metaRegExponentiate,
     metaSubgroupVariable,
     metaSubgroupTauCommon,
@@ -639,6 +657,8 @@ export function useAnalysisOptions(dataset) {
     tscvAutoMaxD,
     tscvAutoMaxSeasonalD,
     tscvAutoTest,
+    tscvAutoD, tscvAutoSeasonalD, tscvAutoStartP, tscvAutoStartQ, tscvAutoStartSeasonalP, tscvAutoStartSeasonalQ,
+    tscvAlpha, tscvBeta, tscvGamma, tscvPhi, tscvAllowMultiplicativeTrend, tscvOptCrit, tscvNmse, tscvBiasAdj,
     tscvAutoSeasonalTest,
     tscvAutoAlpha,
     tscvAutoStationary,
@@ -702,6 +722,7 @@ export function useAnalysisOptions(dataset) {
     arimaStartSeasonalQ,
     arimaAutoD,
     arimaAutoSeasonalD,
+    arimaSearchApproximation,
     arimaIncludeConstant,
     arimaIc,
     arimaStepwise,
@@ -722,6 +743,7 @@ export function useAnalysisOptions(dataset) {
     metaTauCiMethod,
     metaRandomCiMethod,
     metaConfidence,
+    metaPooledConfidence,
     metaExponentiate,
     metaPrediction,
     networkTreatment1Variable,
@@ -730,8 +752,8 @@ export function useAnalysisOptions(dataset) {
     networkConfidence,
     networkSmallValues,
     networkExponentiate,
-    frequencyVariable, frequencyTestLevel, frequencyTestProportion,
-    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, contingencySource, directTable,
+    frequencyVariable, frequencyTestLevel, frequencyTestProportion, frequencyTestAlternative, frequencyTestConfidence,
+    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencySource, directTable,
     multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
     multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
     multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,

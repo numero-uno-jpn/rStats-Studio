@@ -73,19 +73,19 @@ export const approximationDoubtful = ({ test, expected, small }) => (test === 'n
  * Ratios and difference of a 2 × 2 table (the outcome in the rows, the groups in the columns): the first outcome in the
  * first group against the second. The intervals: Wald (odds ratio), Katz (risk ratio), Newcombe (difference).
  */
-function effectsOf({ rows, columns, counts }, rs) {
+function effectsOf({ rows, columns, counts }, rs, confLevel) {
   if (rows.length !== 2 || columns.length !== 2) return null;
   const groups = columns.map((_, j) => counts.map((row) => row[j]));
   const [[x1, y1], [x2, y2]] = groups;
   const t = rs.tests;
   // An empty cell leaves some intervals undefined; null then, as null inside one stands for an open end once saved.
   const kept = ({ estimate, confInt }) => ({ estimate, confInt: confInt.some(Number.isNaN) ? null : confInt });
-  const odds = t.oddsRatio(groups, { method: 'wald' });
+  const odds = t.oddsRatio(groups, { method: 'wald', confLevel });
   return {
     confLevel: odds.confLevel,
     oddsRatio: kept(odds),
-    riskRatio: kept(t.binomRatioCI(x1, x1 + y1, x2, x2 + y2)),
-    riskDifference: kept(t.binomDiffCI(x1, x1 + y1, x2, x2 + y2, { method: 'score' })),
+    riskRatio: kept(t.binomRatioCI(x1, x1 + y1, x2, x2 + y2, { confLevel })),
+    riskDifference: kept(t.binomDiffCI(x1, x1 + y1, x2, x2 + y2, { method: 'score', confLevel })),
   };
 }
 
@@ -96,17 +96,36 @@ function kappaOf({ rows, counts }, weight, rs) {
 }
 
 /**
+ * The settings that have a part in a test of this table: { alternative, confLevel, prevalence }. The others are neither shown
+ * nor given. "Automatic" is always two-sided: which test it is comes from the data.
+ */
+export function contingencySettings(test, { rows, columns }) {
+  const twoByTwo = rows.length === 2 && columns.length === 2;
+  return {
+    alternative: test === 'linear-by-linear' || (twoByTwo && ['fisher', 'fisher-midp', 'boschloo'].includes(test)),
+    // The intervals of the ratios and the difference beside every test of independence.
+    confLevel: test === 'accuracy' || (twoByTwo && !isPairedTest(test)),
+    prevalence: test === 'accuracy',
+  };
+}
+
+/**
  * Runs the test: { test (the one used), values (the rStats.js result), expected, small, effects }.
  * The table has the outcome in the rows and the groups in the columns; `groups: 'rows'` is one typed the other way round:
  * it is turned for the calculation and the expected counts are turned back.
  */
-export function runContingency(table, test, rs) {
+export function runContingency(table, test, rs, given = {}) {
   if (table.groups === 'rows') {
-    const result = runContingency({ ...transposed(table), groups: 'columns' }, test, rs);
+    const result = runContingency({ ...transposed(table), groups: 'columns' }, test, rs, given);
     const matrix = result.expected?.matrix;
     return matrix ? { ...result, expected: { ...result.expected, matrix: matrix[0].map((_, j) => matrix.map((row) => row[j])) } } : result;
   }
   const { counts, rows, columns } = table;
+  const applies = contingencySettings(test, table);
+  const alternative = applies.alternative ? given.alternative ?? 'two.sided' : 'two.sided';
+  const confLevel = applies.confLevel ? given.confLevel ?? 0.95 : 0.95;
+  const prevalence = applies.prevalence && Number.isFinite(given.prevalence) ? { prevalence: given.prevalence } : {};
+  const exact = rows.length === 2 && columns.length === 2 ? { alternative, confLevel } : {};
   // Two answers of the same people are not independent: no expected counts of independence there.
   const expected = isPairedTest(test) || test === 'accuracy' ? null : expectedCounts(rs, counts);
   const used = test === 'auto' ? suggestCategorical({ levelCount: rows.length, groupCount: columns.length, expected }).test : test;
@@ -117,20 +136,20 @@ export function runContingency(table, test, rs) {
     'n-1-chisq': () => t.chisqTest(counts, { nMinus1: true }),
     chisq: () => t.chisqTest(counts, { correct: false }),
     'chisq-yates': () => t.chisqTest(counts, { correct: true }),
-    fisher: () => fisherTestOf(rs, counts),
-    'fisher-midp': () => t.fisherTest(counts, { midp: true }),
-    boschloo: () => boschlooTestOf(rs, counts),
+    fisher: () => fisherTestOf(rs, counts, exact),
+    'fisher-midp': () => t.fisherTest(counts, { midp: true, ...exact }),
+    boschloo: () => boschlooTestOf(rs, counts, { alternative }),
     // The share of the first of the two levels along the other column's levels, in their order.
     'cochran-armitage': () => (columns.length === 2
       ? t.propTrendTest(counts.map((row) => row[0]), counts.map(sum), scores(rows))
       : t.propTrendTest(counts[0], columns.map((_, j) => sum(counts.map((row) => row[j]))), scores(columns))),
-    'linear-by-linear': () => t.lblTest(counts),
-    accuracy: () => t.diagnosticTests(counts),
+    'linear-by-linear': () => t.lblTest(counts, { alternative }),
+    accuracy: () => t.diagnosticTests(counts, { confLevel, ...prevalence }),
     // Without the continuity correction, as the chi-squared tests here: with it real changes are easily missed.
     mcnemar: () => t.mcnemarTest(counts, { correct: false }),
     'stuart-maxwell': () => t.stuartMaxwellTest(counts),
     ...Object.fromEntries(Object.entries(KAPPA_WEIGHTS).map(([name, weight]) => [name, () => kappaOf(table, weight, rs)])),
   }[used];
   if (!calculate) throw new RangeError(`Unknown test: ${used}`);
-  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs) : null };
+  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs, confLevel) : null };
 }

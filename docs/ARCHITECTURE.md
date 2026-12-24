@@ -193,7 +193,7 @@ e2e/                      Playwright のテスト
 
 ## 今後の変更予定
 
-設定フォーム (`Form.vue`) は、流れが単純なものを rStats.js の共通仕様 (rStats-CS) と UI ランタイム (`rstats-ui`) から生成する形に移します。専用のまま残すのは、操作の流れや結果の見せ方に理由があるものだけです (仕様書 §48)。移行が終わったら、Studio が型宣言を独自に解析している仕組み (`scripts/generate-rstats-api-metadata.mjs` と `src/data/rstats-api-*.js`) は廃止します。
+専用の画面 (`Form.vue`) は、操作の流れや結果の見せ方に理由があるものだけを残し、設定欄の選択肢・範囲・初期値は `rstats-ui` の定義から取ります (仕様書 §49、`src/data/engine-settings.js`)。ほかの分析は関数ごとの自動生成の画面です (§48)。Studio が型宣言を独自に解析している仕組み (`scripts/generate-rstats-api-metadata.mjs` と `src/data/rstats-api-*.js`) は廃止します。
 
 ## データの変換 (列から作った列)
 

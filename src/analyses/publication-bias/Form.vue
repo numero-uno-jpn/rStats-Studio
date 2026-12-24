@@ -19,6 +19,7 @@ const O = computed(() => optionText(locale.value));
   <CheckField id="meta-bias-trimfill" name="metaBiasTrimfill" label="metaBiasRunTrimfill" />
   <template v-if="metaBiasTrimfill">
     <ChoiceField id="meta-bias-side" name="metaBiasSide" :label-text="O('label.metaBiasSide')" :values="['auto', 'right', 'left']" />
+    <NumberField id="meta-bias-confidence" name="metaPooledConfidence" label="metaConfidence" help="confidence" :min="0.5" :max="0.999" :step="0.01" level />
     <CheckField id="meta-bias-exponentiate" name="metaBiasExponentiate" label="metaExponentiate" help="metaBiasExponentiate" />
   </template>
   <MoreOptions>

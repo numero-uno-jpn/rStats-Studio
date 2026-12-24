@@ -2,10 +2,11 @@
 import { computed, inject } from 'vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
+import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { contingencyTestName } from '../../i18n/contingency-tests.js';
 import { directText } from '../../i18n/direct-entry.js';
-import { CONTINGENCY_TESTS, contingencyProblem, crossTable, isPairedTest } from '../../services/contingency.js';
+import { CONTINGENCY_TESTS, contingencyProblem, contingencySettings, crossTable, isPairedTest } from '../../services/contingency.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 
@@ -19,12 +20,15 @@ const tests = computed(() => (isDirect.value ? directTests.value : CONTINGENCY_T
 const columnOf = (id) => dataset.value.variables.find((variable) => variable.id === id);
 const levelsOf = (id) => { const variable = columnOf(id); return variable ? orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name])).map((level) => ({ value: level, name: level })) : []; };
 const variables = computed(() => dataset.value.variables.filter((variable) => variable.role !== 'id' && (variable.role !== 'continuous' || new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size === 2)));
-// Why the chosen test cannot be used on this table, before running: the same rule as run.js.
-const problem = computed(() => {
-  if (isDirect.value) return null;
+const table = computed(() => {
+  if (isDirect.value) return direct.counts.value;
   const [rows, columns] = [columnOf(contingencyRowVariable.value), columnOf(contingencyColumnVariable.value)];
-  return rows && columns ? contingencyProblem(contingencyTest.value, crossTable(rows, columns, usedRows(dataset.value), { square: isPairedTest(contingencyTest.value) })) : null;
+  return rows && columns ? crossTable(rows, columns, usedRows(dataset.value), { square: isPairedTest(contingencyTest.value) }) : null;
 });
+// Why the chosen test cannot be used on this table, before running: the same rule as run.js.
+const problem = computed(() => (isDirect.value || !table.value ? null : contingencyProblem(contingencyTest.value, table.value)));
+// The settings that have a part in this test of this table.
+const settings = computed(() => (table.value ? contingencySettings(contingencyTest.value, table.value) : {}));
 </script>
 
 <template>
@@ -43,4 +47,7 @@ const problem = computed(() => {
     <ChoiceField id="contingency-positive" name="contingencyPositive" label="contingencyPositive" :values="levelsOf(contingencyRowVariable)" required />
     <ChoiceField id="contingency-disease" name="contingencyDisease" label="contingencyDisease" :values="levelsOf(contingencyColumnVariable)" required />
   </template>
+  <ChoiceField v-if="settings.alternative" id="contingency-alternative" name="contingencyAlternative" label="ttestAlternative" set="alternative" :values="['two.sided', 'less', 'greater']" />
+  <NumberField v-if="settings.confLevel" id="contingency-confidence" name="contingencyConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
+  <NumberField v-if="settings.prevalence" id="contingency-prevalence" name="contingencyPrevalence" :label-text="O('label.contingencyPrevalence')" :min="0" :max="1" empty="automatic" />
 </template>

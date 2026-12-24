@@ -25,6 +25,20 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   const lambda=lambdaText===''?undefined:(lambdaText.toLowerCase()==='auto'?'auto':Number(lambdaText));
   if(lambda!==undefined&&lambda!=='auto'&&!Number.isFinite(lambda)) throw new Error(t('etsLambdaNeedsPositive'));
   if(lambda!==undefined&&values.some((v)=>Number.isFinite(v)&&v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
+  const optionalNumber = (name) => (String(getOption(name) ?? '').trim() === '' ? undefined : Number(getOption(name)));
+  const given = (entries) => Object.fromEntries(Object.entries(entries).filter(([, value]) => value !== undefined));
+  const biasadj = lambda === undefined ? undefined : getOption('tscvBiasAdj');
+  const smoothing = given({ alpha:optionalNumber('tscvAlpha'), beta:optionalNumber('tscvBeta'), gamma:optionalNumber('tscvGamma'), phi:optionalNumber('tscvPhi') });
+  const nmse = Number(getOption('tscvNmse'));
+  if (getOption('tscvFamily')==='ets') {
+    if (Object.values(smoothing).some((v) => !Number.isFinite(v))) throw new Error(t('etsInvalidSmoothingParameter'));
+    if (!Number.isInteger(nmse) || nmse < 1 || nmse > 30) throw new Error(t('etsInvalidNmse'));
+  }
+  const stationary = getOption('tscvAutoStationary');
+  const search = given({ d:stationary ? undefined : optionalNumber('tscvAutoD'), D:stationary || frequency === 1 ? undefined : optionalNumber('tscvAutoSeasonalD'),
+    ...(getOption('tscvAutoStepwise') ? { startP:Number(getOption('tscvAutoStartP')), startQ:Number(getOption('tscvAutoStartQ')),
+      ...(frequency > 1 ? { startSeasonalP:Number(getOption('tscvAutoStartSeasonalP')), startSeasonalQ:Number(getOption('tscvAutoStartSeasonalQ')) } : {}) } : {}) });
+  if (getOption('tscvFamily')==='arima' && getOption('tscvArimaMode')==='auto' && Object.values(search).some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('tscvInvalidAutoOptions'));
   let initialFit=null, modelName='';
   const errors = timeSeriesApi.tsCV(values, (training, h) => {
     if (training.length < initialWindow) return Array.from({ length:h }, () => NaN);
@@ -35,9 +49,10 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
       if (model.includes('M') && training.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
       if (lambda==='auto') throw new Error(t('tscvAutoLambdaArimaOnly'));
       const fitOptions = { frequency, model, ic:getOption('tscvIc'), additiveOnly:getOption('tscvAdditiveOnly'), restrict:getOption('tscvRestrict'),
+        allowMultiplicativeTrend:getOption('tscvAllowMultiplicativeTrend'), optCrit:getOption('tscvOptCrit'), nmse, ...smoothing,
         ...(getOption('tscvDamped') === 'auto' ? {} : { damped:getOption('tscvDamped') === 'yes' }), ...(lambda === undefined ? {} : { lambda }) };
       const fit = timeSeriesApi.ets(training, fitOptions);
-      const forecast=timeSeriesApi.forecastEts(fit, { h });
+      const forecast=timeSeriesApi.forecastEts(fit, { h, ...(biasadj === undefined ? {} : { biasadj }) });
       if (training.length === initialWindow) { initialFit=fit; modelName=fit.method; }
       return forecast.mean;
     }
@@ -47,9 +62,9 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
           maxSeasonalP:Number(getOption('tscvAutoMaxSeasonalP')),maxSeasonalQ:Number(getOption('tscvAutoMaxSeasonalQ')),maxOrder:Number(getOption('tscvAutoMaxOrder')),
           maxD:Number(getOption('tscvAutoMaxD')),maxSeasonalD:Number(getOption('tscvAutoMaxSeasonalD')),test:getOption('tscvAutoTest'),seasonalTest:getOption('tscvAutoSeasonalTest'),
           alpha:Number(getOption('tscvAutoAlpha')),stationary:getOption('tscvAutoStationary'),allowmean:getOption('tscvAutoAllowMean'),allowdrift:getOption('tscvAutoAllowDrift'),
-          ...(lambda===undefined?{}:{lambda})})
+          ...search,...(lambda===undefined?{}:{lambda,biasadj})})
       : timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:getOption('tscvArimaMethod'),
-          includeMean:getOption('tscvIncludeMean'),includeDrift:getOption('tscvIncludeDrift'),...(lambda===undefined?{}:{lambda})});
+          includeMean:getOption('tscvIncludeMean'),includeDrift:getOption('tscvIncludeDrift'),...(lambda===undefined?{}:{lambda,biasadj})});
     const forecast=timeSeriesApi.forecastFromArima(fit,{h});
     if(training.length===initialWindow){initialFit=fit;modelName=forecast.method;}
     return forecast.mean;

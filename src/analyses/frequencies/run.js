@@ -12,9 +12,11 @@ export async function run({ executionDataset, executionLocale, getOption, t }) {
   if (level) {
     const proportion = Number(getOption('frequencyTestProportion'));
     if (!(proportion > 0 && proportion < 1)) throw new AnalysisInputError(t('frequencyTestInvalid'));
+    const confLevel = Number(getOption('frequencyTestConfidence'));
+    if (!(confLevel > 0 && confLevel < 1)) throw new AnalysisInputError(t('metaConfidenceInvalid'));
     const row = result.values.rows.find((item) => String(item.level) === level);
     if (!row) throw new AnalysisInputError(t('frequencyTestMissing'));
-    result.proportionTest = { level, proportion, values: frequencyApi.core.binomTest(row.count, result.values.n, { p: proportion }) };
+    result.proportionTest = { level, proportion, values: frequencyApi.core.binomTest(row.count, result.values.n, { p: proportion, alternative: getOption('frequencyTestAlternative'), confLevel }) };
   }
   return result;
 }

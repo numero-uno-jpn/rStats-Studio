@@ -16,7 +16,9 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   const yi = paired.map((item) => item.effect);
   const seValues = paired.map((item) => item.se);
   const studyLabels = paired.map((item) => studyLabel(item.row));
-  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), studlab: studyLabels };
+  const confidence = Number(getOption('metaPooledConfidence') ?? 0.95);
+  if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
+  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), levelMa: confidence, studlab: studyLabels };
   const overall = api.tests.metagen(yi, seValues, metaOptions);
   const influence = api.tests.metainf(overall, { pooled: getOption('metaInfluencePooled') });
   const plotApi = await loadRStatsPlot();

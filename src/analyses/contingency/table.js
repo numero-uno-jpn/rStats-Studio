@@ -50,7 +50,7 @@ export function contingencyTables(record, { T, t, format }) {
         const interval = values[key].confInt?.map((limit, i) => limit ?? (i === 1 && infinite[key] ? Infinity : null));
         return { name: T(`accuracy.${key}`), estimate, interval, unit: key.startsWith('lr') ? ratioUnit(estimate) : 0.5 };
       }),
-      notes: [T('positiveIs', { positive: rows[0], disease: columns[0] }), ...(values.warnings ?? []).map(String)],
+      notes: [T('positiveIs', { positive: rows[0], disease: columns[0] }), table.prevalence === undefined ? '' : T('prevalenceGiven', { value: table.prevalence }), ...(values.warnings ?? []).map(String)],
     }];
   }
 
@@ -114,7 +114,7 @@ export function contingencyTables(record, { T, t, format }) {
       rows: [row],
       notes: [
         // Every exact test and the z of the linear-by-linear test have a direction; here they are two-sided.
-        values.alternative ? joinRemarks(record.tableLocale, [testName, T(`side.${values.alternative}`)]) : testName,
+        values.alternative ? joinRemarks(record.tableLocale, [testName, T(`side.${values.alternative}`, { value: test.startsWith('fisher') ? 1 : 0 })]) : testName,
         ...about,
         table.automatic ? t('contingencyAutoUsed') : '',
         approximationDoubtful(table) ? `⚠ ${t('contingencySmall')}` : '',

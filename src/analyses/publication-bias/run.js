@@ -10,7 +10,9 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
   if (paired.length < 3) throw new Error(t('metaBiasNeedsThreeStudies'));
   if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
-  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
+  const confidence = Number(getOption('metaPooledConfidence') ?? 0.95);
+  if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
+  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), levelMa: confidence };
   const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
   const biasTest = api.tests.metabias(overall, { method: getOption('metaBiasMethod') });
   let trimfill = null;

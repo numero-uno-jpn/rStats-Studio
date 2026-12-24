@@ -3,12 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AREAS, COMMON, COMMON_SECTIONS, PLACES, sectionsIn } from '../src/data/analysis-areas.js';
+import { AREAS, COMMON, COMMON_SECTIONS, PLACES, SAME_AS, sectionsIn } from '../src/data/analysis-areas.js';
 import { analysisCatalogue } from '../src/data/analysis-catalogue.js';
 import { bindings } from '../src/generated/bindings/index.js';
 import { BROWSER_TEXTS, browserText } from '../src/i18n/analysis-browser.js';
 import { createTranslator } from '../src/i18n/messages.js';
 import { analysisItems } from '../src/services/analysis-list.js';
+import { fullForms } from '../src/services/method-references.js';
 import { markMatch, searchAnalyses, searchKey } from '../src/services/analysis-search.js';
 
 const byExport = JSON.parse(readFileSync(new URL('../src/data/beginner-guides/by-export.json', import.meta.url)));
@@ -72,6 +73,20 @@ test('every function is found first by its own name, every dedicated analysis by
   for (const { id, terms } of analysisCatalogue.flatMap((group) => group.methods)) {
     for (const term of terms) assert.ok(searchAnalyses(items, term).slice(0, 60).some((found) => found.id === id), `${id}: ${term}`);
   }
+});
+
+test('an analysis is listed once: the same with all settings opens from the dedicated one, or by its function', () => {
+  const items = analysisItems('ja', createTranslator('ja'), byExport, new Map());
+  const ids = (query) => searchAnalyses(items, query).map(({ id }) => id);
+  assert.ok(!ids('t 検定').includes('rs:tTest'));
+  assert.ok(ids('ttest').includes('rs:tTest'));
+  const every = { arimaMode: 'auto', metaInputMode: 'continuous', regressionModelType: 'linear', spectrumMethod: 'pgram', decompMethod: 'stl', qualityChartType: 'shewhart' };
+  const other = { arimaMode: 'manual', metaInputMode: 'binary', metaBinaryMethod: 'MH', regressionModelType: 'ordinal', spectrumMethod: 'ar', decompMethod: 'mstl', qualityChartType: 'shewhart' };
+  for (const [id, own] of SAME_AS) {
+    assert.ok(PLACES.has(id) && dedicated.includes(own), id);
+    assert.ok([every, other, { ...other, metaBinaryMethod: 'Peto' }].some((settings) => fullForms(own, settings).includes(id)), `${id} cannot be opened from ${own}`);
+  }
+  assert.deepEqual(fullForms('rs:tTest', {}), []);
 });
 
 test('the note says what an analysis needs or how it differs', () => {

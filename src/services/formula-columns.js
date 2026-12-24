@@ -9,7 +9,7 @@ import { formulaAliases } from './analysisData.js';
 // Section → its formulas; settings by formula name, as JSON text.
 const FORMULAS = { regression: ['regressionFormula', 'ordinalFormula'], glm: ['glmFormula'], coxph: ['coxFormula'] };
 const FORMULA_KEYS = Object.values(FORMULAS).flat();
-const MAPS = { regression: ['ordinalLevels', 'ordinalContrasts', 'ordinalPlotAt', 'regressionEmmAdvancedOptionsJson'], glm: ['glmLevels'] };
+const MAPS = { regression: ['ordinalLevels', 'ordinalContrasts', 'ordinalPlotAt', 'regressionEmmAdvancedOptionsJson', 'regressionEmmAt'], glm: ['glmLevels'] };
 const MAP_KEYS = Object.values(MAPS).flat();
 
 // Quoted texts (categories) stay; «…» is a column that was not there; the rest are names and numbers.

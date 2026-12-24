@@ -23,11 +23,11 @@ export const fisherReplicates = (counts) => (counts.length * counts[0].length > 
  * rStats.js takes the two groups as rows, and which margin is fixed changes the p-value. Its estimate is then the
  * share of the first row in the first column minus that in the second.
  */
-export const boschlooTestOf = (rs, counts) => rs.tests.boschlooTest(counts[0].map((_, column) => counts.map((row) => row[column])));
+export const boschlooTestOf = (rs, counts, options = {}) => rs.tests.boschlooTest(counts[0].map((_, column) => counts.map((row) => row[column])), options);
 
-/** `rs`: { tests, distributions or core (setSeed) } */
-export function fisherTestOf(rs, counts) {
-  if (!simulatesFisher(counts)) return rs.tests.fisherTest(counts);
+/** `rs`: { tests, distributions or core (setSeed) }; `options`: alternative and confLevel, of a 2 × 2 table only. */
+export function fisherTestOf(rs, counts, options = {}) {
+  if (!simulatesFisher(counts)) return rs.tests.fisherTest(counts, options);
   (rs.distributions ?? rs.core).setSeed(SEED);
   return rs.tests.fisherTest(counts, { simulatePValue: true, B: fisherReplicates(counts) });
 }

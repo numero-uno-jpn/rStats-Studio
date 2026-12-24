@@ -73,6 +73,7 @@ function addProfile() {
     <NumberField v-if="coxSurvivalConfType !== 'none'" id="cox-survival-conf-int" name="coxSurvivalConfInt" label="coxSurvivalConfInt" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
   </template>
   <MoreOptions>
+    <ColumnField id="cox-weights" name="coxWeights" label="regressionWeights" kind="numeric" empty="none" :exclude="[coxTimeVariable, coxStatusVariable]" />
     <ChoiceField id="cox-ties" name="coxTies" label="ties" :values="['efron', 'breslow']" />
     <CheckField id="cox-robust" name="coxRobust" label="robustVariance" />
     <ChoiceField id="cox-zph-transform" name="coxZphTransform" :label-text="O('label.coxZphTransform')" :values="['km', 'rank', 'identity', 'log']" code />

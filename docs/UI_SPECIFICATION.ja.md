@@ -1876,3 +1876,16 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - **受け付ける値が 1 つしかない設定、ほかの欄と重なる設定は出さない** (バインディングの `hidden`)
 - **欄の種類や画面を変えるとき**: 以前に保存した値を同じ引数として読む (`definition.js` の `withParts`)。画面を消すときは、代わりの画面に `was` を書く
 - 全画面の判定は `docs/FORM_REVIEW.md`、文言や定義の要望は `docs/rstats-ui/REQUESTS_FORMS.ja.md`
+
+## 49. 専用の画面の設定欄 (2026-12-24、ユーザーの決定)
+- 専用の画面は、操作の流れか結果の見せ方に理由があるものだけを残す。判定と理由は `docs/FORM_REVIEW.md`「専用の 29 画面」
+- **欄と計算の設定の対応**は `src/data/engine-settings.js` に書く。選択肢・範囲・初期値は、rstats-ui の定義から `node scripts/engine-settings.mjs` で `engine-definitions.js` に書き出し、欄の部品が設定の名前で引く。rstats-ui を上げたら作り直す
+  - 定義に選択肢が増えたら、欄の最後に自動で出る。同時にテストが知らせるので、位置と言葉を付ける
+  - 欄の名前と説明は Studio の言葉 (`src/i18n/options/`) のまま。定義の文は使わない
+- **漏れを作らない**: 計算側の設定には、欄か、出さない理由 (`LEFT_OUT`) が必ずある。初期値が計算側と違うときは理由 (`starts`) を書く。`tests/engine-settings.test.js` が確かめる
+- 相関と Bland–Altman は、列のほかの欄をすべて定義から描く (`components/fields/EngineFields.vue`)
+- 2 つの画面で同じ設定を使うところは部品を分け合う: 指数平滑 (`ets/ModelFields.vue`・`FitFields.vue`)、ARIMA (`arima/OrderFields.vue`・`SearchFields.vue`)
+- **効かない設定は出さない**: 分割表の対立仮説・信頼水準・有病率は、選んだ検定と表の大きさで効くときだけ出し、効かないときは渡さない
+- **JSON を打つ欄は新しく作らない**: メタ分析 (2 値) と周辺平均の JSON 欄は、以前の記録に値があるときだけ出す
+- **設定を足すとき**: 以前の記録にはその設定がない。`src/services/added-settings.js` に、当時の計算と同じになる値を書く
+- **分析の一覧**: 専用の画面と同じ分析の自動生成の画面 (`SAME_AS`) は、一覧と検索に出さない。専用の画面の実行ボタンの下の「すべての設定で開く」から開く。関数名をそのまま打った検索では見つかる

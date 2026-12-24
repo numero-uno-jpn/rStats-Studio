@@ -19,7 +19,7 @@ import { settingsRestored } from '../../services/settings-restored.js';
 import { usedRows } from '../../services/used-rows.js';
 
 const {
-  dataset, locale, ordinalContrasts, ordinalFormula, ordinalPlotAt, ordinalPlotVariable, ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, outcomeVariable, predictorVariable, regressionContrasts, regressionEmmByVariable, regressionEmmComparisons, regressionEmmEnabled, regressionEmmType, regressionEmmVariables, regressionFactorVariables, regressionFormula, regressionIntercept, regressionModelType, t,
+  dataset, locale, ordinalContrasts, ordinalFormula, ordinalPlotAt, ordinalPlotVariable, ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, outcomeVariable, predictorVariable, regressionContrasts, regressionEmmAdvancedOptionsJson, regressionEmmAt, regressionEmmByVariable, regressionEmmComparisons, regressionEmmEnabled, regressionEmmType, regressionEmmVariables, regressionFactorVariables, regressionFormula, regressionIntercept, regressionModelType, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const nameOf = (variable) => variable.label || variable.name;
@@ -66,6 +66,11 @@ const inModel = (variable) => new RegExp(`\\b${aliases.value.get(variable.id)}\\
 const asFactor = (variable) => !isNumber(variable) || new RegExp(`\\bfactor\\s*\\(\\s*${aliases.value.get(variable.id)}\\s*\\)`).test(terms.value);
 const factors = computed(() => regressionFactorVariables.value.filter((variable) => inModel(variable) && asFactor(variable)));
 const byFactors = computed(() => factors.value.filter((variable) => !regressionEmmVariables.value.includes(variable.id)));
+// The numeric columns of the model: the means are taken at a value of each.
+const numbersInModel = computed(() => dataset.value.variables.filter((variable) => variable.id !== outcomeVariable.value && isNumber(variable) && inModel(variable) && !asFactor(variable)));
+const emmAt = computed(() => readObject(regressionEmmAt.value));
+// Written by hand in an earlier version: shown while it holds something, since it still counts.
+const handWritten = computed(() => !['', '{}'].includes(regressionEmmAdvancedOptionsJson.value.trim()));
 const transformed = computed(() => /\(/.test(regressionFormula.value.split('~')[0]));
 
 // Ordinal
@@ -164,7 +169,12 @@ watch(ordinalStart, (text) => {
           <ChoiceField id="regression-emm-comparison-adjust" name="regressionEmmComparisonAdjust" label="regressionEmmComparisonAdjust" set="emmAdjust" :values="['tukey', 'scheffe', 'sidak', 'bonferroni', 'holm', 'none']" />
           <NumberField id="regression-emm-alpha" name="regressionEmmAlpha" label="regressionEmmAlpha" :min="0.001" :max="0.999" :step="0.01" />
         </template>
-        <TextField id="regression-emm-advanced-options" name="regressionEmmAdvancedOptionsJson" label="regressionEmmAdvancedOptions" :rows="2" json />
+        <FormField v-if="numbersInModel.length" id="regression-emm-at" :label="O('label.regressionEmmAt')" help="regressionEmmAt" group>
+          <div class="option-grid">
+            <NumberListField v-for="variable in numbersInModel" :id="'regression-emm-at-' + variable.id" :key="variable.id" :model-value="emmAt[aliases.get(variable.id)] ?? ''" :label-text="nameOf(variable)" help="regressionEmmAt" example="45, 60" empty="automatic" @update:model-value="regressionEmmAt = withEntry(emmAt, variable, $event)" />
+          </div>
+        </FormField>
+        <TextField v-if="handWritten" id="regression-emm-advanced-options" name="regressionEmmAdvancedOptionsJson" label="regressionEmmAdvancedOptions" :rows="2" json />
       </template>
     </MoreOptions>
   </template>

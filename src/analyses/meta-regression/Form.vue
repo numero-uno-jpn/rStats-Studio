@@ -1,20 +1,27 @@
 <script setup>
 import { computed, inject } from 'vue';
 import CheckField from '../../components/fields/CheckField.vue';
+import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
 import { optionText } from '../../i18n/options/index.js';
 
-const { locale, metaEffectVariable, metaSeVariable } = inject('analysisContext');
+const { dataset, locale, metaEffectVariable, metaModeratorVariable, metaMoreModeratorVariables, metaSeVariable, t } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
+// The first one has its own setting, from when there was only one.
+const moderators = computed({
+  get: () => [metaModeratorVariable.value, ...metaMoreModeratorVariables.value].filter(Boolean),
+  set: ([first = '', ...others]) => { metaModeratorVariable.value = first; metaMoreModeratorVariables.value = others; },
+});
+const candidates = computed(() => ({ ids: dataset.value.variables.filter(({ id }) => ![metaEffectVariable.value, metaSeVariable.value].includes(id)).map(({ id }) => id), reason: 'used' }));
 </script>
 
 <template>
   <p class="form-hint">{{ O('meta.missing') }}</p>
   <ColumnField id="meta-reg-effect-variable" name="metaEffectVariable" label="metaEffectVariable" kind="numeric" required />
   <ColumnField id="meta-reg-se-variable" name="metaSeVariable" label="metaSeVariable" kind="numeric" required :exclude="[metaEffectVariable]" />
-  <ColumnField id="meta-reg-moderator-variable" name="metaModeratorVariable" label="metaRegressionModerator" kind="numeric" required :exclude="[metaEffectVariable, metaSeVariable]" />
+  <ColumnListPicker id="meta-reg-moderator-variable" v-model="moderators" kind="covariates" required :min="1" :label="t('metaRegressionModerator')" :hint="O('field.metaMoreModeratorVariables')" :accepts="candidates" :dataset="dataset" :locale="locale" />
   <ChoiceField id="meta-reg-tau-method" name="metaTauMethod" label="metaTauMethod" :values="['REML', 'DL', 'PM', 'ML', 'SJ', 'HE', 'EB', 'HS']" code />
   <ChoiceField id="meta-reg-ci-method" name="metaRandomCiMethod" label="metaRandomCiMethod" :values="['classic', 'HK']" code />
   <CheckField id="meta-reg-exponentiate" name="metaRegExponentiate" label="metaRegExponentiate" />

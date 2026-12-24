@@ -2299,7 +2299,7 @@ test('meta-regression estimates a continuous study-level moderator and displays 
   await loadExample(page, 'Load synthetic meta-regression example');
   await expectVariable(page, 'meta-reg-effect-variable', 'effect');
   await expectVariable(page, 'meta-reg-se-variable', 'se');
-  await expectVariable(page, 'meta-reg-moderator-variable', 'moderator');
+  await expect(page.locator('#meta-reg-moderator-variable input[type="checkbox"]:checked')).toHaveValue('moderator');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Test of moderators', { timeout: 15000 });
   const results = page.locator('.meta-regression-results');
@@ -2525,14 +2525,14 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await page.locator('#tscv-auto-nmodels').fill('4');
   await page.locator('#tscv-auto-max-p').fill('1');
   await page.locator('#tscv-auto-max-q').fill('1');
-  await page.locator('#tscv-auto-max-sp').fill('0');
-  await page.locator('#tscv-auto-max-sq').fill('0');
+  await page.locator('#tscv-auto-max-seasonal-p').fill('0');
+  await page.locator('#tscv-auto-max-seasonal-q').fill('0');
   // The largest sum of the orders is asked only when every model is tried.
   await page.locator('#tscv-auto-stepwise').uncheck();
   await page.locator('#tscv-auto-max-order').fill('2');
   await page.locator('#tscv-auto-stepwise').check();
   await page.locator('#tscv-auto-max-d').fill('1');
-  await page.locator('#tscv-auto-max-sd').fill('0');
+  await page.locator('#tscv-auto-max-seasonal-d').fill('0');
   const previousModel = await results.locator('.tscv-stats dd').first().textContent();
   await run.click();
   await expect.poll(async () => {
@@ -3699,7 +3699,9 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   await chooseColumns(page, 'regression-emm-variables', ['group']);
   await page.locator('.more-options > summary').click();
   await page.locator('#regression-emm-comparisons').check();
-  await page.locator('#regression-emm-advanced-options').fill('{"at":{"v3":[45]}}');
+  // The means at an age of 45; the old field for settings written by hand is for cards that have some.
+  await expect(page.locator('#regression-emm-advanced-options')).toHaveCount(0);
+  await page.locator('#regression-emm-at-age').fill('45');
   await page.getByRole('button', { name:/Run analysis/ }).click();
 
   const emm = page.locator('.emm-results');
@@ -3711,7 +3713,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.regressionEmmEnabled).toBe(true);
   expect(record.options.regressionEmmVariables).toEqual(['group']);
-  expect(record.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
+  expect(JSON.parse(record.options.regressionEmmAt)).toEqual({ v3: '45' });
   expect(record.result.emm.plotData.layers.means).toHaveLength(2);
   expect(record.result.emm.interactionData.layers.lines).toHaveLength(2);
   const originalMeans = record.result.emm.plotData.layers.means;
@@ -3720,7 +3722,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.options.regressionEmmEnabled).toBe(true);
   expect(replay.options.regressionEmmVariables).toEqual(['group']);
-  expect(replay.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
+  expect(JSON.parse(replay.options.regressionEmmAt)).toEqual({ v3: '45' });
   expect(replay.result.emm.plotData.layers.means).toEqual(originalMeans);
 });
 

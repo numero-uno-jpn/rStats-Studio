@@ -4,10 +4,18 @@ import { buildCalibrationPlotData } from '../shared.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
 import { toAnalysisData } from '../../services/analysisData.js';
+import { readNumbers } from '../../services/number-list.js';
 import { variableChecks } from '../require-variables.js';
 
 export async function run({ api, executionDataset, executionLocale, executionSection, getOption, locale, rs, t }) {
   let result;
+  const parseJsonObject = (value, labelKey) => {
+    if (!String(value || '').trim()) return {};
+    let parsed;
+    try { parsed = JSON.parse(value); } catch { throw new Error(t(labelKey)); }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(t(labelKey));
+    return parsed;
+  };
   if (executionSection === 'regression' && getOption('regressionModelType') === 'ordinal') {
     const ordinalApi = await loadRStatsArea('regression');
     const response = executionDataset.variables.find((variable) => variable.id === getOption('ordinalResponseVariable'));
@@ -26,13 +34,6 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const plotN = Number(getOption('ordinalPlotN'));
     if (!Number.isInteger(maxit) || maxit < 1 || !(Number.isFinite(reltol) && reltol > 0)) throw new Error(t('ordinalControlInvalid'));
     if (!Number.isInteger(plotN) || plotN < 2) throw new Error(t('ordinalPlotNInvalid'));
-    const parseJsonObject = (value, labelKey) => {
-      if (!String(value || '').trim()) return {};
-      let parsed;
-      try { parsed = JSON.parse(value); } catch { throw new Error(t(labelKey)); }
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(t(labelKey));
-      return parsed;
-    };
     const levels = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
     // A kept order is completed with the categories that came later, as the form shows it: their rows would be left out.
     const orderOf = (variable) => shownOrder(levels[keyFor(variable.id)], orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name])));
@@ -185,7 +186,14 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       const emmeansApi = await loadRStatsArea('emmeans');
       const specs = selectedVariables.map((variable) => keyFor(variable.id));
       const intervalAdjust = advancedEmmOptions.adjust ?? getOption('regressionEmmAdjust');
-      const emmOptions = { ...advancedEmmOptions, weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
+      // The values typed for the numeric columns of the model; a column that has left the formula has no part in it.
+      const at = Object.entries(parseJsonObject(getOption('regressionEmmAt') ?? '{}', 'regressionEmmOptionsInvalid')).flatMap(([alias, text]) => {
+        const { bad, numbers } = readNumbers(text);
+        if (bad.length) throw new Error(t('regressionEmmOptionsInvalid'));
+        return numbers.length && new RegExp(`\\b${alias}\\b`).test(formula.split('~').slice(1).join('~')) ? [[alias, numbers]] : [];
+      });
+      const chosenAt = at.length ? { at:{ ...advancedEmmOptions.at, ...Object.fromEntries(at) } } : {};
+      const emmOptions = { ...advancedEmmOptions, ...chosenAt, weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
       const grid = emmeansApi.emmeans(values, specs, emmOptions);
       const summary = emmeansApi.emmSummary(grid, { level:emmLevel, type:getOption('regressionEmmType'), infer:[true,false], adjust:intervalAdjust });
       const emmPlotData = plotApi.emmPlotData(grid, {

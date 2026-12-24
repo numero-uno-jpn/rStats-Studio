@@ -22,6 +22,10 @@ watch(frequencyVariable, () => { if (!levels.value.includes(frequencyTestLevel.v
   <ColumnField id="frequency-variable" name="frequencyVariable" label="variable" required />
   <template v-if="levels.length">
     <ChoiceField id="frequency-test-level" name="frequencyTestLevel" label="frequencyTestLevel" :values="[{ value: '', name: t('frequencyTestNone') }, ...levels.map((level) => ({ value: level, name: level }))]" />
-    <NumberField v-if="frequencyTestLevel" id="frequency-test-proportion" name="frequencyTestProportion" label="frequencyTestProportion" :min="0.000001" :max="0.999999" />
+    <template v-if="frequencyTestLevel">
+      <NumberField id="frequency-test-proportion" name="frequencyTestProportion" label="frequencyTestProportion" :min="0.000001" :max="0.999999" />
+      <ChoiceField id="frequency-test-alternative" name="frequencyTestAlternative" label="ttestAlternative" help="alternative" set="alternative" :values="['two.sided', 'less', 'greater']" />
+      <NumberField id="frequency-test-confidence" name="frequencyTestConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
+    </template>
   </template>
 </template>
