@@ -31,11 +31,11 @@ test('user-missing codes and ranges', () => {
   assert.equal(isUserMissing(severity, 'Low'), false);
 });
 
-test('levels keep the defined order, then unlisted values in order of appearance', () => {
+test('levels keep the defined order, then unlisted values by their characters', () => {
   const [, severity] = dataset().variables;
   assert.deepEqual(orderedLevels(severity, ['High', 'Low', 'Severe', 'High']), ['Low', 'High', 'Severe']);
   assert.deepEqual(orderedLevels(severity, ['High', 'Low'], { includeUnobserved: true }), ['Low', 'Medium', 'High']);
-  assert.deepEqual(orderedLevels({}, ['b', 'a', '', null, 'b']), ['b', 'a']);
+  assert.deepEqual(orderedLevels({}, ['b', 'a', '', null, 'b']), ['a', 'b']);
 });
 
 test('analysis dataset: user-missing values become null without touching the source rows', () => {

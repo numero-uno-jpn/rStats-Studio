@@ -2,7 +2,7 @@
 import { loadRStats } from '../../services/rstats.js';
 import { chartOptionMessages } from '../../i18n/app-copy.js';
 import { jitterOffsets } from '../chart-layout.js';
-import { asColumn, hasMissing, levelOrder, shaped } from '../chart-values.js';
+import { asColumn, hasMissing, groupLevels, shaped } from '../chart-values.js';
 
 export async function data({ data, xVariable, yVariable, groupVariable, options, t, resultLocale }) {
   let layers;
@@ -23,10 +23,8 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   const rows = data.filter((row) => present(row[xName]) && Number.isFinite(Number(row[yName])) && present(row[yName]) && (!groupName || present(row[groupName])));
   if (!rows.length) throw new Error(t('noNumeric'));
   const api = await loadRStats();
-  const categoryValues = [...new Set(rows.map((row) => String(row[xName])))];
-  const categories = levelOrder(xVariable, categoryValues);
-  const groupValues = groupName ? [...new Set(rows.map((row) => String(row[groupName])))] : [];
-  const groups = groupName ? levelOrder(groupVariable, groupValues) : [null];
+  const categories = groupLevels(xVariable, rows);
+  const groups = groupName ? groupLevels(groupVariable, rows) : [null];
   const level = Number(settings.ciLevel);
   const points = [];
   const cells = [];

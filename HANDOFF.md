@@ -27,7 +27,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 **次にすること**
 1. ソースコードのバグ出し (2026-12-24) は、見つかった不具合を直し終えた。一覧と確認の範囲は `PROGRESS.md` の「ソースコードのバグ出し: 結果と修正」、決めたことは仕様書 §46
    - ユーザーの方針: rStats.js は正しい前提で、画面の操作の後に、関数へ正しい引数が渡るかに重点を置く。`tests/helpers/engine-calls.js` で、渡った引数を記録して比べられる
-   - 残り: push (ユーザーに確かめる) と、その後の CI で E2E 全件。列の型や尺度を変えた後の引数を全分析で調べること
+   - `702b6e17` まで push 済みで、CI は成功 (run 51520826414)。その後、列の型・尺度・群の順序の不具合を直した (`PROGRESS.md` の「型・尺度・群の順序の修正」、仕様書 §47)。残り: この分の push (ユーザーに確かめる) と、CI での E2E 全件
    - ChatGPT の指摘は `claude-code-work` の Issue #18 (open のまま)。結果はまだ返していない
 2. 傾向スコア解析の全体 (`docs/PROPENSITY_SCORE_PLAN.ja.md`、未決の点あり)。グラフの計画の残りは `docs/CHART_COVERAGE.ja.md`「まだないもの」で、どれも計算エンジンに分析がないか、専用の図の設計が要る
 3. 新しい図の値を R や Reactive stat と見比べる

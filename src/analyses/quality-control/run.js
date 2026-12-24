@@ -1,3 +1,4 @@
+import { orderedLevels } from '../../services/data-definitions.js';
 import { listNote } from '../../services/data-notes.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { variableChecks } from '../require-variables.js';
@@ -85,8 +86,9 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
         if (!grouped.has(label)) grouped.set(label, []);
         grouped.get(label).push(row);
       }
-      const labels = [...grouped.keys()];
-      const groupedRows = [...grouped.values()];
+      // The points in the order of the groups, as qccGroups() has them, not of the rows.
+      const labels = orderedLevels(groupVariable, [...grouped.keys()]);
+      const groupedRows = labels.map((label) => grouped.get(label));
       if (!groupedRows.length) throw new Error(t('qualityControlGroupsRequired'));
       if (['xbar', 'R', 'S'].includes(qccType)) {
         return { data: groupedRows.map((rows) => rows.map((row) => numericValue(row, valueColumn.name))), labels };

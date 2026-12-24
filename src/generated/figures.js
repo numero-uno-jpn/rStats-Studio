@@ -2,6 +2,7 @@
 // from the form state kept in the options: options.generatedForms[section] { overloadId, values, slots }.
 import { categoryColumn, columnOf, groupFigures, isNumber, isPresent, madeColumn, nameOf, pointSizeFor, rowsOf } from '../analyses/figures-shared.js';
 import { columnNames } from '../charts/chart-names.js';
+import { orderedLevels } from '../services/data-definitions.js';
 import { pairedFigures } from '../analyses/ttests/figures.js';
 import { RESULT_FIGURE_FUNCTIONS, residualFigures, resultFigures } from './result-figures.js';
 
@@ -82,7 +83,7 @@ const MADE = {
     const [[outcome], [grouping]] = [slot('response'), slot('group')];
     if (!outcome || !grouping) return [];
     const { box, histogram } = groupFigures({ T, rows, outcome, grouping });
-    const groups = [...new Set(box.rows.map((row) => String(row[grouping.name])))];
+    const groups = orderedLevels(grouping, box.rows.map((row) => row[grouping.name]));
     return [{ ...box, options: { ...box.options, violin: false }, ...(groups.length === 2 ? { pairs: [{ group1: groups[0], group2: groups[1], pValue }] } : {}) }, histogram];
   },
 };

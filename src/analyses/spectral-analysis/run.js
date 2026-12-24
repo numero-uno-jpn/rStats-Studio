@@ -6,7 +6,9 @@ export async function run({ executionDataset, getOption, t }) {
   const selected=getOption('spectrumSeriesVariables').map((id)=>executionDataset.variables.find((v)=>v.id===id)).filter(Boolean);
   if(!selected.length)throw new Error(t('spectrumNoSeries'));
   if(getOption('spectrumMethod')==='ar'&&selected.length!==1)throw new Error(t('spectrumOnlyOneAr'));
-  const frequency=Number(getOption('spectrumFrequency')),taper=Number(getOption('spectrumTaper')),pad=Number(getOption('spectrumPad'));
+  const periodogram=getOption('spectrumMethod')!=='ar',frequency=Number(getOption('spectrumFrequency'));
+  // Those not shown neither count nor stop the calculation.
+  const taper=periodogram||getOption('spectrumCpgramEnabled')?Number(getOption('spectrumTaper')):0,pad=periodogram?Number(getOption('spectrumPad')):0;
   if(!Number.isFinite(frequency)||frequency<=0||!Number.isFinite(taper)||taper<0||taper>0.5||!Number.isFinite(pad)||pad<0)throw new Error(t('spectrumInvalidOptions'));
   const columns=selected.map((variable)=>executionDataset.rows.map((row)=>row[variable.name]===null||row[variable.name]===undefined||row[variable.name]===''?NaN:Number(row[variable.name])));
   if(columns.some((values)=>values.some((v)=>!Number.isFinite(v)&&!Number.isNaN(v))))throw new Error(t('spectrumInvalidOptions'));

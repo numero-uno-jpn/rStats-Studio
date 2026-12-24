@@ -162,7 +162,7 @@ test('bindings: every overload, path and category exists, with English and Japan
       if (binding.overloads.length > 1) for (const code of ['en', 'ja']) assert.ok(overload.label?.[code], `${binding.fn} ${overload.id} label.${code}`);
       const used = [...Object.keys(overload.columns ?? {}), ...Object.keys(overload.models ?? {}), ...(overload.hidden ?? []), ...(overload.formula ? [overload.formula.path] : [])];
       for (const path of used) assert.ok(paths.has(path), `${binding.fn} ${overload.id}: ${path}`);
-      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'matrix', 'name', 'names', 'data'].includes(kind), `${binding.fn}: ${kind}`);
+      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'matrix', 'name', 'names', 'frame', 'data'].includes(kind), `${binding.fn}: ${kind}`);
       for (const spec of Object.values(overload.models ?? {})) {
         const kinds = Array.isArray(spec) ? spec : spec.kinds;
         assert.ok(kinds?.length && kinds.every((kind) => typeof kind === 'string'), `${binding.fn} ${overload.id}: models`);

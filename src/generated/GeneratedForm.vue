@@ -13,6 +13,7 @@ import GeneratedField from './GeneratedField.vue';
 import HelpText from './HelpText.vue';
 import ModelListPicker from './ModelListPicker.vue';
 import SortableList from '../components/SortableList.vue';
+import { usedRows } from '../services/used-rows.js';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
@@ -69,13 +70,15 @@ function moveLevel(entry, from, to) {
   updateLevels(entry.columnId, order);
 }
 
+// The categories to choose from are those of the calculation: without the missing codes and the rows left out.
+const used = computed(() => ({ ...dataset.value, rows: usedRows(dataset.value) }));
 const names = computed(() => formulaNames(dataset.value.allVariables ?? dataset.value.variables));
 const scales = computed(() => variableScales(dataset.value));
-const formula = computed(() => (state.value && overload.value ? stateFormula(state.value, overload.value, names.value, dataset.value) : ''));
+const formula = computed(() => (state.value && overload.value ? stateFormula(state.value, overload.value, names.value, used.value) : ''));
 const formulaEdited = computed(() => typeof state.value?.formula === 'string');
 const models = computed(() => notebookModels(analysisHistory.value, locale.value));
 const modelsFor = (path) => models.value.filter((item) => modelSpec(overload.value, path).kinds.includes(item.fitClass));
-const levels = computed(() => (state.value && overloadMetadata.value ? levelEntries(overloadMetadata.value, overload.value, state.value, dataset.value) : []));
+const levels = computed(() => (state.value && overloadMetadata.value ? levelEntries(overloadMetadata.value, overload.value, state.value, used.value) : []));
 
 // The controls shown: those whose conditions hold, without groups, hidden ones and `levels` (shown below).
 const controls = computed(() => {
@@ -99,6 +102,11 @@ function pickerProps(path) {
   const { kind, min, max, order, square } = overload.value.columnKinds[path];
   const first = state.value.values[Object.keys(overload.value.models ?? {})[0]];
   const known = kind === 'terms' ? models.value.find((model) => model.id === first?.card)?.columnIds : null;
+  // The covariates are not the treatment or the weights chosen beside them.
+  if (overload.value.columns?.[path] === 'frame') {
+    const taken = Object.values(state.value.values).map((value) => value?.column).filter(Boolean);
+    return { kind, min, max, order, square, accepts: accepts('used', dataset.value.variables.filter(({ id }) => !taken.includes(id))) };
+  }
   return { kind, min, max, order, square, accepts: known?.length ? accepts('notInModel', known) : null };
 }
 const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.value, accepted);

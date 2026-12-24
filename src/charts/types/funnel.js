@@ -9,17 +9,14 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   const usable = data.filter((row) => present(row[xVariable.name]) && (!yVariable || (present(row[yVariable.name]) && Number.isFinite(Number(row[yVariable.name])))) && (!groupVariable || present(row[groupVariable.name])));
   if (yVariable && usable.some((row) => Number(row[yVariable.name]) < 0)) throw new Error(chartKindText(locale ?? resultLocale)('text.notNegative'));
   const groups = groupVariable ? groupLevels(groupVariable, usable) : [];
-  const seen = [...new Set(usable.map((row) => String(row[xVariable.name])))];
-  let stages = seen.map((name) => {
+  // Stages as many as each other stay in the order of the categories.
+  let stages = groupLevels(xVariable, usable).map((name) => {
     const rows = usable.filter((row) => String(row[xVariable.name]) === name);
     const sum = (list) => list.reduce((total, row) => total + (yVariable ? Number(row[yVariable.name]) : 1), 0);
     return { name, n: sum(rows), parts: groups.map((group) => ({ group, n: sum(rows.filter((row) => String(row[groupVariable.name]) === group)) })) };
   });
   if (!stages.some(({ n }) => n > 0)) throw new Error(t('chartNeedsTwoObservations'));
-  // Totals typed in, one row per stage: as they stand. Rows that are counted: the largest first.
-  const order = options.funnelOrder === 'auto' ? (yVariable && usable.length <= seen.length * Math.max(1, groups.length) ? 'data' : 'value') : options.funnelOrder;
-  if (order === 'value') stages.sort((a, b) => b.n - a.n);
-  if (order === 'level') { const levels = groupLevels(xVariable, usable); stages.sort((a, b) => levels.indexOf(a.name) - levels.indexOf(b.name)); }
+  if (options.funnelOrder !== 'level') stages.sort((a, b) => b.n - a.n);
   stages = stages.map((stage, i) => ({ ...stage, i, ofFirst: stages[0].n ? (100 * stage.n) / stages[0].n : null, ofPrevious: i && stages[i - 1].n ? (100 * stage.n) / stages[i - 1].n : null }));
   return {
     layers: { stages, groups, headings: { n: yVariable ? yVariable.label || yVariable.name : T('text.count'), ofFirst: T('text.ofFirst'), ofPrevious: T('text.ofPrevious') } },

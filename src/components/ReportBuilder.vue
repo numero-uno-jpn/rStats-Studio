@@ -102,6 +102,17 @@ function startDraft() {
   draft.value = createDraft();
   addFigures(props.blocks);
 }
+const datasetSummary = () => ({
+  id: props.dataset.id || null,
+  revision: props.dataset.revision ?? null,
+  name: props.dataset.name || '',
+  rows: props.dataset.rows.length,
+  variables: props.dataset.variables.length,
+});
+// The summary at the head describes the data of the sections: it is taken again with them.
+function followDataset(records) {
+  if (records.some((record) => !record.datasetId || record.datasetId === props.dataset.id)) draft.value.dataset = datasetSummary();
+}
 function createDraft() {
   const now = new Date().toISOString();
   return {
@@ -113,13 +124,7 @@ function createDraft() {
     createdAt: now,
     updatedAt: now,
     locale: props.locale,
-    dataset: {
-      id: props.dataset.id || null,
-      revision: props.dataset.revision ?? null,
-      name: props.dataset.name || '',
-      rows: props.dataset.rows.length,
-      variables: props.dataset.variables.length,
-    },
+    dataset: datasetSummary(),
     includeDatasetSummary: true,
     includeToc: true,
     sections: props.blocks.map(makeSection),
@@ -137,6 +142,7 @@ function addCurrentBlocks() {
   const known = new Set(draft.value.sections.map((section) => section.sourceBlockId));
   const records = props.blocks.filter((record) => !known.has(record.id));
   draft.value.sections.push(...records.map(makeSection));
+  followDataset(records);
   addFigures(records);
 }
 // The figures as drawn in the app (standard colours), kept in the snapshot with the rest of it.
@@ -164,7 +170,7 @@ function isSourceChanged(section) {
       && section.sourceDatasetRevision !== currentRevision)
     || section.sourceTitle !== (source.title || source.label || source.section || 'Analysis')
     || section.sourceComment !== (source.comment || '')
-    || source.status === 'stale' || source.status === 'running');
+    || ['stale', 'running', 'blocked', 'error'].includes(source.status));
 }
 function refreshSection(section) {
   const source = props.blocks.find((record) => record.id === section.sourceBlockId);
@@ -177,6 +183,7 @@ function refreshSection(section) {
     sourceComment: refreshed.sourceComment,
     snapshot: refreshed.snapshot,
   });
+  followDataset([source]);
   addFigures([source]);
 }
 // The sections are reordered with the shared list (components/SortableList.vue, §28).

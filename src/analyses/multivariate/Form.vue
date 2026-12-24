@@ -10,6 +10,7 @@ import NumberListField from '../../components/fields/NumberListField.vue';
 import TextField from '../../components/fields/TextField.vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import { optionText } from '../../i18n/options/index.js';
+import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 
 const {
@@ -26,13 +27,13 @@ const categories = computed(() => dataset.value.variables.filter(isCategory));
 const groupings = computed(() => dataset.value.variables.filter((variable) => variable.role !== 'id' && (variable.role === 'nominal' || !['number', 'integer'].includes(variable.type))));
 const unused = (ids) => dataset.value.variables.filter((variable) => !ids.includes(variable.id)).map((variable) => variable.id);
 
-// The categories of one column in the order run.js numbers them: as they come, in the rows where both columns have a value.
+// The categories of one column in the order run.js numbers them, in the rows where both columns have a value.
 const blank = (value) => value === null || value === undefined || value === '';
 const caLevels = (id) => {
   const [rows, columns] = columnsOf([multivariateCaRows.value, multivariateCaColumns.value]);
   if (!rows || !columns) return [];
   const own = id === rows.id ? rows : columns;
-  return [...new Set(usedRows(dataset.value).filter((row) => !blank(row[rows.name]) && !blank(row[columns.name])).map((row) => String(row[own.name])))];
+  return orderedLevels(own, usedRows(dataset.value).filter((row) => !blank(row[rows.name]) && !blank(row[columns.name])).map((row) => row[own.name]));
 };
 const caRowLevels = computed(() => caLevels(multivariateCaRows.value));
 const caColumnLevels = computed(() => caLevels(multivariateCaColumns.value));

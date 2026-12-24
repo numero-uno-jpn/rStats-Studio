@@ -34,7 +34,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
   const settings = options;
   const byGroup = Boolean(groupVariable) && settings.fitByGroup;
   const fitGroups = byGroup
-    ? [...new Set(valid.map((row) => row[groupVariable.name]).filter((value) => value !== null && value !== undefined && value !== ''))]
+    ? rawGroups(groupVariable, valid)
     : [null];
   const subsetOf = (group) => (byGroup ? valid.filter((row) => row[groupVariable.name] === group) : valid);
   if (settings.smooth && valid.length >= 3) {

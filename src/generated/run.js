@@ -101,7 +101,7 @@ export async function run({ executionDataset, executionOptions, executionSection
   if (fields.length) throw new Error(fields.join('\n'));
   if (call.problems.length) {
     const excluded = (cardStatusMessages[executionLocale] ?? cardStatusMessages.en).reasonExcluded;
-    throw new Error(call.problems.map((problem) => (problem.code === 'columnExcluded' ? excluded.replace('{name}', problem.column) : copy[problem.code]).replace('{path}', definition.controls.find((control) => control.path === problem.path)?.label ?? problem.path)).join('\n'));
+    throw new Error(call.problems.map((problem) => (problem.code === 'columnExcluded' ? excluded.replace('{name}', problem.column) : copy[problem.code]).replace(/\{(column|chosen|values)\}/g, (_, key) => problem[key] ?? '').replace('{path}', () => definition.controls.find((control) => control.path === problem.path)?.label ?? problem.path)).join('\n'));
   }
   const api = await loadRStatsArea(entryPointOf(metadata));
   let given;

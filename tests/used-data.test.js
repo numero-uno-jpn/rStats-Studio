@@ -9,7 +9,8 @@ import * as rsTests from '@numero-uno-jpn/rstats/tests';
 import { useAnalysisChoices } from '../src/composables/useAnalysisChoices.js';
 import { useAnalysisOptions } from '../src/composables/useAnalysisOptions.js';
 import { DATA_NOTES } from '../src/i18n/data-notes.js';
-import { modelOrder, readOrder } from '../src/services/factor-orders.js';
+import { orderedLevels } from '../src/services/data-definitions.js';
+import { readOrder } from '../src/services/factor-orders.js';
 import { buildTableOne, defaultTableOneSettings, defaultTarget } from '../src/services/table-one.js';
 import { usedRows } from '../src/services/used-rows.js';
 import { api, column, runAnalysis, table, words } from './helpers/run-analysis.js';
@@ -112,9 +113,9 @@ test('an order of categories with commas in their names, as a list and as the te
 });
 
 test('the category shown as the reference is the one calculated with (C-13)', async () => {
-  assert.deepEqual(modelOrder(words('g'), pull(1)), ['high', 'low', 'mid']);
-  assert.deepEqual(modelOrder(words('g', { levels: sizes }), pull(1)), sizes);
-  assert.deepEqual(modelOrder(column('c', 'integer', 'nominal'), [10, 2, 1]), ['1', '2', '10']);
+  assert.deepEqual(orderedLevels(words('g'), pull(1)), ['high', 'low', 'mid']);
+  assert.deepEqual(orderedLevels(words('g', { levels: sizes }), pull(1)), sizes);
+  assert.deepEqual(orderedLevels(column('c', 'integer', 'nominal'), [10, 2, 1]), ['1', '2', '10']);
   const { tables } = await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'v1 ~ factor(v2)' });
   assert.match(JSON.stringify(tables()[0].rows), /reference: high/);
 });
@@ -215,7 +216,7 @@ test('correspondence analysis: supplementary categories are kept by name (C-14)'
   const rows = counts.flatMap(([a, b, n]) => Array.from({ length: n }, () => [a, b]));
   const run = async (sup, more, dimensions = 2) => (await runAnalysis('multivariate', table([words('a'), words('b')], rows, more), { multivariateMethod: 'ca', multivariateCaRows: 'a', multivariateCaColumns: 'b', multivariateCaDimensions: dimensions, multivariateCaSupRows: sup })).result.fit;
   const named = await run('["X"]');
-  assert.deepEqual([named.rownames, named.rowsup], [['X', 'A', 'B', 'C'], [1]]);
+  assert.deepEqual([named.rownames, named.rowsup], [['A', 'B', 'C', 'X'], [4]]);
   assert.deepEqual((await run('1')).sv, named.sv); // kept as a place until 0.3.0
   const without = await run('["X"]', { rowFilter: { expression: 'a != "X"' } });
   assert.deepEqual([without.rownames, without.rowsup ?? []], [['A', 'B', 'C'], []]);

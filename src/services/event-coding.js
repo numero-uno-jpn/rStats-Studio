@@ -8,7 +8,7 @@
 const isMissing = (value) => value === null || value === undefined || value === ''
   || (typeof value === 'number' && !Number.isFinite(value));
 
-/** Distinct non-missing values of a column, in order of first appearance. */
+/** Distinct non-missing values of a column: numbers by their size, words by their characters, whatever row comes first. */
 export function distinctValues(rows, name) {
   const seen = new Map();
   for (const row of rows) {
@@ -17,7 +17,8 @@ export function distinctValues(rows, name) {
     const key = String(value);
     if (!seen.has(key)) seen.set(key, value);
   }
-  return [...seen.values()];
+  const text = (value) => typeof value !== 'number';
+  return [...seen.values()].sort((a, b) => (!text(a) && !text(b) ? a - b : text(a) !== text(b) ? Number(text(a)) - Number(text(b)) : String(a) < String(b) ? -1 : 1));
 }
 
 // Values that commonly mean "the event happened". Compared case-insensitively as text.

@@ -1,6 +1,5 @@
 // The order of the categories of the factors in a model, kept as the analyses read it: a list per column ID (`list`) or the
 // JSON text {"v2":["a","b"]} by formula name (`json`). Only an order that differs from the data's own is kept.
-import { orderedLevels } from './data-definitions.js';
 
 const splitOrder = (text) => String(text).split(',').map((part) => part.trim());
 
@@ -45,12 +44,4 @@ export const shownOrder = (kept, own) => (Array.isArray(kept) ? [...kept.filter(
 export function withOrder(orders, key, levels, own) {
   const { [key]: _, ...rest } = orders;
   return levels.join('\u0000') === own.join('\u0000') ? rest : { ...rest, [key]: levels };
-}
-/**
- * The order the linear and generalized linear models take when none is kept: the one defined for the column, numbers by
- * size, and words without a defined order by their characters (as rStats.js sorts them), whatever comes first in the data.
- */
-export function modelOrder(variable, values) {
-  const levels = orderedLevels(variable, values);
-  return variable.levels?.length || ['number', 'integer'].includes(variable.type) ? levels : levels.slice().sort();
 }

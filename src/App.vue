@@ -700,8 +700,10 @@ function onVariableSelect(id) { selectedVariableId.value = id; }
 function applyStationarityToArima({ d, D, frequency }) {
   const options = analysisOptionState;
   options.arimaD.value = d; options.arimaSeasonalD.value = D; options.arimaFrequency.value = frequency;
-  options.arimaValueVariable.value = options.stationValueVariable.value;
-  options.arimaOrderVariable.value = options.stationOrderVariable.value;
+  // The series of the result shown, not one chosen in the form since.
+  const used = analysisResult.value?.options ?? {};
+  options.arimaValueVariable.value = used.stationValueVariable ?? options.stationValueVariable.value;
+  options.arimaOrderVariable.value = used.stationOrderVariable ?? options.stationOrderVariable.value;
   options.arimaMode.value = 'manual';
   section.value = 'arima';
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';

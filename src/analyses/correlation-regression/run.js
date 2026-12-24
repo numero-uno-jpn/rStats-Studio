@@ -1,5 +1,5 @@
-import { formulaContrasts, formulaLevels, orderedLevels as definedLevelOrder } from '../../services/data-definitions.js';
-import { modelOrder, readOrder, shownOrder } from '../../services/factor-orders.js';
+import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
+import { readOrder, shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
@@ -35,7 +35,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     };
     const levels = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
     // A kept order is completed with the categories that came later, as the form shows it: their rows would be left out.
-    const orderOf = (variable) => shownOrder(levels[keyFor(variable.id)], definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name])));
+    const orderOf = (variable) => shownOrder(levels[keyFor(variable.id)], orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name])));
     levels[responseAlias] = orderOf(response);
     // A list of levels makes categories of coded numbers, too (the probability plot reads no factor()).
     for (const variable of predictors) {
@@ -79,8 +79,10 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     if (!plotVariable || !formula.includes(keyFor(plotVariable.id))) throw new Error(t('ordinalPlotVariableRequired'));
     const plotAt = parseJsonObject(getOption('ordinalPlotAt'), 'ordinalPlotAtInvalid');
     const plotApi = await loadRStatsPlot();
-    const plotFrom = String(getOption('ordinalPlotFrom') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotFrom'));
-    const plotTo = String(getOption('ordinalPlotTo') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotTo'));
+    // A range is shown, and counts, only along a number.
+    const alongNumber = ['number', 'integer'].includes(plotVariable.type) && !['nominal', 'ordinal'].includes(plotVariable.role);
+    const plotFrom = !alongNumber || String(getOption('ordinalPlotFrom') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotFrom'));
+    const plotTo = !alongNumber || String(getOption('ordinalPlotTo') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotTo'));
     if ((plotFrom !== undefined && !Number.isFinite(plotFrom)) || (plotTo !== undefined && !Number.isFinite(plotTo)) || (plotFrom !== undefined && plotTo !== undefined && plotFrom >= plotTo)) throw new Error(t('ordinalPlotRangeInvalid'));
     const probabilityPlot = plotApi.ordinalProbData(fit, keyFor(plotVariable.id), { n:plotN, type:getOption('ordinalPlotType'), at:plotAt, ...(plotFrom === undefined ? {} : { from:plotFrom }), ...(plotTo === undefined ? {} : { to:plotTo }) });
     result = {
@@ -143,16 +145,18 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const levels = {};
     for (const variable of executionDataset.variables.filter((item) => item.role !== 'id' && (['nominal', 'ordinal'].includes(item.role) || ['factor', 'text'].includes(item.type)))) {
       const alias = keyFor(variable.id);
+      // A list of levels makes categories of a number. It enters as one only where the formula says factor(v3).
+      if (variable.id === outcome.id || (['number', 'integer'].includes(variable.type) && !new RegExp(`\\bfactor\\s*\\(\\s*${alias}\\s*\\)`).test(formula))) continue;
       const contrast = getOption('regressionContrasts')?.[variable.id];
       if (contrast) contrasts[alias] = contrast;
       const keptLevels = getOption('regressionLevels')?.[variable.id];
       if (Array.isArray(keptLevels) ? keptLevels.length : String(keptLevels || '').trim()) {
-        const own = modelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
-        const orderedLevels = readOrder(keptLevels, own);
-        if (!orderedLevels.length || orderedLevels.some((value) => !value) || new Set(orderedLevels).size !== orderedLevels.length) throw new Error(t('regressionLevelOrderInvalid'));
-        levels[alias] = shownOrder(orderedLevels, own);
+        const own = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
+        const kept = readOrder(keptLevels, own);
+        if (!kept.length || kept.some((value) => !value) || new Set(kept).size !== kept.length) throw new Error(t('regressionLevelOrderInvalid'));
+        levels[alias] = shownOrder(kept, own);
       } else if (variable.levels?.length) {
-        levels[alias] = definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
+        levels[alias] = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
       }
     }
     if (Object.keys(contrasts).length) lmOptions.contrasts = formulaContrasts(formula, contrasts);
@@ -172,7 +176,8 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       const byVariable = byId ? executionDataset.variables.find((variable) => variable.id === byId) : null;
       if (byId && (!byVariable || !(['nominal','ordinal'].includes(byVariable.role) || ['factor','text'].includes(byVariable.type)))) throw new Error(t('regressionEmmByInvalid'));
       const emmLevel = Number(getOption('regressionEmmLevel'));
-      const emmAlpha = Number(getOption('regressionEmmAlpha'));
+      // Shown with the comparisons only.
+      const emmAlpha = getOption('regressionEmmComparisons') ? Number(getOption('regressionEmmAlpha')) : 0.05;
       if (!(emmLevel > 0 && emmLevel < 1) || !(emmAlpha > 0 && emmAlpha < 1)) throw new Error(t('regressionEmmOptionsInvalid'));
       let advancedEmmOptions;
       try { advancedEmmOptions = JSON.parse(String(getOption('regressionEmmAdvancedOptionsJson') || '{}')); } catch { throw new Error(t('regressionEmmOptionsInvalid')); }

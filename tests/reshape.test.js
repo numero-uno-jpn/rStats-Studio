@@ -74,11 +74,11 @@ test('a summary for each group', () => {
   const made = toSummary(data, { groups: ['g', 'h'], values: ['v'], stats: ['n', 'mean', 'sd', 'median', 'q1', 'q3', 'min', 'max', 'sum'], statNames: { mean: 'M' } }, core);
   const result = columnsOf(made.dataset);
   assert.equal(made.skipped, 1);
-  assert.deepEqual([result.g, result.h, result.n, result.v_n], [['b', 'a', 'a'], ['x', 'x', 'y'], [3, 1, 1], [3, 1, 0]]);
-  assert.deepEqual([result.v_median, result.v_q1, result.v_q3, result.v_min, result.v_max, result.v_sum], [[4, 2, null], [2.5, 2, null], [6.5, 2, null], [1, 2, null], [9, 2, null], [14, 2, null]]);
-  assert.ok(Math.abs(result.v_M[0] - 14 / 3) < 1e-12 && Math.abs(result.v_sd[0] - 4.041451884327381) < 1e-12);
-  assert.equal(result.v_sd[1], null);
-  assert.deepEqual(columnsOf(toSummary(data, { groups: ['g'] }, core).dataset), { g: ['b', 'a'], n: [3, 2] });
+  assert.deepEqual([result.g, result.h, result.n, result.v_n], [['a', 'a', 'b'], ['x', 'y', 'x'], [1, 1, 3], [1, 0, 3]]);
+  assert.deepEqual([result.v_median, result.v_q1, result.v_q3, result.v_min, result.v_max, result.v_sum], [[2, null, 4], [2, null, 2.5], [2, null, 6.5], [2, null, 1], [2, null, 9], [2, null, 14]]);
+  assert.ok(Math.abs(result.v_M[2] - 14 / 3) < 1e-12 && Math.abs(result.v_sd[2] - 4.041451884327381) < 1e-12);
+  assert.equal(result.v_sd[0], null);
+  assert.deepEqual(columnsOf(toSummary(data, { groups: ['g'] }, core).dataset), { g: ['a', 'b'], n: [2, 3] });
 });
 
 test('joining another file: partners, rows without one, missing and repeated keys', () => {

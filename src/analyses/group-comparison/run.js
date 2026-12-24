@@ -12,10 +12,13 @@ export async function run({ api, executionDataset, executionLocale, executionSec
   const chosen = executionDataset.variables.find((item) => item.id === getOption('outcomeVariable'));
   const ranked = executionSection === 'nonparametric' && isOrderedWords(chosen);
   const outcome = check.variable('outcomeVariable', 'dependent', { numeric: !ranked });
+  if (ranked) check.orderSet(outcome, 'dependent');
   const valuesOf = () => (ranked ? orderCodes(outcome, executionDataset.rows.map((row) => row[outcome.name])) : executionDataset.rows.map((row) => row[outcome.name]));
   const grouping = check.variable('groupVariable', 'group');
-  const levels = [...new Set(executionDataset.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== undefined && v !== ''))];
+  const levels = orderedLevels(grouping, executionDataset.rows.map((row) => row[grouping.name]));
   check.groups(grouping, 'group', levels, 'atLeastTwo');
+  const isMeasured = (value) => value !== null && value !== undefined && value !== '' && (ranked || Number.isFinite(value));
+  check.emptyGroups(grouping, 'group', outcome, levels, isMeasured);
   if (executionSection === 'anova') {
     const anova = runAnovaAnalysis({
       values: executionDataset.rows.map((row) => row[outcome.name]),

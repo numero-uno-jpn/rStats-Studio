@@ -34,11 +34,6 @@ export function valuesInUse(variable, rows) {
 }
 
 /**
- * Category order: the variable's levels first (in their order), then values that occur but are
- * not listed: numbers by their size, words in order of first appearance. Levels that do not occur are kept only with
- * includeUnobserved (e.g. to show zero counts in a frequency table).
- */
-/**
  * The level lists of a formula, or its contrasts (anything given by column): `factor(v3)` takes them under the term as it is
  * printed, a bare `v3` under the name.
  */
@@ -56,6 +51,11 @@ export function formulaContrasts(formula, contrasts) {
   }));
 }
 
+/**
+ * Category order: the variable's levels first (in their order), then values that occur but are not listed: numbers by their
+ * size, words by their characters (as rStats.js sorts them), so that sorting the rows changes no result. Levels that do not
+ * occur are kept only with includeUnobserved (e.g. to show zero counts in a frequency table).
+ */
 export function orderedLevels(variable, values, { includeUnobserved = false } = {}) {
   const observed = [];
   const seen = new Set();
@@ -67,6 +67,7 @@ export function orderedLevels(variable, values, { includeUnobserved = false } = 
   const defined = (variable?.levels || []).map(String);
   const definedSet = new Set(defined);
   if (['number', 'integer'].includes(variable?.type)) observed.sort((a, b) => Number(a) - Number(b));
+  else observed.sort();
   return [
     ...defined.filter((level) => includeUnobserved || seen.has(level)),
     ...observed.filter((level) => !definedSet.has(level)),
@@ -87,6 +88,19 @@ export function levelComparator(levels, fallback) {
     if (right !== undefined) return 1;
     return fallback(a, b);
   };
+}
+
+/**
+ * The definitions of a column whose values are written as another type (`convert`: a value → the new one, or null): "09" as
+ * a missing code or a category is 9 among numbers, and the values in the range of missing numbers are codes among words.
+ */
+export function convertedDefinitions(variable, values, convert, toNumbers) {
+  const { missingCodes, missingRange, levels, ...rest } = variable;
+  const text = (value) => { const converted = convert(value); return converted === null || converted === undefined || Number.isNaN(converted) ? String(value) : String(converted); };
+  const inRange = !toNumbers && missingRange ? values.filter((value) => isUserMissing({ type: 'number', missingRange }, value)) : [];
+  const codes = [...new Set([...(missingCodes ?? []), ...inRange].map(text))];
+  const order = [...new Set((levels ?? []).map(text))];
+  return { ...rest, ...(codes.length ? { missingCodes: codes } : {}), ...(missingRange && toNumbers ? { missingRange } : {}), ...(order.length ? { levels: order } : {}) };
 }
 
 const cache = new WeakMap();

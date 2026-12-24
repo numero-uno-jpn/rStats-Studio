@@ -140,3 +140,15 @@ test('a group has the same colour in each panel, also where another group is mis
   expect(south).toHaveLength(1);
   expect(north.indexOf(south[0])).toBe(1);
 });
+
+test('a column that can no longer be used is chosen again alone, and that is said', async ({ page }) => {
+  await load(page, 'g,h,y,z\na,p,10,1\na,q,20,2\nb,p,4,3\nb,q,6,4\nb,p,5,5', { options: { bar: { barValue: 'mean' } } });
+  await charts(page, 'bar');
+  await pickColumn(page, 'chart-x', 'h');
+  await pickColumn(page, 'chart-y', 'z');
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="2"]').click({ button: 'right' });
+  await page.locator('.jcontextmenu').getByText('Delete column', { exact: true }).click();
+  await expect(page.getByText('“h” can no longer be used in this chart')).toBeVisible();
+  await expect(page.locator('#chart-x')).toContainText('g');
+  await expect(page.locator('#chart-y')).toContainText('z');
+});

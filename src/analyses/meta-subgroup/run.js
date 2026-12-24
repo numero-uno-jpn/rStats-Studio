@@ -1,3 +1,4 @@
+import { orderedLevels } from '../../services/data-definitions.js';
 import { rowHasNumber } from '../shared.js';
 
 export async function run({ api, executionDataset, getOption, locale, t }) {
@@ -10,6 +11,9 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
     .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]) && item.group !== null && item.group !== undefined && item.group !== '');
   if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
   if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+  // The function takes the subgroups as the studies bring them: they are given in the order of the categories.
+  const order = new Map(orderedLevels(subgroup, paired.map((item) => item.group)).map((level, index) => [level, index]));
+  paired.sort((a, b) => order.get(String(a.group)) - order.get(String(b.group)));
   const groups = paired.map((item) => String(item.group));
   if (new Set(groups).size < 2) throw new Error(t('metaSubgroupNeedsTwoGroups'));
   const estimates = paired.map((item) => item.effect);

@@ -3,6 +3,7 @@ import { orderedLevels } from '../services/data-definitions.js';
 import { createTranslator } from '../i18n/messages.js';
 import { toAnalysisData } from '../services/analysisData.js';
 import { formulaColumns, rewriteSettings } from '../services/formula-columns.js';
+import { coxFormulaOf, followedFormulas, glmFormulaOf, rebuiltFormulas } from '../services/model-formulas.js';
 import { usedRows } from '../services/used-rows.js';
 
 const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns)$|^regressionWeights$/;
@@ -31,7 +32,7 @@ export function useAnalysisChoices(ctx) {
   const statusLevelsIn = (rows) => {
     const status = dataset.value.variables.find((variable) => variable.id === cumincStatusVariable.value);
     if (!status) return [];
-    return [...new Set(rows.map((row) => row[status.name]).filter((value) => value !== null && value !== undefined && value !== '' && !(typeof value === 'number' && Number.isNaN(value))).map((value) => String(value)))];
+    return orderedLevels(status, rows.map((row) => row[status.name]));
   };
   const allCumincStatusLevels = computed(() => statusLevelsIn(dataset.value.rows));
   const cumincStatusLevels = computed(() => {
@@ -41,7 +42,8 @@ export function useAnalysisChoices(ctx) {
   });
 
   watch(allCumincStatusLevels, (levels) => {
-    if (!levels.includes(String(cumincCencode.value))) cumincCencode.value = levels.includes('0') ? '0' : (levels[0] || '');
+    // Without the column the choice is kept: it comes back when the deletion is undone.
+    if (levels.length && !levels.includes(String(cumincCencode.value))) cumincCencode.value = levels.includes('0') ? '0' : (levels[0] || '');
   }, { immediate: true });
 
   const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
@@ -66,7 +68,7 @@ export function useAnalysisChoices(ctx) {
   });
 
   function coxProfileLevels(variable) {
-    return [...new Set(usedRows(dataset.value).map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map((value) => String(value)))];
+    return orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name]));
   }
 
   function addCoxSurvivalProfile() {
@@ -165,49 +167,28 @@ export function useAnalysisChoices(ctx) {
   }
 
   // The formula of the columns chosen in the form ('' while one that is needed is missing).
-  function glmFormulaOfChoice(data = dataset.value) {
-    const response = data.variables.find((v) => v.id === glmResponseVariable.value);
-    if (!response) return '';
-    const { keyFor } = toAnalysisData({ ...data, rows: [] });
-    const terms = glmPredictorVariables.value
-      .filter((id) => id !== response.id)
-      .map((id) => {
-        const variable = data.variables.find((v) => v.id === id);
-        if (!variable) return null;
-        const alias = keyFor(variable.id);
-        return ['factor', 'text'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role) ? 'factor(' + alias + ')' : alias;
-      }).filter(Boolean);
-    return keyFor(response.id) + ' ~ ' + (terms.length ? terms.join(' + ') : '1');
-  }
+  const chosen = () => Object.fromEntries(Object.entries(ctx.analysisOptionRefs).map(([key, control]) => [key, toRaw(control.value)]));
+  const glmFormulaOfChoice = (data = dataset.value) => glmFormulaOf(chosen(), data);
   function buildGlmFormula() { glmFormula.value = glmFormulaOfChoice() || glmFormula.value; }
 
-  function coxFormulaOfChoice(data = dataset.value) {
-    const time = data.variables.find((v) => v.id === coxTimeVariable.value);
-    const status = data.variables.find((v) => v.id === coxStatusVariable.value);
-    if (!time || !status) return '';
-    const terms = coxPredictorVariables.value.map((id) => data.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value)
-      // Coded numbers are categories, not one slope (with two codes both are the same).
-      .map((v) => (['number', 'integer'].includes(v.type) && ['nominal', 'ordinal'].includes(v.role) && orderedLevels(v, data.rows.map((row) => row[v.name])).length > 2 ? 'factor(' + formulaAlias(v, data) + ')' : formulaAlias(v, data)));
-    const strata = data.variables.find((v) => v.id === coxStrataVariable.value);
-    if (strata) terms.push('strata(' + formulaAlias(strata, data) + ')');
-    return 'Surv(' + formulaAlias(time, data) + ', ' + formulaAlias(status, data) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
-  }
+  const coxFormulaOfChoice = (data = dataset.value) => coxFormulaOf(chosen(), data);
   function buildCoxFormula() { coxFormula.value = coxFormulaOfChoice() || coxFormula.value; }
 
-  // The columns were added, deleted, moved or renamed: the formulas in the form keep meaning the same columns, before anything
-  // else reads them (services/formula-columns.js). A formula that followed the chosen columns still does.
-  const columnsOf = (data) => JSON.stringify((data.allVariables ?? data.variables).map(({ id, name }) => [id, name]));
-  const compact = (text) => String(text).replace(/\s+/g, '');
+  // The columns were added, deleted, moved or renamed, or have another type or scale: the formulas in the form keep meaning the
+  // same columns, before anything else reads them (services/formula-columns.js). One that followed the chosen columns still does.
+  const columnsOf = (data) => JSON.stringify((data.allVariables ?? data.variables).map(({ id, name, type, role }) => [id, name, type, role]));
   watch(dataset, (now, before) => {
     if (!before || columnsOf(now) === columnsOf(before)) return;
     const refs = ctx.analysisOptionRefs;
-    const followed = [[glmFormula, glmFormulaOfChoice], [coxFormula, coxFormulaOfChoice]].filter(([formula, build]) => compact(formula.value) === compact(build(before)));
-    const options = Object.fromEntries(Object.entries(refs).map(([key, control]) => [key, toRaw(control.value)]));
+    const options = chosen();
+    const followed = followedFormulas(options, before);
     const written = rewriteSettings(options, { from: formulaColumns(before), to: formulaColumns(now) });
+    // The columns that are gone are named when it is run (analysis-dependencies.js unusableColumns).
+    for (const [key, build] of [['glmFormula', glmFormulaOf], ['coxFormula', coxFormulaOf]]) if (followed.includes(key)) written[key] = build(written, now) || written[key];
+    Object.assign(written, rebuiltFormulas(followed.filter((key) => key === 'regressionFormula'), options, written, before, now));
     for (const [key, value] of Object.entries(written)) {
       if (JSON.stringify(value) !== JSON.stringify(options[key])) refs[key].value = value;
     }
-    for (const [formula, build] of followed) formula.value = build(now) || formula.value;
   }, { flush: 'sync' });
   return {
     numericVariables, cumincStatusLevels, numericColumnVariables, categoricalVariables,

@@ -135,7 +135,7 @@ export const CHART_KINDS = {
     fields: [
       field('funnel', 'funnelShape', 'select', { default: 'bars', choices: ['bars', 'area'] }),
       field('funnel', 'funnelConnector', 'checkbox', { default: true, when: (_, options) => options?.funnelShape !== 'area' }),
-      field('funnel', 'funnelOrder', 'select', { default: 'auto', choices: ['auto', 'data', 'value', 'level'] }),
+      field('funnel', 'funnelOrder', 'select', { default: 'value', choices: ['value', 'level'] }),
       field('funnel', 'funnelText', 'select', { default: 'both', choices: ['both', 'value', 'first', 'previous', 'none'] }),
     ],
   },

@@ -52,6 +52,7 @@ test('a list of columns: adding and removing one redraws the chart; flows that l
   const picker = page.locator('#chart-columns');
   const shapes = page.locator('.chart-plot svg[role="img"] rect');
   await expect(picker.locator('.column-list-chosen .column-row')).toHaveCount(2);
+  await expect(shapes.first()).toBeVisible();
   const before = await shapes.count();
   await picker.locator('.column-list-remove').last().click();
   await expect.poll(() => shapes.count()).toBeLessThan(before);

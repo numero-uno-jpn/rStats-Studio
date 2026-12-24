@@ -495,6 +495,7 @@ export function followNames(expression, before, after) {
     const old = before.find((item) => item.name === name);
     const now = after.find(({ id }) => id === old.id);
     const written = expression.slice(start, end);
+    if (!now && written[0] !== '`' && Object.hasOwn(CONSTANTS, written)) return result.slice(0, start) + '`' + old.name + '`' + result.slice(end);
     if (!now && written[0] !== '`' && after.some((item) => [item.name, item.label].some((other) => other && fold(other).includes(fold(written))))) return result.slice(0, start) + '`' + old.name + '`' + result.slice(end);
     if (!now || (now.name === old.name && readsAs(expression.slice(start, end), now, after))) return result;
     return result.slice(0, start) + columnText(now, after) + result.slice(end);

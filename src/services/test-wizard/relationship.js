@@ -178,7 +178,7 @@ export const relationshipFlow = {
       return [...steps, {
         id: 'result', test, options: { sound: [test], discouraged: [] }, reasons: [T('relationshipReasonWords')],
         limits: [T('relationshipLimitCause'), T('testWizardLimitTrend'), T('relationshipLimitWords')],
-        open: (name) => (both ? analysisFor(name, {}, facts) : { section: 'rs:jonckheereTest', key: 'sig-01', example: { columns: { x: number.variable.name, g: group.variable.name }, levels: { [group.variable.name]: typedLevels(group.variable, rows, { sorted: false }) } } }),
+        open: (name) => (both ? analysisFor(name, {}, facts) : { section: 'rs:jonckheereTest', key: 'sig-01', example: { columns: { x: number.variable.name, g: group.variable.name }, levels: { [group.variable.name]: typedLevels(group.variable, rows) } } }),
       }];
     }
 

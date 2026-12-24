@@ -111,7 +111,9 @@ export function toLong(dataset, { values, ids = [], others = true, namesTo, valu
   for (const variable of kept) { used.add(variable.name); columns.push(keptColumn(dataset, variable, from)); }
   const names = stacked.map((variable) => variable.name);
   columns.push(newColumn(freeName(namesTo, used), Array.from(long.name, (item) => names[Number(item.slice(1))]), { levels: names }));
-  columns.push(newColumn(freeName(valuesTo, used), Array.from(long.value)));
+  const levels = [...new Set(stacked.flatMap((variable) => (variable.levels ?? []).map(String)))];
+  const sameScale = stacked.every(({ role }) => role === stacked[0].role) && stacked[0].role !== 'id';
+  columns.push(newColumn(freeName(valuesTo, used), Array.from(long.value), { ...(levels.length ? { levels } : {}), ...(sameScale && (levels.length || stacked[0].role === 'ordinal') ? { role: stacked[0].role } : {}) }));
   return { dataset: newDataset(dataset, name, columns, from.length) };
 }
 

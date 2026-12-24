@@ -15,15 +15,12 @@ const isFactor = (variable) => !isNumeric(variable) || ['nominal', 'ordinal'].in
 
 /**
  * The categories of a column among some rows, as the values themselves (rStats.js level lists hold values, not text): in
- * their defined order; without one, sorted, or as they appear with `sorted: false` (as the analyses of tables take them).
+ * their defined order; without one, numbers by size and words by their characters.
  */
-export function typedLevels(variable, rows, { sorted = true } = {}) {
+export function typedLevels(variable, rows) {
   const raw = new Map();
   for (const row of rows) { const value = row[variable.name]; if (!isBlank(value) && !raw.has(String(value))) raw.set(String(value), isNumeric(variable) ? Number(value) : value); }
-  const defined = variable.levels?.length > 0;
-  const levels = orderedLevels(variable, [...raw.keys()]).map((level) => raw.get(level));
-  if (defined || !sorted) return levels;
-  return levels.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return orderedLevels(variable, [...raw.keys()]).map((level) => raw.get(level));
 }
 
 /** The columns that can say who a row belongs to: identifiers first, then others whose values repeat. */

@@ -135,6 +135,8 @@ export function unusableColumns(section, options, dataset, names = new Map()) {
 const rowOrderSensitiveSections = new Set([
   'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative', 'forecast-comparison', 'multivariate',
 ]);
+// Studies without a column of names are called by the number of their row: sorted, the names are other ones.
+const namedByRow = { meta: 'metaStudyVariable', 'meta-influence': 'metaStudyVariable', 'network-meta': 'metaStudyVariable', 'publication-bias': 'metaStudyVariable' };
 
 function uniqueIds(values) {
   const flattened = (values || []).flat(Infinity);
@@ -173,7 +175,7 @@ export function createAnalysisDependencies({
     && flattenedColumns.every((id) => typeof id === 'string' && dataset?.variables?.some((variable) => variable.id === id));
   const wide = datasetWide === true || !dataset?.id || !canProve;
   const columns = wide ? [] : uniqueIds(flattenedColumns);
-  const orderSensitive = rowOrderSensitive ?? rowOrderSensitiveSections.has(section);
+  const orderSensitive = rowOrderSensitive ?? (rowOrderSensitiveSections.has(section) || (Object.hasOwn(namedByRow, section) && !options[namedByRow[section]]));
   return {
     datasetId: dataset?.id ?? null,
     columnIds: columns,

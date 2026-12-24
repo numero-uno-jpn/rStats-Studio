@@ -3,7 +3,7 @@ import { moveItem } from '../services/sortable.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats } from '../services/rstats.js';
 import { analysisModuleFor, formatAnalysisResult } from '../analyses/registry.js';
 import { bindingFor } from '../generated/catalog.js';
-import { overloadBinding, stateColumnIds } from '../generated/form-state.js';
+import { overloadBinding, stateColumnIds, readsWholeData } from '../generated/form-state.js';
 import { readsRowOrder } from '../generated/row-order.js';
 import { compareAnalysisResults } from '../services/analysis-comparison.js';
 import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue, unusableColumns, withRowFilterDependencies } from '../services/analysis-dependencies.js';
@@ -16,6 +16,7 @@ import { modelCardIds, modelsUsed, resultKey } from '../services/card-models.js'
 import { columnMappingByName, remapOptionColumns } from '../services/column-mapping.js';
 import { addVersion } from '../services/dataset-versions.js';
 import { formulaColumns, missingInFormula, rewriteSettings, savedFormulaColumns, usedFormulaColumns, withoutMissingColumns } from '../services/formula-columns.js';
+import { followedFormulas, rebuiltFormulas } from '../services/model-formulas.js';
 import { settingsRestored } from '../services/settings-restored.js';
 import { cloneOptionValue, createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, settledBlock, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
@@ -153,7 +154,11 @@ export function useAnalysisNotebook(ctx) {
   // The settings of a card, its formulas written for the present columns (services/formula-columns.js).
   function presentSettings(record, { mapping = null, options = record.options, data = dataset.value } = {}) {
     if (!options) return options;
-    return rewriteSettings(options, { from: savedFormulaColumns(record, datasetVersions.value, dataset.value), to: formulaColumns(data), mapping, section: record.section });
+    const written = rewriteSettings(options, { from: savedFormulaColumns(record, datasetVersions.value, dataset.value), to: formulaColumns(data), mapping, section: record.section });
+    // Built from the chosen columns: also for the types and scales they have now (services/model-formulas.js).
+    const before = datasetVersions.value?.[record.datasetVersion]?.dataset ?? record.inputSnapshot?.dataset;
+    if (mapping || !before?.variables?.length || !record.options) return written;
+    return { ...written, ...rebuiltFormulas(followedFormulas(record.options, before), record.options, written, before, data) };
   }
 
   // The models of other cards (services/card-models.js). A saved work holds what a model shows, not the parts that further
@@ -287,7 +292,7 @@ export function useAnalysisNotebook(ctx) {
       ...(generatedBinding ? {
         columnIds: stateColumnIds(generatedState, overloadBinding(generatedBinding, generatedState?.overloadId), executionDataset, analysisHistory.value),
         rowOrderSensitive: readsRowOrder(generatedBinding),
-        datasetWide: modelIds.some((id) => cardOf(id)?.dependencies?.datasetWide),
+        datasetWide: readsWholeData(overloadBinding(generatedBinding, generatedState?.overloadId), generatedState) || modelIds.some((id) => cardOf(id)?.dependencies?.datasetWide),
       } : {}),
     });
     // A table typed by hand: neither the data nor the row filter has a part in it.

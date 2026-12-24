@@ -4,7 +4,7 @@
 import { computed } from 'vue';
 import { formulaAliases } from '../../services/analysisData.js';
 import { orderedLevels } from '../../services/data-definitions.js';
-import { modelOrder, readOrders, shownOrder, withOrder, writeOrders } from '../../services/factor-orders.js';
+import { readOrders, shownOrder, withOrder, writeOrders } from '../../services/factor-orders.js';
 import { moveItem } from '../../services/sortable.js';
 import { usedRows } from '../../services/used-rows.js';
 import SortableList from '../SortableList.vue';
@@ -16,7 +16,6 @@ const props = defineProps({
   variables: { type: Array, required: true }, // the factors of the model
   format: { type: String, default: 'json' }, // 'json' (by formula name) or 'list' (by column ID)
   outcome: { type: Boolean, default: false }, // an ordered outcome: the first category is the lowest, not a reference
-  asListed: { type: Boolean, default: false }, // words without a defined order: as they come in the data (the ordinal model), not sorted
   empty: { type: String, default: '' }, // the text kept when no order is changed
 });
 const emit = defineEmits(['update:modelValue']);
@@ -24,7 +23,7 @@ const { context, value, O, label, helpKey } = useOption(props, emit);
 const { dataset, locale } = context;
 const cellsOf = (variable) => usedRows(dataset.value).map((row) => row[variable.name]);
 // The order without a kept one, its first category being the reference: the same as in run.js.
-const ownOrder = (variable) => (props.asListed ? orderedLevels : modelOrder)(variable, cellsOf(variable));
+const ownOrder = (variable) => orderedLevels(variable, cellsOf(variable));
 const orders = computed(() => readOrders(value.value, props.format, (id) => { const variable = props.variables.find((item) => item.id === id); return variable && ownOrder(variable); }));
 const factors = computed(() => props.variables.map((variable) => {
   const cells = cellsOf(variable);

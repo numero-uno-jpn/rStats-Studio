@@ -2,7 +2,7 @@
 import { loadRStats } from '../../services/rstats.js';
 import { chartOptionMessages } from '../../i18n/app-copy.js';
 import { readable } from '../theme-colors.js';
-import { asColumn, hasMissing, levelOrder } from '../chart-values.js';
+import { asColumn, hasMissing, groupLevels } from '../chart-values.js';
 
 export async function data({ data, xVariable, yVariable, groupVariable, options, t, rt, resultLocale }) {
   let layers;
@@ -23,10 +23,9 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   const present = (value) => value !== null && value !== undefined && value !== '';
   const rows = data.filter((row) => present(row[xName]) && (!groupName || present(row[groupName])) && (!withValue || (present(row[yVariable.name]) && Number.isFinite(Number(row[yVariable.name])))));
   const api = withValue ? await loadRStats() : null;
-  const categories = [...new Set(rows.map((row) => String(row[xName])))];
-  const groupValues = [...new Set(groupName ? rows.map((row) => String(row[groupName])) : [])];
+  const categories = groupLevels(xVariable, rows);
   // Groups in the column's own order (as the legend), so the bars and the legend read the same way.
-  const groups = groupName ? levelOrder(groupVariable, groupValues) : [null];
+  const groups = groupName ? groupLevels(groupVariable, rows) : [null];
   let bars = [];
   for (const category of categories) {
     for (const group of groups) {
@@ -62,7 +61,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   }
   // Category order: by height (largest first) or the column's own order (an ordered column's levels, else natural).
   const order = settings.barSort === 'level'
-    ? levelOrder(xVariable, categories)
+    ? categories
     : [...categories].sort((a, b) => bars.filter((item) => item.x === b).reduce((s, item) => s + item.y, 0) - bars.filter((item) => item.x === a).reduce((s, item) => s + item.y, 0));
   layers = { bars, order, groups };
   const optionCopy = chartOptionMessages[resultLocale] || chartOptionMessages.en;

@@ -126,15 +126,14 @@ test('pie: the smallest categories become one, the shares stay 100 %; an amount 
   await assert.rejects(run('pie', [{ g: 'a', n: -1 }], { xVariable: column('g', 'text'), yVariable: column('n') }));
 });
 
-test('treemap: every row is in one leaf; funnel: typed totals keep their order, counted rows start with the largest', async () => {
+test('treemap: every row is in one leaf; funnel: the largest stage first, whatever row comes first', async () => {
   const rows = Array.from({ length: 24 }, (_, i) => ({ a: 'xy'[i % 2], b: 'pqr'[i % 3] }));
   const { leaves } = (await run('treemap', rows, { columnVariables: [column('a', 'text'), column('b', 'text')] })).layers;
   assert.equal(leaves.length, 6);
   assert.equal(leaves.reduce((sum, { n }) => sum + n, 0), 24);
   const stages = [['treated', 30], ['screened', 120], ['eligible', 60]].map(([stage, n]) => ({ stage, n }));
-  const typed = (await run('funnel', stages, { xVariable: column('stage', 'text'), yVariable: column('n') })).layers.stages;
-  assert.deepEqual(typed.map(({ name }) => name), ['treated', 'screened', 'eligible']);
-  const sorted = (await run('funnel', stages, { xVariable: column('stage', 'text'), yVariable: column('n') }, { funnelOrder: 'value' })).layers.stages;
+  const sorted = (await run('funnel', stages, { xVariable: column('stage', 'text'), yVariable: column('n') })).layers.stages;
+  assert.deepEqual(sorted.map(({ name }) => name), ['screened', 'eligible', 'treated']);
   assert.deepEqual(sorted.map(({ ofFirst, ofPrevious }) => [ofFirst, ofPrevious]), [[100, null], [50, 50], [25, 50]]);
 });
 

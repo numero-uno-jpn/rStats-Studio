@@ -2,19 +2,14 @@
 // to rStats.js table(). This module must not implement frequency statistics itself.
 export function buildFrequencyTable(values, table, { levels: levelOrder = null } = {}) {
   if (typeof table !== 'function') throw new TypeError('The function table() is required for categorical summaries.');
-  const levels = [];
-  const codesByKey = new Map();
-  const codes = values.map((value) => {
-    if (value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value))) return NaN;
-    const key = typeof value + ':' + String(value);
-    let code = codesByKey.get(key);
-    if (code === undefined) {
-      code = levels.length + 1;
-      codesByKey.set(key, code);
-      levels.push(String(value));
-    }
-    return code;
-  });
+  const keyOf = (value) => typeof value + ':' + String(value);
+  const distinct = [...new Map(values.filter((value) => !isMissingValue(value)).map((value) => [keyOf(value), value])).values()];
+  // Numbers by size, then words by their characters: not as the rows bring them (services/data-definitions.js orderedLevels).
+  const numbers = distinct.filter((value) => typeof value === 'number').sort((a, b) => a - b);
+  const ordered = [...numbers, ...distinct.filter((value) => typeof value !== 'number').sort()];
+  const levels = ordered.map(String);
+  const codesByKey = new Map(ordered.map((value, index) => [keyOf(value), index + 1]));
+  const codes = values.map((value) => (isMissingValue(value) ? NaN : codesByKey.get(keyOf(value))));
   const result = table(codes, { useNA: 'always' });
   const rows = [];
   let missing = 0;

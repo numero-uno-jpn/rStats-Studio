@@ -101,6 +101,16 @@ export function refreshDerived(dataset, engine, { previousVariables = dataset.va
     // A whole number among decimals does not change the kind of the column.
     const type = variable.type === 'number' && result.type === 'integer' ? 'number' : result.type;
     if (type !== variable.type) replace({ ...variable, type, role: ['number', 'integer'].includes(type) === ['number', 'integer'].includes(variable.type) ? variable.role : result.role });
+    // Categories that came later take their place in the order, unless the order was changed by hand.
+    const kept = variables.find((item) => item.id === id);
+    const computed = result.levels ?? [];
+    const levels = (kept.levels ?? []).map(String);
+    const missing = computed.filter((level) => !levels.includes(level));
+    if (missing.length && levels.length) {
+      const own = computed.filter((level) => levels.includes(level));
+      const untouched = levels.filter((level) => computed.includes(level)).every((level, index) => level === own[index]);
+      replace({ ...kept, levels: untouched ? [...computed, ...levels.filter((level) => !computed.includes(level))] : [...levels, ...missing] });
+    }
     const { name } = variable;
     if (rows.some((row, index) => !same(row[name], result.values[index]))) {
       rows = rows.map((row, index) => (same(row[name], result.values[index]) ? row : { ...row, [name]: result.values[index] }));

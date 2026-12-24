@@ -79,7 +79,7 @@ export function exampleFormState({ definition, overload, example, variables, mod
   }
   for (const [path, names] of Object.entries(example.columns ?? {})) {
     const kind = overload.columns?.[path];
-    if (kind === 'names' || kind === 'matrix') state.values[path] = { columns: [names].flat().map(idOf) };
+    if (['names', 'matrix', 'frame'].includes(kind)) state.values[path] = { columns: [names].flat().map(idOf) };
     else if (kind === 'values' || kind === 'name') state.values[path] = { column: idOf([names].flat()[0]) };
   }
   for (const [path, value] of Object.entries(example.values ?? {})) state.values[path] = value;

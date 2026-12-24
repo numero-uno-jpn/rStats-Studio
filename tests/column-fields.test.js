@@ -29,7 +29,7 @@ const run = async (fn, columns, rows, { values, key = 'sig-01', type = 'number' 
 
 test('every field of several columns says what to choose, and in what order where it counts', () => {
   for (const { overload, name } of overloads) {
-    const fields = Object.entries(overload.columns ?? {}).filter(([, kind]) => ['matrix', 'names'].includes(kind)).map(([path]) => path);
+    const fields = Object.entries(overload.columns ?? {}).filter(([, kind]) => ['matrix', 'names', 'frame'].includes(kind)).map(([path]) => path);
     assert.deepEqual(Object.keys(overload.columnKinds ?? {}).sort(), fields.sort(), name);
     const specs = [...Object.values(overload.columnKinds ?? {}), ...Object.values(overload.formula?.slots ?? {}).filter((slot) => slot.multiple).map((slot) => ({ kind: slot.kind ?? 'predictors', order: slot.order }))];
     for (const spec of specs) {

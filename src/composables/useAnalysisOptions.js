@@ -251,7 +251,8 @@ export function useAnalysisOptions(dataset) {
   // A reference that only the rows left out have stays chosen, and the run asks for another: none is put in its place unseen.
   const allNetworkTreatments = computed(() => treatmentsIn(dataset.value.rows));
   watch(allNetworkTreatments, (treatments) => {
-    if (!treatments.includes(networkReferenceGroup.value)) networkReferenceGroup.value = treatments[0] ?? '';
+    // Without the columns the choice is kept: it comes back when the deletion is undone.
+    if (treatments.length && !treatments.includes(networkReferenceGroup.value)) networkReferenceGroup.value = treatments[0] ?? '';
   });
   const glmLinkChoicesByFamily = {
     gaussian: ['identity', 'log', 'inverse'],

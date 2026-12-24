@@ -43,7 +43,7 @@ export function overloadBinding(binding, key) {
 
 /**
  * How a control is filled: 'values' (a column's values), 'matrix' (several columns as rows of values), 'name' / 'names'
- * (column names), 'data', 'model', 'levels', 'formula' or 'form'.
+ * (column names), 'frame' (several columns by name), 'data', 'model', 'levels', 'formula' or 'form'.
  */
 export function controlKind(control, overload) {
   if (overload.formula?.path === control.path) return 'formula';
@@ -164,10 +164,18 @@ export function compatibleVariables(dataset, scales, accepted) {
   });
 }
 
+/** The columns that stand alone in a formula: { response, predictor }. Not those inside a function or after "|" (random parts). */
+function writtenColumns(formula, names) {
+  const at = formula.indexOf('~');
+  const alone = (text) => { let now = text; for (let was = ''; was !== now;) { was = now; now = now.replace(/[\p{L}\p{N}._]+\s*\([^()]*\)|\([^()]*\|[^()]*\)/gu, ' ').replace(/\(([^()|]*)\)/g, ' $1 '); } return formulaColumnIds(now, names); };
+  return { response: alone(formula.slice(0, at)), predictor: alone(formula.slice(at + 1)) };
+}
 // The level lists of the overload's `levels` option: each key with the column it is about.
-function levelKeys(overloadMetadata, overload, state) {
+function levelKeys(overloadMetadata, overload, state, names) {
   const option = overloadMetadata?.contractArguments?.find((item) => item.id === 'options')?.options?.find((item) => item.id === 'levels');
   const keys = [];
+  // In a formula written by hand the columns are those it names, not those that were chosen before it was changed.
+  const byHand = overload.formula && typeof state.formula === 'string' && state.formula.includes('~') ? writtenColumns(state.formula, names) : null;
   // One plain list (jonckheereTest, multiclassRoc) instead of a list per column.
   if (option?.type === 'level-list') {
     const columnId = state.values?.[option.typeParameters?.valuesFrom]?.column;
@@ -182,22 +190,31 @@ function levelKeys(overloadMetadata, overload, state) {
       if (overload.columns?.[path] === 'matrix' && meaning === 'ordered' && overload.key !== 'table') keys.push({ key: key.key, columnId: source.columns[0], columnIds: source.columns, meaning });
       continue;
     }
-    const columnIds = key.keysFrom === 'data'
+    const columnIds = key.keysFrom === 'data' && byHand && (key.role === 'response' || ['predictor', undefined].includes(key.role))
+      ? byHand[key.role ?? 'predictor']
+      : key.keysFrom === 'data'
       ? Object.entries(overload.formula?.slots ?? {}).filter(([, slot]) => slot.role === (key.role ?? 'predictor') || (!key.role && slot.categories)).flatMap(([name]) => [state.slots?.[name]].flat())
       : [source?.column];
     for (const columnId of columnIds.filter(Boolean)) keys.push({ key: key.key, columnId, meaning, role: key.role, ofModel: key.keysFrom === 'data' && (key.role === 'response' ? meaning !== 'ordered' : ['predictor', undefined].includes(key.role)) });
   }
   // Predictors that take level lists although the metadata does not name them (coxph).
   for (const slot of overload.levelSlots ?? []) {
-    for (const columnId of [state.slots?.[slot]].flat().filter(Boolean)) keys.push({ columnId, meaning: 'reference-first', role: 'predictor', ofModel: true });
+    for (const columnId of byHand ? byHand.predictor : [state.slots?.[slot]].flat().filter(Boolean)) keys.push({ columnId, meaning: 'reference-first', role: 'predictor', ofModel: true });
   }
   return keys;
+}
+
+/** The two values chosen before. The event stays the event when the other value is another one now (a missing code taken out). */
+function binaryLevels(stored, ordered) {
+  if (stored?.length !== 2 || ordered.length !== 2) return stored;
+  const event = ordered.find((value) => String(value) === String(stored[1]));
+  return event === undefined ? stored : [ordered.find((value) => value !== event), event];
 }
 
 /** The level lists the form shows: one per column a `levels` key is about, with its observed values. */
 export function levelEntries(overloadMetadata, overload, state, dataset) {
   if (overload.levels === false) return [];
-  const entries = levelKeys(overloadMetadata, overload, state);
+  const entries = levelKeys(overloadMetadata, overload, state, formulaNames(dataset.allVariables ?? dataset.variables));
   const columnOf = (id) => dataset.variables.find((item) => item.id === id);
   // Only the rows of the calculation: a category found nowhere else would add an empty group.
   const inCall = overload.keepsMissing ? [] : overload.formula
@@ -222,7 +239,7 @@ export function levelEntries(overloadMetadata, overload, state, dataset) {
     // A stored order follows the data: categories no longer there go, new ones come last. An empty one means: no categories.
     const has = (list, value) => list.some((item) => String(item) === String(value));
     const stored = state.levels?.[variable.id];
-    const kept = entry.meaning === 'binary' ? stored : stored?.filter((level) => has(ordered, level));
+    const kept = entry.meaning === 'binary' ? binaryLevels(stored, ordered) : stored?.filter((level) => has(ordered, level));
     const chosen = kept?.length && entry.meaning !== 'binary' ? [...kept, ...ordered.filter((value) => !has(kept, value))] : kept;
     const fallback = entry.meaning === 'binary' ? defaultBinaryLevels(ordered) : ordered;
     // The second of two outcome categories is the event a binomial model is about.
@@ -230,6 +247,19 @@ export function levelEntries(overloadMetadata, overload, state, dataset) {
     return [{ ...entry, variable, candidates: ordered, levels: (stored && !stored.length ? stored : chosen?.length ? chosen : fallback) ?? null, event, ...(shared && entry !== shared ? { linked: true } : {}) }];
   });
 }
+
+// Arguments that say to whom or to what group a row belongs.
+const LABELLING = /(^|\.)(id|g|groups?|arm|tr|treat[12]|subject|ySubject|clusters?|strata|blocks?|studlab|slab)$/;
+// Arguments that name columns in a text, or in a list of texts.
+const NAMING = /(^|\.)(scope|scale|nominal|formula|random|mods|terms|specs|by|cterms|rvars|var|betweenVar|withinVar|contrasts)$/;
+const textsIn = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(textsIn) : []);
+/** The columns named in the fields for formulas and names (the scale of an ordinal model, the terms to be added). */
+const namedColumnIds = (values, names) => Object.entries(values ?? {}).filter(([, value]) => !value?.column && !value?.columns && !value?.card && !value?.cards)
+  .flatMap(([path, value]) => textsIn(value).filter((text) => text.includes('~') || NAMING.test(path)).flatMap((text) => formulaColumnIds(text, names)));
+
+/** Whether a form state reads all columns: a table that is reshaped or joined, or "." in a formula. */
+export const readsWholeData = (overload, state) => Boolean(overload?.wholeData) || [state?.formula, ...Object.values(state?.values ?? {}).flatMap(textsIn).filter((text) => text.includes('~'))]
+  .some((text) => typeof text === 'string' && /(?<![\p{L}\p{N}._])\.(?![\p{L}\p{N}._])/u.test(text.slice(text.indexOf('~') + 1)));
 
 /**
  * The values of the rstats-ui call for a form state, with the columns it reads. `models` lists the fitted
@@ -246,7 +276,9 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
   const shown = new Set(getVisibleUiControls(definition, state.values ?? {}, shownClass ? { fitClass: shownClass } : {}).map((control) => control.path));
   const sampleIds = definition.controls.filter((control) => shown.has(control.path) && ['values', 'matrix'].includes(controlKind(control, overload)))
     .flatMap((control) => [state.values?.[control.path]?.columns ?? state.values?.[control.path]?.column].flat()).filter((id) => variableById.has(id));
-  const words = [...new Set(sampleIds)].map((id) => variableById.get(id)).filter((variable) => !['number', 'integer'].includes(variable.type));
+  // Nor do groups, people and clusters written as numbers: an empty cell would be one more of them.
+  const labelling = new Set(definition.controls.filter((control) => shown.has(control.path) && LABELLING.test(control.path) && controlKind(control, overload) === 'values').map((control) => state.values?.[control.path]?.column));
+  const words = [...new Set(sampleIds)].map((id) => variableById.get(id)).filter((variable) => !['number', 'integer'].includes(variable.type) || labelling.has(variable.id));
   const entries = levelEntries(overloadMetadata, overload, state, dataset).filter((entry) => entry.levels?.length);
   // Nor a row without a value in another sample whose category is found in no complete row, so that no list has it.
   const samples = [...new Set(sampleIds)].map((id) => variableById.get(id));
@@ -279,13 +311,23 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
     const stored = state.values?.[control.path];
     if (kind === 'form') {
       if (stored !== undefined) values[control.path] = stored;
-    } else if (['values', 'matrix', 'name', 'names'].includes(kind)) {
-      const ids = [['names', 'matrix'].includes(kind) ? stored?.columns : stored?.column].flat().filter(Boolean);
+    } else if (['values', 'matrix', 'name', 'names', 'frame'].includes(kind)) {
+      const ids = [['names', 'matrix', 'frame'].includes(kind) ? stored?.columns : stored?.column].flat().filter(Boolean);
       if (!ids.length) continue;
       if (ids.some((id) => !variableById.has(id))) { problems.push({ path: control.path, code: 'columnMissing' }); continue; }
       if (shown.has(control.path)) notUsed(control.path, ids);
       ids.forEach((id) => columnIds.add(id));
-      if (kind === 'matrix') {
+      if (kind === 'frame') {
+        // Not the treatment itself among the covariates.
+        const elsewhere = new Set(Object.entries(state.values ?? {}).filter(([path]) => path !== control.path && shown.has(path)).map(([, value]) => value?.column));
+        ids.filter((id) => elsewhere.has(id)).forEach((id) => problems.push({ path: control.path, code: 'columnTwice', column: variableById.get(id).name }));
+        values[control.path] = Object.fromEntries(ids.map((id) => {
+          const column = columnValues(id);
+          // Codes other than 0 and 1 are categories, not amounts: given as words.
+          const coded = isCoded(variableById.get(id)) && column.some((value) => !isMissing(value) && ![0, 1].includes(value));
+          return [names.get(id), coded ? column.map((value) => (isMissing(value) ? null : String(value))) : column];
+        }));
+      } else if (kind === 'matrix') {
         const columns = ids.map((id) => columnValues(id));
         // rStats.js takes several time series as rows (`transpose`), everything else with the observations in rows.
         values[control.path] = overload.columnKinds?.[control.path]?.transpose ? columns : sampleRows.map((_, row) => columns.map((column) => column[row]));
@@ -295,7 +337,7 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
     } else if (kind === 'data') {
       wholeData = !overload.formula;
       // The same rows as the columns given beside the data frame.
-      values[control.path] = Object.fromEntries(dataset.variables.filter((variable) => !(wholeData && variable.excluded)).map((variable) => [names.get(variable.id), columnValues(variable.id)]));
+      values[control.path] = Object.fromEntries(dataset.variables.filter((variable) => !variable.excluded).map((variable) => [names.get(variable.id), columnValues(variable.id)]));
     } else if (kind === 'model') {
       const multiple = modelSpec(overload, control.path).multiple;
       const ids = multiple ? stored?.cards ?? [] : [stored?.card].filter(Boolean);
@@ -307,10 +349,16 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       chosen.forEach((model) => (model.columnIds ?? []).forEach((id) => columnIds.add(id)));
     } else if (kind === 'formula') {
       const formula = stateFormula(state, overload, names, dataset);
-      if (typeof state.formula !== 'string') notUsed(control.path, Object.values(state.slots ?? {}).flat().filter(Boolean));
+      notUsed(control.path, typeof state.formula === 'string' ? formulaColumnIds(state.formula, names) : Object.values(state.slots ?? {}).flat().filter(Boolean));
       if (!formula) continue;
       values[control.path] = formula;
       formulaColumnIds(formula, names).forEach((id) => columnIds.add(id));
+    }
+  }
+  // Two values are named to the function: the rows with a third one would be left out without a word.
+  for (const { variable, meaning, event, levels, candidates } of entries) {
+    if (meaning === 'binary' && event && levels?.length && candidates.some((value) => !levels.some((level) => String(level) === String(value)))) {
+      problems.push({ path: variable.name, code: 'binaryValues', column: variable.name, chosen: levels.join(', '), values: candidates.join(', ') });
     }
   }
   if (entries.length) {
@@ -332,8 +380,10 @@ export function stateColumnIds(state, overload, dataset, records = []) {
       (records.find((record) => record.id === card)?.dependencies?.columnIds ?? []).forEach((id) => ids.add(id));
     }
   }
+  const names = formulaNames(dataset.allVariables ?? dataset.variables);
+  namedColumnIds(state?.values, names).forEach((id) => ids.add(id));
   if (overload?.formula) {
-    if (typeof state.formula === 'string') formulaColumnIds(state.formula, formulaNames(dataset.allVariables ?? dataset.variables)).forEach((id) => ids.add(id));
+    if (typeof state.formula === 'string') formulaColumnIds(state.formula, names).forEach((id) => ids.add(id));
     else Object.values(state.slots ?? {}).flat().filter(Boolean).forEach((id) => ids.add(id));
   }
   return [...ids].filter((id) => dataset.variables.some((variable) => variable.id === id)).sort();

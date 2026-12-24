@@ -49,6 +49,16 @@ export function variableChecks({ executionDataset, getOption, t, executionLocale
       if (need === 'exactlyTwo' && levels.length !== 2) fail('exactlyTwoGroups', values);
       if (need === 'atLeastTwo' && levels.length < 2) fail('atLeastTwoGroups', values);
     },
+    // Groups whose rows have no value in the column compared: leaving them out would answer another question.
+    // usable: whether a cell of the outcome counts.
+    emptyGroups(variable, label, outcome, levels, usable) {
+      const empty = levels.map(String).filter((level) => !executionDataset.rows.some((row) => String(row[variable.name]) === level && usable(row[outcome.name])));
+      if (empty.length) fail('emptyGroups', { field: t(label), column: columnLabel(variable), outcome: columnLabel(outcome), groups: empty.join(', ') });
+    },
+    // Categories in words can be ranked only in the order someone gave them.
+    orderSet(variable, label) {
+      if (!variable.levels?.length) fail('orderUnset', { field: t(label), column: columnLabel(variable) });
+    },
     noValues(variable, label) {
       fail('noValues', { field: t(label), column: columnLabel(variable) });
     },

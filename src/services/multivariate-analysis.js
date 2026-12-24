@@ -1,5 +1,6 @@
 import { createAnalysisSeed, isValidAnalysisSeed } from './analysis-seed.js';
 import { toAnalysisData } from './analysisData.js';
+import { orderedLevels } from './data-definitions.js';
 
 function selectedVariables(dataset, ids) {
   const wanted = new Set(Array.isArray(ids) ? ids : []);
@@ -66,9 +67,10 @@ function parseIndexList(value, label) {
   }
   return values;
 }
-/** The categories chosen by name (a JSON list), as their places; one that no row used has is not there. Until 0.3.0: their places. */
-function parseCategoryPlaces(value, categories, label) {
-  if (!String(value ?? '').trim().startsWith('[')) return parseIndexList(value, label);
+/** The categories chosen by name (a JSON list), as their places; one that no row used has is not there. Until 0.3.0: their places
+ * in `seen`, the categories as the rows had them. */
+function parseCategoryPlaces(value, categories, seen, label) {
+  if (!String(value ?? '').trim().startsWith('[')) return parseIndexList(value, label)?.map((place) => (seen[place - 1] === undefined ? place : categories.indexOf(seen[place - 1]) + 1));
   let names;
   try { names = JSON.parse(value); } catch { throw new RangeError(label + ' cannot be read.'); }
   const places = categories.flatMap((category, index) => (names.map(String).includes(category) ? [index + 1] : []));
@@ -124,7 +126,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     if (!rowVariable || !columnVariable || rowVariable.id === columnVariable.id) throw new RangeError('Select two different categorical variables for correspondence analysis.');
     const categorical = (variable) => ['factor', 'text', 'boolean'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role);
     if (!categorical(rowVariable) || !categorical(columnVariable) || rowVariable.role === 'id' || columnVariable.role === 'id') throw new TypeError('Correspondence analysis requires two categorical variables.');
-    const rowLevels = [], columnLevels = [], rowIndex = new Map(), columnIndex = new Map(), validRows = [];
+    const validRows = [];
     let omittedRows = 0;
     for (const row of dataset.rows) {
       const rawRow = row[rowVariable.name], rawColumn = row[columnVariable.name];
@@ -133,17 +135,17 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
         if ((options.caNaAction || 'omit') === 'fail') throw new RangeError('Missing values are not allowed for correspondence analysis.');
         continue;
       }
-      const rowLevel = String(rawRow), columnLevel = String(rawColumn);
-      if (!rowIndex.has(rowLevel)) { rowIndex.set(rowLevel, rowLevels.length); rowLevels.push(rowLevel); }
-      if (!columnIndex.has(columnLevel)) { columnIndex.set(columnLevel, columnLevels.length); columnLevels.push(columnLevel); }
-      validRows.push([rowLevel, columnLevel]);
+      validRows.push([String(rawRow), String(rawColumn)]);
     }
+    const [rowsSeen, columnsSeen] = [0, 1].map((side) => [...new Set(validRows.map((pair) => pair[side]))]);
+    const [rowLevels, columnLevels] = [orderedLevels(rowVariable, rowsSeen), orderedLevels(columnVariable, columnsSeen)];
+    const [rowIndex, columnIndex] = [rowLevels, columnLevels].map((levels) => new Map(levels.map((level, index) => [level, index])));
     if (rowLevels.length < 2 || columnLevels.length < 2) throw new RangeError('Each correspondence-analysis variable must have at least two observed categories.');
     const values = Array.from({ length: rowLevels.length }, () => new Array(columnLevels.length).fill(0));
     for (const [rowLevel, columnLevel] of validRows) values[rowIndex.get(rowLevel)][columnIndex.get(columnLevel)] += 1;
     const table = { rows: rowLevels, cols: columnLevels, values };
-    const supRows = parseCategoryPlaces(options.caSupRows, rowLevels, 'Supplementary row indexes');
-    const supColumns = parseCategoryPlaces(options.caSupColumns, columnLevels, 'Supplementary column indexes');
+    const supRows = parseCategoryPlaces(options.caSupRows, rowLevels, rowsSeen, 'Supplementary row indexes');
+    const supColumns = parseCategoryPlaces(options.caSupColumns, columnLevels, columnsSeen, 'Supplementary column indexes');
     const activeRowCount = rowLevels.length - (supRows?.length || 0);
     const activeColumnCount = columnLevels.length - (supColumns?.length || 0);
     const dimensions = parseOptionalNumber(options.caDimensions, 'CA dimensions') ?? 2;
@@ -153,8 +155,10 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const fit = multivariate.ca(table, { nd: dimensions, ...(supRows ? { suprow: supRows } : {}), ...(supColumns ? { supcol: supColumns } : {}) });
     const summary = multivariate.caSummary(fit);
     const coordinateType = options.caCoordinateType || 'symmetric';
-    const axis1 = parseOptionalNumber(options.caAxis1, 'CA horizontal axis') ?? 1;
-    const requestedAxis2 = parseOptionalNumber(options.caAxis2, 'CA vertical axis');
+    // With one axis there is no choice, and none is shown.
+    const single = Math.min(activeRowCount, activeColumnCount) <= 2;
+    const axis1 = (single ? undefined : parseOptionalNumber(options.caAxis1, 'CA horizontal axis')) ?? 1;
+    const requestedAxis2 = single ? undefined : parseOptionalNumber(options.caAxis2, 'CA vertical axis');
     // The coordinates have the dimensions kept, not all there are.
     const kept = Math.min(dimensions, fit.sv.length);
     const axis2 = requestedAxis2 ?? (kept > 1 ? 2 : undefined);
@@ -227,9 +231,10 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       ? dataset.rows.map((_, index) => index).filter((index) => !fit.naAction.omitted.includes(index))
       : dataset.rows.map((_, index) => index);
     const scoreColumns = prediction.x.cols || [];
+    const numberOf = rowNumbers(dataset, sourceRows);
     const scoreRows = prediction.x.values.map((values, index) => ({
       observation: index + 1,
-      label: String(dataset.rows[retainedIndices[index]]?.__rowId ?? index + 1),
+      label: String(numberOf(dataset.rows[retainedIndices[index]] ?? {}, retainedIndices[index] ?? index)),
       group: classColumn[retainedIndices[index]] ?? '',
       predicted: prediction.class[index] ?? '',
       scores: values,
@@ -429,7 +434,8 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       nstart,
     });
     const xVariable = variables.find((variable) => variable.id === options.kmeansX) || variables[0];
-    const yVariable = variables.find((variable) => variable.id === options.kmeansY) || variables[1];
+    // With two variables the axes are not shown: what is kept from before may be the same column twice.
+    const yVariable = variables.find((variable) => variable.id === options.kmeansY && variable !== xVariable) || variables.find((variable) => variable !== xVariable);
     if (!xVariable || !yVariable || xVariable.id === yVariable.id) {
       throw new RangeError('Choose two different variables for the cluster scatter plot.');
     }

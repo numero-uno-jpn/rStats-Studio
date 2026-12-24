@@ -139,9 +139,10 @@ const listColumns = computed(() => (slots.value?.columns ? slotColumns(slots.val
 const setColumns = (columns) => { options.value = { ...options.value, columns }; };
 const slotRefs = { x: xVariableId, y: yVariableId, group: groupVariableId };
 /** The columns a type starts with (charts/chart-columns.js). One that may be left out starts empty unless its name fits. */
-function fillSlots() {
-  const used = new Set();
+function fillSlots(kept = new Set()) {
+  const used = new Set([...kept].filter((name) => name !== 'columns').map((name) => slotRefs[name].value).filter(Boolean));
   for (const [name, slot] of Object.entries(slots.value)) {
+    if (kept.has(name)) continue;
     if (name === 'columns') {
       const columns = columnListFor(slot, slotColumns(slot), { rows: chartRows.value, used, current: options.value.columns });
       // Only a real change: the chart is computed after each one, and comes back here while a column is missing.
@@ -280,13 +281,30 @@ const responseLevels = computed(() => {
 
 /** After the data changed (or a saved chart was opened): only columns that are gone are chosen again. */
 function initializeSlots() {
-  const fits = Object.entries(slots.value).every(([name, slot]) => {
+  const fitting = Object.entries(slots.value).filter(([name, slot]) => {
     if (name === 'columns') return columnVariables.value.length === options.value.columns.length;
     return (slot.optional && !slotRefs[name].value) || slotColumns(slot).some((v) => v.id === slotRefs[name].value);
-  });
-  if (!fits) fillSlots();
+  }).map(([name]) => name);
+  if (fitting.length < Object.keys(slots.value).length) fillSlots(new Set(fitting));
 }
+// The columns the chart is drawn from. When one of them can no longer be used, the chart is another one: that is said.
+const drawnFrom = () => [
+  ...(!slots.value || slots.value.x ? [xVariable.value] : []),
+  ...(slots.value ? (slots.value.y ? [yVariable.value] : []) : ['scatter', 'line', 'box', 'roc', 'ccf', 'summary'].includes(chartType.value) || (chartType.value === 'bar' && options.value.barValue !== 'count') ? [yVariable.value] : []),
+  ...(usesGroup.value ? [groupVariable.value] : []), ...columnVariables.value, sizeVariable.value, colorVariable.value, facetVariable.value,
+].filter(Boolean);
+let drawn = { kind: '', dataset: '', columns: [] };
 function initializeVariables() {
+  chooseMissing();
+  const now = drawnFrom();
+  const gone = drawn.kind !== chartType.value || drawn.dataset !== props.dataset.id ? [] : drawn.columns.filter(({ id, type, role }) => {
+    const variable = props.dataset.variables.find((v) => v.id === id);
+    return !now.some((v) => v.id === id) && (!variable || variable.type !== type || variable.role !== role);
+  });
+  if (gone.length) notify(chartKindText(props.locale)('text.columnsChanged', { names: gone.map(({ label, name }) => label || name).join(', ') }), { tone: 'warning' });
+  drawn = { kind: chartType.value, dataset: props.dataset.id, columns: now.map(({ id, name, label, type, role }) => ({ id, name, label, type, role })) };
+}
+function chooseMissing() {
   if (slots.value) { initializeSlots(); return; }
   const allowedX = ['bar', 'summary'].includes(chartType.value) ? barVariables.value : ['roc', 'box'].includes(chartType.value) ? categoricalVariables.value : numericVariables.value;
   // A box plot's X column (its categories) is optional: none by default.

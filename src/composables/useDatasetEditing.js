@@ -4,7 +4,7 @@ import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEnt
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
 import { followNames, parseRowFilter } from '../services/row-filter.js';
-import { isUserMissing } from '../services/data-definitions.js';
+import { convertedDefinitions, isUserMissing } from '../services/data-definitions.js';
 import { decimalSign, isPlainNumber, readNumber } from '../services/transforms/number-text.js';
 import { columnTitle, isFileName } from '../services/column-title.js';
 import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isLive, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
@@ -393,10 +393,27 @@ export function useDatasetEditing(ctx) {
 
   // Convert a column's stored values. To numbers: text such as "1,234", "1,5" (where the column writes decimals so) or
   // full-width digits is read as a number; values that cannot be read become missing (the count is reported).
+  /** The variables with the type of one changed: its definitions, and the values replaced from it, are found by the new values. */
+  function convertedVariables(variable, before, convert, { type, role }) {
+    const toNumbers = ['number', 'integer'].includes(type);
+    // Each old text and what it is now. Two texts that become one ("01" and "1") may have been replaced by different ones.
+    const written = new Map(before.filter((value) => value !== null && value !== undefined && value !== '').map((value) => [String(value), convert(value)]));
+    return dataset.value.variables.map((item) => {
+      if (item.id === variable.id) return { ...convertedDefinitions(item, before, convert, toNumbers), type, role };
+      if (!isLive(item) || item.derivedFrom.op !== 'recode' || !item.derivedFrom.sources.includes(variable.id)) return item;
+      const map = {};
+      for (const [text, value] of Object.entries(item.derivedFrom.params.map)) {
+        const now = written.has(text) ? written.get(text) : text;
+        const key = now === null || now === undefined ? text : String(now);
+        if (Object.hasOwn(map, key) && map[key] !== value) return fixedVariable(item, dataset.value.variables);
+        map[key] = value;
+      }
+      return { ...item, derivedFrom: { ...item.derivedFrom, params: { ...item.derivedFrom.params, map } } };
+    });
+  }
   function convertVariableValues(variableId, nextType) {
     const variable = dataset.value.variables.find((item) => item.id === variableId);
     if (!variable || isLive(variable) || !['number', 'text'].includes(nextType)) return;
-    let lost = 0;
     const decimal = decimalSign(dataset.value.rows.map((row) => row[variable.name]));
     const toNumber = (value) => {
       if (value === null || value === undefined || String(value).trim() === '') return null;
@@ -404,17 +421,17 @@ export function useDatasetEditing(ctx) {
       // Only a number: one with a unit or words around it is for "Take the number out of a text".
       const text = String(value).normalize('NFKC').trim();
       const number = /^[-+−]?[\d.,'’ ]+(e[-+]?\d+)?$/i.test(text) ? readNumber(text, decimal) : null;
-      if (Number.isFinite(number)) return number;
-      lost += 1;
-      return null;
+      return Number.isFinite(number) ? number : null;
     };
     const convert = nextType === 'number' ? toNumber : (value) => (value === null || value === undefined || value === '' ? null : String(value));
-    const values = dataset.value.rows.map((row) => convert(row[variable.name]));
+    const before = dataset.value.rows.map((row) => row[variable.name]);
+    const values = before.map(convert);
+    const lost = before.filter((value, index) => values[index] === null && value !== null && value !== undefined && String(value).trim() !== '').length;
     const type = nextType === 'number' ? (values.every((value) => value === null || Number.isInteger(value)) ? 'integer' : 'number') : 'text';
     const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (type === 'text' ? 'nominal' : defaultNumericRole(values));
     commitDatasetChange({
       ...dataset.value,
-      variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, type, role } : item),
+      variables: convertedVariables(variable, before, convert, { type, role }),
       rows: dataset.value.rows.map((row, index) => ({ ...row, [variable.name]: values[index] })),
     });
     if (lost) notify(fill((worksheetEditMessages[locale.value] || worksheetEditMessages.en).convertedToMissing, { n: lost, name: variable.name }), { tone: 'warning' });
@@ -488,10 +505,9 @@ export function useDatasetEditing(ctx) {
     }
     // id and ordinal are kept (an ordinal scale may be stored as numbers or as text).
     const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (['number', 'integer'].includes(nextType) ? defaultNumericRole(values) : 'nominal');
+    const convert = (value) => (isEmpty(value) ? null : ['number', 'integer'].includes(nextType) ? Number(value) : String(value));
     const rows = dataset.value.rows.map((row) => {
-      const value = row[variable.name];
-      const converted = isEmpty(value) ? null :
-        ['number', 'integer'].includes(nextType) ? Number(value) : String(value);
+      const converted = convert(row[variable.name]);
       const updated = { ...row, [variable.name]: converted };
       if (updated.__importMeta) {
         const importMeta = { ...updated.__importMeta };
@@ -503,7 +519,7 @@ export function useDatasetEditing(ctx) {
     });
     commitDatasetChange({
       ...dataset.value,
-      variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, type: nextType, role } : item),
+      variables: convertedVariables(variable, values, convert, { type: nextType, role }),
       rows,
     });
   }

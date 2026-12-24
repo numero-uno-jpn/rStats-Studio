@@ -15,6 +15,7 @@ export async function run({ executionDataset, executionLocale, getOption, rs, t 
     const missingGroupRows = groupValues.filter((v) => v === null || v === undefined || v === '').length;
     groups = orderedLevels(grouping, groupValues);
     check.groups(grouping, 'group', groups, 'exactlyTwo');
+    check.emptyGroups(grouping, 'group', outcome, groups, (value) => Number.isFinite(value));
     const isBlank = (value) => value === null || value === undefined || value === '';
     const vectors = groups.map((level) => executionDataset.rows
       .filter((r) => !isBlank(r[grouping.name]) && String(r[grouping.name]) === level).map((r) => r[outcome.name]));

@@ -1,5 +1,5 @@
 import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
-import { modelOrder, shownOrder } from '../../services/factor-orders.js';
+import { shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { variableChecks } from '../require-variables.js';
@@ -51,7 +51,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     }
     if (!kept && !variable.levels?.length) continue;
     levels ??= {};
-    levels[alias] = shownOrder(kept, modelOrder(variable, executionDataset.rows.map((row) => row[variable.name])));
+    levels[alias] = shownOrder(kept, orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name])));
   }
   if (levels) levels = formulaLevels(getOption('glmFormula'), levels);
   const contrasts = {};

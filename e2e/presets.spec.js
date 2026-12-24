@@ -84,7 +84,7 @@ test('Cox example: the 0/1 treatment is a group and the formula is built from th
   await selectAnalysis(page, 'coxph');
   await loadExample(page, 'Synthetic survival cohort — follow_up_time, event, treatment, …');
   await confirmDownload(page);
-  await expect(page.locator('#cox-formula')).toHaveValue('Surv(v5, v6) ~ v2 + v3 + v4');
+  await expect(page.locator('#cox-formula')).toHaveValue('Surv(v5, v6) ~ factor(v2) + v3 + v4');
   await runAndExpectOutput(page, 'Likelihood ratio test');
 });
 

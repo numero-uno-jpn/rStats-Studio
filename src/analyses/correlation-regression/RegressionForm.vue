@@ -92,11 +92,11 @@ watch(ordinalStart, (text) => {
   <ChoiceField id="regression-model-type" name="regressionModelType" label="regressionModelType" :values="models" />
   <template v-if="regressionModelType === 'ordinal'">
     <ColumnField id="ordinal-response" name="ordinalResponseVariable" label="ordinalResponseVariable" kind="category" required />
-    <FactorOrderField id="ordinal-levels" outcome as-listed name="ordinalLevels" :label-text="O('label.ordinalOrder')" help="ordinalOrder" :variables="ordinalResponse" empty="{}" />
+    <FactorOrderField id="ordinal-levels" outcome name="ordinalLevels" :label-text="O('label.ordinalOrder')" help="ordinalOrder" :variables="ordinalResponse" empty="{}" />
     <ColumnListPicker id="ordinal-predictors" v-model="ordinalPredictorVariables" kind="predictors" required :min="1" :label="t('ordinalPredictorVariables')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== ordinalResponseVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
     <ChoiceField id="ordinal-method" name="ordinalMethod" label="ordinalMethod" :values="['logistic', 'probit', 'cloglog', 'loglog', 'cauchit']" code />
     <FormulaField id="ordinal-formula" :model-value="ordinalFormula.trim() ? ordinalFormula : ordinalFormulaOfChoice()" label="formula" help="formula" :build="ordinalFormulaOfChoice" @update:model-value="ordinalFormula = kept($event, ordinalFormulaOfChoice())" />
-    <FactorOrderField id="ordinal-factor-levels" as-listed name="ordinalLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="ordinalFactors" empty="{}">
+    <FactorOrderField id="ordinal-factor-levels" name="ordinalLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="ordinalFactors" empty="{}">
       <template #default="{ variable }">
         <ChoiceField :id="'ordinal-contrast-' + variable.id" :model-value="contrasts[aliases.get(variable.id)] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="ordinalContrasts = withEntry(contrasts, variable, $event)" />
       </template>
