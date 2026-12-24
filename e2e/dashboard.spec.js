@@ -4058,7 +4058,7 @@ test('row filter in the data pane limits every analysis, is recorded with the re
   await expect(input).toHaveValue('');
 });
 
-test('messages appear as wide bottom-centre toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
+test('messages appear as wide top-centre toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await workMenu(page, 'Save in this browser');
   const toast = page.locator('.app-toast');
@@ -4069,11 +4069,11 @@ test('messages appear as wide bottom-centre toasts without repeats, and a delete
   await expect(toast).toContainText('×2');
   const box = await toast.boundingBox();
   const viewport = page.viewportSize();
-  // Bottom centre, at most 800px wide.
+  // Top centre, at most 800px wide.
   expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2);
   expect(box.width).toBeLessThanOrEqual(800);
   expect(box.width).toBeGreaterThan(600);
-  expect(box.y + box.height).toBeGreaterThan(viewport.height - 40);
+  expect(box.y).toBeLessThan(40);
   await toast.getByRole('button', { name: 'Close this message' }).click();
   await expect(toast).toHaveCount(0);
 
