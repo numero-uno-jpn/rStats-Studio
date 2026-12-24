@@ -210,3 +210,21 @@ test('a formula written by hand keeps its columns when a column is deleted: in t
   expect(await estimate()).toEqual(first);
   await expect(formula).toHaveValue('v4 ~ v3');
 });
+
+test('a card calculated by an earlier version says so and offers a rerun', async ({ page }) => {
+  await descriptivesCard(page);
+  const project = await page.evaluate(() => {
+    const { manifest, integrity, ...rest } = window.__rStatsStudioTest.project();
+    return { ...rest, notebook: rest.notebook.map((block) => ({ ...block, engineVersion: '1.47.0' })) };
+  });
+  await page.reload();
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'earlier.rstatsproj', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
+  await selectAnalysis(page, 'descriptives');
+  await page.locator('#research-notebook .notebook-block-open').first().click();
+  const band = page.locator('.card-status-band');
+  await expect(band).toContainText('calculated by an earlier version of the app');
+  await band.getByRole('button', { name: 'Rerun this block' }).click();
+  await expect(band).toHaveCount(0);
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
+  await expect(page.locator('.results-card .results-actions')).toBeVisible();
+});

@@ -149,7 +149,10 @@ export function useAnalysisNotebook(ctx) {
   // Studio's own checks already say what to fix.
   function runErrorMessage(error, messageLocale = locale.value) {
     const message = error?.message || String(error);
-    return isRStatsError(error) ? { message: inputErrorCopy(messageLocale).notCalculated, detail: message } : { message, detail: '' };
+    if (!isRStatsError(error)) return { message, detail: '' };
+    // "Cannot read properties of undefined": a column or a setting that was not given, in words that help nobody.
+    if (error instanceof TypeError && /^Cannot (read|set) propert|is not (a function|iterable)/.test(message)) return { message: inputErrorCopy(messageLocale).settingsIncomplete, detail: '' };
+    return { message: inputErrorCopy(messageLocale).notCalculated, detail: message };
   }
 
   // The settings of a card, its formulas written for the present columns (services/formula-columns.js).

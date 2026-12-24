@@ -8,6 +8,7 @@ import { columnPickerLabel } from '../i18n/column-picker.js';
 import { columnCountProblem, columnLimits } from '../services/column-candidates.js';
 import { bindingFor, bindingText } from './catalog.js';
 import { formDefinition, withParts } from './definition.js';
+import { withDottedNames } from './dotted-names.js';
 import { overloadBinding, resolveCall } from './form-state.js';
 import { slopesFor } from './slopes.js';
 // ui-metadata.js uses Vite's import.meta.glob, so it is loaded only when a call is prepared (not under Node).
@@ -125,7 +126,7 @@ export async function run({ executionDataset, executionOptions, executionSection
   }
   const api = await loadRStatsArea(entryPointOf(metadata));
   let given;
-  const outcome = invokeUiFunction((...args) => { given = args; return api[binding.fn](...args); }, definition, call.values, call.context);
+  const outcome = invokeUiFunction((...args) => { given = withDottedNames(binding.fn, args); return api[binding.fn](...given); }, definition, call.values, call.context);
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
   const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
   return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };

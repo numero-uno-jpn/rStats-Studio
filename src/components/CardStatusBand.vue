@@ -6,6 +6,7 @@ import AppIcon from './AppIcon.vue';
 // recalculated by itself, so a card whose data changed asks: rerun, duplicate and run, or fix without rerunning.
 import { computed } from 'vue';
 import { cardStatusMessages } from '../i18n/app-copy.js';
+import { RSTATS_ENGINE_VERSION } from '../services/rstats.js';
 
 const props = defineProps({
   record: { type: Object, required: true },
@@ -33,6 +34,8 @@ const view = computed(() => {
   }
   if (state === 'error') return { tone: 'error', icon: 'failed', text: fill(c.error, { message: props.record.errorMessage || '' }), review: true };
   if (state === 'stale') return fixed ? { tone: 'warning', icon: 'stale', text: c.staleFixed, newCard: true, compare: Boolean(props.record.inputSnapshot && props.record.result) } : { tone: 'warning', icon: 'stale', text: c.staleChanged, rerun: true, duplicateRun: true, fix: true };
+  // Kept from a work saved before the calculations were updated.
+  if (props.record.result && props.record.engineVersion && props.record.engineVersion !== RSTATS_ENGINE_VERSION) return { tone: 'info', icon: 'stale', text: c.olderVersion, rerun: !fixed, newCard: fixed };
   return fixed ? { tone: 'ok', icon: '', text: '' } : null;
 });
 </script>
