@@ -70,6 +70,8 @@ import { transformText } from './i18n/data-transform.js';
 import { creationDataset } from './services/dataset-versions.js';
 import { latestUndoId, undoIfLatest } from './composables/useUndoHistory.js';
 import { confirmDialog, notify } from './composables/useNotifications.js';
+import { prepareRunner } from './services/analysis-runner.js';
+import RunProgress from './components/RunProgress.vue';
 import { classifyCard } from './services/analysis-signature.js';
 import ResumeDialog from './components/ResumeDialog.vue';
 import { useWorkSession } from './composables/useWorkSession.js';
@@ -272,6 +274,7 @@ const centreViewCopy = computed(() => centrePaneToggleLabelMessages[locale.value
 const analysisPickerRef = ref(null);
 const choosingAnalysis = ref(false);
 const lastAnalysisSection = ref('');
+watch(section, (id) => { if (analysisModuleFor(id)) prepareRunner(); });
 watch(section, (id) => {
   if (!['data', 'variables', 'chart', 'table-one'].includes(id)) { lastAnalysisSection.value = id; choosingAnalysis.value = false; }
 });
@@ -430,7 +433,7 @@ function handleSettingsDialogKeydown(event) {
 }
 const {
   analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
-  interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
+  interruptForegroundRun, cancelRun, dropRuns, clearActiveResult, markBlocksStale, scheduleRecalculation,
   runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
   recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
@@ -439,7 +442,13 @@ const {
 } = useAnalysisNotebook({
   ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, resultLocale, notebookCopy,
   numericColumnVariables, section, t,
+  onRunDetached({ label, stop }) { notify(runCopy('goesOn', { name: label }), { action: { label: runCopy('stop'), handler: stop }, timeout: 9000 }); },
+  onDetachedDone({ record, label, error, open }) {
+    if (error) notify(runCopy('failed', { name: label, reason: error }), { tone: 'error' });
+    else notify(runCopy('finished', { name: record.title || record.label }), { tone: 'success', action: { label: runCopy('open'), handler: open }, timeout: 9000 });
+  },
 });
+const runCopy = (key, words = {}) => (runStatusMessages[locale.value] || runStatusMessages.en)[key].replace(/\{(\w+)\}/g, (_, word) => words[word]);
 // The left pane: the data, or a table of counts typed by hand (§37).
 const directEntry = useDirectEntry({
   ...analysisOptionState, analysisError, analysisResult, clearActiveResult, interruptForegroundRun, keepDraft, locale, runAnalysis, section, t,
@@ -476,7 +485,7 @@ const {
   saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
-  datasetHistory, datasetVersions, locale, t,
+  datasetHistory, datasetVersions, dropRuns, locale, t,
 });
 // The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
 const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t });
@@ -1008,6 +1017,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <button type="button" class="button button-primary direct-keep-button" :disabled="!directDraft" @click="directEntry.keep()">{{ directCopy('keep') }}</button>
         </div>
         <button v-else class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
+        <RunProgress v-if="analysisStatus==='running' && !directActive" :locale="locale" @cancel="cancelRun" />
         <div id="run-note"></div>
         <p v-if="allSettings.length" class="all-settings">{{ optionText(locale)('allSettings') }}: <button v-for="id in allSettings" :key="id" type="button" class="ui-button ui-button--text" @click="navigate(id)">{{ t(id) }}</button></p>
       </aside>

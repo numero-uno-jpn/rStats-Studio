@@ -16,7 +16,7 @@ import { resetUndoDomain } from './useUndoHistory.js';
 export function useProjectFiles(ctx) {
   const {
     analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset,
-    datasetAudit, datasetHistory, datasetVersions, locale, t,
+    datasetAudit, datasetHistory, datasetVersions, dropRuns = () => {}, locale, t,
   } = ctx;
   const includeSourceRowNames = ref(false);
 
@@ -80,6 +80,7 @@ export function useProjectFiles(ctx) {
     const previousDataset = toRaw(dataset.value);
     const errors = validateDataset(project.dataset);
     if (errors.length) throw new Error(errors.join(' '));
+    dropRuns();
     dataset.value = {
       ...project.dataset,
       id: project.dataset.id || crypto.randomUUID(),

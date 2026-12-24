@@ -137,7 +137,7 @@ test('two tabs saving the same work: the later save becomes "(2)"', async ({ pag
   // The first tab saves after the other one did: it must not overwrite it.
   await runDescriptives(page).catch(() => {});
   await workMenu(page, 'Save in this browser');
-  await expect(page.locator('.app-toast')).toContainText('saved as "Clinical study sample (2)"');
+  await expect(page.locator('.app-toast').filter({ hasText: 'saved as "Clinical study sample (2)"' })).toBeVisible();
   expect(await savedWorks(page)).toEqual(['Clinical study sample', 'Clinical study sample (2)']);
   await other.close();
 });

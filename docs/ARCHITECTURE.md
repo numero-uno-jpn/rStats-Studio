@@ -211,3 +211,9 @@ e2e/                      Playwright のテスト
 - ワークシートは作った列を読まない (`worksheet-sync.js`)。値の変化はグリッドへ書き戻す (`Worksheet.vue`)
 - 操作を足すとき: `OPERATIONS` に計算、`components/transforms/` に設定、`DataTransformDialog.vue` に作り方と名前、`i18n/data-transform.js` に 8 言語の文言
 - `services/transforms/reshape.js` はデータ全体の作り直し (行・列の削除、縦横の変換、集計、結合。仕様書 §40)。どれもデータを受け取って新しいデータを返す。`App.applyReshape` が `commitDatasetChange` で確定する。画面は `DataReshapeDialog.vue`、文言は `i18n/data-reshape.js`
+
+## 計算の Worker (2026-12-25)
+- `services/analysis-runner.js` の `runJob` に、分析 1 回分の入力をただのデータ (job) として渡す。計算は `workers/analysis.worker.js` の中の `analyses/execute.js` が行う。単体テスト (Node) と、Worker が使えないブラウザでは、同じ `execute` を画面の側で動かす
+- 当てはめたモデルは関数を持ち、画面へは送れない。Worker の中に残し (30 個まで)、それを使う分析は job の ID で指す。画面に届く結果は `services/plain-copy.js` を通したデータだけ
+- **結果の関数を画面の側で呼ばない**。図などに要る値は、計算のとき一緒に求めて結果に入れる (例: `generated/run.js` の `gridIntervals`、`generated/slopes.js`)。`tests/generated-examples.test.js` が、全分析の例の図を、関数を落とした結果から描いて確かめる
+- 続けたままの計算は `useAnalysisNotebook.js` の `detachedRuns` が持つ

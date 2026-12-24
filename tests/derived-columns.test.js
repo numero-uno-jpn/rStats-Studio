@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computed, ref } from 'vue';
 import { useDatasetEditing } from '../src/composables/useDatasetEditing.js';
-import { isLive, loadCore } from '../src/services/transforms/derived-columns.js';
+import { computeDerived, isLive, loadCore, loadedCore } from '../src/services/transforms/derived-columns.js';
+import { FILL_METHODS } from '../src/services/transforms/operations.js';
 import { mergeWorksheetRows } from '../src/services/worksheet-sync.js';
 import { transformText, TRANSFORM_TEXTS } from '../src/i18n/data-transform.js';
 
@@ -96,4 +97,60 @@ test('the words are there in eight languages, with the same places to fill', () 
     assert.equal(new Set(texts.map(places)).size, 1, key);
   }
   assert.throws(() => transformText('en')('no such key'));
+});
+
+const mpg = [21, 21, 22.8, 21.4, 18.7, 18.1, 14.3, 24.4, 22.8, 19.2, 17.8, 16.4, 17.3, 15.2, 10.4, 10.4, 14.7, 32.4, 30.4, 33.9, 21.5, 15.5, 15.2, 13.3, 19.2, 27.3, 26, 30.4, 15.8, 19.7, 15, 21.4];
+const made = (values, op, params, more = {}) => computeDerived({ op, sources: ['x'], params }, {
+  variables: [{ id: 'x', name: 'x', type: 'number', role: 'continuous', ...more }], rows: values.map((x) => ({ x })),
+}, loadedCore());
+const close = (actual, expected, tolerance = 1e-6) => assert.ok(actual.length === expected.length && actual.every((value, i) => Math.abs(value - expected[i]) <= tolerance), `${actual} ≠ ${expected}`);
+const refuses = (code, run) => assert.throws(run, { code });
+
+test('Box–Cox and Yeo–Johnson choose the power of R (car::powerTransform, yjPower)', () => {
+  const boxCox = made([null, ...mpg], 'number', { fn: 'boxCox' });
+  close([boxCox.power.lambda], [0.02956537]);
+  assert.equal(boxCox.values[0], null);
+  const johnson = made(mpg, 'number', { fn: 'yeoJohnson' });
+  close([johnson.power.lambda], [-0.02122691]);
+  close(johnson.values.slice(0, 3), [2.991818, 2.991818, 3.065405]);
+  const signed = made([-3.2, -1.1, 0, 0.4, 1.9, 2.5, 4.8, 9.7, 15.2], 'number', { fn: 'yeoJohnson' });
+  close([signed.power.lambda], [0.6065403]);
+  close(signed.values.slice(0, 3), [-4.583612, -1.300287, 0], 5e-6);
+  refuses('notPositive', () => made([0, 1, 2], 'number', { fn: 'boxCox' }));
+  refuses('sameValues', () => made([3, 3, null], 'number', { fn: 'yeoJohnson' }));
+});
+
+test('missing values filled in: only those, by each method', () => {
+  const gaps = [null, 1, null, 4, 9, null, null, 20, null];
+  const known = (values) => values.filter((_, i) => gaps[i] !== null);
+  for (const method of FILL_METHODS) {
+    const { values, filled } = made(gaps, 'fill', { method });
+    assert.deepEqual(known(values), known(gaps), method);
+    assert.deepEqual([filled.count, filled.total, values.includes(null)], [5, 9, false], method);
+  }
+  // R: imputeTS::na_kalman; zoo::na.approx(rule = 2) stays level at the ends.
+  close(made(gaps, 'fill', { method: 'kalman' }).values, [1, 1, 1.815281, 4, 9, 12.878127, 16.502501, 20, 23.535928], 1e-5);
+  close(made(gaps, 'fill', { method: 'linear' }).values, [1, 1, 2.5, 4, 9, 9 + 11 / 3, 9 + 22 / 3, 20, 20]);
+  assert.equal(made(gaps, 'fill', { method: 'linear' }).filled.outside, 0);
+  assert.ok(made(gaps, 'fill', { method: 'spline' }).filled.outside > 0);
+  close(made(gaps, 'fill', { method: 'mean' }).values.slice(0, 2), [8.5, 1]);
+  close(made(gaps, 'fill', { method: 'median' }).values.slice(0, 2), [6.5, 1]);
+  assert.deepEqual([made([2, 1, 2, 1, null], 'fill', { method: 'mode' })].map(({ values, filled }) => [values[4], filled.tied]), [[1, true]]);
+  refuses('fewValues', () => made([null, null], 'fill', { method: 'mean' }));
+  refuses('fewValues', () => made([1, null, 2], 'fill', { method: 'kalman' }));
+});
+
+test('a column of categories is filled with the most frequent one and keeps its order; user-defined missing values count as missing', () => {
+  const { values, levels, role } = made(['low', 'high', 'high', '', null], 'fill', { method: 'mode' }, { type: 'text', role: 'ordinal', levels: ['low', 'high'] });
+  assert.deepEqual([values, levels, role], [['low', 'high', 'high', 'high', 'high'], ['low', 'high'], 'ordinal']);
+  assert.deepEqual(made([1, 3, -99], 'fill', { method: 'mean' }, { missingCodes: ['-99'] }).values, [1, 3, 2]);
+});
+
+test('a filled column follows its source', () => {
+  const { editing, column, setValue } = setup();
+  setValue(1, null);
+  editing.createDerivedColumns([{ name: 'whole', recipe: { op: 'fill', sources: ['a'], params: { method: 'mean' } } }]);
+  assert.deepEqual(column('whole'), [10, 20, 30]);
+  setValue(2, 50);
+  assert.deepEqual(column('whole'), [10, 30, 50]);
 });

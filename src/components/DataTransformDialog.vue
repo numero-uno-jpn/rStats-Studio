@@ -10,6 +10,7 @@ import CombineSettings from './transforms/CombineSettings.vue';
 import CutSettings from './transforms/CutSettings.vue';
 import DateSettings from './transforms/DateSettings.vue';
 import ExpressionSettings from './transforms/ExpressionSettings.vue';
+import FillSettings from './transforms/FillSettings.vue';
 import NumberSettings from './transforms/NumberSettings.vue';
 import ParseSettings from './transforms/ParseSettings.vue';
 import RecodeSettings from './transforms/RecodeSettings.vue';
@@ -22,7 +23,7 @@ import { compileRowExpression } from '../services/row-filter.js';
 import { dayMonthOrder, looksLikeDates, readDate } from '../services/transforms/dates.js';
 import { decimalSign } from '../services/transforms/number-text.js';
 import { computeDerived, dependentsOf, loadCore } from '../services/transforms/derived-columns.js';
-import { numberOf, suggestBreaks } from '../services/transforms/operations.js';
+import { POWER_FUNCTIONS, numberOf, suggestBreaks } from '../services/transforms/operations.js';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -49,6 +50,7 @@ function begin() {
   Object.assign(draft, {
     source: '', sources: [], name: '', named: false, shownSource: '',
     number: { fn: 'log10', add: 0, from: 'days', to: 'years' },
+    fill: { method: 'median' },
     cut: { method: 'count', groups: 3, breaks: [], closed: 'left', style: 'words', own: [] },
     recode: { map: {}, others: 'keep', otherValue: '' },
     expression: '',
@@ -66,7 +68,7 @@ function begin() {
     draft.sources = sources.slice(0, 1);
     draft.name = edited.name;
     draft.named = true;
-    if (made === 'number') Object.assign(draft.number, params);
+    if (['number', 'fill'].includes(made)) Object.assign(draft[made], params);
     if (made === 'recode') draft.recode = { map: { ...params.map }, others: params.others, otherValue: params.otherValue };
     if (made === 'expression') draft.expression = params.expression;
     if (SEVERAL_INTO_ONE.includes(made)) draft.items = sources.slice();
@@ -114,11 +116,13 @@ const choices = computed(() => {
 const columnsFor = computed(() => {
   const numbers = choices.value.filter(isNumeric);
   const dates = props.open ? choices.value.filter((variable) => looksLikeDates(props.dataset.rows.map((row) => row[variable.name]))) : [];
-  return { number: numbers, cut: numbers, total: numbers.filter((variable) => variable.role !== 'id'), parse: choices.value.filter((variable) => !isNumeric(variable)), dates, recode: choices.value, combine: choices.value, expression: choices.value };
+  // A column being changed may have none left.
+  const gaps = props.open ? choices.value.filter((variable) => valuesOf(variable).some((value) => value === null || value === undefined || value === '') || (editId.value && variable.id === draft.source)) : [];
+  return { number: numbers, fill: gaps, cut: numbers, total: numbers.filter((variable) => variable.role !== 'id'), parse: choices.value.filter((variable) => !isNumeric(variable)), dates, recode: choices.value, combine: choices.value, expression: choices.value };
 });
 const offered = computed(() => columnsFor.value[op.value]);
 /** Why an operation cannot be used with these data; '' when it can. */
-const NEEDS = { number: [1, 'needsNumbers'], cut: [1, 'needsNumbers'], total: [2, 'needsTwoNumbers'], parse: [1, 'needsText'], dates: [1, 'needsDates'], combine: [2, 'needsTwoColumns'] };
+const NEEDS = { number: [1, 'needsNumbers'], fill: [1, 'needsMissing'], cut: [1, 'needsNumbers'], total: [2, 'needsTwoNumbers'], parse: [1, 'needsText'], dates: [1, 'needsDates'], combine: [2, 'needsTwoColumns'] };
 const lacks = (item) => (NEEDS[item] && columnsFor.value[item].length < NEEDS[item][0] ? T.value(NEEDS[item][1]) : '');
 const variableOf = (id) => choices.value.find((variable) => variable.id === id);
 const several = computed(() => op.value === 'number' && !editId.value);
@@ -146,6 +150,8 @@ const source = computed(() => variableOf(shownId.value) ?? null);
 const sourceValues = computed(() => (source.value ? valuesOf(source.value) : []));
 
 // ---------- the settings of each operation ----------
+// Numbers that only name categories (0 and 1) have no mean.
+const fillAmounts = computed(() => isNumeric(source.value) && !['nominal', 'ordinal'].includes(source.value.role));
 // `core` through a getter: a shallowRef among the sources would run this every time, equal values or not.
 watch([() => core.value, op, () => draft.source, () => draft.cut?.method, () => draft.cut?.groups, () => draft.cut?.closed], () => {
   if (!core.value || op.value !== 'cut' || !source.value || draft.cut.method === 'manual') return;
@@ -243,6 +249,7 @@ const recipeFor = (id) => {
     const { fn, add, from, to } = draft.number;
     return { op: 'number', sources: [id], params: { fn, ...(['log10', 'ln', 'log2'].includes(fn) && add ? { add } : {}), ...(fn === 'timeUnit' ? { from, to } : {}) } };
   }
+  if (op.value === 'fill') return { op: 'fill', sources: [id], params: { method: fillAmounts.value ? draft.fill.method : 'mode' } };
   if (op.value === 'cut') return { op: 'cut', sources: [id], params: { breaks: draft.cut.breaks.slice(), labels: cutLabels.value.map((name) => name.trim()), closed: draft.cut.closed, style: draft.cut.style } };
   if (op.value === 'recode') return { op: 'recode', sources: [id], params: { map: { ...draft.recode.map }, others: draft.recode.others, otherValue: draft.recode.otherValue, numeric: recodeNumeric.value } };
   if (op.value === 'parse') return { op: 'parse', sources: [id], params: { decimal: decimal.value } };
@@ -275,9 +282,23 @@ const outcome = computed(() => {
     return { result: null, error };
   }
 });
+/** Why one of the chosen columns cannot be made this way; '' when all can. */
+const columnProblem = computed(() => {
+  if (!core.value || !props.open || !['number', 'fill'].includes(op.value) || unchosen.value) return '';
+  const say = ({ code }, id) => T.value('problem.' + code, { name: variableOf(id)?.name });
+  if (outcome.value.error) return say(outcome.value.error, shownId.value);
+  if (!several.value || !POWER_FUNCTIONS.includes(draft.number.fn)) return '';
+  for (const id of draft.sources) {
+    try { computeDerived(recipeFor(id), props.dataset, core.value); } catch (error) {
+      if (!error.code) throw error;
+      return say(error, id);
+    }
+  }
+  return '';
+});
 const expressionProblem = computed(() => {
   const { error } = outcome.value;
-  if (!error) return '';
+  if (!error || op.value !== 'expression') return '';
   const copy = rowFilterMessages[props.locale] || rowFilterMessages.en;
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
   return fill(copy.errorAt, { position: error.position + 1 }) + fill(copy[error.code] || error.code, { detail: error.detail });
@@ -292,7 +313,7 @@ const previewSources = computed(() => {
 });
 
 // ---------- the name ----------
-const SUFFIX = { log10: 'log10', ln: 'ln', log2: 'log2', sqrt: 'sqrt', square: 'sq', reciprocal: 'inv', abs: 'abs', center: 'centered', standardize: 'z', divideSd: 'perSD', range01: '01', rank: 'rank' };
+const SUFFIX = { boxCox: 'boxcox', yeoJohnson: 'yj', log10: 'log10', ln: 'ln', log2: 'log2', sqrt: 'sqrt', square: 'sq', reciprocal: 'inv', abs: 'abs', center: 'centered', standardize: 'z', divideSd: 'perSD', range01: '01', rank: 'rank' };
 function freeName(wanted) {
   const taken = new Set(props.dataset.variables.map(({ name }) => name));
   let name = wanted;
@@ -315,6 +336,7 @@ const autoName = (id) => {
   if (!base) return '';
   const { fn, to } = draft.number;
   if (op.value === 'number') return freeName(`${base}_${fn === 'timeUnit' ? to : SUFFIX[fn]}`);
+  if (op.value === 'fill') return freeName(`${base}_${T.value('suffix.fill')}`);
   if (op.value === 'parse') return freeName(`${base}_${T.value('suffix.parse')}`);
   return freeName(`${base}_${op.value === 'cut' ? T.value('suffix.groups', { n: draft.cut.breaks.length + 1 }) : T.value('suffix.recode')}`);
 };
@@ -322,10 +344,11 @@ const severalNames = computed(() => (several.value && draft.sources.length > 1 ?
 const name = computed(() => (draft.named ? draft.name : autoName(shownId.value)));
 const nameTaken = computed(() => !severalNames.value && props.dataset.variables.some((variable) => variable.id !== editId.value && variable.name === name.value.trim()));
 const hint = computed(() => {
+  if (columnProblem.value) return columnProblem.value;
   if (outcome.value.result) return recodeEmpty.value ? T.value('noChange') : nameTaken.value ? T.value('nameTaken') : '';
   return unchosen.value;
 });
-const ready = computed(() => Boolean(outcome.value.result) && !recodeEmpty.value && (Boolean(severalNames.value) || (name.value.trim() && !nameTaken.value)));
+const ready = computed(() => Boolean(outcome.value.result) && !columnProblem.value && !recodeEmpty.value && (Boolean(severalNames.value) || (name.value.trim() && !nameTaken.value)));
 function submit() {
   if (!ready.value) return;
   if (editId.value) emit('update', editId.value, { name: name.value.trim(), recipe: recipeFor(draft.source) });
@@ -354,7 +377,8 @@ function submit() {
             <label for="transform-source">{{ T('source') }}</label>
             <AnalysisVariablePicker id="transform-source" v-model="draft.source" :variables="offered" :dataset="dataset" :locale="locale" :preview="false" />
           </div>
-          <NumberSettings v-if="op === 'number'" v-model="draft.number" :locale="locale" />
+          <NumberSettings v-if="op === 'number'" v-model="draft.number" :locale="locale" :power="outcome.result?.power ?? null" />
+          <FillSettings v-else-if="op === 'fill' && source" v-model="draft.fill.method" :locale="locale" :amounts="fillAmounts" :filled="outcome.result?.filled ?? null" />
           <CutSettings v-else-if="op === 'cut' && source" v-model="draft.cut" :locale="locale" :labels="cutLabels" :problem="draft.cut.breaks.length ? cutProblem : ''" />
           <RecodeSettings v-else-if="op === 'recode' && source" v-model="draft.recode" :locale="locale" :counts="counts" />
           <ParseSettings v-else-if="op === 'parse' && source" v-model="draft.parse" :locale="locale" :values="sourceValues" :decimal="decimal" />
@@ -369,7 +393,7 @@ function submit() {
             <label v-if="several && draft.sources.length > 1" class="transform-field">{{ T('before') }}
               <select class="transform-input" :value="shownId" @change="draft.shownSource = $event.target.value"><option v-for="id in draft.sources" :key="id" :value="id">{{ variableOf(id)?.name }}</option></select></label>
             <TransformPreview :core="core" :locale="locale" :sources="previewSources" :result="outcome.result" :result-name="severalNames ? autoName(shownId) : name" :breaks="op === 'cut' ? draft.cut.breaks : null"
-              :draw-source="['number', 'cut', 'recode'].includes(op)" @move="moveBreak" />
+              :draw-source="['number', 'fill', 'cut', 'recode'].includes(op)" @move="moveBreak" />
           </template>
         </div>
       </div>
@@ -377,7 +401,7 @@ function submit() {
         <p v-if="severalNames" class="transform-names">{{ T('newNames', { names: severalNames.join(', ') }) }}</p>
         <label v-else class="transform-field">{{ T('newName') }}
           <input id="transform-name" class="transform-input" type="text" autocomplete="off" :value="name" :aria-invalid="nameTaken ? 'true' : 'false'" aria-describedby="transform-hint" @input="draft.name = $event.target.value; draft.named = true"></label>
-        <p id="transform-hint" class="transform-note" :class="{ 'is-problem': nameTaken }" role="status">{{ hint || T('keepsSource') }}</p>
+        <p id="transform-hint" class="transform-note" :class="{ 'is-problem': nameTaken || columnProblem }" role="status">{{ hint || T('keepsSource') }}</p>
         <button type="submit" class="ui-button ui-button--primary transform-submit" :disabled="!ready">{{ editId ? T('saveChange') : severalNames ? T('addColumns', { n: severalNames.length }) : T('addColumn') }}</button>
       </footer>
     </form>

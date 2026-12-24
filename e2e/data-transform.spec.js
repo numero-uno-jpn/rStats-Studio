@@ -267,3 +267,35 @@ test('one item of the menu opens the dialog; operations that need other data say
   await dialog.locator('[data-operation="total"]').click();
   await expect(dialog.locator('.column-list-options input:checked')).toHaveCount(0);
 });
+
+test('missing values are filled in beside the original column, with what that does said', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const before = await (await cell(page, 'Age', 1)).innerText();
+  await (await cell(page, 'Age', 1)).click();
+  await page.keyboard.press('Delete');
+  await expect(await cell(page, 'Age', 1)).not.toHaveText(before);
+  const dialog = await fromMenu(page, 'Age', 'Transform the numbers…');
+  // A power is found from the data and given with its interval.
+  await dialog.getByRole('radio', { name: /^Box–Cox/ }).check();
+  await expect(dialog.locator('.transform-power')).toHaveText(/^λ = .+ \(95% CI .+ to .+\)$/);
+  await expect(dialog.locator('#transform-name')).toHaveValue('Age_boxcox');
+  await dialog.locator('[data-operation="fill"]').click();
+  await expect(dialog.locator('.transform-filled')).toHaveText(/^Filled in: \d+ of \d+ rows/);
+  await dialog.getByRole('radio', { name: 'Straight line between neighbours' }).check();
+  await expect(dialog.locator('.transform-settings')).toContainText('Only for rows in the order of time');
+  await expect(dialog.locator('.preview-missing')).toContainText('Missing: 0');
+  await dialog.getByRole('button', { name: 'Add column' }).click();
+  await expect(await cell(page, 'Age_filled', 1)).not.toHaveText('');
+  await expect(await cell(page, 'Age', 1)).not.toHaveText(before);
+});
+
+test('a column that cannot be transformed says why, by name', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await type(page, 'Age', '0');
+  const dialog = await fromMenu(page, 'Age', 'Transform the numbers…');
+  await dialog.getByRole('radio', { name: /^Box–Cox/ }).check();
+  await expect(dialog.locator('#transform-hint')).toContainText('Age has values of 0 or less');
+  await expect(dialog.getByRole('button', { name: 'Add column' })).toBeDisabled();
+  await dialog.getByRole('radio', { name: /^Yeo–Johnson/ }).check();
+  await expect(dialog.getByRole('button', { name: 'Add column' })).toBeEnabled();
+});

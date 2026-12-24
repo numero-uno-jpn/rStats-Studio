@@ -108,6 +108,15 @@ export async function furtherResults(fn, fit, given = []) {
   }
   return found;
 }
+const MOST_INTERVALS = 60; // more lines than a figure can show
+/** The intervals the figure of a grid of means shows ({ columns, data }): they need the functions of the grid, which stay where it was calculated. */
+export async function gridIntervals(value) {
+  if (!value?.emmGrid || typeof value.model?.rowsOf !== 'function' || value.linfct.length > MOST_INTERVALS) return null;
+  try {
+    const { columns, data } = (await loadRStatsArea('emmeans')).emmConfint(value);
+    return { columns, data };
+  } catch { return null; }
+}
 /** rStats.js's text of the fit, then of its summary and intervals, and a note where rows were left out before the call. */
 export function format(result, code, { api, options }) {
   // The summary of a table of means repeats it, with the intervals.
@@ -138,5 +147,6 @@ export async function run({ executionDataset, executionOptions, executionSection
   }
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
   const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(missingKept ? { dataNotes: [{ key: 'missingKept' }] } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  const intervals = await gridIntervals(outcome.value);
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(intervals ? { intervals } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(missingKept ? { dataNotes: [{ key: 'missingKept' }] } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

@@ -288,7 +288,11 @@ test('a card copied or deleted while it is calculated does not stay "calculating
   assert.equal(app.card(card).status, 'running');
   app.notebook.duplicateNotebookBlock(app.card(card));
   await app.settled();
-  assert.deepEqual(app.notebook.analysisHistory.value.filter((item) => item.status === 'running'), []);
+  // The run of the first card goes on when its copy is opened.
+  const running = () => app.notebook.analysisHistory.value.filter((item) => item.status === 'running').length;
+  for (let i = 0; i < 200 && running(); i += 1) await new Promise((resolve) => { setTimeout(resolve, 10); });
+  assert.equal(running(), 0);
+  assert.equal(app.card(card).status, 'latest');
   const { settledBlock } = await import('../src/services/notebook.js');
   assert.equal(settledBlock({ status: 'running', statusBeforeRun: 'latest' }).status, 'latest');
   assert.equal(settledBlock({ status: 'running' }).status, 'stale');

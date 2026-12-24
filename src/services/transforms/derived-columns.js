@@ -4,7 +4,7 @@
 //
 // refreshDerived() is called for every change of the data (useDatasetEditing.commitDatasetChange), so a new column never
 // disagrees with its sources. { expression } alone (made before 2026-12) and live: false are plain values with their origin.
-import { loadRStats } from '../rstats.js';
+import { loadRStats, loadRStatsTimeSeries } from '../rstats.js';
 import { isUserMissing } from '../data-definitions.js';
 import { defaultNumericRole } from '../column-role.js';
 import { OPERATIONS } from './operations.js';
@@ -16,7 +16,10 @@ let core = null;
 /** The engine, once loaded (null before that). */
 export const loadedCore = () => core;
 export async function loadCore() {
-  core ??= (await loadRStats()).core;
+  if (!core) {
+    const [{ core: main }, { boxCox, naKalman }] = await Promise.all([loadRStats(), loadRStatsTimeSeries()]);
+    core = { ...main, boxCox, naKalman };
+  }
   return core;
 }
 

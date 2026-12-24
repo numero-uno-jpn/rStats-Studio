@@ -65,14 +65,14 @@ export const importReaderLabelMessages = {
 
 // Announced through an aria-live region when the user runs an analysis.
 export const runStatusMessages = {
-  en: { running: 'Running the analysis…', done: 'Results updated.' },
-  ja: { running: '分析を実行しています…', done: '結果を更新しました。' },
-  zh: { running: '正在运行分析…', done: '结果已更新。' },
-  ko: { running: '분석을 실행하고 있습니다…', done: '결과가 업데이트되었습니다.' },
-  es: { running: 'Ejecutando el análisis…', done: 'Resultados actualizados.' },
-  de: { running: 'Analyse wird ausgeführt…', done: 'Ergebnisse aktualisiert.' },
-  fr: { running: 'Analyse en cours…', done: 'Résultats mis à jour.' },
-  'pt-BR': { running: 'Executando a análise…', done: 'Resultados atualizados.' },
+  en: { stop: 'Stop', seconds: '{n} s', goesOn: '“{name}” is still being calculated. Its result will go into the analysis log.', finished: '“{name}” is finished and is in the analysis log.', failed: '“{name}” could not be calculated: {reason}', open: 'Open', running: 'Running the analysis…', done: 'Results updated.' },
+  ja: { stop: '中止', seconds: '{n} 秒', goesOn: '「{name}」の計算は続けています。終わると、結果が解析の記録に入ります。', finished: '「{name}」の計算が終わりました。解析の記録に入っています。', failed: '「{name}」は計算できませんでした: {reason}', open: '開く', running: '分析を実行しています…', done: '結果を更新しました。' },
+  zh: { stop: '停止', seconds: '{n} 秒', goesOn: '“{name}”仍在计算。完成后结果会加入分析记录。', finished: '“{name}”已计算完成，结果在分析记录中。', failed: '“{name}”无法计算：{reason}', open: '打开', running: '正在运行分析…', done: '结果已更新。' },
+  ko: { stop: '중지', seconds: '{n}초', goesOn: '‘{name}’ 계산을 계속하고 있습니다. 끝나면 결과가 분석 기록에 들어갑니다.', finished: '‘{name}’ 계산이 끝났습니다. 결과는 분석 기록에 있습니다.', failed: '‘{name}’을(를) 계산할 수 없었습니다: {reason}', open: '열기', running: '분석을 실행하고 있습니다…', done: '결과가 업데이트되었습니다.' },
+  es: { stop: 'Detener', seconds: '{n} s', goesOn: '«{name}» sigue calculándose. Su resultado irá al registro de análisis.', finished: '«{name}» ha terminado y está en el registro de análisis.', failed: 'No se pudo calcular «{name}»: {reason}', open: 'Abrir', running: 'Ejecutando el análisis…', done: 'Resultados actualizados.' },
+  de: { stop: 'Abbrechen', seconds: '{n} s', goesOn: '„{name}“ wird weiter berechnet. Das Ergebnis kommt ins Analyseprotokoll.', finished: '„{name}“ ist fertig und steht im Analyseprotokoll.', failed: '„{name}“ konnte nicht berechnet werden: {reason}', open: 'Öffnen', running: 'Analyse wird ausgeführt…', done: 'Ergebnisse aktualisiert.' },
+  fr: { stop: 'Arrêter', seconds: '{n} s', goesOn: '« {name} » est toujours en cours de calcul. Son résultat ira dans le journal d’analyse.', finished: '« {name} » est terminé et se trouve dans le journal d’analyse.', failed: '« {name} » n’a pas pu être calculé : {reason}', open: 'Ouvrir', running: 'Analyse en cours…', done: 'Résultats mis à jour.' },
+  'pt-BR': { stop: 'Parar', seconds: '{n} s', goesOn: '“{name}” ainda está sendo calculada. O resultado irá para o registro de análises.', finished: '“{name}” terminou e está no registro de análises.', failed: 'Não foi possível calcular “{name}”: {reason}', open: 'Abrir', running: 'Executando a análise…', done: 'Resultados atualizados.' },
 };
 
 // Row filter bar in the data pane (components/RowFilterBar.vue). {n}, {total}, {position}, {detail} are filled in.

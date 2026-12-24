@@ -5,7 +5,7 @@ import { formDefinition } from '../../src/generated/definition.js';
 import { withDottedNames } from '../../src/generated/dotted-names.js';
 import { exampleFormState, modelPreset } from '../../src/generated/examples.js';
 import { resolveCall } from '../../src/generated/form-state.js';
-import { entryPointOf, functionMetadata, notebookModels } from '../../src/generated/run.js';
+import { entryPointOf, functionMetadata, gridIntervals, notebookModels } from '../../src/generated/run.js';
 import { slopesFor } from '../../src/generated/slopes.js';
 import { builtinDatasets } from '../../src/data/analysis-presets.js';
 import { presetDatasetToData, presetDatasets } from '../../src/data/preset-datasets/index.js';
@@ -59,6 +59,7 @@ export async function runExample({ binding, overload, example }, dataset, depth 
   const outcome = invokeUiFunction((...args) => { given = withDottedNames(binding.fn, args); return fn(...given); }, definition, resolved.values, resolved.context);
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.errors.map((item) => item.message)));
   made.given = given;
+  made.intervals = await gridIntervals(outcome.value);
   made.slopes = await slopesFor(binding.fn, given, outcome.value, api);
   return outcome.value;
 }

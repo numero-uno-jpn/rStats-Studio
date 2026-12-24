@@ -1,6 +1,6 @@
 // The figures the generated analyses make from their result: power curves, distributions, ROC curves, fitted curves,
 // forecasts, intervals, trees, … One family of functions shares one figure; figures.js adds those that compare groups.
-import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
+import { loadRStatsPlot } from '../services/rstats.js';
 import { isNumber, madeColumn, nameOf, pointSizeFor } from '../analyses/figures-shared.js';
 import { estimateText } from '../analyses/contingency/figures.js';
 import { predictiveFigure } from '../analyses/predictive-values.js';
@@ -193,21 +193,13 @@ function marginalRows({ columns, data }) {
   if (at < 1 || !lower || !upper) return null;
   return { label: columns[at], rows: data[columns[at]].map((estimate, i) => ({ name: columns.slice(0, at).map((name) => data[name][i]).join(', '), estimate, lower: data[lower][i], upper: data[upper][i] })) };
 }
-function marginalFigure({ T, fn, value }) {
+function marginalFigure({ T, fn, value, record }) {
   const contrasts = value.estType === 'pairs' || value.estType === 'contrast' || value.columns?.[0] === 'contrast';
   const xLabel = T(contrasts ? 'difference' : 'estimateCi');
-  if (value.columns) {
-    const made = marginalRows(value);
-    return made ? estimatesFigure({ T, rows: made.rows, reference: contrasts ? 0 : undefined, xLabel }) : [];
-  }
-  // A grid read from a file has lost its functions.
-  if (!value.emmGrid || typeof value.model?.rowsOf !== 'function' || value.linfct.length > 60) return [];
-  return [{ id: 'intervals', label: T('intervals'), kind: 'estimates', height: Math.max(220, 90 + 52 * value.linfct.length), options: {},
-    payload: async () => {
-      const made = marginalRows((await loadRStatsArea('emmeans')).emmConfint(value));
-      if (!made) throw new Error(T('noIntervals'));
-      return { layers: { rows: made.rows.map((row) => ({ ...row, text: estimateText(row) })), reference: contrasts || fn === 'emtrends' ? 0 : undefined, log: false }, xLabel, yLabel: '', numeric: true };
-    } }];
+  // A grid comes with the table of its intervals (generated/run.js); the other results are such a table.
+  const table = value.columns ? value : record.result.intervals;
+  const made = table ? marginalRows(table) : null;
+  return made ? estimatesFigure({ T, rows: made.rows, reference: contrasts || (!value.columns && fn === 'emtrends') ? 0 : undefined, xLabel }) : [];
 }
 
 // ---- Time series.

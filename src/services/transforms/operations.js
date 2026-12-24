@@ -40,10 +40,30 @@ const WHOLE = {
   },
   rank: (x, core) => core.rank(x),
 };
-export const NUMBER_FUNCTIONS = ['log10', 'ln', 'log2', 'sqrt', 'square', 'reciprocal', 'abs', 'center', 'standardize', 'divideSd', 'range01', 'rank', 'timeUnit'];
+/** Transformations with a power estimated from the whole column (rStats.js powerTransform, as car::powerTransform). */
+const POWERS = {
+  boxCox: { family: 'bcPower', apply: (x, lambda, core) => core.boxCox(x, lambda) },
+  yeoJohnson: { family: 'yjPower', apply: (x, lambda, core) => core.yjPower(x, lambda) },
+};
+export const POWER_FUNCTIONS = Object.keys(POWERS);
+export const NUMBER_FUNCTIONS = ['log10', 'ln', 'log2', 'sqrt', 'square', 'reciprocal', 'abs', 'center', 'standardize', 'divideSd', 'range01', 'rank', 'timeUnit', ...POWER_FUNCTIONS];
 /** Functions that read the whole column: their result changes when any value changes. */
 export const WHOLE_COLUMN_FUNCTIONS = Object.keys(WHOLE);
 export const LOG_FUNCTIONS = ['log10', 'ln', 'log2'];
+
+/** Why a column cannot be made, for the dialog: `code` names a text of i18n/data-transform.js ('problem.' + code). */
+function problem(code) { return Object.assign(new Error(code), { code }); }
+const spread = (x) => new Set(x).size;
+
+function powerOf(x, fn, core) {
+  if (fn === 'boxCox' && x.some((value) => value <= 0)) throw problem('notPositive');
+  if (spread(x) < 2) throw problem('sameValues');
+  const { family, apply } = POWERS[fn];
+  try {
+    const { lambda, confInt } = core.powerTransform(x, { family });
+    return { computed: apply(x, lambda, core), power: { lambda, confInt } };
+  } catch { throw problem('failed'); }
+}
 
 function numbersResult(values) {
   const present = values.filter((value) => value !== null);
@@ -53,11 +73,69 @@ function numbersResult(values) {
 function transformNumbers([source], params, { core }) {
   const x = source.values.map(numberOf);
   if (EACH[params.fn]) return numbersResult(x.map((value) => (value === null ? null : finite(EACH[params.fn](value, params)))));
-  if (!WHOLE[params.fn]) throw new TypeError('Unknown function: ' + params.fn);
+  if (!WHOLE[params.fn] && !POWERS[params.fn]) throw new TypeError('Unknown function: ' + params.fn);
   const present = x.filter((value) => value !== null);
-  const computed = present.length ? WHOLE[params.fn](present, core) : [];
+  const { computed, power } = POWERS[params.fn] ? powerOf(present, params.fn, core) : { computed: present.length ? WHOLE[params.fn](present, core) : [] };
   let next = 0;
-  return numbersResult(x.map((value) => (value === null ? null : finite(computed[next++]))));
+  return { ...numbersResult(x.map((value) => (value === null ? null : finite(computed[next++])))), ...(power ? { power } : {}) };
+}
+
+// ---------- missing values filled in ----------
+export const FILL_METHODS = ['mean', 'median', 'mode', 'linear', 'spline', 'kalman'];
+/** Methods that read the rows as a series in the order of time. */
+export const SERIES_METHODS = ['linear', 'spline', 'kalman'];
+// The Kalman smoother takes a while on a long column, and every correction anywhere in the data computes the columns again.
+let lastSeries = null;
+function smoothed(x, core) {
+  if (lastSeries?.x.length !== x.length || lastSeries.x.some((value, i) => value !== x[i])) lastSeries = { x, y: core.naKalman(x.map((value) => value ?? NaN)) };
+  return lastSeries.y;
+}
+/** The most frequent value; of several, the first in order (`tied`). */
+function mostFrequent(values, order) {
+  const counts = new Map();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  const most = Math.max(...counts.values());
+  const found = order.filter((value) => counts.get(value) === most);
+  return { value: found[0], tied: found.length > 1 };
+}
+function filledSeries(x, method, core) {
+  const at = x.flatMap((value, i) => (value === null ? [] : [i + 1]));
+  if (at.length < (method === 'kalman' ? 3 : 2)) throw problem('fewValues');
+  const known = x.filter((value) => value !== null);
+  const places = x.map((_, i) => i + 1);
+  try {
+    // Before the first and after the last value the line stays level, as zoo::na.approx with rule = 2.
+    if (method === 'linear') return core.approx(at, known, { xout: places, rule: 2 }).y;
+    if (method === 'spline') return core.splinefun(at, known)(places);
+    return smoothed(x, core);
+  } catch { throw problem('failed'); }
+}
+/** params: { method }. `filled`: what was done: { count, total, outside: filled values beyond the lowest and highest one, tied }. */
+function fillMissing([source], { method }, { core }) {
+  if (!FILL_METHODS.includes(method)) throw new TypeError('Unknown method: ' + method);
+  const { variable, values } = source;
+  const role = variable.role;
+  const count = values.filter(isBlank).length;
+  const done = (more) => ({ role, filled: { count, total: values.length, outside: 0, tied: false, ...more } });
+  if (!['number', 'integer'].includes(variable.type)) {
+    const present = values.filter((value) => !isBlank(value)).map(String);
+    if (!present.length) throw problem('fewValues');
+    const levels = orderedLevels(variable, values);
+    const { value, tied } = mostFrequent(present, levels);
+    return { values: values.map((item) => (isBlank(item) ? value : item)), type: 'text', levels: variable.levels?.length ? levels : [], ...done({ tied }) };
+  }
+  const x = values.map(numberOf);
+  const present = x.filter((value) => value !== null);
+  if (!present.length) throw problem('fewValues');
+  if (SERIES_METHODS.includes(method)) {
+    const series = filledSeries(x, method, core);
+    const [low, high] = [present.reduce((a, b) => Math.min(a, b)), present.reduce((a, b) => Math.max(a, b))];
+    const slack = 1e-9 * Math.max(1, Math.abs(low), Math.abs(high));
+    const result = x.map((value, i) => value ?? finite(series[i]));
+    return { ...numbersResult(result), ...done({ outside: result.filter((value, i) => x[i] === null && value !== null && (value < low - slack || value > high + slack)).length }) };
+  }
+  const { value, tied } = method === 'mode' ? mostFrequent(present, [...new Set(present)].sort((a, b) => a - b)) : { value: core[method](present), tied: false };
+  return { ...numbersResult(x.map((item) => item ?? value)), ...done({ tied }) };
 }
 
 // ---------- groups from cut points ----------
@@ -201,6 +279,6 @@ function betweenDates([first, second], { constant = null, formats, unit, method,
 const numbersInText = ([source], { decimal }) => numbersResult(source.values.map((value) => (isBlank(value) ? null : finite(readNumber(value, decimal) ?? NaN))));
 
 export const OPERATIONS = {
-  number: transformNumbers, cut: cutNumbers, recode: recodeValues, parse: numbersInText,
+  number: transformNumbers, fill: fillMissing, cut: cutNumbers, recode: recodeValues, parse: numbersInText,
   total: totalOfColumns, combine: combineColumns, dates: betweenDates, expression: calculate,
 };

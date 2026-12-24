@@ -90,7 +90,6 @@ export const RESULT_FIGURE_TEXTS = {
   intervals: ['Estimates and intervals', '推定値と信頼区間', '估计值与区间', '추정값과 신뢰구간', 'Estimaciones e intervalos', 'Schätzwerte und Intervalle', 'Estimations et intervalles', 'Estimativas e intervalos'],
   difference: ['Difference and confidence interval', '差と信頼区間', '差值与置信区间', '차이와 신뢰구간', 'Diferencia e intervalo de confianza', 'Differenz und Konfidenzintervall', 'Différence et intervalle de confiance', 'Diferença e intervalo de confiança'],
   estimateCi: ['Estimate and confidence interval', '推定値と信頼区間', '估计值与置信区间', '추정값과 신뢰구간', 'Estimación e intervalo de confianza', 'Schätzwert und Konfidenzintervall', 'Estimation et intervalle de confiance', 'Estimativa e intervalo de confiança'],
-  noIntervals: ['These estimates have no intervals.', 'この推定値には信頼区間がありません。', '这些估计值没有区间。', '이 추정값에는 신뢰구간이 없습니다.', 'Estas estimaciones no tienen intervalos.', 'Diese Schätzwerte haben keine Intervalle.', 'Ces estimations n’ont pas d’intervalle.', 'Estas estimativas não têm intervalos.'],
   hazard: ['Hazard ratio', 'ハザード比', '风险比', '위험비', 'Razón de riesgos instantáneos', 'Hazard Ratio', 'Rapport de risques instantanés', 'Razão de riscos instantâneos'],
   subHazard: ['Subdistribution hazard ratio', '部分分布ハザード比', '亚分布风险比', '부분분포 위험비', 'Razón de riesgos de subdistribución', 'Subdistributions-Hazard-Ratio', 'Rapport de risques de sous-distribution', 'Razão de riscos de subdistribuição'],
   forecast: ['Forecast', '予測', '预测', '예측', 'Pronóstico', 'Prognose', 'Prévision', 'Previsão'],

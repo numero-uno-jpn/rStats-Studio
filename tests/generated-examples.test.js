@@ -12,10 +12,12 @@ import { chartBuilderSpec } from '../src/charts/chart-builder.js';
 import { chartData, chartDataTable } from '../src/charts/chart-data.js';
 import { defaultChartOptions } from '../src/charts/chart-options.js';
 import { FIGURE_FUNCTIONS } from '../src/generated/figures.js';
+import { readable } from '../src/generated/outcomes.js';
 import { createTranslator } from '../src/i18n/messages.js';
 import { applyPresetColumns, builtinDatasets } from '../src/data/analysis-presets.js';
 import { presetDatasetToData, presetDatasets } from '../src/data/preset-datasets/index.js';
 import { validateDataset } from '../src/data/validation.js';
+import { plainCopy } from '../src/services/plain-copy.js';
 import { exampleData, runExample } from './helpers/generated-example.js';
 import { sampleDataset } from './helpers/sample-data.js';
 
@@ -23,10 +25,10 @@ import { sampleDataset } from './helpers/sample-data.js';
 // (its data, the column names turned into IDs, the fitted models it uses made first from their own examples)
 // and called once with rStats.js. The rStats.js sample datasets are downloaded once (tests/helpers/sample-data.js);
 // without the network the test is skipped.
-/** The figures of a result, drawn as components/ResultFigures.vue does. */
-async function drawFigures(fn, dataset, { state, slopes }, values) {
+/** The figures of a result, drawn as components/ResultFigures.vue does, from what the page gets of it (services/plain-copy.js). */
+async function drawFigures(fn, dataset, { state, slopes, intervals, given }, values) {
   const section = 'rs:' + fn;
-  const record = { section, options: { generatedForms: { [section]: state } }, inputSnapshot: { dataset }, result: { kind: 'generated', fn, values, ...(slopes ? { slopes } : {}) } };
+  const record = { section, options: { generatedForms: { [section]: state } }, inputSnapshot: { dataset }, result: plainCopy({ kind: 'generated', fn, values: readable(values, given), ...(slopes ? { slopes } : {}), ...(intervals ? { intervals } : {}) }) };
   const rt = createTranslator('en');
   const figures = analysisFigures(record, 'en');
   const api = { core: rs, tests: rsTests };

@@ -29,6 +29,9 @@ export function isRStatsError(error) {
   return typeof error === 'object' && error !== null && rStatsErrors.has(error);
 }
 
+/** For an error of the engine that came from the worker. */
+export const markRStatsError = (error) => remember(error);
+
 function remember(error) {
   if (typeof error === 'object' && error !== null) rStatsErrors.add(error);
   return error;

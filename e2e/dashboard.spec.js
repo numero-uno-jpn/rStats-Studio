@@ -4243,7 +4243,7 @@ test('an error raised in a calculation says what to do; the original words are f
   await page.locator('#ttest-mode').selectOption('oneSample');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const error = page.locator('.error-banner');
-  await expect(error).toContainText('The analysis could not be calculated. Check the selected columns and settings, then run again.');
+  await expect(error).toContainText('The values do not vary: they are the same in a column, or within each group.');
   await expect(error).not.toContainText('rStats.js');
   await expect(error.getByText('data are essentially constant')).toBeHidden();
   await error.getByText('Details of the error').click();

@@ -6,11 +6,10 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## ここから始める (2026-12-25)
 **状態**
-- `f935c606` まで `work/vue3-dashboard-foundation` へ push 済み
-- その後、rStats.js 1.49.2 と rstats-ui 0.6.1 に上げ、デバッグをした。手元のコミットだけで、**push はしていない** (ユーザーに確認してから)
-- 記録は `PROGRESS.md` の「rStats.js 1.49.2 と rstats-ui 0.6.1 への更新」「更新後のデバッグ」、決まりは仕様書 §51。推奨で決めたことの一覧もそこにあり、ユーザーの確認待ち
+- `f2461dfe` まで `work/vue3-dashboard-foundation` へ push 済みで、CI は全件成功。rStats.js 1.49.2 と rstats-ui 0.6.1 への更新は完了し、推奨で決めたことはユーザーの確認済み
+- その後、計算を裏で行う Worker、補完とべき変換、エラーの理由の翻訳を実装した (`PROGRESS.md` の末尾、仕様書 §39・§52)。push はユーザーに確認してから
 - 開発サーバー (8770) は `npm run dev -- --force` で起動し直す。そのままだと古い版が動く
-- rStats.js へ `emmConfint` の `crossAdjust` が効かないことを報告する文は、ユーザーに見せてから送る
+- `emmConfint` の `crossAdjust` は `claude-code-work` の Issue #20 で報告し、対応済み (1.49.3 に入る予定。Studio で変えることはない)
 - 入力画面の見直し (段階 1〜3 と、典型的な課題 12 個の詰まり) は実装済みで、ユーザーの確認済み。段階 4 (新しい専用画面) は不要と判断した
 - `main` への反映と公開は、ユーザーが「まだです」と答えたまま。公開中の版 (`473299b6`) には、データシートの右端のセルで先頭の文字が消える不具合が残る。今の `main` (`4eabd722`) はそれより古く、誤った結果を出すので、そのまま再公開しない
 

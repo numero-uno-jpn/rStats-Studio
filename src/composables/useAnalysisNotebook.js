@@ -1,8 +1,10 @@
 import { computed, nextTick, ref, toRaw, watch } from 'vue';
 import { moveItem } from '../services/sortable.js';
-import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats } from '../services/rstats.js';
-import { analysisModuleFor, formatAnalysisResult } from '../analyses/registry.js';
+import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from '../services/rstats.js';
+import { analysisModuleFor } from '../analyses/registry.js';
+import { RunCancelled, cancelRuns, isLiveModel, runJob } from '../services/analysis-runner.js';
 import { bindingFor } from '../generated/catalog.js';
+import { engineProblem } from '../i18n/engine-problems.js';
 import { inputProblem } from '../i18n/input-problems.js';
 import { overloadBinding, stateColumnIds, readsNoData, readsWholeData } from '../generated/form-state.js';
 import { readsRowOrder } from '../generated/row-order.js';
@@ -21,7 +23,6 @@ import { followedFormulas, rebuiltFormulas } from '../services/model-formulas.js
 import { settingsRestored } from '../services/settings-restored.js';
 import { withAddedSettings } from '../services/added-settings.js';
 import { cloneOptionValue, createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, settledBlock, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
-import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
 import { isRStatsError } from '../services/rstats-areas.js';
 import { fillMessage, inputErrorCopy } from '../analyses/require-variables.js';
@@ -57,25 +58,73 @@ export function useAnalysisNotebook(ctx) {
     pendingNotebookRecalculationIds: [],
     backgroundQueueRunning: false,
     activeBackgroundRecordId: null,
+    foreground: null, // the run under way: { id, section, draft, goesOn, target: the card run again }
   };
+  // Runs that go on after the reader went to another analysis: their results go into the log.
+  const detachedRuns = new Map(); // id → { told: whether the reader was told, target: the card run again }
   const stale = computed(() => analysisResult.value && (analysisResult.value.status === 'stale' || (!analysisResult.value.dependencies && !analysisResult.value.status && analysisResult.value.revision !== dataset.value.revision)));
   function settleInterruptedNotebookExecution() {
     const id = analysisResult.value?.id;
     if (!id) return;
     if (executionState.activeBackgroundRecordId === id) return;
+    if ([...detachedRuns.values()].some(({ target }) => target === id)) return;
+    settleCard(id);
+  }
+  /** A card whose run ended without a result is what it was before. */
+  function settleCard(id) {
     const block = analysisHistory.value.find((record) => record.id === id);
     if (!block || block.status !== 'running') return;
     const status = block.statusBeforeRun || (block.revision === dataset.value.revision ? 'latest' : 'stale');
     analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
       status, statusBeforeRun: null, errorMessage: null,
     });
-    analysisResult.value = analysisHistory.value.find((record) => record.id === id) || analysisResult.value;
+    if (analysisResult.value?.id === id) analysisResult.value = analysisHistory.value.find((record) => record.id === id) || analysisResult.value;
+  }
+  /** Ends a run that was left to go on. */
+  function endDetachedRun(id) {
+    const target = detachedRuns.get(id)?.target;
+    detachedRuns.delete(id);
+    cancelRuns((owner) => owner === id);
+    if (target) settleCard(target);
   }
 
   /** Leaving the current analysis: settle a running foreground block and invalidate its run. */
   function interruptForegroundRun() {
+    const { foreground } = executionState;
+    if (foreground && analysisStatus.value === 'running') {
+      if (foreground.goesOn) {
+        const { id, section: left, target } = foreground;
+        detachedRuns.set(id, { told: false, target });
+        // One that ends in a moment needs no words.
+        setTimeout(() => {
+          if (!detachedRuns.has(id)) return;
+          detachedRuns.set(id, { told: true, target });
+          ctx.onRunDetached?.({ label: t(left), stop: () => endDetachedRun(id) });
+        }, 800);
+      } else if (!foreground.draft) cancelRuns((owner) => !detachedRuns.has(owner));
+    }
+    executionState.foreground = null;
     settleInterruptedNotebookExecution();
     executionState.analysisExecutionSequence += 1;
+  }
+  /** The button beside a run under way: nothing is recorded of it. Runs that were left to go on do. */
+  function cancelRun() {
+    if (analysisStatus.value !== 'running') return;
+    executionState.foreground = null;
+    executionState.analysisExecutionSequence += 1;
+    interruptBackgroundExecution();
+    executionState.pendingNotebookRecalculationIds = [];
+    settleInterruptedNotebookExecution();
+    cancelRuns((owner) => !detachedRuns.has(owner));
+    analysisError.value = '';
+    analysisStatus.value = 'idle';
+  }
+  /** Another work takes the place of this one: its runs end. */
+  function dropRuns() {
+    detachedRuns.clear();
+    executionState.foreground = null;
+    executionState.analysisExecutionSequence += 1;
+    cancelRuns();
   }
   /** Clear the shown result and resume queued background recalculations. */
   function clearActiveResult() {
@@ -153,7 +202,7 @@ export function useAnalysisNotebook(ctx) {
     if (!isRStatsError(error)) return { message: error instanceof RangeError || error instanceof TypeError ? inputProblem(message, messageLocale) : message, detail: '' };
     // "Cannot read properties of undefined": a column or a setting that was not given, in words that help nobody.
     if (error instanceof TypeError && /^Cannot (read|set) propert|is not (a function|iterable)/.test(message)) return { message: inputErrorCopy(messageLocale).settingsIncomplete, detail: '' };
-    return { message: inputErrorCopy(messageLocale).notCalculated, detail: message };
+    return { message: engineProblem(message, messageLocale) || inputErrorCopy(messageLocale).notCalculated, detail: message };
   }
 
   // The settings of a card, its formulas written for the present columns (services/formula-columns.js).
@@ -168,7 +217,6 @@ export function useAnalysisNotebook(ctx) {
 
   // The models of other cards (services/card-models.js). A saved work holds what a model shows, not the parts that further
   // analyses calculate with: a model that was not made in this session is calculated again from the data kept with its card.
-  const liveModels = new WeakSet();
   const revivedModels = new Map();
   const cardOf = (id) => analysisHistory.value.find((record) => record.id === id);
   // The names of all columns there were in this session: a setting can still hold one that was deleted.
@@ -177,11 +225,17 @@ export function useAnalysisNotebook(ctx) {
     columnNames.value = new Map([...(before?.id === id ? columnNames.value : []), ...variables.map((variable) => [variable.id, variable.name])]);
   }, { immediate: true, flush: 'sync' });
   const modelError = (key, card) => new Error(fillMessage(inputErrorCopy(locale.value)[key], { name: card?.title || card?.label || '' }));
+  /** A calculation as plain data (analyses/execute.js); of the log, only the models it uses. */
+  const jobOf = ({ section: id, dataset: data, options, sourceRows, executionLocale, records }) => ({
+    section: id, dataset: { ...toRaw(data), variables: toRaw(data.variables), rows: toRaw(data.rows) }, options, sourceRows: toRaw(sourceRows), locale: locale.value, executionLocale,
+    numericColumns: toRaw(numericColumnVariables.value), methods: forecastCompareAvailableMethods,
+    records: records.map((record) => ({ id: record.id, section: record.section, title: record.title, result: { values: toRaw(record.result?.values) }, dependencies: { columnIds: record.dependencies?.columnIds ?? [] } })),
+  });
   async function liveModel(card) {
     const saved = toRaw(card.result?.values);
-    if (!saved || typeof saved !== 'object' || liveModels.has(saved)) return { of: saved, values: saved };
+    if (!saved || typeof saved !== 'object' || isLiveModel(saved)) return { of: saved, values: saved };
     const known = revivedModels.get(card.id);
-    if (known?.of === saved) return known;
+    if (known?.of === saved && isLiveModel(known.values)) return known;
     const kept = card.inputSnapshot?.dataset;
     if (!kept?.variables?.length) return null;
     try {
@@ -195,13 +249,9 @@ export function useAnalysisNotebook(ctx) {
         if (!live) return null;
         records.push({ ...toRaw(model), result: { ...toRaw(model.result), values: live.values } });
       }
-      const api = await loadRStats();
-      const result = await analysisModuleFor(card.section).run({
-        executionDataset: buildAnalysisDataset(data).dataset, getOption: (name) => options[name], rs: api.core, t, api, locale, executionLocale: card.locale || locale.value,
-        executionSection: card.section, executionOptions: options, numericColumnVariables, forecastCompareAvailableMethods, notebookRecords: records, sourceRows: data.rows,
-      });
+      const { result } = await runJob(jobOf({ section: card.section, dataset: buildAnalysisDataset(data).dataset, options, sourceRows: data.rows, executionLocale: card.locale || locale.value, records }), { keep: true });
       // The same model, or none: a random part or another version of the engine would give other numbers than the card shows.
-      if (formatAnalysisResult(card.section, result, 'en', api) !== card.result.formattedByLocale?.en) return null;
+      if (result.formattedByLocale.en !== card.result.formattedByLocale?.en) return null;
       const live = { of: saved, values: toRaw(result.values) };
       revivedModels.set(card.id, live);
       return live;
@@ -311,7 +361,11 @@ export function useAnalysisNotebook(ctx) {
     const executionInputSnapshot = independent ? null : createAnalysisInputSnapshot(sourceDataset, rowFilterDependencies);
     const executionSignature = analysisSignature(sourceDataset, rowFilterDependencies);
     const startingSpecRevision = analysisSpecRevision.value;
+    const isDetached = () => detachedRuns.has(executionId) && !background;
+    const goesOn = !background && !draft && !isolatedExecution;
     const isCurrentExecution = () => {
+      // Left to go on: recorded as it was asked for, with the state it has on the data of now.
+      if (isDetached()) return true;
       if (background) {
         const currentBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
         return isNotebookBackgroundExecutionCurrent(
@@ -321,16 +375,20 @@ export function useAnalysisNotebook(ctx) {
       }
       if (isolatedExecution) return executionId === executionState.analysisExecutionSequence;
       return isNotebookExecutionCurrent(
-        { executionId, datasetRevision: independent ? dataset.value.revision : startingDatasetRevision, specRevision: startingSpecRevision },
+        // The card keeps the settings it was calculated with: those of the form can be changed meanwhile.
+        { executionId, datasetRevision: independent ? dataset.value.revision : startingDatasetRevision, specRevision: draft ? startingSpecRevision : analysisSpecRevision.value },
         { executionId: executionState.analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
       );
     };
     const shownFigure = draft && analysisResult.value?.draft && analysisResult.value.section === executionSection ? toRaw(analysisResult.value.figure) : null;
     if (!background) {
+      executionState.foreground = { id: executionId, section: executionSection, draft, goesOn, target: targetRecordId };
       analysisStatus.value = 'running';
       analysisError.value = '';
     }
     if (targetRecordId) {
+      // The same card, asked for again: only the last run counts.
+      for (const [id, { target }] of [...detachedRuns]) if (target === targetRecordId) endDetachedRun(id);
       const previousBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
       const statusBeforeRun = previousBlock?.status === 'running'
         ? previousBlock.statusBeforeRun
@@ -356,7 +414,6 @@ export function useAnalysisNotebook(ctx) {
       }
       executionDataset = definitions.dataset;
       const dataDefinitions = structuredClone(definitions.info);
-      const api = await loadRStats();
       const engineName = RSTATS_ENGINE_NAME;
       const engineVersion = RSTATS_ENGINE_VERSION;
       const studioVersion = STUDIO_VERSION;
@@ -371,19 +428,13 @@ export function useAnalysisNotebook(ctx) {
       }
       const notebookRecords = modelIds.length ? await readyModels(modelIds, { path: targetRecordId ? [targetRecordId] : [], comparedTo: isolatedExecution ? comparisonSource : null, recalculate: !background }) : analysisHistory.value;
       const dependencies = modelIds.length ? { ...rowFilterDependencies, models: modelsUsed(modelIds, analysisHistory.value) } : rowFilterDependencies;
-      const rs = api.core;
-      let result;
-      const analysisModule = analysisModuleFor(executionSection);
-      if (analysisModule) {
-        result = await analysisModule.run({
-          executionDataset, getOption, rs, t, api, locale, executionLocale, executionSection, executionOptions,
-          numericColumnVariables, forecastCompareAvailableMethods, notebookRecords,
-          sourceRows: sourceDataset.rows,
-        });
-      } else {
-        throw new Error(t('comingSoon'));
-      }
-      result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, formatAnalysisResult(executionSection, result, code, api)]));
+      if (!analysisModuleFor(executionSection)) throw new Error(t('comingSoon'));
+      const { result, options: optionsAfter } = await runJob(jobOf({
+        section: executionSection, dataset: executionDataset, options: executionOptions, sourceRows: sourceDataset.rows, executionLocale,
+        records: notebookRecords.filter((item) => modelIds.includes(item.id)),
+      }), { keep: Boolean(generatedBinding?.fits), owner: background ? null : executionId });
+      // A seed drawn by the run.
+      Object.assign(executionOptions, optionsAfter);
       if (!isCurrentExecution()) {
         // A newer change of the typed table is about to be calculated.
         if (draft) {
@@ -408,6 +459,7 @@ export function useAnalysisNotebook(ctx) {
         ? analysisHistory.value.find((record) => record.id === targetRecordId)
         : null;
       if (targetRecordId && !existing) {
+        detachedRuns.delete(executionId);
         if (!background && executionId === executionState.analysisExecutionSequence) {
           analysisStatus.value = 'idle';
           void drainNotebookRecalculationQueue();
@@ -417,7 +469,6 @@ export function useAnalysisNotebook(ctx) {
       const timestamp = new Date().toISOString();
       const savedOptions = structuredClone(executionOptions);
       const usedColumns = usedFormulaColumns(savedOptions, executionColumns);
-      if (generatedBinding?.fits && result.values && typeof result.values === 'object') liveModels.add(toRaw(result.values));
       const version = independent ? { versions: datasetVersions.value, key: null } : addVersion(datasetVersions.value, toRaw(sourceDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
       datasetVersions.value = version.versions;
       const record = existing
@@ -491,12 +542,34 @@ export function useAnalysisNotebook(ctx) {
       } else {
         analysisHistory.value = [record, ...analysisHistory.value];
       }
-      if (!background || analysisResult.value?.id === record.id) {
+      const detached = isDetached();
+      const told = detachedRuns.get(executionId)?.told;
+      detachedRuns.delete(executionId);
+      if ((!background && !detached) || analysisResult.value?.id === record.id) {
         analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
       }
-      if (!background) analysisStatus.value = 'done';
-      if (!draft) reclassifyCards({ dataChanged: false });
+      if (!background && !detached) analysisStatus.value = 'done';
+      if (!draft) reclassifyCards({ dataChanged: detached });
+      if (detached) {
+        if (told) ctx.onDetachedDone?.({ record: cardOf(record.id), open: () => openHistory(record) });
+        return;
+      }
     } catch (error) {
+      if (error instanceof RunCancelled) return;
+      if (isDetached()) {
+        const { told } = detachedRuns.get(executionId);
+        detachedRuns.delete(executionId);
+        const { message, detail } = runErrorMessage(error);
+        if (cardOf(targetRecordId)) {
+          analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
+            ...createNotebookFailurePatch(message, { detail, inputsChanged: false, currentRevision: dataset.value.revision }), errorSignature: executionSignature,
+          });
+          if (analysisResult.value?.id === targetRecordId) analysisResult.value = cardOf(targetRecordId);
+        }
+        // The card tells it; without one there is no other place.
+        if (told || !targetRecordId) ctx.onDetachedDone?.({ label: t(executionSection), error: message });
+        return;
+      }
       if (background ? executionId !== executionState.backgroundExecutionSequence : executionId !== executionState.analysisExecutionSequence) {
         return;
       }
@@ -505,7 +578,7 @@ export function useAnalysisNotebook(ctx) {
         ? !currentTarget || currentTarget.status !== 'running'
         : isolatedExecution
           ? false
-          : (!independent && dataset.value.revision !== startingDatasetRevision) || analysisSpecRevision.value !== startingSpecRevision;
+          : (!independent && dataset.value.revision !== startingDatasetRevision) || (draft && analysisSpecRevision.value !== startingSpecRevision);
       const failure = runErrorMessage(error, localeOverride || locale.value);
       if (draft) analysisResult.value = null;
       if (!background) {
@@ -775,9 +848,8 @@ export function useAnalysisNotebook(ctx) {
     }
   }
   function openHistory(record) {
-    settleInterruptedNotebookExecution();
+    interruptForegroundRun();
     const currentRecord = analysisHistory.value.find((item) => item.id === record.id) || record;
-    executionState.analysisExecutionSequence += 1;
     restoreAnalysisOptions(analysisOptionRefs, presentSettings(currentRecord));
     settingsRestored.value += 1;
     section.value = currentRecord.section;
@@ -828,7 +900,7 @@ export function useAnalysisNotebook(ctx) {
   return {
     datasetVersions, columnNames,
     analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
-    interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
+    interruptForegroundRun, cancelRun, dropRuns, clearActiveResult, markBlocksStale, scheduleRecalculation,
     runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
     recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
