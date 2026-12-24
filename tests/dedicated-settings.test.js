@@ -186,3 +186,9 @@ test('trim and fill: studies too many on the right are filled in on the left', a
   }
   assert.equal((await run('publication-bias', { ...settings, metaBiasSide: 'left' }, source)).card.result.trimfill.k0, 0);
 });
+
+test('comparing forecasts: a model that needs a season, or more values to start with, is named', async () => {
+  const settings = { forecastCompareValueVariable: 'v-y', forecastCompareModels: ['naive', 'hw'], forecastCompareReference: 'naive', forecastCompareFrequency: 1, forecastCompareHorizon: 2, forecastCompareInitialWindow: 30 };
+  assert.match((await run('forecast-comparison', settings)).error, /seasonal frequency of 2 or more: Holt–Winters/);
+  assert.match((await run('forecast-comparison', { ...settings, forecastCompareFrequency: 12, forecastCompareInitialWindow: 10 })).error, /window of 15 or more/);
+});

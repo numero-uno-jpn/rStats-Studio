@@ -97,3 +97,15 @@ test('a generated form: choices have names, and brackets that do not match are s
   await page.keyboard.press('Tab');
   await expect(card.locator('.option-field-error').first()).toContainText('could not be read');
 });
+
+test('another family of the generalized linear model starts with its usual link', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await open(page, 'glm');
+  const link = page.locator('#glm-link');
+  await page.locator('#glm-family').selectOption('poisson');
+  await expect(link).toHaveValue('log');
+  await page.locator('#glm-family').selectOption('binomial');
+  await expect(link).toHaveValue('logit');
+  await link.selectOption('probit');
+  await expect(link).toHaveValue('probit');
+});

@@ -47,13 +47,15 @@ const problem = computed(() => {
   if (['Gamma', 'inverse.gaussian'].includes(family)) return values.value.every((value) => value > 0) ? '' : 'glm.problem.positive';
   return family === 'gaussian' && binary ? 'glm.suggest.binomial' : '';
 });
+// The log link of a Poisson model would otherwise stay in a logistic regression: another model, with nothing said.
+const useUsualLink = () => { [glmLink.value] = glmLinkChoices.value; };
 </script>
 
 <template>
   <ColumnField id="glm-response-variable" name="glmResponseVariable" label="glmResponse" kind="numericOrTwo" :variables="responses" required />
   <ColumnListPicker id="glm-predictors" v-model="glmPredictorVariables" kind="predictors" order="sequential" :label="t('glmPredictors')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== glmResponseVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
-  <ChoiceField id="glm-family" name="glmFamily" label="glmFamily" :values="FAMILIES" code>
-    <p v-if="problem" class="field-warning" role="status">{{ O(problem) }} <button v-if="['glm.suggest.binomial', 'glm.problem.words'].includes(problem)" type="button" class="ui-button ui-button--text" @click="glmFamily = 'binomial'">{{ O('glm.use.binomial') }}</button></p>
+  <ChoiceField id="glm-family" name="glmFamily" label="glmFamily" :values="FAMILIES" code @change="useUsualLink">
+    <p v-if="problem" class="field-warning" role="status">{{ O(problem) }} <button v-if="['glm.suggest.binomial', 'glm.problem.words'].includes(problem)" type="button" class="ui-button ui-button--text" @click="glmFamily = 'binomial'; useUsualLink()">{{ O('glm.use.binomial') }}</button></p>
   </ChoiceField>
   <EventValuePicker v-if="asksEvent" id="glm-event-value" v-model="glmEventValue" :dataset="dataset" :variable-id="glmResponseVariable" :locale="locale"
     :words="{ title: O('glm.event'), help: O('glm.event.help'), required: O('glm.problem.event') }" />

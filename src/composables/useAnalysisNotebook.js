@@ -3,6 +3,7 @@ import { moveItem } from '../services/sortable.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats } from '../services/rstats.js';
 import { analysisModuleFor, formatAnalysisResult } from '../analyses/registry.js';
 import { bindingFor } from '../generated/catalog.js';
+import { inputProblem } from '../i18n/input-problems.js';
 import { overloadBinding, stateColumnIds, readsNoData, readsWholeData } from '../generated/form-state.js';
 import { readsRowOrder } from '../generated/row-order.js';
 import { compareAnalysisResults } from '../services/analysis-comparison.js';
@@ -149,7 +150,7 @@ export function useAnalysisNotebook(ctx) {
   // Studio's own checks already say what to fix.
   function runErrorMessage(error, messageLocale = locale.value) {
     const message = error?.message || String(error);
-    if (!isRStatsError(error)) return { message, detail: '' };
+    if (!isRStatsError(error)) return { message: error instanceof RangeError || error instanceof TypeError ? inputProblem(message, messageLocale) : message, detail: '' };
     // "Cannot read properties of undefined": a column or a setting that was not given, in words that help nobody.
     if (error instanceof TypeError && /^Cannot (read|set) propert|is not (a function|iterable)/.test(message)) return { message: inputErrorCopy(messageLocale).settingsIncomplete, detail: '' };
     return { message: inputErrorCopy(messageLocale).notCalculated, detail: message };

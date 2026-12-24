@@ -54,7 +54,7 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   const rmeanOption = getOption('survivalRmean');
   const rmeanLimitOption = getOption('survivalRmeanLimit');
   const rmean = rmeanOption === 'custom' ? Number(rmeanLimitOption) : rmeanOption;
-  if (rmeanOption === 'custom' && (rmeanLimitOption === '' || !Number.isFinite(rmean))) throw new Error(t('survivalRmeanLimitInvalid'));
+  if (rmeanOption === 'custom' && !(Number.isFinite(rmean) && rmean > 0)) throw new Error(t('survivalRmeanLimitInvalid'));
   const options = {
     ...(groups ? { group: groups } : {}),
     ...(start ? { start: valid.map((row) => Number(row[start.name])) } : {}),

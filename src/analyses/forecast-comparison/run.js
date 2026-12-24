@@ -1,5 +1,6 @@
 import { createAnalysisSeed, isValidAnalysisSeed } from '../../services/analysis-seed.js';
 import { createTranslator, supportedLocales } from '../../i18n/messages.js';
+import { optionText } from '../../i18n/options/index.js';
 import { loadRStatsTimeSeries } from '../../services/rstats.js';
 import { orderedByTime } from '../../services/time-order.js';
 
@@ -25,6 +26,10 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
   if(usesCroston&&(!Number.isFinite(crostonAlpha)||crostonAlpha<0||crostonAlpha>1||
     values.some((value)=>!Number.isFinite(value)||value<0)||values.filter((value)=>value>0).length<2||
     values.slice(0,initialWindow).filter((value)=>value>0).length<2)) throw new Error(t('forecastCompareCrostonInvalid'));
+  // Which of the chosen models asks for more than the settings give, rather than a list of all that could be wrong.
+  const O=optionText(locale.value);
+  const seasonal=(id)=>['hw','stlf'].includes(id)||(id==='tslm'&&getOption('forecastCompareTslmSeason'))||(id==='auto-arima'&&getOption('arimaSeasonal'));
+  if(frequency===1&&selectedMethods.some(seasonal)) throw new Error(O('forecast.problem.frequency',{names:selectedMethods.filter(seasonal).map((id)=>O(`choice.forecastMethod.${id}`)).join(' / ')}));
   const minimumWindow=Math.max(2,
     ...(selectedMethods.includes('snaive')?[frequency+1]:[]),
     ...(selectedMethods.includes('hw')?[frequency+3]:[]),
@@ -35,8 +40,7 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
     ...(selectedMethods.includes('ets')&&String(getOption('etsModel')).toUpperCase()[2]!=='N'&&frequency>1?[2*frequency]:[]),
     ...(selectedMethods.includes('arima')&&getOption('arimaSeasonalP')+getOption('arimaSeasonalD')+getOption('arimaSeasonalQ')>0&&frequency>1?[2*frequency+1]:[]),
     ...(selectedMethods.includes('auto-arima')&&getOption('arimaSeasonal')&&frequency>1&&(getOption('arimaMaxSeasonalP')+getOption('arimaMaxSeasonalQ')+getOption('arimaMaxSeasonalD')>0)?[2*frequency+1]:[]));
-  if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
-    (selectedMethods.includes('tslm')&&getOption('forecastCompareTslmSeason')&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
+  if (initialWindow<minimumWindow) throw new Error(O('forecast.problem.window',{n:minimumWindow}));
   let etsSeedValue=getOption('etsSeed')===''?undefined:Number(getOption('etsSeed'));
   const etsEnabled=selectedMethods.includes('ets');
   if (etsEnabled && etsSeedValue === undefined) {
