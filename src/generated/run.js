@@ -5,11 +5,13 @@ import { formatUiInputError, invokeUiFunction } from '@numero-uno-jpn/rstats-ui'
 import { loadRStatsArea } from '../services/rstats-areas.js';
 import { cardStatusMessages, generatedMessages } from '../i18n/app-copy.js';
 import { columnPickerLabel } from '../i18n/column-picker.js';
+import { dataNoteTemplate } from '../i18n/data-notes.js';
 import { columnCountProblem, columnLimits } from '../services/column-candidates.js';
 import { bindingFor, bindingText } from './catalog.js';
 import { formDefinition, withParts } from './definition.js';
 import { withDottedNames } from './dotted-names.js';
 import { overloadBinding, resolveCall } from './form-state.js';
+import { keepsMissing, readable } from './outcomes.js';
 import { slopesFor } from './slopes.js';
 // ui-metadata.js uses Vite's import.meta.glob, so it is loaded only when a call is prepared (not under Node).
 
@@ -126,8 +128,15 @@ export async function run({ executionDataset, executionOptions, executionSection
   }
   const api = await loadRStatsArea(entryPointOf(metadata));
   let given;
-  const outcome = invokeUiFunction((...args) => { given = withDottedNames(binding.fn, args); return api[binding.fn](...given); }, definition, call.values, call.context);
+  const missingKept = keepsMissing(definition, call.values);
+  let outcome;
+  try {
+    outcome = invokeUiFunction((...args) => { given = withDottedNames(binding.fn, args); return api[binding.fn](...given); }, definition, call.values, call.context);
+  } catch (error) {
+    if (missingKept && /missing|NaN|partial/i.test(error?.message)) throw new Error(dataNoteTemplate('missingRefused', executionLocale));
+    throw error;
+  }
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
   const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), overloadId: definition.overloadId, values: outcome.value, further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(missingKept ? { dataNotes: [{ key: 'missingKept' }] } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

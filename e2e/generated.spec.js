@@ -154,3 +154,21 @@ test('partial correlation: the two columns are chosen by name among the columns 
   await page.locator('#generated-j-listbox [role="option"][data-value="age"]').click();
   await run(page);
 });
+
+test('typed values: the result says that no data are used; the empirical distribution is a table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'pnorm');
+  await page.locator('.analysis-preset-button').click();
+  await page.locator('.analysis-preset-item').first().click();
+  await expect(page.locator('.app-toast')).toBeVisible();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.results-card .results-actions')).toBeVisible();
+  await expect(page.locator('.analysis-report-input-panel')).toContainText('No data are used.');
+  await expect(page.locator('.analysis-report-input-panel')).not.toContainText('Variables');
+  await openGenerated(page, 'ecdf');
+  await page.locator('#generated-x').click();
+  await page.locator('#generated-x-listbox [role="option"]').filter({ hasText: 'Age' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('F(x)');
+  await expect(page.locator('.rstats-formatted-output')).not.toContainText('=>');
+});

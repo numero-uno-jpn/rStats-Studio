@@ -52,6 +52,18 @@ test('another spelling of a choice is listed only while it is the saved value', 
   assert.deepEqual(choiceNames(control, 'zTest', O, 'l').map((choice) => choice.value), ['two.sided', 'less', 'greater', 'l']);
 });
 
+test('a form offers only the choices that work with the data it takes, and the saved one', () => {
+  const control = { path: 'options.type', offered: ['p', 'c'], choices: ['p', 'c', 'R'].map((value) => ({ value })) };
+  assert.deepEqual(choiceNames(control, 'qcc', O).map((choice) => choice.value), ['p', 'c']);
+  assert.deepEqual(choiceNames(control, 'qcc', O, 'R').map((choice) => choice.value), ['p', 'c', 'R']);
+  for (const { fn, area, overloads } of bindings) for (const { id, offered = {} } of overloads) for (const [path, words] of Object.entries(offered)) {
+    const { manifest, translator } = areaOf(area);
+    const shown = shownControl(formDefinition(manifest, fn, id, translator).controls.find((item) => item.path === path), fn);
+    const known = (shown.words ?? shown.choices).map((choice) => String(choice.value));
+    assert.deepEqual(words.filter((word) => !known.includes(word)), [], `${fn} ${path}`);
+  }
+});
+
 test('typed arguments: JSON, pasted numbers, and names', () => {
   assert.deepEqual(readTyped('[1, 2]', 'union-input'), [1, 2]);
   assert.deepEqual(readTyped('1, 2 3;4', 'union-input'), [1, 2, 3, 4]);

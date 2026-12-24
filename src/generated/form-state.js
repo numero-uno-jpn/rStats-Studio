@@ -275,6 +275,10 @@ const namedColumnIds = (values, names) => Object.entries(values ?? {}).filter(([
 export const readsWholeData = (overload, state) => Boolean(overload?.wholeData) || [state?.formula, ...Object.values(state?.values ?? {}).flatMap(textsIn).filter((text) => text.includes('~'))]
   .some((text) => typeof text === 'string' && /(?<![\p{L}\p{N}._])\.(?![\p{L}\p{N}._])/u.test(text.slice(text.indexOf('~') + 1)));
 
+/** Whether an analysis has typed values only (a distribution, a sample size): no change of the data concerns its result. */
+export const readsNoData = (overload, state) => !['formula', 'columns', 'models', 'wholeData'].some((key) => overload?.[key])
+  && !Object.values(state?.values ?? {}).some((value) => value?.column || value?.columns);
+
 /**
  * The values of the rstats-ui call for a form state, with the columns it reads. `models` lists the fitted
  * models the Notebook offers ({ id, fitClass, value }). Problems found here (a column or card no longer there)

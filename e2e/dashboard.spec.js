@@ -851,7 +851,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
   // Per-result details are folded; the versions are in Settings > About.
   await provenance.locator('summary').click();
-  await expect(provenance).not.toContainText('rStats.js 1.47.0');
+  await expect(provenance).not.toContainText('rStats.js 1.49.2');
   await expect(provenance).toContainText('Locale: en');
   await expect(provenance).toContainText('Dataset revision');
   await expect(provenance).toContainText('Run timestamp');
@@ -893,7 +893,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
   expect(bundle.exportSchemaVersion).toBe(1);
   expect(bundle.reproducibility.available).toBe(true);
-  expect(bundle.software.engine.version).toBe('1.47.0');
+  expect(bundle.software.engine.version).toBe('1.49.2');
   expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
   expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
   expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
@@ -2994,7 +2994,7 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.dataset.rows).toHaveLength(24);
   expect(project.dataset.variables.length).toBeGreaterThan(0);
   expect(project.notebook).toHaveLength(1);
-  expect(project.notebook[0].engineVersion).toBe('1.47.0');
+  expect(project.notebook[0].engineVersion).toBe('1.49.2');
   expect(project.notebook[0].inputSnapshot.schemaVersion).toBe(1);
   expect(project.notebook[0].inputSnapshot.dataset.rows).toHaveLength(24);
   expect(project.datasetHistory.redo).toHaveLength(1);

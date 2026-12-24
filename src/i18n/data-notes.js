@@ -42,6 +42,26 @@ export const DATA_NOTES = {
     'Les points manquants ont été ignorés et la carte continue après eux. Les autres points gardent leur numéro. Ignorés : {names}.',
     'Os pontos ausentes foram ignorados e o gráfico continua depois deles. Os outros pontos mantêm seus números. Ignorados: {names}.',
   ],
+  missingKept: [
+    'The chosen columns have missing values, and they were not left out: a result shown as NaN could not be calculated because of them. Turn on the setting that removes missing values and run again.',
+    '選んだ列に欠損値があり、除かずに計算しました。NaN と出ている所は、そのために計算できなかった値です。「欠測値を除く」をオンにして、もう一度実行してください。',
+    '所选列含有缺失值，且未被剔除：显示为 NaN 的结果因此无法计算。请打开剔除缺失值的设置后重新运行。',
+    '선택한 열에 결측값이 있으며 제외하지 않고 계산했습니다. NaN으로 표시된 값은 그 때문에 계산할 수 없었습니다. 결측값을 제외하는 설정을 켠 뒤 다시 실행하세요.',
+    'Las columnas elegidas tienen valores faltantes que no se excluyeron: los resultados que aparecen como NaN no se pudieron calcular por ello. Active la opción que elimina los valores faltantes y vuelva a ejecutar.',
+    'Die gewählten Spalten enthalten fehlende Werte, die nicht ausgeschlossen wurden: Als NaN gezeigte Ergebnisse konnten deshalb nicht berechnet werden. Schalten Sie die Einstellung zum Entfernen fehlender Werte ein und starten Sie erneut.',
+    'Les colonnes choisies contiennent des valeurs manquantes qui n’ont pas été exclues : les résultats affichés NaN n’ont pas pu être calculés pour cette raison. Activez l’option qui retire les valeurs manquantes, puis relancez.',
+    'As colunas escolhidas têm valores ausentes que não foram excluídos: os resultados mostrados como NaN não puderam ser calculados por isso. Ative a opção que remove os valores ausentes e execute novamente.',
+  ],
+  missingRefused: [
+    'The chosen columns have missing values, so this cannot be calculated. Turn on the setting that removes missing values and run again.',
+    '選んだ列に欠損値があるため、計算できません。「欠測値を除く」をオンにして、もう一度実行してください。',
+    '所选列含有缺失值，因此无法计算。请打开剔除缺失值的设置后重新运行。',
+    '선택한 열에 결측값이 있어 계산할 수 없습니다. 결측값을 제외하는 설정을 켠 뒤 다시 실행하세요.',
+    'Las columnas elegidas tienen valores faltantes, por lo que no se puede calcular. Active la opción que elimina los valores faltantes y vuelva a ejecutar.',
+    'Die gewählten Spalten enthalten fehlende Werte, daher ist keine Berechnung möglich. Schalten Sie die Einstellung zum Entfernen fehlender Werte ein und starten Sie erneut.',
+    'Les colonnes choisies contiennent des valeurs manquantes : le calcul est impossible. Activez l’option qui retire les valeurs manquantes, puis relancez.',
+    'As colunas escolhidas têm valores ausentes, por isso não é possível calcular. Ative a opção que remove os valores ausentes e execute novamente.',
+  ],
 };
 
 export function dataNoteTemplate(key, locale) {

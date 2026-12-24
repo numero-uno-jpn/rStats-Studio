@@ -3,7 +3,7 @@ import { moveItem } from '../services/sortable.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats } from '../services/rstats.js';
 import { analysisModuleFor, formatAnalysisResult } from '../analyses/registry.js';
 import { bindingFor } from '../generated/catalog.js';
-import { overloadBinding, stateColumnIds, readsWholeData } from '../generated/form-state.js';
+import { overloadBinding, stateColumnIds, readsNoData, readsWholeData } from '../generated/form-state.js';
 import { readsRowOrder } from '../generated/row-order.js';
 import { compareAnalysisResults } from '../services/analysis-comparison.js';
 import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue, unusableColumns, withRowFilterDependencies } from '../services/analysis-dependencies.js';
@@ -296,10 +296,11 @@ export function useAnalysisNotebook(ctx) {
       ...(generatedBinding ? {
         columnIds: stateColumnIds(generatedState, overloadBinding(generatedBinding, generatedState?.overloadId), executionDataset, analysisHistory.value),
         rowOrderSensitive: readsRowOrder(generatedBinding),
+        independent: readsNoData(overloadBinding(generatedBinding, generatedState?.overloadId), generatedState),
         datasetWide: readsWholeData(overloadBinding(generatedBinding, generatedState?.overloadId), generatedState) || modelIds.some((id) => cardOf(id)?.dependencies?.datasetWide),
       } : {}),
     });
-    // A table typed by hand: neither the data nor the row filter has a part in it.
+    // A table or values typed by hand: neither the data nor the row filter has a part in it.
     const independent = Boolean(executionDependencies.independent);
     let filterColumnNames = [];
     try {

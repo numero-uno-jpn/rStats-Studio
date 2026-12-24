@@ -101,7 +101,7 @@ const controls = computed(() => {
   return controlsInSight(definition.value, state.value.values, context ? { fitClass: context.fitClass } : {})
     .filter((control) => control.widget !== 'group' && !hidden.has(control.path) && controlKind(control, overload.value) !== 'levels')
     .filter((control) => !control.requiresAdapter || controlKind(control, overload.value) !== 'form' || control.widget === 'record-input')
-    .map((control) => (controlKind(control, overload.value) === 'form' ? shownControl(control, binding.value.fn) : control))
+    .map((control) => (controlKind(control, overload.value) === 'form' ? { ...shownControl(control, binding.value.fn), offered: overload.value.offered?.[control.path] } : control))
     .map((control) => (control.neededInPart ? { ...control, required: false } : control))
     .filter((control) => !solved.value.includes(control.path))
     .map((control) => (givenBeside.value.includes(control.path) ? { ...control, required: true } : control));

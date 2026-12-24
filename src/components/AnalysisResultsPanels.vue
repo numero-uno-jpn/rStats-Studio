@@ -140,7 +140,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
       {{ notebookCopy.randomSeed }}: {{ analysisResult.result.randomness.seed }} ·
       {{ analysisResult.result.randomness.simulationUsed ? notebookCopy.seedUsed : notebookCopy.seedUnused }}
     </p>
-    <section v-if="analysisResult.dependencies?.independent" class="analysis-provenance-panel analysis-report-input-panel"><strong>{{ ui('reportInput') }}</strong><p>{{ directText(uiLocale || locale)('input') }}</p></section>
+    <section v-if="analysisResult.dependencies?.independent" class="analysis-provenance-panel analysis-report-input-panel"><strong>{{ ui('reportInput') }}</strong><p>{{ directText(uiLocale || locale)(analysisResult.result.kind === 'generated' ? 'inputValues' : 'input') }}</p></section>
     <section v-if="analysisResult.inputSnapshot?.dataset" class="analysis-provenance-panel analysis-report-input-panel">
       <strong>{{ ui('reportInput') }}</strong>
       <p>{{ ui('reportDataset') }}: {{ analysisResult.inputSnapshot.dataset.name || '—' }} · {{ ui('reportRows') }}: {{ analysisResult.inputSnapshot.dataset.rows.length }}</p>

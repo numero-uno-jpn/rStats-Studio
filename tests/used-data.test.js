@@ -263,7 +263,9 @@ test('the settings count the groups and values of the rows used (C-2, C-18)', as
 test('the notes about the data are in every language with their values', () => {
   for (const [key, texts] of Object.entries(DATA_NOTES)) {
     assert.equal(texts.length, 8, key);
-    for (const text of texts) assert.match(text, /\{\w+\}/, key);
+    // The same values in each; some notes have none.
+    const valuesIn = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
+    for (const text of texts) assert.deepEqual(valuesIn(text), valuesIn(texts[0]), key);
   }
 });
 

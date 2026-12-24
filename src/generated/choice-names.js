@@ -27,7 +27,10 @@ const SPELLINGS = {
   'pAdjust.method': ['fdr'], 'glmnet.family': ['multinomial'], 'contrast.method': ['trt.vs.ctrl1', 'dunnett'], interaction: ['trt.vs.ctrl1', 'dunnett'], breaks: ['Freedman-Diaconis'], 'trimfill.side': [], 'lmerAnova.type': ['1', '2', '3'], 'Anova.type': ['II', 'III'], 'survregPredict.type': ['linear', 'link'], 'vcovHC.type': ['HC'], 'vcovCL.type': ['HC'], 'glmAnova.test': ['LRT'],
 };
 
-/** The choices of a control as { value, label }, with a name in the language of `O` (optionText) where there is one. */
+/**
+ * The choices of a control as { value, label }, with a name in the language of `O` (optionText) where there is one.
+ * `control.offered`: those that work with the data this form takes (a binding's `offered`), and the saved value.
+ */
 export function choiceNames(control, fn, O, current) {
   const setting = control.path.split('.').at(-1);
   const own = `${fn}.${setting}`;
@@ -35,7 +38,8 @@ export function choiceNames(control, fn, O, current) {
   const other = new Set(SPELLINGS[own] ?? SPELLINGS[setting] ?? []);
   const kept = String(current ?? control.defaultValue ?? '');
   const all = control.choices ?? (control.options ?? control.acceptedValues ?? []).map((value) => ({ value }));
-  return all.filter((choice) => !other.has(String(choice.value)) || String(choice.value) === kept).map((choice) => {
+  const offers = (code) => !other.has(code) && (!control.offered || control.offered.includes(code));
+  return all.filter((choice) => offers(String(choice.value)) || String(choice.value) === kept).map((choice) => {
     const code = String(choice.value);
     if (choice.label !== undefined && String(choice.label) !== code) return { value: choice.value, label: choice.label };
     const name = sets.map((set) => O(`choice.${set}.${code}`)).find(Boolean);

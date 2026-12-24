@@ -32,7 +32,7 @@ export function createAnalysisExport(record, dataset, { exportedAt = new Date().
     };
   } else {
     const sameDataset = Boolean(record.datasetId && dataset.id === record.datasetId);
-    if (dependencies?.independent) reason = 'typed-table';
+    if (dependencies?.independent) reason = record.section === 'contingency' ? 'typed-table' : 'typed-values';
     else if (!sameDataset) reason = 'dataset-mismatch';
     else if (record.status !== 'latest') reason = 'analysis-not-current';
     else if (!dependencies || dependencies.dependencyVersion !== 2) reason = 'dependency-metadata-unavailable';
@@ -75,13 +75,13 @@ export function createAnalysisExport(record, dataset, { exportedAt = new Date().
       engine: { name: record.engineName ?? null, version: record.engineVersion ?? null },
     },
     reproducibility: {
-      available: Boolean(inputSnapshot) || reason === 'typed-table',
+      available: Boolean(inputSnapshot) || ['typed-table', 'typed-values'].includes(reason),
       reason: inputSnapshot ? null : reason,
       note: inputSnapshot
         ? (storedSnapshotAvailable
           ? 'The original input columns and rows were captured when this analysis was executed.'
           : 'Input columns and rows were reconstructed from a dataset revision compatible with the saved analysis dependencies.')
-        : reason === 'typed-table' ? 'The table was typed by hand; it is in the settings of the analysis (options.directTable).' : 'The original input snapshot is not available; the saved result and analysis metadata are still included.',
+        : reason === 'typed-values' ? 'The analysis reads no data; the values typed are in its settings (options.generatedForms).' : reason === 'typed-table' ? 'The table was typed by hand; it is in the settings of the analysis (options.directTable).' : 'The original input snapshot is not available; the saved result and analysis metadata are still included.',
     },
     analysis,
     inputSnapshot,

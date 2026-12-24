@@ -161,9 +161,10 @@ export function createAnalysisDependencies({
   rowOrderSensitive,
   schemaSensitive = false,
   datasetWide,
+  independent = false,
 } = {}) {
-  // A table typed by hand is kept in the settings: no change of the data concerns the result.
-  if (section === 'contingency' && options.contingencySource === 'direct') {
+  // A table or values typed by hand are kept in the settings: no change of the data concerns the result.
+  if (independent || (section === 'contingency' && options.contingencySource === 'direct')) {
     return { datasetId: null, columnIds: [], metadataColumnIds: [], rowSetSensitive: false, rowOrderSensitive: false, schemaSensitive: false, datasetWide: false, independent: true, dependencyVersion: 2 };
   }
   const resolver = knownSections.get(section);
