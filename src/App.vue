@@ -819,6 +819,7 @@ function percentageWidth(value, total) {
   return (total > 0 ? (value / total) * 100 : 0) + '%';
 }
 // Shared with the per-analysis settings forms (src/analyses/**/Form.vue).
+provide('openAnalysis', navigate);
 provide('analysisContext', {
   ...analysisOptionState,
   dataset: analysisChoiceDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
@@ -998,6 +999,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <button type="button" class="button button-primary direct-keep-button" :disabled="!directDraft" @click="directEntry.keep()">{{ directCopy('keep') }}</button>
         </div>
         <button v-else class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
+        <div id="run-note"></div>
       </aside>
       <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
       <!-- The results area shows only once there is something in it: a result, an error, or a run under way. -->

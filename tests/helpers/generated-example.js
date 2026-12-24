@@ -56,6 +56,7 @@ export async function runExample({ binding, overload, example }, dataset, depth 
   let given;
   const outcome = invokeUiFunction((...args) => { given = args; return fn(...args); }, definition, resolved.values, resolved.context);
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.errors.map((item) => item.message)));
+  made.given = given;
   made.slopes = await slopesFor(binding.fn, given, outcome.value, api);
   return outcome.value;
 }

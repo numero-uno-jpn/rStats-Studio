@@ -6,6 +6,7 @@ import { bindings } from '../src/generated/bindings/index.js';
 import { choiceNames } from '../src/generated/choice-names.js';
 import { readTyped } from '../src/generated/typed-values.js';
 import { controlKind } from '../src/generated/form-state.js';
+import { shownControl } from '../src/generated/typed-control.js';
 import { OPTION_TEXT_FILES, optionText } from '../src/i18n/options/index.js';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../node_modules/@numero-uno-jpn/rstats-ui/' + path, import.meta.url), 'utf8'));
@@ -16,7 +17,7 @@ function areaOf(area) {
 }
 const O = optionText('ja');
 // Names used as they are: abbreviations and numbered definitions that the setting's own explanation spells out.
-const AS_IS = new Set(['AIC', 'AICc', 'BIC', 'BIC 3.4.12', 'HC0', 'HC1', 'HC2', 'HC3', 'HC4', 'HC4m', 'HC5', 'Z(alpha)', 'Z(t_alpha)']);
+const AS_IS = new Set(['AIC', 'AICc', 'BIC', 'BIC 3.4.12', 'HC0', 'HC1', 'HC2', 'HC3', 'HC4', 'HC4m', 'HC5', 'Deming', 'Z(alpha)', 'Z(t_alpha)']);
 const NUMBERED = new Set(['IQR.type', 'quantile.type', 'kurtosis.type', 'skewness.type', 'timeROCAucCurve.fp', 'timeROCAucDiff.fp', 'ar.varMethod', 'grubbsTest.type', 'ckmeans.method']);
 
 test('the choices of the generated forms have names, not only the code words of R', () => {
@@ -26,7 +27,9 @@ test('the choices of the generated forms have names, not only the code words of 
   for (const binding of bindings) {
     const { manifest, translator } = areaOf(binding.area);
     for (const overload of binding.overloads) {
-      const walk = (controls) => controls.forEach((control) => {
+      const walk = (controls) => controls.forEach((given) => {
+        const shown = shownControl(given, binding.fn);
+        const control = shown.words ? { ...shown, widget: 'select', choices: shown.words } : shown;
         if (control.widget === 'group') { walk(control.children ?? control.controls ?? []); return; }
         if (control.widget !== 'select' || controlKind(control, overload) !== 'form' || overload.hidden?.includes(control.path)) return;
         const setting = `${binding.fn}.${control.path.split('.').at(-1)}`;

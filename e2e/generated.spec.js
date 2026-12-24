@@ -61,7 +61,7 @@ test('coxph: Surv(time, event) ~ covariates from the slots, with the event value
   await chooseColumns(page, 'generated-slot-covariates', ['age', 'group']);
   await expect(page.locator('.generated-formula-preview')).toHaveText('Surv(Follow.up, Event) ~ Group + Age');
   await expect(page.locator('#generated-levels-event')).toHaveValue('1');
-  await page.locator('.generated-options summary').click();
+  await page.locator('.generated-options > summary').click();
   await expect(page.locator('#generated-options-ties')).toHaveValue('efron');
   await expect(page.locator('#generated-options-confLevel')).toHaveValue('0.95');
   await shot(page, 'coxph');
@@ -73,8 +73,10 @@ test('coxph: Surv(time, event) ~ covariates from the slots, with the event value
 test('emmeans: means of an lm card from the Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await openGenerated(page, 'emmeans');
-  await expect(page.locator('.generated-form')).toContainText('No fitted model in the analysis log yet');
-  await openGenerated(page, 'lm');
+  // Without a fitted model: the analyses that make one, by name, and one click away.
+  await expect(page.locator('.generated-missing')).toHaveText('Still to fill in: Fitted model, Means variables');
+  await page.locator('.generated-makers').getByRole('button', { name: 'Linear model', exact: true }).click();
+  await expect(page.locator('.generated-form[data-function="lm"]')).toBeVisible();
   await chooseVariable(page, 'generated-slot-response', 'score');
   await chooseColumns(page, 'generated-slot-predictors', ['group', 'age']);
   await run(page);
@@ -86,4 +88,38 @@ test('emmeans: means of an lm card from the Notebook', async ({ page }) => {
   await run(page);
   await expect(page.locator('.rstats-formatted-output')).toContainText('emmean');
   await expect(page.locator('.rstats-formatted-output')).toContainText('Treatment');
+});
+
+test('power of a t test: every field in sight, choices to choose from, an effect size in words or as a number', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'pwrTTest');
+  await expect(page.locator('#generated-options-type')).toHaveValue('two.sample');
+  await page.locator('#generated-options-type').selectOption('paired');
+  await page.locator('#generated-options-power').fill('0.8');
+  const effect = page.locator('[data-path="options.d"]');
+  await effect.getByRole('button', { name: 'Medium' }).click();
+  await expect(effect.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'true');
+  await run(page);
+  await expect(page.locator('.rstats-formatted-output')).toContainText(/d\s+0\.5/);
+  await page.locator('#generated-options-d').fill('0.4');
+  await page.keyboard.press('Tab');
+  await expect(effect.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'false');
+  await run(page);
+  await expect(page.locator('.rstats-formatted-output')).toContainText(/d\s+0\.4/);
+});
+
+test('a list of numbers: typed, or taken from a column', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'pnorm');
+  await expect(page.locator('.generated-missing')).toBeVisible();
+  const field = page.locator('.generated-form [data-path]').filter({ has: page.locator('.generated-ways') }).first();
+  await field.getByRole('button', { name: 'From a column' }).click();
+  await field.locator('[aria-haspopup="listbox"]').click();
+  await page.locator('[role="option"][data-value="score"]:visible').click();
+  await expect(page.locator('.generated-missing')).toHaveCount(0);
+  await run(page);
+  await field.getByRole('button', { name: 'Type the numbers' }).click();
+  await field.locator('input[type="text"]').fill('0, 1.96');
+  await run(page);
+  await expect(page.locator('.rstats-formatted-output')).toContainText('0.975');
 });

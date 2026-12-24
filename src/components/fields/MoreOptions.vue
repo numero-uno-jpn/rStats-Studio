@@ -8,7 +8,12 @@ const props = defineProps({ title: { type: String, default: '' }, open: { type: 
 const { locale } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const fields = shallowReactive(new Map());
-provide('moreOptions', { set: (key, field) => fields.set(key, field), remove: (key) => fields.delete(key) });
+// A folded part inside another one: a changed setting is named on both.
+const outer = inject('moreOptions', null);
+provide('moreOptions', {
+  set: (key, field) => { fields.set(key, field); outer?.set(key, field); },
+  remove: (key) => { fields.delete(key); outer?.remove(key); },
+});
 const changed = computed(() => [...fields.values()].filter((field) => field.changed));
 const reset = () => changed.value.forEach((field) => field.reset());
 </script>

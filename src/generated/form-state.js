@@ -54,6 +54,9 @@ export function controlKind(control, overload) {
   return 'form';
 }
 
+/** A typed list of numbers may come from a column of numbers instead: its value is then { column }. */
+export const takesColumn = (control) => control.widget === 'numeric-vector-input';
+
 /**
  * The fitted models a control accepts: `models: { fit: ['lm', 'glm'] }` (one card) or
  * `models: { fits: { kinds: ['lm'], multiple: true } }` (any number of cards, for a rest parameter or an array).
@@ -309,7 +312,15 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
   for (const control of definition.controls) {
     const kind = controlKind(control, overload);
     const stored = state.values?.[control.path];
-    if (kind === 'form') {
+    if (kind === 'form' && takesColumn(control) && stored?.column) {
+      // A list of numbers taken from a column: down to its last value, so that a list shorter than the data has no blanks.
+      const variable = variableById.get(stored.column);
+      if (!variable) { problems.push({ path: control.path, code: 'columnMissing' }); continue; }
+      if (shown.has(control.path)) notUsed(control.path, [stored.column]);
+      columnIds.add(stored.column);
+      const column = columnValues(stored.column, dataset.rows);
+      values[control.path] = column.slice(0, column.findLastIndex((value) => !Number.isNaN(value)) + 1);
+    } else if (kind === 'form') {
       if (stored !== undefined) values[control.path] = stored;
     } else if (['values', 'matrix', 'name', 'names', 'frame'].includes(kind)) {
       const ids = [['names', 'matrix', 'frame'].includes(kind) ? stored?.columns : stored?.column].flat().filter(Boolean);

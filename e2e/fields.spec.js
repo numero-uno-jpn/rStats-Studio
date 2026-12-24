@@ -91,7 +91,8 @@ test('a generated form: choices have names, and brackets that do not match are s
   await open(page, 'rs:coxph', 'coxph');
   const card = page.locator('.options-card');
   await card.locator('.generated-options > summary').click();
-  await expect(card.locator('#generated-options-naAction option').first()).toHaveText('Leave out rows with a missing value (omit)');
+  await expect(card.locator('#generated-options-naAction option').first()).toHaveText('Leave out rows with a missing value');
+  await card.locator('.generated-tuning > summary').click();
   await card.locator('#generated-options-init').fill('[0.5, 0.5');
   await page.keyboard.press('Tab');
   await expect(card.locator('.option-field-error').first()).toContainText('could not be read');

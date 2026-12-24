@@ -7,17 +7,16 @@ import { computed, inject, ref, toRaw, watch } from 'vue';
 import { getVisibleUiControls, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import ColumnListPicker from '../components/ColumnListPicker.vue';
-import FormField from '../components/fields/FormField.vue';
 import MoreOptions from '../components/fields/MoreOptions.vue';
-import GeneratedField from './GeneratedField.vue';
-import HelpText from './HelpText.vue';
-import ModelListPicker from './ModelListPicker.vue';
+import GeneratedControl from './GeneratedControl.vue';
+import { tiersOf } from './field-tiers.js';
+import { shownControl } from './typed-control.js';
 import SortableList from '../components/SortableList.vue';
 import { usedRows } from '../services/used-rows.js';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
-  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, stateFormula, variableScales,
+  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, stateFormula, takesColumn, variableScales,
 } from './form-state.js';
 import { functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
@@ -88,12 +87,44 @@ const controls = computed(() => {
   const context = models.value.find((model) => model.id === (first?.card ?? first?.cards?.[0]));
   return getVisibleUiControls(definition.value, state.value.values, context ? { fitClass: context.fitClass } : {})
     .filter((control) => control.widget !== 'group' && !hidden.has(control.path) && controlKind(control, overload.value) !== 'levels')
-    .filter((control) => !control.requiresAdapter || controlKind(control, overload.value) !== 'form' || control.widget === 'record-input');
+    .filter((control) => !control.requiresAdapter || controlKind(control, overload.value) !== 'form' || control.widget === 'record-input')
+    .map((control) => (controlKind(control, overload.value) === 'form' ? shownControl(control, binding.value.fn) : control));
 });
-// The function's arguments first, then the options chosen as columns (weights, IDs).
-const mainControls = computed(() => controls.value.filter((control) => !control.path.startsWith('options.') || controlKind(control, overload.value) !== 'form')
-  .sort((a, b) => Number(a.path.startsWith('options.')) - Number(b.path.startsWith('options.'))));
-const optionControls = computed(() => controls.value.filter((control) => !mainControls.value.includes(control)));
+// The arguments first, then the settings; the data are always those of the worksheet, so that there is nothing to fill in.
+const kindOf = (control) => controlKind(control, overload.value);
+const isSetting = (control) => control.path.includes('.') && kindOf(control) === 'form';
+const ordered = computed(() => controls.value.filter((control) => !['data', 'formula'].includes(kindOf(control))).sort((a, b) => Number(isSetting(a)) - Number(isSetting(b))));
+const tiers = computed(() => tiersOf(ordered.value, overload.value ?? {}, (control) => kindOf(control) !== 'form'));
+const formulaControl = computed(() => controls.value.find((control) => kindOf(control) === 'formula') ?? null);
+const onlyData = computed(() => !tiers.value.basic.length && !formulaControl.value && controls.value.some((control) => kindOf(control) === 'data'));
+const hasMore = computed(() => Boolean(tiers.value.more.length || tiers.value.tuning.length || (formulaControl.value && !formulaEdited.value)));
+// The analyses that make a model for the field, by their names.
+const makersFor = (path) => modelSpec(overload.value, path).kinds.map((fn) => 'rs:' + fn).filter((id) => bindingFor(id)).map((id) => ({ section: id, name: bindingText(bindingFor(id).title, locale.value) }));
+function controlProps(control) {
+  const kind = kindOf(control);
+  return {
+    control, overload: overload.value, fn: binding.value.fn, value: state.value.values[control.path], fieldId: fieldId(control.path), copy: copy.value,
+    ...(overload.value.columnKinds?.[control.path] ? { picker: pickerProps(control.path) } : {}),
+    ...(['values', 'name'].includes(kind) ? { variables: variablesFor(overload.value.scales?.[control.path] ?? control.acceptedScales) } : {}),
+    ...(kind === 'form' && takesColumn(control) ? { variables: dataset.value.variables.filter((variable) => ['number', 'integer'].includes(variable.type) && !variable.excluded) } : {}),
+    ...(kind === 'model' ? { models: modelsFor(control.path), makers: makersFor(control.path) } : {}),
+  };
+}
+// What is still to be filled in, said beside the button that runs the analysis.
+const isEmpty = (control) => {
+  const value = state.value.values[control.path];
+  if (kindOf(control) === 'form') return value === undefined || value === null || value === '';
+  return !(value?.column || value?.columns?.length || value?.card || value?.cards?.length);
+};
+const missing = computed(() => {
+  if (!state.value || !definition.value) return [];
+  const slots = formulaControl.value && !formulaEdited.value ? Object.entries(overload.value.formula.slots ?? {}) : [];
+  return [
+    ...slots.filter(([name]) => ![state.value.slots[name]].flat().filter(Boolean).length).map(([, slot]) => bindingText(slot.label, locale.value)),
+    ...(formulaControl.value && formulaEdited.value && !state.value.formula.trim() ? [formulaControl.value.label] : []),
+    ...ordered.value.filter((control) => control.required && isEmpty(control)).map((control) => control.label),
+  ];
+});
 
 const fieldId = (path) => 'generated-' + path.replace(/[^\w-]/g, '-');
 // What a picker of several columns needs of the binding's `columnKinds`. Terms come from the columns of the chosen model.
@@ -125,60 +156,30 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         </select>
       </div>
 
-      <template v-for="control in mainControls" :key="control.path">
-        <!-- A formula: one column picker per slot of the binding's template, and the formula they build -->
-        <fieldset v-if="controlKind(control, overload) === 'formula'" class="generated-formula">
-          <legend>{{ control.label }}</legend>
-          <template v-if="!formulaEdited">
-            <template v-for="(slot, name) in overload.formula.slots" :key="name">
-            <ColumnListPicker v-if="slot.multiple" :id="fieldId('slot-' + name)" :kind="slot.kind ?? 'predictors'" :order="slot.order" :accepts="accepts('scale', variablesFor(slotScales(overloadMetadata, slot)))"
+      <p v-if="onlyData" class="form-hint">{{ copy.onlyData }}</p>
+      <!-- A formula: one column picker per slot of the binding's template; written by hand, it takes their place -->
+      <div v-if="formulaControl" class="generated-formula" :data-path="formulaControl.path">
+        <template v-if="!formulaEdited">
+          <template v-for="(slot, name) in overload.formula.slots" :key="name">
+            <ColumnListPicker v-if="slot.multiple" :id="fieldId('slot-' + name)" :kind="slot.kind ?? 'predictors'" :order="slot.order" required :accepts="accepts('scale', variablesFor(slotScales(overloadMetadata, slot)))"
               :label="bindingText(slot.label, locale)" :model-value="state.slots[name] || []" :dataset="dataset" :locale="locale" @update:model-value="updateSlot(name, $event)" />
             <div v-else class="form-field">
-              <label :for="fieldId('slot-' + name)">{{ bindingText(slot.label, locale) }}</label>
+              <label :for="fieldId('slot-' + name)">{{ bindingText(slot.label, locale) }}<span aria-hidden="true"> *</span></label>
               <AnalysisVariablePicker :id="fieldId('slot-' + name)" :model-value="state.slots[name] || ''" keeps-other :variables="variablesFor(slotScales(overloadMetadata, slot))"
                 :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="updateSlot(name, $event)" />
             </div>
-            </template>
-            <p class="form-hint generated-formula-preview"><code>{{ formula || copy.formulaIncomplete }}</code></p>
-            <button type="button" class="button button-secondary" @click="setState({ ...state, formula: formula })">{{ copy.editFormula }}</button>
           </template>
-          <template v-else>
-            <div class="form-field">
-              <label :for="fieldId(control.path)">{{ control.label }}</label>
-              <input :id="fieldId(control.path)" type="text" spellcheck="false" :value="state.formula" @change="setState({ ...state, formula: $event.target.value })">
-              <small class="form-hint">{{ copy.formulaNames }} <code v-for="variable in dataset.variables" :key="variable.id" class="generated-name">{{ names.get(variable.id) }}</code></small>
-            </div>
-            <button v-if="overload.formula.template" type="button" class="button button-secondary" @click="setState({ ...state, formula: null })">{{ copy.useSlots }}</button>
-          </template>
-        </fieldset>
-
-        <!-- An argument the user types (a probability, a number of clusters, ...) -->
-        <GeneratedField v-else-if="controlKind(control, overload) === 'form'" :control="control" :fn="binding.fn" :value="state.values[control.path]"
-          :field-id="fieldId(control.path)" :engine-default="copy.engineDefault" @update="update(control.path, $event)" />
-        <!-- Several columns: what they are and how many the function needs come from the binding's `columnKinds` -->
-        <ColumnListPicker v-else-if="overload.columnKinds?.[control.path]" :id="fieldId(control.path)" v-bind="pickerProps(control.path)" :data-path="control.path" :label="control.label" :required="control.required"
-          :model-value="state.values[control.path]?.columns || []" :dataset="dataset" :locale="locale" @update:model-value="update(control.path, $event.length ? { columns: $event } : undefined)">
-          <template v-if="control.help" #help><HelpText :text="control.help" /></template>
-        </ColumnListPicker>
-        <FormField v-else :id="fieldId(control.path)" :label="control.label" :required="Boolean(control.required)" :data-path="control.path">
-          <template v-if="control.help" #tip><HelpText :text="control.help" /></template>
-          <!-- A column's values or a column name -->
-          <AnalysisVariablePicker v-if="['values', 'name'].includes(controlKind(control, overload))" :id="fieldId(control.path)"
-            :model-value="state.values[control.path]?.column || ''" keeps-other :variables="variablesFor(overload.scales?.[control.path] ?? control.acceptedScales)" :dataset="dataset" :locale="locale"
-            :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="update(control.path, $event ? { column: $event } : undefined)" />
-          <!-- The formula of an overload with no template is written in the text field from the start (see below). -->
-          <p v-else-if="controlKind(control, overload) === 'data'" :id="fieldId(control.path)" class="generated-data">{{ copy.currentData }}</p>
-          <template v-else-if="controlKind(control, overload) === 'model'">
-            <ModelListPicker v-if="modelSpec(overload, control.path).multiple" :id="fieldId(control.path)" :label="control.label" :model-value="state.values[control.path]?.cards || []" :models="modelsFor(control.path)" :locale="locale"
-              @update:model-value="update(control.path, $event.length ? { cards: $event } : undefined)" />
-            <select v-else :id="fieldId(control.path)" :value="state.values[control.path]?.card || ''" @change="update(control.path, $event.target.value ? { card: $event.target.value } : undefined)">
-              <option value="">{{ copy.chooseModel }}</option>
-              <option v-for="model in modelsFor(control.path)" :key="model.id" :value="model.id">{{ model.label }}</option>
-            </select>
-            <small v-if="!modelsFor(control.path).length" class="form-hint">{{ copy.noModels.replace('{kinds}', modelSpec(overload, control.path).kinds.join(', ')) }}</small>
-          </template>
-        </FormField>
-      </template>
+        </template>
+        <template v-else>
+          <div class="form-field">
+            <label :for="fieldId(formulaControl.path)">{{ formulaControl.label }}<span aria-hidden="true"> *</span></label>
+            <input :id="fieldId(formulaControl.path)" type="text" spellcheck="false" :value="state.formula" @change="setState({ ...state, formula: $event.target.value })">
+            <small class="form-hint">{{ copy.formulaNames }} <code v-for="variable in dataset.variables" :key="variable.id" class="generated-name">{{ names.get(variable.id) }}</code></small>
+          </div>
+          <button v-if="overload.formula.template" type="button" class="button button-secondary" @click="setState({ ...state, formula: null })">{{ copy.useSlots }}</button>
+        </template>
+      </div>
+      <GeneratedControl v-for="control in tiers.basic" :key="overload.id + control.path" v-bind="controlProps(control)" @update="update(control.path, $event)" />
 
       <!-- Category order and event values (rStats.js `levels`) of the chosen columns -->
       <fieldset v-if="levels.length" class="generated-levels">
@@ -203,10 +204,22 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         </div>
       </fieldset>
 
-      <MoreOptions v-if="optionControls.length" class="generated-options" :title="copy.options">
-        <GeneratedField v-for="control in optionControls" :key="control.path" :control="control" :fn="binding.fn" :value="state.values[control.path]"
-          :field-id="fieldId(control.path)" :engine-default="copy.engineDefault" @update="update(control.path, $event)" />
+      <MoreOptions v-if="hasMore" class="generated-options">
+        <div v-if="formulaControl && !formulaEdited" class="generated-write-formula">
+          <p v-if="formula" class="form-hint generated-formula-preview"><code>{{ formula }}</code></p>
+          <button type="button" class="ui-button ui-button--text" @click="setState({ ...state, formula: formula })">{{ copy.editFormula }}</button>
+        </div>
+        <GeneratedControl v-for="control in tiers.more" :key="overload.id + control.path" v-bind="controlProps(control)" @update="update(control.path, $event)" />
+        <MoreOptions v-if="tiers.tuning.length" class="generated-tuning" :title="copy.tuning">
+          <GeneratedControl v-for="control in tiers.tuning" :key="overload.id + control.path" v-bind="controlProps(control)" @update="update(control.path, $event)" />
+        </MoreOptions>
       </MoreOptions>
+      <!-- Below the button: above it, the line would move the button from under the click that leaves the last field. -->
+      <Teleport defer to="#run-note"><p v-if="missing.length" class="generated-missing" role="status">{{ copy.stillNeeded.replace('{fields}', () => missing.join(', ')) }}</p></Teleport>
     </template>
   </div>
 </template>
+
+<style scoped>
+.generated-missing { margin: 8px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
+</style>

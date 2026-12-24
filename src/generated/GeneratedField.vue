@@ -2,7 +2,8 @@
 // One control of a generated form that the user fills in (not a column, the data or a fitted model): a checkbox,
 // a choice, a number, or text read as JSON (arrays, records) or as a string (a union that takes names).
 // The frame is that of the dedicated screens (components/fields/FormField.vue): rstats-ui's help is behind the (i).
-import { computed, inject, onBeforeUnmount, watchEffect } from 'vue';
+import { computed, inject, onBeforeUnmount, ref, watchEffect } from 'vue';
+import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import FormField from '../components/fields/FormField.vue';
 import { optionText } from '../i18n/options/index.js';
 import { choiceNames } from './choice-names.js';
@@ -14,22 +15,39 @@ const props = defineProps({
   fn: { type: String, required: true },
   value: { default: undefined },
   fieldId: { type: String, required: true },
-  engineDefault: { type: String, required: true },
+  engineDefault: { type: String, required: true }, // of a choice
+  optional: { type: String, required: true }, // in a field that may stay empty
+  // A list of numbers: the columns it can be taken from, and the words for the two ways ({ typed, column, choose }).
+  variables: { type: Array, default: () => [] },
+  ways: { type: Object, default: null },
 });
 const emit = defineEmits(['update']);
-const { locale } = inject('analysisContext');
+const { dataset, locale } = inject('analysisContext');
+const fromColumn = ref(false);
+const usesColumn = computed(() => Boolean(props.ways) && (Boolean(props.value?.column) || fromColumn.value));
+function setWay(column) {
+  if (column === usesColumn.value) return;
+  fromColumn.value = column;
+  emit('update', undefined);
+}
 const O = computed(() => optionText(locale.value));
 
-const choices = computed(() => choiceNames(props.control, props.fn, O.value, props.value));
+// `words`: a number, or one of a few words offered as buttons (typed-control.js).
+const choices = computed(() => choiceNames({ ...props.control, choices: props.control.words ?? props.control.choices }, props.fn, O.value, props.value));
+const isWord = computed(() => Boolean(props.control.words) && typeof props.value === 'string');
+// The code word of a choice, which rstats-ui's explanation of the setting uses.
+const explained = computed(() => choices.value.filter((choice) => choice.code).map(({ value, label, code }) => ({ value, name: label, note: code })));
 const textOf = (value) => (value === undefined || value === null ? '' : typeof value === 'string' ? value : JSON.stringify(value));
 const numberOf = (text) => (text === '' ? undefined : Number(text));
-const choiceValue = (text) => choices.value.find((choice) => String(choice.value) === text)?.value;
+// The documented default is shown as chosen, and stays the function's own: it is not passed.
+const choiceValue = (text) => (text === props.control.usual ? undefined : choices.value.find((choice) => String(choice.value) === text)?.value);
+const toggleWord = (word) => emit('update', props.value === word ? props.control.defaultValue : word);
 const isNumber = computed(() => ['number-input', 'integer-input'].includes(props.control.widget));
 const isText = computed(() => !isNumber.value && !['select', 'checkbox'].includes(props.control.widget));
 
 const error = computed(() => {
   const { value, control } = props;
-  if (isNumber.value && value !== undefined && value !== null) {
+  if (isNumber.value && !isWord.value && value !== undefined && value !== null) {
     const { min, max } = control;
     if (!Number.isFinite(Number(value))) return O.value('number.required');
     if ((min !== undefined && value < min) || (max !== undefined && value > max)) return O.value(min === undefined ? 'number.max' : max === undefined ? 'number.min' : 'number.range', { min, max });
@@ -53,20 +71,37 @@ if (more) {
 </script>
 
 <template>
-  <FormField :id="fieldId" :label="control.label" :required="Boolean(control.required)" :inline="control.widget === 'checkbox'" :error="error" :note="note" :data-path="control.path">
+  <FormField :id="fieldId" :label="control.label" :required="Boolean(control.required)" :inline="control.widget === 'checkbox'" :error="error" :note="note" :choices="explained" :current="value" :data-path="control.path">
     <template v-if="control.help" #tip><HelpText :text="control.help" /></template>
     <input v-if="control.widget === 'checkbox'" :id="fieldId" type="checkbox" :checked="value === true" @change="emit('update', $event.target.checked)">
-    <select v-else-if="control.widget === 'select'" :id="fieldId" :value="textOf(value)" @change="emit('update', choiceValue($event.target.value))">
-      <option v-if="!control.required && control.defaultValue === undefined" value="">{{ engineDefault }}</option>
+    <select v-else-if="control.widget === 'select'" :id="fieldId" :value="textOf(value ?? control.usual)" @change="emit('update', choiceValue($event.target.value))">
+      <option v-if="!control.required && control.defaultValue === undefined && !control.usual" value="">{{ engineDefault }}</option>
       <option v-for="choice in choices" :key="String(choice.value)" :value="String(choice.value)">{{ choice.label }}</option>
     </select>
-    <input v-else-if="isNumber" :id="fieldId" class="generated-number" type="number" step="any" :min="control.min" :max="control.max" :placeholder="control.required ? undefined : engineDefault"
-      :value="value ?? ''" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : undefined" @change="emit('update', numberOf($event.target.value))">
-    <input v-else :id="fieldId" type="text" spellcheck="false" autocomplete="off" :placeholder="control.required ? undefined : engineDefault"
+    <div v-else-if="isNumber" class="generated-number-row">
+    <input :id="fieldId" class="generated-number" type="number" step="any" :min="control.min" :max="control.max" :placeholder="control.required || isWord ? undefined : optional"
+      :value="isWord ? '' : value ?? ''" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : undefined" @change="emit('update', numberOf($event.target.value))">
+    <span v-if="control.words" class="generated-words" role="group" :aria-label="control.label">
+      <button v-for="choice in choices" :key="choice.value" type="button" :aria-pressed="value === choice.value ? 'true' : 'false'" @click="toggleWord(choice.value)">{{ choice.label }}</button>
+    </span>
+    </div>
+    <div v-if="ways" class="generated-words generated-ways" role="group" :aria-label="control.label">
+      <button v-for="column in [false, true]" :key="String(column)" type="button" :aria-pressed="usesColumn === column ? 'true' : 'false'" @click="setWay(column)">{{ column ? ways.column : ways.typed }}</button>
+    </div>
+    <AnalysisVariablePicker v-if="usesColumn" :id="fieldId" :model-value="value?.column || ''" keeps-other :variables="variables" :dataset="dataset" :locale="locale"
+      :allow-empty="true" :empty-label="ways.choose" @update:model-value="emit('update', $event ? { column: $event } : undefined)" />
+    <input v-else-if="isText" :id="fieldId" type="text" spellcheck="false" autocomplete="off" :placeholder="control.required ? undefined : optional"
       :value="textOf(value)" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : note ? fieldId + '-note' : undefined" @change="emit('update', readTyped($event.target.value, control.widget))">
   </FormField>
 </template>
 
 <style scoped>
-.generated-number { max-width: 14rem; }
+.generated-number-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.generated-number-row .generated-number { flex: 0 1 14rem; width: auto; min-width: 8rem; max-width: 14rem; }
+.generated-ways { margin-bottom: 6px; }
+.generated-words { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.generated-words button { min-width: 44px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--theme-input-border); border-radius: 999px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; font-size: 14px; cursor: pointer; }
+.generated-words button:hover { background: var(--theme-btn-secondary-hover); }
+.generated-words button[aria-pressed="true"] { border-color: var(--theme-brand-primary); background: var(--theme-brand-primary); color: var(--dads-on-brand); font-weight: 700; }
+.generated-words button:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 </style>

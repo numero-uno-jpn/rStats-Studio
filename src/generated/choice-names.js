@@ -4,16 +4,17 @@
 
 // setting (or function.setting) → the choices of a dedicated screen that mean the same
 const SHARED = {
-  adjust: 'emmAdjust', alternative: 'alternative', confType: 'survivalConfType', correct: 'nonparametricCorrect', family: 'glmFamily', ic: 'modelCriterion',
+  adjust: ['emmAdjust', 'nonparametricAdjust'], alternative: 'alternative', confType: 'survivalConfType', correct: 'nonparametricCorrect', family: 'glmFamily', ic: 'modelCriterion',
   lagMethod: 'modelCriterion', link: ['glmLink', 'ordinalMethod'], linkPhi: 'glmLink', regrid: 'glmLink', transform: 'glmLink', measure: 'metaBinaryMeasure', sm: 'metaBinaryMeasure', methodIncr: 'metaBinaryTo', to: 'metaBinaryTo',
   methodRandomCi: 'metaRandomCiMethod', methodTau: 'metaTauMethod', methodTauCi: 'metaTauCiMethod', naAction: 'na', optCrit: 'etsOptCrit', seasonalTest: 'seasonalDiffTest', ties: 'coxTies', initial: 'smoothingInitial',
-  wtNuis: 'regressionEmmWeights', arMethod: 'spectrumArMethod',
+  wtNuis: 'regressionEmmWeights', pAdjustMethod: ['emmAdjust', 'nonparametricAdjust'], stdDev: 'qualityStdDev', arMethod: 'spectrumArMethod',
   'ar.method': 'spectrumArMethod', 'specAr.method': 'spectrumArMethod', 'arima.method': 'arimaMethod', 'forecastArima.method': 'arimaMethod', 'rma.method': 'metaTauMethod', 'rmaMv.method': 'metaTauMethod',
   'metabin.method': 'metaBinaryMethod', 'metainc.method': 'metaBinaryMethod', 'metabias.method': 'metaBiasMethod', 'polr.method': 'ordinalMethod', 'spectrum.method': 'spectrumMethod', 'dunnTest.method': ['emmAdjust', 'nonparametricAdjust'],
   'autoArima.test': 'unitRootTest', 'ndiffs.test': 'unitRootTest', 'nsdiffs.test': 'seasonalDiffTest', 'caCoord.type': 'multivariateCaCoordinateType', 'qcc.type': 'qualityQccType',
 };
 // setting → the settings of generated.js with the same choices
 const SAME = {
+  'pwrTTest.type': 'powerTTest.type', ...Object.fromEntries(['h', 'd', 'f', 'f2', 'w', 'r'].map((name) => [name, 'size'])),
   transform: 'regrid', sm: 'measure', bootCiType: 'boot', bootType: 'boot', colsVary: 'vary', namesVary: 'vary', lDegree: 'degree', sDegree: 'degree', tDegree: 'degree', seasonal: 'type',
   'multiclassRoc.direction': 'roc.direction', 'rocTest.direction': 'roc.direction', 'loess.family': 'smooth.family', 'loessSmooth.family': 'smooth.family', 'aovEz.type': 'Anova.type',
   ...Object.fromEntries(['betaregResiduals', 'loglmResiduals', 'glmResiduals', 'glmRstandard', 'survregResiduals', 'coxphResiduals', 'lmRstandard'].map((fn) => [`${fn}.type`, 'residual'])),
@@ -21,7 +22,7 @@ const SAME = {
 // Other spellings of a choice that is listed too: offered only while one is the saved value.
 const SPELLINGS = {
   alternative: ['two', 'l', 'g'], confType: ['p', 'a', 'n', 'log-', 'logi'], correct: ['0'], Rscale: ['false', 'true', '0', '1', '2', '3'], dist: ['loggaussian'],
-  side: ['2', 'left', 'right', 'both', '+', '-', '<', '>', 'equivalence', '=', '!=', 'two-sided', 'noninferiority', 'nonsuperiority'], what: ['AUC'], scaleEst: ['proposal 2'],
+  side: ['2', 'left', 'right', 'both', '+', '-', '<', '>', 'equivalence', '=', '!=', 'two-sided', 'noninferiority', 'nonsuperiority'], what: ['AUC'], scaleEst: ['proposal 2'], bestMethod: ['topleft'], pAdjustMethod: ['fdr'],
   'lmerAnova.type': ['1', '2', '3'], 'Anova.type': ['II', 'III'], 'survregPredict.type': ['linear', 'link'], 'vcovHC.type': ['HC'], 'vcovCL.type': ['HC'], 'glmAnova.test': ['LRT'],
 };
 
@@ -37,6 +38,9 @@ export function choiceNames(control, fn, O, current) {
     const code = String(choice.value);
     if (choice.label !== undefined && String(choice.label) !== code) return { value: choice.value, label: choice.label };
     const name = sets.map((set) => O(`choice.${set}.${code}`)).find(Boolean);
-    return { value: choice.value, label: !name || name.includes(code) ? name ?? code : `${name} (${code})` };
+    if (!name || name.includes(code)) return { value: choice.value, label: name ?? code };
+    // An abbreviation used in papers (REML, HC3) stays beside the name; another code word is for the (i).
+    if (/^(?!EQU$|MET$|SMD$|SD$|MR$)[A-Z][A-Z\d]{1,5}m?$/.test(code)) return { value: choice.value, label: `${name} (${code})` };
+    return { value: choice.value, label: name, ...(/^(true|false|null|-?[\d.]+)$/.test(code) ? {} : { code }) };
   });
 }

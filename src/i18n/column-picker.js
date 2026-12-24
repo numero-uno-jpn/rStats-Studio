@@ -61,6 +61,7 @@ const TEXTS = {
   filter: ['Find a column', '列を探す', '查找列', '열 찾기', 'Buscar una columna', 'Spalte suchen', 'Chercher une colonne', 'Procurar uma coluna'],
   noMatch: ['No column matches.', '一致する列がありません。', '没有匹配的列。', '일치하는 열이 없습니다.', 'Ninguna columna coincide.', 'Keine passende Spalte.', 'Aucune colonne ne correspond.', 'Nenhuma coluna corresponde.'],
   all: ['Select all', 'すべて選ぶ', '全选', '모두 선택', 'Seleccionar todas', 'Alle auswählen', 'Tout sélectionner', 'Selecionar todas'],
+  open: ['Choose columns', '列を選ぶ', '选择列', '열 선택', 'Elegir columnas', 'Spalten wählen', 'Choisir des colonnes', 'Escolher colunas'],
   none: ['Clear', 'すべて外す', '全部取消', '모두 해제', 'Quitar todas', 'Alle abwählen', 'Tout désélectionner', 'Limpar'],
   chosen: ['Selected columns', '選んだ列', '已选的列', '선택한 열', 'Columnas elegidas', 'Ausgewählte Spalten', 'Colonnes choisies', 'Colunas escolhidas'],
   remove: ['Remove {name}', '{name} を外す', '移除 {name}', '{name} 빼기', 'Quitar {name}', '{name} entfernen', 'Retirer {name}', 'Remover {name}'],

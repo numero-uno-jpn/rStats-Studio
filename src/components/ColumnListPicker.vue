@@ -28,6 +28,8 @@ const props = defineProps({
   // What the order means (`order.*` in i18n/column-picker.js); empty where it changes nothing.
   order: { type: String, default: '' },
   hint: { type: String, default: '' }, // instead of the text of the kind
+  // One that may stay empty takes one line until it is wanted.
+  foldable: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update:modelValue']);
 const FILTER_FROM = 9;
@@ -36,6 +38,8 @@ const hintId = useId();
 const statusId = useId();
 const search = ref('');
 const nameOf = (variable) => variable.label || variable.name;
+const opened = ref(false);
+const folded = computed(() => props.foldable && !props.required && !props.modelValue.length && !opened.value);
 
 const found = computed(() => columnCandidates(props.dataset, props.kind, props.accepts));
 const limits = computed(() => columnLimits(props, props.dataset));
@@ -61,6 +65,7 @@ watch(failedRuns, () => { attempted.value = Boolean(problem.value); });
 watch(problem, (now) => { if (!now) attempted.value = false; });
 
 function set(ids) {
+  opened.value = true; // clearing the choice does not fold the list under the pointer
   const wanted = new Set(ids);
   const known = props.dataset.variables.filter((variable) => wanted.has(variable.id)).map((variable) => variable.id);
   emit('update:modelValue', props.order ? [...wanted] : [...known, ...[...wanted].filter((id) => !known.includes(id))]);
@@ -80,13 +85,15 @@ function onListKeydown(event) {
 <template>
   <fieldset :id="id" class="column-list-picker" :class="{ 'is-invalid': attempted && problem }" :aria-describedby="`${hintId} ${statusId}`" :data-short="problem ? '' : undefined">
     <legend>{{ label }}<span v-if="required" aria-hidden="true"> *</span></legend>
+    <button v-if="folded" type="button" class="ui-button ui-button--text column-list-open" :aria-label="`${L('open')}: ${label}`" @click="opened = true">{{ L('open') }}</button>
+    <template v-else>
     <p :id="hintId" class="column-list-hint">{{ hint || L('kind.' + kind) }} <strong v-if="countText">{{ countText }}</strong></p>
 
     <div class="column-list-tools">
       <input v-if="found.candidates.length >= FILTER_FROM" v-model="search" type="search" :aria-label="L('filter')" :placeholder="L('filter')">
       <span class="column-list-count">{{ L('selected', { n: modelValue.length }) }}</span>
       <button v-if="limits.max === Infinity && matches.length > 1" type="button" class="ui-button ui-button--text" @click="selectAll">{{ L('all') }}</button>
-      <button v-if="modelValue.length" type="button" class="ui-button ui-button--text" @click="emit('update:modelValue', [])">{{ L('none') }}</button>
+      <button v-if="modelValue.length" type="button" class="ui-button ui-button--text" @click="set([])">{{ L('none') }}</button>
     </div>
 
     <ul v-if="matches.length || unfit.length" class="column-list-options" @keydown="onListKeydown">
@@ -122,6 +129,7 @@ function onListKeydown(event) {
       <ul><li v-for="item in found.left" :key="item.variable.id"><b>{{ nameOf(item.variable) }}</b>: {{ reasonOf(item) }}</li></ul>
     </details>
     <details v-if="$slots.help" class="column-list-left"><summary>{{ L('details') }}</summary><div><slot name="help" /></div></details>
+    </template>
   </fieldset>
 </template>
 
@@ -146,6 +154,7 @@ function onListKeydown(event) {
 .column-list-number { min-width: 1.5em; color: var(--theme-text-secondary); font-variant-numeric: tabular-nums; }
 .column-list-remove { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--theme-text-secondary); cursor: pointer; }
 .column-list-remove:hover { background: var(--theme-btn-secondary-hover); color: var(--theme-text-primary); }
+.column-list-open { padding-left: 0; }
 .column-list-gone { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; padding: 4px 8px; }
 .column-list-gone small, .is-invalid .column-list-status { color: var(--theme-error); }
 .is-invalid .column-list-options { border: 2px solid var(--theme-error); }
