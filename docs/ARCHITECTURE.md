@@ -84,6 +84,9 @@ e2e/                      Playwright のテスト
 - 描画: `GeneratedForm.vue` が列・式・データ・当てはめ結果の欄を Studio の部品で描き、利用者が打つ欄は `GeneratedField.vue` が描く。同じ overload を 2 通りに見せる (`key`)、自由に書く式、尺度の上書き (`scales`) はバインディングで指定する
 - フォームの状態 (設定 `generatedForms[section]`) は列 ID・カード ID などの参照だけを持ち、実行の直前に `form-state.js` の `resolveCall` が列の値・データフレーム・当てはめ結果に直す。呼び出しと入力の検査は rstats-ui の `invokeUiFunction`、表示は format()
 
+- 結果とエラーの扱い: `outcomes.js` (関数の結果を表にする、欠損による NaN の判定)、`dotted-names.js` (`scale.fix` のように名前に点を含む設定)、`mixed-control.js` (混合モデルの `control`)。入力の形で使えない選択肢はバインディングの `offered`、データを読まない呼び出しは `form-state.js` の `readsNoData`
+- 専用画面の英語の入力エラーは `src/i18n/input-problems.js` で画面の言語に直す。`run.js` が投げる翻訳済みの文は対象にしない
+
 ## Notebook のカードとデータの変更
 
 - 仕様は `docs/NOTEBOOK_DATA_CHANGES.ja.md`。カードは計算に使ったデータの「署名」(`services/analysis-signature.js`: 使った列の ID・型・役割・定義、行の条件、値。列名は含めない) を持つ。データが変わるたびに `classifyCard` で状態 (最新 / 計算中 / 古い / 計算できない / 別のデータ / 失敗) を判定し直し、固定していない「古い」カードだけを自動で計算し直す (`useAnalysisNotebook.js` の `reclassifyCards`)。署名のない古いカードは、今までどおりデータ変更の差分で判定する

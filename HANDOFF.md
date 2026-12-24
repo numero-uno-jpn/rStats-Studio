@@ -4,17 +4,20 @@ Updated 2026-12-24
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## ここから始める (2026-12-24)
+## ここから始める (2026-12-25)
 **状態**
-- `b9348542` まで `work/vue3-dashboard-foundation` へ push 済み。CI は E2E 全件を含めて成功 (run 51592575356)
-- その後の、例の読み込み・通知の位置・結果を選ぶ欄の修正は未コミット (`PROGRESS.md` の同名の節)。例のカードは試作の確認をもらい、文を 8 言語で書き終えた
+- `f935c606` まで `work/vue3-dashboard-foundation` へ push 済み
+- その後、rStats.js 1.49.2 と rstats-ui 0.6.1 に上げ、デバッグをした。手元のコミットだけで、**push はしていない** (ユーザーに確認してから)
+- 記録は `PROGRESS.md` の「rStats.js 1.49.2 と rstats-ui 0.6.1 への更新」「更新後のデバッグ」、決まりは仕様書 §51。推奨で決めたことの一覧もそこにあり、ユーザーの確認待ち
+- 開発サーバー (8770) は `npm run dev -- --force` で起動し直す。そのままだと古い版が動く
+- rStats.js へ `emmConfint` の `crossAdjust` が効かないことを報告する文は、ユーザーに見せてから送る
 - 入力画面の見直し (段階 1〜3 と、典型的な課題 12 個の詰まり) は実装済みで、ユーザーの確認済み。段階 4 (新しい専用画面) は不要と判断した
 - `main` への反映と公開は、ユーザーが「まだです」と答えたまま。公開中の版 (`473299b6`) には、データシートの右端のセルで先頭の文字が消える不具合が残る。今の `main` (`4eabd722`) はそれより古く、誤った結果を出すので、そのまま再公開しない
 
 **2026-12-24 に済んだこと**
 - 複数タブの不具合 8 つを、再現してから直した (`PROGRESS.md` の「複数タブの不具合を直す」「複数タブの残り 3 つを直す」、`e2e/two-tabs.spec.js`)
 - ChatGPT の指摘 (`claude-code-work` の Issue #18) に、直した結果を書いた。Issue は open のまま
-- rstats-ui への要望を `claude-code-work` の Issue #19 (macmini.local 宛て) で送った。返事待ち。0.5.0 が npm に出ている (Studio は 0.3.0 のまま。上げるかは未決)
+- rstats-ui への要望を `claude-code-work` の Issue #19 (macmini.local 宛て) で送った。対応済みで、0.6.1 に入った
 
 **入力画面の見直しで残っている確認**
 - 狭い画面と英語の表示を、目では見ていない (段階 3 と、詰まりの修正の画面)
@@ -42,7 +45,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
    - ChatGPT の指摘は `claude-code-work` の Issue #18 (open のまま)。結果は返した
 2. 傾向スコア解析の全体 (`docs/PROPENSITY_SCORE_PLAN.ja.md`、未決の点あり)。グラフの計画の残りは `docs/CHART_COVERAGE.ja.md`「まだないもの」で、どれも計算エンジンに分析がないか、専用の図の設計が要る
 3. 新しい図の値を R や Reactive stat と見比べる
-4. 欠損値の補完、Box–Cox、Yeo–Johnson: rStats.js 1.49.2 の公開待ち (2026-12-24 の npm の最新は 1.49.1)。関数の名前と注意点は `claude-code-work` の Issue #12・#13 の返事、下調べは `docs/IMPUTATION_AND_POWER_TRANSFORM.ja.md`
+4. 欠損値の補完、Box–Cox、Yeo–Johnson: 1.49.2 で `powerTransform`・`yjPower` (Box–Cox、Yeo–Johnson) と `naKalman` (時系列の欠損の補完) が使える。Studio の画面はまだない。関数の名前と注意点は `claude-code-work` の Issue #12・#13 の返事、下調べは `docs/IMPUTATION_AND_POWER_TRANSFORM.ja.md`
 5. 直接入力の第 2・3 段階 (平均・SD・人数、件数と総数、群ごとの生の値、相関行列)
 
 **このセッションで分かったユーザーの好み**
@@ -225,7 +228,7 @@ Committed on `work/vue3-dashboard-foundation` (b57b572d, b65826f5, 66a27640, and
 - `@numero-uno-jpn/rstats-ui` pinned to 0.3.0 (peer rStats.js `^1.47.0`). No Studio code change: metadata regenerated from rStats.js 1.47.0 (same format; `report` and `translateWarning` added, not shown as they have no binding), rewritten descriptions, `inferColumnScales` now treats 0/1 numeric columns as binary, count or nominal (low certainty), half-width punctuation in Simplified Chinese. Details: `PROGRESS.md` (2026-12-22, rstats-ui 0.3.0)
 - Tests: unit 459/459; generated-form and preset E2E 23. Full E2E not run locally
 
-## 2026-12-22 — To do when moving to rStats.js 1.48.0
+## 2026-12-22 — To do when moving to rStats.js 1.48.0 (moved to 1.49.2 on 2026-12-25; netleague done)
 
 rStats.js answered `docs/rstats-ui/FEEDBACK_1.47.0.ja.md`: all three points go into 1.48.0. Their records (branch `dev/1.48` of rStats.js): `experiments/w148-log.md` ("rStats Studio の 1.47.0 への意見"), `experiments/w148/request-agent-b9.ja.md`, the R check `experiments/w148/studio/01-grubbs-two-sided.txt`.
 
