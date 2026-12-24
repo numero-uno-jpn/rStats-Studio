@@ -29,8 +29,8 @@ const short = computed(() => props.required && !value.value);
 
 <template>
   <FormField :id="id" :label="label" :help="helpKey" :required="required" :error="failed && short && offered.length ? O('column.choose') : ''">
-    <p v-if="!offered.length" class="column-field-none">{{ O('column.none', { only }) }}</p>
-    <AnalysisVariablePicker v-else :id="id" v-model="value" :variables="offered" :dataset="dataset" :locale="locale" :allow-empty="Boolean(empty)" :empty-label="empty ? context.t(empty) : ''" :footer="footer" />
+    <p v-if="!offered.length && !value" class="column-field-none">{{ O('column.none', { only }) }}</p>
+    <AnalysisVariablePicker v-else :id="id" v-model="value" keeps-other :variables="offered" :dataset="dataset" :locale="locale" :allow-empty="Boolean(empty)" :empty-label="empty ? context.t(empty) : ''" :footer="footer" />
     <template #below><slot /></template>
   </FormField>
 </template>

@@ -2,6 +2,7 @@
 import AppIcon from './AppIcon.vue';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { cardStatusMessages, variableInspectorMessages } from '../i18n/app-copy.js';
+import { optionText } from '../i18n/options/index.js';
 import { openVariableInspector } from '../composables/useVariableInspector.js';
 import { valuesInUse } from '../services/data-definitions.js';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
@@ -21,6 +22,7 @@ const props = defineProps({
   emptyDisabled: { type: Boolean, default: false },
   emptyLabel: { type: String, default: '' },
   preview: { type: Boolean, default: true }, // the kind and the statistics of the chosen column below the control
+  keepsOther: { type: Boolean, default: false }, // the setting keeps a column that is not (or no longer) offered: say so
   footer: { type: String, default: '' }, // a line at the end of the list: which columns are not offered
 });
 const emit = defineEmits(['update:modelValue']);
@@ -46,8 +48,14 @@ const selectedVariable = computed(() => props.variables.find((variable) => varia
 // A column the open Notebook card used that is not in the current data (App: analysisMissingColumns):
 // kept struck through under its name at the time, not silently replaced (docs/NOTEBOOK_DATA_CHANGES.ja.md §7.1).
 const missingColumns = inject('analysisMissingColumns', null);
-const missingName = computed(() => (!selectedVariable.value && props.modelValue ? missingColumns?.value?.get(props.modelValue) ?? null : null));
-const missingNote = computed(() => (cardStatusMessages[props.locale] || cardStatusMessages.en).columnMissing);
+const missingName = computed(() => (!selectedVariable.value && props.modelValue ? (other.value ? variableName(other.value) : missingColumns?.value?.get(props.modelValue) ?? null) : null));
+// A column of the data that is not one of the choices: shown by its name, never as "None", as it is still the one set.
+const other = computed(() => (props.keepsOther && !selectedVariable.value && props.modelValue ? (props.dataset.allVariables ?? props.dataset.variables).find((variable) => variable.id === props.modelValue) ?? null : null));
+const missingNote = computed(() => {
+  const words = cardStatusMessages[props.locale] || cardStatusMessages.en;
+  if (!other.value) return words.columnMissing;
+  return other.value.excluded ? words.reasonExcluded.replace('{name}', variableName(other.value)) : optionText(props.locale)('column.other');
+});
 const isContinuous = computed(() => distributionKind(selectedVariable.value) === 'numeric');
 const isCategorical = computed(() => distributionKind(selectedVariable.value) === 'categorical');
 const values = computed(() => selectedVariable.value ? valuesOf(selectedVariable.value) : []);
@@ -196,7 +204,7 @@ onBeforeUnmount(() => {
         :aria-activedescendant="open && activeIndex >= 0 ? optionId(activeIndex) : undefined"
         :aria-describedby="selectedVariable && preview ? id + '-preview' : missingName ? id + '-missing' : undefined" :data-value="modelValue"
         @click="open ? closeList() : openList()" @keydown="onTriggerKeydown">
-        <s v-if="missingName" class="variable-combobox-name variable-missing-name">{{ missingName }}</s>
+        <component :is="other && !other.excluded ? 'span' : 's'" v-if="missingName" class="variable-combobox-name variable-missing-name">{{ missingName }}</component>
         <span v-else class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable }">{{ triggerLabel }}</span>
         <span class="variable-combobox-caret"><AppIcon name="open" /></span>
       </button>

@@ -41,9 +41,24 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
     }
   }
   const percent = groupName && settings.barArrangement === 'percent';
+  const stacked = groupName && settings.barArrangement !== 'dodge';
+  const withSpread = (item, change) => (Number.isFinite(item.lower) ? { lower: change(item.lower), upper: change(item.upper) } : {});
   if (percent) {
     const totals = new Map(categories.map((category) => [category, bars.filter((item) => item.x === category).reduce((sum, item) => sum + item.y, 0)]));
-    bars = bars.map((item) => ({ ...item, y: totals.get(item.x) ? (item.y / totals.get(item.x)) * 100 : 0 }));
+    bars = bars.map((item) => {
+      const share = (value) => (totals.get(item.x) ? (value / totals.get(item.x)) * 100 : 0);
+      return { ...item, y: share(item.y), ...withSpread(item, share) };
+    });
+  }
+  if (stacked) {
+    // The error bar of a part stands at the end of that part (those below zero are stacked downwards).
+    const reached = new Map();
+    bars = bars.map((item) => {
+      const key = JSON.stringify([item.x, item.y < 0]);
+      const from = reached.get(key) ?? 0;
+      reached.set(key, from + item.y);
+      return { ...item, ...withSpread(item, (value) => from + value) };
+    });
   }
   // Category order: by height (largest first) or the column's own order (an ordered column's levels, else natural).
   const order = settings.barSort === 'level'
@@ -54,7 +69,6 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   const valueName = settings.barValue === 'count' ? rt('count') : optionCopy['barValue.' + settings.barValue] + ': ' + (yVariable.label || yVariable.name);
   yLabel = percent ? valueName + ' (%)' : valueName;
   // Stacked bars reach the sum of their parts (those below zero are stacked downwards).
-  const stacked = groupName && settings.barArrangement !== 'dodge';
   const reach = (category, side) => bars.filter((item) => item.x === category && item.y * side > 0).reduce((sum, item) => sum + item.y, 0);
   yScaleValues = [...(stacked ? categories.flatMap((category) => [reach(category, 1), reach(category, -1)]) : bars.map((item) => item.y)), ...bars.flatMap((item) => [item.lower, item.upper])].filter(Number.isFinite);
   groupField = groupName ?? undefined;

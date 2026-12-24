@@ -8,7 +8,7 @@ import { chartBuilderSpec, HORIZONTAL_KINDS } from '../charts/chart-builder.js';
 import { chartData, chartDataTable, sharedExtent } from '../charts/chart-data.js';
 import { columnFor, columnListFor, nameColumnFor, isGrouping } from '../charts/chart-columns.js';
 import { CHART_KIND_AXES, CHART_KIND_FIELDS, CHART_KINDS } from '../charts/chart-kinds.js';
-import { groupLevels } from '../charts/chart-values.js';
+import { groupLevels, rawGroups } from '../charts/chart-values.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { looksLikeDates } from '../services/transforms/dates.js';
 import ConsortForm from './ConsortForm.vue';
@@ -392,11 +392,12 @@ async function computePanels(data, version) {
     chartPayload.value = payload;
   } else {
     const levels = groupLevels(facet, data);
+    const panelGroups = groupVariable.value ? rawGroups(groupVariable.value, data) : undefined;
     const facetColumn = { name: facet.name, numeric: ['number', 'integer'].includes(facet.type) };
     for (const level of levels) {
       try {
-        const payload = await buildPayload(data.filter((row) => String(row[facet.name]) === level));
-        panels.push({ level, payload: { ...payload, facetCondition: equalsCondition(facetColumn, level), facetColumn } });
+        const payload = await buildPayload(data.filter((row) => String(row[facet.name]) === level), data);
+        panels.push({ level, payload: { ...payload, panelGroups, facetCondition: equalsCondition(facetColumn, level), facetColumn } });
       } catch (error) {
         panels.push({ level, error: error.message || String(error) });
       }
@@ -413,9 +414,9 @@ async function computePanels(data, version) {
 }
 
 /** One chart's data from rows (all the rows, or one panel's), see charts/types/. */
-async function buildPayload(data) {
+async function buildPayload(data, allData = data) {
   return chartData({
-    kind: chartType.value, data, xVariable: xVariable.value, yVariable: slots.value && !slots.value.y ? undefined : yVariable.value,
+    kind: chartType.value, data, allData, xVariable: xVariable.value, yVariable: slots.value && !slots.value.y ? undefined : yVariable.value,
     groupVariable: slots.value && !slots.value.group ? undefined : groupVariable.value, labelVariable: labelVariable.value, columnVariables: columnVariables.value, locale: props.locale,
     sizeVariable: sizeVariable.value, colorVariable: colorVariable.value,
     xCategorical: categoricalVariables.value.some((v) => v.id === xVariableId.value), options: options.value,

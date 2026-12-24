@@ -113,7 +113,7 @@ const reshapeOpen = ref(false);
 function applyReshape({ op, dataset: next, count }) {
   const other = next.id !== dataset.value.id;
   reshapeOpen.value = false;
-  commitDatasetChange(next);
+  commitDatasetChange(other ? next : keepExpressions(next));
   if (other) applyDatasetDefaults(next);
   else if (!next.variables.some(({ id }) => id === selectedVariableId.value)) selectedVariableId.value = next.variables[0].id;
   const T = reshapeText(locale.value);
@@ -433,7 +433,7 @@ const {
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
   recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
   rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory, useCardSettings,
-  formatDate, downloadResults, copyResults, printResults, datasetVersions,
+  formatDate, downloadResults, copyResults, printResults, datasetVersions, columnNames,
 } = useAnalysisNotebook({
   ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, resultLocale, notebookCopy,
   numericColumnVariables, section, t,
@@ -463,7 +463,7 @@ const {
   auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
   exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,
   handleDatasetHistoryShortcut, onWorksheetChange, addRow, addVariable, onVariableReorder, updateVariableName,
-  handleVariableNameChange, deleteVariable, updateVariableType, updateVariableRole, updateVariableDefinition, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
+  handleVariableNameChange, keepExpressions, deleteVariable, updateVariableType, updateVariableRole, updateVariableDefinition, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
 } = useDatasetEditing({
   dataset, locale, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable, selectedVariableId,
   t, worksheetRef,
@@ -721,14 +721,12 @@ function cardBadge(record) {
   const [className, icon, key] = CARD_BADGES[state] || CARD_BADGES.latest;
   return { className, icon, text: cardCopy.value[key], title: state === 'error' ? record.errorMessage || '' : '' };
 }
-// Columns the open card used that the current data lack (blocked or other data): the variable
-// pickers show them struck through under their names at the time (components/AnalysisVariablePicker.vue).
+// Columns deleted in this session, and those the open card used that the current data lack (blocked or other data): the
+// variable pickers show them struck through under their names at the time (components/AnalysisVariablePicker.vue).
 const missingColumnNames = computed(() => {
-  const state = activeCardStatus.value?.state;
-  if (!['blocked', 'otherData'].includes(state)) return new Map();
   const present = new Set(dataset.value.variables.map((variable) => variable.id));
-  return new Map((analysisResult.value?.inputSnapshot?.dataset?.variables || [])
-    .filter((variable) => !present.has(variable.id)).map((variable) => [variable.id, variable.name]));
+  const ofCard = ['blocked', 'otherData'].includes(activeCardStatus.value?.state) ? analysisResult.value?.inputSnapshot?.dataset?.variables ?? [] : [];
+  return new Map([...columnNames.value, ...ofCard.map((variable) => [variable.id, variable.name])].filter(([id]) => !present.has(id)));
 });
 provide('analysisMissingColumns', missingColumnNames);
 // "New card from the current data" / "Run the same analysis on the current data": the card's settings, run as a new card.

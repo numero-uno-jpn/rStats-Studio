@@ -466,7 +466,7 @@ export function useDatasetEditing(ctx) {
       }
       return updated;
     });
-    commitDatasetChange({ ...dataset.value, variables, rows });
+    commitDatasetChange(keepExpressions({ ...dataset.value, variables, rows }));
     selectedVariableId.value = variables[0].id;
     const entryId = latestUndoId();
     const ui = uiMessages[locale.value] || uiMessages.en;
@@ -550,6 +550,6 @@ export function useDatasetEditing(ctx) {
     auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
     exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,
     handleDatasetHistoryShortcut, onWorksheetChange, addRow, addVariable, onVariableReorder,
-    updateVariableName, handleVariableNameChange, deleteVariable, updateVariableType, updateVariableRole,
+    updateVariableName, handleVariableNameChange, keepExpressions, deleteVariable, updateVariableType, updateVariableRole,
   };
 }

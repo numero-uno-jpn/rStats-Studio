@@ -15,7 +15,8 @@
 //
 // Semantics (as dplyr::filter): comparisons with a missing value give NA, logic is three-valued
 // (FALSE & NA is FALSE, TRUE | NA is TRUE), and a row is kept only when the condition is TRUE.
-// Values are compared as numbers when both sides read as numbers, otherwise as text.
+// A number and a text that reads as one are compared as numbers. Two texts are equal only when they are the same text:
+// the code "01" is not "1", and long IDs are not rounded. Their order is that of the numbers where both read as numbers.
 
 export class RowFilterError extends Error {
   constructor(code, position, detail = '') {
@@ -105,7 +106,8 @@ function tokenize(source, names = [], { tokens = [], calculations = new Set() } 
     }
     if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(folded[i + 1] ?? ''))) {
       const match = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(folded.slice(i));
-      push('number', Number(match[0]), start);
+      // A whole number too long to be exact (an ID of 17 digits) keeps its digits, as a text.
+      push('number', /^\d+$/.test(match[0]) && !Number.isSafeInteger(Number(match[0])) ? match[0] : Number(match[0]), start);
       i += match[0].length;
       continue;
     }
@@ -237,11 +239,25 @@ export function parseRowFilter(expression, { columnFunctions = false, variables 
 
 // ---------- evaluation ----------
 const isNA = (value) => value === null || value === undefined || (typeof value === 'number' && Number.isNaN(value));
+// Decimal numbers only: Number() would also read "0x64".
+const DECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 function asNumber(value) {
   if (typeof value === 'number') return value;
   if (typeof value === 'boolean') return value ? 1 : 0;
-  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value);
+  if (typeof value === 'string' && DECIMAL.test(value.trim()) && Number.isFinite(Number(value))) return Number(value);
   return undefined;
+}
+/** As R's round(): the nearer of the two neighbours with that many decimals, the even one when both are as near. */
+function rounded(value, digits = 0) {
+  const places = Math.round(digits);
+  // More decimals than the number has: it stays as it is, as in R.
+  if (value === 0 || places > 15 - Math.floor(Math.log10(Math.abs(value)))) return value;
+  const power = 10 ** Math.abs(places);
+  const scaled = places < 0 ? value / power : value * power;
+  const back = (whole) => (places < 0 ? whole * power : whole / power);
+  const [low, high] = [back(Math.floor(scaled)), back(Math.ceil(scaled))];
+  if (value - low === high - value) return Math.floor(scaled) % 2 === 0 ? low : high;
+  return value - low < high - value ? low : high;
 }
 // Files and calculated columns hold TRUE and FALSE as text.
 const LOGICAL_TEXT = new Map([['TRUE', true], ['true', true], ['T', true], ['FALSE', false], ['false', false], ['F', false]]);
@@ -250,6 +266,7 @@ function compare(op, a, b) {
   if (isNA(a) || isNA(b)) return null;
   if (typeof a === 'boolean') b = logicalText(b) ?? b;
   if (typeof b === 'boolean') a = logicalText(a) ?? a;
+  if (typeof a === 'string' && typeof b === 'string' && ['==', '!='].includes(op)) return (a === b) === (op === '==');
   const x = asNumber(a);
   const y = asNumber(b);
   let order;
@@ -302,10 +319,7 @@ function evaluate(node, row) {
         throw new RowFilterError('notNumeric', node.start);
       }
       if (node.name === 'as.numeric') return numbers[0];
-      if (node.name === 'round') {
-        const factor = 10 ** (numbers[1] ?? 0);
-        return Math.round(numbers[0] * factor) / factor;
-      }
+      if (node.name === 'round') return rounded(...numbers);
       const result = MATH[node.name](...numbers);
       return Number.isFinite(result) ? result : null;
     }
@@ -466,7 +480,8 @@ function readsAs(text, variable, variables) {
 }
 /**
  * The expression for the columns as they are named after a change (`before`, `after`: the variables, matched by id): each
- * column in it that would be read as another one, or not at all, gets its text of now. Columns that are gone stay.
+ * column in it that would be read as another one, or not at all, gets its text of now. Columns that are gone stay, in
+ * backticks where their name is part of another one: without A, "A-B" would be read as a column of that name.
  */
 export function followNames(expression, before, after) {
   const { columns } = readColumns(expression, before);
@@ -479,6 +494,8 @@ export function followNames(expression, before, after) {
     if (text) return result.slice(0, start) + text + result.slice(end);
     const old = before.find((item) => item.name === name);
     const now = after.find(({ id }) => id === old.id);
+    const written = expression.slice(start, end);
+    if (!now && written[0] !== '`' && after.some((item) => [item.name, item.label].some((other) => other && fold(other).includes(fold(written))))) return result.slice(0, start) + '`' + old.name + '`' + result.slice(end);
     if (!now || (now.name === old.name && readsAs(expression.slice(start, end), now, after))) return result;
     return result.slice(0, start) + columnText(now, after) + result.slice(end);
   }, expression);

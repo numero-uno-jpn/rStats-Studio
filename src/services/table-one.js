@@ -245,6 +245,9 @@ function dropEmpty(table) {
 
 function categoricalTest(rs, test, table, { levelScores, groupScores }) {
   const t = rs.tests;
+  // A test chosen before more groups or levels came in would silently leave them out.
+  if (test === 'binom' && (table[0].length !== 1 || table.length !== 2)) return { pValue: NaN, error: 'this test needs one group and two levels' };
+  if (test === 'cochran-armitage' && table[0].length !== 2 && table.length !== 2) return { pValue: NaN, error: 'this test needs two groups or two levels' };
   // The binomial test of one group: the first of the two levels against 0.5.
   if (test === 'binom') return attempt(() => t.binomTest(table[0][0], table[0][0] + table[1][0]));
   const counts = dropEmpty(table);
@@ -261,8 +264,10 @@ function categoricalTest(rs, test, table, { levelScores, groupScores }) {
       return attempt(() => boschlooTestOf(rs, counts));
     case 'cochran-armitage': {
       // Two groups: the events of the first group by ordered level; two levels: the first level by ordered group.
-      if (table[0].length === 2) return attempt(() => t.propTrendTest(table.map((row) => row[0]), table.map((row) => row[0] + row[1]), levelScores));
-      return attempt(() => t.propTrendTest(table[0], table[0].map((count, j) => count + table[1][j]), groupScores));
+      // A level or group without any row says nothing about the trend; the others keep their scores.
+      const [events, others, scores] = table[0].length === 2 ? [table.map((row) => row[0]), table.map((row) => row[1]), levelScores] : [...table, groupScores];
+      const used = events.map((_, index) => index).filter((index) => events[index] + others[index] > 0);
+      return attempt(() => t.propTrendTest(used.map((index) => events[index]), used.map((index) => events[index] + others[index]), used.map((index) => scores[index])));
     }
     case 'linear-by-linear': return attempt(() => t.lblTest(table));
     case 'spearman':

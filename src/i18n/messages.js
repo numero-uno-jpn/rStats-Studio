@@ -1676,6 +1676,16 @@ const eventCodingTranslations = {
   'pt-BR': { eventValue: 'Valor que indica o evento', eventValueHelp: 'Linhas com este valor são eventos (1); linhas com o outro valor são censuradas (0). Os dados não são alterados.', eventValueChoose: 'Escolha um valor', eventValueRequired: 'Escolha qual valor da variável de status indica o evento.', eventValueNotObserved: 'O valor de evento escolhido não aparece na variável de status. Escolha um dos seus valores.', statusTooManyValues: 'A variável de status deve ter exatamente dois valores: um para o evento e outro para censurado. Para vários tipos de evento, use Riscos competitivos.', eventValueNoValues: 'A variável de status não tem valores.' },
 };
 for (const [code, labels] of Object.entries(eventCodingTranslations)) Object.assign(translations[code], labels);
+for (const [code, coxStatusMismatch] of Object.entries({
+  en: 'The formula uses another status column than the one the event value was chosen for. Choose the status column of the formula in the form, then its event value.',
+  ja: '式の状態の列が、「イベントとする値」を選んだ列と違います。式で使う状態の列をフォームで選び、その列のイベントとする値を選んでください。',
+  zh: '公式中的状态列与选择事件值时的列不同。请在表单中选择公式所用的状态列，再选择该列中表示事件的值。',
+  ko: '식의 상태 열이 사건 값을 선택한 열과 다릅니다. 식에서 쓰는 상태 열을 양식에서 선택한 다음, 그 열의 사건 값을 선택하세요.',
+  es: 'La fórmula usa una columna de estado distinta de aquella para la que se eligió el valor del evento. Elija en el formulario la columna de estado de la fórmula y luego su valor de evento.',
+  de: 'Die Formel verwendet eine andere Statusspalte als die, für die der Ereigniswert gewählt wurde. Wählen Sie im Formular die Statusspalte der Formel und dann ihren Ereigniswert.',
+  fr: 'La formule utilise une autre colonne de statut que celle pour laquelle la valeur de l’événement a été choisie. Choisissez dans le formulaire la colonne de statut de la formule, puis sa valeur d’événement.',
+  'pt-BR': 'A fórmula usa uma coluna de status diferente daquela para a qual o valor do evento foi escolhido. Escolha no formulário a coluna de status da fórmula e depois o valor do evento.',
+})) Object.assign(translations[code], { coxStatusMismatch });
 
 // Data definitions: row filter and user-missing values (services/data-definitions.js).
 const catalogueTranslations = {

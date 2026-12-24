@@ -119,8 +119,13 @@ export function chartSvg(chart) {
  */
 export function standaloneChartSvg(chart) {
   const svg = chartSvg(chart);
+  if (chart === svg) return svg;
   const color = chart.scale?.('color');
-  if (chart === svg || !color?.domain?.length || !['ordinal', 'categorical'].includes(color.type)) return svg;
+  const named = color?.domain?.length && ['ordinal', 'categorical'].includes(color.type) ? color.domain : [];
+  // The legends of point shapes (swatches with a path) and of a continuous colour (a ramp) are kept as they are drawn.
+  const shapes = [...chart.querySelectorAll('[class*="-swatches"] svg')].filter((symbol) => symbol.querySelector('path'));
+  const ramps = [...chart.children].filter((element) => element.matches('svg') && /-ramp(\s|$)/.test(element.getAttribute('class') ?? ''));
+  if (!named.length && !shapes.length && !ramps.length) return svg;
   const width = Number(svg.getAttribute('width')) || svg.viewBox.baseVal.width || 640;
   const height = Number(svg.getAttribute('height')) || svg.viewBox.baseVal.height || 360;
   const position = chart.dataset?.legendPosition || 'top';
@@ -131,19 +136,33 @@ export function standaloneChartSvg(chart) {
   let x = right ? width + 8 : 8;
   let y = 14;
   let widest = 0;
-  color.domain.forEach((value, index) => {
-    const text = String(value);
+  let started = false;
+  const nextRow = () => { if (started) { x = right ? width + 8 : 8; y += rowHeight; } started = false; };
+  const addItem = (text, swatch, attributes) => {
     const itemWidth = 24 + text.length * 7 + 14;
-    if (right ? index > 0 : x > 8 && x + itemWidth > width) { x = right ? width + 8 : 8; y += rowHeight; }
-    const swatch = document.createElementNS(SVG_NS, 'rect');
-    Object.entries({ x, y: y - 9, width: 12, height: 12, fill: color.range[index % color.range.length] }).forEach(([k, v]) => swatch.setAttribute(k, String(v)));
+    if (right || (x > 8 && x + itemWidth > width)) nextRow();
+    started = true;
+    Object.entries({ x, y: y - 9, width: 12, height: 12, ...attributes }).forEach(([k, v]) => swatch.setAttribute(k, String(v)));
     const label = document.createElementNS(SVG_NS, 'text');
     Object.entries({ x: x + 18, y, 'text-anchor': 'start', 'dominant-baseline': 'auto', fill: 'currentColor' }).forEach(([k, v]) => label.setAttribute(k, String(v)));
     label.textContent = text;
     legend.append(swatch, label);
     widest = Math.max(widest, itemWidth);
     if (!right) x += itemWidth;
-  });
+  };
+  named.forEach((value, index) => addItem(String(value), document.createElementNS(SVG_NS, 'rect'), { fill: color.range[index % color.range.length] }));
+  nextRow();
+  for (const symbol of shapes) addItem(symbol.parentElement.textContent.trim(), symbol.cloneNode(true), { y: y - 10, width: 15, height: 15 });
+  for (const ramp of ramps) {
+    nextRow();
+    const [rampWidth, rampHeight] = ['width', 'height'].map((name) => Number(ramp.getAttribute(name)));
+    const copy = ramp.cloneNode(true);
+    Object.entries({ x, y: y - 10 }).forEach(([k, v]) => copy.setAttribute(k, String(v)));
+    legend.append(copy);
+    widest = Math.max(widest, rampWidth);
+    y += rampHeight - 10;
+    started = true;
+  }
   const legendHeight = y + 10;
   const body = document.createElementNS(SVG_NS, 'g');
   if (position === 'top') body.setAttribute('transform', `translate(0,${legendHeight})`);

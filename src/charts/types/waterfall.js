@@ -27,8 +27,11 @@ export async function data({ data, xVariable, yVariable, groupVariable, labelVar
   const rate = Boolean(yVariable) && options.waterfallMeasure === 'ratio';
   const bars = usable.map(({ row, name, at }) => {
     const [before, after] = [Number(row[xVariable.name]), yVariable ? Number(row[yVariable.name]) : null];
-    const change = after === null ? before : rate ? after / before - 1 : after - before;
-    const verdict = T(`text.${classify(change, options)}`);
+    // From a value below zero, an increase is still one.
+    const relative = after === before ? 0 : (after - before) / Math.abs(before);
+    const change = after === null ? before : rate ? (before === 0 ? NaN : relative) : after - before;
+    // The limits are rates (0.2 = 20 %), also where the differences are drawn.
+    const verdict = T(`text.${classify(after === null ? before : relative, options)}`);
     return { __rowId: row.__rowId, name, at, change, shown: rate ? 100 * change : change, verdict, group: groupVariable ? String(row[groupVariable.name]) : verdict };
   }).filter(({ change }) => Number.isFinite(change));
   if (!bars.length) throw new Error(t('chartNeedsTwoObservations'));
@@ -36,17 +39,17 @@ export async function data({ data, xVariable, yVariable, groupVariable, labelVar
   const left = usable.length - bars.length;
   const title = rate ? T('text.changeRate') : yVariable ? T('text.change') : xVariable.label || xVariable.name;
   return {
-    layers: { bars, rate, groups: groupVariable ? groupLevels(groupVariable, usable.map(({ row }) => row)) : CLASSES.map((key) => T(`text.${key}`)), headings: { name: T('text.name'), change: title, verdict: T('text.class') } },
+    layers: { bars, rate, limited: rate || !yVariable, groups: groupVariable ? groupLevels(groupVariable, usable.map(({ row }) => row)) : CLASSES.map((key) => T(`text.${key}`)), headings: { name: T('text.name'), change: title, verdict: T('text.class') } },
     groupField: '__colour', yScaleValues: bars.map(({ shown }) => shown), xLabel: '', yLabel: title,
     summary: left ? T('text.zeroBefore', { n: left }) : '',
   };
 }
 
 export function draw({ Plot, context, layers, o, opacity, ink, colourField }) {
-  const { bars, rate } = layers;
+  const { bars, rate, limited } = layers;
   const factor = rate ? 100 : 1;
   const number = (value) => `${value > 0 ? '+' : ''}${Number(value.toPrecision(3))}`.replace('-', '−') + (rate ? '%' : '');
-  const limits = o.waterfallLines ? [o.waterfallUpper, o.waterfallLower, o.waterfallComplete].filter(Number.isFinite).map((limit) => limit * factor) : [];
+  const limits = o.waterfallLines && limited ? [o.waterfallUpper, o.waterfallLower, o.waterfallComplete].filter(Number.isFinite).map((limit) => limit * factor) : [];
   const values = [0, ...bars.map(({ shown }) => shown)];
   const [low, high] = [Math.min(...values), Math.max(...values)];
   // A limit far outside the data would press the bars together.

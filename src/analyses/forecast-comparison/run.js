@@ -89,7 +89,7 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
     Object.values(etsFixed).some(v=>v!==undefined&&!Number.isFinite(v))||
     (etsNpathsValue!==undefined&&(!Number.isInteger(etsNpathsValue)||etsNpathsValue<1))||
     (etsSeedValue!==undefined&&!isValidAnalysisSeed(etsSeedValue)))) throw new Error(t('etsInvalidForecastOptions'));
-  const sesAlphaText=String(getOption('forecastCompareSesAlpha')).trim();
+  const sesAlphaText=selectedMethods.includes('ses')?String(getOption('forecastCompareSesAlpha')).trim():'';
   const sesAlpha=sesAlphaText===''?undefined:Number(sesAlphaText);
   if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
   const timeSeriesApi=await loadRStatsTimeSeries();
@@ -98,7 +98,7 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
     if(id==='arima') return {frequency,order:fixedArimaOrders.slice(0,3),seasonal:fixedArimaOrders.slice(3),
       method:getOption('arimaMethod'),includeMean:getOption('arimaIncludeMean'),includeDrift:getOption('arimaIncludeDrift'),
       ...(getOption('arimaIncludeConstant')==='auto'?{}:{includeConstant:getOption('arimaIncludeConstant')==='yes'}),
-      ...(getOption('arimaLambda')==='auto'?{lambda:'auto'}:{}),biasadj:getOption('arimaBiasAdj'),
+      ...(getOption('arimaLambda')==='auto'?{lambda:'auto',biasadj:getOption('arimaBiasAdj')}:{}),
       ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
     if(id==='auto-arima') return {frequency,ic:getOption('arimaIc'),stepwise:getOption('arimaStepwise'),nmodels:Number(getOption('arimaNmodels')),
       approximation:getOption('arimaApproximation'),seasonal:getOption('arimaSeasonal'),maxP:Number(getOption('arimaMaxP')),maxQ:Number(getOption('arimaMaxQ')),
@@ -108,7 +108,7 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
       seasonalTest:getOption('arimaSeasonalTest'),alpha:Number(getOption('arimaAlpha')),stationary:getOption('arimaStationary'),
       allowmean:getOption('arimaAllowMean'),allowdrift:getOption('arimaAllowDrift'),
       ...(autoD===undefined?{}:{d:autoD}),...(autoSeasonalD===undefined?{}:{D:autoSeasonalD}),
-      ...(getOption('arimaLambda')==='auto'?{lambda:'auto'}:{}),biasadj:getOption('arimaBiasAdj'),
+      ...(getOption('arimaLambda')==='auto'?{lambda:'auto',biasadj:getOption('arimaBiasAdj')}:{}),
       ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
     if(id==='ets') return {frequency,model:etsModelCode,ic:getOption('etsIc'),optCrit:getOption('etsOptCrit'),
       additiveOnly:getOption('etsAdditiveOnly'),allowMultiplicativeTrend:getOption('etsAllowMultiplicativeTrend'),restrict:getOption('etsRestrict'),biasadj:getOption('etsForecastBiasAdj'),
@@ -148,7 +148,7 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
       if(training.length===initialWindow)initialFit=fit;
       return id==='tslm'?fit.forecast(h,[level]).mean:
         id==='ets'?timeSeriesApi.forecastEts(fit,etsForecastOptions(h)).mean:
-        (id==='arima'||id==='auto-arima')?timeSeriesApi.forecastFromArima(fit,{h,level:[level],biasadj:getOption('arimaBiasAdj'),
+        (id==='arima'||id==='auto-arima')?timeSeriesApi.forecastFromArima(fit,{h,level:[level],...(getOption('arimaLambda')==='auto'?{biasadj:getOption('arimaBiasAdj')}:{}),
           ...(xregIds.length?{xreg:xregForOrigin(training.length,h)}:{})}).mean:fit.mean;
     },{h:horizon});
     let forecast=null,forecastError='';
@@ -161,7 +161,7 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
         forecast=timeSeriesApi.forecastEts(fit,etsForecastOptions(horizon));
       }else if(id==='arima'||id==='auto-arima'){
         const fit=id==='arima'?timeSeriesApi.forecastArima(values,methodOptions(id,horizon)):timeSeriesApi.autoArima(values,methodOptions(id,horizon,values.length));
-        forecast=timeSeriesApi.forecastFromArima(fit,{h:horizon,level:[level],biasadj:getOption('arimaBiasAdj'),
+        forecast=timeSeriesApi.forecastFromArima(fit,{h:horizon,level:[level],...(getOption('arimaLambda')==='auto'?{biasadj:getOption('arimaBiasAdj')}:{}),
           ...(xregIds.length?{xreg:futureXregColumns}:{})});
       }else forecast=forecastFunction(values,methodOptions(id,horizon));
     }catch(error){forecastError=error.message||String(error);}

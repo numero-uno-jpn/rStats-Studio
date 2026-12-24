@@ -122,6 +122,23 @@ test('a deleted column stays in the settings form, struck through under its name
   await expect(picker.locator('.analysis-variable-missing')).toHaveText('This column is not in the current data.');
 });
 
+test('a chosen column that is not offered any more is shown by its name, never as another choice, and nothing is calculated', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'survival');
+  const group = page.locator('#survival-group-variable');
+  await group.click();
+  await page.locator('#survival-group-variable-listbox [role="option"]').filter({ hasText: 'Treatment group' }).click();
+  await expect(group).toContainText('Treatment group');
+  const panel = page.locator('.excluded-columns-panel').first();
+  await panel.locator('summary').click();
+  await panel.getByRole('button', { name: 'Group', exact: true }).click();
+  await expect(group).toContainText('Treatment group');
+  await expect(page.locator('.options-card')).toContainText('is set not to be used');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.options-card, .analysis-error, [role="alert"]').filter({ hasText: 'Some of the chosen columns cannot be used' }).first()).toBeVisible();
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(0);
+});
+
 async function importCsv(page, csv) {
   await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'other.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await page.getByRole('dialog').getByRole('button', { name: 'Import data' }).click();

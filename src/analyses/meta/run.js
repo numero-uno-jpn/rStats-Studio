@@ -28,17 +28,19 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     try { advancedOptions = JSON.parse(String(getOption('metaBinaryAdvancedOptionsJson') || '{}')); } catch { throw new Error(t('metaBinaryOptionsInvalid')); }
     if (!advancedOptions || typeof advancedOptions !== 'object' || Array.isArray(advancedOptions)) throw new Error(t('metaBinaryOptionsInvalid'));
     const commonOptions = { add, to:getOption('metaBinaryTo'), drop00:Boolean(getOption('metaBinaryDrop00')), level, slab:labels, ...advancedOptions };
+    // Only these measures have a test with the correction, and only for them the form shows it.
+    const correction = ['OR', 'IRR'].includes(measure) ? { correct:Boolean(getOption('metaBinaryCorrect')) } : {};
     let fit;
     if (method === 'Peto') {
       fit = api.tests.rmaPeto(useGroupSizes
         ? { ai:arrays[0], ci:arrays[1], n1i:arrays[2], n2i:arrays[3], ...commonOptions }
         : { ai:arrays[0], bi:arrays[1], ci:arrays[2], di:arrays[3], ...commonOptions });
     } else if (personTime) {
-      fit = api.tests.rmaMh({ measure, x1i:arrays[0], t1i:arrays[1], x2i:arrays[2], t2i:arrays[3], correct:Boolean(getOption('metaBinaryCorrect')), ...commonOptions });
+      fit = api.tests.rmaMh({ measure, x1i:arrays[0], t1i:arrays[1], x2i:arrays[2], t2i:arrays[3], ...correction, ...commonOptions });
     } else if (useGroupSizes) {
-      fit = api.tests.rmaMh({ measure, ai:arrays[0], ci:arrays[1], n1i:arrays[2], n2i:arrays[3], correct:Boolean(getOption('metaBinaryCorrect')), ...commonOptions });
+      fit = api.tests.rmaMh({ measure, ai:arrays[0], ci:arrays[1], n1i:arrays[2], n2i:arrays[3], ...correction, ...commonOptions });
     } else {
-      fit = api.tests.rmaMh({ measure, ai:arrays[0], bi:arrays[1], ci:arrays[2], di:arrays[3], correct:Boolean(getOption('metaBinaryCorrect')), ...commonOptions });
+      fit = api.tests.rmaMh({ measure, ai:arrays[0], bi:arrays[1], ci:arrays[2], di:arrays[3], ...correction, ...commonOptions });
     }
     const plimText = String(getOption('metaBinaryPlim') || '').trim();
     let plim;

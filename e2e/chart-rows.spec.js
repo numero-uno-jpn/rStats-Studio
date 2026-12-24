@@ -103,3 +103,40 @@ test('the fields of columns with long names stay beside each other; the words of
   await expect(page.locator('.chart-controls')).toContainText('欠損値');
   await expect(page.locator('.chart-controls')).not.toContainText('missingValues');
 });
+
+/** The chart as it is saved ("Save as SVG"). */
+async function savedSvg(page) {
+  await page.locator('.plot-chart').filter({ has: page.locator('.chart-plot') }).first().locator('.plot-chart-menu-button').click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: 'Save as SVG' }).click();
+  return Buffer.concat(await (await (await download).createReadStream()).toArray()).toString('utf8');
+}
+
+test('the legends of shapes and of a continuous colour are in the saved chart, too', async ({ page }) => {
+  await load(page, 'x,y,arm,dose\n' + Array.from({ length: 12 }, (_, i) => `${i + 0.5},${(i * 5) % 7},${i % 2 ? 'Placebo' : 'Active'},${i * 10 + 0.5}`).join('\n'), { options: { scatter: { shapeByGroup: true, colorMode: 'single' } } });
+  await charts(page, 'scatter');
+  await pickColumn(page, 'chart-x', 'x');
+  await pickColumn(page, 'chart-y', 'y');
+  await pickColumn(page, 'chart-group', 'arm');
+  await expect(page.locator('.chart-plot figure')).toContainText('Placebo');
+  const shapes = await savedSvg(page);
+  for (const name of ['Active', 'Placebo']) expect(shapes).toContain(`>${name}</text>`);
+  await pickColumn(page, 'chart-option-colorBy', 'dose');
+  await expect(page.locator('.chart-plot [class*="-ramp"]')).toHaveCount(1);
+  expect(await savedSvg(page)).toMatch(/-ramp/);
+});
+
+test('a group has the same colour in each panel, also where another group is missing', async ({ page }) => {
+  await load(page, 'x,y,arm,site\n1.5,2,A,north\n2.5,3,B,north\n3.5,5,A,north\n1.5,4,B,south\n2.5,1,B,south\n3.5,2,B,south');
+  await charts(page, 'scatter');
+  await pickColumn(page, 'chart-x', 'x');
+  await pickColumn(page, 'chart-y', 'y');
+  await pickColumn(page, 'chart-group', 'arm');
+  await pickColumn(page, 'chart-option-facetBy', 'site');
+  await expect(page.locator('.chart-panel')).toHaveCount(2);
+  const colours = (n) => page.locator('.chart-panel').nth(n).locator('svg[role="img"] circle').evaluateAll((dots) => [...new Set(dots.map((dot) => getComputedStyle(dot).fill + getComputedStyle(dot).stroke))]);
+  await expect.poll(async () => (await colours(0)).length).toBe(2);
+  const [north, south] = [await colours(0), await colours(1)];
+  expect(south).toHaveLength(1);
+  expect(north.indexOf(south[0])).toBe(1);
+});

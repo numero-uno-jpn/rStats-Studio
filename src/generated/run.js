@@ -3,7 +3,7 @@
 // the rStats.js function. The result is shown with rStats.js format() (the registry's default).
 import { formatUiInputError, invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
 import { loadRStatsArea } from '../services/rstats-areas.js';
-import { generatedMessages } from '../i18n/app-copy.js';
+import { cardStatusMessages, generatedMessages } from '../i18n/app-copy.js';
 import { columnPickerLabel } from '../i18n/column-picker.js';
 import { columnCountProblem, columnLimits } from '../services/column-candidates.js';
 import { bindingFor, bindingText } from './catalog.js';
@@ -100,7 +100,8 @@ export async function run({ executionDataset, executionOptions, executionSection
   const fields = columnFieldMessages({ definition, overload, state, dataset: executionDataset, locale: executionLocale });
   if (fields.length) throw new Error(fields.join('\n'));
   if (call.problems.length) {
-    throw new Error(call.problems.map((problem) => copy[problem.code].replace('{path}', definition.controls.find((control) => control.path === problem.path)?.label ?? problem.path)).join('\n'));
+    const excluded = (cardStatusMessages[executionLocale] ?? cardStatusMessages.en).reasonExcluded;
+    throw new Error(call.problems.map((problem) => (problem.code === 'columnExcluded' ? excluded.replace('{name}', problem.column) : copy[problem.code]).replace('{path}', definition.controls.find((control) => control.path === problem.path)?.label ?? problem.path)).join('\n'));
   }
   const api = await loadRStatsArea(entryPointOf(metadata));
   let given;

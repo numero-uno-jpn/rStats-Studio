@@ -121,7 +121,7 @@ test('group, network, and forecast analyses capture their explicit data columns'
     section: 'forecast-comparison',
     options: {
       forecastCompareValueVariable: 'x-id', forecastCompareOrderVariable: '',
-      forecastCompareXregVariables: ['z-id'],
+      forecastCompareModels: ['naive', 'arima'], forecastCompareXregVariables: ['z-id'],
     },
     dataset,
   });
@@ -262,7 +262,7 @@ test('fixed Notebook blocks are excluded from automatic invalidation', () => {
 test('multivariate analyses track all selected numeric and label columns and row order', () => {
   const dependencies = createAnalysisDependencies({
     section: 'multivariate',
-    options: { multivariateMethod: 'pca', multivariateVariables: ['x-id', 'z-id'], multivariateLabelVariable: 'group-id' },
+    options: { multivariateMethod: 'cluster', multivariateVariables: ['x-id', 'z-id'], multivariateLabelVariable: 'group-id' },
     dataset,
   });
   assert.deepEqual(dependencies.columnIds, ['group-id', 'x-id', 'z-id']);

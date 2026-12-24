@@ -22,7 +22,7 @@ export async function run({ sourceRows, executionDataset, executionLocale, execu
     clusters: getOption('multivariateClusters'),
     height: getOption('multivariateHeight'),
     members: getOption('multivariateMembers'),
-    labelVariable: getOption('multivariateLabelVariable'),
+    labelVariable: ['cluster', 'kmeans', 'mds'].includes(getOption('multivariateMethod')) ? getOption('multivariateLabelVariable') : '',
     hang: getOption('multivariateHang'),
     diag: getOption('multivariateDiag'),
     upper: getOption('multivariateUpper'),

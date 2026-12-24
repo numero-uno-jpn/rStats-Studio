@@ -97,6 +97,14 @@ test('a column that is no longer in the data is a problem, not a call with a mis
   assert.equal(resolved.values.x, undefined);
 });
 
+test('a column that is set not to be used is a problem, as a value and in a formula made from the choices', () => {
+  const unused = (id) => { const dataset = study(); return { ...dataset, variables: dataset.variables.map((variable) => (variable.id === id ? { ...variable, excluded: true } : variable)) }; };
+  const setupResult = setup('tTest', 'sig-01');
+  const state = { ...setupResult.state, values: { x: { column: 'v-score' } } };
+  assert.deepEqual(resolveCall({ ...setupResult, state, dataset: unused('v-score') }).problems, [{ path: 'x', code: 'columnExcluded', column: 'score' }]);
+  assert.deepEqual(resolveCall({ ...setupResult, state, dataset: unused('v-after') }).problems, []);
+});
+
 test('coxph: Surv(time, event) from the slots, the event value as binary levels', () => {
   const setupResult = setup('coxph', 'sig-02');
   const dataset = study();

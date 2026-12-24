@@ -20,6 +20,7 @@ export const HORIZONTAL_KINDS = ['bar', 'box', 'summary'];
  *   xField, yField, groupField, // raw dataset column names, for bar/scatter/line
  *   layers: { ...kind-specific arrays, see each branch below },
  *   options: the chart settings (charts/chart-options.js),
+ *   panelGroups: the groups of all panels, for a chart that is one of them: a group has the same colour in each,
  * }
  */
 export function chartBuilderSpec(FullPlot, context, data) {
@@ -46,13 +47,19 @@ export function chartBuilderSpec(FullPlot, context, data) {
   const palette = paletteColors(o.palette, { series: context.colors?.series, base: o.gradientBase || context.colors?.categorical, background: context.colors?.background, order: o.paletteOrder });
   const ink = palette[0] || 'currentColor';
   // The colour of a group, for a text on it.
-  const groupColour = (group) => { const range = groupRange(); return colourField ? range[Math.max(0, (layers.groups ?? []).indexOf(group)) % range.length] : ink; };
+  const groupColour = (group) => { const range = groupRange(); return colourField ? range[Math.max(0, inPanels(layers.groups ?? []).indexOf(group)) % range.length] : ink; };
+  // These groups among those of all panels, or as they are (names that are no groups, such as the classes of a waterfall).
+  function inPanels(groups) {
+    const all = data.panelGroups?.map(String) ?? [];
+    if (!groups.length || !groups.every((group) => all.includes(String(group)))) return groups;
+    return typeof groups[0] === 'string' ? all : data.panelGroups;
+  }
   const { marks, xAxis = {}, yAxis = {}, extra = {} } = CHART_TYPES[kind].draw({ Plot, P, within, context, data, kind, layers, o, r, strokeWidth, opacity, ink, colourField, groupField, horizontal, xLabel, groupColour });
   if (data.pairs?.length) marks.push(...bracketMarks(P, { pairs: data.pairs, categories: layers.categories ?? [], extent: data.yExtent, mode: settings.significance, locale: data.locale }));
   // A gradient spreads its steps over the groups (end to end), so few groups still differ clearly.
   function groupRange() {
     if (o.palette !== 'gradient') return palette;
-    const values = layers.groups ?? layers.boxes?.map((d) => d.group) ?? layers.valid?.map((row) => row[groupField]) ?? [];
+    const values = (layers.groups && inPanels(layers.groups)) ?? layers.boxes?.map((d) => d.group) ?? layers.valid?.map((row) => row[groupField]) ?? [];
     const count = new Set(values.filter((value) => value !== null && value !== undefined && value !== '')).size;
     if (count < 2 || count >= palette.length) return palette;
     return Array.from({ length: count }, (_, index) => palette[Math.round((index * (palette.length - 1)) / (count - 1))]);
@@ -87,6 +94,10 @@ export function chartBuilderSpec(FullPlot, context, data) {
     y: { label: o.yLabel || yLabel || null, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}), ...yAxis },
     marks,
   };
+  for (const scale of ['color', 'symbol']) {
+    const domain = data.colorValueField && scale === 'color' ? null : spec[scale]?.domain;
+    if (domain) spec[scale] = { ...spec[scale], domain: inPanels(domain) };
+  }
   // The legend below or on the right (PlotChart moves it); on the right, one item per row (a ramp narrower).
   if ((spec.color?.legend || spec.symbol?.legend) && o.legendPosition !== 'top') {
     spec.legendPosition = o.legendPosition;

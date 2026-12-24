@@ -26,6 +26,10 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     if (variable.levels?.length && variable.role !== 'continuous' && new RegExp(`\\b${alias}\\b`).test(covariates)) levels[alias] = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
   }
   if (statusAlias && /^v\d+$/.test(statusAlias) && formulaData[statusAlias]) {
+    // The event value was chosen for the status column of the form. In a formula written by hand with another one it
+    // could mean the opposite.
+    const chosen = executionDataset.variables.find((variable) => variable.id === executionOptions.coxStatusVariable);
+    if (chosen && analysisFrame.keyFor(chosen.id) !== statusAlias) throw new Error(t('coxStatusMismatch'));
     try {
       levels[statusAlias] = eventLevels(formulaData[statusAlias], storedEventValue(executionOptions, 'coxEventValue'));
     } catch (error) {

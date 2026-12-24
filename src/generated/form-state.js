@@ -234,7 +234,7 @@ export function levelEntries(overloadMetadata, overload, state, dataset) {
 /**
  * The values of the rstats-ui call for a form state, with the columns it reads. `models` lists the fitted
  * models the Notebook offers ({ id, fitClass, value }). Problems found here (a column or card no longer there)
- * are returned in `problems` as { path, code } and leave the value out.
+ * are returned in `problems` as { path, code, column? } and leave the value out.
  */
 export function resolveCall({ definition, overloadMetadata, overload, state, dataset, models = [] }) {
   const names = formulaNames(dataset.allVariables ?? dataset.variables);
@@ -271,6 +271,9 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
   const problems = [];
   let fitClass;
   let wholeData = false;
+  // Columns marked as not used are not in the lists: one that was chosen before is reported, not used all the same.
+  const notUsed = (path, ids) => ids.map((id) => variableById.get(id)).filter((variable) => variable?.excluded)
+    .forEach((variable) => problems.push({ path, code: 'columnExcluded', column: variable.name }));
   for (const control of definition.controls) {
     const kind = controlKind(control, overload);
     const stored = state.values?.[control.path];
@@ -280,6 +283,7 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       const ids = [['names', 'matrix'].includes(kind) ? stored?.columns : stored?.column].flat().filter(Boolean);
       if (!ids.length) continue;
       if (ids.some((id) => !variableById.has(id))) { problems.push({ path: control.path, code: 'columnMissing' }); continue; }
+      if (shown.has(control.path)) notUsed(control.path, ids);
       ids.forEach((id) => columnIds.add(id));
       if (kind === 'matrix') {
         const columns = ids.map((id) => columnValues(id));
@@ -291,7 +295,7 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
     } else if (kind === 'data') {
       wholeData = !overload.formula;
       // The same rows as the columns given beside the data frame.
-      values[control.path] = Object.fromEntries(dataset.variables.map((variable) => [names.get(variable.id), columnValues(variable.id)]));
+      values[control.path] = Object.fromEntries(dataset.variables.filter((variable) => !(wholeData && variable.excluded)).map((variable) => [names.get(variable.id), columnValues(variable.id)]));
     } else if (kind === 'model') {
       const multiple = modelSpec(overload, control.path).multiple;
       const ids = multiple ? stored?.cards ?? [] : [stored?.card].filter(Boolean);
@@ -303,6 +307,7 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       chosen.forEach((model) => (model.columnIds ?? []).forEach((id) => columnIds.add(id)));
     } else if (kind === 'formula') {
       const formula = stateFormula(state, overload, names, dataset);
+      if (typeof state.formula !== 'string') notUsed(control.path, Object.values(state.slots ?? {}).flat().filter(Boolean));
       if (!formula) continue;
       values[control.path] = formula;
       formulaColumnIds(formula, names).forEach((id) => columnIds.add(id));

@@ -1,5 +1,6 @@
 import { listNote } from '../../services/data-notes.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
+import { variableChecks } from '../require-variables.js';
 
 // One missing point would make every later sum or average missing, too: the chart is calculated from the points there are,
 // and each of them gets its own number back (a missing point is an empty place in it).
@@ -23,7 +24,7 @@ function withGaps(fit, places, count, newPlaces = [], newCount = 0) {
 /** The numbers of the missing points between the others: empty rows at the end are no points. */
 const gapsIn = (values, places) => values.flatMap((value, index) => (value === null && index < (places.at(-1) ?? 0) ? [index + 1] : []));
 
-export async function run({ api, executionDataset, getOption, locale, rs, t }) {
+export async function run({ api, executionDataset, executionLocale, getOption, locale, rs, t }) {
   let result;
   const variable = executionDataset.variables.find((item) => item.id === getOption('qualityValueVariable'));
   if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('qualityControlNumericRequired'));
@@ -35,13 +36,16 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
   const centerText = String(getOption('qualityCenter') ?? '').trim();
   const center = centerText ? Number(centerText) : undefined;
   if (centerText && !Number.isFinite(center)) throw new Error(t('qualityControlCenterInvalid'));
-  const stdDevChoice = getOption('qualityStdDev');
+  // What the form shows for this chart: a setting left over from another chart must neither be used nor stop this one.
+  const shewhart = getOption('qualityChartType') === 'shewhart';
+  const usesStdDev = !shewhart || ['xbar.one', 'xbar', 'R', 'S'].includes(getOption('qualityQccType'));
+  const stdDevChoice = usesStdDev ? getOption('qualityStdDev') : '';
   let stdDev;
   if (stdDevChoice === 'custom') {
     stdDev = Number(getOption('qualityStdDevValue'));
     if (!(stdDev > 0 && Number.isFinite(stdDev))) throw new Error(t('qualityControlStdDevInvalid'));
   } else if (stdDevChoice) stdDev = stdDevChoice;
-  const limitsText = String(getOption('qualityLimits') ?? '').trim();
+  const limitsText = shewhart ? String(getOption('qualityLimits') ?? '').trim() : '';
   let limits;
   if (limitsText) {
     try { limits = JSON.parse(limitsText); } catch { throw new Error(t('qualityControlLimitsInvalid')); }
@@ -49,7 +53,7 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
       throw new Error(t('qualityControlLimitsInvalid'));
     }
   }
-  const confidenceText = String(getOption('qualityConfidenceLevel') ?? '').trim();
+  const confidenceText = shewhart ? String(getOption('qualityConfidenceLevel') ?? '').trim() : '';
   const confidenceLevel = confidenceText ? Number(confidenceText) : undefined;
   if (confidenceText && !(confidenceLevel > 0 && confidenceLevel < 1)) throw new Error(t('qualityControlConfidenceInvalid'));
   const plotApi = await loadRStatsPlot();
@@ -63,8 +67,11 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
     return withGaps(chart(pick(values, places), options), places, values.length);
   };
   if (getOption('qualityChartType') === 'shewhart') {
-    const groupVariable = executionDataset.variables.find((item) => item.id === getOption('qualitySubgroupVariable'));
-    const sizeVariable = executionDataset.variables.find((item) => item.id === getOption('qualitySizeVariable'));
+    // A chosen column that is gone is an error: without it the chart would silently be another one.
+    const optional = (option, label) => variableChecks({ executionDataset, getOption, t, executionLocale }).variable(option, label, { optional: true });
+    const usesSizes = ['p', 'np', 'u'].includes(qccType);
+    const groupVariable = optional('qualitySubgroupVariable', 'qualityControlSubgroup');
+    const sizeVariable = usesSizes ? optional('qualitySizeVariable', 'qualityControlSizeVariable') : null;
     const buildQccInput = (valueColumn, sizeColumn) => {
       if (!groupVariable) {
         if (!['xbar.one', 'g'].includes(qccType)) throw new Error(t('qualityControlSubgroupRequired'));
@@ -109,21 +116,20 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
       }
     };
     if (['p', 'np', 'u'].includes(qccType)) validateSampleSizes(baselineInput.sizes);
-    const newDataVariable = executionDataset.variables.find((item) => item.id === getOption('qualityNewDataVariable'));
-    const newSizeVariable = executionDataset.variables.find((item) => item.id === getOption('qualityNewSizeVariable'));
+    const newDataVariable = optional('qualityNewDataVariable', 'qualityControlNewData');
+    const newSizeVariable = usesSizes && newDataVariable ? optional('qualityNewSizeVariable', 'qualityControlNewSize') : null;
     if (newDataVariable && (!['number', 'integer'].includes(newDataVariable.type) || newDataVariable.id === variable.id)) {
       throw new Error(t('qualityControlNewDataInvalid'));
     }
     const newDataInput = newDataVariable ? buildQccInput(newDataVariable, newSizeVariable) : null;
     if (['p', 'np', 'u'].includes(qccType)) validateSampleSizes(newDataInput?.sizes);
-    const usesStdDev = ['xbar.one', 'xbar', 'R', 'S', 'g'].includes(qccType);
     const qccOptions = {
       type: qccType,
       nsigmas: Number(getOption('qualityNSigmas')),
       runLength: Number(getOption('qualityRunLength')),
       k: Number(getOption('qualityK')),
       ...(center === undefined ? {} : { center }),
-      ...(usesStdDev && stdDev !== undefined ? { stdDev } : {}),
+      ...(stdDev === undefined ? {} : { stdDev }),
       ...(limits ? { limits } : {}),
       ...(confidenceLevel === undefined ? {} : { confidenceLevel }),
       ...(baselineInput.labels ? { labels: baselineInput.labels } : {}),

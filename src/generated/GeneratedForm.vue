@@ -127,7 +127,7 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
               :label="bindingText(slot.label, locale)" :model-value="state.slots[name] || []" :dataset="dataset" :locale="locale" @update:model-value="updateSlot(name, $event)" />
             <div v-else class="form-field">
               <label :for="fieldId('slot-' + name)">{{ bindingText(slot.label, locale) }}</label>
-              <AnalysisVariablePicker :id="fieldId('slot-' + name)" :model-value="state.slots[name] || ''" :variables="variablesFor(slotScales(overloadMetadata, slot))"
+              <AnalysisVariablePicker :id="fieldId('slot-' + name)" :model-value="state.slots[name] || ''" keeps-other :variables="variablesFor(slotScales(overloadMetadata, slot))"
                 :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="updateSlot(name, $event)" />
             </div>
             </template>
@@ -156,7 +156,7 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
           <template v-if="control.help" #tip><HelpText :text="control.help" /></template>
           <!-- A column's values or a column name -->
           <AnalysisVariablePicker v-if="['values', 'name'].includes(controlKind(control, overload))" :id="fieldId(control.path)"
-            :model-value="state.values[control.path]?.column || ''" :variables="variablesFor(overload.scales?.[control.path] ?? control.acceptedScales)" :dataset="dataset" :locale="locale"
+            :model-value="state.values[control.path]?.column || ''" keeps-other :variables="variablesFor(overload.scales?.[control.path] ?? control.acceptedScales)" :dataset="dataset" :locale="locale"
             :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="update(control.path, $event ? { column: $event } : undefined)" />
           <!-- The formula of an overload with no template is written in the text field from the start (see below). -->
           <p v-else-if="controlKind(control, overload) === 'data'" :id="fieldId(control.path)" class="generated-data">{{ copy.currentData }}</p>

@@ -1,11 +1,14 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
+import { variableChecks } from '../require-variables.js';
 
-export async function run({ api, executionDataset, getOption, locale, t }) {
+export async function run({ api, executionDataset, executionLocale, getOption, locale, t }) {
   let result;
   const time = executionDataset.variables.find((variable) => variable.id === getOption('cumincTimeVariable'));
   const status = executionDataset.variables.find((variable) => variable.id === getOption('cumincStatusVariable'));
-  const grouping = executionDataset.variables.find((variable) => variable.id === getOption('cumincGroupVariable'));
-  const strata = executionDataset.variables.find((variable) => variable.id === getOption('cumincStrataVariable'));
+  // A chosen column that is gone is an error: without it the result would silently answer another question.
+  const optional = (option, label) => variableChecks({ executionDataset, getOption, t, executionLocale }).variable(option, label, { optional: true });
+  const grouping = optional('cumincGroupVariable', 'cumincGroup');
+  const strata = optional('cumincStrataVariable', 'cumincStrata');
   if (!time || !status || !['number', 'integer'].includes(time.type)) throw new Error(t('survivalNeedsTimeStatus'));
   if (time.id === status.id || (grouping && [time.id, status.id].includes(grouping.id)) || (strata && [time.id, status.id, grouping?.id].includes(strata.id))) throw new Error(t('cumincVariableConflict'));
   const isMissing = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));

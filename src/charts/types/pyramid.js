@@ -10,12 +10,16 @@ export function pyramidGroups(levels, left, right) {
   return [chosen, levels.includes(right) ? right : levels.find((level) => level !== chosen)];
 }
 
-export async function data({ data, xVariable, yVariable, groupVariable, options, t, locale, resultLocale }) {
+/** Which band an age is in; without the noise of decimal fractions (0.3 / 0.1 = 2.9999999999999996). */
+const bandOf = (age, width) => Math.floor(Number((age / width).toPrecision(12)));
+
+// allData: the rows of all panels, which all show the same two groups.
+export async function data({ data, allData = data, xVariable, yVariable, groupVariable, options, t, locale, resultLocale }) {
   if (!xVariable || !groupVariable) throw new Error(t('chartNeedsX'));
   const [T, U] = [chartKindText(resultLocale), chartKindText(locale ?? resultLocale)];
   const [age, sex, count] = [xVariable.name, groupVariable.name, yVariable?.name];
   const usable = data.filter((row) => present(row[age]) && Number.isFinite(Number(row[age])) && present(row[sex]) && (!count || (present(row[count]) && Number.isFinite(Number(row[count])))));
-  const levels = groupLevels(groupVariable, usable);
+  const levels = groupLevels(groupVariable, allData);
   if (levels.length < 2) throw new Error(U('text.twoGroups'));
   const groups = pyramidGroups(levels, options.pyramidLeft, options.pyramidRight);
   if (groups[0] === groups[1]) throw new Error(U('text.twoDifferent'));
@@ -29,8 +33,8 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   const ages = shown.map((row) => Number(row[age]));
   const [youngest, oldest] = [ages.reduce((a, b) => Math.min(a, b)), ages.reduce((a, b) => Math.max(a, b))];
   const width = options.pyramidWidth > 0 ? options.pyramidWidth : oldest - youngest > 40 ? 5 : oldest - youngest > 12 ? 2 : 1;
-  const first = Math.floor(youngest / width);
-  const bands = Array.from({ length: Math.min(400, Math.floor(oldest / width) - first + 1) }, (_, index) => {
+  const first = bandOf(youngest, width);
+  const bands = Array.from({ length: Math.min(400, bandOf(oldest, width) - first + 1) }, (_, index) => {
     const start = Number(((first + index) * width).toPrecision(12));
     const end = Number((start + width).toPrecision(12));
     // Whole years: 0–4; one year: 7; other widths: 0–2.5.
@@ -39,7 +43,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   });
   const cells = bands.flatMap(({ start, label }, band) => groups.map((group, side) => ({ band, start, label, group, side, n: 0 })));
   for (const row of shown) {
-    const cell = cells[(Math.floor(Number(row[age]) / width) - first) * 2 + groups.indexOf(String(row[sex]))];
+    const cell = cells[(bandOf(Number(row[age]), width) - first) * 2 + groups.indexOf(String(row[sex]))];
     if (cell) cell.n += weight(row);
   }
   for (const cell of cells) cell.percent = (100 * cell.n) / total;

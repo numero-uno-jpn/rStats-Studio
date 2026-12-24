@@ -24,7 +24,7 @@ export async function run({ executionDataset, getOption, locale, t }) {
       maxOrder: Number(getOption('arimaMaxOrder')), maxD: Number(getOption('arimaMaxD')), maxSeasonalD: Number(getOption('arimaMaxSeasonalD')),
       test: getOption('arimaTest'), seasonalTest: getOption('arimaSeasonalTest'), stationary: getOption('arimaStationary'),
       allowmean: getOption('arimaAllowMean'), allowdrift: getOption('arimaAllowDrift'),
-      ...(getOption('arimaLambda') === 'auto' ? { lambda: 'auto' } : {}), biasadj: getOption('arimaBiasAdj') };
+      ...(getOption('arimaLambda') === 'auto' ? { lambda: 'auto', biasadj: getOption('arimaBiasAdj') } : {}) };
     if (!getOption('arimaStepwise') && Number(autoOptions.maxOrder) < 0) throw new Error(t('arimaInvalidOrders'));
     if (getOption('arimaStepwise') && (!Number.isInteger(autoOptions.nmodels) || autoOptions.nmodels < 1)) throw new Error(t('arimaInvalidSearchLimit'));
     if ([autoOptions.maxP, autoOptions.maxQ, autoOptions.maxSeasonalP, autoOptions.maxSeasonalQ, autoOptions.maxOrder, autoOptions.maxD, autoOptions.maxSeasonalD].some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('arimaInvalidOrders'));
@@ -32,7 +32,7 @@ export async function run({ executionDataset, getOption, locale, t }) {
   } else {
     const options = { order: orders.slice(0, 3), seasonal: orders.slice(3), frequency, method: getOption('arimaMethod'),
       includeMean: getOption('arimaIncludeMean'), includeDrift: getOption('arimaIncludeDrift'),
-      ...(getOption('arimaLambda') === 'auto' ? { lambda: 'auto' } : {}), biasadj: getOption('arimaBiasAdj') };
+      ...(getOption('arimaLambda') === 'auto' ? { lambda: 'auto', biasadj: getOption('arimaBiasAdj') } : {}) };
     fit = timeSeriesApi.forecastArima(values, options);
   }
   const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(getOption('arimaHorizon')), level: [Number(getOption('arimaLevel'))] });

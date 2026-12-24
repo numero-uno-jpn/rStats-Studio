@@ -6,7 +6,7 @@ import { bindingFor } from '../generated/catalog.js';
 import { overloadBinding, stateColumnIds } from '../generated/form-state.js';
 import { readsRowOrder } from '../generated/row-order.js';
 import { compareAnalysisResults } from '../services/analysis-comparison.js';
-import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue, withRowFilterDependencies } from '../services/analysis-dependencies.js';
+import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue, unusableColumns, withRowFilterDependencies } from '../services/analysis-dependencies.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { parseRowFilter } from '../services/row-filter.js';
 import { createAnalysisExport } from '../services/analysis-export.js';
@@ -24,7 +24,7 @@ import { isRStatsError } from '../services/rstats-areas.js';
 import { fillMessage, inputErrorCopy } from '../analyses/require-variables.js';
 import { notify } from './useNotifications.js';
 import { recordUndo, registerUndoDomain, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
-import { uiMessages } from '../i18n/app-copy.js';
+import { cardStatusMessages, uiMessages } from '../i18n/app-copy.js';
 
 /**
  * The research Notebook: its blocks, the selected result, foreground/background execution of
@@ -161,6 +161,11 @@ export function useAnalysisNotebook(ctx) {
   const liveModels = new WeakSet();
   const revivedModels = new Map();
   const cardOf = (id) => analysisHistory.value.find((record) => record.id === id);
+  // The names of all columns there were in this session: a setting can still hold one that was deleted.
+  const columnNames = ref(new Map());
+  watch(dataset, ({ id, variables }, before) => {
+    columnNames.value = new Map([...(before?.id === id ? columnNames.value : []), ...variables.map((variable) => [variable.id, variable.name])]);
+  }, { immediate: true, flush: 'sync' });
   const modelError = (key, card) => new Error(fillMessage(inputErrorCopy(locale.value)[key], { name: card?.title || card?.label || '' }));
   async function liveModel(card) {
     const saved = toRaw(card.result?.values);
@@ -347,6 +352,12 @@ export function useAnalysisNotebook(ctx) {
       const executionLocale = localeOverride || locale.value;
       const absent = missingInFormula(executionSection, executionOptions);
       if (absent.length && !independent) throw new Error(fillMessage(inputErrorCopy(executionLocale).formulaColumnsMissing, { columns: absent.join(', ') }));
+      const unusable = independent || isolatedExecution ? [] : unusableColumns(executionSection, executionOptions, sourceDataset, columnNames.value);
+      if (unusable.length) {
+        const words = cardStatusMessages[executionLocale] ?? cardStatusMessages.en;
+        const reasons = unusable.map(({ kind, name }) => fillMessage(kind === 'missing' ? words.reasonMissing : words.reasonExcluded, { name }));
+        throw new Error(fillMessage(inputErrorCopy(executionLocale).columnsUnusable, { reasons: reasons.join(', ') }));
+      }
       const notebookRecords = modelIds.length ? await readyModels(modelIds, { path: targetRecordId ? [targetRecordId] : [], comparedTo: isolatedExecution ? comparisonSource : null, recalculate: !background }) : analysisHistory.value;
       const dependencies = modelIds.length ? { ...rowFilterDependencies, models: modelsUsed(modelIds, analysisHistory.value) } : rowFilterDependencies;
       const rs = api.core;
@@ -804,7 +815,7 @@ export function useAnalysisNotebook(ctx) {
   function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[resultLocale.value] ?? analysisResult.value.result.formatted ?? '');}
   function printResults(){window.print();}
   return {
-    datasetVersions,
+    datasetVersions, columnNames,
     analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
     interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
     runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,

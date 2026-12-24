@@ -6,7 +6,9 @@ import { groupLevels } from '../chart-values.js';
 import { haloText, svgMark } from '../svg-mark.js';
 
 const YES = /^(1|yes|y|true|positive|pos|\+|はい|あり|有|有り|陽性|是|阳性|예|있음|양성|sí|si|ja|oui|sim)$/i;
-export const setValue = (levels, chosen) => (levels.includes(chosen) ? chosen : levels.find((level) => YES.test(level)) ?? levels[0]);
+const NO = /^(0|no|n|false|negative|neg|-|−|いいえ|なし|無|無し|陰性|否|无|阴性|아니요|없음|음성|nein|non|não)$/i;
+/** The value that puts a row into the set. Null where the column has only a "no": the set is empty, not everybody. */
+export const setValue = (levels, chosen) => (levels.includes(chosen) ? chosen : levels.find((level) => YES.test(level)) ?? (levels.length === 1 && NO.test(levels[0]) ? null : levels[0]));
 
 /** The area two circles share. */
 export function lens(r, s, d) {
@@ -57,15 +59,16 @@ export function regionPlaces(circles) {
   return { places, box: [x0, y0, x1, y1] };
 }
 
-export async function data({ data, columnVariables = [], options, t, locale, resultLocale }) {
+// allData: the rows of all panels, so that a panel without the value has an empty set instead of another one.
+export async function data({ data, allData = data, columnVariables = [], options, t, locale, resultLocale }) {
   const [T, U] = [chartKindText(resultLocale), chartKindText(locale ?? resultLocale)];
   const columns = columnVariables.slice(0, 3);
   if (columns.length < 2) throw new Error(U('text.twoColumns'));
   const rows = data.filter((row) => columns.every(({ name }) => present(row[name])));
   if (!rows.length) throw new Error(t('chartNeedsTwoObservations'));
-  const values = columns.map((column, i) => setValue(groupLevels(column, rows), options[`vennValue${i + 1}`]));
+  const values = columns.map((column, i) => setValue(groupLevels(column, allData), options[`vennValue${i + 1}`]));
   const labels = columnNames(columns);
-  const names = columns.map((_, i) => (YES.test(values[i]) ? labels[i] : `${labels[i]} = ${values[i]}`));
+  const names = columns.map((_, i) => (values[i] === null || YES.test(values[i]) ? labels[i] : `${labels[i]} = ${values[i]}`));
   const counts = {};
   for (const row of rows) { const region = columns.map(({ name }, i) => (String(row[name]) === values[i] ? 1 : 0)).join(''); counts[region] = (counts[region] ?? 0) + 1; }
   const inside = (test) => Object.entries(counts).reduce((sum, [region, n]) => sum + (test(region) ? n : 0), 0);

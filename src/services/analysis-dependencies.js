@@ -1,3 +1,5 @@
+import { formulaColumns, usedFormulaColumns } from './formula-columns.js';
+
 function requiredColumns(options, required, optional = []) {
   if (!required.every((key) => typeof options[key] === 'string' && options[key].length > 0)) return null;
   return [...required.map((key) => options[key]), ...optional.map((key) => options[key])];
@@ -51,7 +53,7 @@ const knownSections = new Map([
     }
     if (['pca', 'cluster', 'kmeans', 'mds'].includes(options.multivariateMethod)) {
       return Array.isArray(options.multivariateVariables) && options.multivariateVariables.length
-        ? [...options.multivariateVariables, ...(options.multivariateLabelVariable ? [options.multivariateLabelVariable] : [])]
+        ? [...options.multivariateVariables, ...(options.multivariateLabelVariable && ['cluster', 'kmeans', 'mds'].includes(options.multivariateMethod) ? [options.multivariateLabelVariable] : [])]
         : null;
     }
     return null;
@@ -71,8 +73,8 @@ const knownSections = new Map([
     }
     return requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable']);
   }],
-  ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'], ['metaStudyVariable'])],
-  ['meta-subgroup', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaSubgroupVariable'], ['metaStudyVariable'])],
+  ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'])],
+  ['meta-subgroup', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaSubgroupVariable'])],
   ['publication-bias', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'])],
   ['meta-influence', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable'])],
   ['meta-cumulative', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable', 'metaCumulativeOrderVariable'])],
@@ -84,12 +86,51 @@ const knownSections = new Map([
   ['tscv', (options) => requiredColumns(options, ['tscvValueVariable'], ['tscvOrderVariable'])],
   ['forecast-comparison', (options) => {
     const selected = requiredColumns(options, ['forecastCompareValueVariable'], ['forecastCompareOrderVariable']);
-    return selected ? [...selected, ...(Array.isArray(options.forecastCompareXregVariables) ? options.forecastCompareXregVariables : [])] : null;
+    return selected ? [...selected, ...(Array.isArray(options.forecastCompareXregVariables) && ['arima', 'auto-arima'].some((id) => options.forecastCompareModels?.includes(id)) ? options.forecastCompareXregVariables : [])] : null;
   }],
   ['network-meta', (options) => requiredColumns(options,
     ['metaEffectVariable', 'metaSeVariable', 'networkTreatment1Variable', 'networkTreatment2Variable'], ['metaStudyVariable'])],
-  ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable', 'survivalStartVariable', 'survivalIdVariable', 'survivalWeightsVariable'])],
+  ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable', 'survivalStartVariable', ...(options.survivalStartVariable ? ['survivalIdVariable'] : []), 'survivalWeightsVariable'])],
 ]);
+
+// The columns chosen in the forms of the analyses whose cards depend on the whole data (those in a formula: formula-columns.js).
+const chosenBeside = {
+  cuminc: () => ['cumincTimeVariable', 'cumincStatusVariable', 'cumincGroupVariable', 'cumincStrataVariable'],
+  coxph: (options) => (options.coxSubgroupVariables?.length ? ['coxSubgroupExposureVariable', 'coxSubgroupVariables'] : []),
+  glm: () => ['glmResponseVariable', 'glmWeights', 'glmOffset'],
+  regression: (options) => (options.regressionModelType === 'ordinal'
+    ? ['ordinalResponseVariable', 'ordinalPredictorVariables', 'ordinalWeights', 'ordinalOffset']
+    : ['outcomeVariable', 'regressionWeights', ...(options.regressionEmmEnabled ? ['regressionEmmVariables', 'regressionEmmByVariable'] : [])]),
+  'quality-control': (options) => {
+    const sized = options.qualitySubgroupVariable && ['p', 'np', 'u'].includes(options.qualityQccType);
+    return ['qualityValueVariable', ...(options.qualityChartType === 'shewhart' ? ['qualitySubgroupVariable', 'qualityNewDataVariable',
+      ...(sized ? ['qualitySizeVariable', ...(options.qualityNewDataVariable ? ['qualityNewSizeVariable'] : [])] : [])] : [])];
+  },
+};
+
+// The columns chosen for a formula. The form still shows them as chosen when they are gone from the data (and so from the formula).
+const chosenForFormula = {
+  coxph: { formula: 'coxFormula', keys: ['coxTimeVariable', 'coxStatusVariable', 'coxPredictorVariables', 'coxStrataVariable'] },
+  glm: { formula: 'glmFormula', keys: ['glmPredictorVariables'] },
+};
+
+/**
+ * The columns that a run was asked to read and cannot: [{ kind: 'missing' | 'excluded', id, name }]. Nothing is calculated
+ * then: left out without a word, they would give the result of another question. Settings that are not shown do not count.
+ * `names`: id → name of the columns there were before.
+ */
+export function unusableColumns(section, options, dataset, names = new Map()) {
+  const ids = knownSections.get(section)?.(options) ?? chosenBeside[section]?.(options).map((key) => options[key]) ?? [];
+  const { formula, keys = [] } = chosenForFormula[section] ?? {};
+  const inFormula = uniqueIds(keys.map((key) => options[key]));
+  const read = new Set(formula ? usedFormulaColumns({ [formula]: options[formula] }, formulaColumns(dataset)).map(({ id }) => id) : []);
+  return uniqueIds([...ids, ...inFormula]).flatMap((id) => {
+    const variable = dataset.variables.find((item) => item.id === id);
+    // A column that the formula does not have is not read, whatever is chosen beside it.
+    if (variable && (!variable.excluded || (inFormula.includes(id) && !ids.flat().includes(id) && !read.has(id)))) return [];
+    return [{ kind: variable ? 'excluded' : 'missing', id, name: variable?.name ?? names.get(id) ?? '?' }];
+  });
+}
 
 const rowOrderSensitiveSections = new Set([
   'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative', 'forecast-comparison', 'multivariate',
