@@ -19,7 +19,7 @@ export function useAnalysisChoices(ctx) {
     analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, correlationAdjustVariables, coxChangeVariables, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable, coxSubgroupExposureVariable, coxSubgroupVariables,
     coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, didCovariates, didFirstTreated, didGroupVariable, didOutcomeVariable, didTimeVariable, didTreatedValue, frequencyTestLevel, frequencyVariable,
     glmFormula, glmLevels, glmPredictorVariables, glmClusterVariable, regressionClusterVariable, glmResponseVariable, glmSubgroupExposureVariable, glmSubgroupVariables, groupVariable, locale, metaEffectVariable,
-    metaSeVariable, metaStudyVariable, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
+    metaSeVariable, metaStudyVariable, multivariateCanonicalFirst, multivariateCanonicalSecond, multivariateMcaVariables, multivariateMcaSupplementary, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
     multivariateResponses, multivariateVariables, networkReferenceGroup, networkTreatment1Variable,
     networkTreatment2Variable, networkTreatments, ordinalContrasts, ordinalFormula, ordinalLevels,
     ordinalOffset, ordinalPlotAt, ordinalPlotFrom, ordinalPlotTo, ordinalPlotVariable,
@@ -96,6 +96,7 @@ export function useAnalysisChoices(ctx) {
     analysisVariable.value = numeric[0]?.id ?? '';
     multivariateVariables.value = numeric.slice(0, Math.min(4, numeric.length)).map((variable) => variable.id);
     multivariateKmeansX.value = numeric[0]?.id ?? '';
+    for (const list of [multivariateCanonicalFirst, multivariateCanonicalSecond, multivariateMcaVariables, multivariateMcaSupplementary]) list.value = [];
     multivariateKmeansY.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
     multivariateResponses.value = numeric.slice(0, 2).map((variable) => variable.id);
     const predictorDefaults = imported.variables.filter((variable) => !numeric.some((item) => item.id === variable.id) && variable.role !== 'id');

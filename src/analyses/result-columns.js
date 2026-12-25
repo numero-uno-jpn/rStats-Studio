@@ -93,6 +93,16 @@ const OUTPUTS = {
   coxph,
   decomposition,
   'multivariate-lda': lda,
+  'multivariate-cancor': ({ canonical: { places, sets, total } }, options) => ({
+    sources: [...options.multivariateCanonicalFirst, ...options.multivariateCanonicalSecond], places, total,
+    outputs: sets.flatMap(({ scores }, side) => scores[0].map((_, k) => ({
+      id: `${'uv'[side]}${k + 1}`, name: `${'UV'[side]}${k + 1}_cancor`, what: side ? 'canonicalSecond' : 'canonicalFirst', number: k + 1, chosen: k === 0, ...amount, values: scores.map((line) => finite(line[k])),
+    }))),
+  }),
+  'multivariate-mca': ({ mca: { kept, places, scores, total } }, options) => ({
+    sources: [...options.multivariateMcaVariables, ...options.multivariateMcaSupplementary], places, total,
+    outputs: scores.some((line) => line.some(Number.isFinite)) ? Array.from({ length: kept }, (_, k) => ({ id: `dim${k + 1}`, name: `Dim${k + 1}_mca`, what: 'dimension', number: k + 1, chosen: k < 2, ...amount, values: scores.map((line) => finite(line[k])) })) : [],
+  }),
   'multivariate-mds': (result, options) => ({
     sources: options.multivariateVariables,
     outputs: (result.fit.points.values[0] ?? []).map((_, k) => ({

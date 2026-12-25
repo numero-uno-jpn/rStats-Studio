@@ -99,6 +99,8 @@ export const ENGINE_DEFINITIONS = {
   multivariateMdsDimensions: {"min":1},
   multivariateCaSupRows: {"min":1},
   multivariateCaSupColumns: {"min":1},
+  multivariateMcaLambda: {"choices":["adjusted","indicator","Burt"]},
+  multivariateMcaDimensions: {"min":1},
   multivariateManovaTol: {"min":0,"usual":1e-7},
   multivariateManovaNaAction: {"choices":["omit","fail","exclude"],"usual":"omit"},
   stationAlpha: {"min":0.01,"max":0.1,"usual":0.05},

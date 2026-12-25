@@ -4264,3 +4264,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 係数は計算エンジンの `partialR`、検定は線形回帰の t 検定から取る (`src/services/partial-correlation.js`)。同じ行での、除く前の値も並べる
 - **照合**: R 4.5.2 の `lm` の残差の相関と t 検定に一致 (`tests/fixtures/partial-correlation.json`)
 - **確認**: 単体テスト 1,116 件と、相関・入力欄の E2E 9 件が成功。目視は英語 (1280px、明) の結果だけ。日本語と英語以外の新しい文は、母語話者の確認を受けていない
+
+## 正準相関分析と多重対応分析 (2026-12-26)
+- **きっかけ**: ReactiveStat にあり、Studio の画面になかった。決まりは仕様書 §57
+- **作り**: 次元ごとの検定は、対角の平方和を計算エンジンの多変量分散分析の要約に渡して出す
+- **照合**: 正準相関は R 4.5.2 の `cancor` と `CCP`、多重対応は `FactoMineR` と `ca` (3 つの求め方) に一致 (`tests/fixtures/multivariate-sets.json`)
+- **確認**: 単体テスト 1,122 件と、`presets`・`fields`・`multivariate-sets`・`result-columns`・`new-figures`・`dashboard` の E2E 176 件が成功。目視は英語 (1280px、明) だけ。日本語と英語以外の新しい文は、母語話者の確認を受けていない

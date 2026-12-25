@@ -1,9 +1,27 @@
+import { optionText } from '../../i18n/options/index.js';
 import { formatMultivariateSummary, runMultivariateAnalysis } from '../../services/multivariate-analysis.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
+import { canonicalCorrelation, MultivariateProblem } from './canonical.js';
+import { multipleCorrespondence } from './multiple-correspondence.js';
 
-export async function run({ sourceRows, executionDataset, executionLocale, executionOptions, getOption, rs }) {
+// The methods with a module of their own.
+const OWN = {
+  cancor: (dataset, getOption, engine) => canonicalCorrelation(dataset, { first: getOption('multivariateCanonicalFirst'), second: getOption('multivariateCanonicalSecond') }, engine),
+  mca: (dataset, getOption, engine) => multipleCorrespondence(dataset, {
+    variables: getOption('multivariateMcaVariables'), supplementary: getOption('multivariateMcaSupplementary'), lambda: getOption('multivariateMcaLambda'), dimensions: getOption('multivariateMcaDimensions'),
+  }, engine),
+};
+
+export async function run({ api, sourceRows, executionDataset, executionLocale, executionOptions, getOption, rs }) {
   let result;
   const multivariateApi = await loadRStatsArea('multivariate');
+  const own = OWN[getOption('multivariateMethod')];
+  if (own) {
+    try {
+      result = own(executionDataset, getOption, { core: rs, multivariate: multivariateApi });
+    } catch (error) { throw error instanceof MultivariateProblem ? new Error(optionText(executionLocale)(`multivariate.problem.${error.code}`)) : error; }
+    return { ...result, formatted: api.formatResult(result.values, executionLocale) };
+  }
   const plotApi = await loadRStatsPlot();
   const multivariateOptions = {
     method: getOption('multivariateMethod'),

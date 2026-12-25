@@ -34,7 +34,7 @@ export const DEDICATED_FUNCTIONS = {
   propensity: ['weightit', 'match', 'balTab', 'trimWeights', 'vcovCL', 'clogit', 'coxph', 'survfit'],
   did: ['vcovCL', 'lm'],
   cuminc: ['cuminc'],
-  multivariate: ['princomp', 'hclust', 'kmeans', 'cmdscale', 'ca', 'lda', 'manova'],
+  multivariate: ['princomp', 'hclust', 'kmeans', 'cmdscale', 'ca', 'mjca', 'cancor', 'lda', 'manova'],
   'quality-control': ['qcc', 'processCapability', 'cusum', 'ewma'],
 };
 
@@ -56,7 +56,7 @@ const CONTINGENCY = {
   accuracy: ['diagnosticTests'],
 };
 const POST_HOC = { dunn: ['kwAllPairsDunnTest'], conover: ['kwAllPairsConoverTest'], nemenyi: ['kwAllPairsNemenyiTest'] };
-const MULTIVARIATE = { pca: ['princomp'], cluster: ['hclust'], kmeans: ['kmeans'], mds: ['cmdscale'], ca: ['ca'], lda: ['lda'], manova: ['manova'] };
+const MULTIVARIATE = { pca: ['princomp'], cluster: ['hclust'], kmeans: ['kmeans'], mds: ['cmdscale'], ca: ['ca'], mca: ['mjca'], cancor: ['cancor'], lda: ['lda'], manova: ['manova'] };
 
 // The analyses that call other functions with other settings.
 const BY_SETTING = {

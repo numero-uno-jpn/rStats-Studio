@@ -52,6 +52,9 @@ const knownSections = new Map([
     if (options.multivariateMethod === 'ca') {
       return requiredColumns(options, ['multivariateCaRows', 'multivariateCaColumns']);
     }
+    const listed = (first, second) => (options[first]?.length ? [...options[first], ...(options[second] ?? [])] : null);
+    if (options.multivariateMethod === 'cancor') return options.multivariateCanonicalSecond?.length ? listed('multivariateCanonicalFirst', 'multivariateCanonicalSecond') : null;
+    if (options.multivariateMethod === 'mca') return listed('multivariateMcaVariables', 'multivariateMcaSupplementary');
     if (['pca', 'cluster', 'kmeans', 'mds'].includes(options.multivariateMethod)) {
       return Array.isArray(options.multivariateVariables) && options.multivariateVariables.length
         ? [...options.multivariateVariables, ...(options.multivariateLabelVariable && ['cluster', 'kmeans', 'mds'].includes(options.multivariateMethod) ? [options.multivariateLabelVariable] : [])]

@@ -56,7 +56,7 @@ test('the functions follow the settings and stay within those listed for the ana
     frequencyTestLevel: ['frequencies', ['', 'yes']],
     metaBinaryMethod: ['meta', ['MH', 'Peto']],
     metaInputMode: ['meta', ['continuous', 'binary']],
-    multivariateMethod: ['multivariate', ['pca', 'cluster', 'kmeans', 'mds', 'ca', 'lda', 'manova']],
+    multivariateMethod: ['multivariate', ['pca', 'cluster', 'kmeans', 'mds', 'ca', 'mca', 'cancor', 'lda', 'manova']],
     nonparametricPostHoc: ['nonparametric', ['dunn', 'conover', 'nemenyi', 'none']],
     nonparametricTwoGroupTest: ['nonparametric', ['brunner-munzel', 'wilcoxon']],
     psMethod: ['propensity', ['match', 'weight']],

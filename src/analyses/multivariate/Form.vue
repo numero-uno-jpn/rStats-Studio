@@ -14,14 +14,14 @@ import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 
 const {
-  dataset, locale, multivariateCaColumns, multivariateCaRows, multivariateClusters, multivariateDistance, multivariateHeight, multivariateKmeansX, multivariateKmeansY, multivariateLdaGrouping, multivariateLdaPredictors, multivariateMdsDistance, multivariateMethod, multivariatePredictors, multivariateResponses, multivariateVariables, t,
+  dataset, locale, multivariateCanonicalFirst, multivariateCanonicalSecond, multivariateMcaSupplementary, multivariateMcaVariables, multivariateCaColumns, multivariateCaRows, multivariateClusters, multivariateDistance, multivariateHeight, multivariateKmeansX, multivariateKmeansY, multivariateLdaGrouping, multivariateLdaPredictors, multivariateMdsDistance, multivariateMethod, multivariatePredictors, multivariateResponses, multivariateVariables, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const DISTANCES = ['euclidean', 'manhattan', 'maximum', 'canberra', 'binary', 'minkowski'];
 const nameOf = (variable) => variable.label || variable.name;
 const columnsOf = (ids) => ids.map((id) => dataset.value.variables.find((variable) => variable.id === id)).filter(Boolean);
-const methods = computed(() => [['pca', 'multivariatePca'], ['cluster', 'multivariateCluster'], ['kmeans', 'multivariateKmeans'], ['mds', 'multivariateMds'], ['ca', 'multivariateCa'], ['lda', 'multivariateLda'], ['manova', 'multivariateManova']]
-  .map(([value, key]) => ({ value, name: t(key), note: O.value(`choice.multivariateMethod.${value}.note`) })));
+const methods = computed(() => [['pca', 'multivariatePca'], ['cluster', 'multivariateCluster'], ['kmeans', 'multivariateKmeans'], ['mds', 'multivariateMds'], ['ca', 'multivariateCa'], ['mca', ''], ['cancor', ''], ['lda', 'multivariateLda'], ['manova', 'multivariateManova']]
+  .map(([value, key]) => ({ value, name: key ? t(key) : O.value(`choice.multivariateMethod.${value}`), note: O.value(`choice.multivariateMethod.${value}.note`) })));
 const isCategory = (variable) => variable.role !== 'id' && (['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text', 'boolean'].includes(variable.type));
 const categories = computed(() => dataset.value.variables.filter(isCategory));
 const groupings = computed(() => dataset.value.variables.filter((variable) => variable.role !== 'id' && (variable.role === 'nominal' || !['number', 'integer'].includes(variable.type))));
@@ -55,7 +55,7 @@ function chooseCut(value) {
 
 <template>
   <ChoiceField id="multivariate-method" name="multivariateMethod" label="multivariateMethod" :values="methods" />
-  <ColumnListPicker v-if="!['manova', 'lda', 'ca'].includes(multivariateMethod)" id="multivariate-variables" v-model="multivariateVariables" kind="variables" :min="2" required :label="t('multivariateVariables')" :dataset="dataset" :locale="locale" />
+  <ColumnListPicker v-if="!['manova', 'lda', 'ca', 'mca', 'cancor'].includes(multivariateMethod)" id="multivariate-variables" v-model="multivariateVariables" kind="variables" :min="2" required :label="t('multivariateVariables')" :dataset="dataset" :locale="locale" />
   <template v-if="multivariateMethod === 'pca'">
     <CheckField id="multivariate-scale" name="multivariateScale" label="multivariateScale" />
     <div class="option-grid">
@@ -128,6 +128,18 @@ function chooseCut(value) {
       <IndexListField id="multivariate-ca-sup-columns" name="multivariateCaSupColumns" :label-text="O('label.caSupColumns')" help="multivariateCaSupRows" :items="caColumnLevels" />
     </MoreOptions>
   </template>
+  <template v-else-if="multivariateMethod === 'mca'">
+    <ColumnListPicker id="multivariate-mca-variables" v-model="multivariateMcaVariables" kind="factors" :min="2" required :label="O('label.multivariateMcaVariables')" :hint="O('field.multivariateMcaVariables')" :dataset="dataset" :locale="locale" />
+    <ColumnListPicker id="multivariate-mca-supplementary" v-model="multivariateMcaSupplementary" kind="factors" foldable :label="O('label.multivariateMcaSupplementary')" :hint="O('field.multivariateMcaSupplementary')" :accepts="{ ids: unused(multivariateMcaVariables), reason: 'used' }" :dataset="dataset" :locale="locale" />
+    <NumberField id="multivariate-mca-dimensions" name="multivariateMcaDimensions" label="multivariateCaDimensions" help="multivariateCaDimensions" :min="1" :max="5" :step="1" />
+    <MoreOptions>
+      <ChoiceField id="multivariate-mca-lambda" name="multivariateMcaLambda" :label-text="O('label.multivariateMcaLambda')" :values="['adjusted', 'indicator', 'Burt']" />
+    </MoreOptions>
+  </template>
+  <template v-else-if="multivariateMethod === 'cancor'">
+    <ColumnListPicker id="multivariate-canonical-first" v-model="multivariateCanonicalFirst" kind="covariates" :min="1" required :label="O('label.multivariateCanonicalFirst')" :hint="O('field.multivariateCanonicalFirst')" :accepts="{ ids: unused(multivariateCanonicalSecond), reason: 'used' }" :dataset="dataset" :locale="locale" />
+    <ColumnListPicker id="multivariate-canonical-second" v-model="multivariateCanonicalSecond" kind="covariates" :min="1" required :label="O('label.multivariateCanonicalSecond')" :hint="O('field.multivariateCanonicalSecond')" :accepts="{ ids: unused(multivariateCanonicalFirst), reason: 'used' }" :dataset="dataset" :locale="locale" />
+  </template>
   <template v-else-if="multivariateMethod === 'lda'">
     <ColumnField id="multivariate-lda-grouping" name="multivariateLdaGrouping" label="multivariateLdaGrouping" kind="category" :variables="groupings" required />
     <ColumnListPicker id="multivariate-lda-predictors" v-model="multivariateLdaPredictors" kind="covariates" :min="1" required :label="t('multivariateLdaPredictors')" :accepts="{ ids: unused([multivariateLdaGrouping]), reason: 'used' }" :dataset="dataset" :locale="locale" />
@@ -149,5 +161,5 @@ function chooseCut(value) {
       <NumberField id="multivariate-manova-tol" name="multivariateManovaTol" label="multivariateManovaTolerance" :min="0" />
     </MoreOptions>
   </template>
-  <p v-if="multivariateMethod !== 'lda'" class="form-hint">{{ t('multivariateCompleteCaseHint') }}</p>
+  <p v-if="!['lda', 'mca'].includes(multivariateMethod)" class="form-hint">{{ t('multivariateCompleteCaseHint') }}</p>
 </template>

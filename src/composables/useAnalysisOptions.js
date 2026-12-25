@@ -347,6 +347,8 @@ export function useAnalysisOptions(dataset) {
   const multivariateCaRows = ref('group'), multivariateCaColumns = ref('event');
   const multivariateCaNaAction = ref('omit'), multivariateCaDimensions = ref(1), multivariateCaCoordinateType = ref('symmetric');
   const multivariateCaSupRows = ref(''), multivariateCaSupColumns = ref(''), multivariateCaAxis1 = ref(1), multivariateCaAxis2 = ref('');
+  const multivariateCanonicalFirst = ref([]), multivariateCanonicalSecond = ref([]);
+  const multivariateMcaVariables = ref([]), multivariateMcaSupplementary = ref([]), multivariateMcaLambda = ref('adjusted'), multivariateMcaDimensions = ref(2);
   const multivariateMdsDimensions = ref(2), multivariateMdsDistance = ref('euclidean'), multivariateMdsMinkowskiP = ref(2), multivariateMdsAdd = ref(false), multivariateMdsXRet = ref(false);
   const method = ref('welch');
   const ttestMode = ref('independent');
@@ -839,6 +841,7 @@ export function useAnalysisOptions(dataset) {
     multivariateResponses, multivariatePredictors, multivariateManovaTol, multivariateManovaNaAction, multivariateManovaIntercept,
     multivariateLdaGrouping, multivariateLdaPredictors, multivariateLdaTol, multivariateLdaPrior, multivariateLdaNaAction, multivariateLdaDimen, multivariateLdaCV, multivariateLdaNewdata,
     multivariateCaRows, multivariateCaColumns, multivariateCaNaAction, multivariateCaDimensions, multivariateCaCoordinateType, multivariateCaSupRows, multivariateCaSupColumns, multivariateCaAxis1, multivariateCaAxis2,
+    multivariateCanonicalFirst, multivariateCanonicalSecond, multivariateMcaVariables, multivariateMcaSupplementary, multivariateMcaLambda, multivariateMcaDimensions,
     multivariateMdsDimensions, multivariateMdsDistance, multivariateMdsMinkowskiP, multivariateMdsAdd, multivariateMdsXRet,
     method,
     ttestMode,

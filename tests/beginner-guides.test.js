@@ -22,7 +22,7 @@ const CHOICES = {
   frequencyTestLevel: ['frequencies', ['', 'yes']],
   glmFamily: ['glm', ['gaussian', 'binomial', 'poisson', 'quasipoisson', 'Gamma', 'quasibinomial', 'negative.binomial', 'inverse.gaussian', 'quasi']],
   metaInputMode: ['meta', ['continuous', 'binary']],
-  multivariateMethod: ['multivariate', ['pca', 'cluster', 'kmeans', 'mds', 'ca', 'lda', 'manova']],
+  multivariateMethod: ['multivariate', ['pca', 'cluster', 'kmeans', 'mds', 'ca', 'mca', 'cancor', 'lda', 'manova']],
   nonparametricPostHoc: ['nonparametric', ['dunn', 'conover', 'nemenyi', 'none']],
   nonparametricTwoGroupTest: ['nonparametric', ['brunner-munzel', 'wilcoxon']],
   qualityChartType: ['quality-control', ['shewhart', 'cusum', 'ewma']],

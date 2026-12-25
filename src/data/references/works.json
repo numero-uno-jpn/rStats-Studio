@@ -3991,6 +3991,20 @@
   "doi": "10.1037/h0071325",
   "links": []
  },
+ "hotelling1936": {
+  "type": "article",
+  "authors": [
+   "Hotelling H"
+  ],
+  "year": 1936,
+  "title": "Relations Between Two Sets of Variates",
+  "journal": "Biometrika",
+  "volume": 28,
+  "issue": "3-4",
+  "pages": "321-377",
+  "doi": "10.1093/biomet/28.3-4.321",
+  "links": []
+ },
  "hotelling1947": {
   "type": "chapter",
   "authors": [

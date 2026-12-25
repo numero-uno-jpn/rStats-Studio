@@ -9,6 +9,7 @@ const ADDED = {
   psTerms: [],
   glmEventValue: '1', glmSubgroupExposureVariable: '', glmSubgroupVariables: [],
   glmErrors: 'model', glmClusterVariable: '', regressionErrors: 'model', regressionClusterVariable: '',
+  multivariateCanonicalFirst: [], multivariateCanonicalSecond: [], multivariateMcaVariables: [], multivariateMcaSupplementary: [], multivariateMcaLambda: 'adjusted', multivariateMcaDimensions: 2,
   metaPooledConfidence: 0.95, metaMoreModeratorVariables: [],
   metaBinaryPooledAdd: 0.5, metaBinaryPooledTo: 'none', metaBinaryPooledDrop00: false,
   regressionEmmAt: '{}',

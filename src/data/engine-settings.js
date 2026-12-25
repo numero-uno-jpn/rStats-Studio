@@ -70,6 +70,7 @@ export const ENGINE_SETTINGS = {
   multivariateKmeansAlgorithm: 'kmeans.algorithm', multivariateKmeansIterMax: 'kmeans.iterMax', multivariateKmeansNstart: 'kmeans.nstart',
   multivariateMdsDimensions: 'cmdscale.k', multivariateMdsAdd: 'cmdscale.add', multivariateMdsXRet: 'cmdscale.xRet',
   multivariateCaDimensions: 'ca.nd', multivariateCaSupRows: 'ca.suprow', multivariateCaSupColumns: 'ca.supcol',
+  multivariateMcaLambda: { of: 'mjca.lambda', away: ['JCA'], why: 'the engine does not have it' }, multivariateMcaDimensions: { of: 'mjca.nd', starts: 'the two axes of the map' },
   multivariateManovaTol: 'manova.tol', multivariateManovaNaAction: 'manova.naAction',
   // Time series
   stationAlpha: 'ndiffs.alpha', stationDTest: 'ndiffs.test', stationDType: 'ndiffs.type', stationDMax: 'ndiffs.maxD', stationFrequency: 'nsdiffs.frequency', stationDSeasonalTest: 'nsdiffs.test', stationDSeasonalMax: 'nsdiffs.maxD',

@@ -45,6 +45,8 @@ import { format as metaRegressionFormat } from './meta-regression/format.js';
 import { run as metaSubgroupRun } from './meta-subgroup/run.js';
 import { run as multivariateRun } from './multivariate/run.js';
 import { format as multivariateFormat } from './multivariate/format.js';
+import { multivariateFigures } from './multivariate/figures.js';
+import { multivariateTables } from './multivariate/table.js';
 import { run as networkMetaRun } from './network-meta/run.js';
 import { run as publicationBiasRun } from './publication-bias/run.js';
 import { format as publicationBiasFormat } from './publication-bias/format.js';
@@ -106,7 +108,7 @@ export const analysisRegistry = {
   'meta-influence': { run: metaInfluenceRun, format: metaInfluenceFormat },
   'meta-regression': { run: metaRegressionRun, format: metaRegressionFormat },
   'meta-subgroup': { run: metaSubgroupRun },
-  'multivariate': { run: multivariateRun, format: multivariateFormat },
+  'multivariate': { run: multivariateRun, format: multivariateFormat, tables: multivariateTables, figures: multivariateFigures },
   'network-meta': { run: networkMetaRun },
   'nonparametric': { run: groupComparisonRun, tables: nonparametricTables, figures: nonparametricFigures },
   'propensity': { run: propensityRun, format: propensityFormat, tables: propensityTables, figures: propensityFigures },

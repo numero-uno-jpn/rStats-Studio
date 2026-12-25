@@ -40,6 +40,8 @@ const MULTIVARIATE = {
   kmeans: ['multivariate.cluster'],
   mds: ['multivariate.mds'],
   ca: ['multivariate.correspondence'],
+  mca: ['multivariate.correspondence'],
+  cancor: ['multivariate.canonical'],
   lda: ['multivariate.lda'],
   manova: ['multivariate.manova'],
 };

@@ -639,6 +639,12 @@
    "software-lineage"
   ]
  ],
+ "cancor": [
+  [
+   "hotelling1936",
+   "algorithm-or-method-source"
+  ]
+ ],
  "ccf": [
   [
    "brockwell_davis1996_book",
@@ -4441,6 +4447,16 @@
   [
    "hedges1983_random_effects",
    "algorithm-or-method-source"
+  ]
+ ],
+ "mjca": [
+  [
+   "greenacre1984_book",
+   "theoretical-background"
+  ],
+  [
+   "nenadic2007",
+   "software-lineage"
   ]
  ],
  "modelTables": [
