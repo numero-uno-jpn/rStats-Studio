@@ -36,7 +36,7 @@ const isEmpty = computed(() => !table.value.cells.some((row) => row.some((value)
 
 <template>
   <div class="direct-entry">
-    <p class="direct-entry-intro">{{ D(isSummary ? 'introMeans' : 'intro') }}</p>
+    <p class="direct-entry-intro">{{ D(isSummary ? `intro.${kind}` : 'intro') }}</p>
     <label class="direct-entry-kind" for="direct-kind">{{ D('kind') }}
       <select id="direct-kind" :value="kind" @change="chooseKind"><option v-for="item in TABLE_KINDS" :key="item" :value="item">{{ D('kind.' + item) }}</option></select>
     </label>
@@ -50,9 +50,9 @@ const isEmpty = computed(() => !table.value.cells.some((row) => row.some((value)
       <span class="direct-entry-size" role="status">{{ isSummary ? D('sizeGroups', { groups: table.cells.length, n: size.n.toLocaleString(locale) }) : D('size', { rows: size.rows, columns: size.columns, n: size.n.toLocaleString(locale) }) }}</span>
       <button type="button" class="ui-button ui-button--text direct-entry-clear" :disabled="isEmpty" @click="clear">{{ D('clear') }}</button>
     </div>
-    <p class="direct-entry-note">{{ D(isSummary ? 'roundedMeans' : 'zeros') }}</p>
+    <p class="direct-entry-note">{{ D(isSummary ? `foot.${kind}` : 'zeros') }}</p>
     <button type="button" class="ui-button ui-button--secondary direct-entry-paste" @click="openPaste()">{{ D('paste') }}</button>
-    <PasteSummaryDialog v-if="isSummary" :open="pasteOpen" :grid="pastedGrid" :locale="locale" @take="take" @close="pasteOpen = false" />
+    <PasteSummaryDialog v-if="isSummary" :kind="kind" :open="pasteOpen" :grid="pastedGrid" :locale="locale" @take="take" @close="pasteOpen = false" />
     <PasteTableDialog v-else :open="pasteOpen" :grid="pastedGrid" :kind="kind" :locale="locale" @take="take" @close="pasteOpen = false" />
   </div>
 </template>

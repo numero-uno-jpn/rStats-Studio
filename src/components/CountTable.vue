@@ -113,7 +113,7 @@ function onPaste(event, row, column) {
           </th>
           <td v-for="(columnName, j) in names.columns.slice(0, shown.columns)" :key="j"
             :class="{ 'in-use': inUse(i, j), 'last-row': inUse(i, j) && i === used.rows - 1, 'last-column': inUse(i, j) && j === used.columns - 1 }">
-            <input type="text" :inputmode="isSummary && j < 2 ? (j ? 'decimal' : 'text') : 'numeric'" size="1" autocomplete="off" :data-cell="i + ':' + j" :value="cellText(i, j)" :placeholder="inUse(i, j) && !isSummary ? '0' : ''" :aria-label="rowName + ' × ' + columnName"
+            <input type="text" :inputmode="table.kind === 'means' && j < 2 ? (j ? 'decimal' : 'text') : 'numeric'" size="1" autocomplete="off" :data-cell="i + ':' + j" :value="cellText(i, j)" :placeholder="inUse(i, j) && !isSummary ? '0' : ''" :aria-label="rowName + ' × ' + columnName"
               @focus="$event.target.select()" @input="onInput($event, i, j)" @compositionend="onInput($event, i, j)" @blur="leave(i, j)" @keydown="onKeydown($event, i, j)" @paste="onPaste($event, i, j)">
           </td>
         </tr>

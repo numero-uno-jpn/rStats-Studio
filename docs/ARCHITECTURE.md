@@ -101,13 +101,14 @@ e2e/                      Playwright のテスト
 - `services/analysis-list.js` が名前・1 行の説明・検索の語・解説の文をまとめ、`services/analysis-search.js` が探して順番を付ける。解説の文は、画面を開いたときに表示中の言語だけ読む (`services/guide-texts.js`)
 - 専用画面とその検索の語は、今までどおり `data/analysis-catalogue.js`
 
-## 直接入力 (件数の表と、平均・SD・人数)
+## 直接入力 (件数の表、平均・SD・人数、件数と総数)
 
 - `composables/useDirectEntry.js` が、左ペインのタブ、表の種類、入力のたびの計算 (`runAnalysis({ draft: true })`)、「記録に残す」(`keepDraft`) を受け持つ。表そのものは分析の設定 `directTable`、使うかどうかは `contingencySource`
 - 画面は `components/DirectEntryPane.vue` (左ペイン)、`CountTable.vue` (表)、`PasteTableDialog.vue` (貼り付け。データの貼り付けも同じ部品)
 - 画面のない関数: `services/count-table.js` (使う範囲、数の読み取り、名前、種類の変更)、`services/pasted-table.js` (HTML と文字の表、見出しと合計の見分け)
 - 計算は `services/contingency.js` が、データの列からの分割表と共通に行う。群が行にある表は、計算の前に向きを変え、期待度数を元の向きに戻す
 - 平均・SD・人数も `directTable` の種類の 1 つ (`means`)。種類から分析を決めるのは `count-table.js` の `sectionOfKind()`、データを読まないことを決めるのは `readsTypedTable()`。確認・仮のデータ・貼り付けの読み取りは `services/summary-table.js`、計算は `analyses/summary-means/`。登録表の `typed: true` は、分析の一覧にも例にも出さない印
+- 件数と総数は種類 `events`。`countsOf()` が「あり・なし」の表に直し、分析は `contingency`。1 群だけのときは `analyses/contingency/one-proportion.js` が受け持ち、設定は度数の分析の `frequencyTest…` を共用する。種類を切り替えたときに数を引き継ぐかは `familyOf()` で決める
 - 直接入力の記録の依存関係は `independent: true` (`services/analysis-dependencies.js`)。データの入力の写しと版は持たない
 
 ## 保存と再開

@@ -12,7 +12,11 @@ export const PAIRED_TEST_NAMES = {
   'kappa-squared': ['Weighted kappa (squared weights)', '重み付き κ (2 乗の重み)', '加权 κ (平方权重)', '가중 κ (제곱 가중치)', 'Kappa ponderado (pesos cuadráticos)', 'Gewichtetes Kappa (quadratische Gewichte)', 'Kappa pondéré (poids quadratiques)', 'Kappa ponderado (pesos quadráticos)'],
 };
 
+// Events and total of one group (analyses/contingency/one-proportion.js): not in the list of the form.
+const BINOMIAL = ['Exact binomial test', '正確二項検定', '精确二项检验', '정확 이항검정', 'Prueba binomial exacta', 'Exakter Binomialtest', 'Test binomial exact', 'Teste binomial exato'];
+
 export function contingencyTestName(locale, test) {
+  if (test === 'binomial') return BINOMIAL[Math.max(0, LOCALES.indexOf(locale))];
   if (OF_MESSAGES[test]) return (contingencyMessages[locale] ?? contingencyMessages.en)[OF_MESSAGES[test]];
   if (PAIRED_TEST_NAMES[test]) return PAIRED_TEST_NAMES[test][Math.max(0, LOCALES.indexOf(locale))];
   return tableOneLabel(locale)(`tableOneTest.${test}`);

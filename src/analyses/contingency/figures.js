@@ -1,5 +1,6 @@
 import { mosaicLayers } from '../../charts/types/mosaic.js';
 import { predictiveFigure } from '../predictive-values.js';
+import { oneProportionFigure } from './one-proportion.js';
 import { isPairedTest } from '../../services/contingency.js';
 
 const sum = (values) => values.reduce((total, value) => total + value, 0);
@@ -8,10 +9,12 @@ const short = (value) => (Math.abs(value) >= 100 ? value.toFixed(0) : value.toPr
 export const estimateText = ({ estimate, lower, upper }, unit = '') => `${short(estimate)}${unit}${Number.isFinite(lower) && Number.isFinite(upper) ? ` [${short(lower)}, ${short(upper)}]` : ''}`;
 
 /** The figures of a contingency table. The table itself is in the result, so a typed one has them too. */
-export function figures(record, { T, W, t }) {
+export function figures(record, tools) {
+  const { T, W, t } = tools;
   const { values, contingency: table } = record.result;
   const { rows, columns, counts, test, rowName, columnName, expected, effects } = table;
   const byRow = table.groups === 'rows';
+  if (test === 'binomial') return [oneProportionFigure(record, tools)];
   if (test === 'accuracy') {
     const shares = ['sensitivity', 'specificity', 'ppv', 'npv', 'accuracy'].map((key) => ({ name: W(`accuracy.${key}`), estimate: values[key].estimate, interval: values[key].confInt }))
       .filter(({ estimate }) => Number.isFinite(estimate))

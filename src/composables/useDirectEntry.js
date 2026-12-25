@@ -1,28 +1,30 @@
 import { computed, onScopeDispose, toRaw, watch } from 'vue';
 import { directAxes, directNames, directText } from '../i18n/direct-entry.js';
 import { TESTS_OF_KIND, contingencyProblem } from '../services/contingency.js';
-import { SUMMARY_COLUMNS, activeSize, changeKind, countsOf, emptyTable, isSummaryKind, readsTypedTable, sectionOfKind, tableNames, tableProblem } from '../services/count-table.js';
+import { SUMMARY_COLUMNS, activeSize, changeKind, countsOf, emptyTable, familyOf, isOneProportion, isSummaryKind, readsTypedTable, sectionOfKind, tableNames, tableProblem } from '../services/count-table.js';
 import { summaryHint } from '../services/summary-table.js';
 import { notify } from './useNotifications.js';
 
 const DELAY_MS = 300;
 
 /**
- * The direct input (docs/UI_SPECIFICATION.ja.md §37): the left pane's tab with a table typed by hand, of counts for the
+ * The direct input (docs/UI_SPECIFICATION.ja.md §37): the left pane's tab with a table typed by hand, of counts (or events and totals) for the
  * analysis `contingency` or of means, SDs and sizes for `summary-means`. The table and its kind are analysis settings (directTable, contingencySource), so a card keeps
  * them. Every change is calculated after a moment and shown as a draft; only "Keep in the notebook" makes it a card.
  */
 export function useDirectEntry(ctx) {
-  const { anovaPostHoc, anovaVarEqual, method, ttestAlternative, ttestConfidence, ttestMu, analysisOptionDefaults, analysisError, analysisResult, clearActiveResult, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencySource, contingencyTest, directTable, interruptForegroundRun, keepDraft, locale, runAnalysis, section, t } = ctx;
+  const { anovaPostHoc, anovaVarEqual, method, ttestAlternative, ttestConfidence, ttestMu, analysisOptionDefaults, analysisError, analysisResult, clearActiveResult, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencySource, contingencyTest, directTable, frequencyTestAlternative, frequencyTestConfidence, frequencyTestProportion, interruptForegroundRun, keepDraft, locale, runAnalysis, section, t } = ctx;
   const D = computed(() => directText(locale.value));
   const kind = computed(() => directTable.value.kind);
   const isSummary = computed(() => isSummaryKind(kind.value));
   const active = computed(() => contingencySource.value === 'direct' && section.value === sectionOfKind(kind.value));
+  const oneProportion = computed(() => isOneProportion(directTable.value));
   const groupCount = computed(() => directTable.value.cells.length);
   const names = computed(() => tableNames(directTable.value, directNames(locale.value, kind.value)));
   const axes = computed(() => directAxes(locale.value, directTable.value));
-  const peopleIn = (cells) => cells.reduce((sum, row) => sum + (row[SUMMARY_COLUMNS.means.indexOf('size')] || 0), 0);
-  const size = computed(() => ({ ...activeSize(directTable.value), n: isSummary.value ? peopleIn(directTable.value.cells) : typed.value.n }));
+  // The size or the total is the last column.
+  const peopleIn = ({ kind: of, cells }) => cells.reduce((sum, row) => sum + (row[SUMMARY_COLUMNS[of].length - 1] || 0), 0);
+  const size = computed(() => ({ ...activeSize(directTable.value), n: isSummary.value ? peopleIn(directTable.value) : typed.value.n }));
   const typed = computed(() => countsOf(directTable.value, directNames(locale.value, kind.value)));
 
   // Why nothing is calculated yet, in words ('' when it can be).
@@ -30,7 +32,7 @@ export function useDirectEntry(ctx) {
     if (isSummary.value) return summaryHint(directTable.value, D.value, names.value.rows);
     const problem = tableProblem(directTable.value); return problem ? D.value(`problem.${problem}`) : '';
   });
-  const testHint = computed(() => { const problem = tableHint.value || isSummary.value ? null : contingencyProblem(contingencyTest.value, typed.value); return problem ? t(problem) : ''; });
+  const testHint = computed(() => { const problem = tableHint.value || kind.value === 'means' || oneProportion.value ? null : contingencyProblem(contingencyTest.value, typed.value); return problem ? t(problem) : ''; });
   // The tests that suit the table; all of its kind while it is not filled in.
   const tests = computed(() => (TESTS_OF_KIND[kind.value] ?? []).filter((test) => tableHint.value || test === contingencyTest.value || !contingencyProblem(test, typed.value)));
 
@@ -39,16 +41,16 @@ export function useDirectEntry(ctx) {
     const allowed = TESTS_OF_KIND[kind.value] ?? [contingencyTest.value];
     if (!allowed.includes(contingencyTest.value)) [contingencyTest.value] = allowed;
   }
-  // A table of counts and one of means have nothing in common: each waits while the other is there.
+  // A table of counts, one of means and one of events have nothing in common: each waits while the other is there.
   const waiting = {};
   function tableFor(next) {
     const table = toRaw(directTable.value);
-    if (sectionOfKind(table.kind) === sectionOfKind(next)) return table;
-    return waiting[sectionOfKind(next)] ?? emptyTable(next);
+    if (familyOf(table.kind) === familyOf(next)) return table;
+    return waiting[familyOf(next)] ?? emptyTable(next);
   }
   function putTable(table) {
     const old = toRaw(directTable.value);
-    if (sectionOfKind(old.kind) !== sectionOfKind(table.kind)) waiting[sectionOfKind(old.kind)] = old;
+    if (familyOf(old.kind) !== familyOf(table.kind)) waiting[familyOf(old.kind)] = old;
     setTable(table);
   }
   /** false when the table does not fit the kind: it stays as it is and the reason is told. */
@@ -80,14 +82,14 @@ export function useDirectEntry(ctx) {
       before = { section: section.value, test: contingencyTest.value };
       contingencySource.value = 'direct';
       // From the contingency table itself: its counts, not the means typed before.
-      if (stay && isSummary.value) putTable(tableFor('cross'));
+      if (stay && kind.value === 'means') putTable(tableFor('cross'));
       fitTest();
       open(sectionOfKind(kind.value));
       return;
     }
     contingencySource.value = 'data';
     contingencyTest.value = before?.test ?? 'auto';
-    open((!stay && before?.section) || (isSummary.value ? 'ttests' : 'contingency'));
+    open((!stay && before?.section) || (kind.value === 'means' ? 'ttests' : 'contingency'));
     before = null;
   }
 
@@ -100,9 +102,10 @@ export function useDirectEntry(ctx) {
   // Everything beside the table that changes the result.
   const settingsOf = {
     contingency: { contingencyTest, contingencyAlternative, contingencyConfidence, contingencyPrevalence },
+    oneProportion: { frequencyTestProportion, frequencyTestAlternative, frequencyTestConfidence },
     'summary-means': { method, ttestMu, ttestAlternative, ttestConfidence, anovaVarEqual, anovaPostHoc },
   };
-  const settings = computed(() => settingsOf[sectionOfKind(kind.value)]);
+  const settings = computed(() => settingsOf[oneProportion.value ? 'oneProportion' : sectionOfKind(kind.value)]);
   const calculated = (record) => record?.section === sectionOfKind(kind.value) && record.options?.contingencySource === 'direct'
     && (!record.draft || record.locale === locale.value) && Object.entries(settings.value).every(([name, setting]) => (record.options[name] ?? analysisOptionDefaults[name]) === setting.value)
     && JSON.stringify(record.options.directTable) === JSON.stringify(directTable.value);
@@ -129,5 +132,5 @@ export function useDirectEntry(ctx) {
     keepDraft();
     notify(D.value('kept'), { tone: 'success' });
   }
-  return { active, axes, clear, counts: typed, groupCount, isDraft, keep, kind, names, setKind, setTable, show, size, table: directTable, tableHint, testHint, tests };
+  return { active, axes, clear, counts: typed, groupCount, isDraft, keep, kind, names, oneProportion, setKind, setTable, show, size, table: directTable, tableHint, testHint, tests };
 }

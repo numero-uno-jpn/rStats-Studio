@@ -18,6 +18,7 @@ export const KAPPA_MAX_N = 100000;
 /** The tests of each kind of table typed by hand (services/count-table.js); the first is the default. */
 export const TESTS_OF_KIND = {
   cross: CONTINGENCY_TESTS.filter((test) => !PAIRED.includes(test) && test !== 'accuracy'),
+  events: CONTINGENCY_TESTS.filter((test) => !PAIRED.includes(test) && test !== 'accuracy'),
   paired: ['mcnemar', 'stuart-maxwell'],
   agreement: Object.keys(KAPPA_WEIGHTS),
   accuracy: ['accuracy'],

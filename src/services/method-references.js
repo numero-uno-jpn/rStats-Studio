@@ -10,7 +10,7 @@ export const DEDICATED_FUNCTIONS = {
   anova: ['onewayTest', 'gamesHowellTest', 'tukeyTest'],
   'summary-means': ['tTest', 'onewayTest', 'gamesHowellTest', 'tukeyTest'],
   nonparametric: ['brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'],
-  contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'propTrendTest', 'lblTest', 'mcnemarTest', 'stuartMaxwellTest', 'kappa2', 'diagnosticTests'],
+  contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'propTrendTest', 'lblTest', 'mcnemarTest', 'stuartMaxwellTest', 'kappa2', 'diagnosticTests', 'binomTest'],
   correlation: ['corTest'],
   'bland-altman': ['blandAltman'],
   regression: ['lm', 'polr', 'emmeans'],
@@ -38,6 +38,7 @@ export const DEDICATED_FUNCTIONS = {
 };
 
 const CONTINGENCY = {
+  binomial: ['binomTest'],
   'n-1-chisq': ['chisqTest'],
   chisq: ['chisqTest'],
   'chisq-yates': ['chisqTest'],

@@ -11,6 +11,7 @@ const nonparametric = ({ nonparametricGroupCount: groups, nonparametricTwoGroupT
 const TTEST = { independent: 'test.t_test.independent', paired: 'test.t_test.paired', oneSample: 'test.t.one_sample' };
 
 const CONTINGENCY = {
+  binomial: ['test.proportion.one'],
   'cochran-armitage': ['test.proportion.trend'],
   'linear-by-linear': [], // no guide covers this test
   mcnemar: ['test.proportion.paired'],

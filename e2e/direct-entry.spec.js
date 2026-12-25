@@ -202,3 +202,51 @@ test('means pasted from a paper: groups in columns, and what each number is', as
   await paste(cell(page, 2, 0), '7\t1.2\t19');
   await expect(page.locator('[data-table="pairs"]')).toBeVisible({ timeout: 15000 });
 });
+
+test('typed events and totals: one group against a value, two as a contingency table; each kind keeps its numbers', async ({ page }) => {
+  await openDirect(page);
+  await page.locator('#direct-kind').selectOption('events');
+  await expect(page.locator('.direct-hint')).toContainText('Type the events and the total');
+  await typeCounts(page, [[12, 20]]);
+  const main = page.locator('[data-table="test"]');
+  await expect(main).toContainText('comparison with 0.5', { timeout: 15000 });
+  await expect(page.locator('#contingency-test')).toHaveCount(0);
+  await page.locator('#frequency-test-proportion').fill('0.4');
+  await expect(main).toContainText('comparison with 0.4', { timeout: 15000 });
+  await page.locator('.direct-keep-button').click();
+  await expect(page.locator('.notebook-block-list li')).toHaveCount(1);
+  // More events than people; then a second group: the tests of a contingency table.
+  await typeCounts(page, [[], [25, 22]]);
+  await expect(page.locator('.direct-hint')).toContainText('“Group B” has more events than its total');
+  await expect(page.locator('.results-card')).toHaveCount(0);
+  await typeCounts(page, [[], [5]]);
+  await expect(page.locator('[data-table="effects"]')).toContainText('Risk ratio', { timeout: 15000 });
+  await expect(page.locator('#contingency-test')).toBeVisible();
+  await expect(page.locator('#frequency-test-proportion')).toHaveCount(0);
+  await expect(page.locator('.direct-entry-size')).toContainText('Groups: 2, n = 42');
+  // The numbers of one kind do not go into another.
+  await page.locator('#direct-kind').selectOption('means');
+  await expect(cell(page, 0, 0)).toHaveValue('');
+  await typeCounts(page, [[5, 1, 10]]);
+  await page.locator('#direct-kind').selectOption('cross');
+  await expect(cell(page, 0, 0)).toHaveValue('');
+  await page.locator('#direct-kind').selectOption('events');
+  await expect(cell(page, 1, 1)).toHaveValue('22');
+  // The card brings its one group and its setting back.
+  await page.locator('.notebook-block-open').first().click();
+  await expect(cell(page, 1, 0)).toHaveValue('');
+  await expect(main).toContainText('comparison with 0.4', { timeout: 15000 });
+  await expect(page.locator('#frequency-test-proportion')).toHaveValue('0.4');
+  await expect(page.locator('.card-status-band')).toHaveCount(0);
+});
+
+test('events pasted from a paper: percentages are left out', async ({ page }) => {
+  await openDirect(page);
+  await page.locator('#direct-kind').selectOption('events');
+  await page.locator('.direct-entry-paste').click();
+  await paste(page.locator('.paste-area'), '\tDrug (n = 20)\tPlacebo (n = 22)\nCured, n (%)\t12 (60.0)\t5 (22.7)');
+  await expect(page.locator('.paste-taken tbody tr')).toHaveText([/Drug1220/, /Placebo522/]);
+  await page.locator('.paste-take').click();
+  await expect(cell(page, 1, -1)).toHaveValue('Placebo');
+  await expect(page.locator('[data-table="effects"]')).toContainText('Drug compared with Placebo', { timeout: 15000 });
+});

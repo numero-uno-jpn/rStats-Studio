@@ -1,13 +1,13 @@
-// A table typed by hand: counts, or one row for each group with its mean, SD and size (docs/UI_SPECIFICATION.ja.md §37). The behaviour follows the direct input of
+// A table typed by hand: counts, or one row for each group with its mean, SD and size or with its events and total (docs/UI_SPECIFICATION.ja.md §37). The behaviour follows the direct input of
 // Reactive stat (EMUYN): the part in use grows to the last cell filled in, and an empty cell inside it counts as 0
 // (in a table of counts only: a mean or an SD that was forgotten is not 0).
 //
 // The table is { kind, groups, rowNames, columnNames, cells }: cells[row][column] is a number or '' (not filled in);
 // a name is '' until the user gives one, so that the names shown by default follow the language.
 
-export const TABLE_KINDS = ['cross', 'paired', 'agreement', 'accuracy', 'means'];
+export const TABLE_KINDS = ['cross', 'paired', 'agreement', 'accuracy', 'means', 'events'];
 // The kinds with one row for each group, and what their columns are.
-export const SUMMARY_COLUMNS = { means: ['mean', 'sd', 'size'] };
+export const SUMMARY_COLUMNS = { means: ['mean', 'sd', 'size'], events: ['events', 'total'] };
 export const START_SIZE = 6;
 export const MAX_SIZE = 20;
 export const MAX_COUNT = 1e9;
@@ -15,6 +15,10 @@ export const MAX_COUNT = 1e9;
 export const isSquareKind = (kind) => kind === 'paired' || kind === 'agreement';
 export const isFixedKind = (kind) => kind === 'accuracy';
 export const isSummaryKind = (kind) => Object.hasOwn(SUMMARY_COLUMNS, kind);
+/** Kinds of one family can be changed into each other: the numbers mean the same. */
+export const familyOf = (kind) => (isSummaryKind(kind) ? kind : 'counts');
+/** Events and total of one group: its proportion is compared with a given one. */
+export const isOneProportion = ({ kind, cells }) => kind === 'events' && cells.length === 1;
 /** The analysis that calculates a table of this kind. */
 export const sectionOfKind = (kind) => (kind === 'means' ? 'summary-means' : 'contingency');
 /** Whether an analysis with these settings reads the table typed by hand, and nothing of the data. */
@@ -146,10 +150,14 @@ export function tableNames(table, fallback) {
   return { rows: named('rows', rows), columns: named('columns', columns) };
 }
 
-/** The table in use with its zeros: { rows, columns, counts, n }. */
+/** The table in use with its zeros: { rows, columns, counts, n }. Events and totals become "event" and "no event". */
 export function countsOf(table, fallback) {
   const size = activeSize(table);
   const names = tableNames(table, fallback);
+  if (table.kind === 'events') {
+    const counts = table.cells.map(([events, total]) => [events || 0, Math.max(0, (total || 0) - (events || 0))]);
+    return { rows: names.rows.slice(0, counts.length), columns: [0, 1].map((index) => fallback('outcome', index)), counts, n: counts.flat().reduce((sum, value) => sum + value, 0) };
+  }
   const counts = Array.from({ length: size.rows }, (_, i) => Array.from({ length: size.columns }, (_, j) => (filled(table.cells[i]?.[j]) ? table.cells[i][j] : 0)));
   return { rows: names.rows.slice(0, size.rows), columns: names.columns.slice(0, size.columns), counts, n: counts.flat().reduce((sum, value) => sum + value, 0) };
 }

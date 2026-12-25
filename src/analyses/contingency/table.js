@@ -3,12 +3,14 @@ import { contingencyTestName } from '../../i18n/contingency-tests.js';
 import { approximationDoubtful, isPairedTest } from '../../services/contingency.js';
 import { fisherReplicates, simulatesFisher } from '../../services/fisher.js';
 import { ratioUnit } from '../table-shared.js';
+import { oneProportionTable } from './one-proportion.js';
 
 const ACCURACY = ['sensitivity', 'specificity', 'ppv', 'npv', 'lrPos', 'lrNeg', 'accuracy', 'prevalence'];
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
 /** The tables of a contingency-table analysis: the counts, the test and the expected counts. The values are those of rStats.js. */
-export function contingencyTables(record, { T, t, format }) {
+export function contingencyTables(record, tools) {
+  const { T, t, format } = tools;
   const { values, contingency: table } = record.result;
   const { rows, columns, counts, expected, test, rowName, columnName } = table;
   const name = `${rowName} × ${columnName}`;
@@ -37,6 +39,7 @@ export function contingencyTables(record, { T, t, format }) {
     rows: levelRows((i, j) => [counts[i][j], (100 * counts[i][j]) / totalOf(i, j)]).map((row, i) => (byRow ? { ...row, name: `${rows[i]} (n = ${totals[i]})` } : row)),
     notes: [T(ofAll ? 'sharesOfAll' : byRow ? 'sharesOfRows' : 'sharesOf', { n: all }), table.direct ? T('typedTable') : '', table.missing ? T('rowsLeftOut', { n: table.missing }) : ''],
   };
+  if (test === 'binomial') return [countTable, oneProportionTable(record, tools)];
   if (test === 'accuracy') {
     const [[tp, fp], [fn, tn]] = counts;
     // An infinite ratio is null in a saved result: JSON has no infinity.

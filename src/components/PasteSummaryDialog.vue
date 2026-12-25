@@ -1,5 +1,5 @@
 <script setup>
-// Pasting means, SDs and sizes from a paper: what was copied beside what will be taken in, with what each number is.
+// Pasting means, SDs and sizes, or events and totals, from a paper: what was copied beside what will be taken in, with what each number is.
 // Nothing leaves the browser.
 import { computed, nextTick, ref, watch } from 'vue';
 import { directText } from '../i18n/direct-entry.js';
@@ -11,11 +11,12 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   // A table already pasted into a cell, to begin with.
   grid: { type: Array, default: null },
+  kind: { type: String, required: true },
   locale: { type: String, required: true },
 });
 const emit = defineEmits(['take', 'close']);
 const D = computed(() => directText(props.locale));
-const ROLES = SUMMARY_COLUMNS.means;
+const ROLES = computed(() => SUMMARY_COLUMNS[props.kind]);
 const element = ref(null);
 const pasted = ref(null);
 const text = ref('');
@@ -26,7 +27,7 @@ function read(grid) {
   notFound.value = !grid.length || (grid.length === 1 && grid[0].length < 2);
   if (notFound.value) return;
   pasted.value = grid;
-  reading.value = guessSummary(grid);
+  reading.value = guessSummary(grid, props.kind);
 }
 const useText = (value) => { text.value = value; read(readPastedText(value).grid); };
 function onPaste(event) {
@@ -70,7 +71,7 @@ watch(() => props.open, async (open) => {
       <div v-if="open" class="paste-dialog-body">
         <h2 id="paste-summary-title">{{ D('pasteTitle') }}</h2>
         <template v-if="!pasted">
-          <p id="paste-summary-hint">{{ D('pasteMeansHint') }}</p>
+          <p id="paste-summary-hint">{{ D(`paste.${kind}.hint`) }}</p>
           <textarea v-model="text" class="paste-area" spellcheck="false" aria-labelledby="paste-summary-title" aria-describedby="paste-summary-hint" @paste="onPaste"></textarea>
           <p v-if="notFound" class="paste-problem" role="alert">{{ D('noTable') }}</p>
         </template>
@@ -98,7 +99,7 @@ watch(() => props.open, async (open) => {
           </div>
           <div v-if="refusal || taken.problems.length" class="paste-problem" role="alert">
             <p v-if="refusal">{{ refusal }}</p>
-            <template v-else><p>{{ D('cannotTakeMeans') }}</p>
+            <template v-else><p>{{ D(`paste.${kind}.cannot`) }}</p>
               <ul><li v-for="(item, index) in taken.problems.slice(0, 4)" :key="index">“{{ item }}”</li><li v-if="taken.problems.length > 4">…</li></ul></template>
           </div>
         </template>

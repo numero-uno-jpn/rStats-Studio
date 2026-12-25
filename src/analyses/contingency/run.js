@@ -1,8 +1,10 @@
 import { optionText } from '../../i18n/options/index.js';
 import { directAxes, directNames, directText } from '../../i18n/direct-entry.js';
 import { accuracyTable, contingencyProblem, contingencySettings, crossTable, isPairedTest, runContingency } from '../../services/contingency.js';
-import { countsOf, tableProblem } from '../../services/count-table.js';
+import { countsOf, isOneProportion, tableNames, tableProblem } from '../../services/count-table.js';
+import { summaryHint } from '../../services/summary-table.js';
 import { AnalysisInputError, variableChecks } from '../require-variables.js';
+import { runOneProportion } from './one-proportion.js';
 
 /** The table of two columns of the data: the outcome in the rows, the groups in the columns. */
 function tableOfData({ executionDataset, executionLocale, getOption, t }, test) {
@@ -16,6 +18,12 @@ function tableOfData({ executionDataset, executionLocale, getOption, t }, test) 
 /** The table typed by hand (services/count-table.js), as it was typed. */
 function tableTyped({ executionLocale, getOption }) {
   const typed = getOption('directTable');
+  if (typed.kind === 'events') {
+    const [D, names] = [directText(executionLocale), directNames(executionLocale, 'events')];
+    const missing = summaryHint(typed, D, tableNames(typed, names).rows);
+    if (missing) throw new AnalysisInputError(missing);
+    return { ...countsOf(typed, names), missing: 0, rowName: D('axis.group'), columnName: D('axis.outcome'), direct: true, kind: 'events', groups: 'rows' };
+  }
   const problem = tableProblem(typed);
   if (problem) throw new AnalysisInputError(directText(executionLocale)(`problem.${problem}`));
   const { kind } = typed;
@@ -27,6 +35,7 @@ export async function run(context) {
   const test = getOption('contingencyTest');
   const direct = getOption('contingencySource') === 'direct';
   let table = direct ? tableTyped(context) : tableOfData(context, test);
+  if (direct && isOneProportion(getOption('directTable'))) return runOneProportion(table, context);
   const problem = contingencyProblem(test, table);
   if (problem) throw new AnalysisInputError(t(problem));
   // A typed table of a diagnostic test has the positive result and the disease first.

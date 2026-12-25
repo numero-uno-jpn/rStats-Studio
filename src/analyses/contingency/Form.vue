@@ -13,7 +13,9 @@ import { usedRows } from '../../services/used-rows.js';
 const { contingencyColumnVariable, contingencyRowVariable, contingencyTest, dataset, locale, t } = inject('analysisContext');
 // The table typed in the left pane (composables/useDirectEntry.js) instead of two columns of the data.
 const direct = inject('directEntry');
-const { active: isDirect, testHint, tests: directTests } = direct;
+const { active: isDirect, oneProportion, testHint, tests: directTests } = direct;
+// Events and total of one group: another test, with its own settings.
+const isOne = computed(() => isDirect.value && oneProportion.value);
 const D = computed(() => directText(locale.value));
 const O = computed(() => optionText(locale.value));
 const tests = computed(() => (isDirect.value ? directTests.value : CONTINGENCY_TESTS).map((test) => ({ value: test, name: contingencyTestName(locale.value, test), note: O.value(`choice.contingencyTest.${test}.note`) })));
@@ -28,7 +30,7 @@ const table = computed(() => {
 // Why the chosen test cannot be used on this table, before running: the same rule as run.js.
 const problem = computed(() => (isDirect.value || !table.value ? null : contingencyProblem(contingencyTest.value, table.value)));
 // The settings that have a part in this test of this table.
-const settings = computed(() => (table.value ? contingencySettings(contingencyTest.value, table.value) : {}));
+const settings = computed(() => (table.value && !isOne.value ? contingencySettings(contingencyTest.value, table.value) : {}));
 </script>
 
 <template>
@@ -40,7 +42,12 @@ const settings = computed(() => (table.value ? contingencySettings(contingencyTe
   <ColumnField id="contingency-row-variable" name="contingencyRowVariable" label="contingencyRow" kind="category" :variables="variables" required :exclude="[contingencyColumnVariable]" />
   <ColumnField id="contingency-column-variable" name="contingencyColumnVariable" label="contingencyColumn" kind="category" :variables="variables" required :exclude="[contingencyRowVariable]" />
   </template>
-  <ChoiceField id="contingency-test" name="contingencyTest" label="contingencyTest" :values="tests">
+  <template v-if="isOne">
+    <NumberField id="frequency-test-proportion" name="frequencyTestProportion" label="frequencyTestProportion" :min="0.000001" :max="0.999999" />
+    <ChoiceField id="frequency-test-alternative" name="frequencyTestAlternative" label="ttestAlternative" help="alternative" set="alternative" :values="['two.sided', 'less', 'greater']" />
+    <NumberField id="frequency-test-confidence" name="frequencyTestConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
+  </template>
+  <ChoiceField v-else id="contingency-test" name="contingencyTest" label="contingencyTest" :values="tests">
     <p v-if="problem || testHint && isDirect" class="field-warning" role="status">{{ problem ? t(problem) : testHint }}</p>
   </ChoiceField>
   <template v-if="contingencyTest === 'accuracy' && !isDirect">

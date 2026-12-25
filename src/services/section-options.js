@@ -9,7 +9,7 @@ const PREFIXES = {
   correlation: ['correlation', 'outcomeVariable', 'predictorVariable'],
   regression: ['regression', 'ordinal', 'outcomeVariable', 'predictorVariable'],
   coxph: ['cox'], propensity: ['ps'], cuminc: ['cuminc'], survival: ['survival'], glm: ['glm'], 'bland-altman': ['blandAltman'],
-  contingency: ['contingency'], 'summary-means': ['ttest', 'method', 'anova'], frequencies: ['frequency'], descriptives: ['analysisVariable'],
+  contingency: ['contingency', 'frequencyTest'], 'summary-means': ['ttest', 'method', 'anova'], frequencies: ['frequency'], descriptives: ['analysisVariable'],
   arima: ['arima'], ets: ['ets'], tscv: ['tscv'], decomposition: ['decomp'], stationarity: ['station'], 'spectral-analysis': ['spectrum'],
   'forecast-comparison': ['forecastCompare', 'arima', 'ets'],
   meta: ['meta'], 'meta-cumulative': ['meta'], 'meta-influence': ['meta'], 'meta-regression': ['meta'], 'meta-subgroup': ['meta'],
