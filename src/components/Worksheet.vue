@@ -517,6 +517,9 @@ async function mountGrid({ keepPlace = false } = {}) {
       // Only now is there a grid to scroll: the library calls this after it has returned.
       if (place && worksheetInstance?.content) [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] = place;
       if (revealOnMount) { const id = revealOnMount; revealOnMount = null; revealCell(id); }
+      const { id, count } = rowsAsked;
+      rowsAsked = { id: null, count: 0 };
+      if (id === props.dataset.id && worksheetInstance) for (let i = 0; i < count; i += 1) insertRow();
     },
     onselection(instance, x1, y1, x2, y2) {
       const leftDataColumn = Math.max(1, Math.min(x1, x2));
@@ -567,8 +570,14 @@ onBeforeUnmount(() => {
   }
 });
 
+// A row asked for before the grid stands (the app has just started, or the grid is drawn again) is added once it does.
+let rowsAsked = { id: null, count: 0 };
 function insertRow() {
-  if (!worksheetInstance) return;
+  if (!worksheetInstance) {
+    const { id } = props.dataset;
+    rowsAsked = { id, count: (rowsAsked.id === id ? rowsAsked.count : 0) + 1 };
+    return;
+  }
   worksheetInstance.insertRow();
   // Jspreadsheet CE may dispatch oninsertrow before getData() reflects the
   // inserted row. Synchronize once more after the public method returns.

@@ -2,6 +2,15 @@ import { test, expect } from '@playwright/test';
 import { chooseColumns } from './helpers/choose-columns.js';
 import { readFile } from 'node:fs/promises';
 
+// An error while a part of the page is drawn is only told in the console: that part is then missing without a word.
+const drawingErrors = new WeakMap();
+test.beforeEach(({ page }) => {
+  const errors = [];
+  drawingErrors.set(page, errors);
+  page.on('console', (message) => { if (message.type() === 'error' && /^(Type|Reference|Range)Error/.test(message.text())) errors.push(message.text()); });
+});
+test.afterEach(({ page }) => { expect(drawingErrors.get(page)).toEqual([]); });
+
 async function setUiLocale(page, locale) {
   await page.locator('.settings-button').click();
   await page.locator('#settings-locale').selectOption(locale);
@@ -2923,6 +2932,27 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   await expect(page.locator('.dataset-history-panel')).toContainText('Dataset replaced');
 });
 
+test('a row asked for before the worksheet is ready is added once it is', async ({ page }) => {
+  // The file of the grid comes late.
+  let held = 0;
+  await page.route('**/assets/*.js', async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    if (!route.request().url().includes('/index-') && /jss_worksheet|jexcel/.test(body)) {
+      held += 1;
+      await new Promise((resolve) => { setTimeout(resolve, 2500); });
+    }
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Add row');
+  await dataMenu(page, 'Add row');
+  await expect(page.locator('.worksheet-host tbody')).toHaveCount(0);
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('26 rows');
+  await expect(page.locator('.worksheet-host tbody tr')).toHaveCount(26);
+  expect(held).toBe(1);
+});
+
 test('worksheet edits support bounded undo and redo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
@@ -4378,8 +4408,8 @@ test('on a wide screen the page does not scroll; the centre and side panes scrol
   const pane = page.locator('.analysis-worksheet-pane');
   const top = async (locator) => Math.round(await locator.evaluate((element) => element.getBoundingClientRect().top));
   const paneBefore = await top(pane);
-  await centre.evaluate((element) => { element.scrollTop = 400; });
-  expect(await centre.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  // The overview grows while its charts are drawn: before that there is nothing to scroll.
+  await expect.poll(() => centre.evaluate((element) => { element.scrollTop = 400; return element.scrollTop; })).toBeGreaterThan(0);
   // The worksheet pane does not move while the centre scrolls, and the centre ends at the Notebook pane.
   expect(await top(pane)).toBe(paneBefore);
   const centreRight = await centre.evaluate((element) => element.getBoundingClientRect().right);
