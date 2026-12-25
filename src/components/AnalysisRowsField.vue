@@ -44,7 +44,7 @@ const calculation = computed(() => readColumns(expression.value, props.dataset.v
 </script>
 
 <template>
-  <details class="more-options analysis-rows">
+  <details class="analysis-rows">
     <summary><span>{{ T('title') }}</span> <small :class="{ 'is-set': written }">{{ !written ? T('none') : errorText ? T('problem') : count }}</small></summary>
     <div class="analysis-rows-body">
       <p id="analysis-rows-help" class="analysis-rows-note">{{ T('help') }}</p>
