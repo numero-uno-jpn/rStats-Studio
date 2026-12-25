@@ -10,6 +10,11 @@ import { defaultNumericRole } from '../column-role.js';
 import { OPERATIONS } from './operations.js';
 
 export const isLive = (variable) => variable?.derivedFrom?.live === true;
+// A column made from a result (analyses/result-columns.js) keeps its values until it is updated by hand:
+//   variable.derivedFrom = { live: false, op: 'analysis', sourceNames, analysis: { recordId, output, what, number, title, key } }
+export const isResultColumn = (variable) => Boolean(variable?.derivedFrom?.op === 'analysis' && variable.derivedFrom.analysis?.recordId);
+/** Whether the values are calculated: they are not typed into the cells. */
+export const isComputed = (variable) => isLive(variable) || isResultColumn(variable);
 export const hasLiveColumns = (dataset) => Boolean(dataset?.variables?.some(isLive));
 
 let core = null;

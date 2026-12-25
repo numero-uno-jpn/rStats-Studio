@@ -5,7 +5,7 @@
 // Rows or columns left out: the same data (id and rows are kept). The others make other data, with a new id.
 import { isUserMissing, orderedLevels } from '../data-definitions.js';
 import { defaultNumericRole } from '../column-role.js';
-import { fixedVariable, isLive } from './derived-columns.js';
+import { fixedVariable, isLive, isResultColumn } from './derived-columns.js';
 
 export const RESHAPE_OPERATIONS = ['rows', 'columns', 'longer', 'wider', 'summary', 'join'];
 export const SUMMARY_STATS = ['n', 'mean', 'sd', 'median', 'q1', 'q3', 'min', 'max', 'sum'];
@@ -36,8 +36,14 @@ function newColumn(name, values, extra = {}) {
   return { variable: { id: crypto.randomUUID(), name, label: name, type, role: numeric ? defaultNumericRole(values) : 'nominal', ...extra }, values: values.map((value) => (isBlank(value) ? null : value)) };
 }
 /** A column of the data as it was, in other rows. Its values no longer follow others. */
+const plainVariable = (dataset, variable) => {
+  if (isLive(variable)) return fixedVariable(variable, dataset.variables);
+  // The rows are other ones: the result it was made from has no values for them.
+  if (isResultColumn(variable)) return { ...variable, derivedFrom: { ...variable.derivedFrom, analysis: { ...variable.derivedFrom.analysis, recordId: null } } };
+  return variable;
+};
 const keptColumn = (dataset, variable, rows, name = variable.name) => ({
-  variable: { ...(isLive(variable) ? fixedVariable(variable, dataset.variables) : variable), name, ...(name === variable.name ? {} : { label: name }) },
+  variable: { ...plainVariable(dataset, variable), name, ...(name === variable.name ? {} : { label: name }) },
   values: rows.map((row) => row?.[variable.name] ?? null),
 });
 

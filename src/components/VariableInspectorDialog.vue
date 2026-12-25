@@ -9,7 +9,8 @@ import VariableDistributionCharts from './VariableDistributionCharts.vue';
 import VariableDefinitionsEditor from './VariableDefinitionsEditor.vue';
 import { provenanceLabelMessages, variableInspectorMessages } from '../i18n/app-copy.js';
 import { originText, transformText } from '../i18n/data-transform.js';
-import { isLive } from '../services/transforms/derived-columns.js';
+import { resultColumnText } from '../i18n/result-columns.js';
+import { isComputed, isLive, isResultColumn } from '../services/transforms/derived-columns.js';
 import { createTranslator } from '../i18n/messages.js';
 import { useColumnSummary } from '../composables/useColumnSummary.js';
 import { loadRStatsArea } from '../services/rstats-areas.js';
@@ -22,10 +23,13 @@ const props = defineProps({
   dataset: { type: Object, required: true },
   variableId: { type: String, default: null },
   locale: { type: String, default: 'en' },
+  // For a column made from a result: { state, record, circle } (analyses/result-columns.js).
+  resultState: { type: Object, default: null },
 });
-const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'set-type', 'set-role', 'update-definition', 'set-excluded', 'edit-transform', 'fix-transform']);
+const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'set-type', 'set-role', 'update-definition', 'set-excluded', 'edit-transform', 'fix-transform', 'open-record', 'update-result']);
 const copy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
 const T = computed(() => transformText(props.locale));
+const R = computed(() => resultColumnText(props.locale));
 const provenance = computed(() => provenanceLabelMessages[props.locale] || provenanceLabelMessages.en || {});
 const t = computed(() => createTranslator(props.locale));
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
@@ -236,7 +240,15 @@ function onNameChange(event) {
             <p v-if="variable.label" class="variable-label">{{ t('label') }}: {{ variable.label }}</p>
             <div v-if="variable.derivedFrom" class="variable-inspector-origin">
               <p><strong>{{ T('origin') }}</strong> <code>{{ originText(locale, variable, dataset.variables) }}</code></p>
-              <p class="form-hint">{{ T(isLive(variable) ? 'followsSources' : 'originFixed') }}</p>
+              <template v-if="isResultColumn(variable)">
+                <p class="form-hint">{{ R('fromResult') }}</p>
+                <p v-if="resultState" class="variable-inspector-result-state" :data-state="resultState.state" role="status">{{ R(resultState.circle && resultState.state === 'differs' ? 'circle' : 'state.' + resultState.state) }}</p>
+                <div v-if="resultState?.record">
+                  <button type="button" class="ui-button ui-button--secondary" @click="emit('open-record', resultState.record)">{{ R('openRecord') }}</button>
+                  <button v-if="resultState.state === 'differs' && !resultState.circle" type="button" class="ui-button ui-button--secondary" @click="emit('update-result', variable.id)">{{ R('update') }}</button>
+                </div>
+              </template>
+              <p v-else class="form-hint">{{ T(isLive(variable) ? 'followsSources' : 'originFixed') }}</p>
               <div v-if="isLive(variable)">
                 <button type="button" class="ui-button ui-button--secondary" @click="emit('edit-transform', variable.id)">{{ T('menu.edit') }}</button>
                 <button type="button" class="ui-button ui-button--secondary" @click="emit('fix-transform', variable.id)">{{ T('menu.fix') }}</button>
@@ -245,7 +257,7 @@ function onNameChange(event) {
             <div class="variable-inspector-fields">
               <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="variable.name" @change="onNameChange"></label>
               <label class="inspector-control"><span>{{ t('type') }}</span>
-                <select :value="variable.type" :disabled="isLive(variable)" @change="emit('set-type', $event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select>
+                <select :value="variable.type" :disabled="isComputed(variable)" @change="emit('set-type', $event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select>
               </label>
               <label class="inspector-control"><span>{{ t('role') }}</span>
                 <select :value="variable.role" @change="emit('set-role', $event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!isNumeric">{{ t('continuous') }}</option></select>

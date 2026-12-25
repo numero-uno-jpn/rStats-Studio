@@ -3,11 +3,12 @@ import { computed, ref, toRaw, watch } from 'vue';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
+import { outputKey } from '../analyses/result-columns.js';
 import { followNames, parseRowFilter } from '../services/row-filter.js';
 import { convertedDefinitions, isUserMissing } from '../services/data-definitions.js';
 import { decimalSign, isPlainNumber, readNumber } from '../services/transforms/number-text.js';
 import { columnTitle, isFileName } from '../services/column-title.js';
-import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isLive, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
+import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isComputed, isLive, isResultColumn, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
 import { notify } from './useNotifications.js';
 import { cardStatusMessages, uiMessages, worksheetEditMessages } from '../i18n/app-copy.js';
@@ -366,6 +367,48 @@ export function useDatasetEditing(ctx) {
     selectedVariableId.value = made[0].id;
     return made;
   }
+  /** Columns from a result (analyses/result-columns.js), to the right of those it read: [{ name, output }]. One step of the change history. */
+  function addResultColumns(record, { sources, columns }) {
+    let { variables, rows } = toRaw(dataset.value);
+    const made = [];
+    let at = Math.max(-1, ...sources.map((id) => variables.findIndex((item) => item.id === id)));
+    if (at < 0) at = variables.length - 1;
+    const sourceNames = sources.map((id) => variables.find((item) => item.id === id)?.name ?? '?');
+    variables = variables.slice();
+    for (const { name, output } of columns) {
+      const problem = nameProblem(name) || (made.some((item) => item.name === name) ? t('duplicateName') : '');
+      if (problem) { notify(problem, { tone: 'error' }); return null; }
+      const { id, what, number, type, role } = output;
+      const variable = {
+        id: crypto.randomUUID(), name, label: name, type, role,
+        derivedFrom: {
+          live: false, op: 'analysis', sourceNames,
+          analysis: { recordId: record.id, output: id, what, ...(number ? { number } : {}), title: record.title || record.label || '', key: outputKey(output) },
+        },
+      };
+      at += 1;
+      variables.splice(at, 0, variable);
+      rows = rows.map((row) => ({ ...row, [name]: output.values.get(row.__rowId) ?? null }));
+      made.push(variable);
+    }
+    if (!made.length) return null;
+    commitDatasetChange(keepExpressions({ ...dataset.value, variables, rows }));
+    selectedVariableId.value = made[0].id;
+    return made;
+  }
+  /** The values the result has now. */
+  function updateResultColumn(id, output) {
+    const variable = dataset.value.variables.find((item) => item.id === id);
+    if (!isResultColumn(variable)) return null;
+    const { derivedFrom } = variable;
+    const next = { ...variable, derivedFrom: { ...derivedFrom, analysis: { ...derivedFrom.analysis, key: outputKey(output) } } };
+    commitDatasetChange({
+      ...dataset.value,
+      variables: dataset.value.variables.map((item) => (item.id === id ? next : item)),
+      rows: dataset.value.rows.map((row) => ({ ...row, [variable.name]: output.values.get(row.__rowId) ?? null })),
+    });
+    return next;
+  }
   /** Another way of making a derived column (and perhaps another name). */
   function updateDerivedColumn(id, { name, recipe }) {
     const variable = dataset.value.variables.find((item) => item.id === id);
@@ -413,7 +456,7 @@ export function useDatasetEditing(ctx) {
   }
   function convertVariableValues(variableId, nextType) {
     const variable = dataset.value.variables.find((item) => item.id === variableId);
-    if (!variable || isLive(variable) || !['number', 'text'].includes(nextType)) return;
+    if (!variable || isComputed(variable) || !['number', 'text'].includes(nextType)) return;
     const decimal = decimalSign(dataset.value.rows.map((row) => row[variable.name]));
     const toNumber = (value) => {
       if (value === null || value === undefined || String(value).trim() === '') return null;
@@ -492,7 +535,7 @@ export function useDatasetEditing(ctx) {
 
   function updateVariableType(nextType) {
     const variable = selectedVariable.value;
-    if (!variable || isLive(variable) || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
+    if (!variable || isComputed(variable) || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
     const isEmpty = (value) => value === null || value === undefined || String(value).trim() === '';
     const values = dataset.value.rows.map((row) => row[variable.name]);
     if (['number', 'integer'].includes(nextType)) {
@@ -562,6 +605,7 @@ export function useDatasetEditing(ctx) {
   }
   return {
     updateVariableDefinition, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
+    nameProblem, addResultColumns, updateResultColumn,
     datasetHistory, datasetAudit, historyPanelOpen, hasLegacyAuditEntries, auditSearch, auditActionFilter,
     auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
     exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,

@@ -29,11 +29,18 @@ export function fittedRowNumbers(record, fit, current) {
   return input?.length === count ? input : Array(count).fill(UNKNOWN);
 }
 
-/** Those of the rows with a number in all of the columns, when there are `count` of them. */
+/** The rows given to the analysis that have a number in all of the columns: { rows, places, names }; null when they are not known. */
+export function completeRows(record, columnIds) {
+  const input = rowsOf(record);
+  const names = columnIds.map((id) => record.inputSnapshot?.dataset?.variables?.find((variable) => variable.id === id)?.name);
+  if (!input || !names.length || !names.every(Boolean)) return null;
+  const places = [...input.keys()].filter((index) => names.every((name) => ![null, undefined, ''].includes(input[index][name]) && Number.isFinite(Number(input[index][name]))));
+  return { rows: places.map((index) => input[index]), places, names };
+}
+
+/** The numbers of the rows with a number in all of the columns, when there are `count` of them. */
 export function completeRowNumbers(record, columnIds, count, current) {
   const input = inputRowNumbers(record, current);
-  const rows = rowsOf(record);
-  const names = columnIds.map((id) => record.inputSnapshot?.dataset?.variables?.find((variable) => variable.id === id)?.name);
-  const used = rows && names.every(Boolean) ? input.filter((_, index) => names.every((name) => ![null, undefined, ''].includes(rows[index][name]) && Number.isFinite(Number(rows[index][name])))) : [];
+  const used = completeRows(record, columnIds)?.places.map((index) => input[index]) ?? [];
   return used.length === count ? used : Array(count).fill(UNKNOWN);
 }

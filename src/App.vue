@@ -18,6 +18,10 @@ import { COMPARISON_SECTION, comparedFactors } from './services/model-comparison
 import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import DataTransformDialog from './components/DataTransformDialog.vue';
+import ResultColumnsDialog from './components/ResultColumnsDialog.vue';
+import { readsColumn, resultColumns, resultColumnState } from './analyses/result-columns.js';
+import { resultColumnText } from './i18n/result-columns.js';
+import { isResultColumn } from './services/transforms/derived-columns.js';
 import DataReshapeDialog from './components/DataReshapeDialog.vue';
 import { encodingChoices, importNotes, naTextNote, reshapeText } from './i18n/data-reshape.js';
 import AnalysisBrowser from './components/AnalysisBrowser.vue';
@@ -476,6 +480,7 @@ const {
   exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,
   handleDatasetHistoryShortcut, onWorksheetChange, addRow, addVariable, onVariableReorder, updateVariableName,
   handleVariableNameChange, keepExpressions, deleteVariable, updateVariableType, updateVariableRole, updateVariableDefinition, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
+  nameProblem, addResultColumns, updateResultColumn,
 } = useDatasetEditing({
   dataset, locale, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable, selectedVariableId,
   t, worksheetRef,
@@ -796,6 +801,37 @@ const { openWithModel, testWizardOpen, testWizardData, testWizardAnswers, openTe
 });
 // From a mixed model to the means of its groups and their comparisons (services/model-comparison.js).
 const modelFactors = computed(() => comparedFactors(analysisResult.value, analysisChoiceDataset.value));
+// The values of the result shown that can be added to the data as columns (analyses/result-columns.js).
+const resultColumnCopy = computed(() => resultColumnText(locale.value));
+const resultColumnOffer = computed(() => (analysisResult.value ? resultColumns(analysisResult.value) : null));
+const resultColumnsOpen = ref(false);
+watch(() => analysisResult.value?.id, () => { resultColumnsOpen.value = false; });
+function addFromResult(columns) {
+  const made = addResultColumns(analysisResult.value, { sources: resultColumnOffer.value.sources, columns });
+  if (!made) return;
+  resultColumnsOpen.value = false;
+  const entryId = latestUndoId();
+  notify(resultColumnCopy.value('added', { names: made.map(({ name }) => name).join(', ') }), { tone: 'success', action: { label: uiCopy.value.undo, handler: () => undoIfLatest(entryId) } });
+  worksheetRef.value?.revealNext(made[0].id);
+}
+// Of the column whose details are open: how it stands to its result now.
+const inspectedResultState = computed(() => {
+  const variable = inspectorOpen.value ? dataset.value.variables.find(({ id }) => id === inspectorVariableId.value) : null;
+  if (!isResultColumn(variable)) return null;
+  const found = resultColumnState(variable, dataset.value, analysisHistory.value);
+  return { ...found, circle: Boolean(found.record) && readsColumn(found.record, variable.id, dataset.value.variables, analysisHistory.value) };
+});
+function updateFromResult(id) {
+  const { output, circle } = inspectedResultState.value ?? {};
+  const variable = output && !circle ? updateResultColumn(id, output) : null;
+  if (!variable) return;
+  const entryId = latestUndoId();
+  notify(resultColumnCopy.value('updated', { name: variable.name }), { tone: 'success', action: { label: uiCopy.value.undo, handler: () => undoIfLatest(entryId) } });
+}
+function openSourceRecord(record) {
+  closeVariableInspector();
+  openHistory(record);
+}
 function compareMeans() {
   const { id } = analysisResult.value;
   return openWithModel({ section: COMPARISON_SECTION, key: 'sig-03', path: 'object', card: id, columns: { specs: modelFactors.value.slice(0, 1).map(({ name }) => name) } });
@@ -1038,6 +1074,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
         <ErrorBanner v-if="analysisError" :message="analysisError" :detail="analysisErrorDetail" :locale="locale" /><ErrorBanner v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" :message="analysisResult.errorMessage" :detail="analysisResult.errorDetail || ''" :locale="locale" />
         <p v-if="modelFactors" class="compare-means"><button type="button" class="ui-button ui-button--secondary" @click="compareMeans">{{ optionText(locale)('compareMeans') }}</button> <span class="ui-help">{{ optionText(locale)('compareMeans.help') }}</span></p>
+        <p v-if="resultColumnOffer" class="compare-means result-columns-open">
+          <template v-if="activeCardStatus?.state === 'latest'"><button type="button" class="ui-button ui-button--secondary" @click="resultColumnsOpen = true">{{ resultColumnCopy('open') }}</button> <span class="ui-help">{{ resultColumnCopy('help') }}</span></template>
+          <span v-else class="ui-help">{{ resultColumnCopy('notLatest') }}</span>
+        </p>
         <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatResultNumber" :format-pvalue="formatPValue" :locale="resultLocale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="rt" :ui-t="t" :ui-locale="locale" />
         <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
           <h3>{{ notebookCopy.comparison }}</h3>
@@ -1168,7 +1208,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   @select="showInspectedColumn" @reveal="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)"
   @rename="updateVariableName" @set-type="updateVariableType" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"
   @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)"
-  @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn" />
+  @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn"
+  :result-state="inspectedResultState" @open-record="openSourceRecord" @update-result="updateFromResult" />
+<ResultColumnsDialog :open="resultColumnsOpen" :offer="resultColumnOffer" :dataset="dataset" :name-problem="nameProblem" :locale="locale" @add="addFromResult" @close="resultColumnsOpen = false" />
 <DataTransformDialog :open="Boolean(transformRequest)" :request="transformRequest ?? undefined" :dataset="dataset" :locale="locale" @create="createColumns" @update="changeColumn" @close="transformRequest = null" />
 <DataReshapeDialog :open="reshapeOpen" :dataset="dataset" :locale="locale" @apply="applyReshape" @close="reshapeOpen = false" />
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />

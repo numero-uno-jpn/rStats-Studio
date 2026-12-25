@@ -1,4 +1,6 @@
 // The words for making columns from others (docs/UI_SPECIFICATION.ja.md §39).
+import { resultColumnText, whatText } from './result-columns.js';
+
 // [en, ja, zh, ko, es, de, fr, pt-BR]
 export const TRANSFORM_LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
 
@@ -298,6 +300,7 @@ export function dateMethodText(locale, method, first, second) {
 export function originText(locale, variable, variables) {
   const origin = variable?.derivedFrom;
   if (!origin) return '';
+  if (origin.op === 'analysis') return resultColumnText(locale)('origin', { what: whatText(locale, origin.analysis), title: origin.analysis.title });
   const T = transformText(locale);
   const names = origin.sourceNames ?? origin.sources?.map((id) => variables.find((item) => item.id === id)?.name ?? '?') ?? [];
   const source = names[0];

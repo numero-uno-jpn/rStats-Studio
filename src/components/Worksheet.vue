@@ -9,7 +9,8 @@ import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
 import { buildAnalysisDataset, isUserMissing } from '../services/data-definitions.js';
-import { isLive } from '../services/transforms/derived-columns.js';
+import { resultColumnText } from '../i18n/result-columns.js';
+import { isComputed, isLive, isResultColumn } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
 import { columnTitle } from '../services/column-title.js';
 import { rowFilterMessages, variableInspectorMessages, worksheetEditMessages } from '../i18n/app-copy.js';
@@ -96,7 +97,7 @@ function configData() {
           type: numeric ? 'numeric' : 'text',
           title: titleOf(v),
           width: columnWidth(v),
-          readOnly: isLive(v),
+          readOnly: isComputed(v),
           ...(renderTemporal || hasMissingDefinition(v) ? {
             render: (cell, value) => {
               if (renderTemporal) renderTemporalCell(cell, value, temporalType, props.locale);
@@ -203,11 +204,11 @@ function decorateHeaders(element) {
     name.textContent = titleOf(variable);
     const wrapper = document.createElement('span');
     wrapper.className = 'worksheet-header-cell';
-    if (isLive(variable)) {
+    if (isComputed(variable)) {
       const mark = document.createElement('span');
       mark.className = 'worksheet-header-derived';
       mark.innerHTML = iconHtml('derived');
-      mark.title = T.value('followsSources');
+      mark.title = isResultColumn(variable) ? resultColumnText(props.locale)('fromResult') : T.value('followsSources');
       wrapper.append(mark);
     }
     wrapper.append(name);
@@ -314,7 +315,7 @@ function contextMenu(instance, colIndex, rowIndex, event, items, role) {
       { title: copy.sortAscending, onclick: () => sortColumn(variable.id, 'asc') },
       { title: copy.sortDescending, onclick: () => sortColumn(variable.id, 'desc') },
       { type: 'line' },
-      ...(isLive(variable) ? [] : [['number', 'integer'].includes(variable.type)
+      ...(isComputed(variable) ? [] : [['number', 'integer'].includes(variable.type)
         ? { title: copy.convertToText, onclick: () => emit('convert-variable', variable.id, 'text') }
         : { title: copy.convertToNumber, onclick: () => emit('convert-variable', variable.id, 'number') }]),
       // A numeric column can be analysed as numbers or as ordered categories; the values stay as they are.
@@ -489,6 +490,9 @@ async function mountGrid({ keepPlace = false } = {}) {
       decorateHeaders(element);
       showFilteredRows();
       if (searchQuery.value) highlightMatches();
+      // Only now is there a grid to scroll: the library calls this after it has returned.
+      if (place && worksheetInstance?.content) [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] = place;
+      if (revealOnMount) { const id = revealOnMount; revealOnMount = null; revealCell(id); }
     },
     onselection(instance, x1, y1, x2, y2) {
       const leftDataColumn = Math.max(1, Math.min(x1, x2));
@@ -517,8 +521,6 @@ async function mountGrid({ keepPlace = false } = {}) {
       secureFormulas: false,
     }],
   });
-  if (place && worksheetInstance?.content) [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] = place;
-  if (revealOnMount) { const id = revealOnMount; revealOnMount = null; revealCell(id); }
 }
 
 // Jspreadsheet ends an edit when the grid scrolls (its lists and calendars would stay behind). A text box stands in its
@@ -530,7 +532,7 @@ function onGridScroll(event) {
 onMounted(() => mountGrid());
 // Remount when the columns or their definitions change (missing codes change how cells are marked).
 watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, titleOf(v), v.type, v.role, v.excluded ? 1 : 0,
-  isLive(v) ? 1 : 0, JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, () => mountGrid());
+  isComputed(v) ? 1 : 0, JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, () => mountGrid());
 onBeforeUnmount(() => {
   mountVersion += 1;
   clearHeaderMinis();
