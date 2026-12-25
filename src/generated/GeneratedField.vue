@@ -1,12 +1,13 @@
 <script setup>
 // One control of a generated form that the user fills in (not a column, the data or a fitted model): a checkbox,
 // a choice, a number, or text read as JSON (arrays, records) or as a string (a union that takes names).
-// The frame is that of the dedicated screens (components/fields/FormField.vue): rstats-ui's help is behind the (i).
+// The frame is that of the dedicated screens (components/fields/FormField.vue): the help (help.js) is behind the (i).
 import { computed, inject, onBeforeUnmount, ref, watchEffect } from 'vue';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import FormField from '../components/fields/FormField.vue';
 import { optionText } from '../i18n/options/index.js';
 import { choiceNames } from './choice-names.js';
+import { helpOf } from './help.js';
 import HelpText from './HelpText.vue';
 import { readTyped } from './typed-values.js';
 
@@ -35,8 +36,7 @@ const O = computed(() => optionText(locale.value));
 // `words`: a number, or one of a few words offered as buttons (typed-control.js).
 const choices = computed(() => choiceNames({ ...props.control, choices: props.control.words ?? props.control.choices }, props.fn, O.value, props.value));
 const isWord = computed(() => Boolean(props.control.words) && typeof props.value === 'string');
-// The code word of a choice, which rstats-ui's explanation of the setting uses.
-const explained = computed(() => choices.value.filter((choice) => choice.code).map(({ value, label, code }) => ({ value, name: label, note: code })));
+const help = computed(() => helpOf(props.control, props.fn, locale.value, choices.value));
 const textOf = (value) => (value === undefined || value === null ? '' : typeof value === 'string' ? value : JSON.stringify(value));
 const numberOf = (text) => (text === '' ? undefined : Number(text));
 // A choice beside which something of the user's own can be written: a value that is none of the choices is that.
@@ -79,8 +79,8 @@ if (more) {
 </script>
 
 <template>
-  <FormField :id="fieldId" :label="control.label" :required="Boolean(control.required)" :inline="control.widget === 'checkbox'" :error="error" :note="note" :choices="explained" :current="value" :data-path="control.path">
-    <template v-if="control.help" #tip><HelpText :text="control.help" /></template>
+  <FormField :id="fieldId" :label="control.label" :required="Boolean(control.required)" :inline="control.widget === 'checkbox'" :error="error" :note="note" :choices="help.choices" :advice-text="help.advice" :current="value ?? control.usual" :data-path="control.path">
+    <template v-if="help.what" #tip><HelpText :text="help.what" /></template>
     <input v-if="control.widget === 'checkbox'" :id="fieldId" type="checkbox" :checked="value === true" @change="emit('update', $event.target.checked)">
     <select v-else-if="control.widget === 'select'" :id="fieldId" :value="isOwn ? OWN : textOf(value ?? control.usual)" @change="choose($event.target.value)">
       <option v-if="!control.required && control.defaultValue === undefined && !control.usual" value="">{{ engineDefault }}</option>

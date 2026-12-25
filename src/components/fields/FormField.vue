@@ -12,6 +12,7 @@ const props = defineProps({
   required: { type: Boolean, default: false },
   choices: { type: Array, default: () => [] }, // { value, name, note }: listed in the (i)
   current: { type: null, default: undefined },
+  adviceText: { type: String, default: '' }, // what to do when unsure, of a field without a `help` key
   note: { type: String, default: '' },
   error: { type: String, default: '' },
   group: { type: Boolean, default: false }, // several controls under one label
@@ -20,7 +21,7 @@ const props = defineProps({
 const { locale } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const what = computed(() => O.value(`field.${props.help}`) ?? '');
-const advice = computed(() => O.value(`field.${props.help}.tip`) ?? '');
+const advice = computed(() => O.value(`field.${props.help}.tip`) || props.adviceText);
 const explained = computed(() => props.choices.filter((choice) => choice.note));
 </script>
 

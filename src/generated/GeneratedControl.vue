@@ -7,6 +7,7 @@ import ColumnListPicker from '../components/ColumnListPicker.vue';
 import FormField from '../components/fields/FormField.vue';
 import GeneratedField from './GeneratedField.vue';
 import HelpText from './HelpText.vue';
+import { helpOf } from './help.js';
 import ModelListPicker from './ModelListPicker.vue';
 import { controlKind, modelSpec, takesColumn } from './form-state.js';
 
@@ -30,6 +31,7 @@ const { dataset, locale } = inject('analysisContext');
 const openAnalysis = inject('openAnalysis', null);
 const kind = computed(() => controlKind(props.control, props.overload));
 const required = computed(() => Boolean(props.control.required));
+const help = computed(() => helpOf(props.control, props.fn, locale.value));
 const update = (value) => emit('update', value);
 // A model is chosen from the results of the log. While there is none to choose, the field says how to get one instead of
 // showing an empty list. A choice whose card was deleted stays in sight, so that it can be taken back.
@@ -53,10 +55,10 @@ if (more && kind.value !== 'form') {
   <GeneratedField v-if="kind === 'form'" :control="control" :fn="fn" :value="value" :field-id="fieldId" :engine-default="copy.engineDefault" :optional="copy.optional" :variables="variables" :ways="takesColumn(control) && variables.length ? { typed: copy.typed, column: copy.fromColumn, choose: copy.chooseColumn } : null" @update="update" />
   <ColumnListPicker v-else-if="picker" :id="fieldId" v-bind="picker" foldable :data-path="control.path" :label="control.label" :required="required"
     :model-value="value?.columns || []" :dataset="dataset" :locale="locale" @update:model-value="update($event.length ? { columns: $event } : undefined)">
-    <template v-if="control.help" #help><HelpText :text="control.help" /></template>
+    <template v-if="help.what" #help><HelpText :text="help.what" /></template>
   </ColumnListPicker>
-  <FormField v-else :id="fieldId" :label="control.label" :required="required" :group="nothingToChoose" :data-path="control.path">
-    <template v-if="control.help" #tip><HelpText :text="control.help" /></template>
+  <FormField v-else :id="fieldId" :label="control.label" :required="required" :group="nothingToChoose" :advice-text="help.advice" :data-path="control.path">
+    <template v-if="help.what" #tip><HelpText :text="help.what" /></template>
     <p v-if="nothingToChoose && kind === 'position'" class="option-field-note">{{ copy.columnsFirst.replace('{field}', () => columnsFrom) }}</p>
     <AnalysisVariablePicker v-else-if="['values', 'name', 'position'].includes(kind)" :id="fieldId" :model-value="value?.column || ''" keeps-other :variables="variables" :dataset="dataset" :locale="locale"
       :allow-empty="true" :empty-label="required ? copy.chooseColumn : copy.noColumn" @update:model-value="update($event ? { column: $event } : undefined)" />

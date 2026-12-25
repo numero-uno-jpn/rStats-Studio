@@ -1,6 +1,6 @@
 // The names of the choices of a generated form. rstats-ui's own label comes first; a choice it only has the code word for
-// ("only0", "knha") gets Studio's (i18n/options/generated.js, or the words of the dedicated screens), with the code word beside
-// it, since rstats-ui's help uses that word.
+// ("only0", "knha") gets Studio's (i18n/options/generated.js, or the words of the dedicated screens). Its explanation (`note`)
+// is that of the same words on a dedicated screen.
 
 // setting (or function.setting) → the choices of a dedicated screen that mean the same
 const SHARED = {
@@ -20,6 +20,8 @@ const SAME = {
   'multiclassRoc.direction': 'roc.direction', 'rocTest.direction': 'roc.direction', 'loess.family': 'smooth.family', 'loessSmooth.family': 'smooth.family', 'aovEz.type': 'Anova.type',
   ...Object.fromEntries(['betaregResiduals', 'loglmResiduals', 'glmResiduals', 'glmRstandard', 'survregResiduals', 'coxphResiduals', 'lmRstandard'].map((fn) => [`${fn}.type`, 'residual'])),
 };
+// Settings whose choices have the names of a dedicated screen but another meaning there: its explanations would mislead.
+const OTHER_MEANING = new Set(['link', 'linkPhi', 'regrid', 'transform', 'loess.family', 'loessSmooth.family', 'hclust.method', 'metabin.method', 'metainc.method']);
 // Other spellings of a choice that is listed too, and choices that the form cannot fill: offered only while one is the saved value.
 const SPELLINGS = {
   alternative: ['two', 'l', 'g'], confType: ['p', 'a', 'n', 'log-', 'logi'], correct: ['0'], Rscale: ['false', 'true', '0', '1', '2', '3'], dist: ['loggaussian'],
@@ -28,7 +30,7 @@ const SPELLINGS = {
 };
 
 /**
- * The choices of a control as { value, label }, with a name in the language of `O` (optionText) where there is one.
+ * The choices of a control as { value, label, note }, with a name in the language of `O` (optionText) where there is one.
  * `control.offered`: those that work with the data this form takes (a binding's `offered`), and the saved value.
  */
 export function choiceNames(control, fn, O, current) {
@@ -41,11 +43,13 @@ export function choiceNames(control, fn, O, current) {
   const offers = (code) => !other.has(code) && (!control.offered || control.offered.includes(code));
   return all.filter((choice) => offers(String(choice.value)) || String(choice.value) === kept).map((choice) => {
     const code = String(choice.value);
-    if (choice.label !== undefined && String(choice.label) !== code) return { value: choice.value, label: choice.label };
+    const words = OTHER_MEANING.has(setting) || OTHER_MEANING.has(own) ? undefined : sets.map((set) => O(`choice.${set}.${code}.note`)).find(Boolean);
+    const note = words ? { note: words } : {};
+    if (choice.label !== undefined && String(choice.label) !== code) return { value: choice.value, label: choice.label, ...note };
     const name = sets.map((set) => O(`choice.${set}.${code}`)).find(Boolean);
-    if (!name || name.includes(code)) return { value: choice.value, label: name ?? code };
-    // An abbreviation used in papers (REML, HC3) stays beside the name; another code word is for the (i).
-    if (/^(?!EQU$|MET$|SMD$|SD$|MR$)[A-Z][A-Z\d]{1,5}m?$/.test(code)) return { value: choice.value, label: `${name} (${code})` };
-    return { value: choice.value, label: name, ...(/^(true|false|null|-?[\d.]+)$/.test(code) ? {} : { code }) };
+    if (!name || name.includes(code)) return { value: choice.value, label: name ?? code, ...note };
+    // An abbreviation used in papers (REML, HC3) stays beside the name.
+    if (/^(?!EQU$|MET$|SMD$|SD$|MR$)[A-Z][A-Z\d]{1,5}m?$/.test(code)) return { value: choice.value, label: `${name} (${code})`, ...note };
+    return { value: choice.value, label: name, ...note };
   });
 }

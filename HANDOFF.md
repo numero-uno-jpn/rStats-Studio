@@ -5,6 +5,10 @@ Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
 ## ここから始める (2026-12-26)
+**ユーザーの要望 4 件 (2026-12-26)**: 3 件は済み、ヘルプの見直しは途中。未 push
+- 済み: 「例を読み込む」の位置と色、データを使わない分析の左ペイン (仕様書 §60)、直接入力の例 (§37)
+- 途中: 自動生成の画面の (i) の説明 (仕様書 §61)。リンク関数とサンプルサイズ・検出力を日本語と英語で書き、書き方をユーザーに見てもらうところ。決まったら 6 言語、残りの分析、専用画面の点検の順に進む
+
 **夜の間に進めた分 (2026-12-26)**: `e3498b35` まで push 済みで、CI は全件成功 (E2E 416 件)。画面はユーザーの確認待ち
 - 傾向スコア解析の作り込み (仕様書 §55) と、ReactiveStat と比べて足りなかった機能 (仕様書 §56〜§59)。比べた結果は `docs/REACTIVESTAT_COMPARISON.ja.md`
 - 重み付けの信頼区間の依頼を `claude-code-work` の Issue #30 で送った (返事待ち。`docs/RSTATS_REQUEST_WEIGHTED_INFERENCE.ja.md`)。関数ができたら Studio に組み込み、注意書きを直す。ほかの候補は比較の文書の「計算エンジンにないもの」
@@ -12,7 +16,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 **状態**
 - **結果の列**と「この分析で使う行」を実装した (2026-12-25。仕様書 §54、`PROGRESS.md` の末尾)。`27859e79` まで push 済みで、CI は全件成功 (E2E 386 件)
-- rStats.js は 1.49.3 (2026-12-26 に更新。未 push)、rstats-ui は 0.6.1。1.49.2 への更新で推奨で決めたことはユーザーの確認済み
+- rStats.js は 1.49.3 (2026-12-26 に更新。`73bdd519` まで push 済みで、CI は全件成功、E2E 416 件)、rstats-ui は 0.6.1。1.49.2 への更新で推奨で決めたことはユーザーの確認済み
 - 計算を裏で行う Worker、補完とべき変換、エラーの理由の翻訳も push 済み (`PROGRESS.md` の末尾、仕様書 §39・§52)。エラーの理由は 27 種類。残っていた不具合 5 件も直した。その後、文字コード・日付の単位・数値の列の日付を直した (仕様書 §53)。push はユーザーに確認してから
 - 開発サーバー (8770) は `npm run dev -- --force` で起動し直す。そのままだと古い版が動く
 - `emmConfint` の `crossAdjust` は `claude-code-work` の Issue #20 で報告し、対応済み (1.49.3 に入った。Studio で変えることはない)
