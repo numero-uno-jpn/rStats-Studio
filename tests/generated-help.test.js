@@ -1,5 +1,5 @@
 // The (i) of the generated forms (docs/UI_SPECIFICATION.ja.md §61): no code words, nothing that only repeats the label. Studio's
-// own texts cover the links and every setting of "Sample size and power"; the number of fields without one may only go down.
+// own texts cover every setting, in English and Japanese.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -46,7 +46,8 @@ test('the texts: each setting once, English and Japanese, short, and without wor
       assert.ok(texts.length === 2 || texts.length === OPTION_LOCALES.length, of[0]);
       for (const text of texts) {
         assert.ok(text.trim(), of[0]);
-        assert.doesNotMatch(text, /`|R の|を参照|\bnull\b(?! hypothesis)|undefined|\btrue\b(?! value)|\bfalse\b|rStats/, `${of[0]}: ${text}`);
+        // A field that takes its two answers only as [true, false] has to show how they are typed.
+        assert.doesNotMatch(text.replace(/\[true, (true|false)\]/g, ''), /`|R の|を参照|\bnull\b(?! hypothesis)|undefined|\btrue\b(?! (value|mean|effect|curve|difference|positive|negative|proportion|parameter|rate|model|size|density))|\bfalse\b(?! (positive|negative|alarm|discover))|rStats/, `${of[0]}: ${text}`);
         assert.ok(text.length <= 330, `${of[0]}: ${text.length}`);
       }
     }
@@ -81,8 +82,7 @@ test('no (i) only repeats the name of its field, or gives a code word as the exp
     for (const { value, note } of help.choices) assert.notEqual(note, String(value), `${locale} ${field}`);
     if (locale === 'ja' && !help.own) rest.push(field);
   }
-  // The settings that still show rstats-ui's text. Lower the number when texts are added.
-  assert.ok(rest.length <= 2315, `${rest.length} settings without a text of their own`);
+  assert.deepEqual(rest, [], 'settings without a text of their own');
 });
 
 test('rstats-ui’s text calls the choices as the field does', () => {
