@@ -2,6 +2,8 @@
 // `generatedForms[section]` becomes the values of an rstats-ui call, checked by rstats-ui and passed to
 // the rStats.js function. The result is shown with rStats.js format() (the registry's default).
 import { formatUiInputError, invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
+import { createAnalysisSeed } from '../services/analysis-seed.js';
+import { loadRStats } from '../services/rstats.js';
 import { loadRStatsArea } from '../services/rstats-areas.js';
 import { cardStatusMessages, generatedMessages } from '../i18n/app-copy.js';
 import { columnPickerLabel } from '../i18n/column-picker.js';
@@ -125,6 +127,16 @@ export function format(result, code, { api, options }) {
   return result.leftOut ? `${text.trimEnd()}\n\n${columnPickerLabel(code)('leftOut', { n: result.leftOut, total: result.rowCount })}` : text;
 }
 
+// Matching draws among partners at the same distance. With a fixed seed the same data and settings give the same pairs,
+// as in the balance plot (charts/types/balance.js); what is drawn afterwards is random again.
+const MATCH_SEED = 20260101;
+export async function withFixedDraws(fn, call) {
+  if (fn !== 'match') return call();
+  const { core } = await loadRStats();
+  core.setSeed(MATCH_SEED);
+  try { return call(); } finally { core.setSeed(createAnalysisSeed()); }
+}
+
 export async function run({ executionDataset, executionOptions, executionSection, executionLocale, notebookRecords }) {
   const { binding, metadata, definition, overload, state, translator, call, copy } = await prepareCall({
     section: executionSection, options: executionOptions, dataset: executionDataset, records: notebookRecords, locale: executionLocale,
@@ -140,7 +152,7 @@ export async function run({ executionDataset, executionOptions, executionSection
   const missingKept = keepsMissing(definition, call.values);
   let outcome;
   try {
-    outcome = invokeUiFunction((...args) => { given = withDottedNames(binding.fn, args); return api[binding.fn](...given); }, definition, call.values, call.context);
+    outcome = await withFixedDraws(binding.fn, () => invokeUiFunction((...args) => { given = withDottedNames(binding.fn, args); return api[binding.fn](...given); }, definition, call.values, call.context));
   } catch (error) {
     if (missingKept && /missing|NaN|partial/i.test(error?.message)) throw new Error(dataNoteTemplate('missingRefused', executionLocale));
     throw error;
@@ -148,5 +160,7 @@ export async function run({ executionDataset, executionOptions, executionSection
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
   const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
   const intervals = await gridIntervals(outcome.value);
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(intervals ? { intervals } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(missingKept ? { dataNotes: [{ key: 'missingKept' }] } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  const drawn = binding.fn === 'match' ? outcome.value.tieSizes.length : 0;
+  const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : [])];
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(intervals ? { intervals } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

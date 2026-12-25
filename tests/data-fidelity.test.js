@@ -216,3 +216,20 @@ test('a measurement whose value labels are only for missing values is a measurem
     assert.deepEqual([role('age'), role('sex')], ['continuous', 'nominal'], extension);
   }
 });
+
+test('the letters NA in a column of text: missing values that are said, or text when asked', () => {
+  const file = 'id,region,x\n1,NA,1\n2,EU,NA\n3,"NA",3\n4,,4\n';
+  const bytes = new TextEncoder().encode(file).buffer;
+  const read = (options) => readDelimitedSafely(io, bytes, 'csv', options, readByExtension(io, bytes, 'csv', options).result);
+  const missing = read({});
+  assert.deepEqual(missing.data.region, [null, 'EU', null, '']);
+  assert.deepEqual(missing.naText, { columns: [{ name: 'region', count: 2 }], kept: false });
+  const kept = read({ naText: true });
+  assert.deepEqual(kept.data.region, ['NA', 'EU', 'NA', '']);
+  assert.deepEqual(kept.data.x, [1, null, 3, 4]);
+  assert.equal(kept.naText.kept, true);
+  // Numbers alone, and words that contain the letters, need no question.
+  assert.equal(readText('x,y\n1,NA\nNA,2\n').warnings.length, 0);
+  const plain = new TextEncoder().encode('a\nNANCY\nDNA\n').buffer;
+  assert.equal(readDelimitedSafely(io, plain, 'csv', {}, readByExtension(io, plain, 'csv', {}).result).naText, undefined);
+});

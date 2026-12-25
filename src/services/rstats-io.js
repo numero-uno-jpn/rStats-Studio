@@ -1,4 +1,5 @@
 import { defaultNumericRole } from './column-role.js';
+import { excelDateLayout, mixedExcelDates, timesOfDay } from './xlsx-dates.js';
 import { mergedCells } from './xlsx-merged.js';
 
 const VERSION = '1.49.2';
@@ -140,7 +141,8 @@ const DELIMITED = ['csv', 'csv2', 'tsv', 'tab', 'txt'];
  * A delimited file read again where R's rules would change the data without a word:
  * - every row ends with a separator too many ("1,2,3,"): R takes the first column as row names and moves the names by one;
  * - whole numbers that are names: with leading zeros (0012), or longer than a number can hold (16 digits and more).
- * What the reader was told (row names, column classes) is left alone. Returns the result, with a warning for each.
+ * What the reader was told (row names, column classes) is left alone. Returns the result, with a warning for each, and with
+ * `naText` where a column of text has the letters NA, which are missing values unless `options.naText` keeps them.
  */
 export function readDelimitedSafely(io, bytes, extension, options, first) {
   if (!DELIMITED.includes(extension)) return first;
@@ -173,7 +175,10 @@ export function readDelimitedSafely(io, bytes, extension, options, first) {
       warnings.push('Every row ends with a separator that the header does not have; the empty last column was left out.');
     }
   }
-  const done = () => (warnings.length ? { ...result, warnings: [...(result.warnings || []), ...warnings] } : result);
+  const done = () => {
+    if (delimited.naStrings === undefined) result = withNaText(result, () => read({ colClasses: 'character', naStrings: [] }).data, { bytes, source, keep: options.naText === true });
+    return warnings.length ? { ...result, warnings: [...(result.warnings || []), ...warnings] } : result;
+  };
   if (delimited.colClasses !== undefined) return done();
   const numeric = result.columns.filter(({ type }) => type === 'integer' || type === 'numeric');
   // Quick look first: most files have no such number.
@@ -191,16 +196,35 @@ export function readDelimitedSafely(io, bytes, extension, options, first) {
   warnings.push('Kept as text, because numbers would lose leading zeros or digits: ' + names.join(', '));
   return done();
 }
+/** The letters NA in columns of text: { columns: [{ name, count }], kept }, as missing values or, with `keep`, as text. */
+function withNaText(result, readTexts, { bytes, source, keep }) {
+  const columns = result.columns.filter(({ name, type }) => ['character', 'factor'].includes(type) && result.data[name].includes(null));
+  if (!columns.length || !/(^|[^\p{L}\p{N}_])NA($|[^\p{L}\p{N}_])/mu.test(textOfFile(bytes, result.encoding))) return result;
+  const texts = readTexts();
+  const isNa = ({ name }) => result.data[name].map((value, row) => value === null && texts[source?.[name] ?? name]?.[row] === 'NA');
+  const found = columns.map((column) => ({ name: column.name, rows: isNa(column) })).filter(({ rows }) => rows.includes(true));
+  if (!found.length) return result;
+  const naText = { columns: found.map(({ name, rows }) => ({ name, count: rows.filter(Boolean).length })), kept: keep };
+  if (!keep) return { ...result, naText };
+  return {
+    ...result, naText,
+    data: { ...result.data, ...Object.fromEntries(found.map(({ name, rows }) => [name, result.data[name].map((value, row) => (rows[row] ? 'NA' : value))])) },
+    ...(result.levels ? { levels: Object.fromEntries(Object.entries(result.levels).map(([name, levels]) => [name, found.some((item) => item.name === name) && Array.isArray(levels) ? [...levels, 'NA'] : levels])) } : {}),
+  };
+}
 /** Whether these texts of whole numbers are names: 0012, or more digits than a number holds. Decimals (0012.5) are amounts. */
 function keepsText(values) {
   const texts = values.map((value) => String(value ?? '').normalize('NFKC').trim()).filter(Boolean);
   return texts.every((text) => /^[-+]?\d+$/.test(text)) && texts.some((text) => /^0\d/.test(text) || (/\d{16}/.test(text) && !Number.isSafeInteger(Number(text))));
 }
-/** The text of a file with ordinary digits, also from UTF-16 and from full-width digits. */
-function plainDigits(bytes, encoding) {
+function textOfFile(bytes, encoding) {
   let decoder;
   try { decoder = new TextDecoder(encoding || 'utf-8'); } catch { decoder = new TextDecoder('utf-8'); }
-  return decoder.decode(bytes).replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xFEE0));
+  return decoder.decode(bytes);
+}
+/** The text of a file with ordinary digits, also from UTF-16 and from full-width digits. */
+function plainDigits(bytes, encoding) {
+  return textOfFile(bytes, encoding).replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xFEE0));
 }
 
 /** Excel dates without a time as dates only ("2024-01-06", not "2024-01-06T00:00:00Z"); columns with times are date-times. */
@@ -217,6 +241,21 @@ export function tidyExcelDates(result) {
     return { ...column, sourceType: 'datetime' };
   });
   return { ...result, columns, data };
+}
+
+/**
+ * Excel keeps dates and times as numbers of days, and only the format of a cell says which: columns of times are read as
+ * times ("09:30:00", not a moment of 1899), and dates among text as dates ("2024-01-06", not "45297").
+ */
+export async function readExcelDates(io, bytes, options, first) {
+  const layout = await excelDateLayout(bytes, first.sheet, options.xlsx);
+  let result = timesOfDay(first, layout);
+  if (options.xlsx?.colTypes === undefined && layout?.hasDates !== false && result.columns.some(({ type }) => type === 'text')) {
+    // Every cell as it is, twice: a date is the cell that is text in one and a number in the other.
+    const cells = (dates) => readByExtension(io, bytes, 'xlsx', { ...options, xlsx: { ...options.xlsx, colTypes: 'list', dates } }).result.data;
+    result = mixedExcelDates(result, cells('iso'), cells('number'), layout);
+  }
+  return tidyExcelDates(result);
 }
 
 function valuesAreNonInteger(values) {
@@ -305,7 +344,7 @@ export async function readDataFile(file, options = {}) {
   const availableSheets = extension === 'xlsx' ? io.excelSheets(bytes) : null;
   const readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
   const { result: first, format, kind } = readByExtension(io, bytes, extension, readOptions);
-  const result = kind === 'xlsx' ? tidyExcelDates(first) : kind === 'table' ? readDelimitedSafely(io, bytes, extension, readOptions, first) : first;
+  const result = kind === 'xlsx' ? await readExcelDates(io, bytes, readOptions, first) : kind === 'table' ? readDelimitedSafely(io, bytes, extension, readOptions, first) : first;
   if (kind === 'table') originalNames(io, bytes, extension, readOptions, result);
   const variables = makeVariables(result, kind, readOptions);
   if (!variables.length) throw new Error('The selected file contains no columns.');
@@ -324,8 +363,9 @@ export async function readDataFile(file, options = {}) {
     fileLabel: result.label ?? null,
     options: effectiveImportOptions(extension, readOptions),
     warnings: [...(result.warnings || []), ...imported.warnings],
-    // Said in the language of the screen (i18n/data-reshape.js: mergedCellsNote).
+    // Said in the language of the screen (i18n/data-reshape.js: mergedCellsNote, naTextNote).
     ...(merged.length ? { mergedCells: { count: merged.length, ranges: merged.slice(0, 5) } } : {}),
+    ...(result.naText ? { naText: { ...result.naText, columns: result.naText.columns.map(({ name, count }) => ({ name: result.columns.find((column) => column.name === name).label || name, count })) } } : {}),
   };
   return {
     id: crypto.randomUUID(),

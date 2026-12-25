@@ -108,6 +108,23 @@ export const RESHAPE_TEXTS = {
     'Cette feuille contient des cellules fusionnées ({ranges}). Leur valeur a été mise dans la seule cellule en haut à gauche ; les autres sont des valeurs manquantes. Si elles doivent avoir la même valeur, remplissez-les après l’importation.',
     'Esta planilha tem células mescladas ({ranges}). O valor foi colocado só na célula superior esquerda, e as outras são valores ausentes. Se devem ter o mesmo valor, preencha-as depois de importar.',
   ],
+  naMissing: [
+    '“NA” in columns of text was read as a missing value: {n} cells ({columns}). If NA means something here, such as North America, tick the box below.',
+    '文字の列にある「NA」{n} 個を、欠損値として読みました (列: {columns})。「NA」が北米 (North America) などの意味を持つときは、下のチェックを入れてください。',
+    '文本列中的“NA”已作为缺失值读取：{n} 个（列：{columns}）。如果 NA 在此有其他含义（例如北美），请勾选下方选项。',
+    '문자 열의 "NA" {n}개를 결측값으로 읽었습니다(열: {columns}). NA가 북미(North America)처럼 의미가 있는 값이면 아래 항목을 선택하세요.',
+    '«NA» en columnas de texto se leyó como valor perdido: {n} celdas ({columns}). Si aquí NA significa algo, como Norteamérica, marque la casilla de abajo.',
+    '„NA“ in Textspalten wurde als fehlender Wert gelesen: {n} Zellen ({columns}). Hat NA hier eine Bedeutung, etwa Nordamerika, setzen Sie unten das Häkchen.',
+    '« NA » dans les colonnes de texte a été lu comme valeur manquante : {n} cellules ({columns}). Si NA a ici un sens, par exemple Amérique du Nord, cochez la case ci-dessous.',
+    '“NA” em colunas de texto foi lido como valor ausente: {n} células ({columns}). Se NA tem um significado aqui, como América do Norte, marque a caixa abaixo.',
+  ],
+  naKept: [
+    '“NA” in columns of text was read as text: {n} cells ({columns}).', '文字の列にある「NA」{n} 個を、文字として読みました (列: {columns})。',
+    '文本列中的“NA”已作为文本读取：{n} 个（列：{columns}）。', '문자 열의 "NA" {n}개를 문자로 읽었습니다(열: {columns}).',
+    '«NA» en columnas de texto se leyó como texto: {n} celdas ({columns}).', '„NA“ in Textspalten wurde als Text gelesen: {n} Zellen ({columns}).',
+    '« NA » dans les colonnes de texte a été lu comme texte : {n} cellules ({columns}).', '“NA” em colunas de texto foi lido como texto: {n} células ({columns}).',
+  ],
+  naOption: ['Read “NA” as text', '「NA」を文字として読む', '将“NA”作为文本读取', '"NA"를 문자로 읽기', 'Leer «NA» como texto', '„NA“ als Text lesen', 'Lire « NA » comme du texte', 'Ler “NA” como texto'],
   cannotRead: ['The file could not be read.', 'ファイルを読めませんでした。', '无法读取该文件。', '파일을 읽지 못했습니다.', 'No se pudo leer el archivo.', 'Die Datei konnte nicht gelesen werden.', 'Le fichier n’a pas pu être lu.', 'Não foi possível ler o arquivo.'],
   sheet: ['Sheet', 'シート', '工作表', '시트', 'Hoja', 'Tabellenblatt', 'Feuille', 'Planilha'],
   keys: ['Columns that match the rows', '行を対応させる列 (ID など)', '用于匹配行的列（ID 等）', '행을 맞추는 열(ID 등)', 'Columnas que emparejan las filas', 'Spalten, die die Zeilen zuordnen', 'Colonnes qui font correspondre les lignes', 'Colunas que associam as linhas'],
@@ -159,4 +176,11 @@ export function reshapeText(locale) {
     if (!texts) throw new Error('No text: ' + key);
     return texts[at].replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
   };
+}
+/** What became of the letters NA in columns of text (importMetadata.naText of services/rstats-io.js); empty when there are none. */
+export function naTextNote(metadata, locale) {
+  const { columns, kept } = metadata?.naText ?? {};
+  if (!columns?.length) return '';
+  const names = columns.slice(0, 5).map(({ name }) => name).join(', ') + (columns.length > 5 ? `, … (${columns.length})` : '');
+  return reshapeText(locale)(kept ? 'naKept' : 'naMissing', { n: columns.reduce((sum, { count }) => sum + count, 0), columns: names });
 }

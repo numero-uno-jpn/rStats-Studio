@@ -139,6 +139,17 @@ export function useDataImport(ctx) {
     }
   }
 
+  async function changeImportNaText(keep) {
+    if (!pendingImportFile.value) return;
+    try {
+      const { naText, ...options } = parseImportOptions();
+      importOptionsJson.value = JSON.stringify(keep ? { ...options, naText: true } : options, null, 2);
+      await applyImportSettings();
+    } catch (error) {
+      importSettingsError.value = error.message || String(error);
+    }
+  }
+
   function confirmImport() {
     if (!pendingDataset.value) return;
     const imported = pendingDataset.value;
@@ -164,7 +175,7 @@ export function useDataImport(ctx) {
     importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
     importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile, importPastedText,
     updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,
-    updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet,
+    updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet, changeImportNaText,
     confirmImport, cancelImport,
   };
 }

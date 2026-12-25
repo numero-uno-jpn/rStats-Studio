@@ -506,7 +506,8 @@ async function mountGrid({ keepPlace = false } = {}) {
       columnDrag: true,
       rowDrag: true,
       allowInsertRow: true,
-      allowManualInsertRow: true,
+      // Enter in the last row adds none: an empty row would count as a row of the data.
+      allowManualInsertRow: false,
       allowDeleteRow: true,
       allowInsertColumn: false,
       allowManualInsertColumn: false,

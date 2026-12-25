@@ -19,7 +19,7 @@ import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import DataTransformDialog from './components/DataTransformDialog.vue';
 import DataReshapeDialog from './components/DataReshapeDialog.vue';
-import { mergedCellsNote, reshapeText } from './i18n/data-reshape.js';
+import { mergedCellsNote, naTextNote, reshapeText } from './i18n/data-reshape.js';
 import AnalysisBrowser from './components/AnalysisBrowser.vue';
 import ErrorBanner from './components/ErrorBanner.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
@@ -501,7 +501,7 @@ const {
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
   importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile, importPastedText,
   updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,
-  updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet,
+  updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet, changeImportNaText,
   confirmImport, cancelImport,
 } = useDataImport({
   applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, section, t,
@@ -1124,6 +1124,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </details>
       <p v-if="pendingDataset.importMetadata" class="preview-summary">{{ pendingDataset.importMetadata.sourceFormat }}<span v-if="pendingDataset.importMetadata.encoding"> · {{ pendingDataset.importMetadata.encoding }}</span><span v-if="pendingDataset.importMetadata.sheet"> · {{ pendingDataset.importMetadata.sheet }}</span><span v-if="pendingDataset.importMetadata.rowNames?.length"> · {{ t('sourceRowNames') }}: {{ pendingDataset.importMetadata.rowNames.length }}</span></p>
       <ul v-if="mergedCellsNote(pendingDataset.importMetadata, locale)" class="import-warnings"><li>{{ mergedCellsNote(pendingDataset.importMetadata, locale) }}</li></ul>
+      <template v-if="naTextNote(pendingDataset.importMetadata, locale)">
+        <ul class="import-warnings" role="status"><li>{{ naTextNote(pendingDataset.importMetadata, locale) }}</li></ul>
+        <label class="import-sheet-select"><input type="checkbox" data-import="na-text" :checked="pendingDataset.importMetadata.naText.kept" :disabled="importSettingsBusy" @change="changeImportNaText($event.target.checked)"> {{ reshapeText(locale)('naOption') }}</label>
+      </template>
       <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ warning }}</li></ul>
       <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id" :title="v.label || v.name"><span>{{ v.label || v.name }}</span><small v-if="v.label && v.label !== v.name">{{ v.name }}</small><small>{{ t(v.type === 'number' ? 'numeric' : v.type) }} · {{ t(v.role) }}</small></th></tr></thead><tbody><tr v-for="(row,index) in pendingDataset.rows.slice(0,6)" :key="row.__rowId || index"><td v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ row[v.name] === null ? '—' : row[v.name] }}</td></tr></tbody></table></div>
       <p class="preview-summary">{{ t('sampleNotice') }}</p>

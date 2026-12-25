@@ -16,3 +16,5 @@ Source revision: `02ee630b15466973c336437bdde12b79e2bcffa9` (2026-12-14).
 | `survey.xpt` | `demo/samples/survey.xpt` | XPT |
 
 The fixtures are used only to verify the Studio import UI and metadata preservation. Statistical parsing and decoding remain the responsibility of the pinned rStats.js 1.44.0 reader APIs. The XLSX fixture `clinical.xlsx.base64` is maintained separately as a focused date-mode fixture.
+
+`dates.xlsx.base64` and `dates1904.xlsx.base64` (the date system from 1904) were made for rStats Studio with openpyxl: dates and times among text and numbers, and lengths of time beyond 24 hours (`tests/xlsx-dates.test.js`).

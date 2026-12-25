@@ -32,27 +32,33 @@ async function readEntry(bytes, entry) {
   return new Response(new Blob([part]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
 }
 
-const attribute = (tag, name) => {
+export const attribute = (tag, name) => {
   const found = new RegExp(`\\s(?:\\w+:)?${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag);
   return found ? unescapeXml(found[1] ?? found[2]) : null;
 };
 
 const rowOf = (range) => Number(/[0-9]+/.exec(range));
 
+/** The parts of a workbook that say how a sheet is laid out: { workbook, xml, styles() } as XML text; null when there is no such sheet. */
+export async function openSheet(buffer, sheetName) {
+  const bytes = new Uint8Array(buffer);
+  const entries = zipEntries(bytes);
+  const workbook = await readEntry(bytes, entries.get('xl/workbook.xml'));
+  const sheet = [...workbook.matchAll(/<(?:\w+:)?sheet\s[^>]*>/g)].map(([tag]) => tag).find((tag) => attribute(tag, 'name') === sheetName);
+  if (!sheet) return null;
+  const id = /\s\w+:id\s*=\s*["']([^"']*)["']/.exec(sheet)?.[1];
+  const relations = await readEntry(bytes, entries.get('xl/_rels/workbook.xml.rels'));
+  const relation = [...relations.matchAll(/<(?:\w+:)?Relationship\s[^>]*>/g)].map(([tag]) => tag).find((tag) => attribute(tag, 'Id') === id);
+  const target = relation && attribute(relation, 'Target');
+  if (!target) return null;
+  const xml = await readEntry(bytes, entries.get(target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '')));
+  return { workbook, xml, styles: () => readEntry(bytes, entries.get('xl/styles.xml')) };
+}
+
 /** The merged blocks ("A2:A4") of a sheet, by its name, from the top of the sheet; [] when there are none or they cannot be read. */
 export async function mergedCells(buffer, sheetName) {
   try {
-    const bytes = new Uint8Array(buffer);
-    const entries = zipEntries(bytes);
-    const workbook = await readEntry(bytes, entries.get('xl/workbook.xml'));
-    const sheet = [...workbook.matchAll(/<(?:\w+:)?sheet\s[^>]*>/g)].map(([tag]) => tag).find((tag) => attribute(tag, 'name') === sheetName);
-    if (!sheet) return [];
-    const id = /\s\w+:id\s*=\s*["']([^"']*)["']/.exec(sheet)?.[1];
-    const relations = await readEntry(bytes, entries.get('xl/_rels/workbook.xml.rels'));
-    const relation = [...relations.matchAll(/<(?:\w+:)?Relationship\s[^>]*>/g)].map(([tag]) => tag).find((tag) => attribute(tag, 'Id') === id);
-    const target = relation && attribute(relation, 'Target');
-    if (!target) return [];
-    const xml = await readEntry(bytes, entries.get(target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '')));
+    const { xml } = await openSheet(buffer, sheetName);
     return [...xml.matchAll(/<(?:\w+:)?mergeCell\s[^>]*>/g)].map(([tag]) => attribute(tag, 'ref')).filter((ref) => ref?.includes(':'))
       .sort((a, b) => rowOf(a) - rowOf(b) || a.length - b.length || (a < b ? -1 : 1));
   } catch { return []; }

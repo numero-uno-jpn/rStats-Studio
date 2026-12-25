@@ -52,6 +52,16 @@ export const DATA_NOTES = {
     'Les colonnes choisies contiennent des valeurs manquantes qui n’ont pas été exclues : les résultats affichés NaN n’ont pas pu être calculés pour cette raison. Activez l’option qui retire les valeurs manquantes, puis relancez.',
     'As colunas escolhidas têm valores ausentes que não foram excluídos: os resultados mostrados como NaN não puderam ser calculados por isso. Ative a opção que remove os valores ausentes e execute novamente.',
   ],
+  matchDrawn: [
+    'Several partners were at the same distance {count} times; each time the partner was drawn at random. The draw is fixed, so the same data and settings always give the same pairs.',
+    '同じ距離の相手が複数いた場面が {count} 回あり、そのつど、くじで選びました。くじの結果は固定しているので、データと設定が同じなら、いつも同じ組になります。',
+    '有 {count} 次出现多个距离相同的匹配对象，每次均随机抽取。抽取结果已固定，因此数据和设置相同时，配对始终相同。',
+    '거리가 같은 상대가 여럿인 경우가 {count}번 있었고, 그때마다 무작위로 뽑았습니다. 추첨 결과는 고정되어 있으므로 데이터와 설정이 같으면 항상 같은 쌍이 됩니다.',
+    'En {count} ocasiones había varias parejas a la misma distancia y se eligió una al azar. El sorteo es fijo: con los mismos datos y ajustes se obtienen siempre las mismas parejas.',
+    'In {count} Fällen lagen mehrere Partner im gleichen Abstand; dann wurde jeweils zufällig gezogen. Die Ziehung ist festgelegt: Gleiche Daten und Einstellungen ergeben immer dieselben Paare.',
+    'À {count} reprises, plusieurs partenaires étaient à la même distance et le choix a été fait au hasard. Le tirage est fixe : les mêmes données et réglages donnent toujours les mêmes paires.',
+    'Em {count} ocasiões havia vários pares à mesma distância, e a escolha foi por sorteio. O sorteio é fixo: os mesmos dados e configurações geram sempre os mesmos pares.',
+  ],
   missingRefused: [
     'The chosen columns have missing values, so this cannot be calculated. Turn on the setting that removes missing values and run again.',
     '選んだ列に欠損値があるため、計算できません。「欠測値を除く」をオンにして、もう一度実行してください。',

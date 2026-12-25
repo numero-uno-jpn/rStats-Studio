@@ -1,7 +1,7 @@
 <script setup>
 // Settings of "Join another file": the file, which columns say that two rows belong together, and which rows stay.
 import { computed, ref } from 'vue';
-import { mergedCellsNote, reshapeText } from '../../i18n/data-reshape.js';
+import { mergedCellsNote, naTextNote, reshapeText } from '../../i18n/data-reshape.js';
 import { readDataFile } from '../../services/rstats-io.js';
 
 const params = defineModel({ type: Object, required: true }); // { other, keys: [[id, id]], keep }
@@ -45,6 +45,10 @@ const setKey = (at, side, id) => set({ keys: params.value.keys.map((pair, i) => 
     <label v-if="params.other.importMetadata.availableSheets?.length > 1" class="transform-field">{{ T('sheet') }}
       <select class="transform-input" :value="params.other.importMetadata.sheet" @change="open({ xlsx: { sheet: $event.target.value } })"><option v-for="sheet in params.other.importMetadata.availableSheets" :key="sheet">{{ sheet }}</option></select></label>
     <p v-if="mergedCellsNote(params.other.importMetadata, locale)" class="transform-note">{{ mergedCellsNote(params.other.importMetadata, locale) }}</p>
+    <template v-if="naTextNote(params.other.importMetadata, locale)">
+      <p class="transform-note">{{ naTextNote(params.other.importMetadata, locale) }}</p>
+      <label class="join-na"><input type="checkbox" :checked="params.other.importMetadata.naText.kept" :disabled="busy" @change="open({ naText: $event.target.checked })"> {{ T('naOption') }}</label>
+    </template>
     <fieldset class="join-keys">
       <legend>{{ T('keys') }}</legend>
       <p class="transform-note">{{ T('keysNote') }}</p>
@@ -63,6 +67,7 @@ const setKey = (at, side, id) => set({ keys: params.value.keys.map((pair, i) => 
 </template>
 
 <style scoped>
+.join-na { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 400; }
 .join-keys { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .join-pair { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; width: 100%; }
 .join-pair .transform-field { flex: 1 1 11rem; }
