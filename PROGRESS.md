@@ -4207,7 +4207,7 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - **作り**: 表は `directTable` の種類の 1 つ (`means`)、分析は `src/analyses/summary-means/`。同じ平均・SD・人数を持つ仮のデータを作り、データの列からの分析と同じ関数に渡す。仮のデータは結果に入れない
 - **計画から変えた点**: 表の部品は新しく作らず、件数の表 (`CountTable.vue`) を広げた。セルの移動や貼り付けが同じになるため。貼り付けの画面だけは別 (`PasteSummaryDialog.vue`)
 - **見つけて直した点**: 件数のセルを入力中のまま表の種類を変えると、その値が新しい表に入った
-- **照合**: R 4.5.2 で元のデータから計算した t 検定 (1 標本、Welch、Student、片側)、Cohen の d、分散分析 2 種類、Tukey、Games–Howell と一致 (`tests/fixtures/summary-means.json`)。d の信頼区間は R と照合していない
+- **照合**: R 4.5.2 で元のデータから計算した t 検定 (1 標本、Welch、Student、片側)、Cohen の d、分散分析 2 種類、Tukey、Games–Howell と一致 (`tests/fixtures/summary-means.json`)。d の信頼区間は 2026-12-26 に照合した (R の `effectsize::cohens_d` 1.0.3 と、非心 t 分布を R の標準関数で解いた値。2 群の 95 %・99 % と 1 群の 90 % で、差は 3e-8 以内)
 - **確認**: 単体テスト 1,073 件、`dashboard` 142 件、`direct-entry` 7 件が成功。ほかの関係する E2E 5 ファイルは 41 件中 39 件が成功し、残る 2 件 (`fields`、`notebook-states`) は、画面の撮影と `dashboard` を同時に流していた間の時間切れで、負荷を下げると成功した。`dashboard` などは、表の列の幅と説明の文を直す前の版で流した。E2E 全件は push 後の CI
 - **目視**: 日本語 (1280px、明るい配色) とドイツ語 (390px、暗い配色)。日本語と英語以外の新しい文は、母語話者の確認を受けていない
 

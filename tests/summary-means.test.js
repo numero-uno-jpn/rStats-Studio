@@ -17,6 +17,8 @@ const R = JSON.parse(readFileSync(new URL('./fixtures/summary-means.json', impor
 const api = await loadRStats();
 const near = (actual, expected, message = '') => assert.ok(Math.abs(actual - expected) <= 1e-8 * Math.max(1e-3, Math.abs(expected)), `${message} ${actual} ≠ ${expected}`);
 const all = (actual, expected, message) => { assert.equal(actual.length, expected.length, message); expected.forEach((value, index) => near(actual[index], value, `${message}[${index}]`)); };
+// effectsize finds the limits by a search that stops at about seven digits.
+const interval = ({ effect }, expected, message) => expected.forEach((value, index) => assert.ok(Math.abs(effect.confInt[index] - value) < 1e-7, `${message}: ${effect.confInt[index]} ≠ ${value}`));
 const DEFAULTS = { method: 'welch', ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95, anovaVarEqual: false, anovaPostHoc: 'games-howell' };
 const tableOf = (rows, names = []) => names.reduce((table, name, row) => putName(table, 'rows', row, name), putCells(emptyTable('means'), rows.map((row) => row.map(String))).table);
 const calculate = (rows, options = {}, names = []) => {
@@ -30,9 +32,13 @@ test('one and two groups: what R gives for the original samples', async () => {
   const one = await calculate([a], { ttestMu: 4.5, ttestConfidence: 0.9 });
   all(tested(one.values), R.one, 'one');
   near(one.effect.value, R.dOne[0], 'd');
+  // The interval of d: effectsize::cohens_d (noncentral t distribution) on the original samples.
+  interval(one, R.dOneInterval, 'd of one group, 90 %');
   const welch = await calculate([a, b]);
   all(tested(welch.values), R.welch, 'welch');
   near(welch.effect.value, R.d[0], 'd');
+  interval(welch, R.dInterval, 'd, 95 %');
+  interval(await calculate(R.groups.slice(2), { ttestConfidence: 0.99 }), R.dInterval99, 'd, 99 %');
   all(tested((await calculate([a, b], { method: 'student' })).values), R.student, 'student');
   const { values } = await calculate([a, b], { ttestAlternative: 'greater', ttestMu: -2 });
   all([values.statistic, values.pValue, values.confInt[0]], R.greater, 'greater');
