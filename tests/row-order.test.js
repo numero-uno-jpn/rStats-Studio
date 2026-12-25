@@ -8,6 +8,10 @@ import { nextTick } from 'vue';
 const { notebookApp } = await import('./helpers/notebook-app.js');
 const { sampleDataset } = await import('./helpers/sample-data.js');
 const { analysisPresets, applyPresetColumns, builtinDatasets, resolvePresetSettings } = await import('../src/data/analysis-presets.js');
+const { presetDatasetToData, presetDatasets } = await import('../src/data/preset-datasets/index.js');
+
+/** The data of an example; only R's data sets are downloaded, so only they may be missing. */
+const dataOf = ({ dataset, builtin }) => (dataset ? presetDatasetToData(presetDatasets[dataset]) : builtinDatasets[builtin]());
 
 // Time series, control charts, cumulative results and the search for partners follow the rows; the clusters and maps below start from them.
 const BY_ROWS = new Set(['stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'forecast-comparison', 'meta-cumulative', 'quality-control', 'propensity']);
@@ -46,7 +50,8 @@ const presets = analysisPresets.filter(({ section, data, settings }) => data && 
 for (const preset of presets) {
   test(`${preset.id}: the same result with the rows in other orders`, async (t) => {
     let data;
-    try { data = preset.data.sample ? await sampleDataset(preset.data.sample) : builtinDatasets[preset.data.builtin](); } catch (error) { t.skip(error.message); return; }
+    if (!preset.data.sample) data = dataOf(preset.data);
+    else try { data = await sampleDataset(preset.data.sample); } catch (error) { t.skip(error.message); return; }
     data = thin(applyPresetColumns(preset, data));
     const first = await resultOf(preset, data);
     const mixed = data.rows.map((row, index) => [(index * 37) % 101, index, row]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , row]) => row);
