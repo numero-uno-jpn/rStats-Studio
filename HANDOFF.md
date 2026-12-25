@@ -7,7 +7,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 ## ここから始める (2026-12-26)
 **夜の間に進めた分 (2026-12-26、push していない。ユーザーの確認待ち)**
 - 傾向スコア解析の作り込み (仕様書 §55) と、ReactiveStat と比べて足りなかった機能 (仕様書 §56〜§59)。比べた結果は `docs/REACTIVESTAT_COMPARISON.ja.md`
-- 計算エンジンへの依頼の案が 1 つある (`docs/RSTATS_REQUEST_WEIGHTED_INFERENCE.ja.md`)。渡すかどうかは決まっていない。ほかの候補は比較の文書の「計算エンジンにないもの」
+- 重み付けの信頼区間の依頼を `claude-code-work` の Issue #30 で送った (返事待ち。`docs/RSTATS_REQUEST_WEIGHTED_INFERENCE.ja.md`)。関数ができたら Studio に組み込み、注意書きを直す。ほかの候補は比較の文書の「計算エンジンにないもの」
 - 地図のグラフを入れるかどうかも決まっていない
 
 **状態**
