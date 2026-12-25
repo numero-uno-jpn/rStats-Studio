@@ -1,7 +1,6 @@
 // What the (i) of a generated field says. In this order: Studio's own text (i18n/options/generated-help.js), then rstats-ui's,
 // with the names of the choices in place of their code words, unless it only repeats the label (docs/UI_SPECIFICATION.ja.md §61).
-import { generatedHelpOf } from '../i18n/options/generated-help.js';
-import { OPTION_LOCALES } from '../i18n/options/index.js';
+import { generatedHelpOf, helpText } from '../i18n/options/generated-help.js';
 
 const QUOTES = { ja: ['「', '」'], zh: ['“', '”'], ko: ['‘', '’'], es: ['«', '»'], de: ['„', '“'], fr: ['« ', ' »'] };
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -20,10 +19,10 @@ export function withChoiceNames(text, choices, locale) {
  * @returns {{ what: string, advice: string, choices: { value, name: string, note: string }[], own: boolean }}
  */
 export function helpOf(control, fn, locale, choices = []) {
-  const at = OPTION_LOCALES.indexOf(locale);
   const entry = generatedHelpOf(`${fn}.${control.path.split('.').at(-1)}`);
-  const own = Boolean(entry?.what[at]);
-  const text = own ? entry.what[at] : withChoiceNames(control.help ?? '', choices, locale);
-  const explained = choices.map(({ value, label, note }) => ({ value, name: label, note: (own ? entry.choices?.[value]?.[at] : note) ?? '' })).filter((choice) => choice.note);
-  return { what: bare(text) === bare(control.label ?? '') ? '' : text, advice: (own && entry.tip?.[at]) || '', choices: explained, own };
+  const what = helpText(entry?.what, locale);
+  const own = Boolean(what);
+  const text = own ? what : withChoiceNames(control.help ?? '', choices, locale);
+  const explained = choices.map(({ value, label, note }) => ({ value, name: label, note: (own && entry.choices ? helpText(entry.choices[value], locale) : note) ?? '' })).filter((choice) => choice.note);
+  return { what: bare(text) === bare(control.label ?? '') ? '' : text, advice: (own && helpText(entry.tip, locale)) || '', choices: explained, own };
 }
