@@ -5,7 +5,7 @@ Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
 ## ここから始める (2026-12-26)
-**夜の間に進めた分 (2026-12-26、push していない。ユーザーの確認待ち)**
+**夜の間に進めた分 (2026-12-26)**: `e3498b35` まで push 済みで、CI は全件成功 (E2E 416 件)。画面はユーザーの確認待ち
 - 傾向スコア解析の作り込み (仕様書 §55) と、ReactiveStat と比べて足りなかった機能 (仕様書 §56〜§59)。比べた結果は `docs/REACTIVESTAT_COMPARISON.ja.md`
 - 重み付けの信頼区間の依頼を `claude-code-work` の Issue #30 で送った (返事待ち。`docs/RSTATS_REQUEST_WEIGHTED_INFERENCE.ja.md`)。関数ができたら Studio に組み込み、注意書きを直す。ほかの候補は比較の文書の「計算エンジンにないもの」
 - 地図のグラフを入れるかどうかも決まっていない
@@ -46,7 +46,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
    - `702b6e17` まで push 済みで、CI は成功 (run 51520826414)。その後、列の型・尺度・群の順序の不具合を直した (`PROGRESS.md` の「型・尺度・群の順序の修正」、仕様書 §47)。この分も push 済み
    - ChatGPT の指摘は `claude-code-work` の Issue #18 (open のまま)。結果は返した
 2. 傾向スコア解析 (`docs/PROPENSITY_SCORE_PLAN.ja.md`)。3 段階とも実装した (仕様書 §55、`PROGRESS.md`)。結果の列は、回帰、一般化線形モデル、Cox 回帰、判別分析、多次元尺度法、時系列の分解にも広げた。グラフの計画の残りは `docs/CHART_COVERAGE.ja.md`「まだないもの」で、どれも計算エンジンに分析がないか、専用の図の設計が要る
-3. 新しい図の値を R や Reactive stat と見比べる
+3. 新しい図の値の照合: 計算を伴う図は R 4.5.2 と一致した (`tests/chart-values.test.js`、2026-12-26)。Reactive stat の画面との見比べはしていない
 4. 欠損値の補完、Box–Cox、Yeo–Johnson は実装済み (「新しい列を作る」の「欠損値を埋める」と「数値を変換」。仕様書 §39)
 5. 直接入力の第 3 段階 (群ごとの生の値、相関行列)。第 2 段階 (平均・SD・人数、件数と総数) は実装済み (仕様書 §37、2026-12-26)
 
@@ -67,7 +67,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 関数ごとの画面の結果にも図を付けた (`src/generated/result-figures.js`)。Reactive stat との見比べと、まだない図は `docs/CHART_COVERAGE.ja.md`
 - 結果から「この結果に合うほかのグラフ」を開ける (`src/analyses/related-charts.js`)
 - 残り: 上の文書の「まだないもの」
-- 未確認: R や Reactive stat との値の見比べ (一致を確かめたのは平均の信頼区間、ロジスティック回帰の予測、検出力の例 1 つ、Deming・Passing–Bablok)、日本語と英語以外の新しい文言の母語話者による確認
+- R との照合は 2026-12-26 に広げた (`tests/chart-values.test.js`)。未確認: Reactive stat の画面との見比べ、日本語と英語以外の新しい文言の母語話者による確認
 - `16d3c4ce` の CI は 294 件中 1 件が失敗 (`e2e/presets.spec.js:197`、「解析を実行」の後に結果が出ない)。手元では負荷をかけた 36 回を含め再現しない。原因は未確定
 
 ## 分析の結果に付く図 (2026-12-23)
