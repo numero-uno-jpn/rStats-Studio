@@ -22,7 +22,7 @@ rStats Studio 0.3.0 and later are licensed under the PolyForm Noncommercial Lice
 | d3-hierarchy | 3.1.3 | ISC | https://github.com/d3/d3-hierarchy |
 | d3-shape | 3.2.1 | ISC | https://github.com/d3/d3-shape |
 | d3-sankey | 0.12.3 | BSD-3-Clause | https://github.com/d3/d3-sankey |
-| rStats.js | 1.49.2 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/main/LICENSE |
+| rStats.js | 1.49.3 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/main/LICENSE |
 | rStats.js bibliography (`docs/references`, copied to `src/data/references/`) | v1.49.1 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/v1.49.1/LICENSE |
 | rstats-ui (@numero-uno-jpn/rstats-ui) | 0.6.1 | MIT | LICENSE in the npm package |
 
