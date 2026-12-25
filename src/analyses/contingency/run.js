@@ -5,6 +5,7 @@ import { countsOf, isOneProportion, tableNames, tableProblem } from '../../servi
 import { summaryHint } from '../../services/summary-table.js';
 import { AnalysisInputError, variableChecks } from '../require-variables.js';
 import { runOneProportion } from './one-proportion.js';
+import { StrataProblem, stratified, takesStrata } from './strata.js';
 
 /** The table of two columns of the data: the outcome in the rows, the groups in the columns. */
 function tableOfData({ executionDataset, executionLocale, getOption, t }, test) {
@@ -30,6 +31,19 @@ function tableTyped({ executionLocale, getOption }) {
   return { ...countsOf(typed, directNames(executionLocale, kind)), missing: 0, ...directAxes(executionLocale, typed), direct: true, kind, ...(kind === 'cross' ? { groups: typed.groups } : {}) };
 }
 
+/** The same association within the levels of a third column; null without one. */
+function withinStrata({ api, executionDataset, executionLocale, getOption }, table, test) {
+  const columnOf = (key) => executionDataset.variables.find((variable) => variable.id === getOption(key));
+  const by = columnOf('contingencyStrataVariable');
+  if (!by || !takesStrata(test)) return null;
+  const [row, column] = [columnOf('contingencyRowVariable'), columnOf('contingencyColumnVariable')];
+  if (by === row || by === column) return null;
+  const confLevel = Number(getOption('contingencyConfidence') ?? 0.95);
+  try {
+    return stratified({ row, column, by, rows: executionDataset.rows, table, confLevel: confLevel > 0 && confLevel < 1 ? confLevel : 0.95 }, api);
+  } catch (error) { throw error instanceof StrataProblem ? new AnalysisInputError(optionText(executionLocale)('contingency.problem.strata')) : error; }
+}
+
 export async function run(context) {
   const { api, executionLocale, getOption, t } = context;
   const test = getOption('contingencyTest');
@@ -47,10 +61,11 @@ export async function run(context) {
   const typedPrevalence = getOption('contingencyPrevalence') ?? '';
   const prevalence = typedPrevalence === '' ? undefined : Number(typedPrevalence);
   if (applies.prevalence && prevalence !== undefined && !(prevalence > 0 && prevalence < 1)) throw new AnalysisInputError(optionText(executionLocale)('contingency.problem.prevalence'));
+  const strata = direct ? null : withinStrata(context, table, test);
   const result = runContingency(table, test, api, { alternative: getOption('contingencyAlternative'), confLevel, prevalence });
   return {
     kind: 'contingency',
     values: result.values,
-    contingency: { ...table, test: result.test, automatic: test === 'auto', expected: result.expected?.matrix ?? null, small: result.small, effects: result.effects, ...(applies.prevalence && prevalence !== undefined ? { prevalence } : {}) },
+    contingency: { ...table, test: result.test, automatic: test === 'auto', expected: result.expected?.matrix ?? null, small: result.small, effects: result.effects, ...(strata ? { strata } : {}), ...(applies.prevalence && prevalence !== undefined ? { prevalence } : {}) },
   };
 }

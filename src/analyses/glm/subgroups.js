@@ -5,8 +5,8 @@ import { robustErrors } from '../robust-errors.js';
 /** Families whose deviance is a likelihood ratio by itself: the others have a dispersion to be estimated. */
 const hasTest = (family) => /^(binomial|poisson|negative)/i.test(family);
 
-/** input: that of modelSubgroups without `model`, and { api, options (of the model), level, test (of the limits), errors (robust-errors.js), cluster (its formula name) }. */
-export function glmSubgroups({ api, options, level, test, errors = 'model', cluster = null, ...input }) {
+/** input: that of modelSubgroups without `model`, and { api, options (of the model), level, test (of the limits), errors (robust-errors.js), cluster (its formula name), grouped (rows of events and totals) }. */
+export function glmSubgroups({ api, options, level, test, errors = 'model', cluster = null, grouped = false, ...input }) {
   const { core, tests } = api;
   const compared = new WeakMap(); // the compared column in the rows each model used
   const clusters = new WeakMap(); // and the clusters of the rows given to it
@@ -22,8 +22,10 @@ export function glmSubgroups({ api, options, level, test, errors = 'model', clus
         return fit;
       },
       lineOf(fit, estimated) {
-        const binary = fit.y.every((value) => value === 0 || value === 1);
-        const counted = { n: fit.dataUsage?.nUsed ?? fit.y.length, ...(binary ? { events: fit.y.filter((value) => value === 1).length } : {}) };
+        const binary = grouped || fit.y.every((value) => value === 0 || value === 1);
+        const counted = grouped
+          ? { n: fit.priorWeights.reduce((sum, size) => sum + size, 0), events: Math.round(fit.y.reduce((sum, share, i) => sum + share * fit.priorWeights[i], 0)) }
+          : { n: fit.dataUsage?.nUsed ?? fit.y.length, ...(binary ? { events: fit.y.filter((value) => value === 1).length } : {}) };
         const [estimate, x] = [fit.coefficients[1], compared.get(fit)];
         // Where one of two compared groups has no event, or nothing else, the estimate runs away to 0 or infinity.
         const kinds = [...new Set(x)];

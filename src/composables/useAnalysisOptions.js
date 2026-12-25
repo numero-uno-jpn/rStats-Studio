@@ -31,6 +31,7 @@ export function useAnalysisOptions(dataset) {
   const survivalGroupVariable = ref('group');
   const survivalFun = ref('surv');
   const survivalRho = ref(0);
+  const survivalTrend = ref(false);
   const survivalCtype = ref(1);
   const survivalStype = ref(1);
   const survivalRobust = ref('auto');
@@ -93,7 +94,7 @@ export function useAnalysisOptions(dataset) {
   const coxChangeVariables = ref([]);
   const glmSubgroupExposureVariable = ref('');
   const correlationAdjustVariables = ref([]);
-  const glmErrors = ref('model'), glmClusterVariable = ref(''), regressionErrors = ref('model'), regressionClusterVariable = ref('');
+  const glmErrors = ref('model'), glmClusterVariable = ref(''), glmTrialsVariable = ref(''), regressionErrors = ref('model'), regressionClusterVariable = ref('');
   const glmSubgroupVariables = ref([]);
   const glmResponseVariable = ref('score');
   const glmEventValue = ref('1');
@@ -323,7 +324,7 @@ export function useAnalysisOptions(dataset) {
   // The exact binomial test of one category ('' = no test).
   const frequencyTestLevel = ref(''), frequencyTestProportion = ref(0.5), frequencyTestAlternative = ref('two.sided'), frequencyTestConfidence = ref(0.95);
   const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto'), contingencyPositive = ref(''), contingencyDisease = ref('');
-  const contingencyAlternative = ref('two.sided'), contingencyConfidence = ref(0.95), contingencyPrevalence = ref('');
+  const contingencyAlternative = ref('two.sided'), contingencyConfidence = ref(0.95), contingencyPrevalence = ref(''), contingencyStrataVariable = ref('');
   // Two columns of the data ('data') or a table typed by hand ('direct', services/count-table.js).
   const contingencySource = ref('data'), directTable = ref(emptyTable());
   const multivariateMethod = ref('pca');
@@ -356,6 +357,7 @@ export function useAnalysisOptions(dataset) {
   const ttestMu = ref(0);
   const ttestAlternative = ref('two.sided');
   const ttestConfidence = ref(0.95);
+  const ttestSignedTests = ref(false);
   const anovaVarEqual = ref(false);
   const anovaPostHoc = ref('games-howell');
   const correlationMethod = ref('pearson');
@@ -484,6 +486,7 @@ export function useAnalysisOptions(dataset) {
     survivalGroupVariable,
     survivalFun,
     survivalRho,
+    survivalTrend,
     survivalCtype,
     survivalStype,
     survivalRobust,
@@ -548,6 +551,7 @@ export function useAnalysisOptions(dataset) {
     correlationAdjustVariables,
     glmErrors,
     glmClusterVariable,
+    glmTrialsVariable,
     regressionErrors,
     regressionClusterVariable,
     glmSubgroupVariables,
@@ -833,7 +837,7 @@ export function useAnalysisOptions(dataset) {
     networkSmallValues,
     networkExponentiate,
     frequencyVariable, frequencyTestLevel, frequencyTestProportion, frequencyTestAlternative, frequencyTestConfidence,
-    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencySource, directTable,
+    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencyStrataVariable, contingencySource, directTable,
     multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
     multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
     multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,
@@ -849,6 +853,7 @@ export function useAnalysisOptions(dataset) {
     ttestMu,
     ttestAlternative,
     ttestConfidence,
+    ttestSignedTests,
     anovaVarEqual,
     anovaPostHoc,
     correlationMethod,

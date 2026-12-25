@@ -16,7 +16,7 @@ import { usedRows } from '../../services/used-rows.js';
 import { ERROR_KINDS } from '../robust-errors.js';
 
 const {
-  dataset, glmErrors, glmEventValue, glmFamily, glmFormula, glmFormulaOfChoice, glmLink, glmLinkChoices, glmLinkChoicesByFamily, glmOffset, glmPredictorVariables, glmResponseVariable, glmShowAnova, glmShowConfint, glmSubgroupExposureVariable, glmSubgroupVariables, locale, t,
+  dataset, glmErrors, glmEventValue, glmFamily, glmFormula, glmFormulaOfChoice, glmLink, glmLinkChoices, glmLinkChoicesByFamily, glmOffset, glmPredictorVariables, glmResponseVariable, glmShowAnova, glmShowConfint, glmSubgroupExposureVariable, glmSubgroupVariables, glmTrialsVariable, locale, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const FAMILIES = ['gaussian', 'binomial', 'poisson', 'quasipoisson', 'Gamma', 'quasibinomial', 'negative.binomial', 'inverse.gaussian', 'quasi'].filter((family) => family in glmLinkChoicesByFamily);
@@ -33,7 +33,10 @@ const kinds = computed(() => (response.value ? distinctValues(usedRows(dataset.v
 const binaryFamily = computed(() => ['binomial', 'quasibinomial'].includes(glmFamily.value));
 // The value to be modelled is asked for the column itself, not for a response that is written by hand.
 const countFamily = computed(() => ['poisson', 'quasipoisson'].includes(glmFamily.value));
-const asksEvent = computed(() => (binaryFamily.value || (countFamily.value && response.value && !isNumber(response.value))) && kinds.value.length === 2 && glmFormula.value.split('~')[0].trim() === glmFormulaOfChoice().split('~')[0].trim());
+// Rows that are groups: the events in the response, the total in another column.
+const takesTotals = computed(() => binaryFamily.value && Boolean(response.value) && isNumber(response.value));
+const grouped = computed(() => takesTotals.value && Boolean(glmTrialsVariable.value));
+const asksEvent = computed(() => !grouped.value && (binaryFamily.value || (countFamily.value && response.value && !isNumber(response.value))) && kinds.value.length === 2 && glmFormula.value.split('~')[0].trim() === glmFormulaOfChoice().split('~')[0].trim());
 const values = computed(() => {
   return response.value ? usedRows(dataset.value).map((row) => row[response.value.name]).filter((value) => typeof value === 'number' && Number.isFinite(value)) : [];
 });
@@ -46,6 +49,7 @@ const problem = computed(() => {
   if (response.value && !isNumber(response.value)) return binaryFamily.value || countFamily.value ? (kinds.value.length === 2 ? riskAdvice.value : 'glm.problem.binary') : 'glm.problem.words';
   if (!values.value.length) return '';
   const binary = values.value.every((value) => value === 0 || value === 1);
+  if (grouped.value) return '';
   if (binaryFamily.value) return kinds.value.length === 2 ? '' : 'glm.problem.binary';
   if (['poisson', 'quasipoisson', 'negative.binomial'].includes(family)) return values.value.every((value) => value >= 0 && Number.isInteger(value)) ? (binary ? riskAdvice.value : '') : 'glm.problem.count';
   if (['Gamma', 'inverse.gaussian'].includes(family)) return values.value.every((value) => value > 0) ? '' : 'glm.problem.positive';
@@ -65,6 +69,7 @@ const inSubgroups = computed(() => Boolean(glmSubgroupExposureVariable.value || 
   <ChoiceField id="glm-family" name="glmFamily" label="glmFamily" :values="FAMILIES" code @change="useUsualLink">
     <p v-if="problem" class="field-warning" role="status">{{ O(problem) }} <button v-if="problem === 'glm.suggest.robust'" type="button" class="ui-button ui-button--text" @click="glmErrors = 'HC0'">{{ O('glm.suggest.robust.action') }}</button><button v-if="['glm.suggest.binomial', 'glm.problem.words'].includes(problem)" type="button" class="ui-button ui-button--text" @click="glmFamily = 'binomial'; useUsualLink()">{{ O('glm.use.binomial') }}</button></p>
   </ChoiceField>
+  <ColumnField v-if="takesTotals" id="glm-trials" name="glmTrialsVariable" :label-text="O('label.glmTrialsVariable')" kind="numeric" :exclude="[glmResponseVariable]" empty="none" />
   <EventValuePicker v-if="asksEvent" id="glm-event-value" v-model="glmEventValue" :dataset="dataset" :variable-id="glmResponseVariable" :locale="locale"
     :words="{ title: O('glm.event'), help: O('glm.event.help'), required: O('glm.problem.event') }" />
   <ChoiceField id="glm-link" name="glmLink" label="glmLink" :values="glmLinkChoices" code />
@@ -83,7 +88,7 @@ const inSubgroups = computed(() => Boolean(glmSubgroupExposureVariable.value || 
     <ColumnListPicker v-if="inSubgroups" id="glm-subgroups" v-model="glmSubgroupVariables" kind="factors" :hint="O('field.coxSubgroupVariables')" :label="O('label.coxSubgroupVariables')" :max="8" :accepts="dividing" :dataset="dataset" :locale="locale" />
   </template>
   <MoreOptions>
-    <ColumnField id="glm-weights" name="glmWeights" label="regressionWeights" help="weightsVariable" kind="numeric" :exclude="[glmResponseVariable]" empty="none" />
+    <ColumnField v-if="!grouped" id="glm-weights" name="glmWeights" label="regressionWeights" help="weightsVariable" kind="numeric" :exclude="[glmResponseVariable]" empty="none" />
     <ColumnField id="glm-offset" name="glmOffset" label="glmOffset" kind="numeric" :exclude="[glmResponseVariable]" empty="none" />
     <ChoiceField id="glm-na-action" name="glmNaAction" label="regressionNaAction" help="na" set="na" :values="['omit', 'exclude', 'fail']" code />
     <ChoiceField id="glm-contrast" name="glmFactorContrast" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code />

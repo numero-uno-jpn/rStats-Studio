@@ -1,3 +1,4 @@
+import { takesStrata } from '../analyses/contingency/strata.js';
 import { readsTypedTable } from './count-table.js';
 import { formulaColumns, usedFormulaColumns } from './formula-columns.js';
 
@@ -9,7 +10,7 @@ function requiredColumns(options, required, optional = []) {
 const knownSections = new Map([
   ['descriptives', (options) => requiredColumns(options, ['analysisVariable'])],
   ['frequencies', (options) => requiredColumns(options, ['frequencyVariable'])],
-  ['contingency', (options) => requiredColumns(options, ['contingencyRowVariable', 'contingencyColumnVariable'])],
+  ['contingency', (options) => requiredColumns(options, ['contingencyRowVariable', 'contingencyColumnVariable'], takesStrata(options.contingencyTest) ? ['contingencyStrataVariable'] : [])],
   ['anova', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
   ['nonparametric', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
   ['bland-altman', (options) => requiredColumns(options, ['blandAltmanXVariable', 'blandAltmanYVariable'])],
@@ -104,7 +105,7 @@ const knownSections = new Map([
 const chosenBeside = {
   cuminc: () => ['cumincTimeVariable', 'cumincStatusVariable', 'cumincGroupVariable', 'cumincStrataVariable'],
   coxph: (options) => ['coxWeights', 'coxChangeVariables', ...(options.coxSubgroupVariables?.length ? ['coxSubgroupExposureVariable', 'coxSubgroupVariables'] : [])],
-  glm: (options) => ['glmResponseVariable', 'glmWeights', 'glmOffset', ...(options.glmErrors === 'cluster' ? ['glmClusterVariable'] : []), ...(['logit', 'log'].includes(options.glmLink) && options.glmSubgroupVariables?.length ? ['glmSubgroupExposureVariable', 'glmSubgroupVariables'] : [])],
+  glm: (options) => ['glmResponseVariable', ['binomial', 'quasibinomial'].includes(options.glmFamily) && options.glmTrialsVariable ? 'glmTrialsVariable' : 'glmWeights', 'glmOffset', ...(options.glmErrors === 'cluster' ? ['glmClusterVariable'] : []), ...(['logit', 'log'].includes(options.glmLink) && options.glmSubgroupVariables?.length ? ['glmSubgroupExposureVariable', 'glmSubgroupVariables'] : [])],
   regression: (options) => (options.regressionModelType === 'ordinal'
     ? ['ordinalResponseVariable', 'ordinalPredictorVariables', 'ordinalWeights', 'ordinalOffset']
     : ['outcomeVariable', 'regressionWeights', ...(options.regressionErrors === 'cluster' ? ['regressionClusterVariable'] : []), ...(options.regressionEmmEnabled ? ['regressionEmmVariables', 'regressionEmmByVariable'] : [])]),

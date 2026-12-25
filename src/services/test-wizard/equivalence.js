@@ -164,7 +164,7 @@ function resultStep(answers, pair, outcome, kind, centre) {
         return same ? generated('binomDiffEquivalenceTest', null, { x1, n1, x2, n2, 'options.margin': margin }) : generated('binomDiffCI', null, { x1, n1, x2, n2, 'options.method': 'mn', 'options.confLevel': 0.95 });
       }
       default: {
-        if (binary) return group ? { section: 'contingency', settings: { contingencyRowVariable: outcome.id, contingencyColumnVariable: group.id, contingencyTest: 'n-1-chisq' } } : generated('mcnemarTest', pairNames, {});
+        if (binary) return group ? { section: 'contingency', settings: { contingencyRowVariable: outcome.id, contingencyColumnVariable: group.id, contingencyTest: 'n-1-chisq', contingencyStrataVariable: '' } } : generated('mcnemarTest', pairNames, {});
         const plain = { ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95 };
         return { section: 'ttests', settings: group ? { ...groups, ...plain, ttestMode: 'independent', method: 'welch' } : { ...paired, ...plain, ttestMode: 'paired' } };
       }

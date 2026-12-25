@@ -4,6 +4,7 @@ import { generatedFigures } from '../generated/figures.js';
 import { format as generatedFormat, run as generatedRun } from '../generated/run.js';
 import { format as arimaFormat } from './arima/format.js';
 import { run as blandAltmanRun } from './bland-altman/run.js';
+import { blandAltmanTables } from './bland-altman/table.js';
 import { run as contingencyRun } from './contingency/run.js';
 import { contingencyTables } from './contingency/table.js';
 import { run as correlationRegressionRun } from './correlation-regression/run.js';
@@ -92,7 +93,7 @@ import { createResultFormatter, resultMatrix } from '../services/result-table.js
 export const analysisRegistry = {
   'anova': { run: groupComparisonRun, tables: anovaTables, figures: anovaFigures },
   'arima': { run: arimaRun, format: arimaFormat },
-  'bland-altman': { run: blandAltmanRun },
+  'bland-altman': { run: blandAltmanRun, tables: blandAltmanTables },
   'contingency': { run: contingencyRun, tables: contingencyTables, figures: contingencyFigures },
   'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: correlationTables, figures: correlationFigures },
   'coxph': { run: coxphRun, format: coxphFormat, tables: coxTables, figures: coxFigures },

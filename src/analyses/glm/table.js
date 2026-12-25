@@ -3,6 +3,7 @@ import { describeCoefficients, withNames } from '../coefficient-names.js';
 import { nameOfColumn, ratioUnit } from '../table-shared.js';
 import { inflationTable } from '../collinearity.js';
 import { robustNote } from '../robust-errors.js';
+import { createResultFormatter } from '../../services/result-table.js';
 import { subgroupTable } from '../subgroup-output.js';
 
 /** What the exponential of a coefficient is (a key of i18n/result-tables.js); null for a link without a ratio. */
@@ -17,12 +18,13 @@ export function ratioOf({ family, link, y }, offset = '') {
 }
 
 /** The tables of a generalized linear model: the coefficients and the fit. The values are those of rStats.js. */
-export function glmTables(record, { T, t }) {
+export function glmTables(record, { T, t, format = createResultFormatter(record.tableLocale) }) {
   const { result, options = {}, tableLocale: locale } = record;
-  const { values: summary, fit, confint, confintError, robust } = result;
+  const { values: summary, fit, confint, confintError, robust, grouped } = result;
   const formula = String(fit.formula ?? '');
   const columns = columnPositions(record, formula);
-  const outcome = withNames(formula.split('~')[0].trim(), columns) || t('dependent');
+  const response = withNames(formula.split('~')[0].trim(), columns) || t('dependent');
+  const outcome = grouped ? `${response} / ${nameOfColumn(record, grouped.totals)}` : response;
   const ratio = ratioOf(fit, options.glmOffset);
   // rStats.js gives the values of the coefficients that can be estimated, in the order of the pivots.
   const pivots = fit.qr?.pivot?.slice(0, summary.estimate.length) ?? summary.estimate.map((_, index) => index);
@@ -38,7 +40,7 @@ export function glmTables(record, { T, t }) {
   });
   const level = Number(100 * Number(options.glmConfidence ?? 0.95)).toLocaleString(locale, { maximumFractionDigits: 4 });
   const leftOut = (fit.dataUsage?.nInput ?? fit.fittedValues.length) - (fit.dataUsage?.nUsed ?? fit.fittedValues.length);
-  const [weights, offset] = [options.glmWeights, options.glmOffset].map((id) => (id ? nameOfColumn(record, id) : ''));
+  const [weights, offset] = [grouped ? '' : options.glmWeights, options.glmOffset].map((id) => (id ? nameOfColumn(record, id) : ''));
   return [
     {
       id: 'coefficients',
@@ -55,6 +57,8 @@ export function glmTables(record, { T, t }) {
       rows,
       notes: [
         `${t('glmFamily')}: ${fit.family}, ${t('glmLink')}: ${fit.link}`,
+        grouped ? T('groupedRows', { events: grouped.events, n: grouped.n }) : '',
+        grouped && Number.isFinite(grouped.dispersion) && fit.family === 'binomial' ? T('groupedSpread', { value: format.number(grouped.dispersion, 2) }) : '',
         result.event ? T('modelledValue', { name: outcome, ...result.event }) : '',
         robustNote(robust, T, robust?.kind === 'cluster' ? nameOfColumn(record, options.glmClusterVariable) : ''),
         confint && !robust ? T(`ciBy.${options.glmConfintTest === 'Rao' ? 'Rao' : 'LRT'}`) : '',

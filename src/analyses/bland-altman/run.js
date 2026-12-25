@@ -1,5 +1,6 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { toAnalysisData } from '../../services/analysisData.js';
+import { agreementBias } from './bias.js';
 
 export async function run({ api, executionDataset, getOption, locale, t }) {
   let result;
@@ -18,6 +19,7 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   });
   const plotApi = await loadRStatsPlot();
   const plotData = plotApi.blandAltmanPlotData(fit);
-  result = { kind: 'bland-altman', values: fit, plotData, formatted: api.formatResult(fit, locale.value) };
+  const bias = agreementBias(fit, api);
+  result = { kind: 'bland-altman', ...(bias ? { bias } : {}), values: fit, plotData, formatted: api.formatResult(fit, locale.value) };
   return result;
 }

@@ -1,7 +1,9 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
+import { orderedLevels } from '../../services/data-definitions.js';
 import { eventLevels, storedEventValue } from '../../services/event-coding.js';
+import { survivalTrend } from './trend.js';
 
-export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
+export async function run({ api, executionDataset, executionOptions, getOption, locale, rs, t }) {
   let result;
   const time = executionDataset.variables.find((v) => v.id === getOption('survivalTimeVariable'));
   const status = executionDataset.variables.find((v) => v.id === getOption('survivalStatusVariable'));
@@ -73,6 +75,7 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   const comparison = groups && !comparisonUnsupported && new Set(groups).size >= 2
     ? api.tests.survdiff(times, events, groups, { rho, levels: { status: statusLevels } })
     : null;
+  const trend = comparison && getOption('survivalTrend') ? survivalTrend(comparison, orderedLevels(grouping, groups), rs) : null;
   const comparisonUnavailable = Boolean(grouping && !comparison);
   const comparisonUnavailableReason = comparisonUnsupported
     ? t('survivalComparisonUnsupportedOptions')
@@ -81,6 +84,6 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
   const tableTimes = [...new Set(plotData.layers.riskTable.map((row) => row.x))];
   const tableData = plotApi.survTableData(fit, tableTimes.length ? { times: tableTimes } : {});
-  result = { kind: 'survival', values: fit, plotData, tableData, fun: getOption('survivalFun'), comparison, comparisonUnavailable, comparisonUnavailableReason, rho, confLevel: confInt };
+  result = { kind: 'survival', values: fit, plotData, tableData, fun: getOption('survivalFun'), comparison, ...(trend ? { trend } : {}), comparisonUnavailable, comparisonUnavailableReason, rho, confLevel: confInt };
   return result;
 }

@@ -31,6 +31,8 @@ export function tables(record, { T, t, format }) {
   const why = [...(missing + invalid ? [T('leftOutWhy', { missing, invalid })] : []), ...(noGroup ? [T('groupMissing', { n: noGroup })] : [])];
   // The records of typed means made before 2026-12-26 have it in the result itself.
   const effect = info.effect ?? result.effect;
+  const { signed } = info;
+  const signs = signed && { positive: signed.positive, negative: signed.negative, ties: signed.ties };
   return [
     {
       id: 'summary',
@@ -68,6 +70,18 @@ export function tables(record, { T, t, format }) {
       columns: [{ key: 'name', label: T('measure'), type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'estimate' }, { key: 'interval', label: T('ci', { level: Number((100 * effect.confLevel).toFixed(4)).toLocaleString(record.tableLocale) }), type: 'interval' }],
       rows: [{ name: T('cohensD'), estimate: effect.value, interval: effect.confInt, unit: 1 }],
       notes: [T({ oneSample: 'cohensDOne', paired: 'cohensDPaired' }[info.mode] ?? 'cohensDTwo')],
+    }] : []),
+    ...(signed ? [{
+      id: 'signed', title: T('signedTests'),
+      columns: [{ key: 'name', label: '', type: 'text' }, { key: 'statistic', label: T('signedStatistic'), type: 'text' }, { key: 'p', label: t('p'), type: 'p' }],
+      rows: signed.sign ? [
+        { name: T('signedRank'), statistic: `V = ${format.number(signed.wilcoxon.statistic, Number.isInteger(signed.wilcoxon.statistic) ? 0 : 1)}`, p: signed.wilcoxon.p },
+        { name: T('signTest'), statistic: `${signed.positive} / ${signed.positive + signed.negative}`, p: signed.sign.p },
+      ] : [],
+      notes: [
+        T(paired ? 'signedCounts' : 'signedCountsOne', { ...signs, value: shownNull }), alternative === 'two.sided' ? '' : T('side.' + alternative, { value: shownNull }),
+        signed.wilcoxon && !signed.wilcoxon.exact ? T('signedApproximate') : '', signed.ties ? T('signedTies') : '', T('signedChoice'),
+      ],
     }] : []),
   ];
 }

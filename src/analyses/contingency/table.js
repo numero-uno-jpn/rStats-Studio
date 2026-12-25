@@ -6,6 +6,37 @@ import { ratioUnit } from '../table-shared.js';
 import { oneProportionTable } from './one-proportion.js';
 
 const ACCURACY = ['sensitivity', 'specificity', 'ppv', 'npv', 'lrPos', 'lrNeg', 'accuracy', 'prevalence'];
+/** The association within the strata, below the test of the whole table. */
+function strataTables(record, { T, t }) {
+  const { strata, rows, columns, rowName, columnName } = record.result.contingency;
+  if (!strata) return [];
+  const { common, confLevel, crude, homogeneity, left, levels, n, name, single, test, twoByTwo } = strata;
+  const title = T('strataOf', { name: `${rowName} × ${columnName}`, by: name });
+  const counted = [`n = ${n}`, left ? T('rowsLeftOut', { n: left }) : '', single ? T('strataSingle', { n: single }) : ''];
+  const tested = [{ key: 'name', label: '', type: 'text' }, { key: 'statistic', label: 'χ²', type: 'statistic' }, { key: 'df', label: T('df'), type: 'df' }, { key: 'p', label: t('p'), type: 'p' }];
+  const testRow = { name: T('strataTest'), ...test };
+  if (!twoByTwo) return [{ id: 'strata', title, columns: tested, rows: [testRow], notes: [T('strataTestNote', { by: name }), ...counted] }];
+  const ratio = (label, size, { estimate, confInt, none }) => (none
+    ? { name: label, n: size, estimate: '—', interval: '' }
+    : { name: label, n: size, estimate: estimate ?? Infinity, interval: confInt && [confInt[0], confInt[1] ?? Infinity], unit: ratioUnit(estimate ?? Infinity) });
+  return [
+    {
+      id: 'strata', title,
+      columns: [
+        { key: 'name', label: '', type: 'text' }, { key: 'n', label: 'n', type: 'integer' }, { key: 'estimate', label: T('oddsRatio'), type: 'estimate' },
+        { key: 'interval', label: T('ci', { level: Number((100 * confLevel).toFixed(4)).toLocaleString(record.tableLocale) }), type: 'interval' },
+      ],
+      rows: [ratio(T('strataCrude'), n, crude), ...levels.map((item) => ratio(`${name}: ${item.level}`, item.n, item)), { ...ratio(T('strataCommon'), n, common), strong: true }],
+      notes: [T('strataRatioIs', { level: rows[0], a: columns[0], b: columns[1] }), T('strataCommonNote', { by: name }), levels.some(({ none }) => none) ? T('strataNone') : '', ...counted],
+    },
+    {
+      id: 'strataTests', title: T('strataTests'), columns: tested,
+      rows: [testRow, ...(homogeneity ? [{ name: T('strataSame'), ...homogeneity }] : [])],
+      notes: [T('strataTestNote', { by: name }), homogeneity ? T('strataSameNote') : ''],
+    },
+  ];
+}
+
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
 /** The tables of a contingency-table analysis: the counts, the test and the expected counts. The values are those of rStats.js. */
@@ -131,6 +162,7 @@ export function contingencyTables(record, tools) {
       rows: effectRows,
       notes: [T('effectsAre', between), T(row.interval ? 'effectIntervals.risk' : 'effectIntervals.all')],
     }] : []),
+    ...strataTables(record, tools),
     // The expected counts tell whether the chi-squared approximation holds.
     ...(expected ? [{ id: 'expected', title: T('expected', { name }), columns: levelColumns('estimate'), rows: levelRows((i, j) => expected[i][j], { unit: 10 }), notes: [] }] : []),
   ];

@@ -16,9 +16,9 @@ const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaC
  */
 export function useAnalysisChoices(ctx) {
   const {
-    analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, correlationAdjustVariables, coxChangeVariables, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable, coxSubgroupExposureVariable, coxSubgroupVariables,
+    analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, contingencyStrataVariable, correlationAdjustVariables, coxChangeVariables, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable, coxSubgroupExposureVariable, coxSubgroupVariables,
     coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, didCovariates, didFirstTreated, didGroupVariable, didOutcomeVariable, didTimeVariable, didTreatedValue, frequencyTestLevel, frequencyVariable,
-    glmFormula, glmLevels, glmPredictorVariables, glmClusterVariable, regressionClusterVariable, glmResponseVariable, glmSubgroupExposureVariable, glmSubgroupVariables, groupVariable, locale, metaEffectVariable,
+    glmFormula, glmLevels, glmPredictorVariables, glmClusterVariable, glmTrialsVariable, regressionClusterVariable, glmResponseVariable, glmSubgroupExposureVariable, glmSubgroupVariables, groupVariable, locale, metaEffectVariable,
     metaSeVariable, metaStudyVariable, multivariateCanonicalFirst, multivariateCanonicalSecond, multivariateMcaVariables, multivariateMcaSupplementary, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
     multivariateResponses, multivariateVariables, networkReferenceGroup, networkTreatment1Variable,
     networkTreatment2Variable, networkTreatments, ordinalContrasts, ordinalFormula, ordinalLevels,
@@ -170,7 +170,9 @@ export function useAnalysisChoices(ctx) {
     glmSubgroupExposureVariable.value = '';
     glmSubgroupVariables.value = [];
     glmClusterVariable.value = '';
+    glmTrialsVariable.value = '';
     correlationAdjustVariables.value = [];
+    contingencyStrataVariable.value = '';
     regressionClusterVariable.value = '';
     // The columns that are left to choose do not keep the name of a column of the data before.
     const ids = new Set(imported.variables.map((variable) => variable.id));

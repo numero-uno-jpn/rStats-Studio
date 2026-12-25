@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
 import NumberField from '../../components/fields/NumberField.vue';
@@ -33,4 +34,5 @@ const difference = computed(() => {
     <p v-if="difference" class="option-field-note">{{ O('ttest.difference', difference) }}</p>
   </ChoiceField>
   <NumberField id="ttest-confidence" name="ttestConfidence" label="confidenceLevel" help="confidence" :min="0.5" :max="0.9999" :step="0.01" level />
+  <CheckField v-if="ttestMode !== 'independent'" id="ttest-signed" name="ttestSignedTests" :label-text="O('label.ttestSignedTests')" />
 </template>

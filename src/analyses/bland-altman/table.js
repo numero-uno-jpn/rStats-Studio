@@ -1,0 +1,33 @@
+/** The tests of bias and the limits without a normal distribution, beside the plot and its limits. Records before 2026-12-26 have none. */
+export function blandAltmanTables({ result }, { T, t, format }) {
+  const { bias, values } = result;
+  if (!bias) return [];
+  const { fixed, n, normal, percentiles, ranks, slope, unit } = bias;
+  const cell = (value, type) => format.cell(value, type);
+  const line = (name, statistic, { p }) => ({ name, statistic, p });
+  const level = Number((100 * values.confLevel).toFixed(4));
+  return [
+    {
+      id: 'agreementBias', title: T('agreementBias'),
+      columns: [{ key: 'name', label: '', type: 'text' }, { key: 'statistic', label: T('signedStatistic'), type: 'text' }, { key: 'p', label: t('p'), type: 'p' }],
+      rows: [
+        line(T('biasFixed'), `t = ${cell(fixed.statistic, 'statistic')} (${T('df')} = ${cell(fixed.df, 'df')})`, fixed),
+        ...(ranks ? [line(T('biasRanks'), `V = ${format.number(ranks.statistic, Number.isInteger(ranks.statistic) ? 0 : 1)}`, ranks)] : []),
+        ...(slope ? [line(T('biasSlope'), `t = ${cell(slope.statistic, 'statistic')} (${T('df')} = ${cell(slope.df, 'df')})`, slope)] : []),
+        ...(normal ? [line(T('biasNormal'), `W = ${format.number(normal.statistic, 3)}`, normal)] : []),
+      ],
+      notes: [
+        slope ? T('biasSlopeIs', { slope: format.number(slope.estimate, 3), limits: slope.interval ? ` (${T('ci', { level })}: ${slope.interval.map((value) => format.number(value, 3)).join(' – ')})` : '' }) : '',
+        T('biasNote'),
+      ],
+    },
+    {
+      id: 'agreementPercentiles', title: T('agreementPercentiles'),
+      columns: [{ key: 'name', label: '', type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'estimate' }],
+      rows: [
+        { name: T('percentileLower'), estimate: percentiles.lower, unit }, { name: t('median'), estimate: percentiles.median, unit }, { name: T('percentileUpper'), estimate: percentiles.upper, unit },
+      ],
+      notes: [T('percentileNote'), n < 40 ? `⚠ ${T('percentileFew', { n })}` : ''],
+    },
+  ];
+}

@@ -78,6 +78,8 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
 
 <template>
     <p v-for="note in dataNoteTexts(analysisResult.result, locale)" :key="note" class="result-note" role="note">{{ note }}</p>
+    <!-- The plot and its limits are the result; the tests below only accompany them. -->
+    <BlandAltmanResults v-if="analysisResult.result.kind==='bland-altman'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :row-numbers="completeRowNumbers(analysisResult, [analysisResult.options?.blandAltmanXVariable, analysisResult.options?.blandAltmanYVariable], analysisResult.result.plotData.layers.points.length, dataset)" :locale="locale" />
     <ResultTable v-for="table in tables" :key="analysisResult.id + table.id" :table="table" :locale="locale" :ui-locale="uiLocale || locale" :file-name="'rstats-studio-' + analysisResult.section" />
     <ResultFigures v-if="figures.length" :record="analysisResult" :figures="figures" :variables="dataset.variables" :rows="dataset.rows" :locale="locale" :ui-locale="uiLocale || locale" />
     <component :is="tables.length ? 'details' : 'div'" class="rstats-output">
@@ -280,7 +282,6 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
     <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
     <LabbePlotResults v-if="analysisResult.result.kind==='meta-binary'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
     <QualityControlResults v-if="analysisResult.result.kind==='quality-control'" :chart-type="analysisResult.result.chartType" :qcc-type="analysisResult.result.qccType" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :capability="analysisResult.result.capability" :capability-error="analysisResult.result.capabilityError" :locale="locale" />
-    <BlandAltmanResults v-if="analysisResult.result.kind==='bland-altman'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :row-numbers="completeRowNumbers(analysisResult, [analysisResult.options?.blandAltmanXVariable, analysisResult.options?.blandAltmanYVariable], analysisResult.result.plotData.layers.points.length, dataset)" :locale="locale" />
     <GlmResults v-if="analysisResult.result.kind==='glm'" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.fit, dataset)" :with-coefficients="!tables.length" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :confint="analysisResult.result.confint" :confint-error="analysisResult.result.confintError" :anova="analysisResult.result.anova" :anova-error="analysisResult.result.anovaError" :calibration-data="analysisResult.result.calibrationData" :calibration-smooth="analysisResult.result.calibrationSmooth" :locale="locale" />
     <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :with-table="!tables.length" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
     <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
@@ -305,6 +306,6 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
         <div class="table-scroll"><table class="result-table"><thead><tr><th>{{ t('curve') }}</th><th v-for="time in analysisResult.result.timepoints.times" :key="time">{{ formatNumber(time) }}</th></tr></thead><tbody><tr v-for="(name, index) in analysisResult.result.timepoints.curveNames" :key="name"><th>{{ name }}</th><td v-for="(variance, timeIndex) in analysisResult.result.timepoints.var[index]" :key="timeIndex">{{ formatNumber(variance) }}</td></tr></tbody></table></div>
       </section>
     </div>
-    <SurvivalComparison v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparison" :comparison="analysisResult.result.comparison" :rho="analysisResult.result.rho" :locale="locale" />
+    <SurvivalComparison v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparison" :comparison="analysisResult.result.comparison" :trend="analysisResult.result.trend ?? null" :rho="analysisResult.result.rho" :locale="locale" />
     <p v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparisonUnavailable" class="field-hint">{{ analysisResult.result.comparisonUnavailableReason }}</p>
 </template>

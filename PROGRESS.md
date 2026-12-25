@@ -4270,3 +4270,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - **作り**: 次元ごとの検定は、対角の平方和を計算エンジンの多変量分散分析の要約に渡して出す
 - **照合**: 正準相関は R 4.5.2 の `cancor` と `CCP`、多重対応は `FactoMineR` と `ca` (3 つの求め方) に一致 (`tests/fixtures/multivariate-sets.json`)
 - **確認**: 単体テスト 1,122 件と、`presets`・`fields`・`multivariate-sets`・`result-columns`・`new-figures`・`dashboard` の E2E 176 件が成功。目視は英語 (1280px、明) だけ。日本語と英語以外の新しい文は、母語話者の確認を受けていない
+
+## 既にある画面に足した検定 (2026-12-26)
+- **きっかけ**: ReactiveStat との比較。層別の分割表 (CMH 検定)、符号検定、ログランク傾向検定、集計データのロジスティック回帰、Bland–Altman のバイアスの検定が画面になかった。決まりは仕様書 §58
+- **作り**: `src/analyses/contingency/strata.js`、`src/services/signed-tests.js` (t 検定と Bland–Altman で共用)、`src/analyses/survival/trend.js`、`src/analyses/bland-altman/bias.js`。集計データは、割合を目的変数、総数を重みにして計算する (R の `glm(割合, weights = 総数)` と同じ)
+- **照合**: R 4.5.2 の `mantelhaen.test`・`glm`・`wilcox.test`・`binom.test`・`coxph` (スコア検定)・`survdiff`・`shapiro.test`・`quantile`、`coin` (同順位があるときの正確な p 値)、`sandwich` に一致 (`tests/fixtures/strata-signs-trend.json`・`glm-grouped.json`・`bland-altman-bias.json`)
+- **R と違って見える所**: 50 組未満で同順位や差 0 があると、R 4.5 の `wilcox.test` は近似の p 値を出す。計算エンジンは正確な p 値を出し、`coin` と一致する
+- **確認**: 単体テスト 1,134 件が成功。目視は日本語 (1280px、明) とドイツ語 (390px、暗)。日本語と英語以外の新しい文は、母語話者の確認を受けていない

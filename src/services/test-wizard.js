@@ -343,9 +343,9 @@ export function analysisFor(test, answers, facts) {
     case 'cochran-q': return generated('cochranQTest', 'sig-01', { columns: { y: names } });
     case 'friedman': return generated('friedmanTest', 'sig-01', { columns: { y: names } });
     case 'stuart-maxwell':
-      return { section: 'contingency', settings: { contingencyRowVariable: outcomeVariable, contingencyColumnVariable: facts.columns[1].id, contingencyTest: test } };
+      return { section: 'contingency', settings: { contingencyRowVariable: outcomeVariable, contingencyColumnVariable: facts.columns[1].id, contingencyTest: test, contingencyStrataVariable: '' } };
     default:
-      return { section: 'contingency', settings: { contingencyRowVariable: outcomeVariable, contingencyColumnVariable: facts.group.id, contingencyTest: test } };
+      return { section: 'contingency', settings: { contingencyRowVariable: outcomeVariable, contingencyColumnVariable: facts.group.id, contingencyTest: test, contingencyStrataVariable: '' } };
   }
 }
 // rStats.js level lists hold the values themselves, not their text.

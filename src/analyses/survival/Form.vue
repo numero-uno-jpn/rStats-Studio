@@ -1,11 +1,14 @@
 <script setup>
 import { computed, inject } from 'vue';
 import EventValuePicker from '../../components/EventValuePicker.vue';
+import CheckField from '../../components/fields/CheckField.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
+import { orderedLevels } from '../../services/data-definitions.js';
+import { usedRows } from '../../services/used-rows.js';
 
 const {
   dataset, locale, survivalConfType, survivalEventValue, survivalGroupVariable, survivalIdVariable, survivalRho, survivalRmean, survivalStartVariable, survivalStatusVariable, survivalTimeVariable, survivalWeightsVariable, t,
@@ -28,6 +31,11 @@ const testName = computed(() => {
   if (typeof rho !== 'number' || !Number.isFinite(rho)) return '';
   return O.value(rho === 0 ? 'survival.rho.0' : rho === 1 ? 'survival.rho.1' : rho > 0 ? 'survival.rho.early' : 'survival.rho.late');
 });
+// The groups in the order the test for trend takes them.
+const groupOrder = computed(() => {
+  const variable = dataset.value.variables.find((item) => item.id === survivalGroupVariable.value);
+  return variable ? orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')) : [];
+});
 const used = (own) => [survivalTimeVariable, survivalStatusVariable, survivalGroupVariable, survivalStartVariable, survivalIdVariable, survivalWeightsVariable].map((item) => item.value).filter((id) => id && id !== own);
 // The subject number is the usual choice here, so the ID column is offered, too.
 const idColumns = computed(() => dataset.value.variables.map((variable) => (variable.role === 'id' ? { ...variable, role: 'nominal' } : variable)));
@@ -42,6 +50,7 @@ const idColumns = computed(() => dataset.value.variables.map((variable) => (vari
   <NumberField v-if="survivalGroupVariable && !survivalStartVariable && !survivalWeightsVariable" id="survival-rho" name="survivalRho" label="survivalRho">
     <p v-if="testName" class="option-field-note" role="status">{{ testName }}</p>
   </NumberField>
+  <CheckField v-if="groupOrder.length > 2 && !survivalStartVariable && !survivalWeightsVariable" id="survival-trend" name="survivalTrend" :label-text="O('label.survivalTrend')" :note="groupOrder.join(' < ')" />
   <NumberField v-if="!['none', 'n'].includes(survivalConfType)" id="survival-conf-int" name="survivalConfInt" label="survivalConfInt" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
   <MoreOptions>
     <ChoiceField id="survival-conf-type" name="survivalConfType" label="survivalConfType" :values="confTypes" />

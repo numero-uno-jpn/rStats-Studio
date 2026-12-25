@@ -13,10 +13,13 @@ import { robustErrors, withKnownClusters } from '../robust-errors.js';
 
 export async function run({ api, executionDataset, executionLocale, executionOptions, getOption, locale, rs, t }) {
   let result;
+  const O = optionText(executionLocale);
   const check = variableChecks({ executionDataset, getOption, t, executionLocale });
   const binary = ['binomial', 'quasibinomial'].includes(getOption('glmFamily'));
   const response = check.variable('glmResponseVariable', 'glmResponse');
   const inNumbers = ['number', 'integer'].includes(response.type);
+  // Each row a group: the response has the events, another column the total. The model is that of the shares, weighted by the totals.
+  const totals = binary && inNumbers && getOption('glmTrialsVariable') ? variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale }).variable('glmTrialsVariable', 'glmTrialsVariable', { numeric: true }) : null;
   // Only a yes/no model can take words: which of the two is modelled was chosen in the form.
   // A Poisson model of a yes or no gives risk ratios (with robust errors: the modified Poisson regression).
   const kinds = distinctValues(executionDataset.rows, response.name);
@@ -24,7 +27,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   if (!inNumbers && !binary && !counted) throw new Error(optionText(executionLocale)('glm.problem.words'));
   const observed = executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
   if (inNumbers ? !observed.length : !kinds.length) check.noValues(response, 'glmResponse');
-  if (binary && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && kinds.length !== 2) throw new Error(t('glmBinaryRequired'));
+  if (binary && !totals && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && kinds.length !== 2) throw new Error(t('glmBinaryRequired'));
   if (['poisson', 'quasipoisson', 'negative.binomial'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
   const theta = Number(getOption('glmTheta'));
   if (getOption('glmFamily') === 'negative.binomial' && !(theta > 0 && Number.isFinite(theta))) throw new Error(t('glmThetaInvalid'));
@@ -33,8 +36,16 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   if (['Gamma', 'inverse.gaussian'].includes(getOption('glmFamily')) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
   if (!getOption('glmFormula').trim()) throw new Error(t('glmFormulaRequired'));
   const { data: given, keyFor: analysisKeyFor } = toAnalysisData(executionDataset);
+  if (totals) {
+    if (String(getOption('glmFormula')).split('~')[0].trim() !== analysisKeyFor(response.id)) throw new Error(O('glm.problem.response'));
+    const [events, sizes] = [response, totals].map(({ id }) => Array.from(given[analysisKeyFor(id)], (value) => (value === null || value === undefined || value === '' ? null : Number(value))));
+    const whole = (value) => Number.isInteger(value) && value >= 0;
+    if (events.some((value, i) => value !== null && sizes[i] !== null && !(whole(value) && whole(sizes[i]) && value <= sizes[i]))) throw new Error(O('glm.problem.trials'));
+    // A group of nobody says nothing.
+    given[analysisKeyFor(response.id)] = events.map((value, i) => (value === null || !sizes[i] ? null : value / sizes[i]));
+    given.__trials = sizes.map((size, i) => (events[i] === null ? null : size || null));
+  }
   const errors = getOption('glmErrors') ?? 'model';
-  const O = optionText(executionLocale);
   const clusterVariable = errors === 'cluster' ? variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale }).variable('glmClusterVariable', 'clusterVariable') : null;
   const clusters = clusterVariable && given[analysisKeyFor(clusterVariable.id)];
   const data = withKnownClusters(given, clusters);
@@ -81,6 +92,8 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     // Another column than the one the value was chosen for: only 1 against 0 is beyond doubt.
     const plain = distinctValues(executionDataset.rows, written.name).every((value) => value === 0 || value === 1);
     if (!plain || !['', '1'].includes(storedEventValue(executionOptions ?? {}, 'glmEventValue'))) throw new Error(optionText(executionLocale)('glm.problem.response'));
+  } else if (totals) {
+    event = null;
   } else if (binary && !written && !inNumbers) {
     throw new Error(optionText(executionLocale)('glm.problem.response'));
   } else if (binary && kinds.length === 2 && written) {
@@ -121,7 +134,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const link = getOption('glmLink') === 'power' ? { power } : getOption('glmLink');
   const glmOptions = {
     family, link, naAction: getOption('glmNaAction'), epsilon, maxit,
-    ...(getOption('glmWeights') ? { weights: analysisKeyFor(getOption('glmWeights')) } : {}),
+    ...(totals ? { weights: '__trials' } : getOption('glmWeights') ? { weights: analysisKeyFor(getOption('glmWeights')) } : {}),
     ...(getOption('glmOffset') ? { offset: analysisKeyFor(getOption('glmOffset')) } : {}),
     ...(start ? { start } : {}), ...(Object.keys(formulaContrast).length ? { contrasts: formulaContrast } : {}), ...(levels ? { levels } : {}),
   };
@@ -162,16 +175,21 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     // Starting values and contrasts belong to the whole model; neither changes the ratio of the compared column.
     const { start: _start, contrasts: _contrasts, ...others } = glmOptions;
     subgroups = glmSubgroups({
-      api, formula: getOption('glmFormula'), data, levels: levels ?? {}, options: { ...others, naAction: 'omit' }, level: confidence, test: getOption('glmConfintTest'), errors, cluster: clusterVariable && analysisKeyFor(clusterVariable.id), words: { exposure, complex, categories },
+      api, formula: getOption('glmFormula'), data, levels: levels ?? {}, options: { ...others, naAction: 'omit' }, level: confidence, test: getOption('glmConfintTest'), errors, grouped: Boolean(totals), cluster: clusterVariable && analysisKeyFor(clusterVariable.id), words: { exposure, complex, categories },
       exposure: named(variable('glmSubgroupExposureVariable', 'glmSubgroupExposureVariable')),
       columns: subgroupIds.map((id) => executionDataset.variables.find((item) => item.id === id)).filter(Boolean).map(named),
     });
   }
+  // More spread between the groups than the binomial distribution allows makes the errors too small.
+  const grouped = totals && {
+    totals: totals.id, n: fit.priorWeights.reduce((sum, size) => sum + size, 0), events: Math.round(fit.y.reduce((sum, share, i) => sum + share * fit.priorWeights[i], 0)),
+    dispersion: fit.dfResidual > 0 ? rs.glmResiduals(fit, 'pearson').reduce((sum, value) => sum + (value ** 2 || 0), 0) / fit.dfResidual : null,
+  };
   const calibration = buildCalibrationPlotData(fit.fittedValues, fit.y, rs);
   const rows = rowValues(fit, executionDataset.rows.length, {
     deviance: (model) => rs.glmResiduals(model, 'deviance'), pearson: (model) => rs.glmResiduals(model, 'pearson'),
     leverage: rs.glmHatvalues, cooks: rs.glmCooksDistance,
   }, (place, index) => fit.usedRows?.[index] !== false);
-  result = { kind: 'glm', ...(robust ? { robust } : {}), ...(subgroups ? { subgroups } : {}), inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
+  result = { kind: 'glm', ...(robust ? { robust } : {}), ...(subgroups ? { subgroups } : {}), inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), ...(grouped ? { grouped } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
   return result;
 }

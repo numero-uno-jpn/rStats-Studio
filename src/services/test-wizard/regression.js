@@ -69,7 +69,7 @@ const countTable = (rows, variable) => {
 
 // The settings of the dedicated analyses that an earlier use may have left changed.
 const LINEAR = { regressionModelType: 'linear', regressionConfidence: 0.95, regressionErrors: 'model', regressionWeights: '', regressionNaAction: 'omit', regressionIntercept: true, regressionContrasts: {}, regressionLevels: {}, regressionEmmEnabled: false };
-const GLM = { glmEventValue: '1', glmErrors: 'model', glmSubgroupExposureVariable: '', glmSubgroupVariables: [], glmWeights: '', glmOffset: '', glmNaAction: 'omit', glmStart: '', glmEpsilon: 1e-8, glmMaxit: 25, glmFactorContrast: 'contr.treatment', glmLevels: '', glmShowConfint: true, glmConfidence: 0.95, glmConfintTest: 'LRT', glmShowAnova: true, glmAnovaTest: 'default', glmDispersion: '' };
+const GLM = { glmEventValue: '1', glmErrors: 'model', glmSubgroupExposureVariable: '', glmSubgroupVariables: [], glmWeights: '', glmTrialsVariable: '', glmOffset: '', glmNaAction: 'omit', glmStart: '', glmEpsilon: 1e-8, glmMaxit: 25, glmFactorContrast: 'contr.treatment', glmLevels: '', glmShowConfint: true, glmConfidence: 0.95, glmConfintTest: 'LRT', glmShowAnova: true, glmAnovaTest: 'default', glmDispersion: '' };
 const ORDINAL = { regressionModelType: 'ordinal', ordinalMethod: 'logistic', ordinalNaAction: 'omit', ordinalWeights: '', ordinalOffset: '', ordinalStart: '', ordinalMaxit: 2000, ordinalReltol: 1e-15, ordinalContrasts: '{}', ordinalPlotType: 'prob', ordinalPlotN: 101, ordinalPlotFrom: '', ordinalPlotTo: '', ordinalPlotAt: '{}' };
 
 /** The analyses, for { dataset, outcome, factors, rows, event, person, length, family }. */

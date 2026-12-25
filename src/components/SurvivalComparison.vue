@@ -1,12 +1,16 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { resultTableText } from '../i18n/result-tables.js';
 
 const props = defineProps({
   comparison: { type: Object, required: true },
   rho: { type: Number, default: 0 },
+  // The test for trend over ordered groups (analyses/survival/trend.js).
+  trend: { type: Object, default: null },
   locale: { type: String, default: 'en' },
 });
+const T = computed(() => resultTableText(props.locale));
 const t = computed(() => createTranslator(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 3 }));
 function fmt(value) {
@@ -43,6 +47,17 @@ const methodKey = computed(() => props.rho === 0 ? 'survivalLogRank' : props.rho
         <tr><th scope="row">{{ t('p') }}</th><td>{{ fmtP(comparison.pValue) }}</td></tr>
       </tbody>
     </table>
+    <template v-if="trend">
+      <h4>{{ T('survivalTrend') }}</h4>
+      <p class="survival-comparison-method">{{ trend.order.join(' < ') }}</p>
+      <table class="survival-comparison-statistics" data-survival-trend>
+        <tbody>
+          <tr><th scope="row">{{ t('chiSquare') }}</th><td>{{ fmt(trend.statistic) }}</td></tr>
+          <tr><th scope="row">{{ t('df') }}</th><td>{{ fmt(trend.df) }}</td></tr>
+          <tr><th scope="row">{{ t('p') }}</th><td>{{ fmtP(trend.p) }}</td></tr>
+        </tbody>
+      </table>
+    </template>
     <ul v-if="comparison.warnings?.length" class="survival-comparison-warnings">
       <li v-for="(warning, index) in comparison.warnings" :key="index">{{ warning }}</li>
     </ul>

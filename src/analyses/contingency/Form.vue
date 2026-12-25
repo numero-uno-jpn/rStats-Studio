@@ -9,6 +9,7 @@ import { directText } from '../../i18n/direct-entry.js';
 import { CONTINGENCY_TESTS, contingencyProblem, contingencySettings, crossTable, isPairedTest } from '../../services/contingency.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
+import { takesStrata } from './strata.js';
 
 const { contingencyColumnVariable, contingencyRowVariable, contingencyTest, dataset, locale, t } = inject('analysisContext');
 // The table typed in the left pane (composables/useDirectEntry.js) instead of two columns of the data.
@@ -50,6 +51,7 @@ const settings = computed(() => (table.value && !isOne.value ? contingencySettin
   <ChoiceField v-else id="contingency-test" name="contingencyTest" label="contingencyTest" :values="tests">
     <p v-if="problem || testHint && isDirect" class="field-warning" role="status">{{ problem ? t(problem) : testHint }}</p>
   </ChoiceField>
+  <ColumnField v-if="!isDirect && takesStrata(contingencyTest)" id="contingency-strata" name="contingencyStrataVariable" :label-text="O('label.contingencyStrataVariable')" kind="category" empty="none" :variables="variables" :exclude="[contingencyRowVariable, contingencyColumnVariable]" />
   <template v-if="contingencyTest === 'accuracy' && !isDirect">
     <ChoiceField id="contingency-positive" name="contingencyPositive" label="contingencyPositive" :values="levelsOf(contingencyRowVariable)" required />
     <ChoiceField id="contingency-disease" name="contingencyDisease" label="contingencyDisease" :values="levelsOf(contingencyColumnVariable)" required />

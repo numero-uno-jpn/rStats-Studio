@@ -1,8 +1,9 @@
 import { runTTestAnalysis } from '../../services/ttest-analysis.js';
+import { signedTests } from '../../services/signed-tests.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { variableChecks } from '../require-variables.js';
 
-export async function run({ executionDataset, executionLocale, getOption, rs, t }) {
+export async function run({ api, executionDataset, executionLocale, getOption, rs, t }) {
   let result;
   const check = variableChecks({ executionDataset, getOption, t, executionLocale });
   const outcome = check.variable('outcomeVariable', 'dependent', { numeric: true });
@@ -37,6 +38,11 @@ export async function run({ executionDataset, executionLocale, getOption, rs, t 
       mode: 'paired', firstValues, secondValues,
       mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
     }, rs.tTest, rs);
+  }
+  // Beside the t-test of differences, on request.
+  if (getOption('ttestSignedTests') && testInfo.mode !== 'independent') {
+    const paired = testInfo.mode === 'paired' ? executionDataset.variables.find((variable) => variable.id === getOption('pairedVariable')) : null;
+    testInfo.signed = signedTests({ first: firstValues, second: paired ? executionDataset.rows.map((row) => row[paired.name]) : null, mu: Number(getOption('ttestMu')), alternative: getOption('ttestAlternative') }, api.tests);
   }
   result = { kind: 'test', groups, values: testInfo.values, testInfo };
   return result;
