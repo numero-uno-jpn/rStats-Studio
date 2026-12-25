@@ -322,6 +322,7 @@ export function useAnalysisOptions(dataset) {
   });
   const frequencyVariable = ref('group');
   // The exact binomial test of one category ('' = no test).
+  const frequencyGoodness = ref('none'), frequencyShares = ref('');
   const frequencyTestLevel = ref(''), frequencyTestProportion = ref(0.5), frequencyTestAlternative = ref('two.sided'), frequencyTestConfidence = ref(0.95);
   const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto'), contingencyPositive = ref(''), contingencyDisease = ref('');
   const contingencyAlternative = ref('two.sided'), contingencyConfidence = ref(0.95), contingencyPrevalence = ref(''), contingencyStrataVariable = ref('');
@@ -836,7 +837,7 @@ export function useAnalysisOptions(dataset) {
     networkConfidence,
     networkSmallValues,
     networkExponentiate,
-    frequencyVariable, frequencyTestLevel, frequencyTestProportion, frequencyTestAlternative, frequencyTestConfidence,
+    frequencyVariable, frequencyGoodness, frequencyShares, frequencyTestLevel, frequencyTestProportion, frequencyTestAlternative, frequencyTestConfidence,
     contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencyStrataVariable, contingencySource, directTable,
     multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
     multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,

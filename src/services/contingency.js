@@ -110,6 +110,17 @@ export function contingencySettings(test, { rows, columns }) {
   };
 }
 
+/** Cramér's V of a table without empty rows or columns: Cohen's w over its largest value for that shape. */
+function cramerV(counts, rs) {
+  const smaller = Math.min(counts.length, counts[0].length) - 1;
+  if (!(smaller > 0)) return null;
+  const n = counts.flat().reduce((sum, value) => sum + value, 0);
+  try {
+    const w = rs.tests.esW2(counts.map((row) => row.map((value) => value / n)));
+    return Number.isFinite(w) ? w / Math.sqrt(smaller) : null;
+  } catch { return null; }
+}
+
 /**
  * Runs the test: { test (the one used), values (the rStats.js result), expected, small, effects }.
  * The table has the outcome in the rows and the groups in the columns; `groups: 'rows'` is one typed the other way round:
@@ -152,5 +163,5 @@ export function runContingency(table, test, rs, given = {}) {
     ...Object.fromEntries(Object.entries(KAPPA_WEIGHTS).map(([name, weight]) => [name, () => kappaOf(table, weight, rs)])),
   }[used];
   if (!calculate) throw new RangeError(`Unknown test: ${used}`);
-  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs, confLevel) : null };
+  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs, confLevel) : null, cramerV: expected ? cramerV(counts, rs) : null };
 }

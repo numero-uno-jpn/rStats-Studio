@@ -66,6 +66,6 @@ export async function run(context) {
   return {
     kind: 'contingency',
     values: result.values,
-    contingency: { ...table, test: result.test, automatic: test === 'auto', expected: result.expected?.matrix ?? null, small: result.small, effects: result.effects, ...(strata ? { strata } : {}), ...(applies.prevalence && prevalence !== undefined ? { prevalence } : {}) },
+    contingency: { ...table, test: result.test, automatic: test === 'auto', expected: result.expected?.matrix ?? null, small: result.small, effects: result.effects, cramerV: result.cramerV, ...(strata ? { strata } : {}), ...(applies.prevalence && prevalence !== undefined ? { prevalence } : {}) },
   };
 }

@@ -2,7 +2,7 @@
 // written here, so it is opened and calculated again with that, whatever the form happens to show.
 const ADDED = {
   analysisRowFilters: {},
-  frequencyTestAlternative: 'two.sided', frequencyTestConfidence: 0.95,
+  frequencyGoodness: 'none', frequencyShares: '', frequencyTestAlternative: 'two.sided', frequencyTestConfidence: 0.95,
   contingencyAlternative: 'two.sided', contingencyConfidence: 0.95, contingencyPrevalence: '',
   contingencyStrataVariable: '', ttestSignedTests: false, survivalTrend: false,
   correlationAdjustVariables: [],

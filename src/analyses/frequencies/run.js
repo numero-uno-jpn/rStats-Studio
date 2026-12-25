@@ -1,5 +1,8 @@
 import { buildFrequencyTable } from '../../services/frequencies.js';
 import { loadRStats } from '../../services/rstats.js';
+import { optionText } from '../../i18n/options/index.js';
+import { orderedLevels } from '../../services/data-definitions.js';
+import { goodnessOfFit, GoodnessProblem } from './goodness.js';
 import { AnalysisInputError, variableChecks } from '../require-variables.js';
 
 export async function run({ executionDataset, executionLocale, getOption, t }) {
@@ -17,6 +20,12 @@ export async function run({ executionDataset, executionLocale, getOption, t }) {
     const row = result.values.rows.find((item) => String(item.level) === level);
     if (!row) throw new AnalysisInputError(t('frequencyTestMissing'));
     result.proportionTest = { level, proportion, values: frequencyApi.core.binomTest(row.count, result.values.n, { p: proportion, alternative: getOption('frequencyTestAlternative'), confLevel }) };
+  }
+  const goodness = getOption('frequencyGoodness');
+  if (goodness && goodness !== 'none') {
+    try {
+      result.goodness = goodnessOfFit(result.values.rows, orderedLevels(variable, values), goodness === 'given' ? getOption('frequencyShares') : null, frequencyApi.core);
+    } catch (error) { throw error instanceof GoodnessProblem ? new AnalysisInputError(optionText(executionLocale)(`goodness.problem.${error.code}`)) : error; }
   }
   return result;
 }

@@ -17,7 +17,7 @@ const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaC
 export function useAnalysisChoices(ctx) {
   const {
     analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, contingencyStrataVariable, correlationAdjustVariables, coxChangeVariables, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable, coxSubgroupExposureVariable, coxSubgroupVariables,
-    coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, didCovariates, didFirstTreated, didGroupVariable, didOutcomeVariable, didTimeVariable, didTreatedValue, frequencyTestLevel, frequencyVariable,
+    coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, didCovariates, didFirstTreated, didGroupVariable, didOutcomeVariable, didTimeVariable, didTreatedValue, frequencyGoodness, frequencyShares, frequencyTestLevel, frequencyVariable,
     glmFormula, glmLevels, glmPredictorVariables, glmClusterVariable, glmTrialsVariable, regressionClusterVariable, glmResponseVariable, glmSubgroupExposureVariable, glmSubgroupVariables, groupVariable, locale, metaEffectVariable,
     metaSeVariable, metaStudyVariable, multivariateCanonicalFirst, multivariateCanonicalSecond, multivariateMcaVariables, multivariateMcaSupplementary, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
     multivariateResponses, multivariateVariables, networkReferenceGroup, networkTreatment1Variable,
@@ -122,6 +122,8 @@ export function useAnalysisChoices(ctx) {
     ordinalPlotAt.value = '{}';
     frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
     frequencyTestLevel.value = '';
+    frequencyGoodness.value = 'none';
+    frequencyShares.value = '';
     const crossed = imported.variables.filter((v) => v.role !== 'id' && v.role !== 'continuous');
     contingencySource.value = 'data';
     contingencyRowVariable.value = crossed[0]?.id ?? '';

@@ -50,6 +50,11 @@ export function nonparametricTables(record, { T, t, format }) {
       columns.unshift({ key: 'estimate', label: `${T('shift')} (${a} − ${b})`, type: 'estimate' }, ci());
       more.push(`${T('shift')}: ${T('hodgesLehmann')}`);
     }
+    // W is the number of pairs (one of each group) in which the first is larger, a tie counting one half.
+    if (nullValue === 0) {
+      const share = values.statistic / (summary[0].n * summary[1].n);
+      more.push(T('rankBiserial', { r: format.number(2 * share - 1, 3), share: format.number(100 * share, 1), a, b }));
+    }
   } else if (kind === 'brunner-munzel') {
     // "greater" means that the first group tends to larger values: a relative effect below 0.5.
     about.push(T(`side.${OPPOSITE[alternative] ?? alternative}`, { value: format.number(0.5, 1) }));
@@ -59,6 +64,8 @@ export function nonparametricTables(record, { T, t, format }) {
     // Groups without any overlap have no variance here.
     if (!Number.isFinite(values.pValue) && [0, 1].includes(values.estimate)) more.push(`⚠ ${optionText(locale)('nonparametric.problem.separated')}`);
   }
+
+  if (kind === 'kruskal') more.push(T('rankEpsilon', { value: format.number(values.statistic / (summary.reduce((sum, { n }) => sum + n, 0) - 1), 3) }));
 
   // Dunn's z and Nemenyi's statistic have no sign in rStats.js; Conover's is that of the later group minus the earlier.
   const signed = postHoc?.method === 'conover';

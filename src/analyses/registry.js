@@ -65,6 +65,7 @@ import { figures as ttestsFigures } from './ttests/figures.js';
 import { figures as contingencyFigures } from './contingency/figures.js';
 import { correlationFigures, regressionFigures } from './correlation-regression/figures.js';
 import { figures as descriptivesFigures } from './descriptives/figures.js';
+import { tables as frequenciesTables } from './frequencies/table.js';
 import { figures as frequenciesFigures } from './frequencies/figures.js';
 import { anovaFigures, nonparametricFigures } from './group-comparison/figures.js';
 import { tables as ttestsTables } from './ttests/table.js';
@@ -102,7 +103,7 @@ export const analysisRegistry = {
   'descriptives': { run: descriptivesRun, figures: descriptivesFigures },
   'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun },
-  'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures },
+  'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures, tables: frequenciesTables },
   'glm': { run: glmRun, tables: glmTables, figures: glmFigures },
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },

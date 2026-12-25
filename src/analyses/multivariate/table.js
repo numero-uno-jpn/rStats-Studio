@@ -75,8 +75,39 @@ function mcaTables({ mca }, { T, format }) {
   ];
 }
 
+/** The groups against those the analysis puts the cases in, and the scores of the categories. */
+function discriminantTables({ classified, classifiedLeftOut, terms, fit }, { T, t, format }) {
+  const matrix = ({ groups, counts, right, n }, id) => ({
+    id, title: T(id),
+    columns: [{ key: 'name', label: T('actualGroup'), type: 'text' }, ...groups.map((group, k) => ({ key: `g${k}`, label: T('putInGroup', { name: group }), type: 'integer' })), { key: 'share', label: T('putRight'), type: 'estimate' }],
+    rows: counts.map((row, i) => {
+      const all = row.reduce((sum, value) => sum + value, 0);
+      return { name: groups[i], ...Object.fromEntries(row.map((value, k) => [`g${k}`, value])), share: all ? `${format.number(100 * row[i] / all, 1)}%` : '—' };
+    }),
+    notes: [T('putRightOverall', { right, n, percent: format.number(100 * right / n, 1) }), id === 'classifiedLeftOut' ? T('classifiedLeftOutNote') : classifiedLeftOut ? '' : T('classifiedNote')],
+  });
+  const axes = fit.scaling.cols ?? [];
+  const value = (key, k) => fit.scaling.values[fit.scaling.rows.indexOf(key)]?.[k];
+  const items = [...new Set((terms ?? []).filter(({ category }) => category).map(({ variable }) => variable))].map((variable) => {
+    const own = terms.filter((term) => term.variable === variable);
+    const scores = [{ name: own[0].first, values: axes.map(() => 0) }, ...own.map(({ key, category }) => ({ name: category, values: axes.map((_, k) => value(key, k)) }))];
+    return { variable, scores, ranges: axes.map((_, k) => Math.max(...scores.map(({ values }) => values[k])) - Math.min(...scores.map(({ values }) => values[k]))) };
+  });
+  const scoreColumns = axes.map((axis, k) => ({ key: `a${k}`, label: axis, type: 'estimate' }));
+  const shown = (values) => Object.fromEntries(values.map((number, k) => [`a${k}`, format.number(number, PLACES)]));
+  return [
+    ...(classified?.n ? [matrix(classified, 'classified')] : []),
+    ...(classifiedLeftOut?.n ? [matrix(classifiedLeftOut, 'classifiedLeftOut')] : []),
+    ...(items.length ? [
+      { id: 'categoryScores', title: T('categoryScores'), columns: [{ key: 'name', label: t('category'), type: 'text' }, ...scoreColumns], rows: items.flatMap(({ variable, scores }) => scores.map(({ name, values }) => ({ name: `${variable}: ${name}`, ...shown(values) }))), notes: [T('categoryScoresNote')] },
+      { id: 'categoryRanges', title: T('categoryRanges'), columns: [{ key: 'name', label: '', type: 'text' }, ...scoreColumns], rows: items.toSorted((a, b) => b.ranges[0] - a.ranges[0]).map(({ variable, ranges }) => ({ name: variable, ...shown(ranges) })), notes: [T('categoryRangesNote')] },
+    ] : []),
+  ];
+}
+
 /** The tables of the methods that Studio lays out itself; the others have components of their own. */
 export function multivariateTables({ result }, texts) {
   if (result.canonical) return canonicalTables(result, texts);
+  if (result.kind === 'multivariate-lda') return discriminantTables(result, texts);
   return result.mca ? mcaTables(result, texts) : [];
 }

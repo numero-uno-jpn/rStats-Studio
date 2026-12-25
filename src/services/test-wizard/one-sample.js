@@ -36,7 +36,7 @@ export const oneSampleFlow = {
       if (answers.reference === undefined) return steps;
       return [...steps, {
         id: 'result', test: 'binom', data, reasons: [T('oneSampleReasonBinom')], limits: [T('oneSampleLimitReference'), T('oneSampleLimitNoGroup')], options: { sound: ['binom'], discouraged: [] },
-        open: () => ({ section: 'frequencies', settings: { frequencyVariable: outcome.id, frequencyTestLevel: answers.level, frequencyTestProportion: answers.reference / 100 } }),
+        open: () => ({ section: 'frequencies', settings: { frequencyVariable: outcome.id, frequencyGoodness: 'none', frequencyTestLevel: answers.level, frequencyTestProportion: answers.reference / 100 } }),
       }];
     }
 

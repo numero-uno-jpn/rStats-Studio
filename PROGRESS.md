@@ -4277,3 +4277,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - **照合**: R 4.5.2 の `mantelhaen.test`・`glm`・`wilcox.test`・`binom.test`・`coxph` (スコア検定)・`survdiff`・`shapiro.test`・`quantile`、`coin` (同順位があるときの正確な p 値)、`sandwich` に一致 (`tests/fixtures/strata-signs-trend.json`・`glm-grouped.json`・`bland-altman-bias.json`)
 - **R と違って見える所**: 50 組未満で同順位や差 0 があると、R 4.5 の `wilcox.test` は近似の p 値を出す。計算エンジンは正確な p 値を出し、`coin` と一致する
 - **確認**: 単体テスト 1,134 件が成功。目視は日本語 (1280px、明) とドイツ語 (390px、暗)。日本語と英語以外の新しい文は、母語話者の確認を受けていない
+
+## 適合度検定、カテゴリの判別分析、検定に添える効果量 (2026-12-26)
+- **きっかけ**: ReactiveStat との比較の続き。比べた結果の全体は `docs/REACTIVESTAT_COMPARISON.ja.md`、画面の決まりは仕様書 §59
+- **作り**: `src/analyses/frequencies/goodness.js`・`table.js`、`src/analyses/multivariate/discriminant.js`、効果量は `src/services/contingency.js` と `src/analyses/group-comparison/nonparametric-table.js`
+- **照合**: R 4.5.2 の `chisq.test`、`MASS::lda` (係数は軸の向きを除いて一致、判別した群と 1 個抜きの判別は全件一致)、`effectsize` の `rank_biserial`・`rank_epsilon_squared`・`cramers_v` に一致
+- **互換**: 判別分析の数値の列は、番号で表したカテゴリでも今までどおり量として扱う。前の記録の結果を変えないため
+- 日本語と英語以外の新しい文は、母語話者の確認を受けていない
+- **確認**: 単体テスト 1,142 件、関係する E2E 233 件 (`dashboard` を含む) が成功。目視は日本語 (1280px、明) とドイツ語 (390px、暗)。E2E の全件は、push した後の CI で確かめる

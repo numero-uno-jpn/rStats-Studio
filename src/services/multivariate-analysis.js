@@ -1,3 +1,4 @@
+import { classification, discriminantTerms, termsOfCases } from '../analyses/multivariate/discriminant.js';
 import { createAnalysisSeed, isValidAnalysisSeed } from './analysis-seed.js';
 import { toAnalysisData } from './analysisData.js';
 import { orderedLevels } from './data-definitions.js';
@@ -51,8 +52,8 @@ function parseLdaNewdata(value, predictors) {
     if (cells.length !== predictors.length || cells.some((cell) => cell === '')) {
       throw new RangeError('LDA newdata row ' + (index + 1) + ' must contain exactly ' + predictors.length + ' comma-separated values in predictor order.');
     }
-    const values = cells.map(Number);
-    if (values.some((number) => !Number.isFinite(number))) {
+    const values = cells.map((cell, at) => (['number', 'integer'].includes(predictors[at].type) ? Number(cell) : cell));
+    if (values.some((value) => typeof value === 'number' && !Number.isFinite(value))) {
       throw new RangeError('LDA newdata row ' + (index + 1) + ' contains a non-finite numeric value.');
     }
     return values;
@@ -185,15 +186,15 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       throw new TypeError('The LDA grouping variable must be categorical.');
     }
     if (!predictors.length) throw new RangeError('Select at least one numeric LDA predictor.');
-    if (predictors.some((variable) => !['number', 'integer'].includes(variable.type))) {
-      throw new TypeError('All LDA predictors must be numeric.');
-    }
     if (predictors.some((variable) => variable.id === grouping.id)) {
       throw new RangeError('The grouping variable cannot also be an LDA predictor.');
     }
     const data = toAnalysisData(dataset);
     const groupingKey = data.keyFor(grouping.id);
-    const predictorKeys = predictors.map((variable) => data.keyFor(variable.id));
+    const withCategories = predictors.some((variable) => !['number', 'integer'].includes(variable.type));
+    const { data: termData, terms } = withCategories ? discriminantTerms(dataset.rows, predictors) : { data: {}, terms: null };
+    const ldaData = withCategories ? { [groupingKey]: data.data[groupingKey], ...termData } : data.data;
+    const predictorKeys = terms ? terms.map(({ key }) => key) : predictors.map((variable) => data.keyFor(variable.id));
     const formula = (['number', 'integer'].includes(grouping.type) ? 'factor(' + groupingKey + ')' : groupingKey) + ' ~ ' + predictorKeys.join(' + ');
     const tol = parseOptionalNumber(options.ldaTol, 'LDA tolerance');
     if (tol !== undefined && !(tol > 0)) throw new RangeError('LDA tolerance must be greater than zero.');
@@ -203,7 +204,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       ...(tol === undefined ? {} : { tol }),
       ...(prior === undefined ? {} : { prior }),
     };
-    const fit = multivariate.lda(formula, data.data, fitOptions);
+    const fit = multivariate.lda(formula, ldaData, fitOptions);
     const dimen = options.ldaDimen === '' || options.ldaDimen === null || options.ldaDimen === undefined
       ? undefined : Number(options.ldaDimen);
     if (dimen !== undefined && (!Number.isInteger(dimen) || dimen < 1)) {
@@ -211,9 +212,11 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     }
     const prediction = multivariate.ldaPredict(fit, dimen === undefined ? {} : { dimen });
     const cv = options.ldaCV === true
-      ? multivariate.lda(formula, data.data, { ...fitOptions, CV: true })
+      ? multivariate.lda(formula, ldaData, { ...fitOptions, CV: true })
       : null;
-    const newdata = parseLdaNewdata(options.ldaNewdata, predictors);
+    const cases = parseLdaNewdata(options.ldaNewdata, predictors);
+    const newdata = cases && terms ? termsOfCases(cases, terms, predictors) : cases;
+    if (newdata?.includes(null)) throw new RangeError('LDA newdata row ' + (newdata.indexOf(null) + 1) + ' has a category that is not in the data.');
     const externalPrediction = newdata
       ? multivariate.ldaPredict(fit, { newdata, ...(dimen === undefined ? {} : { dimen }) })
       : null;
@@ -262,6 +265,9 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       omittedRows,
       groupingName: grouping.label || grouping.name,
       predictorNames: predictors.map((variable) => variable.label || variable.name),
+      ...(terms ? { terms } : {}),
+      classified: classification(fit.lev, scoreRows.map(({ group }) => group), prediction.class),
+      ...(cv ? { classifiedLeftOut: classification(fit.lev, scoreRows.map(({ group }) => group), cv.class) } : {}),
       classNames: fit.lev,
       scoreColumns,
       plotData: { scores: scoreRows, posterior: posteriorRows, meta: { xLabel: scoreColumns[0] || 'LD1', yLabel: scoreColumns[1] || '' } },

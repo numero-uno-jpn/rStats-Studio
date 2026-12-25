@@ -1,10 +1,15 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-25
+Updated 2026-12-26
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## ここから始める (2026-12-25)
+## ここから始める (2026-12-26)
+**夜の間に進めた分 (2026-12-26、push していない。ユーザーの確認待ち)**
+- 傾向スコア解析の作り込み (仕様書 §55) と、ReactiveStat と比べて足りなかった機能 (仕様書 §56〜§59)。比べた結果は `docs/REACTIVESTAT_COMPARISON.ja.md`
+- 計算エンジンへの依頼の案が 1 つある (`docs/RSTATS_REQUEST_WEIGHTED_INFERENCE.ja.md`)。渡すかどうかは決まっていない。ほかの候補は比較の文書の「計算エンジンにないもの」
+- 地図のグラフを入れるかどうかも決まっていない
+
 **状態**
 - **結果の列**と「この分析で使う行」を実装した (2026-12-25。仕様書 §54、`PROGRESS.md` の末尾)。`27859e79` まで push 済みで、CI は全件成功 (E2E 386 件)
 - rStats.js 1.49.2 と rstats-ui 0.6.1 への更新は完了し、推奨で決めたことはユーザーの確認済み

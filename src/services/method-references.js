@@ -60,7 +60,7 @@ const MULTIVARIATE = { pca: ['princomp'], cluster: ['hclust'], kmeans: ['kmeans'
 
 // The analyses that call other functions with other settings.
 const BY_SETTING = {
-  frequencies: ({ frequencyTestLevel }) => (frequencyTestLevel ? ['binomTest'] : []),
+  frequencies: ({ frequencyTestLevel, frequencyGoodness }) => [...(frequencyTestLevel ? ['binomTest'] : []), ...((frequencyGoodness ?? 'none') !== 'none' ? ['chisqTest'] : [])],
   anova: ({ anovaPostHoc }) => ['onewayTest', ...({ 'games-howell': ['gamesHowellTest'], tukey: ['tukeyTest'] }[anovaPostHoc] ?? [])],
   'summary-means': ({ typedGroupCount: groups, ...settings }) => (groups > 2 ? BY_SETTING.anova(settings) : ['tTest']),
   nonparametric: ({ nonparametricGroupCount: groups, nonparametricTwoGroupTest: test, nonparametricPostHoc: postHoc }) => {

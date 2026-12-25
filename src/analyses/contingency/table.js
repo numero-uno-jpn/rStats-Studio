@@ -150,6 +150,7 @@ export function contingencyTables(record, tools) {
         // Every exact test and the z of the linear-by-linear test have a direction; here they are two-sided.
         values.alternative ? joinRemarks(record.tableLocale, [testName, T(`side.${values.alternative}`, { value: test.startsWith('fisher') ? 1 : 0 })]) : testName,
         ...about,
+        Number.isFinite(table.cramerV) ? T('cramerV', { value: format.number(table.cramerV, 3) }) : '',
         table.automatic ? t('contingencyAutoUsed') : '',
         approximationDoubtful(table) ? `⚠ ${t('contingencySmall')}` : '',
         ...(values.warnings ?? []).map(String),

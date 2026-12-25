@@ -142,7 +142,7 @@ function chooseCut(value) {
   </template>
   <template v-else-if="multivariateMethod === 'lda'">
     <ColumnField id="multivariate-lda-grouping" name="multivariateLdaGrouping" label="multivariateLdaGrouping" kind="category" :variables="groupings" required />
-    <ColumnListPicker id="multivariate-lda-predictors" v-model="multivariateLdaPredictors" kind="covariates" :min="1" required :label="t('multivariateLdaPredictors')" :accepts="{ ids: unused([multivariateLdaGrouping]), reason: 'used' }" :dataset="dataset" :locale="locale" />
+    <ColumnListPicker id="multivariate-lda-predictors" v-model="multivariateLdaPredictors" kind="predictors" :min="1" required :label="t('multivariatePredictors')" :hint="O('field.multivariateLdaPredictors')" :accepts="{ ids: unused([multivariateLdaGrouping]), reason: 'used' }" :dataset="dataset" :locale="locale" />
     <CheckField id="multivariate-lda-cv" name="multivariateLdaCV" label="multivariateLdaCV" />
     <TextField id="multivariate-lda-newdata" name="multivariateLdaNewdata" label="multivariateLdaNewdata" :rows="4" :example="t('multivariateLdaNewdataPlaceholder')" :note="columnsOf(multivariateLdaPredictors).map(nameOf).join(', ')" />
     <MoreOptions>
