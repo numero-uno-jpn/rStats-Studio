@@ -6,8 +6,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## ここから始める (2026-12-25)
 **状態**
-- `f2461dfe` まで `work/vue3-dashboard-foundation` へ push 済みで、CI は全件成功。rStats.js 1.49.2 と rstats-ui 0.6.1 への更新は完了し、推奨で決めたことはユーザーの確認済み
-- その後、計算を裏で行う Worker、補完とべき変換、エラーの理由の翻訳を実装した (`PROGRESS.md` の末尾、仕様書 §39・§52)。push はユーザーに確認してから
+- `379c28c8` まで `work/vue3-dashboard-foundation` へ push 済みで、CI は全件成功。rStats.js 1.49.2 と rstats-ui 0.6.1 への更新は完了し、推奨で決めたことはユーザーの確認済み
+- 計算を裏で行う Worker、補完とべき変換、エラーの理由の翻訳も push 済み (`PROGRESS.md` の末尾、仕様書 §39・§52)。その後、エラーの理由を 27 種類に増やした。push はユーザーに確認してから
 - 開発サーバー (8770) は `npm run dev -- --force` で起動し直す。そのままだと古い版が動く
 - `emmConfint` の `crossAdjust` は `claude-code-work` の Issue #20 で報告し、対応済み (1.49.3 に入る予定。Studio で変えることはない)
 - 入力画面の見直し (段階 1〜3 と、典型的な課題 12 個の詰まり) は実装済みで、ユーザーの確認済み。段階 4 (新しい専用画面) は不要と判断した

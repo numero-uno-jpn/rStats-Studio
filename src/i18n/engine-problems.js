@@ -4,7 +4,7 @@
 // [en, ja, zh, ko, es, de, fr, pt-BR]
 const LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
 export const ENGINE_PROBLEMS = [
-  ['noRows', /\b0 \(non-NA\) cases|^(\w+: )?no data\b|must have one or more observations|no (complete |non-missing |valid )?observations|zero non-NA|has length 0|no complete cases|must have at least one column/i, [
+  ['noRows', /\b0 \(non-NA\) cases|^(\w+: )?no data\b|must have one or more observations|no (complete |non-missing |valid )?observations|zero non-NA|has length 0|no complete cases|must have at least one column|^no (studies|subjects)\b|No control observation/i, [
     'No row has a value in every chosen column. Check the missing values and “Rows to analyse”, or choose other columns.',
     '選んだ列のすべてに値がある行が 1 つもありません。欠損値と「解析に使う行」を確かめるか、ほかの列を選んでください。',
     '没有任何一行在所选的全部列中都有值。请检查缺失值和“用于分析的行”，或选择其他列。',
@@ -13,7 +13,7 @@ export const ENGINE_PROBLEMS = [
     'Keine Zeile hat in allen gewählten Spalten einen Wert. Prüfen Sie die fehlenden Werte und die ausgewerteten Zeilen, oder wählen Sie andere Spalten.',
     'Aucune ligne n’a de valeur dans toutes les colonnes choisies. Vérifiez les valeurs manquantes et les lignes analysées, ou choisissez d’autres colonnes.',
     'Nenhuma linha tem valor em todas as colunas escolhidas. Verifique os valores ausentes e as linhas analisadas, ou escolha outras colunas.']],
-  ['oneGroup', /at least (2|two) (levels|groups|categories|classes)|2 or more levels|class(es)? has 1 or 0 observations|only one (group|level|class)/i, [
+  ['oneGroup', /at least (2|two) (levels|groups|categories|classes)|2 or more levels|class(es)? has 1 or 0 observations|only one (group|level|class)|only has a single level|all observations are in the same group|contrasts can be applied only/i, [
     'A column of groups or categories has only one group, or one with too few rows, in the rows used. Choose another column, or check “Rows to analyse”.',
     '群やカテゴリの列に、使う行の中で 1 つの群しかないか、行がほとんどない群があります。ほかの列を選ぶか、「解析に使う行」を確かめてください。',
     '在所用的行中，分组或类别列只有一个组，或某个组的行数过少。请选择其他列，或检查“用于分析的行”。',
@@ -22,7 +22,7 @@ export const ENGINE_PROBLEMS = [
     'Eine Spalte mit Gruppen oder Kategorien hat in den verwendeten Zeilen nur eine Gruppe oder eine mit zu wenigen Zeilen. Wählen Sie eine andere Spalte oder prüfen Sie die ausgewerteten Zeilen.',
     'Une colonne de groupes ou de catégories n’a qu’un seul groupe, ou un groupe avec trop peu de lignes, dans les lignes utilisées. Choisissez une autre colonne ou vérifiez les lignes analysées.',
     'Uma coluna de grupos ou categorias tem um só grupo, ou algum com poucas linhas, nas linhas usadas. Escolha outra coluna ou verifique as linhas analisadas.']],
-  ['fewRows', /fewer than \d+|not enough ('?\w+'? )?(observations|points|data)|(at least|needs?|minimum of) (\d+|two|three) (\w+[- ])?(observations|subjects|values|points|pairs|studies)|no residual degrees of freedom|sample size must be (greater|larger)|shorter than kernel|less than two periods|too few/i, [
+  ['fewRows', /fewer than \d+|not enough ('?\w+'? )?(observations|points|data)|(at least|needs?|minimum of) (\d+|two|three) (\w+[- ])?(observations|subjects|values|points|pairs|studies)|no residual degrees of freedom|sample size must be (greater|larger)|shorter than kernel|less than (two|2) periods|too few|number of observations must be at least|number of clusters must be larger/i, [
     'There are too few rows or values for this calculation. Check the missing values and “Rows to analyse”, use fewer columns, or choose simpler settings.',
     'この計算には、行または値の数が足りません。欠損値と「解析に使う行」を確かめるか、列を減らすか、設定を簡単にしてください。',
     '行数或数值不足以进行此计算。请检查缺失值和“用于分析的行”，减少列数，或选用更简单的设置。',
@@ -49,7 +49,7 @@ export const ENGINE_PROBLEMS = [
     'Einige Spalten oder Terme besagen dasselbe (einer ergibt sich aus den anderen), oder es gibt zu wenige Zeilen für so viele. Nehmen Sie einen heraus und starten Sie erneut.',
     'Certaines colonnes ou certains termes disent la même chose (l’un se déduit des autres), ou il y a trop peu de lignes pour autant de termes. Retirez-en un, puis relancez.',
     'Algumas colunas ou termos dizem a mesma coisa (um se deduz dos outros), ou há poucas linhas para tantos. Retire um deles e execute novamente.']],
-  ['noFit', /converge|PIRLS|initial iteration failed|no valid set of coefficients|initial parameters|no model able to be fitted|not of opposite sign|NAs in d\(mu\)|cannot find valid starting|step (size|factor)|cannot be reached|can resolve/i, [
+  ['noFit', /converge|PIRLS|initial iteration failed|no valid set of coefficients|initial parameters|no model able to be fitted|not of opposite sign|NAs in d\(mu\)|cannot find valid starting|step (size|factor)|cannot be reached|can resolve|not finite at the starting|initial value in|non-finite (function|model) value|NaN gradient|no feasible solution|failed after jittering|empty cluster|found no full-rank|out of the double range/i, [
     'No solution was found with these data and settings. Use fewer terms or another method, or bring columns with very large or very small values to a common scale (for example by standardizing), then run again.',
     'このデータと設定では、計算の答えが見つかりませんでした。項を減らすか方法を変える、または値が極端に大きい列や小さい列の尺度をそろえて (標準化など)、もう一度実行してください。',
     '用这些数据和设置没有找到解。请减少项、更换方法，或统一数值过大或过小的列的尺度（如标准化）后重新运行。',
@@ -130,7 +130,7 @@ export const ENGINE_PROBLEMS = [
     'Ein Wert ist 0 oder negativ, wo das nicht möglich ist. Prüfen Sie die gewählte Spalte und die Zahlen in den Einstellungen, oder wählen Sie ein Verfahren, das solche Werte zulässt.',
     'Une valeur est nulle ou négative là où ce n’est pas possible. Vérifiez la colonne choisie et les nombres des réglages, ou choisissez une méthode qui admet ces valeurs.',
     'Há um valor 0 ou negativo onde isso não é possível. Verifique a coluna escolhida e os números das configurações, ou escolha um método que aceite esses valores.']],
-  ['missing', /missing values?( |$)(?!where TRUE)|NA\/NaN\/Inf|NaN or infinite|infinite (values|or missing)|must be finite|cannot contain a missing/i, [
+  ['missing', /missing values?( |$)(?!where TRUE)|NA\/NaN\/Inf|NaN or infinite|infinite (values|or missing)|must be finite|cannot contain a missing|NAs? allowed|cannot handle NAs|non-finite (values|weights)|must contain finite/i, [
     'There are missing or infinite values where this calculation cannot use them. Leave out those rows with “Rows to analyse” or the setting for missing values, or fill the values in.',
     'この計算では使えない欠損値か、無限大の値があります。「解析に使う行」か欠損値の扱いの設定でその行を除くか、値を入れてください。',
     '存在此计算无法使用的缺失值或无穷大值。请用“用于分析的行”或缺失值设置去掉这些行，或填入数值。',
@@ -166,6 +166,87 @@ export const ENGINE_PROBLEMS = [
     'Diese Einstellungen passen nicht zusammen, oder eine braucht eine andere, die fehlt. Prüfen Sie die zuletzt geänderten Einstellungen oder laden Sie das Beispiel, um eine passende Kombination zu sehen.',
     'Ces réglages ne vont pas ensemble, ou l’un d’eux en demande un autre qui manque. Vérifiez les derniers réglages modifiés ou chargez l’exemple pour voir une combinaison valable.',
     'Estas configurações não combinam, ou uma delas precisa de outra que falta. Verifique as últimas alterações ou carregue o exemplo para ver uma combinação que funciona.']],
+  ['tooLarge', /too (large|long|many)|more than 2\^|at most 2\^|less than 2\^|at most \d{6,}/i, [
+    'The data are too large for this exact calculation. Choose an approximate method or a simulation, or use fewer rows.',
+    'データが大きすぎて、この正確な計算ができません。近似の方法かシミュレーションを選ぶか、行を減らしてください。',
+    '数据量过大，无法进行此精确计算。请选择近似方法或模拟，或减少行数。',
+    '데이터가 너무 커서 이 정확 계산을 할 수 없습니다. 근사 방법이나 시뮬레이션을 선택하거나 행을 줄이세요.',
+    'Los datos son demasiado grandes para este cálculo exacto. Elija un método aproximado o una simulación, o use menos filas.',
+    'Die Daten sind für diese exakte Berechnung zu groß. Wählen Sie ein Näherungsverfahren oder eine Simulation, oder verwenden Sie weniger Zeilen.',
+    'Les données sont trop volumineuses pour ce calcul exact. Choisissez une méthode approchée ou une simulation, ou utilisez moins de lignes.',
+    'Os dados são grandes demais para este cálculo exato. Escolha um método aproximado ou uma simulação, ou use menos linhas.']],
+  ['counts', /counts? (are|must) (not be )?(negative|integer)|integer counts?|non-integer count|contingency table|2 x 2 (table|matrix)|counts are negative/i, [
+    'This calculation needs a table of counts: whole numbers of 0 or more, and for some methods exactly 2 rows and 2 columns. Check the columns or the numbers typed in.',
+    'この計算には件数の表が必要です。0 以上の整数で、方法によっては 2 行 2 列でなければなりません。選んだ列か、打ち込んだ数値を確かめてください。',
+    '此计算需要频数表：数值须为不小于 0 的整数，某些方法还要求恰好 2 行 2 列。请检查所选的列或输入的数值。',
+    '이 계산에는 빈도표가 필요합니다. 0 이상의 정수여야 하고, 방법에 따라 2행 2열이어야 합니다. 선택한 열이나 입력한 숫자를 확인하세요.',
+    'Este cálculo necesita una tabla de recuentos: números enteros de 0 o más y, en algunos métodos, exactamente 2 filas y 2 columnas. Revise las columnas o los números escritos.',
+    'Diese Berechnung braucht eine Tabelle mit Häufigkeiten: ganze Zahlen ab 0, bei manchen Verfahren genau 2 Zeilen und 2 Spalten. Prüfen Sie die Spalten oder die eingegebenen Zahlen.',
+    'Ce calcul demande un tableau d’effectifs : des entiers positifs ou nuls et, pour certaines méthodes, exactement 2 lignes et 2 colonnes. Vérifiez les colonnes ou les nombres saisis.',
+    'Este cálculo precisa de uma tabela de contagens: números inteiros de 0 ou mais e, em alguns métodos, exatamente 2 linhas e 2 colunas. Verifique as colunas ou os números digitados.']],
+  ['twoValues', /exactly two (levels|groups|different values)|(?<!nAGQ'? )must be 0 or 1|must be coded|vector of 0 and 1|must be binary|two-level/i, [
+    'A column here must hold exactly two different values, such as yes and no, or 0 and 1. Choose another column, or join its categories into two.',
+    'ここで使う列の値は、「あり・なし」や 0 と 1 のように、ちょうど 2 種類でなければなりません。ほかの列を選ぶか、カテゴリを 2 つにまとめてください。',
+    '此处使用的列必须恰好有两种取值，例如“是/否”或 0 和 1。请选择其他列，或将类别合并为两类。',
+    '여기서 쓰는 열의 값은 ‘예·아니요’나 0과 1처럼 정확히 두 종류여야 합니다. 다른 열을 선택하거나 범주를 둘로 합치세요.',
+    'Aquí la columna debe tener exactamente dos valores distintos, como sí y no, o 0 y 1. Elija otra columna o una sus categorías en dos.',
+    'Die Spalte muss hier genau zwei verschiedene Werte enthalten, etwa ja und nein oder 0 und 1. Wählen Sie eine andere Spalte oder fassen Sie die Kategorien zu zweien zusammen.',
+    'La colonne doit contenir ici exactement deux valeurs différentes, comme oui et non, ou 0 et 1. Choisissez une autre colonne ou regroupez ses catégories en deux.',
+    'Aqui a coluna deve ter exatamente dois valores diferentes, como sim e não, ou 0 e 1. Escolha outra coluna ou junte as categorias em duas.']],
+  ['compare', /models were not all|models are not nested|must be a nested|nested Wald|fitted to the same (data|response)|fits dropped different|(two or more|at least two) (fits|fitted models)|same observations and weights/i, [
+    'The models cannot be compared as they are. Compare two or more models of the same outcome made from the same rows, where one adds terms to the other. A missing value in an added column changes the rows used.',
+    'このままでは、モデルを比べられません。同じ目的変数を同じ行で当てはめ、片方がもう片方に項を足した形のモデルを 2 つ以上選んでください。足した列に欠損があると、使う行が変わります。',
+    '这些模型无法直接比较。请选择两个以上的模型：因变量相同、使用相同的行，且其中一个是在另一个的基础上增加了项。若增加的列有缺失值，所用的行会改变。',
+    '이대로는 모형을 비교할 수 없습니다. 같은 결과변수를 같은 행으로 적합하고, 한쪽이 다른 쪽에 항을 더한 모형을 2개 이상 선택하세요. 더한 열에 결측값이 있으면 사용하는 행이 달라집니다.',
+    'Los modelos no se pueden comparar así. Compare dos o más modelos de la misma respuesta hechos con las mismas filas, en los que uno añade términos al otro. Un valor faltante en una columna añadida cambia las filas usadas.',
+    'Diese Modelle lassen sich so nicht vergleichen. Vergleichen Sie zwei oder mehr Modelle derselben Zielvariable aus denselben Zeilen, von denen eines dem anderen Terme hinzufügt. Ein fehlender Wert in einer hinzugefügten Spalte ändert die verwendeten Zeilen.',
+    'Ces modèles ne peuvent pas être comparés ainsi. Comparez au moins deux modèles de la même réponse ajustés sur les mêmes lignes, dont l’un ajoute des termes à l’autre. Une valeur manquante dans une colonne ajoutée change les lignes utilisées.',
+    'Os modelos não podem ser comparados assim. Compare dois ou mais modelos da mesma resposta feitos com as mesmas linhas, em que um acrescenta termos ao outro. Um valor ausente numa coluna acrescentada muda as linhas usadas.']],
+  ['otherResult', /not (a fit|created by)|is not a fit|(must be|needs) an? (\w+ )?(fit|fitted model|grid|curve|result)\b|must be the result of|is for an? \w+ fit|must be a formula fit|only for (fits|models) (of|from)/i, [
+    'The chosen result is of a kind this analysis cannot use. Choose another result from the analysis log, or run the analysis it needs first.',
+    '選んだ結果は、この分析では使えない種類のものです。解析の記録から別の結果を選ぶか、先に必要な分析を実行してください。',
+    '所选的结果类型不能用于此分析。请从分析记录中选择其他结果，或先运行所需的分析。',
+    '선택한 결과는 이 분석에서 쓸 수 없는 종류입니다. 분석 기록에서 다른 결과를 선택하거나 필요한 분석을 먼저 실행하세요.',
+    'El resultado elegido es de un tipo que este análisis no puede usar. Elija otro del registro de análisis o ejecute antes el análisis que necesita.',
+    'Das gewählte Ergebnis ist von einer Art, die diese Analyse nicht verwenden kann. Wählen Sie ein anderes aus dem Analyseprotokoll oder führen Sie zuerst die benötigte Analyse aus.',
+    'Le résultat choisi est d’un type que cette analyse ne peut pas utiliser. Choisissez-en un autre dans le journal des analyses ou lancez d’abord l’analyse nécessaire.',
+    'O resultado escolhido é de um tipo que esta análise não pode usar. Escolha outro no registro de análises ou execute antes a análise necessária.']],
+  ['notInModel', /not a (variable|coefficient|level) of|names no variable|has no coefficients|no coefficient|no such|unknown (level|contrast|term)|not present in original model|must be variables of the model|not a variable|random effects terms specified/i, [
+    'A name in the settings is not in the model: a column, a category or a term. Check the spelling, or add it to the model and run that first.',
+    '設定にある名前 (列・カテゴリ・項) が、モデルに入っていません。綴りを確かめるか、モデルに加えて先に実行してください。',
+    '设置中的某个名称（列、类别或项）不在模型中。请检查拼写，或将其加入模型并先运行该模型。',
+    '설정에 있는 이름(열, 범주, 항)이 모형에 없습니다. 철자를 확인하거나, 모형에 추가해 먼저 실행하세요.',
+    'Un nombre de los ajustes (columna, categoría o término) no está en el modelo. Revise la ortografía o añádalo al modelo y ejecútelo antes.',
+    'Ein Name in den Einstellungen (Spalte, Kategorie oder Term) kommt im Modell nicht vor. Prüfen Sie die Schreibweise oder nehmen Sie ihn ins Modell auf und führen Sie dieses zuerst aus.',
+    'Un nom des réglages (colonne, catégorie ou terme) ne figure pas dans le modèle. Vérifiez l’orthographe, ou ajoutez-le au modèle et lancez celui-ci d’abord.',
+    'Um nome das configurações (coluna, categoria ou termo) não está no modelo. Verifique a grafia ou acrescente-o ao modelo e execute-o antes.']],
+  ['tied', /observations are tied|same ratings|all equal/i, [
+    'Too many of the values are equal for this calculation. Turn off the confidence interval if it can be turned off, or choose another method.',
+    '同じ値が多すぎて、この計算ができません。信頼区間を外せるときは外すか、ほかの方法を選んでください。',
+    '相同的值过多，无法进行此计算。如可以取消置信区间，请取消，或选择其他方法。',
+    '같은 값이 너무 많아 이 계산을 할 수 없습니다. 신뢰구간을 끌 수 있으면 끄거나 다른 방법을 선택하세요.',
+    'Hay demasiados valores iguales para este cálculo. Desactive el intervalo de confianza, si es posible, o elija otro método.',
+    'Für diese Berechnung sind zu viele Werte gleich. Schalten Sie das Konfidenzintervall aus, falls möglich, oder wählen Sie ein anderes Verfahren.',
+    'Trop de valeurs sont égales pour ce calcul. Désactivez l’intervalle de confiance si c’est possible, ou choisissez une autre méthode.',
+    'Há valores iguais demais para este cálculo. Desative o intervalo de confiança, se possível, ou escolha outro método.']],
+  ['matrix', /non-conformable|incompatible dimensions|must be (a )?(symmetric|square)|(dissimilarity|covariance|correlation) (matrix|object)|same number of columns/i, [
+    'The table of numbers does not have the shape this calculation needs. Tables of distances or correlations need as many rows as columns, with the same values on both sides of the diagonal.',
+    '数値の表の形が、この計算に合っていません。距離や相関の表は、行と列の数が同じで、対角線の両側が同じ値でなければなりません。',
+    '数值表的形状不符合此计算的要求。距离或相关的表须行数与列数相同，且对角线两侧的值相同。',
+    '숫자 표의 모양이 이 계산에 맞지 않습니다. 거리나 상관의 표는 행과 열의 수가 같고 대각선 양쪽의 값이 같아야 합니다.',
+    'La tabla de números no tiene la forma que necesita este cálculo. Las tablas de distancias o correlaciones deben tener tantas filas como columnas y los mismos valores a ambos lados de la diagonal.',
+    'Die Zahlentabelle hat nicht die Form, die diese Berechnung braucht. Tabellen mit Abständen oder Korrelationen brauchen gleich viele Zeilen und Spalten und auf beiden Seiten der Diagonale dieselben Werte.',
+    'Le tableau de nombres n’a pas la forme demandée par ce calcul. Un tableau de distances ou de corrélations doit avoir autant de lignes que de colonnes et les mêmes valeurs de part et d’autre de la diagonale.',
+    'A tabela de números não tem a forma que este cálculo exige. Tabelas de distâncias ou correlações precisam de tantas linhas quantas colunas e dos mesmos valores nos dois lados da diagonal.']],
+  ['range', /should be one of|must be one of|^(\w+: )?(unknown|unsupported|invalid) |must be (at least|greater|less|larger|at most|between|>|<)|must (lie between|not (be (greater|less|below|above|negative|NaN)|exceed))|span is too small|strictly increasing|probability must/i, [
+    'One of the settings has a value that cannot be used with these data. Check the settings changed last. If none was changed, load the example to compare.',
+    '設定のどれかに、このデータでは使えない値が入っています。最後に変えた設定を確かめてください。何も変えていないときは、「例を読み込む」で見比べてください。',
+    '某项设置的值不适用于这些数据。请检查最后更改的设置；如未作更改，可载入示例进行对照。',
+    '설정 중 하나에 이 데이터로는 쓸 수 없는 값이 있습니다. 마지막에 바꾼 설정을 확인하세요. 바꾼 것이 없으면 예시를 불러와 비교해 보세요.',
+    'Uno de los ajustes tiene un valor que no sirve con estos datos. Revise los últimos ajustes cambiados. Si no cambió ninguno, cargue el ejemplo para comparar.',
+    'Eine der Einstellungen hat einen Wert, der mit diesen Daten nicht verwendbar ist. Prüfen Sie die zuletzt geänderten Einstellungen. Wurde nichts geändert, laden Sie das Beispiel zum Vergleich.',
+    'L’un des réglages a une valeur inutilisable avec ces données. Vérifiez les derniers réglages modifiés. Si vous n’avez rien changé, chargez l’exemple pour comparer.',
+    'Uma das configurações tem um valor que não serve para estes dados. Verifique as últimas alterações. Se nada foi alterado, carregue o exemplo para comparar.']],
 ];
 
 /** The reason in the language of the screen; '' for a sentence none of them fits. */

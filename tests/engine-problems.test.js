@@ -21,6 +21,10 @@ test('sentences the engine really gives are taken for what they mean', () => {
     ["'nbins' must be a non-negative number", 'number'], ["'gtol' must be finite and positive", 'number'], ['binomial y must be in [0, 1]', 'zeroToOne'],
     ["Must specify the 'weights' argument when method='GENQ'.", 'settings'], ["'x' and 'y' must have the same length", 'lengths'], ["'bmi' must be numeric", 'numeric'],
     ['stop time must be > start time', 'timeOrder'], ['there are no events of any cause', 'noEvents'],
+    ["'group' must have exactly two levels", 'twoValues'], ['models were not all fitted to the same response', 'compare'], ['fit must be a result returned by lm', 'otherResult'],
+    ["'dose' in 'at' is not a variable of the model", 'notInModel'], ['non-conformable arguments', 'matrix'], ['the exact test needs integer counts', 'counts'],
+    ['the exact distribution of the 2 x 2 table has 9 values, more than 2^24', 'tooLarge'], ['cannot compute the confidence interval because all observations are tied', 'tied'],
+    ["'arg' should be one of “MR”, “SD”", 'range'], ["'nAGQ' must be 0 or 1 (Laplace)", ''],
     // Nothing is guessed: the general message and the engine's own words.
     ['inconsistent specification of the order', ''],
   ]) assert.equal(reason(message), id, message);
