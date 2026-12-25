@@ -4,6 +4,7 @@ import ContingencyForm from './contingency/Form.vue';
 import CorrelationForm from './correlation-regression/CorrelationForm.vue';
 import RegressionForm from './correlation-regression/RegressionForm.vue';
 import CoxphForm from './coxph/Form.vue';
+import PropensityForm from './propensity/Form.vue';
 import CumincForm from './cuminc/Form.vue';
 import DecompositionForm from './decomposition/Form.vue';
 import DescriptivesForm from './descriptives/Form.vue';
@@ -38,6 +39,7 @@ export const analysisForms = {
   'contingency': ContingencyForm,
   'correlation': CorrelationForm,
   'coxph': CoxphForm,
+  'propensity': PropensityForm,
   'cuminc': CumincForm,
   'decomposition': DecompositionForm,
   'descriptives': DescriptivesForm,

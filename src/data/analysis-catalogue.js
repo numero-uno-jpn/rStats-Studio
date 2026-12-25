@@ -96,6 +96,8 @@ export const analysisCatalogue = [
     id: 'causal',
     labelKey: 'categoryCausal',
     icon: '⇢',
-    methods: [],
+    methods: [
+      { id: 'propensity', terms: ['propensity score', 'propensity score matching', 'PSM', 'inverse probability weighting', 'IPTW', '傾向スコア', '傾向スコアマッチング', '逆確率重み付け'] },
+    ],
   },
 ];

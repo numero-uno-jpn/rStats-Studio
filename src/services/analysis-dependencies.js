@@ -88,6 +88,7 @@ const knownSections = new Map([
     const selected = requiredColumns(options, ['forecastCompareValueVariable'], ['forecastCompareOrderVariable']);
     return selected ? [...selected, ...(Array.isArray(options.forecastCompareXregVariables) && ['arima', 'auto-arima'].some((id) => options.forecastCompareModels?.includes(id)) ? options.forecastCompareXregVariables : [])] : null;
   }],
+  ['propensity', (options) => (options.psTreatmentVariable && options.psCovariates?.length ? [options.psTreatmentVariable, ...options.psCovariates] : null)],
   ['network-meta', (options) => requiredColumns(options,
     ['metaEffectVariable', 'metaSeVariable', 'networkTreatment1Variable', 'networkTreatment2Variable'], ['metaStudyVariable'])],
   ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable', 'survivalStartVariable', ...(options.survivalStartVariable ? ['survivalIdVariable'] : []), 'survivalWeightsVariable'])],
@@ -134,6 +135,8 @@ export function unusableColumns(section, options, dataset, names = new Map()) {
 
 const rowOrderSensitiveSections = new Set([
   'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative', 'forecast-comparison', 'multivariate',
+  // Partners are looked for from the first row on.
+  'propensity',
 ]);
 // Studies without a column of names are called by the number of their row: sorted, the names are other ones.
 const namedByRow = { meta: 'metaStudyVariable', 'meta-influence': 'metaStudyVariable', 'network-meta': 'metaStudyVariable', 'publication-bias': 'metaStudyVariable' };

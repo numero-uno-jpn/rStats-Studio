@@ -13,7 +13,7 @@ export const COMMON = [
   { heading: 'survival', list: '@survival @coxph @cuminc' },
   { heading: 'samplesize', list: 'powerTTest powerPropTest pwrAnovaTest' },
   { heading: 'multivariate', list: '@multivariate factanal' },
-  { heading: 'causal', list: 'match weightit' },
+  { heading: 'causal', list: '@propensity' },
   { heading: 'quality', list: '@quality-control' },
   { heading: 'meta-analysis', list: '@meta @meta-subgroup @meta-regression @publication-bias @meta-influence @meta-cumulative @network-meta' },
   { heading: 'time-series', list: '@arima @ets @forecast-comparison @tscv @decomposition @stationarity @spectral-analysis' },
@@ -98,7 +98,7 @@ export const AREAS = [
   },
   {
     id: 'causal', icon: '⇢', groups: {
-      balance: 'match weightit balTab tableOneSmd matchWeights weightSummary trimWeights',
+      balance: '@propensity match weightit balTab tableOneSmd matchWeights weightSummary trimWeights',
       mediation: 'mediate mediationMonteCarlo sobelTest moderatedMediation simSlopes johnsonNeyman',
     },
   },

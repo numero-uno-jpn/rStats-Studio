@@ -2,10 +2,9 @@
 // chart builder from the columns, matched here on the propensity score.
 import { chartKindText } from '../../i18n/chart-kinds.js';
 import { loadRStats, loadRStatsArea } from '../../services/rstats.js';
-import { columnNames, present } from '../chart-names.js';
+import { isCertain, shortColumns, termsOf, usablePlaces } from '../../services/propensity.js';
 import { groupLevels } from '../chart-values.js';
 
-const isAmount = ({ type, role }) => ['number', 'integer'].includes(type) && !['nominal', 'ordinal'].includes(role);
 // Partners at the same distance are drawn at random: the same chart each time.
 const SEED = 20260101;
 
@@ -15,26 +14,24 @@ export async function data({ data, columnVariables = [], groupVariable, options,
   const T = chartKindText(resultLocale);
   const covariates = columnVariables.filter(({ id }) => id !== groupVariable?.id);
   if (!groupVariable || !covariates.length) throw new Error(say('text.balanceColumns'));
-  const rows = data.filter((row) => present(row[groupVariable.name]) && covariates.every((variable) => present(row[variable.name]) && (!isAmount(variable) || Number.isFinite(Number(row[variable.name])))));
+  const rows = usablePlaces(data, groupVariable, covariates).map((at) => data[at]);
   const levels = groupLevels(groupVariable, rows);
   if (levels.length !== 2) throw new Error(say('text.balanceTwoGroups', { n: levels.length }));
   const treated = levels.includes(options.balanceTreated) ? options.balanceTreated : levels[1];
   const control = levels.find((level) => level !== treated);
   const tr = rows.map((row) => (String(row[groupVariable.name]) === treated ? 1 : 0));
-  // Short names inside: those of the columns could look like a column with its category.
-  const values = Object.fromEntries(covariates.map((variable, i) => [`c${i}`, rows.map((row) => (isAmount(variable) ? Number(row[variable.name]) : String(row[variable.name])))]));
+  const values = shortColumns(rows, covariates);
   const [core, causal] = [(await loadRStats()).core, await loadRStatsArea('causal')];
   const { ps } = causal.weightit(tr, values, { method: 'glm', link: 'logit', estimand: 'ATT' });
-  if (ps.some((p) => !(p > 1e-9 && p < 1 - 1e-9))) throw new Error(say('text.balanceSeparated'));
+  if (ps.some(isCertain)) throw new Error(say('text.balanceSeparated'));
   core.setSeed(SEED);
   const caliper = Number(options.balanceCaliper);
   const matched = causal.match(tr, core.qlogis(ps), { estimand: options.balanceEstimand, M: options.balanceMatches, ...(caliper > 0 ? { caliper } : {}) });
   if (!matched.indexTreated.length) throw new Error(say('text.balanceNoPairs'));
   const { rows: names, diffUn, diffAdj } = causal.balTab(tr, values, { match: matched, binary: 'std' });
-  const labels = columnNames(covariates);
-  const nameOf = (key) => { const at = key.indexOf('_'); const label = labels[Number(key.slice(1, at < 0 ? undefined : at))]; return at < 0 ? label : `${label}: ${key.slice(at + 1)}`; };
+  const termOf = termsOf(covariates);
   const groups = [T('text.matchBefore'), T('text.matchAfter')];
-  const found = names.flatMap((key, i) => [diffUn[i], diffAdj[i]].map((x, k) => ({ x, name: nameOf(key), group: groups[k] }))).filter(({ x }) => Number.isFinite(x));
+  const found = names.flatMap((key, i) => [diffUn[i], diffAdj[i]].map((x, k) => ({ x, name: termOf(key).name, group: groups[k] }))).filter(({ x }) => Number.isFinite(x));
   if (!found.length) throw new Error(say('text.balanceColumns'));
   const groupName = (level) => `${groupVariable.label || groupVariable.name} (${level})`;
   const count = (list) => new Set(list).size;

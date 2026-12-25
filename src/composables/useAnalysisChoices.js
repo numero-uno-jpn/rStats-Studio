@@ -7,7 +7,7 @@ import { coxFormulaOf, followedFormulas, glmFormulaOf, rebuiltFormulas } from '.
 import { followedRowFilters } from '../services/analysis-rows.js';
 import { usedRows } from '../services/used-rows.js';
 
-const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns)$|^regressionWeights$/;
+const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns|psCovariates)$|^regressionWeights$/;
 
 /**
  * Dataset-derived choices for the analysis forms (variable lists by type, levels, Cox survival
@@ -24,7 +24,7 @@ export function useAnalysisChoices(ctx) {
     networkTreatment2Variable, networkTreatments, ordinalContrasts, ordinalFormula, ordinalLevels,
     ordinalOffset, ordinalPlotAt, ordinalPlotFrom, ordinalPlotTo, ordinalPlotVariable,
     ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, ordinalWeights, outcomeVariable, regressionContrasts, regressionFormula, regressionLevels,
-    predictorVariable, selectedVariableId, survivalGroupVariable, survivalStatusVariable, survivalTimeVariable,
+    predictorVariable, psCovariates, psTreatedValue, psTreatmentVariable, selectedVariableId, survivalGroupVariable, survivalStatusVariable, survivalTimeVariable,
   } = ctx;
   const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 
@@ -141,10 +141,14 @@ export function useAnalysisChoices(ctx) {
     regressionContrasts.value = {};
     const timeVariable = numeric.find((v) => /time|follow.?up|duration/i.test(v.name)) ?? numeric[0];
     survivalTimeVariable.value = timeVariable?.id ?? '';
+    const twoGroups = imported.variables.find((v) => v.role !== 'id' && ['nominal', 'ordinal'].includes(v.role) && orderedLevels(v, imported.rows.map((row) => row[v.name])).length === 2);
     const status = imported.variables.find((v) => ['number', 'integer'].includes(v.type) && /event|status/i.test(v.name))
       ?? imported.variables.find((v) => ['number', 'integer'].includes(v.type) && !['continuous', 'id'].includes(v.role));
     survivalStatusVariable.value = status?.id ?? '';
     survivalGroupVariable.value = categorical?.id ?? '';
+    psTreatmentVariable.value = twoGroups?.id ?? '';
+    psTreatedValue.value = '';
+    psCovariates.value = [];
     coxTimeVariable.value = timeVariable?.id ?? '';
     coxStatusVariable.value = status?.id ?? '';
     coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);

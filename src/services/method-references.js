@@ -30,6 +30,7 @@ export const DEDICATED_FUNCTIONS = {
   ets: ['ets'],
   survival: ['survfit', 'survdiff'],
   coxph: ['coxph', 'coxZph'],
+  propensity: ['weightit', 'match', 'balTab', 'trimWeights'],
   cuminc: ['cuminc'],
   multivariate: ['princomp', 'hclust', 'kmeans', 'cmdscale', 'ca', 'lda', 'manova'],
   'quality-control': ['qcc', 'processCapability', 'cusum', 'ewma'],
@@ -70,13 +71,14 @@ const BY_SETTING = {
   decomposition: ({ decompMethod }) => [decompMethod === 'stl' ? 'stl' : 'mstl'],
   arima: ({ arimaMode }) => (arimaMode === 'manual' ? ['arima'] : ['autoArima', 'arima']),
   multivariate: ({ multivariateMethod }) => MULTIVARIATE[multivariateMethod] ?? [],
+  propensity: ({ psMethod, psTrim }) => (psMethod === 'weight' ? ['weightit', ...(Number(psTrim) > 0 ? ['trimWeights'] : []), 'balTab'] : ['match', 'balTab']),
   'quality-control': ({ qualityChartType }) => (qualityChartType === 'shewhart' ? ['qcc', 'processCapability'] : [qualityChartType]),
 };
 
 /** The analysis options read above (`nonparametricGroupCount` comes with them, computed). */
 export const REFERENCE_SETTINGS = [
   'anovaPostHoc', 'arimaMode', 'contingencyTest', 'decompMethod', 'frequencyTestLevel', 'metaBinaryMethod', 'metaInputMode', 'multivariateMethod',
-  'nonparametricPostHoc', 'nonparametricTwoGroupTest', 'qualityChartType', 'regressionModelType', 'spectrumMethod',
+  'nonparametricPostHoc', 'nonparametricTwoGroupTest', 'psMethod', 'psTrim', 'qualityChartType', 'regressionModelType', 'spectrumMethod',
 ];
 
 /** The functions a section calls with the current settings. */

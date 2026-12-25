@@ -1,7 +1,7 @@
 // Help for each analysis ("About this analysis" above the settings), in eight languages.
 // English is the source; the other languages translate it entry by entry (same ids and fields).
 // sections: the headings of the five parts. Each analysis: use, data, assumptions, reading, cautions.
-export const analysisHelpIds = ["descriptives","frequencies","ttests","anova","nonparametric","contingency","correlation","regression","glm","survival","coxph","cuminc","bland-altman","meta","meta-cumulative","meta-influence","meta-regression","meta-subgroup","network-meta","publication-bias","arima","decomposition","ets","forecast-comparison","spectral-analysis","stationarity","tscv","multivariate","quality-control"];
+export const analysisHelpIds = ["descriptives","frequencies","ttests","anova","nonparametric","contingency","correlation","regression","glm","survival","coxph","propensity","cuminc","bland-altman","meta","meta-cumulative","meta-influence","meta-regression","meta-subgroup","network-meta","publication-bias","arima","decomposition","ets","forecast-comparison","spectral-analysis","stationarity","tscv","multivariate","quality-control"];
 
 import { contingencyHelp } from './contingency.js';
 
@@ -78,6 +78,13 @@ export const analysisHelp = {
    assumptions: "Censoring should be independent of event risk conditional on the model, observations should be independent unless robust handling is justified, and predictor effects are assumed proportional over time unless the model is extended.",
    reading: "Read each hazard ratio with its confidence interval: above 1 means a higher event rate at any time, holding the other terms fixed. Check the proportional-hazards test and plot; a clear trend means the hazard ratio changes over time.",
    cautions: "A Cox model estimates hazard associations, not cumulative incidence or absolute risk. With competing events, define the event of interest and interpret the cause-specific hazard accordingly.",
+  },
+  "propensity": {
+   use: "Makes a treated and an untreated group comparable in the background you choose, by matching or weighting with the propensity score, and shows how alike they are before and after.",
+   data: "One column with the treatment (two values) and one or more numeric or categorical columns that were known before the treatment. Rows with a missing value in any of them are left out.",
+   assumptions: "Everything that affects both the treatment and the outcome is among the covariates, the two groups overlap, and one person's treatment does not change another's outcome.",
+   reading: "First look at the standardized differences after the adjustment, then at the overlap of the propensity scores, and at the number of people left or the size of the weights. If a covariate still differs, change the settings before looking at an outcome.",
+   cautions: "Background that was not measured cannot be adjusted. Matching can leave people out, and a limit on the weights changes whom the result stands for. Report the estimand, the settings and the balance.",
   },
   "cuminc": {
    use: "Estimates cause-specific cumulative incidence when other event types can prevent the event of interest, and can compare groups.",
@@ -279,6 +286,13 @@ export const analysisHelp = {
    reading: "各ハザード比を信頼区間とあわせて読みます。1 より大きければ、ほかの項を固定したとき、どの時点でもイベントの起きる率が高いことを示します。比例ハザード性の検定と図を確かめてください。はっきりした傾向があれば、ハザード比は時間とともに変わっています。",
    cautions: "Coxモデルが推定するのはハザードとの関連であり、累積発生率や絶対リスクではありません。競合イベントがある場合は対象イベントを明確にし、原因別ハザードとして解釈してください。",
   },
+  "propensity": {
+   use: "傾向スコアを使ったマッチングか重み付けで、治療を受けた群と受けなかった群を、選んだ背景についてそろえます。そろえる前と後の似かたも示します。",
+   data: "処置の列 (値は 2 種類) と、治療の前に決まっている数値またはカテゴリの列を 1 つ以上使います。どれかが欠けた行は除きます。",
+   assumptions: "治療と結果の両方に影響するものがすべて共変量に入っていること、2 群の傾向スコアが重なっていること、ある人の治療がほかの人の結果を変えないことを仮定します。",
+   reading: "まず調整後の標準化差を見て、次に傾向スコアの重なり、残った人数や重みの大きさを確かめます。差が残る共変量があれば、結果を見る前に設定を見直します。",
+   cautions: "測っていない背景の違いは調整できません。マッチングでは除かれる人が出ることがあり、重みに上限を付けると結果が表す集団が変わります。論文には、誰にとっての効果か、設定、バランスを書きます。",
+  },
   "cuminc": {
    use: "対象イベントより先に別のイベントが起こり得る状況で累積発生率を推定し、群間比較も行います。",
    data: "0以上の追跡時間と、打ち切りおよびイベントの種類を区別できるカテゴリ変数を使います。群別比較や層別にはカテゴリ変数を追加できます。",
@@ -478,6 +492,13 @@ export const analysisHelp = {
    assumptions: "在模型条件下，删失应与事件风险独立；观测通常应相互独立。除非使用扩展模型，预测变量的效应被假定随时间保持比例。",
    reading: "阅读每个风险比及其置信区间：大于 1 表示在其他项固定的情况下，任一时点的事件发生率都更高。请检查比例风险检验和图形。如果有明显趋势，说明风险比随时间发生变化。",
    cautions: "Cox 模型估计的是风险率关联，而不是累积发生率或绝对风险。存在竞争事件时，应明确目标事件，并按原因特异风险率解释结果。",
+  },
+  "propensity": {
+   use: "利用倾向评分进行匹配或加权，使治疗组与未治疗组在所选背景因素上可比，并显示调整前后的相似程度。",
+   data: "一个处理列 (两个值) 以及一个或多个治疗前已确定的数值或分类列。任一列缺失的行会被排除。",
+   assumptions: "假定同时影响治疗和结局的因素都在协变量中，两组的倾向评分有重叠，且一个人的治疗不影响他人的结局。",
+   reading: "先看调整后的标准化差异，再看倾向评分的重叠以及剩余人数或权重大小。若仍有协变量存在差异，请在查看结局之前调整设置。",
+   cautions: "无法调整未测量的背景差异。匹配可能排除部分人，限制权重会改变结果所代表的人群。请报告估计目标、设置和平衡情况。",
   },
   "cuminc": {
    use: "当其他事件可能阻止目标事件发生时估计累积发生率，并可比较不同组。",
@@ -679,6 +700,13 @@ export const analysisHelp = {
    reading: "각 위험비를 신뢰구간과 함께 읽습니다. 1보다 크면, 다른 항들을 고정했을 때 어느 시점에서든 사건 발생률이 높다는 뜻입니다. 비례 위험 검정과 그림을 확인하세요. 뚜렷한 추세가 있으면 위험비가 시간에 따라 변하고 있다는 뜻입니다.",
    cautions: "Cox 모형은 위험률과의 연관성을 추정하며 누적발생률이나 절대 위험을 추정하지 않습니다. 경쟁 사건이 있으면 관심 사건을 명확히 하고 원인별 위험률로 해석하세요.",
   },
+  "propensity": {
+   use: "성향점수를 이용한 매칭이나 가중으로 치료받은 집단과 받지 않은 집단을 선택한 배경에서 비슷하게 만들고, 전후의 유사성을 보여 줍니다.",
+   data: "처치 열(값 두 가지)과 치료 전에 정해진 숫자 또는 범주 열을 하나 이상 사용합니다. 하나라도 결측인 행은 제외합니다.",
+   assumptions: "치료와 결과 모두에 영향을 주는 것이 모두 공변량에 있고, 두 집단의 성향점수가 겹치며, 한 사람의 치료가 다른 사람의 결과를 바꾸지 않는다고 가정합니다.",
+   reading: "먼저 조정 후 표준화 차이를 보고, 성향점수의 겹침과 남은 인원 또는 가중치 크기를 확인합니다. 차이가 남으면 결과를 보기 전에 설정을 바꿉니다.",
+   cautions: "측정하지 않은 배경의 차이는 조정할 수 없습니다. 매칭은 사람을 제외할 수 있고, 가중치를 제한하면 결과가 나타내는 집단이 달라집니다. 추정 대상, 설정, 균형을 보고하세요.",
+  },
   "cuminc": {
    use: "관심 사건 전에 다른 사건이 발생할 수 있는 상황에서 누적발생률을 추정하고 집단을 비교합니다.",
    data: "0 이상의 추적 시간과 검열 및 각 사건 원인을 구분하는 범주형 상태 변수가 필요합니다. 선택적 그룹 및 층화 변수도 범주형이어야 합니다.",
@@ -878,6 +906,13 @@ export const analysisHelp = {
    assumptions: "La censura debe ser independiente del riesgo del evento condicionada al modelo, y las observaciones deben ser independientes. Sin una extensión del modelo, se supone que los efectos de los predictores son proporcionales en el tiempo.",
    reading: "Lea cada razón de riesgos con su intervalo de confianza: un valor mayor que 1 indica una tasa de evento más alta en cualquier momento, manteniendo fijos los demás términos. Revise la prueba de riesgos proporcionales y el gráfico; una tendencia clara significa que la razón de riesgos cambia con el tiempo.",
    cautions: "El modelo de Cox estima asociaciones con la tasa de riesgo, no incidencia acumulada ni riesgo absoluto. Si hay eventos competitivos, defina el evento de interés e interprete el riesgo específico por causa.",
+  },
+  "propensity": {
+   use: "Hace comparables un grupo tratado y otro no tratado en las características elegidas, emparejando o ponderando con la puntuación de propensión, y muestra su parecido antes y después.",
+   data: "Una columna con el tratamiento (dos valores) y una o más columnas numéricas o categóricas conocidas antes del tratamiento. Se excluyen las filas con algún valor perdido en ellas.",
+   assumptions: "Todo lo que influye tanto en el tratamiento como en el desenlace está entre las covariables, los dos grupos se solapan y el tratamiento de una persona no cambia el desenlace de otra.",
+   reading: "Mire primero las diferencias estandarizadas tras el ajuste, luego el solapamiento de las puntuaciones y el número de personas restantes o el tamaño de los pesos. Si una covariable aún difiere, cambie los ajustes antes de mirar el desenlace.",
+   cautions: "No se pueden ajustar las características no medidas. El emparejamiento puede excluir a personas y limitar los pesos cambia a quién representa el resultado. Informe el estimando, los ajustes y el equilibrio.",
   },
   "cuminc": {
    use: "Estima la incidencia acumulada cuando otros eventos pueden impedir el evento de interés y permite comparar grupos.",
@@ -1079,6 +1114,13 @@ export const analysisHelp = {
    reading: "Lesen Sie jede Hazard Ratio mit ihrem Konfidenzintervall: Werte über 1 bedeuten zu jedem Zeitpunkt eine höhere Ereignisrate bei konstant gehaltenen übrigen Termen. Prüfen Sie den Test und den Plot auf proportionale Hazards; ein deutlicher Trend bedeutet, dass sich die Hazard Ratio mit der Zeit ändert.",
    cautions: "Ein Cox-Modell schätzt Zusammenhänge mit der Hazard-Rate, nicht kumulative Inzidenz oder absolutes Risiko. Bei konkurrierenden Ereignissen muss das interessierende Ereignis klar definiert und die ursachenspezifische Hazard interpretiert werden.",
   },
+  "propensity": {
+   use: "Macht eine behandelte und eine unbehandelte Gruppe durch Matching oder Gewichtung mit dem Propensity-Score in den gewählten Merkmalen vergleichbar und zeigt die Ähnlichkeit vorher und nachher.",
+   data: "Eine Spalte mit der Behandlung (zwei Werte) und eine oder mehrere numerische oder kategoriale Spalten, die vor der Behandlung bekannt waren. Zeilen mit fehlenden Werten darin werden ausgeschlossen.",
+   assumptions: "Alles, was Behandlung und Zielgröße beeinflusst, ist unter den Kovariaten, die Gruppen überlappen sich, und die Behandlung einer Person ändert nicht das Ergebnis einer anderen.",
+   reading: "Sehen Sie zuerst auf die standardisierten Differenzen nach der Adjustierung, dann auf die Überlappung der Scores und die verbliebenen Personen oder die Größe der Gewichte. Unterscheidet sich eine Kovariate noch, ändern Sie die Einstellungen, bevor Sie eine Zielgröße ansehen.",
+   cautions: "Nicht gemessene Merkmale lassen sich nicht ausgleichen. Matching kann Personen ausschließen, und eine Grenze für Gewichte ändert, für wen das Ergebnis steht. Berichten Sie Estimand, Einstellungen und Balance.",
+  },
   "cuminc": {
    use: "Schätzt die kumulative Inzidenz, wenn andere Ereignisse das interessierende Ereignis verhindern können, und vergleicht Gruppen.",
    data: "Verwenden Sie eine nichtnegative Nachbeobachtungszeit und eine kategoriale Statusvariable, die Zensierung und Ereignisursachen unterscheidet. Optionale Gruppen- und Strata-Variablen müssen kategorial sein.",
@@ -1279,6 +1321,13 @@ export const analysisHelp = {
    reading: "Lisez chaque rapport de risques avec son intervalle de confiance : au-dessus de 1 signifie un taux d’événements plus élevé à tout instant, les autres termes étant fixés. Vérifiez le test et le graphique de l’hypothèse des risques proportionnels ; une tendance nette signifie que le rapport de risques varie dans le temps.",
    cautions: "Le modèle de Cox estime des associations avec le risque instantané, pas l’incidence cumulée ni le risque absolu. En présence d’événements concurrents, définissez l’événement étudié et interprétez le risque spécifique à sa cause.",
   },
+  "propensity": {
+   use: "Rend comparables un groupe traité et un groupe non traité pour les caractéristiques choisies, par appariement ou pondération avec le score de propension, et montre leur ressemblance avant et après.",
+   data: "Une colonne avec le traitement (deux valeurs) et une ou plusieurs colonnes numériques ou catégorielles connues avant le traitement. Les lignes avec une valeur manquante dans l’une d’elles sont exclues.",
+   assumptions: "Tout ce qui influence à la fois le traitement et le résultat figure parmi les covariables, les deux groupes se chevauchent et le traitement d’une personne ne change pas le résultat d’une autre.",
+   reading: "Regardez d’abord les différences standardisées après ajustement, puis le chevauchement des scores et le nombre de personnes restantes ou la taille des poids. Si une covariable diffère encore, modifiez les réglages avant de regarder un résultat.",
+   cautions: "Les caractéristiques non mesurées ne peuvent pas être ajustées. L’appariement peut exclure des personnes et limiter les poids change la population représentée. Indiquez l’estimand, les réglages et l’équilibre.",
+  },
   "cuminc": {
    use: "Estime l’incidence cumulée lorsque d’autres événements peuvent empêcher l’événement étudié et permet de comparer les groupes.",
    data: "Utilisez un temps de suivi non négatif et une variable catégorielle d’état distinguant la censure de chaque cause d’événement. Les variables facultatives de groupe et de strate doivent être catégorielles.",
@@ -1478,6 +1527,13 @@ export const analysisHelp = {
    assumptions: "A censura deve ser independente do risco do evento condicionada ao modelo, e as observações devem ser independentes. Sem uma extensão do modelo, presume-se que os efeitos dos preditores sejam proporcionais ao longo do tempo.",
    reading: "Leia cada razão de riscos com seu intervalo de confiança: valores acima de 1 indicam uma taxa de eventos maior em qualquer momento, mantendo os demais termos fixos. Verifique o teste e o gráfico de riscos proporcionais; uma tendência clara indica que a razão de riscos muda ao longo do tempo.",
    cautions: "O modelo de Cox estima associações com a taxa de risco, não incidência acumulada nem risco absoluto. Com eventos competitivos, defina o evento de interesse e interprete o risco específico por causa.",
+  },
+  "propensity": {
+   use: "Torna comparáveis um grupo tratado e um não tratado nas características escolhidas, por pareamento ou ponderação com o escore de propensão, e mostra a semelhança antes e depois.",
+   data: "Uma coluna com o tratamento (dois valores) e uma ou mais colunas numéricas ou categóricas conhecidas antes do tratamento. Linhas com valor ausente em alguma delas são excluídas.",
+   assumptions: "Tudo o que influencia o tratamento e o desfecho está entre as covariáveis, os dois grupos se sobrepõem e o tratamento de uma pessoa não altera o desfecho de outra.",
+   reading: "Veja primeiro as diferenças padronizadas após o ajuste, depois a sobreposição dos escores e o número de pessoas restantes ou o tamanho dos pesos. Se uma covariável ainda diferir, mude as configurações antes de olhar um desfecho.",
+   cautions: "Características não medidas não podem ser ajustadas. O pareamento pode excluir pessoas, e limitar os pesos muda quem o resultado representa. Relate o estimando, as configurações e o equilíbrio.",
   },
   "cuminc": {
    use: "Estima a incidência acumulada quando outros eventos podem impedir o evento de interesse e permite comparar grupos.",

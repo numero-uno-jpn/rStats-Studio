@@ -25,6 +25,7 @@ function sampleVariables(id) {
 }
 
 function presetVariables(preset) {
+  if (preset.data.dataset) return presetDatasetToData(presetDatasets[preset.data.dataset]).variables;
   return preset.data.sample ? sampleVariables(preset.data.sample) : builtinDatasets[preset.data.builtin]().variables;
 }
 
@@ -43,6 +44,8 @@ test('examples use known analyses, unique ids and known data', () => {
     if (preset.data.sample) {
       assert.ok(catalog.datasets.some((entry) => entry.id === preset.data.sample), preset.id + ': not in the rStats.js catalog');
       assert.ok(sampleDatasetNames[preset.data.sample], preset.id + ': no short name for ' + preset.data.sample);
+    } else if (preset.data.dataset) {
+      assert.ok(presetDatasets[preset.data.dataset], preset.id + ': unknown data');
     } else {
       assert.equal(typeof builtinDatasets[preset.data.builtin], 'function', preset.id + ': unknown builtin data');
     }

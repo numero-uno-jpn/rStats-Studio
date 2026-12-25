@@ -2431,3 +2431,13 @@ Object.assign(translations.es, { missingValues: 'Valores ausentes' });
 Object.assign(translations.de, { missingValues: 'Fehlende Werte' });
 Object.assign(translations.fr, { missingValues: 'Valeurs manquantes' });
 Object.assign(translations['pt-BR'], { missingValues: 'Valores ausentes' });
+
+// Propensity score analysis.
+Object.assign(translations.en, { propensity: 'Propensity score analysis' });
+Object.assign(translations.ja, { propensity: '傾向スコア解析' });
+Object.assign(translations.zh, { propensity: '倾向评分分析' });
+Object.assign(translations.ko, { propensity: '성향점수 분석' });
+Object.assign(translations.es, { propensity: 'Análisis con puntuación de propensión' });
+Object.assign(translations.de, { propensity: 'Propensity-Score-Analyse' });
+Object.assign(translations.fr, { propensity: 'Analyse par score de propension' });
+Object.assign(translations['pt-BR'], { propensity: 'Análise com escore de propensão' });

@@ -1,0 +1,43 @@
+<script setup>
+import { computed, inject } from 'vue';
+import ColumnListPicker from '../../components/ColumnListPicker.vue';
+import EventValuePicker from '../../components/EventValuePicker.vue';
+import CheckField from '../../components/fields/CheckField.vue';
+import ChoiceField from '../../components/fields/ChoiceField.vue';
+import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
+import { optionText } from '../../i18n/options/index.js';
+import { allowsOverlap, allowsStabilizing, LINKS } from './design.js';
+
+const { dataset, locale, psCovariates, psMethod, psTreatedValue, psTreatmentVariable, psTrim, psWeightEstimand, psWeightMethod } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
+const candidates = computed(() => ({ ids: dataset.value.variables.filter((variable) => variable.id !== psTreatmentVariable.value).map((variable) => variable.id), reason: 'used' }));
+</script>
+
+<template>
+  <ColumnField id="ps-treatment" name="psTreatmentVariable" :label-text="O('label.psTreatmentVariable')" required />
+  <EventValuePicker id="ps-treated-value" v-model="psTreatedValue" :dataset="dataset" :variable-id="psTreatmentVariable" :locale="locale"
+    :words="{ title: O('ps.treated'), help: O('ps.treated.help'), required: O('ps.problem.treated') }" />
+  <ColumnListPicker id="ps-covariates" v-model="psCovariates" kind="predictors" :min="1" required :label="O('label.psCovariates')" :hint="O('field.psCovariates')" :accepts="candidates" :dataset="dataset" :locale="locale" />
+  <ChoiceField id="ps-method" name="psMethod" :label-text="O('label.psMethod')" :values="['match', 'weight']" />
+  <template v-if="psMethod === 'match'">
+    <ChoiceField id="ps-match-estimand" name="psMatchEstimand" :label-text="O('label.psEstimand')" help="psEstimand" set="psEstimand" :values="['ATT', 'ATC']">
+      <p class="option-field-note">{{ O('ps.noAte') }}</p>
+    </ChoiceField>
+    <NumberField id="ps-match-ratio" name="psMatchRatio" :label-text="O('label.psMatchRatio')" :min="1" :step="1" />
+    <NumberField id="ps-caliper" name="psCaliper" :label-text="O('label.psCaliper')" :min="0" :step="0.05" empty="none" />
+  </template>
+  <template v-else>
+    <ChoiceField id="ps-weight-estimand" name="psWeightEstimand" :label-text="O('label.psEstimand')" help="psEstimand" set="psEstimand" :values="['ATE', 'ATT', 'ATC', 'ATO']" />
+    <ChoiceField id="ps-weight-method" name="psWeightMethod" :label-text="O('label.psWeightMethod')" :values="['glm', 'cbps', 'ipt', 'ebal']">
+      <p v-if="psWeightEstimand === 'ATO' && !allowsOverlap(psWeightMethod)" class="field-warning" role="status">{{ O('ps.problem.overlap') }}</p>
+    </ChoiceField>
+    <CheckField v-if="allowsStabilizing(psWeightMethod, psWeightEstimand)" id="ps-stabilize" name="psStabilize" :label-text="O('label.psStabilize')" />
+    <ChoiceField id="ps-trim" name="psTrim" :label-text="O('label.psTrim')" :values="['0', '0.01', '0.02', '0.05', '0.1']" />
+    <MoreOptions>
+      <ChoiceField v-if="LINKS[psWeightMethod]" id="ps-weight-link" name="psWeightLink" :label-text="O('label.psWeightLink')" :values="LINKS[psWeightMethod]" />
+      <CheckField id="ps-trim-lower" name="psTrimLower" :disabled="psTrim === '0'" :label-text="O('label.psTrimLower')" />
+    </MoreOptions>
+  </template>
+</template>

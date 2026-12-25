@@ -1,0 +1,100 @@
+const LARGE = 0.1;
+export const isLarge = (difference) => Math.abs(difference) >= LARGE;
+
+/** The tables of a propensity score analysis: the people, the balance of the covariates and the weights. The values are those of rStats.js. */
+export function propensityTables({ result }, { T, format }) {
+  const { design } = result;
+  const { groups, terms } = design;
+  const matching = design.method === 'match';
+  const named = (group) => T(group ? 'psTreated' : 'psControl', { name: groups[group].level });
+  // The people the effect is asked for: some of them can be left without a partner.
+  const asked = groups[design.estimand === 'ATC' ? 0 : 1];
+  const leftOut = design.total - design.places.length;
+  const { number } = format;
+
+  const people = {
+    id: 'people', title: T('psPeopleOnly'),
+    columns: [
+      { key: 'name', label: T('psGroup'), type: 'text' },
+      { key: 'n', label: 'n', type: 'integer' },
+      ...(matching ? [{ key: 'kept', label: T('psMatched'), type: 'integer' }, { key: 'left', label: T('psUnmatched'), type: 'integer' }] : []),
+    ],
+    rows: [1, 0].map((group) => {
+      const { n, kept } = groups[group];
+      return { name: named(group), n, kept, left: n - kept };
+    }),
+    notes: [
+      T(`psFor.${design.estimand}`),
+      matching ? T('psMatching', { ratio: design.ratio, caliper: design.caliper ? T('psCaliper', { value: String(design.caliper).replace('.', format.point) }) : T('psNoCaliper') }) : '',
+      matching && asked.n > asked.kept ? T('psLeft', { n: asked.n - asked.kept, total: asked.n, level: asked.level }) : '',
+      leftOut > 0 ? T('rowsLeftOut', { n: leftOut }) : '',
+      ...design.warnings,
+    ],
+  };
+
+  const scores = groups[0].scores ? [{
+    id: 'scores', title: T('psScores'),
+    columns: [
+      { key: 'name', label: T('psGroup'), type: 'text' },
+      { key: 'low', label: T('psMin'), type: 'ratio' }, { key: 'high', label: T('psMax'), type: 'ratio' },
+      { key: 'below', label: T('psBelow'), type: 'integer' }, { key: 'above', label: T('psAbove'), type: 'integer' },
+    ],
+    rows: [1, 0].map((group) => {
+      const { scores: [low, high], below, above } = groups[group];
+      return { name: named(group), low, high, below, above };
+    }),
+    notes: [groups.some(({ below, above }) => below || above) ? T('psOutside') : ''],
+  }] : [];
+
+  const cell = ({ mean, sd }, category) => (category ? `${number(100 * mean, 1)}%` : `${format.cell(mean, 'estimate', sd)} (${format.cell(sd, 'estimate', sd)})`);
+  // The mark stands before the number, so that the decimal points stay below each other.
+  const difference = (value) => (isLarge(value) ? '* ' : '') + number(value, 3);
+  const large = (key) => terms.filter((term) => isLarge(term[key])).length;
+  const balance = {
+    id: 'balance', title: T('psBalance'),
+    columns: [
+      { key: 'name', label: T('psCovariate'), type: 'text' },
+      { key: 'smdBefore', label: T('psBefore', { what: T('psSmd') }), type: 'estimate' },
+      { key: 'smdAfter', label: T('psAfter', { what: T('psSmd') }), type: 'estimate' },
+      { key: 'ratioBefore', label: T('psBefore', { what: T('psRatio') }), type: 'statistic' },
+      { key: 'ratioAfter', label: T('psAfter', { what: T('psRatio') }), type: 'statistic' },
+    ],
+    rows: terms.map((term) => ({
+      name: term.name, smdBefore: difference(term.smdBefore), smdAfter: difference(term.smdAfter),
+      ratioBefore: term.category ? '' : term.ratioBefore, ratioAfter: term.category ? '' : term.ratioAfter,
+    })),
+    notes: [T('psCount', { total: terms.length, before: large('smdBefore'), after: large('smdAfter') }), T('psLarge'), T('psDirection'), T('psUnmeasured')],
+  };
+  const background = {
+    id: 'background', title: T('psBackground'),
+    columns: [
+      { key: 'name', label: T('psCovariate'), type: 'text' },
+      ...[['Before', 'psBefore'], ['After', 'psAfter']].flatMap(([when, words]) => [1, 0].map((group) => ({ key: `${group ? 'treated' : 'control'}${when}`, label: T(words, { what: groups[group].level }), type: 'estimate' }))),
+    ],
+    rows: terms.map(({ name, category, before, after }) => ({
+      name, treatedBefore: cell(before[1], category), controlBefore: cell(before[0], category), treatedAfter: cell(after[1], category), controlAfter: cell(after[0], category),
+    })),
+    notes: [T('psCells')],
+  };
+  if (matching) return [people, balance, background, ...scores];
+
+  const weights = {
+    id: 'weights', title: T('psWeights'),
+    columns: [
+      { key: 'name', label: T('psGroup'), type: 'text' }, { key: 'n', label: 'n', type: 'integer' }, { key: 'ess', label: T('psEss'), type: 'estimate' },
+      { key: 'mean', label: T('psMean'), type: 'statistic' },
+      { key: 'min', label: T('psMin'), type: 'statistic' }, { key: 'max', label: T('psMax'), type: 'statistic' },
+      { key: 'cv', label: T('psCv'), type: 'statistic' },
+    ],
+    rows: [1, 0].map((group) => {
+      const { n, weights: { range, mean, cv, ess } } = groups[group];
+      return { name: named(group), n, mean, cv, min: range[0], max: range[1], ess: number(ess, 1) };
+    }),
+    notes: [
+      design.converged === false ? T('psNotConverged') : '',
+      design.trim ? T(design.trim.lower ? 'psTrimmedBoth' : 'psTrimmed', { share: number(100 * design.trim.share, 0) }) : '',
+      design.stabilized ? T('psStable') : '', T('psEssNote'),
+    ],
+  };
+  return [people, balance, background, weights, ...scores];
+}

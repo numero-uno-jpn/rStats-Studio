@@ -11,7 +11,8 @@ import { generatedPresetLabel, generatedPresets } from '../generated/examples.js
  * and the settings to apply after the data's defaults (useAnalysisChoices' applyDatasetDefaults):
  *
  * - data: { sample: '<rStats.js dataset id>' } (fetched from the rStats.js site when chosen, see
- *   services/sample-datasets.js) or { builtin: '<key of builtinDatasets>' } (generated in the app)
+ *   services/sample-datasets.js), { builtin: '<key of builtinDatasets>' } (generated in the app) or
+ *   { dataset: '<id in data/preset-datasets>' }
  * - columns: per column name, variable fields to override when the data is loaded (e.g. a 0/1
  *   treatment column read as numbers, used as groups)
  * - settings: analysis option ref names (the keys saved in the Notebook and project files) to values.
@@ -97,6 +98,8 @@ export const analysisPresets = [
   { id: 'coxph-cohort', section: 'coxph', data: { sample: 'survival-cohort' }, columns: { treatment: { role: 'nominal' } },
     settings: { coxTimeVariable: col('follow_up_time'), coxStatusVariable: col('event'), coxEventValue: '1', coxPredictorVariables: [col('treatment'), col('age_years'), col('biomarker_z')], coxStrataVariable: '' },
     after: ['buildCoxFormula'] },
+  { id: 'propensity-older', section: 'propensity', data: { dataset: 'treated-older-patients' },
+    settings: { psTreatmentVariable: col('treatment'), psTreatedValue: 'treated', psCovariates: [col('age'), col('sex'), col('bmi'), col('diabetes'), col('systolic')] } },
   { id: 'cuminc-cohort', section: 'cuminc', data: { sample: 'survival-cohort' }, columns: { treatment: { role: 'nominal' } },
     settings: { cumincTimeVariable: col('follow_up_time'), cumincStatusVariable: col('event'), cumincCencode: '0', cumincGroupVariable: col('treatment') } },
   { id: 'glm-cohort', section: 'glm', data: { sample: 'survival-cohort' },

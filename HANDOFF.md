@@ -6,8 +6,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## ここから始める (2026-12-25)
 **状態**
-- **結果の列**と「この分析で使う行」を実装した (2026-12-25。仕様書 §54、`PROGRESS.md` の末尾)。`f7bb8bb6` からのコミットは **push していない**。E2E の全件は push 後の CI で確かめる
-- `5c5128b0` まで `work/vue3-dashboard-foundation` へ push 済みで、CI は全件成功。rStats.js 1.49.2 と rstats-ui 0.6.1 への更新は完了し、推奨で決めたことはユーザーの確認済み
+- **結果の列**と「この分析で使う行」を実装した (2026-12-25。仕様書 §54、`PROGRESS.md` の末尾)。`27859e79` まで push 済みで、CI は全件成功 (E2E 386 件)
+- rStats.js 1.49.2 と rstats-ui 0.6.1 への更新は完了し、推奨で決めたことはユーザーの確認済み
 - 計算を裏で行う Worker、補完とべき変換、エラーの理由の翻訳も push 済み (`PROGRESS.md` の末尾、仕様書 §39・§52)。エラーの理由は 27 種類。残っていた不具合 5 件も直した。その後、文字コード・日付の単位・数値の列の日付を直した (仕様書 §53)。push はユーザーに確認してから
 - 開発サーバー (8770) は `npm run dev -- --force` で起動し直す。そのままだと古い版が動く
 - `emmConfint` の `crossAdjust` は `claude-code-work` の Issue #20 で報告し、対応済み (1.49.3 に入る予定。Studio で変えることはない)
@@ -40,7 +40,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
    - ユーザーの方針: rStats.js は正しい前提で、画面の操作の後に、関数へ正しい引数が渡るかに重点を置く。`tests/helpers/engine-calls.js` で、渡った引数を記録して比べられる
    - `702b6e17` まで push 済みで、CI は成功 (run 51520826414)。その後、列の型・尺度・群の順序の不具合を直した (`PROGRESS.md` の「型・尺度・群の順序の修正」、仕様書 §47)。この分も push 済み
    - ChatGPT の指摘は `claude-code-work` の Issue #18 (open のまま)。結果は返した
-2. 傾向スコア解析の全体 (`docs/PROPENSITY_SCORE_PLAN.ja.md`、未決の点あり)。前提の結果の列はできた。グラフの計画の残りは `docs/CHART_COVERAGE.ja.md`「まだないもの」で、どれも計算エンジンに分析がないか、専用の図の設計が要る
+2. 傾向スコア解析 (`docs/PROPENSITY_SCORE_PLAN.ja.md`)。未決の点は決まり、段階 1 (マッチング・重み付け・バランス) は実装した (`PROGRESS.md`)。次は段階 2 (アウトカムの比較)、段階 3 (結果の列と文書)。グラフの計画の残りは `docs/CHART_COVERAGE.ja.md`「まだないもの」で、どれも計算エンジンに分析がないか、専用の図の設計が要る
 3. 新しい図の値を R や Reactive stat と見比べる
 4. 欠損値の補完、Box–Cox、Yeo–Johnson は実装済み (「新しい列を作る」の「欠損値を埋める」と「数値を変換」。仕様書 §39)
 5. 直接入力の第 2・3 段階 (平均・SD・人数、件数と総数、群ごとの生の値、相関行列)

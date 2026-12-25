@@ -58,6 +58,11 @@ export const ENGINE_SETTINGS = {
   qualityRunLength: 'qcc.runLength', qualityK: 'qcc.k', qualitySizeVariable: 'qcc.sizes', qualityNewDataVariable: 'qcc.newdata', qualityNewSizeVariable: 'qcc.newsizes',
   qualityTarget: 'processCapability.target', qualityCapabilityConfidence: 'processCapability.confidenceLevel',
   qualityHeadStart: 'cusum.headStart', qualityDecisionInterval: 'cusum.decisionInterval', qualitySeShift: 'cusum.seShift', qualityLambda: 'ewma.lambda',
+  // Propensity scores
+  psMatchEstimand: { of: 'match.estimand', away: ['ATE'], why: 'one person can then be in two pairs, and no test of the pairs would hold: weighting has it' },
+  psMatchRatio: 'match.M', psCaliper: { of: 'match.caliper', starts: '0.2, the width that Austin (2011) recommends' },
+  psWeightEstimand: 'weightit.estimand', psWeightMethod: { of: 'weightit.method', away: ['ps'], why: 'another name of the regression model' }, psWeightLink: 'weightit.link', psStabilize: 'weightit.stabilize',
+  psTrim: { of: 'trimWeights.at', own: 'the share of the weights that is lowered' }, psTrimLower: 'trimWeights.lower',
   // Multivariate
   multivariateCenter: 'prcomp.center', multivariateScale: 'prcomp.scale', multivariateRank: 'prcomp.rank', multivariateTol: 'prcomp.tol',
   multivariateDistance: 'dist.method', multivariateMinkowskiP: 'dist.p', multivariateDiag: 'dist.diag', multivariateUpper: 'dist.upper', multivariateLabelVariable: 'dist.labels',
@@ -133,6 +138,8 @@ export const LEFT_OUT = {
   ...Object.fromEntries(['confLevel', 'weights', 'ties', 'init', 'control.eps', 'control.iterMax', 'control.tolerChol', 'control.tolerInf', 'control.timefix', 'nocenter', 'robust', 'levels'].map((name) => [`survfitCoxph.${name}`, 'That of the model'])),
   'survfitCoxph.scale': 'Times stay in the unit of the data', 'survfitCoxph.start': FORMULA, 'survfitCoxph.strata': FORMULA,
   'cuminc.levels': GIVEN,
+  'match.levels': GIVEN, 'weightit.levels': GIVEN, 'trimWeights.levels': GIVEN, 'trimWeights.treat': GIVEN,
+  'balTab.match': GIVEN, 'balTab.weightit': GIVEN, 'balTab.weights': GIVEN, 'balTab.estimand': GIVEN, 'balTab.levels': GIVEN, 'balTab.binary': 'Standardized, as the note below the table says',
   'metagen.levelPredict': 'With the confidence level', 'metagen.levelHetstat': 'With the confidence level', 'metagen.sm': 'The effect is what the column holds',
   'metabias.counts.e1': COUNTS, 'metabias.counts.n1': COUNTS, 'metabias.counts.e2': COUNTS, 'metabias.counts.n2': COUNTS,
   ...Object.fromEntries(['x1i', 't1i', 'x2i', 't2i', 'ai', 'bi', 'ci', 'di', 'n1i', 'n2i', 'slab'].map((name) => [`rmaMh.${name}`, FORMULA])),
@@ -150,7 +157,7 @@ export const FUNCTIONS_OF_SCREENS = {
   ttests: ['tTest'], anova: ['onewayTest', 'gamesHowellTest', 'tukeyTest'], nonparametric: ['brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'],
   frequencies: ['binomTest'], contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'lblTest', 'propTrendTest', 'mcnemarTest', 'kappa2', 'diagnosticTests', 'oddsRatio'],
   correlation: ['corTest'], 'bland-altman': ['blandAltman'], regression: ['lm', 'confint', 'emmeans', 'emmSummary', 'polr'], glm: ['glm', 'glmConfint'],
-  survival: ['survfit', 'survdiff'], coxph: ['coxph', 'coxZph', 'survfitCoxph'], cuminc: ['cuminc'],
+  survival: ['survfit', 'survdiff'], coxph: ['coxph', 'coxZph', 'survfitCoxph'], cuminc: ['cuminc'], propensity: ['match', 'weightit', 'trimWeights', 'balTab'],
   meta: ['metagen', 'rmaMh'], 'publication-bias': ['metabias'], 'network-meta': ['netmeta', 'netrank'], 'quality-control': ['qcc', 'processCapability', 'cusum', 'ewma'],
   stationarity: ['ndiffs', 'nsdiffs'], decomposition: ['stl', 'mstl'], arima: ['forecastArima', 'autoArima', 'forecastFromArima'], ets: ['ets', 'forecastEts'], tscv: ['tsCV'],
 };

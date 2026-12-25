@@ -13,6 +13,10 @@ import { run as coxphRun } from './coxph/run.js';
 import { format as coxphFormat } from './coxph/format.js';
 import { coxTables } from './coxph/table.js';
 import { figures as coxFigures } from './coxph/figures.js';
+import { run as propensityRun } from './propensity/run.js';
+import { format as propensityFormat } from './propensity/format.js';
+import { propensityTables } from './propensity/table.js';
+import { figures as propensityFigures } from './propensity/figures.js';
 import { run as cumincRun } from './cuminc/run.js';
 import { format as cumincFormat } from './cuminc/format.js';
 import { run as decompositionRun } from './decomposition/run.js';
@@ -99,6 +103,7 @@ export const analysisRegistry = {
   'multivariate': { run: multivariateRun, format: multivariateFormat },
   'network-meta': { run: networkMetaRun },
   'nonparametric': { run: groupComparisonRun, tables: nonparametricTables, figures: nonparametricFigures },
+  'propensity': { run: propensityRun, format: propensityFormat, tables: propensityTables, figures: propensityFigures },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
   'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: regressionTables, figures: regressionFigures },

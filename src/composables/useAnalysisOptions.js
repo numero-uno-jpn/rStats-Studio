@@ -42,6 +42,19 @@ export function useAnalysisOptions(dataset) {
   const survivalStartVariable = ref('');
   const survivalIdVariable = ref('');
   const survivalWeightsVariable = ref('');
+  const psTreatmentVariable = ref('');
+  const psTreatedValue = ref('');
+  const psCovariates = ref([]);
+  const psMethod = ref('match');
+  const psMatchEstimand = ref('ATT');
+  const psMatchRatio = ref(1);
+  const psCaliper = ref(0.2);
+  const psWeightEstimand = ref('ATE');
+  const psWeightMethod = ref('glm');
+  const psWeightLink = ref('logit');
+  const psStabilize = ref(false);
+  const psTrim = ref('0');
+  const psTrimLower = ref(false);
   const coxTimeVariable = ref('followup');
   const coxStatusVariable = ref('event');
   const coxEventValue = ref('');
@@ -461,6 +474,19 @@ export function useAnalysisOptions(dataset) {
     coxTimeVariable,
     coxStatusVariable,
     coxEventValue,
+    psTreatmentVariable,
+    psTreatedValue,
+    psCovariates,
+    psMethod,
+    psMatchEstimand,
+    psMatchRatio,
+    psCaliper,
+    psWeightEstimand,
+    psWeightMethod,
+    psWeightLink,
+    psStabilize,
+    psTrim,
+    psTrimLower,
     coxPredictorVariables,
     coxStrataVariable,
     coxFormula,

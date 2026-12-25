@@ -9,8 +9,8 @@ const { notebookApp } = await import('./helpers/notebook-app.js');
 const { sampleDataset } = await import('./helpers/sample-data.js');
 const { analysisPresets, applyPresetColumns, builtinDatasets, resolvePresetSettings } = await import('../src/data/analysis-presets.js');
 
-// Time series, control charts and cumulative results follow the rows; the clusters and maps below start from them.
-const BY_ROWS = new Set(['stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'forecast-comparison', 'meta-cumulative', 'quality-control']);
+// Time series, control charts, cumulative results and the search for partners follow the rows; the clusters and maps below start from them.
+const BY_ROWS = new Set(['stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'forecast-comparison', 'meta-cumulative', 'quality-control', 'propensity']);
 // Tables with one line for each study: the lines follow the rows, the numbers in them do not.
 const BY_STUDY = new Set(['meta', 'meta-influence', 'network-meta', 'publication-bias']);
 const lines = (text) => String(text).split('\n').filter((line) => !/^(yi\.f|vi\.f|study labels)/.test(line.trim())).map((line) => line.replace(/^\s*(Omitting |Filled )?([Ss]tudy )?\d+\s+/, '').trim().replace(/\s+/g, ' ')).sort().join('\n');

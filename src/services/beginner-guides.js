@@ -83,6 +83,7 @@ export const DEDICATED_GUIDES = {
   ets: ['timeseries.forecast'],
   survival: ['model.survival.kaplan_meier', 'test.survival.log_rank'],
   coxph: ['model.survival.cox', 'test.survival.ph'],
+  propensity: ({ psMethod }) => (psMethod === 'weight' ? ['causal.weighting', 'causal.matching'] : ['causal.matching', 'causal.weighting']),
   cuminc: ['model.survival.competing', 'test.survival.gray'],
   multivariate: ({ multivariateMethod }) => MULTIVARIATE[multivariateMethod] ?? [],
   'quality-control': ({ qualityChartType }) => QUALITY[qualityChartType] ?? [],

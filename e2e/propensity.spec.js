@@ -1,0 +1,50 @@
+import { test, expect } from '@playwright/test';
+
+// The propensity score analysis: choosing, matching, weighting, and what is said when it cannot be done.
+let errors;
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/rStats-Studio/');
+  const button = page.locator('.analysis-picker-button:visible').first();
+  if (!(await button.count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="propensity"]').first().click();
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.locator('[data-preset="propensity-older"]').click();
+  await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('and the example settings');
+});
+test.afterEach(() => { expect(errors).toEqual([]); });
+
+const run = (page) => page.getByRole('button', { name: /Run analysis/ }).click();
+const table = (page, id) => page.locator(`.result-figure-table[data-table="${id}"]`);
+
+test('matching: the people, the balance before and after, and the figures', async ({ page }) => {
+  await expect(page.locator('#ps-treated-value input:checked')).toHaveValue('treated');
+  await run(page);
+  await expect(table(page, 'people')).toContainText('5 of the 69 people in “treated” found no partner');
+  await expect(table(page, 'balance').locator('tbody tr')).toHaveCount(5);
+  await expect(table(page, 'balance')).toContainText('* 0.379');
+  await expect(table(page, 'weights')).toHaveCount(0);
+  await expect(page.locator('.rstats-output summary')).toBeVisible();
+  await expect(page.getByText('Balance of the covariates', { exact: true }).first()).toBeVisible();
+});
+
+test('weighting: its own fields, the summary of the weights, and a combination that does not exist', async ({ page }) => {
+  await page.locator('#ps-method').selectOption('weight');
+  await expect(page.locator('#ps-caliper')).toHaveCount(0);
+  await page.locator('#ps-stabilize').check();
+  await run(page);
+  await expect(table(page, 'weights').locator('tbody tr')).toHaveCount(2);
+  await expect(table(page, 'weights')).toContainText('Stabilized weights');
+  await page.locator('#ps-weight-method').selectOption('ebal');
+  await expect(page.locator('#ps-stabilize')).toHaveCount(0);
+  await page.locator('#ps-weight-estimand').selectOption('ATO');
+  await expect(page.locator('.field-warning')).toContainText('ATO');
+});
+
+test('a caliper that nobody meets is explained', async ({ page }) => {
+  await page.locator('#ps-caliper').fill('0.0000000001');
+  await run(page);
+  await expect(page.getByText('Nobody found enough partners within the largest distance.').first()).toBeVisible();
+});
