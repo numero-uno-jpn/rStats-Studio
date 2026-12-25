@@ -3068,7 +3068,7 @@ test('legacy local project data is upgraded to the versioned schema on export', 
   // At startup, the old save is moved into the saved works (and removed from localStorage), but not loaded automatically.
   await page.reload();
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
-  expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBeNull();
 
   // Only one saved work exists ("Previous save"), so Resume… opens it directly.
   await workMenu(page, 'Resume…');

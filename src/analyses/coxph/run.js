@@ -1,3 +1,4 @@
+import { rowValues } from '../row-values.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { optionText } from '../../i18n/options/index.js';
 import { toAnalysisData } from '../../services/analysisData.js';
@@ -153,6 +154,10 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
       adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
     }
   }
-  result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(subgroups ? { subgroups } : {}) };
+  const rows = rowValues(fit, executionDataset.rows.length, {
+    martingale: (model) => api.tests.coxphResiduals(model, { type: 'martingale' }).flat(),
+    deviance: (model) => api.tests.coxphResiduals(model, { type: 'deviance' }).flat(),
+  });
+  result = { kind: 'coxph', rows, values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(subgroups ? { subgroups } : {}) };
   return result;
 }

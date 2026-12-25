@@ -1,4 +1,5 @@
 // Results given back to the data as columns (docs/UI_SPECIFICATION.ja.md §54).
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '@numero-uno-jpn/rstats';
@@ -216,3 +217,46 @@ test('weighting: the weights after the limit; without a score only the weights',
   assert.ok(balanced, second.app.error());
   assert.deepEqual(resultColumns(balanced).outputs.map(({ name }) => name), ['weight_iptw']);
 });
+
+// One value for each row of a model. tests/fixtures/row-values.json: data with empty cells, a row filter, words, weights of 0
+// and times out of order, and the values R 4.5.2 gives (lm, glm, survival::coxph, MASS::lda, cmdscale, stl).
+const { columns: COLUMNS, rows: CELLS, expected: FROM_R } = JSON.parse(readFileSync(new URL('./fixtures/row-values.json', import.meta.url), 'utf8'));
+const modelData = () => ({
+  id: 'm', name: 'm', revision: 1, rowFilter: { expression: 'use == 1' },
+  variables: COLUMNS.slice(1).map((name) => (name === 'g' ? { id: 'id-g', name, label: name, type: 'text', role: 'nominal' } : number(name))),
+  rows: CELLS.map((cells) => Object.fromEntries(cells.map((cell, k) => [COLUMNS[k], cell]))),
+});
+const key = (name) => 'v' + COLUMNS.indexOf(name);
+const MODELS = [
+  ['regression', { outcomeVariable: 'id-y', predictorVariable: 'id-x', regressionFormula: `${key('y')} ~ ${key('x')} + ${key('g')}`, regressionWeights: 'id-w' }, ['fitted_lm', 'resid_lm', 'rstandard_lm', 'leverage_lm', 'cooks_lm']],
+  ['regression', { outcomeVariable: 'id-y', predictorVariable: 'id-x', regressionFormula: `${key('y')} ~ ${key('x')} + ${key('g')}`, regressionWeights: 'id-w', regressionNaAction: 'exclude' }, ['fitted_lm', 'resid_lm', 'rstandard_lm', 'leverage_lm', 'cooks_lm']],
+  ['glm', { glmResponseVariable: 'id-e', glmPredictorVariables: ['id-x', 'id-g'], glmFamily: 'binomial', glmLink: 'logit', glmFormula: `${key('e')} ~ ${key('x')} + ${key('g')}` }, ['fitted_glm', 'resid_glm', 'pearson_glm', 'leverage_glm', 'cooks_glm']],
+  ['coxph', { coxTimeVariable: 'id-t', coxStatusVariable: 'id-e', coxEventValue: '1', coxPredictorVariables: ['id-x', 'id-g'], coxStrataVariable: '', coxFormula: `Surv(${key('t')}, ${key('e')}) ~ ${key('x')} + ${key('g')}` }, ['lp_coxph', 'martingale_coxph', 'deviance_coxph']],
+  ['multivariate', { multivariateMethod: 'lda', multivariateLdaGrouping: 'id-g', multivariateLdaPredictors: ['id-x', 'id-y'] }, ['class_lda', 'prob_b_lda', 'LD1_lda']],
+  ['multivariate', { multivariateMethod: 'mds', multivariateVariables: ['id-x', 'id-y'], multivariateMdsDimensions: '2' }, ['MDS1', 'MDS2']],
+  ['decomposition', { decompMethod: 'stl', decompValueVariable: 'id-s', decompOrderVariable: 'id-when', decompFrequency: '4', decompSWindow: 'periodic' }, ['trend_stl', 'seasonal_stl', 'remainder_stl']],
+];
+for (const [section, settingsOf, names] of MODELS) {
+  test(`${section} ${settingsOf.multivariateMethod ?? settingsOf.regressionNaAction ?? ''}: each value stands beside its row and is that of R`, async () => {
+    const app = notebookApp(modelData());
+    const card = await app.run(section, settingsOf);
+    assert.ok(card, app.error());
+    const offer = resultColumns(card);
+    assert.deepEqual(names.filter((name) => !offer?.outputs.some((output) => output.name === name)), []);
+    add(app, card, offer.outputs.map(({ id, name }) => [id, name]));
+    for (const name of names) {
+      const found = values(app, name);
+      // The direction of an axis is arbitrary.
+      const first = Object.keys(FROM_R[name])[0];
+      const sign = /^(LD|MDS)/.test(name) && found[first] * FROM_R[name][first] < 0 ? -1 : 1;
+      for (const [id, value] of Object.entries(found)) {
+        const wanted = FROM_R[name][id] ?? null;
+        if (typeof wanted !== 'number') assert.equal(value, wanted, `${name} ${id}`);
+        else assert.ok(typeof value === 'number' && Math.abs(value * sign - wanted) < 1e-6 * Math.max(1, Math.abs(wanted)), `${name} ${id}: ${value}, R ${wanted}`);
+      }
+    }
+    // A card kept before these values were there offers none (its result has no rows).
+    if (['regression', 'glm', 'coxph'].includes(card.result.kind)) assert.equal(resultColumns({ ...card, result: { ...card.result, rows: undefined } }), null);
+    if (card.result.kind === 'decomposition') assert.equal(resultColumns({ ...card, result: { ...card.result, places: undefined } }), null);
+  });
+}

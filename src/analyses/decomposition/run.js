@@ -34,6 +34,6 @@ export async function run({ executionDataset, getOption, locale, t }) {
     if (values.filter(Number.isFinite).length<2) throw new Error(t('decompNeedsTwoObservations'));
     decomposition=timeSeriesApi.mstl(values,{frequency,sWindow,robust:getOption('decompRobust')});
   }
-  result={kind:'decomposition',values:decomposition,series:values,method:getOption('decompMethod'),frequency,orderName};
+  result={kind:'decomposition',places:orderedRows.map(({index})=>index),total:executionDataset.rows.length,values:decomposition,series:values,method:getOption('decompMethod'),frequency,orderName};
   return result;
 }

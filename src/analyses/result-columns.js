@@ -1,6 +1,6 @@
 // What a result can give back to the data as new columns, one value for each row it used (docs/UI_SPECIFICATION.ja.md §54).
 //
-//   OUTPUTS[result.kind](result, options) → { sources: [ids of the columns read], outputs: [{ id, name, type, role, chosen, values, … }], places }
+//   OUTPUTS[result.kind](result, options, record) → { sources: [ids of the columns read], outputs: [{ id, name, type, role, chosen, values, … }], places }
 //
 // `places`: where the rows used stand among those given to the analysis; without it they are the rows with a number in all sources.
 // `elsewhere`: the value of an output in the rows that were not used (without it they stay empty).
@@ -42,7 +42,63 @@ function propensity({ design }, options) {
     ],
   };
 }
+const finite = (value) => (Number.isFinite(value) ? value : null);
+const numbers = (values) => Array.from(values ?? [], finite);
+/** A value for each row of a fitted model; those the model does not have (see analyses/row-values.js) are not offered. */
+function modelOutputs(suffix, items) {
+  return items.filter(([, , values]) => values).map(([id, what, values, chosen = false]) => ({ id, name: `${id}_${suffix}`, what, chosen, ...amount, values }));
+}
+const model = (list) => (result, options, record) => ({
+  sources: result.rows ? record.dependencies?.columnIds : null, places: result.rows?.places, total: result.rows?.total,
+  outputs: result.rows ? list(result, result.rows.values) : [],
+});
+const regression = model(({ values: fit }, { standardized, leverage, cooks }) => modelOutputs('lm', [
+  ['fitted', 'fitted', numbers(fit.fittedValues), true], ['resid', 'residual', numbers(fit.residuals), true],
+  ['rstandard', 'standardized', standardized], ['leverage', 'leverage', leverage], ['cooks', 'cooks', cooks],
+]));
+const glm = model(({ fit }, { deviance, pearson, leverage, cooks }) => modelOutputs('glm', [
+  ['fitted', fit.family === 'binomial' || fit.family === 'quasibinomial' ? 'probability' : 'fitted', numbers(fit.fittedValues), true],
+  ['resid', 'devianceResidual', deviance, true], ['pearson', 'pearson', pearson], ['leverage', 'leverage', leverage], ['cooks', 'cooks', cooks],
+]));
+const coxph = model(({ values: fit }, { martingale, deviance }) => modelOutputs('coxph', [
+  ['lp', 'linearPredictor', numbers(fit.linearPredictors), true], ['martingale', 'martingale', martingale], ['deviance', 'devianceResidual', deviance],
+]));
+/** The group the discriminant analysis puts each row in, with its probabilities and scores. */
+function lda({ fit, prediction }, options) {
+  const omitted = new Set(fit.naAction?.omitted ?? []);
+  const total = prediction.class.length + omitted.size;
+  const inNumbers = prediction.class.every((value) => value === null || (value !== '' && Number.isInteger(Number(value))));
+  const table = ({ cols, values }, describe) => (cols ?? []).map((col, k) => ({ chosen: false, ...amount, ...describe(col, k), values: values.map((row) => finite(row[k])) }));
+  return {
+    sources: [options.multivariateLdaGrouping, ...options.multivariateLdaPredictors], total,
+    places: Array.from({ length: total }, (_, index) => index).filter((index) => !omitted.has(index)),
+    outputs: [
+      { id: 'class', name: 'class_lda', what: 'class', chosen: true, type: inNumbers ? 'integer' : 'text', role: 'nominal', values: inNumbers ? prediction.class.map((value) => (value === null ? null : Number(value))) : prediction.class },
+      ...table(prediction.posterior, (group) => ({ id: 'prob:' + group, name: `prob_${group}_lda`, what: 'groupProbability', number: group })),
+      ...table(prediction.x, (_, k) => ({ id: `ld${k + 1}`, name: `LD${k + 1}_lda`, what: 'discriminant', number: k + 1 })),
+    ],
+  };
+}
+function decomposition({ values: parts, places, total, method }, options) {
+  // A seasonal part is not there for a series without seasons.
+  const items = [['trend', true], ['seasonal', false], ['remainder', true]].filter(([part]) => parts[part]?.length && !Array.isArray(parts[part][0]));
+  return {
+    sources: places ? [options.decompValueVariable, options.decompOrderVariable].filter(Boolean) : null, places, total,
+    outputs: items.map(([part, chosen]) => ({ id: part, name: `${part}_${method}`, what: part, chosen, ...amount, values: numbers(parts[part]) })),
+  };
+}
 const OUTPUTS = {
+  regression,
+  glm,
+  coxph,
+  decomposition,
+  'multivariate-lda': lda,
+  'multivariate-mds': (result, options) => ({
+    sources: options.multivariateVariables,
+    outputs: (result.fit.points.values[0] ?? []).map((_, k) => ({
+      id: `dim${k + 1}`, name: `MDS${k + 1}`, what: 'dimension', number: k + 1, chosen: k < 2, ...amount, values: result.fit.points.values.map((row) => finite(row[k])),
+    })),
+  }),
   propensity,
   'multivariate-kmeans': clusters('kmeans', 'cluster_kmeans'),
   'multivariate-cluster': clusters('hclust', 'cluster_hclust'),
@@ -72,7 +128,7 @@ function rowsAt(record, places, total) {
 export function resultColumns(record) {
   const make = OUTPUTS[record?.result?.kind];
   if (!make || !record.options || record.draft) return null;
-  const { sources, outputs, places, total } = make(record.result, record.options);
+  const { sources, outputs, places, total } = make(record.result, record.options, record);
   const used = outputs.length && Array.isArray(sources) ? (places ? rowsAt(record, places, total) : completeRows(record, sources)) : null;
   if (!used) return null;
   const made = outputs.map((output) => {

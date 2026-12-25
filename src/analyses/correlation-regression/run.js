@@ -1,3 +1,4 @@
+import { rowValues } from '../row-values.js';
 import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
 import { readOrder, shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
@@ -214,7 +215,11 @@ export async function run({ api, executionDataset, executionLocale, executionSec
           comparisons:Boolean(getOption('regressionEmmComparisons')),
           comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha, advancedOptionsJson:getOption('regressionEmmAdvancedOptionsJson') } };
     }
-    result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: plotApi.coefPlotData(values, { level: confidenceLevel }), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+    const weights = weightVariable && data[keyFor(weightVariable.id)];
+    const rows = rowValues(values, executionDataset.rows.length, {
+      standardized: rs.lmRstandard, leverage: rs.lmHatvalues, cooks: rs.lmCooksDistance,
+    }, (place) => !weights || Number(weights[place]) !== 0);
+    result = { kind: 'regression', rows, values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: plotApi.coefPlotData(values, { level: confidenceLevel }), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
   }
   }
   return result;

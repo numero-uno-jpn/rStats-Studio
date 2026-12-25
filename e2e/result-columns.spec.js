@@ -148,3 +148,23 @@ test('rows marked as outliers are left out of one analysis only', async ({ page 
   await page.locator('#research-notebook .notebook-latest').last().click();
   await expect(rows.locator('summary')).toContainText('No condition');
 });
+
+test('residuals and Cook’s distances of a regression become columns; a row can then be left out of it', async ({ page }) => {
+  await selectAnalysis(page, 'regression');
+  await run(page);
+  const dialog = await openDialog(page);
+  await expect(dialog.getByRole('checkbox')).toHaveCount(5);
+  await expect(dialog.getByRole('checkbox', { checked: true })).toHaveCount(2);
+  await dialog.getByRole('checkbox', { name: 'Cook’s distance' }).check();
+  await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  for (const name of ['fitted_lm', 'resid_lm', 'cooks_lm']) await expect((await column(page, name)).first()).toHaveText(/^-?\d/);
+
+  const largest = Math.max(...(await (await column(page, 'cooks_lm')).allTextContents()).map(Number));
+  const rows = page.locator('.analysis-rows');
+  await rows.locator('summary').click();
+  await page.locator('#analysis-rows-input').fill(`cooks_lm < ${largest * 0.999}`);
+  await expect(rows.locator('summary')).toContainText('23 of 24 rows');
+  await run(page);
+  await expect(page.locator('.analysis-rows-used')).toContainText('23 / 24');
+});
