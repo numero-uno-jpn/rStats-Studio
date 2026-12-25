@@ -88,7 +88,8 @@ const knownSections = new Map([
     const selected = requiredColumns(options, ['forecastCompareValueVariable'], ['forecastCompareOrderVariable']);
     return selected ? [...selected, ...(Array.isArray(options.forecastCompareXregVariables) && ['arima', 'auto-arima'].some((id) => options.forecastCompareModels?.includes(id)) ? options.forecastCompareXregVariables : [])] : null;
   }],
-  ['propensity', (options) => (options.psTreatmentVariable && options.psCovariates?.length ? [options.psTreatmentVariable, ...options.psCovariates] : null)],
+  ['propensity', (options) => (options.psTreatmentVariable && options.psCovariates?.length ? [options.psTreatmentVariable, ...options.psCovariates,
+    ...({ continuous: ['psOutcomeVariable'], binary: ['psBinaryVariable'], survival: ['psTimeVariable', 'psStatusVariable'] }[options.psOutcomeType] ?? []).map((key) => options[key]).filter(Boolean)] : null)],
   ['network-meta', (options) => requiredColumns(options,
     ['metaEffectVariable', 'metaSeVariable', 'networkTreatment1Variable', 'networkTreatment2Variable'], ['metaStudyVariable'])],
   ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable', 'survivalStartVariable', ...(options.survivalStartVariable ? ['survivalIdVariable'] : []), 'survivalWeightsVariable'])],

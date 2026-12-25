@@ -55,6 +55,14 @@ export function useAnalysisOptions(dataset) {
   const psStabilize = ref(false);
   const psTrim = ref('0');
   const psTrimLower = ref(false);
+  const psOutcomeType = ref('none');
+  const psOutcomeVariable = ref('');
+  const psBinaryVariable = ref('');
+  const psBinaryEvent = ref('');
+  const psTimeVariable = ref('');
+  const psStatusVariable = ref('');
+  const psStatusEvent = ref('');
+  const psConfidence = ref(0.95);
   const coxTimeVariable = ref('followup');
   const coxStatusVariable = ref('event');
   const coxEventValue = ref('');
@@ -487,6 +495,14 @@ export function useAnalysisOptions(dataset) {
     psStabilize,
     psTrim,
     psTrimLower,
+    psOutcomeType,
+    psOutcomeVariable,
+    psBinaryVariable,
+    psBinaryEvent,
+    psTimeVariable,
+    psStatusVariable,
+    psStatusEvent,
+    psConfidence,
     coxPredictorVariables,
     coxStrataVariable,
     coxFormula,

@@ -10,9 +10,12 @@ import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { allowsOverlap, allowsStabilizing, LINKS } from './design.js';
 
-const { dataset, locale, psCovariates, psMethod, psTreatedValue, psTreatmentVariable, psTrim, psWeightEstimand, psWeightMethod } = inject('analysisContext');
+const { dataset, locale, psBinaryEvent, psBinaryVariable, psCovariates, psMethod, psOutcomeType, psOutcomeVariable, psStatusEvent, psStatusVariable, psTimeVariable, psTreatedValue, psTreatmentVariable, psTrim, psWeightEstimand, psWeightMethod } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
-const candidates = computed(() => ({ ids: dataset.value.variables.filter((variable) => variable.id !== psTreatmentVariable.value).map((variable) => variable.id), reason: 'used' }));
+// The columns of the outcome, which cannot be among those that are made alike.
+const compared = computed(() => ({ continuous: [psOutcomeVariable.value], binary: [psBinaryVariable.value], survival: [psTimeVariable.value, psStatusVariable.value] }[psOutcomeType.value] ?? []));
+const chosen = computed(() => [psTreatmentVariable.value, ...psCovariates.value]);
+const candidates = computed(() => ({ ids: dataset.value.variables.filter((variable) => ![psTreatmentVariable.value, ...compared.value].includes(variable.id)).map((variable) => variable.id), reason: 'used' }));
 </script>
 
 <template>
@@ -40,4 +43,17 @@ const candidates = computed(() => ({ ids: dataset.value.variables.filter((variab
       <CheckField id="ps-trim-lower" name="psTrimLower" :disabled="psTrim === '0'" :label-text="O('label.psTrimLower')" />
     </MoreOptions>
   </template>
+  <ChoiceField id="ps-outcome-type" name="psOutcomeType" :label-text="O('label.psOutcomeType')" :values="['none', 'continuous', 'binary', 'survival']" />
+  <ColumnField v-if="psOutcomeType === 'continuous'" id="ps-outcome" name="psOutcomeVariable" :label-text="O('label.psOutcomeVariable')" kind="numeric" required :exclude="chosen" />
+  <template v-if="psOutcomeType === 'binary'">
+    <ColumnField id="ps-binary" name="psBinaryVariable" :label-text="O('label.psBinaryVariable')" required :exclude="chosen" />
+    <EventValuePicker id="ps-binary-event" v-model="psBinaryEvent" :dataset="dataset" :variable-id="psBinaryVariable" :locale="locale"
+      :words="{ title: O('ps.event'), help: O('ps.event.help'), required: O('ps.problem.event') }" />
+  </template>
+  <template v-if="psOutcomeType === 'survival'">
+    <ColumnField id="ps-time" name="psTimeVariable" label="survivalTime" help="survivalTime" kind="numeric" required :exclude="[...chosen, psStatusVariable]" />
+    <ColumnField id="ps-status" name="psStatusVariable" label="survivalStatus" help="survivalStatus" required :exclude="[...chosen, psTimeVariable]" />
+    <EventValuePicker id="ps-status-event" v-model="psStatusEvent" :dataset="dataset" :variable-id="psStatusVariable" :locale="locale" />
+  </template>
+  <NumberField v-if="psOutcomeType !== 'none'" id="ps-confidence" name="psConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
 </template>

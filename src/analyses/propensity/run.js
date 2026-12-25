@@ -1,7 +1,9 @@
 import { optionText } from '../../i18n/options/index.js';
+import { loadRStatsArea } from '../../services/rstats.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { AnalysisInputError, variableChecks } from '../require-variables.js';
 import { allowsOverlap, DesignProblem, propensityDesign } from './design.js';
+import { compareOutcome } from './outcome.js';
 
 export async function run({ executionDataset, executionLocale, getOption, rs, t }) {
   const O = optionText(executionLocale);
@@ -20,6 +22,20 @@ export async function run({ executionDataset, executionLocale, getOption, rs, t 
   if (matching && !(Number.isInteger(ratio) && ratio >= 1)) fail('ratio');
   if (matching && caliper !== '' && !(Number(caliper) > 0)) fail('caliper');
   if (!matching && getOption('psWeightEstimand') === 'ATO' && !allowsOverlap(getOption('psWeightMethod'))) fail('overlap');
+  const type = getOption('psOutcomeType');
+  const confLevel = Number(getOption('psConfidence'));
+  let outcome = null;
+  if (type && type !== 'none') {
+    if (!(confLevel > 0 && confLevel < 1)) fail('confidence');
+    const key = { continuous: 'psOutcomeVariable', binary: 'psBinaryVariable', survival: 'psStatusVariable' }[type];
+    outcome = {
+      type, variable: check.variable(key, key, { numeric: type === 'continuous' }), event: getOption(type === 'survival' ? 'psStatusEvent' : 'psBinaryEvent'),
+      time: type === 'survival' ? check.variable('psTimeVariable', 'psTimeVariable', { numeric: true }) : null,
+    };
+    // What is compared cannot be among what is made alike.
+    const taken = [outcome.variable, outcome.time].filter(Boolean).find((variable) => variable.id === treatment.id || covariates.some(({ id }) => id === variable.id));
+    if (taken) fail('outcomeTaken', { name: taken.label || taken.name });
+  }
   try {
     const { balance, design, result } = await propensityDesign({
       rows: executionDataset.rows, treatment, levels: [levels.find((level) => level !== treated), treated], covariates, core: rs,
@@ -28,7 +44,10 @@ export async function run({ executionDataset, executionLocale, getOption, rs, t 
         trim: Number(getOption('psTrim')), trimLower: getOption('psTrimLower'),
       },
     });
-    return { kind: 'propensity', values: balance, adjusted: result, design, ...(design.drawn ? { dataNotes: [{ key: 'matchDrawn', values: { count: design.drawn } }] } : {}) };
+    const compared = outcome && compareOutcome({
+      rows: design.places.map((at) => executionDataset.rows[at]), design, outcome, confLevel, core: rs, multivariate: await loadRStatsArea('multivariate'),
+    });
+    return { kind: 'propensity', values: balance, adjusted: result, design, ...(compared ? { outcome: compared.outcome, outcomeFits: compared.fits } : {}), ...(design.drawn ? { dataNotes: [{ key: 'matchDrawn', values: { count: design.drawn } }] } : {}) };
   } catch (error) {
     if (error instanceof DesignProblem) fail(error.key, error.values);
     throw error;

@@ -60,6 +60,7 @@ test('the functions follow the settings and stay within those listed for the ana
     nonparametricPostHoc: ['nonparametric', ['dunn', 'conover', 'nemenyi', 'none']],
     nonparametricTwoGroupTest: ['nonparametric', ['brunner-munzel', 'wilcoxon']],
     psMethod: ['propensity', ['match', 'weight']],
+    psOutcomeType: ['propensity', ['none', 'continuous', 'binary', 'survival']],
     psTrim: ['propensity', ['0', '0.05']],
     qualityChartType: ['quality-control', ['shewhart', 'cusum', 'ewma']],
     regressionModelType: ['regression', ['linear', 'ordinal']],

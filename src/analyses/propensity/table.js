@@ -1,8 +1,10 @@
+import { ratioUnit } from '../table-shared.js';
+
 const LARGE = 0.1;
 export const isLarge = (difference) => Math.abs(difference) >= LARGE;
 
 /** The tables of a propensity score analysis: the people, the balance of the covariates and the weights. The values are those of rStats.js. */
-export function propensityTables({ result }, { T, format }) {
+export function propensityTables({ result, tableLocale }, { T, t, format }) {
   const { design } = result;
   const { groups, terms } = design;
   const matching = design.method === 'match';
@@ -76,7 +78,8 @@ export function propensityTables({ result }, { T, format }) {
     })),
     notes: [T('psCells')],
   };
-  if (matching) return [people, balance, background, ...scores];
+  const compared = result.outcome ? outcomeTables(result, { T, t, format, locale: tableLocale, named }) : [];
+  if (matching) return [people, balance, background, ...scores, ...compared];
 
   const weights = {
     id: 'weights', title: T('psWeights'),
@@ -96,5 +99,43 @@ export function propensityTables({ result }, { T, format }) {
       design.stabilized ? T('psStable') : '', T('psEssNote'),
     ],
   };
-  return [people, balance, background, weights, ...scores];
+  return [people, balance, background, weights, ...scores, ...compared];
+}
+
+const MEASURES = { continuous: 'psDifference', binary: 'psOddsRatio', survival: 'psHazardRatio' };
+
+/** The outcome before and after the adjustment; for a matched yes/no outcome also what the sets say within themselves. */
+function outcomeTables({ design, outcome }, { T, t, format, locale, named }) {
+  const { type, effects, within } = outcome;
+  const { number } = format;
+  const matching = design.method === 'match';
+  const level = Number(100 * outcome.confLevel).toLocaleString(locale, { maximumFractionDigits: 4 });
+  const [shown, summary] = { continuous: [({ mean, sd }) => format.cell(mean, 'estimate', sd), 'psOutcomeMeans'], binary: [({ mean }) => `${number(100 * mean, 1)}%`, 'psOutcomeShares'], survival: [({ events, n }) => `${events} / ${n}`, 'psOutcomeEvents'] }[type];
+  const numbers = ({ estimate, stdError, lower, upper, p }) => ({ estimate, limits: [lower, upper], p, unit: type === 'continuous' ? stdError : ratioUnit(estimate, stdError) });
+  const none = { estimate: t('notEstimable'), limits: '', p: '' };
+  const measure = [
+    { key: 'estimate', label: T(MEASURES[type]), type: 'estimate' }, { key: 'limits', label: T('ci', { level }), type: 'interval' }, { key: 'p', label: t('p'), type: 'p' },
+  ];
+  const title = { name: type === 'continuous' ? outcome.name : `${outcome.name} = ${outcome.event}` };
+  return [
+    {
+      id: 'outcome', title: T('psOutcome', title),
+      columns: [{ key: 'name', label: '', type: 'text' }, ...measure, { key: 'treated', label: named(1), type: 'estimate' }, { key: 'control', label: named(0), type: 'estimate' }],
+      rows: effects.map((line) => ({ name: T(line.when === 'before' ? 'before' : 'after'), ...(line.none ? none : numbers(line)), treated: shown(line.groups[1]), control: shown(line.groups[0]) })),
+      notes: [
+        T(`psFor.${design.estimand}`),
+        T(type === 'continuous' ? 'psDifferenceNote' : 'psRatioNote'), T(summary),
+        T(matching ? 'psErrorsSets' : 'psErrorsRobust'),
+        effects.some((line) => line.none) ? T('psNoRatio') : '',
+        outcome.missing ? T('psOutcomeMissing', { n: outcome.missing }) : '',
+        outcome.broken ? T('psBroken', { n: outcome.broken }) : '',
+        T('psUnmeasured'), ...outcome.warnings,
+      ],
+    },
+    ...(within ? [{
+      id: 'within', title: T('psWithin', title), columns: [{ key: 'name', label: '', type: 'text' }, ...measure],
+      rows: within.rows.length ? within.rows.map((row) => ({ name: T(`psWithin.${row.id}`), ...numbers(row) })) : [{ name: T('psWithin.conditional'), ...none }],
+      notes: [T('psWithinNote'), T('psSets', { n: within.sets }), within.left ? T('psSetsLeft', { n: within.left }) : '', within.rows.length ? '' : T('psNoRatio')],
+    }] : []),
+  ];
 }

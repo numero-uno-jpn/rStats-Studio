@@ -48,3 +48,18 @@ test('a caliper that nobody meets is explained', async ({ page }) => {
   await run(page);
   await expect(page.getByText('Nobody found enough partners within the largest distance.').first()).toBeVisible();
 });
+
+test('an outcome is added once the groups are alike, and a covariate is not offered for it', async ({ page }) => {
+  await run(page);
+  await expect(table(page, 'people')).toBeVisible();
+  await expect(table(page, 'outcome')).toHaveCount(0);
+  await page.locator('#ps-outcome-type').selectOption('continuous');
+  await page.locator('#ps-outcome').click();
+  const names = page.locator('#ps-outcome-listbox').getByRole('option');
+  await expect(names.filter({ hasText: 'logit_score' })).toHaveCount(1);
+  await expect(names.filter({ hasText: 'systolic' })).toHaveCount(0);
+  await names.filter({ hasText: 'logit_score' }).click();
+  await run(page);
+  await expect(table(page, 'outcome').locator('tbody tr')).toHaveCount(2);
+  await expect(table(page, 'outcome')).toContainText('Mean difference');
+});

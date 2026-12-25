@@ -84,6 +84,7 @@ export const ENGINE_DEFINITIONS = {
   psWeightLink: {"choices":["logit","probit","cauchit","cloglog"],"usual":"logit"},
   psStabilize: {"usual":false},
   psTrimLower: {"usual":false},
+  psConfidence: {"min":0,"max":1,"usual":0.95},
   multivariateCenter: {"usual":true},
   multivariateScale: {"usual":false},
   multivariateRank: {"min":1},

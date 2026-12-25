@@ -24,7 +24,7 @@ export function useAnalysisChoices(ctx) {
     networkTreatment2Variable, networkTreatments, ordinalContrasts, ordinalFormula, ordinalLevels,
     ordinalOffset, ordinalPlotAt, ordinalPlotFrom, ordinalPlotTo, ordinalPlotVariable,
     ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, ordinalWeights, outcomeVariable, regressionContrasts, regressionFormula, regressionLevels,
-    predictorVariable, psCovariates, psTreatedValue, psTreatmentVariable, selectedVariableId, survivalGroupVariable, survivalStatusVariable, survivalTimeVariable,
+    predictorVariable, psCovariates, psOutcomeType, psTreatedValue, psTreatmentVariable, selectedVariableId, survivalGroupVariable, survivalStatusVariable, survivalTimeVariable,
   } = ctx;
   const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 
@@ -149,6 +149,8 @@ export function useAnalysisChoices(ctx) {
     psTreatmentVariable.value = twoGroups?.id ?? '';
     psTreatedValue.value = '';
     psCovariates.value = [];
+    // The outcome is asked for once the groups are alike.
+    psOutcomeType.value = 'none';
     coxTimeVariable.value = timeVariable?.id ?? '';
     coxStatusVariable.value = status?.id ?? '';
     coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);

@@ -22,6 +22,13 @@ export const allowsStabilizing = (method, estimand) => method === 'glm' && estim
 
 const nameOf = (variable) => variable.label || variable.name;
 
+/** The mean and SD of some people with their weights. */
+export function weightedSummary(multivariate, values, weights) {
+  if (values.length < 2) return { mean: values[0] ?? NaN, sd: NaN };
+  const { center, cov } = multivariate.covWt(values.map((value) => [value]), { wt: weights });
+  return { mean: center[0], sd: Math.sqrt(cov[0][0]) };
+}
+
 /** A covariate that is the same for everybody, or that alone tells the groups apart, is named: the engine would only fail. */
 function checkCovariates(rows, treat, covariates) {
   const oneSided = [];
@@ -76,9 +83,7 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
   // Mean and SD, or the share of a category, of the people of a group with their weights.
   const describe = (values, group, own) => {
     const used = [...values.keys()].filter((i) => treat[i] === group && own[i] > 0);
-    if (used.length < 2) return { mean: used.length ? values[used[0]] : NaN, sd: NaN };
-    const { center, cov } = multivariate.covWt(used.map((i) => [values[i]]), { wt: used.map((i) => own[i]) });
-    return { mean: center[0], sd: Math.sqrt(cov[0][0]) };
+    return weightedSummary(multivariate, used.map((i) => values[i]), used.map((i) => own[i]));
   };
   const equal = weights.map(() => 1);
   const termOf = termsOf(covariates);
