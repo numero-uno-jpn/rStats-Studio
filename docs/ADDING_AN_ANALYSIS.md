@@ -95,6 +95,14 @@ rStats.js の `format()` の出力は自動で表示されます。表や図を�
 ### 結果に図を付ける
 `src/analyses/<id>/figures.js` に `figures(record, { T, W, t })` を書き、`registry.js` の `figures` に登録する。図の配列を返し、先頭が初めに出る図になる。データは `rowsOf(record)`、列は `columnOf(record, id)` で取る (`figures-shared.js`)。図の名前は `src/i18n/result-figures.js` に 8 言語で足す。`tests/result-figures.test.js` に、R の値との比較と描画の確認を足す。
 
+### 結果を列としてデータに戻す
+行ごとの値を返す分析は、`src/analyses/result-columns.js` の `OUTPUTS` に、結果の `kind` をキーにして足す。
+
+- `sources`: 分析が読む列の ID。このすべてに数がある行を「使った行」とみなす。行の外し方が違う分析では、そのまま使えない
+- `outputs`: `{ id, name, what, type, role, chosen, values }` の配列。`values` は計算エンジンの結果から取った、使った行の順の値。Studio で計算し直さない。`name` は英語の短い名前
+- 値の説明は `src/i18n/result-columns.js` に `what.<what>` と `what.<what>.note` を 8 言語で足す
+- `tests/result-columns.test.js` に、欠損と行の絞り込みがあるデータで、値が正しい行に入り、計算エンジンを直接呼んだ値と一致する確認を足す
+
 ## 8. テスト
 
 - `tests/`: `run()` がデータと設定から正しい引数を作って rStats.js を呼ぶこと (列の選択、欠損の除外、群の水準、オプション)。統計量そのものを独自の参照値と照合することはしない (計画書 §2)

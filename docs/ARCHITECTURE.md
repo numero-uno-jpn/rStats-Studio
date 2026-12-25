@@ -160,6 +160,7 @@ e2e/                      Playwright のテスト
 - データ: `rowFilter.expression` (解析に使う行の条件。R / dplyr 風。`services/row-filter.js`。列名は `columnNames` がデータの列と照らして読み、画面は `readColumns` で色を付ける。式を読む処理には `variables` を渡す。仕様書 §41)
 - `buildAnalysisDataset(dataset)` (`services/data-definitions.js`) が、欠損コードを欠損に変え、次に行の条件を当てはめた解析用のデータを返します。`runAnalysis` はこれを `executionDataset` として各分析に渡します
 - 計算の側が値や群を外したときは、結果の `dataNotes` (`[{ key, values }]`。文は `i18n/data-notes.js`) に残す。`services/data-notes.js` が結果の言語で文にし、結果の上と本文の末尾に出す。設定の選択肢は `services/used-rows.js`、時系列の並べ替えは `services/time-order.js` を使う (仕様書 §44)
+- 分析ごとの条件 (この分析で使う行。仕様書 §54): 設定 `analysisRowFilters` (`{ 分析の ID: 式 }`)。`services/analysis-rows.js` の `withOwnRows` がデータの `rowFilter` に重ねてから `buildAnalysisDataset` に渡す。記録は `dependencies.rowCondition` に持ち、署名に入れる (ないときの署名は前と同じ)。`datasetVersions` には、重ねる前のデータを残す
 - 定義の変更も `commitDatasetChange` を通るので、変更履歴・Undo・依存する分析の再計算にそのまま乗ります
 
 ## 分析の実行の流れ
@@ -211,6 +212,13 @@ e2e/                      Playwright のテスト
 - ワークシートは作った列を読まない (`worksheet-sync.js`)。値の変化はグリッドへ書き戻す (`Worksheet.vue`)
 - 操作を足すとき: `OPERATIONS` に計算、`components/transforms/` に設定、`DataTransformDialog.vue` に作り方と名前、`i18n/data-transform.js` に 8 言語の文言
 - `services/transforms/reshape.js` はデータ全体の作り直し (行・列の削除、縦横の変換、集計、結合。仕様書 §40)。どれもデータを受け取って新しいデータを返す。`App.applyReshape` が `commitDatasetChange` で確定する。画面は `DataReshapeDialog.vue`、文言は `i18n/data-reshape.js`
+
+## 結果の列 (分析の結果から作った列。仕様書 §54)
+
+- `analyses/result-columns.js` の `OUTPUTS` が、結果の `kind` ごとに戻せる値を宣言する。`resultColumns(record)` が、記録に残した入力から使った行を求め、行の ID と値の組にする。行の数と値の数が合わなければ出さない
+- 由来は `derivedFrom: { live: false, op: 'analysis', analysis }`。作った列 (`live: true`) と違い、`refreshDerived` では計算し直さない。読み取り専用の判定は、両方に当てはまる `isComputed` (`services/transforms/derived-columns.js`)
+- 今の結果との関係は保存せず、`resultColumnState` がそのつど求める。データシートの見出し (`Worksheet` の `differing`) と列の詳細が使う
+- 加える・更新するは `useDatasetEditing` の `addResultColumns`・`updateResultColumn`
 
 ## 計算の Worker (2026-12-25)
 - `services/analysis-runner.js` の `runJob` に、分析 1 回分の入力をただのデータ (job) として渡す。計算は `workers/analysis.worker.js` の中の `analyses/execute.js` が行う。単体テスト (Node) と、Worker が使えないブラウザでは、同じ `execute` を画面の側で動かす

@@ -18,7 +18,12 @@ import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.themes.css';
 
-const props = defineProps({ dataset: { type: Object, required: true }, locale: { type: String, default: 'en' } });
+const props = defineProps({
+  dataset: { type: Object, required: true },
+  locale: { type: String, default: 'en' },
+  // The ids of the columns made from a result that has changed since (analyses/result-columns.js).
+  differing: { type: Array, default: () => [] },
+});
 const worksheetRegionLabel = computed(() => ({
   en: 'Editable research data worksheet',
   ja: '編集可能な研究データワークシート',
@@ -191,6 +196,25 @@ function updateHeaderOffset(element) {
   const titleRow = element.querySelector('thead tr:first-child');
   if (titleRow) element.style.setProperty('--worksheet-title-row-height', titleRow.getBoundingClientRect().height + 'px');
 }
+function showMark(mark, variable) {
+  const differs = props.differing.includes(variable.id);
+  mark.classList.toggle('is-differing', differs);
+  mark.innerHTML = iconHtml(differs ? 'stale' : 'derived');
+  mark.title = !isResultColumn(variable) ? T.value('followsSources') : resultColumnText(props.locale)(differs ? 'state.differs' : 'fromResult');
+  if (differs) {
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', mark.title);
+  } else {
+    mark.removeAttribute('role');
+    mark.removeAttribute('aria-label');
+  }
+}
+watch(() => JSON.stringify(props.differing), () => {
+  for (const mark of host.value?.querySelectorAll('.worksheet-header-derived') ?? []) {
+    const variable = props.dataset.variables.find(({ id }) => id === mark.dataset.variableId);
+    if (variable) showMark(mark, variable);
+  }
+}, { flush: 'post' });
 function decorateHeaders(element) {
   clearHeaderMinis();
   const titleRow = element.querySelector('thead tr:first-child');
@@ -207,8 +231,8 @@ function decorateHeaders(element) {
     if (isComputed(variable)) {
       const mark = document.createElement('span');
       mark.className = 'worksheet-header-derived';
-      mark.innerHTML = iconHtml('derived');
-      mark.title = isResultColumn(variable) ? resultColumnText(props.locale)('fromResult') : T.value('followsSources');
+      mark.dataset.variableId = variable.id;
+      showMark(mark, variable);
       wrapper.append(mark);
     }
     wrapper.append(name);

@@ -95,11 +95,15 @@ test('calculated again after the data changed: the column says so and is updated
   await page.locator('.card-status-band').getByRole('button', { name: 'Rerun this block' }).click();
   await expect(page.locator('.card-status-band')).toHaveCount(0);
   await expect(scores.first()).toHaveText(first);
+  // Said in the header of the sheet as well.
+  const mark = header(page, 'PC1_pca').locator('.worksheet-header-derived');
+  await expect(mark).toHaveAttribute('aria-label', /Differs from the original result/);
   origin = await details();
   await expect(origin.locator('[data-state="differs"]')).toBeVisible();
   await origin.getByRole('button', { name: 'Update the column' }).click();
   await expect(origin.locator('[data-state="same"]')).toBeVisible();
   await expect(scores.first()).not.toHaveText(first);
+  await expect(mark).not.toHaveClass(/is-differing/);
 });
 
 test('rows marked as outliers are left out of one analysis only', async ({ page }) => {

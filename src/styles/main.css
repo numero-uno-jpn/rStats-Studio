@@ -790,6 +790,7 @@ body .jcontextmenu hr{margin:4px 0;border:0;border-top:1px solid var(--theme-bor
 /* Columns made from others: read-only, but to be read. */
 .worksheet-host .jss_worksheet>tbody>tr>td.readonly{color:var(--theme-text-secondary)}
 .worksheet-header-derived{flex:none;color:var(--theme-brand-primary);font-size:12px}
+.worksheet-header-derived.is-differing{color:var(--theme-warning-text);font-size:14px}
 .worksheet-header-mini{flex:none;display:inline-flex;width:38.4px;height:25.6px}
 .worksheet-header-mini .column-mini-distribution,.variable-combobox-option .column-mini-distribution{width:38.4px;height:25.6px;flex-basis:38.4px}
 

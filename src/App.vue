@@ -820,6 +820,9 @@ function addFromResult(columns) {
   notify(resultColumnCopy.value('added', { names: made.map(({ name }) => name).join(', ') }), { tone: 'success', action: { label: uiCopy.value.undo, handler: () => undoIfLatest(entryId) } });
   worksheetRef.value?.revealNext(made[0].id);
 }
+// Marked in the header of the sheet: the columns whose result is another one now.
+const differingColumns = computed(() => dataset.value.variables
+  .filter((variable) => isResultColumn(variable) && resultColumnState(variable, dataset.value, analysisHistory.value).state === 'differs').map(({ id }) => id));
 // Of the column whose details are open: how it stands to its result now.
 const inspectedResultState = computed(() => {
   const variable = inspectorOpen.value ? dataset.value.variables.find(({ id }) => id === inspectorVariableId.value) : null;
@@ -979,7 +982,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
         <div v-if="directActive" id="left-panel-direct" role="tabpanel" aria-labelledby="left-tab-direct"><DirectEntryPane :entry="directEntry" :locale="locale" /></div>
         <div v-show="!directActive" id="left-panel-data" role="tabpanel" aria-labelledby="left-tab-data">
-        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @transform-variable="(variableId, op) => openTransform({ variableId, op })" @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn" />
+        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" :differing="differingColumns" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @transform-variable="(variableId, op) => openTransform({ variableId, op })" @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn" />
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
         </div>
