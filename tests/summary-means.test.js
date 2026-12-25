@@ -18,7 +18,7 @@ const api = await loadRStats();
 const near = (actual, expected, message = '') => assert.ok(Math.abs(actual - expected) <= 1e-8 * Math.max(1e-3, Math.abs(expected)), `${message} ${actual} ≠ ${expected}`);
 const all = (actual, expected, message) => { assert.equal(actual.length, expected.length, message); expected.forEach((value, index) => near(actual[index], value, `${message}[${index}]`)); };
 // effectsize finds the limits by a search that stops at about seven digits.
-const interval = ({ effect }, expected, message) => expected.forEach((value, index) => assert.ok(Math.abs(effect.confInt[index] - value) < 1e-7, `${message}: ${effect.confInt[index]} ≠ ${value}`));
+const interval = ({ testInfo: { effect } }, expected, message) => expected.forEach((value, index) => assert.ok(Math.abs(effect.confInt[index] - value) < 1e-7, `${message}: ${effect.confInt[index]} ≠ ${value}`));
 const DEFAULTS = { method: 'welch', ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95, anovaVarEqual: false, anovaPostHoc: 'games-howell' };
 const tableOf = (rows, names = []) => names.reduce((table, name, row) => putName(table, 'rows', row, name), putCells(emptyTable('means'), rows.map((row) => row.map(String))).table);
 const calculate = (rows, options = {}, names = []) => {
@@ -31,19 +31,19 @@ test('one and two groups: what R gives for the original samples', async () => {
   const [a, b] = R.groups;
   const one = await calculate([a], { ttestMu: 4.5, ttestConfidence: 0.9 });
   all(tested(one.values), R.one, 'one');
-  near(one.effect.value, R.dOne[0], 'd');
+  near(one.testInfo.effect.value, R.dOne[0], 'd');
   // The interval of d: effectsize::cohens_d (noncentral t distribution) on the original samples.
   interval(one, R.dOneInterval, 'd of one group, 90 %');
   const welch = await calculate([a, b]);
   all(tested(welch.values), R.welch, 'welch');
-  near(welch.effect.value, R.d[0], 'd');
+  near(welch.testInfo.effect.value, R.d[0], 'd');
   interval(welch, R.dInterval, 'd, 95 %');
   interval(await calculate(R.groups.slice(2), { ttestConfidence: 0.99 }), R.dInterval99, 'd, 99 %');
   all(tested((await calculate([a, b], { method: 'student' })).values), R.student, 'student');
   const { values } = await calculate([a, b], { ttestAlternative: 'greater', ttestMu: -2 });
   all([values.statistic, values.pValue, values.confInt[0]], R.greater, 'greater');
   // The size of the difference, whatever difference is tested.
-  near((await calculate([a, b], { ttestMu: -2 })).effect.value, R.d[0], 'd');
+  near((await calculate([a, b], { ttestMu: -2 })).testInfo.effect.value, R.d[0], 'd');
 });
 
 test('three and more groups: the analyses of variance and all pairs', async () => {
@@ -123,7 +123,7 @@ test('the tables and the figure show the names and the values as typed, in every
   assert.equal(effects.id, 'effects');
   assert.match(analysisTables(await record([[5, 1, 20]], { ttestMu: 4 }, ['Drug']), 'en')[1].title, /^Drug: comparison with 4/);
   const many = await record(R.groups);
-  assert.deepEqual(analysisTables(many, 'en').map(({ id }) => id), ['summary', 'test', 'pairs']);
+  assert.deepEqual(analysisTables(many, 'en').map(({ id }) => id), ['summary', 'test', 'effects', 'pairs']);
   for (const item of [two, many]) for (const locale of ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR']) {
     const figures = analysisFigures(item, locale);
     assert.deepEqual(figures.map(({ id }) => id), ['means']);

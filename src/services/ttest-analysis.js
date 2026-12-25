@@ -21,6 +21,15 @@ function cleanSample(values) {
 // n, mean and standard deviation of each sample; left out when rStats.js's functions are not passed.
 const summaryOf = (samples, descriptive) => (descriptive ? { summary: samples.map((values) => ({ n: values.length, mean: descriptive.mean(values), sd: values.length > 1 ? descriptive.sd(values) : null })) } : {});
 
+// Cohen's d with its interval: of the difference itself, whatever difference is tested; of one sample, from the tested value.
+function effectOf(samples, { mode, mu, confLevel }, descriptive) {
+  if (typeof descriptive?.cohensD !== 'function' || samples.some((values) => values.length < 2)) return {};
+  try {
+    const { value, ciLow, ciHigh } = descriptive.cohensD(samples[0], samples[1], { ci: Number(confLevel), ...(mode === 'oneSample' ? { mu: Number(mu) } : {}), ...(mode === 'paired' ? { paired: true } : {}) });
+    return Number.isFinite(value) ? { effect: { value, confInt: [ciLow, ciHigh], confLevel: Number(confLevel) } } : {};
+  } catch { return {}; } // no spread
+}
+
 export function runTTestAnalysis({
   mode = 'independent',
   firstValues,
@@ -50,6 +59,7 @@ export function runTTestAnalysis({
       mode,
       sampleSizes: [sample.clean.length],
       ...summaryOf([sample.clean], descriptive),
+      ...effectOf([sample.clean], { mode, mu, confLevel }, descriptive),
       missing: sample.missing,
       invalid: sample.invalid,
     };
@@ -87,6 +97,7 @@ export function runTTestAnalysis({
       mode,
       sampleSizes: [x.length, y.length],
       ...summaryOf([x, y], descriptive),
+      ...effectOf([x, y], { mode, mu, confLevel }, descriptive),
       missingPairs,
       invalidPairs,
       excludedPairs: missingPairs + invalidPairs,
@@ -117,6 +128,7 @@ export function runTTestAnalysis({
       mode,
       sampleSizes: [first.clean.length, second.clean.length],
       ...summaryOf([first.clean, second.clean], descriptive),
+      ...effectOf([first.clean, second.clean], { mode, mu, confLevel }, descriptive),
       missing: first.missing + second.missing,
       invalid: first.invalid + second.invalid,
     };

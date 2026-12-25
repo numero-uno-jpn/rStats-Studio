@@ -851,7 +851,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const results = page.locator('.results-card .rstats-formatted-output').first();
   // Folded below the tables of the t-test.
-  await expect(page.locator('.result-figure-table')).toHaveCount(2, { timeout: 15000 });
+  await expect(page.locator('.result-figure-table')).toHaveCount(3, { timeout: 15000 });
   await expect(results).toBeHidden();
   await page.locator('.rstats-output > summary').click();
   await expect(results).toBeVisible();
@@ -934,7 +934,7 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
   await expect(page.locator('.options-card')).toContainText('Welch ANOVA does not assume equal variances');
 
   await page.locator('.run-button').click();
-  await expect(page.locator('.result-figure-table')).toHaveCount(3, { timeout: 15000 });
+  await expect(page.locator('.result-figure-table')).toHaveCount(4, { timeout: 15000 });
   await expect(page.locator('[data-table="pairs"]')).toContainText('Games–Howell');
   await expect(page.locator('[data-table="test"]')).toContainText('Welch ANOVA');
   await expect(page.locator('[data-table="summary"]').locator('tbody tr')).toHaveCount(2);

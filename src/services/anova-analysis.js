@@ -60,6 +60,17 @@ function buildPairwise(postHoc) {
   return pairs;
 }
 
+// η² and ω² with two-sided 95 % intervals. They split the sum of squares of the analysis with equal variances.
+function effectsOf(values, groups, tests) {
+  if (typeof tests.etaSquared !== 'function' || typeof tests.lm !== 'function') return null;
+  try {
+    const fit = tests.lm('value ~ group', { value: values, group: groups.map(String) });
+    const read = (id, { table: [[estimate, , low, high]] }) => ({ id, estimate, confInt: [low, high] });
+    const found = [read('eta', tests.etaSquared(fit, { alternative: 'two.sided' })), read('omega', tests.omegaSquared(fit, { alternative: 'two.sided' }))];
+    return found.every(({ estimate }) => Number.isFinite(estimate)) ? { confLevel: 0.95, rows: found } : null;
+  } catch { return null; } // no spread
+}
+
 export function runAnovaAnalysis({
   values,
   groups,
@@ -136,6 +147,7 @@ export function runAnovaAnalysis({
     postHoc: postHocResult,
     pairwise: buildPairwise(postHocResult),
     postHocChoice: postHoc,
+    effects: effectsOf(cleanValues, cleanGroups, tests),
     varEqual: Boolean(varEqual),
     sampleInfo: {
       totalRows: values.length,

@@ -1,7 +1,7 @@
 // Help for each analysis ("About this analysis" above the settings), in eight languages.
 // English is the source; the other languages translate it entry by entry (same ids and fields).
 // sections: the headings of the five parts. Each analysis: use, data, assumptions, reading, cautions.
-export const analysisHelpIds = ["descriptives","summary-means","frequencies","ttests","anova","nonparametric","contingency","correlation","regression","glm","survival","coxph","propensity","cuminc","bland-altman","meta","meta-cumulative","meta-influence","meta-regression","meta-subgroup","network-meta","publication-bias","arima","decomposition","ets","forecast-comparison","spectral-analysis","stationarity","tscv","multivariate","quality-control"];
+export const analysisHelpIds = ["descriptives","summary-means","frequencies","ttests","anova","nonparametric","contingency","correlation","regression","glm","survival","coxph","propensity","did","cuminc","bland-altman","meta","meta-cumulative","meta-influence","meta-regression","meta-subgroup","network-meta","publication-bias","arima","decomposition","ets","forecast-comparison","spectral-analysis","stationarity","tscv","multivariate","quality-control"];
 
 import { contingencyHelp } from './contingency.js';
 import { summaryMeansHelp } from './summary-means.js';
@@ -86,6 +86,13 @@ export const analysisHelp = {
    assumptions: "Everything that affects both the treatment and the outcome is among the covariates, the two groups overlap, and one person's treatment does not change another's outcome.",
    reading: "First look at the standardized differences after the adjustment, then at the overlap of the propensity scores, and at the number of people left or the size of the weights. If a covariate still differs, change the settings before looking at an outcome.",
    cautions: "Background that was not measured cannot be adjusted. Matching can leave people out, and a limit on the weights changes whom the result stands for. Report the estimand, the settings and the balance.",
+  },
+  "did": {
+   use: "Compares how much a group with a treatment, programme or policy changed with how much a control group changed over the same time.",
+   data: "A numeric outcome, a column with two groups, and the time of each row, with rows of both groups before and after the start. The same people may be measured again, or other people each time.",
+   assumptions: "Without the treatment both groups would have changed by the same amount (parallel trends); nothing else happened to only one of them at the same time; and the treatment had no influence on the controls.",
+   reading: "The effect is the extra change of the treated group, in the unit of the outcome. With several times before the start, look at whether the groups ran in parallel until then.",
+   cautions: "Parallel trends before the start make the assumption plausible but do not prove it. Name the cluster when people were measured repeatedly or whole places were treated. Groups that start at different times need another method.",
   },
   "cuminc": {
    use: "Estimates cause-specific cumulative incidence when other event types can prevent the event of interest, and can compare groups.",
@@ -294,6 +301,13 @@ export const analysisHelp = {
    reading: "まず調整後の標準化差を見て、次に傾向スコアの重なり、残った人数や重みの大きさを確かめます。差が残る共変量があれば、結果を見る前に設定を見直します。",
    cautions: "測っていない背景の違いは調整できません。マッチングでは除かれる人が出ることがあり、重みに上限を付けると結果が表す集団が変わります。論文には、誰にとっての効果か、設定、バランスを書きます。",
   },
+  "did": {
+   use: "介入 (治療、プログラム、制度など) を受けた群の変化が、同じ期間の対照群の変化よりどれだけ大きいかを調べます。",
+   data: "数値の結果、2 群を表す列、各行の時期を使います。2 群とも、介入の前と後の行が必要です。同じ人を繰り返し測ったデータでも、時期ごとに別の人を測ったデータでも使えます。",
+   assumptions: "介入がなければ 2 群が同じだけ変化したこと (並行トレンド)、同じ時期に片方の群だけに別の出来事が起きていないこと、介入が対照群に影響していないことを仮定します。",
+   reading: "効果は、介入を受けた群に余分に起きた変化の大きさで、結果と同じ単位です。介入前の時期がいくつかあれば、それまで 2 群が平行に動いていたかを見ます。",
+   cautions: "介入前に平行でも、仮定が正しいことの証明にはなりません。同じ人を繰り返し測ったときや、施設・地域ごとに介入したときは、まとまり (クラスター) を指定します。群の中で開始時期が違うデータには、別の方法が必要です。",
+  },
   "cuminc": {
    use: "対象イベントより先に別のイベントが起こり得る状況で累積発生率を推定し、群間比較も行います。",
    data: "0以上の追跡時間と、打ち切りおよびイベントの種類を区別できるカテゴリ変数を使います。群別比較や層別にはカテゴリ変数を追加できます。",
@@ -500,6 +514,13 @@ export const analysisHelp = {
    assumptions: "假定同时影响治疗和结局的因素都在协变量中，两组的倾向评分有重叠，且一个人的治疗不影响他人的结局。",
    reading: "先看调整后的标准化差异，再看倾向评分的重叠以及剩余人数或权重大小。若仍有协变量存在差异，请在查看结局之前调整设置。",
    cautions: "无法调整未测量的背景差异。匹配可能排除部分人，限制权重会改变结果所代表的人群。请报告估计目标、设置和平衡情况。",
+  },
+  "did": {
+   use: "比较接受干预（治疗、项目或政策）的组与对照组在同一时期内变化量的差异。",
+   data: "需要一个数值结局、一个表示两组的列以及每行的时期；两组在干预前后都要有数据。可以是同一批人的重复测量，也可以每个时期测量不同的人。",
+   assumptions: "假定若无干预，两组的变化量相同（平行趋势）；同一时期没有只影响其中一组的其他事件；干预不影响对照组。",
+   reading: "效应是干预组额外的变化量，单位与结局相同。若干预前有多个时期，请查看此前两组是否平行。",
+   cautions: "干预前平行只能使假定更可信，并不能证明它。若对同一人重复测量或以机构、地区为单位干预，请指定聚类。组内开始时间不同的数据需要其他方法。",
   },
   "cuminc": {
    use: "当其他事件可能阻止目标事件发生时估计累积发生率，并可比较不同组。",
@@ -708,6 +729,13 @@ export const analysisHelp = {
    reading: "먼저 조정 후 표준화 차이를 보고, 성향점수의 겹침과 남은 인원 또는 가중치 크기를 확인합니다. 차이가 남으면 결과를 보기 전에 설정을 바꿉니다.",
    cautions: "측정하지 않은 배경의 차이는 조정할 수 없습니다. 매칭은 사람을 제외할 수 있고, 가중치를 제한하면 결과가 나타내는 집단이 달라집니다. 추정 대상, 설정, 균형을 보고하세요.",
   },
+  "did": {
+   use: "중재(치료, 프로그램, 정책 등)를 받은 집단의 변화가 같은 기간 대조군의 변화보다 얼마나 큰지 비교합니다.",
+   data: "숫자 결과, 두 집단을 나타내는 열, 각 행의 시기를 사용합니다. 두 집단 모두 중재 전후의 행이 필요합니다. 같은 사람을 반복 측정한 자료도, 시기마다 다른 사람을 측정한 자료도 됩니다.",
+   assumptions: "중재가 없었다면 두 집단이 같은 만큼 변했을 것(평행 추세), 같은 시기에 한 집단에만 다른 일이 없었을 것, 중재가 대조군에 영향을 주지 않았을 것을 가정합니다.",
+   reading: "효과는 중재군에 추가로 생긴 변화이며 결과와 단위가 같습니다. 중재 전 시기가 여럿이면 그때까지 두 집단이 평행했는지 봅니다.",
+   cautions: "중재 전에 평행했더라도 가정이 증명되는 것은 아닙니다. 같은 사람을 반복 측정했거나 기관·지역 단위로 중재했으면 군집을 지정하세요. 집단 안에서 시작 시기가 다르면 다른 방법이 필요합니다.",
+  },
   "cuminc": {
    use: "관심 사건 전에 다른 사건이 발생할 수 있는 상황에서 누적발생률을 추정하고 집단을 비교합니다.",
    data: "0 이상의 추적 시간과 검열 및 각 사건 원인을 구분하는 범주형 상태 변수가 필요합니다. 선택적 그룹 및 층화 변수도 범주형이어야 합니다.",
@@ -914,6 +942,13 @@ export const analysisHelp = {
    assumptions: "Todo lo que influye tanto en el tratamiento como en el desenlace está entre las covariables, los dos grupos se solapan y el tratamiento de una persona no cambia el desenlace de otra.",
    reading: "Mire primero las diferencias estandarizadas tras el ajuste, luego el solapamiento de las puntuaciones y el número de personas restantes o el tamaño de los pesos. Si una covariable aún difiere, cambie los ajustes antes de mirar el desenlace.",
    cautions: "No se pueden ajustar las características no medidas. El emparejamiento puede excluir a personas y limitar los pesos cambia a quién representa el resultado. Informe el estimando, los ajustes y el equilibrio.",
+  },
+  "did": {
+   use: "Compara cuánto cambió un grupo con una intervención, programa o política con cuánto cambió un grupo de control en el mismo tiempo.",
+   data: "Un desenlace numérico, una columna con dos grupos y el momento de cada fila, con filas de ambos grupos antes y después del inicio. Pueden ser las mismas personas medidas de nuevo u otras cada vez.",
+   assumptions: "Sin la intervención ambos grupos habrían cambiado lo mismo (tendencias paralelas); nada más ocurrió a la vez en uno solo de ellos; y la intervención no influyó en los controles.",
+   reading: "El efecto es el cambio adicional del grupo con la intervención, en la unidad del desenlace. Con varios momentos previos, mire si los grupos iban en paralelo hasta entonces.",
+   cautions: "Unas tendencias paralelas previas hacen creíble el supuesto, pero no lo demuestran. Indique el conglomerado si se midió repetidamente a las personas o se intervino en centros enteros. Los grupos con inicios distintos requieren otro método.",
   },
   "cuminc": {
    use: "Estima la incidencia acumulada cuando otros eventos pueden impedir el evento de interés y permite comparar grupos.",
@@ -1122,6 +1157,13 @@ export const analysisHelp = {
    reading: "Sehen Sie zuerst auf die standardisierten Differenzen nach der Adjustierung, dann auf die Überlappung der Scores und die verbliebenen Personen oder die Größe der Gewichte. Unterscheidet sich eine Kovariate noch, ändern Sie die Einstellungen, bevor Sie eine Zielgröße ansehen.",
    cautions: "Nicht gemessene Merkmale lassen sich nicht ausgleichen. Matching kann Personen ausschließen, und eine Grenze für Gewichte ändert, für wen das Ergebnis steht. Berichten Sie Estimand, Einstellungen und Balance.",
   },
+  "did": {
+   use: "Vergleicht, wie stark sich eine Gruppe mit einer Maßnahme (Behandlung, Programm, Regelung) verändert hat, mit der Veränderung einer Kontrollgruppe in derselben Zeit.",
+   data: "Eine numerische Zielgröße, eine Spalte mit zwei Gruppen und der Zeitpunkt jeder Zeile, mit Zeilen beider Gruppen vor und nach dem Beginn. Es können dieselben oder jedes Mal andere Personen sein.",
+   assumptions: "Ohne die Maßnahme hätten sich beide Gruppen gleich stark verändert (parallele Trends); nichts anderes geschah zur selben Zeit nur in einer Gruppe; und die Maßnahme wirkte nicht auf die Kontrollen.",
+   reading: "Der Effekt ist die zusätzliche Veränderung der Gruppe mit der Maßnahme, in der Einheit der Zielgröße. Bei mehreren früheren Zeitpunkten prüfen Sie, ob die Gruppen bis dahin parallel verliefen.",
+   cautions: "Parallele Verläufe vor dem Beginn machen die Annahme plausibel, beweisen sie aber nicht. Geben Sie die Cluster an, wenn Personen mehrfach gemessen oder ganze Einrichtungen behandelt wurden. Gruppen mit verschiedenem Beginn brauchen ein anderes Verfahren.",
+  },
   "cuminc": {
    use: "Schätzt die kumulative Inzidenz, wenn andere Ereignisse das interessierende Ereignis verhindern können, und vergleicht Gruppen.",
    data: "Verwenden Sie eine nichtnegative Nachbeobachtungszeit und eine kategoriale Statusvariable, die Zensierung und Ereignisursachen unterscheidet. Optionale Gruppen- und Strata-Variablen müssen kategorial sein.",
@@ -1329,6 +1371,13 @@ export const analysisHelp = {
    reading: "Regardez d’abord les différences standardisées après ajustement, puis le chevauchement des scores et le nombre de personnes restantes ou la taille des poids. Si une covariable diffère encore, modifiez les réglages avant de regarder un résultat.",
    cautions: "Les caractéristiques non mesurées ne peuvent pas être ajustées. L’appariement peut exclure des personnes et limiter les poids change la population représentée. Indiquez l’estimand, les réglages et l’équilibre.",
   },
+  "did": {
+   use: "Compare l’évolution d’un groupe ayant reçu une intervention, un programme ou une politique à celle d’un groupe témoin sur la même période.",
+   data: "Un résultat numérique, une colonne à deux groupes et la période de chaque ligne, avec des lignes des deux groupes avant et après le début. Il peut s’agir des mêmes personnes ou de personnes différentes à chaque fois.",
+   assumptions: "Sans l’intervention, les deux groupes auraient évolué de la même façon (tendances parallèles) ; rien d’autre n’a touché un seul des groupes au même moment ; l’intervention n’a pas influencé les témoins.",
+   reading: "L’effet est l’évolution supplémentaire du groupe avec intervention, dans l’unité du résultat. Avec plusieurs périodes antérieures, regardez si les groupes évoluaient en parallèle jusque-là.",
+   cautions: "Des tendances parallèles avant le début rendent l’hypothèse plausible sans la prouver. Indiquez les grappes si les personnes ont été mesurées plusieurs fois ou si des sites entiers ont été traités. Des débuts différents demandent une autre méthode.",
+  },
   "cuminc": {
    use: "Estime l’incidence cumulée lorsque d’autres événements peuvent empêcher l’événement étudié et permet de comparer les groupes.",
    data: "Utilisez un temps de suivi non négatif et une variable catégorielle d’état distinguant la censure de chaque cause d’événement. Les variables facultatives de groupe et de strate doivent être catégorielles.",
@@ -1535,6 +1584,13 @@ export const analysisHelp = {
    assumptions: "Tudo o que influencia o tratamento e o desfecho está entre as covariáveis, os dois grupos se sobrepõem e o tratamento de uma pessoa não altera o desfecho de outra.",
    reading: "Veja primeiro as diferenças padronizadas após o ajuste, depois a sobreposição dos escores e o número de pessoas restantes ou o tamanho dos pesos. Se uma covariável ainda diferir, mude as configurações antes de olhar um desfecho.",
    cautions: "Características não medidas não podem ser ajustadas. O pareamento pode excluir pessoas, e limitar os pesos muda quem o resultado representa. Relate o estimando, as configurações e o equilíbrio.",
+  },
+  "did": {
+   use: "Compara quanto mudou um grupo com uma intervenção, programa ou política com quanto mudou um grupo controle no mesmo tempo.",
+   data: "Um desfecho numérico, uma coluna com dois grupos e o período de cada linha, com linhas dos dois grupos antes e depois do início. Podem ser as mesmas pessoas medidas de novo ou outras a cada vez.",
+   assumptions: "Sem a intervenção, os dois grupos teriam mudado o mesmo (tendências paralelas); nada mais aconteceu ao mesmo tempo em apenas um deles; e a intervenção não influenciou os controles.",
+   reading: "O efeito é a mudança adicional do grupo com a intervenção, na unidade do desfecho. Com vários períodos anteriores, veja se os grupos seguiam em paralelo até então.",
+   cautions: "Tendências paralelas antes do início tornam a suposição plausível, mas não a provam. Informe o conglomerado se as pessoas foram medidas várias vezes ou locais inteiros receberam a intervenção. Grupos com inícios diferentes exigem outro método.",
   },
   "cuminc": {
    use: "Estima a incidência acumulada quando outros eventos podem impedir o evento de interesse e permite comparar grupos.",

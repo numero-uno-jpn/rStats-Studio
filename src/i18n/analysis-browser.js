@@ -75,6 +75,7 @@ export const BROWSER_TEXTS = {
   'multivariate.clusters': ['Clusters', 'クラスター分析', '聚类', '군집', 'Conglomerados', 'Cluster', 'Classification en groupes', 'Agrupamentos'],
   'multivariate.classification': ['Classification', '判別・分類', '判别与分类', '판별·분류', 'Clasificación', 'Klassifikation', 'Discrimination', 'Classificação'],
   'multivariate.manova': ['Multivariate analysis of variance', '多変量分散分析', '多元方差分析', '다변량 분산분석', 'Análisis multivariante de la varianza', 'Multivariate Varianzanalyse', 'Analyse de variance multivariée', 'Análise de variância multivariada'],
+  'causal.effect': ['Change over time', '前後の変化の比較', '前后变化的比较', '전후 변화의 비교', 'Cambio en el tiempo', 'Veränderung über die Zeit', 'Évolution dans le temps', 'Mudança ao longo do tempo'],
   'causal.balance': ['Matching and weighting', 'マッチングと重み付け', '匹配与加权', '매칭과 가중', 'Emparejamiento y ponderación', 'Matching und Gewichtung', 'Appariement et pondération', 'Pareamento e ponderação'],
   'causal.mediation': ['Mediation and moderation', '媒介と調整', '中介与调节', '매개와 조절', 'Mediación y moderación', 'Mediation und Moderation', 'Médiation et modération', 'Mediação e moderação'],
   'meta-analysis.pooled': ['Combining studies', '研究を統合する', '合并研究', '연구 통합', 'Combinar estudios', 'Studien zusammenfassen', 'Combiner les études', 'Combinar estudos'],

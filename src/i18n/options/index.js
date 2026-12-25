@@ -7,6 +7,7 @@ import glm from './glm.js';
 import meta from './meta.js';
 import multivariate from './multivariate.js';
 import networkMeta from './network-meta.js';
+import did from './did.js';
 import propensity from './propensity.js';
 import qualityControl from './quality-control.js';
 import regression from './regression.js';
@@ -14,7 +15,7 @@ import tests from './tests.js';
 import timeSeries from './time-series.js';
 
 export const OPTION_LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
-export const OPTION_TEXT_FILES = { generated, glm, meta, multivariate, networkMeta, propensity, qualityControl, regression, tests, timeSeries };
+export const OPTION_TEXT_FILES = { did, generated, glm, meta, multivariate, networkMeta, propensity, qualityControl, regression, tests, timeSeries };
 export const OPTION_TEXTS = Object.fromEntries(OPTION_LOCALES.map((locale, index) => [locale, {
   ...common[locale],
   ...Object.fromEntries(Object.values(OPTION_TEXT_FILES).flatMap((rows) => Object.entries(rows).map(([key, words]) => [key, words[index]]))),

@@ -47,6 +47,13 @@ export function anovaTables(record, { T, t }) {
         ...(values.warnings ?? []).map(String),
       ],
     },
+    ...(result.effects ? [{
+      id: 'effects',
+      title: T('effectsOf', { name: outcome }),
+      columns: [{ key: 'name', label: T('measure'), type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'ratio' }, { key: 'interval', label: T('ci', { level: 100 * result.effects.confLevel }), type: 'interval' }],
+      rows: result.effects.rows.map(({ id, estimate, confInt }) => ({ name: { eta: 'η²', omega: 'ω²' }[id], estimate, interval: confInt, unit: 0.1 })),
+      notes: [T('etaNote'), result.varEqual ? '' : T('etaWelch')],
+    }] : []),
     ...(pairs.length ? [{
       id: 'pairs',
       title: T('pairs', { name: outcome }),

@@ -347,7 +347,7 @@ export const analysisNeedMessages = {
     'publication-bias': 'Study effects and standard errors', 'meta-influence': 'Study effects and standard errors', 'meta-cumulative': 'Study effects, standard errors and an order',
     'network-meta': 'Pairwise contrasts: effect, SE and two treatments', stationarity: 'One time series column', decomposition: 'One seasonal time series column',
     'spectral-analysis': 'One or two time series columns', 'forecast-comparison': 'One time series column', tscv: 'One time series column', arima: 'One time series column', ets: 'One time series column',
-    survival: 'Follow-up time, an event status and optional groups', propensity: 'A treatment in two groups and the background known before it', coxph: 'Follow-up time, an event status and predictors', cuminc: 'Time, a status with competing events and optional groups',
+    survival: 'Follow-up time, an event status and optional groups', propensity: 'A treatment in two groups and the background known before it', did: 'Outcome, two groups, and times before and after the start', coxph: 'Follow-up time, an event status and predictors', cuminc: 'Time, a status with competing events and optional groups',
     multivariate: 'Several numeric columns', 'quality-control': 'Process measurements, optionally in subgroups',
   },
   ja: {
@@ -358,7 +358,7 @@ export const analysisNeedMessages = {
     'publication-bias': '研究ごとの効果量と標準誤差', 'meta-influence': '研究ごとの効果量と標準誤差', 'meta-cumulative': '効果量、標準誤差、研究の並び順',
     'network-meta': '対比較ごとの効果量、標準誤差、2 つの治療', stationarity: '時系列の列 1 つ', decomposition: '季節性のある時系列の列 1 つ',
     'spectral-analysis': '時系列の列 1 つか 2 つ', 'forecast-comparison': '時系列の列 1 つ', tscv: '時系列の列 1 つ', arima: '時系列の列 1 つ', ets: '時系列の列 1 つ',
-    survival: '追跡期間、イベントの有無、必要なら群', propensity: '2 群の処置と、治療の前に決まっている背景の列', coxph: '追跡期間、イベントの有無、説明変数', cuminc: '時間、競合イベントを含む状態、必要なら群',
+    survival: '追跡期間、イベントの有無、必要なら群', propensity: '2 群の処置と、治療の前に決まっている背景の列', did: '数値の結果、2 群、介入の前と後の時期', coxph: '追跡期間、イベントの有無、説明変数', cuminc: '時間、競合イベントを含む状態、必要なら群',
     multivariate: '数値の列 複数', 'quality-control': '工程の測定値 (サブグループ単位も可)',
   },
   zh: {
@@ -369,7 +369,7 @@ export const analysisNeedMessages = {
     'publication-bias': '各研究的效应量和标准误', 'meta-influence': '各研究的效应量和标准误', 'meta-cumulative': '效应量、标准误和研究顺序',
     'network-meta': '成对比较：效应量、标准误和两种治疗', stationarity: '一个时间序列列', decomposition: '一个有季节性的时间序列列',
     'spectral-analysis': '一个或两个时间序列列', 'forecast-comparison': '一个时间序列列', tscv: '一个时间序列列', arima: '一个时间序列列', ets: '一个时间序列列',
-    survival: '随访时间、事件状态，可选分组', propensity: '两组处理以及治疗前已知的背景因素', coxph: '随访时间、事件状态和预测变量', cuminc: '时间、含竞争事件的状态，可选分组',
+    survival: '随访时间、事件状态，可选分组', propensity: '两组处理以及治疗前已知的背景因素', did: '数值结局、两组以及干预前后的时期', coxph: '随访时间、事件状态和预测变量', cuminc: '时间、含竞争事件的状态，可选分组',
     multivariate: '多个数值列', 'quality-control': '过程测量值（可分子组）',
   },
   ko: {
@@ -380,7 +380,7 @@ export const analysisNeedMessages = {
     'publication-bias': '연구별 효과 크기와 표준오차', 'meta-influence': '연구별 효과 크기와 표준오차', 'meta-cumulative': '효과 크기, 표준오차, 연구 순서',
     'network-meta': '쌍별 비교의 효과 크기, 표준오차, 두 치료', stationarity: '시계열 열 1개', decomposition: '계절성이 있는 시계열 열 1개',
     'spectral-analysis': '시계열 열 1~2개', 'forecast-comparison': '시계열 열 1개', tscv: '시계열 열 1개', arima: '시계열 열 1개', ets: '시계열 열 1개',
-    survival: '추적 시간, 사건 상태, 필요하면 집단', propensity: '두 집단의 처치와 치료 전에 정해진 배경', coxph: '추적 시간, 사건 상태, 설명 변수', cuminc: '시간, 경쟁 사건이 포함된 상태, 필요하면 집단',
+    survival: '추적 시간, 사건 상태, 필요하면 집단', propensity: '두 집단의 처치와 치료 전에 정해진 배경', did: '숫자 결과, 두 집단, 중재 전후의 시기', coxph: '추적 시간, 사건 상태, 설명 변수', cuminc: '시간, 경쟁 사건이 포함된 상태, 필요하면 집단',
     multivariate: '여러 숫자 열', 'quality-control': '공정 측정값(부분군 가능)',
   },
   es: {
@@ -391,7 +391,7 @@ export const analysisNeedMessages = {
     'publication-bias': 'Efectos y errores estándar por estudio', 'meta-influence': 'Efectos y errores estándar por estudio', 'meta-cumulative': 'Efectos, errores estándar y un orden',
     'network-meta': 'Contrastes por pares: efecto, EE y dos tratamientos', stationarity: 'Una columna de serie temporal', decomposition: 'Una serie temporal estacional',
     'spectral-analysis': 'Una o dos series temporales', 'forecast-comparison': 'Una columna de serie temporal', tscv: 'Una columna de serie temporal', arima: 'Una columna de serie temporal', ets: 'Una columna de serie temporal',
-    survival: 'Tiempo de seguimiento, estado del evento y grupos opcionales', propensity: 'Un tratamiento con dos grupos y las características previas', coxph: 'Tiempo de seguimiento, estado del evento y predictores', cuminc: 'Tiempo, estado con eventos competitivos y grupos opcionales',
+    survival: 'Tiempo de seguimiento, estado del evento y grupos opcionales', propensity: 'Un tratamiento con dos grupos y las características previas', did: 'Un desenlace, dos grupos y momentos antes y después', coxph: 'Tiempo de seguimiento, estado del evento y predictores', cuminc: 'Tiempo, estado con eventos competitivos y grupos opcionales',
     multivariate: 'Varias columnas numéricas', 'quality-control': 'Mediciones del proceso, opcionalmente en subgrupos',
   },
   de: {
@@ -402,7 +402,7 @@ export const analysisNeedMessages = {
     'publication-bias': 'Effekte und Standardfehler je Studie', 'meta-influence': 'Effekte und Standardfehler je Studie', 'meta-cumulative': 'Effekte, Standardfehler und eine Reihenfolge',
     'network-meta': 'Paarvergleiche: Effekt, SE und zwei Behandlungen', stationarity: 'Eine Zeitreihenspalte', decomposition: 'Eine saisonale Zeitreihe',
     'spectral-analysis': 'Eine oder zwei Zeitreihen', 'forecast-comparison': 'Eine Zeitreihenspalte', tscv: 'Eine Zeitreihenspalte', arima: 'Eine Zeitreihenspalte', ets: 'Eine Zeitreihenspalte',
-    survival: 'Beobachtungszeit, Ereignisstatus und optional Gruppen', propensity: 'Eine Behandlung in zwei Gruppen und die Merkmale davor', coxph: 'Beobachtungszeit, Ereignisstatus und Prädiktoren', cuminc: 'Zeit, Status mit konkurrierenden Ereignissen und optional Gruppen',
+    survival: 'Beobachtungszeit, Ereignisstatus und optional Gruppen', propensity: 'Eine Behandlung in zwei Gruppen und die Merkmale davor', did: 'Zielgröße, zwei Gruppen und Zeitpunkte vorher und nachher', coxph: 'Beobachtungszeit, Ereignisstatus und Prädiktoren', cuminc: 'Zeit, Status mit konkurrierenden Ereignissen und optional Gruppen',
     multivariate: 'Mehrere numerische Spalten', 'quality-control': 'Prozessmesswerte, optional in Untergruppen',
   },
   fr: {
@@ -413,7 +413,7 @@ export const analysisNeedMessages = {
     'publication-bias': 'Effets et erreurs types par étude', 'meta-influence': 'Effets et erreurs types par étude', 'meta-cumulative': 'Effets, erreurs types et un ordre',
     'network-meta': 'Comparaisons par paires : effet, ET et deux traitements', stationarity: 'Une colonne de série temporelle', decomposition: 'Une série temporelle saisonnière',
     'spectral-analysis': 'Une ou deux séries temporelles', 'forecast-comparison': 'Une colonne de série temporelle', tscv: 'Une colonne de série temporelle', arima: 'Une colonne de série temporelle', ets: 'Une colonne de série temporelle',
-    survival: 'Durée de suivi, statut d’événement et groupes facultatifs', propensity: 'Un traitement en deux groupes et les caractéristiques antérieures', coxph: 'Durée de suivi, statut d’événement et prédicteurs', cuminc: 'Temps, statut avec événements concurrents et groupes facultatifs',
+    survival: 'Durée de suivi, statut d’événement et groupes facultatifs', propensity: 'Un traitement en deux groupes et les caractéristiques antérieures', did: 'Un résultat, deux groupes et des périodes avant et après', coxph: 'Durée de suivi, statut d’événement et prédicteurs', cuminc: 'Temps, statut avec événements concurrents et groupes facultatifs',
     multivariate: 'Plusieurs colonnes numériques', 'quality-control': 'Mesures du procédé, éventuellement par sous-groupes',
   },
   'pt-BR': {
@@ -424,7 +424,7 @@ export const analysisNeedMessages = {
     'publication-bias': 'Efeitos e erros-padrão por estudo', 'meta-influence': 'Efeitos e erros-padrão por estudo', 'meta-cumulative': 'Efeitos, erros-padrão e uma ordem',
     'network-meta': 'Comparações em pares: efeito, EP e dois tratamentos', stationarity: 'Uma coluna de série temporal', decomposition: 'Uma série temporal sazonal',
     'spectral-analysis': 'Uma ou duas séries temporais', 'forecast-comparison': 'Uma coluna de série temporal', tscv: 'Uma coluna de série temporal', arima: 'Uma coluna de série temporal', ets: 'Uma coluna de série temporal',
-    survival: 'Tempo de seguimento, status do evento e grupos opcionais', propensity: 'Um tratamento em dois grupos e as características anteriores', coxph: 'Tempo de seguimento, status do evento e preditores', cuminc: 'Tempo, status com eventos competitivos e grupos opcionais',
+    survival: 'Tempo de seguimento, status do evento e grupos opcionais', propensity: 'Um tratamento em dois grupos e as características anteriores', did: 'Um desfecho, dois grupos e períodos antes e depois', coxph: 'Tempo de seguimento, status do evento e preditores', cuminc: 'Tempo, status com eventos competitivos e grupos opcionais',
     multivariate: 'Várias colunas numéricas', 'quality-control': 'Medições do processo, opcionalmente em subgrupos',
   },
 };

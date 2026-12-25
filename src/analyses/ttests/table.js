@@ -29,6 +29,8 @@ export function tables(record, { T, t, format }) {
   const invalid = (paired ? info.invalidPairs : info.invalid) ?? 0;
   const noGroup = info.missingGroupRows ?? 0;
   const why = [...(missing + invalid ? [T('leftOutWhy', { missing, invalid })] : []), ...(noGroup ? [T('groupMissing', { n: noGroup })] : [])];
+  // The records of typed means made before 2026-12-26 have it in the result itself.
+  const effect = info.effect ?? result.effect;
   return [
     {
       id: 'summary',
@@ -60,5 +62,12 @@ export function tables(record, { T, t, format }) {
         ...(values.warnings ?? []).map(String),
       ],
     },
+    ...(Number.isFinite(effect?.value) ? [{
+      id: 'effects',
+      title: T('effectsOf', { name: paired ? names.join(' / ') : outcome }),
+      columns: [{ key: 'name', label: T('measure'), type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'estimate' }, { key: 'interval', label: T('ci', { level: Number((100 * effect.confLevel).toFixed(4)).toLocaleString(record.tableLocale) }), type: 'interval' }],
+      rows: [{ name: T('cohensD'), estimate: effect.value, interval: effect.confInt, unit: 1 }],
+      notes: [T({ oneSample: 'cohensDOne', paired: 'cohensDPaired' }[info.mode] ?? 'cohensDTwo')],
+    }] : []),
   ];
 }

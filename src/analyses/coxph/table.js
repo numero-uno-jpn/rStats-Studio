@@ -1,6 +1,7 @@
 import { columnPositions } from '../../services/result-names.js';
 import { coefficientNames, withNames } from '../coefficient-names.js';
 import { nameOfColumn, ratioUnit } from '../table-shared.js';
+import { inflationTable } from '../collinearity.js';
 
 const TIES = { efron: 'Efron', breslow: 'Breslow', exact: 'exact' };
 
@@ -93,6 +94,7 @@ export function coxTables(record, { T, t }) {
       rows: [{ n: fit.n, events: fit.nevent, statistic: model?.statistic, df: model?.df, p: model?.pValue }],
       notes: [T(`modelTest.${whole}`)],
     },
+    ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => withNames(term, columns) }),
     ...(result.subgroups ? [subgroupTable(record, { T, t, level })] : []),
   ];
 }

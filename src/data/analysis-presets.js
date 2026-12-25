@@ -102,6 +102,8 @@ export const analysisPresets = [
     settings: { psTreatmentVariable: col('treatment'), psTreatedValue: 'treated', psCovariates: [col('age'), col('sex'), col('bmi'), col('diabetes'), col('systolic')] } },
   { id: 'propensity-survival', section: 'propensity', data: { sample: 'survival-cohort' }, columns: { treatment: { role: 'nominal' } },
     settings: { psTreatmentVariable: col('treatment'), psTreatedValue: '1', psCovariates: [col('age_years'), col('biomarker_z')], psMethod: 'weight', psOutcomeType: 'survival', psTimeVariable: col('follow_up_time'), psStatusVariable: col('event'), psStatusEvent: '1' } },
+  { id: 'did-programme', section: 'did', data: { dataset: 'clinic-programme-years' },
+    settings: { didOutcomeVariable: col('hba1c'), didGroupVariable: col('group'), didTreatedValue: 'programme', didTimeVariable: col('year'), didFirstTreated: '2023', didCovariates: [col('age'), col('sex')], didClusterVariable: col('clinic') } },
   { id: 'cuminc-cohort', section: 'cuminc', data: { sample: 'survival-cohort' }, columns: { treatment: { role: 'nominal' } },
     settings: { cumincTimeVariable: col('follow_up_time'), cumincStatusVariable: col('event'), cumincCencode: '0', cumincGroupVariable: col('treatment') } },
   { id: 'glm-cohort', section: 'glm', data: { sample: 'survival-cohort' },

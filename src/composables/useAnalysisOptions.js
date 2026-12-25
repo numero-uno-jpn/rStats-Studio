@@ -64,6 +64,14 @@ export function useAnalysisOptions(dataset) {
   const psStatusVariable = ref('');
   const psStatusEvent = ref('');
   const psConfidence = ref(0.95);
+  const didOutcomeVariable = ref('');
+  const didGroupVariable = ref('');
+  const didTreatedValue = ref('');
+  const didTimeVariable = ref('');
+  const didFirstTreated = ref('');
+  const didCovariates = ref([]);
+  const didClusterVariable = ref('');
+  const didConfidence = ref(0.95);
   const coxTimeVariable = ref('followup');
   const coxStatusVariable = ref('event');
   const coxEventValue = ref('');
@@ -505,6 +513,14 @@ export function useAnalysisOptions(dataset) {
     psStatusVariable,
     psStatusEvent,
     psConfidence,
+    didOutcomeVariable,
+    didGroupVariable,
+    didTreatedValue,
+    didTimeVariable,
+    didFirstTreated,
+    didCovariates,
+    didClusterVariable,
+    didConfidence,
     coxPredictorVariables,
     coxStrataVariable,
     coxFormula,

@@ -17,6 +17,9 @@ import { run as propensityRun } from './propensity/run.js';
 import { format as propensityFormat } from './propensity/format.js';
 import { propensityTables } from './propensity/table.js';
 import { figures as propensityFigures } from './propensity/figures.js';
+import { run as didRun } from './did/run.js';
+import { didTables } from './did/table.js';
+import { figures as didFigures } from './did/figures.js';
 import { run as cumincRun } from './cuminc/run.js';
 import { format as cumincFormat } from './cuminc/format.js';
 import { run as decompositionRun } from './decomposition/run.js';
@@ -107,6 +110,7 @@ export const analysisRegistry = {
   'network-meta': { run: networkMetaRun },
   'nonparametric': { run: groupComparisonRun, tables: nonparametricTables, figures: nonparametricFigures },
   'propensity': { run: propensityRun, format: propensityFormat, tables: propensityTables, figures: propensityFigures },
+  'did': { run: didRun, tables: didTables, figures: didFigures },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
   'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: regressionTables, figures: regressionFigures },

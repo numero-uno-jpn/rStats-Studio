@@ -2449,3 +2449,11 @@ Object.assign(translations.es, { 'summary-means': 'Pruebas a partir de medias, D
 Object.assign(translations.de, { 'summary-means': 'Tests aus Mittelwerten, SD und Anzahlen' });
 Object.assign(translations.fr, { 'summary-means': 'Tests à partir de moyennes, écarts types et effectifs' });
 Object.assign(translations['pt-BR'], { 'summary-means': 'Testes a partir de médias, DP e tamanhos' });
+Object.assign(translations.en, { did: 'Difference in differences' });
+Object.assign(translations.ja, { did: '差の差分析' });
+Object.assign(translations.zh, { did: '双重差分分析' });
+Object.assign(translations.ko, { did: '이중차분 분석' });
+Object.assign(translations.es, { did: 'Diferencias en diferencias' });
+Object.assign(translations.de, { did: 'Differenz von Differenzen' });
+Object.assign(translations.fr, { did: 'Double différence' });
+Object.assign(translations['pt-BR'], { did: 'Diferenças em diferenças' });

@@ -24,7 +24,7 @@ export async function run({ api, executionLocale, getOption, rs, t }) {
     }, api.tests, t, rs);
     return {
       kind: 'anova', values: anova.values, groupSummary: anova.groupSummary.map((item, index) => ({ ...item, ...typed[index] })), pairwise: anova.pairwise,
-      sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual, typedGroups: withIntervals(0.95), typedLevel: 0.95,
+      sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual, effects: anova.effects, typedGroups: withIntervals(0.95), typedLevel: 0.95,
     };
   }
   const [mu, confLevel] = [getOption('ttestMu'), Number(getOption('ttestConfidence'))];
@@ -33,10 +33,8 @@ export async function run({ api, executionLocale, getOption, rs, t }) {
     mode, firstValues: samples[0], secondValues: samples[1] ?? [], mu, confLevel,
     alternative: getOption('ttestAlternative'), varEqual: getOption('method') === 'student',
   }, rs.tTest, rs);
-  // Two groups: of the difference itself, whatever difference is tested. Its warnings are about the values made here.
-  const effect = groups.length === 1 ? rs.cohensD(samples[0], undefined, { mu: Number(mu), ci: confLevel }) : rs.cohensD(samples[0], samples[1], { ci: confLevel });
   return {
     kind: 'test', groups: groups.map(({ name }) => name), values: info.values, testInfo: { ...info, summary: typed },
-    effect: { value: effect.value, confInt: [effect.ciLow, effect.ciHigh], confLevel }, typedGroups: withIntervals(confLevel), typedLevel: confLevel,
+    typedGroups: withIntervals(confLevel), typedLevel: confLevel,
   };
 }

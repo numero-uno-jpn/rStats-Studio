@@ -1,6 +1,7 @@
 import { columnPositions } from '../../services/result-names.js';
 import { describeCoefficients, withNames } from '../coefficient-names.js';
 import { nameOfColumn, ratioUnit } from '../table-shared.js';
+import { inflationTable } from '../collinearity.js';
 
 /** What the exponential of a coefficient is (a key of i18n/result-tables.js); null for a link without a ratio. */
 export function ratioOf({ family, link }) {
@@ -75,5 +76,6 @@ export function glmTables(record, { T, t }) {
       rows: [{ n: fit.dataUsage?.nUsed ?? fit.fittedValues.length, nullDeviance: fit.nullDeviance, dfNull: fit.dfNull, deviance: fit.deviance, dfResidual: fit.dfResidual, aic: fit.aic }],
       notes: [],
     },
+    ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => withNames(term, columns) }),
   ];
 }

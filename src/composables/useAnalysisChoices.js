@@ -7,7 +7,7 @@ import { coxFormulaOf, followedFormulas, glmFormulaOf, rebuiltFormulas } from '.
 import { followedRowFilters } from '../services/analysis-rows.js';
 import { usedRows } from '../services/used-rows.js';
 
-const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns|psCovariates)$|^regressionWeights$/;
+const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns|psCovariates|didCovariates)$|^regressionWeights$/;
 
 /**
  * Dataset-derived choices for the analysis forms (variable lists by type, levels, Cox survival
@@ -17,7 +17,7 @@ const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaC
 export function useAnalysisChoices(ctx) {
   const {
     analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable, coxSubgroupExposureVariable, coxSubgroupVariables,
-    coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, frequencyTestLevel, frequencyVariable,
+    coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, didCovariates, didFirstTreated, didGroupVariable, didOutcomeVariable, didTimeVariable, didTreatedValue, frequencyTestLevel, frequencyVariable,
     glmFormula, glmLevels, glmPredictorVariables, glmResponseVariable, groupVariable, locale, metaEffectVariable,
     metaSeVariable, metaStudyVariable, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
     multivariateResponses, multivariateVariables, networkReferenceGroup, networkTreatment1Variable,
@@ -148,6 +148,10 @@ export function useAnalysisChoices(ctx) {
     survivalGroupVariable.value = categorical?.id ?? '';
     psTreatmentVariable.value = twoGroups?.id ?? '';
     psTreatedValue.value = '';
+    // Which columns are the outcome and the time is for the user to say.
+    didGroupVariable.value = twoGroups?.id ?? '';
+    for (const option of [didOutcomeVariable, didTimeVariable, didTreatedValue, didFirstTreated]) option.value = '';
+    didCovariates.value = [];
     psCovariates.value = [];
     psTerms.value = [];
     // The outcome is asked for once the groups are alike.

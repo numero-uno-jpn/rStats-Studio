@@ -1,4 +1,5 @@
 import { rowValues } from '../row-values.js';
+import { inflationFactors } from '../collinearity.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { optionText } from '../../i18n/options/index.js';
 import { toAnalysisData } from '../../services/analysisData.js';
@@ -158,6 +159,6 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     martingale: (model) => api.tests.coxphResiduals(model, { type: 'martingale' }).flat(),
     deviance: (model) => api.tests.coxphResiduals(model, { type: 'deviance' }).flat(),
   });
-  result = { kind: 'coxph', rows, values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(subgroups ? { subgroups } : {}) };
+  result = { kind: 'coxph', inflation: inflationFactors({ fit, covariance: fit.var, det: api.core.det }), rows, values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(subgroups ? { subgroups } : {}) };
   return result;
 }

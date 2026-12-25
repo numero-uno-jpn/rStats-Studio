@@ -1,4 +1,5 @@
 import { rowValues } from '../row-values.js';
+import { modelInflation } from '../collinearity.js';
 import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
 import { distinctValues, eventLevels, storedEventValue } from '../../services/event-coding.js';
 import { optionText } from '../../i18n/options/index.js';
@@ -134,6 +135,6 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     deviance: (model) => rs.glmResiduals(model, 'deviance'), pearson: (model) => rs.glmResiduals(model, 'pearson'),
     leverage: rs.glmHatvalues, cooks: rs.glmCooksDistance,
   }, (place, index) => fit.usedRows?.[index] !== false);
-  result = { kind: 'glm', rows, ...(event ? { event } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
+  result = { kind: 'glm', inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
   return result;
 }

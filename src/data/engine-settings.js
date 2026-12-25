@@ -62,7 +62,7 @@ export const ENGINE_SETTINGS = {
   psMatchEstimand: { of: 'match.estimand', away: ['ATE'], why: 'one person can then be in two pairs, and no test of the pairs would hold: weighting has it' },
   psMatchRatio: 'match.M', psCaliper: { of: 'match.caliper', starts: '0.2, the width that Austin (2011) recommends' },
   psWeightEstimand: 'weightit.estimand', psWeightMethod: { of: 'weightit.method', away: ['ps'], why: 'another name of the regression model' }, psWeightLink: 'weightit.link', psStabilize: 'weightit.stabilize',
-  psTrim: { of: 'trimWeights.at', own: 'the share of the weights that is lowered' }, psTrimLower: 'trimWeights.lower', psConfidence: 'coefci.level',
+  psTrim: { of: 'trimWeights.at', own: 'the share of the weights that is lowered' }, psTrimLower: 'trimWeights.lower', psConfidence: 'coefci.level', didConfidence: 'coefci.level',
   // Multivariate
   multivariateCenter: 'prcomp.center', multivariateScale: 'prcomp.scale', multivariateRank: 'prcomp.rank', multivariateTol: 'prcomp.tol',
   multivariateDistance: 'dist.method', multivariateMinkowskiP: 'dist.p', multivariateDiag: 'dist.diag', multivariateUpper: 'dist.upper', multivariateLabelVariable: 'dist.labels',

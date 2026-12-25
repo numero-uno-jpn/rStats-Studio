@@ -28,7 +28,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       levels: grouping.levels,
     }, api.tests, t, rs);
     result = { kind: 'anova', values: anova.values, groupSummary: anova.groupSummary, pairwise: anova.pairwise,
-      sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual };
+      sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual, effects: anova.effects };
   } else {
     const nonparametric = runNonparametricAnalysis({
       values: valuesOf(),

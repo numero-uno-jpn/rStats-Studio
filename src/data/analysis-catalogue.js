@@ -98,6 +98,7 @@ export const analysisCatalogue = [
     icon: '⇢',
     methods: [
       { id: 'propensity', terms: ['propensity score', 'propensity score matching', 'PSM', 'inverse probability weighting', 'IPTW', '傾向スコア', '傾向スコアマッチング', '逆確率重み付け'] },
+      { id: 'did', terms: ['difference in differences', 'DID', 'event study', 'parallel trends', '差の差', '差分の差分', 'イベントスタディ'] },
     ],
   },
 ];

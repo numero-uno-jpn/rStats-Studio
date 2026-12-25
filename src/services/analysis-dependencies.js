@@ -91,6 +91,7 @@ const knownSections = new Map([
   }],
   ['propensity', (options) => (options.psTreatmentVariable && options.psCovariates?.length ? [options.psTreatmentVariable, ...options.psCovariates,
     ...({ continuous: ['psOutcomeVariable'], binary: ['psBinaryVariable'], survival: ['psTimeVariable', 'psStatusVariable'] }[options.psOutcomeType] ?? []).map((key) => options[key]).filter(Boolean)] : null)],
+  ['did', (options) => requiredColumns(options, ['didOutcomeVariable', 'didTimeVariable', 'didGroupVariable'], ['didClusterVariable'])?.concat(options.didCovariates ?? []) ?? null],
   ['network-meta', (options) => requiredColumns(options,
     ['metaEffectVariable', 'metaSeVariable', 'networkTreatment1Variable', 'networkTreatment2Variable'], ['metaStudyVariable'])],
   ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable', 'survivalStartVariable', ...(options.survivalStartVariable ? ['survivalIdVariable'] : []), 'survivalWeightsVariable'])],

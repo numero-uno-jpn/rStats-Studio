@@ -32,6 +32,7 @@ export const DEDICATED_FUNCTIONS = {
   survival: ['survfit', 'survdiff'],
   coxph: ['coxph', 'coxZph'],
   propensity: ['weightit', 'match', 'balTab', 'trimWeights', 'vcovCL', 'clogit', 'coxph', 'survfit'],
+  did: ['vcovCL', 'lm'],
   cuminc: ['cuminc'],
   multivariate: ['princomp', 'hclust', 'kmeans', 'cmdscale', 'ca', 'lda', 'manova'],
   'quality-control': ['qcc', 'processCapability', 'cusum', 'ewma'],

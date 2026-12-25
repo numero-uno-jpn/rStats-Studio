@@ -131,18 +131,18 @@ test('ANOVA tables hold the values of R (oneway.test, TukeyHSD, Games–Howell b
     const { sampleInfo, ...found } = runAnovaAnalysis({ values: gy, groups: g, ...input }, tests, (key) => key, rs);
     return { section: 'anova', options: { outcomeVariable: 'a', groupVariable: 'b' }, inputSnapshot: { dataset: { variables } }, result: { kind: 'anova', ...found, sampleInfo } };
   };
-  const [summary, welch, howell] = analysisTables(anova({ varEqual: false, postHoc: 'games-howell' }), 'en');
+  const [summary, welch, , howell] = analysisTables(anova({ varEqual: false, postHoc: 'games-howell' }), 'en');
   assert.deepEqual(summary.rows.map((row) => [row.name, row.n, row.mean]), [['a', 5, 21.4], ['b', 5, 12.6], ['c', 5, 35.4]]);
   near(welch.rows[0].statistic, 45.0208589608829); near(welch.rows[0].df2, 7.7042128706785); near(welch.rows[0].p, 5.61952662575051e-5);
   assert.deepEqual(howell.rows.map((row) => row.pair), ['b − a', 'c − a', 'c − b']);
   [[-8.8, -4.91168103523634, 0.025701711627715], [14, 6.99126637214491, 0.00301302388425895], [22.8, 13.9795769402572, 4.33734037794675e-5]].forEach(([difference, q, p], i) => {
     near(howell.rows[i].difference, difference); near(howell.rows[i].statistic, q); assert.ok(Math.abs(howell.rows[i].p - p) < 1e-7);
   });
-  const [, classical, tukey] = analysisTables(anova({ varEqual: true, postHoc: 'tukey', values: [...gy, null], groups: [...g, 'a'] }), 'ja');
+  const [, classical, , tukey] = analysisTables(anova({ varEqual: true, postHoc: 'tukey', values: [...gy, null], groups: [...g, 'a'] }), 'ja');
   near(classical.rows[0].statistic, 40.1457489878543); assert.equal(classical.rows[0].df2, 12);
   assert.ok(classical.notes.includes('除いた行: 1 (欠測 1、数値でない 0)'));
   [0.0128362868021632, 0.000397964690888, 3.52581602569568e-6].forEach((p, i) => assert.ok(Math.abs(tukey.rows[i].p - p) < 1e-7));
-  assert.equal(analysisTables(anova({ varEqual: false, postHoc: 'none' }), 'en').length, 2);
+  assert.equal(analysisTables(anova({ varEqual: false, postHoc: 'none' }), 'en').length, 3);
 });
 
 const regression = (formula, options = {}, data = {}) => {

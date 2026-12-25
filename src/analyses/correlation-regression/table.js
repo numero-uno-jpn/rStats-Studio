@@ -1,6 +1,7 @@
 import { columnPositions } from '../../services/result-names.js';
 import { coefficientNames, withNames } from '../coefficient-names.js';
 import { columnsOf } from '../table-shared.js';
+import { inflationTable } from '../collinearity.js';
 
 /** The tables of a linear regression: the coefficients and the fit. The values are those of rStats.js. */
 export function regressionTables(record, { T, t }) {
@@ -60,5 +61,6 @@ export function regressionTables(record, { T, t }) {
       rows: [{ n: fit.nObs, rSquared: fit.rSquared, adjusted: fit.adjRSquared, sigma: fit.sigma, f: f?.value, df1: f?.numdf, df2: f?.dendf ?? fit.dfResidual, p: fit.fPValue }],
       notes: [],
     },
+    ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => withNames(term, columns) }),
   ];
 }
