@@ -4,6 +4,7 @@
 import { present } from '../../charts/chart-names.js';
 import { eventLevels } from '../../services/event-coding.js';
 import { DesignProblem, weightedSummary } from './design.js';
+import { matchedSets } from './sets.js';
 
 const nameOf = (variable) => variable.label || variable.name;
 const isNumber = (value) => present(value) && Number.isFinite(Number(value));
@@ -17,18 +18,6 @@ function coded(rows, variable, event) {
     throw new DesignProblem(error.code === 'statusTooManyValues' ? 'outcomeValues' : 'outcomeEvent', { name: nameOf(variable) });
   }
   return cells.map((cell) => (present(cell) ? Number(String(cell) === String(pair[1])) : null));
-}
-
-/** The set of each person: that of the one whose partners were looked for. null without a partner. */
-export function matchedSets({ pairs, estimand, treat }) {
-  const sets = treat.map(() => null);
-  pairs.treated.forEach((treated, i) => {
-    const control = pairs.control[i];
-    const set = estimand === 'ATC' ? control : treated;
-    sets[treated] = set;
-    sets[control] = set;
-  });
-  return sets;
 }
 
 /**

@@ -98,8 +98,9 @@ rStats.js の `format()` の出力は自動で表示されます。表や図を�
 ### 結果を列としてデータに戻す
 行ごとの値を返す分析は、`src/analyses/result-columns.js` の `OUTPUTS` に、結果の `kind` をキーにして足す。
 
-- `sources`: 分析が読む列の ID。このすべてに数がある行を「使った行」とみなす。行の外し方が違う分析では、そのまま使えない
-- `outputs`: `{ id, name, what, type, role, chosen, values }` の配列。`values` は計算エンジンの結果から取った、使った行の順の値。Studio で計算し直さない。`name` は英語の短い名前
+- `sources`: 分析が読む列の ID。このすべてに数がある行を「使った行」とみなす。行の外し方が違う分析 (文字の列も読むなど) では、下の `places` を渡す
+- `places`・`total` (要るときだけ): 使った行の位置 (分析に渡した行の中の 0 からの番号) と、渡した行の数。計算のときに結果へ入れておく
+- `outputs`: `{ id, name, what, type, role, chosen, values }` の配列。`values` は計算エンジンの結果から取った、使った行の順の値。使わなかった行を欠損でない値にするときは `elsewhere` に書く。Studio で計算し直さない。`name` は英語の短い名前
 - 値の説明は `src/i18n/result-columns.js` に `what.<what>` と `what.<what>.note` を 8 言語で足す
 - `tests/result-columns.test.js` に、欠損と行の絞り込みがあるデータで、値が正しい行に入り、計算エンジンを直接呼んだ値と一致する確認を足す
 

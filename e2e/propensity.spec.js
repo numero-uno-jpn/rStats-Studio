@@ -63,3 +63,21 @@ test('an outcome is added once the groups are alike, and a covariate is not offe
   await expect(table(page, 'outcome').locator('tbody tr')).toHaveCount(2);
   await expect(table(page, 'outcome')).toContainText('Mean difference');
 });
+
+test('the matched people become columns, and another analysis uses only them', async ({ page }) => {
+  await run(page);
+  await page.getByRole('button', { name: 'Add to the data as columns…' }).click();
+  const dialog = page.locator('.result-columns-dialog');
+  await expect(dialog.getByRole('checkbox', { checked: true })).toHaveCount(4);
+  await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.app-toast').filter({ hasText: 'matched_psm' })).toBeVisible();
+  await expect(page.locator('.card-status-band')).toHaveCount(0);
+  await page.locator('.analysis-picker-button:visible').first().click();
+  await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="descriptives"]').first().click();
+  await page.locator('.analysis-rows summary').click();
+  await page.locator('#analysis-rows-input').fill('matched_psm == 1');
+  await expect(page.locator('.analysis-rows summary')).toContainText('128 of 240 rows');
+  await run(page);
+  await expect(page.locator('.analysis-rows-used')).toContainText('128 / 240');
+});

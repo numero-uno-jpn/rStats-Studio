@@ -67,8 +67,9 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
   if (fit.ps?.some(isCertain)) throw new DesignProblem(oneSided.length ? 'certainOneSided' : 'certain', { names: oneSided.join(', ') });
 
   let adjusted;
+  const logits = matching ? core.qlogis(fit.ps) : null;
   if (matching) {
-    const matched = await withFixedDraws('match', () => causal.match(treat, core.qlogis(fit.ps), { estimand, M: settings.ratio, ...(settings.caliper > 0 ? { caliper: settings.caliper } : {}) }));
+    const matched = await withFixedDraws('match', () => causal.match(treat, logits, { estimand, M: settings.ratio, ...(settings.caliper > 0 ? { caliper: settings.caliper } : {}) }));
     if (!matched.indexTreated.length) throw new DesignProblem('noPairs');
     adjusted = { result: matched, weights: causal.matchWeights(matched), option: { match: matched } };
   } else {
@@ -116,7 +117,7 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
     design: {
       method: settings.method, estimand, levels, terms, groups, oneSided,
       places, total: all.length, treat, scores: fit.ps, weights,
-      ...(matching ? { pairs: { treated: result.indexTreated.map((at) => at - 1), control: result.indexControl.map((at) => at - 1) }, ratio: result.M, caliper: result.caliper, unmatched: result.ndrops, drawn: result.tieSizes.length }
+      ...(matching ? { logits, pairs: { treated: result.indexTreated.map((at) => at - 1), control: result.indexControl.map((at) => at - 1) }, ratio: result.M, caliper: result.caliper, unmatched: result.ndrops, drawn: result.tieSizes.length }
         : { by: result.method, link: result.link, stabilized: result.stabilized, trim: settings.trim > 0 ? { share: settings.trim, lower: Boolean(settings.trimLower) } : null, converged: result.converged }),
       // The engine's warning about the sizes of the groups is said by the number of people without a partner.
       warnings: [...new Set([...fit.warnings, ...result.warnings, ...balance.warnings])].filter((text) => !text.startsWith('replace==FALSE')),

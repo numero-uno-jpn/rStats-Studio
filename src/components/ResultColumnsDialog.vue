@@ -64,7 +64,7 @@ async function add() {
           <p v-if="asked && problemOf(column)" :id="'result-column-problem-' + index" class="m-0 text-sm text-danger" role="alert">{{ problemOf(column) }}</p>
         </li>
       </ul>
-      <p v-if="unused > 0" class="m-0 text-sm" role="status">{{ T('unused', { n: unused }) }}</p>
+      <p v-if="unused > 0" class="m-0 text-sm" role="status">{{ T(chosen.some(({ output }) => output.elsewhere !== undefined) ? 'unusedMarked' : 'unused', { n: unused }) }}</p>
       <p v-if="asked && !chosen.length" class="m-0 text-sm text-danger" role="alert">{{ T('chooseOne') }}</p>
       <div class="flex flex-wrap justify-between gap-2">
         <button type="button" class="ui-button ui-button--secondary" @click="emit('close')">{{ T('close') }}</button>

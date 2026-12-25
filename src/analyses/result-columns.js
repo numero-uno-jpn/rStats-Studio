@@ -1,22 +1,49 @@
 // What a result can give back to the data as new columns, one value for each row it used (docs/UI_SPECIFICATION.ja.md §54).
 //
-//   OUTPUTS[result.kind](result, options) → { sources: [ids of the columns read], outputs: [{ id, name, type, role, chosen, values, … }] }
+//   OUTPUTS[result.kind](result, options) → { sources: [ids of the columns read], outputs: [{ id, name, type, role, chosen, values, … }], places }
 //
+// `places`: where the rows used stand among those given to the analysis; without it they are the rows with a number in all sources.
+// `elsewhere`: the value of an output in the rows that were not used (without it they stay empty).
 // `values` are those of the calculated result, in the order of the rows used. The rows themselves are found from the data
 // kept with the card, so that nothing about them has to come back from the calculation.
 import { classifyCard, contentKey } from '../services/analysis-signature.js';
 import { isLive, isResultColumn } from '../services/transforms/derived-columns.js';
+import { rowsOf } from './figures-shared.js';
+import { matchedSets } from './propensity/sets.js';
 import { completeRows } from './row-numbers.js';
 
 /** Below this p value the tested value is marked as an outlier. */
 export const OUTLIER_LEVEL = 0.05;
 
 const nominal = { type: 'integer', role: 'nominal' };
+const amount = { type: 'number', role: 'continuous' };
 const clusters = (id, name) => (result, options) => ({
   sources: options.multivariateVariables,
   outputs: [{ id, name, what: 'cluster', chosen: true, ...nominal, values: result.clusterLabels }],
 });
+/** The score, and who was matched with whom or the weight of each person. */
+function propensity({ design }, options) {
+  const score = (name) => (design.scores?.length ? [{ id: 'ps', name, what: 'ps', chosen: true, ...amount, values: design.scores }] : []);
+  const base = { sources: [options.psTreatmentVariable, ...options.psCovariates], places: design.places, total: design.total };
+  if (design.method !== 'match') return { ...base, outputs: [...score('ps_iptw'), { id: 'weight', name: 'weight_iptw', what: 'weight', chosen: true, ...amount, values: design.weights }] };
+  // The sets are numbered from 1, in the order of the pairs.
+  const numbers = new Map();
+  const sets = matchedSets(design);
+  for (const treated of design.pairs.treated) if (!numbers.has(sets[treated])) numbers.set(sets[treated], numbers.size + 1);
+  return {
+    ...base,
+    outputs: [
+      ...score('ps_psm'),
+      ...(design.logits ? [{ id: 'logit', name: 'logit_ps_psm', what: 'logit', chosen: false, ...amount, values: design.logits }] : []),
+      { id: 'matched', name: 'matched_psm', what: 'matched', chosen: true, ...nominal, values: design.weights.map((weight) => Number(weight > 0)), elsewhere: 0 },
+      { id: 'pair', name: 'pair_psm', what: 'pair', chosen: true, ...nominal, values: sets.map((set) => numbers.get(set) ?? null) },
+      // Empty rather than 0 without a partner: a weight of 0 stops a weighted Cox regression.
+      { id: 'weight', name: 'weight_psm', what: 'matchWeight', chosen: true, ...amount, values: design.weights.map((weight) => weight || null) },
+    ],
+  };
+}
 const OUTPUTS = {
+  propensity,
   'multivariate-kmeans': clusters('kmeans', 'cluster_kmeans'),
   'multivariate-cluster': clusters('hclust', 'cluster_hclust'),
   'multivariate-pca': (result, options) => ({
@@ -35,16 +62,23 @@ const OUTPUTS = {
   }),
 };
 
+/** The rows at these places of those given to the analysis; null when they cannot be told. */
+function rowsAt(record, places, total) {
+  const given = rowsOf(record);
+  return given?.length === total ? { rows: places.map((at) => given[at]) } : null;
+}
+
 /** The columns a card offers: { sources, rowCount, outputs: [{ …, values: Map(row id → value) }] }; null when it has none. */
 export function resultColumns(record) {
   const make = OUTPUTS[record?.result?.kind];
   if (!make || !record.options || record.draft) return null;
-  const { sources, outputs } = make(record.result, record.options);
-  const used = outputs.length && Array.isArray(sources) ? completeRows(record, sources) : null;
+  const { sources, outputs, places, total } = make(record.result, record.options);
+  const used = outputs.length && Array.isArray(sources) ? (places ? rowsAt(record, places, total) : completeRows(record, sources)) : null;
   if (!used) return null;
   const made = outputs.map((output) => {
     const values = typeof output.values === 'function' ? output.values(used.rows, used.names) : output.values;
-    return { ...output, count: values?.length, values: new Map(used.rows.map((row, index) => [row.__rowId, values?.[index] ?? null])) };
+    const others = output.elsewhere === undefined ? [] : record.inputSnapshot.dataset.rows.map((row) => [row.__rowId, output.elsewhere]);
+    return { ...output, count: values?.length, values: new Map([...others, ...used.rows.map((row, index) => [row.__rowId, values?.[index] ?? null])]) };
   });
   // Another number of rows than of values: they could stand beside the wrong rows.
   if (made.some(({ count }) => count !== used.rows.length)) return null;

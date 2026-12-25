@@ -215,7 +215,7 @@ e2e/                      Playwright のテスト
 
 ## 結果の列 (分析の結果から作った列。仕様書 §54)
 
-- `analyses/result-columns.js` の `OUTPUTS` が、結果の `kind` ごとに戻せる値を宣言する。`resultColumns(record)` が、記録に残した入力から使った行を求め、行の ID と値の組にする。行の数と値の数が合わなければ出さない
+- `analyses/result-columns.js` の `OUTPUTS` が、結果の `kind` ごとに戻せる値を宣言する。`resultColumns(record)` が、記録に残した入力から使った行を求め、行の ID と値の組にする。行の数と値の数が合わなければ出さない。使った行は、読んだ列のすべてに数がある行か、分析が結果に残した位置 (`places`。傾向スコア解析のように、文字の列も読む分析)
 - 由来は `derivedFrom: { live: false, op: 'analysis', analysis }`。作った列 (`live: true`) と違い、`refreshDerived` では計算し直さない。読み取り専用の判定は、両方に当てはまる `isComputed` (`services/transforms/derived-columns.js`)
 - 今の結果との関係は保存せず、`resultColumnState` がそのつど求める。データシートの見出し (`Worksheet` の `differing`) と列の詳細が使う
 - 加える・更新するは `useDatasetEditing` の `addResultColumns`・`updateResultColumn`

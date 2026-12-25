@@ -40,7 +40,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
    - ユーザーの方針: rStats.js は正しい前提で、画面の操作の後に、関数へ正しい引数が渡るかに重点を置く。`tests/helpers/engine-calls.js` で、渡った引数を記録して比べられる
    - `702b6e17` まで push 済みで、CI は成功 (run 51520826414)。その後、列の型・尺度・群の順序の不具合を直した (`PROGRESS.md` の「型・尺度・群の順序の修正」、仕様書 §47)。この分も push 済み
    - ChatGPT の指摘は `claude-code-work` の Issue #18 (open のまま)。結果は返した
-2. 傾向スコア解析 (`docs/PROPENSITY_SCORE_PLAN.ja.md`)。未決の点は決まり、段階 1 (マッチング・重み付け・バランス) と段階 2 (アウトカムの比較) は実装した (`PROGRESS.md`)。次は段階 3 (結果の列と文書)。グラフの計画の残りは `docs/CHART_COVERAGE.ja.md`「まだないもの」で、どれも計算エンジンに分析がないか、専用の図の設計が要る
+2. 傾向スコア解析 (`docs/PROPENSITY_SCORE_PLAN.ja.md`)。3 段階とも実装した (仕様書 §55、`PROGRESS.md`)。結果の列の残りは `docs/RESULT_COLUMNS_PLAN.ja.md` §2 の優先度が中・低の分析。グラフの計画の残りは `docs/CHART_COVERAGE.ja.md`「まだないもの」で、どれも計算エンジンに分析がないか、専用の図の設計が要る
 3. 新しい図の値を R や Reactive stat と見比べる
 4. 欠損値の補完、Box–Cox、Yeo–Johnson は実装済み (「新しい列を作る」の「欠損値を埋める」と「数値を変換」。仕様書 §39)
 5. 直接入力の第 2・3 段階 (平均・SD・人数、件数と総数、群ごとの生の値、相関行列)

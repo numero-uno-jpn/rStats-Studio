@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '@numero-uno-jpn/rstats';
+import * as causal from '@numero-uno-jpn/rstats/causal';
 import { cutree, dist, hclust, kmeans } from '@numero-uno-jpn/rstats/multivariate';
 import { notebookApp } from './helpers/notebook-app.js';
 import { outputKey, readsColumn, resultColumns, resultColumnState } from '../src/analyses/result-columns.js';
@@ -149,4 +150,69 @@ test('every text is there in the 8 languages, with the same places to fill', () 
     const places = (text) => (text.match(/\{\w+\}/g) ?? []).sort().join();
     for (const text of texts) assert.equal(places(text), places(texts[0]), key + ': ' + text);
   }
+});
+
+// Row numbers are found through the places the design kept: the covariates may be categories.
+async function people() {
+  const { default: made } = await import('../src/data/preset-datasets/treated-older-patients.js');
+  const names = made.variables.map(({ name }) => name);
+  const cells = made.rows.map((row) => (Array.isArray(row) ? Object.fromEntries(names.map((name, i) => [name, row[i]])) : row));
+  const rows = cells.map((row, i) => ({ ...row, __rowId: 'r' + i, bmi: i % 23 === 4 ? null : row.bmi, use: i % 17 === 2 ? 0 : 1 }));
+  const variables = [...names, 'use'].map((name) => (typeof cells[0][name] === 'number' || name === 'use' ? number(name) : { id: 'id-' + name, name, label: name, type: 'text', role: 'nominal' }));
+  const used = [...rows.keys()].filter((i) => rows[i].use && rows[i].bmi !== null);
+  const pick = (name) => used.map((i) => rows[i][name]);
+  const treat = pick('treatment').map((value) => Number(value === 'treated'));
+  const options = { psTreatmentVariable: 'id-treatment', psTreatedValue: 'treated', psCovariates: ['id-age', 'id-sex', 'id-bmi'], psOutcomeType: 'none' };
+  return { app: notebookApp({ id: 'd', name: 'd', revision: 1, variables, rows, rowFilter: { expression: 'use == 1' } }), rows, used, treat, options, columns: { age: pick('age'), sex: pick('sex'), bmi: pick('bmi') } };
+}
+const nearly = (actual, wanted) => {
+  assert.deepEqual(Object.keys(actual), Object.keys(wanted));
+  for (const [id, value] of Object.entries(wanted)) assert.ok(value === null ? actual[id] === null : Math.abs(actual[id] - value) < 1e-10, `${id}: ${actual[id]} ≠ ${value}`);
+};
+
+test('matching: score, mark, set and weight stand beside their rows; rows not used are marked 0', async () => {
+  for (const [ratio, estimand] of [[1, 'ATT'], [2, 'ATT'], [1, 'ATC']]) {
+    const { app, rows, used, treat, options, columns } = await people();
+    const card = await app.run('propensity', { ...options, psMethod: 'match', psMatchEstimand: estimand, psMatchRatio: ratio, psCaliper: 0.2 });
+    assert.ok(card, app.error());
+    const offer = resultColumns(card);
+    assert.deepEqual(offer.outputs.map(({ name, chosen }) => [name, chosen]), [['ps_psm', true], ['logit_ps_psm', false], ['matched_psm', true], ['pair_psm', true], ['weight_psm', true]]);
+    add(app, card, offer.outputs.map(({ id, name }) => [id, name]));
+    const fit = causal.weightit(treat, columns, { estimand });
+    core.setSeed(20260101);
+    const pairs = causal.match(treat, core.qlogis(fit.ps), { estimand, M: ratio, caliper: 0.2 });
+    const weights = causal.matchWeights(pairs);
+    const beside = (list, other = null) => Object.fromEntries(rows.map((row, i) => [row.__rowId, used.includes(i) ? list[used.indexOf(i)] : other]));
+    nearly(values(app, 'ps_psm'), beside(fit.ps));
+    nearly(values(app, 'logit_ps_psm'), beside(core.qlogis(fit.ps)));
+    nearly(values(app, 'matched_psm'), beside(weights.map((weight) => Number(weight > 0)), 0));
+    nearly(values(app, 'weight_psm'), beside(weights.map((weight) => weight || null)));
+    // Every pair of the engine has one number, and nobody else has it.
+    const set = values(app, 'pair_psm');
+    const at = (place) => set['r' + used[place - 1]];
+    pairs.indexTreated.forEach((treated, i) => assert.equal(at(treated), at(pairs.indexControl[i])));
+    const sizes = Object.values(set).filter((value) => value !== null).reduce((all, value) => all.set(value, (all.get(value) ?? 0) + 1), new Map());
+    assert.ok([...sizes.values()].every((size) => size === ratio + 1));
+    assert.equal(sizes.size, pairs.indexTreated.length / ratio);
+    assert.equal(Math.max(...sizes.keys()), sizes.size);
+    assert.equal(stateOf(app, 'matched_psm'), 'same');
+    assert.equal(app.state(card), 'latest');
+  }
+});
+
+test('weighting: the weights after the limit; without a score only the weights', async () => {
+  const { app, rows, used, treat, options, columns } = await people();
+  const card = await app.run('propensity', { ...options, psMethod: 'weight', psWeightEstimand: 'ATE', psWeightMethod: 'glm', psTrim: '0.05' });
+  assert.ok(card, app.error());
+  app.change({ ...app.dataset.value, rows: app.dataset.value.rows.slice().reverse() });
+  add(app, resultColumns(card) && card);
+  const fit = causal.weightit(treat, columns, { estimand: 'ATE' });
+  const beside = (list) => Object.fromEntries(rows.map((row, i) => [row.__rowId, used.includes(i) ? list[used.indexOf(i)] : null]).reverse());
+  nearly(values(app, 'ps_iptw'), beside(fit.ps));
+  nearly(values(app, 'weight_iptw'), beside(causal.trimWeights(fit, { at: 0.95 }).weights));
+
+  const second = await people();
+  const balanced = await second.app.run('propensity', { ...second.options, psMethod: 'weight', psWeightEstimand: 'ATT', psWeightMethod: 'ebal', psTrim: '0' });
+  assert.ok(balanced, second.app.error());
+  assert.deepEqual(resultColumns(balanced).outputs.map(({ name }) => name), ['weight_iptw']);
 });
