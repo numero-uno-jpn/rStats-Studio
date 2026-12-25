@@ -6,8 +6,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## ここから始める (2026-12-25)
 **状態**
-- `c0c943d5` まで `work/vue3-dashboard-foundation` へ push 済みで、CI は全件成功。rStats.js 1.49.2 と rstats-ui 0.6.1 への更新は完了し、推奨で決めたことはユーザーの確認済み
-- 計算を裏で行う Worker、補完とべき変換、エラーの理由の翻訳も push 済み (`PROGRESS.md` の末尾、仕様書 §39・§52)。エラーの理由は 27 種類。その後、残っていた不具合 5 件を直した (仕様書 §53)。push はユーザーに確認してから
+- `51a8a348` まで `work/vue3-dashboard-foundation` へ push 済みで、CI は全件成功。rStats.js 1.49.2 と rstats-ui 0.6.1 への更新は完了し、推奨で決めたことはユーザーの確認済み
+- 計算を裏で行う Worker、補完とべき変換、エラーの理由の翻訳も push 済み (`PROGRESS.md` の末尾、仕様書 §39・§52)。エラーの理由は 27 種類。残っていた不具合 5 件も直した。その後、文字コード・日付の単位・数値の列の日付を直した (仕様書 §53)。push はユーザーに確認してから
 - 開発サーバー (8770) は `npm run dev -- --force` で起動し直す。そのままだと古い版が動く
 - `emmConfint` の `crossAdjust` は `claude-code-work` の Issue #20 で報告し、対応済み (1.49.3 に入る予定。Studio で変えることはない)
 - 入力画面の見直し (段階 1〜3 と、典型的な課題 12 個の詰まり) は実装済みで、ユーザーの確認済み。段階 4 (新しい専用画面) は不要と判断した
@@ -30,9 +30,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - グラフには行の絞り込みを使わないまま、図の下に全 N 行で描いていると出す
 
 **直していない点 (仕様の判断が要る)**
-- 韓国語・中国語の CSV (UTF-8 以外) は、日本語の文字コードと取り違えて文字化けする。文字コードを指定すれば読める
-- 「日付を数で読む」の単位が、日付の列だけ Excel は秒、SPSS・Stata・SAS は日
-- Excel の数値の列に日付が混じると、日付は番号になる
+- 中国語の画面では、繁体字 (Big5) の CSV を簡体字として読んで化けることがある。詳しい設定で文字コードを指定すれば読める
 - 見ていない範囲: PNG・SVG の表とレポート全体の HTML の照合、SAS の日時の列、計算で作った列があるときの連続編集
 
 **次にすること**

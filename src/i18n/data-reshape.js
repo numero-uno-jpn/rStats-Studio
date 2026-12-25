@@ -1,5 +1,6 @@
 // The words for rearranging the data (docs/UI_SPECIFICATION.ja.md §40).
 // [en, ja, zh, ko, es, de, fr, pt-BR]
+import { ENCODING_CHOICES } from '../services/file-encoding.js';
 import { TRANSFORM_LOCALES } from './data-transform.js';
 
 export const RESHAPE_TEXTS = {
@@ -125,6 +126,24 @@ export const RESHAPE_TEXTS = {
     '« NA » dans les colonnes de texte a été lu comme texte : {n} cellules ({columns}).', '“NA” em colunas de texto foi lido como texto: {n} células ({columns}).',
   ],
   naOption: ['Read “NA” as text', '「NA」を文字として読む', '将“NA”作为文本读取', '"NA"를 문자로 읽기', 'Leer «NA» como texto', '„NA“ als Text lesen', 'Lire « NA » comme du texte', 'Ler “NA” como texto'],
+  datesAsNumbers: [
+    'There are dates in columns of numbers (cells {cells}). They were read as Excel’s serial numbers, such as 45297. Correct them in the Excel file if they were typed by mistake; if the column holds dates, turn its numbers into dates there.',
+    '数値の列に、日付のセルがあります ({cells})。日付は、45297 のような Excel の通し番号として読みました。入力の間違いなら、Excel のファイルを直してください。日付の列なら、数値になっているセルを Excel で日付に直してください。',
+    '数值列中有日期单元格（{cells}）。这些日期已作为 Excel 的序列号（如 45297）读取。如果是输入错误，请在 Excel 文件中更正；如果该列本应是日期，请在 Excel 中把其中的数值改为日期。',
+    '숫자 열에 날짜 셀이 있습니다({cells}). 날짜는 45297과 같은 Excel 일련번호로 읽었습니다. 잘못 입력한 것이면 Excel 파일에서 고치세요. 날짜 열이라면 숫자로 된 셀을 Excel에서 날짜로 바꾸세요.',
+    'Hay fechas en columnas de números (celdas {cells}). Se leyeron como números de serie de Excel, por ejemplo 45297. Si se escribieron por error, corríjalas en el archivo de Excel; si la columna es de fechas, convierta allí sus números en fechas.',
+    'In Zahlenspalten stehen Datumswerte (Zellen {cells}). Sie wurden als fortlaufende Excel-Zahlen gelesen, etwa 45297. Bei Tippfehlern korrigieren Sie die Excel-Datei; enthält die Spalte Datumswerte, wandeln Sie dort ihre Zahlen in Datumswerte um.',
+    'Des colonnes de nombres contiennent des dates (cellules {cells}). Elles ont été lues comme numéros de série d’Excel, par exemple 45297. S’il s’agit d’une erreur de saisie, corrigez le fichier Excel ; si la colonne contient des dates, convertissez-y ses nombres en dates.',
+    'Há datas em colunas de números (células {cells}). Elas foram lidas como números de série do Excel, como 45297. Se foi erro de digitação, corrija o arquivo do Excel; se a coluna é de datas, converta nela os números em datas.',
+  ],
+  encoding: ['Language of the text (encoding)', '文字の言語 (文字コード)', '文本语言（编码）', '텍스트의 언어(인코딩)', 'Idioma del texto (codificación)', 'Sprache des Textes (Kodierung)', 'Langue du texte (encodage)', 'Idioma do texto (codificação)'],
+  encodingNote: [
+    'The file does not say its encoding. If the text below looks garbled, choose its language.', 'このファイルの文字コードは、はっきり分かりません。下の表の文字が化けているときは、言語を選んでください。',
+    '无法确定此文件的编码。如果下表中的文字显示为乱码，请选择其语言。', '이 파일의 인코딩을 확실히 알 수 없습니다. 아래 표의 글자가 깨져 보이면 언어를 선택하세요.',
+    'El archivo no indica su codificación. Si el texto de abajo se ve mal, elija su idioma.', 'Die Datei gibt ihre Kodierung nicht an. Wird der Text unten falsch dargestellt, wählen Sie seine Sprache.',
+    'Le fichier n’indique pas son encodage. Si le texte ci-dessous est illisible, choisissez sa langue.', 'O arquivo não informa sua codificação. Se o texto abaixo aparecer ilegível, escolha o idioma.',
+  ],
+  western: ['Western European languages', '西ヨーロッパの言語', '西欧语言', '서유럽 언어', 'Lenguas de Europa occidental', 'Westeuropäische Sprachen', 'Langues d’Europe occidentale', 'Línguas da Europa Ocidental'],
   cannotRead: ['The file could not be read.', 'ファイルを読めませんでした。', '无法读取该文件。', '파일을 읽지 못했습니다.', 'No se pudo leer el archivo.', 'Die Datei konnte nicht gelesen werden.', 'Le fichier n’a pas pu être lu.', 'Não foi possível ler o arquivo.'],
   sheet: ['Sheet', 'シート', '工作表', '시트', 'Hoja', 'Tabellenblatt', 'Feuille', 'Planilha'],
   keys: ['Columns that match the rows', '行を対応させる列 (ID など)', '用于匹配行的列（ID 等）', '행을 맞추는 열(ID 등)', 'Columnas que emparejan las filas', 'Spalten, die die Zeilen zuordnen', 'Colonnes qui font correspondre les lignes', 'Colunas que associam as linhas'],
@@ -183,4 +202,17 @@ export function naTextNote(metadata, locale) {
   if (!columns?.length) return '';
   const names = columns.slice(0, 5).map(({ name }) => name).join(', ') + (columns.length > 5 ? `, … (${columns.length})` : '');
   return reshapeText(locale)(kept ? 'naKept' : 'naMissing', { n: columns.reduce((sum, { count }) => sum + count, 0), columns: names });
+}
+/** Dates that were read as numbers (importMetadata.datesAsNumbers); empty when there are none. */
+export function datesAsNumbersNote(metadata, locale) {
+  const { count, cells } = metadata?.datesAsNumbers ?? {};
+  return count ? reshapeText(locale)('datesAsNumbers', { cells: cells.join(', ') + (count > cells.length ? `, … (${count})` : '') }) : '';
+}
+/** What the import did with the sheet that the file does not show, as texts in the language of the screen. */
+export const importNotes = (metadata, locale) => [mergedCellsNote(metadata, locale), datesAsNumbersNote(metadata, locale)].filter(Boolean);
+/** The encodings to choose from, by the language of the text: [{ value, label }]; `current` is always among them. */
+export function encodingChoices(current, locale) {
+  const names = new Intl.DisplayNames([locale], { type: 'language' });
+  const choices = ENCODING_CHOICES.map(([value, language]) => ({ value, label: `${language ? names.of(language) : reshapeText(locale)('western')} (${value})` }));
+  return choices.some(({ value }) => value === current) ? choices : [{ value: current, label: current }, ...choices];
 }

@@ -1,7 +1,7 @@
 <script setup>
 // Settings of "Join another file": the file, which columns say that two rows belong together, and which rows stay.
 import { computed, ref } from 'vue';
-import { mergedCellsNote, naTextNote, reshapeText } from '../../i18n/data-reshape.js';
+import { encodingChoices, importNotes, naTextNote, reshapeText } from '../../i18n/data-reshape.js';
 import { readDataFile } from '../../services/rstats-io.js';
 
 const params = defineModel({ type: Object, required: true }); // { other, keys: [[id, id]], keep }
@@ -10,13 +10,15 @@ const T = computed(() => reshapeText(props.locale));
 const busy = ref(false);
 const problem = ref('');
 let file = null;
+let options = {}; // of the reader, for this file
 const set = (patch) => { params.value = { ...params.value, ...patch }; };
 
-async function open(options = {}) {
+async function open(change = {}) {
+  options = { ...options, ...change };
   busy.value = true;
   problem.value = '';
   try {
-    const other = await readDataFile(file, options);
+    const other = await readDataFile(file, options, { locale: props.locale });
     // Columns with the same name probably mean the same: an ID first.
     const same = props.dataset.variables.flatMap((variable) => { const partner = other.variables.find(({ name }) => name.trim().toLowerCase() === variable.name.trim().toLowerCase()); return partner ? [[variable, partner]] : []; });
     const [found] = [...same].sort(([a], [b]) => (b.role === 'id') - (a.role === 'id'));
@@ -28,6 +30,7 @@ async function open(options = {}) {
 }
 function choose(event) {
   [file] = event.target.files;
+  options = {};
   if (file) open();
 }
 const setKey = (at, side, id) => set({ keys: params.value.keys.map((pair, i) => (i === at ? pair.map((old, j) => (j === side ? id : old)) : pair)) });
@@ -44,7 +47,10 @@ const setKey = (at, side, id) => set({ keys: params.value.keys.map((pair, i) => 
   <template v-if="params.other">
     <label v-if="params.other.importMetadata.availableSheets?.length > 1" class="transform-field">{{ T('sheet') }}
       <select class="transform-input" :value="params.other.importMetadata.sheet" @change="open({ xlsx: { sheet: $event.target.value } })"><option v-for="sheet in params.other.importMetadata.availableSheets" :key="sheet">{{ sheet }}</option></select></label>
-    <p v-if="mergedCellsNote(params.other.importMetadata, locale)" class="transform-note">{{ mergedCellsNote(params.other.importMetadata, locale) }}</p>
+    <label v-if="params.other.importMetadata.chooseEncoding" class="transform-field">{{ T('encoding') }}
+      <select class="transform-input" :value="params.other.importMetadata.encoding" :disabled="busy" @change="open({ delimited: { encoding: $event.target.value } })"><option v-for="choice in encodingChoices(params.other.importMetadata.encoding, locale)" :key="choice.value" :value="choice.value">{{ choice.label }}</option></select>
+      <span class="transform-note">{{ T('encodingNote') }}</span></label>
+    <p v-for="note in importNotes(params.other.importMetadata, locale)" :key="note" class="transform-note">{{ note }}</p>
     <template v-if="naTextNote(params.other.importMetadata, locale)">
       <p class="transform-note">{{ naTextNote(params.other.importMetadata, locale) }}</p>
       <label class="join-na"><input type="checkbox" :checked="params.other.importMetadata.naText.kept" :disabled="busy" @change="open({ naText: $event.target.checked })"> {{ T('naOption') }}</label>

@@ -67,7 +67,7 @@ export function useDataImport(ctx) {
     importSettingsError.value = '';
     try {
       pendingImportFile.value = file;
-      pendingDataset.value = await readDataFile(file, {});
+      pendingDataset.value = await readDataFile(file, {}, { locale: locale.value });
     } catch (error) {
       pendingImportFile.value = null;
       notify(t('importError') + ' ' + error.message, { tone: 'error' });
@@ -115,7 +115,7 @@ export function useDataImport(ctx) {
     importSettingsError.value = '';
     try {
       const options = parseImportOptions();
-      const preview = await readDataFile(pendingImportFile.value, options);
+      const preview = await readDataFile(pendingImportFile.value, options, { locale: locale.value });
       pendingDataset.value = preview;
       const canonical = JSON.stringify(options, null, 2);
       importOptionsJson.value = canonical;
@@ -137,6 +137,11 @@ export function useDataImport(ctx) {
     } catch (error) {
       importSettingsError.value = error.message || String(error);
     }
+  }
+
+  async function changeImportEncoding(encoding) {
+    updateImportEncoding(encoding);
+    await applyImportSettings();
   }
 
   async function changeImportNaText(keep) {
@@ -175,7 +180,7 @@ export function useDataImport(ctx) {
     importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
     importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile, importPastedText,
     updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,
-    updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet, changeImportNaText,
+    updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet, changeImportEncoding, changeImportNaText,
     confirmImport, cancelImport,
   };
 }

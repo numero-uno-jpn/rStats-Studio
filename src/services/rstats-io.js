@@ -1,4 +1,5 @@
 import { defaultNumericRole } from './column-role.js';
+import { readInLanguage } from './file-encoding.js';
 import { excelDateLayout, mixedExcelDates, timesOfDay } from './xlsx-dates.js';
 import { mergedCells } from './xlsx-merged.js';
 
@@ -227,12 +228,21 @@ function plainDigits(bytes, encoding) {
   return textOfFile(bytes, encoding).replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xFEE0));
 }
 
-/** Excel dates without a time as dates only ("2024-01-06", not "2024-01-06T00:00:00Z"); columns with times are date-times. */
+/**
+ * Excel dates without a time as dates only ("2024-01-06", not "2024-01-06T00:00:00Z"); columns with times are date-times.
+ * Read as numbers, dates are days since 1970 and date-times are seconds, as from SPSS, Stata and SAS files.
+ */
 export function tidyExcelDates(result) {
   const data = { ...result.data };
   const columns = result.columns.map((column) => {
     if (column.type !== 'date') return column;
+    if (column.sourceType === 'time') return column;
     const values = data[column.name] || [];
+    if (values.some((value) => typeof value === 'number')) {
+      if (values.some((value) => typeof value === 'number' && value % 86400 !== 0)) return { ...column, sourceType: 'datetime' };
+      data[column.name] = values.map((value) => (typeof value === 'number' ? value / 86400 : value));
+      return column;
+    }
     if (!values.some((value) => typeof value === 'string' && value.includes('T'))) return column;
     if (values.every((value) => typeof value !== 'string' || /^\d{4}-\d{2}-\d{2}(T00:00:00(\.0+)?Z?)?$/.test(value))) {
       data[column.name] = values.map((value) => (typeof value === 'string' ? value.slice(0, 10) : value));
@@ -256,6 +266,14 @@ export async function readExcelDates(io, bytes, options, first) {
     result = mixedExcelDates(result, cells('iso'), cells('number'), layout);
   }
   return tidyExcelDates(result);
+}
+
+// The reader's warning of a date in a column of numbers, which is read as its serial number (45297).
+const DATE_AS_NUMBER = /^Expecting numeric in ([A-Z]+[0-9]+) .*got a date$/;
+/** The cells of dates in columns of numbers, and the other warnings. */
+export function datesAmongNumbers(warnings = []) {
+  const cells = warnings.map((warning) => DATE_AS_NUMBER.exec(warning)?.[1]).filter(Boolean);
+  return { cells, others: warnings.filter((warning) => !DATE_AS_NUMBER.test(warning)) };
 }
 
 function valuesAreNonInteger(values) {
@@ -336,20 +354,28 @@ export function effectiveImportOptions(extension, options = {}) {
   return jsonSafeMetadata(effective);
 }
 
-export async function readDataFile(file, options = {}) {
+/** `locale`: the language of the screen, for text files that do not say their encoding. */
+export async function readDataFile(file, options = {}, { locale } = {}) {
   if (!file) throw new Error('Choose a file to import.');
   const extension = extensionOf(file.name);
   const io = await loadIo();
   const bytes = await file.arrayBuffer();
   const availableSheets = extension === 'xlsx' ? io.excelSheets(bytes) : null;
-  const readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
-  const { result: first, format, kind } = readByExtension(io, bytes, extension, readOptions);
+  let readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
+  const { result: read, format, kind } = readByExtension(io, bytes, extension, readOptions);
+  const withEncoding = (encoding) => ({ ...readOptions, delimited: { ...readOptions.delimited, encoding } });
+  const meant = kind === 'table'
+    ? readInLanguage(bytes, read, { asked: options.delimited?.encoding, locale, read: (encoding) => readByExtension(io, bytes, extension, withEncoding(encoding)).result })
+    : { result: read };
+  const first = meant.result;
+  if (meant.encoding) readOptions = withEncoding(meant.encoding);
   const result = kind === 'xlsx' ? await readExcelDates(io, bytes, readOptions, first) : kind === 'table' ? readDelimitedSafely(io, bytes, extension, readOptions, first) : first;
   if (kind === 'table') originalNames(io, bytes, extension, readOptions, result);
   const variables = makeVariables(result, kind, readOptions);
   if (!variables.length) throw new Error('The selected file contains no columns.');
   const imported = buildImportedRows(result, variables, kind, readOptions);
   const rows = imported.rows;
+  const { cells: dateCells, others: warnings } = datesAmongNumbers(result.warnings);
   const merged = kind === 'xlsx' ? await mergedCells(bytes, readOptions.xlsx?.sheet ?? availableSheets?.[0]) : [];
   const metadata = {
     sourceFile: file.name,
@@ -362,9 +388,11 @@ export async function readDataFile(file, options = {}) {
     factorLevels: jsonSafeMetadata(result.levels ?? null),
     fileLabel: result.label ?? null,
     options: effectiveImportOptions(extension, readOptions),
-    warnings: [...(result.warnings || []), ...imported.warnings],
-    // Said in the language of the screen (i18n/data-reshape.js: mergedCellsNote, naTextNote).
+    warnings: [...warnings, ...imported.warnings],
+    // Said in the language of the screen (i18n/data-reshape.js: importNotes); the encoding is offered for choice.
     ...(merged.length ? { mergedCells: { count: merged.length, ranges: merged.slice(0, 5) } } : {}),
+    ...(dateCells.length ? { datesAsNumbers: { count: dateCells.length, cells: dateCells.slice(0, 5) } } : {}),
+    ...(meant.choose ? { chooseEncoding: true } : {}),
     ...(result.naText ? { naText: { ...result.naText, columns: result.naText.columns.map(({ name, count }) => ({ name: result.columns.find((column) => column.name === name).label || name, count })) } } : {}),
   };
   return {

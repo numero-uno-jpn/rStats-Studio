@@ -79,3 +79,25 @@ test('matching with partners at the same distance gives the same pairs every tim
   expect(pairs.size).toBe(1);
   await expect(page.locator('.result-note:visible')).toContainText('drawn at random');
 });
+
+test('a Korean file: read as Korean on the Korean screen, offered for choice on the English one', async ({ page }) => {
+  const file = Buffer.from('wMy4pyzB9r+qCrHowLrB1iy8rb/vCg==', 'base64'); // 이름,지역 / 김은주,서울 (EUC-KR)
+  const dialog = page.locator('.import-dialog');
+  const choice = dialog.locator('[data-import="encoding"]');
+  await choose(page, 'names.csv', file);
+  await expect(dialog.locator('.preview-table')).not.toContainText('김은주');
+  await choice.selectOption('euc-kr');
+  await expect(dialog.locator('.preview-table')).toContainText('김은주');
+  await expect(choice).toHaveValue('euc-kr');
+  await page.evaluate(() => localStorage.setItem('rStatsStudioLocale', 'ko'));
+  await choose(page, 'names.csv', file);
+  await expect(dialog.locator('.preview-table')).toContainText('김은주');
+  await expect(choice).toHaveCount(0);
+  await expect(dialog.locator('.import-warnings')).toHaveCount(0);
+});
+
+test('Excel: dates in a column of numbers are named by their cells', async ({ page }) => {
+  await choose(page, 'dates.xlsx', Buffer.from(readFileSync(new URL('../tests/fixtures/reader/dates.xlsx.base64', import.meta.url), 'utf8'), 'base64'));
+  await expect(page.locator('.import-warnings').first()).toContainText('cells E4, E6');
+  await expect(page.locator('.import-dialog')).not.toContainText('Expecting numeric');
+});
