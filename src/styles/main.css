@@ -61,7 +61,7 @@
 .worksheet-stat-summary{padding:12px 16px;border-top:1px solid var(--border);background:var(--surface-subtle)}.worksheet-stat-heading{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}.worksheet-stat-heading strong{font-size:14px;font-weight:650;color:var(--text)}.worksheet-stat-heading span{font-size:14px;color:var(--muted)}.worksheet-stat-grid{display:flex;flex-wrap:wrap;gap:7px}.worksheet-stat-grid>div{display:flex;flex-direction:column;gap:3px;min-width:74px;padding:7px 10px;border:1px solid var(--border);border-radius:7px;background:var(--surface)}.worksheet-stat-grid span{font-size:14px;color:var(--muted)}.worksheet-stat-grid strong{font-size:14px;font-variant-numeric:tabular-nums;color:var(--text)}.worksheet-stat-loading{font-size:14px;color:var(--muted);padding:4px 0}
 
 
-.chart-builder{padding:16px;border-top:1px solid var(--border);background:var(--surface)}.chart-builder-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.chart-builder-heading h2{margin:3px 0 0;font-size:16px;font-weight:650;color:var(--text)}.chart-controls{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin-bottom:10px}.chart-controls label{display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1}.chart-controls label span{font-size:14px;color:var(--muted)}.chart-controls select{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}.chart-plot{width:100%;min-height:260px;overflow:hidden}.chart-plot svg{display:block;max-width:100%;height:auto;font-family:inherit}.chart-hint,.chart-error{margin:4px 0 0;font-size:14px;color:var(--muted)}.chart-error{color:var(--danger)}
+.chart-builder{padding:16px;border-top:1px solid var(--border);background:var(--surface)}.chart-builder-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.chart-builder-heading h2{margin:3px 0 0;font-size:16px;font-weight:650;color:var(--text)}.chart-controls{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin-bottom:10px}.chart-controls label{display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1}.chart-controls label span{font-size:14px;color:var(--muted)}.chart-controls select{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}.chart-plot{width:100%;min-height:260px;overflow:hidden}.chart-plot svg{display:block;max-width:100%;height:auto;font-family:inherit}.chart-hint,.chart-error{margin:4px 0 0;font-size:14px;color:var(--muted)}.chart-error{color:var(--danger)}
 
 
 .worksheet-selection-meta{margin:0 0 8px;color:var(--theme-text-secondary);font-size:14px}
@@ -903,7 +903,12 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
   .report-preview-frame{min-height:0}
 }
 /* Settings heading with "Load example" (AnalysisPresetButton.vue) on the right. */
-.options-card>.card-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px}
+.options-card>.card-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+/* A long name breaks in its own column: the button stays at the top right. */
+.options-card>.card-title>div:first-child,.chart-builder-heading>div:first-child{min-width:0;overflow-wrap:anywhere}
+/* The data beside an analysis that does not use them (App.vue, dataUnused). */
+.left-panel-sheet.is-unused{opacity:.4;filter:grayscale(1)}
+.data-unused-note{margin:0;padding:10px 12px;border-bottom:1px solid var(--theme-border);background:var(--theme-btn-secondary-bg);color:var(--theme-text-primary);font-size:14px;line-height:1.6}
 /* A column of the open Notebook card that is not in the current data (AnalysisVariablePicker.vue). */
 .variable-missing-name{color:var(--theme-error);text-decoration:line-through}.analysis-variable-missing{margin:4px 0 0;color:var(--theme-error);font-size:14px}
 

@@ -17,7 +17,7 @@ import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import { COMPARISON_SECTION, comparedFactors } from './services/model-comparison.js';
 import RowFilterBar from './components/RowFilterBar.vue';
 import AnalysisRowsField from './components/AnalysisRowsField.vue';
-import { ownRowFilter, readsRows } from './services/analysis-rows.js';
+import { ownRowFilter, readsRows, usesNoData } from './services/analysis-rows.js';
 import { withReadableRows } from './services/used-rows.js';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import DataTransformDialog from './components/DataTransformDialog.vue';
@@ -221,6 +221,8 @@ const analysisChoiceDataset = computed(() => visibleVariables.value.length === d
   ? dataset.value : { ...dataset.value, variables: visibleVariables.value, allVariables: dataset.value.variables });
 // The form of an analysis counts the rows its own condition leaves (services/analysis-rows.js).
 const rowSettings = computed(() => ({ analysisRowFilters: analysisOptionState.analysisRowFilters.value, generatedForms: analysisOptionState.generatedForms.value, contingencySource: analysisOptionState.contingencySource.value }));
+// The data on the left are dimmed beside an analysis of typed values (UI specification §60).
+const dataUnused = computed(() => centerView.value === 'analysis' && usesNoData(section.value, rowSettings.value));
 const formDataset = computed(() => withReadableRows(analysisChoiceDataset.value, ownRowFilter(section.value, rowSettings.value)));
 // The data overview's pairs grid (§30): the checked cards, in the cards' order; only while the page is open.
 const pairsChecked = ref([]);
@@ -467,7 +469,7 @@ const directEntry = useDirectEntry({
   ...analysisOptionState, analysisError, analysisResult, clearActiveResult, interruptForegroundRun, keepDraft, locale, runAnalysis, section, t,
 });
 provide('directEntry', directEntry);
-const { active: directActive, isDraft: directDraft, tableHint: directHint } = directEntry;
+const { active: directActive, examples: directExamples, isDraft: directDraft, tableHint: directHint } = directEntry;
 const allSettings = computed(() => (directActive.value ? [] : fullForms(section.value, methodSettings(REFERENCE_SETTINGS))));
 const directCopy = computed(() => directText(locale.value));
 const leftTabs = ref(null);
@@ -985,9 +987,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
         <div v-if="directActive" id="left-panel-direct" role="tabpanel" aria-labelledby="left-tab-direct"><DirectEntryPane :entry="directEntry" :locale="locale" /></div>
         <div v-show="!directActive" id="left-panel-data" role="tabpanel" aria-labelledby="left-tab-data">
+        <p v-if="dataUnused" class="data-unused-note">{{ directCopy('dataUnused') }}</p>
+        <div class="left-panel-sheet" :class="{ 'is-unused': dataUnused }" :inert="dataUnused">
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" :differing="differingColumns" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @transform-variable="(variableId, op) => openTransform({ variableId, op })" @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn" />
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
+        </div>
         </div>
       </aside>
       <div class="pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-label="paneResizeLabel" :aria-valuemin="LEFT_PANE_WIDTH.min" :aria-valuemax="LEFT_PANE_WIDTH.max" :aria-valuenow="leftPaneWidth"
@@ -1054,8 +1059,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </details>
       </details>
       <aside class="options-card">
-        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton v-if="!directActive" :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" />
-          <InfoTip v-if="!directActive" :label="interfaceTip('loadExample').label" :text="interfaceTip('loadExample').text" /></div>
+        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
+          <AnalysisPresetButton :presets="directActive ? directExamples : currentPresets" :busy="!directActive && presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="(preset) => directActive ? directEntry.loadExample(preset) : loadPreset(preset)">
+            <InfoTip :label="interfaceTip('loadExample').label" :text="directActive ? directCopy('exampleHelp') : interfaceTip('loadExample').text" />
+          </AnalysisPresetButton></div>
         <component v-if="analysisFormFor(section)" :is="analysisFormFor(section)" :key="section" />
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
         <AnalysisRowsField v-if="!directActive && analysisFormFor(section) && readsRows(section, rowSettings)" :key="'rows:' + section" :dataset="analysisChoiceDataset" />

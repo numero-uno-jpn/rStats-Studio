@@ -1,7 +1,8 @@
 <script setup>
 import AppIcon from './AppIcon.vue';
 // "Load example" next to the analysis settings heading: a menu of this analysis's examples
-// (data/analysis-presets.js). Same menu button pattern as DataMenu.vue.
+// (data/analysis-presets.js). Same menu button pattern as DataMenu.vue. It stands at the right end of its heading on every
+// screen; what explains it (the slot) is to its left, so that the button itself is always at the same place.
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 
@@ -67,6 +68,7 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
 
 <template>
   <div v-if="presets.length" class="analysis-preset">
+    <slot />
     <button ref="button" type="button" class="analysis-preset-button" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :disabled="busy"
       @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ label }} <AppIcon name="open" /></button>
     <Teleport to="body">
@@ -83,12 +85,14 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
 </template>
 
 <style scoped>
+.analysis-preset { display: flex; flex: none; align-items: center; gap: 4px; margin-left: auto; }
 .analysis-preset-button {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 12px;
-  border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary);
-  color: var(--theme-text-primary); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--theme-success); border-radius: 6px; background: color-mix(in srgb, var(--theme-success) 9%, var(--theme-bg-primary));
+  color: var(--theme-success); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
 }
-.analysis-preset-button:hover, .analysis-preset-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
+.analysis-preset-button:hover, .analysis-preset-button[aria-expanded="true"] { background: var(--theme-success); color: var(--theme-bg-primary); }
+.analysis-preset-button:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .analysis-preset-button:disabled { cursor: progress; opacity: 0.7; }
 .analysis-preset-list {
   position: fixed; z-index: 80; top: 0; left: 0; width: min(28rem, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto;

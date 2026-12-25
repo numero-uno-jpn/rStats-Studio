@@ -1,4 +1,5 @@
 import { computed, onScopeDispose, toRaw, watch } from 'vue';
+import { directExampleTable, directExamples } from '../data/direct-examples.js';
 import { directAxes, directNames, directText } from '../i18n/direct-entry.js';
 import { TESTS_OF_KIND, contingencyProblem } from '../services/contingency.js';
 import { SUMMARY_COLUMNS, activeSize, changeKind, countsOf, emptyTable, familyOf, isOneProportion, isSummaryKind, readsTypedTable, sectionOfKind, tableNames, tableProblem } from '../services/count-table.js';
@@ -105,6 +106,21 @@ export function useDirectEntry(ctx) {
     oneProportion: { frequencyTestProportion, frequencyTestAlternative, frequencyTestConfidence },
     'summary-means': { method, ttestMu, ttestAlternative, ttestConfidence, anovaVarEqual, anovaPostHoc },
   };
+  /** The examples of the kind of table that is shown; one replaces the table and the settings, and both can be brought back. */
+  const examples = computed(() => directExamples(kind.value, locale.value));
+  function loadExample(example) {
+    const refs = Object.assign({}, ...Object.values(settingsOf));
+    const old = { table: toRaw(directTable.value), values: Object.fromEntries(Object.entries(refs).map(([name, setting]) => [name, setting.value])) };
+    const used = settingsOf[example.kind === 'events' && example.cells.length === 1 ? 'oneProportion' : sectionOfKind(example.kind)];
+    // Settings the example says nothing about are at their defaults: its result does not depend on what was there.
+    for (const name of Object.keys(used)) refs[name].value = example.settings[name] ?? analysisOptionDefaults[name];
+    putTable(directExampleTable(example, locale.value));
+    fitTest();
+    notify(D.value('exampleLoaded'), { tone: 'success', action: { label: D.value('undo'), handler: () => {
+      for (const [name, value] of Object.entries(old.values)) refs[name].value = value;
+      putTable(old.table);
+    } } });
+  }
   const settings = computed(() => settingsOf[oneProportion.value ? 'oneProportion' : sectionOfKind(kind.value)]);
   const calculated = (record) => record?.section === sectionOfKind(kind.value) && record.options?.contingencySource === 'direct'
     && (!record.draft || record.locale === locale.value) && Object.entries(settings.value).every(([name, setting]) => (record.options[name] ?? analysisOptionDefaults[name]) === setting.value)
@@ -132,5 +148,5 @@ export function useDirectEntry(ctx) {
     keepDraft();
     notify(D.value('kept'), { tone: 'success' });
   }
-  return { active, axes, clear, counts: typed, groupCount, isDraft, keep, kind, names, oneProportion, setKind, setTable, show, size, table: directTable, tableHint, testHint, tests };
+  return { active, axes, clear, counts: typed, examples, groupCount, isDraft, keep, kind, loadExample, names, oneProportion, setKind, setTable, show, size, table: directTable, tableHint, testHint, tests };
 }

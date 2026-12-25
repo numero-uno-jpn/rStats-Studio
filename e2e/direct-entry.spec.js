@@ -250,3 +250,24 @@ test('events pasted from a paper: percentages are left out', async ({ page }) =>
   await expect(cell(page, 1, -1)).toHaveValue('Placebo');
   await expect(page.locator('[data-table="effects"]')).toContainText('Drug compared with Placebo', { timeout: 15000 });
 });
+
+test('examples: those of the kind that is shown fill the table and its settings; Undo brings both back', async ({ page }) => {
+  await openDirect(page);
+  await typeCounts(page, [[12, 5], [3, 14]]);
+  await page.locator('#contingency-test').selectOption('fisher');
+  const choose = async (id) => { await page.getByRole('button', { name: 'Load example' }).click(); await page.locator(`[data-preset="${id}"]`).click(); };
+  await choose('cross-opinion');
+  await expect(cell(page, 2, 2)).toHaveValue('25');
+  await expect(page.locator('#contingency-test')).toHaveValue('auto');
+  await expect(page.locator('[data-table="test"]')).toContainText('16.3', { timeout: 15000 });
+  await expect(page.locator('.direct-keep-button')).toBeEnabled();
+  await page.locator('.app-toast').getByRole('button', { name: 'Undo' }).click();
+  await expect(cell(page, 0, 0)).toHaveValue('12');
+  await expect(cell(page, 2, 2)).toHaveValue('');
+  await expect(page.locator('#contingency-test')).toHaveValue('fisher');
+  await page.locator('#direct-kind').selectOption('means');
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await expect(page.locator('.analysis-preset-item')).toHaveCount(3);
+  await page.locator('[data-preset="means-change"]').click();
+  await expect(cell(page, 0, 0)).toHaveValue('-4.2');
+});

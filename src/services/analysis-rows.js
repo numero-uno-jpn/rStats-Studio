@@ -16,6 +16,13 @@ export function readsRows(section, options) {
   return !readsNoData({ ...overloadBinding(binding, state?.overloadId), models: undefined }, state);
 }
 
+/** Whether the analysis takes typed values only (a sample size, a distribution): the data on the left have no part in it. */
+export function usesNoData(section, options) {
+  const binding = bindingFor(section);
+  const state = options?.generatedForms?.[section];
+  return Boolean(binding) && readsNoData(overloadBinding(binding, state?.overloadId), state);
+}
+
 /** The condition of the analysis, '' without one. */
 export function ownRowFilter(section, options) {
   const expression = options?.analysisRowFilters?.[section]?.trim() || '';
