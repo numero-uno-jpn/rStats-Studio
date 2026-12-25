@@ -4,7 +4,7 @@
 import { withFixedDraws } from '../../generated/run.js';
 import { loadRStatsArea } from '../../services/rstats.js';
 import { orderedLevels } from '../../services/data-definitions.js';
-import { isAmount, isCertain, shortColumns, termsOf, usablePlaces } from '../../services/propensity.js';
+import { addedColumns, isAmount, isCertain, shortColumns, termsOf, usablePlaces } from '../../services/propensity.js';
 
 /** Why there is no design: `key` of i18n/options (ps.problem.<key>) with its values. */
 export class DesignProblem extends Error {
@@ -46,17 +46,20 @@ function checkCovariates(rows, treat, covariates) {
 }
 
 /**
- * @param {object} given rows, treatment (column), levels [control, treated], covariates (columns), settings
+ * @param {object} given rows, treatment (column), levels [control, treated], covariates (columns), added (pairs of column IDs:
+ *   squares and products beside the covariates), settings
  *   { method: 'match', estimand, ratio, caliper } or { method: 'weight', estimand, by, link, stabilize, trim (share), trimLower }
  */
-export async function propensityDesign({ rows: all, treatment, levels, covariates, settings, core }) {
+export async function propensityDesign({ rows: all, treatment, levels, covariates, added = [], settings, core }) {
   const places = usablePlaces(all, treatment, covariates);
   const rows = places.map((at) => all[at]);
   const treat = rows.map((row) => (String(row[treatment.name]) === levels[1] ? 1 : 0));
   if (!treat.includes(0) || !treat.includes(1)) throw new DesignProblem('emptyGroup', { level: levels[treat.includes(1) ? 0 : 1] });
   const oneSided = checkCovariates(rows, treat, covariates);
   const [causal, multivariate] = [await loadRStatsArea('causal'), await loadRStatsArea('multivariate')];
-  const columns = shortColumns(rows, covariates);
+  const plain = shortColumns(rows, covariates);
+  const extra = addedColumns(added, covariates, plain, orderedLevels);
+  const columns = { ...plain, ...Object.fromEntries(extra.map(({ key, values }) => [key, values])) };
   const matching = settings.method === 'match';
   const { estimand } = settings;
   const fit = causal.weightit(treat, columns, matching ? { method: 'glm', link: 'logit', estimand } : {
@@ -89,12 +92,13 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
   const equal = weights.map(() => 1);
   const termOf = termsOf(covariates);
   const terms = balance.rows.flatMap((key, i) => {
-    const term = termOf(key);
+    const own = extra.find((column) => column.key === key);
+    const term = own ?? termOf(key);
     if (!term) return [];
     const cells = columns[`c${term.at}`];
-    const values = term.level === null ? cells : cells.map((cell) => (cell === term.level ? 1 : 0));
+    const values = own?.values ?? (term.level === null ? cells : cells.map((cell) => (cell === term.level ? 1 : 0)));
     return [{
-      name: term.name, category: term.level !== null,
+      name: term.name, category: own?.category ?? term.level !== null,
       before: [0, 1].map((group) => describe(values, group, equal)), after: [0, 1].map((group) => describe(values, group, weights)),
       smdBefore: balance.diffUn[i], smdAfter: balance.diffAdj[i], ratioBefore: balance.vRatioUn[i], ratioAfter: balance.vRatioAdj[i],
     }];

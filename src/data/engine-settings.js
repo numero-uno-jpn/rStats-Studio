@@ -162,7 +162,7 @@ export const FUNCTIONS_OF_SCREENS = {
   ttests: ['tTest'], anova: ['onewayTest', 'gamesHowellTest', 'tukeyTest'], nonparametric: ['brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'],
   frequencies: ['binomTest'], contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'lblTest', 'propTrendTest', 'mcnemarTest', 'kappa2', 'diagnosticTests', 'oddsRatio'],
   correlation: ['corTest'], 'bland-altman': ['blandAltman'], regression: ['lm', 'confint', 'emmeans', 'emmSummary', 'polr'], glm: ['glm', 'glmConfint'],
-  survival: ['survfit', 'survdiff'], coxph: ['coxph', 'coxZph', 'survfitCoxph'], cuminc: ['cuminc'], propensity: ['match', 'weightit', 'trimWeights', 'balTab', 'svyglm', 'vcovCL', 'coefci', 'clogit', 'mantelhaenTest'],
+  survival: ['survfit', 'survdiff'], coxph: ['coxph', 'coxZph', 'survfitCoxph'], cuminc: ['cuminc'], propensity: ['match', 'weightit', 'trimWeights', 'balTab', 'svyglm', 'vcovCL', 'coefci', 'clogit', 'survfit', 'mantelhaenTest'],
   meta: ['metagen', 'rmaMh'], 'publication-bias': ['metabias'], 'network-meta': ['netmeta', 'netrank'], 'quality-control': ['qcc', 'processCapability', 'cusum', 'ewma'],
   stationarity: ['ndiffs', 'nsdiffs'], decomposition: ['stl', 'mstl'], arima: ['forecastArima', 'autoArima', 'forecastFromArima'], ets: ['ets', 'forecastEts'], tscv: ['tsCV'],
 };

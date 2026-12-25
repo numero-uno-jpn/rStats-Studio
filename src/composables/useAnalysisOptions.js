@@ -45,6 +45,7 @@ export function useAnalysisOptions(dataset) {
   const psTreatmentVariable = ref('');
   const psTreatedValue = ref('');
   const psCovariates = ref([]);
+  const psTerms = ref([]);
   const psMethod = ref('match');
   const psMatchEstimand = ref('ATT');
   const psMatchRatio = ref(1);
@@ -485,6 +486,7 @@ export function useAnalysisOptions(dataset) {
     psTreatmentVariable,
     psTreatedValue,
     psCovariates,
+    psTerms,
     psMethod,
     psMatchEstimand,
     psMatchRatio,

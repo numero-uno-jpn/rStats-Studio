@@ -1,5 +1,5 @@
 import { optionText } from '../../i18n/options/index.js';
-import { loadRStatsArea } from '../../services/rstats.js';
+import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { AnalysisInputError, variableChecks } from '../require-variables.js';
 import { allowsOverlap, DesignProblem, propensityDesign } from './design.js';
@@ -38,7 +38,7 @@ export async function run({ executionDataset, executionLocale, getOption, rs, t 
   }
   try {
     const { balance, design, result } = await propensityDesign({
-      rows: executionDataset.rows, treatment, levels: [levels.find((level) => level !== treated), treated], covariates, core: rs,
+      rows: executionDataset.rows, treatment, levels: [levels.find((level) => level !== treated), treated], covariates, added: getOption('psTerms') ?? [], core: rs,
       settings: matching ? { method: 'match', estimand: getOption('psMatchEstimand'), ratio, caliper: Number(caliper) } : {
         method: 'weight', estimand: getOption('psWeightEstimand'), by: getOption('psWeightMethod'), link: getOption('psWeightLink'), stabilize: getOption('psStabilize'),
         trim: Number(getOption('psTrim')), trimLower: getOption('psTrimLower'),
@@ -46,6 +46,7 @@ export async function run({ executionDataset, executionLocale, getOption, rs, t 
     });
     const compared = outcome && compareOutcome({
       rows: design.places.map((at) => executionDataset.rows[at]), design, outcome, confLevel, core: rs, multivariate: await loadRStatsArea('multivariate'),
+      plot: outcome.type === 'survival' ? await loadRStatsPlot() : null,
     });
     return { kind: 'propensity', values: balance, adjusted: result, design, ...(compared ? { outcome: compared.outcome, outcomeFits: compared.fits } : {}), ...(design.drawn ? { dataNotes: [{ key: 'matchDrawn', values: { count: design.drawn } }] } : {}) };
   } catch (error) {

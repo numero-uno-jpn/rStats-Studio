@@ -1,6 +1,7 @@
 // The propensity score analysis against rStats.js called directly, and the cases in which there is no answer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { propensityDesign } from '../src/analyses/propensity/design.js';
 import { format } from '../src/analyses/propensity/format.js';
 import { run } from '../src/analyses/propensity/run.js';
@@ -13,6 +14,7 @@ import { loadRStats, loadRStatsArea } from '../src/services/rstats.js';
 
 const api = await loadRStats();
 const causal = await loadRStatsArea('causal');
+const expected = JSON.parse(readFileSync(new URL('./fixtures/propensity.json', import.meta.url), 'utf8'));
 const names = dataset.variables.map(({ name }) => name);
 // The outcomes are made here: they follow the treatment, the age and the place of the row, without random numbers.
 const spread = (i, k) => ((i * k) % 97) / 97;
@@ -26,7 +28,7 @@ const rows = dataset.rows.map((row, i) => {
 names.push('pressure', 'relapse', 'months', 'died');
 const variables = names.map((name) => (typeof rows[0][name] === 'number' ? { id: name, name, type: 'number', role: 'continuous' } : { id: name, name, type: 'text', role: 'nominal' }));
 const DEFAULTS = {
-  psTreatmentVariable: 'treatment', psTreatedValue: 'treated', psCovariates: ['age', 'sex', 'bmi', 'diabetes', 'systolic'], psMethod: 'match', psMatchEstimand: 'ATT', psMatchRatio: 1, psCaliper: 0.2,
+  psTreatmentVariable: 'treatment', psTreatedValue: 'treated', psCovariates: ['age', 'sex', 'bmi', 'diabetes', 'systolic'], psTerms: [], psMethod: 'match', psMatchEstimand: 'ATT', psMatchRatio: 1, psCaliper: 0.2,
   psWeightEstimand: 'ATE', psWeightMethod: 'glm', psWeightLink: 'logit', psStabilize: false, psTrim: '0', psTrimLower: false,
   psOutcomeType: 'none', psOutcomeVariable: '', psBinaryVariable: '', psBinaryEvent: '', psTimeVariable: '', psStatusVariable: '', psStatusEvent: '', psConfidence: 0.95,
 };
@@ -139,7 +141,7 @@ test('the tables and figures of a saved record, in every language', async () => 
         const { header, body, notes } = resultMatrix(table, locale);
         assert.doesNotMatch([header, ...body, notes].flat().join('|'), /\bps[A-Z]|NaN|undefined|\{\w+\}/, `${locale}: ${table.id}`);
       }
-      assert.deepEqual(analysisFigures(record, locale).map(({ id }) => id), i === 2 ? ['balance'] : ['balance', 'propensity']);
+      assert.deepEqual(analysisFigures(record, locale).map(({ id }) => id), [['balance', 'propensity'], ['balance', 'propensity', 'balancingWeights'], ['balance', 'balancingWeights']][i]);
     });
   }
   const [people, balance] = analysisTables(records[0], 'en').map((table) => resultMatrix(table, 'en'));
@@ -238,4 +240,105 @@ test('the tables of the outcome in every language, and the detailed output', asy
     }
     assert.ok(format(record.result, 'ja', { api }).length > 200);
   }
+});
+
+// R's Match() draws lots among partners whose squared distances differ by less than 1e-5; with that width at 1e-14 only equal
+// distances are ties. Nobody shares a score here, so the pairs are then those of the nearest free partner in the order of the rows.
+test('the pairs are those of R, for both groups, one and two partners, with and without a caliper', async () => {
+  for (const { estimand, ratio, caliper, treated, control } of expected.pairs) {
+    const { pairs } = (await execute({ psMatchEstimand: estimand, psMatchRatio: ratio, psCaliper: caliper || '' })).result.design;
+    const listed = (one, other) => one.map((at, i) => `${at}-${other[i]}`).sort();
+    assert.deepEqual(listed(pairs.treated, pairs.control), listed(treated, control), `${estimand} 1:${ratio} ${caliper}`);
+  }
+});
+
+test('the weights are those of R, for every way of finding them', async () => {
+  for (const { by, estimand, link, stabilize, trim, lower, weights } of expected.weights) {
+    const { design } = (await execute({ psMethod: 'weight', psWeightMethod: by, psWeightEstimand: estimand, psWeightLink: link, psStabilize: stabilize, psTrim: String(trim), psTrimLower: lower })).result;
+    const apart = Math.max(...design.weights.map((weight, i) => Math.abs(weight / weights[i] - 1)));
+    assert.ok(apart < 1e-8, `${by} ${estimand} ${trim}: ${apart}`);
+  }
+});
+
+test('a yes/no outcome: the risk difference and the risk ratio are those of R', async () => {
+  const near = (line, numbers) => [line.estimate, line.lower, line.upper, line.p].forEach((value, i) => assert.ok(Math.abs(value / numbers[i] - 1) < 1e-7, `${value} ≠ ${numbers[i]}`));
+  const [before, weighted] = (await execute({ psMethod: 'weight', ...BINARY })).result.outcome.effects;
+  const [, paired] = (await execute({ psMatchRatio: 2, ...BINARY })).result.outcome.effects;
+  for (const [line, name] of [[before, 'before'], [weighted, 'weights'], [paired, 'pairs']]) for (const measure of ['difference', 'ratio']) near(line.risks[measure], expected.risks[name][measure]);
+  // The same shares as in the columns of the groups.
+  const [control, treated] = weighted.groups.map(({ mean }) => mean);
+  close([weighted.risks.difference.estimate], [treated - control]);
+  assert.ok(Math.abs(weighted.risks.ratio.estimate - treated / control) < 1e-7);
+});
+
+test('a group without an event has a risk difference and no ratio; one with nothing else has both risks and no odds ratio', async () => {
+  const all = (value) => rows.map((row) => (row.treatment === 'treated' ? { ...row, relapse: value } : row));
+  for (const design of [{}, { psMethod: 'weight' }]) {
+    const [none, every] = [(await execute({ ...design, ...BINARY }, all('no'))).result.outcome.effects[1], (await execute({ ...design, ...BINARY }, all('yes'))).result.outcome.effects[1]];
+    assert.ok(none.none && none.risks.ratio.none && none.risks.difference.estimate < 0 && none.risks.difference.p < 0.05);
+    assert.ok(every.none && every.risks.ratio.estimate > 1 && every.risks.difference.estimate > 0);
+  }
+});
+
+test('a record of the odds ratio alone keeps its table', async () => {
+  const record = saved(await execute({ psMethod: 'weight', ...BINARY }));
+  record.result.outcome.effects.forEach((line) => { delete line.risks; });
+  const { header, body } = resultMatrix(analysisTables(record, 'en').find(({ id }) => id === 'outcome'), 'en');
+  assert.equal(body.length, 2);
+  assert.match(JSON.stringify(header), /Odds ratio/);
+});
+
+const TERMS = [['age', 'age'], ['age', 'sex'], ['diabetes', 'sex'], ['bmi', 'systolic']];
+test('added squares and products: the weights and the pairs are those of R with the same formula', async () => {
+  for (const [by, weights] of Object.entries(expected.added.weights)) {
+    const { design } = (await execute({ psMethod: 'weight', psWeightMethod: by, psTerms: TERMS })).result;
+    const apart = Math.max(...design.weights.map((weight, i) => Math.abs(weight / weights[i] - 1)));
+    assert.ok(apart < 1e-7, `${by}: ${apart}`);
+    assert.deepEqual(design.terms.map(({ name }) => name).slice(5), ['age²', 'age × sex: male', 'sex: male × diabetes: yes', 'bmi × systolic']);
+  }
+  const { pairs } = (await execute({ psTerms: TERMS })).result.design;
+  const listed = ({ treated, control }) => treated.map((at, i) => `${at}-${control[i]}`).sort();
+  assert.deepEqual(listed(pairs), listed(expected.added.pairs));
+});
+
+test('a term of a column that is no covariate, a square of a category and a product that is always 0 are left out', async () => {
+  const { design } = (await execute({ psTerms: [['age', 'pressure'], ['sex', 'sex']] })).result;
+  assert.equal(design.terms.length, 5);
+  const apart = rows.map((row) => (row.sex === 'male' ? { ...row, diabetes: 'no' } : row));
+  assert.equal((await execute({ psTerms: [['diabetes', 'sex']] }, apart)).result.design.terms.length, 5);
+});
+
+test('the survival curves before and after are those of R, with limits only where they are known', async () => {
+  const near = (value, other) => assert.ok(value === other || Math.abs(value / other - 1) < 1e-7, `${value} ≠ ${other}`);
+  const at = (curve, level, time) => curve.steps.filter(({ group, x }) => group === level && x <= time).at(-1);
+  const check = (curve, answers) => answers.forEach((answer, group) => {
+    near(curve.medians[group][0], answer.median[0]);
+    expected.curves.at.forEach((time, i) => {
+      const step = at(curve, ['control', 'treated'][group], time);
+      near(step.y, answer.surv[i]);
+      if (curve.bounded) { near(step.ymin, answer.lower[i]); near(step.ymax, answer.upper[i]); }
+    });
+    if (curve.bounded) [1, 2].forEach((k) => near(curve.medians[group][k], answer.median[k]));
+  });
+  const weighted = (await execute({ psMethod: 'weight', ...SURVIVAL })).result.outcome.curves;
+  const matched = (await execute({ psMatchRatio: 2, ...SURVIVAL })).result.outcome.curves;
+  assert.deepEqual([weighted.before, weighted.after, matched.after].map(({ bounded }) => bounded), [true, true, false]);
+  check(weighted.before, expected.curves.before);
+  check(weighted.after, expected.curves.weighted);
+  check(matched.after, expected.curves.matched);
+});
+
+test('the medians and the curves of a saved record, in every language; one made before has neither', async () => {
+  const records = [saved(await execute(SURVIVAL)), saved(await execute({ psMethod: 'weight', ...SURVIVAL }))];
+  for (const record of records) for (const locale of RESULT_TABLE_LOCALES) {
+    const { header, body, notes } = resultMatrix(analysisTables(record, locale).find(({ id }) => id === 'survival'), locale);
+    assert.equal(body.length, 6);
+    assert.doesNotMatch([header, ...body, notes].flat().join('|'), /\bps[A-Z]|NaN|undefined|\{\w+\}/);
+    const figures = analysisFigures(record, locale);
+    assert.deepEqual(figures.slice(-2).map(({ id }) => id), ['survival.before', 'survival.after']);
+    assert.doesNotMatch(figures.map(({ label, note }) => `${label} ${note}`).join('|'), /survival[A-Z.]|undefined/);
+  }
+  delete records[0].result.outcome.curves;
+  assert.ok(!analysisTables(records[0], 'en').some(({ id }) => id === 'survival'));
+  assert.ok(!analysisFigures(records[0], 'en').some(({ id }) => id.startsWith('survival')));
 });

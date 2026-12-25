@@ -64,6 +64,48 @@ test('an outcome is added once the groups are alike, and a covariate is not offe
   await expect(table(page, 'outcome')).toContainText('Mean difference');
 });
 
+test('a yes/no outcome is compared in three measures, and the weights have a figure', async ({ page }) => {
+  await page.locator('#ps-covariates .column-list-options li').filter({ hasText: 'sex' }).getByRole('checkbox').uncheck();
+  await page.locator('#ps-method').selectOption('weight');
+  await page.locator('#ps-outcome-type').selectOption('binary');
+  await page.locator('#ps-binary').click();
+  await page.locator('#ps-binary-listbox').getByRole('option').filter({ hasText: 'sex' }).click();
+  await page.locator('#ps-binary-event input').first().check();
+  await run(page);
+  const outcome = table(page, 'outcome');
+  for (const measure of ['Risk difference', 'Risk ratio', 'Odds ratio']) await expect(outcome.locator('tbody th').filter({ hasText: measure })).toHaveCount(1);
+  await expect(outcome.locator('tbody tr')).toHaveCount(9);
+  await page.getByRole('button', { name: 'Weights', exact: true }).or(page.getByRole('tab', { name: 'Weights', exact: true })).first().click();
+  await expect(page.getByText('counts as many people')).toBeVisible();
+});
+
+test('an added term shows in the balance, goes with its covariate, and comes back with its record', async ({ page }) => {
+  const added = page.locator('.more-options').filter({ has: page.locator('#ps-terms, .terms-list') });
+  await added.locator('summary').click();
+  await page.locator('.terms-list label').filter({ hasText: 'age²' }).getByRole('checkbox').check();
+  await page.locator('.terms-list label').filter({ hasText: 'age × sex' }).getByRole('checkbox').check();
+  await run(page);
+  await expect(table(page, 'balance').locator('tbody th').filter({ hasText: 'age²' })).toHaveCount(1);
+  await expect(table(page, 'balance').locator('tbody tr')).toHaveCount(7);
+  await page.locator('#ps-covariates .column-list-options li').filter({ hasText: 'sex' }).getByRole('checkbox').uncheck();
+  await expect(page.locator('.terms-list label').filter({ hasText: 'age × sex' })).toHaveCount(0);
+  await run(page);
+  await expect(table(page, 'balance').locator('tbody tr')).toHaveCount(5);
+});
+
+test('survival: the medians and the curves before and after', async ({ page }) => {
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.locator('[data-preset="propensity-survival"]').click();
+  await page.locator('.app-dialog button').last().click();
+  await expect(page.locator('#ps-outcome-type')).toHaveValue('survival');
+  await run(page);
+  await expect(table(page, 'survival').locator('tbody tr')).toHaveCount(6);
+  for (const name of ['Survival, before', 'Survival, after']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(page.locator('.result-figures svg').first()).toBeVisible();
+  }
+});
+
 test('the matched people become columns, and another analysis uses only them', async ({ page }) => {
   await run(page);
   await page.getByRole('button', { name: 'Add to the data as columns…' }).click();

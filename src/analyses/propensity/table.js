@@ -28,6 +28,7 @@ export function propensityTables({ result, tableLocale }, { T, t, format }) {
     notes: [
       T(`psFor.${design.estimand}`),
       matching ? T('psMatching', { ratio: design.ratio, caliper: design.caliper ? T('psCaliper', { value: String(design.caliper).replace('.', format.point) }) : T('psNoCaliper') }) : '',
+      matching ? T('psInOrder') : '',
       matching && asked.n > asked.kept ? T('psLeft', { n: asked.n - asked.kept, total: asked.n, level: asked.level }) : '',
       leftOut > 0 ? T('rowsLeftOut', { n: leftOut }) : '',
       ...design.warnings,
@@ -117,14 +118,30 @@ function outcomeTables({ design, outcome }, { T, t, format, locale, named }) {
     { key: 'estimate', label: T(MEASURES[type]), type: 'estimate' }, { key: 'limits', label: T('ci', { level }), type: 'interval' }, { key: 'p', label: t('p'), type: 'p' },
   ];
   const title = { name: type === 'continuous' ? outcome.name : `${outcome.name} = ${outcome.event}` };
+  const whenOf = (line) => T(line.when === 'before' ? 'before' : 'after');
+  const groupsOf = (line) => ({ treated: shown(line.groups[1]), control: shown(line.groups[0]) });
+  // A yes/no outcome in three measures, each before and after. (Records made before 2026-12-26 have the odds ratio only.)
+  const inRisks = effects.every((line) => line.risks);
+  const percent = ({ estimate, stdError, lower, upper, p }) => ({ estimate: 100 * estimate, limits: [100 * lower, 100 * upper], p, unit: 100 * stdError });
+  const measures = [
+    ['psRiskDifference', (line) => line.risks.difference, percent], ['psRiskRatio', (line) => line.risks.ratio, numbers], ['psOddsRatio', (line) => line, numbers],
+  ];
   return [
     {
       id: 'outcome', title: T('psOutcome', title),
-      columns: [{ key: 'name', label: '', type: 'text' }, ...measure, { key: 'treated', label: named(1), type: 'estimate' }, { key: 'control', label: named(0), type: 'estimate' }],
-      rows: effects.map((line) => ({ name: T(line.when === 'before' ? 'before' : 'after'), ...(line.none ? none : numbers(line)), treated: shown(line.groups[1]), control: shown(line.groups[0]) })),
+      columns: [
+        { key: 'name', label: '', type: 'text' }, ...(inRisks ? [{ ...measure[0], label: T('psEstimate') }, ...measure.slice(1)] : measure),
+        { key: 'treated', label: named(1), type: 'estimate' }, { key: 'control', label: named(0), type: 'estimate' },
+      ],
+      rows: inRisks
+        ? measures.flatMap(([key, valuesOf, written]) => [
+          { name: T(key), estimate: '', limits: '', p: '', treated: '', control: '' },
+          ...effects.map((line) => ({ name: whenOf(line), ...(valuesOf(line).none ? none : written(valuesOf(line))), ...groupsOf(line) })),
+        ])
+        : effects.map((line) => ({ name: whenOf(line), ...(line.none ? none : numbers(line)), ...groupsOf(line) })),
       notes: [
         T(`psFor.${design.estimand}`),
-        T(type === 'continuous' ? 'psDifferenceNote' : 'psRatioNote'), T(summary),
+        type === 'continuous' || inRisks ? T('psDifferenceNote') : '', type === 'continuous' ? '' : T('psRatioNote'), T(summary),
         T(matching ? 'psErrorsSets' : 'psErrorsRobust'),
         effects.some((line) => line.none) ? T('psNoRatio') : '',
         outcome.missing ? T('psOutcomeMissing', { n: outcome.missing }) : '',
@@ -132,6 +149,19 @@ function outcomeTables({ design, outcome }, { T, t, format, locale, named }) {
         T('psUnmeasured'), ...outcome.warnings,
       ],
     },
+    ...(outcome.curves ? [{
+      id: 'survival', title: T('psMedians', title),
+      columns: [{ key: 'name', label: '', type: 'text' }, { key: 'n', label: 'n', type: 'integer' }, { key: 'events', label: t('events'), type: 'integer' }, { key: 'median', label: T('psMedian'), type: 'estimate' }, { key: 'limits', label: T('ci', { level }), type: 'text' }],
+      rows: effects.flatMap((line) => [
+        { name: whenOf(line), n: '', events: '', median: '', limits: '' },
+        ...[1, 0].map((group) => {
+          const [median, ...limits] = outcome.curves[line.when].medians[group];
+          const written = (value) => format.cell(value, 'estimate', value);
+          return { name: named(group), n: line.groups[group].n, events: line.groups[group].events, median, limits: limits.length ? `[${limits.map(written).join(format.point === ',' ? '; ' : ', ')}]` : '' };
+        }),
+      ]),
+      notes: [T('psMedianNote'), T(matching ? 'psNoBand' : 'psCurveWeights')],
+    }] : []),
     ...(within ? [{
       id: 'within', title: T('psWithin', title), columns: [{ key: 'name', label: '', type: 'text' }, ...measure],
       rows: within.rows.length ? within.rows.map((row) => ({ name: T(`psWithin.${row.id}`), ...numbers(row) })) : [{ name: T('psWithin.conditional'), ...none }],

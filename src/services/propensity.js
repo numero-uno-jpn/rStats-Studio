@@ -25,5 +25,32 @@ export function termsOf(covariates) {
   };
 }
 
+/** The terms that can be added to the model: squares of amounts, then products of two covariates. Pairs of column IDs. */
+export const possibleTerms = (covariates) => [
+  ...covariates.filter(isAmount).map(({ id }) => [id, id]),
+  ...covariates.flatMap(({ id }, i) => covariates.slice(i + 1).map((other) => [id, other.id])),
+];
+export const sameTerm = ([a, b], [c, d]) => (a === c && b === d) || (a === d && b === c);
+
+/**
+ * Columns for the added terms, beside those of shortColumns: [{ key, values, name, category }]. A category has one column of
+ * 0 and 1 for each value after the first; which one is left out changes no weight, as the covariates are in the model too.
+ * @param {(variable: object, cells: string[]) => string[]} levelsOf the values of a category in their order
+ */
+export function addedColumns(chosen, covariates, columns, levelsOf) {
+  const names = columnNames(covariates);
+  const partsOf = (at) => {
+    const cells = columns[`c${at}`];
+    if (isAmount(covariates[at])) return [{ values: cells, name: names[at], category: false }];
+    return levelsOf(covariates[at], cells).slice(1).map((level) => ({ values: cells.map((cell) => Number(cell === String(level))), name: `${names[at]}: ${level}`, category: true }));
+  };
+  const place = (id) => covariates.findIndex((variable) => variable.id === id);
+  return possibleTerms(covariates).filter((term) => chosen.some((other) => sameTerm(term, other))).flatMap(([a, b]) => (a === b
+    ? partsOf(place(a)).map(({ values, name }) => ({ values: values.map((value) => value * value), name: `${name}²`, category: false }))
+    : partsOf(place(a)).flatMap((one) => partsOf(place(b)).map((other) => ({
+      values: one.values.map((value, i) => value * other.values[i]), name: `${one.name} × ${other.name}`, category: one.category && other.category,
+    }))))).filter(({ values }) => new Set(values).size > 1).map((column, i) => ({ key: `t${i}`, ...column }));
+}
+
 /** Whether a propensity score says for certain which group someone is in: there is nobody to compare with. */
 export const isCertain = (score) => !(score > 1e-9 && score < 1 - 1e-9);

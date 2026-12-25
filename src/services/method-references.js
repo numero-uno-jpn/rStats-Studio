@@ -31,7 +31,7 @@ export const DEDICATED_FUNCTIONS = {
   ets: ['ets'],
   survival: ['survfit', 'survdiff'],
   coxph: ['coxph', 'coxZph'],
-  propensity: ['weightit', 'match', 'balTab', 'trimWeights', 'vcovCL', 'clogit', 'coxph'],
+  propensity: ['weightit', 'match', 'balTab', 'trimWeights', 'vcovCL', 'clogit', 'coxph', 'survfit'],
   cuminc: ['cuminc'],
   multivariate: ['princomp', 'hclust', 'kmeans', 'cmdscale', 'ca', 'lda', 'manova'],
   'quality-control': ['qcc', 'processCapability', 'cusum', 'ewma'],
@@ -76,7 +76,7 @@ const BY_SETTING = {
   multivariate: ({ multivariateMethod }) => MULTIVARIATE[multivariateMethod] ?? [],
   propensity: ({ psMethod, psOutcomeType, psTrim }) => [
     ...(psMethod === 'weight' ? ['weightit', ...(Number(psTrim) > 0 ? ['trimWeights'] : [])] : ['match']), 'balTab',
-    ...(psOutcomeType === 'survival' ? ['coxph'] : psMethod === 'weight' ? [] : { continuous: ['vcovCL'], binary: ['vcovCL', 'clogit'] }[psOutcomeType] ?? []),
+    ...(psOutcomeType === 'survival' ? ['coxph', 'survfit'] : psMethod === 'weight' ? [] : { continuous: ['vcovCL'], binary: ['vcovCL', 'clogit'] }[psOutcomeType] ?? []),
   ],
   'quality-control': ({ qualityChartType }) => (qualityChartType === 'shewhart' ? ['qcc', 'processCapability'] : [qualityChartType]),
 };

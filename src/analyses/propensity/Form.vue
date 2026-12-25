@@ -7,6 +7,7 @@ import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
+import TermsField from '../../components/fields/TermsField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { allowsOverlap, allowsStabilizing, LINKS } from './design.js';
 
@@ -15,6 +16,7 @@ const O = computed(() => optionText(locale.value));
 // The columns of the outcome, which cannot be among those that are made alike.
 const compared = computed(() => ({ continuous: [psOutcomeVariable.value], binary: [psBinaryVariable.value], survival: [psTimeVariable.value, psStatusVariable.value] }[psOutcomeType.value] ?? []));
 const chosen = computed(() => [psTreatmentVariable.value, ...psCovariates.value]);
+const covariates = computed(() => psCovariates.value.map((id) => dataset.value.variables.find((variable) => variable.id === id)).filter(Boolean));
 const candidates = computed(() => ({ ids: dataset.value.variables.filter((variable) => ![psTreatmentVariable.value, ...compared.value].includes(variable.id)).map((variable) => variable.id), reason: 'used' }));
 </script>
 
@@ -23,6 +25,9 @@ const candidates = computed(() => ({ ids: dataset.value.variables.filter((variab
   <EventValuePicker id="ps-treated-value" v-model="psTreatedValue" :dataset="dataset" :variable-id="psTreatmentVariable" :locale="locale"
     :words="{ title: O('ps.treated'), help: O('ps.treated.help'), required: O('ps.problem.treated') }" />
   <ColumnListPicker id="ps-covariates" v-model="psCovariates" kind="predictors" :min="1" required :label="O('label.psCovariates')" :hint="O('field.psCovariates')" :accepts="candidates" :dataset="dataset" :locale="locale" />
+  <MoreOptions v-if="covariates.length" :title="O('ps.terms.more')">
+    <TermsField id="ps-terms" name="psTerms" :label-text="O('label.psTerms')" :covariates="covariates" />
+  </MoreOptions>
   <ChoiceField id="ps-method" name="psMethod" :label-text="O('label.psMethod')" :values="['match', 'weight']" />
   <template v-if="psMethod === 'match'">
     <ChoiceField id="ps-match-estimand" name="psMatchEstimand" :label-text="O('label.psEstimand')" help="psEstimand" set="psEstimand" :values="['ATT', 'ATC']">

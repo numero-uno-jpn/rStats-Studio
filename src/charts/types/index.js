@@ -27,6 +27,7 @@ import * as pyramid from './pyramid.js';
 import * as ridgeline from './ridgeline.js';
 import * as roc from './roc.js';
 import * as scatter from './scatter.js';
+import * as steps from './steps.js';
 import * as summary from './summary.js';
 import * as swimmer from './swimmer.js';
 import * as timeline from './timeline.js';
@@ -37,6 +38,6 @@ import * as waterfall from './waterfall.js';
 export const CHART_TYPES = {
   histogram, density: curves, ecdf: curves, qq: curves, bar, summary, box, scatter, line, roc,
   ridgeline, dumbbell, pyramid, pareto, waterfall, pie, treemap, funnel, contour, parallel, sankey: flows, alluvial: flows, chord: flows, venn, swimmer, consort, timeline, scatter3d, histogram3d, bubble, datecount,
-  mosaic, heatmap, estimates, curve, balance,
+  mosaic, heatmap, estimates, curve, steps, balance,
   acf: correlogram, pacf: correlogram, ccf: correlogram,
 };

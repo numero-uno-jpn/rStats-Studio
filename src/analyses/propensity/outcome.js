@@ -22,9 +22,9 @@ function coded(rows, variable, event) {
 
 /**
  * @param {object} given rows (those of the design, in its order), design, outcome { type: 'continuous' | 'binary' | 'survival',
- *   variable, event, time }, confLevel, core (rStats.js), multivariate
+ *   variable, event, time }, confLevel, core (rStats.js), multivariate, plot (for survival)
  */
-export function compareOutcome({ rows, design, outcome, confLevel, core, multivariate }) {
+export function compareOutcome({ rows, design, outcome, confLevel, core, multivariate, plot }) {
   const { type, variable, event, time } = outcome;
   const { treat, weights } = design;
   const matching = design.method === 'match';
@@ -48,29 +48,60 @@ export function compareOutcome({ rows, design, outcome, confLevel, core, multiva
     }));
     const line = { when, groups: described };
     // Where a group has no event, or nothing else, a ratio is 0 or infinite: no number stands for it.
-    if (type !== 'continuous' && described.some(({ n, events }) => events === 0 || (type === 'binary' && events === n))) return { line: { ...line, none: true } };
+    const [noEvent, allEvents] = [({ events }) => events === 0, ({ n, events }) => events === n].map((is) => type !== 'continuous' && described.some(is));
+    if (type === 'survival' && noEvent) return { line: { ...line, none: true } };
     if (type === 'continuous' && new Set(y).size < 2) throw new DesignProblem('outcomeConstant', { name: nameOf(variable) });
     const given = people.map((i) => own[i]);
     if (type === 'survival') {
       const fit = core.coxph(people.map((i) => times[i]), y, x.map((value) => [value]), { weights: given, robust: true, confLevel, ...(cluster ? { cluster: people.map((i) => String(cluster[i])) } : {}) });
       return { fit, line: { ...line, estimate: Math.exp(fit.coefficients[0]), stdError: fit.robustSe[0], lower: fit.lower[0], upper: fit.upper[0], p: fit.pValue[0] } };
     }
-    const ratio = type === 'binary' ? Math.exp : (value) => value;
-    const family = type === 'binary' ? 'quasibinomial' : 'gaussian';
-    if (when === 'after' && !matching) {
-      const fit = core.svyglm(x, y, { weights: given, family });
-      const limits = core.coefci(fit.glm, { vcov: fit.vcov, df: fit.dfResidual, level: confLevel });
-      return { fit, line: { ...line, estimate: ratio(fit.coefficients[1]), stdError: fit.se[1], lower: ratio(limits.lower[1]), upper: ratio(limits.upper[1]), p: fit.pValue[1] } };
+    // The group as the only predictor. The family says what is compared: means or shares (their difference), shares (their
+    // ratio) or odds. The standard error of a ratio is that of its logarithm.
+    const compare = (family) => {
+      const shown = family === 'gaussian' ? (value) => value : Math.exp;
+      if (when === 'after' && !matching) {
+        const fit = core.svyglm(x, y, { weights: given, family });
+        const limits = core.coefci(fit.glm, { vcov: fit.vcov, df: fit.dfResidual, level: confLevel });
+        return { fit, numbers: { estimate: shown(fit.coefficients[1]), stdError: fit.se[1], lower: shown(limits.lower[1]), upper: shown(limits.upper[1]), p: fit.pValue[1] } };
+      }
+      const model = family === 'gaussian' ? core.lm(x, y, { weights: given }) : core.glm(x, y, { family, weights: given });
+      const variance = core.vcovCL(model, cluster ? { cluster: people.map((i) => String(cluster[i])) } : {});
+      const [tests, limits] = [core.coeftest(model, { vcov: variance }), core.coefci(model, { vcov: variance, level: confLevel })];
+      return { fit: tests, numbers: { estimate: shown(tests.estimate[1]), stdError: tests.stdError[1], lower: shown(limits.lower[1]), upper: shown(limits.upper[1]), p: tests.pValue[1] } };
+    };
+    if (type === 'continuous') {
+      const { fit, numbers } = compare('gaussian');
+      return { fit, line: { ...line, ...numbers } };
     }
-    const model = type === 'binary' ? core.glm(x, y, { family, weights: given }) : core.lm(x, y, { weights: given });
-    const variance = core.vcovCL(model, cluster ? { cluster: people.map((i) => String(cluster[i])) } : {});
-    const [tests, limits] = [core.coeftest(model, { vcov: variance }), core.coefci(model, { vcov: variance, level: confLevel })];
-    return { fit: tests, line: { ...line, estimate: ratio(tests.estimate[1]), stdError: tests.stdError[1], lower: ratio(limits.lower[1]), upper: ratio(limits.upper[1]), p: tests.pValue[1] } };
+    const none = { none: true };
+    const odds = noEvent || allEvents ? { numbers: none } : compare('quasibinomial');
+    const risks = {
+      difference: new Set(y).size < 2 ? none : compare('gaussian').numbers,
+      ratio: noEvent ? none : compare('quasipoisson').numbers,
+    };
+    return { fit: odds.fit, line: { ...line, ...odds.numbers, risks } };
   }
 
   const before = effect('before', known, rows.map(() => 1), null);
   const after = effect('after', inDesign, weights, sets);
   const fits = after.fit ? [after.fit] : [];
+
+  // The share still without the event, over time. The pairs have no part in the variance of these curves: no limits after matching.
+  const curve = (people, own, bounded) => {
+    const fit = core.survfit(people.map((i) => times[i]), people.map((i) => values[i]), {
+      group: people.map((i) => design.levels[treat[i]]), levels: { group: design.levels }, weights: people.map((i) => own[i]), confInt: confLevel,
+      ...(own === weights ? { robust: true } : {}),
+    });
+    // The groups are named "group=…" there, in the order of the levels.
+    const { layers: { steps, censor }, meta } = plot.survPlotData(fit);
+    const plain = (rows, keys) => rows.map((row) => ({ group: design.levels[meta.groups.indexOf(row.group)], ...Object.fromEntries(keys.map((key) => [key, row[key]])) }));
+    return {
+      bounded, steps: plain(steps, bounded ? ['x', 'y', 'ymin', 'ymax'] : ['x', 'y']), censor: plain(censor ?? [], ['x', 'y', 'n']),
+      medians: fit.median.map((limits) => (bounded ? [...limits] : limits.slice(0, 1))),
+    };
+  };
+  const curves = type === 'survival' ? { before: curve(known, rows.map(() => 1), true), after: curve(inDesign, weights, !matching) } : null;
 
   // Within the sets: only those with somebody of both groups say something.
   let within = null;
@@ -100,7 +131,7 @@ export function compareOutcome({ rows, design, outcome, confLevel, core, multiva
   return {
     fits: fits.map(({ coxZphData: _zph, residualInputs: _residuals, ...fit }) => fit),
     outcome: {
-      type, name: nameOf(variable), ...(type === 'continuous' ? {} : { event: String(event) }), confLevel, effects: [before.line, after.line], within,
+      type, name: nameOf(variable), ...(type === 'continuous' ? {} : { event: String(event) }), confLevel, effects: [before.line, after.line], within, ...(curves ? { curves } : {}),
       missing: rows.length - known.length, missingInDesign: weights.filter((weight) => weight > 0).length - inDesign.length, broken,
       warnings: [...new Set([...(after.fit?.warnings ?? [])])],
     },
