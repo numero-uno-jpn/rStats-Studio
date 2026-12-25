@@ -101,3 +101,46 @@ test('calculated again after the data changed: the column says so and is updated
   await expect(origin.locator('[data-state="same"]')).toBeVisible();
   await expect(scores.first()).not.toHaveText(first);
 });
+
+test('rows marked as outliers are left out of one analysis only', async ({ page }) => {
+  await (await column(page, 'Age')).first().click();
+  await page.keyboard.type('900');
+  await page.keyboard.press('Enter');
+  await selectAnalysis(page, 'descriptives');
+  await pickColumn(page, 'analysis-variable', 'Age');
+  await run(page);
+  const dialog = await openDialog(page);
+  await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect((await column(page, 'outlier_grubbs')).first()).toHaveText('1');
+
+  const rows = page.locator('.analysis-rows');
+  await expect(rows.locator('summary')).toContainText('No condition');
+  await rows.locator('summary').click();
+  const condition = page.locator('#analysis-rows-input');
+  await condition.fill('outlier_grubbs = 0');
+  await expect(condition).toHaveAttribute('aria-invalid', 'true');
+  await expect(rows.locator('summary')).toContainText('Check the condition');
+  await run(page);
+  await expect(page.locator('#main-content')).toContainText('The condition in “Rows used in this analysis” cannot be read');
+  await condition.fill('');
+  await rows.locator('.row-filter-chip', { hasText: 'outlier_grubbs' }).click();
+  await expect(condition).toBeFocused();
+  await page.keyboard.type(' == 0');
+  await expect(condition).toHaveValue('outlier_grubbs == 0');
+  await expect(rows.locator('summary')).toContainText('23 of 24 rows');
+  await run(page);
+  await expect(page.locator('.analysis-rows-used')).toContainText('23 / 24');
+  await expect(page.locator('.analysis-row-filter')).toContainText('outlier_grubbs == 0');
+
+  // Another analysis has all rows, and the condition is still there on coming back.
+  await selectAnalysis(page, 'anova');
+  await expect(rows.locator('summary')).toContainText('No condition');
+  await run(page);
+  await expect(page.locator('.analysis-rows-used')).toContainText('24 / 24');
+  await selectAnalysis(page, 'descriptives');
+  await expect(rows.locator('summary')).toContainText('23 of 24 rows');
+  // The first card had none.
+  await page.locator('#research-notebook .notebook-latest').last().click();
+  await expect(rows.locator('summary')).toContainText('No condition');
+});

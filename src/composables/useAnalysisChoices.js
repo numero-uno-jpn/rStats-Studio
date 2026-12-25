@@ -4,6 +4,7 @@ import { createTranslator } from '../i18n/messages.js';
 import { toAnalysisData } from '../services/analysisData.js';
 import { formulaColumns, rewriteSettings } from '../services/formula-columns.js';
 import { coxFormulaOf, followedFormulas, glmFormulaOf, rebuiltFormulas } from '../services/model-formulas.js';
+import { followedRowFilters } from '../services/analysis-rows.js';
 import { usedRows } from '../services/used-rows.js';
 
 const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns)$|^regressionWeights$/;
@@ -88,6 +89,7 @@ export function useAnalysisChoices(ctx) {
   });
 
   function applyDatasetDefaults(imported) {
+    ctx.analysisRowFilters.value = {};
     const numeric = imported.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous');
     const categorical = imported.variables.find((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type)));
     selectedVariableId.value = imported.variables[0]?.id ?? null;
@@ -186,6 +188,7 @@ export function useAnalysisChoices(ctx) {
     // The columns that are gone are named when it is run (analysis-dependencies.js unusableColumns).
     for (const [key, build] of [['glmFormula', glmFormulaOf], ['coxFormula', coxFormulaOf]]) if (followed.includes(key)) written[key] = build(written, now) || written[key];
     Object.assign(written, rebuiltFormulas(followed.filter((key) => key === 'regressionFormula'), options, written, before, now));
+    written.analysisRowFilters = followedRowFilters(options.analysisRowFilters, before.allVariables ?? before.variables, now.allVariables ?? now.variables);
     for (const [key, value] of Object.entries(written)) {
       if (JSON.stringify(value) !== JSON.stringify(options[key])) refs[key].value = value;
     }

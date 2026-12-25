@@ -1,7 +1,7 @@
 <script setup>
 // The box for an expression (services/row-filter.js). The parts read as columns get a background, so that names can be
 // typed without quotes and the reading can be seen. The text itself is the input's; the colours are in a copy behind it.
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { readColumns } from '../services/row-filter.js';
 
 defineOptions({ inheritAttrs: false });
@@ -23,7 +23,20 @@ const parts = computed(() => {
   return [...result, { text: text.value.slice(at) + '\u200b' }];
 });
 function follow() { scroll.value = { x: input.value.scrollLeft, y: input.value.scrollTop }; }
-defineExpose({ element: input });
+/** Puts a text at the cursor, which goes behind it (inside the brackets of "c()"). */
+async function insert(added) {
+  const { selectionStart: start, selectionEnd: end } = input.value;
+  const before = text.value.slice(0, start);
+  const after = text.value.slice(end);
+  const spacedBefore = before && !/\s$/.test(before) ? ' ' : '';
+  const spacedAfter = after && !/^\s/.test(after) ? ' ' : '';
+  text.value = before + spacedBefore + added + spacedAfter + after;
+  await nextTick();
+  const caret = (before + spacedBefore + added).length - (added.endsWith('()') ? 1 : 0);
+  input.value?.focus();
+  input.value?.setSelectionRange(caret, caret);
+}
+defineExpose({ element: input, insert });
 </script>
 
 <template>

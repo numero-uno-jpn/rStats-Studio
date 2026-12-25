@@ -22,6 +22,8 @@ const { useAnalysisOptions } = await import('../../src/composables/useAnalysisOp
 const { useAnalysisChoices } = await import('../../src/composables/useAnalysisChoices.js');
 const { useAnalysisNotebook } = await import('../../src/composables/useAnalysisNotebook.js');
 const { useDatasetEditing } = await import('../../src/composables/useDatasetEditing.js');
+const { ownRowFilter } = await import('../../src/services/analysis-rows.js');
+const { withReadableRows } = await import('../../src/services/used-rows.js');
 const { classifyCard } = await import('../../src/services/analysis-signature.js');
 const { createTranslator } = await import('../../src/i18n/messages.js');
 const { notebookCopyMessages } = await import('../../src/i18n/app-copy.js');
@@ -40,7 +42,8 @@ export function notebookApp(data = createSampleDataset(), { cards = [], versions
     const variables = dataset.value.variables.filter((variable) => !variable.excluded);
     return variables.length === dataset.value.variables.length ? dataset.value : { ...dataset.value, variables, allVariables: dataset.value.variables };
   });
-  const choices = useAnalysisChoices({ ...options, dataset: shown, locale, selectedVariableId });
+  const formData = computed(() => withReadableRows(shown.value, ownRowFilter(section.value, { analysisRowFilters: options.analysisRowFilters.value, generatedForms: options.generatedForms.value, contingencySource: options.contingencySource.value })));
+  const choices = useAnalysisChoices({ ...options, dataset: formData, locale, selectedVariableId });
   const notebookCopy = computed(() => notebookCopyMessages.en);
   const notebook = useAnalysisNotebook({
     ...options, closeMobileNavigation() {}, closeNotebookPanel() {}, dataset, locale, notebookCopy, numericColumnVariables: choices.numericColumnVariables, section, t,

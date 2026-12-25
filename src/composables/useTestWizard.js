@@ -47,6 +47,9 @@ export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndSho
         if (variable && Object.entries(patch).some(([name, value]) => JSON.stringify(variable[name]) !== JSON.stringify(value))) updateVariableDefinition(patch, id);
       }
       await nextTick();
+      // The wizard went by all rows of the data.
+      const { [analysis.section]: _condition, ...conditions } = toRaw(analysisOptionRefs.analysisRowFilters.value);
+      analysisOptionRefs.analysisRowFilters.value = conditions;
       if (analysis.settings) {
         // The wizard reads the data: not a table typed by hand before.
         if (analysis.section === 'contingency') analysisOptionRefs.contingencySource.value = 'data';

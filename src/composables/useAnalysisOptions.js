@@ -11,6 +11,8 @@ import { computed, ref, watch } from 'vue';
 export function useAnalysisOptions(dataset) {
   // Generated forms (src/generated/): the form state of each section `rs:<function name>`.
   const generatedForms = ref({});
+  // The condition of an analysis on its rows: { section: expression } (services/analysis-rows.js).
+  const analysisRowFilters = ref({});
   const analysisVariable = ref('score');
   const outcomeVariable = ref('score');
   const groupVariable = ref('group');
@@ -259,7 +261,7 @@ export function useAnalysisOptions(dataset) {
     if (!a || !b) return [];
     return [...new Set(rows.flatMap((row) => [row[a.name], row[b.name]]).filter((value) => value !== null && value !== '').map(String))].sort();
   };
-  const networkTreatments = computed(() => treatmentsIn(usedRows(dataset.value)));
+  const networkTreatments = computed(() => treatmentsIn(usedRows(dataset.value, analysisRowFilters.value['network-meta'])));
   // A reference that only the rows left out have stays chosen, and the run asks for another: none is put in its place unseen.
   const allNetworkTreatments = computed(() => treatmentsIn(dataset.value.rows));
   watch(allNetworkTreatments, (treatments) => {
@@ -389,6 +391,7 @@ export function useAnalysisOptions(dataset) {
   });
   const analysisOptionRefs = {
     generatedForms,
+    analysisRowFilters,
     analysisVariable,
     outcomeVariable,
     groupVariable,

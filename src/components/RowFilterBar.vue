@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { rowFilterMessages, uiMessages } from '../i18n/app-copy.js';
 import ExpressionInput from './ExpressionInput.vue';
 import InfoTip from './InfoTip.vue';
@@ -55,22 +55,7 @@ const valueChoices = computed(() => {
     .map((value) => ({ label: String(value), text: numeric ? String(value) : JSON.stringify(String(value)) }));
 });
 
-async function insert(text) {
-  const element = input.value?.element;
-  const start = element?.selectionStart ?? draft.value.length;
-  const end = element?.selectionEnd ?? draft.value.length;
-  const before = draft.value.slice(0, start);
-  const after = draft.value.slice(end);
-  const spacedBefore = before && !/\s$/.test(before) ? ' ' : '';
-  const spacedAfter = after && !/^\s/.test(after) ? ' ' : '';
-  draft.value = before + spacedBefore + text + spacedAfter + after;
-  await nextTick();
-  // Put the cursor inside "()" for c() and is.na(), otherwise after the inserted text.
-  const inner = text.endsWith('()') ? 1 : 0;
-  const caret = (before + spacedBefore + text).length - inner;
-  element?.focus();
-  element?.setSelectionRange(caret, caret);
-}
+const insert = (text) => input.value?.insert(text);
 function apply() {
   if (preview.value.error) return;
   emit('apply', draft.value.trim());

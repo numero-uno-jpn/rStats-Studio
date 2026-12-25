@@ -1,6 +1,7 @@
 // Settings that an analysis was given after cards with it had been saved. A card without them was calculated with what is
 // written here, so it is opened and calculated again with that, whatever the form happens to show.
 const ADDED = {
+  analysisRowFilters: {},
   frequencyTestAlternative: 'two.sided', frequencyTestConfidence: 0.95,
   contingencyAlternative: 'two.sided', contingencyConfidence: 0.95, contingencyPrevalence: '',
   coxWeights: '',

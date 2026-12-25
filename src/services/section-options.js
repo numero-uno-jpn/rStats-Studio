@@ -24,6 +24,10 @@ export const isSettingOf = (section, name) => (PREFIXES[section] ?? []).some((pr
  * written by hand (a formula, a confidence level) is left in the example. The settings of the other analyses stay.
  */
 export function resetSectionOptions({ section, refs, defaults, applyDatasetDefaults, dataset }) {
+  if (refs.analysisRowFilters) {
+    const { [section]: _own, ...conditions } = refs.analysisRowFilters.value;
+    refs.analysisRowFilters.value = conditions;
+  }
   const names = Object.keys(refs);
   const own = names.filter((name) => isSettingOf(section, name));
   if (!own.length) return;

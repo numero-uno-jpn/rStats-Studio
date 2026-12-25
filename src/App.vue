@@ -16,6 +16,9 @@ import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import { COMPARISON_SECTION, comparedFactors } from './services/model-comparison.js';
 import RowFilterBar from './components/RowFilterBar.vue';
+import AnalysisRowsField from './components/AnalysisRowsField.vue';
+import { ownRowFilter, readsRows } from './services/analysis-rows.js';
+import { withReadableRows } from './services/used-rows.js';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import DataTransformDialog from './components/DataTransformDialog.vue';
 import ResultColumnsDialog from './components/ResultColumnsDialog.vue';
@@ -216,6 +219,9 @@ const {
 const visibleVariables = computed(() => dataset.value.variables.filter((variable) => !variable.excluded));
 const analysisChoiceDataset = computed(() => visibleVariables.value.length === dataset.value.variables.length
   ? dataset.value : { ...dataset.value, variables: visibleVariables.value, allVariables: dataset.value.variables });
+// The form of an analysis counts the rows its own condition leaves (services/analysis-rows.js).
+const rowSettings = computed(() => ({ analysisRowFilters: analysisOptionState.analysisRowFilters.value, generatedForms: analysisOptionState.generatedForms.value, contingencySource: analysisOptionState.contingencySource.value }));
+const formDataset = computed(() => withReadableRows(analysisChoiceDataset.value, ownRowFilter(section.value, rowSettings.value)));
 // The data overview's pairs grid (§30): the checked cards, in the cards' order; only while the page is open.
 const pairsChecked = ref([]);
 const pairsIds = computed(() => visibleVariables.value.filter((variable) => pairsChecked.value.includes(variable.id) && selectableForPairs(variable)).map((variable) => variable.id));
@@ -229,7 +235,7 @@ const {
   addCoxSurvivalProfile, removeCoxSurvivalProfile, nonparametricGroupCount, applyDatasetDefaults, formulaAlias,
   buildGlmFormula, buildCoxFormula, glmFormulaOfChoice, coxFormulaOfChoice,
 } = useAnalysisChoices({
-  ...analysisOptionState, dataset: analysisChoiceDataset, locale, selectedVariableId,
+  ...analysisOptionState, dataset: formDataset, locale, selectedVariableId,
 });
 const reportBuilderOpen = ref(false);
 // The panes have fixed widths (main.css). The worksheet or the analysis pane can take the whole workspace with the
@@ -876,7 +882,7 @@ function percentageWidth(value, total) {
 provide('openAnalysis', navigate);
 provide('analysisContext', {
   ...analysisOptionState,
-  dataset: analysisChoiceDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
+  dataset: formDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, glmFormulaOfChoice, coxFormulaOfChoice, section, analysisHistory,
 });
@@ -1046,6 +1052,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <InfoTip v-if="!directActive" :label="interfaceTip('loadExample').label" :text="interfaceTip('loadExample').text" /></div>
         <component v-if="analysisFormFor(section)" :is="analysisFormFor(section)" :key="section" />
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
+        <AnalysisRowsField v-if="!directActive && analysisFormFor(section) && readsRows(section, rowSettings)" :key="'rows:' + section" :dataset="analysisChoiceDataset" />
         <!-- A typed table is calculated at every change: what is left to do is to keep the result. -->
         <div v-if="directActive" class="direct-keep">
           <p v-if="directHint" class="direct-hint" role="status">{{ directHint }}</p>

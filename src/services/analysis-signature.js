@@ -69,7 +69,7 @@ const cache = new WeakMap();
 export function analysisSignature(dataset, dependencies) {
   if (dependencies?.independent) return 'independent';
   if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows) || !dependencies) return null;
-  const key = JSON.stringify([dependencies.datasetWide, dependencies.columnIds, dependencies.rowOrderSensitive]);
+  const key = JSON.stringify([dependencies.datasetWide, dependencies.columnIds, dependencies.rowOrderSensitive, dependencies.rowCondition ?? '']);
   let perDataset = cache.get(dataset);
   if (!perDataset) { perDataset = new Map(); cache.set(dataset, perDataset); }
   if (perDataset.has(key)) return perDataset.get(key);
@@ -77,6 +77,8 @@ export function analysisSignature(dataset, dependencies) {
   const hasher = createHasher();
   hasher.add(dataset.id ?? null);
   hasher.add(dataset.rowFilter?.expression?.trim() || '');
+  // Only when there is one: the cards from before it could be written keep their signature.
+  if (dependencies.rowCondition) hasher.add({ rowCondition: dependencies.rowCondition });
   const variables = dependencies.datasetWide
     ? dataset.variables
     : [...new Set(dependencies.columnIds || [])].sort().map((id) => dataset.variables.find((variable) => variable.id === id) ?? { id, missing: true });

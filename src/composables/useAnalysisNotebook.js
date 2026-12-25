@@ -12,6 +12,8 @@ import { compareAnalysisResults } from '../services/analysis-comparison.js';
 import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue, unusableColumns, withRowFilterDependencies } from '../services/analysis-dependencies.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { parseRowFilter } from '../services/row-filter.js';
+import { followedRowFilters, ownRowFilter, rowFilterProblem, withOwnRows } from '../services/analysis-rows.js';
+import { analysisRowsText } from '../i18n/analysis-rows.js';
 import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
@@ -211,6 +213,10 @@ export function useAnalysisNotebook(ctx) {
     const written = rewriteSettings(withAddedSettings(options, record.section), { from: savedFormulaColumns(record, datasetVersions.value, dataset.value), to: formulaColumns(data), mapping, section: record.section });
     // Built from the chosen columns: also for the types and scales they have now (services/model-formulas.js).
     const before = datasetVersions.value?.[record.datasetVersion]?.dataset ?? record.inputSnapshot?.dataset;
+    if (before?.variables?.length) {
+      const known = mapping ? before.variables.map((variable) => ({ ...variable, id: mapping.get(variable.id) ?? variable.id })) : before.variables;
+      written.analysisRowFilters = followedRowFilters(written.analysisRowFilters, known, data.allVariables ?? data.variables);
+    }
     if (mapping || !before?.variables?.length || !record.options) return written;
     return { ...written, ...rebuiltFormulas(followedFormulas(record.options, before), record.options, written, before, data) };
   }
@@ -327,7 +333,8 @@ export function useAnalysisNotebook(ctx) {
     const comparisonSource = comparisonSourceRecord || (comparisonSourceId ? analysisHistory.value.find((record) => record.id === comparisonSourceId) : null);
     if ((comparisonSourceId || comparisonSourceRecord) && (!comparisonSource?.result || !isolatedExecution)) return;
     // The source data (as stored); the data definitions are applied just before the analysis runs.
-    const sourceDataset = datasetOverride || dataset.value;
+    const storedDataset = datasetOverride || dataset.value;
+    let sourceDataset = storedDataset;
     let executionDataset = sourceDataset;
     const executionSection = background ? initialTarget.section : section.value;
     const executionColumns = formulaColumns(sourceDataset);
@@ -353,13 +360,19 @@ export function useAnalysisNotebook(ctx) {
     });
     // A table or values typed by hand: neither the data nor the row filter has a part in it.
     const independent = Boolean(executionDependencies.independent);
+    // The condition of this analysis on its rows. A saved result is compared on its own data, which have it already.
+    const rowCondition = independent ? '' : ownRowFilter(executionSection, executionOptions);
+    // By itself: beside the row filter of the data, a number would do for a condition.
+    const conditionProblem = rowCondition && !isolatedExecution ? rowFilterProblem(toRaw(storedDataset), rowCondition) : null;
+    if (rowCondition && !isolatedExecution && !conditionProblem) sourceDataset = executionDataset = withOwnRows(storedDataset, rowCondition);
     let filterColumnNames = [];
     try {
       if (sourceDataset.rowFilter?.expression?.trim()) filterColumnNames = parseRowFilter(sourceDataset.rowFilter.expression, { variables: sourceDataset.allVariables ?? sourceDataset.variables }).columns;
     } catch { /* reported when the analysis runs */ }
-    const rowFilterDependencies = withRowFilterDependencies(executionDependencies, sourceDataset, filterColumnNames);
+    const rowFilterDependencies = { ...withRowFilterDependencies(executionDependencies, sourceDataset, filterColumnNames), ...(rowCondition ? { rowCondition } : {}) };
     const executionInputSnapshot = independent ? null : createAnalysisInputSnapshot(sourceDataset, rowFilterDependencies);
-    const executionSignature = analysisSignature(sourceDataset, rowFilterDependencies);
+    // As classifyCard will read it: from the data as they are stored.
+    const executionSignature = isolatedExecution && rowCondition ? comparisonSource.signature : analysisSignature(storedDataset, rowFilterDependencies);
     const startingSpecRevision = analysisSpecRevision.value;
     const isDetached = () => detachedRuns.has(executionId) && !background;
     const goesOn = !background && !draft && !isolatedExecution;
@@ -405,6 +418,7 @@ export function useAnalysisNotebook(ctx) {
     try {
       const validationErrors = independent ? [] : validateDataset(sourceDataset);
       if (validationErrors.length) throw new Error(t('datasetInvalid'));
+      if (conditionProblem) throw new Error(analysisRowsText(localeOverride || locale.value)('invalid'));
       let definitions;
       try {
         definitions = independent ? { dataset: { id: null, variables: [], rows: [] }, info: null } : buildAnalysisDataset(sourceDataset);
@@ -469,7 +483,7 @@ export function useAnalysisNotebook(ctx) {
       const timestamp = new Date().toISOString();
       const savedOptions = structuredClone(executionOptions);
       const usedColumns = usedFormulaColumns(savedOptions, executionColumns);
-      const version = independent ? { versions: datasetVersions.value, key: null } : addVersion(datasetVersions.value, toRaw(sourceDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
+      const version = independent ? { versions: datasetVersions.value, key: null } : addVersion(datasetVersions.value, toRaw(storedDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
       datasetVersions.value = version.versions;
       const record = existing
         ? {
@@ -847,10 +861,16 @@ export function useAnalysisNotebook(ctx) {
       return '[unavailable]';
     }
   }
+  // Of the conditions on the rows, only that of the card's analysis: those written for other analyses since then stay.
+  function putBackSettings(record, settings) {
+    const { [record.section]: _now, ...others } = toRaw(analysisOptionRefs.analysisRowFilters.value) ?? {};
+    const own = settings?.analysisRowFilters?.[record.section];
+    restoreAnalysisOptions(analysisOptionRefs, settings && { ...settings, analysisRowFilters: own ? { ...others, [record.section]: own } : others });
+  }
   function openHistory(record) {
     interruptForegroundRun();
     const currentRecord = analysisHistory.value.find((item) => item.id === record.id) || record;
-    restoreAnalysisOptions(analysisOptionRefs, presentSettings(currentRecord));
+    putBackSettings(currentRecord, presentSettings(currentRecord));
     settingsRestored.value += 1;
     section.value = currentRecord.section;
     analysisResult.value = currentRecord;
@@ -871,7 +891,7 @@ export function useAnalysisNotebook(ctx) {
     if (!mapping && (!record.datasetId || record.datasetId === dataset.value.id)) return true;
     const columns = mapping ?? columnMappingByName(record, dataset.value);
     const { options } = remapOptionColumns(toRaw(record.options), columns);
-    restoreAnalysisOptions(analysisOptionRefs, presentSettings(record, { mapping: columns, options }));
+    putBackSettings(record, presentSettings(record, { mapping: columns, options }));
     settingsRestored.value += 1;
     const model = record.datasetId !== dataset.value.id && modelCardIds(record.section, record.options).map(cardOf).find((card) => card?.datasetId === record.datasetId);
     if (!model) return true;
