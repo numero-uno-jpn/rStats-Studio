@@ -357,6 +357,7 @@ const analysisMethodHelp = computed(() => {
 const methodSettings = (names) => ({
   ...Object.fromEntries(names.map((name) => [name, analysisOptionState[name].value])),
   nonparametricGroupCount: nonparametricGroupCount.value,
+  typedGroupCount: analysisOptionState.directTable.value.cells.length,
 });
 const guideConcepts = computed(() => guideConceptsFor(section.value, methodSettings(GUIDE_SETTINGS), guidesByExport, analysisOptionState.generatedForms.value?.[section.value]));
 const methodReferences = computed(() => referencesFor(section.value, methodSettings(REFERENCE_SETTINGS), referencesByFunction));

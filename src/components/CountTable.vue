@@ -1,9 +1,9 @@
 <script setup>
 // The table of counts typed by hand. It behaves as the direct input of Reactive stat (EMUYN): the table is there from the
 // start, the part in use grows with what is typed, and an empty cell inside it shows a pale 0 and counts as 0.
-import { computed, nextTick, ref, toRaw } from 'vue';
+import { computed, nextTick, ref, toRaw, watch } from 'vue';
 import { directText } from '../i18n/direct-entry.js';
-import { activeSize, isSquareKind, plainText, putCells, putName, shownSize } from '../services/count-table.js';
+import { activeSize, isSquareKind, isSummaryKind, isWhole, plainText, putCells, putName, shownSize } from '../services/count-table.js';
 import { findTotals, isPlainNumbers, readPastedHtml, readPastedText } from '../services/pasted-table.js';
 import { notify } from '../composables/useNotifications.js';
 
@@ -20,11 +20,15 @@ const D = computed(() => directText(props.locale));
 const element = ref(null);
 const shown = computed(() => shownSize(props.table));
 const used = computed(() => activeSize(props.table));
+// One row for each group: the columns are what they are, and an empty cell is not a 0.
+const isSummary = computed(() => isSummaryKind(props.table.kind));
 const inUse = (i, j) => i < used.value.rows && j < used.value.columns;
 const ownName = (side, index) => (side === 'rows' && !isSquareKind(props.table.kind) ? props.table.rowNames : props.table.columnNames)[index] ?? '';
 
 // What is being typed is left alone until the cell is left ("1." on the way to "1.5", an input method composing).
 const editing = ref(null);
+// Another kind of table: what was being typed belongs to the one before.
+watch(() => props.table.kind, () => { editing.value = null; });
 const isEdited = (i, j) => editing.value?.row === i && editing.value?.column === j;
 const cellText = (i, j) => (isEdited(i, j) ? editing.value.text : String(props.table.cells[i]?.[j] ?? ''));
 
@@ -42,8 +46,8 @@ function put(block, row, column, remarks = []) {
 function onInput(event, row, column) {
   editing.value = { row, column, text: event.target.value };
   const text = plainText(event.target.value);
-  // Whole numbers count at once; anything else waits until the cell is left.
-  if (!event.isComposing && /^\d{0,9}$/.test(text)) emit('update', putCells(toRaw(props.table), [[text]], row, column).table);
+  // A complete number counts at once; anything else waits until the cell is left.
+  if (!event.isComposing && isWhole(props.table.kind, column, text)) emit('update', putCells(toRaw(props.table), [[text]], row, column).table);
 }
 function leave(row, column) {
   if (!isEdited(row, column)) return;
@@ -80,7 +84,7 @@ function onPaste(event, row, column) {
   // One value goes into the field as any text does.
   if (!grid.length || (grid.length === 1 && grid[0].length === 1)) return;
   event.preventDefault();
-  const totals = findTotals(grid, { headerRows: 0, nameColumns: 0 });
+  const totals = isSummary.value ? { dropRow: -1, dropColumn: -1 } : findTotals(grid, { headerRows: 0, nameColumns: 0 });
   if (row >= 0 && column >= 0 && isPlainNumbers(grid) && totals.dropRow < 0 && totals.dropColumn < 0) {
     editing.value = null;
     put(grid, row, column, thousands ? [D.value('thousands')] : []);
@@ -90,12 +94,13 @@ function onPaste(event, row, column) {
 
 <template>
   <div class="count-table-scroll">
-    <table ref="element" class="count-table">
+    <table ref="element" class="count-table" :class="{ 'is-summary': isSummary }">
       <thead>
         <tr>
-          <td class="count-table-corner"><span>{{ axes.rowName }} ↓</span><span>{{ axes.columnName }} →</span></td>
+          <td class="count-table-corner"><span>{{ axes.rowName }} ↓</span><span v-if="axes.columnName">{{ axes.columnName }} →</span></td>
           <th v-for="(name, j) in names.columns.slice(0, shown.columns)" :key="j" scope="col" :class="{ 'in-use': inUse(0, j) }">
-            <input type="text" autocomplete="off" maxlength="60" :data-cell="'-1:' + j" :value="ownName('columns', j)" :placeholder="name" :aria-label="D('nameOf', { name })"
+            <span v-if="isSummary" class="count-table-fixed">{{ name }}</span>
+            <input v-else type="text" autocomplete="off" maxlength="60" :data-cell="'-1:' + j" :value="ownName('columns', j)" :placeholder="name" :aria-label="D('nameOf', { name })"
               @focus="$event.target.select()" @change="emit('update', putName(toRaw(table), 'columns', j, $event.target.value))" @keydown="onKeydown($event, -1, j)" @paste="onPaste($event, -1, j)">
           </th>
         </tr>
@@ -108,7 +113,7 @@ function onPaste(event, row, column) {
           </th>
           <td v-for="(columnName, j) in names.columns.slice(0, shown.columns)" :key="j"
             :class="{ 'in-use': inUse(i, j), 'last-row': inUse(i, j) && i === used.rows - 1, 'last-column': inUse(i, j) && j === used.columns - 1 }">
-            <input type="text" inputmode="numeric" size="1" autocomplete="off" :data-cell="i + ':' + j" :value="cellText(i, j)" :placeholder="inUse(i, j) ? '0' : ''" :aria-label="rowName + ' × ' + columnName"
+            <input type="text" :inputmode="isSummary && j < 2 ? (j ? 'decimal' : 'text') : 'numeric'" size="1" autocomplete="off" :data-cell="i + ':' + j" :value="cellText(i, j)" :placeholder="inUse(i, j) && !isSummary ? '0' : ''" :aria-label="rowName + ' × ' + columnName"
               @focus="$event.target.select()" @input="onInput($event, i, j)" @compositionend="onInput($event, i, j)" @blur="leave(i, j)" @keydown="onKeydown($event, i, j)" @paste="onPaste($event, i, j)">
           </td>
         </tr>
@@ -131,6 +136,10 @@ function onPaste(event, row, column) {
 .count-table-corner span { display: block; white-space: nowrap; }
 .count-table-corner span + span { text-align: right; }
 .count-table input { box-sizing: border-box; width: 100%; min-height: 36px; margin: 0; padding: 4px 8px; border: 0; border-radius: 0; background: transparent; color: var(--theme-text-primary); font: inherit; font-size: 15px; }
+/* Its few columns fit the left pane beside the names. */
+.count-table.is-summary td, .count-table.is-summary thead th { min-width: 58px; }
+.count-table.is-summary td input { padding: 4px 6px; }
+.count-table-fixed { display: block; padding: 4px 6px; text-align: right; font-size: 15px; }
 .count-table td input { text-align: right; }
 /* A column is as wide as its name, within limits. */
 .count-table th input { width: 96px; text-overflow: ellipsis; }

@@ -1,16 +1,24 @@
-// A table of counts typed by hand (docs/UI_SPECIFICATION.ja.md §37). The behaviour follows the direct input of
-// Reactive stat (EMUYN): the part in use grows to the last cell filled in, and an empty cell inside it counts as 0.
+// A table typed by hand: counts, or one row for each group with its mean, SD and size (docs/UI_SPECIFICATION.ja.md §37). The behaviour follows the direct input of
+// Reactive stat (EMUYN): the part in use grows to the last cell filled in, and an empty cell inside it counts as 0
+// (in a table of counts only: a mean or an SD that was forgotten is not 0).
 //
 // The table is { kind, groups, rowNames, columnNames, cells }: cells[row][column] is a number or '' (not filled in);
 // a name is '' until the user gives one, so that the names shown by default follow the language.
 
-export const TABLE_KINDS = ['cross', 'paired', 'agreement', 'accuracy'];
+export const TABLE_KINDS = ['cross', 'paired', 'agreement', 'accuracy', 'means'];
+// The kinds with one row for each group, and what their columns are.
+export const SUMMARY_COLUMNS = { means: ['mean', 'sd', 'size'] };
 export const START_SIZE = 6;
 export const MAX_SIZE = 20;
 export const MAX_COUNT = 1e9;
 
 export const isSquareKind = (kind) => kind === 'paired' || kind === 'agreement';
 export const isFixedKind = (kind) => kind === 'accuracy';
+export const isSummaryKind = (kind) => Object.hasOwn(SUMMARY_COLUMNS, kind);
+/** The analysis that calculates a table of this kind. */
+export const sectionOfKind = (kind) => (kind === 'means' ? 'summary-means' : 'contingency');
+/** Whether an analysis with these settings reads the table typed by hand, and nothing of the data. */
+export const readsTypedTable = (section, options) => section === 'summary-means' || (section === 'contingency' && options?.contingencySource === 'direct');
 
 export const emptyTable = (kind = 'cross') => ({ kind, groups: 'rows', rowNames: [], columnNames: [], cells: [] });
 
@@ -39,11 +47,21 @@ export function readCount(value) {
   return { value: number, problem: null };
 }
 
+/** As readCount, for a mean or an SD: any number. What it may not be is told beside the table (summary-table.js). */
+export function readValue(value) {
+  const number = readNumber(value);
+  return number === '' || Number.isFinite(number) ? { value: number, problem: null } : { value: '', problem: 'notNumber' };
+}
+const readerOf = (kind, column) => (['mean', 'sd'].includes(SUMMARY_COLUMNS[kind]?.[column]) ? readValue : readCount);
+/** Whether what is being typed is already a value, so that it counts before the cell is left. */
+export const isWhole = (kind, column, text) => (readerOf(kind, column) === readCount ? /^\d{0,9}$/ : /^(-?\d{1,15}(\.\d+)?)?$/).test(text);
+
 const filled = (value) => value !== '' && value !== null && value !== undefined;
 
 /** The part in use: { rows, columns }, up to the last cell filled in. */
 export function activeSize({ kind, cells }) {
   if (isFixedKind(kind)) return { rows: 2, columns: 2 };
+  if (isSummaryKind(kind)) return { rows: Math.max(1, cells.length), columns: SUMMARY_COLUMNS[kind].length };
   let rows = 1;
   let columns = 1;
   cells.forEach((row, i) => row.forEach((value, j) => {
@@ -59,19 +77,20 @@ export function shownSize(table) {
   if (isFixedKind(table.kind)) return { rows: 2, columns: 2 };
   const { rows, columns } = activeSize(table);
   const shown = (used) => Math.min(MAX_SIZE, Math.max(START_SIZE, used + 1));
-  return { rows: shown(rows), columns: shown(columns) };
+  return { rows: shown(rows), columns: isSummaryKind(table.kind) ? columns : shown(columns) };
 }
 
 /** The table with the values of `block` (texts) put in from a cell on; { table, problems: [{ text, problem }], cut }. */
 export function putCells(table, block, row = 0, column = 0) {
   const size = isFixedKind(table.kind) ? 2 : MAX_SIZE;
+  const width = SUMMARY_COLUMNS[table.kind]?.length ?? size;
   const cells = table.cells.map((values) => [...values]);
   const problems = [];
   let cut = false;
   block.forEach((values, i) => values.forEach((text, j) => {
     const [at, to] = [row + i, column + j];
-    if (at >= size || to >= size) { cut ||= plainText(text) !== ''; return; }
-    const { value, problem } = readCount(text);
+    if (at >= size || to >= width) { cut ||= plainText(text) !== ''; return; }
+    const { value, problem } = readerOf(table.kind, to)(text);
     if (problem) problems.push({ text: plainText(text).slice(0, 20), problem });
     while (cells.length <= at) cells.push([]);
     while (cells[at].length <= to) cells[at].push('');

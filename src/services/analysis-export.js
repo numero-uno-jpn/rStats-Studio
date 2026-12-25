@@ -32,7 +32,7 @@ export function createAnalysisExport(record, dataset, { exportedAt = new Date().
     };
   } else {
     const sameDataset = Boolean(record.datasetId && dataset.id === record.datasetId);
-    if (dependencies?.independent) reason = record.section === 'contingency' ? 'typed-table' : 'typed-values';
+    if (dependencies?.independent) reason = ['contingency', 'summary-means'].includes(record.section) ? 'typed-table' : 'typed-values';
     else if (!sameDataset) reason = 'dataset-mismatch';
     else if (record.status !== 'latest') reason = 'analysis-not-current';
     else if (!dependencies || dependencies.dependencyVersion !== 2) reason = 'dependency-metadata-unavailable';

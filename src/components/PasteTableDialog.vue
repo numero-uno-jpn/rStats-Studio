@@ -128,24 +128,4 @@ watch(() => props.open, async (open) => {
   </Teleport>
 </template>
 
-<style scoped>
-.paste-dialog-body { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; height: min(40rem, 85vh); padding: 24px; }
-.paste-dialog-body h2 { margin: 0; font-size: 20px; }
-.paste-dialog-body h3 { margin: 0 0 6px; font-size: 14px; }
-.paste-dialog-body p { margin: 0; line-height: 1.7; }
-.paste-area { flex: 1 1 auto; min-height: 0; resize: none; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
-.paste-settings { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
-.paste-settings label { display: inline-flex; align-items: center; gap: 6px; }
-.paste-settings select { box-sizing: border-box; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-input-border); border-radius: 8px; background: var(--theme-input-bg); color: var(--theme-text-primary); font: inherit; min-width: 64px; }
-.paste-settings select:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
-.paste-tables { flex: 1 1 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-content: start; gap: 16px 24px; min-height: 0; overflow: auto; }
-.paste-tables section { min-width: 0; }
-.paste-tables table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.paste-tables th, .paste-tables td { padding: 4px 10px; border: 1px solid var(--theme-border); text-align: right; }
-.paste-tables th, .paste-source .name { background: var(--theme-bg-tertiary); font-weight: 700; text-align: left; }
-.paste-source .left-out { color: var(--theme-text-secondary); text-decoration: line-through; }
-.paste-source .bad { outline: 2px solid var(--theme-error); outline-offset: -2px; color: var(--theme-error); }
-.paste-problem { padding: 8px 12px; border-left: 4px solid var(--theme-error); color: var(--theme-error); font-size: 14px; }
-.paste-problem ul { margin: 4px 0 0; padding-left: 20px; }
-.paste-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-</style>
+<style scoped src="../styles/paste-dialog.css"></style>

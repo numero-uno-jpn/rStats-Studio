@@ -51,6 +51,9 @@ import { run as stationarityRun } from './stationarity/run.js';
 import { run as survivalRun } from './survival/run.js';
 import { format as survivalFormat } from './survival/format.js';
 import { run as tscvRun } from './tscv/run.js';
+import { run as summaryMeansRun } from './summary-means/run.js';
+import { tables as summaryMeansTables } from './summary-means/table.js';
+import { figures as summaryMeansFigures } from './summary-means/figures.js';
 import { run as ttestsRun } from './ttests/run.js';
 import { figures as ttestsFigures } from './ttests/figures.js';
 import { figures as contingencyFigures } from './contingency/figures.js';
@@ -109,6 +112,8 @@ export const analysisRegistry = {
   'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: regressionTables, figures: regressionFigures },
   'spectral-analysis': { run: spectralAnalysisRun },
   'stationarity': { run: stationarityRun },
+  // Only from the direct input (composables/useDirectEntry.js): a `typed` one is not in the list of analyses and has no example.
+  'summary-means': { run: summaryMeansRun, tables: summaryMeansTables, figures: summaryMeansFigures, typed: true },
   'survival': { run: survivalRun, format: survivalFormat },
   'tscv': { run: tscvRun },
   'ttests': { run: ttestsRun, tables: ttestsTables, figures: ttestsFigures },

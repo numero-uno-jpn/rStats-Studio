@@ -8,6 +8,7 @@ export const DEDICATED_FUNCTIONS = {
   frequencies: ['binomTest'],
   ttests: ['tTest'],
   anova: ['onewayTest', 'gamesHowellTest', 'tukeyTest'],
+  'summary-means': ['tTest', 'onewayTest', 'gamesHowellTest', 'tukeyTest'],
   nonparametric: ['brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'],
   contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'propTrendTest', 'lblTest', 'mcnemarTest', 'stuartMaxwellTest', 'kappa2', 'diagnosticTests'],
   correlation: ['corTest'],
@@ -59,6 +60,7 @@ const MULTIVARIATE = { pca: ['princomp'], cluster: ['hclust'], kmeans: ['kmeans'
 const BY_SETTING = {
   frequencies: ({ frequencyTestLevel }) => (frequencyTestLevel ? ['binomTest'] : []),
   anova: ({ anovaPostHoc }) => ['onewayTest', ...({ 'games-howell': ['gamesHowellTest'], tukey: ['tukeyTest'] }[anovaPostHoc] ?? [])],
+  'summary-means': ({ typedGroupCount: groups, ...settings }) => (groups > 2 ? BY_SETTING.anova(settings) : ['tTest']),
   nonparametric: ({ nonparametricGroupCount: groups, nonparametricTwoGroupTest: test, nonparametricPostHoc: postHoc }) => {
     if (groups > 2) return ['kruskalTest', ...(POST_HOC[postHoc] ?? [])];
     return test === 'wilcoxon' ? ['wilcoxTest'] : ['brunnerMunzelTest'];

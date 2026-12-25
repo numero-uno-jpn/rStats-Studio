@@ -3,9 +3,11 @@
 // composables/useDirectEntry.js; the result and the choice of the test are in the centre.
 import { computed, ref, toRaw } from 'vue';
 import CountTable from './CountTable.vue';
+import PasteSummaryDialog from './PasteSummaryDialog.vue';
 import PasteTableDialog from './PasteTableDialog.vue';
 import { directText } from '../i18n/direct-entry.js';
-import { TABLE_KINDS, fromPasted, tableProblem } from '../services/count-table.js';
+import { TABLE_KINDS, fromPasted, isSummaryKind } from '../services/count-table.js';
+import { fromSummary } from '../services/summary-table.js';
 
 const props = defineProps({
   entry: { type: Object, required: true },
@@ -13,6 +15,7 @@ const props = defineProps({
 });
 const D = computed(() => directText(props.locale));
 const { axes, clear, kind, names, setKind, setTable, size, table } = props.entry;
+const isSummary = computed(() => isSummaryKind(kind.value));
 const pasteOpen = ref(false);
 const pastedGrid = ref(null);
 function chooseKind(event) {
@@ -25,15 +28,15 @@ function openPaste(grid = null) {
 }
 /** The table read in the dialog replaces the one that was there. */
 function take(read) {
-  setTable(fromPasted({ kind: kind.value, groups: toRaw(table.value).groups }, read));
+  setTable(isSummary.value ? fromSummary(kind.value, read) : fromPasted({ kind: kind.value, groups: toRaw(table.value).groups }, read));
   pasteOpen.value = false;
 }
-const isEmpty = computed(() => tableProblem(table.value) === 'empty');
+const isEmpty = computed(() => !table.value.cells.some((row) => row.some((value) => value !== '')));
 </script>
 
 <template>
   <div class="direct-entry">
-    <p class="direct-entry-intro">{{ D('intro') }}</p>
+    <p class="direct-entry-intro">{{ D(isSummary ? 'introMeans' : 'intro') }}</p>
     <label class="direct-entry-kind" for="direct-kind">{{ D('kind') }}
       <select id="direct-kind" :value="kind" @change="chooseKind"><option v-for="item in TABLE_KINDS" :key="item" :value="item">{{ D('kind.' + item) }}</option></select>
     </label>
@@ -44,12 +47,13 @@ const isEmpty = computed(() => tableProblem(table.value) === 'empty');
     </fieldset>
     <CountTable :table="table" :names="names" :axes="axes" :locale="locale" @update="setTable" @paste-grid="openPaste" />
     <div class="direct-entry-foot">
-      <span class="direct-entry-size" role="status">{{ D('size', { rows: size.rows, columns: size.columns, n: size.n.toLocaleString(locale) }) }}</span>
+      <span class="direct-entry-size" role="status">{{ isSummary ? D('sizeGroups', { groups: table.cells.length, n: size.n.toLocaleString(locale) }) : D('size', { rows: size.rows, columns: size.columns, n: size.n.toLocaleString(locale) }) }}</span>
       <button type="button" class="ui-button ui-button--text direct-entry-clear" :disabled="isEmpty" @click="clear">{{ D('clear') }}</button>
     </div>
-    <p class="direct-entry-note">{{ D('zeros') }}</p>
+    <p class="direct-entry-note">{{ D(isSummary ? 'roundedMeans' : 'zeros') }}</p>
     <button type="button" class="ui-button ui-button--secondary direct-entry-paste" @click="openPaste()">{{ D('paste') }}</button>
-    <PasteTableDialog :open="pasteOpen" :grid="pastedGrid" :kind="kind" :locale="locale" @take="take" @close="pasteOpen = false" />
+    <PasteSummaryDialog v-if="isSummary" :open="pasteOpen" :grid="pastedGrid" :locale="locale" @take="take" @close="pasteOpen = false" />
+    <PasteTableDialog v-else :open="pasteOpen" :grid="pastedGrid" :kind="kind" :locale="locale" @take="take" @close="pasteOpen = false" />
   </div>
 </template>
 

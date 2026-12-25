@@ -1,3 +1,4 @@
+import { readsTypedTable } from './count-table.js';
 import { formulaColumns, usedFormulaColumns } from './formula-columns.js';
 
 function requiredColumns(options, required, optional = []) {
@@ -168,7 +169,7 @@ export function createAnalysisDependencies({
   independent = false,
 } = {}) {
   // A table or values typed by hand are kept in the settings: no change of the data concerns the result.
-  if (independent || (section === 'contingency' && options.contingencySource === 'direct')) {
+  if (independent || readsTypedTable(section, options)) {
     return { datasetId: null, columnIds: [], metadataColumnIds: [], rowSetSensitive: false, rowOrderSensitive: false, schemaSensitive: false, datasetWide: false, independent: true, dependencyVersion: 2 };
   }
   const resolver = knownSections.get(section);

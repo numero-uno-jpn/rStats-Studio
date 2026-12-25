@@ -61,6 +61,7 @@ export const DEDICATED_GUIDES = {
   frequencies: ({ frequencyTestLevel }) => (frequencyTestLevel ? ['test.proportion.one', 'describe.frequency'] : ['describe.frequency', 'test.proportion.one']),
   ttests: ({ ttestMode }) => [TTEST[ttestMode] ?? TTEST.independent],
   anova: ['model.anova', 'test.posthoc.all-pairs'],
+  'summary-means': ({ typedGroupCount: groups }) => (groups > 2 ? ['model.anova', 'test.posthoc.all-pairs'] : [groups === 1 ? TTEST.oneSample : TTEST.independent]),
   nonparametric,
   contingency: ({ contingencyTest }) => CONTINGENCY[contingencyTest] ?? ['test.contingency.independence'],
   correlation: ['association.correlation'],

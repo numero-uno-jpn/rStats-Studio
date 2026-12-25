@@ -1,7 +1,7 @@
 // A table copied from a web page, a spreadsheet or a paper, read as counts (docs/UI_SPECIFICATION.ja.md §37).
 import { isThousands, plainText, readNumber } from './count-table.js';
 
-const TOTAL = /^(合計|総計|総数|小計|計|全体|total|totals|sum|all|overall|grand total|gesamt|summe|insgesamt|total(es)?|suma|ensemble|somme|soma|总计|總計|合计|합계|총계|전체)$/i;
+export const TOTAL = /^(合計|総計|総数|小計|計|全体|total|totals|sum|all|overall|grand total|gesamt|summe|insgesamt|total(es)?|suma|ensemble|somme|soma|总计|總計|合计|합계|총계|전체)$/i;
 
 /** Rows of { text, colspan, rowspan } as a rectangle. A heading over several columns names each of them; a number stays in one. */
 export function expandSpans(rows) {
@@ -23,7 +23,7 @@ export function expandSpans(rows) {
   return rectangle(grid);
 }
 
-const rectangle = (grid) => {
+export const rectangle = (grid) => {
   const width = Math.max(0, ...grid.map((row) => row.length));
   return grid.map((row) => Array.from({ length: width }, (_, j) => plainText(row[j]).replace(/\s+/g, ' ')))
     .filter((row) => row.some(Boolean));

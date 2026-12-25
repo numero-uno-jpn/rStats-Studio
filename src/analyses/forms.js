@@ -25,6 +25,7 @@ import PublicationBiasForm from './publication-bias/Form.vue';
 import QualityControlForm from './quality-control/Form.vue';
 import SpectralAnalysisForm from './spectral-analysis/Form.vue';
 import StationarityForm from './stationarity/Form.vue';
+import SummaryMeansForm from './summary-means/Form.vue';
 import SurvivalForm from './survival/Form.vue';
 import TscvForm from './tscv/Form.vue';
 import TtestsForm from './ttests/Form.vue';
@@ -60,6 +61,7 @@ export const analysisForms = {
   'regression': RegressionForm,
   'spectral-analysis': SpectralAnalysisForm,
   'stationarity': StationarityForm,
+  'summary-means': SummaryMeansForm,
   'survival': SurvivalForm,
   'tscv': TscvForm,
   'ttests': TtestsForm,

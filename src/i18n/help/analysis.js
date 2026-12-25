@@ -1,9 +1,10 @@
 // Help for each analysis ("About this analysis" above the settings), in eight languages.
 // English is the source; the other languages translate it entry by entry (same ids and fields).
 // sections: the headings of the five parts. Each analysis: use, data, assumptions, reading, cautions.
-export const analysisHelpIds = ["descriptives","frequencies","ttests","anova","nonparametric","contingency","correlation","regression","glm","survival","coxph","propensity","cuminc","bland-altman","meta","meta-cumulative","meta-influence","meta-regression","meta-subgroup","network-meta","publication-bias","arima","decomposition","ets","forecast-comparison","spectral-analysis","stationarity","tscv","multivariate","quality-control"];
+export const analysisHelpIds = ["descriptives","summary-means","frequencies","ttests","anova","nonparametric","contingency","correlation","regression","glm","survival","coxph","propensity","cuminc","bland-altman","meta","meta-cumulative","meta-influence","meta-regression","meta-subgroup","network-meta","publication-bias","arima","decomposition","ets","forecast-comparison","spectral-analysis","stationarity","tscv","multivariate","quality-control"];
 
 import { contingencyHelp } from './contingency.js';
+import { summaryMeansHelp } from './summary-means.js';
 
 export const analysisHelp = {
  "en": {
@@ -1665,3 +1666,4 @@ export const analysisHelp = {
 };
 
 for (const [locale, help] of Object.entries(contingencyHelp)) analysisHelp[locale].contingency = help;
+for (const [locale, help] of Object.entries(summaryMeansHelp)) analysisHelp[locale]['summary-means'] = help;

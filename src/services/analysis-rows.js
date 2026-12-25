@@ -3,12 +3,13 @@
 // as `dependencies.rowCondition`, and the data kept with it have both conditions as their row filter.
 import { bindingFor } from '../generated/catalog.js';
 import { overloadBinding, readsNoData } from '../generated/form-state.js';
+import { readsTypedTable } from './count-table.js';
 import { buildAnalysisDataset } from './data-definitions.js';
 import { followNames, parseRowFilter } from './row-filter.js';
 
 /** Whether the analysis reads rows of the data: not typed values or a typed table, nor only the model of another card. */
 export function readsRows(section, options) {
-  if (section === 'contingency' && options?.contingencySource === 'direct') return false;
+  if (readsTypedTable(section, options)) return false;
   const binding = bindingFor(section);
   if (!binding) return true;
   const state = options?.generatedForms?.[section];

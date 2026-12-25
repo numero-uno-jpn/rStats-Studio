@@ -143,3 +143,62 @@ test('data pasted from the Data menu goes through the import dialog', async ({ p
   await page.getByRole('button', { name: 'Import data' }).click();
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('3 rows · 2 Variables');
 });
+
+test('typed means: the test follows the number of groups, and the counts wait', async ({ page }) => {
+  await openDirect(page);
+  await typeCounts(page, [[12, 5], [3, 14]]);
+  await page.locator('#direct-kind').selectOption('means');
+  await expect(page.locator('.direct-hint')).toContainText('Type the mean');
+  await typeCounts(page, [[5.2, 1.1, 20], [6.1]]);
+  await expect(page.locator('.direct-hint')).toContainText('Still to fill in for “Group B”: SD, Size (n)');
+  await expect(page.locator('.results-card')).toHaveCount(0);
+  await typeCounts(page, [[], [6.1, 1.3, 22]]);
+  await cell(page, 0, -1).fill('Drug');
+  await page.keyboard.press('Tab');
+  const main = page.locator('[data-table="test"]');
+  await expect(main).toContainText('(Drug − Group B)', { timeout: 15000 });
+  await expect(main).toContainText('.020');
+  await expect(page.locator('[data-table="effects"]')).toContainText('Cohen’s d');
+  await expect(page.locator('.direct-entry-size')).toContainText('Groups: 2, n = 42');
+  await expect(page.locator('.result-figures svg').first()).toBeVisible();
+  await page.locator('.direct-keep-button').click();
+  await expect(page.locator('.notebook-block-list li')).toHaveCount(1);
+  // A third group: an analysis of variance, with its own settings.
+  await typeCounts(page, [[], [], [7, 1.2, 19]]);
+  await expect(page.locator('[data-table="pairs"]')).toContainText('Group C − Drug', { timeout: 15000 });
+  await expect(page.locator('#anova-posthoc')).toBeVisible();
+  // The counts are as they were, and so are the means afterwards.
+  await page.locator('#direct-kind').selectOption('cross');
+  await expect(cell(page, 1, 1)).toHaveValue('14');
+  await expect(page.locator('#contingency-test')).toBeVisible();
+  await page.locator('#direct-kind').selectOption('means');
+  await expect(cell(page, 2, 0)).toHaveValue('7');
+  // Back to the data and to the card, which brings its two groups.
+  await page.getByRole('tab', { name: 'Data', exact: true }).click();
+  await expect(page.locator('.worksheet-host')).toBeVisible();
+  await page.locator('.notebook-block-list li button').filter({ hasText: 'means, SDs' }).first().click();
+  await expect(page.getByRole('tab', { name: 'Direct input' })).toHaveAttribute('aria-selected', 'true');
+  await expect(cell(page, 0, -1)).toHaveValue('Drug');
+  await expect(cell(page, 2, 0)).toHaveValue('');
+  await expect(main).toContainText('.020');
+  await expect(page.locator('.card-status-band')).toHaveCount(0);
+});
+
+test('means pasted from a paper: groups in columns, and what each number is', async ({ page }) => {
+  await openDirect(page);
+  await page.locator('#direct-kind').selectOption('means');
+  await page.locator('.direct-entry-paste').click();
+  await paste(page.locator('.paste-area'), '\tDrug (n = 20)\tPlacebo (n = 22)\nAge, mean (SD)\t5.2 (1.1)\t6.1 (1.3)');
+  await expect(page.locator('.paste-groups')).toHaveValue('columns');
+  await expect(page.locator('.paste-taken tbody tr')).toHaveText([/Drug5\.21\.120/, /Placebo6\.11\.322/]);
+  await page.locator('.paste-roles select').first().selectOption('sd');
+  await expect(page.locator('.paste-taken tbody tr').first()).toHaveText('Drug—5.220');
+  await page.locator('.paste-roles select').first().selectOption('mean');
+  await page.locator('.paste-roles select').nth(1).selectOption('sd');
+  await page.locator('.paste-take').click();
+  await expect(cell(page, 1, -1)).toHaveValue('Placebo');
+  await expect(page.locator('[data-table="test"]')).toContainText('.020', { timeout: 15000 });
+  // Numbers alone go in at once.
+  await paste(cell(page, 2, 0), '7\t1.2\t19');
+  await expect(page.locator('[data-table="pairs"]')).toBeVisible({ timeout: 15000 });
+});

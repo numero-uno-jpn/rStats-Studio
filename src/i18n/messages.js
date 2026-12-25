@@ -2441,3 +2441,11 @@ Object.assign(translations.es, { propensity: 'Análisis con puntuación de prope
 Object.assign(translations.de, { propensity: 'Propensity-Score-Analyse' });
 Object.assign(translations.fr, { propensity: 'Analyse par score de propension' });
 Object.assign(translations['pt-BR'], { propensity: 'Análise com escore de propensão' });
+Object.assign(translations.en, { 'summary-means': 'Tests from means, SDs and sizes' });
+Object.assign(translations.ja, { 'summary-means': '平均・SD・人数からの検定' });
+Object.assign(translations.zh, { 'summary-means': '由均值、标准差和人数进行的检验' });
+Object.assign(translations.ko, { 'summary-means': '평균·SD·인원수로 하는 검정' });
+Object.assign(translations.es, { 'summary-means': 'Pruebas a partir de medias, DE y tamaños' });
+Object.assign(translations.de, { 'summary-means': 'Tests aus Mittelwerten, SD und Anzahlen' });
+Object.assign(translations.fr, { 'summary-means': 'Tests à partir de moyennes, écarts types et effectifs' });
+Object.assign(translations['pt-BR'], { 'summary-means': 'Testes a partir de médias, DP e tamanhos' });
