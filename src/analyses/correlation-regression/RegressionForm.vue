@@ -17,9 +17,10 @@ import { orderedLevels } from '../../services/data-definitions.js';
 import { buildLinearFormula, plainTerms, sameFormula } from '../../services/linear-formula.js';
 import { settingsRestored } from '../../services/settings-restored.js';
 import { usedRows } from '../../services/used-rows.js';
+import { ERROR_KINDS } from '../robust-errors.js';
 
 const {
-  dataset, locale, ordinalContrasts, ordinalFormula, ordinalPlotAt, ordinalPlotVariable, ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, outcomeVariable, predictorVariable, regressionContrasts, regressionEmmAdvancedOptionsJson, regressionEmmAt, regressionEmmByVariable, regressionEmmComparisons, regressionEmmEnabled, regressionEmmType, regressionEmmVariables, regressionFactorVariables, regressionFormula, regressionIntercept, regressionModelType, t,
+  dataset, locale, ordinalContrasts, ordinalFormula, ordinalPlotAt, ordinalPlotVariable, ordinalPredictorVariables, ordinalResponseVariable, ordinalStart, outcomeVariable, predictorVariable, regressionContrasts, regressionErrors, regressionEmmAdvancedOptionsJson, regressionEmmAt, regressionEmmByVariable, regressionEmmComparisons, regressionEmmEnabled, regressionEmmType, regressionEmmVariables, regressionFactorVariables, regressionFormula, regressionIntercept, regressionModelType, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const nameOf = (variable) => variable.label || variable.name;
@@ -144,6 +145,8 @@ watch(ordinalStart, (text) => {
         <ChoiceField :id="'regression-contrast-' + variable.id" :model-value="regressionContrasts[variable.id] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="regressionContrasts = { ...regressionContrasts, [variable.id]: $event }" />
       </template>
     </FactorOrderField>
+    <ChoiceField id="regression-errors" name="regressionErrors" :label-text="O('label.standardErrors')" help="standardErrors" set="standardErrors" :values="ERROR_KINDS" />
+    <ColumnField v-if="regressionErrors === 'cluster'" id="regression-cluster" name="regressionClusterVariable" :label-text="O('label.clusterVariable')" help="clusterVariable" kind="any" required :exclude="[outcomeVariable]" />
     <NumberField id="regression-confidence" name="regressionConfidence" label="regressionConfidence" help="confidence" :min="0.001" :max="0.999" level />
     <section class="regression-emm-options">
       <CheckField id="regression-emm-enabled" name="regressionEmmEnabled" label="regressionEmmEnabled" />

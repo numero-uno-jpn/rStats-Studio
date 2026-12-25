@@ -1,41 +1,10 @@
 import { columnPositions } from '../../services/result-names.js';
 import { coefficientNames, withNames } from '../coefficient-names.js';
-import { nameOfColumn, ratioUnit } from '../table-shared.js';
+import { ratioUnit } from '../table-shared.js';
 import { inflationTable } from '../collinearity.js';
+import { subgroupTable } from '../subgroup-output.js';
 
 const TIES = { efron: 'Efron', breslow: 'Breslow', exact: 'exact' };
-
-/** What the hazard ratios of the subgroups compare: "Treatment: B compared with A", or per unit of a numeric column. */
-export function contrastText(record, T) {
-  const { exposureId, contrast } = record.result.subgroups;
-  const name = nameOfColumn(record, exposureId);
-  return contrast ? T('subgroupContrast', { name, ...contrast }) : T('subgroupPerUnit', { name });
-}
-
-function subgroupTable(record, { T, t, level }) {
-  const { rows, tests, robust } = record.result.subgroups;
-  const line = (row, name) => ({ name, n: row.n, events: row.events, ratio: row.ratio, limits: [row.lower, row.upper], p: '', ratioUnit: ratioUnit(row.ratio, row.stdError) });
-  return {
-    id: 'subgroups',
-    title: T('subgroups', { name: nameOfColumn(record, record.result.subgroups.exposureId) }),
-    columns: [
-      { key: 'name', label: T('subgroup'), type: 'text' },
-      { key: 'n', label: 'n', type: 'integer' },
-      { key: 'events', label: t('events'), type: 'integer' },
-      { key: 'ratio', label: t('hazardRatio'), type: 'estimate', unit: 'ratioUnit' },
-      { key: 'limits', label: T('ci', { level }), type: 'interval', unit: 'ratioUnit' },
-      ...(robust ? [] : [{ key: 'p', label: T('pInteraction'), type: 'p' }]),
-    ],
-    rows: [
-      line(rows[0], T('allRows')),
-      ...tests.flatMap((test) => [
-        { name: nameOfColumn(record, test.columnId), n: '', events: '', ratio: '', limits: '', p: test.p },
-        ...rows.filter(({ columnId }) => columnId === test.columnId).map((row) => line(row, `\u2003${row.level}`)),
-      ]),
-    ],
-    notes: [contrastText(record, T), T('subgroupModel'), robust ? T('subgroupNoTest') : T('subgroupTest')],
-  };
-}
 
 /** The tables of a Cox regression: the hazard ratios and the fit. The values are those of rStats.js. */
 export function coxTables(record, { T, t }) {
@@ -48,7 +17,9 @@ export function coxTables(record, { T, t }) {
   const strata = [...formula.matchAll(/\bstrata\s*\(([^)]*)\)/gi)].map(([, inner]) => named(inner));
   // rStats.js keeps the model's own standard errors beside the robust ones, which z and p rest on.
   const errors = fit.usedRobust ? fit.robustSe : fit.stdError;
-  const rows = coefficientNames(fit, columns, T).map((name, i) => {
+  const { changes } = result;
+  const after = (name) => name.replace(/^after_(v\d+)$/, (_, alias) => T('coxAfter', { name: withNames(alias, columns) }));
+  const rows = coefficientNames(fit, columns, T).map(after).map((name, i) => {
     const estimate = fit.coefficients[i];
     if (!Number.isFinite(estimate)) return { name, estimate: t('notEstimable') };
     const ratio = Math.exp(estimate);
@@ -57,7 +28,7 @@ export function coxTables(record, { T, t }) {
   // The likelihood ratio test takes the rows as independent, which robust errors are chosen not to.
   const whole = fit.usedRobust ? 'wald' : 'lr';
   const model = fit.usedRobust ? fit.waldtest : fit.logtest;
-  const leftOut = (fit.dataUsage?.nInput ?? fit.n) - (fit.dataUsage?.nUsed ?? fit.n);
+  const leftOut = changes ? changes.left : (fit.dataUsage?.nInput ?? fit.n) - (fit.dataUsage?.nUsed ?? fit.n);
   const level = Number(100 * (fit.confLevel ?? result.confLevel)).toLocaleString(locale, { maximumFractionDigits: 4 });
   return [
     {
@@ -76,6 +47,7 @@ export function coxTables(record, { T, t }) {
       notes: [
         ...strata.map((name) => T('stratified', { name })),
         TIES[options.coxTies] ? T('ties', { method: TIES[options.coxTies] }) : '',
+        ...(changes?.columns ?? []).map(({ alias, n }) => T('coxAfterNote', { name: withNames(alias, columns), n })),
         fit.usedRobust ? T('robustSe') : '',
         leftOut > 0 ? T('rowsLeftOut', { n: leftOut }) : '',
         ...(fit.warnings ?? []).map(String),
@@ -91,10 +63,10 @@ export function coxTables(record, { T, t }) {
         { key: 'df', label: T('df'), type: 'df' },
         { key: 'p', label: t('p'), type: 'p' },
       ],
-      rows: [{ n: fit.n, events: fit.nevent, statistic: model?.statistic, df: model?.df, p: model?.pValue }],
+      rows: [{ n: changes?.n ?? fit.n, events: fit.nevent, statistic: model?.statistic, df: model?.df, p: model?.pValue }],
       notes: [T(`modelTest.${whole}`)],
     },
-    ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => withNames(term, columns) }),
-    ...(result.subgroups ? [subgroupTable(record, { T, t, level })] : []),
+    ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => after(withNames(term, columns)) }),
+    ...(result.subgroups ? [subgroupTable(record, { T, t, level, ratio: t('hazardRatio') })] : []),
   ];
 }

@@ -64,7 +64,7 @@ const fromPattern = (pattern) => (pattern.form === 'turn' ? 'turn' : pattern.ben
 
 const correlation = (method, first, second) => ({
   section: 'correlation',
-  settings: { outcomeVariable: first.id, predictorVariable: second.id, correlationMethod: method, correlationAlternative: 'two.sided', correlationConfidence: 0.95, correlationExact: 'auto', correlationContinuity: false },
+  settings: { outcomeVariable: first.id, predictorVariable: second.id, correlationMethod: method, correlationAdjustVariables: [], correlationAlternative: 'two.sided', correlationConfidence: 0.95, correlationExact: 'auto', correlationContinuity: false },
 });
 
 function numberResult(dataset, first, second, test, reasons, data, x) {
@@ -75,7 +75,7 @@ function numberResult(dataset, first, second, test, reasons, data, x) {
       section: 'regression',
       settings: {
         regressionModelType: 'linear', outcomeVariable: second.id, predictorVariable: first.id, regressionFormula: `${keyFor(second.id)} ~ ${term}`, regressionConfidence: 0.95,
-        regressionWeights: '', regressionNaAction: 'omit', regressionIntercept: true, regressionContrasts: {}, regressionLevels: {}, regressionEmmEnabled: false,
+        regressionErrors: 'model', regressionWeights: '', regressionNaAction: 'omit', regressionIntercept: true, regressionContrasts: {}, regressionLevels: {}, regressionEmmEnabled: false,
       },
     };
   };

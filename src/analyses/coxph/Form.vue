@@ -16,7 +16,7 @@ import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 
 const {
-  addCoxSurvivalProfile, coxSubgroupExposureVariable, coxSubgroupVariables, coxEventValue, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, removeCoxSurvivalProfile, t,
+  addCoxSurvivalProfile, coxChangeVariables, coxSubgroupExposureVariable, coxSubgroupVariables, coxEventValue, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, numericColumnVariables, removeCoxSurvivalProfile, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const nameOf = (variable) => variable.label || variable.name;
@@ -28,6 +28,8 @@ const candidates = computed(() => ({ ids: dataset.value.variables.filter((v) => 
 // What can be compared in subgroups is a covariate of the model.
 const comparable = computed(() => coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter(Boolean));
 const dividing = computed(() => ({ ids: dataset.value.variables.filter((v) => ![coxTimeVariable.value, coxStatusVariable.value, coxSubgroupExposureVariable.value].includes(v.id)).map((v) => v.id), reason: 'used' }));
+// Times at which something changed: numbers that are not in the model already.
+const changing = computed(() => ({ ids: numericColumnVariables.value.filter((v) => ![coxTimeVariable.value, coxStatusVariable.value, coxStrataVariable.value, ...coxPredictorVariables.value].includes(v.id)).map((v) => v.id), reason: 'used' }));
 function middle(variable) {
   const numbers = cellsOf(variable).filter((value) => typeof value === 'number' && Number.isFinite(value)).sort((a, b) => a - b);
   return numbers.length ? numbers[Math.floor((numbers.length - 1) / 2)] : '';
@@ -45,12 +47,13 @@ function addProfile() {
   <ColumnField id="cox-status-variable" name="coxStatusVariable" label="survivalStatus" help="survivalStatus" required :exclude="[coxTimeVariable]" />
   <EventValuePicker id="cox-event-value" v-model="coxEventValue" :dataset="dataset" :variable-id="coxStatusVariable" :locale="locale" />
   <ColumnListPicker id="cox-predictors" v-model="coxPredictorVariables" kind="predictors" :label="t('coxPredictors')" required :accepts="candidates" :dataset="dataset" :locale="locale" />
+  <ColumnListPicker id="cox-changes" v-model="coxChangeVariables" kind="variables" foldable :max="4" :label="O('label.coxChangeVariables')" :hint="O('field.coxChangeVariables')" :accepts="changing" :dataset="dataset" :locale="locale" />
   <ColumnField id="cox-strata-variable" name="coxStrataVariable" label="survivalGroup" kind="category" empty="none" :exclude="[coxStatusVariable, coxTimeVariable]" />
   <FormulaField id="cox-formula" name="coxFormula" label="formula" help="formula" :build="coxFormulaOfChoice" hint="coxFormulaHint" />
   <NumberField id="cox-confidence" name="coxConfLevel" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
   <ColumnField id="cox-subgroup-exposure" name="coxSubgroupExposureVariable" :label-text="O('label.coxSubgroupExposureVariable')" :variables="comparable" empty="none" />
   <ColumnListPicker v-if="coxSubgroupExposureVariable || coxSubgroupVariables.length" id="cox-subgroups" v-model="coxSubgroupVariables" kind="factors" :hint="O('field.coxSubgroupVariables')" :label="O('label.coxSubgroupVariables')" :max="8" :accepts="dividing" :dataset="dataset" :locale="locale" />
-  <FormField id="cox-profiles" :label="O('label.coxProfiles')" help="coxProfiles" group>
+  <FormField v-if="!coxChangeVariables.length" id="cox-profiles" :label="O('label.coxProfiles')" help="coxProfiles" group>
     <p v-if="!coxProfileFormulaSupported" class="option-field-note">{{ O('cox.profiles.strata') }}</p>
     <p v-else-if="!coxProfileVariables.length" class="option-field-note">{{ t('coxProfileNoCovariates') }}</p>
     <template v-else>
@@ -68,7 +71,7 @@ function addProfile() {
       <p v-else class="option-field-note">{{ t('coxProfileLimitReached') }}</p>
     </template>
   </FormField>
-  <template v-if="coxProfileFormulaSupported">
+  <template v-if="coxProfileFormulaSupported && !coxChangeVariables.length">
     <NumberListField id="cox-survival-times" name="coxSurvivalTimes" label="coxSurvivalTimes" example="0, 12, 24" empty="automatic" />
     <NumberField v-if="coxSurvivalConfType !== 'none'" id="cox-survival-conf-int" name="coxSurvivalConfInt" label="coxSurvivalConfInt" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
   </template>
@@ -78,6 +81,6 @@ function addProfile() {
     <CheckField id="cox-robust" name="coxRobust" label="robustVariance" />
     <ChoiceField id="cox-zph-transform" name="coxZphTransform" :label-text="O('label.coxZphTransform')" :values="['km', 'rank', 'identity', 'log']" code />
     <CheckField id="cox-zph-global" name="coxZphGlobal" label="globalPhTest" />
-    <ChoiceField v-if="coxProfileFormulaSupported" id="cox-survival-conf-type" name="coxSurvivalConfType" label="coxSurvivalConfType" help="survivalConfType" set="survivalConfType" :values="['log', 'log-log', 'plain', 'none']" code />
+    <ChoiceField v-if="coxProfileFormulaSupported && !coxChangeVariables.length" id="cox-survival-conf-type" name="coxSurvivalConfType" label="coxSurvivalConfType" help="survivalConfType" set="survivalConfType" :values="['log', 'log-log', 'plain', 'none']" code />
   </MoreOptions>
 </template>

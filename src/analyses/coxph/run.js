@@ -7,6 +7,7 @@ import { formulaLevels, orderedLevels } from '../../services/data-definitions.js
 import { inputErrorCopy, variableChecks } from '../require-variables.js';
 import { eventLevels, storedEventValue } from '../../services/event-coding.js';
 import { coxSubgroups } from './subgroups.js';
+import { ChangeProblem, withChanges } from './changes.js';
 
 export async function run({ api, executionDataset, executionLocale, executionOptions, getOption, locale, t }) {
   let result;
@@ -47,8 +48,21 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const exact = getOption('coxTies') === 'exact';
   if (exact && (weights || robust)) throw new Error(optionText(executionLocale)('cox.problem.exact'));
   const modelOptions = { ties: getOption('coxTies'), confLevel, ...(weights && !robust ? {} : { robust }), naAction: 'omit', ...(weights ? { weights } : {}) };
-  const fit = api.tests.coxph(formula, formulaData, { ...modelOptions, levels: formulaLevels(formula, levels) });
   const subgroupIds = getOption('coxSubgroupVariables') ?? [];
+  const changeIds = (getOption('coxChangeVariables') ?? []).filter((id) => executionDataset.variables.some((variable) => variable.id === id));
+  let changes = null;
+  if (changeIds.length) {
+    const problem = (key) => new Error(optionText(executionLocale)(`cox.problem.${key}`));
+    if (subgroupIds.length) throw problem('changeSubgroups');
+    try {
+      changes = withChanges({ tests: api.tests, formula, data: formulaData, event: levels[statusAlias]?.[1], columns: changeIds.map(analysisFrame.keyFor) });
+    } catch (error) { throw error instanceof ChangeProblem ? problem(error.message) : error; }
+    delete levels[statusAlias];
+  }
+  // The intervals of a person belong together in robust errors.
+  const fit = changes
+    ? api.tests.coxph(changes.formula, changes.data, { ...modelOptions, ...(weights ? { weights: changes.people.map((i) => weights[i]) } : {}), ...(modelOptions.robust ? { id: changes.people.map(String) } : {}), levels: formulaLevels(changes.formula, levels) })
+    : api.tests.coxph(formula, formulaData, { ...modelOptions, levels: formulaLevels(formula, levels) });
   let subgroups = null;
   if (subgroupIds.length) {
     const { subgroupExposure: exposure, subgroupComplex: complex, subgroupCategories: categories } = inputErrorCopy(executionLocale);
@@ -72,7 +86,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   }
   let adjustedSurvival = null;
   let adjustedSurvivalError = '';
-  if (/\b(?:strata|cluster|offset)\s*\(/i.test(formula) || /\bSurv\s*\([^)]*,[^)]*,/.test(formula)) {
+  if (/\b(?:strata|cluster|offset)\s*\(/i.test(formula) || /\bSurv\s*\([^)]*,[^)]*,/.test(changes?.formula ?? formula)) {
     adjustedSurvivalError = t('coxAdjustedSurvivalUnsupported');
   } else {
     try {
@@ -155,10 +169,12 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
       adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
     }
   }
-  const rows = rowValues(fit, executionDataset.rows.length, {
+  const omitted = new Set(fit.naAction?.omitted ?? []);
+  const used = changes && new Set(changes.people.filter((_, i) => !omitted.has(i))).size;
+  const rows = changes ? null : rowValues(fit, executionDataset.rows.length, {
     martingale: (model) => api.tests.coxphResiduals(model, { type: 'martingale' }).flat(),
     deviance: (model) => api.tests.coxphResiduals(model, { type: 'deviance' }).flat(),
   });
-  result = { kind: 'coxph', inflation: inflationFactors({ fit, covariance: fit.var, det: api.core.det }), rows, values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(subgroups ? { subgroups } : {}) };
+  result = { kind: 'coxph', inflation: inflationFactors({ fit, covariance: fit.var, det: api.core.det }), rows, values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(changes ? { changes: { n: used, left: executionDataset.rows.length - used, columns: changes.changed } } : {}), ...(subgroups ? { subgroups } : {}) };
   return result;
 }

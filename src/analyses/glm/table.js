@@ -2,33 +2,37 @@ import { columnPositions } from '../../services/result-names.js';
 import { describeCoefficients, withNames } from '../coefficient-names.js';
 import { nameOfColumn, ratioUnit } from '../table-shared.js';
 import { inflationTable } from '../collinearity.js';
+import { robustNote } from '../robust-errors.js';
+import { subgroupTable } from '../subgroup-output.js';
 
 /** What the exponential of a coefficient is (a key of i18n/result-tables.js); null for a link without a ratio. */
-export function ratioOf({ family, link }) {
+export function ratioOf({ family, link, y }, offset = '') {
   const binomial = /binomial/.test(family) && !/^negative/i.test(family);
   if (link === 'logit') return 'oddsRatio';
   if (link !== 'log') return null;
   if (binomial) return 'riskRatio';
+  // The mean of a yes or no is its risk; with an offset (the time of observation) it stays a rate.
+  if (/poisson/i.test(family) && !offset && y?.length && y.every((value) => value === 0 || value === 1)) return 'riskRatio';
   return /poisson|^negative/i.test(family) ? 'rateRatio' : 'meanRatio';
 }
 
 /** The tables of a generalized linear model: the coefficients and the fit. The values are those of rStats.js. */
 export function glmTables(record, { T, t }) {
   const { result, options = {}, tableLocale: locale } = record;
-  const { values: summary, fit, confint, confintError } = result;
+  const { values: summary, fit, confint, confintError, robust } = result;
   const formula = String(fit.formula ?? '');
   const columns = columnPositions(record, formula);
   const outcome = withNames(formula.split('~')[0].trim(), columns) || t('dependent');
-  const ratio = ratioOf(fit);
+  const ratio = ratioOf(fit, options.glmOffset);
   // rStats.js gives the values of the coefficients that can be estimated, in the order of the pivots.
   const pivots = fit.qr?.pivot?.slice(0, summary.estimate.length) ?? summary.estimate.map((_, index) => index);
   const rows = describeCoefficients(fit, columns, T).map(({ name, compares }, index) => {
     const at = pivots.indexOf(index);
     if (at < 0) return { name, estimate: t('notEstimable') };
-    const [estimate, stdError] = [summary.estimate[at], summary.stdError[at]];
+    const [estimate, stdError] = [summary.estimate[at], robust ? robust.stdError[index] : summary.stdError[at]];
     const limits = confint ? [confint.lower[at], confint.upper[at]] : null;
     return {
-      name, estimate, stdError, limits, statistic: summary.statistic[at], p: summary.pValue[at], unit: stdError || undefined,
+      name, estimate, stdError, limits, statistic: robust ? robust.statistic[index] : summary.statistic[at], p: robust ? robust.p[index] : summary.pValue[at], unit: stdError || undefined,
       ...(ratio && compares ? { ratio: Math.exp(estimate), ratioLimits: limits?.map((limit) => (Number.isFinite(limit) ? Math.exp(limit) : limit)), ratioUnit: ratioUnit(Math.exp(estimate), stdError) } : {}),
     };
   });
@@ -45,14 +49,15 @@ export function glmTables(record, { T, t }) {
         { key: 'stdError', label: t('stdError'), type: 'estimate' },
         ...(ratio ? [{ key: 'ratio', label: T(ratio), type: 'estimate', unit: 'ratioUnit' }] : []),
         ...(confint ? [{ key: ratio ? 'ratioLimits' : 'limits', label: T('ci', { level }), type: 'interval', unit: ratio ? 'ratioUnit' : 'unit' }] : []),
-        { key: 'statistic', label: /^t/.test(summary.statisticName) ? 't' : 'z', type: 'statistic' },
+        { key: 'statistic', label: !robust && /^t/.test(summary.statisticName) ? 't' : 'z', type: 'statistic' },
         { key: 'p', label: t('p'), type: 'p' },
       ],
       rows,
       notes: [
         `${t('glmFamily')}: ${fit.family}, ${t('glmLink')}: ${fit.link}`,
         result.event ? T('modelledValue', { name: outcome, ...result.event }) : '',
-        confint ? T(`ciBy.${options.glmConfintTest === 'Rao' ? 'Rao' : 'LRT'}`) : '',
+        robustNote(robust, T, robust?.kind === 'cluster' ? nameOfColumn(record, options.glmClusterVariable) : ''),
+        confint && !robust ? T(`ciBy.${options.glmConfintTest === 'Rao' ? 'Rao' : 'LRT'}`) : '',
         confintError ? `⚠ ${t('glmConfintUnavailable')} ${confintError}` : '',
         weights ? T('weights', { name: weights }) : '',
         offset ? T('offset', { name: offset }) : '',
@@ -77,5 +82,6 @@ export function glmTables(record, { T, t }) {
       notes: [],
     },
     ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => withNames(term, columns) }),
+    ...(result.subgroups ? [subgroupTable(record, { T, t, level, ratio: T(ratio), notes: result.subgroups.rows.some((row) => !Number.isFinite(row.ratio)) ? [T('subgroupNoRatio')] : [] })] : []),
   ];
 }

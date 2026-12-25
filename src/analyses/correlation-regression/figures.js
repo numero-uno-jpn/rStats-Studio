@@ -15,7 +15,7 @@ export function correlationFigures(record, { T }) {
 /** A regression on one numeric column: the points with the line, its confidence band and the prediction band. */
 export function regressionFigures(record, { T }) {
   const { options = {}, result } = record;
-  if (result.kind !== 'regression' || String(options.regressionFormula ?? '').trim() || options.regressionWeights || options.regressionIntercept === false) return [];
+  if (result.kind !== 'regression' || String(options.regressionFormula ?? '').trim() || options.regressionWeights || options.regressionIntercept === false || result.robust) return [];
   const rows = rowsOf(record);
   const [y, x] = [columnOf(record, options.outcomeVariable), columnOf(record, options.predictorVariable)];
   if (!rows || !x || !y) return [];

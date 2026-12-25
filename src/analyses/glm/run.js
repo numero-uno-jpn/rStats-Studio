@@ -6,7 +6,10 @@ import { optionText } from '../../i18n/options/index.js';
 import { shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { toAnalysisData } from '../../services/analysisData.js';
-import { variableChecks } from '../require-variables.js';
+import { inputErrorCopy, variableChecks } from '../require-variables.js';
+import { glmSubgroups } from './subgroups.js';
+import { ratioOf } from './table.js';
+import { robustErrors, withKnownClusters } from '../robust-errors.js';
 
 export async function run({ api, executionDataset, executionLocale, executionOptions, getOption, locale, rs, t }) {
   let result;
@@ -15,9 +18,11 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const response = check.variable('glmResponseVariable', 'glmResponse');
   const inNumbers = ['number', 'integer'].includes(response.type);
   // Only a yes/no model can take words: which of the two is modelled was chosen in the form.
-  if (!inNumbers && !binary) throw new Error(optionText(executionLocale)('glm.problem.words'));
-  const observed = executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
+  // A Poisson model of a yes or no gives risk ratios (with robust errors: the modified Poisson regression).
   const kinds = distinctValues(executionDataset.rows, response.name);
+  const counted = ['poisson', 'quasipoisson'].includes(getOption('glmFamily')) && !inNumbers && kinds.length === 2;
+  if (!inNumbers && !binary && !counted) throw new Error(optionText(executionLocale)('glm.problem.words'));
+  const observed = executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
   if (inNumbers ? !observed.length : !kinds.length) check.noValues(response, 'glmResponse');
   if (binary && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && kinds.length !== 2) throw new Error(t('glmBinaryRequired'));
   if (['poisson', 'quasipoisson', 'negative.binomial'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
@@ -27,7 +32,12 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   if (getOption('glmLink') === 'power' && !Number.isFinite(power)) throw new Error(t('glmPowerInvalid'));
   if (['Gamma', 'inverse.gaussian'].includes(getOption('glmFamily')) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
   if (!getOption('glmFormula').trim()) throw new Error(t('glmFormulaRequired'));
-  const { data, keyFor: analysisKeyFor } = toAnalysisData(executionDataset);
+  const { data: given, keyFor: analysisKeyFor } = toAnalysisData(executionDataset);
+  const errors = getOption('glmErrors') ?? 'model';
+  const O = optionText(executionLocale);
+  const clusterVariable = errors === 'cluster' ? variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale }).variable('glmClusterVariable', 'clusterVariable') : null;
+  const clusters = clusterVariable && given[analysisKeyFor(clusterVariable.id)];
+  const data = withKnownClusters(given, clusters);
   const startText = String(getOption('glmStart') || '').trim();
   const start = startText ? startText.split(/[;,\s]+/).filter(Boolean).map(Number) : undefined;
   if (start && start.some((value) => !Number.isFinite(value))) throw new Error(t('glmStartInvalid'));
@@ -85,6 +95,14 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   } else if (binary && inNumbers && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && observed.some((value) => value !== 0 && value !== 1)) {
     throw new Error(t('glmBinaryRequired'));
   }
+  if (counted) {
+    if (written?.id !== response.id) throw new Error(O('glm.problem.response'));
+    let pair;
+    try { pair = eventLevels(kinds, storedEventValue(executionOptions ?? {}, 'glmEventValue')); } catch (error) { throw new Error(error.code ? O('glm.problem.event') : error.message); }
+    event = { value: String(pair[1]), other: String(pair[0]) };
+    const key = analysisKeyFor(response.id);
+    data[key] = Array.from(data[key], (value) => (value === null || value === undefined || value === '' ? null : Number(String(value) === event.value)));
+  }
   const contrasts = {};
   if (getOption('glmFactorContrast')) {
     for (const variable of executionDataset.variables) {
@@ -115,8 +133,11 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const dispersionText = String(getOption('glmDispersion') ?? '').trim();
   const dispersion = dispersionText ? Number(dispersionText) : undefined;
   if (dispersionText && getOption('glmShowAnova') && !(dispersion > 0 && Number.isFinite(dispersion))) throw new Error(t('glmDispersionInvalid'));
-  let confint = null, confintError = '';
-  if (getOption('glmShowConfint')) {
+  let confint = null, confintError = '', robust = null;
+  if (errors !== 'model') {
+    robust = robustErrors({ rs, fit, kind: errors, clusters, level: getOption('glmShowConfint') ? confidence : 0.95 });
+    if (getOption('glmShowConfint')) confint = { lower: pivots.map((at) => robust.lower[at]), upper: pivots.map((at) => robust.upper[at]) };
+  } else if (getOption('glmShowConfint')) {
     try { confint = api.tests.glmConfint(fit, { parm: pivots, level: confidence, test: getOption('glmConfintTest') }); }
     catch (error) { confintError = error.message || String(error); }
   }
@@ -130,11 +151,27 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
       anova = api.tests.glmAnova(fit, anovaOptions);
     } catch (error) { anovaError = error.message || String(error); }
   }
+  const subgroupIds = getOption('glmSubgroupVariables') ?? [];
+  let subgroups = null;
+  // Only a ratio is compared: the form asks for the subgroups where the link gives one.
+  if (subgroupIds.length && ratioOf(fit, getOption('glmOffset'))) {
+    if (!(confidence > 0 && confidence < 1)) throw new Error(t('glmConfidenceInvalid'));
+    const { subgroupExposure: exposure, subgroupComplex: complex, subgroupCategories: categories } = inputErrorCopy(executionLocale);
+    const { variable } = variableChecks({ executionDataset, getOption, t: (key) => optionText(executionLocale)(`label.${key}`) ?? t(key), executionLocale });
+    const named = (item) => ({ variable: item, alias: analysisKeyFor(item.id) });
+    // Starting values and contrasts belong to the whole model; neither changes the ratio of the compared column.
+    const { start: _start, contrasts: _contrasts, ...others } = glmOptions;
+    subgroups = glmSubgroups({
+      api, formula: getOption('glmFormula'), data, levels: levels ?? {}, options: { ...others, naAction: 'omit' }, level: confidence, test: getOption('glmConfintTest'), errors, cluster: clusterVariable && analysisKeyFor(clusterVariable.id), words: { exposure, complex, categories },
+      exposure: named(variable('glmSubgroupExposureVariable', 'glmSubgroupExposureVariable')),
+      columns: subgroupIds.map((id) => executionDataset.variables.find((item) => item.id === id)).filter(Boolean).map(named),
+    });
+  }
   const calibration = buildCalibrationPlotData(fit.fittedValues, fit.y, rs);
   const rows = rowValues(fit, executionDataset.rows.length, {
     deviance: (model) => rs.glmResiduals(model, 'deviance'), pearson: (model) => rs.glmResiduals(model, 'pearson'),
     leverage: rs.glmHatvalues, cooks: rs.glmCooksDistance,
   }, (place, index) => fit.usedRows?.[index] !== false);
-  result = { kind: 'glm', inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
+  result = { kind: 'glm', ...(robust ? { robust } : {}), ...(subgroups ? { subgroups } : {}), inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
   return result;
 }

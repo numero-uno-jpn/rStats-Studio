@@ -15,7 +15,7 @@ const knownSections = new Map([
   ['bland-altman', (options) => requiredColumns(options, ['blandAltmanXVariable', 'blandAltmanYVariable'])],
   ['ttests', (options) => requiredColumns(options, options.ttestMode === 'oneSample' ? ['outcomeVariable'] :
     ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
-  ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
+  ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'], options.correlationMethod === 'kendall' ? [] : ['correlationAdjustVariables'])],
   ['regression', (options) => {
     if (String(options.regressionFormula || '').trim()) return null;
     if (options.regressionModelType === 'ordinal') {
@@ -100,11 +100,11 @@ const knownSections = new Map([
 // The columns chosen in the forms of the analyses whose cards depend on the whole data (those in a formula: formula-columns.js).
 const chosenBeside = {
   cuminc: () => ['cumincTimeVariable', 'cumincStatusVariable', 'cumincGroupVariable', 'cumincStrataVariable'],
-  coxph: (options) => ['coxWeights', ...(options.coxSubgroupVariables?.length ? ['coxSubgroupExposureVariable', 'coxSubgroupVariables'] : [])],
-  glm: () => ['glmResponseVariable', 'glmWeights', 'glmOffset'],
+  coxph: (options) => ['coxWeights', 'coxChangeVariables', ...(options.coxSubgroupVariables?.length ? ['coxSubgroupExposureVariable', 'coxSubgroupVariables'] : [])],
+  glm: (options) => ['glmResponseVariable', 'glmWeights', 'glmOffset', ...(options.glmErrors === 'cluster' ? ['glmClusterVariable'] : []), ...(['logit', 'log'].includes(options.glmLink) && options.glmSubgroupVariables?.length ? ['glmSubgroupExposureVariable', 'glmSubgroupVariables'] : [])],
   regression: (options) => (options.regressionModelType === 'ordinal'
     ? ['ordinalResponseVariable', 'ordinalPredictorVariables', 'ordinalWeights', 'ordinalOffset']
-    : ['outcomeVariable', 'regressionWeights', ...(options.regressionEmmEnabled ? ['regressionEmmVariables', 'regressionEmmByVariable'] : [])]),
+    : ['outcomeVariable', 'regressionWeights', ...(options.regressionErrors === 'cluster' ? ['regressionClusterVariable'] : []), ...(options.regressionEmmEnabled ? ['regressionEmmVariables', 'regressionEmmByVariable'] : [])]),
   'quality-control': (options) => {
     const sized = options.qualitySubgroupVariable && ['p', 'np', 'u'].includes(options.qualityQccType);
     return ['qualityValueVariable', ...(options.qualityChartType === 'shewhart' ? ['qualitySubgroupVariable', 'qualityNewDataVariable',

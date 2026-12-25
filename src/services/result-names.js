@@ -27,7 +27,9 @@ export function shortNames(record, text) {
   if (!FORMULAS[section]) return [];
   const all = [text ?? '', ...FORMULAS[section].map((key) => (typeof options[key] === 'string' ? options[key] : ''))].join(' ');
   const columns = columnPositions(record, all);
-  return positionsIn(all).flatMap((position) => { const variable = columns.get(position); return variable ? [{ short: `v${position}`, name: nameOf(variable), id: variable.id }] : []; });
+  // after_v5 in a Cox regression: something that changed at the time in that column.
+  const changing = section === 'coxph' ? [...columns].filter(([, variable]) => options.coxChangeVariables?.includes(variable.id)).map(([position]) => position) : [];
+  return [...positionsIn(all), ...changing].flatMap((position) => { const variable = columns.get(position); return variable ? [{ short: `v${position}`, name: nameOf(variable), id: variable.id }] : []; });
 }
 
 /** The names of the columns an analysis used; all of them when that is not known. */

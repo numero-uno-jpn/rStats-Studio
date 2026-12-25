@@ -4245,3 +4245,22 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - **照合**: 効果、クラスターロバストと HC1 の誤差、時期ごとの差が R 4.5.2 (`sandwich`、`lmtest`) と一致 (`tests/fixtures/did.json`)
 - **例のデータ**: 合成データ `clinic-programme-years`
 - **目視**: 日本語 (1280px、明) とドイツ語 (390px、暗)。日本語と英語以外の新しい文は、母語話者の確認を受けていない
+
+## サブグループ解析 (一般化線形モデル) と、追跡の途中で変わること (Cox 回帰) (2026-12-26)
+- **できること**: ロジスティック回帰などで、サブグループごとの比、森林図、交互作用の検定が出る。Cox 回帰で、移植のように途中で始まることを調べられる。決まりは仕様書 §45
+- **作り**: サブグループの処理を Cox 回帰から `src/analyses/subgroups.js` に移して共用した。時間とともに変わる列は `src/analyses/coxph/changes.js`
+- **照合**: R 4.5.2 の `glm`・`confint`・`anova`、`survival::tmerge`・`coxph` と一致 (`tests/fixtures/glm-subgroups.json`、`cox-changes.json`)。人ごとのロバスト誤差は `id` で渡す (この版の計算エンジンは、式の形の `coxph` で `cluster` を受け取らない)
+- **目視**: 日本語 (1280px、明) とドイツ語 (390px、暗)。日本語と英語以外の新しい文は、母語話者の確認を受けていない
+
+## ロバスト標準誤差と修正ポアソン回帰 (2026-12-26)
+- **きっかけ**: ReactiveStat にある修正ポアソン回帰が Studio でできなかった。決まりは仕様書 §45
+- **作り**: `src/analyses/robust-errors.js` を線形回帰・一般化線形モデル・サブグループ解析で共用する。設定は `regressionErrors`・`regressionClusterVariable`・`glmErrors`・`glmClusterVariable`
+- **照合**: R 4.5.2 の `sandwich` (HC0〜HC3、`vcovCL`) と `lmtest` に一致 (`tests/fixtures/robust-errors.json`)
+- **確認 (サブグループ・途中の変化も合わせて)**: 単体テスト 1,112 件が成功。`dashboard`・`fields`・`presets`・`result-columns` 165 件はロバスト標準誤差を入れる前の版で成功し、入れた版では `dashboard`・`fields`・`new-figures`・`test-wizard` の 174 件が成功 (`presets` は未実行)
+- **残る点**: 推定周辺平均には通常の標準誤差を使う (計算エンジンに分散を渡す所がない)。表の下にそう書く
+
+## 偏相関 (2026-12-26)
+- 相関の画面に「影響を除く列」を足した。数値とカテゴリの列を選べる。ピアソンとスピアマンだけで、ケンドールでは出さない
+- 係数は計算エンジンの `partialR`、検定は線形回帰の t 検定から取る (`src/services/partial-correlation.js`)。同じ行での、除く前の値も並べる
+- **照合**: R 4.5.2 の `lm` の残差の相関と t 検定に一致 (`tests/fixtures/partial-correlation.json`)
+- **確認**: 単体テスト 1,116 件と、相関・入力欄の E2E 9 件が成功。目視は英語 (1280px、明) の結果だけ。日本語と英語以外の新しい文は、母語話者の確認を受けていない

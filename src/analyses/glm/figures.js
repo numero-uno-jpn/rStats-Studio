@@ -1,12 +1,13 @@
 import { estimateText } from '../contingency/figures.js';
 import { columnOf, isNumber, madeColumn, nameOf, pointSizeFor, rowsOf } from '../figures-shared.js';
+import { subgroupFigure } from '../subgroup-output.js';
 import { glmTables, ratioOf } from './table.js';
 
 /** The figures of a generalized linear model: its ratios (or coefficients), the fitted curve of one predictor, the ROC curve. */
-export function figures(record, { T, W, t }) {
+export function figures(record, { T, W, t, locale }) {
   const { options = {}, result: { fit } } = record;
   const [{ rows }] = glmTables(record, { T: W, t });
-  const ratio = ratioOf(fit);
+  const ratio = ratioOf(fit, options.glmOffset);
   const found = [];
   const lines = rows.filter((row) => (ratio ? Number.isFinite(row.ratio) : Number.isFinite(row.estimate) && row.name !== W('intercept')))
     .map((row) => {
@@ -20,6 +21,7 @@ export function figures(record, { T, W, t }) {
     found.push({ id: 'coefficients', label: ratio ? label : T('coefficients'), kind: 'estimates', height: Math.max(220, 90 + 52 * lines.length), options: {},
       payload: { layers: { rows: lines, reference: ratio ? 1 : 0, log: Boolean(ratio) }, xLabel: lines.some(({ lower }) => Number.isFinite(lower)) ? `${label} (${interval})` : label, yLabel: '', numeric: true } });
   }
+  if (ratio) found.push(...subgroupFigure(record, { T, W, locale, ratio: W(ratio), confLevel: Number(options.glmConfidence ?? 0.95) }));
   const binary = /^(quasi)?binomial$/.test(fit.family) && fit.y?.every((value) => value === 0 || value === 1);
 
   // One numeric predictor (v2 ~ v1): the fitted mean and its interval, computed on the scale of the link.
@@ -28,7 +30,7 @@ export function figures(record, { T, W, t }) {
     ?? (record.inputSnapshot?.dataset?.columnPositions ? null : record.inputSnapshot?.dataset?.variables?.[n - 1]?.id);
   const [y, x] = simple ? [columnOf(record, position(simple[1])), columnOf(record, position(simple[2]))] : [];
   const rowsUsed = simple && x && y && ['number', 'integer'].includes(x.type) ? rowsOf(record)?.filter((row) => isNumber(row[x.name]) && row[y.name] !== null && row[y.name] !== undefined && row[y.name] !== '') : null;
-  if (rowsUsed?.length && rowsUsed.length === fit.y?.length && !options.glmOffset && !options.glmWeights && ['logit', 'log', 'identity'].includes(fit.link)) {
+  if (rowsUsed?.length && rowsUsed.length === fit.y?.length && !options.glmOffset && !options.glmWeights && !record.result.robust && ['logit', 'log', 'identity'].includes(fit.link)) {
     found.push({ id: binary ? 'probability' : 'fittedCurve', label: T(binary ? 'probability' : 'fittedCurve'), kind: 'scatter', options: { trend: true, band: true, pointSize: pointSizeFor(rowsUsed.length), opacity: 0.8 },
       payload: ({ core }) => {
         const xs = rowsUsed.map((row) => Number(row[x.name]));

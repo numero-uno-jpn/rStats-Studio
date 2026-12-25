@@ -66,7 +66,11 @@ test('a column in a setting that is not shown does not stop the analysis', () =>
   none('forecast-comparison', { forecastCompareValueVariable: 'x', forecastCompareModels: ['naive', 'ses'], forecastCompareXregVariables: ['gone'] });
   none('survival', { survivalTimeVariable: 'x', survivalStatusVariable: 'y', survivalIdVariable: 'gone' });
   none('quality-control', { qualityChartType: 'cusum', qualityValueVariable: 'x', qualitySubgroupVariable: 'gone' });
+  none('glm', { glmResponseVariable: 'x', glmLink: 'identity', glmSubgroupExposureVariable: 'gone', glmSubgroupVariables: ['gone'] });
   none('regression', { regressionModelType: 'linear', outcomeVariable: 'x', ordinalResponseVariable: 'gone', regressionEmmVariables: ['gone'] });
+  for (const [section, options] of [['glm', { glmResponseVariable: 'x', glmLink: 'logit', glmSubgroupExposureVariable: 'y', glmSubgroupVariables: ['gone'] }], ['coxph', { coxTimeVariable: 'x', coxStatusVariable: 'y', coxChangeVariables: ['gone'] }]]) {
+    assert.deepEqual(unusableColumns(section, options, data).map(({ id }) => id), ['gone'], section);
+  }
   assert.deepEqual(unusableColumns('multivariate', { multivariateMethod: 'cluster', multivariateVariables: ['x', 'y'], multivariateLabelVariable: 'gone' }, data, new Map([['gone', 'site']])),
     [{ kind: 'missing', id: 'gone', name: 'site' }]);
 });

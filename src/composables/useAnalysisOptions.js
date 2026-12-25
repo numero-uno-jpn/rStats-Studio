@@ -90,6 +90,11 @@ export function useAnalysisOptions(dataset) {
   const coxSurvivalTimes = ref('');
   const coxSubgroupExposureVariable = ref('');
   const coxSubgroupVariables = ref([]);
+  const coxChangeVariables = ref([]);
+  const glmSubgroupExposureVariable = ref('');
+  const correlationAdjustVariables = ref([]);
+  const glmErrors = ref('model'), glmClusterVariable = ref(''), regressionErrors = ref('model'), regressionClusterVariable = ref('');
+  const glmSubgroupVariables = ref([]);
   const glmResponseVariable = ref('score');
   const glmEventValue = ref('1');
   const glmPredictorVariables = ref(['age']);
@@ -536,6 +541,14 @@ export function useAnalysisOptions(dataset) {
     coxSurvivalTimes,
     coxSubgroupExposureVariable,
     coxSubgroupVariables,
+    coxChangeVariables,
+    glmSubgroupExposureVariable,
+    correlationAdjustVariables,
+    glmErrors,
+    glmClusterVariable,
+    regressionErrors,
+    regressionClusterVariable,
+    glmSubgroupVariables,
     glmResponseVariable,
     glmEventValue,
     glmPredictorVariables,

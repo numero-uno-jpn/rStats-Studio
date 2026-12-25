@@ -1,13 +1,23 @@
 import { rowValues } from '../row-values.js';
+import { robustErrors, withKnownClusters } from '../robust-errors.js';
+import { optionText } from '../../i18n/options/index.js';
 import { modelInflation } from '../collinearity.js';
 import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
 import { readOrder, shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
+import { partialCorrelation, PartialCorrelationProblem } from '../../services/partial-correlation.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { readNumbers } from '../../services/number-list.js';
 import { variableChecks } from '../require-variables.js';
+
+/** The data of the coefficient plot with the limits of the robust errors. */
+function withLimits(plot, robust) {
+  if (!robust) return plot;
+  const coefficients = plot.layers.coefficients.map((row, i) => ({ ...row, lower: robust.lower[i], upper: robust.upper[i] }));
+  return { ...plot, layers: { ...plot.layers, coefficients } };
+}
 
 export async function run({ api, executionDataset, executionLocale, executionSection, getOption, locale, rs, t }) {
   let result;
@@ -119,8 +129,18 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       exact: getOption('correlationExact') === 'auto' ? undefined : getOption('correlationExact') === 'exact',
       continuity: getOption('correlationContinuity'),
     }, api.tests.corTest);
+    // Kendall's coefficient has no such test.
+    const adjustIds = correlation.method === 'kendall' ? [] : getOption('correlationAdjustVariables') ?? [];
+    const others = adjustIds.map((id) => executionDataset.variables.find((variable) => variable.id === id)).filter((variable) => variable && ![outcome.id, predictor.id].includes(variable.id));
+    let partial = null;
+    if (others.length) {
+      try {
+        partial = { ...partialCorrelation({ core: rs, tests: api.tests, rows: executionDataset.rows, first: outcome, second: predictor, others, method: correlation.method, alternative: correlation.alternative }), adjusted: others.map(({ id }) => id) };
+      } catch (error) { throw error instanceof PartialCorrelationProblem ? new Error(optionText(executionLocale)('correlation.problem.adjust')) : error; }
+    }
     result = {
       kind: 'formatted',
+      ...(partial ? { partial } : {}),
       values: correlation.values,
       detail: t('correlation'),
       formatted: api.formatResult(correlation.values, locale.value),
@@ -164,8 +184,13 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     }
     if (Object.keys(contrasts).length) lmOptions.contrasts = formulaContrasts(formula, contrasts);
     if (Object.keys(levels).length) lmOptions.levels = formulaLevels(formula, levels);
-    const values = rs.lm(formula, data, lmOptions);
-    const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
+    const errors = getOption('regressionErrors') ?? 'model';
+    const O = optionText(executionLocale);
+    const clusterVariable = errors === 'cluster' ? variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale }).variable('regressionClusterVariable', 'clusterVariable') : null;
+    const clusters = clusterVariable && data[keyFor(clusterVariable.id)];
+    const values = rs.lm(formula, withKnownClusters(data, clusters), lmOptions);
+    const robust = errors === 'model' ? null : robustErrors({ rs, fit: values, kind: errors, clusters, level: confidenceLevel });
+    const confidenceInterval = robust ? { lower: robust.lower, upper: robust.upper } : api.tests.confint(values, { level: confidenceLevel });
     const plotApi = await loadRStatsPlot();
     const calibration = buildCalibrationPlotData(values.fittedValues, values.fittedValues.map((fitted, index) => fitted + values.residuals[index]), rs);
     let emm = null;
@@ -220,7 +245,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const rows = rowValues(values, executionDataset.rows.length, {
       standardized: rs.lmRstandard, leverage: rs.lmHatvalues, cooks: rs.lmCooksDistance,
     }, (place) => !weights || Number(weights[place]) !== 0);
-    result = { kind: 'regression', inflation: modelInflation(api, values), rows, values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: plotApi.coefPlotData(values, { level: confidenceLevel }), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+    result = { kind: 'regression', ...(robust ? { robust } : {}), inflation: modelInflation(api, values), rows, values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: withLimits(plotApi.coefPlotData(values, { level: confidenceLevel }), robust), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
   }
   }
   return result;

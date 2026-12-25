@@ -8,7 +8,7 @@ import { run as contingencyRun } from './contingency/run.js';
 import { contingencyTables } from './contingency/table.js';
 import { run as correlationRegressionRun } from './correlation-regression/run.js';
 import { format as correlationRegressionFormat } from './correlation-regression/format.js';
-import { regressionTables } from './correlation-regression/table.js';
+import { correlationTables, regressionTables } from './correlation-regression/table.js';
 import { run as coxphRun } from './coxph/run.js';
 import { format as coxphFormat } from './coxph/format.js';
 import { coxTables } from './coxph/table.js';
@@ -92,7 +92,7 @@ export const analysisRegistry = {
   'arima': { run: arimaRun, format: arimaFormat },
   'bland-altman': { run: blandAltmanRun },
   'contingency': { run: contingencyRun, tables: contingencyTables, figures: contingencyFigures },
-  'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat, figures: correlationFigures },
+  'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: correlationTables, figures: correlationFigures },
   'coxph': { run: coxphRun, format: coxphFormat, tables: coxTables, figures: coxFigures },
   'cuminc': { run: cumincRun, format: cumincFormat },
   'decomposition': { run: decompositionRun },
