@@ -59,3 +59,9 @@ Studio の側では、画面が使えるように補っている。急ぎでは�
 | `netrank` の fit | ネットワークメタanalysis結果 | 英語が混じっている |
 | `pwrTTest` の options.n | 観測数 | 名前だけでは、1 群あたりか全体か分からない (説明には「群ごと、または対の数」とある)。`powerTTest` は「群ごとの観測数」 |
 | `beta` (第 2 種の過誤の確率) | 「β (1 − 検出力)」「第 2 種の過誤の確率」「第二種の過誤の確率 (β)」 | 同じ意味の欄の名前が、関数によって違う (例: `coxEquality`、`coxNis`、`twoSampleSurvivalEquality`) |
+
+## 7. 向きが逆になる欄の名前と、使わない引数 (2026-12-26)
+- `twoSampleSurvivalNis`: `lam1` が「対照群」、`lam2` が「試験群」になっている。計算は λ2 − λ1 が限界より大きいことを示すもので、ハザードは小さいほどよいため、非劣性・優越性の試験では群 1 が試験群でなければならない。`coxNis` の `loghr` (log(λ2/λ1)) も同じ。Studio は欄の名前を言い直している
+- `epiSssupb`・`epiSssupc` の `type`、`epiSsninfb`・`epiSsninfc` の `type` と `sidedTest`、`epiSsequb`・`epiSsequc` の `sidedTest` は、結果に影響しない。Studio は隠している
+
+- 要望: 名前を直す。使わない引数は、その関数の定義に書かない

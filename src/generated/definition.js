@@ -1,11 +1,13 @@
 // The definition of a generated form: rstats-ui's own, with what a form of Studio has to know besides.
 import { getVisibleUiControls, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import { fieldNameOf } from '../i18n/options/field-names.js';
 
 export function formDefinition(manifest, fn, overloadId, translator) {
   const definition = resolveUiDefinition(manifest, fn, overloadId, translator);
   // What an optional part needs once it is given (options.kernel.m) is not needed by the form as a whole.
   const optional = new Set(definition.controls.filter((control) => control.widget === 'group' && !control.required && control.path.includes('.')).map((control) => control.path));
-  return { ...definition, controls: definition.controls.map((control) => (control.required && optional.has(control.path.split('.').slice(0, -1).join('.')) ? { ...control, neededInPart: true } : control)) };
+  const named = (control) => ({ ...control, label: fieldNameOf(fn, control.path, translator?.locale) ?? control.label });
+  return { ...definition, controls: definition.controls.map((control) => (control.required && optional.has(control.path.split('.').slice(0, -1).join('.')) ? { ...named(control), neededInPart: true } : named(control))) };
 }
 
 /**

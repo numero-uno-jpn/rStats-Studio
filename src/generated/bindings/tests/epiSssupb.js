@@ -8,5 +8,6 @@ export default {
     en: ['superiority', 'two proportions', 'sample size', 'statistical power', 'clinical trial'],
     ja: ['優越性', '2 比率', '標本サイズ', '検出力', '臨床試験'],
   },
-  overloads: [{ id: 'sig-01', solves: [['options.n'], ['options.power']], example: { values: { treat: 0.70, control: 0.60, delta: 0.05, 'options.power': 0.80, 'options.alpha': 0.05 } } }],
+  // Hidden: accepted, but without effect on this calculation.
+  overloads: [{ id: 'sig-01', solves: [['options.n'], ['options.power']], hidden: ['options.type'], example: { values: { treat: 0.70, control: 0.60, delta: 0.05, 'options.power': 0.80, 'options.alpha': 0.05 } } }],
 };

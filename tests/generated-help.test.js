@@ -60,7 +60,6 @@ test('the links and all settings of sample size and power are explained, with ev
     if (!isLink && !sizes.has(fn)) continue;
     const entry = generatedHelpOf(field);
     if (!entry) { missing.push(field); continue; }
-    if (entry.what[0].startsWith('Not used in this calculation')) continue;
     const words = choices.filter(({ value, label }) => String(value) !== label);
     for (const { value } of words) if (!entry.choices?.[value]) missing.push(`${field}: ${value}`);
     for (const value of Object.keys(entry.choices ?? {})) assert.ok(choices.some((choice) => choice.value === value), `${field} has no ${value}`);
