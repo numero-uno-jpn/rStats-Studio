@@ -2,12 +2,12 @@
 import { computed, inject, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import PlotChart from './PlotChart.vue';
-import { survivalSpec } from '../charts/survival.js';
+import { RISK_PLACES, riskHeight, survivalSpec } from '../charts/survival.js';
 import { PALETTE_IDS, paletteColors } from '../charts/palettes.js';
 import { chartOptionMessages } from '../i18n/app-copy.js';
 
 const props = defineProps({
-  // The record of the result: the palette is kept with it.
+  // The record of the result: the palette and the place of the numbers at risk are kept with it.
   record: { type: Object, default: null },
   plotData: { type: Object, required: true },
   tableData: { type: Object, default: null },
@@ -53,10 +53,28 @@ function formatTime(value) {
 const saveChoice = inject('saveResultFigure', null);
 const palette = ref('theme');
 watch(() => props.record?.figure?.palette, (id) => { palette.value = PALETTE_IDS.includes(id) ? id : 'theme'; }, { immediate: true });
+const riskPlace = ref('none');
+watch(() => props.record?.figure?.risk, (place) => { riskPlace.value = RISK_PLACES.includes(place) ? place : 'none'; }, { immediate: true });
+function keepChoice(choice) {
+  if (props.record) saveChoice?.(props.record.id, { ...(props.record.figure ?? {}), ...choice });
+}
 function choosePalette(id) {
   palette.value = id;
-  if (props.record) saveChoice?.(props.record.id, { ...(props.record.figure ?? {}), palette: id });
+  keepChoice({ palette: id });
 }
+function chooseRiskPlace(place) {
+  riskPlace.value = place;
+  keepChoice({ risk: place });
+}
+const canShowRisk = computed(() => Boolean(props.showRiskTable && props.record && props.plotData.layers.riskTable?.length));
+// The numbers at the times rStats.js gives them for; the curve of log(-log(S)) is drawn over log(time).
+const risk = computed(() => {
+  if (!canShowRisk.value || riskPlace.value === 'none') return undefined;
+  const overLog = props.fun === 'cloglog';
+  const rows = props.plotData.layers.riskTable.filter(({ x }) => !overLog || x > 0).map(({ group, x, nRisk }) => ({ group, x: overLog ? Math.log(x) : x, nRisk }));
+  return { place: riskPlace.value, rows, title: t.value('riskTable'), format: fmt, ...(overLog ? { tickFormat: fmt } : {}) };
+});
+const chartHeight = computed(() => 360 + (['below', 'above'].includes(risk.value?.place) ? riskHeight(groups.value) : 0));
 const paletteTexts = computed(() => chartOptionMessages[props.locale] ?? chartOptionMessages.en);
 // Colours along the one-colour gradient are taken far apart; the other palettes in their order.
 function rangeOf(colors) {
@@ -75,6 +93,7 @@ const chartSpec = computed(() => {
     groups: groups.value,
     showBand: props.showConfidenceBand && props.fun !== 'cumhaz',
     unitDomain: props.fun === 'surv' || props.fun === 'event',
+    risk: risk.value,
     labels: {
       x: props.xLabelKey ? t.value(props.xLabelKey) : props.plotData.meta.xLabel,
       y: props.yLabelKey ? t.value(props.yLabelKey) : props.plotData.meta.yLabel,
@@ -102,8 +121,10 @@ const chartTable = computed(() => ({
       <span v-if="showCensorHint">{{ t('censorMarksHint') }}</span>
       <label v-if="record && groups.length > 1" class="survival-palette"><span>{{ paletteTexts.palette }}</span>
         <select :value="palette" @change="choosePalette($event.target.value)"><option v-for="id in PALETTE_IDS" :key="id" :value="id">{{ paletteTexts[`palette.${id}`] }}</option></select></label>
+      <label v-if="canShowRisk" class="survival-palette survival-risk-place"><span>{{ paletteTexts.riskPlace }}</span>
+        <select :value="riskPlace" @change="chooseRiskPlace($event.target.value)"><option v-for="place in RISK_PLACES" :key="place" :value="place">{{ paletteTexts[`riskPlace.${place}`] }}</option></select></label>
     </div>
-    <PlotChart :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" :height="360" host-class="survival-plot-host" filename="survival-curve" />
+    <PlotChart :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" :height="chartHeight" host-class="survival-plot-host" filename="survival-curve" />
     <section v-if="showSummaryTable" class="survival-summary-section" aria-labelledby="survival-summary-title">
       <h4 id="survival-summary-title">{{ t(summaryTitleKey) }}</h4>
       <div class="survival-summary-table-wrap">

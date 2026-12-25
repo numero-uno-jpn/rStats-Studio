@@ -1375,5 +1375,17 @@ const pairsOptionWords = {
   'pt-BR': { pairsMethod: 'Correlação', 'pairsMethod.pearson': 'Pearson', 'pairsMethod.spearman': 'Spearman', 'pairsMethod.kendall': 'Kendall', pairsHeatmap: 'Células da tabela cruzada', 'pairsHeatmap.count': 'Contagens', 'pairsHeatmap.percent': '% do total', pairsCellSize: 'Tamanho da célula (px)' },
 };
 for (const [code, words] of Object.entries(pairsOptionWords)) Object.assign(chartOptionMessages[code], words);
+// The numbers at risk in the figure of survival curves (components/SurvivalPlot.vue).
+const riskPlaceWords = {
+  en: {"riskPlace": "Number at risk in the figure", "riskPlace.none": "Not shown", "riskPlace.below": "Below the time axis", "riskPlace.inside": "Inside the frame", "riskPlace.above": "Above the figure"},
+  ja: {"riskPlace": "図の中の人数 (number at risk)", "riskPlace.none": "表示しない", "riskPlace.below": "横軸の下", "riskPlace.inside": "枠の中", "riskPlace.above": "図の上"},
+  zh: {"riskPlace": "图中的风险集人数", "riskPlace.none": "不显示", "riskPlace.below": "横轴下方", "riskPlace.inside": "图框内", "riskPlace.above": "图的上方"},
+  ko: {"riskPlace": "그림 속 위험 집합 수 (number at risk)", "riskPlace.none": "표시하지 않음", "riskPlace.below": "가로축 아래", "riskPlace.inside": "테두리 안", "riskPlace.above": "그림 위"},
+  es: {"riskPlace": "Número en riesgo en la figura", "riskPlace.none": "No mostrar", "riskPlace.below": "Debajo del eje de tiempo", "riskPlace.inside": "Dentro del marco", "riskPlace.above": "Encima de la figura"},
+  de: {"riskPlace": "Anzahl unter Risiko in der Abbildung", "riskPlace.none": "Nicht anzeigen", "riskPlace.below": "Unter der Zeitachse", "riskPlace.inside": "Im Rahmen", "riskPlace.above": "Über der Abbildung"},
+  fr: {"riskPlace": "Nombre à risque dans la figure", "riskPlace.none": "Ne pas afficher", "riskPlace.below": "Sous l’axe du temps", "riskPlace.inside": "Dans le cadre", "riskPlace.above": "Au-dessus de la figure"},
+  'pt-BR': {"riskPlace": "Número sob risco na figura", "riskPlace.none": "Não mostrar", "riskPlace.below": "Abaixo do eixo do tempo", "riskPlace.inside": "Dentro da moldura", "riskPlace.above": "Acima da figura"},
+};
+for (const [code, words] of Object.entries(riskPlaceWords)) Object.assign(chartOptionMessages[code], words);
 // The chart types of charts/chart-kinds.js have their words in a file of their own.
 for (const code of Object.keys(chartOptionMessages)) { const words = chartKindTexts(code); Object.assign(chartOptionMessages[code], words); Object.assign(chartTypeMessages[code], words); }
