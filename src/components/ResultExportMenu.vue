@@ -4,7 +4,6 @@
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import AppIcon from './AppIcon.vue';
-import { reportCodeText } from '../i18n/report-code.js';
 import { resultExportText } from '../i18n/result-export.js';
 
 const props = defineProps({
@@ -30,7 +29,6 @@ const resultGroups = computed(() => [
   { id: 'report', label: text.value('report'), items: [
     { id: 'copy-report', name: text.value('copyReport'), note: text.value('copyReportNote') },
     { id: 'save-report', name: text.value('saveReport'), note: text.value('saveReportNote') },
-    { id: 'save-rmd', name: reportCodeText(props.locale)('rmd'), note: reportCodeText(props.locale)('rmdNote') },
   ] },
   { id: 'print', label: '', items: [{ id: 'print', name: props.t('printResults'), note: '' }] },
 ]);

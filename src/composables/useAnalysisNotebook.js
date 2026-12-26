@@ -253,7 +253,7 @@ export function useAnalysisNotebook(ctx) {
   const jobOf = ({ section: id, dataset: data, options, sourceRows, executionLocale, records }) => ({
     section: id, dataset: { ...toRaw(data), variables: toRaw(data.variables), rows: toRaw(data.rows) }, options, sourceRows: toRaw(sourceRows), locale: locale.value, executionLocale,
     numericColumns: toRaw(numericColumnVariables.value), methods: forecastCompareAvailableMethods,
-    records: records.map((record) => ({ id: record.id, section: record.section, title: record.title, result: { values: toRaw(record.result?.values) }, dependencies: { columnIds: record.dependencies?.columnIds ?? [] } })),
+    records: records.map((record) => ({ id: record.id, section: record.section, title: record.title, result: { values: toRaw(record.result?.values) }, code: toRaw(record.result?.code) ?? null, dependencies: { columnIds: record.dependencies?.columnIds ?? [] } })),
   });
   async function liveModel(card) {
     const saved = toRaw(card.result?.values);

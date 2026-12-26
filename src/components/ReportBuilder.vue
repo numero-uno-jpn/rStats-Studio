@@ -5,7 +5,6 @@ import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import SortableList from './SortableList.vue';
 import { moveItem } from '../services/sortable.js';
 import { reportCodeText } from '../i18n/report-code.js';
-import { downloadRmd } from '../services/report-rmd.js';
 import { downloadReportHtml, serializeReportHtml } from '../services/report-export.js';
 import { reportDataset, reportSection } from '../services/report-section.js';
 import { confirmDialog } from '../composables/useNotifications.js';
@@ -18,8 +17,6 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
   // (records) => Map of record id → { figures, skipped } (App: ReportFigureCapture).
   captureFigures: { type: Function, default: null },
-  // (record) => the data it was calculated with, or null (App: calculatedData).
-  dataOf: { type: Function, default: () => null },
 });
 const emit = defineEmits(['close', 'save']);
 const capturingFigures = ref(false);
@@ -183,11 +180,6 @@ function exportReport() {
   downloadReportHtml(draft.value, resultLocale.value);
 }
 const codeText = computed(() => reportCodeText(props.locale));
-function exportRmd() {
-  if (!draft.value) return;
-  const records = new Map(props.blocks.map((record) => [record.id, record]));
-  downloadRmd(draft.value, { locale: resultLocale.value, dataOf: ({ sourceBlockId }) => props.dataOf(records.get(sourceBlockId)) });
-}
 function close() {
   emit('close');
   nextTick(() => previousFocus?.focus?.());
@@ -284,7 +276,6 @@ watch(() => props.open, async (open) => {
       <footer class="report-builder-footer">
         <button type="button" class="button button-secondary" @click="close">{{ t('close') }}</button>
         <button type="button" class="button button-secondary" :disabled="!draft" @click="exportReport">{{ t('download') }}</button>
-        <button type="button" class="button button-secondary report-rmd" :disabled="!draft" :title="codeText('rmdNote')" @click="exportRmd">{{ codeText('rmd') }}</button>
         <button type="button" class="button button-primary" :disabled="!draft" @click="saveReport">{{ t('save') }}</button>
       </footer>
     </section>

@@ -41,7 +41,7 @@ export async function runExample({ binding, overload, example }, dataset, depth 
       const fn = modelFunction(wanted);
       const model = modelPreset(example, path, wanted);
       if (!model) throw new Error(`models.${path}: ${fn} has no example`);
-      const value = await runExample(model.generated, dataset, depth + 1);
+      const value = await runExample(model.generated, dataset, depth + 1, { note: made.note });
       const id = `card-${path}-${modelCards[path].length}-${fn}`;
       records.push({ id, section: 'rs:' + fn, result: { values: value }, dependencies: { columnIds: [] } });
       modelCards[path].push(id);
@@ -59,6 +59,7 @@ export async function runExample({ binding, overload, example }, dataset, depth 
   const outcome = invokeUiFunction((...args) => { given = withDottedNames(binding.fn, args); return fn(...given); }, definition, resolved.values, resolved.context);
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.errors.map((item) => item.message)));
   made.given = given;
+  made.note?.({ binding, example }, given, outcome.value, records.map(({ result }) => result.values));
   made.intervals = await gridIntervals(outcome.value);
   made.slopes = await slopesFor(binding.fn, given, outcome.value, api);
   return outcome.value;

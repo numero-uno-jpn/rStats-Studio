@@ -5,7 +5,6 @@ import { notify } from './useNotifications.js';
 import { resultExportText } from '../i18n/result-export.js';
 import { canCopyImage, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { mountOffscreen } from '../services/pairs-grid-export.js';
-import { downloadRmd } from '../services/report-rmd.js';
 import { downloadReportHtml, reportPlainText, serializeReportHtml } from '../services/report-export.js';
 import { singleReport } from '../services/report-section.js';
 
@@ -32,7 +31,7 @@ async function asPicture({ title, svg }) {
   } finally { unmount(); }
 }
 
-export function useResultExport({ analysisResult, captureFigures, copyResults, dataOf, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section }) {
+export function useResultExport({ analysisResult, captureFigures, copyResults, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section }) {
   const exportBusy = ref(false);
   const say = (key, tone) => notify(resultExportText(locale.value)(key), { tone });
 
@@ -42,11 +41,6 @@ export function useResultExport({ analysisResult, captureFigures, copyResults, d
   }
   async function saveReport(record, language) {
     downloadReportHtml(await makeReport(record), language, `rstats-studio-${record.section}-report`);
-  }
-  // Its figures are drawn by R, not taken from the app.
-  function saveRmd(record, language) {
-    const report = singleReport(record, { dataset: dataset.value, locale: locale.value });
-    downloadRmd(report, { locale: language, dataOf: () => dataOf(record) }, `rstats-studio-${record.section}-report`.replace(/[^\w-]+/g, '-'));
   }
   async function copyReport(record, language) {
     const report = makeReport(record);
@@ -79,7 +73,6 @@ export function useResultExport({ analysisResult, captureFigures, copyResults, d
     exportBusy.value = true;
     try {
       if (kind === 'copy-report') { await copyReport(record, resultLocale.value); say('reportCopied', 'success'); }
-      else if (kind === 'save-rmd') saveRmd(record, resultLocale.value);
       else await saveReport(record, resultLocale.value);
     } catch {
       say(kind === 'copy-report' ? 'copyFailed' : 'reportFailed', 'error');

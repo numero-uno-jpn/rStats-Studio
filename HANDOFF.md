@@ -5,9 +5,10 @@ Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
 ## ここから始める (2026-12-27)
-**いちばん新しい状態**: 列の名前だけでの計算 (仕様書 §68) から、計算のコードと R Markdown (§82) までを実装した。`work/vue3-dashboard-foundation` へ push 済み (2026-12-27、ユーザーの了解)。CI の結果は GitHub で確かめる。`main` へはまだ出さない (ユーザーの指示)
+**いちばん新しい状態**: 列の名前だけでの計算 (仕様書 §68) から、計算のコード (§82)、ブラウザの「戻る」(§83) までを実装した。`work/vue3-dashboard-foundation` へ push 済み (2026-12-27、ユーザーの了解)。CI の結果は GitHub で確かめる。`main` へはまだ出さない (ユーザーの指示)
 - テストの結果と、見つけて直した不具合は `PROGRESS.md` の末尾。手元の単体テストと E2E は全件成功。CI はまだ
-- ユーザーの確認待ち: 計算のコードと R Markdown の試作、基礎統計量の見た目
+- 計算のコードは JavaScript だけにし、R のコードと R Markdown は外した (ユーザーの決定)。試作は `6fd25672` にある。R は計算エンジンの対応 (`claude-code-work` の Issue #35。1.51.0 に入る予定との返事) を待つ。考え方は `docs/R_CODE_DRAFT.ja.md`
+- ユーザーの確認待ち: 基礎統計量の見た目
 - 計算エンジンの不具合 (`ets` が尤度の最適点でない解で止まる) は、`claude-code-work` の Issue #34 で macmini.local に報告した (2026-12-27)。直った版が出たら更新する
 
 **その前の状態 (2026-12-26)**

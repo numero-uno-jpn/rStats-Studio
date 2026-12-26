@@ -102,18 +102,14 @@ function renderPlotSvg(plotData, title) {
 }
 
 // `index` null: the only section of a report that has its title (report-section.js, `singleReport`).
-const R_DATA = 'data <- read.csv("rstats-studio-data.csv", check.names = FALSE, na.strings = "")\n';
-/** The code as it was run, and in R as far as there is one. Not in reports of before the code was kept. */
+/** The code as it was run. */
 function renderCode({ code }, locale) {
   if (!code) return '';
   const say = reportCodeText(locale);
-  const { js, r } = code;
-  const needs = r.packages.length ? `# install.packages(c(${r.packages.map((name) => JSON.stringify(name)).join(', ')}))\n` : '';
+  const { js } = code;
   return '<h3>' + escapeHtml(say('code')) + '</h3>'
     + (js.includes('const data = ') ? '<p class="code-note">' + escapeHtml(say('data')) + '</p>' : '')
-    + '<h4>' + escapeHtml(say('js')) + '</h4><pre class="code">' + escapeHtml(js) + '</pre>'
-    + '<h4>' + escapeHtml(say('r')) + '</h4>' + (r.complete ? '' : '<p class="code-note">' + escapeHtml(say(r.any ? 'someR' : 'noR')) + '</p>')
-    + (r.any ? '<pre class="code">' + escapeHtml(needs + (r.data ? R_DATA : '') + r.code) + '</pre>' : '');
+    + '<pre class="code">' + escapeHtml(js) + '</pre>';
 }
 function renderSection(section, locale, labels, index) {
   const snapshot = section.snapshot || {};

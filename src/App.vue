@@ -846,12 +846,7 @@ const { operationLog } = useOperationLog({
   analysisError, analysisErrorDetail, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisSpecRevision: analysisOptionState.analysisSpecRevision, analysisStatus,
   cardStatus: activeCardStatus, dataset, locale, resultLocale, section, settingsChanged,
 });
-// The rows an analysis was calculated with (its conditions applied), for the R Markdown of a report.
-function calculatedData(record) {
-  const found = record && creationDataset(record, datasetVersions.value);
-  return found ? buildAnalysisDataset(found.dataset).dataset : null;
-}
-const { exportBusy, exportResult } = useResultExport({ analysisResult, captureFigures: captureReportFigures, copyResults, dataOf: calculatedData, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section });
+const { exportBusy, exportResult } = useResultExport({ analysisResult, captureFigures: captureReportFigures, copyResults, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section });
 const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset, loadChartExample } = useAnalysisPresets({
   analysisError, analysisOptionDefaults: analysisOptionState.analysisOptionDefaults, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
   builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
@@ -1268,7 +1263,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <ResultColumnsDialog :open="resultColumnsOpen" :offer="resultColumnOffer" :dataset="dataset" :name-problem="nameProblem" :locale="locale" @add="addFromResult" @close="resultColumnsOpen = false" />
 <DataTransformDialog :open="Boolean(transformRequest)" :request="transformRequest ?? undefined" :dataset="dataset" :locale="locale" @create="createColumns" @update="changeColumn" @close="transformRequest = null" />
 <DataReshapeDialog :open="reshapeOpen" :dataset="dataset" :locale="locale" @apply="applyReshape" @close="reshapeOpen = false" />
-<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" :data-of="calculatedData" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
+<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 <ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber: formatResultNumber, formatPvalue: formatPValue, locale: resultLocale, notebookCopy, percentageWidth, t: rt, uiT: t }" />
 </div>
 </template>

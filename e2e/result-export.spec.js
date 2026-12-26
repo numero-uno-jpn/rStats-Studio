@@ -17,7 +17,7 @@ test('one menu copies and saves a result and the report of this analysis alone',
   await expect(page.locator('.rstats-formatted-output')).toBeAttached();
   const button = page.locator('.result-export-button');
   await button.click();
-  await expect(page.locator('.result-export-menu [role="menuitem"]')).toHaveCount(8);
+  await expect(page.locator('.result-export-menu [role="menuitem"]')).toHaveCount(7);
   await page.keyboard.press('Escape');
   await expect(button).toBeFocused();
 
@@ -28,17 +28,8 @@ test('one menu copies and saves a result and the report of this analysis alone',
   expect(html.match(/<section class="report-section">/g)).toHaveLength(1);
   expect(html).toContain('<table>');
   expect(html).toContain('<svg');
-  // The code of the calculation, and the same in R (§82).
+  // The code of the calculation (§82).
   expect(html).toContain('const result1 = tTest(');
-  expect(html).toContain('result1 &lt;- t.test(');
-
-  await expect(button).toBeEnabled();
-  await button.click();
-  const [rmd] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export="save-rmd"]').click()]);
-  expect(rmd.suggestedFilename()).toBe('rstats-studio-ttests-report.Rmd');
-  const text = await readFile(await rmd.path(), 'utf8');
-  expect(text).toContain('data <- read.csv(text = r"---(');
-  expect(text).toContain('result1 <- t.test(');
 
   await expect(button).toBeEnabled();
   await button.click();

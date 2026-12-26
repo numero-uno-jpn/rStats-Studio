@@ -166,6 +166,10 @@ test('an example that uses a fitted model makes the model card first (emmeans of
   await expect(page.locator('#research-notebook .notebook-block')).toContainText('Linear model');
   await expect(page.locator('#generated-object')).not.toHaveValue('');
   await runAndExpectOutput(page, 'emmean');
+  // The code in the report starts with that of the model (docs/UI_SPECIFICATION.ja.md §82).
+  await page.locator('.result-export-button').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export="save-report"]').click()]);
+  expect(await readFile(await download.path(), 'utf8')).toMatch(/const fit = lm\([\s\S]*const means = emmeans\(fit,/);
 });
 
 test('examples with data made for Studio, and with typed values only', async ({ page }) => {

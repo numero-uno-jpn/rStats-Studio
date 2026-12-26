@@ -1,9 +1,8 @@
 // The code of a run, for reports (docs/UI_SPECIFICATION.ja.md §82): the calls the app made (noteCalls in rstats-areas.js)
-// written so that they can be made again, in JavaScript and in R (r-functions.js). Each argument is traced back to
-// what it came from: a column, the rows left after a selection, or the result of an earlier call. A call with
-// something that cannot be traced, or that has no counterpart in R, is named in a comment, never left out in silence.
-import { R_FUNCTIONS } from './r-functions.js';
-import { formulaName, mentions, plainText } from './formula-words.js';
+// written so that they can be made again in JavaScript. Each argument is traced back to what it came from: a column, the
+// rows left after a selection, the result of an earlier call, or the model of another card, whose code then comes first.
+// A call with something that cannot be traced is named in a comment, never left out in silence.
+import { changeWords, formulaName, mentions, plainText } from './formula-words.js';
 
 export const DATA_FILE = 'rstats-studio-data';
 // Drawing, the wording of results, and smooth lines in figures are not part of the analysis.
@@ -13,7 +12,10 @@ const MOST_CALLS = 8; // of one function: the cross-validation of a series makes
 const MOST_VALUES = 200; // written out as numbers
 const MOST_LEVELS = 30;
 const FEWEST_ROWS = 6;
+const MOST_RUNS = 40; // of the same value one after another, in values made in the app
 const MOST_TIME = 700; // ms spent on looking for selections of rows
+
+const EVERY_COLUMN = /(?<![\p{L}\p{N}._])\.(?![\p{L}\p{N}._])/u; // y ~ .
 
 const isList = (value) => Array.isArray(value) || ArrayBuffer.isView(value);
 const isPlain = (value) => value !== null && typeof value === 'object' && !isList(value);
@@ -22,8 +24,17 @@ const same = (a, b) => (missing(a) ? missing(b) : !missing(b) && (a === b || Str
 const equalLists = (a, b) => a.length === b.length && Array.prototype.every.call(a, (item, i) => same(item, b[i]));
 class Untraced extends Error {}
 
+/** `base`, or with the first number that makes it a new name; `from`: the number to begin with. */
+function freeName(base, taken, from = null) {
+  if (from === null && !taken.has(base)) return base;
+  const join = from === null ? '_' : '';
+  let i = from ?? 2;
+  while (taken.has(`${base}${join}${i}`)) i += 1;
+  return `${base}${join}${i}`;
+}
+
 /** Finds where a list of values came from. A frame is a selection of the rows: { id, equals: { name, level }, complete: [names] }. */
-function tracer(dataset, chosen) {
+function tracer(dataset, chosen, taken) {
   const { rows } = dataset;
   const variables = [...dataset.variables].sort((a, b) => chosen.has(b.id) - chosen.has(a.id));
   const byFormulaName = new Map((dataset.allVariables ?? dataset.variables).map((variable) => [formulaName(variable.name), variable]));
@@ -54,7 +65,25 @@ function tracer(dataset, chosen) {
       const level = levels.find((item) => column.every((cell, i) => (missing(cell) ? missing(values[i]) : same(values[i], same(cell, item) ? 1 : 0))));
       if (level !== undefined) return { kind: 'is', frame, name: variable.name, level };
     }
-    return null;
+    return joined(frame, values);
+  };
+  // 0 and 1 made of several categories of a column in the settings, or of two such columns ("treated" and "from the start on").
+  const joined = (frame, values) => {
+    const used = variables.filter((variable) => chosen.has(variable.id) && groupsOf(variable).length >= 2 && groupsOf(variable).length <= MOST_LEVELS);
+    const ones = frame.rows.filter((_, i) => values[i] === 1);
+    if (!ones.length || ones.length === values.length || values.some(missing)) return null;
+    const parts = used.map(({ name }) => {
+      const levels = groupsOf({ name }).filter((level) => ones.some((row) => same(row[name], level)));
+      return { name, levels, has: frame.rows.map((row) => levels.some((level) => same(row[name], level))) };
+    }).filter(({ has }) => !has.every(Boolean)).sort((a, b) => a.levels.length - b.levels.length);
+    const fits = (...some) => values.every((value, i) => value === Number(some.every(({ has }) => has[i])));
+    let found = parts.filter((part) => fits(part)).slice(0, 1);
+    for (const [i, a] of parts.entries()) {
+      if (found.length) break;
+      const b = parts.slice(i + 1).find((other) => fits(a, other));
+      if (b) found = [a, b];
+    }
+    return found.length ? { kind: 'where', frame, conditions: found.map(({ name, levels }) => ({ name, levels })) } : null;
   };
   // Whole numbers that stand for the categories of a column.
   const codes = (frame, values) => {
@@ -104,13 +133,21 @@ function tracer(dataset, chosen) {
     // A few values may be those of some rows by chance.
     if (values.length < FEWEST_ROWS) return null;
     for (const selection of selections(values.length)) {
-      const frame = { id: `d${frames.length}`, ...selection };
+      const frame = { id: freeName('d', taken, 1), ...selection };
       const found = inFrame(frame, values, hint);
-      if (found) { frames.push(frame); return found; }
+      if (found) { taken.add(frame.id); frames.push(frame); return found; }
     }
     return null;
   }
-  return { byFormulaName, column, frames, groupsOf };
+  /** The column of this name, when the values are its own. */
+  const named = (values, name) => {
+    for (const frame of frames) {
+      const found = frame.rows.length === values.length && matches(frame, values, name);
+      if (found) return found;
+    }
+    return null;
+  };
+  return { byFormulaName, column, frames, groupsOf, named };
 }
 
 /** Everything a call was given, as { kind, … }, which each language writes in its own way. */
@@ -120,20 +157,39 @@ function reader({ trace, results }) {
     kind: 'object',
     entries: Object.entries(levels).filter(([name]) => !formula || mentions(formula, name)).map(([name, items]) => [name, isList(items) ? { kind: 'list', items: Array.from(items) } : read(items)]),
   });
+  // Values made in the app that repeat, such as one row for each person of a table of counts.
+  const readRuns = (list) => {
+    const runs = [];
+    for (const item of list) {
+      const key = JSON.stringify(item);
+      if (runs.at(-1)?.key === key) runs.at(-1).count += 1;
+      else runs.push({ key, item, count: 1 });
+      if (runs.length > MOST_RUNS) return null;
+    }
+    return runs.length * 3 < list.length ? { kind: 'runs', items: runs.map(({ item, count }) => ({ kind: 'run', count, items: [read(item)] })) } : null;
+  };
   function read(value, { hint, formula, settings } = {}) {
     if (typeof value === 'function') throw new Untraced('a function');
     if (value === null || value === undefined || typeof value !== 'object') return { kind: typeof value === 'string' && value.includes('~') ? 'formula' : 'value', value };
-    for (const { name, value: earlier, call } of results) {
-      if (earlier === value || (earlier?.coefficients && earlier.coefficients === value.coefficients)) return { kind: 'result', name, call };
+    const own = hint && isList(value) && trace.named(value, hint);
+    if (own) return own;
+    for (const { name, value: earlier, problem } of results) {
+      if (earlier === value || (earlier?.coefficients && earlier.coefficients === value.coefficients)) {
+        if (problem) throw new Untraced(problem);
+        return { kind: 'result', name };
+      }
+      if (problem) continue;
       if (!isPlain(earlier) || !isList(value) || value.length < 4) continue;
       const property = Object.keys(earlier).find((key) => isList(earlier[key]) && (earlier[key] === value || (typeof value[0] === 'number' && equalLists(value, earlier[key]))));
-      if (property) return { kind: 'property', name, property, call };
+      if (property) return { kind: 'property', name, property };
     }
     if (isList(value)) {
       const list = Array.from(value);
       if (!isPlain(list[0]) && !isList(list[0])) {
         const found = trace.column(list, hint);
         if (found) return found;
+        const runs = readRuns(list);
+        if (runs) return runs;
         if (list.length > MOST_VALUES) throw new Untraced('values made in the app');
         return { kind: 'list', items: list };
       }
@@ -143,6 +199,8 @@ function reader({ trace, results }) {
           const found = Array.from({ length: width }, (_, j) => trace.column(list.map((row) => row[j])));
           if (found.every((item) => item?.kind === 'column' && item.frame === found[0].frame)) return { kind: 'matrix', frame: found[0].frame, names: found.map(({ name }) => name) };
         }
+        const runs = readRuns(list);
+        if (runs) return runs;
         if (list.length * width > MOST_VALUES) {
           const series = list.map((item) => trace.column(Array.from(item)));
           if (series.every(Boolean)) return { kind: 'array', items: series };
@@ -155,11 +213,12 @@ function reader({ trace, results }) {
     const entries = Object.entries(value).filter(([, item]) => item !== undefined);
     if (entries.length > 60 && !entries.every(([, item]) => isList(item))) throw new Untraced('a result made in the app');
     // Only the columns named by the formula or by a setting ({ id: 'subject' }).
-    const needed = formula && entries.every(([, item]) => isList(item)) ? entries.filter(([key]) => mentions(formula, key) || settings?.has(key)) : entries;
+    const isData = formula && entries.every(([, item]) => isList(item)) && entries.some(([key]) => mentions(formula, key));
+    const needed = isData && !EVERY_COLUMN.test(formula) ? entries.filter(([key]) => mentions(formula, key) || settings?.has(key)) : entries;
     const given = needed.map(([key, item]) => [key, key === 'levels' && isPlain(item) ? readLevels(item, formula) : read(item, { hint: trace.byFormulaName.get(key)?.name })])
       .filter(([key, item]) => key !== 'levels' || item.entries?.length !== 0);
-    const own = given.length && given.every(([key, item]) => item.kind === 'column' && !item.text && trace.byFormulaName.get(key)?.name === item.name && item.frame === given[0][1].frame);
-    if (own) return { kind: 'frame', frame: given[0][1].frame, names: given.map(([, item]) => item.name), entries: given };
+    const whole = given.length && given.every(([key, item]) => item.kind === 'column' && !item.text && trace.byFormulaName.get(key)?.name === item.name && item.frame === given[0][1].frame);
+    if (whole) return { kind: 'frame', frame: given[0][1].frame, names: given.map(([, item]) => item.name), entries: given };
     return { kind: 'object', entries: given, table: given.length > 0 && given.every(([, item]) => ['column', 'is', 'codes', 'property'].includes(item.kind)) };
   }
   return read;
@@ -178,12 +237,13 @@ function shortNames(names) {
   }));
 }
 
-function writeJs({ calls, frames, engine }) {
+/** The parts of the code: the selections of rows, and a line for each call. */
+function writeParts({ calls, frames }) {
   const escaped = new Set();
   const collect = (node) => { for (const [key, item] of node.entries ?? []) { if (formulaName(plainText(key)) === key && plainText(key) !== key) escaped.add(key); collect(item); } for (const item of node.items ?? []) if (item?.kind) collect(item); };
   for (const { args } of calls) args.forEach(collect);
   const names = shortNames([...escaped]);
-  const rename = (text) => [...names].reduce((now, [name, short]) => now.replaceAll(name, short), text);
+  const rename = (text) => changeWords(text, (word) => names.get(word));
   const key = (name) => { const text = names.get(name) ?? name; return /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(text) ? text : jsText(text); };
   const write = (node) => {
     switch (node.kind) {
@@ -193,6 +253,8 @@ function writeJs({ calls, frames, engine }) {
       case 'column': return `column(${node.frame.id}, ${jsText(node.name)})${node.text ? '.map(String)' : ''}`;
       case 'is': return `column(${node.frame.id}, ${jsText(node.name)}).map((value) => (value === ${jsText(node.level)} ? 1 : 0))`;
       case 'codes': return `column(${node.frame.id}, ${jsText(node.name)}).map((value) => ${jsText(node.levels)}.indexOf(value) + 1 || null)`;
+      case 'where': return `${node.frame.id}.map((row) => (${node.conditions.map(({ name, levels }) => (levels.length === 1 ? `row[${jsText(name)}] === ${jsText(levels[0])}` : `${jsText(levels)}.includes(row[${jsText(name)}])`)).join(' && ')} ? 1 : 0))`;
+      case 'runs': return `[${node.items.map(({ count, items: [item] }) => `...Array(${count}).fill(${write(item)})`).join(', ')}]`;
       case 'matrix': return `${node.frame.id}.map((row) => [${node.names.map((name) => `row[${jsText(name)}]`).join(', ')}])`;
       case 'list': return `[${node.items.map((item) => (typeof item === 'string' ? jsText(names.get(item) ?? item) : String(item))).join(', ')}]`;
       case 'table': case 'array': return `[${node.items.map(write).join(', ')}]`;
@@ -203,131 +265,147 @@ function writeJs({ calls, frames, engine }) {
       }
     }
   };
-  const body = calls.map(({ call, name, args, problem }) => (problem ? `// ${call.name}(): not shown, it was given ${problem}.` : `const ${name} = ${call.name}(${args.map(write).join(', ')});`));
-  const areas = {};
-  for (const { call, problem } of calls) if (!problem) (areas[call.area] ??= new Set()).add(call.name);
-  const selections = frames.filter(({ id }) => body.some((line) => new RegExp(`\\b${id}\\b`).test(line)));
   const where = ({ equals, complete }) => [...(equals ? [`row[${jsText(equals.name)}] === ${jsText(equals.level)}`] : []), ...(complete.length ? [`known(row, ${complete.map(jsText).join(', ')})`] : [])].join(' && ');
-  const chosen = selections.filter(({ id }) => id !== 'data');
-  return [
-    `// rStats.js ${engine}`,
-    ...(selections.length ? ["import { readFileSync } from 'node:fs';"] : []),
-    ...Object.entries(areas).map(([area, functions]) => `import { ${[...functions].sort().join(', ')} } from '@numero-uno-jpn/rstats/${area}';`),
-    ...(selections.length ? ['', `const data = JSON.parse(readFileSync('${DATA_FILE}.json', 'utf8')).rows;`, 'const column = (rows, name) => rows.map((row) => row[name]);'] : []),
-    ...(chosen.some(({ complete }) => complete.length) ? ["const known = (row, ...names) => names.every((name) => row[name] !== null && row[name] !== '');"] : []),
-    ...chosen.map((frame) => `const ${frame.id} = data.filter((row) => ${where(frame)});`),
-    '', ...body,
-  ].join('\n');
+  return {
+    frames: frames.filter(({ id }) => id !== 'data').map((frame) => ({ name: frame.id, text: where(frame) })),
+    lines: calls.map(({ call, name, args, problem }) => {
+      if (problem) return { fn: call.name, problem };
+      // The columns a formula reads stand apart: calls that read the same ones share them, as models that are compared must.
+      const formula = args.find(({ kind }) => kind === 'formula');
+      const at = formula && !EVERY_COLUMN.test(formula.value) ? args.findIndex((node) => node.kind === 'frame' || node.table) : -1;
+      const text = `${call.name}(${args.map((node, i) => (i === at ? TABLE : write(node))).join(', ')})`;
+      return { fn: call.name, area: call.area, name, text, ...(at < 0 ? {} : { table: args[at].entries.map(([column, item]) => [key(column), write(item)]) }) };
+    }),
+  };
 }
 
-export const rText = (value) => {
-  if (value === null || value === undefined || Number.isNaN(value)) return 'NA';
-  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : value > 0 ? 'Inf' : '-Inf';
-  return JSON.stringify(String(value));
-};
-/** A name in R; in backquotes unless every R reads it as it is. */
-export const rName = (name) => (/^(?:[A-Za-z]|\.(?!\d))[\w.]*$/.test(name) && !/^(TRUE|FALSE|T|F|NULL|NA|NaN|Inf|if|else|for|while|repeat|function|break|next|in)$/.test(name) ? name : `\`${name.replaceAll('`', '\\`')}\``);
-const rVector = (items) => (items.length === 1 ? rText(items[0]) : `c(${items.map(rText).join(', ')})`);
+// The names in a piece of code: not those in its strings, of properties, or of the entries of an object.
+const NAME = /"(?:[^"\\]|\\.)*"|(?:(?<=\.\.\.)|(?<![\p{L}\p{N}_$.]))[\p{L}_$][\p{L}\p{N}_$]*(?![\p{L}\p{N}_$]|:)/gu;
+const renamed = (text, names) => text.replace(NAME, (word) => names.get(word) ?? word);
+const namesIn = (text) => new Set(text.match(NAME));
+const TABLE = '\u0001'; // where the columns of a formula go
+const allText = ({ text = '', table = [] }) => [text, ...table.map(([, item]) => item)].join(' ');
+function writeTable(entries) {
+  const lines = entries.map(([name, text]) => `${name}: ${text}`);
+  const line = `{ ${lines.join(', ')} }`;
+  return line.length < 90 ? line : `{\n${lines.map((text) => `  ${text},`).join('\n')}\n}`;
+}
+/** The columns of the calls, together where two calls agree on those they share: [{ entries: Map, lines }]. */
+function sharedTables(lines) {
+  const tables = [];
+  for (const line of lines.filter(({ table }) => table)) {
+    const there = tables.find(({ entries }) => line.table.some(([name]) => entries.has(name)) && line.table.every(([name, text]) => !entries.has(name) || entries.get(name) === text));
+    if (there) {
+      there.lines.push(line);
+      for (const [name, text] of line.table) there.entries.set(name, text);
+    } else tables.push({ entries: new Map(line.table), lines: [line] });
+  }
+  return tables;
+}
 
-function writeR({ calls, frames, trace, dataset, columns }) {
-  const packages = new Set();
-  const factors = new Map();
-  const words = new Map([...trace.byFormulaName].map(([word, { name }]) => [word, rName(name)]));
-  const formula = (text) => text.replace(/"[^"]*"|[\p{L}.][\p{L}\p{N}._]*/gu, (word) => (word.startsWith('"') ? word : words.get(word) ?? (plainText(word) === word ? word : rName(plainText(word)))));
-  const columnR = (frame, name) => `${frame.id}$${rName(name)}`;
-  const useLevels = (name, levels) => { if (!factors.has(name)) factors.set(name, levels); };
-  // An outcome of categories in Surv(): the last one is the event.
-  const event = (name) => { const levels = factors.get(name) ?? textLevels(name); return levels ? `${rName(name)} == ${rText(levels.at(-1))}` : null; };
-  const textLevels = (name) => {
-    const variable = (dataset.allVariables ?? dataset.variables).find((item) => item.name === name);
-    const found = trace.groupsOf({ name });
-    if (!found.some((value) => typeof value === 'string')) return null;
-    const known = (variable?.levels ?? []).filter((level) => found.some((value) => same(value, level)));
-    return found.every((value) => known.some((level) => same(level, value))) ? known : [...found].sort((a, b) => (String(a) < String(b) ? -1 : 1));
-  };
-  const write = (node) => {
-    switch (node.kind) {
-      case 'value': return rText(node.value);
-      case 'formula': return formula(node.value);
-      case 'result': return node.name;
-      case 'property': {
-        const get = { residuals: 'residuals', fittedValues: 'fitted', fitted: 'fitted', coefficients: 'coef' }[node.property];
-        if (!get) throw new Untraced(`${node.property} of ${node.name}`);
-        return `${get}(${node.name})`;
-      }
-      case 'column': {
-        const levels = textLevels(node.name);
-        if (levels) useLevels(node.name, levels);
-        return node.text && !levels ? `factor(${columnR(node.frame, node.name)})` : columnR(node.frame, node.name);
-      }
-      case 'is': return `as.integer(${columnR(node.frame, node.name)} == ${rText(node.level)})`;
-      case 'codes': return `factor(${columnR(node.frame, node.name)}, levels = ${rVector(node.levels)})`;
-      case 'matrix': return `as.matrix(${node.frame.id}[c(${node.names.map(rText).join(', ')})])`;
-      case 'list': return rVector(node.items.map((item) => (typeof item === 'string' ? plainText(item) : item)));
-      case 'table': return `rbind(${node.items.map(write).join(', ')})`;
-      case 'array': return `list(${node.items.map(write).join(', ')})`;
-      case 'frame': {
-        for (const name of node.names) { const levels = textLevels(name); if (levels) useLevels(name, levels); }
-        return node.frame.id;
-      }
-      default: return `${node.table ? 'data.frame' : 'list'}(${[...node.entries.map(([name, item]) => `${rName(plainText(name))} = ${write(item)}`), ...(node.table && node.entries.some(([name]) => rName(plainText(name)).startsWith('`')) ? ['check.names = FALSE'] : [])].join(', ')})`;
+/** Only what the results `names` need. */
+function neededFor({ frames, lines }, names) {
+  const wanted = new Set(names);
+  const kept = [...lines].reverse().filter((line) => {
+    if (!wanted.has(line.name)) return false;
+    for (const word of namesIn(allText(line))) wanted.add(word);
+    return true;
+  }).reverse();
+  return { frames: frames.filter(({ name }) => wanted.has(name)), lines: kept };
+}
+
+/** Stands for the rows and the values of these columns: the same data give the same key. */
+function dataKey({ rows }, columns) {
+  if (!columns.length) return '';
+  let [a, b] = [2166136261, 5381];
+  for (const name of columns) for (const row of rows) {
+    const text = missing(row[name]) ? '\u0000' : `${row[name]}\u0001`;
+    for (let i = 0; i < text.length; i += 1) {
+      const code = text.charCodeAt(i);
+      a = Math.imul(a ^ code, 16777619) >>> 0;
+      b = (Math.imul(b, 33) + code) >>> 0;
     }
-  };
-  const failed = new Set();
-  const body = calls.map(({ call, name, args, problem }) => {
-    const leave = (why) => { failed.add(name); return `# ${call.name}: ${why}`; };
-    if (problem) return leave(`not shown, it was given ${problem}`);
-    const spec = R_FUNCTIONS[call.name];
-    if (!spec) return leave('no R code yet');
-    const source = args.find((item) => failed.has(item.name));
-    if (source) return leave('uses a result that has no R code');
-    // The order of the categories that the call was given.
-    for (const node of args) for (const [key, levels] of node.entries?.find(([key]) => key === 'levels')?.[1].entries ?? []) {
-      const variable = trace.byFormulaName.get(key);
-      if (variable && columns.has(variable.name) && levels.items) factors.set(variable.name, levels.items);
+  }
+  return `${rows.length}:${a.toString(36)}:${b.toString(36)}`;
+}
+
+/** The code of the models of other cards, one after another; what two of them share is there once. */
+function joinModels(models, { dataset, taken }) {
+  const all = { frames: [], lines: [] };
+  const results = [];
+  for (const { values, code } of models) {
+    const parts = code?.parts;
+    if (!parts) { results.push({ value: values, problem: 'the model of another analysis, which has no code' }); continue; }
+    if (parts.key !== dataKey(dataset, parts.columns)) { results.push({ value: values, problem: 'the model of another analysis, made from other data' }); continue; }
+    const names = new Map();
+    const { frames, lines } = neededFor(parts, [parts.main]);
+    const add = (list, item, ...base) => {
+      const text = renamed(item.text, names);
+      const table = item.table?.map(([column, value]) => [column, renamed(value, names)]);
+      const there = list.find((other) => other.text === text && JSON.stringify(other.table) === JSON.stringify(table));
+      const name = there?.name ?? freeName(base[0], taken, base[1]);
+      names.set(item.name, name);
+      if (!there) { taken.add(name); list.push({ ...item, name, text, ...(table ? { table } : {}) }); }
+    };
+    for (const frame of frames) add(all.frames, frame, 'd', 1);
+    for (const line of lines) { if (RESULT_NAMES[line.fn]) add(all.lines, line, RESULT_NAMES[line.fn]); else add(all.lines, line, 'result', 1); }
+    results.push({ value: values, name: names.get(parts.main), columns: parts.columns });
+  }
+  return { ...all, results };
+}
+
+function wholeText({ frames, lines, drew }, engine) {
+  const tables = sharedTables(lines);
+  const taken = new Set([...lines, ...frames].map(({ name }) => name));
+  const body = lines.flatMap((line) => {
+    const { fn, name, text, problem } = line;
+    if (problem) return [`// ${fn}(): not shown, it was given ${problem}.`];
+    const shared = tables.find((table) => table.lines.includes(line));
+    if (!shared) return [`const ${name} = ${text};`];
+    if (shared.lines.length === 1) return [`const ${name} = ${text.replace(TABLE, () => writeTable(line.table))};`];
+    const first = !shared.name;
+    if (first) {
+      shared.name = freeName('columns', taken);
+      taken.add(shared.name);
     }
-    try {
-      const last = args.at(-1);
-      const options = last?.kind === 'object' && !last.table ? last.entries : [];
-      const positional = options.length || (last?.kind === 'object' && !last.entries.length) ? args.slice(0, -1) : args;
-      const written = spec({ args: positional.filter((node, i) => i === 0 || node.kind !== 'value' || (node.value ?? null) !== null).map(write), nodes: positional, options: Object.fromEntries(options), write, call, event: (word) => event(trace.byFormulaName.get(word)?.name) });
-      if (!written) return leave('no R code for these settings');
-      const { code, needs = [], ignored = [] } = written;
-      if (ignored.length) return leave(`no R code with ${ignored.join(', ')}`);
-      for (const item of needs) packages.add(item);
-      return `${name} <- ${code}\n${name}`;
-    } catch (error) {
-      if (!(error instanceof Untraced)) throw error;
-      return leave(`not shown, it was given ${error.message}`);
-    }
+    return [...(first ? [`const ${shared.name} = ${writeTable([...shared.entries])};`] : []), `const ${name} = ${text.replace(TABLE, () => shared.name)};`];
   });
-  const text = body.join('\n');
-  const used = frames.filter(({ id }) => id !== 'data' && new RegExp(`\\b${id}\\b`).test(text));
-  const where = ({ equals, complete }) => [...(equals ? [`data$${rName(equals.name)} %in% ${rText(equals.level)}`] : []), ...(complete.length ? [`complete.cases(data[c(${complete.map(rText).join(', ')})])`] : [])].join(' & ');
-  const setup = [
-    ...[...factors].map(([name, levels]) => `data$${rName(name)} <- factor(data$${rName(name)}, levels = ${rVector(levels)})`),
-    ...used.map((frame) => `${frame.id} <- data[${where(frame)}, , drop = FALSE]`),
-  ];
-  return { code: [...setup, ...(setup.length ? [''] : []), ...body].join('\n'), packages: [...packages].sort(), complete: failed.size === 0, any: failed.size < calls.length, data: used.length > 0 || /\bdata\b(?!\.)/.test(setup.join('\n') + text) };
+  const areas = {};
+  for (const { fn, area, problem } of lines) if (!problem) (areas[area] ??= new Set()).add(fn);
+  const used = new Set([...lines, ...frames].flatMap((item) => [...namesIn(allText(item))]));
+  const reads = used.has('data') || frames.length > 0;
+  return [
+    `// rStats.js ${engine}`,
+    ...(drew ? ['// It draws random numbers: the results differ a little each time, unless setSeed() is called first.'] : []),
+    ...(reads ? ["import { readFileSync } from 'node:fs';"] : []),
+    ...Object.entries(areas).map(([area, functions]) => `import { ${[...functions].sort().join(', ')} } from '@numero-uno-jpn/rstats/${area}';`),
+    ...(reads ? ['', `const data = JSON.parse(readFileSync('${DATA_FILE}.json', 'utf8')).rows;`, 'const column = (rows, name) => rows.map((row) => row[name]);'] : []),
+    ...(used.has('known') ? ["const known = (row, ...names) => names.every((name) => row[name] !== null && row[name] !== '');"] : []),
+    ...frames.map(({ name, text }) => `const ${name} = data.filter((row) => ${text});`),
+    '', ...body,
+  ].join('\n');
 }
 
 const RESULT_NAMES = { lm: 'fit', glm: 'fit', coxph: 'fit', lmer: 'fit', glmer: 'fit', polr: 'fit', clm: 'fit', metagen: 'meta1', emmeans: 'means', survfit: 'curves' };
 
 /**
- * { js, r: { code, packages, complete, any, data }, columns } of a run, or null when nothing was calculated.
- * `dataset`: as it was calculated with; `chosen`: the ids of the columns in the settings, tried first.
+ * { js, parts } of a run, or null when nothing was calculated. `parts`: what the code of an analysis that uses this result as
+ * its model is made of. `dataset`: as it was calculated with; `chosen`: the ids of the columns in the settings, tried first;
+ * `drew`: random numbers were drawn; `models`: [{ values, code }] of the cards whose models it used; `main`: the function whose result other analyses may use.
  */
-export function analysisCode(noted, { dataset, chosen = new Set(), engine = '' }) {
-  const trace = tracer(dataset, chosen);
-  const results = [];
+export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', models = [], main = null, drew = false }) {
+  const own = noted.filter(({ area }) => !LEFT_OUT.has(area));
+  const helped = own.some(({ name }) => !HELPERS.has(name));
+  const taken = new Set(['data', 'column', 'columns', 'known', 'row', 'value', ...own.map(({ name }) => name), ...models.flatMap(({ code }) => code?.parts?.lines.map(({ fn }) => fn) ?? [])]);
+  const before = joinModels(models, { dataset, taken });
+  const trace = tracer(dataset, chosen, taken);
+  const results = [...before.results];
   const read = reader({ trace, results });
   const calls = [];
   const seen = new Set();
   const times = {};
-  const counts = {};
-  for (const call of noted) {
-    if (LEFT_OUT.has(call.area) || HELPERS.has(call.name)) continue;
+  for (const call of own) {
+    if (helped && HELPERS.has(call.name)) continue;
     let args = [];
     let problem = '';
     try {
@@ -339,28 +417,38 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '' }
       if (!(error instanceof Untraced)) throw error;
       problem = error.message;
     }
-    const key = `${call.name} ${problem || JSON.stringify(args, (name, value) => (name === 'rows' || name === 'call' ? undefined : value))}`;
+    const key = `${call.name} ${problem || JSON.stringify(args, (name, value) => (name === 'rows' ? undefined : value))}`;
     if (seen.has(key)) continue;
     seen.add(key);
     times[call.name] = (times[call.name] ?? 0) + 1;
     if (times[call.name] > MOST_CALLS) continue;
-    const base = RESULT_NAMES[call.name] ?? 'result';
-    counts[base] = (counts[base] ?? 0) + 1;
-    const name = base === 'result' ? `result${counts[base]}` : counts[base] > 1 ? `${base}_${counts[base]}` : base;
+    const base = RESULT_NAMES[call.name];
+    const name = problem ? '' : base ? freeName(base, taken) : freeName('result', taken, 1);
     calls.push({ call, name, args, problem });
-    if (!problem) results.push({ name, value: call.value, call });
+    if (!problem) { taken.add(name); results.push({ name, value: call.value }); }
   }
   if (!calls.some(({ problem }) => !problem)) return null;
-  const more = Object.entries(times).filter(([, count]) => count > MOST_CALLS).map(([name, count]) => `${name}: ${count - MOST_CALLS} more calls of the same kind are not shown.`);
-  const { frames } = trace;
-  const columns = new Set(frames.flatMap(({ equals, complete }) => [...(equals ? [equals.name] : []), ...complete]));
-  const collect = (node) => { if (['column', 'is', 'codes'].includes(node.kind)) columns.add(node.name); node.names?.forEach((name) => columns.add(name)); for (const [, item] of node.entries ?? []) collect(item); for (const item of node.items ?? []) if (item?.kind) collect(item); };
+  const more = Object.entries(times).filter(([, count]) => count > MOST_CALLS).map(([name, count]) => `// ${name}: ${count - MOST_CALLS} more calls of the same kind are not shown.`);
+  const written = writeParts({ calls, frames: trace.frames });
+  const used = new Set(written.lines.flatMap((line) => [...namesIn(allText(line))]));
+  const needed = neededFor(before, used);
+  const parts = { frames: [...needed.frames, ...written.frames.filter(({ name }) => used.has(name))], lines: [...needed.lines, ...written.lines] };
+  const seeded = own.some(({ name, args }) => name === 'setSeed' || args.some((item) => isPlain(item) && Number.isFinite(item.seed)));
+  if ((drew && !seeded) || (needed.lines.length && models.some(({ code }) => code?.parts?.drew))) parts.drew = true;
+  const columns = new Set([
+    ...before.results.flatMap((result) => result.columns ?? []),
+    ...trace.frames.flatMap(({ equals, complete }) => [...(equals ? [equals.name] : []), ...complete]),
+  ]);
+  const collect = (node) => {
+    if (node.frame && node.name) columns.add(node.name);
+    for (const name of [...(node.names ?? []), ...(node.conditions ?? []).map((condition) => condition.name)]) columns.add(name);
+    for (const [, item] of node.entries ?? []) collect(item);
+    for (const item of node.items ?? []) if (item?.kind) collect(item);
+  };
   for (const { args } of calls) args.forEach(collect);
-  const js = writeJs({ calls, frames, engine });
-  const r = writeR({ calls, frames, trace, dataset, columns });
+  const result = main && calls.find(({ call, problem }) => !problem && call.name === main);
   return {
-    js: [js, ...more.map((line) => `// ${line}`)].join('\n'),
-    r: { ...r, code: [r.code, ...more.map((line) => `# ${line}`)].join('\n') },
-    columns: [...columns],
+    js: [wholeText(parts, engine), ...more].join('\n'),
+    ...(result ? { parts: { ...parts, main: result.name, columns: [...columns], key: dataKey(dataset, [...columns]) } } : {}),
   };
 }

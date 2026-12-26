@@ -180,7 +180,7 @@ e2e/                      Playwright のテスト
 
 ### 計算のコード (仕様書 §82)
 
-`execute.js` は、計算の間に呼ばれた関数と引数を `noteCalls()` (`services/rstats-areas.js`) で受け取り、`analysisCode()` (`services/analysis-code.js`) で JavaScript と R のコードにして `result.code` に入れる。R への対応は `services/r-functions.js`、レポートの出力は `report-export.js` (HTML) と `report-rmd.js` (R Markdown)。計算エンジンの関数を足すときに、ここを直す必要はない (R のコードがないと書かれるだけ)
+`execute.js` は、計算の間に呼ばれた関数と引数を `noteCalls()` (`services/rstats-areas.js`) で受け取り、`analysisCode()` (`services/analysis-code.js`) で JavaScript のコードにして `result.code.js` に入れる。`result.code.parts` は、この結果のモデルを使う別の分析が、自分のコードの前に付けるための部品 (式を持つ関数の行と、読む列)。レポートには `js` だけが入る。計算エンジンの関数を足すときに、ここを直す必要はない。点検は `node tests/fixtures/calc-code/check-examples.mjs generated 0 3` など (コードを実行し直して、結果と比べる)
 
 ## エラーの伝え方
 
