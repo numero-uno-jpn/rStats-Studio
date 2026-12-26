@@ -2,6 +2,9 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import PlotChart from './PlotChart.vue';
+import { estimateText } from '../analyses/contingency/figures.js';
+import { figureWords } from '../i18n/figure-words.js';
+import { resultTableText } from '../i18n/result-tables.js';
 import { metaAnalysisForestSpec, metaAnalysisFunnelSpec } from '../charts/meta-analysis.js';
 
 const props = defineProps({
@@ -20,13 +23,18 @@ const pooled = computed(() => props.forestData.layers.pooled || []);
 const pooledLabel = (type) => type === 'common' ? t.value('metaCommon') : type === 'random' ? t.value('metaRandom') : t.value('metaPrediction');
 const displayed = (value) => value;
 
-const forestHeight = computed(() => Math.max(300, 170 + studies.value.length * 34 + pooled.value.length * 30));
+const forestHeight = computed(() => Math.max(220, 100 + (studies.value.length + pooled.value.length) * 28));
 const forestChartSpec = computed(() => {
+  const word = figureWords(props.locale);
+  const percent = new Intl.NumberFormat(props.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const interval = resultTableText(props.locale)('ci', { level: Number((100 * (props.fit.levelMa ?? 0.95)).toFixed(2)) });
+  const name = props.exponentiate ? word('effectRatio') : t.value('metaEffectScale');
   const data = {
-    studies: studies.value.map((row) => ({ ...row, estimateLabel: fmt(row.estimate) })),
-    pooled: pooled.value.map((row) => ({ ...row, typeLabel: pooledLabel(row.type) })),
+    studies: studies.value.map((row) => ({ ...row, estimateLabel: fmt(row.estimate), text: estimateText(row), weightText: Number.isFinite(row.weight) ? `${percent.format(row.weight)}%` : '' })),
+    pooled: pooled.value.map((row) => ({ ...row, typeLabel: pooledLabel(row.type), text: estimateText(row) })),
+    diamonds: props.forestData.layers.diamonds ?? [],
     exponentiate: props.exponentiate,
-    labels: { x: t.value(props.exponentiate ? 'metaRatioScale' : 'metaEffectScale') },
+    labels: { x: `${name} (${interval})`, estimate: interval, weight: word('weight') },
   };
   return (Plot, context) => metaAnalysisForestSpec(Plot, context, data);
 });

@@ -1,23 +1,52 @@
 // Meta-analysis: the study/pooled-estimate forest plot and the funnel plot, from rStats.js
 // /plot forest and funnel data (result.forestData, result.funnelData). Colours come from PlotChart.
+import { namesWidth, shortened, textWidth } from './chart-names.js';
+import { ratioAxis } from './ratio-axis.js';
+
+const SIZE = 12;
 
 /**
- * data: { studies: [{ y, estimate, lower, upper, label, estimateLabel }],
- *         pooled: [{ y, estimate, lower, upper, type, typeLabel }], exponentiate: boolean, labels: { x } }
+ * The studies from the top with their names, numbers and weights; the pooled results below them (diamonds, the
+ * prediction interval a line).
+ * data: { studies: [{ y, estimate, lower, upper, weight, label, estimateLabel, text, weightText }],
+ *         pooled: [{ y, estimate, lower, upper, type, typeLabel, text }], diamonds: [{ x, y, group }],
+ *         exponentiate: boolean, labels: { x, estimate, weight } }
  */
-export function metaAnalysisForestSpec(Plot, context, { studies, pooled, exponentiate, labels }) {
+export function metaAnalysisForestSpec(Plot, context, { studies, pooled, diamonds = [], exponentiate, labels }) {
+  const rows = [...studies.map((row) => ({ ...row, name: row.label })), ...pooled.map((row) => ({ ...row, name: row.typeLabel }))];
+  const widest = (texts) => namesWidth(texts.filter(Boolean), SIZE);
+  const marginLeft = Math.round(namesWidth(rows.map(({ name }) => name ?? ''), SIZE, context.width * 0.36)) + 16;
+  const numbers = widest([labels.estimate, ...rows.map(({ text }) => text)]);
+  const weights = widest([labels.weight, ...studies.map(({ weightText }) => weightText)]);
+  // Without room for the columns only the names stay; the numbers are in the chart's table.
+  const wide = numbers > 0 && context.width - marginLeft - numbers - weights > 240;
+  const marginRight = wide ? Math.round(numbers + weights + 44) : 24;
+  const ends = rows.flatMap(({ lower, upper, estimate }) => [lower, upper, estimate]).filter((value) => Number.isFinite(value) && (!exponentiate || value > 0));
+  const heaviest = Math.max(0, ...studies.map(({ weight }) => weight ?? 0));
+  const left = { y: 'y', frameAnchor: 'left', textAnchor: 'start', fill: 'currentColor' };
+  const right = { y: 'y', frameAnchor: 'right', textAnchor: 'end', fill: 'currentColor' };
+  const heading = (text, dx) => Plot.text([text], { text: (d) => d, frameAnchor: 'top-right', textAnchor: 'end', dx, dy: -20, fontWeight: 600, fill: 'currentColor' });
   return {
-    marginLeft: 20,
-    marginRight: 24,
-    marginBottom: 48,
-    x: { label: labels.x },
-    y: { axis: null, domain: [Math.max(...studies.map((d) => d.y), 1) + 0.6, Math.min(...pooled.map((d) => d.y), 0) - 0.6] },
+    // The headings stand below the "…" menu.
+    marginTop: 60,
+    marginLeft,
+    marginRight,
+    marginBottom: 50,
+    x: { label: labels.x, ...(exponentiate ? ratioAxis([Math.min(1, ...ends) / 1.08, Math.max(1, ...ends) * 1.08]) : { nice: true }) },
+    y: { axis: null, domain: [Math.min(0, ...pooled.map((d) => d.y)) - 0.7, Math.max(1, ...studies.map((d) => d.y)) + 0.6] },
     marks: [
       Plot.ruleX([exponentiate ? 1 : 0], { stroke: 'currentColor', strokeDasharray: '4,4', strokeOpacity: 0.65 }),
-      Plot.ruleY(studies, { y: 'y', x1: 'lower', x2: 'upper', stroke: 'currentColor', strokeOpacity: 0.8 }),
-      Plot.dot(studies, { x: 'estimate', y: 'y', stroke: 'currentColor', title: (d) => d.label + ': ' + d.estimateLabel, r: 4, tip: true }),
-      Plot.ruleY(pooled, { y: 'y', x1: 'lower', x2: 'upper', stroke: 'currentColor', strokeWidth: 3 }),
-      Plot.dot(pooled, { x: 'estimate', y: 'y', title: (d) => d.typeLabel, r: 6, symbol: 'diamond', fill: 'currentColor', tip: true }),
+      Plot.ruleY(studies, { y: 'y', x1: 'lower', x2: 'upper', stroke: 'currentColor', strokeWidth: 1.3 }),
+      Plot.ruleY(pooled.filter(({ type }) => type === 'prediction'), { y: 'y', x1: 'lower', x2: 'upper', stroke: 'currentColor', strokeWidth: 3 }),
+      Plot.dot(studies.map((row) => ({ ...row, size: row.weight > 0 && heaviest > 0 ? 2.5 + 4.5 * Math.sqrt(row.weight / heaviest) : 4 })), { x: 'estimate', y: 'y', fill: 'currentColor', symbol: 'square', r: { value: 'size', scale: null }, title: (d) => d.label + ': ' + d.estimateLabel, tip: true }),
+      Plot.line(diamonds, { x: 'x', y: 'y', z: 'group', stroke: 'currentColor', fill: 'currentColor' }),
+      Plot.text(rows, { ...left, dx: 4 - marginLeft, text: (d) => shortened(d.name ?? '', SIZE, marginLeft - 8), title: 'name' }),
+      ...(wide ? [
+        Plot.text(rows, { ...right, dx: numbers + 16, text: 'text' }),
+        Plot.text(studies, { ...right, dx: marginRight - 8, text: 'weightText' }),
+        heading(labels.estimate, numbers + 16),
+        heading(labels.weight, marginRight - 8),
+      ] : []),
     ],
   };
 }

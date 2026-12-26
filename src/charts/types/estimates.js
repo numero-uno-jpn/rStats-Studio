@@ -1,11 +1,12 @@
 // Estimates with their intervals, one per line (a forest of ratios, differences or shares), from a result. Not a type of
 // the chart builder: the data are given by the figures of the analyses.
-import { isNarrow, ratioText } from '../coxph-forest.js';
+import { textWidth } from '../chart-names.js';
+import { ratioAxis } from '../ratio-axis.js';
 
 export async function data() { throw new Error('The estimates come from a result.'); }
 
 /** layers: { rows: [{ name, estimate, lower, upper }], reference, log } */
-export function draw({ Plot, layers, r, strokeWidth, ink, o }) {
+export function draw({ Plot, context, layers, r, strokeWidth, ink, o }) {
   const { rows, reference, log } = layers;
   const usable = rows.filter(({ estimate }) => Number.isFinite(estimate) && (!log || estimate > 0));
   const withInterval = usable.filter(({ lower, upper }) => Number.isFinite(lower) && Number.isFinite(upper) && (!log || lower > 0));
@@ -13,17 +14,20 @@ export function draw({ Plot, layers, r, strokeWidth, ink, o }) {
   const ends = [reference, ...withInterval.flatMap(({ lower, upper }) => [lower, upper]), ...usable.map(({ estimate }) => estimate)].filter((value) => Number.isFinite(value) && value > 0);
   const [low, high] = [Math.min(...ends), Math.max(...ends)];
   const beyond = Math.max(1.1, (high / low) ** 0.08);
+  // The numbers stand in a column on the right, as in an article; over their points where there is no room for it.
+  const column = Math.max(0, ...usable.map(({ text }) => textWidth(text ?? '', o.fontSize)));
   const longest = Math.max(0, ...rows.map(({ name }) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.58), 0)));
+  const marginLeft = Math.round(Math.min(280, 28 + longest * o.fontSize));
+  const beside = column > 0 && context.width - marginLeft - column > 240;
   return {
     marks: [
-      ...(log && isNarrow(usable) ? [Plot.axisX({ text: ratioText })] : []),
       ...(Number.isFinite(reference) ? [Plot.ruleX([reference], { stroke: 'currentColor', strokeDasharray: '4,4', strokeOpacity: 0.7 })] : []),
       Plot.ruleY(withInterval, { y: 'name', x1: 'lower', x2: 'upper', stroke: ink, strokeWidth: strokeWidth + 0.5 }),
       Plot.dot(usable, { y: 'name', x: 'estimate', fill: ink, r: r + 2, symbol: 'square', tip: true }),
-      Plot.text(usable, { y: 'name', x: 'estimate', text: 'text', dy: -13, fill: 'currentColor' }),
+      Plot.text(usable, beside ? { y: 'name', text: 'text', frameAnchor: 'right', textAnchor: 'start', dx: 14, fill: 'currentColor' } : { y: 'name', x: 'estimate', text: 'text', dy: -13, fill: 'currentColor' }),
     ],
-    xAxis: log ? { type: 'log', tickFormat: '~g', nice: false, ...(ends.length ? { domain: [low / beyond, high * beyond] } : {}) } : { nice: true },
-    extra: { marginLeft: Math.round(Math.min(280, 28 + longest * o.fontSize)) },
+    xAxis: log && ends.length ? ratioAxis([low / beyond, high * beyond]) : { nice: true },
+    extra: { marginLeft, ...(beside ? { marginRight: Math.round(column + 22) } : {}) },
     yAxis: { domain: rows.map(({ name }) => name), type: 'point', nice: false, label: null, padding: 0.6 },
   };
 }

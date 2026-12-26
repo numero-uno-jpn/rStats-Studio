@@ -115,21 +115,21 @@ const histogramTable = computed(() => ({
       <p v-else-if="status === 'tooFew'" class="form-hint">{{ t('chartNeedsTwoObservations') }}</p>
       <div v-if="plots" class="variable-distribution-grid">
         <figure class="variable-distribution-chart"><figcaption>{{ copy.histogram }}</figcaption>
-          <PlotChart :spec="histogramSpec" :title="copy.histogram" :summary="compareNormal ? copy.normalCurveNote : ''" :table="histogramTable" :height="240" :locale="locale" host-class="variable-chart-histogram" filename="histogram" />
+          <PlotChart :paper="false" :spec="histogramSpec" :title="copy.histogram" :summary="compareNormal ? copy.normalCurveNote : ''" :table="histogramTable" :height="240" :locale="locale" host-class="variable-chart-histogram" filename="histogram" />
         </figure>
         <figure class="variable-distribution-chart"><figcaption>{{ copy.normalQq }}</figcaption>
-          <PlotChart :spec="qqSpec" :title="copy.normalQq" :summary="copy.normalQqNote" :height="240" :locale="locale" host-class="variable-chart-qq" filename="normal-qq" />
+          <PlotChart :paper="false" :spec="qqSpec" :title="copy.normalQq" :summary="copy.normalQqNote" :height="240" :locale="locale" host-class="variable-chart-qq" filename="normal-qq" />
         </figure>
         <figure class="variable-distribution-chart"><figcaption>{{ copy.boxPoints }}</figcaption>
-          <PlotChart :spec="boxSpec" :title="copy.boxPoints" :summary="copy.boxPointsNote" :height="240" :locale="locale" host-class="variable-chart-box" filename="box-plot" />
+          <PlotChart :paper="false" :spec="boxSpec" :title="copy.boxPoints" :summary="copy.boxPointsNote" :height="240" :locale="locale" host-class="variable-chart-box" filename="box-plot" />
         </figure>
         <figure class="variable-distribution-chart"><figcaption>{{ copy.ecdf }}</figcaption>
-          <PlotChart :spec="ecdfSpec" :title="copy.ecdf" :summary="compareNormal ? copy.normalCdfNote : ''" :height="240" :locale="locale" host-class="variable-chart-ecdf" filename="ecdf" />
+          <PlotChart :paper="false" :spec="ecdfSpec" :title="copy.ecdf" :summary="compareNormal ? copy.normalCdfNote : ''" :height="240" :locale="locale" host-class="variable-chart-ecdf" filename="ecdf" />
         </figure>
       </div>
     </template>
     <figure v-else-if="frequencies?.length" class="variable-distribution-chart"><figcaption>{{ copy.counts }}</figcaption>
-    <PlotChart :spec="countsSpec" :title="copy.counts" :height="240" :locale="locale" host-class="variable-chart-counts" filename="counts" />
+    <PlotChart :paper="false" :spec="countsSpec" :title="copy.counts" :height="240" :locale="locale" host-class="variable-chart-counts" filename="counts" />
     </figure>
   </div>
 </template>

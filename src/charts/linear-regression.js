@@ -1,21 +1,5 @@
-// Linear regression: the coefficient forest plot and the observed-vs-fitted calibration plot, from
-// rStats.js /plot data (result.coefficientPlotData, result.calibrationData). Colours come from
-// PlotChart.
-
-/** data: { rows: [{ term, estimate, lower, upper, titleLabel }], labels: { x } } */
-export function linearRegressionCoefficientsSpec(Plot, context, { rows, labels }) {
-  return {
-    marginLeft: 150,
-    marginBottom: 52,
-    x: { label: labels.x, grid: true },
-    y: { domain: rows.map((row) => row.term) },
-    marks: [
-      Plot.ruleX([0], { stroke: 'currentColor', strokeDasharray: '4,4', strokeOpacity: 0.65 }),
-      Plot.ruleY(rows, { y: 'term', x1: 'lower', x2: 'upper', stroke: 'currentColor', strokeWidth: 2 }),
-      Plot.dot(rows, { x: 'estimate', y: 'term', r: 4, stroke: 'currentColor', title: (row) => row.titleLabel, tip: true }),
-    ],
-  };
-}
+// Linear regression: the observed-vs-fitted calibration plot, from rStats.js /plot data (result.calibrationData).
+// Colours come from PlotChart.
 
 /** data: { points: [{ x, y, row }], smooth: [{ x, y }], reference: [{ x, y }], labels: { x, y, row } } */
 export function linearRegressionCalibrationSpec(Plot, context, { points, smooth, reference, labels }) {

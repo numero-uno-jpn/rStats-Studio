@@ -4,7 +4,7 @@ import { chartOptionMessages } from '../../i18n/app-copy.js';
 import { jitterOffsets } from '../chart-layout.js';
 import { asColumn, hasMissing, groupLevels, shaped } from '../chart-values.js';
 
-export async function data({ data, xVariable, yVariable, groupVariable, options, t, resultLocale }) {
+export async function data({ data, xVariable, yVariable, groupVariable, options, t, resultLocale, quietPoints }) {
   let layers;
   let xLabel = xVariable?.label || xVariable?.name || '';
   let yLabel = yVariable?.label || yVariable?.name || '';
@@ -57,7 +57,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
     ? rows.map((row) => ({ x: String(row[xName]), group: groupName ? String(row[groupName]) : null, y: Number(row[yName]), subject: String(row[settings.subjectBy]) }))
       .sort((a, b) => categories.indexOf(a.x) - categories.indexOf(b.x))
     : null;
-  layers = { cells, points, categories, groups, ...(subjects ? { subjects } : {}) };
+  layers = { cells, points, categories, groups, ...(quietPoints ? { quietPoints } : {}), ...(subjects ? { subjects } : {}) };
   const optionCopy = chartOptionMessages[resultLocale] || chartOptionMessages.en;
   const intervalName = settings.summaryInterval === 'ci' ? Math.round(level * 100) + '% ' + optionCopy['summaryInterval.ci'] : optionCopy['summaryInterval.' + settings.summaryInterval];
   yLabel = optionCopy['summaryStat.' + settings.summaryStat] + ': ' + (yVariable.label || yVariable.name) + (settings.summaryInterval === 'none' ? '' : ' (' + intervalName + ')');
@@ -92,14 +92,14 @@ export function draw({ P, within, layers, o, r, strokeWidth, opacity, ink, colou
       P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth: strokeWidth + 1 }),
     ] : []),
     ...(o.summaryElement === 'bar' ? [P.rectY(layers.cells, { x1: (d) => at(d) - half, x2: (d) => at(d) + half, y1: 0, y2: 'y', ...colour, fillOpacity: 0.85 * opacity, tip: true }), P.ruleY([0])] : []),
-    ...(o.summaryPoints && layers.points?.length ? [P.dot(layers.points, shaped({ x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...colour, fillOpacity: 0.35 * opacity }, o.pointShape))] : []),
+    ...(o.summaryPoints && layers.points?.length ? [P.dot(layers.points, shaped({ x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...(layers.quietPoints ? { fill: 'currentColor' } : colour), fillOpacity: (layers.quietPoints ? 0.22 : 0.35) * opacity }, o.pointShape))] : []),
     ...(o.summaryElement === 'line' ? [P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth, strokeOpacity: opacity })] : []),
     ...(withInterval.length ? [
       P.ruleX(withInterval, { x: at, y1: 'lower', y2: 'upper', ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
       P.ruleY(withInterval.filter((d) => within.y(d.lower)), { y: 'lower', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
       P.ruleY(withInterval.filter((d) => within.y(d.upper)), { y: 'upper', x1: (d) => at(d) - 0.05, x2: (d) => at(d) + 0.05, ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),
     ] : []),
-    ...(o.summaryElement === 'bar' ? [] : [P.dot(layers.cells, shaped({ x: at, y: 'y', r: r + 1, ...colour, fillOpacity: opacity, tip: true }, o.pointShape))]),
+    ...(o.summaryElement === 'bar' ? [] : [P.dot(layers.cells, shaped({ x: at, y: 'y', r: r + (layers.quietPoints ? 2 : 1), ...colour, fillOpacity: opacity, tip: true }, o.pointShape))]),
   ];
   xAxis = { domain: [-0.6, categories.length - 0.4], ticks: categories.map((_, index) => index), tickFormat: (index) => categories[index] ?? '', ...(horizontal ? { reverse: true, labelArrow: 'none' } : {}) };
   if (colourField && groups[0] !== null) extra.color = { domain: groups, legend: o.legend };

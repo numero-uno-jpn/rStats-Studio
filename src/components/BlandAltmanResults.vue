@@ -26,7 +26,7 @@ const lineRows = computed(() => props.plotData.layers.lines.map((line) => ({
   value: line.y,
 })));
 const chartSpec = computed(() => {
-  const lines = lineRows.value.map((row) => ({ label: t.value(row.kindKey), value: row.value, mean: row.kind === 'mean difference' }));
+  const lines = lineRows.value.map((row) => ({ label: t.value(row.kindKey), value: row.value, text: fmt(row.value), mean: row.kind === 'mean difference' }));
   const labels = { x: t.value('blandAltmanMean'), y: t.value('blandAltmanDifference'), pair: t.value('blandAltmanPair') };
   const data = { points: points.value, lines, labels };
   return (Plot, context) => blandAltmanSpec(Plot, context, data);

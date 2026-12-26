@@ -5,6 +5,7 @@ import PlotChart from './PlotChart.vue';
 import { RISK_PLACES, riskHeight, survivalSpec } from '../charts/survival.js';
 import { PALETTE_IDS, paletteColors } from '../charts/palettes.js';
 import { chartOptionMessages } from '../i18n/app-copy.js';
+import { figureWords } from '../i18n/figure-words.js';
 
 const props = defineProps({
   // The record of the result: the palette and the place of the numbers at risk are kept with it.
@@ -21,19 +22,34 @@ const props = defineProps({
   summaryLabelKey: { type: String, default: 'stratum' },
   showCensorHint: { type: Boolean, default: true },
   confLevel: { type: Number, default: null },
+  // The test of the groups { name, p (its text) }: it can be shown in the figure.
+  test: { type: Object, default: null },
   showRiskTable: { type: Boolean, default: true },
   showSummaryCounts: { type: Boolean, default: true },
   showSummaryTable: { type: Boolean, default: true },
   showConfidenceBand: { type: Boolean, default: true },
 });
 const t = computed(() => createTranslator(props.locale));
-const groups = computed(() => props.plotData.meta?.groups || [...new Set(props.plotData.layers.steps.map((row) => row.group))]);
-const riskTimes = computed(() => [...new Set(props.plotData.layers.riskTable.map((row) => row.x))]);
+// The curves by the names of their groups: "group=A" of the engine is A, and a curve of a cause names the cause.
+const curveNames = computed(() => {
+  const names = new Map();
+  for (const { group, stratum, cause } of props.plotData.layers.steps) {
+    if (names.has(group)) continue;
+    const ofCause = `${t.value('cumincCause')} ${cause}`;
+    names.set(group, cause === undefined ? plainName(group) : props.record?.options?.cumincGroupVariable ? `${stratum}, ${ofCause}` : ofCause);
+  }
+  return names;
+});
+function plainName(name) { return String(name).replace(/^group=/, ''); }
+const named = (rows) => (rows ?? []).map((row) => ({ ...row, group: curveNames.value.get(row.group) ?? plainName(row.group) }));
+const layers = computed(() => ({ steps: named(props.plotData.layers.steps), censor: named(props.plotData.layers.censor), riskTable: named(props.plotData.layers.riskTable) }));
+const groups = computed(() => (props.plotData.meta?.groups ?? [...curveNames.value.keys()]).map((group) => curveNames.value.get(group) ?? plainName(group)));
+const riskTimes = computed(() => [...new Set(layers.value.riskTable.map((row) => row.x))]);
 const riskRows = computed(() => groups.value.map((group) => ({ group, values: riskTimes.value.map((time) => riskValue(group, time)) })));
-const detailedRows = computed(() => Array.isArray(props.tableData?.layers?.rows) ? props.tableData.layers.rows : []);
+const detailedRows = computed(() => Array.isArray(props.tableData?.layers?.rows) ? named(props.tableData.layers.rows) : []);
 const hasRestrictedMean = computed(() => Array.isArray(props.fit.rmean) && props.fit.rmean.some(Number.isFinite));
 const summaryRows = computed(() => (props.fit.medianRows || []).map((stratum, index) => ({
-  stratum,
+  stratum: plainName(stratum),
   records: props.fit.records?.[index] ?? '—',
   events: props.fit.events?.[index] ?? '—',
   median: props.fit.median?.[index]?.[0],
@@ -45,7 +61,7 @@ const numberFormat = computed(() => new Intl.NumberFormat(props.locale, { maximu
 function fmt(value) { return Number.isFinite(value) ? numberFormat.value.format(value) : '—'; }
 
 function riskValue(group, time) {
-  return props.plotData.layers.riskTable.find((row) => row.group === group && row.x === time)?.nRisk ?? '—';
+  return layers.value.riskTable.find((row) => row.group === group && row.x === time)?.nRisk ?? '—';
 }
 function formatTime(value) {
   return new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(value);
@@ -66,12 +82,25 @@ function chooseRiskPlace(place) {
   riskPlace.value = place;
   keepChoice({ risk: place });
 }
-const canShowRisk = computed(() => Boolean(props.showRiskTable && props.record && props.plotData.layers.riskTable?.length));
+const showP = ref(false);
+watch(() => props.record?.figure?.p, (shown) => { showP.value = shown === true; }, { immediate: true });
+function chooseP(shown) {
+  showP.value = shown;
+  keepChoice({ p: shown });
+}
+// The column of the groups, before their names in the legend.
+const groupColumn = computed(() => {
+  const { section, options = {}, inputSnapshot } = props.record ?? {};
+  const id = { survival: options.survivalGroupVariable, cuminc: options.cumincGroupVariable }[section];
+  const variable = id && inputSnapshot?.dataset?.variables?.find((item) => item.id === id);
+  return variable ? variable.label || variable.name : '';
+});
+const canShowRisk = computed(() => Boolean(props.showRiskTable && props.record && layers.value.riskTable.length));
 // The numbers at the times rStats.js gives them for; the curve of log(-log(S)) is drawn over log(time).
 const risk = computed(() => {
   if (!canShowRisk.value || riskPlace.value === 'none') return undefined;
   const overLog = props.fun === 'cloglog';
-  const rows = props.plotData.layers.riskTable.filter(({ x }) => !overLog || x > 0).map(({ group, x, nRisk }) => ({ group, x: overLog ? Math.log(x) : x, nRisk }));
+  const rows = layers.value.riskTable.filter(({ x }) => !overLog || x > 0).map(({ group, x, nRisk }) => ({ group, x: overLog ? Math.log(x) : x, nRisk }));
   return { place: riskPlace.value, rows, title: t.value('riskTable'), format: fmt, ...(overLog ? { tickFormat: fmt } : {}) };
 });
 const chartHeight = computed(() => 360 + (['below', 'above'].includes(risk.value?.place) ? riskHeight(groups.value) : 0));
@@ -86,14 +115,15 @@ function rangeOf(colors) {
 }
 const chartSpec = computed(() => {
   const chosen = palette.value;
-  const layers = props.plotData.layers;
   const data = {
-    steps: layers.steps,
-    censor: layers.censor || [],
+    steps: layers.value.steps,
+    censor: layers.value.censor,
     groups: groups.value,
     showBand: props.showConfidenceBand && props.fun !== 'cumhaz',
     unitDomain: props.fun === 'surv' || props.fun === 'event',
     risk: risk.value,
+    legendTitle: groupColumn.value,
+    note: showP.value && props.test ? `${props.test.name}: p ${/^[<>]/.test(props.test.p) ? props.test.p.replace(/^([<>])\s*/, '$1 ') : `= ${props.test.p}`}` : '',
     labels: {
       x: props.xLabelKey ? t.value(props.xLabelKey) : props.plotData.meta.xLabel,
       y: props.yLabelKey ? t.value(props.yLabelKey) : props.plotData.meta.yLabel,
@@ -110,7 +140,7 @@ const chartTable = computed(() => ({
     { key: 'ymin', label: t.value('ciLowerLimit') },
     { key: 'ymax', label: t.value('ciUpperLimit') },
   ],
-  rows: props.plotData.layers.steps,
+  rows: layers.value.steps,
 }));
 </script>
 
@@ -123,6 +153,7 @@ const chartTable = computed(() => ({
         <select :value="palette" @change="choosePalette($event.target.value)"><option v-for="id in PALETTE_IDS" :key="id" :value="id">{{ paletteTexts[`palette.${id}`] }}</option></select></label>
       <label v-if="canShowRisk" class="survival-palette survival-risk-place"><span>{{ paletteTexts.riskPlace }}</span>
         <select :value="riskPlace" @change="chooseRiskPlace($event.target.value)"><option v-for="place in RISK_PLACES" :key="place" :value="place">{{ paletteTexts[`riskPlace.${place}`] }}</option></select></label>
+      <label v-if="record && test" class="survival-palette survival-p"><input type="checkbox" :checked="showP" @change="chooseP($event.target.checked)"><span>{{ figureWords(locale)('showP') }}</span></label>
     </div>
     <PlotChart :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" :height="chartHeight" host-class="survival-plot-host" filename="survival-curve" />
     <section v-if="showSummaryTable" class="survival-summary-section" aria-labelledby="survival-summary-title">

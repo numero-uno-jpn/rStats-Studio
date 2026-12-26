@@ -1,6 +1,7 @@
 // Multivariate analyses: the PCA biplot, the k-means cluster scatter, the hierarchical-clustering
 // dendrogram, and the silhouette-width bar chart, from rStats.js result.plotData /
 // result.silhouette. Colours come from PlotChart.
+import { namesWidth } from './chart-names.js';
 
 /**
  * data: { observations: [{ x, y, index }], variables: [{ x, y, variable, group }], labels: { x, y, observations, variables } }
@@ -8,18 +9,22 @@
  * arrows and their text pick up a colour from the theme's series scale; observations stay neutral.
  */
 export function multivariatePcaSpec(Plot, context, { observations, variables, labels }) {
+  // The arrows show directions and relative lengths: all of them are drawn with one factor, to fit the points.
+  const reach = (rows) => rows.reduce((most, { x, y }) => Math.max(most, Math.abs(x), Math.abs(y)), 0);
+  const factor = observations.length && reach(variables) > 0 ? (0.85 * reach(observations)) / reach(variables) : 1;
+  const arrows = variables.map((row) => ({ ...row, x: row.x * factor, y: row.y * factor }));
   return {
     marginLeft: 58,
     marginBottom: 48,
     color: { domain: variables.length ? [labels.variables] : [] },
-    x: { label: labels.x, grid: true },
-    y: { label: labels.y, grid: true },
+    x: { label: labels.x, insetLeft: 24, insetRight: 24 + Math.min(110, namesWidth(variables.map(({ variable }) => String(variable)), 12)) },
+    y: { label: labels.y, inset: 16 },
     marks: [
       Plot.ruleX([0], { strokeOpacity: 0.35, stroke: 'currentColor' }),
       Plot.ruleY([0], { strokeOpacity: 0.35, stroke: 'currentColor' }),
       Plot.dot(observations, { x: 'x', y: 'y', r: 3.2, fill: 'currentColor', fillOpacity: 0.68, title: (d) => labels.observations + ' ' + d.index, tip: true }),
-      Plot.link(variables, { x1: 0, y1: 0, x2: 'x', y2: 'y', stroke: 'group', strokeWidth: 1.8 }),
-      Plot.text(variables, { x: 'x', y: 'y', text: 'variable', dy: -8, fill: 'group', fontSize: 11 }),
+      Plot.arrow(arrows, { x1: 0, y1: 0, x2: 'x', y2: 'y', stroke: 'group', strokeWidth: 1.8 }),
+      ...[1, -1].map((side) => Plot.text(arrows.filter(({ x }) => (x >= 0 ? 1 : -1) === side), { x: 'x', y: 'y', text: 'variable', dx: 7 * side, textAnchor: side > 0 ? 'start' : 'end', stroke: context.colors?.background ?? 'white', strokeWidth: 4, fill: 'group', fontSize: 12 })),
     ],
   };
 }

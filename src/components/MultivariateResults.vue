@@ -22,6 +22,14 @@ function labels() {
   return map[props.locale] || map.en;
 }
 
+// PC1 (73.0%): the share of the variance, where the result has the standard deviation of every component.
+function componentLabel(name) {
+  const sdev = props.result.fit?.sdev ?? props.result.values?.sdev;
+  const own = sdev?.[Number(/^PC(\d+)$/.exec(name)?.[1]) - 1];
+  if (!Number.isFinite(own)) return name;
+  const share = own ** 2 / sdev.reduce((sum, value) => sum + value ** 2, 0);
+  return `${name} (${new Intl.NumberFormat(props.locale, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(share)})`;
+}
 const isCluster = computed(() => ['multivariate-cluster', 'multivariate-kmeans'].includes(props.result.kind));
 const chartHeight = computed(() => {
   const data = props.result.plotData;
@@ -33,7 +41,7 @@ const chartSpec = computed(() => {
   if (props.result.kind === 'multivariate-pca') {
     const observations = data.layers.observations;
     const variables = data.layers.variables.map((row) => ({ ...row, group: labels().variables }));
-    const chartData = { observations, variables, labels: { x: data.meta.xLabel, y: data.meta.yLabel, observations: labels().observations, variables: labels().variables } };
+    const chartData = { observations, variables, labels: { x: componentLabel(data.meta.xLabel), y: componentLabel(data.meta.yLabel), observations: labels().observations, variables: labels().variables } };
     return (Plot, context) => multivariatePcaSpec(Plot, context, chartData);
   }
   if (props.result.kind === 'multivariate-kmeans') {

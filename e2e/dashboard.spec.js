@@ -1800,9 +1800,9 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   await expect(formula).toHaveValue('Surv(v5, v6) ~ v3 + strata(v2)');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
-  const forest = page.locator('.cox-forest-plot');
+  const forest = page.locator('.result-figures');
   await expect(forest).toBeVisible();
-  const host = forest.locator('.cox-forest-plot-host');
+  const host = forest.locator('[data-rendered], [data-render-error]').first();
   await expect.poll(async () => (await host.getAttribute('data-rendered')) || (await host.getAttribute('data-render-error'))).toBe('true');
   await expect(host.locator('svg')).toBeVisible();
   // Plain decimals on the axis, not 860m.
@@ -1810,9 +1810,8 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   await expect(host.locator('svg').getByText(/^[0-9.]+m$/)).toHaveCount(0);
   await expect(page.locator('[data-table="coefficients"] tbody tr')).toHaveCount(1);
   await expect(page.locator('[data-table="coefficients"]')).toContainText('Stratified by');
-  await expect(forest.locator('.cox-forest-table')).toHaveCount(0);
   await setUiLocale(page, 'ja');
-  await expect(forest).toContainText('Coxハザード比フォレストプロット');
+  await expect(forest).toContainText('ハザード比');
 });
 
 

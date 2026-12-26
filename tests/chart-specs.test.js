@@ -4,13 +4,13 @@ import { blandAltmanSpec } from '../src/charts/bland-altman.js';
 import { survivalSpec } from '../src/charts/survival.js';
 import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '../src/charts/analysis-diagnostics.js';
 import { correspondenceMapSpec, screePlotSpec } from '../src/charts/correspondence-analysis.js';
-import { coxphForestSpec, isNarrow, ratioText } from '../src/charts/coxph-forest.js';
+import { ratioText, ratioTicks } from '../src/charts/ratio-axis.js';
 import { coxphZphSpec } from '../src/charts/coxph-zph.js';
 import { emmInteractionSpec, emmMeansSpec } from '../src/charts/emm.js';
 import { glmCalibrationSpec, glmResidualSpec } from '../src/charts/glm.js';
 import { labbeSpec } from '../src/charts/labbe.js';
 import { ldaScoresSpec } from '../src/charts/lda.js';
-import { linearRegressionCalibrationSpec, linearRegressionCoefficientsSpec } from '../src/charts/linear-regression.js';
+import { linearRegressionCalibrationSpec } from '../src/charts/linear-regression.js';
 import { mdsConfigurationSpec } from '../src/charts/mds.js';
 import { metaAnalysisForestSpec, metaAnalysisFunnelSpec } from '../src/charts/meta-analysis.js';
 import { multivariateClusterSpec, multivariateKmeansSpec, multivariatePcaSpec, multivariateSilhouetteSpec } from '../src/charts/multivariate.js';
@@ -50,10 +50,6 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     }),
     screePlotSpec(Plot, context, { bars: [{ dimension: 'Dim 1', inertia: 0.4, percent: 60 }], labels: { x: 'Dimension', y: 'Inertia' } }),
   ];
-  const coxphForest = coxphForestSpec(Plot, context, {
-    rows: [{ label: 'Age', estimate: 1.2, lower: 1.0, upper: 1.4, term: 'age' }, { label: 'Sex', estimate: NaN, lower: NaN, upper: NaN, term: 'sex', reference: true }],
-    labels: { x: 'Hazard ratio' },
-  });
   const coxphZph = coxphZphSpec(Plot, context, {
     points: [{ time: 1, residual: 0.1, term: 'age', residualLabel: '0.100' }],
     labels: { x: 'Transformed time', y: 'Scaled residual' },
@@ -74,7 +70,6 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
   });
   const lda = ldaScoresSpec(Plot, context, { rows: [{ x: 1, y: 0.5, group: 'A', label: 'Row 1', predicted: 'A' }], two: true, labels: { x: 'LD1', y: 'LD2', group: 'Class' } });
   const linearRegression = [
-    linearRegressionCoefficientsSpec(Plot, context, { rows: [{ term: 'x', estimate: 1, lower: 0.5, upper: 1.5, titleLabel: 'x: 1.000 (0.500, 1.500)' }], labels: { x: 'Coefficient estimate' } }),
     linearRegressionCalibrationSpec(Plot, context, { points: [{ x: 1, y: 1, row: 1 }], smooth: [], reference: [{ x: 0, y: 0 }, { x: 1, y: 1 }], labels: { x: 'Fitted', y: 'Observed', row: 'Row' } }),
   ];
   const mds = mdsConfigurationSpec(Plot, context, { rows: [{ x: 1, y: 0.5, label: 'A' }], two: true, labels: { x: 'Dim 1', y: 'Dim 2' } });
@@ -117,7 +112,7 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     chartBuilderSpec(Plot, context, { kind: 'scatter', xLabel: 'x', yLabel: 'y', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', yField: 'y', groupField: 'g', layers: { valid: [{ x: 1, y: 2, g: 'A' }] } }),
     chartBuilderSpec(Plot, context, { kind: 'bar', xLabel: 'x', yLabel: 'Count', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', layers: { bars: [{ x: 'A', group: null, y: 1, n: 1 }], order: ['A'], groups: [null] } }),
   ];
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta, ordinal, ...qualityControl, ...chartBuilder]) {
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta, ordinal, ...qualityControl, ...chartBuilder]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
@@ -131,15 +126,15 @@ test('regression diagnostics: the row title uses the translated label', () => {
   assert.equal(dot.options.title({ row: 3 }), 'Row 3');
 });
 
-test('Bland–Altman: limit lines dashed, the mean difference solid, the legend in the line labels', () => {
+test('Bland–Altman: limit lines dashed, the mean difference solid, each with its name and value', () => {
   const spec = blandAltmanSpec(Plot, context, {
     points: [], lines: [{ label: 'Mean difference', value: 0, mean: true }, { label: 'Lower limit', value: -1, mean: false }],
     labels: { x: 'Mean', y: 'Difference', pair: 'Pair' },
   });
-  const rule = spec.marks.find((mark) => mark.mark === 'ruleY');
-  assert.equal(rule.options.strokeDasharray({ mean: true }), null);
-  assert.equal(rule.options.strokeDasharray({ mean: false }), '5,4');
-  assert.deepEqual(spec.color.domain, ['Mean difference', 'Lower limit']);
+  const [mean, limits] = spec.marks.filter((mark) => mark.mark === 'ruleY');
+  assert.deepEqual([mean.data.map(({ label }) => label), mean.options.strokeDasharray], [['Mean difference'], undefined]);
+  assert.deepEqual([limits.data.map(({ label }) => label), limits.options.strokeDasharray], [['Lower limit'], '5,4']);
+  assert.deepEqual(spec.marks.filter((mark) => mark.mark === 'text').map((mark) => mark.options.text), ['label', 'text']);
 });
 
 test('survival: the confidence band and the 0–1 axis follow the options', () => {
@@ -150,7 +145,9 @@ test('survival: the confidence band and the 0–1 axis follow the options', () =
   assert.deepEqual(withBand.y.domain, [0, 1]);
   assert.ok(!without.marks.some((mark) => mark.mark === 'areaY'));
   assert.equal(without.y.domain, undefined);
-  assert.equal(withBand.color.legend, false, 'one group: no legend');
+  const two = survivalSpec(Plot, context, { ...base, steps: [{ group: 'A', x: 0, y: 1 }, { group: 'B', x: 0, y: 1 }], groups: ['A', 'B'], showBand: false, unitDomain: true });
+  assert.ok(two.marginTop > withBand.marginTop, 'the legend of two groups stands above; one group has none');
+  assert.deepEqual(two.marks.filter((mark) => mark.mark === 'line').map((mark) => mark.options.strokeDasharray), [undefined, '7,3', undefined], 'the groups differ in the kind of line too');
 });
 
 test('spectrum charts: no fixed colours; log scale drops non-positive densities', async () => {
@@ -184,6 +181,7 @@ test('column details charts: normal curves are optional; no fixed colours; categ
 
 test('ticks of hazard ratios are plain decimals, all of them over a narrow range', () => {
   assert.deepEqual([0.86, 0.9, 1, 0.1 + 0.2].map(ratioText), ['0.86', '0.9', '1', '0.3']);
-  assert.equal(isNarrow([{ estimate: 0.909, lower: 0.843, upper: 0.981 }]), true);
-  assert.equal(isNarrow([{ estimate: 2, lower: 0.2, upper: 20 }, { estimate: NaN, lower: null, upper: Infinity }]), false);
+  assert.deepEqual(ratioTicks([0.77, 1.11]), [0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1]);
+  assert.deepEqual(ratioTicks([0.18, 22]), [0.2, 0.5, 1, 2, 5, 10, 20]);
+  assert.ok(ratioTicks([1e-9, 1e9]).length <= 10);
 });

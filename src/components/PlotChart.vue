@@ -6,6 +6,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { chartMenuMessages } from '../i18n/app-copy.js';
+import { paperStyle } from '../charts/paper.js';
 import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
 import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
@@ -32,6 +33,8 @@ const props = defineProps({
   // The saved and copied image's size: { width, height } in px (missing or null: as shown) and the PNG's `scale`.
   exportSize: { type: Object, default: null },
   locale: { type: String, default: 'en' },
+  // The look of an article (charts/paper.js); the chart tool, with settings of its own, does without.
+  paper: { type: Boolean, default: true },
 });
 
 const id = useId();
@@ -61,7 +64,8 @@ const LEGEND_SIDE_WIDTH = 160;
 // the default, 'bottom' or 'right'), which is not Plot's: the legend Plot puts above the chart is moved here.
 async function plotFor(width, colors, height = props.height) {
   const Plot = await loadPlot();
-  const { legendPosition = 'top', ...options } = props.spec(Plot, { width, height, colors, locale: props.locale });
+  const { legendPosition = 'top', ...given } = props.spec(Plot, { width, height, colors, locale: props.locale });
+  const options = props.paper ? paperStyle(Plot, given) : given;
   const chart = Plot.plot({
     height,
     ...options,

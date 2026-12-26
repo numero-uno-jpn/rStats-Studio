@@ -26,7 +26,6 @@ import QualityControlResults from './QualityControlResults.vue';
 import BlandAltmanResults from './BlandAltmanResults.vue';
 import GlmResults from './GlmResults.vue';
 import ContingencyResults from './ContingencyResults.vue';
-import CoxphForestPlot from './CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './CoxphZphDiagnostics.vue';
 import SurvivalPlot from './SurvivalPlot.vue';
 import AnalysisDiagnostics from './AnalysisDiagnostics.vue';
@@ -69,6 +68,12 @@ const userMissingSummary = computed(() => {
 });
 const outputText = computed(() => props.analysisResult.result?.formattedByLocale?.[props.locale] ?? props.analysisResult.result?.formatted ?? '');
 const names = computed(() => shortNames(props.analysisResult, outputText.value));
+// The test of the survival curves, for the figure.
+function survivalTest({ comparison, rho }) {
+  if (!Number.isFinite(comparison?.pValue)) return null;
+  return { name: props.t(rho === 0 ? 'survivalLogRank' : rho === 1 ? 'survivalPetoPeto' : 'survivalGRho'), p: formatPValue(comparison.pValue, props.locale) };
+}
+
 // The result as tables for an article (registry.js, `tables`); the output of rStats.js is then folded below them.
 const tables = computed(() => analysisTables(props.analysisResult, props.locale, props.dataset.variables));
 const figures = computed(() => analysisFigures(props.analysisResult, props.locale));
@@ -283,10 +288,9 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
     <LabbePlotResults v-if="analysisResult.result.kind==='meta-binary'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
     <QualityControlResults v-if="analysisResult.result.kind==='quality-control'" :chart-type="analysisResult.result.chartType" :qcc-type="analysisResult.result.qccType" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :capability="analysisResult.result.capability" :capability-error="analysisResult.result.capabilityError" :locale="locale" />
     <GlmResults v-if="analysisResult.result.kind==='glm'" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.fit, dataset)" :with-coefficients="!tables.length" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :confint="analysisResult.result.confint" :confint-error="analysisResult.result.confintError" :anova="analysisResult.result.anova" :anova-error="analysisResult.result.anovaError" :calibration-data="analysisResult.result.calibrationData" :calibration-smooth="analysisResult.result.calibrationSmooth" :locale="locale" />
-    <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :with-table="!tables.length" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
-    <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
-    <SurvivalPlot :record="analysisResult" v-else-if="analysisResult.result.kind==='cuminc' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.plotFit" :locale="locale" fun="event" title-key="cumincCurve" x-label-key="survivalTime" y-label-key="cumulativeIncidence" summary-title-key="cumincCurves" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" :show-summary-table="false" :show-confidence-band="false" />
-    <SurvivalPlot :record="analysisResult" v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :table-data="analysisResult.result.tableData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" :x-label-key="'time'" :y-label-key="{ surv: 'survivalProbability', event: 'cumulativeIncidence' }[analysisResult.result.fun] ?? ''" :conf-level="analysisResult.result.confLevel" />
+    <CoxphZphDiagnostics :record="analysisResult" v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
+    <SurvivalPlot :record="analysisResult" v-else-if="analysisResult.result.kind==='cuminc' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.plotFit" :locale="locale" fun="event" title-key="cumincCurve" x-label-key="time" y-label-key="cumulativeIncidence" summary-title-key="cumincCurves" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" :show-summary-table="false" :show-confidence-band="false" />
+    <SurvivalPlot :record="analysisResult" v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :table-data="analysisResult.result.tableData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" :x-label-key="'time'" :y-label-key="{ surv: 'survivalProbability', event: 'cumulativeIncidence' }[analysisResult.result.fun] ?? ''" :test="survivalTest(analysisResult.result)" :conf-level="analysisResult.result.confLevel" />
     <AnalysisDiagnostics v-else-if="analysisResult.result.kind==='regression' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :row-numbers="inputRowNumbers(analysisResult, dataset)" :locale="locale" />
     <SurvivalPlot :record="analysisResult" v-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvival" :plot-data="analysisResult.result.adjustedSurvival.plotData" :fit="analysisResult.result.adjustedSurvival.fit" :locale="locale" :conf-level="analysisResult.result.adjustedSurvival.confLevel" title-key="coxAdjustedSurvivalCurve" summary-title-key="coxAdjustedSurvivalSummary" summary-label-key="coxProfileName" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" />
     <p v-else-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvivalError" class="field-hint cox-adjusted-survival-unavailable">{{ analysisResult.result.adjustedSurvivalError }}</p>

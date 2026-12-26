@@ -26,7 +26,7 @@ const titleKey = computed(() => props.chartType === 'shewhart'
   : props.chartType === 'cusum' ? 'qualityControlCusum' : 'qualityControlEwma');
 
 const chartSpec = computed(() => {
-  const data = { chartType: props.chartType, layers: props.plotData.layers, labels: { x: t.value('qualityControlObservation'), y: t.value('qualityControlStatistic') } };
+  const data = { chartType: props.chartType, layers: props.plotData.layers, labels: { x: t.value('qualityControlObservation'), y: t.value('qualityControlStatistic'), signal: t.value('qualityControlViolations') }, format: fmt };
   return (Plot, context) => qualityControlSpec(Plot, context, data);
 });
 const chartTableRows = computed(() => {

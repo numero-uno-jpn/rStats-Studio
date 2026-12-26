@@ -6,7 +6,7 @@ export function figures({ result }, { T }) {
   const groups = [T('before'), T('after')];
   const spread = (id, field, values, note) => ({
     id, label: T(id), kind: 'histogram', rows: values.map((value, i) => ({ [field]: value, __group: design.levels[design.treat[i]] })),
-    x: madeColumn(field, T(id)), group: madeColumn('__group', T('group'), { type: 'text', role: 'nominal', levels: design.levels }), options: {}, note: T(note),
+    x: madeColumn(field, T(id)), group: madeColumn('__group', T('group'), { type: 'text', role: 'nominal', levels: design.levels }), context: { mirrored: true }, options: {}, note: T(note),
   });
   const rows = ['smdBefore', 'smdAfter'].flatMap((key, i) => design.terms.map((term) => ({ x: term[key], name: term.name, group: groups[i] }))).filter(({ x }) => Number.isFinite(x));
   return [

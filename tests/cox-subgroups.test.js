@@ -48,6 +48,8 @@ const compare = (list, expected) => {
   list.forEach((row, i) => { const [n, events, ...ratio] = expected[i]; assert.deepEqual([row.n, row.events], [n, events]); [row.ratio, row.lower, row.upper].forEach((value, j) => near(value, ratio[j])); });
 };
 
+const subgroupsOf = (record, locale) => analysisFigures(record, locale).find(({ id }) => id === 'subgroups');
+
 test('the hazard ratio in each subgroup, and the interactions, are those of R', async () => {
   const { subgroups, values } = (await cox()).result;
   assert.deepEqual(subgroups.contrast, { level: 'new', reference: 'std' });
@@ -93,7 +95,7 @@ test('a subgroup without an event in one arm has its numbers but no ratio; robus
   const record = await cox({}, { rows: few });
   const [, women, men] = record.result.subgroups.rows;
   assert.equal(women.ratio, undefined); assert.ok(women.n > 0 && women.events > 0); assert.ok(men.ratio > 0);
-  assert.equal(analysisFigures(record, 'en')[0].payload.layers.rows[1].text, '');
+  assert.equal(subgroupsOf(record, 'en').payload.layers.rows[1].text, '');
   const robust = await cox({ coxRobust: true });
   assert.ok(robust.result.subgroups.tests.every(({ p }) => p === undefined));
   assert.ok(!analysisTables(robust, 'en').at(-1).columns.some(({ key }) => key === 'p'));
@@ -107,14 +109,14 @@ test('what cannot be compared is said, and without subgroups nothing changes', a
   await assert.rejects(cox({ coxFormula: 'Surv(v6, v7) ~ v2 + factor(v4)', coxSubgroupExposureVariable: 'stage', coxSubgroupVariables: ['sex'] }), /two categories/);
   const none = await cox({ coxSubgroupVariables: [] });
   assert.equal('subgroups' in none.result, false);
-  assert.deepEqual([analysisTables(none, 'en').length, analysisFigures(none, 'en')], [3, []]);
+  assert.deepEqual([analysisTables(none, 'en').length, analysisFigures(none, 'en').map(({ id }) => id)], [3, ['hazardRatios']]);
 });
 
 test('the table and the figure say what is compared, in every language', async () => {
   const record = JSON.parse(JSON.stringify(await cox()));
   for (const locale of RESULT_TABLE_LOCALES) {
     const table = analysisTables(record, locale).at(-1);
-    const [figure] = analysisFigures(record, locale);
+    const figure = subgroupsOf(record, locale);
     assert.deepEqual(table.rows.map(({ name }) => name).slice(1), ['Sex', '\u2003F', '\u2003M', 'stage', '\u20031', '\u20032', '\u20033']);
     assert.deepEqual(figure.payload.layers.rows.map(({ name }) => name).slice(1), ['Sex: F', 'Sex: M', 'stage: 1', 'stage: 2', 'stage: 3']);
     assert.doesNotMatch(JSON.stringify([table, figure]), /undefined|NaN|\{\w+\}|subgroup[A-Z]/);

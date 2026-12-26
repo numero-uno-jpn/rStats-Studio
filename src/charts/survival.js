@@ -1,5 +1,6 @@
 // Survival / cumulative-incidence curves (Kaplan–Meier, adjusted Cox curves, cumulative incidence),
 // from rStats.js /plot (result.plotData: layers.steps, layers.censor, layers.riskTable). Colours come from PlotChart.
+import { dashOf, lineLegend } from './line-legend.js';
 
 /** Where the numbers at risk stand in the figure. */
 export const RISK_PLACES = ['none', 'below', 'inside', 'above'];
@@ -34,33 +35,41 @@ function riskLayout(Plot, { place, rows, title, format }, groups, width) {
     marks,
     options: { marginLeft, ...(place === 'below' ? { marginBottom: 52 + height } : place === 'above' ? { marginTop: 14 + height } : {}) },
     x: { ticks: [...new Set(rows.map((row) => row.x))], labelOffset: 40, ...(place === 'inside' ? { insetLeft: 18 } : {}) },
-    // Above the frame, the label of the y axis would stand over the numbers: it goes beside the axis.
-    y: place === 'above' ? { labelAnchor: 'center', labelArrow: 'none', labelOffset: 52 } : place === 'inside' ? { insetBottom: height + 8 } : {},
+    // The name of the y axis stays by its numbers, not at the far side of the names of the groups.
+    y: { labelAnchor: 'center', labelArrow: 'none', labelOffset: 52, ...(place === 'inside' ? { insetBottom: height + 8 } : {}) },
   };
 }
 
 /**
- * data: { steps, censor, groups, showBand, unitDomain (a probability: shown in %), labels: { x, y, censored }, range (colours of the groups), risk }
+ * data: { steps, censor, groups, showBand, unitDomain (a probability: shown in %), labels: { x, y, censored }, range (colours of the groups), risk, legendTitle (the column of the groups), note (a test) }
  * steps: [{ group, x, y, ymin, ymax }]; censor: [{ group, x, y, n }]
  */
-export function survivalSpec(Plot, context, { steps, censor, groups, showBand, unitDomain, labels, range, risk }) {
+export function survivalSpec(Plot, context, { steps, censor, groups, showBand, unitDomain, labels, range, risk, legendTitle = '', note = '' }) {
+  const legend = groups.length > 1 ? lineLegend(groups, { width: context.width, title: legendTitle }) : null;
+  // A test stands on the left, where the curves leave room: at the bottom for falling curves, at the top for rising ones.
+  const rising = (steps.at(-1)?.y ?? 0) > (steps[0]?.y ?? 0);
   const numbers = risk?.rows.length && risk.place !== 'none' ? riskLayout(Plot, risk, groups, context.width) : null;
   const marks = [];
   if (showBand) marks.push(Plot.areaY(steps, { x: 'x', y1: 'ymin', y2: 'ymax', z: 'group', fill: 'group', fillOpacity: 0.14, curve: 'step-after' }));
   marks.push(
-    Plot.line(steps, { x: 'x', y: 'y', stroke: 'group', curve: 'step-after', tip: true }),
+    ...groups.map((group, index) => Plot.line(steps.filter((row) => row.group === group), { x: 'x', y: 'y', stroke: 'group', strokeWidth: 1.8, curve: 'step-after', ...(groups.length > 1 && dashOf(index) ? { strokeDasharray: dashOf(index) } : {}) })),
+    // One line for the tooltip: with one per group, each would show its own.
+    Plot.line(steps, { x: 'x', y: 'y', stroke: 'group', strokeOpacity: 0, curve: 'step-after', tip: true }),
     Plot.dot(censor, { x: 'x', y: 'y', stroke: 'group', symbol: 'plus', r: 5, strokeWidth: 1.8, title: (d) => d.group + ': ' + d.n + ' ' + labels.censored }),
     ...(numbers?.marks ?? []),
+    ...(legend ? [legend.mark] : []),
+    ...(note ? [Plot.text([note], { text: (d) => d, frameAnchor: rising ? 'top-left' : 'bottom-left', dx: 10, dy: rising ? 10 : -10 - (numbers?.y.insetBottom ?? 0), fill: 'currentColor' })] : []),
   );
   return {
-    marginTop: 30,
     marginLeft: 64,
     marginBottom: 52,
     ...numbers?.options,
+    marginTop: (numbers?.options.marginTop ?? 16) + (legend?.height ?? 8),
+    marginRight: 20,
     grid: true,
     x: { label: labels.x, ...numbers?.x, ...(numbers && risk.tickFormat ? { tickFormat: risk.tickFormat } : {}) },
     y: { label: labels.y, ...(unitDomain ? { domain: [0, 1], percent: false, tickFormat: (value) => `${Math.round(value * 100)}%` } : {}), ...numbers?.y },
-    color: { legend: groups.length > 1, domain: groups, ...(range ? { range } : {}) },
+    color: { domain: groups, ...(range ? { range } : {}) },
     marks,
   };
 }

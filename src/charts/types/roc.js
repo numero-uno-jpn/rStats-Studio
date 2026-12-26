@@ -1,7 +1,8 @@
 // ROC curve of a predictor for an outcome of two levels (rStats.js roc and rocPlotData).
+import { resultTableText } from '../../i18n/result-tables.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 
-export async function data({ data, xVariable, yVariable, t, rt, rocDirection, positiveLevel, responseLevels }) {
+export async function data({ data, xVariable, yVariable, t, rt, rocDirection, resultLocale, positiveLevel, responseLevels, aucInFigure }) {
   let layers;
   let xLabel = xVariable?.label || xVariable?.name || '';
   let yLabel = yVariable?.label || yVariable?.name || '';
@@ -25,17 +26,25 @@ export async function data({ data, xVariable, yVariable, t, rt, rocDirection, po
   xScaleValues = rocData.layers.curve.map((point) => Number(point.x));
   yScaleValues = rocData.layers.curve.map((point) => Number(point.y));
   summary = rt('auc') + ': ' + Number(rocData.meta.auc).toFixed(3);
+  if (aucInFigure) {
+    const { confInt, confLevel } = rStatsTestModule.ciAuc(fit);
+    layers.auc = [summary, ...(confInt?.every(Number.isFinite) ? [`${resultTableText(resultLocale ?? 'en')('ci', { level: Math.round(100 * confLevel) })}: ${confInt.map((value) => value.toFixed(3)).join('–')}`] : [])];
+  }
   return { layers, xLabel, yLabel, xScaleValues, yScaleValues, summary };
 }
 
-export function draw({ Plot, layers, r, strokeWidth, opacity, ink }) {
+export function draw({ Plot, context, layers, r, strokeWidth, opacity, ink }) {
   let marks = [];
   marks = [
     Plot.line(layers.diagonal, { x: 'x', y: 'y', stroke: 'currentColor', strokeOpacity: 0.45, strokeDasharray: '4,4' }),
     Plot.line(layers.curve, { x: 'x', y: 'y', stroke: ink, strokeWidth, strokeOpacity: opacity, tip: true }),
     Plot.dot(layers.best, { x: 'x', y: 'y', fill: ink, r: r + 1 }),
   ];
-  return { marks };
+  if (!layers.auc) return { marks };
+  // In a figure of a result: a square, with the area under the curve in it.
+  const side = Math.max(200, context.height - 72);
+  marks.push(Plot.text([layers.auc.join('\n')], { text: (d) => d, frameAnchor: 'bottom-right', dx: -10, dy: -10, lineHeight: 1.4, fill: 'currentColor' }));
+  return { marks, extra: { marginRight: Math.max(20, context.width - 72 - side) } };
 }
 
 export function table({ layers, xLabel, yLabel }) {

@@ -4,7 +4,7 @@ import { chartOptionMessages } from '../../i18n/app-copy.js';
 import { histogramBreaks } from '../chart-layout.js';
 import { asColumn, groupLevels } from '../chart-values.js';
 
-export async function data({ data, xVariable, yVariable, groupVariable, options, t, resultLocale }) {
+export async function data({ data, xVariable, yVariable, groupVariable, options, t, resultLocale, mirrored }) {
   let layers;
   let yLabel = yVariable?.label || yVariable?.name || '';
   let needsNumericX;
@@ -42,7 +42,10 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
       return { ...bar, group, y: cumulative ? total : heightOf(bar, groupValues.length) };
     });
   });
-  layers = { bars, groups: sets.map(({ group }) => group) };
+  // Two groups in a figure of a result: back to back, the second below the axis, so that nothing lies over the other.
+  const facing = Boolean(mirrored) && levels.length === 2 && settings.arrangement === 'overlay' && !settings.normalCurve && !settings.densityCurve;
+  if (facing) for (const bar of bars) if (bar.group === levels[1]) bar.y = -bar.y;
+  layers = { bars, groups: sets.map(({ group }) => group), ...(facing ? { facing } : {}) };
   // Curves on the scale of the bars: the normal curve from the mean and SD (rStats.js dnorm / pnorm) and the
   // kernel density (rStats.js densityPlotData), times n × the cell width for counts, the cell width for proportions.
   if (settings.normalCurve || (settings.densityCurve && !cumulative)) {
@@ -90,7 +93,7 @@ export function draw({ Plot, layers, o, strokeWidth, opacity, ink, colourField }
     ? Plot.rectY(layers.bars, { x1: 'x0', x2: 'x1', y, ...colour, fillOpacity: opacity, insetLeft: 0.5, insetRight: 0.5, tip: true })
     : o.arrangement === 'dodge' && k > 1
       ? Plot.rectY(layers.bars, { x1: (d) => d.x0 + ((d.x1 - d.x0) * at(d.group)) / k, x2: (d) => d.x0 + ((d.x1 - d.x0) * (at(d.group) + 1)) / k, y1: 0, y2: y, ...colour, fillOpacity: opacity, insetLeft: 0.5, insetRight: 0.5, tip: true })
-      : Plot.rectY(layers.bars, { x1: 'x0', x2: 'x1', y1: 0, y2: y, ...colour, fillOpacity: (k > 1 ? 0.45 : 1) * opacity, insetLeft: 0.5, insetRight: 0.5, tip: true });
+      : Plot.rectY(layers.bars, { x1: 'x0', x2: 'x1', y1: 0, y2: y, ...colour, fillOpacity: (k > 1 && !layers.facing ? 0.45 : 1) * opacity, insetLeft: 0.5, insetRight: 0.5, tip: true });
   marks = [
     bars,
     ...(layers.normal?.length ? [Plot.line(layers.normal, { x: 'x', y: 'y', z: 'group', ...(colourField ? line : { stroke: 'currentColor' }), strokeWidth, strokeDasharray: '5,4' })] : []),
@@ -98,9 +101,9 @@ export function draw({ Plot, layers, o, strokeWidth, opacity, ink, colourField }
     ...(o.histogramLabels && k === 1 ? [Plot.text(layers.bars.filter((d) => d.count), { x: (d) => (d.x0 + d.x1) / 2, y, text: (d) => (o.yValue === 'count' ? String(d[y]) : Number(d[y]).toPrecision(2)), dy: -8, fill: 'currentColor' })] : []),
     Plot.ruleY([0]),
   ];
-  return { marks };
+  return { marks, ...(layers.facing ? { yAxis: { tickFormat: (value) => String(Math.abs(value)) } } : {}) };
 }
 
 export function table({ groupField, layers, xLabel, yLabel }, groupLabel) {
-  return { columns: [...(groupField ? [{ key: 'group', label: groupLabel }] : []), { key: 'x0', label: xLabel + ' >' }, { key: 'x1', label: xLabel + ' ≤' }, { key: 'y', label: yLabel }], rows: layers.bars };
+  return { columns: [...(groupField ? [{ key: 'group', label: groupLabel }] : []), { key: 'x0', label: xLabel + ' >' }, { key: 'x1', label: xLabel + ' ≤' }, { key: 'y', label: yLabel }], rows: layers.facing ? layers.bars.map((bar) => ({ ...bar, y: Math.abs(bar.y) })) : layers.bars };
 }

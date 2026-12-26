@@ -53,3 +53,18 @@ test('the numbers at risk stand under the ticks: below, inside or above, and sta
   // The choice belongs to the result, so that it is saved with it.
   await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]?.figure?.risk)).toBe('above');
 });
+
+test('the p-value of the comparison is shown in the figure when chosen, and each group has a line of its own kind', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openSurvival(page);
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const plot = page.locator('.survival-plot');
+  const shown = plot.locator('.survival-p input');
+  await expect(shown).not.toBeChecked({ timeout: 15000 });
+  const svg = plot.locator('.survival-plot-host svg').last();
+  await expect(svg.getByText(/p (=|<) ?[0-9.]+/)).toHaveCount(0);
+  await expect(svg.getByText(/group=/)).toHaveCount(0);
+  await shown.check();
+  await expect(svg.getByText(/p (=|<) ?[0-9.]+/)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]?.figure?.p)).toBe(true);
+});

@@ -25,9 +25,9 @@ export function groupFigures({ T, rows, outcome, grouping, confLevel = 0.95, bra
   const used = rows.filter((row) => isNumber(row[outcome.name]) && isPresent(row[grouping.name]));
   const pointSize = pointSizeFor(used.length / Math.max(1, new Set(used.map((row) => String(row[grouping.name]))).size));
   return {
-    means: { id: 'means', label: T('means'), kind: 'summary', rows: used, x: grouping, y: outcome, xCategorical: true, options: { summaryPoints: true, ciLevel: String(confLevel), pointSize: pointSize + 1 }, source: true, ...brackets },
+    means: { id: 'means', label: T('means'), kind: 'summary', rows: used, x: grouping, y: outcome, xCategorical: true, context: { quietPoints: true }, options: { summaryPoints: true, ciLevel: String(confLevel), pointSize: pointSize + 1 }, source: true, ...brackets },
     box: { id: 'box', label: T('box'), kind: 'box', rows: used, y: outcome, group: grouping, options: { boxPoints: 'all', violin: true, pointSize, legend: false }, source: true, ...brackets },
-    histogram: { id: 'histogram', label: T('histogram'), kind: 'histogram', rows: used, x: outcome, group: grouping, options: {}, source: true },
+    histogram: { id: 'histogram', label: T('histogram'), kind: 'histogram', rows: used, x: outcome, group: grouping, options: {}, context: { mirrored: true }, source: true },
     qq: { id: 'qq', label: T('qq'), kind: 'qq', rows: used, x: outcome, group: grouping, options: { pointSize }, source: true },
   };
 }
