@@ -4351,3 +4351,4 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 案内ページ `moved/index.html` (8 言語。日英以外は母語話者の確認なし)、`public/_headers`、`public/404.html`、CI の公開の部分を作った。手順は `docs/DEPLOYMENT.ja.md`、仕様書 §65
 - 単体テスト 1,179 件と、代表の E2E 22 件 (案内ページの 2 件を含む) が成功。E2E 全件は push 後の CI
 - CI から Cloudflare への公開、`_headers` と 404 の効き方は、まだ動かしていない (登録の後に試し公開で確かめる)
+- 追記: `54ab26b4` を push し、CI は全件成功 (E2E 430 件)。CI の手動実行で、試し用の URL https://preview.rstats-studio.pages.dev/ に公開した。8 言語の表示、t 検定、ブラウザへの保存と再開、サンプルデータ、`.xlsx` の読み込み、`_headers` と 404 を、公開した版で確かめた

@@ -11,7 +11,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 分析の図の設定領域・縦横比・リサイズハンドル (§64) を、すべての分析の図に当てた。未 push
 
 **公開先を Cloudflare Pages に移す (2026-12-26、ユーザーの決定)**: URL は `rstats-studio.emuyn.net`。手順と今の段階は `docs/DEPLOYMENT.ja.md`
-- リポジトリの変更は済み。残りは、ユーザーの登録と設定、試し公開、`main` への反映 (時期は未定)
+- リポジトリの変更は済み。試し用の URL (https://preview.rstats-studio.pages.dev/) で動く。残りは、サブドメインの登録、さくらの CNAME、`main` への反映 (時期は未定)
 
 **夜の間に進めた分 (2026-12-26)**: `e3498b35` まで push 済みで、CI は全件成功 (E2E 416 件)。画面はユーザーの確認待ち
 - 傾向スコア解析の作り込み (仕様書 §55) と、ReactiveStat と比べて足りなかった機能 (仕様書 §56〜§59)。比べた結果は `docs/REACTIVESTAT_COMPARISON.ja.md`
