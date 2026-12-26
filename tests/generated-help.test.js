@@ -1,5 +1,5 @@
 // The (i) of the generated forms (docs/UI_SPECIFICATION.ja.md §61): no code words, nothing that only repeats the label. Studio's
-// own texts cover every setting, in English and Japanese.
+// own texts cover every setting, in every language.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { formDefinition } from '../src/generated/definition.js';
 import { controlKind } from '../src/generated/form-state.js';
 import { helpOf, withChoiceNames } from '../src/generated/help.js';
 import { shownControl } from '../src/generated/typed-control.js';
-import { GENERATED_HELP, generatedHelpOf } from '../src/i18n/options/generated-help.js';
+import { GENERATED_HELP, generatedHelpOf, helpText, loadGeneratedHelp } from '../src/i18n/options/generated-help.js';
 import { OPTION_LOCALES, optionText } from '../src/i18n/options/index.js';
 import { loadRStats } from '../src/services/rstats.js';
 
@@ -96,5 +96,14 @@ test('the sizes called small, medium and large are those of the calculation engi
   const { core } = await loadRStats();
   for (const [field, name] of Object.entries({ 'pwrTTest.d': 't', 'pwrAnovaTest.f': 'anov', 'pwrF2Test.f2': 'f2', 'pwrChisqTest.w': 'chisq', 'pwr2pTest.h': 'p', 'pwrRTest.r': 'r' })) {
     for (const [size, texts] of Object.entries(generatedHelpOf(field).choices)) for (const text of texts) assert.equal(parseFloat(text), core.cohenES(name, size).effectSize, `${field} ${size}`);
+  }
+});
+
+test('every text of Studio’s own is there in every language', async () => {
+  const texts = GENERATED_HELP.flatMap(({ what, tip, choices = {} }) => [what, tip, ...Object.values(choices)]).filter(Boolean);
+  for (const locale of OPTION_LOCALES) {
+    await loadGeneratedHelp(locale);
+    const missing = texts.filter((pair) => !helpText(pair, locale)).map(([english]) => english);
+    assert.deepEqual([locale, [...new Set(missing)]], [locale, []]);
   }
 });
