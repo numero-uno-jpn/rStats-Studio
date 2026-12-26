@@ -23,14 +23,16 @@
 3. GitHub のリポジトリの Settings → Secrets and variables → Actions に、`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を登録する。値はチャットや文書に書かない
 4. CI を手動で実行し、試し用の URL で確かめる
 5. Cloudflare のプロジェクトの Custom domains に `rstats-studio.emuyn.net` を足す
-6. さくらのドメインの設定で、`emuyn.net` に CNAME を足す: `rstats-studio` → 5 の画面に出る `pages.dev` の名前。5 より先にすると開けない。ほかの行とネームサーバーは変えない
+6. さくらのドメインの設定で、`emuyn.net` に CNAME を足す: `rstats-studio` → 5 の画面に出る `pages.dev` の名前。5 より先にすると開けない。ほかの行とネームサーバーは変えない。操作は、さくらのコントロールパネルのドメイン一覧で `emuyn.net` の「設定 → DNSレコード設定」を開き、一番下の「新規エントリー」から。値は `rstats-studio.pages.dev.` (最後に点)
 7. `main` へ反映する (時期はユーザーが決める)
 
-**今の段階 (2026-12-26)**: 1 から 4 まで済み。試し用の URL は https://preview.rstats-studio.pages.dev/ 。5 から 7 はこれから。
+**今の段階 (2026-12-26)**: 1 から 6 まで済み。試し用の URL は https://preview.rstats-studio.pages.dev/ 。`https://rstats-studio.emuyn.net/` は証明書までできていて、本番の版がないので 404 を返す。残りは 7。
 
 ## 元に戻す
 - 本番: Cloudflare のプロジェクトの Deployments で、前の公開を選んで戻す (Rollback)
 - 前の URL: GitHub Actions で、移す前の `main` の実行の `deploy` を流し直す。成果物が消えていたら、移す前の版のビルドを出し直す (`base` は `/rStats-Studio/`)
 
 ## 変えてはいけないもの
+- さくらの DNS の CNAME `rstats-studio`。証明書は Cloudflare が自動で取得・更新するが、この行が要る
+- さくらのドメイン一覧に `rstats-studio.emuyn.net` を足さない (行き先がさくらのサーバーになるおそれがある)。さくらの SSL の設定も要らない
 - URL (ドメイン名)。変えると、利用者がブラウザに保存した作業と設定が読めなくなる
