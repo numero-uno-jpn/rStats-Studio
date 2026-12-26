@@ -13,7 +13,7 @@ import { sampleDataset } from './sample-data.js';
 
 const metadataDir = new URL('../../node_modules/@numero-uno-jpn/rstats-ui/metadata/', import.meta.url);
 const manifests = {};
-const manifest = (area) => (manifests[area] ??= JSON.parse(readFileSync(new URL(area + '.json', metadataDir), 'utf8')));
+export const manifest = (area) => (manifests[area] ??= JSON.parse(readFileSync(new URL(area + '.json', metadataDir), 'utf8')));
 const apis = {};
 const api = async (entry) => (apis[entry] ??= await import('@numero-uno-jpn/rstats/' + entry));
 const datasets = new Map();

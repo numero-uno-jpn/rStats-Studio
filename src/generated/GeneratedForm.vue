@@ -19,7 +19,7 @@ import { usedRows } from '../services/used-rows.js';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
-  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, solvedPaths, stateFormula, takesColumn, variableScales,
+  compatibleVariables, controlKind, createFormState, fieldVariables, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, solvedPaths, stateFormula, takesColumn, variableScales,
 } from './form-state.js';
 import { functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
@@ -133,7 +133,7 @@ function controlProps(control) {
   return {
     control, overload: overload.value, fn: binding.value.fn, value: state.value.values[control.path], fieldId: fieldId(control.path), copy: copy.value,
     ...(overload.value.columnKinds?.[control.path] ? { picker: pickerProps(control.path) } : {}),
-    ...(['values', 'name'].includes(kind) ? { variables: variablesFor(overload.value.scales?.[control.path] ?? control.acceptedScales) } : {}),
+    ...(['values', 'name'].includes(kind) ? { variables: fieldVariables(dataset.value, control, { scales: scales.value, accepted: overload.value.scales?.[control.path] ?? control.acceptedScales }) } : {}),
     ...(kind === 'position' ? { variables: dataset.value.variables.filter(({ id }) => state.value.values[overload.value.positionIn]?.columns?.includes(id)), columnsFrom: definition.value.controls.find(({ path }) => path === overload.value.positionIn)?.label } : {}),
     ...(kind === 'form' && takesColumn(control) ? { variables: dataset.value.variables.filter((variable) => ['number', 'integer'].includes(variable.type) && !variable.excluded) } : {}),
     ...(kind === 'model' ? { models: modelsFor(control.path), makers: makersFor(control.path), otherResults: analysisHistory.value.length > 0 } : {}),

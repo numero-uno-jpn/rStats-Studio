@@ -3217,7 +3217,7 @@
 
 | 形 | 理由 |
 |---|---|
-| `lmerAnova` sig-02、`glmerAnova` sig-02 | 計算の側が「同じデータのオブジェクトから当てはめたモデル」だけを比べる。Studio は実行のたびにデータを作り直すので、画面でも比較は必ず断られる (例ではなく機能の不具合) |
+| `lmerAnova` sig-02、`glmerAnova` sig-02 | 解決 (2026-12-26)。同じ中身のデータは同じオブジェクトで渡すようにし (`src/generated/shared-data.js`)、例を足した |
 | `glmnetCoef` sig-02、`glmnetPredict` sig-03 | 多項の `glmnet` を当てはめる形がバインディングにない |
 | `survfitCoxph` sig-01 | 新しいデータの欄が行の配列を求めるが、フォームは列ごとのオブジェクトを渡す |
 | `merge` sig-01 | 表が 2 つ要るが、Studio で開いているデータは 1 つ |

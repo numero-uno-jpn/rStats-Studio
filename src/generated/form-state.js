@@ -2,6 +2,7 @@
 // rstats-ui call. The state is what a Notebook card and a project file keep, so it holds references, not
 // data: a column is its variable ID, a data frame is "the current data", a fitted model is a card ID. Just
 // before the call, resolveCall turns them into the column values, the data frame and the fit.
+import { sharedFrame } from './shared-data.js';
 import { defaultBinaryLevels, distinctLevelValues, getVisibleUiControls, inferColumnScales } from '@numero-uno-jpn/rstats-ui';
 
 export const CURRENT_DATA = 'current';
@@ -176,6 +177,15 @@ export function compatibleVariables(dataset, scales, accepted) {
     const observed = scales.get(variable.id) ?? [];
     return !observed.length || observed.some((scale) => accepted.includes(scale));
   });
+}
+
+/**
+ * The variables a field for one column offers. A field that takes numbers alone offers no words, which rstats-ui would refuse
+ * when the analysis runs, whether or not the metadata name its scales.
+ */
+export function fieldVariables(dataset, control, { scales = variableScales(dataset), accepted = control.acceptedScales } = {}) {
+  const numbersOnly = control.widget === 'numeric-vector-input' && control.valueKind === 'numbers';
+  return compatibleVariables(dataset, scales, accepted).filter((variable) => !numbersOnly || ['number', 'integer'].includes(variable.type));
 }
 
 /** The columns that stand alone in a formula: { response, predictor }. Not those inside a function or after "|" (random parts). */
@@ -369,7 +379,7 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
     } else if (kind === 'data') {
       wholeData = !overload.formula;
       // The same rows as the columns given beside the data frame.
-      values[control.path] = Object.fromEntries(dataset.variables.filter((variable) => !variable.excluded).map((variable) => [names.get(variable.id), columnValues(variable.id)]));
+      values[control.path] = sharedFrame(Object.fromEntries(dataset.variables.filter((variable) => !variable.excluded).map((variable) => [names.get(variable.id), columnValues(variable.id)])));
     } else if (kind === 'model') {
       const multiple = modelSpec(overload, control.path).multiple;
       const ids = multiple ? stored?.cards ?? [] : [stored?.card].filter(Boolean);

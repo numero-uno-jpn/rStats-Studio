@@ -5,6 +5,11 @@ Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
 ## ここから始める (2026-12-26)
+**いちばん新しい状態**: モデルの内容の画面 (仕様書 §66)、設定の説明の見直し (§67)、全モデルの例、例を動かして見つけた不具合の修正まで済み (`PROGRESS.md` の末尾)。push はユーザーに確認してから。`main` へはまだ出さない (ユーザーの指示)
+- 残りの候補: 「足すボタン」のない 12 分析での結果の答え方、`docs/FIGURE_QUALITY.ja.md` の残り、狭い画面と多言語の点検
+
+以下はそれより前の記録。
+
 **ユーザーの要望 (2026-12-26)**: 実装は `5dd6587b` まで push 済みで、CI は全件成功 (E2E 423 件)。その後のコミットは未 push (push はユーザーに確認してから)
 - 済み: 「例を読み込む」の位置と色、データを使わない分析の左ペイン (仕様書 §60)、直接入力の例 (§37)、自動生成の画面の全欄の説明を 8 言語 (§61)、生存曲線の number at risk (§62)、分析の図を論文向けに (§63)
 - 残り: 専用画面・グラフ・Table 1 の説明の点検。図の残りは `docs/FIGURE_QUALITY.ja.md` の先頭
