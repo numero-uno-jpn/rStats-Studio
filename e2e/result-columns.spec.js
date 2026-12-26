@@ -6,7 +6,7 @@ let errors;
 test.beforeEach(async ({ page }) => {
   errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
 });
 test.afterEach(() => { expect(errors).toEqual([]); });
 

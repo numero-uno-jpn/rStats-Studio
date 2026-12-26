@@ -5,7 +5,7 @@ let errors;
 test.beforeEach(async ({ page }) => {
   errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const button = page.locator('.analysis-picker-button:visible').first();
   if (!(await button.count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();

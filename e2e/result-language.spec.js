@@ -19,7 +19,7 @@ const japanese = /[ぁ-んァ-ヶ一-龠]/;
 
 test('results: a Japanese screen with the results switched to English, at once and for the whole app', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   // An English screen has nothing to switch.
   await selectAnalysis(page, 'ttests');
   await page.locator('.run-button').click();
@@ -63,7 +63,7 @@ test('results: a Japanese screen with the results switched to English, at once a
 test('Table 1 and the chart: their texts follow the result language, their settings stay in the UI language', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'ja');
   await page.locator('.centre-view-switch [data-view="table-one"]').click();
   await pickColumn(page, 'table-one-grouping', 'Treatment group');
@@ -94,7 +94,7 @@ test('Table 1 and the chart: their texts follow the result language, their setti
 });
 
 test('the report is written in the result language; its dialog keeps the UI language', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'ja');
   await selectAnalysis(page, 'ttests');
   await page.locator('.run-button').click();

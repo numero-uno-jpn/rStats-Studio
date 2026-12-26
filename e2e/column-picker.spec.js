@@ -7,7 +7,7 @@ const CSV = ['id,q1,q2,q3,sex,crp'].concat(Array.from({ length: 30 }, (_, i) => 
 })).join('\n');
 
 async function open(page, fn) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'items.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) });
   await page.getByRole('button', { name: 'Import data' }).last().click();
   await expect(page.locator('.data-overview')).toBeVisible();

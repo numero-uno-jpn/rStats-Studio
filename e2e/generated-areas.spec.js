@@ -31,7 +31,7 @@ async function runAndExpect(page, text) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
 });
 
 test('tests: kruskalTest (formula slots) and survdiff (column values)', async ({ page }) => {

@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- What the old address (GitHub Pages) shows: the new address, and the works saved in this browser at the old one,
+     which the new address cannot read. It only reads them. Published by .github/workflows/pages.yml; docs/DEPLOYMENT.ja.md. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>rStats Studio</title>
+<style>
+body { margin: 0; padding: 48px 24px; font: 16px/1.7 system-ui, 'Noto Sans JP', sans-serif; color: #1a1a1a; background: #fff; }
+main { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 28px; line-height: 1.4; }
+h2 { margin-top: 48px; font-size: 20px; }
+a { color: #0017c1; text-underline-offset: 3px; overflow-wrap: anywhere; }
+ul { padding: 0; list-style: none; }
+li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-top: 1px solid #949494; }
+li > div { min-width: 0; overflow-wrap: anywhere; }
+small { display: block; font-size: 14px; color: #4d4d4d; }
+button { min-height: 44px; padding: 8px 16px; font: inherit; color: #fff; background: #0017c1; border: 0; border-radius: 8px; cursor: pointer; }
+button:hover { background: #00118f; }
+a:focus-visible, button:focus-visible { outline: 4px solid #000; outline-offset: 2px; box-shadow: 0 0 0 2px #ffd43d; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-text="title"></h1>
+  <p data-text="intro"></p>
+  <p><a href="https://rstats-studio.emuyn.net/">https://rstats-studio.emuyn.net/</a></p>
+  <section id="works" hidden>
+    <h2 data-text="works"></h2>
+    <p data-text="how"></p>
+    <ul></ul>
+  </section>
+  <p id="failed" role="alert" data-text="failed" hidden></p>
+</main>
+<script type="application/json" id="texts">
+{
+  "en": { "title": "rStats Studio has moved", "intro": "Please use the new address from now on.", "works": "Work saved in this browser", "how": "The new address cannot read this work. Save each one as a file, then open it at the new address: Work > Open project file…", "save": "Save as a file", "failed": "The work saved in this browser could not be read." },
+  "ja": { "title": "rStats Studio は移転しました", "intro": "今後は、新しい URL をお使いください。", "works": "このブラウザに保存した作業", "how": "この作業は、新しい URL からは読めません。1 つずつファイルに保存し、新しい URL の「作業」メニューの「プロジェクトファイルを開く…」で開いてください。", "save": "ファイルに保存", "failed": "このブラウザに保存した作業を読めませんでした。" },
+  "zh": { "title": "rStats Studio 已迁移", "intro": "今后请使用新网址。", "works": "保存在此浏览器中的工作", "how": "新网址无法读取这些工作。请逐个保存为文件，然后在新网址中打开：工作 > 打开项目文件…", "save": "保存为文件", "failed": "无法读取保存在此浏览器中的工作。" },
+  "ko": { "title": "rStats Studio의 주소가 바뀌었습니다", "intro": "앞으로는 새 주소를 이용해 주세요.", "works": "이 브라우저에 저장한 작업", "how": "새 주소에서는 이 작업을 읽을 수 없습니다. 하나씩 파일로 저장한 다음, 새 주소에서 여세요: 작업 > 프로젝트 파일 열기…", "save": "파일로 저장", "failed": "이 브라우저에 저장한 작업을 읽을 수 없습니다." },
+  "es": { "title": "rStats Studio se ha trasladado", "intro": "A partir de ahora, utilice la nueva dirección.", "works": "Trabajos guardados en este navegador", "how": "La nueva dirección no puede leer estos trabajos. Guarde cada uno como archivo y ábralo en la nueva dirección: Trabajo > Abrir archivo de proyecto…", "save": "Guardar como archivo", "failed": "No se pudieron leer los trabajos guardados en este navegador." },
+  "de": { "title": "rStats Studio ist umgezogen", "intro": "Bitte verwenden Sie ab jetzt die neue Adresse.", "works": "In diesem Browser gespeicherte Arbeiten", "how": "Die neue Adresse kann diese Arbeiten nicht lesen. Speichern Sie jede als Datei und öffnen Sie sie unter der neuen Adresse: Arbeit > Projektdatei öffnen…", "save": "Als Datei speichern", "failed": "Die in diesem Browser gespeicherten Arbeiten konnten nicht gelesen werden." },
+  "fr": { "title": "rStats Studio a déménagé", "intro": "Veuillez désormais utiliser la nouvelle adresse.", "works": "Travaux enregistrés dans ce navigateur", "how": "La nouvelle adresse ne peut pas lire ces travaux. Enregistrez chacun dans un fichier, puis ouvrez-le à la nouvelle adresse : Travail > Ouvrir un fichier de projet…", "save": "Enregistrer dans un fichier", "failed": "Les travaux enregistrés dans ce navigateur n’ont pas pu être lus." },
+  "pt-BR": { "title": "O rStats Studio mudou de endereço", "intro": "A partir de agora, use o novo endereço.", "works": "Trabalhos salvos neste navegador", "how": "O novo endereço não consegue ler estes trabalhos. Salve cada um como arquivo e abra-o no novo endereço: Trabalho > Abrir arquivo de projeto…", "save": "Salvar como arquivo", "failed": "Não foi possível ler os trabalhos salvos neste navegador." }
+}
+</script>
+<script type="module">
+const texts = JSON.parse(document.getElementById('texts').textContent);
+const stored = () => { try { return localStorage.getItem('rStatsStudioLocale'); } catch { return null; } };
+const known = (tag) => Object.keys(texts).find((key) => key.split('-')[0] === tag?.split('-')[0]);
+const locale = [stored(), ...navigator.languages].map(known).find(Boolean) ?? 'en';
+const text = texts[locale];
+document.documentElement.lang = locale;
+document.title = text.title;
+document.querySelectorAll('[data-text]').forEach((element) => { element.textContent = text[element.dataset.text]; });
+
+// The database of the app, or null when this browser has none (it is not created: the upgrade is undone).
+const openDatabase = () => new Promise((resolve, reject) => {
+  const request = indexedDB.open('rStatsStudio');
+  let missing = false;
+  request.onupgradeneeded = () => { missing = true; request.transaction.abort(); };
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = (event) => { event.preventDefault(); if (missing) resolve(null); else reject(request.error); };
+});
+const read = (db, store, method, ...args) => new Promise((resolve, reject) => {
+  const request = db.transaction([store], 'readonly').objectStore(store)[method](...args);
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+const showFailure = () => { document.getElementById('failed').hidden = false; };
+
+async function download(db, work) {
+  const project = (await read(db, 'projects', 'get', work.id))?.project;
+  if (!project) throw new Error('missing');
+  const url = URL.createObjectURL(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json;charset=utf-8' }));
+  const name = String(work.name || 'rstats-studio-project').replace(/[\x5c/:*?"<>|\x00-\x1f]/g, '_').slice(0, 80);
+  Object.assign(document.createElement('a'), { href: url, download: `${name}.rstatsproj` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+try {
+  const db = await openDatabase();
+  const works = db ? await read(db, 'works', 'getAll') : [];
+  works.sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
+  works.forEach((work) => {
+    const name = work.name || work.datasetName || work.id;
+    const date = new Date(work.savedAt);
+    const details = document.createElement('div');
+    const note = document.createElement('small');
+    note.textContent = [work.datasetName, Number.isNaN(date.getTime()) ? '' : date.toLocaleString(locale)].filter(Boolean).join(' · ');
+    details.append(name, note);
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: text.save });
+    button.setAttribute('aria-label', `${text.save}: ${name}`);
+    button.addEventListener('click', () => download(db, work).catch(showFailure));
+    const item = document.createElement('li');
+    item.append(details, button);
+    document.querySelector('#works ul').append(item);
+  });
+  document.getElementById('works').hidden = !works.length;
+} catch { showFailure(); }
+</script>
+</body>
+</html>

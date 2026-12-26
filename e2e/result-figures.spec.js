@@ -8,7 +8,7 @@ const ready = async (page) => {
   await expect(page.locator('[data-figure-loading="true"]')).toHaveCount(0);
 };
 async function run(page, section) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   await page.locator(`.analysis-picker-panel [data-section="${section}"]`).first().click();
   await page.locator('.run-button').click();
@@ -44,7 +44,7 @@ test('a figure opens in the chart builder with its columns', async ({ page }) =>
 });
 
 test('typed counts have the figures of a contingency table, and keep the chosen one while the counts change', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.getByRole('tab', { name: 'Direct input' }).click();
   const cell = (i, j) => page.locator(`[data-cell="${i}:${j}"]`);
   for (const [i, row] of [[12, 10], [3, 12]].entries()) for (const [j, value] of row.entries()) await cell(i, j).fill(String(value));
@@ -67,7 +67,7 @@ for (const section of ['anova', 'nonparametric', 'descriptives', 'correlation', 
 }
 
 test('a sample size typed in a generated form has its power curve, without any data', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const panel = page.locator('.analysis-picker-panel:visible').first();
   if (!(await panel.count())) await page.locator('.analysis-picker-button:visible').first().click();

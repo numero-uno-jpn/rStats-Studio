@@ -13,7 +13,7 @@ async function selectAnalysis(page, section) {
 }
 
 async function descriptivesCard(page) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('#research-notebook .notebook-latest')).toHaveCount(1);
@@ -123,7 +123,7 @@ test('a deleted column stays in the settings form, struck through under its name
 });
 
 test('a chosen column that is not offered any more is shown by its name, never as another choice, and nothing is calculated', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'survival');
   const group = page.locator('#survival-group-variable');
   await group.click();
@@ -189,7 +189,7 @@ test('match columns: a card runs on data whose column has another name, as a new
 });
 
 test('a formula written by hand keeps its columns when a column is deleted: in the form, and when the card is run again', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'glm');
   await page.locator('.formula-edit > summary').click();
   const formula = page.locator('#glm-formula');

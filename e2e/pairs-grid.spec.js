@@ -4,7 +4,7 @@ const check = (page, name) => page.getByRole('checkbox', { name: new RegExp('^' 
 
 test('data overview: checking cards draws the pairs grid; checking does not open the variable details', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1100 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(page.locator('.pairs-grid-hint')).toContainText('Check two or more variables (up to 6)');
   await check(page, 'Age');
   await expect(page.locator('.pairs-grid')).toHaveCount(0);
@@ -39,7 +39,7 @@ test('data overview: checking cards draws the pairs grid; checking does not open
 
 test('data overview: the pairs grid scrolls inside itself on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   for (const name of ['Age', 'Outcome score', 'Treatment group']) await check(page, name);
   await expect(page.locator('.pairs-grid [role="cell"]')).toHaveCount(9);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -50,7 +50,7 @@ test('data overview: the pairs grid scrolls inside itself on a phone', async ({ 
 test('the pairs grid settings: fits, the correlation method and the cell size; one image to copy or save', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 1700, height: 1200 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   for (const name of ['Age', 'Outcome score']) await check(page, name);
   const grid = page.locator('.pairs-grid');
   await expect(grid.locator('.chart-options')).toBeVisible();

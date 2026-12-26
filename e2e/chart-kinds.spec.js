@@ -5,7 +5,7 @@ const rows = Array.from({ length: 40 }, (_, i) => [`P${i + 1}`, ['North', 'South
 const csv = ['id,site,sex,age,before,after,cause', ...rows].join('\n');
 
 async function openCharts(page) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'kinds.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await page.locator('.import-dialog button').last().click();
   await expect(page.locator('.import-dialog')).toHaveCount(0);
@@ -89,7 +89,7 @@ test('CONSORT diagram: typed numbers are drawn, those that do not add up are sai
 });
 
 test('lines over dates: the date column is found, two columns are two lines, a trend is added', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const days = Array.from({ length: 30 }, (_, i) => `${i % 7},2024-${String(1 + Math.floor(i / 15)).padStart(2, '0')}-${String(1 + (i % 15)).padStart(2, '0')},${(120 + ((i * 7) % 30) / 2).toFixed(1)},${(110 + ((i * 11) % 30) / 2).toFixed(1)}`);
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'days.csv', mimeType: 'text/csv', buffer: Buffer.from(['week,visit,morning,evening', ...days].join('\n')) });
   await page.locator('.import-dialog button').last().click();
@@ -128,7 +128,7 @@ test('three dimensions: dragging and the arrow keys turn the cube, and the setti
 });
 
 test('the type picker: pictures, the search reads the descriptions, and missing columns are named', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'few.csv', mimeType: 'text/csv', buffer: Buffer.from(`w,g\n${Array.from({ length: 24 }, (_, i) => `${50 + i * 1.5},${'ab'[i % 2]}`).join('\n')}`) });
   await page.locator('.import-dialog button').last().click();
   await page.locator('.centre-view-switch [data-view="charts"]:visible, .centre-view-switch [data-view="chart"]:visible').first().click();

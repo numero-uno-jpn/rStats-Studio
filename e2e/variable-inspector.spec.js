@@ -10,7 +10,7 @@ async function shot(page, name) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
 });
 
 test('the right-click menu opens the details; the summary is of the whole column', async ({ page }) => {

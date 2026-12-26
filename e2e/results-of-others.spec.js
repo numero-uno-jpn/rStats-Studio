@@ -29,7 +29,7 @@ const deleteCard = async (page) => {
 const field = (page, path) => page.locator(`[data-path="${path}"]`);
 
 test('no list without choices: how to get a result, in the words that fit the log', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'emmeans');
   await expect(field(page, 'object')).toContainText('Run one of these first; its result can then be chosen here.');
   await expect(field(page, 'object').locator('select')).toHaveCount(0);
@@ -48,7 +48,7 @@ test('no list without choices: how to get a result, in the words that fit the lo
 });
 
 test('a chosen result that was deleted stays in sight and can be taken back; undoing the deletion offers it again', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await linearModel(page);
   await openGenerated(page, 'emmeans');
   const select = page.locator('#generated-object');
@@ -70,7 +70,7 @@ test('a chosen result that was deleted stays in sight and can be taken back; und
 });
 
 test('a field that may be left out says so; a column of a list waits for the list', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'balTab');
   await page.locator('.generated-options > summary').first().click();
   await expect(field(page, 'options.match')).toContainText('Can be left out.');
@@ -82,7 +82,7 @@ test('a field that may be left out says so; a column of a list waits for the lis
 });
 
 test('the analysis named in the field leaves a result that can be chosen (trend of a decomposition)', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'trendcycle');
   await field(page, 'dec').locator('.generated-makers button').first().click();
   await page.getByRole('button', { name: 'Load example' }).click();
@@ -95,7 +95,7 @@ test('the analysis named in the field leaves a result that can be chosen (trend 
 });
 
 test('a message does not cover the button that runs the analysis', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'pwrTTest');
   await page.getByRole('button', { name: 'Load example' }).click();
   await page.getByRole('menu', { name: 'Examples for this analysis' }).getByRole('menuitem').first().click();

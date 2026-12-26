@@ -68,7 +68,7 @@ function chartTypeChooser(page) {
 
 test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook editing', async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'en');
 
   const headers = Array.from({ length: 12 }, (_, index) => 'measure_' + String(index + 1).padStart(2, '0'));
@@ -156,7 +156,7 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
 
 test('the centre pane never scrolls sideways, and its expand button stays inside it', async ({ page }) => {
   for (const [locale, leftWidth] of [['ja', 360], ['fr', 360], ['ja', 520]]) {
-    await page.goto('/rStats-Studio/');
+    await page.goto('/');
     await page.evaluate(([code, width]) => {
       localStorage.setItem('rStatsStudioLocale', code);
       localStorage.setItem('rStatsStudioLeftPaneWidth', String(width));

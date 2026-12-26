@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 // The results as tables for an article (docs/UI_SPECIFICATION.ja.md §34).
 async function run(page, section) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   await page.locator(`.analysis-picker-panel [data-section="${section}"]`).first().click();
   await page.locator('.run-button').click();
@@ -61,7 +61,7 @@ test('a report has the tables in the language of the result, then the output', a
 
 test('a contingency table: counts, test and expected counts, also on a phone', async ({ page }) => {
   const rows = Array.from({ length: 48 }, (_, i) => [i % 2 ? 'drug' : 'placebo', (i * 7) % 5 < (i % 2 ? 3 : 1) ? 'yes' : 'no'].join(','));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'cured.csv', mimeType: 'text/csv', buffer: Buffer.from(['arm,cured', ...rows].join('\n')) });
   await page.getByRole('button', { name: 'Import data' }).click();
   await expect(page.locator('.data-overview')).toBeVisible();

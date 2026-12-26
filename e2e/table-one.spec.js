@@ -11,7 +11,7 @@ async function setUiLocale(page, locale) {
 
 async function openTableOne(page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.centre-view-switch [data-view="table-one"]').click();
   await expect(page.locator('.table-one-builder')).toBeVisible();
 }
@@ -540,7 +540,7 @@ test.describe('on a phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test('Table 1: a row is reordered by dragging its handle with a finger', async ({ page }) => {
-    await page.goto('/rStats-Studio/');
+    await page.goto('/');
     await page.locator('.centre-view-switch [data-view="table-one"]:visible').first().click();
     await pickColumn(page, 'table-one-grouping', 'Treatment group');
     for (const name of ['Age (years)', 'Outcome score']) await pickColumn(page, 'table-one-add', name);

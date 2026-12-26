@@ -40,7 +40,7 @@ const savedWorks = (page) => page.evaluate(() => new Promise((resolve, reject) =
 }));
 
 test('save in this browser, reload returns to the work, a new tab starts empty', async ({ page, context }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(status(page)).toHaveText('Not saved in this browser');
   await runDescriptives(page);
   await expect(status(page)).toContainText('Unsaved changes');
@@ -53,14 +53,14 @@ test('save in this browser, reload returns to the work, a new tab starts empty',
   await expect(status(page)).toContainText(/Saved/);
 
   const other = await context.newPage();
-  await other.goto('/rStats-Studio/');
+  await other.goto('/');
   await expect(other.locator('#research-notebook .notebook-block')).toHaveCount(0);
   await expect(other.locator('.work-menu-status')).toHaveText('Not saved in this browser');
   await other.close();
 });
 
 test('returning to a work saved in another language keeps the language chosen in the settings', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await runDescriptives(page);
   await setUiLocale(page, 'fr');
   await page.getByRole('button', { name: 'Menu du travail' }).click();
@@ -75,14 +75,14 @@ test('returning to a work saved in another language keeps the language chosen in
 });
 
 test('resume: one saved work opens directly; with several, choose, rename and delete in the list', async ({ page, context }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await runDescriptives(page);
   await workMenu(page, 'Save in this browser');
   await expect(status(page)).toContainText(/Saved/);
 
   // A new tab: the only saved work opens straight away.
   const second = await context.newPage();
-  await second.goto('/rStats-Studio/');
+  await second.goto('/');
   await workMenu(second, 'Resume…');
   await expect(second.locator('#research-notebook .notebook-block')).toHaveCount(1);
   await expect(second.locator('.app-toast[data-tone="success"]')).toContainText('Opened "Clinical study sample"');
@@ -90,7 +90,7 @@ test('resume: one saved work opens directly; with several, choose, rename and de
 
   // A second saved work (from a new tab with its own data) → the list.
   const third = await context.newPage();
-  await third.goto('/rStats-Studio/');
+  await third.goto('/');
   await selectAnalysis(third, 'frequencies');
   await third.getByRole('button', { name: /Run analysis/ }).click();
   await workMenu(third, 'Save in this browser');
@@ -114,7 +114,7 @@ test('resume: one saved work opens directly; with several, choose, rename and de
 });
 
 test('autosave saves the work a moment after a change', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.getByRole('checkbox', { name: 'Autosave' }).check();
   await runDescriptives(page);
   await expect(status(page)).toContainText(/Saved/, { timeout: 8000 });
@@ -122,13 +122,13 @@ test('autosave saves the work a moment after a change', async ({ page }) => {
 });
 
 test('two tabs saving the same work: the later save becomes "(2)"', async ({ page, context }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await runDescriptives(page);
   await workMenu(page, 'Save in this browser');
   await expect(status(page)).toContainText(/Saved/);
 
   const other = await context.newPage();
-  await other.goto('/rStats-Studio/');
+  await other.goto('/');
   await workMenu(other, 'Resume…');
   await expect(other.locator('#research-notebook .notebook-block')).toHaveCount(1);
   await workMenu(other, 'Save in this browser');
@@ -143,7 +143,7 @@ test('two tabs saving the same work: the later save becomes "(2)"', async ({ pag
 });
 
 test('leaving with unsaved changes asks first', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await runDescriptives(page);
   let asked = false;
   page.on('dialog', async (dialog) => { asked = dialog.type() === 'beforeunload'; await dialog.dismiss(); });
@@ -152,7 +152,7 @@ test('leaving with unsaved changes asks first', async ({ page }) => {
 });
 
 test('a work too large for the browser is explained, with the project file as the way out', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await runDescriptives(page);
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = function put() { throw new DOMException('Quota exceeded', 'QuotaExceededError'); };
@@ -182,7 +182,7 @@ test('opening another work while a change is about to be saved: neither work is 
       return request;
     };
   });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const stored = () => page.evaluate(() => new Promise((resolve) => {
     const open = indexedDB.open('rStatsStudio');
     open.onsuccess = () => {

@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 
 async function run(page, section) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   await page.locator(`.analysis-picker-panel [data-section="${section}"]`).first().click();
   await page.locator('.run-button').click();

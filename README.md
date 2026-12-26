@@ -4,7 +4,7 @@
 
 A statistics app for researchers that runs entirely in the browser: from the data to the analysis, the tables and the report, in eight languages. The calculations are done by [rStats.js](https://github.com/numero-uno-jpn/rStats.js).
 
-**Live application:** https://numero-uno-jpn.github.io/rStats-Studio/
+**Live application:** https://rstats-studio.emuyn.net/ (from the next release; until then https://numero-uno-jpn.github.io/rStats-Studio/)
 
 ## Coverage
 
@@ -57,7 +57,7 @@ npm run build
 npm run preview
 ```
 
-Production assets are generated in `dist/`. Vite is configured with the GitHub Pages repository base path `/rStats-Studio/`.
+Production assets are generated in `dist/`. They are published on Cloudflare Pages by the CI ([docs/DEPLOYMENT.ja.md](docs/DEPLOYMENT.ja.md)).
 
 ## Data handling
 

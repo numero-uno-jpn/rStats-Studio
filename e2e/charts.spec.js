@@ -11,7 +11,7 @@ async function selectAnalysis(page, section) {
 }
 
 async function blandAltmanChart(page) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'bland-altman');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const host = page.locator('.bland-altman-plot-host');
@@ -74,7 +74,7 @@ test('chart menu: keyboard, saving as SVG, enlarging and the data table', async 
 
 test('a report gets the figures as drawn in the app, in the standard colours', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await selectAnalysis(page, 'survival');
   await page.getByRole('button', { name: /Run analysis/ }).click();

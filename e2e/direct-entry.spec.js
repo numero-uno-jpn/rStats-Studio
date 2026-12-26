@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const cell = (page, row, column) => page.locator(`[data-cell="${row}:${column}"]`);
 async function openDirect(page) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.getByRole('tab', { name: 'Direct input' }).click();
   await expect(page.locator('.count-table')).toBeVisible();
 }
@@ -136,7 +136,7 @@ test('square kinds share the names and refuse other shapes without losing the nu
 });
 
 test('data pasted from the Data menu goes through the import dialog', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.data-menu-button').first().click();
   await page.getByRole('menuitem', { name: 'Paste and import…' }).click();
   await paste(page.locator('.paste-area'), 'arm\tscore\nA\t1\nB\t2\nB\t4');

@@ -10,7 +10,7 @@ async function openDialog(page) {
 }
 
 test('an area lists its analyses under headings; the ones chosen last come back on the first page', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   let panel = await openDialog(page);
   await expect(panel.locator('[data-section="rs:cumprod"]')).toHaveCount(0); // not among the common ones
   await expect(panel.locator('.browser-recent')).toHaveCount(0);
@@ -30,7 +30,7 @@ test('an area lists its analyses under headings; the ones chosen last come back 
 });
 
 test('the search finds words that stand only in a description, and says where', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const panel = await openDialog(page);
   await panel.getByRole('searchbox').fill('before-and-after');
   const paired = panel.locator('[data-section="ttests"]');
@@ -45,7 +45,7 @@ test('the search finds words that stand only in a description, and says where', 
 });
 
 test('the screen with all settings opens from the dedicated one', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   let panel = await openDialog(page);
   await panel.locator('[data-section="ttests"]').first().click();
   await page.locator('.all-settings button').click();
@@ -58,7 +58,7 @@ test('the screen with all settings opens from the dedicated one', async ({ page 
 
 test('on a phone an area is a page of its own, and the side menu opens the same dialog', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.mobile-menu').click();
   await page.locator('.sidebar .nav-item[aria-haspopup="dialog"]').click();
   const panel = page.locator('.analysis-picker-panel');

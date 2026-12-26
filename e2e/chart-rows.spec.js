@@ -8,7 +8,7 @@ async function load(page, csv, { options = {}, locale = 'en' } = {}) {
     localStorage.setItem('rStatsStudioChartOptions', JSON.stringify(saved));
     localStorage.setItem('rStatsStudioLocale', language);
   }, [options, locale]);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'k.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await page.locator('.import-dialog button').last().click();
   await expect(page.locator('.import-dialog')).toHaveCount(0);

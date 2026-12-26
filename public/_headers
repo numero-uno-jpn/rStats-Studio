@@ -1,0 +1,10 @@
+# Cloudflare Pages (docs/DEPLOYMENT.ja.md). The files in assets/ have a hash in their name and never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The addresses of Cloudflare are for trying a version: only rstats-studio.emuyn.net belongs in search results.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

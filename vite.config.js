@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { thirdPartyLicensesPlugin } from './scripts/third-party-licenses.js';
 
 export default defineConfig({
-  base: '/rStats-Studio/',
+  base: '/',
   plugins: [vue(), tailwindcss(), thirdPartyLicensesPlugin()],
   server: { port: 8770, strictPort: true },
   worker: { format: 'es' },

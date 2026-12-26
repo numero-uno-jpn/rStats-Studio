@@ -14,7 +14,7 @@ async function open(page) {
   });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   return errors;
 }
 async function only(page, id, columns) {

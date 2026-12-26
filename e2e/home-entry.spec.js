@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('application identity is a keyboard-accessible home entry', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   // The analysis picker shows in the "Analysis" view: switch to it first.
   if (!(await page.locator('.analysis-picker-button:visible').count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const picker = page.locator('.analysis-picker-button:visible').first();

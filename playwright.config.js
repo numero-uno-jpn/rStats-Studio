@@ -17,7 +17,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1',
-    url: origin + '/rStats-Studio/',
+    url: origin + '/',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },

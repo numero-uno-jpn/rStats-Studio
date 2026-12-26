@@ -19,7 +19,7 @@ const help = (page) => page.locator('.analysis-method-help');
 const guide = (page) => page.locator('.beginner-guide');
 
 test('a dedicated analysis folds the guide under its short help, and the guide follows the settings', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openAnalysis(page, 'ttests');
   await help(page).locator(':scope > summary').click();
   await expect(help(page).locator('.analysis-help-sections')).toBeVisible();
@@ -39,7 +39,7 @@ test('a dedicated analysis folds the guide under its short help, and the guide f
 });
 
 test('a generated form shows the guide of its function, in the language of the app', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openAnalysis(page, 'rs:cohensD', 'cohensD');
   await help(page).locator(':scope > summary').click();
   await expect(guide(page)).toHaveAttribute('data-concept', 'effect.standardized.mean');
@@ -52,7 +52,7 @@ test('a generated form shows the guide of its function, in the language of the a
 });
 
 test('a function with neither a guide nor literature shows no help; one with literature only shows that', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openAnalysis(page, 'rs:cumsum', 'cumsum');
   await expect(page.locator('.generated-form[data-function="cumsum"] .form-field').first()).toBeVisible();
   await expect(help(page)).toHaveCount(0);
@@ -63,7 +63,7 @@ test('a function with neither a guide nor literature shows no help; one with lit
 });
 
 test('the literature is listed under the guide and follows the settings and the language', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openAnalysis(page, 'nonparametric');
   await help(page).locator(':scope > summary').click();
   const references = page.locator('.method-references');

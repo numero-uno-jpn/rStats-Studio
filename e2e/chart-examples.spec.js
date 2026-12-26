@@ -10,7 +10,7 @@ async function openCharts(page) {
     const csv = /\/([^/]+)\/data\.csv$/.exec(route.request().url());
     return route.fulfill({ contentType: csv ? 'text/csv' : 'application/json', body: await readFile(new URL(csv ? csv[1] + '.csv' : 'catalog.json', FIXTURES)) });
   });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.centre-view-switch [data-view="chart"]:visible').first().click();
 }
 async function choose(page, kind) {

@@ -30,7 +30,7 @@ async function fromMenu(page, column, item) {
 }
 
 test('groups from cut points follow the corrected value, and their making can be changed or ended', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   let dialog = await fromMenu(page, 'Age', 'Divide into groups…');
   await dialog.locator('#transform-groups').selectOption('2');
   await expect(dialog.locator('.transform-cut-point')).toHaveCount(1);
@@ -69,7 +69,7 @@ test('groups from cut points follow the corrected value, and their making can be
 });
 
 test('several columns are standardized at once', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const dialog = await fromMenu(page, 'Age', 'Transform the numbers…');
   await dialog.locator('#transform-sources').getByRole('checkbox', { name: /Outcome score/ }).check();
   await dialog.getByRole('radio', { name: /Standardize/ }).check();
@@ -83,7 +83,7 @@ test('several columns are standardized at once', async ({ page }) => {
 });
 
 test('values are joined, and the operation keeps the column when it changes', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const dialog = await fromMenu(page, 'Severity', 'Replace values…');
   await expect(dialog.locator('.transform-submit')).toBeDisabled();
   await dialog.getByRole('checkbox', { name: 'Select Low' }).check();
@@ -101,7 +101,7 @@ test('values are joined, and the operation keeps the column when it changes', as
 
 test('a narrow screen shows the operations first, then the settings of the chosen one, and goes back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Data menu' }).click();
   await page.getByRole('menuitem', { name: 'Make a new column…' }).click();
   const dialog = page.locator('.transform-dialog:not(.reshape-dialog)');
@@ -114,7 +114,7 @@ test('a narrow screen shows the operations first, then the settings of the chose
 });
 
 test('a saved project keeps how a column is made, and the column goes on following', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const dialog = await fromMenu(page, 'Age', 'Calculate a new column…');
   await dialog.locator('#transform-expression').fill('Age * 2');
   await dialog.locator('#transform-name').fill('twice');
@@ -132,7 +132,7 @@ test('a saved project keeps how a column is made, and the column goes on followi
 });
 
 test('an analysis of such a column is out of date once its source is corrected', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const dialog = await fromMenu(page, 'Age', 'Divide into groups…');
   await dialog.locator('.transform-submit').click();
   await expect(header(page, 'Age_3groups')).toBeVisible();
@@ -152,7 +152,7 @@ test('an analysis of such a column is out of date once its source is corrected',
 });
 
 test('every character typed at the edge of the grid is kept', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   for (const column of ['Age', 'Score', 'Follow-up']) {
     const target = await cell(page, column);
     // The cell ends exactly at the edge: opening its text box scrolls the grid.
@@ -177,7 +177,7 @@ const SURVEY = `id,sex,stage,born,visit,price,q1,q2,q3
 4,M,I,2000-13-01,2023-05-14,80kg,4,2,5
 `;
 async function openSurvey(page) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'survey.csv', mimeType: 'text/csv', buffer: Buffer.from(SURVEY) });
   await page.getByRole('button', { name: 'Import data' }).last().click();
   await expect(header(page, 'born')).toBeVisible();
@@ -257,7 +257,7 @@ test('ages from dates, numbers from text and combined categories', async ({ page
 });
 
 test('one item of the menu opens the dialog; operations that need other data say so', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.data-menu-button').click();
   await page.getByRole('menuitem', { name: 'Make a new column…' }).click();
   const dialog = page.locator('.transform-dialog:not(.reshape-dialog)');
@@ -269,7 +269,7 @@ test('one item of the menu opens the dialog; operations that need other data say
 });
 
 test('missing values are filled in beside the original column, with what that does said', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const before = await (await cell(page, 'Age', 1)).innerText();
   await (await cell(page, 'Age', 1)).click();
   await page.keyboard.press('Delete');
@@ -290,7 +290,7 @@ test('missing values are filled in beside the original column, with what that do
 });
 
 test('a column that cannot be transformed says why, by name', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await type(page, 'Age', '0');
   const dialog = await fromMenu(page, 'Age', 'Transform the numbers…');
   await dialog.getByRole('radio', { name: /^Box–Cox/ }).check();

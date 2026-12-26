@@ -6,7 +6,7 @@ import { pickColumn } from './helpers/pick-column.js';
 const project = (page) => page.evaluate(() => window.__rStatsStudioTest.project());
 const column = async (page, name) => (await project(page)).dataset.rows.map((row) => row[name]);
 async function choose(page, name, buffer) {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
   await expect(page.locator('.import-dialog')).toBeVisible();
 }
@@ -41,7 +41,7 @@ test('NA in a column of text: the import says it was read as missing, and reads 
 });
 
 test('Enter in the last row adds no empty row; the menu does', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.worksheet-host tbody tr').first().waitFor();
   const { length } = (await project(page)).dataset.rows;
   const last = page.locator(`.worksheet-host tbody td[data-x="2"][data-y="${length - 1}"]`);

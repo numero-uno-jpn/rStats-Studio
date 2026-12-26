@@ -10,7 +10,7 @@ const shot = async (page, name) => { if (process.env.SHOTS) await page.screensho
 async function open(page, method) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'sets.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await page.locator('.import-dialog button').last().click();
   await expect(page.locator('.import-dialog')).toHaveCount(0);

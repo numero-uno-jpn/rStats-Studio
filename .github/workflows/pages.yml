@@ -1,4 +1,4 @@
-name: Deploy rStats Studio to GitHub Pages
+name: Test and publish rStats Studio
 
 on:
   push:
@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages-${{ github.ref }}-${{ github.event_name }}
@@ -33,12 +31,12 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: test -s dist/index.html
-      - uses: actions/configure-pages@v5
-        if: github.ref == 'refs/heads/main'
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
+      # What is published is this build, not another one.
+      - uses: actions/upload-artifact@v4
         with:
+          name: dist
           path: dist
+          retention-days: 7
   # All browser tests take more than 15 minutes in one run: a third in each job.
   e2e:
     runs-on: ubuntu-24.04
@@ -64,14 +62,62 @@ jobs:
           if [ -d test-results ]; then
             find test-results -type f -name 'error-context.md' -print -exec cat {} \;
           fi
+  # main: https://rstats-studio.emuyn.net/. Started by hand on another branch: a version to try, at the
+  # `preview` address of the project (docs/DEPLOYMENT.ja.md).
   deploy:
-    timeout-minutes: 5
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    timeout-minutes: 10
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
     needs: [build, e2e]
+    runs-on: ubuntu-24.04
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER: wrangler@4.177.0
+      PROJECT: rstats-studio
+      BRANCH: ${{ github.ref == 'refs/heads/main' && 'main' || 'preview' }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Create the Cloudflare project the first time
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT")
+          if [ "$status" = 404 ]; then
+            npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch=main
+          elif [ "$status" != 200 ]; then
+            echo "::error::Cloudflare answered $status: check the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
+            exit 1
+          fi
+      - name: Publish to Cloudflare Pages
+        run: npx --yes "$WRANGLER" pages deploy dist --project-name="$PROJECT" --branch="$BRANCH" --commit-hash="$GITHUB_SHA" --commit-message="$GITHUB_REF_NAME"
+  # The old address (GitHub Pages) shows where the app is now, once the new address works.
+  moved:
+    timeout-minutes: 10
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: deploy
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
+      - name: Check the new address
+        run: |
+          curl -fsS --retry 5 --retry-delay 10 --retry-all-errors -o /tmp/index.html https://rstats-studio.emuyn.net/
+          grep -F '<title>rStats Studio</title>' /tmp/index.html
+      - run: cp moved/index.html moved/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: moved
       - id: deployment
         uses: actions/deploy-pages@v4

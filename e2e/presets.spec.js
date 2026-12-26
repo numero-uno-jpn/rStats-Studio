@@ -49,7 +49,7 @@ async function runAndExpectOutput(page, text) {
 
 test('nothing is downloaded until a sample is chosen', async ({ page }) => {
   const requests = await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: 'Load example' }).click();
   await expect(page.getByRole('menuitem', { name: /Do male and female penguins differ in body mass.*344 penguins.*Columns used: body_mass_g, sex/ })).toBeVisible();
@@ -59,7 +59,7 @@ test('nothing is downloaded until a sample is chosen', async ({ page }) => {
 
 test('t-test example: downloads the penguins after confirmation, sets the columns and runs', async ({ page }) => {
   await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   await loadExample(page, 'ttests-penguins');
   await confirmDownload(page);
@@ -70,7 +70,7 @@ test('t-test example: downloads the penguins after confirmation, sets the column
 
 test('cancelling the download keeps the current data', async ({ page }) => {
   await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const name = await page.locator('.analysis-worksheet-heading strong').textContent();
   await selectAnalysis(page, 'anova');
   await loadExample(page, 'anova-penguins');
@@ -80,7 +80,7 @@ test('cancelling the download keeps the current data', async ({ page }) => {
 
 test('Cox example: the 0/1 treatment is a group and the formula is built from the chosen columns', async ({ page }) => {
   await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'coxph');
   await loadExample(page, 'coxph-cohort');
   await confirmDownload(page);
@@ -90,7 +90,7 @@ test('Cox example: the 0/1 treatment is a group and the formula is built from th
 
 test('meta-analysis example from the rStats.js synthetic data runs', async ({ page }) => {
   await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'meta');
   await loadExample(page, 'meta-sample');
   await confirmDownload(page);
@@ -99,7 +99,7 @@ test('meta-analysis example from the rStats.js synthetic data runs', async ({ pa
 
 test('a Studio example loads without downloading anything', async ({ page }) => {
   const requests = await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'arima');
   await loadExample(page, 'arima-builtin');
   await expect(page.locator('#arima-value-variable')).toHaveAttribute('data-value', 'value');
@@ -109,7 +109,7 @@ test('a Studio example loads without downloading anything', async ({ page }) => 
 
 test('Data menu: open a sample dataset with its licence and source shown', async ({ page }) => {
   await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Data menu' }).click();
   await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name: 'Open sample data…' }).click();
   const dialog = page.locator('.sample-data-dialog');
@@ -125,7 +125,7 @@ test('Data menu: open a sample dataset with its licence and source shown', async
 
 test('a failed download is explained in a toast and the data stay', async ({ page }) => {
   await serveSamples(page, { fail: true });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const name = await page.locator('.analysis-worksheet-heading strong').textContent();
   await selectAnalysis(page, 'descriptives');
   await loadExample(page, 'descriptives-penguins');
@@ -148,7 +148,7 @@ async function openGenerated(page, fn) {
 
 test('a generated analysis loads its example: sample data, columns in the formula, category order', async ({ page }) => {
   await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'tTest');
   await loadExample(page, 'tTest:sig-02');
   await confirmDownload(page);
@@ -158,7 +158,7 @@ test('a generated analysis loads its example: sample data, columns in the formul
 
 test('an example that uses a fitted model makes the model card first (emmeans of lm)', async ({ page }) => {
   await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'emmeans');
   await loadExample(page, 'emmeans:sig-03');
   await confirmDownload(page);
@@ -169,7 +169,7 @@ test('an example that uses a fitted model makes the model card first (emmeans of
 });
 
 test('examples with data made for Studio, and with typed values only', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'mcnemarTest');
   await loadExample(page, 'mcnemarTest:table');
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText('Paired test results (2 × 2 counts)');
@@ -180,7 +180,7 @@ test('examples with data made for Studio, and with typed values only', async ({ 
 });
 
 test('an example whose made data has categories and counts loads and runs (free1way, basic-vectors)', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'free1way');
   await loadExample(page, 'free1way:sig-01');
   await expect(page.locator('.app-toast[data-tone="success"]')).toBeVisible();
@@ -191,7 +191,7 @@ test('an example whose made data has categories and counts loads and runs (free1
 
 test('choosing an example of the data already open applies only its settings (no download, no replacing)', async ({ page }) => {
   await serveSamples(page);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   await loadExample(page, 'ttests-penguins');
   await confirmDownload(page);

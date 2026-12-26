@@ -16,7 +16,7 @@ function person(page) {
   return {
     steps: () => steps,
     async bring(columns) {
-      await page.goto('/rStats-Studio/');
+      await page.goto('/');
       await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from(csv(columns)) });
       const dialog = page.getByRole('dialog');
       await step(dialog.getByRole('button', { name: 'Import data' }).click());

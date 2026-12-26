@@ -12,7 +12,7 @@ async function open(page, section, search = '') {
 }
 
 test('a t test set up and run with the keyboard alone; the (i) opens and closes with it', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'ttests');
   const outcome = page.locator('#outcome-variable');
   await outcome.focus();
@@ -34,7 +34,7 @@ test('a t test set up and run with the keyboard alone; the (i) opens and closes 
 });
 
 test('a number outside its range is said at the field; the usual levels are one press away', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'coxph');
   const level = page.locator('.options-card input[type="number"]').first();
   const id = await level.getAttribute('id');
@@ -47,7 +47,7 @@ test('a number outside its range is said at the field; the usual levels are one 
 });
 
 test('a folded setting that was changed is named in the heading, comes back with the saved work, and can be put back', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'regression');
   await page.locator('.more-options > summary').click();
   await page.locator('#regression-na-action').selectOption('exclude');
@@ -70,7 +70,7 @@ test('a folded setting that was changed is named in the heading, comes back with
 });
 
 test('after an import no setting names a column of the data before', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const rows = Array.from({ length: 12 }, (_, i) => [i % 2 ? 'x' : 'y', 10 + i, 3 * i % 7].join(','));
   const csv = ['kind,height,width', ...rows].join(String.fromCharCode(10));
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'other.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
@@ -87,7 +87,7 @@ test('after an import no setting names a column of the data before', async ({ pa
 });
 
 test('a generated form: choices have names, and brackets that do not match are said before running', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'rs:coxph', 'coxph');
   const card = page.locator('.options-card');
   await card.locator('.generated-options > summary').click();
@@ -99,7 +99,7 @@ test('a generated form: choices have names, and brackets that do not match are s
 });
 
 test('another family of the generalized linear model starts with its usual link', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'glm');
   const link = page.locator('#glm-link');
   await page.locator('#glm-family').selectOption('poisson');

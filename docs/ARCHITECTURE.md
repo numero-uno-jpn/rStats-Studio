@@ -4,7 +4,7 @@
 
 ## 全体像
 
-Vue 3 + Vite の静的なシングルページアプリです。統計計算はすべて rStats.js (`@numero-uno-jpn/rstats`、バージョン固定) が行い、Studio はデータの管理、分析の設定画面、rStats.js への受け渡し、結果と図の表示、記録を受け持ちます。データはブラウザ内だけで扱い、サーバーには送りません。ビルド結果は GitHub Pages (`/rStats-Studio/`) で配信します。
+Vue 3 + Vite の静的なシングルページアプリです。統計計算はすべて rStats.js (`@numero-uno-jpn/rstats`、バージョン固定) が行い、Studio はデータの管理、分析の設定画面、rStats.js への受け渡し、結果と図の表示、記録を受け持ちます。データはブラウザ内だけで扱い、サーバーには送りません。ビルド結果は Cloudflare Pages で配信します (`docs/DEPLOYMENT.ja.md`)。
 
 ## ディレクトリ構成
 

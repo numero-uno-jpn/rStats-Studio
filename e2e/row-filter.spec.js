@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const CSV = '患者番号,年齢 (歳),前,後,前-後\n1,30,5,6,1\n2,70,4,3,1\n3,,7,9,2\n4,52,6,8,2\n';
 async function load(page) {
   await page.addInitScript(() => localStorage.setItem('rStatsStudioLocale', 'ja'));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').first().setInputFiles({ name: 'f.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) });
   await page.locator('.import-dialog').getByRole('button', { name: /取り込|読み込/ }).last().click();
   await expect(page.locator('.import-dialog')).toHaveCount(0);

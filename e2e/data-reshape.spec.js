@@ -8,7 +8,7 @@ test.beforeEach(({ page }) => { errors = []; page.on('pageerror', (error) => err
 test.afterEach(() => { expect(errors).toEqual([]); });
 
 async function load(page, text, name = 'visits.csv') {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').first().setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
   await page.getByRole('button', { name: 'Import data' }).last().click();
   await expect(page.locator('.import-dialog')).toHaveCount(0);

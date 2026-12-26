@@ -19,7 +19,7 @@ async function example(page, id) {
 const run = (page) => page.locator('.run-button');
 
 test('a long calculation leaves the page usable and can be stopped; the next one runs', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'forecast-comparison');
   await example(page, 'forecast-comparison-arima');
   await run(page).click();
@@ -44,7 +44,7 @@ test('a long calculation leaves the page usable and can be stopped; the next one
 });
 
 test('going to another analysis does not end a run: its result comes into the log, with a notice that opens it', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'rs:clmm', 'clmm');
   await example(page);
   await run(page).click();
@@ -61,7 +61,7 @@ test('going to another analysis does not end a run: its result comes into the lo
 });
 
 test('settings changed during a run do not spoil its result, which keeps those it was asked with', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'rs:clmm', 'clmm');
   await example(page);
   const before = await page.evaluate(() => JSON.stringify(window.__rStatsStudioTest.project().analysisOptions ?? null));
@@ -77,14 +77,14 @@ test('settings changed during a run do not spoil its result, which keeps those i
 
 test('when the files of the worker are gone, the page calculates by itself', async ({ page }) => {
   await page.route(/analysis\.worker.*\.js/, (route) => route.fulfill({ status: 404, body: '' }));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'descriptives');
   await run(page).click();
   await expect.poll(async () => (await project(page)).notebook.map(({ status }) => status)).toEqual(['latest']);
 });
 
 test('running a card again goes on when another card is opened, and can be stopped from the notice', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await open(page, 'descriptives');
   await run(page).click();
   await expect(page.locator('.results-card')).toBeVisible();

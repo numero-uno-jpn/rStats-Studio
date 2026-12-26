@@ -13,7 +13,7 @@ async function openAnalysis(page, section, words = section.replace('rs:', '')) {
 for (const width of [1400, 390]) {
   test(`the button ends at the right edge, at one height, whatever the name of the analysis (${width} px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/rStats-Studio/');
+    await page.goto('/');
     const place = async (card) => {
       const button = page.locator('.analysis-preset-button:visible');
       await expect(button).toBeVisible();
@@ -34,7 +34,7 @@ for (const width of [1400, 390]) {
 }
 
 test('typed values only: the data are dimmed and cannot be used until another analysis, or a column, is chosen', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const sheet = page.locator('.left-panel-sheet');
   await openAnalysis(page, 'rs:powerTTest');
   await expect(page.locator('.data-unused-note')).toContainText('does not use the data');

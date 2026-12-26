@@ -4344,3 +4344,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 単体テスト 1,177 件、図に関係する E2E 109 件 (12 spec と dashboard の関係分) が成功。E2E 全件は push 後の CI
 - 目視: 専用画面の図は、例のデータで英語の画面を撮って見た。日本語・ドイツ語・暗い配色・高コントラスト・幅 390px は一部だけ。自動生成の画面の図と、群の多いデータは見ていない
 - 気づいた点 (直していない): 主成分分析は、狭い幅で文字を大きくすると横軸の目盛りが 1 つになり、変数の名前が重なる
+
+## 2026-12-26: 公開先を Cloudflare Pages へ移す準備
+- ユーザーの決定: 公開先は Cloudflare Pages (EMUYN LLC の名義)、URL は `https://rstats-studio.emuyn.net/`。前の URL は案内ページにし、保存した作業を取り出せるようにする
+- URL の土台を `/rStats-Studio/` から `/` に変えた。開発サーバーは `http://localhost:8770/`
+- 案内ページ `moved/index.html` (8 言語。日英以外は母語話者の確認なし)、`public/_headers`、`public/404.html`、CI の公開の部分を作った。手順は `docs/DEPLOYMENT.ja.md`、仕様書 §65
+- 単体テスト 1,179 件と、代表の E2E 22 件 (案内ページの 2 件を含む) が成功。E2E 全件は push 後の CI
+- CI から Cloudflare への公開、`_headers` と 404 の効き方は、まだ動かしていない (登録の後に試し公開で確かめる)

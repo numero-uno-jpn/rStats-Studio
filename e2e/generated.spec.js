@@ -31,7 +31,7 @@ async function shot(page, name) {
 }
 
 test('tTest: two groups from the outcome and group columns, then the paired form', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'tTest');
   await expect(page.locator('.options-card h2')).toHaveText('t-test (all options)');
   await chooseVariable(page, 'generated-slot-response', 'score');
@@ -54,7 +54,7 @@ test('tTest: two groups from the outcome and group columns, then the paired form
 });
 
 test('coxph: Surv(time, event) ~ covariates from the slots, with the event value', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'coxph');
   await chooseVariable(page, 'generated-slot-time', 'followup');
   await chooseVariable(page, 'generated-slot-event', 'event');
@@ -71,7 +71,7 @@ test('coxph: Surv(time, event) ~ covariates from the slots, with the event value
 });
 
 test('emmeans: means of an lm card from the Notebook', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'emmeans');
   // Without a fitted model: the analyses that make one, by name, and one click away.
   await expect(page.locator('.generated-missing')).toHaveText('Still to fill in: Fitted model, Means variables');
@@ -91,7 +91,7 @@ test('emmeans: means of an lm card from the Notebook', async ({ page }) => {
 });
 
 test('power of a t test: every field in sight, choices to choose from, an effect size in words or as a number', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'pwrTTest');
   await expect(page.locator('#generated-options-type')).toHaveValue('two.sample');
   await page.locator('#generated-options-type').selectOption('paired');
@@ -109,7 +109,7 @@ test('power of a t test: every field in sight, choices to choose from, an effect
 });
 
 test('a list of numbers: typed, or taken from a column', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'pnorm');
   await expect(page.locator('.generated-missing')).toBeVisible();
   const field = page.locator('.generated-form [data-path]').filter({ has: page.locator('.generated-ways') }).first();
@@ -125,7 +125,7 @@ test('a list of numbers: typed, or taken from a column', async ({ page }) => {
 });
 
 test('sample size: what to find is chosen, the rest is asked for, and the other way round', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'pwrTTest');
   const form = page.locator('.generated-form');
   const solve = form.getByLabel('What to find');
@@ -144,7 +144,7 @@ test('sample size: what to find is chosen, the rest is asked for, and the other 
 });
 
 test('partial correlation: the two columns are chosen by name among the columns of the calculation', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'partialR');
   const form = page.locator('.generated-form');
   for (const name of ['Age', 'Score', 'Follow-up']) await form.getByRole('checkbox', { name: new RegExp(name) }).first().check();
@@ -156,7 +156,7 @@ test('partial correlation: the two columns are chosen by name among the columns 
 });
 
 test('typed values: the result says that no data are used; the empirical distribution is a table', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openGenerated(page, 'pnorm');
   await page.locator('.analysis-preset-button').click();
   await page.locator('.analysis-preset-item').first().click();

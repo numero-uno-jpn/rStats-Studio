@@ -11,7 +11,7 @@ async function openSurvival(page) {
 }
 
 test('the numbers at risk stand under the ticks: below, inside or above, and stay with the result', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openSurvival(page);
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const plot = page.locator('.survival-plot');
@@ -55,7 +55,7 @@ test('the numbers at risk stand under the ticks: below, inside or above, and sta
 });
 
 test('the p-value of the comparison is shown in the figure when chosen, and each group has a line of its own kind', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await openSurvival(page);
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const plot = page.locator('.survival-plot');

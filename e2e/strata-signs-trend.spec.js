@@ -14,7 +14,7 @@ async function open(page, section, columns = data) {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: WIDTH, height: 900 });
   await page.addInitScript(([locale, theme]) => { localStorage.setItem('rStatsStudioLocale', locale); localStorage.setItem('rStatsStudioTheme', theme); }, [LANG, process.env.SHOT_THEME ?? 'light']);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').setInputFiles({ name: 'three.csv', mimeType: 'text/csv', buffer: Buffer.from(csvOf(columns)) });
   await page.locator('.import-dialog button').last().click();
   await expect(page.locator('.import-dialog')).toHaveCount(0);

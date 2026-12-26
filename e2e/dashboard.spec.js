@@ -145,7 +145,7 @@ function chartTypeChooser(page) {
 test('dashboard renders three panes and initializes the worksheet', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(page.locator('.data-overview')).toBeVisible();
   await expect(page.locator('.sidebar')).toBeHidden();
   await expect(page.locator('.main-column')).toBeVisible();
@@ -165,7 +165,7 @@ test('dashboard renders three panes and initializes the worksheet', async ({ pag
 
 test('data pane expands to the full workspace and restores the shared three-pane layout', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const frame = page.locator('.app-frame');
   const worksheet = page.locator('.worksheet-shell');
   const history = page.locator('.notebook-inspector');
@@ -188,7 +188,7 @@ test('data pane expands to the full workspace and restores the shared three-pane
 
 test('analysis view uses worksheet, central analysis controls, and right Notebook panes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'descriptives');
 
   await expect(page.locator('.app-frame')).toHaveClass(/app-frame-analysis/);
@@ -212,7 +212,7 @@ test('analysis view uses worksheet, central analysis controls, and right Noteboo
 });
 
 test('Notebook report builder saves and reopens an independent report draft', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
 
@@ -260,7 +260,7 @@ test('Notebook report builder saves and reopens an independent report draft', as
 });
 
 test('Notebook blocks are reordered with the handle (Alt+arrows or a drag), announced, with undo/redo', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
 
@@ -289,7 +289,7 @@ test('Notebook blocks are reordered with the handle (Alt+arrows or a drag), anno
 });
 
 test('analysis variable selector exposes an accessible engine-derived distribution preview', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'descriptives');
 
   const select = page.locator('#analysis-variable');
@@ -310,7 +310,7 @@ test('analysis variable selector exposes an accessible engine-derived distributi
 });
 
 test('worksheet overview lazily renders rStats.js summaries for every column', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const overview = page.locator('.column-overview');
   const items = overview.locator('.column-overview-item');
   await expect(items).toHaveCount(7);
@@ -331,7 +331,7 @@ test('worksheet overview lazily renders rStats.js summaries for every column', a
 });
 
 test('selected categorical columns render engine-derived frequency mini bars', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.waitForFunction(() => {
     const host = document.querySelector('.worksheet-host');
     return !!host && host.children.length > 0;
@@ -355,7 +355,7 @@ test('selected categorical columns render engine-derived frequency mini bars', a
 });
 
 test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'data');
 
   const [csvDownload] = await Promise.all([
@@ -378,7 +378,7 @@ test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
 });
 
 test('CSV import opens a preview and replaces the worksheet only after confirmation', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const csv = [
     'row_name;patient_code;score;group',
     'case-A;A001;1;Control',
@@ -457,7 +457,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
 
 
 test('XLSX fixture preserves date metadata and exposes numeric date reader mode', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
   await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'clinical-fixture.xlsx',
@@ -486,7 +486,7 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
 });
 
 test('merged cells of an Excel sheet are said before the import, for the chosen sheet, and their values stay as read', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const base64 = await readFile(new URL('../tests/fixtures/reader/merged.xlsx.base64', import.meta.url), 'utf8');
   await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'merged.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(base64.trim(), 'base64') });
   const dialog = page.getByRole('dialog');
@@ -502,7 +502,7 @@ test('merged cells of an Excel sheet are said before the import, for the chosen 
 });
 
 test('ISO date cells are localized for display while the stored data stays unchanged', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
   await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'clinical-fixture.xlsx',
@@ -530,7 +530,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
 });
 
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'ja');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 行');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -557,7 +557,7 @@ test('locale selector changes the interface language and mobile navigation opens
 });
 
 test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const workspace = page.locator('.analysis-worksheet-heading');
   await expect(workspace).toContainText(/7 Variables/);
 
@@ -579,7 +579,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
 });
 
 test('add-row action updates the canonical dataset row count', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.waitForFunction(() => {
     const host = document.querySelector('.worksheet-host');
     return !!host && host.children.length > 0;
@@ -592,7 +592,7 @@ test('add-row action updates the canonical dataset row count', async ({ page }) 
 
 test('the worksheet pane is resized by dragging its edge or with the arrow keys, and keeps its width', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const edge = page.getByRole('separator', { name: 'Resize the worksheet pane' });
   const pane = page.locator('.analysis-worksheet-pane');
   await expect(edge).toHaveAttribute('aria-valuenow', '360');
@@ -612,7 +612,7 @@ test('the worksheet pane is resized by dragging its edge or with the arrow keys,
 });
 
 test('the centre view switch: Data overview, Chart and Analysis; the analysis picker only in Analysis', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const views = page.getByRole('group', { name: 'View' });
   const overview = views.getByRole('button', { name: 'Data overview' });
   const chart = views.getByRole('button', { name: 'Chart', exact: true });
@@ -640,7 +640,7 @@ test('the centre view switch: Data overview, Chart and Analysis; the analysis pi
 
 test('the expand buttons stay in view while their pane scrolls, also in the expanded pane', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 420 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   // The chart builder is longer than the pane, expanded or not.
   await dataMenu(page, 'Chart');
   await expect(page.locator('.chart-plot svg').first()).toBeVisible();
@@ -668,7 +668,7 @@ test('the expand buttons stay in view while their pane scrolls, also in the expa
 
 test('a long change history scrolls on its own and leaves the panes in view', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   for (let i = 0; i < 4; i += 1) await dataMenu(page, 'Add row');
   await dataMenu(page, 'Change history');
   const panel = page.locator('.dataset-history-panel');
@@ -681,7 +681,7 @@ test('a long change history scrolls on its own and leaves the panes in view', as
 
 test('the analysis pane expands to the whole workspace and restores the three panes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const frame = page.locator('.app-frame');
   const worksheet = page.locator('.worksheet-shell');
   const inspector = page.locator('.app-frame > .inspector');
@@ -700,7 +700,7 @@ test('the analysis pane expands to the whole workspace and restores the three pa
 });
 
 test('the analysis dialog shows the common analyses, searches by research intent and works from the keyboard', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const panel = await openAnalysisPicker(page);
   await expect(panel.locator('.browser-group')).toHaveCount(12);
   await expect(panel.locator('[data-section="ttests"]')).toContainText('two groups');
@@ -729,7 +729,7 @@ test('the analysis dialog shows the common analyses, searches by research intent
 
 
 test('frequency analysis renders a structured table with valid and missing counts', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'en');
   await searchAnalyses(page, 'frequency table');
   const sidebar = page.locator('.sidebar');
@@ -750,7 +750,7 @@ test('frequency analysis renders a structured table with valid and missing count
 });
 
 test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'en');
   await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   const summary = page.locator('dialog.variable-inspector');
@@ -804,7 +804,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
 });
 
 test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   // The heading names the chart type.
@@ -845,7 +845,7 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
 
 
 test('analysis results preserve native localized rStats.js formatter output', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const sidebar = page.locator('.sidebar');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -923,7 +923,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
 
 
 test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey options', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'en');
   await selectAnalysis(page, 'anova');
 
@@ -959,7 +959,7 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
 });
 
 test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounting', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'en');
   await searchAnalyses(page, 'correlation');
   await selectAnalysis(page, 'correlation');
@@ -1002,7 +1002,7 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
 });
 
 test('nonparametric analysis exposes Wilcoxon inference controls and pair accounting', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await setUiLocale(page, 'en');
   await searchAnalyses(page, 'nonparametric');
   await selectAnalysis(page, 'nonparametric');
@@ -1040,7 +1040,7 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
 });
 
 test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const csv = [
     'score,group',
     '1,A', '2,A', '3,A',
@@ -1093,7 +1093,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
 });
 
 test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -1114,7 +1114,7 @@ test('linear regression renders rStats.js diagnostic plot-data panels', async ({
 
 
 test('distribution chart workflows use rStats.js plot data for density, ECDF, and Q-Q', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
@@ -1144,7 +1144,7 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
 
 
 test('scatter and line charts can be grouped by a categorical variable', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const typeSelect = chartTypeChooser(page);
@@ -1166,7 +1166,7 @@ test('scatter and line charts can be grouped by a categorical variable', async (
 
 
 test('chart grouping can be disabled and numeric axes expose scale controls', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1191,7 +1191,7 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 
 test('brush: points chosen by dragging over a scatter plot mark their rows in the worksheet; a click clears it', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   await chartTypeChooser(page).selectOption('scatter');
@@ -1222,7 +1222,7 @@ test('brush: points chosen by dragging over a scatter plot mark their rows in th
 
 test('right-click on a chart: a histogram cell marks as many rows as its count, a bar sets the row filter, a point shows its row', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
@@ -1273,7 +1273,7 @@ test('right-click on a chart: a histogram cell marks as many rows as its count, 
 
 test('horizontal bar chart: bars run across, the horizontal range applies to the values, right-click still filters', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
@@ -1306,7 +1306,7 @@ test('horizontal bar chart: bars run across, the horizontal range applies to the
 
 test('legend position: below the chart, on its right, and where it was in the saved SVG', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
@@ -1337,7 +1337,7 @@ test('legend position: below the chart, on its right, and where it was in the sa
 });
 
 test('point shape: triangles instead of circles, then a shape for each group with its legend', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
@@ -1363,7 +1363,7 @@ test('the chart stays in view while the settings scroll (wide and narrow screens
     return box.y >= 0 && box.y + box.height <= height;
   };
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const plot = chart.locator('.chart-plot');
@@ -1384,7 +1384,7 @@ test('the chart stays in view while the settings scroll (wide and narrow screens
 });
 
 test('group comparison in density, ECDF and Q–Q charts; groups in the column\'s order in the legend', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const group = chart.locator('#chart-group');
@@ -1412,7 +1412,7 @@ test('group comparison in density, ECDF and Q–Q charts; groups in the column\'
 
 test('box plot with an X column and group comparison: groups side by side in each category; right-click uses both', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1443,7 +1443,7 @@ test('box plot with an X column and group comparison: groups side by side in eac
 });
 
 test('reference lines: a horizontal and a vertical line with their labels; none on a bar chart\'s categories', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
@@ -1470,7 +1470,7 @@ test('reference lines: a horizontal and a vertical line with their labels; none 
 });
 
 test('saved image size: the width, height and PNG resolution from the settings (the chart on screen unchanged)', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
@@ -1498,7 +1498,7 @@ test('saved image size: the width, height and PNG resolution from the settings (
 });
 
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
@@ -1518,7 +1518,7 @@ test('panels: one chart per value of a column, sharing the y axis; back to one c
 });
 
 test('summary plot: means with 95% confidence intervals by category, an interaction plot with a second factor', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1546,7 +1546,7 @@ test('summary plot: means with 95% confidence intervals by category, an interact
 });
 
 test('colour palette: choose a set, reorder it by keyboard and by dragging; one colour uses the first', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
@@ -1567,7 +1567,7 @@ test('colour palette: choose a set, reorder it by keyboard and by dragging; one 
 });
 
 test('bar settings: mean of a column with SE bars, groups side by side or stacked to 100 %', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1587,7 +1587,7 @@ test('bar settings: mean of a column with SE bars, groups side by side or stacke
 });
 
 test('scatter settings: a LOWESS curve, one line for all groups, size and colour from columns', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1607,7 +1607,7 @@ test('scatter settings: a LOWESS curve, one line for all groups, size and colour
 });
 
 test('histogram settings: bin width, groups side by side, proportions and a normal curve', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1629,7 +1629,7 @@ test('histogram settings: bin width, groups side by side, proportions and a norm
 });
 
 test('box plot settings: all points spread across their box, mean ± SD and a violin behind', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1649,7 +1649,7 @@ test('box plot settings: all points spread across their box, mean ± SD and a vi
 });
 
 test('scatter plot adds rStats.js regression fit and confidence band, including grouped fits', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1670,7 +1670,7 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
 
 
 test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1695,7 +1695,7 @@ test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', 
 
 
 test('ACF and PACF charts use rStats.js with explicit lag and missing-data policy', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1720,7 +1720,7 @@ test('ACF and PACF charts use rStats.js with explicit lag and missing-data polic
 
 
 test('CCF chart compares two numeric series with explicit lag and missing-data settings', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
@@ -1747,7 +1747,7 @@ test('CCF chart compares two numeric series with explicit lag and missing-data s
 
 
 test('survival analysis fits Kaplan–Meier curves and renders confidence bands and a risk table', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'kaplan meier');
   await selectAnalysis(page, 'survival');
@@ -1792,7 +1792,7 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
 
 
 test('Cox proportional hazards analysis builds a formula and renders a hazard-ratio forest plot', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
@@ -1816,7 +1816,7 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
 
 
 test('Cox PH diagnostics render Schoenfeld residuals and a term test table', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
@@ -1872,7 +1872,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
 
 
 test('competing risks displays cumulative incidence and Gray tests', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'competing risks');
   await selectAnalysis(page, 'cuminc');
   await expect(page.locator('#cuminc-time-variable')).toBeVisible();
@@ -1891,7 +1891,7 @@ test('competing risks displays cumulative incidence and Gray tests', async ({ pa
 });
 
 test('survival and Cox options survive Notebook persistence and reload', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'kaplan meier');
   await selectAnalysis(page, 'survival');
   await page.locator('#survival-function').selectOption('event');
@@ -1979,7 +1979,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
 });
 
 test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rStats.js', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'control chart');
   await selectAnalysis(page, 'quality-control');
   await expectVariable(page, 'quality-value-variable', 'score');
@@ -2037,7 +2037,7 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
 });
 
 test('quality-control Notebook replay preserves subgroup, phase-II and capability options', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'control chart');
   await selectAnalysis(page, 'quality-control');
   await chooseVariable(page, 'quality-subgroup', 'group');
@@ -2111,7 +2111,7 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
     datasetHistory: { undo: [], redo: [] },
     datasetAudit: [],
   };
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input.work-menu-file').setInputFiles({
     name: 'quality-control-edge-cases.rstatsproj',
     mimeType: 'application/json',
@@ -2148,7 +2148,7 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
 });
 
 test('Bland-Altman agreement analysis uses rStats.js and renders plot data', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'Bland-Altman');
   await selectAnalysis(page, 'bland-altman');
   await expectVariable(page, 'bland-altman-x', 'score');
@@ -2166,7 +2166,7 @@ test('Bland-Altman agreement analysis uses rStats.js and renders plot data', asy
 });
 
 test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
@@ -2190,7 +2190,7 @@ test('generalized linear model builds a formula and renders coefficients and res
 
 
 test('GLM family controls update links and validate binomial response values', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
   await page.locator('#glm-family').selectOption('binomial');
@@ -2203,7 +2203,7 @@ test('GLM family controls update links and validate binomial response values', a
 
 
 test('GLM advanced options pass through to rStats.js and execute a weighted offset model', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
   await page.locator('.formula-edit > summary').click();
@@ -2225,7 +2225,7 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
 });
 
 test('GLM exposes quasi and negative-binomial families with engine-defined options', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
   await page.locator('#glm-show-confint').uncheck();
@@ -2243,7 +2243,7 @@ test('GLM exposes quasi and negative-binomial families with engine-defined optio
 });
 
 test('meta-analysis fits study effects and renders forest and funnel plots', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'meta-analysis');
   await selectAnalysis(page, 'meta');
   await loadExample(page, 'meta-builtin');
@@ -2271,7 +2271,7 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
 
 
 test('network meta-analysis fits connected treatment contrasts and renders the network graph', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'network meta-analysis');
   await selectAnalysis(page, 'network-meta');
   await loadExample(page, 'network-meta-builtin');
@@ -2301,7 +2301,7 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
 
 
 test('meta-regression estimates a continuous study-level moderator and displays diagnostics', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'meta-regression');
   await selectAnalysis(page, 'meta-regression');
   await loadExample(page, 'meta-regression-builtin');
@@ -2322,7 +2322,7 @@ test('meta-regression estimates a continuous study-level moderator and displays 
 
 
 test('subgroup meta-analysis pools categorical study groups and reports between-group tests', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'subgroup meta-analysis');
   await selectAnalysis(page, 'meta-subgroup');
   await loadExample(page, 'meta-subgroup-builtin');
@@ -2343,7 +2343,7 @@ test('subgroup meta-analysis pools categorical study groups and reports between-
 
 
 test('publication-bias diagnostics run Egger and trim-and-fill and localize results', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'publication bias');
   await selectAnalysis(page, 'publication-bias');
   await loadExample(page, 'publication-bias-builtin');
@@ -2368,7 +2368,7 @@ test('publication-bias diagnostics run Egger and trim-and-fill and localize resu
 
 
 test('meta-analysis influence diagnostics show leave-one-out estimates and Baujat coordinates', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'meta-analysis influence');
   await selectAnalysis(page, 'meta-influence');
   await loadExample(page, 'meta-influence-builtin');
@@ -2390,7 +2390,7 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
 
 
 test('cumulative meta-analysis respects selected study order and displays cumulative confidence intervals', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'cumulative meta-analysis');
   await selectAnalysis(page, 'meta-cumulative');
   await loadExample(page, 'meta-cumulative-builtin');
@@ -2412,7 +2412,7 @@ test('cumulative meta-analysis respects selected study order and displays cumula
 
 
 test('ARIMA workflow fits a seasonal model and renders forecast intervals', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'ARIMA');
   await selectAnalysis(page, 'arima');
   await loadExample(page, 'arima-builtin');
@@ -2461,7 +2461,7 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
 
 
 test('ETS workflow selects a model, fits the series, and renders forecast intervals', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'exponential smoothing');
   await selectAnalysis(page, 'ets');
   await loadExample(page, 'ets-builtin');
@@ -2498,7 +2498,7 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
 
 
 test('rolling-origin ETS validation reports horizon-specific accuracy in English and Japanese', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'rolling-origin forecast validation');
   await selectAnalysis(page, 'tscv');
   await loadExample(page, 'tscv-builtin');
@@ -2560,7 +2560,7 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
 
 
 test('seasonal decomposition renders MSTL and STL components with Japanese localization', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'seasonal decomposition');
   await selectAnalysis(page, 'decomposition');
   await loadExample(page, 'decomposition-builtin');
@@ -2588,7 +2588,7 @@ test('seasonal decomposition renders MSTL and STL components with Japanese local
 
 
 test('stationarity analysis displays non-seasonal and seasonal differencing recommendations', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'stationarity test');
   await selectAnalysis(page, 'stationarity');
   await loadExample(page, 'stationarity-builtin');
@@ -2784,7 +2784,7 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
 
 
 test('Research Notebook edits, duplicates, reorders, deletes, and restores blocks', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
@@ -2854,7 +2854,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
 
 
 test('dataset changes mark only dependent Notebook analyses, which wait for a rerun', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'data');
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
@@ -2894,7 +2894,7 @@ test('dataset changes mark only dependent Notebook analyses, which wait for a re
 
 
 test('importing a new dataset replaces the workspace atomically and audits the replacement', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
@@ -2944,7 +2944,7 @@ test('a row asked for before the worksheet is ready is added once it is', async 
     }
     await route.fulfill({ response, body });
   });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Add row');
   await dataMenu(page, 'Add row');
   await expect(page.locator('.worksheet-host tbody')).toHaveCount(0);
@@ -2954,7 +2954,7 @@ test('a row asked for before the worksheet is ready is added once it is', async 
 });
 
 test('worksheet edits support bounded undo and redo', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   await dataMenu(page, 'Add row');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
@@ -2977,7 +2977,7 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
 
 
 test('fixed Notebook analyses ignore edits; unfixed, they wait for a rerun', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -3002,7 +3002,7 @@ test('fixed Notebook analyses ignore edits; unfixed, they wait for a rerun', asy
 
 
 test('versioned project export and import preserve the complete dataset and Notebook', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -3055,7 +3055,7 @@ test('versioned project export and import preserve the complete dataset and Note
 });
 
 test('legacy local project data is upgraded to the versioned schema on export', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const legacy = {
     id: 'legacy-dataset',
     name: 'Legacy',
@@ -3084,7 +3084,7 @@ test('legacy local project data is upgraded to the versioned schema on export', 
 
 
 test('invalid project import is atomic and leaves the current dataset unchanged', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   await page.locator('input.work-menu-file').setInputFiles({
     name: 'future.rstatsproj',
@@ -3103,7 +3103,7 @@ test('invalid project import is atomic and leaves the current dataset unchanged'
 
 
 test('unsupported future local project schema is preserved without replacing the workspace', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const future = JSON.stringify({
     format: 'rstats-studio-project',
     schemaVersion: 999,
@@ -3118,7 +3118,7 @@ test('unsupported future local project schema is preserved without replacing the
 
 
 test('fixed Notebook results retain their exact original input snapshot after worksheet edits', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
@@ -3148,7 +3148,7 @@ test('fixed Notebook results retain their exact original input snapshot after wo
 
 
 test('current-engine comparison creates a new block and leaves the saved result unchanged', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
@@ -3187,7 +3187,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
 
 
 test('ordinal logistic regression renders rStats.js category probability curves and replays', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.locator('#regression-model-type').selectOption('ordinal');
@@ -3223,7 +3223,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
 });
 
 test('simple regression renders coefficient inference and fit statistics', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -3287,7 +3287,7 @@ test('simple regression renders coefficient inference and fit statistics', async
 });
 
 test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'exponential smoothing');
   await selectAnalysis(page, 'ets');
   await loadExample(page, 'ets-builtin');
@@ -3327,7 +3327,7 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
 });
 
 test('PCA workflow uses rStats.js and stores its options in the Research Notebook', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'principal component analysis');
   await selectAnalysis(page, 'multivariate');
   await expect(page.locator('#multivariate-method')).toHaveValue('pca');
@@ -3354,7 +3354,7 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
 });
 
 test('hierarchical clustering exposes rStats.js linkage and distance options and plots a dendrogram', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'hierarchical clustering');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('cluster');
@@ -3377,7 +3377,7 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
 });
 
 test('k-means exposes engine options, saves its random seed, and reproduces the cluster scatter plot', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'k-means');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('kmeans');
@@ -3419,7 +3419,7 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
 
 
 test('classical MDS exposes distance and scaling options and replays its coordinates', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'multidimensional scaling');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('mds');
@@ -3450,7 +3450,7 @@ test('classical MDS exposes distance and scaling options and replays its coordin
 });
 
 test('correspondence analysis builds a contingency table, renders row/column maps and replays from Notebook', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'correspondence analysis');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('ca');
@@ -3480,7 +3480,7 @@ test('correspondence analysis builds a contingency table, renders row/column map
 });
 
 test('LDA exposes class and predictor controls, renders discriminant scores and persists engine options', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'linear discriminant analysis');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('lda');
@@ -3517,7 +3517,7 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
 });
 
 test('MANOVA exposes response and predictor variables and renders all four engine test tables', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'MANOVA');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('manova');
@@ -3565,7 +3565,7 @@ test('MANOVA exposes response and predictor variables and renders all four engin
 
 
 test('dataset audit supports metadata search, action filtering and JSON export', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await dataMenu(page, 'Add row');
   await dataMenu(page, 'Change history');
 
@@ -3594,7 +3594,7 @@ test('dataset audit supports metadata search, action filtering and JSON export',
 
 
 test('reload keeps interrupted notebook work waiting for a rerun, and records a failed rerun', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const projectDownloadPromise = page.waitForEvent('download');
   await workMenu(page, 'Export project (.rstatsproj)');
   const projectDownload = await projectDownloadPromise;
@@ -3677,7 +3677,7 @@ test('reload keeps interrupted notebook work waiting for a rerun, and records a 
 
 
 test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'meta-analysis');
   await selectAnalysis(page, 'meta');
   await page.locator('#meta-input-mode').selectOption('binary');
@@ -3697,7 +3697,7 @@ test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page
 
 
 test('linear regression: several predictors and categories by choosing columns, without a formula', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   const settings = () => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options);
@@ -3720,7 +3720,7 @@ test('linear regression: several predictors and categories by choosing columns, 
 });
 
 test('linear regression exposes EMM tables, intervals, interaction plot, and replay options', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.locator('.formula-edit > summary').click();
@@ -3767,7 +3767,7 @@ test('supported statistical binary formats import real survey fixtures with sour
   ];
 
   for (const [filename, format] of fixtures) {
-    await page.goto('/rStats-Studio/');
+    await page.goto('/');
     const bytes = await readFile(new URL(`../tests/fixtures/reader/${filename}`, import.meta.url));
     await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
       name: filename,
@@ -3810,7 +3810,7 @@ test('supported statistical binary formats import real survey fixtures with sour
 });
 
 test('SPSS user-missing option retains the source code and provenance', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const bytes = await readFile(new URL('../tests/fixtures/reader/survey.sav', import.meta.url));
   await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'survey.sav',
@@ -3853,7 +3853,7 @@ const savedWorkMetas = (page) => page.evaluate(() => new Promise((resolve, rejec
 }));
 
 test('local project save reports storage quota failures without overwriting the saved project', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await saveInBrowser(page);
   const original = await savedWorkMetas(page);
   expect(original).toHaveLength(1);
@@ -3877,7 +3877,7 @@ test('local project save reports storage quota failures without overwriting the 
 
 
 test('import preview traps keyboard focus, closes with Escape and restores its opener', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'focus-check.csv',
     mimeType: 'text/csv',
@@ -3898,7 +3898,7 @@ test('import preview traps keyboard focus, closes with Escape and restores its o
 
 test('320px viewport keeps the data workspace within the screen width', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(page.locator('.mobile-menu')).toBeVisible();
   await expect(page.locator('.topbar-right')).toBeVisible();
   const dimensions = await page.evaluate(() => ({
@@ -3917,7 +3917,7 @@ test('320px viewport keeps the data workspace within the screen width', async ({
 
 test('mobile Notebook drawer manages focus and closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await searchAnalyses(page, 'T-tests');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -3940,7 +3940,7 @@ test('mobile Notebook drawer manages focus and closes with Escape', async ({ pag
 
 test('large worksheet and chart workflows remain responsive with many columns', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const headers = Array.from({ length: 10 }, (_, index) => 'measure_' + String(index + 1).padStart(2, '0'));
   const csvRows = [headers.join(',')];
   for (let row = 0; row < 1200; row += 1) {
@@ -3970,7 +3970,7 @@ test('large worksheet and chart workflows remain responsive with many columns', 
 
 
 test('data and analysis layouts remain within common responsive breakpoints', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const widths = [360, 390, 768, 1024, 1280];
   const assertNoPageOverflow = async (view) => {
     const metrics = await page.evaluate(() => ({
@@ -4002,7 +4002,7 @@ test('data and analysis layouts remain within common responsive breakpoints', as
 
  
 test('numeric worksheet summary renders a histogram from rStats.js plot data', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const scoreItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' });
   await scoreItem.scrollIntoViewIfNeeded();
   const mini = scoreItem.locator('.column-mini-distribution.is-numeric svg');
@@ -4012,7 +4012,7 @@ test('numeric worksheet summary renders a histogram from rStats.js plot data', a
 });
 
 test('variable picker lists variables with mini distributions and keyboard selection', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   const trigger = page.locator('#outcome-variable');
   await expect(trigger).toHaveAttribute('role', 'combobox');
@@ -4043,7 +4043,7 @@ test('variable picker lists variables with mini distributions and keyboard selec
 });
 
 test('survival status can use any two-valued column through the event-value picker', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'survival');
   const picker = page.locator('#survival-event-value');
   await expect(picker).toBeVisible();
@@ -4065,7 +4065,7 @@ test('survival status can use any two-valued column through the event-value pick
 });
 
 test('row filter in the data pane limits every analysis, is recorded with the result and can be undone', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const input = page.locator('#analysis-row-filter-input');
   const status = page.locator('#analysis-row-filter-status');
   await input.fill('Age >= ');
@@ -4089,7 +4089,7 @@ test('row filter in the data pane limits every analysis, is recorded with the re
 });
 
 test('messages appear as wide top-centre toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await workMenu(page, 'Save in this browser');
   const toast = page.locator('.app-toast');
   await expect(toast).toHaveCount(1);
@@ -4124,7 +4124,7 @@ test('messages appear as wide top-centre toasts without repeats, and a deleted b
 });
 
 test('variable details define missing codes and category order without changing the data', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' }).click();
   const details = page.locator('dialog.variable-inspector');
   await details.getByLabel('Value treated as missing').fill('18');
@@ -4158,7 +4158,7 @@ test('variable details define missing codes and category order without changing 
 });
 
 test('columns not used are hidden from the worksheet and the analysis variable lists', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const panel = page.locator('.excluded-columns-panel').first();
   await panel.locator('summary').click();
   await panel.getByRole('button', { name: 'Age', exact: true }).click();
@@ -4177,7 +4177,7 @@ test('columns not used are hidden from the worksheet and the analysis variable l
 });
 
 test('the category order defined in variable details orders the frequency table', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Synthetic ordinal' }).click();
   const details = page.locator('dialog.variable-inspector');
   await details.getByRole('button', { name: 'High: drag to reorder' }).focus();
@@ -4193,7 +4193,7 @@ test('the category order defined in variable details orders the frequency table'
 });
 
 test('worksheet right-click menu adds computed columns, rows and conversions, all undoable', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const card = page.locator('.analysis-worksheet-heading');
   const menu = page.locator('.jcontextmenu');
   const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
@@ -4240,14 +4240,14 @@ test.describe('Research Notebook', () => {
 
   test('is open on wide screens from the start (no rail to unfold)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/rStats-Studio/');
+    await page.goto('/');
     await expect(page.locator('#research-notebook')).toBeVisible();
     await expect(page.locator('.notebook-rail')).toHaveCount(0);
   });
 });
 
 test('input errors name the field, the problem and the fix', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   const error = page.locator('.error-banner');
 
@@ -4266,7 +4266,7 @@ test('input errors name the field, the problem and the fix', async ({ page }) =>
 });
 
 test('an error raised in a calculation says what to do; the original words are folded under it', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('#analysis-row-filter-input').fill('Score == 18');
   await page.locator('.row-filter-bar').first().getByRole('button', { name: 'Apply' }).click();
   await selectAnalysis(page, 'ttests');
@@ -4281,7 +4281,7 @@ test('an error raised in a calculation says what to do; the original words are f
 });
 
 test('worksheet search highlights matching cells, lists them and jumps to one without filtering rows', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const host = page.locator('.worksheet-host');
   await expect(host.locator('tbody tr')).toHaveCount(24);
   // Only Studio's toolbar: no Jspreadsheet font, border or colour controls.
@@ -4313,7 +4313,7 @@ test('worksheet search highlights matching cells, lists them and jumps to one wi
 });
 
 test('(i) explanations open on tap or click and close with Escape or a press outside', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const button = page.getByRole('button', { name: 'About: Row filter' }).first();
   const panel = page.locator('.info-tip-panel.is-open');
   await expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -4332,7 +4332,7 @@ test('(i) explanations open on tap or click and close with Escape or a press out
 });
 
 test('a numeric column can be treated as ordered categories from the worksheet menu and back', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   const menu = page.locator('.jcontextmenu');
   const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
   await scoreHeader.click({ button: 'right' });
@@ -4358,7 +4358,7 @@ test('a numeric column can be treated as ordered categories from the worksheet m
 });
 
 test('the Data menu works from the keyboard and switches the centre between overview, chart and analysis', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(page.locator('.data-overview')).toBeVisible();
   const button = page.getByRole('button', { name: 'Data menu' });
   await button.focus();
@@ -4390,7 +4390,7 @@ test('the Data menu works from the keyboard and switches the centre between over
 
 test('on a phone the worksheet pane and the data overview each take the full width', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(page.locator('.data-overview')).toBeVisible();
   for (const selector of ['.analysis-worksheet-pane', '.data-overview']) {
     const box = await page.locator(selector).boundingBox();
@@ -4400,7 +4400,7 @@ test('on a phone the worksheet pane and the data overview each take the full wid
 
 test('on a wide screen the page does not scroll; the centre and side panes scroll on their own', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 560 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await expect(page.locator('.data-overview')).toBeVisible();
   const sizes = await page.evaluate(() => ({ page: document.scrollingElement.scrollHeight, viewport: innerHeight }));
   expect(sizes.page).toBeLessThanOrEqual(sizes.viewport);
@@ -4419,7 +4419,7 @@ test('on a wide screen the page does not scroll; the centre and side panes scrol
 
 test('the report builder previews the exported HTML and follows the settings', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
@@ -4439,7 +4439,7 @@ test('the report builder previews the exported HTML and follows the settings', a
 
 test('report sections are reordered with the handle (Alt+arrows or a drag), with no up/down buttons', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1400 });
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });

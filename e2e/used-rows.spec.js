@@ -6,7 +6,7 @@ const rows = Array.from({ length: 48 }, (_, i) => [i + 1, i % 4 === 3 ? 0 : 1 + 
 const CSV = 'time,status,arm,kind,y\n' + rows.map((row) => row.join(',')).join('\n') + '\n';
 async function open(page, section) {
   await page.addInitScript(() => localStorage.setItem('rStatsStudioLocale', 'en'));
-  await page.goto('/rStats-Studio/');
+  await page.goto('/');
   await page.locator('input[data-kind="data"]').first().setInputFiles({ name: 'f.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) });
   await page.locator('.import-dialog').getByRole('button', { name: /Import/ }).last().click();
   await expect(page.locator('.import-dialog')).toHaveCount(0);
