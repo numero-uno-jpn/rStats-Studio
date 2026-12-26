@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import EstimatesChart from './EstimatesChart.vue';
+import PlotChart from './PlotChart.vue';
+import { baujatSpec } from '../charts/meta-analysis.js';
 
 const props = defineProps({
   overall: { type: Object, required: true },
@@ -36,18 +39,19 @@ const baujatRows = computed(() => (props.baujatPlotData?.layers?.studies || []).
     y: point.y,
   };
 }));
-const chartPoints = computed(() => {
-  const xs = baujatRows.value.map((point) => point.x).filter(Number.isFinite);
-  const ys = baujatRows.value.map((point) => point.y).filter(Number.isFinite);
-  const maxX = Math.max(1e-12, ...xs), maxY = Math.max(1e-12, ...ys);
-  return baujatRows.value.map((point) => ({ ...point, cx: 44 + 500 * point.x / maxX, cy: 250 - 205 * point.y / maxY }));
+const chartRows = computed(() => rows.value.map(({ label, estimate, lower, upper }) => ({ name: String(label), estimate, lower, upper })));
+const baujatChart = computed(() => {
+  const data = { points: baujatRows.value.filter(({ x, y }) => Number.isFinite(x) && Number.isFinite(y)), labels: { x: t.value('metaBaujatQContribution'), y: t.value('metaBaujatEffectInfluence') } };
+  return (Plot, context) => baujatSpec(Plot, context, data);
 });
+const baujatTable = computed(() => ({ columns: [{ key: 'label', label: t.value('study') }, { key: 'x', label: t.value('metaBaujatQContribution') }, { key: 'y', label: t.value('metaBaujatEffectInfluence') }], rows: baujatRows.value }));
 </script>
 
 <template>
   <section class="meta-influence-results" aria-labelledby="meta-influence-results-title">
     <h3 id="meta-influence-results-title">{{ t('metaInfluenceLeaveOneOut') }}</h3>
     <p class="meta-influence-baseline">{{ t('metaInfluenceBaseline') }}: <strong>{{ effect(overall['TE.' + pooledKey]) }}</strong> ({{ effect(overall['lower.' + pooledKey]) }}, {{ effect(overall['upper.' + pooledKey]) }}) · {{ t('metaInfluencePooled') }}: {{ t(pooled === 'random' ? 'metaRandom' : 'metaCommon') }}</p>
+    <EstimatesChart :rows="chartRows" :exponentiate="exponentiate" :level="overall.levelMa ?? 0.95" :title="t('metaInfluenceLeaveOneOut')" :locale="locale" filename="meta-leave-one-out" />
     <div class="meta-influence-table-wrap">
       <table class="meta-influence-table meta-influence-loo-table">
         <thead><tr><th scope="col">{{ t('metaInfluenceOmittedStudy') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('standardError') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('p') }}</th><th scope="col">{{ t('tauSquared') }}</th><th scope="col">{{ t('iSquared') }}</th></tr></thead>
@@ -56,17 +60,7 @@ const chartPoints = computed(() => {
     </div>
     <h3 class="meta-influence-baujat-title">{{ t('metaBaujatTitle') }}</h3>
     <p class="meta-influence-hint">{{ t('metaBaujatHint') }}</p>
-    <div class="meta-influence-chart-wrap">
-      <svg viewBox="0 0 580 300" role="img" :aria-label="t('metaBaujatTitle')" class="meta-influence-chart">
-        <line x1="44" y1="250" x2="548" y2="250" stroke="currentColor" stroke-width="1" />
-        <line x1="44" y1="30" x2="44" y2="250" stroke="currentColor" stroke-width="1" />
-        <text x="296" y="289" text-anchor="middle">{{ t('metaBaujatQContribution') }}</text>
-        <text x="12" y="140" text-anchor="middle" transform="rotate(-90 12 140)">{{ t('metaBaujatEffectInfluence') }}</text>
-        <g v-for="point in chartPoints"  :key="point.index">
-          <circle :cx="point.cx" :cy="point.cy" r="5" fill="currentColor" opacity=".78"><title>{{ point.label }}: {{ t('metaBaujatQContribution') }}={{ raw(point.x) }}, {{ t('metaBaujatEffectInfluence') }}={{ raw(point.y) }}</title></circle>
-        </g>
-      </svg>
-    </div>
+    <PlotChart :spec="baujatChart" :title="t('metaBaujatTitle')" :table="baujatTable" :locale="locale" :height="340" host-class="baujat-plot-host" filename="meta-baujat" />
     <div class="meta-influence-table-wrap">
       <table class="meta-influence-table meta-influence-baujat-table">
         <thead><tr><th scope="col">{{ t('study') }}</th><th scope="col">{{ t('metaBaujatQContribution') }}</th><th scope="col">{{ t('metaBaujatEffectInfluence') }}</th></tr></thead>
@@ -86,7 +80,4 @@ const chartPoints = computed(() => {
 .meta-influence-table th, .meta-influence-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .meta-influence-table th:first-child { text-align: left; }
 .meta-influence-baujat-title { margin-top: 1.5rem !important; }
-.meta-influence-chart-wrap { max-width: 680px; margin: .5rem auto; }
-.meta-influence-chart { display: block; width: 100%; color: var(--text, #243044); }
-.meta-influence-chart text { fill: currentColor; font-size: 14px; }
 </style>

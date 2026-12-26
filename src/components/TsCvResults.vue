@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import PlotChart from './PlotChart.vue';
+import { errorByHorizonSpec } from '../charts/time-series.js';
 const props = defineProps({
   accuracy: { type: Array, required: true },
   errors: { type: Array, required: true },
@@ -16,15 +18,12 @@ const t = computed(() => createTranslator(props.locale));
 const modelLabel = computed(() => props.family === 'arima' && props.mode === 'auto' ? t.value('tscvAutomaticArima') + ' · ' + props.model : props.model);
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits:4 }));
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
-const chart = computed(() => {
-  const max = Math.max(1e-12, ...props.accuracy.map((row) => row.RMSE).filter(Number.isFinite));
-  return props.accuracy.map((row, index) => ({
-    horizon:row.horizon, x:34 + index * (450 / Math.max(1, props.accuracy.length)),
-    y:142 - (Number.isFinite(row.RMSE) ? row.RMSE / max * 112 : 0),
-    height:Number.isFinite(row.RMSE) ? row.RMSE / max * 112 : 0,
-    width:Math.max(4, 350 / Math.max(1, props.accuracy.length)),
-  }));
+const chartRows = computed(() => props.accuracy.map(({ horizon, RMSE }) => ({ horizon, value: RMSE })));
+const chartSpec = computed(() => {
+  const data = { rows: chartRows.value, labels: { x: t.value('etsForecastHorizon'), y: 'RMSE' } };
+  return (Plot, context) => errorByHorizonSpec(Plot, context, data);
 });
+const chartTable = computed(() => ({ columns: [{ key: 'horizon', label: t.value('etsForecastHorizon') }, { key: 'value', label: 'RMSE' }], rows: chartRows.value }));
 const validForecasts = computed(() => props.errors.flat().filter(Number.isFinite).length);
 </script>
 
@@ -40,13 +39,7 @@ const validForecasts = computed(() => props.errors.flat().filter(Number.isFinite
     </dl>
     <p class="tscv-hint">{{ t('tscvResultsHint') }}</p>
     <h4>{{ t('tscvRmseByHorizon') }}</h4>
-    <div class="tscv-chart-wrap">
-      <svg viewBox="0 0 520 170" role="img" :aria-label="t('tscvRmseByHorizon')" class="tscv-chart">
-        <line x1="20" y1="142" x2="500" y2="142" stroke="currentColor" opacity=".55"/>
-        <rect v-for="bar in chart" :key="bar.horizon" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor" opacity=".75"><title>{{ t('etsForecastHorizon') }} {{ bar.horizon }}: {{ fmt(accuracy[bar.horizon - 1].RMSE) }}</title></rect>
-        <g v-for="bar in chart" :key="'label-'+bar.horizon"><text :x="bar.x + bar.width/2" y="158" text-anchor="middle">{{ bar.horizon }}</text></g>
-      </svg>
-    </div>
+    <PlotChart :spec="chartSpec" :title="t('tscvRmseByHorizon')" :table="chartTable" :locale="locale" :height="280" host-class="tscv-plot-host" filename="rmse-by-horizon" />
     <div class="tscv-table-wrap">
       <table class="tscv-table">
         <thead><tr><th>{{ t('etsForecastHorizon') }}</th><th>N</th><th>ME</th><th>RMSE</th><th>MAE</th><th>MAPE (%)</th><th>MASE</th></tr></thead>
@@ -70,9 +63,6 @@ const validForecasts = computed(() => props.errors.flat().filter(Number.isFinite
 .tscv-stats dt { color:var(--muted,#586579); font-size:.875rem; }
 .tscv-stats dd { margin:.2rem 0 0; font-weight:650; font-variant-numeric:tabular-nums; }
 .tscv-hint { color:var(--muted,#586579); font-size:.875rem; line-height:1.5; }
-.tscv-chart-wrap { max-width:680px; margin:.5rem auto; }
-.tscv-chart { display:block; width:100%; color:var(--text,#243044); }
-.tscv-chart text { fill:currentColor; font-size:14px; }
 .tscv-table-wrap { overflow-x:auto; margin-top:.75rem; }
 .tscv-table { width:100%; border-collapse:collapse; font-size:.875rem; font-variant-numeric:tabular-nums; }
 .tscv-table th,.tscv-table td { padding:.55rem .6rem; border-bottom:1px solid var(--border,#d8dee8); text-align:right; white-space:nowrap; }

@@ -2380,8 +2380,8 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
   const results = page.locator('.meta-influence-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-influence-loo-table tbody tr')).toHaveCount(8);
-  await expect(results.locator('.meta-influence-chart')).toHaveAttribute('role', 'img');
-  await expect(results.locator('.meta-influence-chart circle')).toHaveCount(8);
+  await expect(results.locator('.estimates-plot-host svg[role="img"]')).toHaveCount(1);
+  await expect(results.locator('.baujat-plot-host svg[role="img"] circle')).toHaveCount(8);
   await expect(results.locator('.meta-influence-baujat-table tbody tr')).toHaveCount(8);
   await setUiLocale(page, 'ja');
   await expect(results).toContainText('1研究ずつ除外する解析');
@@ -2403,7 +2403,7 @@ test('cumulative meta-analysis respects selected study order and displays cumula
   const results = page.locator('.meta-cumulative-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-cumulative-table tbody tr')).toHaveCount(8);
-  await expect(results.locator('.meta-cumulative-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.estimates-plot-host svg[role="img"]')).toHaveCount(1);
   await expect(results).toContainText('Study');
   await setUiLocale(page, 'ja');
   await expect(results).toContainText('累積統合推定値');
@@ -2428,9 +2428,10 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   const results = page.locator('.arima-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.arima-forecast-table tbody tr')).toHaveCount(12);
-  await expect(results.locator('.arima-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.forecast-plot-host svg[role="img"]')).toHaveAttribute('role', 'img');
   await expect(results.locator('.arima-diagnostics')).toBeVisible();
-  const diagnosticCharts = results.locator('.arima-diagnostic-charts svg');
+  const diagnosticCharts = results.locator('.arima-diagnostic-charts svg[role="img"]');
+  await diagnosticCharts.nth(1).waitFor({ timeout: 10000 }).catch(() => {});
   if (await diagnosticCharts.count() !== 2) {
     throw new Error('ARIMA diagnostic charts unavailable: ' + (await results.locator('.arima-diagnostics').innerText()));
   }
@@ -2441,7 +2442,7 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect(results).toContainText('ARIMAモデルの推定結果');
   await expect(results).toContainText('残差診断');
   await expect(results).toContainText('残差の自己相関（ACF）');
-  await expect(results.locator('.arima-chart')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
+  await expect(results.locator('.forecast-plot-host svg[role="img"]')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
   await setUiLocale(page, 'en');
   await page.locator('#arima-mode').selectOption('auto');
   await page.locator('.more-options > summary').click();
@@ -2477,15 +2478,15 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await expect(results).toBeVisible();
   await expect(results).toContainText('ETS(');
   await expect(results.locator('.ets-diagnostics')).toContainText('Ljung–Box');
-  await expect(results.locator('.ets-diagnostic-charts svg')).toHaveCount(2);
+  await expect(results.locator('.ets-diagnostic-charts svg[role="img"]')).toHaveCount(2);
   await expect(results.locator('.ets-forecast-table tbody tr')).toHaveCount(12);
-  await expect(results.locator('.ets-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.forecast-plot-host svg[role="img"]')).toHaveAttribute('role', 'img');
   await expect(results).toContainText('AICc');
   await setUiLocale(page, 'ja');
   await expect(results).toContainText('ETSモデルの推定結果');
   await expect(results.locator('.ets-diagnostics')).toContainText('残差診断');
   await expect(results.locator('.ets-diagnostics')).toContainText('残差の自己相関');
-  await expect(results.locator('.ets-chart')).toHaveAttribute('aria-label', '観測系列とETS予測');
+  await expect(results.locator('.forecast-plot-host svg[role="img"]')).toHaveAttribute('aria-label', '観測系列とETS予測');
   await expect(results).toContainText('予測区間の信頼水準');
   await setUiLocale(page, 'en');
   await page.locator('#ets-model').selectOption('AAA');
@@ -2515,7 +2516,7 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await expect(results).toBeVisible();
   await expect(results.locator('tbody tr')).toHaveCount(4);
   await expect(results).toContainText('RMSE');
-  await expect(results.locator('.tscv-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.tscv-plot-host svg[role="img"]')).toHaveCount(1);
   await setUiLocale(page, 'ja');
   await expect(results).toContainText('ローリングオリジン交差検証');
   await expect(results).toContainText('予測期間別RMSE');
@@ -2573,12 +2574,12 @@ test('seasonal decomposition renders MSTL and STL components with Japanese local
   const error = page.locator('.error-banner');
   if (await error.count()) throw new Error('MSTL decomposition failed: ' + (await error.textContent()));
   const results = page.locator('.decomp-results');
-  await expect(results.locator('.decomp-chart')).toHaveCount(4);
+  await expect(results.locator('.decomp-plot-host svg [aria-label="line"]')).toHaveCount(4);
   await expect(results).toContainText('MSTL');
   await page.locator('#decomp-method').selectOption('stl');
   await page.locator('#decomp-s-pattern').selectOption('periodic');
   await run.click();
-  await expect(results.locator('.decomp-chart')).toHaveCount(5);
+  await expect(results.locator('.decomp-plot-host svg [aria-label="line"]')).toHaveCount(5);
   await expect(results).toContainText('STL');
   await setUiLocale(page, 'ja');
   await expect(results).toContainText('季節分解の結果');

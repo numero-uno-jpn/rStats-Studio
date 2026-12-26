@@ -18,6 +18,7 @@ import { networkGraphSpec } from '../src/charts/network-meta.js';
 import { ordinalProbabilitiesSpec } from '../src/charts/ordinal-regression.js';
 import { qualityControlSpec } from '../src/charts/quality-control.js';
 import { chartBuilderSpec } from '../src/charts/chart-builder.js';
+import { fewTicks, wholeTicks } from '../src/charts/time-series.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -184,4 +185,17 @@ test('ticks of hazard ratios are plain decimals, all of them over a narrow range
   assert.deepEqual(ratioTicks([0.77, 1.11]), [0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1]);
   assert.deepEqual(ratioTicks([0.18, 22]), [0.2, 0.5, 1, 2, 5, 10, 20]);
   assert.ok(ratioTicks([1e-9, 1e9]).length <= 10);
+});
+
+test('time series ticks are round, inside the range and never alone', () => {
+  assert.deepEqual(fewTicks(-4.5, 4.6), [-4, -2, 0, 2, 4]);
+  assert.deepEqual(fewTicks(68, 108), [70, 80, 90, 100]);
+  assert.deepEqual(fewTicks(3, 3), [3]);
+  for (const [low, high] of [[0.013, 0.94], [-1234, 987], [83.2, 95.1], [1e-7, 3e-7]]) {
+    const ticks = fewTicks(low, high);
+    assert.ok(ticks.length >= 2 && ticks.length <= 5, `${low}..${high}: ${ticks}`);
+    assert.ok(ticks.every((value) => value >= low && value <= high));
+  }
+  assert.deepEqual(wholeTicks(4), [1, 2, 3, 4]);
+  assert.deepEqual(wholeTicks(15), [2, 4, 6, 8, 10, 12, 14]);
 });

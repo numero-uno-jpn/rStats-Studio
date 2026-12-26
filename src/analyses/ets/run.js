@@ -52,7 +52,7 @@ export async function run({ executionDataset, executionOptions, getOption, local
   const plotApi = await loadRStatsPlot();
   const plotData = plotApi.forecastPlotData(values, forecast, { start:1, frequency });
   const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
-  result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
+  result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName, valueName: valueVariable.label || valueVariable.name,
     randomness: { seed, seedProvided: true, simulationUsed: !Array.isArray(forecast.variance), generator: 'rStats.js' } };
   return result;
 }

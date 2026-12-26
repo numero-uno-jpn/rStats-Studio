@@ -32,7 +32,7 @@ export function draw({ Plot, groupColour, layers, o, opacity, colourField, ink }
   const marks = [
     Plot.rect(layers.cells, { x1: 'x1', x2: 'x2', y1: 'y1', y2: 'y2', fill: colourField ? 'group' : ink, fillOpacity: opacity, inset: 1, channels: { n: 'n' }, tip: true }),
     Plot.text(layers.cells.filter((cell) => cell.x2 - cell.x1 > 8 && cell.y > 7), { x: (d) => (d.x1 + d.x2) / 2, y: (d) => (d.y1 + d.y2) / 2, text: (d) => `${d.n} (${d.y.toFixed(0)}%)`, fill: (d) => readable(groupColour(d.group)) }),
-    Plot.axisX(layers.columns.map((column) => (column.x1 + column.x2) / 2), { tickSize: 0, text: layers.columns.map((column) => column.x) }),
+    Plot.axisX(layers.columns.map((column) => (column.x1 + column.x2) / 2), { tickSize: 0, labelAnchor: 'center', labelArrow: 'none', text: layers.columns.map((column) => column.x) }),
   ];
   return { marks, xAxis: { domain: [0, 100], grid: false }, extra: { y: null, ...(colourField ? { color: { domain: layers.groups, legend: o.legend } } : {}) } };
 }

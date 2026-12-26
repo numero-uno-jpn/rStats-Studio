@@ -62,6 +62,6 @@ export async function run({ executionDataset, getOption, locale, t }) {
   const plotApi = await loadRStatsPlot();
   const plotData = plotApi.forecastPlotData(values, forecast, { start: 1, frequency });
   const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
-  result = { kind: 'arima', values: fit, forecast, diagnostics, plotData, orderName, frequency, mode: getOption('arimaMode') };
+  result = { kind: 'arima', values: fit, forecast, diagnostics, plotData, orderName, valueName: valueVariable.label || valueVariable.name, frequency, mode: getOption('arimaMode') };
   return result;
 }

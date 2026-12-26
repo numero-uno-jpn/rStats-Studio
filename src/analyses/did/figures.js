@@ -1,10 +1,11 @@
+import { estimateText } from '../contingency/figures.js';
 import { madeColumn } from '../figures-shared.js';
 
 /** The means of the two groups over time, and the difference at each time against the last one before the start. */
 export function figures({ result }, { T, W }) {
   const { confLevel, events, levels, outcome, points, start, time, times } = result.did;
   const rows = points.map(([at, value, group]) => ({ __time: times[at], __value: value, __group: levels[group] }));
-  const usable = events?.rows.filter(({ none }) => !none).map((row) => ({ ...row, name: row.time })) ?? [];
+  const usable = events?.rows.filter(({ none }) => !none).map((row) => ({ ...row, name: row.time, text: estimateText(row) })) ?? [];
   return [
     {
       id: 'courses', label: T('courses'), kind: 'summary', rows, xCategorical: true,

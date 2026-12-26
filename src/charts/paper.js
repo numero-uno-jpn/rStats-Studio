@@ -21,7 +21,7 @@ export function paperStyle(Plot, options) {
     y: { ...(beside && Number.isFinite(rest.marginLeft) ? { labelOffset: rest.marginLeft + LABEL_ROOM - 7 } : {}), ...named(rest.y) },
     marks: [
       ...marks,
-      ...(hasY && !rest.y?.insetBottom ? [Plot.frame({ anchor: 'left', stroke: 'currentColor' })] : []),
+      ...(hasY && !rest.y?.insetBottom ? [Plot.frame({ anchor: 'left', facetAnchor: 'left', stroke: 'currentColor' })] : []),
       ...(hasX && !rest.y?.insetBottom ? [Plot.frame({ anchor: 'bottom', stroke: 'currentColor' })] : []),
     ],
   };

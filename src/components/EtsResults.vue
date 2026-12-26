@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import CorrelogramChart from './CorrelogramChart.vue';
+import ForecastChart from './ForecastChart.vue';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -8,6 +10,7 @@ const props = defineProps({
   plotData: { type: Object, required: true },
   diagnostics: { type: Object, required: true },
   orderName: { type: String, default: '' },
+  valueName: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
@@ -26,35 +29,6 @@ const criteria = computed(() => [
   [t.value('etsLogLikelihood'), props.fit.loglik], [t.value('etsSigma2'), props.fit.sigma2],
   [t.value('etsMse'), props.fit.mse], [t.value('etsAmse'), props.fit.amse],
 ]);
-const acfBars = computed(() => {
-  const values = props.diagnostics.acf.acf.slice(1);
-  const count = Math.max(values.length, 1);
-  return values.map((value, index) => ({ lag:props.diagnostics.acf.lag[index + 1], x:24 + index * (480 / count), y:value >= 0 ? 82 - value * 65 : 82, height:Math.abs(value) * 65, width:Math.max(2, 420 / count), positive:value >= 0 }));
-});
-const pacfBars = computed(() => {
-  const values = props.diagnostics.pacf.acf;
-  const count = Math.max(values.length, 1);
-  return values.map((value, index) => ({ lag:props.diagnostics.pacf.lag[index], x:24 + index * (480 / count), y:value >= 0 ? 82 - value * 65 : 82, height:Math.abs(value) * 65, width:Math.max(2, 420 / count), positive:value >= 0 }));
-});
-const chart = computed(() => {
-  const history = props.plotData.layers.history.filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
-  const means = props.plotData.layers.mean.filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
-  const intervals = props.plotData.layers.intervals.filter((row) => Number.isFinite(row.lower) && Number.isFinite(row.upper));
-  const allX = [...history.map((row) => row.x), ...means.map((row) => row.x)];
-  const allY = [...history.map((row) => row.y), ...intervals.flatMap((row) => [row.lower, row.upper])];
-  let minX = allX.length ? Math.min(...allX) : 0, maxX = allX.length ? Math.max(...allX) : 1;
-  let minY = allY.length ? Math.min(...allY) : 0, maxY = allY.length ? Math.max(...allY) : 1;
-  if (maxX - minX < 1e-12) maxX = minX + 1;
-  if (maxY - minY < 1e-12) { minY -= 1; maxY += 1; }
-  const x = (v) => 48 + 500 * (v - minX) / (maxX - minX);
-  const y = (v) => 250 - 205 * (v - minY) / (maxY - minY);
-  const historyPoints = history.map((row) => ({ x: x(row.x), y: y(row.y) }));
-  const meanPoints = means.map((row) => ({ x: x(row.x), y: y(row.y) }));
-  const intervalPoints = intervals.map((row) => ({ x: x(row.x), low: y(row.lower), high: y(row.upper) }));
-  return { historyPoints, meanPoints, intervalPoints,
-    historyPath: historyPoints.map((point) => point.x + ',' + point.y).join(' '),
-    forecastPath: [...historyPoints.slice(-1), ...meanPoints].map((point) => point.x + ',' + point.y).join(' ') };
-});
 </script>
 
 <template>
@@ -80,18 +54,7 @@ const chart = computed(() => {
     </div>
     <h3 class="ets-section-title">{{ t('etsForecast') }}</h3>
     <p class="ets-hint">{{ t('etsPredictionIntervals') }}: {{ forecast.level.join(', ') }}%</p>
-    <div class="ets-chart-wrap">
-      <svg viewBox="0 0 580 300" role="img" :aria-label="t('etsPlotTitle')" class="ets-chart">
-        <line x1="44" y1="250" x2="548" y2="250" stroke="currentColor" stroke-width="1" />
-        <line x1="44" y1="30" x2="44" y2="250" stroke="currentColor" stroke-width="1" />
-        <text x="296" y="289" text-anchor="middle">{{ t('arimaForecastStep') }}</text>
-        <text x="12" y="140" text-anchor="middle" transform="rotate(-90 12 140)">{{ t('arimaForecastValue') }}</text>
-        <polyline :points="chart.historyPath" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".65" />
-        <polyline :points="chart.forecastPath" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="6 3" />
-        <g v-for="(point, index) in chart.intervalPoints" :key="index"><line :x1="point.x" :x2="point.x" :y1="point.low" :y2="point.high" stroke="currentColor" stroke-width="1.4" /></g>
-        <g v-for="(point, index) in chart.meanPoints" :key="index"><circle :cx="point.x" :cy="point.y" r="4" fill="currentColor"><title>{{ index + 1 }}: {{ fmt(forecast.mean[index]) }}</title></circle></g>
-      </svg>
-    </div>
+    <ForecastChart :plot-data="plotData" :order-name="orderName" :value-name="valueName" :title="t('etsPlotTitle')" :locale="locale" filename="ets-forecast" />
     <div class="ets-table-wrap">
       <table class="ets-table ets-forecast-table">
         <thead><tr><th scope="col">{{ t('arimaForecastStep') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th></tr></thead>
@@ -117,18 +80,8 @@ const chart = computed(() => {
         <div><dt>ACF1</dt><dd>{{ fmt(diagnostics.accuracy.training.ACF1) }}</dd></div>
       </dl>
       <div class="ets-diagnostic-charts">
-        <div><h4>{{ t('etsAcf') }}</h4><svg viewBox="0 0 520 170" role="img" :aria-label="t('etsAcf')">
-          <line x1="18" y1="82" x2="502" y2="82" stroke="currentColor" opacity=".55" />
-          <line x1="18" x2="502" :y1="82 - diagnostics.acf.clim * 65" :y2="82 - diagnostics.acf.clim * 65" stroke="currentColor" stroke-dasharray="4 3" opacity=".55" />
-          <line x1="18" x2="502" :y1="82 + diagnostics.acf.clim * 65" :y2="82 + diagnostics.acf.clim * 65" stroke="currentColor" stroke-dasharray="4 3" opacity=".55" />
-          <rect v-for="bar in acfBars" :key="bar.lag" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor" opacity=".75" />
-        </svg></div>
-        <div><h4>{{ t('etsPacf') }}</h4><svg viewBox="0 0 520 170" role="img" :aria-label="t('etsPacf')">
-          <line x1="18" y1="82" x2="502" y2="82" stroke="currentColor" opacity=".55" />
-          <line x1="18" x2="502" :y1="82 - diagnostics.acf.clim * 65" :y2="82 - diagnostics.acf.clim * 65" stroke="currentColor" stroke-dasharray="4 3" opacity=".55" />
-          <line x1="18" x2="502" :y1="82 + diagnostics.acf.clim * 65" :y2="82 + diagnostics.acf.clim * 65" stroke="currentColor" stroke-dasharray="4 3" opacity=".55" />
-          <rect v-for="bar in pacfBars" :key="bar.lag" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor" opacity=".75" />
-        </svg></div>
+        <div><h4>{{ t('etsAcf') }}</h4><CorrelogramChart :result="diagnostics.acf" :title="t('etsAcf')" :locale="locale" filename="residual-acf" /></div>
+        <div><h4>{{ t('etsPacf') }}</h4><CorrelogramChart :result="{ ...diagnostics.pacf, clim: diagnostics.acf.clim }" partial :title="t('etsPacf')" :locale="locale" filename="residual-pacf" /></div>
       </div>
       <ul v-if="diagnostics.ljungBox.warnings?.length || diagnostics.acf.warnings?.length || diagnostics.pacf.warnings?.length" class="ets-warnings">
         <li v-for="(warning, index) in [...new Set([...(diagnostics.ljungBox.warnings || []), ...(diagnostics.acf.warnings || []), ...(diagnostics.pacf.warnings || [])])]" :key="index">{{ warning }}</li>
@@ -147,14 +100,10 @@ const chart = computed(() => {
 .ets-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .ets-section-title { margin-top: 1.5rem !important; }
 .ets-hint, .ets-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
-.ets-chart-wrap { max-width: 680px; margin: .5rem auto; }
-.ets-chart { display: block; width: 100%; color: var(--text, #243044); }
-.ets-chart text { fill: currentColor; font-size: 14px; }
 .ets-table-wrap { overflow-x: auto; margin-top: .75rem; }
 .ets-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .ets-diagnostic-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
 .ets-diagnostic-charts h4 { margin:.5rem 0; font-size:.9rem; }
-.ets-diagnostic-charts svg { width:100%; height:auto; color:var(--text,#243044); }
 .ets-table th, .ets-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .ets-table th:first-child { text-align: left; }
 </style>

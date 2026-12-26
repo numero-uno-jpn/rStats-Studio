@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import CorrelogramChart from './CorrelogramChart.vue';
+import ForecastChart from './ForecastChart.vue';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -8,6 +10,7 @@ const props = defineProps({
   plotData: { type: Object, required: true },
   diagnostics: { type: Object, required: true },
   orderName: { type: String, default: '' },
+  valueName: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
@@ -25,43 +28,12 @@ const diagnosticWarnings = computed(() => Object.entries(props.diagnostics).flat
   ...(entry?.error ? [name + ': ' + entry.error] : []),
   ...(entry?.value?.warnings || []),
 ]));
-const diagnosticBars = (entry) => {
-  const values = entry?.acf || [];
-  const bars = values.slice(entry?.type === 'partial' ? 0 : 1);
-  return bars.flatMap((value, index) => Number.isFinite(value) ? [{
-    lag:index + 1, value, x:24 + index * (450 / Math.max(1, bars.length)),
-    y:value >= 0 ? 76 - value * 58 : 76,
-    height:Math.abs(value) * 58,
-    width:Math.max(3, 350 / Math.max(1, bars.length)),
-  }] : []);
-};
-const acfBars = computed(() => diagnosticBars(props.diagnostics.acf?.value));
-const pacfBars = computed(() => diagnosticBars(props.diagnostics.pacf?.value));
 const forecastRows = computed(() => props.forecast.mean.map((mean, index) => ({
   step: index + 1,
   mean,
   lower: props.forecast.lower[index]?.[0],
   upper: props.forecast.upper[index]?.[0],
 })));
-const chart = computed(() => {
-  const history = props.plotData.layers.history.filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
-  const means = props.plotData.layers.mean.filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
-  const intervals = props.plotData.layers.intervals.filter((row) => Number.isFinite(row.lower) && Number.isFinite(row.upper));
-  const allX = [...history.map((row) => row.x), ...means.map((row) => row.x)];
-  const allY = [...history.map((row) => row.y), ...intervals.flatMap((row) => [row.lower, row.upper])];
-  let minX = allX.length ? Math.min(...allX) : 0, maxX = allX.length ? Math.max(...allX) : 1;
-  let minY = allY.length ? Math.min(...allY) : 0, maxY = allY.length ? Math.max(...allY) : 1;
-  if (maxX - minX < 1e-12) maxX = minX + 1;
-  if (maxY - minY < 1e-12) { minY -= 1; maxY += 1; }
-  const x = (v) => 48 + 500 * (v - minX) / (maxX - minX);
-  const y = (v) => 250 - 205 * (v - minY) / (maxY - minY);
-  const historyPoints = history.map((row) => ({ x: x(row.x), y: y(row.y) }));
-  const meanPoints = means.map((row) => ({ x: x(row.x), y: y(row.y) }));
-  const intervalPoints = intervals.map((row) => ({ x: x(row.x), low: y(row.lower), high: y(row.upper) }));
-  return { historyPoints, meanPoints, intervalPoints,
-    historyPath: historyPoints.map((point) => point.x + ',' + point.y).join(' '),
-    forecastPath: [...historyPoints.slice(-1), ...meanPoints].map((point) => point.x + ',' + point.y).join(' ') };
-});
 </script>
 
 <template>
@@ -97,18 +69,7 @@ const chart = computed(() => {
     </section>
     <h3 class="arima-section-title">{{ t('arimaForecast') }}</h3>
     <p class="arima-hint">{{ t('arimaPredictionIntervals') }}: {{ forecast.level.join(', ') }}%</p>
-    <div class="arima-chart-wrap">
-      <svg viewBox="0 0 580 300" role="img" :aria-label="t('arimaPlotTitle')" class="arima-chart">
-        <line x1="44" y1="250" x2="548" y2="250" stroke="currentColor" stroke-width="1" />
-        <line x1="44" y1="30" x2="44" y2="250" stroke="currentColor" stroke-width="1" />
-        <text x="296" y="289" text-anchor="middle">{{ t('arimaForecastStep') }}</text>
-        <text x="12" y="140" text-anchor="middle" transform="rotate(-90 12 140)">{{ t('arimaForecastValue') }}</text>
-        <polyline :points="chart.historyPath" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".65" />
-        <polyline :points="chart.forecastPath" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="6 3" />
-        <g v-for="(point, index) in chart.intervalPoints" :key="index"><line :x1="point.x" :x2="point.x" :y1="point.low" :y2="point.high" stroke="currentColor" stroke-width="1.4" /></g>
-        <g v-for="(point, index) in chart.meanPoints" :key="index"><circle :cx="point.x" :cy="point.y" r="4" fill="currentColor"><title>{{ index + 1 }}: {{ fmt(forecast.mean[index]) }}</title></circle></g>
-      </svg>
-    </div>
+    <ForecastChart :plot-data="plotData" :order-name="orderName" :value-name="valueName" :title="t('arimaPlotTitle')" :locale="locale" filename="arima-forecast" />
     <div class="arima-table-wrap">
       <table class="arima-table arima-forecast-table">
         <thead><tr><th scope="col">{{ t('arimaForecastStep') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th></tr></thead>
@@ -137,22 +98,12 @@ const chart = computed(() => {
       <div class="arima-diagnostic-charts">
         <div>
           <h4>{{ t('etsAcf') }}</h4>
-          <svg v-if="acfBars.length" class="arima-diagnostic-chart" viewBox="0 0 500 150" role="img" :aria-label="t('etsAcf')">
-            <line x1="18" y1="76" x2="482" y2="76" stroke="currentColor" />
-            <line v-if="diagnostics.acf.value" x1="18" x2="482" :y1="76 - diagnostics.acf.value.clim * 58" :y2="76 - diagnostics.acf.value.clim * 58" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" />
-            <line v-if="diagnostics.acf.value" x1="18" x2="482" :y1="76 + diagnostics.acf.value.clim * 58" :y2="76 + diagnostics.acf.value.clim * 58" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" />
-            <rect v-for="bar in acfBars" :key="bar.lag" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor"><title>{{ bar.lag }}: {{ fmt(bar.value) }}</title></rect>
-          </svg>
+          <CorrelogramChart v-if="diagnostics.acf.value" :result="diagnostics.acf.value" :title="t('etsAcf')" :locale="locale" filename="residual-acf" />
           <p v-else class="arima-hint">{{ diagnostics.acf.error || '—' }}</p>
         </div>
         <div>
           <h4>{{ t('etsPacf') }}</h4>
-          <svg v-if="pacfBars.length" class="arima-diagnostic-chart" viewBox="0 0 500 150" role="img" :aria-label="t('etsPacf')">
-            <line x1="18" y1="76" x2="482" y2="76" stroke="currentColor" />
-            <line v-if="diagnostics.pacf.value" x1="18" x2="482" :y1="76 - diagnostics.pacf.value.clim * 58" :y2="76 - diagnostics.pacf.value.clim * 58" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" />
-            <line v-if="diagnostics.pacf.value" x1="18" x2="482" :y1="76 + diagnostics.pacf.value.clim * 58" :y2="76 + diagnostics.pacf.value.clim * 58" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" />
-            <rect v-for="bar in pacfBars" :key="bar.lag" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor"><title>{{ bar.lag }}: {{ fmt(bar.value) }}</title></rect>
-          </svg>
+          <CorrelogramChart v-if="diagnostics.pacf.value" :result="diagnostics.pacf.value" partial :title="t('etsPacf')" :locale="locale" filename="residual-pacf" />
           <p v-else class="arima-hint">{{ diagnostics.pacf.error || '—' }}</p>
         </div>
       </div>
@@ -172,14 +123,9 @@ const chart = computed(() => {
 .arima-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .arima-section-title { margin-top: 1.5rem !important; }
 .arima-hint, .arima-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
-.arima-chart-wrap { max-width: 680px; margin: .5rem auto; }
-.arima-chart { display: block; width: 100%; color: var(--text, #243044); }
 .arima-diagnostics { margin-top: 1.25rem; }
 .arima-diagnostics h4 { margin: 1rem 0 .5rem; font-size: .9rem; }
 .arima-diagnostic-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: .75rem; }
-.arima-diagnostic-chart { display: block; width: 100%; height: auto; color: var(--text, #243044); }
-.arima-diagnostic-chart rect { opacity: .72; }
-.arima-chart text { fill: currentColor; font-size: 14px; }
 .arima-table-wrap { overflow-x: auto; margin-top: .75rem; }
 .arima-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .arima-table th, .arima-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }

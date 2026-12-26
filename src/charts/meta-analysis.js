@@ -2,6 +2,7 @@
 // /plot forest and funnel data (result.forestData, result.funnelData). Colours come from PlotChart.
 import { namesWidth, shortened, textWidth } from './chart-names.js';
 import { ratioAxis } from './ratio-axis.js';
+import { nameLabels } from './svg-mark.js';
 
 const SIZE = 12;
 
@@ -64,6 +65,23 @@ export function metaAnalysisFunnelSpec(Plot, context, { region, reference, point
       Plot.line(region, { x: 'xmax', y: 'y', stroke: 'currentColor', strokeOpacity: 0.45 }),
       Plot.ruleX([reference], { stroke: 'currentColor', strokeDasharray: '4,4' }),
       Plot.dot(points, { x: 'x', y: 'y', stroke: 'currentColor', title: (d, i) => labels.study + ' ' + (i + 1), r: 4, tip: true }),
+    ],
+  };
+}
+
+/** How much each study adds to the heterogeneity (x) and to the result (y), with their names where there is room. data: { points: [{ x, y, label }], labels: { x, y } } */
+export function baujatSpec(Plot, context, { points, labels }) {
+  const named = [...points].sort((a, b) => b.x + b.y - a.x - a.y).map(({ x, y, label }) => ({ x, y, name: String(label), r: 4 }));
+  return {
+    marginTop: 26,
+    marginLeft: 64,
+    marginBottom: 48,
+    marginRight: 24,
+    x: { label: labels.x, nice: true, zero: true, insetRight: 20 },
+    y: { label: labels.y, nice: true, zero: true },
+    marks: [
+      Plot.dot(points, { x: 'x', y: 'y', fill: 'currentColor', r: 4, title: 'label', tip: true }),
+      nameLabels(named, { fontSize: 12, background: context.colors?.background }),
     ],
   };
 }
