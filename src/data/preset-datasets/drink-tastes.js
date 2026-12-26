@@ -1,0 +1,43 @@
+// Synthetic taste ratings of drinks (distances, clusters, maps).
+export default {
+  id: 'drink-tastes',
+  name: {
+    en: 'Tastes of 14 drinks (synthetic)',
+    ja: '14 種類の飲み物の味 (合成データ)',
+    zh: '14 种饮料的味道 (合成数据)',
+    ko: '음료 14종의 맛 (합성 데이터)',
+    es: 'Sabores de 14 bebidas (datos sintéticos)',
+    de: 'Geschmack von 14 Getränken (synthetische Daten)',
+    fr: 'Goûts de 14 boissons (données synthétiques)',
+    'pt-BR': 'Sabores de 14 bebidas (dados sintéticos)',
+  },
+  description: {
+    en: '14 drinks with invented average ratings from 1 (not at all) to 9 (very): sweet, sour, bitter, fizzy, creamy, strong aroma.',
+    ja: '14 種類の飲み物につけた、1 (まったくない) から 9 (とても強い) までの架空の平均点。甘さ、すっぱさ、苦さ、炭酸、まろやかさ、香り。',
+    zh: '14 种饮料的虚构平均评分，从 1 (完全没有) 到 9 (非常强): 甜、酸、苦、气泡感、醇厚感、浓郁香气。',
+    ko: '음료 14종에 매긴 1(전혀 없음)에서 9(매우 강함)까지의 가상 평균 점수: 단맛, 신맛, 쓴맛, 탄산감, 부드러움, 진한 향.',
+    es: '14 bebidas con puntuaciones medias ficticias de 1 (nada) a 9 (mucho): dulce, ácido, amargo, con gas, cremoso, aroma intenso.',
+    de: '14 Getränke mit erfundenen Durchschnittsnoten von 1 (gar nicht) bis 9 (sehr): süß, sauer, bitter, spritzig, cremig, starkes Aroma.',
+    fr: '14 boissons avec des notes moyennes inventées de 1 (pas du tout) à 9 (très) : sucré, acide, amer, pétillant, crémeux, arôme intense.',
+    'pt-BR': '14 bebidas com notas médias fictícias de 1 (nada) a 9 (muito): doce, azedo, amargo, gaseificado, cremoso, aroma forte.',
+  },
+  license: 'CC0-1.0 (synthetic, made for rStats Studio)',
+  made: 'Whole numbers set by hand for each drink, plus noise (SD 0.35; mulberry32, seed 20261209).',
+  checked: '14 complete rows; all values between 1 and 9. No real panel or brand is represented.',
+  variables: [
+    { name: 'drink', type: 'text', role: 'nominal' },
+    { name: 'sweet', type: 'number', role: 'continuous' },
+    { name: 'sour', type: 'number', role: 'continuous' },
+    { name: 'bitter', type: 'number', role: 'continuous' },
+    { name: 'fizzy', type: 'number', role: 'continuous' },
+    { name: 'creamy', type: 'number', role: 'continuous' },
+    { name: 'aroma', type: 'number', role: 'continuous' },
+  ],
+  rows: [
+    ['Green tea', 1.9, 1, 5.4, 1, 1.2, 5.9], ['Black tea', 2, 2.2, 5.7, 1, 1.9, 7.3], ['Barley tea', 1.1, 1, 4.4, 1.2, 2.4, 4.9],
+    ['Coffee', 1, 3, 7.6, 1, 4.6, 9], ['Cocoa', 6.2, 1.3, 3.6, 1.1, 7.7, 6.7], ['Milk', 4.4, 1.2, 1, 1, 8.5, 3.1],
+    ['Yogurt drink', 5.9, 3.7, 1, 1, 8.4, 3.5], ['Orange juice', 6.8, 6.6, 1.7, 1.3, 2.2, 6.4], ['Apple juice', 8.1, 4.7, 1, 1, 2.6, 4.4],
+    ['Lemonade', 6.4, 7.9, 1.7, 1.6, 1.1, 5], ['Cola', 7.7, 4.7, 1.8, 9, 2.5, 5.8], ['Ginger ale', 7.3, 2.7, 3, 7.9, 1, 5.7],
+    ['Tonic water', 5.2, 4.4, 7.4, 7.7, 1, 3.8], ['Sparkling water', 1, 2.4, 1.7, 8.9, 1, 1],
+  ],
+};

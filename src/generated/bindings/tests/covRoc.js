@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       models: { roc1: ['roc'], roc2: ['roc'] },
+      example: { data: { sample: 'breast-cancer-wisconsin-diagnostic' }, models: { roc1: 'roc', roc2: { fn: 'roc', columns: { response: 'Diagnosis', predictor: 'texture1' } } } },
     }
   ],
 };

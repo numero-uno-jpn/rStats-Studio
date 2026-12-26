@@ -206,3 +206,16 @@ test('choosing an example of the data already open applies only its settings (no
   await loadExample(page, 'free1way:sig-01');
   await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the example settings for "Synthetic basic vectors".');
 });
+
+test('ordinal regression and a regression with an interaction: examples with made data run as they are loaded', async ({ page }) => {
+  const requests = await serveSamples(page);
+  await page.goto('/');
+  await selectAnalysis(page, 'regression');
+  await loadExample(page, 'regression-ordinal');
+  await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('and the example settings');
+  await runAndExpectOutput(page, 'None|Mild');
+  await loadExample(page, 'regression-ordinal-interaction');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.results-card')).toContainText('Does the effect of treatment depend on sex?', { timeout: 20000 });
+  expect(requests).toEqual([]);
+});

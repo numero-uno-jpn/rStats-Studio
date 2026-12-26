@@ -58,8 +58,23 @@ import tumourResponseTrial from './tumour-response-trial.js';
 import wardIncidentReports from './ward-incident-reports.js';
 import wardTransfers from './ward-transfers.js';
 import clinicProgrammeYears from './clinic-programme-years.js';
+import backPainPatients from './back-pain-patients.js';
+import bottleFilling from './bottle-filling.js';
+import drinkTastes from './drink-tastes.js';
+import healthCourse from './health-course.js';
+import imageReadings from './image-readings.js';
+import lunchIllness from './lunch-illness.js';
+import rehabProgramme from './rehab-programme.js';
+import relapseFollowUp from './relapse-follow-up.js';
+import wardWeeklyQuality from './ward-weekly-quality.js';
+import sleepAndReaction from './sleep-and-reaction.js';
+import vaccineTrials from './vaccine-trials.js';
+import smallStudyEffects from './small-study-effects.js';
+import bicycleHelmets from './bicycle-helmets.js';
+import bloodTestsLong from './blood-tests-long.js';
+import bottleSamples from './bottle-samples.js';
 
-export const presetDatasets = Object.fromEntries([ar1AcfSequence, monthlyWhiteNoiseResiduals, simpleFirstDifferences, forecastErrorPairs, logTransformedLevelSeries, monthlySeasonalGaps, monthlyResidualSigns, monthlySeasonalOutliers, periodicSplineCycle, runningMedianEndpoints, causalBalanceStudy, pairedTestAgreement, diagnosticAccuracyTable, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, coxmeClinicSurvival, fourObjectDistanceMatrix, sixObjectClusterDistanceMatrix, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored, ordinalLongitudinal, longitudinalMixed, numericalStress, basicVectors, generalizedQStudies, mediationRegressionDemo, spectralSeries, bloodPressureFollowUp, careCascade, clinicControlRates, dailyHeatVisits, outbreakLineList, patientPathways, symptomSeverityVisits, townPopulation, treatedOlderPatients, tumourResponseTrial, wardIncidentReports, wardTransfers, clinicProgrammeYears].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([ar1AcfSequence, monthlyWhiteNoiseResiduals, simpleFirstDifferences, forecastErrorPairs, logTransformedLevelSeries, monthlySeasonalGaps, monthlyResidualSigns, monthlySeasonalOutliers, periodicSplineCycle, runningMedianEndpoints, causalBalanceStudy, pairedTestAgreement, diagnosticAccuracyTable, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, coxmeClinicSurvival, fourObjectDistanceMatrix, sixObjectClusterDistanceMatrix, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored, ordinalLongitudinal, longitudinalMixed, numericalStress, basicVectors, generalizedQStudies, mediationRegressionDemo, spectralSeries, bloodPressureFollowUp, careCascade, clinicControlRates, dailyHeatVisits, outbreakLineList, patientPathways, symptomSeverityVisits, townPopulation, treatedOlderPatients, tumourResponseTrial, wardIncidentReports, wardTransfers, clinicProgrammeYears, backPainPatients, bottleFilling, drinkTastes, healthCourse, imageReadings, lunchIllness, rehabProgramme, relapseFollowUp, wardWeeklyQuality, sleepAndReaction, vaccineTrials, smallStudyEffects, bicycleHelmets, bloodTestsLong, bottleSamples].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {

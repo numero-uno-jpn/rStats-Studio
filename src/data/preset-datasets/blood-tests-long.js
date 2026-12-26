@@ -1,0 +1,40 @@
+// Synthetic blood tests, one row a test (reshaping).
+export default {
+  id: 'blood-tests-long',
+  name: {
+    en: 'Blood tests, one row a test (synthetic)',
+    ja: '血液検査 (1 行に 1 項目、合成データ)',
+    zh: '血液检查，每行一项 (合成数据)',
+    ko: '혈액 검사, 한 행에 한 항목 (합성 데이터)',
+    es: 'Análisis de sangre, una fila por prueba (datos sintéticos)',
+    de: 'Bluttests, eine Zeile je Test (synthetische Daten)',
+    fr: 'Analyses de sang, une ligne par analyse (données synthétiques)',
+    'pt-BR': 'Exames de sangue, uma linha por exame (dados sintéticos)',
+  },
+  description: {
+    en: '12 invented patients with three blood tests each, written one test a row: the name of the test and its value.',
+    ja: '架空の患者 12 人の血液検査 3 項目を、1 行に 1 項目ずつ、項目の名前と値で書いた表。',
+    zh: '12 名虚构患者各做三项血液检查，每行写一项: 项目名称及其数值。',
+    ko: '가상의 환자 12명의 혈액 검사 세 항목을 한 행에 한 항목씩 적은 표: 항목 이름과 값.',
+    es: '12 pacientes ficticios con tres análisis de sangre cada uno, escritos a una prueba por fila: el nombre de la prueba y su valor.',
+    de: '12 fiktive Patienten mit je drei Bluttests, ein Test je Zeile: Name des Tests und sein Wert.',
+    fr: '12 patients fictifs avec trois analyses de sang chacun, une analyse par ligne : le nom de l’analyse et sa valeur.',
+    'pt-BR': '12 pacientes fictícios com três exames de sangue cada, escritos um exame por linha: o nome do exame e o valor.',
+  },
+  license: 'CC0-1.0 (synthetic, made for rStats Studio)',
+  made: 'mulberry32 (seed 20261214): normal values around those of healthy adults.',
+  checked: '36 rows, every patient with the three tests once. No real patients are represented.',
+  variables: [
+    { name: 'patient', type: 'integer', role: 'id' },
+    { name: 'name', type: 'factor', role: 'nominal', levels: ['glucose', 'cholesterol', 'creatinine'] },
+    { name: 'value', type: 'number', role: 'continuous' },
+  ],
+  rows: [
+    [1, 'glucose', 94], [1, 'cholesterol', 220], [1, 'creatinine', 0.76], [2, 'glucose', 103], [2, 'cholesterol', 170], [2, 'creatinine', 0.87],
+    [3, 'glucose', 96], [3, 'cholesterol', 207], [3, 'creatinine', 1], [4, 'glucose', 119], [4, 'cholesterol', 212], [4, 'creatinine', 1.01],
+    [5, 'glucose', 82], [5, 'cholesterol', 198], [5, 'creatinine', 1.08], [6, 'glucose', 97], [6, 'cholesterol', 181], [6, 'creatinine', 0.88],
+    [7, 'glucose', 83], [7, 'cholesterol', 165], [7, 'creatinine', 1.03], [8, 'glucose', 101], [8, 'cholesterol', 196], [8, 'creatinine', 1],
+    [9, 'glucose', 112], [9, 'cholesterol', 216], [9, 'creatinine', 0.82], [10, 'glucose', 111], [10, 'cholesterol', 217], [10, 'creatinine', 0.72],
+    [11, 'glucose', 87], [11, 'cholesterol', 172], [11, 'creatinine', 0.87], [12, 'glucose', 98], [12, 'cholesterol', 204], [12, 'creatinine', 0.81],
+  ],
+};

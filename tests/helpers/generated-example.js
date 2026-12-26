@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
 import { formDefinition } from '../../src/generated/definition.js';
 import { withDottedNames } from '../../src/generated/dotted-names.js';
-import { exampleFormState, modelPreset } from '../../src/generated/examples.js';
+import { exampleFormState, modelFunction, modelPreset } from '../../src/generated/examples.js';
 import { resolveCall } from '../../src/generated/form-state.js';
 import { entryPointOf, functionMetadata, gridIntervals, notebookModels } from '../../src/generated/run.js';
 import { slopesFor } from '../../src/generated/slopes.js';
@@ -37,9 +37,9 @@ export async function runExample({ binding, overload, example }, dataset, depth 
   for (const [path, names] of Object.entries(example.models ?? {})) {
     if (depth > 3) throw new Error('fitted models refer to each other');
     modelCards[path] = [];
-    for (const fn of [names].flat()) {
-      if (typeof fn !== 'string') throw new Error(`models.${path}: write the name of a function (or a list of names), not ${JSON.stringify(fn)}`);
-      const model = modelPreset(example, path, fn);
+    for (const wanted of [names].flat()) {
+      const fn = modelFunction(wanted);
+      const model = modelPreset(example, path, wanted);
       if (!model) throw new Error(`models.${path}: ${fn} has no example`);
       const value = await runExample(model.generated, dataset, depth + 1);
       const id = `card-${path}-${modelCards[path].length}-${fn}`;

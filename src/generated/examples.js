@@ -19,27 +19,37 @@ export function exampleColumns(example) {
 }
 
 /**
- * The presets of a generated section: one per overload entry with an example. Each has the shape of the other
+ * The presets of a generated section: one per overload entry with an example, and those of its `moreExamples` (a list; each
+ * with a `label`, the question it asks: a model with an interaction beside the plain one, say). Each has the shape of the other
  * presets (section, data, columns: the column overrides) plus `generated` (the binding, the overload entry and
  * the example). An example without data keeps the current data (functions of typed values only).
  */
 export function generatedPresets(section) {
   const binding = bindingFor(section);
   if (!binding) return [];
-  return binding.overloads.filter((overload) => overload.example).map((overload) => ({
-    id: `${binding.fn}:${overloadKey(overload)}`,
+  return binding.overloads.filter((overload) => overload.example).flatMap((overload) => [overload.example, ...(overload.moreExamples ?? [])].map((example, index) => ({
+    id: `${binding.fn}:${overloadKey(overload)}${index ? `:${index + 1}` : ''}`,
     section,
-    data: overload.example.data ?? null,
-    columns: overload.example.columnRoles ? Object.fromEntries(Object.entries(overload.example.columnRoles).map(([name, role]) => [name, { role }])) : undefined,
-    generated: { binding, overload, example: overload.example },
-  }));
+    data: example.data ?? null,
+    columns: example.columnRoles ? Object.fromEntries(Object.entries(example.columnRoles).map(([name, role]) => [name, { role }])) : undefined,
+    generated: { binding, overload, example },
+  })));
 }
 
-/** The example that makes a fitted model for another example: the function's own, or with the formula `modelFormulas` gives (an interaction, say). */
-export function modelPreset(example, path, fn) {
-  const model = generatedPresets('rs:' + fn)[0];
-  const formula = example.modelFormulas?.[path];
-  return model && formula ? { ...model, generated: { ...model.generated, example: { ...model.generated.example, formula } } } : model;
+/** The function an entry of an example's `models` names: written as its name, or as { fn, ... } with changes to that function's own example. */
+export const modelFunction = (model) => (typeof model === 'string' ? model : model.fn);
+
+/**
+ * The example that makes a fitted model for another example: the function's own, or with the formula `modelFormulas` gives (an interaction, say).
+ * `{ fn, overload, slots, columns, values, ... }` changes it for this one use (two models to compare): `overload` is the key of the form,
+ * the rest takes the place of what the function's own example has.
+ */
+export function modelPreset(example, path, wanted) {
+  const { fn, overload, ...changes } = typeof wanted === 'string' ? { fn: wanted } : wanted;
+  const model = generatedPresets('rs:' + fn).find((preset) => !overload || overloadKey(preset.generated.overload) === overload);
+  if (!model) return undefined;
+  const formula = changes.formula ?? example.modelFormulas?.[path];
+  return { ...model, generated: { ...model.generated, example: { ...model.generated.example, ...changes, ...(formula ? { formula } : {}) } } };
 }
 
 /** The menu label of a generated example: its own label, or the overload's, then the columns it uses. */

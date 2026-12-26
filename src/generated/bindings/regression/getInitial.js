@@ -5,5 +5,5 @@ export default {
   category: 'models',
   title: { en: "Initial values for a self-starting nonlinear model", ja: "自己開始型非線形モデルの初期値" },
   terms: { en: ["self-starting model", "nonlinear regression", "initial values", "least squares", "nls"], ja: ["自己開始型モデル", "非線形回帰", "初期値", "最小二乗", "nls"] },
-  overloads: [{ id: 'sig-01', formula: { path: 'formula' }, }],
+  overloads: [{ id: 'sig-01', formula: { path: 'formula' }, example: { data: { dataset: 'self-start-logistic' }, formula: 'response ~ SSlogis(dose, Asym, xmid, scal)' } }],
 };

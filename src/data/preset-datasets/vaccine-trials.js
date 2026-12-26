@@ -1,0 +1,42 @@
+// Synthetic trials with few events and the time at risk (rates, Peto).
+export default {
+  id: 'vaccine-trials',
+  name: {
+    en: '12 vaccine trials (synthetic)',
+    ja: 'ワクチンの試験 12 件 (合成データ)',
+    zh: '12 项疫苗试验 (合成数据)',
+    ko: '백신 시험 12건 (합성 데이터)',
+    es: '12 ensayos de vacunas (datos sintéticos)',
+    de: '12 Impfstoffstudien (synthetische Daten)',
+    fr: '12 essais vaccinaux (données synthétiques)',
+    'pt-BR': '12 ensaios de vacina (dados sintéticos)',
+  },
+  description: {
+    en: '12 invented trials: people who fell ill and who did not, and the years at risk in all, with a vaccine and with placebo. Illness was rare.',
+    ja: '架空の試験 12 件。ワクチンとプラセボのそれぞれで、発病した人数、しなかった人数、観察した延べ年数 (人年)。発病はまれ。',
+    zh: '12 项虚构试验: 接种疫苗组和安慰剂组中发病与未发病的人数，以及总观察人年数。发病很少见。',
+    ko: '가상의 시험 12건: 백신군과 위약군 각각의 발병한 사람과 발병하지 않은 사람의 수, 총 관찰 인년. 발병은 드물었습니다.',
+    es: '12 ensayos ficticios: personas que enfermaron y que no, y los años en riesgo en total, con vacuna y con placebo. La enfermedad fue rara.',
+    de: '12 fiktive Studien: Erkrankte und nicht Erkrankte sowie die gesamten Jahre unter Risiko, mit Impfstoff und mit Placebo. Die Krankheit war selten.',
+    fr: '12 essais fictifs : personnes tombées malades ou non, et total des années à risque, avec un vaccin et avec un placebo. La maladie était rare.',
+    'pt-BR': '12 ensaios fictícios: pessoas que adoeceram e que não adoeceram, e o total de anos em risco, com vacina e com placebo. A doença foi rara.',
+  },
+  license: 'CC0-1.0 (synthetic, made for rStats Studio)',
+  made: 'mulberry32 (seed 20261211): Poisson counts from about 5 illnesses per 100 years with placebo and a log rate ratio of −0.65 (SD 0.1 between trials).',
+  checked: '12 complete rows; no trial without events. No real trials are represented.',
+  variables: [
+    { name: 'trial', type: 'text', role: 'nominal' },
+    { name: 'vaccine_ill', type: 'integer', role: 'continuous' },
+    { name: 'vaccine_well', type: 'integer', role: 'continuous' },
+    { name: 'vaccine_years', type: 'integer', role: 'continuous' },
+    { name: 'placebo_ill', type: 'integer', role: 'continuous' },
+    { name: 'placebo_well', type: 'integer', role: 'continuous' },
+    { name: 'placebo_years', type: 'integer', role: 'continuous' },
+  ],
+  rows: [
+    ['Trial 1', 19, 761, 943, 39, 761, 1151], ['Trial 2', 23, 767, 1165, 59, 761, 1028], ['Trial 3', 27, 963, 1201, 45, 925, 1165],
+    ['Trial 4', 7, 293, 401, 14, 256, 363], ['Trial 5', 27, 1163, 1308, 50, 1130, 1355], ['Trial 6', 4, 596, 576, 25, 595, 585],
+    ['Trial 7', 27, 693, 805, 48, 672, 780], ['Trial 8', 14, 1086, 1029, 51, 1079, 1586], ['Trial 9', 33, 567, 862, 53, 537, 830],
+    ['Trial 10', 12, 778, 1103, 62, 708, 1145], ['Trial 11', 49, 811, 913, 117, 763, 1075], ['Trial 12', 50, 710, 1041, 87, 663, 1123],
+  ],
+};

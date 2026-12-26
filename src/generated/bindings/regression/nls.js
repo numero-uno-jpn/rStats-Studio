@@ -6,5 +6,5 @@ export default {
   title: { en: "Nonlinear least-squares regression", ja: "非線形最小二乗回帰" },
   terms: { en: ["nonlinear regression", "least squares", "self-starting model", "Gauss Newton", "Port algorithm"], ja: ["非線形回帰", "最小二乗", "自己開始型モデル", "Gauss–Newton", "Portアルゴリズム"] },
   fits: true,
-  overloads: [{ id: 'sig-01', formula: { path: 'formula' }, columns: { 'options.weights': 'values' }, }],
+  overloads: [{ id: 'sig-01', formula: { path: 'formula' }, columns: { 'options.weights': 'values' }, example: { data: { dataset: 'self-start-logistic' }, formula: 'response ~ SSlogis(dose, Asym, xmid, scal)' } }],
 };

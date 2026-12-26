@@ -4,7 +4,7 @@ import AppIcon from './AppIcon.vue';
 // (data/analysis-presets.js). Same menu button pattern as DataMenu.vue. It stands at the right end of its heading on every
 // screen; what explains it (the slot) is to its left, so that the button itself is always at the same place.
 import { nextTick, onBeforeUnmount, ref } from 'vue';
-import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
+import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
 
 const props = defineProps({
   presets: { type: Array, default: () => [] }, // { preset, label, card } (data/example-cards.js)
@@ -20,7 +20,7 @@ let stopAutoUpdate = null;
 
 function place() {
   if (!button.value || !menu.value) return;
-  computePosition(button.value, menu.value, { placement: 'bottom-end', strategy: 'fixed', middleware: [offset(4), flip(), shift({ padding: 8 })] })
+  computePosition(button.value, menu.value, { placement: 'bottom-end', strategy: 'fixed', middleware: [offset(4), flip(), shift({ padding: 8 }), size({ padding: 8, apply: ({ availableHeight }) => { if (menu.value) menu.value.style.maxHeight = `min(70vh, ${Math.max(160, availableHeight)}px)`; } })] })
     .then(({ x, y }) => Object.assign(menu.value?.style ?? {}, { left: `${x}px`, top: `${y}px` }));
 }
 const items = () => [...(menu.value?.querySelectorAll('[role="menuitem"]') ?? [])];

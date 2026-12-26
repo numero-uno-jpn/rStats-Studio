@@ -9,6 +9,7 @@ import { presetDatasetToData, presetDatasets } from '../data/preset-datasets/ind
 import { exampleFormState, generatedPresets, modelPreset } from '../generated/examples.js';
 import { functionMetadata } from '../generated/run.js';
 import { resetSectionOptions } from '../services/section-options.js';
+import { settingsRestored } from '../services/settings-restored.js';
 import { fetchSampleDataset, fillTemplate, findSampleEntry, sampleDataErrorMessage, sampleDatasetCached } from '../services/sample-datasets.js';
 import { confirmDialog, notify } from './useNotifications.js';
 
@@ -176,6 +177,8 @@ export function useAnalysisPresets(ctx) {
     if (!brought) return;
     const { same, settings } = brought;
     for (const [key, value] of Object.entries(settings)) analysisOptionRefs[key].value = value;
+    // The forms keep settings that belong together, such as a column and the shares of its categories.
+    settingsRestored.value += 1;
     for (const name of preset.after || []) builders[name]();
     if (preset.generated) await applyGeneratedExample(preset);
     // The cards of fitted models made for the example stay in the Notebook; the form starts without a result.

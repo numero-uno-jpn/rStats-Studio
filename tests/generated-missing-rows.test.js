@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { invokeUiFunction } from '@numero-uno-jpn/rstats-ui';
 import { formDefinition } from '../src/generated/definition.js';
 import { bindings } from '../src/generated/bindings/index.js';
-import { exampleFormState, generatedPresets } from '../src/generated/examples.js';
+import { exampleFormState, generatedPresets, modelFunction, modelPreset } from '../src/generated/examples.js';
 import { overloadKey, resolveCall } from '../src/generated/form-state.js';
 import { entryPointOf, functionMetadata, notebookModels } from '../src/generated/run.js';
 import { applyPresetColumns, builtinDatasets } from '../src/data/analysis-presets.js';
@@ -38,8 +38,9 @@ async function call({ binding, overload, example }, dataset, { records = null, c
 async function modelRecords(example, dataset) {
   const records = [];
   for (const [path, names] of Object.entries(example.models ?? {})) {
-    for (const fn of [names].flat()) {
-      const { value } = await call(generatedPresets('rs:' + fn)[0].generated, dataset);
+    for (const wanted of [names].flat()) {
+      const fn = modelFunction(wanted);
+      const { value } = await call(modelPreset(example, path, wanted).generated, dataset);
       records.push({ path, id: `card-${path}-${records.length}`, section: 'rs:' + fn, result: { values: value }, dependencies: { columnIds: [] } });
     }
   }

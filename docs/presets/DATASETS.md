@@ -406,3 +406,25 @@ rStats.js のメタデータが勧める分析: descriptive and grouped summarie
 | `before` | text | nominal | 0 | `positive`, `negative` |
 | `after_positive` | integer | continuous | 0 | 5 〜 30 (異なる値 2) |
 | `after_negative` | integer | continuous | 0 | 12 〜 53 (異なる値 2) |
+
+## 2026-12-26 に足した合成データ (`data: { dataset: '<id>' }`)
+
+専用の画面の例のために作った。乱数の種と作り方は各ファイルの `made`。名前と説明は英語と日本語だけ (ほかの 6 言語は訳待ち)。
+
+| データ | 行数 | 内容 | 列 |
+|---|---:|---|---|
+| `back-pain-patients` | 300 | 標準の治療か新しい治療を受けた、架空の患者 300 人。3 か月後の痛み、仕事への復帰、受診の回数、休んだ日数、費用、楽になるまでの日数、睡眠時間、体調の点数、すすめられた運動のうち実際に行った割合 (0 から 1)。 | `patient`, `treatment`, `age`, `sex`, `pain`, `back_to_work`, `visits`, `sick_days`, `cost`, `days_to_relief`, `sleep_hours`, `wellbeing`, `exercises_done` |
+| `rehab-programme` | 320 | リハビリ教室に参加するかを自分で決めた、架空の患者 320 人。若い人、症状の重い人ほど多く参加した。結果は、6 分間に歩けた距離 (m) と、1 年以内の再入院。 | `patient`, `joined`, `age`, `sex`, `severity`, `lives_alone`, `walk_metres`, `readmitted` |
+| `relapse-follow-up` | 280 | 3 つの病院で手術を受け、最長 60 か月追った、架空の患者 280 人。病期、治療、年齢、血液型、リハビリを始めた月 (始めなかった人は空欄)、最初に起きたこと (再発、再発前の死亡、どちらもなし。event は再発か死亡が 1)。 | `patient`, `treatment`, `stage`, `age`, `hospital`, `blood_type`, `rehab_month`, `months`, `first_event`, `event` |
+| `health-course` | 120 | 健康教室の前と後に同じことを尋ねた、架空の 120 人。たばこを吸う頻度、脳卒中の前ぶれを知っているか、クイズの点数 (0 から 20)。 | `person`, `smoking_before`, `smoking_after`, `knows_signs_before`, `knows_signs_after`, `quiz_before`, `quiz_after` |
+| `image-readings` | 150 | 架空の画像 150 枚。2 人の読影者がつけた重さの段階、1 人目が 1 か月後につけ直した段階、それぞれが見た病変の種類、自動判定の結果、生検の結果。 | `image`, `reader_a`, `reader_b`, `reader_a_again`, `kind_reader_a`, `kind_reader_b`, `program`, `biopsy` |
+| `lunch-illness` | 30 | 昼食会に出た架空の 30 人。食べた料理と、その夜に体調を崩したかどうか。 | `guest`, `egg_salad`, `soup`, `cream_cake`, `ill` |
+| `ward-weekly-quality` | 36 | 架空の病棟の 36 週分。患者数とそのうちの感染、点検した記録 50 件と不備の数、投薬の誤り、延べ入院日数と転倒、感染から次の感染までの手術の数、薬の冷蔵庫の温度 (°C)。 | `week`, `patients`, `infections`, `charts_checked`, `charts_incomplete`, `medication_errors`, `bed_days`, `falls`, `operations_between`, `fridge_temperature` |
+| `bottle-filling` | 125 | 架空の充填ライン。1 時間ごとに 5 本を抜き取って内容量 (ml) を量った、25 回分。 | `sample`, `volume_ml` |
+| `bottle-samples` | 25 | 架空の充填ライン。1 時間ごとに抜き取った 5 本の内容量 (ml)、25 回分。1 行が 1 回分。 | `sample`, `bottle_1`, `bottle_2`, `bottle_3`, `bottle_4`, `bottle_5` |
+| `drink-tastes` | 14 | 14 種類の飲み物につけた、1 (まったくない) から 9 (とても強い) までの架空の平均点。甘さ、すっぱさ、苦さ、炭酸、まろやかさ、香り。 | `drink`, `sweet`, `sour`, `bitter`, `fizzy`, `creamy`, `aroma` |
+| `sleep-and-reaction` | 72 | 8 時間、6 時間、4 時間眠った人と、眠らなかった人 (18 人ずつ)、架空の 72 人。翌朝の反応時間 (ミリ秒) と、線をなぞる課題のずれ (mm)。 | `volunteer`, `sleep`, `reaction_ms`, `tracking_error` |
+| `vaccine-trials` | 12 | 架空の試験 12 件。ワクチンとプラセボのそれぞれで、発病した人数、しなかった人数、観察した延べ年数 (人年)。発病はまれ。 | `trial`, `vaccine_ill`, `vaccine_well`, `vaccine_years`, `placebo_ill`, `placebo_well`, `placebo_years` |
+| `small-study-effects` | 24 | 痛みを和らげる運動についての、架空の研究 24 件。それぞれの効果の大きさ (標準化した差。0 より大きいと痛みが軽い) と標準誤差。効果が出なかった小さな研究は、ほとんど入っていない。 | `study`, `effect`, `se` |
+| `bicycle-helmets` | 8 | 自転車で転んだ架空の 680 人を、年齢層、ヘルメットの有無、頭のけがの有無の組み合わせごとに数えた人数。1 行が 1 つの組み合わせ。 | `age_group`, `helmet`, `head_injury`, `people` |
+| `blood-tests-long` | 36 | 架空の患者 12 人の血液検査 3 項目を、1 行に 1 項目ずつ、項目の名前と値で書いた表。 | `patient`, `name`, `value` |

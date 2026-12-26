@@ -1,6 +1,6 @@
 // What a card of "Load example" says: what the example looks into, what the data are, and the columns (or typed values) it uses.
 import { bindingText, generatedSectionLabel } from '../generated/catalog.js';
-import { exampleColumns } from '../generated/examples.js';
+import { exampleColumns, modelFunction } from '../generated/examples.js';
 import { exampleCardMessages, exampleDataTexts, examplePurposes } from '../i18n/example-texts.js';
 import { presetColumns, presetDataName } from './analysis-presets.js';
 import { presetDatasets } from './preset-datasets/index.js';
@@ -35,7 +35,7 @@ export function exampleCard(preset, label, locale = 'en', controlNames = {}) {
     return { title: own || (values.length ? named(copy.valuesOnly) : label), description: values.length ? copy.noData : copy.asIs, uses: values.length ? { name: copy.values, text: shortened(values) } : null };
   }
   const columns = example ? exampleColumns(example) : presetColumns(preset);
-  const models = [...new Set(Object.values(example?.models ?? {}).flat())].map((fn) => generatedSectionLabel('rs:' + fn, locale));
+  const models = [...new Set(Object.values(example?.models ?? {}).flat().map(modelFunction))].map((fn) => generatedSectionLabel('rs:' + fn, locale));
   const name = exampleDataName(preset, locale);
   return {
     title: own || (example ? named(name) : label),
