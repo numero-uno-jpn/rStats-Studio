@@ -16,10 +16,9 @@ import tests from './tests.js';
 import timeSeries from './time-series.js';
 
 export const OPTION_LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
-export const OPTION_TEXT_FILES = { did, generated, glm, meta, multivariate, networkMeta, propensity, qualityControl, regression, tests, timeSeries };
+export const OPTION_TEXT_FILES = { advice, did, generated, glm, meta, multivariate, networkMeta, propensity, qualityControl, regression, tests, timeSeries };
 export const OPTION_TEXTS = Object.fromEntries(OPTION_LOCALES.map((locale, index) => [locale, {
   ...common[locale],
-  ...Object.fromEntries(Object.entries(advice).map(([key, words]) => [key, words[index]])),
   ...Object.fromEntries(Object.values(OPTION_TEXT_FILES).flatMap((rows) => Object.entries(rows).map(([key, words]) => [key, words[index]]))),
 }]));
 

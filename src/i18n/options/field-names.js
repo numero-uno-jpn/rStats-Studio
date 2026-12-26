@@ -13,10 +13,10 @@ const FIELD_NAMES = {
   'coxNis.p1': ['Share of the test group', '試験群の割合', '试验组的比例', '시험군의 비율', 'Proporción del grupo de prueba', 'Anteil der Prüfgruppe', 'Part du groupe test', 'Proporção do grupo de teste'],
   'coxNis.delta': ['Margin for the log hazard ratio', '対数ハザード比の限界', '对数风险比的界值', '로그 위험비의 한계', 'Margen del logaritmo de la razón de riesgos', 'Grenze für das Log-Hazard-Ratio', 'Marge du log du rapport de risques', 'Margem do logaritmo da razão de riscos'],
 };
-// Those that only need words: in English and Japanese so far.
-const WORDS = new Map(words.flatMap(([en, ja, fields]) => fields.split(' ').map((field) => [field, { en, ja }])));
+// Those that only need words.
+const WORDS = new Map(words.flatMap(([fields, ...names]) => fields.split(' ').map((field) => [field, names])));
 const LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
 
 /** The name of a field in a language, or undefined when it is that of rstats-ui. */
-export const fieldNameOf = (fn, path, locale) => FIELD_NAMES[`${fn}.${path}`]?.[Math.max(0, LOCALES.indexOf(locale))] ?? WORDS.get(`${fn}.${path}`)?.[locale];
+export const fieldNameOf = (fn, path, locale) => (FIELD_NAMES[`${fn}.${path}`] ?? WORDS.get(`${fn}.${path}`))?.[Math.max(0, LOCALES.indexOf(locale))];
 export const RENAMED_FIELDS = FIELD_NAMES;

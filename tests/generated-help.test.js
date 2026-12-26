@@ -131,8 +131,8 @@ test('fields have names in words: no code, no symbol alone, no sentence', () => 
   assert.deepEqual(odd, []);
   const paths = new Set([...bindings].flatMap(({ fn, area, overloads }) => overloads.flatMap(({ id }) => formDefinition(read(`metadata/${area}.json`), fn, id, null).controls.map(({ path }) => `${fn}.${path}`))));
   const seen = new Set();
-  for (const [en, ja, fields] of FIELD_WORDS) for (const field of fields.split(' ')) {
-    assert.ok(en && ja && paths.has(field) && !seen.has(field), field);
+  for (const [fields, ...names] of FIELD_WORDS) for (const field of fields.split(' ')) {
+    assert.ok(names.length === 8 && names.every((name) => name.trim()) && paths.has(field) && !seen.has(field), field);
     seen.add(field);
   }
 });
