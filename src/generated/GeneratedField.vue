@@ -63,7 +63,9 @@ const error = computed(() => {
   // Text that starts as a list or a record but could not be read as one.
   return isText.value && typeof value === 'string' && /^\s*[[{]/.test(value) ? O.value('json.bad') : '';
 });
-const note = computed(() => (isText.value && Array.isArray(props.value) && props.value.length && props.value.every((item) => typeof item === 'number') ? O.value('list.read', { n: props.value.length }) : ''));
+// What the chosen one means, below the field; all of them are in the (i).
+const chosen = computed(() => (props.control.widget === 'select' && !isOwn.value ? help.value.choices.find((choice) => String(choice.value) === textOf(props.value ?? props.control.usual ?? props.control.defaultValue))?.note ?? '' : ''));
+const note = computed(() => chosen.value || (isText.value && Array.isArray(props.value) && props.value.length && props.value.every((item) => typeof item === 'number') ? O.value('list.read', { n: props.value.length }) : ''));
 
 // "More settings" names the settings that are not at their default.
 const more = inject('moreOptions', null);

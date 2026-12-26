@@ -14,7 +14,8 @@ import TextField from '../../components/fields/TextField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { formulaAliases } from '../../services/analysisData.js';
 import { orderedLevels } from '../../services/data-definitions.js';
-import { buildLinearFormula, plainTerms, sameFormula } from '../../services/linear-formula.js';
+import { buildLinearFormula, sameFormula } from '../../services/linear-formula.js';
+import { followChoice, readModel } from '../../services/model-formula.js';
 import { settingsRestored } from '../../services/settings-restored.js';
 import { usedRows } from '../../services/used-rows.js';
 import { ERROR_KINDS } from '../robust-errors.js';
@@ -32,13 +33,13 @@ const aliases = computed(() => new Map(formulaAliases(dataset.value).map(({ vari
 const models = computed(() => [['linear', 'regressionLinearModel'], ['ordinal', 'regressionOrdinalLogistic']].map(([value, key]) => ({ value, name: t(key), note: O.value(`choice.regressionModelType.${value}.note`) })));
 
 // An empty formula setting means "the chosen columns": the field shows that formula, and only another one is kept.
-// Linear: a single number is the setting `predictorVariable`; several columns and categories are kept as the formula
-// (services/linear-formula.js), which the choice is read back from.
-const picked = ref(null); // the choice while a formula written by hand is kept
+// Linear: a single number is the setting `predictorVariable`; anything else is kept as the formula, which the choice is read
+// back from (services/model-formula.js).
+const picked = ref(null); // the choice while a formula that cannot be read as parts is kept
 watch(settingsRestored, () => { picked.value = null; });
 const idOf = (alias) => [...aliases.value].find(([, own]) => own === alias)?.[0];
 const linearPredictors = computed(() => {
-  const written = plainTerms(regressionFormula.value)?.map(idOf);
+  const written = readModel(regressionFormula.value)?.terms.map(({ name }) => idOf(name));
   const ids = written?.every(Boolean) ? written : (regressionFormula.value.trim() && picked.value) || [predictorVariable.value];
   return ids.filter((id) => variableOf(id) && id !== outcomeVariable.value);
 });
@@ -48,11 +49,20 @@ const singleFormula = () => (variableOf(predictorVariable.value) && predictorVar
 const linearFormula = () => (regressionFormula.value.trim() ? build(linearPredictors.value) : singleFormula());
 const keptLinear = (text) => (sameFormula(text, singleFormula()) ? '' : text);
 const byHand = computed(() => Boolean(regressionFormula.value.trim()) && !sameFormula(regressionFormula.value, linearFormula()));
-function choosePredictors(ids) {
-  const hand = byHand.value;
+function keepPredictor(ids) {
   picked.value = ids;
   predictorVariable.value = ids.find((id) => isNumber(variableOf(id)) && !isCategory(variableOf(id))) ?? '';
-  if (!hand) regressionFormula.value = keptLinear(build(ids));
+}
+function choosePredictors(ids) {
+  const [hand, was] = [byHand.value, build(linearPredictors.value)];
+  keepPredictor(ids);
+  if (!hand || (!ids.length && readModel(regressionFormula.value))) regressionFormula.value = keptLinear(build(ids));
+  else regressionFormula.value = followChoice(regressionFormula.value, was, build(ids)) ?? regressionFormula.value;
+}
+// From the model builder, after its formula.
+function takePredictors(ids) {
+  keepPredictor(ids);
+  regressionFormula.value = keptLinear(regressionFormula.value);
 }
 const ordinalFormulaOfChoice = () => {
   const y = aliases.value.get(ordinalResponseVariable.value);
@@ -101,7 +111,7 @@ watch(ordinalStart, (text) => {
     <FactorOrderField id="ordinal-levels" outcome name="ordinalLevels" :label-text="O('label.ordinalOrder')" help="ordinalOrder" :variables="ordinalResponse" empty="{}" />
     <ColumnListPicker id="ordinal-predictors" v-model="ordinalPredictorVariables" kind="predictors" required :min="1" :label="t('ordinalPredictorVariables')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== ordinalResponseVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
     <ChoiceField id="ordinal-method" name="ordinalMethod" label="ordinalMethod" :values="['logistic', 'probit', 'cloglog', 'loglog', 'cauchit']" code />
-    <FormulaField id="ordinal-formula" :model-value="ordinalFormula.trim() ? ordinalFormula : ordinalFormulaOfChoice()" label="formula" help="formula" :build="ordinalFormulaOfChoice" @update:model-value="ordinalFormula = kept($event, ordinalFormulaOfChoice())" />
+    <FormulaField id="ordinal-formula" :model-value="ordinalFormula.trim() ? ordinalFormula : ordinalFormulaOfChoice()" label="formula" help="formula" :build="ordinalFormulaOfChoice" :intercept="false" :choose="(ids) => { ordinalPredictorVariables = ids; }" @update:model-value="ordinalFormula = kept($event, ordinalFormulaOfChoice())" />
     <FactorOrderField id="ordinal-factor-levels" name="ordinalLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="ordinalFactors" empty="{}">
       <template #default="{ variable }">
         <ChoiceField :id="'ordinal-contrast-' + variable.id" :model-value="contrasts[aliases.get(variable.id)] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="ordinalContrasts = withEntry(contrasts, variable, $event)" />
@@ -139,7 +149,7 @@ watch(ordinalStart, (text) => {
   <template v-else>
     <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" help="regressionOutcome" kind="numeric" required />
     <ColumnListPicker id="predictor-variable" :model-value="linearPredictors" kind="predictors" required :label="t('glmPredictors')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== outcomeVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" @update:model-value="choosePredictors" />
-    <FormulaField id="regression-formula" :model-value="regressionFormula.trim() ? regressionFormula : linearFormula()" label="formula" help="regressionFormula" :build="linearFormula" @update:model-value="regressionFormula = keptLinear($event)" />
+    <FormulaField id="regression-formula" :model-value="regressionFormula.trim() ? regressionFormula : linearFormula()" label="formula" help="regressionFormula" :build="linearFormula" :choose="takePredictors" @update:model-value="regressionFormula = keptLinear($event)" />
     <FactorOrderField id="regression-levels" name="regressionLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" format="list">
       <template #default="{ variable }">
         <ChoiceField :id="'regression-contrast-' + variable.id" :model-value="regressionContrasts[variable.id] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="regressionContrasts = { ...regressionContrasts, [variable.id]: $event }" />

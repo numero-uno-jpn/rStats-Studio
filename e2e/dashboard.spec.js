@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { chooseColumns } from './helpers/choose-columns.js';
 import { readFile } from 'node:fs/promises';
+import { writeFormula } from './helpers/write-formula.js';
 
 // An error while a part of the page is drawn is only told in the console: that part is then missing without a word.
 const drawingErrors = new WeakMap();
@@ -1796,8 +1797,8 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
-  const formula = page.locator('#cox-formula');
-  await expect(formula).toHaveValue('Surv(v5, v6) ~ v3 + strata(v2)');
+  const formula = page.locator('.formula-readable');
+  await expect(formula).toHaveText('Surv(Follow-up (months), Event indicator (1 = event, 0 = censored)) ~ Age (years) + strata(Treatment group)');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   const forest = page.locator('.result-figures');
@@ -1829,8 +1830,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
   await expect(plot.locator('svg').last()).toHaveAttribute('role', 'img');
   await expect(page.locator('.cox-adjusted-survival-unavailable')).toContainText('Adjusted survival curves are unavailable');
-  await page.locator('.formula-edit > summary').click();
-  await page.locator('#cox-formula').fill('Surv(v5, v6) ~ v3');
+  await writeFormula(page, 'cox-formula', 'Surv(v5, v6) ~ v3');
   await page.locator('.more-options > summary').click();
   await page.locator('#cox-survival-conf-type').selectOption('plain');
   await page.locator('#cox-survival-conf-int').fill('0.9');
@@ -2170,7 +2170,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
-  await expect(page.locator('#glm-formula')).toHaveValue('v4 ~ v3');
+  await expect(page.locator('.formula-readable')).toHaveText('Outcome score ~ Age (years)');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Null deviance:', { timeout: 15000 });
   const results = page.locator('.glm-results');
@@ -2206,8 +2206,7 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await page.goto('/');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
-  await page.locator('.formula-edit > summary').click();
-  await page.locator('#glm-formula').fill('v4 ~ v3 + factor(v2)');
+  await writeFormula(page, 'glm-formula', 'v4 ~ v3 + factor(v2)');
   await page.locator('.more-options > summary').click();
   await chooseVariable(page, 'glm-weights', 'age');
   await chooseVariable(page, 'glm-offset', 'followup');
@@ -3255,8 +3254,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel).toContainText('調整済み R²');
   await expect(panel).toContainText('残差標準誤差');
 
-  await page.locator('.formula-edit > summary').click();
-  await page.locator('#regression-formula').fill('v4 ~ v3 + factor(v2)');
+  await writeFormula(page, 'regression-formula', 'v4 ~ v3 + factor(v2)');
   // A formula written by hand decides the intercept itself.
   await expect(page.locator('#regression-intercept')).toHaveCount(0);
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
@@ -3723,8 +3721,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   await page.goto('/');
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
-  await page.locator('.formula-edit > summary').click();
-  await page.locator('#regression-formula').fill('v4 ~ v3 + v2');
+  await writeFormula(page, 'regression-formula', 'v4 ~ v3 + v2');
   await page.locator('#regression-emm-enabled').check();
   await chooseColumns(page, 'regression-emm-variables', ['group']);
   await page.locator('.more-options > summary').click();

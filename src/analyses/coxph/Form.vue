@@ -49,7 +49,7 @@ function addProfile() {
   <ColumnListPicker id="cox-predictors" v-model="coxPredictorVariables" kind="predictors" :label="t('coxPredictors')" required :accepts="candidates" :dataset="dataset" :locale="locale" />
   <ColumnListPicker id="cox-changes" v-model="coxChangeVariables" kind="variables" foldable :max="4" :label="O('label.coxChangeVariables')" :hint="O('field.coxChangeVariables')" :accepts="changing" :dataset="dataset" :locale="locale" />
   <ColumnField id="cox-strata-variable" name="coxStrataVariable" label="survivalGroup" kind="category" empty="none" :exclude="[coxStatusVariable, coxTimeVariable]" />
-  <FormulaField id="cox-formula" name="coxFormula" label="formula" help="formula" :build="coxFormulaOfChoice" hint="coxFormulaHint" />
+  <FormulaField id="cox-formula" name="coxFormula" label="formula" help="formula" :build="coxFormulaOfChoice" :intercept="false" :choose="(ids) => { coxPredictorVariables = ids; }" />
   <NumberField id="cox-confidence" name="coxConfLevel" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
   <ColumnField id="cox-subgroup-exposure" name="coxSubgroupExposureVariable" :label-text="O('label.coxSubgroupExposureVariable')" :variables="comparable" empty="none" />
   <ColumnListPicker v-if="coxSubgroupExposureVariable || coxSubgroupVariables.length" id="cox-subgroups" v-model="coxSubgroupVariables" kind="factors" :hint="O('field.coxSubgroupVariables')" :label="O('label.coxSubgroupVariables')" :max="8" :accepts="dividing" :dataset="dataset" :locale="locale" />

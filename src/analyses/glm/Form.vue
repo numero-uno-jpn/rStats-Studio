@@ -76,7 +76,7 @@ const inSubgroups = computed(() => Boolean(glmSubgroupExposureVariable.value || 
   <ChoiceField v-if="glmFamily === 'quasi'" id="glm-quasi-variance" name="glmQuasiVariance" label="glmQuasiVariance" :values="['constant', 'mu(1-mu)', 'mu', 'mu^2', 'mu^3']" code />
   <NumberField v-if="glmFamily === 'negative.binomial'" id="glm-theta" name="glmTheta" label="glmTheta" :min="0.000000000001" />
   <NumberField v-if="glmLink === 'power'" id="glm-power" name="glmPower" label="glmPower" />
-  <FormulaField id="glm-formula" name="glmFormula" label="formula" help="formula" :build="glmFormulaOfChoice" hint="glmFormulaHint" />
+  <FormulaField id="glm-formula" name="glmFormula" label="formula" help="formula" :build="glmFormulaOfChoice" :choose="(ids) => { glmPredictorVariables = ids; }" />
   <FactorOrderField id="glm-levels" name="glmLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" />
   <ChoiceField id="glm-errors" name="glmErrors" :label-text="O('label.standardErrors')" help="standardErrors" set="standardErrors" :values="ERROR_KINDS" />
   <ColumnField v-if="glmErrors === 'cluster'" id="glm-cluster" name="glmClusterVariable" :label-text="O('label.clusterVariable')" help="clusterVariable" kind="any" required :exclude="[glmResponseVariable]" />
