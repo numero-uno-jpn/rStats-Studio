@@ -2611,4 +2611,5 @@ export default {
   "The largest distance in either direction.": "A maior distância em qualquer direção.",
   "The largest distance by which the first curve lies below the second.": "A maior distância pela qual a primeira curva fica abaixo da segunda.",
   "The largest distance by which the first curve lies above the second.": "A maior distância pela qual a primeira curva fica acima da segunda.",
+  "How exactly the best smoothness is looked for. A smaller value is more exact but takes longer.": "Com que precisão se procura a melhor suavidade. Um valor menor é mais preciso, mas demora mais.",
 };

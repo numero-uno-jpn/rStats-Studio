@@ -2611,4 +2611,5 @@ export default {
   "The largest distance in either direction.": "任一方向的最大距离。",
   "The largest distance by which the first curve lies below the second.": "第一条曲线低于第二条的最大距离。",
   "The largest distance by which the first curve lies above the second.": "第一条曲线高于第二条的最大距离。",
+  "How exactly the best smoothness is looked for. A smaller value is more exact but takes longer.": "寻找最佳平滑程度时的精细程度。值越小越精确，但耗时更长。",
 };

@@ -1,7 +1,9 @@
 // What the (i) of a generated field says. In this order: Studio's own text (i18n/options/generated-help.js), then rstats-ui's,
 // with the names of the choices in place of their code words, unless it only repeats the label (docs/UI_SPECIFICATION.ja.md §61).
-import { generatedHelpOf, helpText } from '../i18n/options/generated-help.js';
+import { adviceOf, generatedHelpOf, helpText } from '../i18n/options/generated-help.js';
 
+// Settings inside a group that have the name of another one of the function: their entries have the whole path.
+const INNER = new Set(['structTS.optimControl.type', 'smoothSpline.controlSpar.tol']);
 const QUOTES = { ja: ['「', '」'], zh: ['“', '”'], ko: ['‘', '’'], es: ['«', '»'], de: ['„', '“'], fr: ['« ', ' »'] };
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 // Letters and digits only, without the articles and the Japanese copula: what is left of a text that says no more than a label.
@@ -19,10 +21,12 @@ export function withChoiceNames(text, choices, locale) {
  * @returns {{ what: string, advice: string, choices: { value, name: string, note: string }[], own: boolean }}
  */
 export function helpOf(control, fn, locale, choices = []) {
-  const entry = generatedHelpOf(`${fn}.${control.path.split('.').at(-1)}`);
+  const path = `${fn}.${control.path.replace('options.', '')}`;
+  const field = INNER.has(path) ? path : `${fn}.${control.path.split('.').at(-1)}`;
+  const entry = generatedHelpOf(field);
   const what = helpText(entry?.what, locale);
   const own = Boolean(what);
   const text = own ? what : withChoiceNames(control.help ?? '', choices, locale);
   const explained = choices.map(({ value, label, note }) => ({ value, name: label, note: (own && entry.choices ? helpText(entry.choices[value], locale) : note) ?? '' })).filter((choice) => choice.note);
-  return { what: bare(text) === bare(control.label ?? '') ? '' : text, advice: (own && helpText(entry.tip, locale)) || '', choices: explained, own };
+  return { what: bare(text) === bare(control.label ?? '') ? '' : text, advice: ((own || choices.length > 2) && helpText(adviceOf(field), locale)) || '', choices: explained, own };
 }

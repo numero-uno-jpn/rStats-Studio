@@ -149,7 +149,7 @@ watch(ordinalStart, (text) => {
   <template v-else>
     <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" help="regressionOutcome" kind="numeric" required />
     <ColumnListPicker id="predictor-variable" :model-value="linearPredictors" kind="predictors" required :label="t('glmPredictors')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== outcomeVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" @update:model-value="choosePredictors" />
-    <FormulaField id="regression-formula" :model-value="regressionFormula.trim() ? regressionFormula : linearFormula()" label="formula" help="regressionFormula" :build="linearFormula" :choose="takePredictors" @update:model-value="regressionFormula = keptLinear($event)" />
+    <FormulaField id="regression-formula" :model-value="regressionFormula.trim() ? regressionFormula : linearFormula()" label="formula" help="formula" :build="linearFormula" :choose="takePredictors" @update:model-value="regressionFormula = keptLinear($event)" />
     <FactorOrderField id="regression-levels" name="regressionLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" format="list">
       <template #default="{ variable }">
         <ChoiceField :id="'regression-contrast-' + variable.id" :model-value="regressionContrasts[variable.id] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="regressionContrasts = { ...regressionContrasts, [variable.id]: $event }" />

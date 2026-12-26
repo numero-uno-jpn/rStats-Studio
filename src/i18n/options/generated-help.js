@@ -4,6 +4,7 @@
 // what: [en, ja], tip, choices: { value: [en, ja] } }. The other languages are in translations/ by the English text,
 // loaded when they are shown; until then rstats-ui's text is there (generated/help.js).
 import { shallowReactive } from 'vue';
+import advice from './generated-help/advice.js';
 import common from './generated-help/common.js';
 import data from './generated-help/data.js';
 import distributions from './generated-help/distributions.js';
@@ -35,6 +36,10 @@ const BY_FIELD = new Map(GENERATED_HELP.flatMap((entry) => entry.of.map((field) 
 
 /** The entry for a setting (`function.setting`), that of the setting in general, or undefined. */
 export const generatedHelpOf = (field) => BY_FIELD.get(field) ?? BY_FIELD.get(`*.${field.split('.')[1]}`);
+export const HELP_ADVICE = advice;
+const ADVICE = new Map(advice.flatMap(({ of, tip }) => of.map((field) => [field, tip])));
+/** "When unsure" for a setting: that of its entry, or else of generated-help/advice.js. */
+export const adviceOf = (field) => generatedHelpOf(field)?.tip ?? ADVICE.get(field) ?? ADVICE.get(`*.${field.split('.')[1]}`);
 /** One of its texts ([en, ja]) in a language; undefined while that language is not loaded. */
 export function helpText(texts, locale) {
   if (locale === 'en') return texts?.[0];

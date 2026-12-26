@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { CHART_KIND_FIELDS } from '../src/charts/chart-kinds.js';
+import { APPEARANCE_OPTIONS, DRAWING_OPTIONS } from '../src/charts/chart-options.js';
+import { PAIRS_DRAWING_OPTIONS } from '../src/charts/pairs-options.js';
+import { CHART_OPTION_NOTES, chartOptionNote } from '../src/i18n/chart-option-notes.js';
 import { createTranslator } from '../src/i18n/messages.js';
+import advice from '../src/i18n/options/advice.js';
 import common from '../src/i18n/options/common.js';
 import { OPTION_LOCALES, OPTION_TEXT_FILES, OPTION_TEXTS, optionText } from '../src/i18n/options/index.js';
 import { readOrders, shownOrder, withOrder, writeOrders } from '../src/services/factor-orders.js';
@@ -21,10 +26,12 @@ test('the words of the settings exist in the 8 languages, once', () => {
       seen.set(key, file);
     }
   }
+  // Not yet translated: in English and Japanese only.
+  for (const [key, words] of Object.entries(advice)) assert.ok(words.length === 2 && words.every((word) => word.trim()) && !seen.has(key) && !(key in common.en), `advice: ${key}`);
   for (const locale of OPTION_LOCALES) assert.deepEqual(Object.keys(common[locale]).sort(), Object.keys(common.en).sort(), locale);
   const places = (text) => (text.match(/\{\w+\}/g) ?? []).sort().join();
   for (const key of Object.keys(OPTION_TEXTS.en)) {
-    for (const locale of OPTION_LOCALES) assert.equal(places(OPTION_TEXTS[locale][key]), places(OPTION_TEXTS.en[key]), `${locale} ${key}`);
+    for (const locale of OPTION_LOCALES) assert.equal(places(OPTION_TEXTS[locale][key] ?? OPTION_TEXTS.en[key]), places(OPTION_TEXTS.en[key]), `${locale} ${key}`);
   }
   assert.equal(optionText('ja')('number.range', { min: 0, max: 1 }), '0 から 1 までの数を入れてください。');
 });
@@ -44,6 +51,8 @@ test('every setting of the dedicated screens is a field component with an explan
       for (const [, value] of values.matchAll(/'([^']*)'/g)) {
         if (!OPTION_TEXTS.en[`choice.${set || name}.${value}`]) problems.push(`${file}: ${id}: no choice.${set || name}.${value}`);
       }
+      // Three or more choices: what to do when unsure.
+      if (values.split(',').length > 2 && !given[':help'] && !OPTION_TEXTS.en[`field.${help || name}.tip`]) problems.push(`${file}: ${id}: no field.${help || name}.tip`);
     }
   }
   assert.deepEqual(problems, []);
@@ -83,4 +92,15 @@ test('no shared text is written twice for a language (the later one would silent
     }
   }
   assert.deepEqual(twice, []);
+});
+
+test('the notes of the chart settings belong to a setting, in English and Japanese', () => {
+  const fields = [...DRAWING_OPTIONS, ...APPEARANCE_OPTIONS, ...CHART_KIND_FIELDS, ...PAIRS_DRAWING_OPTIONS];
+  for (const [key, words] of Object.entries(CHART_OPTION_NOTES)) {
+    const [name, choice] = [key.split('.')[0], key.split('.').slice(1).join('.')];
+    assert.ok(fields.some((field) => [field.key, field.label].includes(name) && (!choice || field.choices?.includes(choice))), key);
+    assert.ok(words.length === 2 && words.every((word) => word.trim()), key);
+  }
+  assert.match(chartOptionNote({ type: 'select', key: 'summaryInterval', label: 'summaryInterval' }, 'se', 'ja'), /標準誤差/);
+  assert.equal(chartOptionNote({ type: 'checkbox', key: 'notch', label: 'notch' }, false, 'en'), '');
 });

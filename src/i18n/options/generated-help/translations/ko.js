@@ -2611,4 +2611,5 @@ export default {
   "The largest distance in either direction.": "어느 방향이든 가장 큰 거리입니다.",
   "The largest distance by which the first curve lies below the second.": "첫 번째 곡선이 두 번째보다 아래에 있는 가장 큰 거리입니다.",
   "The largest distance by which the first curve lies above the second.": "첫 번째 곡선이 두 번째보다 위에 있는 가장 큰 거리입니다.",
+  "How exactly the best smoothness is looked for. A smaller value is more exact but takes longer.": "가장 좋은 매끄러움을 얼마나 세밀하게 찾을지입니다. 값이 작을수록 정확하지만 시간이 더 걸립니다.",
 };

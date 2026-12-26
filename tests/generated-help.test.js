@@ -11,7 +11,10 @@ import { formDefinition } from '../src/generated/definition.js';
 import { controlKind } from '../src/generated/form-state.js';
 import { helpOf, withChoiceNames } from '../src/generated/help.js';
 import { shownControl } from '../src/generated/typed-control.js';
-import { GENERATED_HELP, generatedHelpOf, helpText, loadGeneratedHelp } from '../src/i18n/options/generated-help.js';
+import FIELD_WORDS from '../src/i18n/options/field-words.js';
+import { readTyped } from '../src/generated/typed-values.js';
+import { TYPED_EXAMPLES, typedExample } from '../src/generated/typed-examples.js';
+import { GENERATED_HELP, HELP_ADVICE, generatedHelpOf, helpText, loadGeneratedHelp } from '../src/i18n/options/generated-help.js';
 import { OPTION_LOCALES, optionText } from '../src/i18n/options/index.js';
 import { loadRStats } from '../src/services/rstats.js';
 
@@ -106,4 +109,46 @@ test('every text of Studio’s own is there in every language', async () => {
     const missing = texts.filter((pair) => !helpText(pair, locale)).map(([english]) => english);
     assert.deepEqual([locale, [...new Set(missing)]], [locale, []]);
   }
+});
+
+const adviceFields = HELP_ADVICE.flatMap(({ of }) => of);
+test('a field with three or more choices says what to do when unsure, and every choice is explained', () => {
+  const missing = [];
+  for (const [field, { fn, control, choices }] of forms.ja) {
+    if (control.widget !== 'select' || choices.length < 3) continue;
+    if (!helpOf(control, fn, 'ja', choices).advice) missing.push(`${field}: when unsure`);
+  }
+  assert.deepEqual(missing, []);
+  assert.equal(new Set(adviceFields).size, adviceFields.length);
+  for (const field of adviceFields) assert.ok(field.startsWith('*.') ? [...forms.ja.keys()].some((key) => key.endsWith(field.slice(1))) : forms.ja.has(field), field);
+  for (const { of, tip } of HELP_ADVICE) assert.ok(tip.length === 2 && tip.every((text) => text.trim()), of[0]);
+});
+
+test('fields have names in words: no code, no symbol alone, no sentence', () => {
+  const odd = [];
+  for (const [field, { control }] of forms.ja) if (!/[ぁ-んァ-ヶ一-龠]/.test(control.label) || /。/.test(control.label)) odd.push(`${field}: ${control.label}`);
+  for (const [field, { control }] of forms.en) if (/^[a-z]+([A-Z]\w*)?$|^[A-Z]$|\.$/.test(control.label)) odd.push(`${field}: ${control.label}`);
+  assert.deepEqual(odd, []);
+  const paths = new Set([...bindings].flatMap(({ fn, area, overloads }) => overloads.flatMap(({ id }) => formDefinition(read(`metadata/${area}.json`), fn, id, null).controls.map(({ path }) => `${fn}.${path}`))));
+  const seen = new Set();
+  for (const [en, ja, fields] of FIELD_WORDS) for (const field of fields.split(' ')) {
+    assert.ok(en && ja && paths.has(field) && !seen.has(field), field);
+    seen.add(field);
+  }
+});
+
+test('the examples in empty fields can be typed as they are', () => {
+  for (const [key, example] of Object.entries(TYPED_EXAMPLES)) {
+    const at = [...forms.ja].filter(([field]) => (key.startsWith('*.') ? field.endsWith(key.slice(1)) : field === key));
+    assert.ok(at.length, key);
+    for (const [field, { control }] of at) if (/^(array|numeric-vector|tuple)-input$/.test(control.widget)) assert.ok(Array.isArray(readTyped(example, control.widget)), `${field}: ${example}`);
+  }
+  const { control } = forms.ja.get('qnorm.p');
+  assert.equal(typedExample(control, 'qnorm', 'ja'), '例: 0.025, 0.975');
+});
+
+test('a setting inside a group is not explained as another setting of the same name', () => {
+  const type = helpOf({ path: 'options.optimControl.type' }, 'structTS', 'en');
+  assert.notEqual(type.what, helpOf({ path: 'options.type' }, 'structTS', 'en').what);
+  assert.notEqual(helpOf({ path: 'options.controlSpar.tol' }, 'smoothSpline', 'en').what, helpOf({ path: 'options.tol' }, 'smoothSpline', 'en').what);
 });

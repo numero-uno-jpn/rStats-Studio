@@ -5,6 +5,7 @@ import { computed } from 'vue';
 import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
 import SortableList from './SortableList.vue';
 import { chartOptionMessages } from '../i18n/app-copy.js';
+import { chartOptionNote } from '../i18n/chart-option-notes.js';
 import { SCALE_LABELS, chartOptionSections, defaultChartOptions } from '../charts/chart-options.js';
 import { movePaletteColor, paletteBaseColors, paletteColors } from '../charts/palettes.js';
 import { contrastRatio } from '../charts/theme-colors.js';
@@ -34,6 +35,7 @@ const label = (field) => {
 const levelsFor = (field) => (field.type === 'columnLevel' ? props.context.columnLevels?.[field.column] : props.context.groupLevels) ?? [];
 const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`] ?? choice);
 const id = (field) => props.idPrefix + field.key;
+const note = (field) => chartOptionNote(field, props.modelValue[field.key], props.locale);
 const swatchId = computed(() => (props.idPrefix === 'chart-option-' ? 'chart-palette-swatch-' : `${props.idPrefix}swatch-`));
 function columnsOf(field) {
   if (field.type === 'anyColumn') return props.dataset?.variables ?? [];
@@ -93,23 +95,27 @@ function reset() {
             <span v-if="modelValue.palette === 'gradient'" class="chart-palette-base"><label :for="idPrefix + 'gradientBase'">{{ copy.gradientBase }}</label>
               <input :id="idPrefix + 'gradientBase'" type="color" :value="modelValue.gradientBase || context.colors?.categorical || '#1d4ed8'" @change="setGradientBase($event.target.value)"></span>
           </div>
-          <label v-else-if="field.type === 'checkbox'" class="chart-options-check" :for="id(field)">
-            <input :id="id(field)" type="checkbox" :checked="modelValue[field.key]" @change="set(field, $event.target.checked)">
-            <span>{{ label(field) }}</span>
-          </label>
+          <div v-else-if="field.type === 'checkbox'" class="chart-options-field">
+            <label class="chart-options-check" :for="id(field)">
+              <input :id="id(field)" type="checkbox" :checked="modelValue[field.key]" :aria-describedby="note(field) ? id(field) + '-note' : undefined" @change="set(field, $event.target.checked)">
+              <span>{{ label(field) }}</span>
+            </label>
+            <small v-if="note(field)" :id="id(field) + '-note'" class="chart-options-note">{{ note(field) }}</small>
+          </div>
           <div v-else class="chart-options-field">
             <span><label :for="id(field)">{{ label(field) }}</label><output v-if="field.type === 'range'" :for="id(field)">{{ modelValue[field.key] }}</output></span>
             <AnalysisVariablePicker v-if="['column', 'categoryColumn', 'anyColumn'].includes(field.type)" :id="id(field)" :model-value="modelValue[field.key] || ''" :variables="columnsOf(field)" :dataset="dataset" :locale="locale" allow-empty :empty-label="t('none')" :preview="false" @update:model-value="set(field, $event)" />
-            <select v-else-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+            <select v-else-if="field.type === 'select'" :id="id(field)" :aria-describedby="note(field) ? id(field) + '-note' : undefined" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option v-for="choice in field.choicesFor?.(modelValue) ?? field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
             </select>
             <select v-else-if="field.type === 'groupLevel' || field.type === 'columnLevel'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option value="">{{ copy.auto }}</option>
               <option v-for="level in levelsFor(field)" :key="level" :value="level">{{ level }}</option>
             </select>
-            <input v-else-if="field.type === 'range'" :id="id(field)" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">
-            <input v-else-if="field.type === 'number'" :id="id(field)" type="number" step="any" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key] ?? ''" @change="set(field, $event.target.value)">
+            <input v-else-if="field.type === 'range'" :id="id(field)" :aria-describedby="note(field) ? id(field) + '-note' : undefined" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">
+            <input v-else-if="field.type === 'number'" :id="id(field)" :aria-describedby="note(field) ? id(field) + '-note' : undefined" type="number" step="any" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key] ?? ''" @change="set(field, $event.target.value)">
             <input v-else :id="id(field)" type="text" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+            <small v-if="note(field)" :id="id(field) + '-note'" class="chart-options-note">{{ note(field) }}</small>
           </div>
         </template>
       </div>
@@ -132,6 +138,7 @@ function reset() {
 }
 .chart-options-field input[type="range"] { width: 100%; accent-color: var(--theme-brand-primary); }
 .chart-options-check { display: flex; align-items: center; gap: 8px; }
+.chart-options-note { color: var(--theme-text-secondary); font-size: 14px; line-height: 1.5; }
 .chart-options-reset { justify-self: start; }
 .chart-palette-swatches { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
 .chart-palette-swatch { width: 24px; height: 24px; border: 1px solid var(--theme-border-hover); border-radius: 6px; cursor: grab; }

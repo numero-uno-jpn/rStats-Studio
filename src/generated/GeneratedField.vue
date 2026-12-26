@@ -8,6 +8,7 @@ import FormField from '../components/fields/FormField.vue';
 import { optionText } from '../i18n/options/index.js';
 import { choiceNames } from './choice-names.js';
 import { helpOf } from './help.js';
+import { typedExample } from './typed-examples.js';
 import HelpText from './HelpText.vue';
 import { readTyped } from './typed-values.js';
 
@@ -37,6 +38,8 @@ const O = computed(() => optionText(locale.value));
 const choices = computed(() => choiceNames({ ...props.control, choices: props.control.words ?? props.control.choices }, props.fn, O.value, props.value));
 const isWord = computed(() => Boolean(props.control.words) && typeof props.value === 'string');
 const help = computed(() => helpOf(props.control, props.fn, locale.value, choices.value));
+// An example in the empty field, after the word that says it may stay empty.
+const placeholder = computed(() => [props.control.required ? '' : props.optional, typedExample(props.control, props.fn, locale.value)].filter(Boolean).join(' · ') || undefined);
 const textOf = (value) => (value === undefined || value === null ? '' : typeof value === 'string' ? value : JSON.stringify(value));
 const numberOf = (text) => (text === '' ? undefined : Number(text));
 // A choice beside which something of the user's own can be written: a value that is none of the choices is that.
@@ -101,7 +104,7 @@ if (more) {
     </div>
     <AnalysisVariablePicker v-if="usesColumn" :id="fieldId" :model-value="value?.column || ''" keeps-other :variables="variables" :dataset="dataset" :locale="locale"
       :allow-empty="true" :empty-label="ways.choose" @update:model-value="emit('update', $event ? { column: $event } : undefined)" />
-    <input v-else-if="isText" :id="fieldId" type="text" spellcheck="false" autocomplete="off" :placeholder="control.required ? undefined : optional"
+    <input v-else-if="isText" :id="fieldId" type="text" spellcheck="false" autocomplete="off" :placeholder="placeholder"
       :value="textOf(value)" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : note ? fieldId + '-note' : undefined" @change="emit('update', readTyped($event.target.value, control.widget))">
     <input v-if="isOwn" type="text" class="generated-own" spellcheck="false" autocomplete="off" :aria-label="`${control.label}: ${O('gen.label.own')}`" :value="textOf(value)" @change="emit('update', readTyped($event.target.value, control.widget))">
   </FormField>
