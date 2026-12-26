@@ -91,6 +91,7 @@ import { classifyCard } from './services/analysis-signature.js';
 import ResumeDialog from './components/ResumeDialog.vue';
 import { useWorkSession } from './composables/useWorkSession.js';
 import { useTabState } from './composables/useTabState.js';
+import { useViewHistory } from './composables/useViewHistory.js';
 import { analysisModuleFor } from './analyses/registry.js';
 import { analysisFormFor } from './analyses/forms.js';
 import { dataPaneToggleLabelMessages, notebookCopyMessages, centrePaneToggleLabelMessages, variableInspectorMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
@@ -294,6 +295,7 @@ const centreViewCopy = computed(() => centrePaneToggleLabelMessages[locale.value
 const analysisPickerRef = ref(null);
 const choosingAnalysis = ref(false);
 const lastAnalysisSection = ref('');
+const leftAnalysis = shallowRef(null); // the analysis that was left last, with its result (useViewHistory.js)
 watch(section, (id) => { if (analysisModuleFor(id)) prepareRunner(); });
 watch(section, (id) => {
   if (!['data', 'variables', 'chart', 'table-one'].includes(id)) { lastAnalysisSection.value = id; choosingAnalysis.value = false; }
@@ -301,7 +303,7 @@ watch(section, (id) => {
 const analysisViewActive = computed(() => centerView.value === 'analysis' || choosingAnalysis.value);
 function showCentreView(view) {
   if (view === 'analysis') {
-    if (lastAnalysisSection.value) { navigate(lastAnalysisSection.value); return; }
+    if (lastAnalysisSection.value) { viewHistory.returnToAnalysis(lastAnalysisSection.value); return; }
     choosingAnalysis.value = true;
     void nextTick(() => analysisPickerRef.value?.show());
     return;
@@ -523,7 +525,7 @@ const workSession = useWorkSession({ analysisHistory, applyProject, currentProje
 // A reload returns to where this tab was, with the settings of an analysis that was not run yet.
 const tabState = useTabState({
   ...analysisOptionState, analysisHistory, analysisResult, analysisStatus, applyProject, askedKeys, centrePaneExpanded, chartRequest, chartView,
-  dataPaneExpanded, dataset, datasetAudit, datasetHistory, datasetVersions, lastAnalysisSection, reportDrafts, section, selectedVariableId, workSession,
+  dataPaneExpanded, dataset, datasetAudit, datasetHistory, datasetVersions, lastAnalysisSection, leftAnalysis, reportDrafts, section, selectedVariableId, workSession,
 });
 const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
 function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
@@ -597,6 +599,9 @@ function navigate(id) {
   void nextTick(() => focusVisibleHeading(['.options-card .card-title h2', '#main-content h1', '#main-content h2']));
   clearActiveResult();
 }
+const viewHistory = useViewHistory({
+  analysisHistory, analysisResult, analysisStatus, chartRequest, chartView, contingencySource: analysisOptionState.contingencySource, dataset, leftAnalysis, navigate, section,
+});
 const runStatusAnnouncement = computed(() => {
   const copy = runStatusMessages[locale.value] || runStatusMessages.en;
   if (analysisStatus.value === 'running') return copy.running;
@@ -916,7 +921,7 @@ provide('analysisContext', {
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, glmFormulaOfChoice, coxFormulaOfChoice, section, analysisHistory,
 });
-onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void tabState.start().then((restored)=>{if(!restored&&!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);});});
+onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void tabState.start().then((restored)=>{if(!restored&&!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);viewHistory.start();});});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 

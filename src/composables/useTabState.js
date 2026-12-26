@@ -23,7 +23,7 @@ const session = {
 export function useTabState(ctx) {
   const {
     analysisHistory, analysisOptionRefs, analysisResult, analysisSpecRevision, analysisStatus, applyProject, askedKeys, centrePaneExpanded,
-    chartRequest, chartView, dataPaneExpanded, dataset, datasetAudit, datasetHistory, datasetVersions, lastAnalysisSection, reportDrafts,
+    chartRequest, chartView, dataPaneExpanded, dataset, datasetAudit, datasetHistory, datasetVersions, lastAnalysisSection, leftAnalysis, reportDrafts,
     section, selectedVariableId, workSession,
   } = ctx;
   const { autosave, dirty, edits, savedAt, workId, workName } = workSession;
@@ -44,7 +44,7 @@ export function useTabState(ctx) {
     if (!ready) return;
     const result = analysisResult.value;
     const kept = session.set(VIEW_KEY, JSON.stringify(writeNumbers({
-      section: section.value, lastAnalysisSection: lastAnalysisSection.value, selectedVariableId: selectedVariableId.value,
+      section: section.value, lastAnalysisSection: lastAnalysisSection.value, leftAnalysis: leftAnalysis.value, selectedVariableId: selectedVariableId.value,
       options: snapshotAnalysisOptions(analysisOptionRefs, toRaw),
       resultId: result && !result.draft ? result.id : null, asked: result ? askedKeys.get(result.id) ?? null : null,
       chart: section.value === 'chart' ? chartView.value : null,
@@ -116,6 +116,7 @@ export function useTabState(ctx) {
     settingsRestored.value += 1;
     if (dataset.value.variables.some(({ id }) => id === view.selectedVariableId)) selectedVariableId.value = view.selectedVariableId;
     lastAnalysisSection.value = view.lastAnalysisSection ?? '';
+    leftAnalysis.value = view.leftAnalysis ?? null;
     if (view.chart) chartRequest.value = view.chart;
     section.value = view.section || 'data';
     [dataPaneExpanded.value, centrePaneExpanded.value] = [Boolean(view.dataPaneExpanded), Boolean(view.centrePaneExpanded)];
