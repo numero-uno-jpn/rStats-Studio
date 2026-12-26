@@ -65,3 +65,14 @@ Studio の側では、画面が使えるように補っている。急ぎでは�
 - `epiSssupb`・`epiSssupc` の `type`、`epiSsninfb`・`epiSsninfc` の `type` と `sidedTest`、`epiSsequb`・`epiSsequc` の `sidedTest` は、結果に影響しない。Studio は隠している
 
 - 要望: 名前を直す。使わない引数は、その関数の定義に書かない
+
+## 8. 説明を書くときに見つかった点 (2026-12-26)
+全画面の (i) の説明を書くために、型の定義と計算のコードを読んで見つけたもの。読んで気づいた段階の一覧で、1 件ずつ実行して確かめてはいない。Studio では直していない。
+
+- **値を変えても結果に効かないように見える欄**: `rmaMv` の Rscale・sparse、`emmConfint` の null・delta、`pairs.ref`、`emtrends.type`、`jointTests.type`、`trimWeights.treat`、`lmerPredict.type`、`pairwiseWilcoxTest.tolRoot`、`structTS` の reltol・abstol、`loess.statistics` の近似、`ar.varMethod`、`regtest.retFit`
+- **名前か説明が違う**: `weightit.method`、`rqPredictInterval` の interval・type、`coxZph.collapseTerms` (逆)、`coxphResiduals` の partial (「偏相関」は「偏残差」)、`escalc.drop00` の既定、`pmvt`・`qmvt` の sigma、`rlm.psi`、`netmeta.sm` の英語名「Sm」、分位点の関数の `p` の名前にある logP、`lmRstandard.type` の sd.1
+- **表示される既定と、実際の既定が違う**: `pmvnorm` 系の maxpts・abseps、`netleague.random`、`acf`・`ccf`・`ar` の demean、`arima0.includeMean`、`whiteTest.scale`、`emtrends.deltaVar`、`lowess.delta`、`jointTests.covReduce`、`vcovCL.type`
+- **使えないか、エラーになる**: `glmPredict.newoffset`、`survregPredict` の newOffset・newStrata、`holtWinters` (false と打つしかない。周期 1 でエラー)、`arima.fixed`、`netleague.exponentiate`・`rmaMv.Rscale` (選択肢がない)、`RNGkind.normalKind`、`etaSquared.generalized`、`smoothRoc.kernel`、`ciCoords.ret`、`wilcoxTest.correct`、`pgrubbs.type`、`forecastFromArima.xreg`、`emmSummary.infer`、`rmaMh`・`rmaPeto` の drop00・to
+- **選択肢に名前がない**: `blandAltman` 系の mode、`timeROCAuc*` の fp
+- **計算の確認を勧める**: `smoothSpline.penalty` と `ppr.gcvpen` は、大きくすると逆にでこぼこになるように見える
+- **画面の文が不自然**: ドイツ語「Unterer Schwanz」、韓国語「덧셈을 받는 표」

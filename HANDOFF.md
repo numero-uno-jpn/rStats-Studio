@@ -5,9 +5,10 @@ Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
 ## ここから始める (2026-12-26)
-**ユーザーの要望 4 件 (2026-12-26)**: 3 件は済み、ヘルプの見直しは途中。未 push
-- 済み: 「例を読み込む」の位置と色、データを使わない分析の左ペイン (仕様書 §60)、直接入力の例 (§37)
-- 途中: 自動生成の画面の (i) の説明 (仕様書 §61)。リンク関数とサンプルサイズ・検出力を日本語と英語で書き、書き方をユーザーに見てもらうところ。決まったら 6 言語、残りの分析、専用画面の点検の順に進む
+**ユーザーの要望 (2026-12-26)**: 実装は `3d90f6ce` まで push 済み。その後のコミットは未 push (push はユーザーに確認してから)
+- 済み: 「例を読み込む」の位置と色、データを使わない分析の左ペイン (仕様書 §60)、直接入力の例 (§37)、自動生成の画面の全欄の説明を 8 言語 (§61)、生存曲線の number at risk (§62)、分析の図を論文向けに (§63)
+- 残り: 専用画面・グラフ・Table 1 の説明の点検。図の残りは `docs/FIGURE_QUALITY.ja.md` の先頭
+- 新しい図の見た目は、ユーザーの確認待ち
 
 **夜の間に進めた分 (2026-12-26)**: `e3498b35` まで push 済みで、CI は全件成功 (E2E 416 件)。画面はユーザーの確認待ち
 - 傾向スコア解析の作り込み (仕様書 §55) と、ReactiveStat と比べて足りなかった機能 (仕様書 §56〜§59)。比べた結果は `docs/REACTIVESTAT_COMPARISON.ja.md`
