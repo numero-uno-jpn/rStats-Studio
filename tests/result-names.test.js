@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as rs from '@numero-uno-jpn/rstats';
 import { format } from '@numero-uno-jpn/rstats/format';
-import { columnNames, withColumnNames } from '../src/services/result-names.js';
+import * as multivariate from '@numero-uno-jpn/rstats/multivariate';
+import { multipleCorrespondence } from '../src/analyses/multivariate/multiple-correspondence.js';
+import { columnLevels, columnNames, hasShortNames, shortNames, withColumnNames } from '../src/services/result-names.js';
 
 const variables = ['体重 (kg)', 'group', 'visit'].map((name) => ({ id: name, name }));
 const columns = new Map(variables.map((variable, index) => [index + 1, variable]));
@@ -37,4 +39,24 @@ test('the output of rStats.js has the names, with the numbers it had', () => {
   assert.doesNotMatch(after, /\bv\d\b/);
   const numbersOf = (text) => text.match(/-?\d+\.\d+(e-?\d+)?/g);
   assert.deepEqual(numbersOf(after), numbersOf(before));
+});
+
+test('a category joined to the short name of its column gets the name too; anything else stays', () => {
+  const levels = columnLevels(columns, [{ group: 'new' }, { group: 'new drug' }, { group: 'old', visit: 3 }]);
+  const named = (text) => withColumnNames(text, names, { levels });
+  assert.equal(named('v2new'), 'group=new');
+  assert.equal(named('v2new drug:v3'), 'group=new drug:visit');
+  assert.equal(named('v2newer v2x v3new'), 'v2newer v2x v3new');
+  assert.equal(named('factor(v2)new'), 'factor(group)new');
+});
+
+test('a multiple correspondence analysis names the chosen columns, not the first ones of the data', () => {
+  const dataset = { variables: ['a', 'b', 'c'].map((name) => ({ id: name, name })), rows: ['xpm', 'yqn', 'xqm', 'ypn', 'xpn'].map(([a, b, c]) => ({ a, b, c })) };
+  const result = multipleCorrespondence(dataset, { variables: ['c', 'b'], supplementary: ['a'], lambda: 'indicator', dimensions: 1 }, { multivariate });
+  assert.deepEqual(result.values.colnames, ['c', 'b', 'a']);
+  assert.deepEqual(result.mca.categories.map(({ variable, level }) => variable + level), ['cm', 'cn', 'bp', 'bq', 'ax', 'ay']);
+  assert.equal(hasShortNames('multivariate', result), false);
+  // A result saved with the short names: they count the chosen columns.
+  const saved = { section: 'multivariate', result: { ...result, values: { ...result.values, colnames: ['v1', 'v2', 'v3'] } }, options: { multivariateMcaVariables: ['c', 'b'], multivariateMcaSupplementary: ['a'] }, inputSnapshot: { dataset } };
+  assert.deepEqual(shortNames(saved, 'v1 v2 v3').map(({ short, name }) => short + name), ['v1c', 'v2b', 'v3a']);
 });

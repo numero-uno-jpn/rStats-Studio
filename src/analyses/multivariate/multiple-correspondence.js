@@ -1,5 +1,6 @@
 // Multiple correspondence analysis: which categories of several columns go together. Everything is from mjca() of rStats.js.
 import { isPresent, nameOf } from '../figures-shared.js';
+import { columnNames } from '../../charts/chart-names.js';
 import { MultivariateProblem } from './canonical.js';
 
 export const MCA_KINDS = ['adjusted', 'indicator', 'Burt'];
@@ -15,7 +16,8 @@ export function multipleCorrespondence(dataset, { variables: active, supplementa
   const values = places.map((i) => all.map(({ name }) => String(dataset.rows[i][name])));
   if (all.some((_, j) => new Set(values.map((row) => row[j])).size < 2)) throw new MultivariateProblem('mcaOneValue');
   // Two columns of the data can have the same label; the analysis needs different names.
-  const table = { rows: null, cols: all.map((_, j) => `v${j + 1}`), values };
+  const names = columnNames(all);
+  const table = { rows: null, cols: names, values };
   const options = { nd: Math.max(1, Math.round(Number(dimensions)) || 2), ...(added.length ? { supcol: added.map((_, j) => main.length + j + 1) } : {}) };
   let fit, plain;
   try {
@@ -27,7 +29,7 @@ export function multipleCorrespondence(dataset, { variables: active, supplementa
   const dims = Array.from({ length: kept }, (_, k) => k);
   const at = (matrix, i) => dims.map((k) => finite(matrix?.values?.[i]?.[k]));
   const categories = fit.factors.values.map(([key, level], i) => {
-    const place = Number(key.slice(1)) - 1;
+    const place = names.indexOf(key);
     const count = values.filter((row) => row[place] === level).length;
     return { variable: nameOf(all[place]), place, level, count, supplementary: place >= main.length, coord: at(fit.colpcoord, i), contribution: at(fit.colctr, i), quality: at(fit.colcor, i) };
   });

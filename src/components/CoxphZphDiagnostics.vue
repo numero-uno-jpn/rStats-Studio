@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { resultTableText } from '../i18n/result-tables.js';
 import PlotChart from './PlotChart.vue';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS } from '../charts/figure-look.js';
@@ -16,7 +17,8 @@ const props = defineProps({
 });
 const t = computed(() => createTranslator(props.locale));
 const columns = computed(() => columnPositions(props.record, String(props.record?.result?.formula ?? '')));
-const nameOf = (term) => withNames(term, columns.value);
+// after_v3: something that changed at the time in v3 (analyses/coxph/changes.js).
+const nameOf = (term) => (term.startsWith('after_') ? resultTableText(props.locale)('coxAfter', { name: withNames(term.slice(6), columns.value) }) : withNames(term, columns.value));
 const terms = computed(() => (props.diagnostics?.rowNames || []).filter((name) => name !== 'GLOBAL').map(nameOf));
 const tests = computed(() => {
   const d = props.diagnostics;

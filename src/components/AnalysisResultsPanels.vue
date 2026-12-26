@@ -35,7 +35,7 @@ import SurvivalComparison from './SurvivalComparison.vue';
 import { computed, provide } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
 import { dataNoteTexts } from '../services/data-notes.js';
-import { columnNames, columnPositions, hasShortNames, shortNames, usedColumns, withColumnNames } from '../services/result-names.js';
+import { columnLevels, columnNames, columnPositions, hasShortNames, shortNames, usedColumns, withColumnNames } from '../services/result-names.js';
 import { directText } from '../i18n/direct-entry.js';
 import { analysisFigures, analysisTables } from '../analyses/registry.js';
 import { resultTableText } from '../i18n/result-tables.js';
@@ -75,8 +75,9 @@ const names = computed(() => {
 // The result with the names of the columns, for the parts that show what rStats.js named.
 const shown = computed(() => {
   const { analysisResult: record } = props;
-  if (!record.result || !hasShortNames(record.section)) return record.result;
-  return withColumnNames(record.result, columnNames(columnPositions(record, outputText.value), record.inputSnapshot?.dataset?.rows));
+  if (!record.result || !hasShortNames(record.section, record.result)) return record.result;
+  const [columns, rows] = [columnPositions(record, outputText.value), record.inputSnapshot?.dataset?.rows ?? []];
+  return withColumnNames(record.result, columnNames(columns, rows), { levels: columnLevels(columns, rows) });
 });
 // The test of the survival curves, for the figure.
 function survivalTest({ comparison, rho }) {
@@ -112,8 +113,8 @@ provide('figureLanguage', computed(() => props.uiLocale || props.locale));
       <p v-if="names.length" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
       <pre class="rstats-formatted-output">{{ outputText }}</pre>
     </component>
-    <ManovaResults v-if="analysisResult.result.kind==='multivariate-manova'" :result="analysisResult.result" :locale="locale" />
-    <LdaResults v-if="analysisResult.result.kind==='multivariate-lda'" :result="analysisResult.result" :locale="locale" />
+    <ManovaResults v-if="analysisResult.result.kind==='multivariate-manova'" :result="shown" :locale="locale" />
+    <LdaResults v-if="analysisResult.result.kind==='multivariate-lda'" :result="shown" :locale="locale" />
     <CorrespondenceAnalysisResults v-if="analysisResult.result.kind==='multivariate-ca'" :result="analysisResult.result" :locale="locale" />
     <MdsResults v-if="analysisResult.result.kind==='multivariate-mds'" :result="analysisResult.result" :locale="locale" />
     <MultivariateResults v-if="['multivariate-pca','multivariate-cluster','multivariate-kmeans'].includes(analysisResult.result.kind)" :result="analysisResult.result" :locale="locale" />
