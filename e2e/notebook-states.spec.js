@@ -192,7 +192,7 @@ test('match columns: a card runs on data whose column has another name, as a new
 test('a formula written by hand keeps its columns when a column is deleted: in the form, and when the card is run again', async ({ page }) => {
   await page.goto('/');
   await selectAnalysis(page, 'glm');
-  const formula = page.locator('.formula-readable');
+  const formula = page.locator('#glm-formula');
   // After the first column is deleted it reads "v4 ~ v3", as the formula of the chosen columns did before.
   await writeFormula(page, 'glm-formula', 'v5 ~ v4');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -202,13 +202,13 @@ test('a formula written by hand keeps its columns when a column is deleted: in t
   await page.locator('.worksheet-host thead tr:first-child td[data-x="1"]').click({ button: 'right' });
   await page.locator('.jcontextmenu').getByText('Delete column', { exact: true }).click();
   await expect(page.locator('.worksheet-host thead')).not.toContainText('Subject');
-  await expect(formula).toHaveText('Follow-up (months) ~ Outcome score');
-  await expect(page.locator('.formula-by-hand')).toBeVisible();
+  await expect(formula).toHaveValue('`Follow-up (months)` ~ `Outcome score`');
+  await expect(page.locator('#glm-formula-content')).toContainText('Follow-up (months) is explained by Outcome score');
   await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options.glmFormula)).toBe('v4 ~ v3');
   await expect(page.locator('#research-notebook .notebook-latest')).toHaveCount(1);
   expect(await estimate()).toEqual(first);
-  await expect(formula).toHaveText('Follow-up (months) ~ Outcome score');
+  await expect(formula).toHaveValue('`Follow-up (months)` ~ `Outcome score`');
 });
 
 test('a card calculated by an earlier version says so and offers a rerun', async ({ page }) => {

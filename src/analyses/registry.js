@@ -9,6 +9,7 @@ import { run as contingencyRun } from './contingency/run.js';
 import { contingencyTables } from './contingency/table.js';
 import { run as correlationRegressionRun } from './correlation-regression/run.js';
 import { format as correlationRegressionFormat } from './correlation-regression/format.js';
+import { effectFigures, effectTables } from './model-effects-output.js';
 import { correlationTables, regressionTables } from './correlation-regression/table.js';
 import { run as coxphRun } from './coxph/run.js';
 import { format as coxphFormat } from './coxph/format.js';
@@ -117,7 +118,7 @@ export const analysisRegistry = {
   'did': { run: didRun, tables: didTables, figures: didFigures },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
-  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: regressionTables, figures: regressionFigures },
+  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: (record, tools) => [...effectTables(record, tools), ...regressionTables(record, tools)], figures: (record, tools) => [...effectFigures(record, tools), ...regressionFigures(record, tools)] },
   'spectral-analysis': { run: spectralAnalysisRun },
   'stationarity': { run: stationarityRun },
   // Only from the direct input (composables/useDirectEntry.js): a `typed` one is not in the list of analyses and has no example.

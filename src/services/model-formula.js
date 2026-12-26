@@ -1,4 +1,4 @@
-// The formula of a model as parts that can be chosen (components/ModelBuilder.vue): each column with the shape of its effect,
+// The formula of a model as parts that can be chosen (components/fields/FormulaField.vue): each column with the shape of its effect,
 // the combinations of columns, what differs between groups. Only text is read and written here; what is kept is the formula
 // alone, as the analyses have always kept it. A formula the parts cannot express gives null and is edited as text.
 //

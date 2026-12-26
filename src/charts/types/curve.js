@@ -15,7 +15,7 @@ export function draw({ Plot, layers, colourField, groupField, r, strokeWidth, op
   const names = groups.length ? groups : [undefined];
   return {
     marks: [
-      ...bands.map((band) => Plot.areaY(band, { x: 'x', y1: 'lower', y2: 'upper', fill: ink, fillOpacity: 0.14 })),
+      ...bands.map((band) => Plot.areaY(band, { x: 'x', y1: 'lower', y2: 'upper', fill: band[0]?.name === undefined ? ink : colour, fillOpacity: 0.14 })),
       ...(area.length ? [Plot.areaY(area, { x: 'x', y: 'y', fill: ink, fillOpacity: 0.28 })] : []),
       ...(bars.length ? [Plot.rectY(bars, { x1: (d) => d.x - 0.42, x2: (d) => d.x + 0.42, y: 'y', fill: bars[0].name === undefined ? ink : colour, fillOpacity: (d) => (d.inside === false ? 0.25 : 0.85), tip: true }), Plot.ruleY([0])] : []),
       ...[false, true].map((dashed) => Plot.link(segments.filter((d) => Boolean(d.dashed) === dashed), { x1: 'x1', x2: 'x2', y1: 'y1', y2: 'y2', stroke: dashed ? 'currentColor' : ink, strokeOpacity: dashed ? 0.45 : 1, strokeWidth: dashed ? 1 : strokeWidth, ...(dashed ? { strokeDasharray: '4,4' } : {}) })),

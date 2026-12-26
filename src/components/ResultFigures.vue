@@ -106,7 +106,7 @@ function open() {
 // Other types of the chart tool that suit the columns of this analysis.
 const related = computed(() => (openChart ? relatedCharts(props.record, props.figures, props.variables, props.rows) : []));
 const typeLabel = (kind) => (CHART_TYPE_LABELS[kind] ? createTranslator(props.uiLocale)(CHART_TYPE_LABELS[kind]) : (chartTypeMessages[props.uiLocale] ?? chartTypeMessages.en)[`label.${kind}`] ?? kind);
-const names = computed(() => props.figures.map((item) => ({ id: item.id, label: L.value(item.id) })));
+const names = computed(() => props.figures.map((item) => ({ id: item.id, label: item.labelIn?.(props.uiLocale) ?? L.value(item.id) })));
 </script>
 
 <template>

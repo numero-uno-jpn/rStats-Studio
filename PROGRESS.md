@@ -4361,3 +4361,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 自動生成の画面の選択欄で、選んでいるものの説明を欄の下に出すようにした (画面の目視はまだ)
 - 確認: 単体テスト 1,185 件、`e2e/model-builder.spec.js` 4 件、式を使う既存の E2E 12 件が成功。E2E の全件は未実行
 - 残り: 画面の確認 (ユーザー)、自動生成の画面への適用と変量効果、設定の説明の見直し、6 言語 (今は日本語と英語だけで、ほかは英語が出る)、仕様書
+
+## 2026-12-26 モデル式の設定の作り直し (線形回帰の結果まで)
+- 上の試作は「使いやすそうに見えない」とのユーザーの指摘で、独立エージェントと議論して作り直した。`ModelBuilder.vue` は消した。決めたことは仕様書 §66
+- 設定: `FormulaField.vue` (モデルの内容を文で出し、足すものだけをボタンで足す)、`ModelPartDialog.vue` (1 件だけを決めるモーダル)、文は `src/i18n/model-content.js`。専用画面 4 つに付いている
+- 結果: `src/analyses/model-effects.js` (計算はすべて rStats.js の周辺平均・対比・同時検定) と `model-effects-output.js` (表と図)。**今は線形回帰だけ**
+- 確認: 交互作用の検定と曲線の検定は、モデルの比較 (`anova`) と一致。ロバスト標準誤差のときの区間は `coefci` と一致 (`tests/model-effects.test.js`)
+- 残り: ユーザーの画面の確認、結果の表示を一般化線形モデル・Cox 回帰・順序回帰へ、自動生成の画面と変量効果、設定の説明の見直し、6 言語 (今は日英だけで、ほかは英語が出る)
+- R の世界の調べ (2026-12-26 に見た): R コマンダー https://search.r-project.org/CRAN/refmans/Rcmdr/html/linearModel.html 、GAMLj https://gamlj.github.io/glm.html 、mimosa https://joss.theoj.org/papers/10.21105/joss.02116.pdf 、Radiant https://radiant-rstats.github.io/docs/model/regress.html 、ggeffects https://cran.r-project.org/web/packages/ggeffects/readme/README.html

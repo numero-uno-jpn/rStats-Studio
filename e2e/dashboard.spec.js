@@ -1797,8 +1797,8 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
-  const formula = page.locator('.formula-readable');
-  await expect(formula).toHaveText('Surv(Follow-up (months), Event indicator (1 = event, 0 = censored)) ~ Age (years) + strata(Treatment group)');
+  const formula = page.locator('#cox-formula');
+  await expect(formula).toHaveValue('Surv(`Follow-up (months)`, `Event indicator (1 = event, 0 = censored)`) ~ `Age (years)` + strata(`Treatment group`)');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   const forest = page.locator('.result-figures');
@@ -2170,7 +2170,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
-  await expect(page.locator('.formula-readable')).toHaveText('Outcome score ~ Age (years)');
+  await expect(page.locator('#glm-formula')).toHaveValue('`Outcome score` ~ `Age (years)`');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Null deviance:', { timeout: 15000 });
   const results = page.locator('.glm-results');
@@ -3702,7 +3702,7 @@ test('linear regression: several predictors and categories by choosing columns, 
   const run = () => page.getByRole('button', { name: /Run analysis/ }).click();
   const rows = page.locator('[data-table="coefficients"] tbody tr');
   await chooseColumns(page, 'predictor-variable', ['age', 'group']);
-  await expect(page.locator('.formula-readable')).toHaveText('Outcome score ~ Treatment group + Age (years)');
+  await expect(page.locator('#regression-formula-content')).toContainText('Outcome score is explained by Treatment group, Age (years).');
   await run();
   await expect(rows).toHaveCount(3, { timeout: 15000 });
   expect(await settings()).toMatchObject({ predictorVariable: 'age', regressionFormula: 'v4 ~ factor(v2) + v3' });

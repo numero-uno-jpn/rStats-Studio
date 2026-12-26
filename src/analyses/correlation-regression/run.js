@@ -1,5 +1,6 @@
 import { rowValues } from '../row-values.js';
-import { robustErrors, withKnownClusters } from '../robust-errors.js';
+import { modelEffects } from '../model-effects.js';
+import { robustErrors, withKnownClusters, robustVariance } from '../robust-errors.js';
 import { optionText } from '../../i18n/options/index.js';
 import { modelInflation } from '../collinearity.js';
 import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
@@ -193,6 +194,11 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const confidenceInterval = robust ? { lower: robust.lower, upper: robust.upper } : api.tests.confint(values, { level: confidenceLevel });
     const plotApi = await loadRStatsPlot();
     const calibration = buildCalibrationPlotData(values.fittedValues, values.fittedValues.map((fitted, index) => fitted + values.residuals[index]), rs);
+    // Only a model with an interaction or a curve needs them.
+    const effects = /[:*(^]/.test(formula.split('~').slice(1).join('~')) ? modelEffects({
+      emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => rs.quantile(numbers, p), fit: values, formula, data: withKnownClusters(data, clusters), level: confidenceLevel,
+      robust: robust && robustVariance({ rs, fit: values, kind: errors, clusters }),
+    }) : null;
     let emm = null;
     if (getOption('regressionEmmEnabled')) {
       const selectedIds = getOption('regressionEmmVariables');
@@ -245,7 +251,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const rows = rowValues(values, executionDataset.rows.length, {
       standardized: rs.lmRstandard, leverage: rs.lmHatvalues, cooks: rs.lmCooksDistance,
     }, (place) => !weights || Number(weights[place]) !== 0);
-    result = { kind: 'regression', ...(robust ? { robust } : {}), inflation: modelInflation(api, values), rows, values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: withLimits(plotApi.coefPlotData(values, { level: confidenceLevel }), robust), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+    result = { kind: 'regression', ...(robust ? { robust } : {}), ...(effects ? { effects } : {}), inflation: modelInflation(api, values), rows, values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: withLimits(plotApi.coefPlotData(values, { level: confidenceLevel }), robust), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
   }
   }
   return result;

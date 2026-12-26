@@ -12,19 +12,26 @@ export function withKnownClusters(data, clusters) {
   return Object.fromEntries(Object.entries(data).map(([name, values]) => [name, Array.from(values, (value, i) => (isBlank(clusters[i]) ? null : value))]));
 }
 
+/** The variances of the coefficients: { vcov, df (only for few clusters of a linear model) }. */
+export function robustVariance({ rs, fit, kind, clusters }) {
+  if (kind !== 'cluster') return { vcov: rs.vcovHC(fit, { type: kind }) };
+  const vcov = rs.vcovCL(fit, { cluster: clusters.map((value) => (isBlank(value) ? null : String(value))) });
+  // Few clusters say little: the t distribution has one degree of freedom less than there are clusters.
+  return { vcov, ...(fit.family ? {} : { df: clusterCount(fit, clusters) - 1 }) };
+}
+function clusterCount(fit, clusters) {
+  const gone = new Set(fit.naAction?.omitted ?? []);
+  return new Set(clusters.filter((value, i) => !isBlank(value) && !gone.has(i)).map(String)).size;
+}
+
 /**
  * { kind, count (clusters) or null, df (null: the normal distribution), tests (of rStats.js), stdError, statistic, p, lower, upper }:
  * the lists have one value per coefficient of the fit, null where it cannot be estimated. `clusters`: one for each row given
  * to the model.
  */
 export function robustErrors({ rs, fit, kind, clusters, level }) {
-  const byCluster = kind === 'cluster';
-  const vcov = byCluster ? rs.vcovCL(fit, { cluster: clusters.map((value) => (isBlank(value) ? null : String(value))) }) : rs.vcovHC(fit, { type: kind });
-  const gone = new Set(fit.naAction?.omitted ?? []);
-  const count = byCluster ? new Set(clusters.filter((value, i) => !isBlank(value) && !gone.has(i)).map(String)).size : null;
-  // Few clusters say little: the t distribution has one degree of freedom less than there are clusters.
-  const linear = !fit.family;
-  const given = { vcov, ...(byCluster && linear ? { df: count - 1 } : {}) };
+  const count = kind === 'cluster' ? clusterCount(fit, clusters) : null;
+  const given = robustVariance({ rs, fit, kind, clusters });
   const tests = rs.coeftest(fit, given);
   const limits = rs.coefci(fit, { ...given, level });
   const at = fit.coefNames.map((name) => tests.names.indexOf(name));
