@@ -6,12 +6,13 @@ export function ldaScoresSpec(Plot, context, { rows, two, labels }) {
   return {
     marginLeft: 62,
     marginBottom: 52,
-    color: { legend: true, label: labels.group },
-    x: { label: labels.x, grid: true },
+    color: {},
+    symbol: { legend: true, label: labels.group },
+    x: { label: labels.x, grid: true, inset: 10 },
     ...(two ? { y: { label: labels.y, grid: true } } : { y: { label: labels.group } }),
     marks: [
       Plot.dot(rows, {
-        x: 'x', ...(two ? { y: 'y' } : { y: 'group' }), fill: 'group', r: 4.2, fillOpacity: 0.78, tip: true,
+        x: 'x', ...(two ? { y: 'y' } : { y: 'group' }), fill: 'group', symbol: 'group', r: 4.2, fillOpacity: 0.78, tip: true,
         title: (d) => d.label + ' · ' + d.group + ' · ' + d.predicted,
       }),
       ...(two ? [] : [Plot.ruleX([0], { strokeOpacity: 0.35, stroke: 'currentColor' })]),

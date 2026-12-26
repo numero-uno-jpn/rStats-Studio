@@ -6,7 +6,7 @@ import { isPairedTest } from '../../services/contingency.js';
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 const short = (value) => (Math.abs(value) >= 100 ? value.toFixed(0) : value.toPrecision(3));
 /** "2.10 [1.05, 4.20]" */
-export const estimateText = ({ estimate, lower, upper }, unit = '') => `${short(estimate)}${unit}${Number.isFinite(lower) && Number.isFinite(upper) ? ` [${short(lower)}, ${short(upper)}]` : ''}`;
+export const estimateText = ({ estimate, lower, upper }, unit = '') => `${short(estimate)}${unit}${Number.isFinite(lower) && Number.isFinite(upper) ? ` [${short(lower)}, ${short(upper)}]` : ''}`.replaceAll('-', '−');
 
 /** The figures of a contingency table. The table itself is in the result, so a typed one has them too. */
 export function figures(record, tools) {

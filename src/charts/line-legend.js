@@ -9,6 +9,11 @@ const SAMPLE = 26;
 /** The kind of line of a group, by its place among the groups. */
 export const dashOf = (index) => DASHES[index % DASHES.length];
 
+/** The groups of rows in the order they come. */
+export const groupsOf = (rows, field) => [...new Set(rows.map((row) => row[field]))];
+/** A line for each group, each of its own kind. */
+export const kindsOfLines = (Plot, rows, groups, { field, ...options }) => groups.map((group, index) => Plot.line(rows.filter((row) => row[field] === group), { stroke: field, strokeWidth: 1.8, ...(dashOf(index) ? { strokeDasharray: dashOf(index) } : {}), ...options }));
+
 /** { height, mark }: the names in rows across `width`, after the name of the column they come from. */
 export function lineLegend(groups, { width, title = '', fontSize = 12 }) {
   let x = title ? textWidth(title, fontSize) + 14 : 0;

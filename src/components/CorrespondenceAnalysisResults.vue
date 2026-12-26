@@ -1,4 +1,5 @@
 <script setup>
+import { figureWords } from '../i18n/figure-words.js';
 import { computed } from 'vue';
 import PlotChart from './PlotChart.vue';
 import { correspondenceMapSpec, screePlotSpec } from '../charts/correspondence-analysis.js';
@@ -35,12 +36,12 @@ const mapChartTable=computed(()=>({
 }));
 const screeChartSpec=computed(()=>{
  const bars=props.result.summary.scree.values.map(row=>({dimension:'Dim '+row[0],inertia:row[1],percent:row[2]}));
- const labels={x:'Dimension',y:t('scree')};
+ const labels={x:figureWords(props.locale)('dimension'),y:t('scree')};
  const data={bars,labels};
  return (Plot,context)=>screePlotSpec(Plot,context,data);
 });
 const screeChartTable=computed(()=>({
- columns:[{key:'dimension',label:'Dimension'},{key:'inertia',label:t('scree')},{key:'percent',label:'%'}],
+ columns:[{key:'dimension',label:figureWords(props.locale)('dimension')},{key:'inertia',label:t('scree')},{key:'percent',label:'%'}],
  rows:props.result.summary.scree.values.map(row=>({dimension:'Dim '+row[0],inertia:row[1],percent:row[2]})),
 }));
 </script>

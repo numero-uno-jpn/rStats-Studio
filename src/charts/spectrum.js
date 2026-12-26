@@ -2,17 +2,21 @@
 // periodogram with its band, from rStats.js spectrum() / cpgram() (result.series, pairs, cumulative).
 // The values are drawn as rStats.js returns them; colours come from PlotChart.
 
+import { groupsOf, kindsOfLines, lineLegend } from './line-legend.js';
+
 /** data: { rows: [{ series, freq, spec }], logY, labels: { x, y } } */
 export function spectrumDensitySpec(Plot, context, { rows, logY, labels }) {
   const shown = logY ? rows.filter((row) => row.spec > 0) : rows;
+  const series = groupsOf(rows, 'series');
+  const legend = series.length > 1 ? lineLegend(series, { width: context.width }) : null;
   return {
+    marginTop: 14 + (legend?.height ?? 0),
     marginLeft: 64,
     marginBottom: 48,
-    grid: true,
     x: { label: labels.x },
-    y: { label: labels.y, ...(logY ? { type: 'log' } : {}) },
-    color: { legend: new Set(rows.map((row) => row.series)).size > 1 },
-    marks: [Plot.line(shown, { x: 'freq', y: 'spec', stroke: 'series', strokeWidth: 1.8, tip: true })],
+    y: { label: labels.y, ...(logY ? { type: 'log' } : { zero: true }) },
+    color: { domain: series },
+    marks: [...kindsOfLines(Plot, shown, series, { field: 'series', x: 'freq', y: 'spec', tip: true }), ...(legend ? [legend.mark] : [])],
   };
 }
 

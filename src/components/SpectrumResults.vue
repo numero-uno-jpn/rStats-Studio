@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import PlotChart from './PlotChart.vue';
+import { figureWords } from '../i18n/figure-words.js';
 import { spectrumCumulativeSpec, spectrumDensitySpec, spectrumPairSpec } from '../charts/spectrum.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
 const t=computed(()=>createTranslator(props.locale));
@@ -25,13 +26,14 @@ const pairCharts=computed(()=>props.result.pairs.flatMap(p=>[
   return {...c,spec:(Plot,context)=>spectrumPairSpec(Plot,context,data),table:{columns:[{key:'freq',label:freqLabel.value},{key:'value',label:c.label}],rows}};
 })));
 // cpgram's cumulative values are drawn evenly over 0 … the highest frequency, as before; the band is in frequency units.
+const cumulativeName=computed(()=>figureWords(props.locale)('cumulativePeriodogram'));
 const cumulativeCharts=computed(()=>props.result.cumulative.filter(x=>x.result).map(x=>{
   const cum=x.result.cum||[];
   const maxFreq=x.result.freq.at(-1)||1;
   const rows=cum.map((value,i)=>({freq:i/Math.max(1,cum.length-1)*maxFreq,cum:value})).filter(row=>Number.isFinite(row.cum));
   const band=x.result.band.map(b=>({x1:b[0],y1:b[1],x2:b[2],y2:b[3]}));
-  const data={rows,band,labels:{x:freqLabel.value,y:t.value('spectrumCpgram')}};
-  return {name:x.name,title:x.name+' — '+t.value('spectrumCpgram'),spec:(Plot,context)=>spectrumCumulativeSpec(Plot,context,data),table:{columns:[{key:'freq',label:freqLabel.value},{key:'cum',label:t.value('spectrumCpgram')}],rows}};
+  const data={rows,band,labels:{x:freqLabel.value,y:cumulativeName.value}};
+  return {name:x.name,title:x.name+' — '+cumulativeName.value,spec:(Plot,context)=>spectrumCumulativeSpec(Plot,context,data),table:{columns:[{key:'freq',label:freqLabel.value},{key:'cum',label:cumulativeName.value}],rows}};
 }));
 </script>
 <template>
@@ -63,7 +65,7 @@ const cumulativeCharts=computed(()=>props.result.cumulative.filter(x=>x.result).
       </div>
     </section>
     <section v-if="cumulativeCharts.length" class="spectrum-cumulative">
-      <h4>{{ t('spectrumCpgram') }}</h4>
+      <h4>{{ cumulativeName }}</h4>
       <div v-for="chart in cumulativeCharts" :key="chart.name">
         <strong>{{ chart.name }}</strong>
         <PlotChart :spec="chart.spec" :title="chart.title" :table="chart.table" :locale="locale" :height="260" host-class="spectrum-small-chart" filename="cumulative-periodogram" />

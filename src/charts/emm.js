@@ -1,6 +1,9 @@
 // Estimated marginal means: the mean/interval forest plot and the interaction line plot, from
 // rStats.js /plot emmeans data (result.plotData, result.interactionData). Colours come from PlotChart.
 
+import { namesWidth } from './chart-names.js';
+import { groupsOf, kindsOfLines, lineLegend } from './line-legend.js';
+
 /** data: { rows: [{ 'pri.fac', the.emmean, lower.CL, upper.CL, estimateLabel }], labels: { x } } */
 export function emmMeansSpec(Plot, context, { rows, labels }) {
   const marks = rows.length
@@ -10,7 +13,7 @@ export function emmMeansSpec(Plot, context, { rows, labels }) {
       ]
     : [];
   return {
-    marginLeft: 130,
+    marginLeft: Math.round(namesWidth(rows.map((row) => String(row['pri.fac'])), 12, 220) + 24),
     marginBottom: 54,
     grid: true,
     x: { label: labels.x },
@@ -21,17 +24,20 @@ export function emmMeansSpec(Plot, context, { rows, labels }) {
 
 /** data: { lines: [{ xvar, yvar, tvar, yvarLabel }], showLegend: boolean, labels: { x, y } } */
 export function emmInteractionSpec(Plot, context, { lines, showLegend, labels }) {
+  const groups = groupsOf(lines, 'tvar');
+  const legend = showLegend ? lineLegend(groups, { width: context.width }) : null;
   const marks = lines.length
     ? [
-        Plot.line(lines, { x: 'xvar', y: 'yvar', z: 'tvar', stroke: 'tvar', strokeWidth: 2, tip: true }),
+        ...kindsOfLines(Plot, lines, groups, { field: 'tvar', x: 'xvar', y: 'yvar', tip: true }),
         Plot.dot(lines, { x: 'xvar', y: 'yvar', fill: 'tvar', title: (d) => String(d.tvar) + ': ' + d.yvarLabel }),
+        ...(legend ? [legend.mark] : []),
       ]
     : [];
   return {
+    marginTop: 14 + (legend?.height ?? 0),
     marginLeft: 72,
     marginBottom: 58,
-    grid: true,
-    color: { legend: showLegend },
+    color: { domain: groups },
     x: { label: labels.x },
     y: { label: labels.y },
     marks,

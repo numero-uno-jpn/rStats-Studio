@@ -127,7 +127,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
       <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
     </section>
     <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.values, dataset)" :locale="locale" />
-     <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :locale="locale" />
+     <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :variables="dataset.variables" :locale="locale" />
     <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="analysisResult.result" :locale="locale" />
     <ContingencyResults v-if="!tables.length && analysisResult.result.kind==='contingency'" :result="analysisResult.result" :locale="locale" :t="t" />
     <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">

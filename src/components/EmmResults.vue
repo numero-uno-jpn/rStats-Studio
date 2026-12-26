@@ -1,10 +1,13 @@
 <script setup>
 import { computed } from 'vue';
 import PlotChart from './PlotChart.vue';
+import { withNames } from '../analyses/coefficient-names.js';
 import { emmInteractionSpec, emmMeansSpec } from '../charts/emm.js';
 
 const props = defineProps({
   result: { type:Object, required:true },
+  // The columns of the data in their order: v1, v2 … in the names of the engine.
+  variables: { type:Array, default:()=>[] },
   locale: { type:String, default:'en' },
 });
 const copy = {
@@ -42,13 +45,14 @@ const meansChartTable=computed(()=>({
   ],
   rows:rows.value,
 }));
+const named=(text)=>(text?withNames(text,new Map(props.variables.map((variable,index)=>[index+1,variable]))):'');
 const interactionLines=computed(()=>(props.result?.interactionData?.layers?.lines??[]).map((row)=>({...row,yvarLabel:number(row.yvar)})));
 const interactionChartSpec=computed(()=>{
   const data={
     lines:interactionLines.value,
     showLegend:interactionLines.value.some((row)=>row.tvar!=='1'),
     labels:{
-      x:props.result?.interactionData?.meta?.xLabel||t('factor'),
+      x:named(props.result?.interactionData?.meta?.xLabel)||t('factor'),
       y:props.result?.interactionData?.meta?.yLabel||t('estimate'),
     },
   };
@@ -57,7 +61,7 @@ const interactionChartSpec=computed(()=>{
 const interactionChartTable=computed(()=>({
   columns:[
     {key:'tvar',label:t('factor')},
-    {key:'xvar',label:props.result?.interactionData?.meta?.xLabel||t('factor')},
+    {key:'xvar',label:named(props.result?.interactionData?.meta?.xLabel)||t('factor')},
     {key:'yvar',label:props.result?.interactionData?.meta?.yLabel||t('estimate')},
   ],
   rows:props.result?.interactionData?.layers?.lines??[],

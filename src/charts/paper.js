@@ -16,7 +16,8 @@ export function paperStyle(Plot, options) {
     ...rest,
     grid: false,
     ...(beside && Number.isFinite(rest.marginLeft) ? { marginLeft: rest.marginLeft + LABEL_ROOM } : {}),
-    x: named(rest.x),
+    // So does the name of the x axis, for letters that reach below the line; a chart with more below its axis places it itself.
+    x: { ...(hasX && rest.marginBottom >= 40 && rest.marginBottom <= 70 ? { labelOffset: rest.marginBottom - 7 } : {}), ...named(rest.x) },
     // The name of the y axis keeps a little space from the edge of the image.
     y: { ...(beside && Number.isFinite(rest.marginLeft) ? { labelOffset: rest.marginLeft + LABEL_ROOM - 7 } : {}), ...named(rest.y) },
     marks: [

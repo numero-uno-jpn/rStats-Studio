@@ -1,11 +1,22 @@
 // Estimates with their intervals, one per line (a forest of ratios, differences or shares), from a result. Not a type of
 // the chart builder: the data are given by the figures of the analyses.
 import { textWidth } from '../chart-names.js';
+import { svgMark } from '../svg-mark.js';
 import { ratioAxis } from '../ratio-axis.js';
 
 export async function data() { throw new Error('The estimates come from a result.'); }
 
 /** layers: { rows: [{ name, estimate, lower, upper }], reference, log } */
+/** The numbers above their marks, moved inwards where they would cross an axis or leave the chart. */
+const textsAbove = (rows, fontSize) => svgMark(({ add, left, right, scales }) => {
+  for (const { name, estimate, text } of rows) {
+    if (!text) continue;
+    const half = textWidth(text, fontSize) / 2;
+    const x = Math.max(left + half + 4, Math.min(right - half, scales.x(estimate)));
+    add('text', { x, y: scales.y(name) + (scales.y.bandwidth?.() ?? 0) / 2 - 13, dy: '0.35em', 'text-anchor': 'middle', 'font-size': fontSize, fill: 'currentColor' }, text);
+  }
+});
+
 export function draw({ Plot, context, layers, r, strokeWidth, ink, o }) {
   const { rows, reference, log } = layers;
   const usable = rows.filter(({ estimate }) => Number.isFinite(estimate) && (!log || estimate > 0));
@@ -24,7 +35,7 @@ export function draw({ Plot, context, layers, r, strokeWidth, ink, o }) {
       ...(Number.isFinite(reference) ? [Plot.ruleX([reference], { stroke: 'currentColor', strokeDasharray: '4,4', strokeOpacity: 0.7 })] : []),
       Plot.ruleY(withInterval, { y: 'name', x1: 'lower', x2: 'upper', stroke: ink, strokeWidth: strokeWidth + 0.5 }),
       Plot.dot(usable, { y: 'name', x: 'estimate', fill: ink, r: r + 2, symbol: 'square', tip: true }),
-      Plot.text(usable, beside ? { y: 'name', text: 'text', frameAnchor: 'right', textAnchor: 'start', dx: 14, fill: 'currentColor' } : { y: 'name', x: 'estimate', text: 'text', dy: -13, fill: 'currentColor' }),
+      beside ? Plot.text(usable, { y: 'name', text: 'text', frameAnchor: 'right', textAnchor: 'start', dx: 14, fill: 'currentColor' }) : textsAbove(usable, o.fontSize),
     ],
     xAxis: log && ends.length ? ratioAxis([low / beyond, high * beyond]) : { nice: true },
     extra: { marginLeft, ...(beside ? { marginRight: Math.round(column + 22) } : {}) },
