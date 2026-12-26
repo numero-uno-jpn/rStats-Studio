@@ -12,6 +12,7 @@ const props = defineProps({
   // Of each column in the model: name → { title, number (whether it enters as one), numeric (its type), levels: [text], count, lowest }
   facts: { type: Function, required: true },
   names: { type: Array, required: true }, // the columns to choose from
+  others: { type: Array, default: () => [] }, // columns that join the model when they are chosen
   current: { type: Object, default: null }, // what is changed: { a, b } or { name }
   locale: { type: String, required: true },
 });
@@ -24,11 +25,14 @@ const short = (text, n = 9) => (text.length > n ? `${text.slice(0, n - 1)}…` :
 
 // ---- An effect that depends on a column ----
 const pair = props.names.length === 2 ? props.names : [];
-const a = ref(props.current?.a ?? pair[0] ?? '');
+const a = ref(props.current?.a ?? (props.names.length === 1 ? props.names[0] : pair[0]) ?? '');
 const b = ref(props.current?.b ?? pair[1] ?? '');
-watch(a, (name, before) => { if (name && name === b.value) b.value = props.names.length === 2 ? before : ''; });
+watch(a, (name, before) => { if (name && name === b.value) b.value = props.names.length === 2 && props.names.includes(before) ? before : ''; });
+const joining = computed(() => [a.value, b.value].filter((name) => props.others.includes(name)));
 const known = computed(() => a.value && b.value && hasProduct(props.model, [a.value, b.value]) && !(props.current && [props.current.a, props.current.b].every((name) => [a.value, b.value].includes(name))));
 function swap() { [a.value, b.value] = [b.value, a.value]; }
+const groups = (without) => [[M.value('product.chosen'), props.names], [M.value('product.others'), props.others]]
+  .map(([label, names]) => ({ label, names: names.filter((name) => name !== without) })).filter(({ names }) => names.length);
 const sample = computed(() => {
   if (!a.value || !b.value) return null;
   const [first, second] = [a.value, b.value].map(props.facts);
@@ -84,13 +88,14 @@ onMounted(() => { element.value?.showModal(); element.value?.querySelector('sele
 
         <div v-if="kind === 'product'" class="part-content">
           <div class="part-question">
-            <label><span>{{ M('product.a') }}</span><select v-model="a" class="part-a"><option v-if="!a" value="">{{ M('choose') }}</option><option v-for="name in names" :key="name" :value="name">{{ titleOf(name) }}</option></select></label>
+            <label><span>{{ M('product.a') }}</span><select v-model="a" class="part-a"><option v-if="!a" value="">{{ M('choose') }}</option><template v-for="group in groups('')" :key="group.label"><optgroup :label="group.label"><option v-for="name in group.names" :key="name" :value="name">{{ titleOf(name) }}</option></optgroup></template></select></label>
             <b v-if="M('product.between')" aria-hidden="true">{{ M('product.between') }}</b>
-            <label><span>{{ M('product.b') }}</span><select v-model="b" class="part-b"><option v-if="!b" value="">{{ M('choose') }}</option><option v-for="name in names.filter((other) => other !== a)" :key="name" :value="name">{{ titleOf(name) }}</option></select></label>
+            <label><span>{{ M('product.b') }}</span><select v-model="b" class="part-b"><option v-if="!b" value="">{{ M('choose') }}</option><template v-for="group in groups(a)" :key="group.label"><optgroup :label="group.label"><option v-for="name in group.names" :key="name" :value="name">{{ titleOf(name) }}</option></optgroup></template></select></label>
             <b v-if="M('product.after')" aria-hidden="true">{{ M('product.after') }}</b>
             <button v-if="a && b" type="button" class="ui-button ui-button--text" @click="swap">{{ M('swap') }}</button>
           </div>
           <p v-if="known" class="part-known" role="status">{{ M('product.known') }}</p>
+          <p v-if="joining.length" class="part-joins" role="status">{{ M('product.joins', { names: joining.map(titleOf).join(M('say.and')) }) }}</p>
           <p v-if="!sample" class="part-note">{{ M('product.choose') }}</p>
           <template v-else>
             <p class="part-note">{{ M('sample') }}</p>
@@ -161,6 +166,7 @@ onMounted(() => { element.value?.showModal(); element.value?.querySelector('sele
 .part-question .ui-button { margin-bottom: 2px; }
 .part-body select { box-sizing: border-box; max-width: min(15rem, 80vw); min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-input-border); border-radius: 8px; background: var(--theme-input-bg); color: var(--theme-text-primary); font: inherit; font-size: 16px; font-weight: 700; }
 .part-note, .part-advice { font-size: 14px; color: var(--theme-text-secondary); }
+.part-joins { font-size: 14px; }
 .part-known { font-size: 14px; font-weight: 700; color: var(--theme-warning-text); }
 .part-panels, .part-shapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; }
 figure { display: grid; gap: 4px; margin: 0; padding: 10px 14px; border: 1px solid var(--theme-border); border-radius: 8px; }

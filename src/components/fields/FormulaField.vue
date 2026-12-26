@@ -6,6 +6,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { modelText } from '../../i18n/model-content.js';
 import { formulaAliases } from '../../services/analysisData.js';
+import { columnCandidates } from '../../services/column-candidates.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { coefficientCount, followChoice, fromTitles, hasProduct, readModel, sameModel, titlesOf, toTitles, withoutColumn, writeModel, written } from '../../services/model-formula.js';
 import { settingsRestored } from '../../services/settings-restored.js';
@@ -18,6 +19,8 @@ const props = defineProps({
   ...fieldProps,
   build: { type: Function, required: true },
   choose: { type: Function, default: null }, // takes the columns of a formula that was written
+  // Whether `build` writes a column as factor(): { number, category } of the column.
+  factor: { type: Function, default: ({ category }) => category },
 });
 const emit = defineEmits(['update:modelValue']);
 const { context, value, helpKey } = useOption(props, emit);
@@ -60,7 +63,13 @@ function valuesOf(name) {
   return seen.value.get(name);
 }
 const numeric = (name) => ['number', 'integer'].includes(byName.value.get(name)?.variable.type);
-const facts = (name) => ({ ...valuesOf(name), title: titleOf(name), numeric: numeric(name), number: numeric(name) && model.value?.terms.find((term) => term.name === name)?.shape !== 'category' });
+// What a column enters as when it joins the model: as the form writes the ones chosen there.
+function newTerm(name) {
+  const { variable } = byName.value.get(name);
+  const number = numeric(name);
+  return { name, shape: props.factor({ number, category: !number || ['nominal', 'ordinal'].includes(variable.role) }) ? 'category' : 'line', args: '' };
+}
+const facts = (name) => ({ ...valuesOf(name), title: titleOf(name), numeric: numeric(name), number: numeric(name) && (model.value?.terms.find((term) => term.name === name) ?? newTerm(name)).shape !== 'category' });
 
 // ---- What it says ----
 const outcome = computed(() => {
@@ -105,13 +114,20 @@ const size = computed(() => {
 });
 
 // ---- Adding ----
-const pairLeft = computed(() => names.value.some((a, i) => names.value.slice(i + 1).some((b) => !hasProduct(model.value, [a, b]))));
+// The columns that could join, for the second column of a difference between effects.
+const others = computed(() => {
+  if (!model.value || !props.choose) return [];
+  const taken = new Set([...names.value, ...(model.value.response.match(/\bv\d+\b/g) ?? []), ...model.value.strata, ...model.value.offsets]);
+  const fit = new Set(columnCandidates(context.dataset.value, 'predictors', null).candidates.map(({ id }) => id));
+  return columns.value.filter(({ name, variable }) => fit.has(variable.id) && !taken.has(name)).map(({ name }) => name);
+});
+const pairLeft = computed(() => others.value.length > 0 || names.value.some((a, i) => names.value.slice(i + 1).some((b) => !hasProduct(model.value, [a, b]))));
 const straight = computed(() => (model.value?.terms ?? []).filter(({ name, shape }) => numeric(name) && ['line', 'category'].includes(shape) && valuesOf(name).count > 2).map(({ name }) => name));
 const dialog = ref(null); // { kind, names, current, index }
 let opener = null;
 function open(event, next) { opener = event.currentTarget; dialog.value = next; }
 function change(event, item) {
-  open(event, item.kind === 'product' ? { kind: 'product', names: names.value, current: { a: item.pair[0], b: item.pair[1] }, index: item.index } : { kind: 'shape', names: [item.name], current: { name: item.name } });
+  open(event, item.kind === 'product' ? { kind: 'product', names: names.value, others: others.value, current: { a: item.pair[0], b: item.pair[1] }, index: item.index } : { kind: 'shape', names: [item.name], current: { name: item.name } });
 }
 async function close() {
   dialog.value = null;
@@ -121,7 +137,12 @@ async function close() {
 function take(part) {
   const { products } = model.value;
   if (dialog.value.kind === 'shape') setShape(part.name, part.shape);
-  else save({ ...model.value, products: dialog.value.index === undefined ? [...products, part.names] : products.map((pair, i) => (i === dialog.value.index ? part.names : pair)) });
+  else {
+    const joining = part.names.filter((name) => !names.value.includes(name));
+    const terms = [...model.value.terms, ...joining.map(newTerm)];
+    save({ ...model.value, terms, products: dialog.value.index === undefined ? [...products, part.names] : products.map((pair, i) => (i === dialog.value.index ? part.names : pair)) });
+    if (joining.length) props.choose(terms.map(({ name }) => byName.value.get(name).variable.id));
+  }
   close();
 }
 
@@ -188,9 +209,9 @@ function useText() {
         <span class="model-mark" aria-hidden="true">✓</span>
         <span><b>{{ M('wish.plain') }}</b><span class="model-small">{{ M('wish.plain.example') }}</span><span v-if="!additions.length">{{ M('wish.plain.how') }}</span></span>
       </div>
-      <button v-if="pairLeft || names.length === 1" type="button" class="model-wish model-add-product" :disabled="!pairLeft" @click="open($event, { kind: 'product', names })">
+      <button v-if="pairLeft" type="button" class="model-wish model-add-product" @click="open($event, { kind: 'product', names, others })">
         <span class="model-mark" aria-hidden="true">＋</span>
-        <span><b>{{ M('addProduct') }}</b><span class="model-small">{{ M('addProduct.example') }}</span><span v-if="names.length === 1">{{ M('needTwo') }}</span></span>
+        <span><b>{{ M('addProduct') }}</b><span class="model-small">{{ M('addProduct.example') }}</span></span>
       </button>
       <button v-if="straight.length" type="button" class="model-wish model-add-curve" @click="open($event, { kind: 'shape', names: straight })">
         <span class="model-mark" aria-hidden="true">＋</span>
@@ -198,7 +219,7 @@ function useText() {
       </button>
       <p class="model-small">{{ M('wish.when') }}</p>
     </div>
-    <ModelPartDialog v-if="dialog" :kind="dialog.kind" :names="dialog.names" :current="dialog.current" :model="model" :facts="facts" :locale="locale" @close="close" @take="take" />
+    <ModelPartDialog v-if="dialog" :kind="dialog.kind" :names="dialog.names" :others="dialog.others" :current="dialog.current" :model="model" :facts="facts" :locale="locale" @close="close" @take="take" />
     <details v-if="value.trim()" class="model-text">
       <summary>{{ M('formula') }}</summary>
       <textarea :id="id" ref="area" v-model="text" rows="3" spellcheck="false" autocomplete="off" :aria-label="M('text.label')" :aria-invalid="problems.length ? 'true' : undefined" :aria-describedby="problems.length ? id + '-problems' : undefined"></textarea>
@@ -233,8 +254,7 @@ function useText() {
 .model-mark { color: var(--theme-brand-primary); font-size: 18px; font-weight: 700; text-align: center; }
 .model-wish.is-plain { border-color: var(--theme-border); background: var(--theme-bg-secondary); }
 button.model-wish { cursor: pointer; }
-button.model-wish:hover:not(:disabled) { background: var(--theme-btn-secondary-hover); }
-button.model-wish:disabled { cursor: not-allowed; border-style: dashed; }
+button.model-wish:hover { background: var(--theme-btn-secondary-hover); }
 button.model-wish:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .model-text { margin-top: 10px; font-size: 14px; }
 .model-text summary { min-height: 32px; cursor: pointer; }

@@ -127,7 +127,7 @@ test('with the keyboard alone', async ({ page }) => {
   for (let i = 0; i < 8 && !(await dialog.locator('.part-take').evaluate((node) => node === document.activeElement)); i += 1) await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveCount(0);
-  await expect(page.locator('#regression-formula-content')).toBeFocused();
+  await expect(page.locator('.model-add-product')).toBeFocused();
   await run(page);
   await expect(rows(page, 'effect-1')).toHaveCount(4, { timeout: 15000 });
 });
@@ -163,3 +163,26 @@ test('the short names of the columns are nowhere on the page, nor in the report'
   const report = await page.evaluate(() => window.__rStatsStudioTest.project().notebook.map((record) => Object.values(record.result.formattedByLocale)).flat().join('\n'));
   expect(report).not.toMatch(/(?<![\w.])v\d+(?![\w.])/);
 });
+
+for (const id of ['regression', 'glm']) {
+  test(`${id}: with one predictor, the second column is chosen in the dialog and joins`, async ({ page }) => {
+    await page.goto('/');
+    await openAnalysis(page, id);
+    const picker = { regression: 'predictor-variable', glm: 'glm-predictors' }[id];
+    await chooseColumns(page, picker, ['age']);
+    await page.locator('.model-add-product').click();
+    const dialog = page.locator('.model-part');
+    await expect(dialog.locator('.part-a')).toHaveValue('v3');
+    // Neither the outcome nor the first column can be the second.
+    await expect(dialog.locator('.part-b option[value="v4"], .part-b option[value="v3"]')).toHaveCount(0);
+    await dialog.locator('.part-b').selectOption({ label: 'Treatment group' });
+    await expect(dialog).toContainText('Treatment group joins the predictors.');
+    await dialog.locator('.part-take').click();
+    await expect(page.locator(`#${picker} input[value="group"]`)).toBeChecked();
+    const content = page.locator(`#${id}-formula-content`);
+    await expect(content.locator('[data-part]')).toHaveCount(1);
+    await expect(content.locator('[data-part="product"]')).toContainText('Does the effect of Age (years) depend on Treatment group?');
+    await run(page);
+    await expect(rows(page)).toHaveCount(4, { timeout: 15000 });
+  });
+}
