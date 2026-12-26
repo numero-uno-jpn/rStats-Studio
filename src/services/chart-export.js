@@ -1,8 +1,10 @@
+import { dpiOf, withResolution } from './figure-size.js';
+
 export const MAX_PNG_EXPORT_PIXELS = 16_000_000;
 export const MAX_PNG_EXPORT_DIMENSION = 16_384;
 
 /** The PNG's size: the SVG's times `scale` (2 by default), within the pixel and side limits. */
-export function getPngExportDimensions(width, height, scale = 2) {
+export function getPngExportDimensions(width, height, scale = 2, maxPixels = MAX_PNG_EXPORT_PIXELS) {
   const sourceWidth = Number(width);
   const sourceHeight = Number(height);
   if (!Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth <= 0 || sourceHeight <= 0) {
@@ -11,7 +13,7 @@ export function getPngExportDimensions(width, height, scale = 2) {
 
   const fitted = Math.min(
     Number(scale) > 0 ? Number(scale) : 2,
-    Math.sqrt(MAX_PNG_EXPORT_PIXELS / (sourceWidth * sourceHeight)),
+    Math.sqrt(maxPixels / (sourceWidth * sourceHeight)),
     MAX_PNG_EXPORT_DIMENSION / Math.max(sourceWidth, sourceHeight),
   );
   return {
@@ -23,15 +25,16 @@ export function getPngExportDimensions(width, height, scale = 2) {
 
 // Saving and copying a chart's SVG (PlotChart's menu; the chart builder until it uses PlotChart).
 
-/** The SVG as a standalone file: computed styles inlined, explicit size. */
-export function serializeChartSvg(svg) {
+/** The SVG as a standalone file: computed styles inlined, explicit size (in mm when it is printed `widthMm` wide). */
+export function serializeChartSvg(svg, { widthMm } = {}) {
   const clone = svg.cloneNode(true);
   const bounds = svg.getBoundingClientRect();
   const width = Math.max(1, Math.ceil(bounds.width || Number(svg.getAttribute('width')) || 640));
   const height = Math.max(1, Math.ceil(bounds.height || Number(svg.getAttribute('height')) || 330));
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('width', String(width));
-  clone.setAttribute('height', String(height));
+  if (!clone.hasAttribute('viewBox')) clone.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  clone.setAttribute('width', widthMm ? `${widthMm}mm` : String(width));
+  clone.setAttribute('height', widthMm ? `${Number((widthMm * height / width).toFixed(2))}mm` : String(height));
   const styleProperties = [
     'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
     'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin',
@@ -60,12 +63,12 @@ export function triggerChartDownload(blob, filename) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function svgBlob(svg) {
-  return new Blob([serializeChartSvg(svg).source], { type: 'image/svg+xml;charset=utf-8' });
+export function svgBlob(svg, options) {
+  return new Blob([serializeChartSvg(svg, options).source], { type: 'image/svg+xml;charset=utf-8' });
 }
 
-/** The SVG drawn on a white canvas (at most 2x, within the PNG size limits). */
-export async function svgToPngBlob(svg, { scale } = {}) {
+/** The SVG drawn on a white canvas, within the PNG size limits; with `widthMm`, the file says how large it is printed. */
+export async function svgToPngBlob(svg, { scale, maxPixels, widthMm } = {}) {
   let svgUrl = '';
   try {
     const { source, width, height } = serializeChartSvg(svg);
@@ -76,7 +79,7 @@ export async function svgToPngBlob(svg, { scale } = {}) {
       image.onerror = () => reject(new Error('The chart could not be converted to PNG.'));
       image.src = svgUrl;
     });
-    const dimensions = getPngExportDimensions(width, height, scale);
+    const dimensions = getPngExportDimensions(width, height, scale, maxPixels);
     const canvas = document.createElement('canvas');
     canvas.width = dimensions.width;
     canvas.height = dimensions.height;
@@ -87,7 +90,8 @@ export async function svgToPngBlob(svg, { scale } = {}) {
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!png) throw new Error('The chart could not be converted to PNG.');
-    return png;
+    if (!widthMm) return png;
+    return new Blob([withResolution(new Uint8Array(await png.arrayBuffer()), dpiOf(canvas.width, widthMm))], { type: 'image/png' });
   } finally {
     if (svgUrl) URL.revokeObjectURL(svgUrl);
   }

@@ -10,6 +10,8 @@ import { paperStyle } from '../charts/paper.js';
 import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
 import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
+import { figureSaveWords } from '../i18n/figure-save.js';
+import FigureSaveDialog from './FigureSaveDialog.vue';
 
 const emit = defineEmits(['brush', 'turn']);
 const props = defineProps({
@@ -29,6 +31,8 @@ const props = defineProps({
   hostClass: { type: String, default: '' },
   // { columns: [{ key, label, format? }], rows: [...] } for "Show data as a table"; null hides it.
   table: { type: Object, default: null },
+  // What a reader needs below the figure besides its title (the marks, the adjustment ...): starts its caption.
+  caption: { type: String, default: '' },
   filename: { type: String, default: 'rstats-studio-chart' },
   // The saved and copied image's size: { width, height } in px (missing or null: as shown) and the PNG's `scale`.
   exportSize: { type: Object, default: null },
@@ -185,9 +189,9 @@ function scheduleRender() {
 
 // Saved images use the standard theme (white background), drawn off screen at the shown width (or the one asked for).
 const sized = (value, fallback) => (Number(value) > 0 ? Math.round(Math.min(4000, Math.max(200, Number(value)))) : fallback);
-async function exportSvg() {
-  const width = sized(props.exportSize?.width, Math.max(480, host.value?.clientWidth || 720));
-  const chart = await plotFor(width, readStandardColors(), sized(props.exportSize?.height, props.height));
+async function exportSvg(size = props.exportSize) {
+  const width = sized(size?.width, Math.max(480, host.value?.clientWidth || 720));
+  const chart = await plotFor(width, readStandardColors(), sized(size?.height, props.height));
   label(chart);
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + width + 'px';
@@ -208,6 +212,15 @@ async function savePng() {
 async function copyImage() {
   const { svg, done } = await exportSvg();
   try { await copyPng(svg, { scale: props.exportSize?.scale }); notify(copy.value.copied, { tone: 'success' }); } catch { notify(copy.value.copyFailed, { tone: 'error' }); } finally { done(); }
+}
+
+// The figure at its printed size (FigureSaveDialog.vue).
+const printing = ref(false);
+const drawForPrint = (width, height) => exportSvg({ width, height });
+const startingCaption = computed(() => [/[.。!?]$/.test(props.title) ? props.title : `${props.title}${/^(ja|zh)/.test(props.locale) ? '。' : '.'}`, props.caption].filter(Boolean).join(/^(ja|zh)/.test(props.locale) ? '' : ' '));
+function closePrinting() {
+  printing.value = false;
+  menuButton.value?.focus();
 }
 
 const enlargedHeight = () => Math.max(props.height, Math.min(window.innerHeight - 180, Math.round((dialogHost.value?.clientWidth || 900) * 0.6)));
@@ -236,6 +249,7 @@ let stopAutoUpdate = null;
 const menuItems = computed(() => [
   { id: 'svg', label: copy.value.saveSvg, run: saveSvg },
   { id: 'png', label: copy.value.savePng, run: savePng },
+  { id: 'print', label: figureSaveWords(props.locale)('menu'), run: () => { printing.value = true; } },
   ...(canCopyImage() ? [{ id: 'copy', label: copy.value.copyPng, run: copyImage }] : []),
   { id: 'enlarge', label: copy.value.enlarge, run: openEnlarged },
   ...(props.table?.rows?.length ? [{ id: 'table', label: tableOpen.value ? copy.value.hideTable : copy.value.showTable, run: () => { tableOpen.value = !tableOpen.value; } }] : []),
@@ -285,7 +299,7 @@ function onMenuKeydown(event, close = closeMenu) {
   else if (event.key === 'Tab') close(false);
 }
 function choose(item) {
-  closeMenu(item.id !== 'enlarge');
+  closeMenu(!['enlarge', 'print'].includes(item.id));
   item.run();
 }
 
@@ -402,6 +416,7 @@ onBeforeUnmount(() => {
         <button v-for="item in contextItems" :key="item.id" type="button" role="menuitem" tabindex="-1" class="plot-chart-menu-item" :data-action="item.id" @click="chooseContext(item)">{{ item.label }}</button>
       </div>
     </Teleport>
+    <FigureSaveDialog v-if="printing" :draw="drawForPrint" :caption="startingCaption" :filename="filename" :locale="locale" @close="closePrinting" />
     <dialog ref="dialog" class="plot-chart-dialog" :aria-label="title" @cancel.prevent="closeEnlarged">
       <div v-if="enlarged" class="plot-chart-dialog-body">
         <div class="plot-chart-dialog-heading"><h2>{{ title }}</h2><button type="button" class="plot-chart-close ui-button ui-button--secondary" @click="closeEnlarged">{{ copy.close }}</button></div>

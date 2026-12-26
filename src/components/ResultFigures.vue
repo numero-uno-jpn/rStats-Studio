@@ -104,7 +104,7 @@ const names = computed(() => props.figures.map((item) => ({ id: item.id, label: 
           <option v-for="mode in ['none', 'p', 'stars']" :key="mode" :value="mode">{{ L(`significance.${mode}`) }}</option>
         </select></label>
     </div>
-    <PlotChart v-if="payload" :spec="spec" :title="title" :summary="payload.summary" :table="table" :height="figure.height ?? 340" :locale="locale" :filename="`rstats-studio-${record.section.replace(/[^\w-]+/g, '-')}-${figure.id}`" host-class="result-figure-chart" />
+    <PlotChart v-if="payload" :spec="spec" :title="title" :summary="payload.summary" :caption="[figure.note, ...notes].filter(Boolean).join(' ')" :table="table" :height="figure.height ?? 340" :locale="locale" :filename="`rstats-studio-${record.section.replace(/[^\w-]+/g, '-')}-${figure.id}`" host-class="result-figure-chart" />
     <p v-else-if="error" class="result-figures-note" role="status">{{ L('notDrawn', { reason: error }) }}</p>
     <p v-if="figure.note" class="result-figures-note">{{ figure.note }}</p>
     <p v-for="note in notes" :key="note" class="result-figures-note">{{ note }}</p>

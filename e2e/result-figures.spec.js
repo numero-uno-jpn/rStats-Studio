@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 // The figures below the tables of a result (docs/UI_SPECIFICATION.ja.md §42).
 const figures = (page) => page.locator('.result-figures');
@@ -88,4 +89,35 @@ test('another chart for the result opens in the chart tool with its columns', as
   await expect(page.locator('#chart-builder-title')).toBeInViewport();
   await expect(page.locator('#chart-x')).toHaveAttribute('data-value', /./);
   await expect(page.locator('#chart-group')).toHaveAttribute('data-value', /./);
+});
+
+test('a figure is saved at its printed size, with its resolution and a caption to start from', async ({ page }) => {
+  await run(page, 'ttests');
+  await page.locator('.result-figure-chart').first().locator('xpath=ancestor::*[contains(@class,"plot-chart")][1]').locator('.plot-chart-menu-button').click();
+  await page.locator('.plot-chart-menu:visible [data-action="print"]').click();
+  const dialog = page.locator('.figure-save');
+  await expect(dialog.locator('.figure-save-preview img')).toBeVisible({ timeout: 15000 });
+  const heightOf = async () => (await dialog.boundingBox()).height;
+  const before = await heightOf();
+  await dialog.locator('[data-figure-width]').selectOption('85');
+  await expect(dialog.locator('.figure-save-size')).toContainText('1,004');
+  const bytesOf = async (kind) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), dialog.locator(`[data-figure-save="${kind}"]`).click()]);
+    return readFile(await download.path());
+  };
+  const png = await bytesOf('png');
+  expect(Math.abs(png.readUInt32BE(16) - 1004)).toBeLessThanOrEqual(1);
+  expect(png.toString('latin1', 37, 41)).toBe('pHYs');
+  expect(Math.abs(png.readUInt32BE(41) - 11811)).toBeLessThanOrEqual(12);
+  const svg = (await bytesOf('svg')).toString('utf8');
+  expect(svg).toMatch(/^<svg[^>]* width="85mm"/);
+  expect(svg).toMatch(/^<svg[^>]* viewBox="0 0 /);
+  await expect(dialog.locator('textarea')).not.toHaveValue('');
+  // A size that cannot be saved says so, and the dialog keeps its height.
+  await dialog.locator('[data-figure-width]').selectOption('custom');
+  await dialog.locator('[data-figure-custom-width]').fill('10');
+  await expect(dialog.locator('.figure-save-size')).toHaveClass(/is-problem/);
+  expect(await heightOf()).toBe(before);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
 });
