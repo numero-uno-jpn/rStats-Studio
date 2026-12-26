@@ -1,6 +1,6 @@
 # 公開のしかた
 
-公開先は Cloudflare Pages、URL は https://rstats-studio.emuyn.net/ (2026-12-26、ユーザーの決定)。Cloudflare は EMUYN LLC の名義。前は GitHub Pages (https://numero-uno-jpn.github.io/rStats-Studio/) で、商用の活動を中心とするサイトが禁じられているため移す。
+公開先は Cloudflare Pages、URL は https://rstats-studio.emuyn.net/ (2026-12-26、ユーザーの決定)。Cloudflare は EMUYN LLC の名義。前は GitHub Pages (https://numero-uno-jpn.github.io/rStats-Studio/) で、商用の活動を中心とするサイトが禁じられているため移した。
 
 ## 仕組み
 `.github/workflows/pages.yml`。テストが全部通ったビルドを、CI から Cloudflare へ送る。Cloudflare 側ではビルドしない。
@@ -26,7 +26,7 @@
 6. さくらのドメインの設定で、`emuyn.net` に CNAME を足す: `rstats-studio` → 5 の画面に出る `pages.dev` の名前。5 より先にすると開けない。ほかの行とネームサーバーは変えない。操作は、さくらのコントロールパネルのドメイン一覧で `emuyn.net` の「設定 → DNSレコード設定」を開き、一番下の「新規エントリー」から。値は `rstats-studio.pages.dev.` (最後に点)
 7. `main` へ反映する (時期はユーザーが決める)
 
-**今の段階 (2026-12-26)**: 1 から 6 まで済み。試し用の URL は https://preview.rstats-studio.pages.dev/ 。`https://rstats-studio.emuyn.net/` は証明書までできていて、本番の版がないので 404 を返す。残りは 7。
+**今の段階 (2026-12-26)**: 1 から 7 まで済み。`main` = `54ab26b4` を本番に公開し、前の URL は案内ページに替わった。試し用の URL は https://preview.rstats-studio.pages.dev/ 。
 
 ## 元に戻す
 - 本番: Cloudflare のプロジェクトの Deployments で、前の公開を選んで戻す (Rollback)

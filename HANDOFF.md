@@ -11,7 +11,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 分析の図の設定領域・縦横比・リサイズハンドル (§64) を、すべての分析の図に当てた。未 push
 
 **公開先を Cloudflare Pages に移す (2026-12-26、ユーザーの決定)**: URL は `rstats-studio.emuyn.net`。手順と今の段階は `docs/DEPLOYMENT.ja.md`
-- リポジトリの変更は済み。試し用の URL (https://preview.rstats-studio.pages.dev/) で動く。サブドメイン、さくらの CNAME、証明書も済み。残りは `main` への反映だけ (時期は未定)
+- 済み。`main` = `54ab26b4` を公開し、前の URL は案内ページに替わった。試し用の URL は https://preview.rstats-studio.pages.dev/ (CI の手動実行で更新)
 
 **夜の間に進めた分 (2026-12-26)**: `e3498b35` まで push 済みで、CI は全件成功 (E2E 416 件)。画面はユーザーの確認待ち
 - 傾向スコア解析の作り込み (仕様書 §55) と、ReactiveStat と比べて足りなかった機能 (仕様書 §56〜§59)。比べた結果は `docs/REACTIVESTAT_COMPARISON.ja.md`
@@ -285,7 +285,7 @@ All committed and pushed (head `43aae1fb` on `work/vue3-dashboard-foundation`). 
 - Feedback to send: `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` (rStats.js format()), `FEEDBACK_RSTATS_UI_0.2.0.ja.md` (rstats-ui metadata)
 
 PR #1: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft, do not merge without explicit authorization)
-Public site: https://rstats-studio.emuyn.net/ (until the move: https://numero-uno-jpn.github.io/rStats-Studio/)
+Public site: https://rstats-studio.emuyn.net/ (moved on 2026-12-26; https://numero-uno-jpn.github.io/rStats-Studio/ now only points there)
 
 ## 2026-12-15 — Handover from ChatGPT to Claude Code
 

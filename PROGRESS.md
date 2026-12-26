@@ -4353,3 +4353,4 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - CI から Cloudflare への公開、`_headers` と 404 の効き方は、まだ動かしていない (登録の後に試し公開で確かめる)
 - 追記: `54ab26b4` を push し、CI は全件成功 (E2E 430 件)。CI の手動実行で、試し用の URL https://preview.rstats-studio.pages.dev/ に公開した。8 言語の表示、t 検定、ブラウザへの保存と再開、サンプルデータ、`.xlsx` の読み込み、`_headers` と 404 を、公開した版で確かめた
 - 追記: ユーザーが Cloudflare にサブドメインを登録し、さくらの DNS に CNAME を足した。`https://rstats-studio.emuyn.net/` は証明書ができ、つながる (本番の版がまだないので 404)。`emuyn.net` のほかの行は変えていない
+- 追記: ユーザーの決定で、`54ab26b4` を `main` へ反映した (fast-forward)。CI は全件成功 (E2E 430 件) し、https://rstats-studio.emuyn.net/ に公開、前の URL は案内ページに替わった。本番の URL で、8 言語の表示、分析、保存と再開、サンプルデータ、ヘッダーと 404 を確かめた
