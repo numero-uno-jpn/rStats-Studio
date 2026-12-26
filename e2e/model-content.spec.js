@@ -22,7 +22,7 @@ test('an effect that depends on a column, and a curve: added in small dialogs, a
   const content = page.locator('#regression-formula-content');
   await chooseColumns(page, 'predictor-variable', ['age', 'group']);
   await expect(content).toContainText('Outcome score is explained by Treatment group, Age (years).');
-  await expect(content).toContainText('You can run it as it is.');
+  await expect(page.locator('.model-wish.is-plain')).toContainText('Run it as it is.');
 
   await page.locator('.model-add-product').click();
   const dialog = page.locator('.model-part');
@@ -130,4 +130,36 @@ test('with the keyboard alone', async ({ page }) => {
   await expect(page.locator('#regression-formula-content')).toBeFocused();
   await run(page);
   await expect(rows(page, 'effect-1')).toHaveCount(4, { timeout: 15000 });
+});
+
+test('the short names of the columns are nowhere on the page, nor in the report', async ({ page }) => {
+  const short = () => page.evaluate(() => {
+    document.querySelectorAll('details').forEach((node) => { node.open = true; });
+    const texts = [...document.querySelectorAll('.app-frame-analysis, .report-builder, .report-document')].map((node) => node.innerText);
+    const values = [...document.querySelectorAll('textarea, [aria-label], [title]')].map((node) => [node.value, node.getAttribute('aria-label'), node.title].join(' '));
+    return [...texts, ...values].join('\n').match(/.{0,30}(?<![\w.])(after_)?v\d+(?![\w.]).{0,30}/g) ?? [];
+  });
+  await page.goto('/');
+  await openAnalysis(page, 'regression');
+  await chooseColumns(page, 'predictor-variable', ['age', 'group']);
+  await page.locator('.model-add-product').click();
+  await page.locator('.part-take').click();
+  await run(page);
+  await expect(rows(page, 'effect-1')).toHaveCount(4, { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Outcome score ~ factor(Treatment group) + Age (years)');
+  expect(await short()).toEqual([]);
+
+  await page.locator('#regression-model-type').selectOption('ordinal');
+  await run(page);
+  await expect(page.locator('.ordinal-regression-results')).toBeVisible({ timeout: 15000 });
+  expect(await short()).toEqual([]);
+
+  await openAnalysis(page, 'glm');
+  await chooseColumns(page, 'glm-predictors', ['age', 'group']);
+  await run(page);
+  await expect(rows(page)).toHaveCount(3, { timeout: 15000 });
+  expect(await short()).toEqual([]);
+
+  const report = await page.evaluate(() => window.__rStatsStudioTest.project().notebook.map((record) => Object.values(record.result.formattedByLocale)).flat().join('\n'));
+  expect(report).not.toMatch(/(?<![\w.])v\d+(?![\w.])/);
 });

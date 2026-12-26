@@ -3233,8 +3233,9 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel).toContainText('Residual standard error');
   await expect(panel).toContainText('Adjusted R²');
   await expect(panel).toContainText('95% CI');
-  // The figures below still have the short names: they are explained outside the folded output.
-  await expect(page.locator('.result-short-names')).toContainText('v3 = Age (years)');
+  // The short names of the formula (v3, v4) are not for the user's eyes.
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Outcome score ~ Age (years)');
+  await expect(page.locator('.result-short-names')).toHaveCount(0);
   await expect(page.locator('#regression-confidence')).toHaveValue('0.95');
   await expect(page.locator('#regression-intercept')).toBeChecked();
   const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);

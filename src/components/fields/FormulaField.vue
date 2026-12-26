@@ -164,7 +164,6 @@ function useText() {
     <div :id="id + '-content'" class="model-content" tabindex="-1">
       <template v-if="model">
         <p>{{ names.length ? M('say.plain', { y: outcome, list: names.map(titleOf).join(M('say.and')) }) : M('say.none') }}</p>
-        <p v-if="names.length > 1 && !additions.length" class="model-small">{{ M('ready') }}</p>
         <ul v-if="additions.length">
           <li v-for="item in additions" :key="item.key" :data-part="item.kind"><span>{{ item.text }}</span>
             <span class="model-row-actions">
@@ -183,10 +182,21 @@ function useText() {
     </div>
     <p v-if="missing" class="field-warning model-warning" role="status">{{ M('gone') }}</p>
     <p v-else-if="size" class="field-warning model-warning" role="status">{{ M('tooMany', size) }}</p>
-    <div v-if="model && names.length && !missing" class="model-add">
-      <button v-if="pairLeft" type="button" class="ui-button ui-button--secondary model-add-product" @click="open($event, { kind: 'product', names })">＋ {{ M('addProduct') }}</button>
-      <button v-if="straight.length" type="button" class="ui-button ui-button--secondary model-add-curve" @click="open($event, { kind: 'shape', names: straight })">＋ {{ M('addCurve') }}</button>
-      <p v-if="names.length === 1" class="model-small">{{ M('needTwo') }}</p>
+    <div v-if="model && names.length && !missing" class="model-wishes" role="group" :aria-labelledby="id + '-wish'">
+      <strong :id="id + '-wish'">{{ M('wish') }}</strong>
+      <div class="model-wish is-plain">
+        <span class="model-mark" aria-hidden="true">✓</span>
+        <span><b>{{ M('wish.plain') }}</b><span class="model-small">{{ M('wish.plain.example') }}</span><span v-if="!additions.length">{{ M('wish.plain.how') }}</span></span>
+      </div>
+      <button v-if="pairLeft || names.length === 1" type="button" class="model-wish model-add-product" :disabled="!pairLeft" @click="open($event, { kind: 'product', names })">
+        <span class="model-mark" aria-hidden="true">＋</span>
+        <span><b>{{ M('addProduct') }}</b><span class="model-small">{{ M('addProduct.example') }}</span><span v-if="names.length === 1">{{ M('needTwo') }}</span></span>
+      </button>
+      <button v-if="straight.length" type="button" class="model-wish model-add-curve" @click="open($event, { kind: 'shape', names: straight })">
+        <span class="model-mark" aria-hidden="true">＋</span>
+        <span><b>{{ M('addCurve') }}</b><span class="model-small">{{ M('addCurve.example') }}</span></span>
+      </button>
+      <p class="model-small">{{ M('wish.when') }}</p>
     </div>
     <ModelPartDialog v-if="dialog" :kind="dialog.kind" :names="dialog.names" :current="dialog.current" :model="model" :facts="facts" :locale="locale" @close="close" @take="take" />
     <details v-if="value.trim()" class="model-text">
@@ -215,6 +225,17 @@ function useText() {
 .model-small { color: var(--theme-text-secondary); font-size: 14px; }
 .model-warning { margin: 8px 0 0; }
 .model-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.model-wishes { display: grid; gap: 8px; margin-top: 14px; }
+.model-wishes p { margin: 0; }
+.model-wish { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; width: 100%; padding: 10px 14px; border: 1px solid var(--theme-input-border); border-radius: 8px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; font-size: 14px; line-height: 1.6; text-align: left; }
+.model-wish b, .model-wish b ~ span { display: block; }
+.model-wish b { font-size: 15px; }
+.model-mark { color: var(--theme-brand-primary); font-size: 18px; font-weight: 700; text-align: center; }
+.model-wish.is-plain { border-color: var(--theme-border); background: var(--theme-bg-secondary); }
+button.model-wish { cursor: pointer; }
+button.model-wish:hover:not(:disabled) { background: var(--theme-btn-secondary-hover); }
+button.model-wish:disabled { cursor: not-allowed; border-style: dashed; }
+button.model-wish:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .model-text { margin-top: 10px; font-size: 14px; }
 .model-text summary { min-height: 32px; cursor: pointer; }
 .model-text strong { display: block; margin-top: 12px; }

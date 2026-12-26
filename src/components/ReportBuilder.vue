@@ -1,4 +1,5 @@
 <script setup>
+import { columnNames, columnPositions, hasShortNames, withColumnNames } from '../services/result-names.js';
 import AppIcon from './AppIcon.vue';
 import { computed, inject, nextTick, ref, watch } from 'vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
@@ -68,7 +69,7 @@ function makeSection(record) {
     datasetId: record.datasetId || props.dataset.id || null,
     datasetRevision: record.inputRevision ?? record.datasetRevision ?? props.dataset.revision ?? null,
     locale: record.locale || props.locale,
-    options: record.options ? clone(record.options) : null,
+    options: record.options ? namedOptions(record) : null,
     result: {
       formattedByLocale: result.formattedByLocale ? clone(result.formattedByLocale) : null,
       formatted: typeof result.formatted === 'string' ? result.formatted : null,
@@ -96,6 +97,12 @@ function makeSection(record) {
     includeProvenance: true,
     snapshot,
   };
+}
+// The settings as they were, a formula with the names of the columns.
+function namedOptions(record) {
+  const options = clone(record.options);
+  if (!hasShortNames(record.section)) return options;
+  return withColumnNames(options, columnNames(columnPositions(record, JSON.stringify(options)), record.inputSnapshot?.dataset?.rows));
 }
 // A new report from the current Notebook blocks, with their figures.
 function startDraft() {

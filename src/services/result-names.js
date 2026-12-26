@@ -1,5 +1,6 @@
-// What the short names in rStats.js's text stand for: the columns of a formula are written v1, v2, … there (their position
-// in the data), the two samples of a t-test x and y. The text itself stays as rStats.js wrote it.
+// The columns of a formula are written v1, v2, … for rStats.js (their position in the data). They are not for the user's eyes:
+// a result is shown, and put into words by rStats.js, from a copy with the names of the columns (withColumnNames). What the
+// short names in a text saved before that stand for, and x and y of a t-test, is listed beside the text (shortNames).
 // The analyses whose text has them, with their formula settings (a record keeps the settings of all analyses).
 const FORMULAS = { regression: ['regressionFormula', 'ordinalFormula'], glm: ['glmFormula'], coxph: ['coxFormula'], multivariate: [] };
 const nameOf = (variable) => variable.label || variable.name;
@@ -14,6 +15,42 @@ export function columnPositions(record, text = '') {
   // Saved before the positions were: the columns are in their order, so they are known when all of them are named.
   const used = positionsIn(text);
   return new Map(used.length === variables.length ? used.map((position, index) => [position, variables[index]]) : []);
+}
+
+const SHORT = /(?<![\p{L}\p{N}_.])(after_)?v(\d+)(?![\p{L}\p{N}_.])/gu;
+/** The sections whose results have the short names. */
+export const hasShortNames = (section) => Object.hasOwn(FORMULAS, section);
+
+/** Map of position → name of the column, for withColumnNames. A category that reads "v3" itself keeps the column v3 short. */
+export function columnNames(columns, rows = []) {
+  const categories = new Set();
+  for (const [, variable] of columns) {
+    for (const row of rows) {
+      const value = row?.[variable.name];
+      if (typeof value === 'string' && /^v\d+$/.test(value)) categories.add(Number(value.slice(1)));
+    }
+  }
+  return new Map([...columns].filter(([position]) => !categories.has(position)).map(([position, variable]) => [position, nameOf(variable)]));
+}
+/** A copy of a result with the names of the columns in its texts and keys; its numbers are shared, not copied. */
+export function withColumnNames(value, names, seen = new Map()) {
+  const named = (text) => text.replace(SHORT, (short, after = '', position) => (names.has(Number(position)) ? after + names.get(Number(position)) : short));
+  if (typeof value === 'string') return named(value);
+  if (value === null || typeof value !== 'object' || ArrayBuffer.isView(value) || value instanceof Map || value instanceof Set || value instanceof Date) return value;
+  if (seen.has(value)) return seen.get(value);
+  if (Array.isArray(value)) {
+    if (value.every((item) => item === null || typeof item === 'number') && Object.keys(value).length === value.length) return value;
+    const copy = [];
+    seen.set(value, copy);
+    for (const item of value) copy.push(withColumnNames(item, names, seen));
+    // A list can have properties of its own.
+    for (const key of Object.keys(value).filter((name) => !/^\d+$/.test(name))) copy[key] = withColumnNames(value[key], names, seen);
+    return copy;
+  }
+  const copy = Object.create(Object.getPrototypeOf(value));
+  seen.set(value, copy);
+  for (const key of Object.keys(value)) copy[named(key)] = withColumnNames(value[key], names, seen);
+  return copy;
 }
 
 /** [{ short, name, id? }] */

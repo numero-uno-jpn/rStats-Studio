@@ -35,7 +35,7 @@ import SurvivalComparison from './SurvivalComparison.vue';
 import { computed, provide } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
 import { dataNoteTexts } from '../services/data-notes.js';
-import { shortNames, usedColumns } from '../services/result-names.js';
+import { columnNames, columnPositions, hasShortNames, shortNames, usedColumns, withColumnNames } from '../services/result-names.js';
 import { directText } from '../i18n/direct-entry.js';
 import { analysisFigures, analysisTables } from '../analyses/registry.js';
 import { resultTableText } from '../i18n/result-tables.js';
@@ -67,7 +67,17 @@ const userMissingSummary = computed(() => {
     .map(([id, count]) => (variables.find((variable) => variable.id === id)?.name || id) + ' ' + count).join(', ');
 });
 const outputText = computed(() => props.analysisResult.result?.formattedByLocale?.[props.locale] ?? props.analysisResult.result?.formatted ?? '');
-const names = computed(() => shortNames(props.analysisResult, outputText.value));
+// Only a text saved before the names of the columns were in it needs to say what v1, v2, … stand for.
+const names = computed(() => {
+  const written = new Set(outputText.value.match(/(?<![\p{L}\p{N}_.])v\d+(?![\p{L}\p{N}_.])/gu) ?? []);
+  return shortNames(props.analysisResult, outputText.value).filter(({ short }) => !/^v\d+$/.test(short) || written.has(short));
+});
+// The result with the names of the columns, for the parts that show what rStats.js named.
+const shown = computed(() => {
+  const { analysisResult: record } = props;
+  if (!record.result || !hasShortNames(record.section)) return record.result;
+  return withColumnNames(record.result, columnNames(columnPositions(record, outputText.value), record.inputSnapshot?.dataset?.rows));
+});
 // The test of the survival curves, for the figure.
 function survivalTest({ comparison, rho }) {
   if (!Number.isFinite(comparison?.pValue)) return null;
@@ -87,8 +97,6 @@ const figures = computed(() => {
 // For the figures with a drawing of their own (ResultFigure.vue).
 provide('figureRecord', computed(() => props.analysisResult));
 provide('figureLanguage', computed(() => props.uiLocale || props.locale));
-// The figures of the regressions have the short names too: what they stand for is not folded with the output.
-const namesBelow = computed(() => tables.value.length > 0 && names.value.length > 0 && ['regression', 'glm', 'coxph'].includes(props.analysisResult.result?.kind));
 </script>
 
 <template>
@@ -99,10 +107,9 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
     <ResultFigures v-if="figures.length" :record="analysisResult" :figures="figures" :variables="dataset.variables" :rows="dataset.rows" :locale="locale" :ui-locale="uiLocale || locale" />
     <component :is="tables.length ? 'details' : 'div'" class="rstats-output">
       <summary v-if="tables.length">{{ resultTableText(uiLocale || locale)('output') }}</summary>
-      <p v-if="names.length && !namesBelow" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
+      <p v-if="names.length" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
       <pre class="rstats-formatted-output">{{ outputText }}</pre>
     </component>
-    <p v-if="namesBelow" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
     <ManovaResults v-if="analysisResult.result.kind==='multivariate-manova'" :result="analysisResult.result" :locale="locale" />
     <LdaResults v-if="analysisResult.result.kind==='multivariate-lda'" :result="analysisResult.result" :locale="locale" />
     <CorrespondenceAnalysisResults v-if="analysisResult.result.kind==='multivariate-ca'" :result="analysisResult.result" :locale="locale" />
@@ -138,7 +145,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
     </section>
     <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.values, dataset)" :locale="locale" />
      <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :variables="dataset.variables" :locale="locale" />
-    <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="analysisResult.result" :locale="locale" />
+    <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="shown" :locale="locale" />
     <ContingencyResults v-if="!tables.length && analysisResult.result.kind==='contingency'" :result="analysisResult.result" :locale="locale" :t="t" />
     <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
       <h3>{{ t('frequencies') }}</h3>
@@ -297,7 +304,7 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
     <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
     <LabbePlotResults v-if="analysisResult.result.kind==='meta-binary'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
     <QualityControlResults v-if="analysisResult.result.kind==='quality-control'" :chart-type="analysisResult.result.chartType" :qcc-type="analysisResult.result.qccType" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :capability="analysisResult.result.capability" :capability-error="analysisResult.result.capabilityError" :locale="locale" />
-    <GlmResults v-if="analysisResult.result.kind==='glm'" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.fit, dataset)" :with-coefficients="!tables.length" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :confint="analysisResult.result.confint" :confint-error="analysisResult.result.confintError" :anova="analysisResult.result.anova" :anova-error="analysisResult.result.anovaError" :calibration-data="analysisResult.result.calibrationData" :calibration-smooth="analysisResult.result.calibrationSmooth" :locale="locale" />
+    <GlmResults v-if="analysisResult.result.kind==='glm'" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.fit, dataset)" :with-coefficients="!tables.length" :fit="shown.fit" :summary="shown.values" :confint="shown.confint" :confint-error="shown.confintError" :anova="shown.anova" :anova-error="shown.anovaError" :calibration-data="shown.calibrationData" :calibration-smooth="shown.calibrationSmooth" :locale="locale" />
     <CoxphZphDiagnostics :record="analysisResult" v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
     <SurvivalPlot :record="analysisResult" :ui-locale="uiLocale || locale" v-else-if="analysisResult.result.kind==='cuminc' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.plotFit" :locale="locale" fun="event" title-key="cumincCurve" x-label-key="time" y-label-key="cumulativeIncidence" summary-title-key="cumincCurves" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" :show-summary-table="false" :show-confidence-band="false" />
     <SurvivalPlot :record="analysisResult" :ui-locale="uiLocale || locale" v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :table-data="analysisResult.result.tableData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" :x-label-key="'time'" :y-label-key="{ surv: 'survivalProbability', event: 'cumulativeIncidence' }[analysisResult.result.fun] ?? ''" :test="survivalTest(analysisResult.result)" :conf-level="analysisResult.result.confLevel" />

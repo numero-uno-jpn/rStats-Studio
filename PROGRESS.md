@@ -4369,3 +4369,7 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 確認: 交互作用の検定と曲線の検定は、モデルの比較 (`anova`) と一致。ロバスト標準誤差のときの区間は `coefci` と一致 (`tests/model-effects.test.js`)
 - 残り: ユーザーの画面の確認、結果の表示を一般化線形モデル・Cox 回帰・順序回帰へ、自動生成の画面と変量効果、設定の説明の見直し、6 言語 (今は日英だけで、ほかは英語が出る)
 - R の世界の調べ (2026-12-26 に見た): R コマンダー https://search.r-project.org/CRAN/refmans/Rcmdr/html/linearModel.html 、GAMLj https://gamlj.github.io/glm.html 、mimosa https://joss.theoj.org/papers/10.21105/joss.02116.pdf 、Radiant https://radiant-rstats.github.io/docs/model/regress.html 、ggeffects https://cran.r-project.org/web/packages/ggeffects/readme/README.html
+- 追記 (ユーザーがペンギンのデータで試した後): `v1` などの短い名前を、画面・詳しい出力・エラー文・レポートに出さないようにした。`src/services/result-names.js` の `withColumnNames` で、名前を直した結果の写しから文章を作る (文章は後から書き換えない)。前に保存した結果の文章に残る `v1` には、対応表を出す
+- 「何を足せばよいか」がわからないとの指摘で、「何を知りたいですか」と研究の例から選ぶ形にした。足す必要がない場合も書く
+- 「modelEffects is not defined」は、開発サーバーが書きかけの `run.js` を配っていたため。ファイルを続けて書き換えたときに起きた。見せる前に、8770 が配るコードを照合する
+- 確認: 単体テスト 1,193 件 (その後にテンプレート 1 行を直した)、`e2e/model-content.spec.js` 6 件、回帰に関係する dashboard の E2E 19 件が成功。E2E の全件は未実行
