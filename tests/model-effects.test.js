@@ -49,7 +49,12 @@ test('the effects are the differences and slopes within each group', () => {
   near(item.rows[2].estimate, at('factor(v2)T') + at('factor(v2)T:factor(v3)3'), 'other');
   const slopes = effectsOf('v1 ~ v4 + factor(v2) + v4:factor(v2)');
   near(slopes.products[0].rows[0].estimate, slopes.fit.coefficients[1], 'slope');
-  assert.equal(slopes.products[0].lines.length, 82);
+  // Each line ends where the rows of its group end.
+  for (const group of ['C', 'T']) {
+    const ages = data.v4.filter((_, i) => data.v2[i] === group && i !== 5);
+    const line = slopes.products[0].lines.filter(({ name }) => name === group);
+    assert.ok(line.length > 20 && line.every(({ x }) => x >= Math.min(...ages) && x <= Math.max(...ages)));
+  }
   // A number that changes the effect: at its quartiles.
   const quartiles = effectsOf('v1 ~ factor(v2) + v4 + factor(v2):v4').products[0];
   assert.equal(quartiles.rows.length, 3);

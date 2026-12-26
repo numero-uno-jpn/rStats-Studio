@@ -2,6 +2,7 @@
 // what the result says about them (docs/UI_SPECIFICATION.ja.md §66).
 import { expect, test } from '@playwright/test';
 import { chooseColumns } from './helpers/choose-columns.js';
+import { pickColumn } from './helpers/pick-column.js';
 import { writeFormula } from './helpers/write-formula.js';
 
 async function openAnalysis(page, id) {
@@ -9,7 +10,7 @@ async function openAnalysis(page, id) {
   if (!(await button.count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();
-  await panel.getByRole('searchbox').fill({ regression: 'linear model', glm: 'generalized linear model' }[id]);
+  await panel.getByRole('searchbox').fill({ regression: 'linear model', glm: 'generalized linear model', coxph: 'cox' }[id]);
   await panel.locator(`[data-section="${id}"]`).first().click();
 }
 const run = (page) => page.getByRole('button', { name: /Run analysis/ }).click();
@@ -22,7 +23,7 @@ test('an effect that depends on a column, and a curve: added in small dialogs, a
   const content = page.locator('#regression-formula-content');
   await chooseColumns(page, 'predictor-variable', ['age', 'group']);
   await expect(content).toContainText('Outcome score is explained by Treatment group, Age (years).');
-  await expect(page.locator('.model-wish.is-plain')).toContainText('Run it as it is.');
+  await expect(page.locator('.model-ready')).toContainText('Ready to run');
 
   await page.locator('.model-add-product').click();
   const dialog = page.locator('.model-part');
@@ -184,5 +185,28 @@ for (const id of ['regression', 'glm']) {
     await expect(content.locator('[data-part="product"]')).toContainText('Does the effect of Age (years) depend on Treatment group?');
     await run(page);
     await expect(rows(page)).toHaveCount(4, { timeout: 15000 });
+  });
+}
+
+// The same parts and the same answer in every analysis; where effects are ratios, the answer is one.
+for (const [name, id, picker, prepare, columns, ratio] of [
+  ['logistic', 'glm', 'glm-predictors', async (page) => { await pickColumn(page, 'glm-response-variable', 'Event indicator (1 = event, 0 = censored)'); await page.locator('#glm-family').selectOption('binomial'); }, ['age', 'group'], 'Odds ratio'],
+  ['ordinal', 'regression', 'ordinal-predictors', (page) => page.locator('#regression-model-type').selectOption('ordinal'), ['age', 'group'], 'Odds ratio'],
+  ['Cox', 'coxph', 'cox-predictors', async () => {}, ['age', 'score'], 'Hazard ratio'],
+]) {
+  test(`${name}: the effect at each condition is a ratio, with the test of the difference`, async ({ page }) => {
+    await page.goto('/');
+    await openAnalysis(page, id);
+    await prepare(page);
+    await chooseColumns(page, picker, columns);
+    await page.locator('.model-add-product').click();
+    await page.locator('.part-take').click();
+    await run(page);
+    const table = page.locator('[data-table="effect-1"]');
+    await expect(rows(page, 'effect-1')).toHaveCount(name === 'logistic' ? 3 : 4, { timeout: 15000 });
+    await expect(table.locator('thead')).toContainText(ratio);
+    await expect(table).toContainText('χ²(1)');
+    await expect(page.locator('.result-figures svg').first()).toBeVisible();
+    await expect(page.locator('.result-figures')).not.toContainText('hazardRatios');
   });
 }

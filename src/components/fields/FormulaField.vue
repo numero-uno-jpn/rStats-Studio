@@ -21,6 +21,8 @@ const props = defineProps({
   choose: { type: Function, default: null }, // takes the columns of a formula that was written
   // Whether `build` writes a column as factor(): { number, category } of the column.
   factor: { type: Function, default: ({ category }) => category },
+  // Whether the analysis takes a column of numbers as categories although the formula does not say so
+  coded: { type: Function, default: () => false },
 });
 const emit = defineEmits(['update:modelValue']);
 const { context, value, helpKey } = useOption(props, emit);
@@ -63,13 +65,14 @@ function valuesOf(name) {
   return seen.value.get(name);
 }
 const numeric = (name) => ['number', 'integer'].includes(byName.value.get(name)?.variable.type);
+const coded = (name) => { const { variable } = byName.value.get(name) ?? {}; return Boolean(variable) && props.coded(variable); };
 // What a column enters as when it joins the model: as the form writes the ones chosen there.
 function newTerm(name) {
   const { variable } = byName.value.get(name);
   const number = numeric(name);
   return { name, shape: props.factor({ number, category: !number || ['nominal', 'ordinal'].includes(variable.role) }) ? 'category' : 'line', args: '' };
 }
-const facts = (name) => ({ ...valuesOf(name), title: titleOf(name), numeric: numeric(name), number: numeric(name) && (model.value?.terms.find((term) => term.name === name) ?? newTerm(name)).shape !== 'category' });
+const facts = (name) => ({ ...valuesOf(name), title: titleOf(name), numeric: numeric(name), number: numeric(name) && !coded(name) && (model.value?.terms.find((term) => term.name === name) ?? newTerm(name)).shape !== 'category' });
 
 // ---- What it says ----
 const outcome = computed(() => {
@@ -122,7 +125,7 @@ const others = computed(() => {
   return columns.value.filter(({ name, variable }) => fit.has(variable.id) && !taken.has(name)).map(({ name }) => name);
 });
 const pairLeft = computed(() => others.value.length > 0 || names.value.some((a, i) => names.value.slice(i + 1).some((b) => !hasProduct(model.value, [a, b]))));
-const straight = computed(() => (model.value?.terms ?? []).filter(({ name, shape }) => numeric(name) && ['line', 'category'].includes(shape) && valuesOf(name).count > 2).map(({ name }) => name));
+const straight = computed(() => (model.value?.terms ?? []).filter(({ name, shape }) => numeric(name) && !coded(name) && ['line', 'category'].includes(shape) && valuesOf(name).count > 2).map(({ name }) => name));
 const dialog = ref(null); // { kind, names, current, index }
 let opener = null;
 function open(event, next) { opener = event.currentTarget; dialog.value = next; }
@@ -134,14 +137,20 @@ async function close() {
   await nextTick();
   if (opener?.isConnected) opener.focus(); else document.getElementById(`${props.id}-content`)?.focus();
 }
-function take(part) {
+async function take(part) {
   const { products } = model.value;
   if (dialog.value.kind === 'shape') setShape(part.name, part.shape);
   else {
     const joining = part.names.filter((name) => !names.value.includes(name));
     const terms = [...model.value.terms, ...joining.map(newTerm)];
     save({ ...model.value, terms, products: dialog.value.index === undefined ? [...products, part.names] : products.map((pair, i) => (i === dialog.value.index ? part.names : pair)) });
-    if (joining.length) props.choose(terms.map(({ name }) => byName.value.get(name).variable.id));
+    if (joining.length) {
+      props.choose(terms.map(({ name }) => byName.value.get(name).variable.id));
+      await nextTick();
+      // As the form writes them: with the order of the categories.
+      const usual = new Map(plainModel.value?.terms.map((term) => [term.name, term]));
+      if (joining.some((name) => usual.get(name)?.args)) save({ ...model.value, terms: model.value.terms.map((term) => (joining.includes(term.name) ? usual.get(term.name) ?? term : term)) });
+    }
   }
   close();
 }
@@ -204,11 +213,8 @@ function useText() {
     <p v-if="missing" class="field-warning model-warning" role="status">{{ M('gone') }}</p>
     <p v-else-if="size" class="field-warning model-warning" role="status">{{ M('tooMany', size) }}</p>
     <div v-if="model && names.length && !missing" class="model-wishes" role="group" :aria-labelledby="id + '-wish'">
-      <strong :id="id + '-wish'">{{ M('wish') }}</strong>
-      <div class="model-wish is-plain">
-        <span class="model-mark" aria-hidden="true">✓</span>
-        <span><b>{{ M('wish.plain') }}</b><span class="model-small">{{ M('wish.plain.example') }}</span><span v-if="!additions.length">{{ M('wish.plain.how') }}</span></span>
-      </div>
+      <p class="model-ready"><span class="model-mark" aria-hidden="true">✓</span> {{ M(additions.length ? 'ready.added' : 'ready', { y: outcome }) }}</p>
+      <strong v-if="pairLeft || straight.length" :id="id + '-wish'">{{ M('wish') }}</strong>
       <button v-if="pairLeft" type="button" class="model-wish model-add-product" @click="open($event, { kind: 'product', names, others })">
         <span class="model-mark" aria-hidden="true">＋</span>
         <span><b>{{ M('addProduct') }}</b><span class="model-small">{{ M('addProduct.example') }}</span></span>
@@ -217,7 +223,7 @@ function useText() {
         <span class="model-mark" aria-hidden="true">＋</span>
         <span><b>{{ M('addCurve') }}</b><span class="model-small">{{ M('addCurve.example') }}</span></span>
       </button>
-      <p class="model-small">{{ M('wish.when') }}</p>
+      <p v-if="pairLeft || straight.length" class="model-small">{{ M('wish.when') }}</p>
     </div>
     <ModelPartDialog v-if="dialog" :kind="dialog.kind" :names="dialog.names" :others="dialog.others" :current="dialog.current" :model="model" :facts="facts" :locale="locale" @close="close" @take="take" />
     <details v-if="value.trim()" class="model-text">
@@ -252,7 +258,7 @@ function useText() {
 .model-wish b, .model-wish b ~ span { display: block; }
 .model-wish b { font-size: 15px; }
 .model-mark { color: var(--theme-brand-primary); font-size: 18px; font-weight: 700; text-align: center; }
-.model-wish.is-plain { border-color: var(--theme-border); background: var(--theme-bg-secondary); }
+.model-ready { font-weight: 700; }
 button.model-wish { cursor: pointer; }
 button.model-wish:hover { background: var(--theme-btn-secondary-hover); }
 button.model-wish:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }

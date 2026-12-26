@@ -58,6 +58,7 @@ test('the model follows the chosen columns and keeps what was built', () => {
   assert.equal(followChoice(built, 'y ~ x + g', 'y ~ x + g + z'), 'y ~ x + I(x^2) + g + z + x:g + I(x^2):g');
   assert.equal(followChoice(built, 'y ~ x + g', 'y ~ x'), 'y ~ x + I(x^2)');
   assert.equal(followChoice(built, 'y ~ x + g', 'w ~ x + g'), 'w ~ x + I(x^2) + g + x:g + I(x^2):g');
+  assert.equal(followChoice('y ~ x + z + x:z + (1 + x | id)', 'y ~ x + z + (1 | id)', 'y ~ x + z + (1 | clinic)'), 'y ~ x + z + x:z + (1 + x | clinic)');
   assert.equal(followChoice('log(y) ~ x', 'y ~ x', 'y ~ x + z'), 'log(y) ~ x + z');
   assert.equal(followChoice('Surv(a, b) ~ x + strata(g)', 'Surv(a, b) ~ x + strata(g)', 'Surv(a, b) ~ x + strata(h)'), 'Surv(a, b) ~ x + strata(h)');
   assert.equal(followChoice('y ~ poly(x, 2)', 'y ~ x', 'y ~ z'), null);

@@ -18,13 +18,20 @@ function bends(at) {
   })]));
 }
 
+/** Whether a formula has more on its right side than columns side by side: only then there is something to say. */
+export const hasAdditions = (formula) => /[:*(^]/.test(String(formula).split('~').slice(1).join('~'));
+
 /**
- * { level, products: [{ a, b, aNumber, bNumber, from, to, rows: [{ contrast, at, estimate, lower, upper }], test, lines }],
- *   curves: [{ name, any, bend, lines }] }, or null when the model has neither. `test`, `any`, `bend`: { statistic, df1, df2, p }.
+ * { level, ratio, link, line, products: [{ a, b, aNumber, bNumber, from, to, more, rows: [{ contrast, at, estimate, lower, upper, stdError }], test, lines, reference }],
+ *   curves: [{ name, any, bend, lines, reference }] }, or null when the model has neither.
+ * `test`, `any`, `bend`: { statistic, df1, df2, p }; without df2 the statistic is a chi-square.
  * An entry that could not be computed is { …, failed: true }.
  * emm: the functions of rStats.js; data: the columns by formula name; robust: robustVariance() (robust-errors.js) to use instead of the model's variances.
+ * ratio: what the exponential of an effect is ("oddsRatio", …; the effects are then ratios), or null. link: the scale of effects
+ *   that are neither differences of means nor ratios ("probit"). line: what the fitted lines show: "mean" or
+ *   "probability" (the scale of the outcome), "against" (the effect against a middle value of the column: the rest has no level of its own) or null.
  */
-export function modelEffects({ emm, quantile, fit, formula, data, level, robust = null }) {
+export function modelEffects({ emm, quantile, fit, formula, data, level, robust = null, ratio = null, link = null, line = 'mean' }) {
   const model = readModel(formula);
   if (!model) return null;
   const omitted = new Set(fit.naAction?.omitted ?? []);
@@ -34,7 +41,9 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
     return numbers.get(name);
   };
   const termOf = (name) => model.terms.find((term) => term.name === name);
-  const isNumber = ({ name, shape }) => shape !== 'category' && Array.from(data[name] ?? []).every((value) => value === null || value === undefined || value === '' || typeof value === 'number');
+  // A column of codes can be a category for the fit without a factor() in the formula (its `levels` option).
+  const orders = fit.formulaInfo?.xlevels ?? fit.xlevels ?? {};
+  const isNumber = ({ name, shape }) => shape !== 'category' && !orders[name] && Array.from(data[name] ?? []).every((value) => value === null || value === undefined || value === '' || typeof value === 'number');
   const rangeOf = (name) => valuesOf(name).reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
   const quartiles = (name, probs) => probs.map((p) => quantile(valuesOf(name), p));
   const pointsFor = (term) => (isNumber(term) ? { [term.name]: spread(...rangeOf(term.name), FREEDOM[term.shape] + 1) } : {});
@@ -47,30 +56,79 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
   const df = robust?.df === undefined ? {} : { df: robust.df };
   const summary = (grid) => emm.emmSummary(grid, { level, infer: [true, false], adjust: 'none', ...df }).data;
   const joint = (grid) => {
-    const { df1, df2, 'F.ratio': f, 'p.value': p } = emm.emmTest(grid, { joint: true, ...df }).data;
-    return { statistic: f[0], df1: df1[0], df2: df2[0], p: p[0] };
+    const { df1, df2, 'F.ratio': f, Chisq: square, 'p.value': p } = emm.emmTest(grid, { joint: true, ...df }).data;
+    return square && !Number.isFinite(df2[0]) ? { statistic: square[0], df1: df1[0], df2: null, p: p[0] } : { statistic: f[0], df1: df1[0], df2: df2[0], p: p[0] };
   };
   const means = (specs, options) => own(emm.emmeans(fit, specs, options));
-  const limitsOf = (table, i) => ({ lower: table['lower.CL'][i], upper: table['upper.CL'][i] });
-  /** The fitted means along a number, a line for each value of `by`. */
+  const limitsOf = (table, i) => ({ lower: (table['lower.CL'] ?? table['asymp.LCL'])[i], upper: (table['upper.CL'] ?? table['asymp.UCL'])[i] });
+  const shown = ratio ? Math.exp : (value) => value;
+  const effectOf = (table, i, column = 'estimate') => {
+    const { lower, upper } = limitsOf(table, i);
+    return { estimate: shown(table[column][i]), lower: shown(lower), upper: shown(upper), stdError: table.SE[i] };
+  };
+  /** Where the rows of each value of `by` lie along x: a line is not drawn beyond them. A number goes with the nearest of its values. */
+  const extents = (x, by, places) => {
+    const numeric = places.every((place) => typeof place === 'number');
+    const found = new Map(places.map((place) => [String(place), [Infinity, -Infinity]]));
+    Array.from(data[x]).forEach((value, i) => {
+      const other = data[by][i];
+      if (!isGiven(value) || omitted.has(i) || other === null || other === undefined || other === '') return;
+      const place = numeric ? places.reduce((best, item) => (Math.abs(item - other) < Math.abs(best - other) ? item : best)) : other;
+      const range = found.get(String(place));
+      if (range) [range[0], range[1]] = [Math.min(range[0], Number(value)), Math.max(range[1], Number(value))];
+    });
+    return found;
+  };
+  /** The fitted line along a number, one for each value of `by`: { lines, reference }. */
   const linesOf = (x, by, at = {}) => {
-    const table = summary(means([x], { ...(by ? { by } : {}), at: { ...at, [x]: spread(...rangeOf(x), LINE_POINTS) } }));
-    return table[x].map((value, i) => ({ x: Number(value), y: table.emmean[i], ...limitsOf(table, i), ...(by ? { name: String(table[by][i]) } : {}) }));
+    if (!line) return {};
+    const points = spread(...rangeOf(x), LINE_POINTS);
+    const reference = line === 'against' ? quantile(valuesOf(x), 0.5) : null;
+    const others = points.filter((value) => value !== reference);
+    const grid = means([x], { ...(by ? { by } : {}), at: { ...at, [x]: reference === null ? points : [reference, ...others] } });
+    let found;
+    if (reference === null) {
+      const table = emm.emmSummary(grid, { level, infer: [true, false], adjust: 'none', type: 'response', ...df }).data;
+      const mean = ['emmean', 'response', 'prob', 'rate'].map((key) => table[key]).find(Boolean);
+      found = table[x].map((value, i) => ({ x: Number(value), y: mean[i], ...limitsOf(table, i), ...(by ? { name: table[by][i] } : {}) }));
+    } else {
+      const against = Object.fromEntries(others.map((_, i) => [`p${i}`, [-1, ...others.map((__, j) => (i === j ? 1 : 0))]]));
+      const table = summary(emm.contrast(grid, against));
+      found = table.estimate.map((_, i) => {
+        const { estimate: y, lower, upper } = effectOf(table, i);
+        return { x: others[i % others.length], y, lower, upper, ...(by ? { name: table[by][i] } : {}) };
+      });
+      const one = shown(0);
+      found.push(...(by ? [...new Set(found.map(({ name }) => name))].map((name) => ({ name })) : [{}]).map((rest) => ({ x: reference, y: one, lower: one, upper: one, ...rest })));
+      found.sort((p, q) => p.x - q.x);
+    }
+    if (by) {
+      const places = [...new Set(found.map(({ name }) => name))];
+      const ranges = extents(x, by, places);
+      found = places.flatMap((place) => found.filter(({ name, x: at }) => name === place && at >= ranges.get(String(place))[0] && at <= ranges.get(String(place))[1]));
+    }
+    return { lines: found.map((point) => (by ? { ...point, name: String(point.name) } : point)), reference };
   };
 
   const products = model.products.filter((names) => names.length === 2).map((names) => {
     const [first, second] = names.map(termOf);
     const [a, b] = names;
     const [aNumber, bNumber] = [first, second].map(isNumber);
-    const entry = { a, b, aNumber, bNumber, straight: first.shape === 'line' };
+    const entry = { a, b, aNumber, bNumber, straight: first.shape === 'line', more: model.products.some((others) => others.length > 2 && names.every((name) => others.includes(name))) };
     try {
       // A number that changes the effect is taken at a low, a middle and a high value; a few values, as they are.
       const seen = bNumber ? [...new Set(valuesOf(b))].sort((x, y) => x - y) : [];
       const at = bNumber ? { [b]: seen.length <= 3 ? seen : [...new Set(quartiles(b, [0.25, 0.5, 0.75]))] } : {};
       let table;
       let column = 'estimate';
-      if (!aNumber) table = summary(emm.contrast(means([a], { by: b, at }), 'trt.vs.ctrl'));
-      else if (entry.straight) {
+      let compared = [];
+      if (!aNumber) {
+        const grid = means([a], { by: b, at });
+        const levels = [...new Set(summary(grid)[a])];
+        // Named by its categories: the engine writes the name of the column before those that are numbers.
+        compared = levels.slice(1).map((name) => `${name} - ${levels[0]}`);
+        table = summary(emm.contrast(grid, 'trt.vs.ctrl'));
+      } else if (entry.straight) {
         table = summary(own(emm.emtrends(fit, [b], { var: a, at })));
         column = `${a}.trend`;
       } else {
@@ -78,10 +136,11 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
         table = summary(emm.contrast(means([a], { by: b, at: { ...at, [a]: [entry.from, entry.to] } }), 'consec'));
       }
       entry.quartiles = bNumber && seen.length > 3;
-      entry.rows = table[column].map((estimate, i) => ({ contrast: aNumber ? '' : String(table.contrast[i]), at: table[b][i], estimate, ...limitsOf(table, i) }));
+      entry.rows = table[column].map((_, i) => ({ contrast: aNumber ? '' : compared[i % compared.length], at: table[b][i], ...effectOf(table, i, column) }));
       entry.test = joint(emm.contrast(means([a, b], { at: { ...pointsFor(first), ...pointsFor(second) } }), undefined, { interaction: 'consec' }));
-      if (aNumber) entry.lines = linesOf(a, b, at);
-      else if (bNumber) entry.lines = linesOf(b, a);
+      if (aNumber) Object.assign(entry, linesOf(a, b, at));
+      // A line of each category against its own middle would hide the difference between the categories: the effect is told instead.
+      else if (bNumber && line !== 'against') Object.assign(entry, linesOf(b, a));
       return entry;
     } catch (error) {
       console.warn('The effects of an interaction could not be computed.', error);
@@ -95,11 +154,11 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
     try {
       const at = pointsFor(term)[name];
       const grid = means([name], { at: { [name]: at } });
-      return { name, any: joint(emm.contrast(grid, 'consec')), bend: at.length > 2 ? joint(emm.contrast(grid, bends(at))) : null, lines: linesOf(name) };
+      return { name, any: joint(emm.contrast(grid, 'consec')), bend: at.length > 2 ? joint(emm.contrast(grid, bends(at))) : null, ...linesOf(name) };
     } catch (error) {
       console.warn('A curve could not be computed.', error);
       return { name, failed: true };
     }
   });
-  return products.length || curves.length ? { level, products, curves } : null;
+  return products.length || curves.length ? { level, ratio, link, line, products, curves } : null;
 }

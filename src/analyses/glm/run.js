@@ -9,7 +9,9 @@ import { toAnalysisData } from '../../services/analysisData.js';
 import { inputErrorCopy, variableChecks } from '../require-variables.js';
 import { glmSubgroups } from './subgroups.js';
 import { ratioOf } from './table.js';
-import { robustErrors, withKnownClusters } from '../robust-errors.js';
+import { loadRStatsArea } from '../../services/rstats.js';
+import { hasAdditions, modelEffects } from '../model-effects.js';
+import { robustErrors, robustVariance, withKnownClusters } from '../robust-errors.js';
 
 export async function run({ api, executionDataset, executionLocale, executionOptions, getOption, locale, rs, t }) {
   let result;
@@ -154,6 +156,14 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     try { confint = api.tests.glmConfint(fit, { parm: pivots, level: confidence, test: getOption('glmConfintTest') }); }
     catch (error) { confintError = error.message || String(error); }
   }
+  const ratio = ratioOf(fit, getOption('glmOffset'));
+  const formula = String(getOption('glmFormula'));
+  // With an offset there is no one level of the outcome to draw, only what changes it.
+  const line = getOption('glmOffset') || /\boffset\s*\(/.test(formula) ? 'against' : binary ? 'probability' : 'mean';
+  const effects = hasAdditions(formula) ? modelEffects({
+    emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => rs.quantile(numbers, p), fit, formula, data, level: confidence > 0 && confidence < 1 ? confidence : 0.95,
+    robust: robust && robustVariance({ rs, fit, kind: errors, clusters }), ratio, link: ratio || fit.link === 'identity' ? null : fit.link, line,
+  }) : null;
   let anova = null, anovaError = '';
   if (getOption('glmShowAnova')) {
     try {
@@ -190,6 +200,6 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     deviance: (model) => rs.glmResiduals(model, 'deviance'), pearson: (model) => rs.glmResiduals(model, 'pearson'),
     leverage: rs.glmHatvalues, cooks: rs.glmCooksDistance,
   }, (place, index) => fit.usedRows?.[index] !== false);
-  result = { kind: 'glm', ...(robust ? { robust } : {}), ...(subgroups ? { subgroups } : {}), inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), ...(grouped ? { grouped } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
+  result = { kind: 'glm', ...(effects ? { effects } : {}), ...(robust ? { robust } : {}), ...(subgroups ? { subgroups } : {}), inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), ...(grouped ? { grouped } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
   return result;
 }

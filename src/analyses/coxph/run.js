@@ -1,6 +1,7 @@
 import { rowValues } from '../row-values.js';
 import { inflationFactors } from '../collinearity.js';
-import { loadRStatsPlot } from '../../services/rstats.js';
+import { hasAdditions, modelEffects } from '../model-effects.js';
+import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { optionText } from '../../i18n/options/index.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { formulaLevels, orderedLevels } from '../../services/data-definitions.js';
@@ -77,6 +78,10 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const plotApi = await loadRStatsPlot();
   const plotData = plotApi.coxphForestData(fit);
   if (!plotData.layers.rows.length) throw new Error(t('coxNeedsPredictor'));
+  // The rows of people with a change of their own are intervals: no longer those of the data.
+  const effects = !changes && hasAdditions(formula) ? modelEffects({
+    emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data: formulaData, level: confLevel, ratio: 'hazardRatio', line: 'against',
+  }) : null;
   let phDiagnostics = null;
   let phDiagnosticError = '';
   try {
@@ -175,6 +180,6 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     martingale: (model) => api.tests.coxphResiduals(model, { type: 'martingale' }).flat(),
     deviance: (model) => api.tests.coxphResiduals(model, { type: 'deviance' }).flat(),
   });
-  result = { kind: 'coxph', inflation: inflationFactors({ fit, covariance: fit.var, det: api.core.det }), rows, values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(changes ? { changes: { n: used, left: executionDataset.rows.length - used, columns: changes.changed } } : {}), ...(subgroups ? { subgroups } : {}) };
+  result = { kind: 'coxph', ...(effects ? { effects } : {}), inflation: inflationFactors({ fit, covariance: fit.var, det: api.core.det }), rows, values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula, ...(changes ? { changes: { n: used, left: executionDataset.rows.length - used, columns: changes.changed } } : {}), ...(subgroups ? { subgroups } : {}) };
   return result;
 }

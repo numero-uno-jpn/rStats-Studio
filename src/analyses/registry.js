@@ -76,6 +76,12 @@ import { resultFigureText } from '../i18n/result-figures.js';
 import { dataNoteTexts } from '../services/data-notes.js';
 import { createResultFormatter, resultMatrix } from '../services/result-table.js';
 
+// The effects by condition and the curves of a model stand above its coefficients.
+const withEffects = (tables, figures) => ({
+  tables: (record, tools) => [...effectTables(record, tools), ...tables(record, tools)],
+  figures: (record, tools) => [...effectFigures(record, tools), ...figures(record, tools)],
+});
+
 /**
  * Analysis modules by section id.
  *
@@ -98,14 +104,14 @@ export const analysisRegistry = {
   'bland-altman': { run: blandAltmanRun, tables: blandAltmanTables },
   'contingency': { run: contingencyRun, tables: contingencyTables, figures: contingencyFigures },
   'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: correlationTables, figures: correlationFigures },
-  'coxph': { run: coxphRun, format: coxphFormat, tables: coxTables, figures: coxFigures },
+  'coxph': { run: coxphRun, format: coxphFormat, ...withEffects(coxTables, coxFigures) },
   'cuminc': { run: cumincRun, format: cumincFormat },
   'decomposition': { run: decompositionRun },
   'descriptives': { run: descriptivesRun, figures: descriptivesFigures },
   'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun },
   'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures, tables: frequenciesTables },
-  'glm': { run: glmRun, tables: glmTables, figures: glmFigures },
+  'glm': { run: glmRun, ...withEffects(glmTables, glmFigures) },
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },
   'meta-influence': { run: metaInfluenceRun, format: metaInfluenceFormat },
@@ -118,7 +124,7 @@ export const analysisRegistry = {
   'did': { run: didRun, tables: didTables, figures: didFigures },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
-  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: (record, tools) => [...effectTables(record, tools), ...regressionTables(record, tools)], figures: (record, tools) => [...effectFigures(record, tools), ...regressionFigures(record, tools)] },
+  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, ...withEffects(regressionTables, regressionFigures) },
   'spectral-analysis': { run: spectralAnalysisRun },
   'stationarity': { run: stationarityRun },
   // Only from the direct input (composables/useDirectEntry.js): a `typed` one is not in the list of analyses and has no example.

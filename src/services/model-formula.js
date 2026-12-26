@@ -197,6 +197,9 @@ export function followChoice(formula, was, now) {
   for (const { name } of before?.terms ?? []) if (!after.terms.some((term) => term.name === name)) next = withoutColumn(next, name);
   const fresh = after.terms.filter((term) => !before?.terms.some((old) => old.name === term.name) && !next.terms.some((own) => own.name === term.name));
   const list = (key) => [...next[key].filter((name) => !before?.[key].includes(name) || after[key].includes(name)), ...after[key].filter((name) => !next[key].includes(name))];
+  // The column of the repeated measurements was changed in its field.
+  const [group, chosen] = [before, after].map((item) => item?.random[0]?.groups[0]);
+  if (group && chosen && group !== chosen) next.random = next.random.map((item) => ({ ...item, groups: item.groups.map((name) => (name === group ? chosen : name)) }));
   return writeModel({ ...next, terms: [...next.terms, ...fresh], strata: list('strata'), offsets: list('offsets') });
 }
 

@@ -1,3 +1,4 @@
+import { createTranslator } from '../../i18n/messages.js';
 import { estimateText } from '../contingency/figures.js';
 import { subgroupFigure } from '../subgroup-output.js';
 import { coxTables } from './table.js';
@@ -12,7 +13,7 @@ export function figures(record, { T, W, t, locale }) {
   });
   const level = Number((100 * confLevel).toFixed(2));
   return [
-    ...(lines.length ? [{ id: 'hazardRatios', label: t('hazardRatio'), kind: 'estimates', height: Math.max(180, 80 + 40 * lines.length), options: {},
+    ...(lines.length ? [{ id: 'hazardRatios', label: t('hazardRatio'), labelIn: (other) => createTranslator(other)('hazardRatio'), kind: 'estimates', height: Math.max(180, 80 + 40 * lines.length), options: {},
       payload: { layers: { rows: lines, reference: 1, log: true }, xLabel: `${t('hazardRatio')} (${W('ci', { level })})`, yLabel: '', numeric: true } }] : []),
     ...subgroupFigure(record, { T, W, locale, ratio: t('hazardRatio'), confLevel }),
   ];

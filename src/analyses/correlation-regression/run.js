@@ -1,5 +1,5 @@
 import { rowValues } from '../row-values.js';
-import { modelEffects } from '../model-effects.js';
+import { hasAdditions, modelEffects } from '../model-effects.js';
 import { robustErrors, withKnownClusters, robustVariance } from '../robust-errors.js';
 import { optionText } from '../../i18n/options/index.js';
 import { modelInflation } from '../collinearity.js';
@@ -99,8 +99,13 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const plotTo = !alongNumber || String(getOption('ordinalPlotTo') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotTo'));
     if ((plotFrom !== undefined && !Number.isFinite(plotFrom)) || (plotTo !== undefined && !Number.isFinite(plotTo)) || (plotFrom !== undefined && plotTo !== undefined && plotFrom >= plotTo)) throw new Error(t('ordinalPlotRangeInvalid'));
     const probabilityPlot = plotApi.ordinalProbData(fit, keyFor(plotVariable.id), { n:plotN, type:getOption('ordinalPlotType'), at:plotAt, ...(plotFrom === undefined ? {} : { from:plotFrom }), ...(plotTo === undefined ? {} : { to:plotTo }) });
+    const logistic = polrOptions.method === 'logistic';
+    const effects = hasAdditions(formula) ? modelEffects({
+      emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data, level: 0.95,
+      ratio: logistic ? 'oddsRatio' : null, link: logistic ? null : polrOptions.method, line: 'against',
+    }) : null;
     result = {
-      kind:'ordinal-regression', fit, values:summary, summary, formula, plotData:probabilityPlot,
+      kind:'ordinal-regression', ...(effects ? { effects } : {}), fit, values:summary, summary, formula, plotData:probabilityPlot,
       displayFormula:formula, plotVariableName:plotVariable.label || plotVariable.name, nObs:fit.nobs,
       options:{
         regressionModelType:'ordinal', ordinalResponseVariable:response.id, ordinalPredictorVariables:predictors.map((variable)=>variable.id),
@@ -195,7 +200,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const plotApi = await loadRStatsPlot();
     const calibration = buildCalibrationPlotData(values.fittedValues, values.fittedValues.map((fitted, index) => fitted + values.residuals[index]), rs);
     // Only a model with an interaction or a curve needs them.
-    const effects = /[:*(^]/.test(formula.split('~').slice(1).join('~')) ? modelEffects({
+    const effects = hasAdditions(formula) ? modelEffects({
       emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => rs.quantile(numbers, p), fit: values, formula, data: withKnownClusters(data, clusters), level: confidenceLevel,
       robust: robust && robustVariance({ rs, fit: values, kind: errors, clusters }),
     }) : null;
