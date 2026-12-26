@@ -94,6 +94,7 @@ test('Cox regression: the subgroups give a table and a forest plot', async ({ pa
   await pickColumn(page, 'cox-subgroup-exposure', 'arm');
   await only(page, 'cox-subgroups', [id('sex'), id('stage')]);
   await page.locator('.run-button').click();
+  await page.locator('[data-figure-choice="subgroups"]').click();
   await expect(page.locator('.result-figures svg[role="img"]').first()).toContainText('III');
   await expect(page.locator('[data-table="subgroups"]')).toContainText('stage');
   await shot(page, 'cox-subgroups');
