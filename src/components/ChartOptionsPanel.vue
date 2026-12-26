@@ -34,6 +34,7 @@ const label = (field) => {
 const levelsFor = (field) => (field.type === 'columnLevel' ? props.context.columnLevels?.[field.column] : props.context.groupLevels) ?? [];
 const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`] ?? choice);
 const id = (field) => props.idPrefix + field.key;
+const swatchId = computed(() => (props.idPrefix === 'chart-option-' ? 'chart-palette-swatch-' : `${props.idPrefix}swatch-`));
 function columnsOf(field) {
   if (field.type === 'anyColumn') return props.dataset?.variables ?? [];
   const listed = (field.type === 'column' ? props.context.numericColumns : props.context.categoryColumns) || [];
@@ -84,13 +85,13 @@ function reset() {
             <SortableList :items="swatches" :item-key="(colour, index) => colour + index" :item-label="swatchName" :label="copy.paletteOrder" :locale="locale"
               orientation="horizontal" custom-handle list-class="chart-palette-swatches" @move="moveSwatch">
               <template #default="{ item: colour, index, handleProps }">
-                <button :id="'chart-palette-swatch-' + index" type="button" class="chart-palette-swatch" :style="{ background: colour }" :title="colour" v-bind="handleProps"></button>
+                <button :id="swatchId + index" type="button" class="chart-palette-swatch" :style="{ background: colour }" :title="colour" v-bind="handleProps"></button>
               </template>
             </SortableList>
             <small class="chart-palette-hint">{{ copy.paletteHint }}</small>
             <small v-if="lowContrast" class="chart-palette-warning">{{ copy.paletteLowContrast }}</small>
-            <span v-if="modelValue.palette === 'gradient'" class="chart-palette-base"><label for="chart-option-gradientBase">{{ copy.gradientBase }}</label>
-              <input id="chart-option-gradientBase" type="color" :value="modelValue.gradientBase || context.colors?.categorical || '#1d4ed8'" @change="setGradientBase($event.target.value)"></span>
+            <span v-if="modelValue.palette === 'gradient'" class="chart-palette-base"><label :for="idPrefix + 'gradientBase'">{{ copy.gradientBase }}</label>
+              <input :id="idPrefix + 'gradientBase'" type="color" :value="modelValue.gradientBase || context.colors?.categorical || '#1d4ed8'" @change="setGradientBase($event.target.value)"></span>
           </div>
           <label v-else-if="field.type === 'checkbox'" class="chart-options-check" :for="id(field)">
             <input :id="id(field)" type="checkbox" :checked="modelValue[field.key]" @change="set(field, $event.target.checked)">

@@ -4329,3 +4329,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - **途中で見つけて直した不具合**: ARIMA・ETS・季節分解・予測の交差検証・累積メタ分析・影響分析の図は手書きの SVG で、縦軸に目盛りがなく、保存もできなかった。累積ピリオドグラムの軸に設定欄の文が出ていた。対応分析の「Dimension」が訳されていなかった
 - **確認**: 単体テスト 1,170 件が成功。関係する E2E も成功。E2E の全件は push 後の CI で確かめる
 - **目視**: 英語 (一部は日本語)、明るい配色。暗い配色・高コントラスト・狭い画面、新しい文の日本語と英語以外は見ていない
+
+## 2026-12-26: 分析の図に、設定領域とリサイズハンドル (計画の段階 1・2)
+- 図の区画 `src/components/FigureArea.vue`: 比を保つ図、右 (狭い幅では下) の設定領域、右下のハンドル。比と初めの幅は `src/charts/figure-shape.js`
+- 設定は「グラフ」の `ChartOptionsPanel.vue` を使う。出す項目は `src/charts/figure-look.js` (結果の数値の意味を変える項目は出さない)。保存は記録の `figure.looks` (`src/composables/useResultFigure.js`)
+- 当てたのは、t 検定などの `ResultFigures.vue` と、生存曲線 (`ResultFigure.vue` を使う)。有意差の線・number at risk・p 値・配色は設定領域へ移した
+- 単体テスト 1,177 件と、関係する E2E (figure-area・survival-risk・result-figures) が成功。E2E 全件は流していない
+- 残り: ほかの専用の図 (メタ分析・診断など)、複数の図の区画、仕様書 §64

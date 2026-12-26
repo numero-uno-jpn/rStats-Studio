@@ -8,7 +8,7 @@ import { groupsOf, kindsOfLines, lineLegend } from './line-legend.js';
 export function spectrumDensitySpec(Plot, context, { rows, logY, labels }) {
   const shown = logY ? rows.filter((row) => row.spec > 0) : rows;
   const series = groupsOf(rows, 'series');
-  const legend = series.length > 1 ? lineLegend(series, { width: context.width }) : null;
+  const legend = series.length > 1 ? lineLegend(series, { width: context.width, fontSize: context.look?.fontSize }) : null;
   return {
     marginTop: 14 + (legend?.height ?? 0),
     marginLeft: 64,

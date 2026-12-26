@@ -18,7 +18,7 @@ export function labbeSpec(Plot, context, { studies, identity, pooled, labels }) 
       title: (row) => String(row.label ?? row.study ?? 'Study') + ': ' + row.xLabel + ', ' + row.yLabel,
     }));
   }
-  const legend = pooled.length ? lineLegend([labels.pooled], { width: context.width }) : null;
+  const legend = pooled.length ? lineLegend([labels.pooled], { width: context.width, fontSize: context.look?.fontSize }) : null;
   if (legend) marks.push(legend.mark);
   return {
     marginTop: 16 + (legend?.height ?? 0),

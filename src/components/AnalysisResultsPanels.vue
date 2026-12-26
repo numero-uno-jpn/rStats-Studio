@@ -32,7 +32,7 @@ import AnalysisDiagnostics from './AnalysisDiagnostics.vue';
 import { completeRowNumbers, fittedRowNumbers, inputRowNumbers } from '../analyses/row-numbers.js';
 import SurvivalComparison from './SurvivalComparison.vue';
 
-import { computed } from 'vue';
+import { computed, provide } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
 import { dataNoteTexts } from '../services/data-notes.js';
 import { shortNames, usedColumns } from '../services/result-names.js';
@@ -76,7 +76,17 @@ function survivalTest({ comparison, rho }) {
 
 // The result as tables for an article (registry.js, `tables`); the output of rStats.js is then folded below them.
 const tables = computed(() => analysisTables(props.analysisResult, props.locale, props.dataset.variables));
-const figures = computed(() => analysisFigures(props.analysisResult, props.locale));
+// The same figures while only how they are shown changes (the record's `figure`): nothing is computed again.
+let made = null;
+const figures = computed(() => {
+  const { analysisResult: record, locale } = props;
+  const from = [record.id, record.result, record.options, record.inputSnapshot, locale];
+  if (!made || from.some((value, index) => value !== made.from[index])) made = { from, figures: analysisFigures(record, locale) };
+  return made.figures;
+});
+// For the figures with a drawing of their own (ResultFigure.vue).
+provide('figureRecord', computed(() => props.analysisResult));
+provide('figureLanguage', computed(() => props.uiLocale || props.locale));
 // The figures of the regressions have the short names too: what they stand for is not folded with the output.
 const namesBelow = computed(() => tables.value.length > 0 && names.value.length > 0 && ['regression', 'glm', 'coxph'].includes(props.analysisResult.result?.kind));
 </script>
@@ -289,10 +299,10 @@ const namesBelow = computed(() => tables.value.length > 0 && names.value.length 
     <QualityControlResults v-if="analysisResult.result.kind==='quality-control'" :chart-type="analysisResult.result.chartType" :qcc-type="analysisResult.result.qccType" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :capability="analysisResult.result.capability" :capability-error="analysisResult.result.capabilityError" :locale="locale" />
     <GlmResults v-if="analysisResult.result.kind==='glm'" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.fit, dataset)" :with-coefficients="!tables.length" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :confint="analysisResult.result.confint" :confint-error="analysisResult.result.confintError" :anova="analysisResult.result.anova" :anova-error="analysisResult.result.anovaError" :calibration-data="analysisResult.result.calibrationData" :calibration-smooth="analysisResult.result.calibrationSmooth" :locale="locale" />
     <CoxphZphDiagnostics :record="analysisResult" v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
-    <SurvivalPlot :record="analysisResult" v-else-if="analysisResult.result.kind==='cuminc' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.plotFit" :locale="locale" fun="event" title-key="cumincCurve" x-label-key="time" y-label-key="cumulativeIncidence" summary-title-key="cumincCurves" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" :show-summary-table="false" :show-confidence-band="false" />
-    <SurvivalPlot :record="analysisResult" v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :table-data="analysisResult.result.tableData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" :x-label-key="'time'" :y-label-key="{ surv: 'survivalProbability', event: 'cumulativeIncidence' }[analysisResult.result.fun] ?? ''" :test="survivalTest(analysisResult.result)" :conf-level="analysisResult.result.confLevel" />
+    <SurvivalPlot :record="analysisResult" :ui-locale="uiLocale || locale" v-else-if="analysisResult.result.kind==='cuminc' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.plotFit" :locale="locale" fun="event" title-key="cumincCurve" x-label-key="time" y-label-key="cumulativeIncidence" summary-title-key="cumincCurves" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" :show-summary-table="false" :show-confidence-band="false" />
+    <SurvivalPlot :record="analysisResult" :ui-locale="uiLocale || locale" v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :table-data="analysisResult.result.tableData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" :x-label-key="'time'" :y-label-key="{ surv: 'survivalProbability', event: 'cumulativeIncidence' }[analysisResult.result.fun] ?? ''" :test="survivalTest(analysisResult.result)" :conf-level="analysisResult.result.confLevel" />
     <AnalysisDiagnostics v-else-if="analysisResult.result.kind==='regression' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :row-numbers="inputRowNumbers(analysisResult, dataset)" :locale="locale" />
-    <SurvivalPlot :record="analysisResult" v-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvival" :plot-data="analysisResult.result.adjustedSurvival.plotData" :fit="analysisResult.result.adjustedSurvival.fit" :locale="locale" :conf-level="analysisResult.result.adjustedSurvival.confLevel" title-key="coxAdjustedSurvivalCurve" summary-title-key="coxAdjustedSurvivalSummary" summary-label-key="coxProfileName" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" />
+    <SurvivalPlot :record="analysisResult" :ui-locale="uiLocale || locale" v-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvival" :plot-data="analysisResult.result.adjustedSurvival.plotData" :fit="analysisResult.result.adjustedSurvival.fit" :locale="locale" :conf-level="analysisResult.result.adjustedSurvival.confLevel" title-key="coxAdjustedSurvivalCurve" summary-title-key="coxAdjustedSurvivalSummary" summary-label-key="coxProfileName" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" />
     <p v-else-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvivalError" class="field-hint cox-adjusted-survival-unavailable">{{ analysisResult.result.adjustedSurvivalError }}</p>
     <div v-if="analysisResult.result.kind==='cuminc'" class="cuminc-result-details">
       <section>

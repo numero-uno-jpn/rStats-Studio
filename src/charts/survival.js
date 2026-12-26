@@ -1,12 +1,13 @@
 // Survival / cumulative-incidence curves (Kaplan–Meier, adjusted Cox curves, cumulative incidence),
 // from rStats.js /plot (result.plotData: layers.steps, layers.censor, layers.riskTable). Colours come from PlotChart.
+import { textScale } from './figure-look.js';
 import { dashOf, lineLegend } from './line-legend.js';
 
 /** Where the numbers at risk stand in the figure. */
 export const RISK_PLACES = ['none', 'below', 'inside', 'above'];
-const LINE = 17;
+const LINE = 17; // for text of 12 px, as the other lengths below
 /** Height of the numbers at risk: a title and a line per group. */
-export const riskHeight = (groups) => (groups.length + 1) * LINE + 8;
+export const riskHeight = (groups, scale = 1) => Math.round((groups.length + 1) * LINE * scale + 8);
 
 // About as wide as the text is drawn at 12 px; East Asian characters are twice as wide.
 const textWidth = (text) => [...text].reduce((sum, char) => sum + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uff60]/u.test(char) ? 12 : 6.8), 0);
@@ -16,39 +17,39 @@ const textWidth = (text) => [...text].reduce((sum, char) => sum + (/[\u1100-\u11
  * the curves are moved up, so that nothing is drawn over the numbers.
  * risk: { place, rows: [{ group, x, nRisk }], title, format }
  */
-function riskLayout(Plot, { place, rows, title, format }, groups, width) {
-  const height = riskHeight(groups);
-  const marginLeft = Math.round(Math.min(Math.max(64, Math.max(...groups.map(textWidth), textWidth(title) - 18) + 34), Math.max(64, width * 0.34)));
+function riskLayout(Plot, { place, rows, title, format }, groups, width, k) {
+  const height = riskHeight(groups, k);
+  const marginLeft = Math.round(Math.min(Math.max(64, k * (Math.max(...groups.map(textWidth), textWidth(title) - 18) + 34)), Math.max(64, width * 0.34)));
   // The middle of a line, from the edge of the frame it hangs on.
-  const top = { below: 50, inside: 4 - height, above: -height - 4 }[place];
-  const at = (line) => top + (line + 0.5) * LINE;
+  const top = { below: 50 * k, inside: 4 - height, above: -height - 4 }[place];
+  const at = (line) => top + (line + 0.5) * LINE * k;
   const anchor = place === 'above' ? 'top' : 'bottom';
   const names = { frameAnchor: `${anchor}-left`, textAnchor: 'start', lineAnchor: 'middle' };
   const marks = [Plot.text([title], { ...names, text: (d) => d, dx: 6 - marginLeft, dy: at(0), fontWeight: 600, className: 'risk-title' })];
   groups.forEach((group, index) => marks.push(
     Plot.text([group], { ...names, text: () => '■', fill: () => group, dx: 6 - marginLeft, dy: at(index + 1) }),
-    Plot.text([group], { ...names, text: (d) => d, title: (d) => d, dx: 20 - marginLeft, dy: at(index + 1), lineWidth: (marginLeft - 34) / 12, textOverflow: 'ellipsis', className: 'risk-name' }),
+    Plot.text([group], { ...names, text: (d) => d, title: (d) => d, dx: 20 * k - marginLeft, dy: at(index + 1), lineWidth: (marginLeft - 34 * k) / (12 * k), textOverflow: 'ellipsis', className: 'risk-name' }),
     Plot.text(rows.filter((row) => row.group === group), { x: 'x', frameAnchor: anchor, lineAnchor: 'middle', dy: at(index + 1), text: (d) => format(d.nRisk), className: 'risk-number' }),
   ));
   if (place === 'inside') marks.push(Plot.frame({ strokeOpacity: 0.5 }));
   return {
     marks,
-    options: { marginLeft, ...(place === 'below' ? { marginBottom: 52 + height } : place === 'above' ? { marginTop: 14 + height } : {}) },
-    x: { ticks: [...new Set(rows.map((row) => row.x))], labelOffset: 40, ...(place === 'inside' ? { insetLeft: 18 } : {}) },
+    options: { marginLeft, ...(place === 'below' ? { marginBottom: Math.round(52 * k) + height } : place === 'above' ? { marginTop: 14 + height } : {}) },
+    x: { ticks: [...new Set(rows.map((row) => row.x))], labelOffset: 40 * k, ...(place === 'inside' ? { insetLeft: 18 } : {}) },
     // The name of the y axis stays by its numbers, not at the far side of the names of the groups.
-    y: { labelAnchor: 'center', labelArrow: 'none', labelOffset: 52, ...(place === 'inside' ? { insetBottom: height + 8 } : {}) },
+    y: { labelAnchor: 'center', labelArrow: 'none', labelOffset: 52 * k, ...(place === 'inside' ? { insetBottom: height + 8 } : {}) },
   };
 }
 
 /**
- * data: { steps, censor, groups, showBand, unitDomain (a probability: shown in %), labels: { x, y, censored }, range (colours of the groups), risk, legendTitle (the column of the groups), note (a test) }
+ * data: { steps, censor, groups, showBand, unitDomain (a probability: shown in %), labels: { x, y, censored }, risk, legendTitle (the column of the groups), note (a test) }
  * steps: [{ group, x, y, ymin, ymax }]; censor: [{ group, x, y, n }]
  */
-export function survivalSpec(Plot, context, { steps, censor, groups, showBand, unitDomain, labels, range, risk, legendTitle = '', note = '' }) {
-  const legend = groups.length > 1 ? lineLegend(groups, { width: context.width, title: legendTitle }) : null;
+export function survivalSpec(Plot, context, { steps, censor, groups, showBand, unitDomain, labels, risk, legendTitle = '', note = '' }) {
+  const legend = groups.length > 1 ? lineLegend(groups, { width: context.width, title: legendTitle, fontSize: context.look?.fontSize }) : null;
   // A test stands on the left, where the curves leave room: at the bottom for falling curves, at the top for rising ones.
   const rising = (steps.at(-1)?.y ?? 0) > (steps[0]?.y ?? 0);
-  const numbers = risk?.rows.length && risk.place !== 'none' ? riskLayout(Plot, risk, groups, context.width) : null;
+  const numbers = risk?.rows.length && risk.place !== 'none' ? riskLayout(Plot, risk, groups, context.width, Math.max(1, textScale(context))) : null;
   const marks = [];
   if (showBand) marks.push(Plot.areaY(steps, { x: 'x', y1: 'ymin', y2: 'ymax', z: 'group', fill: 'group', fillOpacity: 0.14, curve: 'step-after' }));
   marks.push(
@@ -69,7 +70,7 @@ export function survivalSpec(Plot, context, { steps, censor, groups, showBand, u
     grid: true,
     x: { label: labels.x, ...numbers?.x, ...(numbers && risk.tickFormat ? { tickFormat: risk.tickFormat } : {}) },
     y: { label: labels.y, ...(unitDomain ? { domain: [0, 1], percent: false, tickFormat: (value) => `${Math.round(value * 100)}%` } : {}), ...numbers?.y },
-    color: { domain: groups, ...(range ? { range } : {}) },
+    color: { domain: groups },
     marks,
   };
 }

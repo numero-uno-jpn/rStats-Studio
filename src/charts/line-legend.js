@@ -4,8 +4,6 @@ import { svgMark } from './svg-mark.js';
 import { textWidth } from './chart-names.js';
 
 const DASHES = [null, '7,3', '2,3', '9,3,2,3', '12,4', '4,2,1,2'];
-const ROW = 18;
-const SAMPLE = 26;
 /** The kind of line of a group, by its place among the groups. */
 export const dashOf = (index) => DASHES[index % DASHES.length];
 
@@ -16,6 +14,7 @@ export const kindsOfLines = (Plot, rows, groups, { field, ...options }) => group
 
 /** { height, mark }: the names in rows across `width`, after the name of the column they come from. */
 export function lineLegend(groups, { width, title = '', fontSize = 12 }) {
+  const [ROW, SAMPLE] = [18, 26].map((px) => Math.round(px * Math.max(1, fontSize / 12)));
   let x = title ? textWidth(title, fontSize) + 14 : 0;
   let row = 0;
   const places = groups.map((group, index) => {

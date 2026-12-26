@@ -1,19 +1,19 @@
 <script setup>
-import { computed, inject, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
 import { RISK_PLACES, riskHeight, survivalSpec } from '../charts/survival.js';
-import { PALETTE_IDS, paletteColors } from '../charts/palettes.js';
 import { chartOptionMessages } from '../i18n/app-copy.js';
 import { figureWords } from '../i18n/figure-words.js';
 
 const props = defineProps({
-  // The record of the result: the palette and the place of the numbers at risk are kept with it.
+  // The record of the result: the settings of the figure and the place of the numbers at risk are kept with it.
   record: { type: Object, default: null },
   plotData: { type: Object, required: true },
   tableData: { type: Object, default: null },
   fit: { type: Object, required: true },
   locale: { type: String, default: 'en' },
+  uiLocale: { type: String, default: '' },
   fun: { type: String, default: 'surv' },
   titleKey: { type: String, default: 'survivalCurve' },
   xLabelKey: { type: String, default: '' },
@@ -66,28 +66,10 @@ function riskValue(group, time) {
 function formatTime(value) {
   return new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(value);
 }
-const saveChoice = inject('saveResultFigure', null);
-const palette = ref('theme');
-watch(() => props.record?.figure?.palette, (id) => { palette.value = PALETTE_IDS.includes(id) ? id : 'theme'; }, { immediate: true });
-const riskPlace = ref('none');
-watch(() => props.record?.figure?.risk, (place) => { riskPlace.value = RISK_PLACES.includes(place) ? place : 'none'; }, { immediate: true });
-function keepChoice(choice) {
-  if (props.record) saveChoice?.(props.record.id, { ...(props.record.figure ?? {}), ...choice });
-}
-function choosePalette(id) {
-  palette.value = id;
-  keepChoice({ palette: id });
-}
-function chooseRiskPlace(place) {
-  riskPlace.value = place;
-  keepChoice({ risk: place });
-}
-const showP = ref(false);
-watch(() => props.record?.figure?.p, (shown) => { showP.value = shown === true; }, { immediate: true });
-function chooseP(shown) {
-  showP.value = shown;
-  keepChoice({ p: shown });
-}
+// The p-value and the place of the numbers at risk are kept beside the settings every figure has (ResultFigure.vue).
+const area = ref(null);
+const riskPlace = computed(() => (RISK_PLACES.includes(props.record?.figure?.risk) ? props.record.figure.risk : 'none'));
+const showP = computed(() => props.record?.figure?.p === true);
 // The column of the groups, before their names in the legend.
 const groupColumn = computed(() => {
   const { section, options = {}, inputSnapshot } = props.record ?? {};
@@ -103,18 +85,10 @@ const risk = computed(() => {
   const rows = layers.value.riskTable.filter(({ x }) => !overLog || x > 0).map(({ group, x, nRisk }) => ({ group, x: overLog ? Math.log(x) : x, nRisk }));
   return { place: riskPlace.value, rows, title: t.value('riskTable'), format: fmt, ...(overLog ? { tickFormat: fmt } : {}) };
 });
-const chartHeight = computed(() => 360 + (['below', 'above'].includes(risk.value?.place) ? riskHeight(groups.value) : 0));
-const paletteTexts = computed(() => chartOptionMessages[props.locale] ?? chartOptionMessages.en);
-// Colours along the one-colour gradient are taken far apart; the other palettes in their order.
-function rangeOf(colors) {
-  const all = paletteColors(palette.value, { series: colors?.series, base: colors?.categorical, background: colors?.background });
-  const count = groups.value.length;
-  return palette.value === 'gradient' && count > 1 && count < all.length
-    ? groups.value.map((_, index) => all[Math.round((index * (all.length - 1)) / (count - 1))])
-    : all;
-}
+const fontScale = computed(() => Math.max(1, (props.record?.figure?.looks?.['survival-curve']?.options?.fontSize ?? 12) / 12));
+const riskRoom = computed(() => (['below', 'above'].includes(risk.value?.place) ? riskHeight(groups.value, fontScale.value) : 0));
+const texts = computed(() => chartOptionMessages[props.uiLocale || props.locale] ?? chartOptionMessages.en);
 const chartSpec = computed(() => {
-  const chosen = palette.value;
   const data = {
     steps: layers.value.steps,
     censor: layers.value.censor,
@@ -130,7 +104,7 @@ const chartSpec = computed(() => {
       censored: t.value('censored'),
     },
   };
-  return (Plot, context) => survivalSpec(Plot, context, { ...data, range: chosen === 'theme' ? undefined : rangeOf(context.colors) });
+  return (Plot, context) => survivalSpec(Plot, context, data);
 });
 const chartTable = computed(() => ({
   columns: [
@@ -149,13 +123,14 @@ const chartTable = computed(() => ({
     <div class="survival-plot-heading">
       <h3 id="survival-plot-title">{{ t(titleKey) }}</h3>
       <span v-if="showCensorHint">{{ t('censorMarksHint') }}</span>
-      <label v-if="record && groups.length > 1" class="survival-palette"><span>{{ paletteTexts.palette }}</span>
-        <select :value="palette" @change="choosePalette($event.target.value)"><option v-for="id in PALETTE_IDS" :key="id" :value="id">{{ paletteTexts[`palette.${id}`] }}</option></select></label>
-      <label v-if="canShowRisk" class="survival-palette survival-risk-place"><span>{{ paletteTexts.riskPlace }}</span>
-        <select :value="riskPlace" @change="chooseRiskPlace($event.target.value)"><option v-for="place in RISK_PLACES" :key="place" :value="place">{{ paletteTexts[`riskPlace.${place}`] }}</option></select></label>
-      <label v-if="record && test" class="survival-palette survival-p"><input type="checkbox" :checked="showP" @change="chooseP($event.target.checked)"><span>{{ figureWords(locale)('showP') }}</span></label>
     </div>
-    <PlotChart :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" :height="chartHeight" host-class="survival-plot-host" filename="survival-curve" />
+    <ResultFigure ref="area" figure-id="survival-curve" :extra="riskRoom" :series="groups.length" :without="['pointSize']" :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" host-class="survival-plot-host" filename="survival-curve">
+      <template v-if="record && (canShowRisk || test)" #settings>
+        <label v-if="canShowRisk" class="figure-setting survival-risk-place"><span>{{ texts.riskPlace }}</span>
+          <select :value="riskPlace" @change="area.keep({ risk: $event.target.value })"><option v-for="place in RISK_PLACES" :key="place" :value="place">{{ texts[`riskPlace.${place}`] }}</option></select></label>
+        <label v-if="test" class="figure-setting is-check survival-p"><input type="checkbox" :checked="showP" @change="area.keep({ p: $event.target.checked })"><span>{{ figureWords(uiLocale || locale)('showP') }}</span></label>
+      </template>
+    </ResultFigure>
     <section v-if="showSummaryTable" class="survival-summary-section" aria-labelledby="survival-summary-title">
       <h4 id="survival-summary-title">{{ t(summaryTitleKey) }}</h4>
       <div class="survival-summary-table-wrap">
@@ -200,10 +175,7 @@ const chartTable = computed(() => ({
 .survival-plot-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .survival-plot-heading h3, .survival-risk-section h4 { margin: 0; font-size: 1rem; }
 .survival-plot-heading span { color: var(--muted, #586579); font-size: .875rem; }
-.survival-palette { display: flex; align-items: center; gap: 8px; color: var(--theme-text-primary); font-size: 14px; }
-.survival-palette select { width: auto; min-height: 40px; }
-@media print { .survival-palette { display: none; } }
-.survival-plot :deep(.survival-plot-host) { min-height: 280px; width: 100%; margin-top: .75rem; }
+.survival-plot :deep(.survival-plot-host) { width: 100%; }
 .survival-summary-section, .survival-risk-section { margin-top: 1rem; }
 .survival-summary-section h4, .survival-risk-section h4 { margin: 0; font-size: .95rem; }
 .survival-summary-table-wrap { overflow-x: auto; margin-top: .5rem; }

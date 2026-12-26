@@ -3,10 +3,11 @@
 // redrawn when its box or the theme changes, theme colours, a "…" menu (save as SVG / PNG, copy, enlarge,
 // data table). The chart itself is `spec(Plot, { width, height, colors })`, which returns Plot's options
 // without colours; the data come from rStats.js and are not computed here.
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { chartMenuMessages } from '../i18n/app-copy.js';
 import { paperStyle } from '../charts/paper.js';
+import { lookColors, withLook } from '../charts/figure-look.js';
 import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
 import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
@@ -41,6 +42,10 @@ const props = defineProps({
   paper: { type: Boolean, default: true },
 });
 
+// In the area of a result's figure: its settings (ResultFigure.vue), and the height for a width (FigureArea.vue).
+const look = inject('figureLook', null);
+const heightFor = inject('figureHeightFor', null);
+
 const id = useId();
 const copy = computed(() => chartMenuMessages[props.locale] || chartMenuMessages.en);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
@@ -66,9 +71,10 @@ const LEGEND_SIDE_WIDTH = 160;
 
 // Plot's options from the spec, with the theme's colours and font. The spec may also give `legendPosition` ('top',
 // the default, 'bottom' or 'right'), which is not Plot's: the legend Plot puts above the chart is moved here.
-async function plotFor(width, colors, height = props.height) {
+async function plotFor(width, themeColors, height = props.height) {
   const Plot = await loadPlot();
-  const { legendPosition = 'top', ...given } = props.spec(Plot, { width, height, colors, locale: props.locale });
+  const colors = lookColors(themeColors, look?.value);
+  const { legendPosition = 'top', ...given } = withLook(props.spec(Plot, { width, height, colors, locale: props.locale, look: look?.value }), look?.value);
   const options = props.paper ? paperStyle(Plot, given) : given;
   const chart = Plot.plot({
     height,
@@ -190,8 +196,8 @@ function scheduleRender() {
 // Saved images use the standard theme (white background), drawn off screen at the shown width (or the one asked for).
 const sized = (value, fallback) => (Number(value) > 0 ? Math.round(Math.min(4000, Math.max(200, Number(value)))) : fallback);
 async function exportSvg(size = props.exportSize) {
-  const width = sized(size?.width, Math.max(480, host.value?.clientWidth || 720));
-  const chart = await plotFor(width, readStandardColors(), sized(size?.height, props.height));
+  const width = sized(size?.width, Math.max(heightFor ? 200 : 480, host.value?.clientWidth || 720));
+  const chart = await plotFor(width, readStandardColors(), sized(size?.height, heightFor?.(width) ?? props.height));
   label(chart);
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + width + 'px';
@@ -223,7 +229,17 @@ function closePrinting() {
   menuButton.value?.focus();
 }
 
-const enlargedHeight = () => Math.max(props.height, Math.min(window.innerHeight - 180, Math.round((dialogHost.value?.clientWidth || 900) * 0.6)));
+function enlargedHeight() {
+  const element = dialogHost.value;
+  const highest = window.innerHeight - 180;
+  if (!heightFor || !element) return Math.max(props.height, Math.min(highest, Math.round((element?.clientWidth || 900) * 0.6)));
+  // As wide as its ratio allows in the window.
+  element.style.width = '';
+  let width = element.clientWidth || 900;
+  while (width > 320 && heightFor(width) > highest && heightFor(width) !== heightFor(width - 20)) width -= 20;
+  Object.assign(element.style, { width: `${width}px`, marginInline: 'auto' });
+  return heightFor(width);
+}
 async function openEnlarged() {
   enlarged.value = true;
   await nextTick();
@@ -381,7 +397,7 @@ onMounted(() => {
   themeObserver = new MutationObserver(scheduleRender);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 });
-watch(() => [props.spec, props.locale, props.height], scheduleRender);
+watch(() => [props.spec, props.locale, props.height, look?.value], scheduleRender);
 onBeforeUnmount(() => {
   renderVersion += 1;
   cancelAnimationFrame(frame);

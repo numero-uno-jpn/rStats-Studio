@@ -25,7 +25,7 @@ export function emmMeansSpec(Plot, context, { rows, labels }) {
 /** data: { lines: [{ xvar, yvar, tvar, yvarLabel }], showLegend: boolean, labels: { x, y } } */
 export function emmInteractionSpec(Plot, context, { lines, showLegend, labels }) {
   const groups = groupsOf(lines, 'tvar');
-  const legend = showLegend ? lineLegend(groups, { width: context.width }) : null;
+  const legend = showLegend ? lineLegend(groups, { width: context.width, fontSize: context.look?.fontSize }) : null;
   const marks = lines.length
     ? [
         ...kindsOfLines(Plot, lines, groups, { field: 'tvar', x: 'xvar', y: 'yvar', tip: true }),

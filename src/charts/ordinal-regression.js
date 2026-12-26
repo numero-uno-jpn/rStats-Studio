@@ -6,7 +6,7 @@ import { groupsOf, kindsOfLines, lineLegend } from './line-legend.js';
 /** data: { curves: [{ x, prob, category, probLabel }], numeric: boolean, labels: { x, y, category } } */
 export function ordinalProbabilitiesSpec(Plot, context, { curves, numeric, labels }) {
   const categories = groupsOf(curves, 'category');
-  const legend = numeric ? lineLegend(categories, { width: context.width, title: labels.category }) : null;
+  const legend = numeric ? lineLegend(categories, { width: context.width, fontSize: context.look?.fontSize, title: labels.category }) : null;
   return {
     marginTop: 14 + (legend?.height ?? 0),
     marginLeft: 60,
