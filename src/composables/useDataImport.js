@@ -1,5 +1,7 @@
 import { computed, ref } from 'vue';
-import { readDataFile } from '../services/rstats-io.js';
+import { directText } from '../i18n/direct-entry.js';
+import { formatOfPasted } from '../services/pasted-data.js';
+import { readData } from '../services/read-data.js';
 import { importReaderLabelMessages } from '../i18n/app-copy.js';
 import { notify } from './useNotifications.js';
 
@@ -42,12 +44,12 @@ export function useDataImport(ctx) {
 
   const importUserNa = computed(() => parsedImportOptions.value.statistical?.userNa === true);
 
-  /** Opens the import dialog with data pasted as text (tabs or commas between the columns). */
+  /** Opens the import dialog with data pasted as text: CSV, TSV, JSON or YAML, told by the text itself (services/pasted-data.js). */
   async function importPastedText(text, name) {
-    const tabs = text.includes('\t');
-    const file = new File([text], name + (tabs || !text.includes(',') ? '.tsv' : '.csv'), { type: tabs ? 'text/tab-separated-values' : 'text/csv' });
+    const { extension, options, problem } = await formatOfPasted(text);
+    if (problem) return;
     importDialogOpener.value = document.querySelector('.data-menu-button');
-    await openImport(file);
+    await openImport(new File([text], `${name}.${extension}`, { type: 'text/plain' }), options);
   }
   async function importDataFile(event) {
     const file = event.target.files?.[0];
@@ -61,16 +63,16 @@ export function useDataImport(ctx) {
     await openImport(file);
     event.target.value = '';
   }
-  async function openImport(file) {
-    importOptionsJson.value = '{}';
-    appliedImportOptionsJson.value = '{}';
+  async function openImport(file, options = {}) {
+    importOptionsJson.value = JSON.stringify(options, null, 2);
+    appliedImportOptionsJson.value = importOptionsJson.value;
     importSettingsError.value = '';
     try {
       pendingImportFile.value = file;
-      pendingDataset.value = await readDataFile(file, {}, { locale: locale.value });
+      pendingDataset.value = await readData(file, options, { locale: locale.value });
     } catch (error) {
       pendingImportFile.value = null;
-      notify(t('importError') + ' ' + error.message, { tone: 'error' });
+      notify(t('importError') + ' ' + (error.reason ? directText(locale.value)(error.reason) : error.message), { tone: 'error' });
     }
   }
 
@@ -115,7 +117,7 @@ export function useDataImport(ctx) {
     importSettingsError.value = '';
     try {
       const options = parseImportOptions();
-      const preview = await readDataFile(pendingImportFile.value, options, { locale: locale.value });
+      const preview = await readData(pendingImportFile.value, options, { locale: locale.value });
       pendingDataset.value = preview;
       const canonical = JSON.stringify(options, null, 2);
       importOptionsJson.value = canonical;

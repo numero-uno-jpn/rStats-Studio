@@ -1,5 +1,7 @@
 // The predictors of a discriminant analysis: columns of numbers as amounts, columns of words as categories (each category but the
 // first has a coefficient, as in R). With categories only, this is Hayashi's quantification method II.
+import { categoryName, formulaName } from '../../services/formula-words.js';
+
 const isBlank = (value) => value === null || value === undefined || value === '';
 const isAmount = (variable) => ['number', 'integer'].includes(variable.type);
 const nameOf = (variable) => variable.label || variable.name;
@@ -8,20 +10,22 @@ const nameOf = (variable) => variable.label || variable.name;
 export function discriminantTerms(rows, predictors) {
   const data = {};
   const terms = [];
-  predictors.forEach((variable, i) => {
+  predictors.forEach((variable) => {
+    const own = formulaName(variable.name);
     const cells = rows.map((row) => row[variable.name]);
     if (isAmount(variable)) {
-      data[`p${i}`] = cells.map((cell) => cell ?? null);
-      terms.push({ key: `p${i}`, name: nameOf(variable), variable: nameOf(variable) });
+      data[own] = cells.map((cell) => cell ?? null);
+      terms.push({ key: own, name: nameOf(variable), variable: nameOf(variable) });
       return;
     }
     const levels = [...new Set(cells.filter((cell) => !isBlank(cell)).map(String))].sort();
-    levels.slice(1).forEach((category, j) => {
-      data[`p${i}_${j + 1}`] = cells.map((cell) => (isBlank(cell) ? null : Number(String(cell) === category)));
-      terms.push({ key: `p${i}_${j + 1}`, name: `${nameOf(variable)}: ${category}`, variable: nameOf(variable), category, first: levels[0] });
+    levels.slice(1).forEach((category) => {
+      const key = categoryName(variable.name, category);
+      data[key] = cells.map((cell) => (isBlank(cell) ? null : Number(String(cell) === category)));
+      terms.push({ key, name: `${nameOf(variable)}: ${category}`, variable: nameOf(variable), category, first: levels[0] });
     });
     // One category only: it separates nothing, which the fit says by itself.
-    if (levels.length < 2) { data[`p${i}`] = cells.map((cell) => (isBlank(cell) ? null : 0)); terms.push({ key: `p${i}`, name: nameOf(variable), variable: nameOf(variable) }); }
+    if (levels.length < 2) { data[own] = cells.map((cell) => (isBlank(cell) ? null : 0)); terms.push({ key: own, name: nameOf(variable), variable: nameOf(variable) }); }
   });
   return { data, terms };
 }

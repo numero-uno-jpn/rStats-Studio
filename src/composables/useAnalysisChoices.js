@@ -2,6 +2,7 @@ import { computed, toRaw, watch } from 'vue';
 import { orderedLevels } from '../services/data-definitions.js';
 import { createTranslator } from '../i18n/messages.js';
 import { toAnalysisData } from '../services/analysisData.js';
+import { isFactor, mentions, NAME } from '../services/formula-words.js';
 import { formulaColumns, rewriteSettings } from '../services/formula-columns.js';
 import { coxFormulaOf, followedFormulas, glmFormulaOf, rebuiltFormulas } from '../services/model-formulas.js';
 import { followedRowFilters } from '../services/analysis-rows.js';
@@ -17,7 +18,7 @@ const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaC
 export function useAnalysisChoices(ctx) {
   const {
     analysisVariable, contingencyColumnVariable, contingencyRowVariable, contingencySource, contingencyStrataVariable, correlationAdjustVariables, coxChangeVariables, coxFormula, coxPredictorVariables, coxStatusVariable, coxStrataVariable, coxSubgroupExposureVariable, coxSubgroupVariables,
-    coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, didCovariates, didFirstTreated, didGroupVariable, didOutcomeVariable, didTimeVariable, didTreatedValue, frequencyGoodness, frequencyShares, frequencyTestLevel, frequencyVariable,
+    coxLevels, coxSurvivalProfiles, coxTimeVariable, cumincCencode, cumincStatusVariable, dataset, didCovariates, didFirstTreated, didGroupVariable, didOutcomeVariable, didTimeVariable, didTreatedValue, frequencyGoodness, frequencyShares, frequencyTestLevel, frequencyVariable,
     glmFormula, glmLevels, glmPredictorVariables, glmClusterVariable, glmTrialsVariable, regressionClusterVariable, glmResponseVariable, glmSubgroupExposureVariable, glmSubgroupVariables, groupVariable, locale, metaEffectVariable,
     metaSeVariable, metaStudyVariable, multivariateCanonicalFirst, multivariateCanonicalSecond, multivariateMcaVariables, multivariateMcaSupplementary, multivariateKmeansX, multivariateKmeansY, multivariatePredictors,
     multivariateResponses, multivariateVariables, networkReferenceGroup, networkTreatment1Variable,
@@ -57,15 +58,13 @@ export function useAnalysisChoices(ctx) {
 
   const coxProfileVariables = computed(() => {
     const formula = coxFormula.value || '';
-    const response = formula.match(/\bSurv\s*\(\s*(v\d+)\s*,\s*(v\d+)/i);
+    const response = formula.match(new RegExp(`Surv\\s*\\(\\s*(${NAME})\\s*,\\s*(${NAME})`, 'iu'));
     const responseNames = new Set(response ? [response[1], response[2]] : []);
-    const referenced = new Set([...formula.matchAll(/\bv\d+\b/g)].map((match) => match[0]));
-    const factorTerms = new Set([...formula.matchAll(/\bfactor\s*\(\s*(v\d+)\s*\)/gi)].map((match) => match[1]));
     return dataset.value.variables.map((variable) => {
       const formulaName = formulaAlias(variable);
-      const isCategorical = categoricalVariables.value.some((candidate) => candidate.id === variable.id) || ['factor', 'text'].includes(variable.type) || factorTerms.has(formulaName);
+      const isCategorical = categoricalVariables.value.some((candidate) => candidate.id === variable.id) || ['factor', 'text'].includes(variable.type) || isFactor(formula, formulaName);
       return { ...variable, formulaName, profileKind: isCategorical ? 'categorical' : 'numeric' };
-    }).filter((variable) => referenced.has(variable.formulaName) && !responseNames.has(variable.formulaName));
+    }).filter((variable) => mentions(formula, variable.formulaName) && !responseNames.has(variable.formulaName));
   });
 
   function coxProfileLevels(variable) {
@@ -169,6 +168,7 @@ export function useAnalysisChoices(ctx) {
     coxSubgroupExposureVariable.value = '';
     coxSubgroupVariables.value = [];
     coxChangeVariables.value = [];
+    coxLevels.value = {};
     glmSubgroupExposureVariable.value = '';
     glmSubgroupVariables.value = [];
     glmClusterVariable.value = '';
@@ -197,6 +197,9 @@ export function useAnalysisChoices(ctx) {
 
   const coxFormulaOfChoice = (data = dataset.value) => coxFormulaOf(chosen(), data);
   function buildCoxFormula() { coxFormula.value = coxFormulaOfChoice() || coxFormula.value; }
+  // The formulas of the columns that the settings begin with.
+  if (!glmFormula.value) buildGlmFormula();
+  if (!coxFormula.value) buildCoxFormula();
 
   // The columns were added, deleted, moved or renamed, or have another type or scale: the formulas in the form keep meaning the
   // same columns, before anything else reads them (services/formula-columns.js). One that followed the chosen columns still does.

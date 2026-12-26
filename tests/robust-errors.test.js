@@ -16,7 +16,6 @@ const api = await loadRStats();
 const expected = JSON.parse(readFileSync(new URL('./fixtures/robust-errors.json', import.meta.url), 'utf8'));
 const names = Object.keys(expected.data);
 const rows = expected.data.y.map((_, i) => Object.fromEntries(names.map((name) => [name, expected.data[name][i]])));
-// v1 clinic, v2 arm, v3 sex, v4 age, v5 y, v6 ev, v7 one
 const variables = names.map((name) => ({ id: name, name, type: ['age', 'y', 'one'].includes(name) ? 'number' : 'text', role: ['age', 'y', 'one'].includes(name) ? 'continuous' : 'nominal', ...(name === 'arm' ? { levels: ['std', 'new'] } : {}) }));
 const { analysisOptionDefaults } = notebookApp().options;
 async function record(section, options, data = rows) {
@@ -26,8 +25,8 @@ async function record(section, options, data = rows) {
   const result = await run({ api, rs: api.core, executionDataset: dataset, executionSection: section, executionLocale: 'en', executionOptions: all, getOption: (key) => all[key], locale: { value: 'en' }, t: createTranslator('en') });
   return { section, options: all, inputSnapshot: { dataset }, result };
 }
-const linear = (options, data) => record('regression', { regressionModelType: 'linear', outcomeVariable: 'y', predictorVariable: 'age', regressionFormula: 'v5 ~ v2 + v4', regressionEmmEnabled: false, ...options }, data);
-const poisson = (options, data) => record('glm', { glmFamily: 'poisson', glmLink: 'log', glmResponseVariable: 'ev', glmEventValue: 'yes', glmPredictorVariables: ['arm', 'age'], glmFormula: 'v6 ~ v2 + v4', glmShowConfint: true, glmErrors: 'HC0', ...options }, data);
+const linear = (options, data) => record('regression', { regressionModelType: 'linear', outcomeVariable: 'y', predictorVariable: 'age', regressionFormula: 'y ~ arm + age', regressionEmmEnabled: false, ...options }, data);
+const poisson = (options, data) => record('glm', { glmFamily: 'poisson', glmLink: 'log', glmResponseVariable: 'ev', glmEventValue: 'yes', glmPredictorVariables: ['arm', 'age'], glmFormula: 'ev ~ arm + age', glmShowConfint: true, glmErrors: 'HC0', ...options }, data);
 const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b)), `${a} ≠ ${b}`);
 const compare = (rowsShown, list, limits) => rowsShown.forEach((row, i) => [row.estimate, row.stdError, row.statistic, row.p, ...row[limits]].forEach((value, j) => near(value, list[i][j])));
 const logged = (row) => ({ ...row, limits: row.ratioLimits ? row.ratioLimits.map(Math.log) : row.limits });
@@ -51,7 +50,7 @@ test('modified Poisson regression: risk ratios of a yes or no with robust errors
     assert.ok(table.columns.some(({ label }) => label === 'Risk ratio'));
     assert.match(table.notes.join(), /ev = yes.*Robust standard errors/);
   }
-  const numbers = await poisson({ glmResponseVariable: 'one', glmFormula: 'v7 ~ v2 + v4' });
+  const numbers = await poisson({ glmResponseVariable: 'one', glmFormula: 'one ~ arm + age' });
   near(numbers.result.robust.stdError[1], expected.poisson.HC0[1][1]);
   assert.ok(analysisTables({ ...numbers, options: { ...numbers.options, glmOffset: 'age' } }, 'en')[0].columns.some(({ label }) => label === 'Rate ratio'));
 });

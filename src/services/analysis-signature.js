@@ -104,7 +104,8 @@ export function blockingReasons(record, dataset) {
   const reasons = [];
   for (const id of dependencies.columnIds || []) {
     const before = created.find((variable) => variable.id === id);
-    const name = before?.name ?? id;
+    // '' when nothing knows its name any more: shown in words, never as its ID.
+    const name = before?.name ?? '';
     const now = dataset.variables.find((variable) => variable.id === id);
     if (!now) reasons.push({ kind: 'missing', columnId: id, name });
     else if (before && NUMERIC_TYPES.has(before.type) && !NUMERIC_TYPES.has(now.type)) reasons.push({ kind: 'notNumeric', columnId: id, name: now.name });

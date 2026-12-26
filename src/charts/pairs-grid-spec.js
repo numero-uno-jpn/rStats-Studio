@@ -3,6 +3,7 @@
 // (services/pairs-grid-export.js), so both draw the same figure. Axes only on the outer row and column.
 import { paletteColors } from './palettes.js';
 import { jitterOffsets } from './chart-layout.js';
+import { extentOf, RASTER_FROM, rasterDots } from './raster-dots.js';
 
 /** The palette's colours with the theme's (charts/theme-colors.js) where it needs them. */
 export function pairsPalette(options, colors) {
@@ -24,11 +25,23 @@ export function pairsCellSpec(cell, { showX, showY, options }) {
     const r = options.pointSize;
     const alpha = options.opacity;
     if (cell.kind === 'scatter') {
+      // Two lists of numbers from the worker, or a list of points.
+      const { points } = cell;
+      const [xs, ys] = points.x ? [points.x, points.y] : ['x', 'y'].map((key) => points.map((point) => point[key]));
+      // Many points as one image; the scales are then given, as the image has none.
+      const raster = points.length > RASTER_FROM;
+      const heights = [
+        ...(cell.band ?? []).flatMap((row) => (options.band ? [row.fit, row.confLower, row.confUpper] : [row.fit])),
+        ...(cell.smooth ?? []).map((point) => point.y),
+      ];
       return {
         ...base,
+        ...(raster ? { x: { ...base.x, domain: extentOf(xs) }, y: { ...base.y, domain: extentOf(ys, heights) } } : {}),
         marks: [
           ...(cell.band && options.band ? [Plot.areaY(cell.band, { x: 'x', y1: 'confLower', y2: 'confUpper', fill: accent, fillOpacity: 0.2 })] : []),
-          Plot.dot(cell.points, { x: 'x', y: 'y', r, fill: ink, fillOpacity: alpha }),
+          raster
+            ? rasterDots(points.length, (i) => [xs[i], ys[i]], { r, fill: ink, opacity: alpha })
+            : Plot.dot({ length: points.length }, { x: xs, y: ys, r, fill: ink, fillOpacity: alpha }),
           ...(cell.band ? [Plot.line(cell.band, { x: 'x', y: 'fit', stroke: accent, strokeWidth: 1.5 })] : []),
           ...(cell.smooth ? [Plot.line(cell.smooth, { x: 'x', y: 'y', stroke: palette[2] ?? accent, strokeWidth: 1.5, strokeDasharray: '4,3' })] : []),
         ],
@@ -71,23 +84,28 @@ export function pairsCellSpec(cell, { showX, showY, options }) {
     // Outliers only with "outliers"; "all" draws every point instead, "none" no point.
     const outliers = options.boxPoints === 'outliers' ? (cell.outliers ?? []).map((point) => ({ ...point, c: at(point.group) })) : [];
     const means = (cell.means ?? []).map((mean) => ({ ...mean, c: at(mean.group) }));
+    const raster = points.length + outliers.length > RASTER_FROM;
+    const dots = (list, style, vector) => (raster ? rasterDots(list.length, (i) => (h ? [list[i].y, list[i].c] : [list[i].c, list[i].y]), { r, ...style }) : Plot.dot(list, vector));
+    const domain = raster ? { domain: extentOf(...[points, outliers, means].map((list) => list.map((point) => point.y)), boxes.flatMap((box) => [box.lower, box.upper])) } : {};
     const marks = h
       ? [
         Plot.ruleY(boxes, { y: 'c', x1: 'lower', x2: 'upper', stroke: ink }),
         Plot.rect(boxes, { y1: (d) => d.c - half, y2: (d) => d.c + half, x1: 'q1', x2: 'q3', fill: ink, fillOpacity: 0.3, stroke: ink }),
         Plot.ruleX(boxes, { x: 'median', y1: (d) => d.c - half, y2: (d) => d.c + half, stroke: ink, strokeWidth: 2 }),
-        Plot.dot(points, { y: 'c', x: 'y', r, fill: ink, fillOpacity: alpha }),
-        Plot.dot(outliers, { y: 'c', x: 'y', r, stroke: ink }),
+        dots(points, { fill: ink, opacity: alpha }, { y: 'c', x: 'y', r, fill: ink, fillOpacity: alpha }),
+        dots(outliers, { stroke: ink }, { y: 'c', x: 'y', r, stroke: ink }),
         Plot.dot(means, { y: 'c', x: 'y', r: r + 1.5, symbol: 'diamond', fill: accent }),
       ]
       : [
         Plot.ruleX(boxes, { x: 'c', y1: 'lower', y2: 'upper', stroke: ink }),
         Plot.rect(boxes, { x1: (d) => d.c - half, x2: (d) => d.c + half, y1: 'q1', y2: 'q3', fill: ink, fillOpacity: 0.3, stroke: ink }),
         Plot.ruleY(boxes, { y: 'median', x1: (d) => d.c - half, x2: (d) => d.c + half, stroke: ink, strokeWidth: 2 }),
-        Plot.dot(points, { x: 'c', y: 'y', r, fill: ink, fillOpacity: alpha }),
-        Plot.dot(outliers, { x: 'c', y: 'y', r, stroke: ink }),
+        dots(points, { fill: ink, opacity: alpha }, { x: 'c', y: 'y', r, fill: ink, fillOpacity: alpha }),
+        dots(outliers, { stroke: ink }, { x: 'c', y: 'y', r, stroke: ink }),
         Plot.dot(means, { x: 'c', y: 'y', r: r + 1.5, symbol: 'diamond', fill: accent }),
       ];
-    return h ? { ...base, y: { ...base.y, ...across }, marks } : { ...base, x: { ...base.x, ...across }, marks };
+    return h
+      ? { ...base, x: { ...base.x, ...domain }, y: { ...base.y, ...across }, marks }
+      : { ...base, x: { ...base.x, ...across }, y: { ...base.y, ...domain }, marks };
   };
 }

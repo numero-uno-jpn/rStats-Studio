@@ -21,6 +21,7 @@ src/
     <id>/run.js           実行: データと設定から rStats.js を呼び、結果オブジェクトを返す
     <id>/format.js        結果の整形 (rStats.js の format() 以外が必要な分析だけ)
     <id>/table.js         論文向けの結果の表 (ある分析だけ。仕様書 §34)
+    auto-tables/          専用の表のない分析の表。結果から自動で作る (仕様書 §75)
     <id>/Form.vue         設定フォーム
   components/             画面の部品 (ワークシート、結果表示、グラフ、Notebook のレポートなど)
     AnalysisResultsPanels.vue  結果エリア全体 (rStats.js の出力と各分析の結果パネル)
@@ -75,6 +76,7 @@ e2e/                      Playwright のテスト
 - `components/VariableInspectorDialog.vue` が列の要約・確かめたい値・定義と設定・取り込みの情報を 1 つにまとめる。開くのは `composables/useVariableInspector.js` の `openVariableInspector(id)` (どの部品からでも呼べる。ダイアログは App.vue に 1 つ)
 - 要約は `useColumnSummary` を列全体で使う。確かめたい値は `services/notable-values.js` (外れ値は rStats.js の `boxplotStats`)。設定の変更は App.vue 経由で `useDatasetEditing` の関数に渡る (Undo が効く)
 - ワークシートの列・セルを見せるのは `Worksheet.vue` の `revealCell(variableId, rowId)` (選択して、グリッドの中だけをスクロール)
+- 入力の確定 (`@change`) で値を渡す欄は、`:value="unlessTyping(id, 値)"` と書く (`services/typing.js`)。`:value` に値をそのまま渡すと、入力の途中に描き直しが入ったときに文字が消える
 - 列の尺度の初期値: 数値の列は `services/column-role.js` の `defaultNumericRole` (ReactiveStat と同じ決まり。仕様書 §4.3)。読み込み (`rstats-io.js` の `makeVariables`) と列の追加・変換 (`useDatasetEditing.js`) で使う
 
 ## 生成フォーム (rstats-ui)
@@ -93,7 +95,7 @@ e2e/                      Playwright のテスト
 - カードの最新の状態は保存せず、表示のたびに判定する (`App.vue` の `cardStates`)。結果の上の帯 (`CardStatusBand.vue`) と一覧のバッジに出す
 - 計算に使ったデータは版ごとに 1 回だけ保存する (`services/dataset-versions.js`。内容の署名で重複を除き、どのカードも使わない版は消し、合計 50MB を超えたら古い版から使った列だけに縮める)。プロジェクトファイルと IndexedDB の保存に含まれる。「作成時のデータを読み込む」はこの版を `commitDatasetChange` で戻す (Undo できる)
 - 別のデータで作ったカードを今のデータで動かすときは、列を名前で対応づけて設定の列 ID を置き換える (`services/column-mapping.js`)。名前が合わなければ「列を対応づける」で選ぶ。GLM・Cox の式は組み立て直す
-- 式の中の列 (v1, v2, …) は `services/formula-columns.js`、別のカードのモデルを使うカードは `services/card-models.js`、行の順序は `generated/row-order.js` (`docs/NOTEBOOK_DATA_CHANGES.ja.md` 5.1〜5.3)
+- 式の中の列の名前は `services/formula-words.js` (使えない文字のエスケープ `formulaName` と、元に戻す `plainText`)、名前の変更や別のデータへの対応は `services/formula-columns.js`、別のカードのモデルを使うカードは `services/card-models.js`、行の順序は `generated/row-order.js` (`docs/NOTEBOOK_DATA_CHANGES.ja.md` 5.1〜5.3)
 
 ## 分析を選ぶ画面
 
@@ -113,16 +115,16 @@ e2e/                      Playwright のテスト
 
 ## 保存と再開
 
-- 保存の単位は「作業」(データ、Notebook、変更履歴、レポートの下書き。中身は `.rstatsproj` と同じプロジェクト)。ブラウザへの保存は利用者の操作 (Notebook のペインの「作業 ▾」の「このブラウザに保存」) か、作業ごとに選ぶ自動保存 (既定オフ) だけで行う。黙って保存しない (共用 PC のため)
+- 保存の単位は「作業」(データ、Notebook、変更履歴、レポートの下書き。中身は 書き出すプロジェクトファイル (YAML) と同じプロジェクト)。ブラウザへの保存は利用者の操作 (Notebook のペインの「作業 ▾」の「このブラウザに保存」) か、作業ごとに選ぶ自動保存 (既定オフ) だけで行う。黙って保存しない (共用 PC のため)
 - 保存先は IndexedDB (`services/work-store.js`)。データベース `rStatsStudio` に、一覧用の `works` (名前、保存日時、行数・列数・ブロック数、自動保存) と中身の `projects` を分けて持つ。一覧を開くときに中身を読まない
-- タブごとの作業: 開いている作業の ID を sessionStorage に置き、再読み込みではその作業に戻る。新しいタブでは何も読み込まず、「再開…」から選ぶ
+- タブごとの作業: 開いている作業の ID を sessionStorage に置き、再読み込みではその作業に戻る。保存していない変更、設定、開いていた画面も戻る (`useTabState.js`、`services/tab-store.js`。仕様書 §74)。新しいタブでは何も読み込まず、「再開…」から選ぶ
 - 別のタブが同じ作業を先に保存していたら上書きせず、「<名前> (2)」として新しい作業に保存する (`saveTarget`、`uniqueWorkName`)。確認と書き込みは 1 つの処理 (トランザクション) で行い、間に別のタブの保存が入らないようにする (`saveTabWork`)
 - 保存済みの作業の名前と自動保存の設定は、変えたタブだけが書く (`updateWork`)。保存では上書きしない
 - 作業を削除したら、ほかのタブへ知らせる (`deletedWorksChannel`、BroadcastChannel)。その作業を開いているタブは「未保存」に戻り、自動保存を止めて、そのことを通知に出す
 - グラフ、ペアの図、Table 1 の設定は、初めて読んだ時からタブごとに持つ (`services/tab-settings.js`、sessionStorage)。localStorage の値は、新しいタブの初めの値にだけ使う
 - 新しく保存する作業の名前が、保存済みのものと同じなら「(2)」を付ける (`saveTabWork`)
 - アプリの部品を読み込めなかったとき (新しい版の公開で古いファイルが消えたときなど) は、保存と再読み込みを案内する通知を出す (Vite の `vite:preloadError`)
-- 未保存の変更 (データ、Notebook、レポートの下書きの変化) があるとき、ページを離れる前にブラウザの確認 (`beforeunload`) を出す。ブラウザへの保存か `.rstatsproj` の書き出しで「保存済み」になる
+- 未保存の変更 (データ、Notebook、レポートの下書きの変化) があるとき、ページを離れる前にブラウザの確認 (`beforeunload`) を出す。ブラウザへの保存か プロジェクトファイル の書き出しで「保存済み」になる
 - 前の版の保存 (`localStorage` の `rStatsStudioProject`) は、初回の起動時に「以前の保存」として IndexedDB へ移す。ID は中身から決めるので、2 つのタブが同時に移しても作業は 1 つになる (`addWork`)。Notebook だけの自動保存 (`rStatsStudioNotebook`) は消す
 - E2E 用に、自動操作のブラウザ (`navigator.webdriver`) のときだけ `window.__rStatsStudioTest.project()` で今の作業を読める
 
@@ -175,6 +177,10 @@ e2e/                      Playwright のテスト
 6. データが変わると、依存するブロックだけが古い扱いになり、固定していないものはバックグラウンドで再計算される
 
 保存される設定値のキー名 (ref の名前) は、Notebook (localStorage `rStatsStudioNotebook`)、プロジェクトファイル、e2e が参照する互換性上の約束です。変えないでください。
+
+### 計算のコード (仕様書 §82)
+
+`execute.js` は、計算の間に呼ばれた関数と引数を `noteCalls()` (`services/rstats-areas.js`) で受け取り、`analysisCode()` (`services/analysis-code.js`) で JavaScript と R のコードにして `result.code` に入れる。R への対応は `services/r-functions.js`、レポートの出力は `report-export.js` (HTML) と `report-rmd.js` (R Markdown)。計算エンジンの関数を足すときに、ここを直す必要はない (R のコードがないと書かれるだけ)
 
 ## エラーの伝え方
 

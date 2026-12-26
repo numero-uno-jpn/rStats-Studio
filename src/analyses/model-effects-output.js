@@ -1,23 +1,16 @@
 // The tables and figures of the interactions and curves of a model (model-effects.js), above its coefficients.
-import { columnPositions } from '../services/result-names.js';
+import { columnsIn } from '../services/result-names.js';
 import { effectText } from '../i18n/model-effects.js';
 import { createTranslator } from '../i18n/messages.js';
 import { withNames } from './coefficient-names.js';
 import { estimateText } from './contingency/figures.js';
-import { formulaNames } from '../generated/form-state.js';
 import { nameOfColumn, ratioUnit } from './table-shared.js';
 
 const shown = (value, locale) => (Number.isFinite(Number(value)) ? Number(value).toLocaleString(locale, { maximumSignificantDigits: 4, useGrouping: false }) : String(value));
 
-/** A name of the formula → the column's own name. A generated analysis writes the names of the data, the others v1, v2, … */
-function titlesIn(record, formula) {
-  if (record.section?.startsWith('rs:')) {
-    const variables = record.inputSnapshot?.dataset?.variables ?? [];
-    const names = formulaNames(variables);
-    const titles = new Map(variables.map((variable) => [names.get(variable.id), variable.label || variable.name]));
-    return (name) => titles.get(name) ?? name;
-  }
-  const columns = columnPositions(record, formula);
+/** A name of the formula → the column's own name. */
+function titlesIn(record) {
+  const columns = columnsIn(record);
   return (name) => withNames(name, columns);
 }
 
@@ -32,7 +25,7 @@ function outcomeOf(record, formula, nameOf) {
 function wordsOf(record, locale, W) {
   const { effects, values, fit } = record.result;
   const formula = String(record.result.formula ?? values?.formula ?? fit?.formula ?? '');
-  const nameOf = titlesIn(record, formula);
+  const nameOf = titlesIn(record);
   return {
     E: effectText(locale),
     nameOf,

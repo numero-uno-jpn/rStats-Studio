@@ -4,6 +4,7 @@
 // and redraws when its spec changes. PlotChart.vue remains the figure with the menu, sized to its container.
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { readChartColors } from '../charts/theme-colors.js';
+import { inPageTurn, leavePageTurn } from '../services/page-turns.js';
 
 const props = defineProps({
   // (Plot, { colors, width, height }) → Plot options (marks, scales, margins); width and height are set here.
@@ -22,7 +23,10 @@ let version = 0;
 async function draw() {
   const current = ++version;
   Plot ??= await import('@observablehq/plot');
-  if (current !== version || !host.value) return;
+  if (current === version) inPageTurn(drawNow);
+}
+function drawNow() {
+  if (!host.value) return;
   const colors = readChartColors(host.value);
   try {
     const figure = Plot.plot({
@@ -42,8 +46,8 @@ onMounted(() => {
   observer = new MutationObserver(() => void draw());
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 });
-onBeforeUnmount(() => observer?.disconnect());
-watch(() => [props.spec, props.width, props.height], () => void draw());
+onBeforeUnmount(() => { version += 1; observer?.disconnect(); leavePageTurn(drawNow); });
+watch(() => [props.spec, props.width, props.height, props.fontSize], () => void draw());
 </script>
 
 <template>

@@ -1,14 +1,15 @@
+import { reportCodeText } from '../i18n/report-code.js';
 import { resultTableText } from '../i18n/result-tables.js';
 
 const reportLabels = {
-  en: { report:'Research report',analysis:'Analysis',noResult:'No saved result is available for this block.',contents:'Contents',dataset:'Dataset',name:'Name',revision:'Revision',rows:'Rows',variables:'Variables',introduction:'Introduction',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility information',sourceBlock:'Source Notebook block',datasetRevision:'Dataset revision',engine:'Engine',runAt:'Run timestamp',created:'Created',locale:'Locale',printHint:'To create a PDF, open the browser print dialog and choose “Save as PDF”.',plotNote:'Plot data is preserved in the report snapshot and remains available in the project Notebook; one or more plot shapes could not be rendered in this HTML export.',figuresSkipped:'Figures left out because they are too large for the report: {n}. They remain in the Notebook.' },
-  ja: { report:'研究レポート',analysis:'解析',noResult:'このブロックに保存済みの結果はありません。',contents:'目次',dataset:'データセット',name:'名称',revision:'リビジョン',rows:'行数',variables:'変数数',introduction:'序文',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',sourceBlock:'元Notebookブロック',datasetRevision:'データセットrevision',engine:'計算エンジン',runAt:'実行日時',created:'作成日時',locale:'言語',printHint:'PDFを作成するには、ブラウザーの印刷画面で「PDFに保存」を選択してください。',plotNote:'図表データはレポートスナップショットとプロジェクトNotebookに保存されています。HTMLで描画できない図表形式が含まれています。',figuresSkipped:'レポートには大きすぎるため入れなかった図: {n} 個。図は Notebook に残っています。' },
-  zh: { report:'研究报告',analysis:'分析',noResult:'此区块没有可用的已保存结果。',contents:'目录',dataset:'数据集',name:'名称',revision:'版本',rows:'行数',variables:'变量数',introduction:'引言',result:'分析结果',comment:'说明与评论',options:'分析设置',provenance:'可复现性信息',sourceBlock:'源Notebook区块',datasetRevision:'数据集版本',engine:'计算引擎',runAt:'运行时间',created:'创建时间',locale:'语言',printHint:'要创建PDF，请打开浏览器打印对话框并选择“另存为PDF”。',plotNote:'图表数据保存在报告快照和项目Notebook中；此HTML导出包含无法绘制的图表格式。',figuresSkipped:'因过大而未放入报告的图: {n} 个。这些图仍保留在 Notebook 中。' },
-  ko: { report:'연구 보고서',analysis:'분석',noResult:'이 블록에 저장된 결과가 없습니다.',contents:'목차',dataset:'데이터 세트',name:'이름',revision:'리비전',rows:'행 수',variables:'변수 수',introduction:'서론',result:'분석 결과',comment:'주석 및 해석',options:'분석 설정',provenance:'재현성 정보',sourceBlock:'원본 Notebook 블록',datasetRevision:'데이터 세트 리비전',engine:'계산 엔진',runAt:'실행 시각',created:'생성 시각',locale:'언어',printHint:'PDF를 만들려면 브라우저 인쇄 대화상자에서 “PDF로 저장”을 선택하세요.',plotNote:'그림 데이터는 보고서 스냅샷과 프로젝트 Notebook에 보존됩니다. HTML에서 렌더링할 수 없는 그림 형식이 포함되어 있습니다.',figuresSkipped:'보고서에 넣기에 너무 커서 제외한 그림: {n}개. 그림은 Notebook에 남아 있습니다.' },
-  es: { report:'Informe de investigación',analysis:'Análisis',noResult:'No hay un resultado guardado para este bloque.',contents:'Contenido',dataset:'Conjunto de datos',name:'Nombre',revision:'Revisión',rows:'Filas',variables:'Variables',introduction:'Introducción',result:'Resultado',comment:'Comentario',options:'Configuración del análisis',provenance:'Información de reproducibilidad',sourceBlock:'Bloque de origen del Notebook',datasetRevision:'Revisión del conjunto de datos',engine:'Motor',runAt:'Fecha de ejecución',created:'Creado',locale:'Idioma',printHint:'Para crear un PDF, abra el diálogo de impresión del navegador y elija “Guardar como PDF”.',plotNote:'Los datos de los gráficos se conservan en el informe y en el Notebook; uno o más formatos no se pudieron representar en este HTML.',figuresSkipped:'Figuras omitidas por ser demasiado grandes para el informe: {n}. Siguen disponibles en el Notebook.' },
-  de: { report:'Forschungsbericht',analysis:'Analyse',noResult:'Für diesen Block ist kein gespeichertes Ergebnis vorhanden.',contents:'Inhalt',dataset:'Datensatz',name:'Name',revision:'Revision',rows:'Zeilen',variables:'Variablen',introduction:'Einleitung',result:'Ergebnis',comment:'Kommentar',options:'Analyseeinstellungen',provenance:'Reproduzierbarkeitsinformationen',sourceBlock:'Quellblock im Notebook',datasetRevision:'Datensatzrevision',engine:'Engine',runAt:'Ausführungszeitpunkt',created:'Erstellt',locale:'Sprache',printHint:'Für ein PDF öffnen Sie den Druckdialog des Browsers und wählen „Als PDF speichern“.',plotNote:'Diagrammdaten bleiben im Berichtssnapshot und im Projekt-Notebook erhalten; mindestens ein Diagrammformat kann in diesem HTML nicht dargestellt werden.',figuresSkipped:'Wegen ihrer Größe nicht in den Bericht aufgenommene Abbildungen: {n}. Sie bleiben im Notebook erhalten.' },
-  fr: { report:'Rapport de recherche',analysis:'Analyse',noResult:'Aucun résultat enregistré pour ce bloc.',contents:'Sommaire',dataset:'Jeu de données',name:'Nom',revision:'Révision',rows:'Lignes',variables:'Variables',introduction:'Introduction',result:'Résultat',comment:'Commentaire',options:'Paramètres de l’analyse',provenance:'Informations de reproductibilité',sourceBlock:'Bloc source du Notebook',datasetRevision:'Révision du jeu de données',engine:'Moteur',runAt:'Date d’exécution',created:'Créé',locale:'Langue',printHint:'Pour créer un PDF, ouvrez la boîte de dialogue d’impression et choisissez « Enregistrer au format PDF ».',plotNote:'Les données des graphiques sont conservées dans le rapport et le Notebook ; au moins un format de graphique ne peut pas être affiché dans ce HTML.',figuresSkipped:'Figures omises car trop volumineuses pour le rapport : {n}. Elles restent dans le Notebook.' },
-  'pt-BR': { report:'Relatório de pesquisa',analysis:'Análise',noResult:'Não há resultado salvo para este bloco.',contents:'Sumário',dataset:'Conjunto de dados',name:'Nome',revision:'Revisão',rows:'Linhas',variables:'Variáveis',introduction:'Introdução',result:'Resultado',comment:'Comentário',options:'Configurações da análise',provenance:'Informações de reprodutibilidade',sourceBlock:'Bloco de origem do Notebook',datasetRevision:'Revisão do conjunto de dados',engine:'Mecanismo',runAt:'Data da execução',created:'Criado',locale:'Idioma',printHint:'Para criar um PDF, abra a caixa de impressão do navegador e escolha “Salvar como PDF”.',plotNote:'Os dados dos gráficos são preservados no relatório e no Notebook; um ou mais formatos não puderam ser exibidos neste HTML.',figuresSkipped:'Figuras omitidas por serem grandes demais para o relatório: {n}. Elas continuam no Notebook.' },
+  en: { report:'Research report',analysis:'Analysis',noResult:'No saved result is available for this block.',contents:'Contents',dataset:'Dataset',name:'Name',revision:'Revision',rows:'Rows',variables:'Variables',introduction:'Introduction',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility information',datasetRevision:'Dataset revision',engine:'Engine',runAt:'Run timestamp',created:'Created',locale:'Locale',printHint:'To create a PDF, open the browser print dialog and choose “Save as PDF”.',plotNote:'Plot data is preserved in the report snapshot and remains available in the project Notebook; one or more plot shapes could not be rendered in this HTML export.',figuresSkipped:'Figures left out because they are too large for the report: {n}. They remain in the Notebook.' },
+  ja: { report:'研究レポート',analysis:'解析',noResult:'このブロックに保存済みの結果はありません。',contents:'目次',dataset:'データセット',name:'名称',revision:'リビジョン',rows:'行数',variables:'変数数',introduction:'序文',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',datasetRevision:'データセットrevision',engine:'計算エンジン',runAt:'実行日時',created:'作成日時',locale:'言語',printHint:'PDFを作成するには、ブラウザーの印刷画面で「PDFに保存」を選択してください。',plotNote:'図表データはレポートスナップショットとプロジェクトNotebookに保存されています。HTMLで描画できない図表形式が含まれています。',figuresSkipped:'レポートには大きすぎるため入れなかった図: {n} 個。図は Notebook に残っています。' },
+  zh: { report:'研究报告',analysis:'分析',noResult:'此区块没有可用的已保存结果。',contents:'目录',dataset:'数据集',name:'名称',revision:'版本',rows:'行数',variables:'变量数',introduction:'引言',result:'分析结果',comment:'说明与评论',options:'分析设置',provenance:'可复现性信息',datasetRevision:'数据集版本',engine:'计算引擎',runAt:'运行时间',created:'创建时间',locale:'语言',printHint:'要创建PDF，请打开浏览器打印对话框并选择“另存为PDF”。',plotNote:'图表数据保存在报告快照和项目Notebook中；此HTML导出包含无法绘制的图表格式。',figuresSkipped:'因过大而未放入报告的图: {n} 个。这些图仍保留在 Notebook 中。' },
+  ko: { report:'연구 보고서',analysis:'분석',noResult:'이 블록에 저장된 결과가 없습니다.',contents:'목차',dataset:'데이터 세트',name:'이름',revision:'리비전',rows:'행 수',variables:'변수 수',introduction:'서론',result:'분석 결과',comment:'주석 및 해석',options:'분석 설정',provenance:'재현성 정보',datasetRevision:'데이터 세트 리비전',engine:'계산 엔진',runAt:'실행 시각',created:'생성 시각',locale:'언어',printHint:'PDF를 만들려면 브라우저 인쇄 대화상자에서 “PDF로 저장”을 선택하세요.',plotNote:'그림 데이터는 보고서 스냅샷과 프로젝트 Notebook에 보존됩니다. HTML에서 렌더링할 수 없는 그림 형식이 포함되어 있습니다.',figuresSkipped:'보고서에 넣기에 너무 커서 제외한 그림: {n}개. 그림은 Notebook에 남아 있습니다.' },
+  es: { report:'Informe de investigación',analysis:'Análisis',noResult:'No hay un resultado guardado para este bloque.',contents:'Contenido',dataset:'Conjunto de datos',name:'Nombre',revision:'Revisión',rows:'Filas',variables:'Variables',introduction:'Introducción',result:'Resultado',comment:'Comentario',options:'Configuración del análisis',provenance:'Información de reproducibilidad',datasetRevision:'Revisión del conjunto de datos',engine:'Motor',runAt:'Fecha de ejecución',created:'Creado',locale:'Idioma',printHint:'Para crear un PDF, abra el diálogo de impresión del navegador y elija “Guardar como PDF”.',plotNote:'Los datos de los gráficos se conservan en el informe y en el Notebook; uno o más formatos no se pudieron representar en este HTML.',figuresSkipped:'Figuras omitidas por ser demasiado grandes para el informe: {n}. Siguen disponibles en el Notebook.' },
+  de: { report:'Forschungsbericht',analysis:'Analyse',noResult:'Für diesen Block ist kein gespeichertes Ergebnis vorhanden.',contents:'Inhalt',dataset:'Datensatz',name:'Name',revision:'Revision',rows:'Zeilen',variables:'Variablen',introduction:'Einleitung',result:'Ergebnis',comment:'Kommentar',options:'Analyseeinstellungen',provenance:'Reproduzierbarkeitsinformationen',datasetRevision:'Datensatzrevision',engine:'Engine',runAt:'Ausführungszeitpunkt',created:'Erstellt',locale:'Sprache',printHint:'Für ein PDF öffnen Sie den Druckdialog des Browsers und wählen „Als PDF speichern“.',plotNote:'Diagrammdaten bleiben im Berichtssnapshot und im Projekt-Notebook erhalten; mindestens ein Diagrammformat kann in diesem HTML nicht dargestellt werden.',figuresSkipped:'Wegen ihrer Größe nicht in den Bericht aufgenommene Abbildungen: {n}. Sie bleiben im Notebook erhalten.' },
+  fr: { report:'Rapport de recherche',analysis:'Analyse',noResult:'Aucun résultat enregistré pour ce bloc.',contents:'Sommaire',dataset:'Jeu de données',name:'Nom',revision:'Révision',rows:'Lignes',variables:'Variables',introduction:'Introduction',result:'Résultat',comment:'Commentaire',options:'Paramètres de l’analyse',provenance:'Informations de reproductibilité',datasetRevision:'Révision du jeu de données',engine:'Moteur',runAt:'Date d’exécution',created:'Créé',locale:'Langue',printHint:'Pour créer un PDF, ouvrez la boîte de dialogue d’impression et choisissez « Enregistrer au format PDF ».',plotNote:'Les données des graphiques sont conservées dans le rapport et le Notebook ; au moins un format de graphique ne peut pas être affiché dans ce HTML.',figuresSkipped:'Figures omises car trop volumineuses pour le rapport : {n}. Elles restent dans le Notebook.' },
+  'pt-BR': { report:'Relatório de pesquisa',analysis:'Análise',noResult:'Não há resultado salvo para este bloco.',contents:'Sumário',dataset:'Conjunto de dados',name:'Nome',revision:'Revisão',rows:'Linhas',variables:'Variáveis',introduction:'Introdução',result:'Resultado',comment:'Comentário',options:'Configurações da análise',provenance:'Informações de reprodutibilidade',datasetRevision:'Revisão do conjunto de dados',engine:'Mecanismo',runAt:'Data da execução',created:'Criado',locale:'Idioma',printHint:'Para criar um PDF, abra a caixa de impressão do navegador e escolha “Salvar como PDF”.',plotNote:'Os dados dos gráficos são preservados no relatório e no Notebook; um ou mais formatos não puderam ser exibidos neste HTML.',figuresSkipped:'Figuras omitidas por serem grandes demais para o relatório: {n}. Elas continuam no Notebook.' },
 };
 
 function escapeHtml(value) {
@@ -17,7 +18,7 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function getResultText(snapshot, locale) {
+export function getResultText(snapshot, locale) {
   const result = snapshot?.result;
   if (!result) return reportLabels[locale]?.noResult || reportLabels.en.noResult;
   const formatted = result.formattedByLocale;
@@ -100,8 +101,23 @@ function renderPlotSvg(plotData, title) {
     + marks + '</svg></figure>';
 }
 
+// `index` null: the only section of a report that has its title (report-section.js, `singleReport`).
+const R_DATA = 'data <- read.csv("rstats-studio-data.csv", check.names = FALSE, na.strings = "")\n';
+/** The code as it was run, and in R as far as there is one. Not in reports of before the code was kept. */
+function renderCode({ code }, locale) {
+  if (!code) return '';
+  const say = reportCodeText(locale);
+  const { js, r } = code;
+  const needs = r.packages.length ? `# install.packages(c(${r.packages.map((name) => JSON.stringify(name)).join(', ')}))\n` : '';
+  return '<h3>' + escapeHtml(say('code')) + '</h3>'
+    + (js.includes('const data = ') ? '<p class="code-note">' + escapeHtml(say('data')) + '</p>' : '')
+    + '<h4>' + escapeHtml(say('js')) + '</h4><pre class="code">' + escapeHtml(js) + '</pre>'
+    + '<h4>' + escapeHtml(say('r')) + '</h4>' + (r.complete ? '' : '<p class="code-note">' + escapeHtml(say(r.any ? 'someR' : 'noR')) + '</p>')
+    + (r.any ? '<pre class="code">' + escapeHtml(needs + (r.data ? R_DATA : '') + r.code) + '</pre>' : '');
+}
 function renderSection(section, locale, labels, index) {
   const snapshot = section.snapshot || {};
+  const heading = index === null ? '' : '<h2>' + (index + 1) + '. ' + escapeHtml(section.title || snapshot.title || snapshot.section || labels.analysis) + '</h2>';
   const tables = renderTables(snapshot, locale);
   const result = section.includeResult
     ? '<h3>' + escapeHtml(labels.result) + '</h3>' + tables + (tables ? '<h4>' + escapeHtml(resultTableText(locale)('output')) + '</h4>' : '') + '<pre class="result">' + escapeHtml(getResultText(snapshot, locale)) + '</pre>'
@@ -112,9 +128,9 @@ function renderSection(section, locale, labels, index) {
   const options = section.includeOptions && snapshot.options
     ? '<h3>' + escapeHtml(labels.options) + '</h3><pre>' + escapeHtml(JSON.stringify(snapshot.options, null, 2)) + '</pre>'
     : '';
+  const code = section.includeCode ? renderCode(snapshot, locale) : '';
   const provenance = section.includeProvenance
     ? '<h3>' + escapeHtml(labels.provenance) + '</h3><dl>'
-      + '<dt>' + escapeHtml(labels.sourceBlock) + '</dt><dd>' + escapeHtml(section.sourceBlockId) + '</dd>'
       + '<dt>' + escapeHtml(labels.datasetRevision) + '</dt><dd>' + escapeHtml(section.sourceDatasetRevision ?? '—') + '</dd>'
       + '<dt>' + escapeHtml(labels.engine) + '</dt><dd>' + escapeHtml(snapshot.engineName || 'rStats.js') + ' ' + escapeHtml(snapshot.engineVersion || '—') + '</dd>'
       + '<dt>' + escapeHtml(labels.runAt) + '</dt><dd>' + escapeHtml(snapshot.runAt || snapshot.updatedAt || snapshot.createdAt || '—') + '</dd>'
@@ -125,9 +141,8 @@ function renderSection(section, locale, labels, index) {
     const skippedNote = snapshot.figuresSkipped > 0
       ? '<p class="plot-note">' + escapeHtml(labels.figuresSkipped.replace('{n}', snapshot.figuresSkipped)) + '</p>'
       : '';
-    return '<section class="report-section"><h2>' + (index + 1) + '. ' + escapeHtml(section.title || snapshot.title || snapshot.section || labels.analysis) + '</h2>'
-      + '<p class="source">' + escapeHtml(labels.sourceBlock) + ': ' + escapeHtml(section.sourceBlockId) + '</p>'
-      + result + figures + comment + options + provenance + skippedNote + '</section>';
+    return '<section class="report-section">' + heading
+      + result + figures + comment + options + code + provenance + skippedNote + '</section>';
   }
   // Reports saved before figures were stored: a simple drawing of the saved plot data.
   const plotItems = Array.isArray(snapshot.result?.plots) && snapshot.result.plots.length
@@ -140,15 +155,14 @@ function renderSection(section, locale, labels, index) {
   const plotNote = plotItems.length > renderedPlots.length
     ? '<p class="plot-note">' + escapeHtml(labels.plotNote) + '</p>'
     : '';
-  return '<section class="report-section"><h2>' + (index + 1) + '. ' + escapeHtml(section.title || snapshot.title || snapshot.section || labels.analysis) + '</h2>'
-    + '<p class="source">' + escapeHtml(labels.sourceBlock) + ': ' + escapeHtml(section.sourceBlockId) + '</p>'
-    + result + plotSvgs + comment + options + provenance + plotNote + '</section>';
+  return '<section class="report-section">' + heading
+    + result + plotSvgs + comment + options + code + provenance + plotNote + '</section>';
 }
 
 export function serializeReportHtml(report, locale = 'en') {
   const labels = reportLabels[locale] || reportLabels.en;
   const sections = (report.sections || []).filter((section) => section.included !== false);
-  const contents = sections.map((section, index) => renderSection(section, locale, labels, index)).join('\n');
+  const contents = sections.map((section, index) => renderSection(section, locale, labels, report.single ? null : index)).join('\n');
   const toc = report.includeToc
     ? '<nav class="toc"><h2>' + escapeHtml(labels.contents) + '</h2><ol>' + sections.map((section) => '<li>' + escapeHtml(section.title || section.snapshot?.title || section.snapshot?.section || labels.analysis) + '</li>').join('') + '</ol></nav>'
     : '';
@@ -174,12 +188,25 @@ export function serializeReportHtml(report, locale = 'en') {
     + '<p class="print-hint">' + escapeHtml(labels.printHint) + '</p></body></html>';
 }
 
-export function downloadReportHtml(report, locale = 'en') {
+/** The report as plain text, for where a page cannot be pasted: the output, the comment and where it is from. */
+export function reportPlainText(report, locale = 'en') {
+  const labels = reportLabels[locale] || reportLabels.en;
+  const parts = [report.title || labels.report];
+  if (report.includeDatasetSummary) parts.push(`${labels.dataset}: ${report.dataset?.name || '—'} (${labels.rows}: ${report.dataset?.rows ?? '—'})`);
+  for (const { snapshot, comment } of report.sections) {
+    parts.push(getResultText(snapshot, locale));
+    if (comment) parts.push(`${labels.comment}\n${comment}`);
+    parts.push(`${labels.engine}: ${snapshot.engineName || 'rStats.js'} ${snapshot.engineVersion || '—'}\n${labels.runAt}: ${snapshot.runAt || snapshot.updatedAt || snapshot.createdAt || '—'}`);
+  }
+  return parts.join('\n\n') + '\n';
+}
+
+export function downloadReportHtml(report, locale = 'en', name = '') {
   const html = serializeReportHtml(report, locale);
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
-  const filename = (report.title || 'rstats-studio-report').normalize('NFKD')
+  const filename = name || (report.title || 'rstats-studio-report').normalize('NFKD')
     .replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'rstats-studio-report';
   anchor.href = url;
   anchor.download = filename + '.html';

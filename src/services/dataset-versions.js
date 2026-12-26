@@ -18,9 +18,6 @@ export function datasetVersionKey(dataset) {
 }
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
-// The places of the columns among those there were then belong to a card's own copy. In data that are worked with they would
-// give a column added later the name of another one.
-const withoutPositions = ({ columnPositions: _, ...dataset }) => dataset;
 const sizeOf = (version) => JSON.stringify(version.dataset).length;
 
 /** The dataset with only these columns (and the row ids). */
@@ -70,7 +67,7 @@ export function addVersion(versions, dataset, records, { dependencies = null, re
   const key = datasetVersionKey(dataset);
   const next = { ...(versions || {}) };
   // A reduced version may lack columns that this card uses: all of them are at hand now.
-  if (!next[key] || next[key].reduced) next[key] = { dataset: withoutPositions(clone(dataset)), savedAt: now, reduced: false };
+  if (!next[key] || next[key].reduced) next[key] = { dataset: clone(dataset), savedAt: now, reduced: false };
   const others = records.filter((record) => record.id !== recordId);
   return { key, versions: pruneVersions(next, [...others, { datasetVersion: key, dependencies }], limit) };
 }
@@ -81,9 +78,9 @@ export function addVersion(versions, dataset, records, { dependencies = null, re
  */
 export function creationDataset(record, versions) {
   const version = record?.datasetVersion ? versions?.[record.datasetVersion] : null;
-  if (version) return { dataset: withoutPositions(clone(version.dataset)), reduced: Boolean(version.reduced) };
+  if (version) return { dataset: clone(version.dataset), reduced: Boolean(version.reduced) };
   const snapshot = record?.inputSnapshot?.dataset;
   if (!snapshot?.variables?.length) return null;
-  const { revision: _revision, ...rest } = withoutPositions(clone(snapshot));
+  const { revision: _revision, ...rest } = clone(snapshot);
   return { dataset: { ...rest, revision: 0 }, reduced: true };
 }

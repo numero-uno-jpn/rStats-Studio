@@ -1,3 +1,4 @@
+import { columnsByName, hasEscapedNames, withPlainNames } from '../services/result-names.js';
 import { run as arimaRun } from './arima/run.js';
 import { bindingFor } from '../generated/catalog.js';
 import { generatedFigures } from '../generated/figures.js';
@@ -8,8 +9,9 @@ import { blandAltmanTables } from './bland-altman/table.js';
 import { run as contingencyRun } from './contingency/run.js';
 import { contingencyTables } from './contingency/table.js';
 import { run as correlationRegressionRun } from './correlation-regression/run.js';
-import { format as correlationRegressionFormat } from './correlation-regression/format.js';
+import { format as correlationRegressionFormat, ordinalParts } from './correlation-regression/format.js';
 import { effectFigures, effectTables } from './model-effects-output.js';
+import { autoTables, makeAutoTables, partsOf } from './auto-tables/index.js';
 import { correlationTables, regressionTables } from './correlation-regression/table.js';
 import { run as coxphRun } from './coxph/run.js';
 import { format as coxphFormat } from './coxph/format.js';
@@ -29,6 +31,7 @@ import { run as descriptivesRun } from './descriptives/run.js';
 import { run as etsRun } from './ets/run.js';
 import { format as etsFormat } from './ets/format.js';
 import { run as forecastComparisonRun } from './forecast-comparison/run.js';
+import { forecastComparisonTables } from './forecast-comparison/table.js';
 import { format as frequenciesFormat } from './frequencies/format.js';
 import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
@@ -54,6 +57,7 @@ import { run as publicationBiasRun } from './publication-bias/run.js';
 import { format as publicationBiasFormat } from './publication-bias/format.js';
 import { run as qualityControlRun } from './quality-control/run.js';
 import { run as spectralAnalysisRun } from './spectral-analysis/run.js';
+import { spectralTables } from './spectral-analysis/table.js';
 import { run as stationarityRun } from './stationarity/run.js';
 import { run as survivalRun } from './survival/run.js';
 import { format as survivalFormat } from './survival/format.js';
@@ -92,6 +96,9 @@ const withEffects = (tables, figures) => ({
  *   Without it the rStats.js formatter is used on `result.values`, with `options`.
  * - `tables(record, { T, t, format })` (optional) returns the result as tables for an article (services/result-table.js),
  *   shown above the formatted output, which is then folded.
+ *   An analysis without `tables` gets them from the parts of its result (auto-tables/), as does one whose `auto(result)`
+ *   is true; its own then stand above them. `parts(result)`: the results of the engine they are made of, where the
+ *   output shows fewer.
  * - `figures(record, { T, W, t })` (optional; the words of the figures, of the tables and of the app) returns the figures of the result (analyses/figures-shared.js), shown below the
  *   tables (components/ResultFigures.vue).
  *
@@ -103,14 +110,14 @@ export const analysisRegistry = {
   'arima': { run: arimaRun, format: arimaFormat },
   'bland-altman': { run: blandAltmanRun, tables: blandAltmanTables },
   'contingency': { run: contingencyRun, tables: contingencyTables, figures: contingencyFigures },
-  'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: correlationTables, figures: correlationFigures },
+  'correlation': { run: correlationRegressionRun, format: correlationRegressionFormat, tables: correlationTables, auto: () => true, figures: correlationFigures },
   'coxph': { run: coxphRun, format: coxphFormat, ...withEffects(coxTables, coxFigures) },
   'cuminc': { run: cumincRun, format: cumincFormat },
   'decomposition': { run: decompositionRun },
   'descriptives': { run: descriptivesRun, figures: descriptivesFigures },
   'ets': { run: etsRun, format: etsFormat },
-  'forecast-comparison': { run: forecastComparisonRun },
-  'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures, tables: frequenciesTables },
+  'forecast-comparison': { run: forecastComparisonRun, tables: forecastComparisonTables },
+  'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures, tables: frequenciesTables, auto: ({ proportionTest }) => Boolean(proportionTest) },
   'glm': { run: glmRun, ...withEffects(glmTables, glmFigures) },
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },
@@ -124,8 +131,8 @@ export const analysisRegistry = {
   'did': { run: didRun, tables: didTables, figures: didFigures },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
-  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, ...withEffects(regressionTables, regressionFigures) },
-  'spectral-analysis': { run: spectralAnalysisRun },
+  'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, auto: ({ kind }) => kind === 'ordinal-regression', parts: ordinalParts, ...withEffects(regressionTables, regressionFigures) },
+  'spectral-analysis': { run: spectralAnalysisRun, tables: spectralTables },
   'stationarity': { run: stationarityRun },
   // Only from the direct input (composables/useDirectEntry.js): a `typed` one is not in the list of analyses and has no example.
   'summary-means': { run: summaryMeansRun, tables: summaryMeansTables, figures: summaryMeansFigures, typed: true },
@@ -135,7 +142,7 @@ export const analysisRegistry = {
 };
 
 // Generated analyses (sections `rs:<function name>`, src/generated/) share one module.
-const generatedModule = { run: generatedRun, format: generatedFormat, ...withEffects(() => [], generatedFigures) };
+const generatedModule = { run: generatedRun, format: generatedFormat, auto: () => true, ...withEffects(() => [], generatedFigures) };
 
 /** The run/format module of a section: a dedicated analysis or a generated one. */
 export function analysisModuleFor(section) {
@@ -151,15 +158,44 @@ function formatOptionsFor(result) {
   return typeof result.exponentiate === 'boolean' ? { exponentiate: result.exponentiate ? 'always' : 'never' } : {};
 }
 
+// What an analysis made of its result, with the names of the columns as they are in the data.
+const plain = (record, made) => (hasEscapedNames(record.inputSnapshot?.dataset?.variables) ? withPlainNames(made) : made);
+
 /** The tables of a Notebook record in one language; [] for an analysis without them, or a result they cannot be read from. */
 export function analysisTables(record, locale, variables = []) {
   const tables = record ? analysisModuleFor(record.section)?.tables : null;
-  if (!tables || !record.result?.values) return [];
+  if ((!tables || !record.result?.values) && !record?.result?.autoTables) return [];
   try {
-    return tables({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) });
+    const own = tables && record.result.values ? tables({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) }) : [];
+    return plain(record, [...own, ...autoTables(record.result, locale)]);
   } catch (error) {
     console.warn('The result tables could not be made; the detailed output is shown instead.', error);
     return [];
+  }
+}
+
+/**
+ * The tables made of the parts of a result (auto-tables/), to be kept in it; undefined for an analysis that has its own, or
+ * when they cannot be made. `result`: with the names as formulas write them.
+ */
+export function autoTablesOf(section, result, dataset, api) {
+  const module = analysisModuleFor(section);
+  if (!module || (module.tables && !module.auto?.(result))) return undefined;
+  const format = module.format ?? (({ values }, code, tools) => tools.api.formatResult(values, code, tools.options));
+  try {
+    const { parts, lines } = partsOf(format, result, 'en', { api, options: formatOptionsFor(result) });
+    const own = module.parts?.(result);
+    const variables = dataset.allVariables ?? dataset.variables;
+    // With contrasts of its own the number behind a name is not a category.
+    const valuesOf = result.contrasts ? null : ({ name }) => [...new Set(dataset.rows.map((row) => row[name]).filter((value) => value !== null && value !== undefined && value !== ''))].map(String);
+    return makeAutoTables({
+      parts: own?.length ? own.map((value) => ({ value, options: {} })) : parts,
+      lines: (locale) => (lines.length ? partsOf(format, result, locale, { api, options: formatOptionsFor(result) }).lines : []),
+      title: (locale) => createTranslator(locale)(section), fn: result.fn, inputs: result.inputs, columns: columnsByName(variables), valuesOf, api,
+    });
+  } catch (error) {
+    console.warn('The result tables could not be made; the detailed output is shown instead.', error);
+    return undefined;
   }
 }
 
@@ -168,7 +204,7 @@ export function analysisFigures(record, locale) {
   const figures = record ? analysisModuleFor(record.section)?.figures : null;
   if (!figures || (record.result?.values ?? null) === null) return [];
   try {
-    return figures(record, { T: resultFigureText(locale), W: resultTableText(locale), t: createTranslator(locale), locale });
+    return plain(record, figures(record, { T: resultFigureText(locale), W: resultTableText(locale), t: createTranslator(locale), locale }));
   } catch (error) {
     console.warn('The figures of the result could not be made.', error);
     return [];

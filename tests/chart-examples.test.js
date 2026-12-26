@@ -11,7 +11,7 @@ import { applyPresetColumns, presetColumns, resolvePresetSettings, sampleDataset
 import { chartExampleLabel, chartExampleRequest, chartExamples, chartExamplesFor, TOOL_SETTINGS } from '../src/data/chart-examples.js';
 import { presetDatasets, presetDatasetToData } from '../src/data/preset-datasets/index.js';
 import { createTranslator } from '../src/i18n/messages.js';
-import { buildImportedRows, makeVariables, readByExtension } from '../src/services/rstats-io.js';
+import { buildImportedRows, makeVariables, originalNames, readByExtension } from '../src/services/rstats-io.js';
 import { looksLikeDates } from '../src/services/transforms/dates.js';
 
 const LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
@@ -22,7 +22,9 @@ const fixture = (name) => new URL('./fixtures/sample-datasets/' + name, import.m
 function dataOf(example) {
   if (!example.data) return { variables: [], rows: [] };
   if (example.data.dataset) return applyPresetColumns(example, presetDatasetToData(presetDatasets[example.data.dataset]));
-  const { result, kind } = readByExtension(io, new Uint8Array(readFileSync(fixture(example.data.sample + '.csv'))).buffer, 'csv');
+  const bytes = new Uint8Array(readFileSync(fixture(example.data.sample + '.csv'))).buffer;
+  const { result, kind } = readByExtension(io, bytes, 'csv');
+  originalNames(io, bytes, 'csv', {}, result);
   const variables = makeVariables(result, kind);
   return applyPresetColumns(example, { variables, rows: buildImportedRows(result, variables, kind).rows });
 }

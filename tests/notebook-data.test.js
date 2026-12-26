@@ -23,7 +23,7 @@ function otherData(order = ['Subject', 'Group', 'Follow-up', 'Age', 'Score', 'Ev
   return { ...data, id: 'other', variables: order.map((name) => ({ ...data.variables.find((variable) => variable.name === name) })).map((variable) => ({ ...variable, id: 'new-' + variable.id })) };
 }
 const open = (app, data) => { app.change(data); app.choices.applyDatasetDefaults(app.dataset.value); };
-const COX = { coxEventValue: '1', coxStrataVariable: '', coxFormula: 'Surv(v5, v6) ~ v3' };
+const COX = { coxEventValue: '1', coxStrataVariable: '', coxFormula: 'Surv(Follow_x2d_up, Event) ~ Age' };
 const lmState = { overloadId: 'sig-01', values: {}, slots: {}, formula: 'Score ~ Group', levels: {} };
 const emmState = (id) => ({ overloadId: 'sig-03', values: { object: { card: id }, specs: { columns: ['group'] } }, slots: {}, formula: null, levels: {} });
 async function modelAndMeans(app) {
@@ -42,8 +42,8 @@ function reopened(app) {
 const shown = (card) => card.result.formattedByLocale.en;
 
 for (const [name, section, settings] of [
-  ['generalized linear model', 'glm', { glmFormula: 'v4 ~ v3' }],
-  ['linear regression', 'regression', { regressionFormula: 'v4 ~ v3 + factor(v2)' }],
+  ['generalized linear model', 'glm', { glmFormula: 'Score ~ Age' }],
+  ['linear regression', 'regression', { regressionFormula: 'Score ~ Age + factor(Group)' }],
   ['Cox regression', 'coxph', COX],
 ]) {
   test(`${name}: calculated again after a column is put in, moved or deleted, the formula means the same columns`, async () => {
@@ -76,7 +76,7 @@ for (const [name, section, settings] of [
 
 test('a formula whose column was deleted is not calculated: the message names the column; Undo brings the formula back', async () => {
   const app = notebookApp();
-  const card = await app.run('glm', { glmFormula: 'v4 ~ v3 + v5' });
+  const card = await app.run('glm', { glmFormula: 'Score ~ Age + Follow_x2d_up' });
   const first = coefficients(card);
   app.change(withoutColumn(app.dataset.value, 'age'));
   await app.rerun(card);
@@ -84,33 +84,15 @@ test('a formula whose column was deleted is not calculated: the message names th
   assert.deepEqual(coefficients(app.card(card)), first);
   assert.notEqual(app.card(card).status, 'latest');
   app.editing.undoDatasetEdit();
-  assert.equal(app.options.glmFormula.value.replace(/\s/g, ''), 'v4~v3+v5');
+  assert.equal(app.options.glmFormula.value.replace(/\s/g, ''), 'Score~Age+Follow_x2d_up');
   assert.deepEqual(coefficients(await app.rerun(card)), first);
-});
-
-test('a card saved before the columns of its formula were kept: found in its data; not calculated when they cannot be told', async () => {
-  const app = notebookApp();
-  const card = await app.run('glm', { glmFormula: 'v4 ~ v3' });
-  const first = coefficients(card);
-  const { formulaColumns: _columns, ...old } = json(card);
-  const changed = withoutColumn(app.dataset.value, 'subject');
-  app.notebook.analysisHistory.value = [old];
-  app.change(changed);
-  assert.deepEqual(coefficients(await app.rerun(old)), first);
-
-  // Its data are gone (a very large file), and the columns have changed since.
-  const { inputSnapshot: _snapshot, ...bare } = old;
-  const unknown = notebookApp({ ...changed, revision: 5 }, { cards: [{ ...bare, datasetVersion: null, status: 'stale' }] });
-  await unknown.rerun(bare);
-  assert.match(unknown.error(), /v4/);
-  assert.deepEqual(coefficients(unknown.card(bare)), first);
 });
 
 test('on other data with the same columns in another order, the settings follow the columns', async () => {
   const runs = [
-    ['regression', { regressionFormula: 'v4 ~ v3' }],
-    ['regression', { regressionFormula: 'v4 ~ v2', regressionLevels: { group: 'Treatment,Control' } }],
-    ['glm', { glmFormula: 'v4 ~ v3 * v5' }],
+    ['regression', { regressionFormula: 'Score ~ Age' }],
+    ['regression', { regressionFormula: 'Score ~ Group', regressionLevels: { group: 'Treatment,Control' } }],
+    ['glm', { glmFormula: 'Score ~ Age * Follow_x2d_up' }],
     ['coxph', { ...COX, coxSurvivalProfiles: [{ id: 'p', label: 'P1', values: { age: '50' } }] }],
   ];
   for (const [section, settings] of runs) {
@@ -148,7 +130,7 @@ test('a generated analysis on other data takes the columns of the same names, or
 test('compared with a new calculation from the data kept with them, regressions show no difference', async () => {
   for (const settings of [
     { regressionModelType: 'linear', outcomeVariable: 'followup', predictorVariable: 'score' },
-    { regressionModelType: 'ordinal', ordinalResponseVariable: 'severity', ordinalPredictorVariables: ['age', 'score'], ordinalPlotVariable: 'score', ordinalPlotAt: '{"v3":60}' },
+    { regressionModelType: 'ordinal', ordinalResponseVariable: 'severity', ordinalPredictorVariables: ['age', 'score'], ordinalPlotVariable: 'score', ordinalPlotAt: '{"Age":60}' },
   ]) {
     const app = notebookApp();
     const card = await app.run('regression', settings);
@@ -283,7 +265,7 @@ test('a card without the value of the event (saved before it could be chosen) co
 
 test('a card copied or deleted while it is calculated does not stay "calculating"', async () => {
   const app = notebookApp();
-  const card = await app.run('glm', { glmFormula: 'v4 ~ v3' });
+  const card = await app.run('glm', { glmFormula: 'Score ~ Age' });
   app.notebook.rerunNotebookBlock(app.card(card));
   assert.equal(app.card(card).status, 'running');
   app.notebook.duplicateNotebookBlock(app.card(card));
@@ -304,9 +286,9 @@ test('new data leave no formula of the data before; a formula that follows the c
   open(app, { ...createSampleDataset(), id: 'text', variables: [{ id: 'a', name: 'A', type: 'text', role: 'nominal' }], rows: [{ __rowId: '1', A: 'x' }] });
   assert.deepEqual([app.options.glmFormula.value, app.options.coxFormula.value, json(app.options.regressionLevels.value)], ['', '', {}]);
   open(app, createSampleDataset());
-  assert.equal(app.options.glmFormula.value, 'v4 ~ v3');
+  assert.equal(app.options.glmFormula.value, 'Score ~ Age');
   app.change(withoutColumn(app.dataset.value, 'subject'));
-  assert.equal(app.options.glmFormula.value, 'v3 ~ v2');
+  assert.equal(app.options.glmFormula.value, 'Score ~ Age');
   app.change(withoutColumn(app.dataset.value, 'age'));
   assert.doesNotMatch(app.options.glmFormula.value, /«/);
 });

@@ -7,6 +7,7 @@ import { computed, inject, ref, useId, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
 import ColumnRow from './ColumnRow.vue';
 import SortableList from './SortableList.vue';
+import { cardStatusMessages } from '../i18n/app-copy.js';
 import { columnCountText, columnPickerLabel } from '../i18n/column-picker.js';
 import { columnCandidates, columnCountProblem, columnLimits } from '../services/column-candidates.js';
 import { moveItem } from '../services/sortable.js';
@@ -49,7 +50,7 @@ const missingColumns = inject('analysisMissingColumns', null);
 const unfit = computed(() => props.modelValue.flatMap((id) => {
   if (found.value.candidates.some((variable) => variable.id === id)) return [];
   const item = found.value.left.find(({ variable }) => variable.id === id);
-  return [item ? { id, variable: item.variable, note: L.value('unfit', { reason: reasonOf(item) }) } : { id, name: missingColumns?.value?.get(id) ?? id, note: L.value('gone') }];
+  return [item ? { id, variable: item.variable, note: L.value('unfit', { reason: reasonOf(item) }) } : { id, name: missingColumns?.value?.get(id) ?? (cardStatusMessages[props.locale] ?? cardStatusMessages.en).unknownColumn, note: L.value('gone') }];
 }));
 const chosen = computed(() => props.modelValue.map((id) => props.dataset.variables.find((variable) => variable.id === id)).filter(Boolean));
 const matches = computed(() => {

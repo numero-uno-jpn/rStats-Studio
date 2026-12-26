@@ -3,6 +3,7 @@
 // here changes its argument. The reshaping, summaries and joins themselves are done by the engine (`core`).
 //
 // Rows or columns left out: the same data (id and rows are kept). The others make other data, with a new id.
+import { formulaName } from '../formula-words.js';
 import { isUserMissing, orderedLevels } from '../data-definitions.js';
 import { defaultNumericRole } from '../column-role.js';
 import { fixedVariable, isLive, isResultColumn } from './derived-columns.js';
@@ -94,6 +95,9 @@ export function withoutColumns(dataset, ids) {
   return { dataset: { ...dataset, variables: dataset.variables.filter((variable) => !ids.includes(variable.id)), rows } };
 }
 
+// A column of Studio's own beside those of the data, which are called by their names: none of them has a no-break space first.
+const OWN = formulaName('\u00a0row');
+
 // ---------- wide → long ----------
 /**
  * { values: ids of the columns to put below each other, ids: of the columns that say whose a row is, others: keep the
@@ -104,19 +108,20 @@ export function toLong(dataset, { values, ids = [], others = true, namesTo, valu
   const kept = dataset.variables.filter((variable) => !values.includes(variable.id) && (ids.includes(variable.id) || others));
   // Words among numbers: all of them as words.
   const words = !stacked.every(isNumeric);
-  const frame = { row: dataset.rows.map((_, index) => index) };
-  stacked.forEach((variable, i) => { frame[`v${i}`] = dataset.rows.map((row) => { const value = read(row, variable); return value === null || !words ? value : String(value); }); });
-  const long = core.pivotLonger(frame, { cols: stacked.map((_, i) => `v${i}`), namesTo: 'name', valuesTo: 'value', valuesDropNa: dropMissing });
-  const from = Array.from(long.row, (index) => dataset.rows[index]);
+  const nameOf = new Map(stacked.map(({ name }) => [formulaName(name), name]));
+  const frame = { [OWN]: dataset.rows.map((_, index) => index) };
+  stacked.forEach((variable) => { frame[formulaName(variable.name)] = dataset.rows.map((row) => { const value = read(row, variable); return value === null || !words ? value : String(value); }); });
+  const long = core.pivotLonger(frame, { cols: [...nameOf.keys()], namesTo: 'name', valuesTo: 'value', valuesDropNa: dropMissing });
+  const from = Array.from(long[OWN], (index) => dataset.rows[index]);
   const used = new Set();
   const columns = [];
   if (!ids.length) {
     for (const variable of kept) used.add(variable.name);
-    columns.push(newColumn(freeName(idName, used), Array.from(long.row, (index) => index + 1), { role: 'id' }));
+    columns.push(newColumn(freeName(idName, used), Array.from(long[OWN], (index) => index + 1), { role: 'id' }));
   }
   for (const variable of kept) { used.add(variable.name); columns.push(keptColumn(dataset, variable, from)); }
   const names = stacked.map((variable) => variable.name);
-  columns.push(newColumn(freeName(namesTo, used), Array.from(long.name, (item) => names[Number(item.slice(1))]), { levels: names }));
+  columns.push(newColumn(freeName(namesTo, used), Array.from(long.name, (item) => nameOf.get(item)), { levels: names }));
   const levels = [...new Set(stacked.flatMap((variable) => (variable.levels ?? []).map(String)))];
   const sameScale = stacked.every(({ role }) => role === stacked[0].role) && stacked[0].role !== 'id';
   columns.push(newColumn(freeName(valuesTo, used), Array.from(long.value), { ...(levels.length ? { levels } : {}), ...(sameScale && (levels.length || stacked[0].role === 'ordinal') ? { role: stacked[0].role } : {}) }));
@@ -206,17 +211,17 @@ export function toSummary(dataset, { groups, values = [], stats = [], statNames 
     n: (list) => list.length, mean: (list) => core.mean(list), sd: (list) => (list.length > 1 ? core.sd(list) : NaN), median: (list) => core.median(list),
     q1: (list) => core.quantile(list, 0.25), q3: (list) => core.quantile(list, 0.75), min: least, max: greatest, sum: (list) => core.sum(list),
   };
-  const frame = { all: rows.map(() => 1) };
-  valueColumns.forEach((variable, i) => { frame[`v${i}`] = rows.map((row) => read(row, variable)); });
+  const frame = { [OWN]: rows.map(() => 1) };
+  valueColumns.forEach((variable) => { frame[formulaName(variable.name)] = rows.map((row) => read(row, variable)); });
   const table = core.aggregate(frame, { group: label }, (list) => {
     const present = Array.from(list).filter((value) => !isBlank(value));
     return Object.fromEntries(['n', ...stats.filter((stat) => stat !== 'n')].map((stat) => [stat, present.length || stat === 'n' ? compute[stat](present) : NaN]));
   });
   const used = new Set();
   const columns = groupColumns.map((variable) => { used.add(variable.name); return keptColumn(dataset, variable, ordered.map(({ row }) => row)); });
-  columns.push(newColumn(freeName(countName, used), Array.from(table['all.n']), { role: 'continuous' }));
-  valueColumns.forEach((variable, i) => {
-    for (const stat of stats) columns.push(newColumn(freeName(`${variable.name}_${statNames[stat] ?? stat}`, used), Array.from(table[`v${i}.${stat}`]), { role: 'continuous' }));
+  columns.push(newColumn(freeName(countName, used), Array.from(table[`${OWN}.n`]), { role: 'continuous' }));
+  valueColumns.forEach((variable) => {
+    for (const stat of stats) columns.push(newColumn(freeName(`${variable.name}_${statNames[stat] ?? stat}`, used), Array.from(table[`${formulaName(variable.name)}.${stat}`]), { role: 'continuous' }));
   });
   return { dataset: newDataset(dataset, name, columns, ordered.length), skipped };
 }

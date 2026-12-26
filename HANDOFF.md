@@ -1,11 +1,18 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-26
+Updated 2026-12-27
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## ここから始める (2026-12-26)
+## ここから始める (2026-12-27)
+**いちばん新しい状態**: 列の名前だけでの計算 (仕様書 §68) から、計算のコードと R Markdown (§82) までを実装した。`work/vue3-dashboard-foundation` へ push 済み (2026-12-27、ユーザーの了解)。CI の結果は GitHub で確かめる。`main` へはまだ出さない (ユーザーの指示)
+- テストの結果と、見つけて直した不具合は `PROGRESS.md` の末尾。手元の単体テストと E2E は全件成功。CI はまだ
+- ユーザーの確認待ち: 計算のコードと R Markdown の試作、基礎統計量の見た目
+- 計算エンジンの疑い (ETS) を報告するかどうかは、ユーザーに聞いてから
+
+**その前の状態 (2026-12-26)**
 **いちばん新しい状態**: モデルの内容の画面 (仕様書 §66)、設定の説明の見直し (§67)、全モデルの例、例を動かして見つけた不具合の修正まで済み (`PROGRESS.md` の末尾)。push はユーザーに確認してから。`main` へはまだ出さない (ユーザーの指示)
+- 内部の番号 `v3` をやめ、列の名前だけで計算する形にした (仕様書 §68、`PROGRESS.md` の末尾)
 - 残りの候補: 「足すボタン」のない 12 分析での結果の答え方、`docs/FIGURE_QUALITY.ja.md` の残り、狭い画面と多言語の点検
 
 以下はそれより前の記録。
@@ -343,7 +350,7 @@ Vue 3.5.47, Vite 8.4.2, Jspreadsheet CE 5.0.4, jSuites 5.12.0, rStats.js 1.44.0,
 - Regression uses rStats.js /plot lmDiagnosticsData and displays four diagnostic panels via Observable Plot.
 - Primary result display uses rStats.js format() output directly. The wrapper builds output for all eight rStats.js locale objects; UI language selects the corresponding native formatter text. Preserve wording, headings, terminology, tables and spacing. Do not parse or re-render formatted output.
 - The original result object remains available for JSON export and calculations. Do not derive values from the formatted text.
-- An application-owned toBlocks renderer was prototyped and removed following product review. Do not restore it as the default output.
+- `toBlocks()` fills in for analyses without tables of their own (`src/analyses/auto-tables/`, Spec §75, decided 2026-12-27; an earlier prototype had been removed). It does not replace the dedicated tables of §34.
 
 ## Latest work
 - Native formatter integration: `2db961fb2b58251d7e8d57d77355f45951ec3ecc`

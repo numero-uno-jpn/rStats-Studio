@@ -1,3 +1,4 @@
+import { contentKey } from './analysis-signature.js';
 import { cloneOptionValue } from './notebook.js';
 
 // The settings of an analysis, by how their names begin (tests/section-options.test.js compares them with what the analyses read).
@@ -18,6 +19,33 @@ const PREFIXES = {
 };
 
 export const isSettingOf = (section, name) => (PREFIXES[section] ?? []).some((prefix) => name.startsWith(prefix));
+/** Whether a setting belongs to other analyses only; one of no analysis in particular (a table typed by hand) does not. */
+export const isOtherSetting = (section, name) => !isSettingOf(section, name) && Object.keys(PREFIXES).some((other) => isSettingOf(other, name));
+
+/** The settings that one analysis reads, of all that a card or the form keeps. */
+export function ownSettings(section, options) {
+  const ordinal = section === 'regression' && options?.regressionModelType === 'ordinal';
+  // Two models share the regression screen: the settings of the other one say nothing about this result.
+  const ofOtherModel = (name) => section === 'regression' && name !== 'regressionModelType' && name.startsWith('ordinal') !== ordinal;
+  const own = Object.fromEntries(Object.entries(options ?? {}).filter(([name]) => !isOtherSetting(section, name) && !(isSettingOf(section, name) && ofOtherModel(name))));
+  // The table typed by hand is read by these only.
+  if (!['contingency', 'summary-means'].includes(section)) delete own.directTable;
+  // The forms and the conditions for rows are kept by analysis.
+  for (const name of ['generatedForms', 'analysisRowFilters']) {
+    if (!own[name]) continue;
+    if (own[name][section] === undefined) delete own[name];
+    else own[name] = own[name][section];
+  }
+  return own;
+}
+
+const sorted = (value) => {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.keys(value).sort().filter((key) => value[key] !== undefined).map((key) => [key, sorted(value[key])]));
+};
+/** The same text for the same settings of an analysis, in whatever order they were written. */
+export const settingsKey = (section, options) => contentKey(sorted(ownSettings(section, options)));
 
 /**
  * The settings of one analysis as they are for data that were just opened, before an example is put into the form: nothing

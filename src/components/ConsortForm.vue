@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { chartKindText } from '../i18n/chart-kinds.js';
 import { armName, CONSORT_DESIGNS, consortEmpty, included, MOST_ARMS, normalizeConsort, sequenceName, shownArms } from '../charts/consort.js';
+import { unlessTyping } from '../services/typing.js';
 
 const props = defineProps({ modelValue: { type: Object, required: true }, locale: { type: String, default: 'en' } });
 const emit = defineEmits(['update:modelValue']);
@@ -52,9 +53,9 @@ const asked = (item, [key, , kind]) => kind !== 'reasons' || item[key] || item[k
     <details open>
       <summary>{{ T('consort.enrollment') }}</summary>
       <div class="consort-fields">
-        <label>{{ T('consort.assessed') }}<input id="consort-assessed" type="number" min="0" step="1" :value="state.assessed" @change="save({ assessed: number($event) })"></label>
-        <label>{{ T('consort.excluded') }}<input id="consort-excluded" type="number" min="0" step="1" :value="state.excluded" @change="save({ excluded: number($event) })"></label>
-        <label v-if="state.excluded || state.excludedReasons">{{ T('consort.reasons') }}<textarea id="consort-excluded-reasons" rows="3" :value="state.excludedReasons" :placeholder="T('consort.reasonsHint')" @change="save({ excludedReasons: $event.target.value })"></textarea></label>
+        <label>{{ T('consort.assessed') }}<input id="consort-assessed" type="number" min="0" step="1" :value="unlessTyping('consort-assessed', state.assessed)" @change="save({ assessed: number($event) })"></label>
+        <label>{{ T('consort.excluded') }}<input id="consort-excluded" type="number" min="0" step="1" :value="unlessTyping('consort-excluded', state.excluded)" @change="save({ excluded: number($event) })"></label>
+        <label v-if="state.excluded || state.excludedReasons">{{ T('consort.reasons') }}<textarea id="consort-excluded-reasons" rows="3" :value="unlessTyping('consort-excluded-reasons', state.excludedReasons)" :placeholder="T('consort.reasonsHint')" @change="save({ excludedReasons: $event.target.value })"></textarea></label>
         <p>{{ T(state.design === 'single' ? 'consort.enrolled' : 'consort.randomized') }}: <strong>{{ included(state) }}</strong></p>
       </div>
     </details>
@@ -63,9 +64,9 @@ const asked = (item, [key, , kind]) => kind !== 'reasons' || item[key] || item[k
       <div class="consort-fields">
         <template v-for="field in fields" :key="field[0]">
           <label v-if="asked(item, field)">{{ field[1] }}
-            <textarea v-if="field[2] === 'reasons'" :id="`consort-${index}-${field[0]}`" rows="2" :value="item[field[0]]" :placeholder="T('consort.reasonsHint')" @change="setUnit(index, field[0], $event.target.value)"></textarea>
-            <input v-else-if="field[2] === 'number'" :id="`consort-${index}-${field[0]}`" type="number" min="0" step="1" :value="item[field[0]]" @change="setUnit(index, field[0], number($event))">
-            <input v-else :id="`consort-${index}-${field[0]}`" type="text" :value="item[field[0]]" :placeholder="field[0] === 'label' ? name : ''" @change="setUnit(index, field[0], $event.target.value)">
+            <textarea v-if="field[2] === 'reasons'" :id="`consort-${index}-${field[0]}`" rows="2" :value="unlessTyping(`consort-${index}-${field[0]}`, item[field[0]])" :placeholder="T('consort.reasonsHint')" @change="setUnit(index, field[0], $event.target.value)"></textarea>
+            <input v-else-if="field[2] === 'number'" :id="`consort-${index}-${field[0]}`" type="number" min="0" step="1" :value="unlessTyping(`consort-${index}-${field[0]}`, item[field[0]])" @change="setUnit(index, field[0], number($event))">
+            <input v-else :id="`consort-${index}-${field[0]}`" type="text" :value="unlessTyping(`consort-${index}-${field[0]}`, item[field[0]])" :placeholder="field[0] === 'label' ? name : ''" @change="setUnit(index, field[0], $event.target.value)">
           </label>
         </template>
       </div>

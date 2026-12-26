@@ -1,12 +1,13 @@
 <script setup>
 import AppIcon from './AppIcon.vue';
 // The menu of the data, beside the tabs of the worksheet pane: files (read, write, save), new columns made from others
-// (components/DataTransformDialog.vue), editing (rows, variables, change history) and the centre views about the data (overview, chart). It replaces the
-// separate Data screen. Menu button pattern: Enter/Space/↓ opens and focuses the first item, ↑/↓
+// (components/DataTransformDialog.vue), and editing (rows, variables, change history). The views of the data are chosen
+// above the centre. Menu button pattern: Enter/Space/↓ opens and focuses the first item, ↑/↓
 // move, Home/End jump, Esc closes and returns to the button, Tab closes.
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { dataMenuMessages, sampleDataMessages } from '../i18n/app-copy.js';
+import { dataFileText } from '../i18n/data-files.js';
 import { reshapeText } from '../i18n/data-reshape.js';
 import { transformText } from '../i18n/data-transform.js';
 import { directText } from '../i18n/direct-entry.js';
@@ -15,13 +16,12 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
   t: { type: Function, required: true },
   historyLabel: { type: String, required: true },
-  showRowNamesToggle: { type: Boolean, default: false },
-  rowNamesLabel: { type: String, default: '' },
-  includeRowNames: { type: Boolean, default: false },
+  // No data are open: only the ways to bring some in, and the history.
+  noData: { type: Boolean, default: false },
   // New columns are offered where the worksheet is seen, not beside the direct input.
   newColumns: { type: Boolean, default: true },
 });
-const emit = defineEmits(['action', 'import-data', 'update:includeRowNames']);
+const emit = defineEmits(['action', 'import-data']);
 const copy = computed(() => dataMenuMessages[props.locale] || dataMenuMessages.en);
 const open = ref(false);
 const button = ref(null);
@@ -41,23 +41,16 @@ const groups = computed(() => [
     { id: 'import-data', label: props.t('importData') },
     { id: 'paste-data', label: directText(props.locale)('pasteData') },
     { id: 'sample-data', label: (sampleDataMessages[props.locale] || sampleDataMessages.en).menuItem },
-    { id: 'export-csv', label: props.t('exportCsv') },
-    { id: 'export-tsv', label: props.t('exportTsv') },
+    ...(props.noData ? [] : [{ id: 'export-text', label: dataFileText(props.locale)('open') }, { id: 'close-data', label: dataFileText(props.locale)('close') }]),
   ] },
   { label: copy.value.edit, items: [
-    ...(props.newColumns ? [{ id: 'new-column', label: transformText(props.locale)('open') + '…' }, { id: 'rearrange', label: reshapeText(props.locale)('open') + '…' }] : []),
-    { id: 'add-row', label: props.t('addRow') },
-    { id: 'add-variable', label: props.t('addColumn') },
+    ...(props.newColumns && !props.noData ? [{ id: 'new-column', label: transformText(props.locale)('open') + '…' }, { id: 'rearrange', label: reshapeText(props.locale)('open') + '…' }] : []),
+    ...(props.noData ? [] : [{ id: 'add-row', label: props.t('addRow') }, { id: 'add-variable', label: props.t('addColumn') }]),
     { id: 'history', label: props.historyLabel },
-  ] },
-  { label: copy.value.view, items: [
-    { id: 'overview', label: copy.value.overview },
-    { id: 'chart', label: copy.value.chart },
-    { id: 'table-one', label: copy.value.tableOne },
   ] },
 ]);
 
-const items = () => [...(menu.value?.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]') ?? [])];
+const items = () => [...(menu.value?.querySelectorAll('[role="menuitem"]') ?? [])];
 function focusItem(index) {
   const list = items();
   list[(index + list.length) % list.length]?.focus();
@@ -94,10 +87,12 @@ function onMenuKeydown(event) {
   else if (event.key === 'Escape') { event.preventDefault(); close(); }
   else if (event.key === 'Tab') close(false);
 }
+const chooseFile = () => dataInput.value?.click();
+defineExpose({ chooseFile });
 function choose(id) {
   close();
   // Files are chosen with the hidden inputs; everything else is handled by the app.
-  if (id === 'import-data') dataInput.value?.click();
+  if (id === 'import-data') chooseFile();
   else emit('action', id);
 }
 function onFile(kind, event) {
@@ -118,13 +113,11 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
           <div v-for="item in group.items" :key="item.id" class="data-menu-entry">
             <button type="button" role="menuitem" tabindex="-1" class="data-menu-item" :data-action="item.id" @click="choose(item.id)">{{ item.label }}</button>
           </div>
-          <button v-if="group.label === copy.files && showRowNamesToggle" type="button" role="menuitemcheckbox" tabindex="-1" class="data-menu-item"
-            :aria-checked="includeRowNames ? 'true' : 'false'" @click="emit('update:includeRowNames', !includeRowNames)"><span aria-hidden="true">{{ includeRowNames ? '☑' : '☐' }}</span> {{ rowNamesLabel }}</button>
         </div>
       </div>
     </Teleport>
     <input ref="dataInput" class="data-menu-file sr-only" type="file" tabindex="-1" aria-hidden="true" data-kind="data"
-      accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="onFile('import-data', $event)">
+      accept=".csv,.csv2,.tsv,.tab,.txt,.json,.yaml,.yml,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="onFile('import-data', $event)">
   </div>
 </template>
 

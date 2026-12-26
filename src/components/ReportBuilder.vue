@@ -1,12 +1,13 @@
 <script setup>
-import { columnNames, columnPositions, hasShortNames, withColumnNames } from '../services/result-names.js';
 import AppIcon from './AppIcon.vue';
 import { computed, inject, nextTick, ref, watch } from 'vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
 import SortableList from './SortableList.vue';
 import { moveItem } from '../services/sortable.js';
+import { reportCodeText } from '../i18n/report-code.js';
+import { downloadRmd } from '../services/report-rmd.js';
 import { downloadReportHtml, serializeReportHtml } from '../services/report-export.js';
-import { analysisTableTexts } from '../analyses/registry.js';
+import { reportDataset, reportSection } from '../services/report-section.js';
 import { confirmDialog } from '../composables/useNotifications.js';
 
 const props = defineProps({
@@ -17,6 +18,8 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
   // (records) => Map of record id → { figures, skipped } (App: ReportFigureCapture).
   captureFigures: { type: Function, default: null },
+  // (record) => the data it was calculated with, or null (App: calculatedData).
+  dataOf: { type: Function, default: () => null },
 });
 const emit = defineEmits(['close', 'save']);
 const capturingFigures = ref(false);
@@ -45,77 +48,13 @@ const resultLocale = computed(() => resultLanguage?.resultLocale.value ?? props.
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
-function makeSection(record) {
-  const result = record.result || {};
-  const plotSnapshots = [];
-  const addPlot = (name, value) => {
-    if (value?.layers && typeof value.layers === 'object') {
-      plotSnapshots.push({ name, plotData: clone(value) });
-    }
-  };
-  for (const [name, value] of Object.entries(result)) addPlot(name, value);
-  if (result.emm && typeof result.emm === 'object') {
-    for (const [name, value] of Object.entries(result.emm)) addPlot('emm.' + name, value);
-  }
-  const snapshot = {
-    id: record.id,
-    title: record.title || record.label || record.section || 'Analysis',
-    section: record.section || null,
-    createdAt: record.createdAt || null,
-    updatedAt: record.updatedAt || null,
-    runAt: record.runAt || null,
-    engineName: record.engineName || 'rStats.js',
-    engineVersion: record.engineVersion || null,
-    datasetId: record.datasetId || props.dataset.id || null,
-    datasetRevision: record.inputRevision ?? record.datasetRevision ?? props.dataset.revision ?? null,
-    locale: record.locale || props.locale,
-    options: record.options ? namedOptions(record) : null,
-    result: {
-      formattedByLocale: result.formattedByLocale ? clone(result.formattedByLocale) : null,
-      formatted: typeof result.formatted === 'string' ? result.formatted : null,
-      // As they are now, in every language (services/result-table.js).
-      tables: analysisTableTexts(record),
-      text: typeof result.text === 'string' ? result.text : null,
-      summary: result.summary ? clone(result.summary) : null,
-      plotData: plotSnapshots.length ? null : (result.plotData ? clone(result.plotData) : null),
-      plots: plotSnapshots,
-    },
-  };
-  return {
-    id: crypto.randomUUID(),
-    sourceBlockId: record.id,
-    sourceUpdatedAt: record.updatedAt || record.createdAt || null,
-    sourceDatasetRevision: record.inputRevision ?? record.datasetRevision ?? props.dataset.revision ?? null,
-    sourceTitle: record.title || record.label || record.section || 'Analysis',
-    sourceComment: record.comment || '',
-    title: record.title || record.label || record.section || 'Analysis',
-    comment: record.comment || '',
-    included: true,
-    includeResult: true,
-    includeComment: true,
-    includeOptions: true,
-    includeProvenance: true,
-    snapshot,
-  };
-}
-// The settings as they were, a formula with the names of the columns.
-function namedOptions(record) {
-  const options = clone(record.options);
-  if (!hasShortNames(record.section)) return options;
-  return withColumnNames(options, columnNames(columnPositions(record, JSON.stringify(options)), record.inputSnapshot?.dataset?.rows));
-}
+const makeSection = (record) => reportSection(record, { dataset: props.dataset, locale: props.locale });
 // A new report from the current Notebook blocks, with their figures.
 function startDraft() {
   draft.value = createDraft();
   addFigures(props.blocks);
 }
-const datasetSummary = () => ({
-  id: props.dataset.id || null,
-  revision: props.dataset.revision ?? null,
-  name: props.dataset.name || '',
-  rows: props.dataset.rows.length,
-  variables: props.dataset.variables.length,
-});
+const datasetSummary = () => reportDataset(props.dataset);
 // The summary at the head describes the data of the sections: it is taken again with them.
 function followDataset(records) {
   if (records.some((record) => !record.datasetId || record.datasetId === props.dataset.id)) draft.value.dataset = datasetSummary();
@@ -243,6 +182,12 @@ function exportReport() {
   if (!draft.value) return;
   downloadReportHtml(draft.value, resultLocale.value);
 }
+const codeText = computed(() => reportCodeText(props.locale));
+function exportRmd() {
+  if (!draft.value) return;
+  const records = new Map(props.blocks.map((record) => [record.id, record]));
+  downloadRmd(draft.value, { locale: resultLocale.value, dataOf: ({ sourceBlockId }) => props.dataOf(records.get(sourceBlockId)) });
+}
 function close() {
   emit('close');
   nextTick(() => previousFocus?.focus?.());
@@ -321,9 +266,10 @@ watch(() => props.open, async (open) => {
               <label><input v-model="section.includeResult" type="checkbox" /> {{ t('result') }}</label>
               <label><input v-model="section.includeComment" type="checkbox" /> {{ t('comment') }}</label>
               <label><input v-model="section.includeOptions" type="checkbox" /> {{ t('options') }}</label>
+              <label v-if="section.snapshot?.code"><input v-model="section.includeCode" type="checkbox" /> {{ codeText('code') }}</label>
               <label><input v-model="section.includeProvenance" type="checkbox" /> {{ t('provenance') }}</label>
             </div>
-            <small class="report-source-id">{{ section.sourceBlockId }} · revision {{ section.sourceDatasetRevision ?? '—' }}</small>
+            <small class="report-source-id">revision {{ section.sourceDatasetRevision ?? '—' }}</small>
           </article>
           </template>
         </SortableList>
@@ -338,6 +284,7 @@ watch(() => props.open, async (open) => {
       <footer class="report-builder-footer">
         <button type="button" class="button button-secondary" @click="close">{{ t('close') }}</button>
         <button type="button" class="button button-secondary" :disabled="!draft" @click="exportReport">{{ t('download') }}</button>
+        <button type="button" class="button button-secondary report-rmd" :disabled="!draft" :title="codeText('rmdNote')" @click="exportRmd">{{ codeText('rmd') }}</button>
         <button type="button" class="button button-primary" :disabled="!draft" @click="saveReport">{{ t('save') }}</button>
       </footer>
     </section>

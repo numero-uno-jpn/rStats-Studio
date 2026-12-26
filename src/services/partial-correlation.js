@@ -1,6 +1,7 @@
 // The correlation of two columns when others are held equal: of the values (Pearson) or of their ranks (Spearman). The coefficient
 // is partialR of rStats.js; its test is that of the second column in the linear model with the others.
 import { orderedLevels } from './data-definitions.js';
+import { categoryName, formulaName } from './formula-words.js';
 
 const isBlank = (value) => value === null || value === undefined || value === '';
 const isNumber = (value) => !isBlank(value) && Number.isFinite(Number(value));
@@ -20,16 +21,17 @@ export function partialCorrelation({ core, tests, rows, first, second, others, m
   const [x, y] = [numbers(first), numbers(second)];
   // A category enters as a yes or no for each of its values but the first.
   const adjusted = others.flatMap((variable) => {
-    if (!isCategory(variable)) return [numbers(variable)];
+    if (!isCategory(variable)) return [{ name: formulaName(variable.name), values: numbers(variable) }];
     const cells = used.map((row) => String(row[variable.name]));
-    return orderedLevels(variable, used.map((row) => row[variable.name])).map(String).filter((level) => cells.includes(level)).slice(1).map((level) => cells.map((cell) => Number(cell === level)));
+    return orderedLevels(variable, used.map((row) => row[variable.name])).map(String).filter((level) => cells.includes(level)).slice(1)
+      .map((level) => ({ name: categoryName(variable.name, level), values: cells.map((cell) => Number(cell === level)) }));
   });
-  const names = adjusted.map((_, i) => `z${i}`);
-  const data = { x, y, ...Object.fromEntries(names.map((name, i) => [name, adjusted[i]])) };
+  const [xName, yName] = [first, second].map(({ name }) => formulaName(name));
+  const data = { [xName]: x, [yName]: y, ...Object.fromEntries(adjusted.map(({ name, values }) => [name, values])) };
   let fit, r;
   try {
-    fit = tests.lm(`x ~ ${['y', ...names].join(' + ')}`, data);
-    r = tests.partialR(used.map((_, i) => [x[i], y[i], ...adjusted.map((values) => values[i])]), 0, 1);
+    fit = tests.lm(`${xName} ~ ${[yName, ...adjusted.map(({ name }) => name)].join(' + ')}`, data);
+    r = tests.partialR(used.map((_, i) => [x[i], y[i], ...adjusted.map(({ values }) => values[i])]), 0, 1);
   } catch (error) { throw new PartialCorrelationProblem(error.message); }
   // A column that the others already tell has no coefficient, and there is nothing left to compare.
   if (!(fit.dfResidual > 0) || !Number.isFinite(r) || fit.coefficients.some((value) => !Number.isFinite(value))) throw new PartialCorrelationProblem('');

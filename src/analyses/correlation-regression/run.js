@@ -3,8 +3,9 @@ import { hasAdditions, modelEffects } from '../model-effects.js';
 import { robustErrors, withKnownClusters, robustVariance } from '../robust-errors.js';
 import { optionText } from '../../i18n/options/index.js';
 import { modelInflation } from '../collinearity.js';
+import { formulaName, isFactor, mentions } from '../../services/formula-words.js';
 import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
-import { readOrder, shownOrder } from '../../services/factor-orders.js';
+import { modelOrder, plainOrders, readOrder, shownOrder } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
@@ -47,21 +48,26 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const plotN = Number(getOption('ordinalPlotN'));
     if (!Number.isInteger(maxit) || maxit < 1 || !(Number.isFinite(reltol) && reltol > 0)) throw new Error(t('ordinalControlInvalid'));
     if (!Number.isInteger(plotN) || plotN < 2) throw new Error(t('ordinalPlotNInvalid'));
-    const levels = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
+    const contrasts = parseJsonObject(getOption('ordinalContrasts'), 'ordinalContrastsInvalid');
+    const keptOrders = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
+    const levels = plainOrders(keptOrders);
+    const shownOrders = {};
     // A kept order is completed with the categories that came later, as the form shows it: their rows would be left out.
-    const orderOf = (variable) => shownOrder(levels[keyFor(variable.id)], orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name])));
-    levels[responseAlias] = orderOf(response);
+    const ownOrder = (variable) => orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
+    levels[responseAlias] = shownOrder(keptOrders[responseAlias], ownOrder(response));
     // A list of levels makes categories of coded numbers, too (the probability plot reads no factor()).
     for (const variable of predictors) {
       const coded = ['nominal','ordinal'].includes(variable.role);
       const words = ['factor','text'].includes(variable.type);
       // An order kept while the column was a category does not make one of a measurement.
       if (!coded && !words) { delete levels[keyFor(variable.id)]; continue; }
-      if (!coded && !variable.levels?.length && !levels[keyFor(variable.id)]) continue;
-      levels[keyFor(variable.id)] = orderOf(variable);
+      const alias = keyFor(variable.id);
+      if (!coded && !variable.levels?.length && !keptOrders[alias]) continue;
+      const order = modelOrder(keptOrders[alias], ownOrder(variable), (contrasts[alias] ?? 'contr.treatment') === 'contr.treatment');
+      levels[alias] = order.levels;
+      if (order.shown) shownOrders[alias] = order.shown;
     }
     if (Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string' || !value) || new Set(values).size !== values.length)) throw new Error(t('ordinalLevelsInvalid'));
-    const contrasts = parseJsonObject(getOption('ordinalContrasts'), 'ordinalContrastsInvalid');
     if (Object.values(contrasts).some((value) => !['contr.treatment','contr.sum','contr.helmert'].includes(value))) throw new Error(t('ordinalContrastsInvalid'));
     const polrOptions = { method:getOption('ordinalMethod'), naAction:getOption('ordinalNaAction'), maxit, reltol, levels: formulaLevels(formula, levels),
       ...(Object.keys(contrasts).length ? { contrasts } : {}) };
@@ -88,9 +94,12 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     }
     const fit = ordinalApi.polr(formula, data, polrOptions);
     const summary = ordinalApi.polrSummary(fit);
+    // Wald: those from the likelihood take seconds.
+    let confint = null;
+    try { confint = ordinalApi.polrConfint(fit, { method: 'wald' }); } catch { /* the coefficients alone */ }
     const plotVariableId = getOption('ordinalPlotVariable') || predictors[0].id;
     const plotVariable = predictors.find((variable) => variable.id === plotVariableId);
-    if (!plotVariable || !formula.includes(keyFor(plotVariable.id))) throw new Error(t('ordinalPlotVariableRequired'));
+    if (!plotVariable || !mentions(formula, keyFor(plotVariable.id))) throw new Error(t('ordinalPlotVariableRequired'));
     const plotAt = parseJsonObject(getOption('ordinalPlotAt'), 'ordinalPlotAtInvalid');
     const plotApi = await loadRStatsPlot();
     // A range is shown, and counts, only along a number.
@@ -99,19 +108,21 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const plotTo = !alongNumber || String(getOption('ordinalPlotTo') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotTo'));
     if ((plotFrom !== undefined && !Number.isFinite(plotFrom)) || (plotTo !== undefined && !Number.isFinite(plotTo)) || (plotFrom !== undefined && plotTo !== undefined && plotFrom >= plotTo)) throw new Error(t('ordinalPlotRangeInvalid'));
     const probabilityPlot = plotApi.ordinalProbData(fit, keyFor(plotVariable.id), { n:plotN, type:getOption('ordinalPlotType'), at:plotAt, ...(plotFrom === undefined ? {} : { from:plotFrom }), ...(plotTo === undefined ? {} : { to:plotTo }) });
+    const plotOrder = shownOrders[keyFor(plotVariable.id)];
+    if (plotOrder) probabilityPlot.layers.curves = probabilityPlot.layers.curves.toSorted((a, b) => plotOrder.indexOf(String(a.x)) - plotOrder.indexOf(String(b.x)));
     const logistic = polrOptions.method === 'logistic';
     const effects = hasAdditions(formula) ? modelEffects({
-      emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data, level: 0.95,
+      emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data, level: 0.95, shownOrders,
       ratio: logistic ? 'oddsRatio' : null, link: logistic ? null : polrOptions.method, line: 'against',
     }) : null;
     result = {
-      kind:'ordinal-regression', ...(effects ? { effects } : {}), fit, values:summary, summary, formula, plotData:probabilityPlot,
+      kind:'ordinal-regression', ...(effects ? { effects } : {}), fit, values:summary, summary, ...(confint ? { confint } : {}), formula, plotData:probabilityPlot,
       displayFormula:formula, plotVariableName:plotVariable.label || plotVariable.name, nObs:fit.nobs,
       options:{
         regressionModelType:'ordinal', ordinalResponseVariable:response.id, ordinalPredictorVariables:predictors.map((variable)=>variable.id),
         ordinalMethod:polrOptions.method, ordinalNaAction:polrOptions.naAction, ordinalWeights:weightId, ordinalOffset:offsetId,
         ordinalStart:startText, ordinalMaxit:maxit, ordinalReltol:reltol, ordinalContrasts:getOption('ordinalContrasts'),
-        ordinalLevels:JSON.stringify(levels), ordinalFormula:customFormula, ordinalPlotVariable:plotVariable.id,
+        ordinalLevels:getOption('ordinalLevels'), ordinalFormula:customFormula, ordinalPlotVariable:plotVariable.id,
         ordinalPlotType:getOption('ordinalPlotType'), ordinalPlotN:plotN, ordinalPlotFrom:getOption('ordinalPlotFrom'), ordinalPlotTo:getOption('ordinalPlotTo'), ordinalPlotAt:getOption('ordinalPlotAt'),
       },
       warnings:[...(fit.warnings||[]),...(summary.warnings||[])], formatted:api.formatResult(summary,executionLocale),
@@ -172,18 +183,21 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     if (weightVariable) lmOptions.weights = keyFor(weightVariable.id);
     const contrasts = {};
     const levels = {};
+    const shownOrders = {};
     for (const variable of executionDataset.variables.filter((item) => item.role !== 'id' && (['nominal', 'ordinal'].includes(item.role) || ['factor', 'text'].includes(item.type)))) {
       const alias = keyFor(variable.id);
-      // A list of levels makes categories of a number. It enters as one only where the formula says factor(v3).
-      if (variable.id === outcome.id || (['number', 'integer'].includes(variable.type) && !new RegExp(`\\bfactor\\s*\\(\\s*${alias}\\s*\\)`).test(formula))) continue;
+      // A list of levels makes categories of a number. It enters as one only where the formula says factor(age).
+      if (variable.id === outcome.id || (['number', 'integer'].includes(variable.type) && !isFactor(formula, alias))) continue;
       const contrast = getOption('regressionContrasts')?.[variable.id];
       if (contrast) contrasts[alias] = contrast;
       const keptLevels = getOption('regressionLevels')?.[variable.id];
-      if (Array.isArray(keptLevels) ? keptLevels.length : String(keptLevels || '').trim()) {
+      if (Array.isArray(keptLevels) ? keptLevels.length : keptLevels?.base || String(keptLevels || '').trim()) {
         const own = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
         const kept = readOrder(keptLevels, own);
         if (!kept.length || kept.some((value) => !value) || new Set(kept).size !== kept.length) throw new Error(t('regressionLevelOrderInvalid'));
-        levels[alias] = shownOrder(kept, own);
+        const order = modelOrder({ order: kept, base: keptLevels.base }, own, (contrast || 'contr.treatment') === 'contr.treatment');
+        levels[alias] = order.levels;
+        if (order.shown) shownOrders[alias] = order.shown;
       } else if (variable.levels?.length) {
         levels[alias] = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
       }
@@ -201,7 +215,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const calibration = buildCalibrationPlotData(values.fittedValues, values.fittedValues.map((fitted, index) => fitted + values.residuals[index]), rs);
     // Only a model with an interaction or a curve needs them.
     const effects = hasAdditions(formula) ? modelEffects({
-      emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => rs.quantile(numbers, p), fit: values, formula, data: withKnownClusters(data, clusters), level: confidenceLevel,
+      emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => rs.quantile(numbers, p), fit: values, formula, data: withKnownClusters(data, clusters), level: confidenceLevel, shownOrders,
       robust: robust && robustVariance({ rs, fit: values, kind: errors, clusters }),
     }) : null;
     let emm = null;
@@ -221,6 +235,10 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       let advancedEmmOptions;
       try { advancedEmmOptions = JSON.parse(String(getOption('regressionEmmAdvancedOptionsJson') || '{}')); } catch { throw new Error(t('regressionEmmOptionsInvalid')); }
       if (!advancedEmmOptions || typeof advancedEmmOptions !== 'object' || Array.isArray(advancedEmmOptions)) throw new Error(t('regressionEmmOptionsInvalid'));
+      // Its columns are written as they are called in the data.
+      const { at: typedAt, by: typedBy } = advancedEmmOptions;
+      if (typedAt && typeof typedAt === 'object') advancedEmmOptions.at = Object.fromEntries(Object.entries(typedAt).map(([name, given]) => [formulaName(name), given]));
+      if (typedBy !== undefined) advancedEmmOptions.by = Array.isArray(typedBy) ? typedBy.map(formulaName) : formulaName(typedBy);
       const emmeansApi = await loadRStatsArea('emmeans');
       const specs = selectedVariables.map((variable) => keyFor(variable.id));
       const intervalAdjust = advancedEmmOptions.adjust ?? getOption('regressionEmmAdjust');
@@ -228,9 +246,11 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       const at = Object.entries(parseJsonObject(getOption('regressionEmmAt') ?? '{}', 'regressionEmmOptionsInvalid')).flatMap(([alias, text]) => {
         const { bad, numbers } = readNumbers(text);
         if (bad.length) throw new Error(t('regressionEmmOptionsInvalid'));
-        return numbers.length && new RegExp(`\\b${alias}\\b`).test(formula.split('~').slice(1).join('~')) ? [[alias, numbers]] : [];
+        return numbers.length && mentions(formula.split('~').slice(1).join('~'), alias) ? [[alias, numbers]] : [];
       });
-      const chosenAt = at.length ? { at:{ ...advancedEmmOptions.at, ...Object.fromEntries(at) } } : {};
+      // The categories as they are ordered in the form, also where the reference is not the first of them.
+      const ordered = Object.fromEntries([...selectedVariables, byVariable].filter(Boolean).map(({ id }) => keyFor(id)).filter((alias) => shownOrders[alias]).map((alias) => [alias, shownOrders[alias]]));
+      const chosenAt = at.length || Object.keys(ordered).length ? { at:{ ...ordered, ...advancedEmmOptions.at, ...Object.fromEntries(at) } } : {};
       const emmOptions = { ...advancedEmmOptions, ...chosenAt, weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
       const grid = emmeansApi.emmeans(values, specs, emmOptions);
       const summary = emmeansApi.emmSummary(grid, { level:emmLevel, type:getOption('regressionEmmType'), infer:[true,false], adjust:intervalAdjust });

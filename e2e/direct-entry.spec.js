@@ -135,6 +135,18 @@ test('square kinds share the names and refuse other shapes without losing the nu
   await expect(cell(page, 2, 2)).toHaveValue('29');
 });
 
+test('JSON pasted as data is told from CSV and TSV; a broken one is refused with its text kept', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.data-menu-button').first().click();
+  await page.getByRole('menuitem', { name: 'Paste and import…' }).click();
+  await paste(page.locator('.paste-area'), '[{"arm": "A", "score": 1}, {"arm": "B", "sc');
+  await expect(page.locator('.paste-problem')).toContainText('looks like JSON');
+  await paste(page.locator('.paste-area'), '[{"arm": "A", "score": 1}, {"arm": "B", "score": 2.5}]');
+  await expect(page.locator('.import-dialog')).toContainText('JSON');
+  await page.getByRole('button', { name: 'Import data' }).click();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('2 rows · 2 Variables');
+});
+
 test('data pasted from the Data menu goes through the import dialog', async ({ page }) => {
   await page.goto('/');
   await page.locator('.data-menu-button').first().click();

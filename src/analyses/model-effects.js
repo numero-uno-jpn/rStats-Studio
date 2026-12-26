@@ -30,12 +30,13 @@ export function hasAdditions(formula) {
  * `test`, `any`, `bend`: { statistic, df1, df2, p }; without df2 the statistic is a chi-square.
  * An entry that could not be computed is { …, failed: true }.
  * categories: the columns that are categories for the fit without a sign of it (their order was given beside the formula).
+ * shownOrders: the order to show the categories of a column in, by formula name, where the reference is not the first of them.
  * emm: the functions of rStats.js; data: the columns by formula name; robust: robustVariance() (robust-errors.js) to use instead of the model's variances.
  * ratio: what the exponential of an effect is ("oddsRatio", …; the effects are then ratios), or null. link: the scale of effects
  *   that are neither differences of means nor ratios ("probit"). line: what the fitted lines show: "mean" or
  *   "probability" (the scale of the outcome), "against" (the effect against a middle value of the column: the rest has no level of its own) or null.
  */
-export function modelEffects({ emm, quantile, fit, formula, data, level, robust = null, ratio = null, link = null, line = 'mean', categories = [] }) {
+export function modelEffects({ emm, quantile, fit, formula, data, level, robust = null, ratio = null, link = null, line = 'mean', categories = [], shownOrders = {} }) {
   const model = readModel(formula);
   if (!model) return null;
   const omitted = new Set(fit.naAction?.omitted ?? []);
@@ -83,6 +84,7 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
     });
     return found;
   };
+  const inOrder = (name) => (shownOrders[name] ? { [name]: shownOrders[name] } : {});
   /** The fitted line along a number, one for each value of `by`: { lines, reference }. */
   const linesOf = (x, by, at = {}) => {
     if (!line) return {};
@@ -122,16 +124,19 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
     try {
       // A number that changes the effect is taken at a low, a middle and a high value; a few values, as they are.
       const seen = bNumber ? [...new Set(valuesOf(b))].sort((x, y) => x - y) : [];
-      const at = bNumber ? { [b]: seen.length <= 3 ? seen : [...new Set(quartiles(b, [0.25, 0.5, 0.75]))] } : {};
+      const at = bNumber ? { [b]: seen.length <= 3 ? seen : [...new Set(quartiles(b, [0.25, 0.5, 0.75]))] } : inOrder(b);
       let table;
       let column = 'estimate';
       let compared = [];
       if (!aNumber) {
         const grid = means([a], { by: b, at });
         const levels = [...new Set(summary(grid)[a])];
+        // Categories written as numbers come by their size, whatever the reference of the model is.
+        const base = (Array.isArray(orders[a]) ? orders[a] : orders[`factor(${a})`])?.[0];
+        const ref = Math.max(0, levels.findIndex((name) => String(name) === String(base)));
         // Named by its categories: the engine writes the name of the column before those that are numbers.
-        compared = levels.slice(1).map((name) => `${name} - ${levels[0]}`);
-        table = summary(emm.contrast(grid, 'trt.vs.ctrl'));
+        compared = levels.filter((_, i) => i !== ref).map((name) => `${name} - ${levels[ref]}`);
+        table = summary(emm.contrast(grid, 'trt.vs.ctrl', { ref: ref + 1 }));
       } else if (entry.straight) {
         table = summary(own(emm.emtrends(fit, [b], { var: a, at })));
         column = `${a}.trend`;
@@ -144,7 +149,7 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
       entry.test = joint(emm.contrast(means([a, b], { at: { ...pointsFor(first), ...pointsFor(second) } }), undefined, { interaction: 'consec' }));
       if (aNumber) Object.assign(entry, linesOf(a, b, at));
       // A line of each category against its own middle would hide the difference between the categories: the effect is told instead.
-      else if (bNumber && line !== 'against') Object.assign(entry, linesOf(b, a));
+      else if (bNumber && line !== 'against') Object.assign(entry, linesOf(b, a, inOrder(a)));
       return entry;
     } catch (error) {
       console.warn('The effects of an interaction could not be computed.', error);

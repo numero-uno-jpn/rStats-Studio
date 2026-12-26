@@ -5,6 +5,8 @@
 //   variable.missingRange  { low, high }      numeric range treated as missing (numeric variables)
 //   variable.levels        ['Low', 'Medium', 'High']  category order (first = reference)
 //   dataset.rowFilter      { expression }     rows used by every analysis (services/row-filter.js)
+import { toRaw } from 'vue';
+import { factorOf, isFactor, mentions } from './formula-words.js';
 import { compileRowFilter } from './row-filter.js';
 
 const isBlank = (value) => value === null || value === undefined || value === ''
@@ -34,20 +36,19 @@ export function valuesInUse(variable, rows) {
 }
 
 /**
- * The level lists of a formula, or its contrasts (anything given by column): `factor(v3)` takes them under the term as it is
- * printed, a bare `v3` under the name.
+ * The level lists of a formula, or its contrasts (anything given by column): `factor(age)` takes them under the term as it is
+ * printed, a bare `age` under the name.
  */
 export function formulaLevels(formula, levels) {
-  const terms = Object.entries(levels).filter(([name]) => new RegExp(`\\bfactor\\s*\\(\\s*${name}\\s*\\)`).test(formula)).map(([name, values]) => [`factor(${name})`, values]);
+  const terms = Object.entries(levels).filter(([name]) => isFactor(formula, name)).map(([name, values]) => [`factor(${name})`, values]);
   return { ...levels, ...Object.fromEntries(terms) };
 }
 
 /** The contrasts of the factors in a formula, each under the name it has there only: any other name is reported as absent. */
 export function formulaContrasts(formula, contrasts) {
   return Object.fromEntries(Object.entries(contrasts).flatMap(([name, value]) => {
-    const factor = new RegExp(`\\bfactor\\s*\\(\\s*${name}\\s*\\)`, 'g');
-    const bare = new RegExp(`\\b${name}\\b`).test(formula.split('~').slice(1).join('~').replace(factor, ''));
-    return [...(factor.test(formula) ? [[`factor(${name})`, value]] : []), ...(bare ? [[name, value]] : [])];
+    const bare = mentions(formula.split('~').slice(1).join('~').replace(factorOf(name), ''), name);
+    return [...(isFactor(formula, name) ? [[`factor(${name})`, value]] : []), ...(bare ? [[name, value]] : [])];
   }));
 }
 
@@ -116,9 +117,12 @@ export function buildAnalysisDataset(dataset) {
   const all = dataset.allVariables ?? dataset.variables;
   const coded = all.filter((variable) => variable.missingCodes?.length || variable.missingRange);
   const userMissingCounts = Object.fromEntries(coded.map((variable) => [variable.id, 0]));
-  let rows = dataset.rows;
+  // Without Vue's proxies: every cell is read, which takes many times as long through them.
+  const source = toRaw(dataset.rows);
+  let rows = source;
   // An empty cell is missing also in a column of text ("" there is no category of its own).
-  if (rows.some((row) => all.some(({ name }) => isEmptyText(row[name])))) {
+  const names = all.map(({ name }) => name);
+  if (names.some((name) => rows.some((row) => isEmptyText(row[name])))) {
     rows = rows.map((row) => {
       const empty = all.filter(({ name }) => isEmptyText(row[name]));
       return empty.length ? { ...row, ...Object.fromEntries(empty.map(({ name }) => [name, null])) } : row;
@@ -145,7 +149,7 @@ export function buildAnalysisDataset(dataset) {
     rows = rows.filter((row) => compiled.test(row) === true);
   }
   const result = {
-    dataset: rows === dataset.rows ? dataset : { ...dataset, rows },
+    dataset: rows === source ? dataset : { ...dataset, rows },
     info: {
       totalRows: dataset.rows.length,
       includedRows: rows.length,

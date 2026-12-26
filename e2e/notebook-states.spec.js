@@ -193,8 +193,7 @@ test('a formula written by hand keeps its columns when a column is deleted: in t
   await page.goto('/');
   await selectAnalysis(page, 'glm');
   const formula = page.locator('#glm-formula');
-  // After the first column is deleted it reads "v4 ~ v3", as the formula of the chosen columns did before.
-  await writeFormula(page, 'glm-formula', 'v5 ~ v4');
+  await writeFormula(page, 'glm-formula', '`Follow-up` ~ Score');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('#research-notebook .notebook-latest')).toHaveCount(1);
   const estimate = () => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].result.values.estimate);
@@ -205,7 +204,7 @@ test('a formula written by hand keeps its columns when a column is deleted: in t
   await expect(formula).toHaveValue('`Follow-up (months)` ~ `Outcome score`');
   await expect(page.locator('#glm-formula-content')).toContainText('Follow-up (months) is explained by Outcome score');
   await page.evaluate(() => window.__rStatsStudioTest.rerun());
-  await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options.glmFormula)).toBe('v4 ~ v3');
+  await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options.glmFormula)).toBe('Follow_x2d_up ~ Score');
   await expect(page.locator('#research-notebook .notebook-latest')).toHaveCount(1);
   expect(await estimate()).toEqual(first);
   await expect(formula).toHaveValue('`Follow-up (months)` ~ `Outcome score`');
@@ -218,7 +217,7 @@ test('a card calculated by an earlier version says so and offers a rerun', async
     return { ...rest, notebook: rest.notebook.map((block) => ({ ...block, engineVersion: '1.47.0' })) };
   });
   await page.reload();
-  await page.locator('input.work-menu-file').setInputFiles({ name: 'earlier.rstatsproj', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'earlier.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
   await selectAnalysis(page, 'descriptives');
   await page.locator('#research-notebook .notebook-block-open').first().click();
   const band = page.locator('.card-status-band');

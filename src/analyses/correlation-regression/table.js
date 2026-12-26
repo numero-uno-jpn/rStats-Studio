@@ -1,4 +1,4 @@
-import { columnPositions } from '../../services/result-names.js';
+import { columnsIn } from '../../services/result-names.js';
 import { coefficientNames, withNames } from '../coefficient-names.js';
 import { columnsOf, nameOfColumn } from '../table-shared.js';
 import { robustNote } from '../robust-errors.js';
@@ -35,7 +35,7 @@ export function regressionTables(record, { T, t }) {
   const { values: fit, confidenceInterval: limits, confidenceLevel, robust } = result;
   const variables = columnsOf(record);
   const formula = String(result.formula ?? fit.formula ?? '');
-  const columns = columnPositions(record, formula);
+  const columns = columnsIn(record);
   const outcome = withNames(formula.split('~')[0].trim(), columns) || t('dependent');
   const names = coefficientNames(fit, columns, T);
   const level = Number((100 * confidenceLevel).toFixed(4)).toLocaleString(record.tableLocale);

@@ -23,6 +23,12 @@ export function usesNoData(section, options) {
   return Boolean(binding) && readsNoData(overloadBinding(binding, state?.overloadId), state);
 }
 
+/** Whether the analysis can do nothing without data: no way of filling its form takes typed values only. */
+export function needsData(section, options) {
+  if (!readsRows(section, options)) return false;
+  return !bindingFor(section)?.overloads.some((overload) => readsNoData({ ...overload, models: undefined }, undefined));
+}
+
 /** The condition of the analysis, '' without one. */
 export function ownRowFilter(section, options) {
   const expression = options?.analysisRowFilters?.[section]?.trim() || '';

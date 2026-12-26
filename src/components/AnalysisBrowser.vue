@@ -20,7 +20,7 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
   t: { type: Function, required: true },
 });
-const emit = defineEmits(['select']);
+const emit = defineEmits(['select', 'closed']);
 
 const RECENT_KEY = 'rStatsStudioRecentAnalyses';
 const RECENT_COUNT = 5;
@@ -30,6 +30,7 @@ const { open, area, search, trigger, searchInput, panel, content, show, hide, sh
   first: () => found.value[0]?.id, choose, choices: '[data-section], [data-recent]',
 });
 defineExpose({ show });
+watch(open, (shown) => { if (!shown) emit('closed'); }, { flush: 'post' });
 const guides = shallowRef(new Map());
 const recent = ref(readRecent());
 

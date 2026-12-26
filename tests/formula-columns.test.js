@@ -3,60 +3,77 @@ import assert from 'node:assert/strict';
 import { formulaColumns, missingInFormula, rewriteSettings, savedFormulaColumns, usedFormulaColumns, withoutMissingColumns } from '../src/services/formula-columns.js';
 
 const data = (names, prefix = '') => ({ id: 'd', rows: [], variables: names.map((name) => ({ id: prefix + name, name })) });
-const NAMES = ['Subject', 'Group', 'Age', 'Score', 'a5', 'a6', 'a7', 'a8', 'a9', 'Ten'];
+const NAMES = ['Group', 'Age', 'Score', '体重 (kg)', '体重 [kg]', 'v3'];
 const from = formulaColumns(data(NAMES));
+/** The same columns (by their IDs) with other names. */
+const renamed = (names) => formulaColumns({ variables: NAMES.map((id) => ({ id, name: names[id] ?? id })) });
 
-test('names change all at once: v1 and v2 change places, v1 is not part of v10; functions and quoted texts stay', () => {
-  const to = formulaColumns(data(['Group', 'Subject', 'Ten', 'Age', 'Score']));
-  const next = rewriteSettings({ glmFormula: 'v1 ~ v2*factor(v10) + I(v4^2) + log(v3) + v3(v4) + `v1` + relevel(v2, ref = "v1")' }, { from, to, section: 'glm' });
-  assert.equal(next.glmFormula, 'v2 ~ v1*factor(v3) + I(v5^2) + log(v4) + v3(v5) + `v1` + relevel(v1, ref = "v1")');
+test('the order of the columns does not matter', () => {
+  const settings = { glmFormula: 'Score ~ Age + 体重_x20__x28_kg_x29_', glmLevels: '{"Group":["b","a"]}' };
+  assert.deepEqual(rewriteSettings(settings, { from, to: formulaColumns(data([...NAMES].reverse())) }), settings);
+});
+
+test('names change all at once, also when two change places; functions and quoted texts stay', () => {
+  const to = renamed({ Age: 'Score', Score: 'Age', '体重 (kg)': '体重 [kg]', '体重 [kg]': '体重 (kg)', v3: 'log' });
+  const next = rewriteSettings({ glmFormula: 'Age ~ Score*factor(v3) + I(体重_x20__x28_kg_x29_^2) + log(体重_x20__x5b_kg_x5d_) + relevel(Group, ref = "Age")' }, { from, to });
+  assert.equal(next.glmFormula, 'Score ~ Age*factor(log) + I(体重_x20__x5b_kg_x5d_^2) + log(体重_x20__x28_kg_x29_) + relevel(Group, ref = "Age")');
 });
 
 test('settings kept by the names in a formula change with it', () => {
-  const to = formulaColumns(data(['Group', 'Subject', 'Age', 'Score']));
-  const next = rewriteSettings({
-    glmFormula: 'v4 ~ v2', glmLevels: '{"v2":["v1","B"]}', ordinalPlotAt: '{"v1":60}', regressionFormula: '',
-    regressionEmmAdvancedOptionsJson: '{"at":{"v1":[1,2]},"by":"v2","level":0.9}',
-    generatedForms: { 'rs:lm': { formula: 'Score ~ Age + a5', values: {} } },
-  }, { from, to, section: 'glm' });
-  assert.deepEqual(next, {
-    glmFormula: 'v4 ~ v1', glmLevels: '{"v1":["v1","B"]}', ordinalPlotAt: '{"v2":60}', regressionFormula: '',
-    regressionEmmAdvancedOptionsJson: '{"at":{"v2":[1,2]},"by":"v1","level":0.9}',
-    generatedForms: { 'rs:lm': { formula: 'Score ~ Age + «a5»', values: {} } },
+  const to = renamed({ Age: 'Years', Group: 'Arm' });
+  assert.deepEqual(rewriteSettings({
+    glmFormula: 'Score ~ Group', glmLevels: '{"Group":["Age","B"]}', ordinalPlotAt: '{"Age":60}', regressionFormula: '',
+    regressionEmmAdvancedOptionsJson: '{"at":{"Age":[1,2]},"by":"Group","level":0.9}',
+    generatedForms: { 'rs:lm': { formula: 'Score ~ Age', values: {} } },
+  }, { from, to }), {
+    glmFormula: 'Score ~ Arm', glmLevels: '{"Arm":["Age","B"]}', ordinalPlotAt: '{"Years":60}', regressionFormula: '',
+    regressionEmmAdvancedOptionsJson: '{"at":{"Years":[1,2]},"by":"Arm","level":0.9}',
+    generatedForms: { 'rs:lm': { formula: 'Score ~ Years', values: {} } },
   });
 });
 
 test('a column that is not there is marked, stops the calculation, and comes back with the column', () => {
   const without = formulaColumns(data(NAMES.filter((name) => name !== 'Age')));
-  const marked = rewriteSettings({ glmFormula: 'v4 ~ v3 + v5', glmLevels: '{"v3":["a"],"v4":["b"]}' }, { from, to: without, section: 'glm' });
-  assert.equal(marked.glmFormula, 'v3 ~ «Age» + v4');
+  const marked = rewriteSettings({ glmFormula: 'Score ~ Age + v3', glmLevels: '{"Age":["a"],"Group":["b"]}' }, { from, to: without });
+  assert.equal(marked.glmFormula, 'Score ~ «Age» + v3');
   assert.deepEqual(missingInFormula('glm', marked), ['Age']);
   assert.deepEqual(missingInFormula('coxph', marked), []);
-  assert.equal(withoutMissingColumns(marked).glmLevels, '{"v3":["b"]}');
-  assert.equal(rewriteSettings(marked, { from: without, to: from }).glmFormula, 'v4 ~ v3 + v5');
-});
-
-test('a position that nothing is known about is marked in the analysis itself; settings of others with one are left out', () => {
-  const next = rewriteSettings({ glmFormula: 'v4 ~ v3', coxFormula: 'Surv(v5, v6) ~ v3' }, { from: [], to: from, section: 'glm' });
-  assert.deepEqual(next, { glmFormula: '«v4» ~ «v3»' });
+  assert.equal(withoutMissingColumns(marked).glmLevels, '{"Group":["b"]}');
+  assert.equal(rewriteSettings(marked, { from: without, to: from }).glmFormula, 'Score ~ Age + v3');
 });
 
 test('other data: the columns of the same names, or those chosen for the columns of the card', () => {
   const to = formulaColumns(data(['Age', 'Score', 'Other'], 'new-'));
-  assert.equal(rewriteSettings({ glmFormula: 'v4 ~ v3 + v2' }, { from, to, section: 'glm' }).glmFormula, 'v2 ~ v1 + «Group»');
-  const next = rewriteSettings({ glmFormula: 'v4 ~ v3' }, { from, to, mapping: new Map([['Score', 'new-Score'], ['Age', 'new-Other']]), section: 'glm' });
-  assert.equal(next.glmFormula, 'v2 ~ v3');
+  assert.equal(rewriteSettings({ glmFormula: 'Score ~ Age + Group' }, { from, to }).glmFormula, 'Score ~ Age + «Group»');
+  const next = rewriteSettings({ glmFormula: 'Score ~ Age' }, { from, to, mapping: new Map([['Score', 'new-Score'], ['Age', 'new-Other']]) });
+  assert.equal(next.glmFormula, 'Score ~ Other');
 });
 
-test('what a card keeps, and where the columns of a card without it are found', () => {
-  const used = usedFormulaColumns({ glmFormula: 'v10 ~ v3' }, from);
-  assert.deepEqual(used.map(({ id }) => id), ['Age', 'Ten']);
+test('what a card keeps of the columns of its formula', () => {
+  const used = usedFormulaColumns({ glmFormula: 'v3 ~ Age' }, from);
+  assert.deepEqual(used.map(({ id }) => id), ['Age', 'v3']);
   assert.deepEqual(savedFormulaColumns({ formulaColumns: used }), used);
-  const snapshot = { dependencies: {}, dataset: { ...data(['Age', 'Score']), columnPositions: { Age: 3, Score: 4 } } };
-  assert.deepEqual(savedFormulaColumns({ inputSnapshot: snapshot }).map(({ id, alias }) => [id, alias]), [['Age', 'v3'], ['Score', 'v4']]);
-  assert.deepEqual(savedFormulaColumns({ datasetVersion: 'k', inputSnapshot: snapshot }, { k: { dataset: data(NAMES) } }).length, NAMES.length);
-  // A version with some of its columns left says nothing about the positions.
-  assert.deepEqual(savedFormulaColumns({ datasetVersion: 'k' }, { k: { reduced: true, dataset: data(['Age']) } }), []);
-  const { columnPositions: _positions, ...old } = snapshot.dataset;
-  assert.deepEqual(savedFormulaColumns({ inputSnapshot: { dependencies: {}, dataset: old } }), []);
+});
+
+test('the names typed in the other fields of a generated form change too, and choices stay', () => {
+  const form = (values) => ({ generatedForms: { 'rs:add1': { values } } });
+  const valuesIn = (options) => options.generatedForms['rs:add1'].values;
+  const values = {
+    'options.scope': '~ Age + `体重 (kg)` + log(v3)', 'options.by': 'Group', specs: ['Age', '体重 (kg)'], 'options.at': { Age: [40, 50] },
+    'options.scale': 'Age', 'options.title': 'Age by Group', x: { column: 'Age' }, 'options.random': '~ 1 | Group',
+  };
+  const to = renamed({ Age: '年齢 (歳)', Group: 'Arm', '体重 (kg)': 'weight', v3: 'Age' });
+  const next = rewriteSettings(form(values), { from, to });
+  assert.deepEqual(valuesIn(next), {
+    'options.scope': '~ `年齢 (歳)` + weight + log(Age)', 'options.by': 'Arm', specs: ['年齢 (歳)', 'weight'], 'options.at': { '年齢 (歳)': [40, 50] },
+    'options.scale': 'Age', 'options.title': 'Age by Group', x: { column: 'Age' }, 'options.random': '~ 1 | Arm',
+  });
+  assert.deepEqual(rewriteSettings(next, { from: to, to: from }), { generatedForms: { 'rs:add1': { values: { ...values, 'options.scope': '~ Age + `体重 (kg)` + log(v3)' } } } });
+  assert.deepEqual(usedFormulaColumns(form(values), from).map(({ id }) => id), ['Group', 'Age', '体重 (kg)', 'v3']);
+
+  const without = formulaColumns(data(NAMES.filter((name) => !['Age', '体重 (kg)'].includes(name))));
+  const marked = rewriteSettings(form(values), { from, to: without });
+  assert.equal(valuesIn(marked)['options.scope'], '~ «Age» + «体重 (kg)» + log(v3)');
+  assert.deepEqual(missingInFormula('rs:add1', marked).sort(), ['Age', '体重 (kg)']);
+  assert.deepEqual(rewriteSettings(marked, { from: without, to: from }), form(values));
 });

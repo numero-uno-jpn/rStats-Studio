@@ -36,6 +36,7 @@ export function remapOptionColumns(options, mapping) {
   });
   const special = {
     regressionLevels: byColumn,
+    coxLevels: byColumn,
     regressionContrasts: byColumn,
     coxSurvivalProfiles: (profiles) => (Array.isArray(profiles) ? profiles.map((profile) => ({ ...profile, values: byColumn(profile?.values) })) : profiles),
     generatedForms: (forms) => Object.fromEntries(Object.entries(forms ?? {}).map(([key, state]) => [key, state && typeof state === 'object' ? formOf(state) : state])),

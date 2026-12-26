@@ -1,6 +1,8 @@
 import { estimateText } from '../contingency/figures.js';
 import { columnOf, isNumber, madeColumn, nameOf, pointSizeFor, rowsOf } from '../figures-shared.js';
 import { subgroupFigure } from '../subgroup-output.js';
+import { columnsIn } from '../../services/result-names.js';
+import { NAME } from '../../services/formula-words.js';
 import { glmTables, ratioOf } from './table.js';
 
 /** The figures of a generalized linear model: its ratios (or coefficients), the fitted curve of one predictor, the ROC curve. */
@@ -26,11 +28,10 @@ export function figures(record, { T, W, t, locale }) {
   const binary = /^(quasi)?binomial$/.test(fit.family) && (Boolean(grouped) || fit.y?.every((value) => value === 0 || value === 1));
   const total = grouped && columnOf(record, grouped.totals);
 
-  // One numeric predictor (v2 ~ v1): the fitted mean and its interval, computed on the scale of the link.
-  const simple = /^\s*v(\d+)\s*~\s*v(\d+)\s*$/.exec(String(fit.formula ?? ''));
-  const position = (n) => Object.entries(record.inputSnapshot?.dataset?.columnPositions ?? {}).find(([, at]) => at === Number(n))?.[0]
-    ?? (record.inputSnapshot?.dataset?.columnPositions ? null : record.inputSnapshot?.dataset?.variables?.[n - 1]?.id);
-  const [y, x] = simple ? [columnOf(record, position(simple[1])), columnOf(record, position(simple[2]))] : [];
+  // One numeric predictor (outcome ~ predictor): the fitted mean and its interval, computed on the scale of the link.
+  const simple = new RegExp(`^\\s*(${NAME})\\s*~\\s*(${NAME})\\s*$`, 'u').exec(String(fit.formula ?? ''));
+  const columns = columnsIn(record);
+  const [y, x] = simple ? [simple[1], simple[2]].map((name) => columnOf(record, columns.get(name)?.id)) : [];
   const rowsUsed = simple && x && y && ['number', 'integer'].includes(x.type) ? rowsOf(record)?.filter((row) => isNumber(row[x.name]) && row[y.name] !== null && row[y.name] !== undefined && row[y.name] !== '' && (!total || Number(row[total.name]) > 0)) : null;
   if (rowsUsed?.length && rowsUsed.length === fit.y?.length && !options.glmOffset && (!options.glmWeights || grouped) && !record.result.robust && ['logit', 'log', 'identity'].includes(fit.link)) {
     found.push({ id: binary ? 'probability' : 'fittedCurve', label: T(binary ? 'probability' : 'fittedCurve'), kind: 'scatter', options: { trend: true, band: true, pointSize: pointSizeFor(rowsUsed.length), opacity: 0.8 },
@@ -38,7 +39,7 @@ export function figures(record, { T, W, t, locale }) {
         const xs = rowsUsed.map((row) => Number(row[x.name]));
         const [min, max] = [xs.reduce((a, b) => Math.min(a, b)), xs.reduce((a, b) => Math.max(a, b))];
         const grid = Array.from({ length: 80 }, (_, index) => min + ((max - min) * index) / 79);
-        const { fit: line, seFit } = core.glmPredict(fit, { newdata: { [`v${simple[2]}`]: grid } });
+        const { fit: line, seFit } = core.glmPredict(fit, { newdata: { [simple[2]]: grid } });
         const mean = { logit: (value) => core.plogis(value), log: Math.exp, identity: (value) => value }[fit.link];
         const z = core.qnorm(0.975);
         return { needsNumericX: true, xLabel: nameOf(x), yLabel: binary ? T('probability') : nameOf(y), xField: 'x', yField: 'y',

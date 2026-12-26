@@ -14,17 +14,17 @@ import { useAnalysisOptions } from '../src/composables/useAnalysisOptions.js';
 test('regression stops at an order of categories with an empty or repeated value', async () => {
   const t = createTranslator('ja');
   for (const text of ['Treatment,,Control', 'Treatment,Treatment']) {
-    const options = { regressionModelType: 'linear', outcomeVariable: 'score', predictorVariable: 'age', regressionConfidence: 0.95, regressionFormula: 'v4 ~ v3 + factor(v2)', regressionNaAction: 'omit', regressionWeights: '', regressionContrasts: {}, regressionLevels: { group: text } };
+    const options = { regressionModelType: 'linear', outcomeVariable: 'score', predictorVariable: 'age', regressionConfidence: 0.95, regressionFormula: 'score ~ age + factor(group)', regressionNaAction: 'omit', regressionWeights: '', regressionContrasts: {}, regressionLevels: { group: text } };
     await assert.rejects(run({ executionDataset: createSampleDataset(), executionLocale: 'ja', executionSection: 'regression', getOption: (key) => options[key], locale: { value: 'ja' }, t }), { message: '因子水準は空でなく、重複しない値にしてください。' });
   }
 });
 
 test('linear regression: the chosen columns as a formula, and back', () => {
-  assert.deepEqual(plainTerms('v4 ~ v3 + factor(v2)'), ['v3', 'v2']);
-  assert.deepEqual(plainTerms('v4~v3 - 1'), ['v3']);
-  for (const other of ['', 'v4 ~ v3 * v5', 'log(v4) ~ v3', 'v4 ~ poly(v3, 2)', 'v4 ~ v3 + v3']) assert.equal(plainTerms(other), null, other);
-  assert.equal(buildLinearFormula('v4', [{ alias: 'v3' }, { alias: 'v2', category: true }], false), 'v4 ~ v3 + factor(v2) - 1');
-  assert.equal(buildLinearFormula('v4', []), '');
+  assert.deepEqual(plainTerms('得点 ~ age + factor(体重_x20_kg)'), ['age', '体重_x20_kg']);
+  assert.deepEqual(plainTerms('score~age - 1'), ['age']);
+  for (const other of ['', 'score ~ age * dose', 'log(score) ~ age', 'score ~ poly(age, 2)', 'score ~ age + age']) assert.equal(plainTerms(other), null, other);
+  assert.equal(buildLinearFormula('score', [{ alias: 'age' }, { alias: 'group', category: true }], false), 'score ~ age + factor(group) - 1');
+  assert.equal(buildLinearFormula('score', []), '');
 });
 
 test('the contrasts chosen for a category are used, also when the formula has factor()', async () => {
@@ -40,12 +40,12 @@ test('the contrasts chosen for a category are used, also when the formula has fa
     getOption: (key) => (key in options ? options[key] : analysisOptionRefs[key]?.value),
   });
   const near = (actual, expected) => { assert.equal(actual.length, expected.length); actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) < 1e-6, value + ' ≠ ' + expected[i])); };
-  // Reference values: R 4.5.2, lm / glm with contrasts = list("factor(v2)" = "contr.sum").
-  const linear = await execute(run, 'regression', { regressionModelType: 'linear', outcomeVariable: 'y', predictorVariable: '', regressionFormula: 'v1 ~ factor(v2)', regressionContrasts: { g: 'contr.sum' } });
+  // Reference values: R 4.5.2, lm / glm with contrasts = list("factor(g)" = "contr.sum").
+  const linear = await execute(run, 'regression', { regressionModelType: 'linear', outcomeVariable: 'y', predictorVariable: '', regressionFormula: 'y ~ factor(g)', regressionContrasts: { g: 'contr.sum' } });
   near(linear.values.coefficients, [23.1333333333333, -3.7333333333333, 3.8666666666667]);
-  const logistic = await execute(runGlm, 'glm', { glmResponseVariable: 'b', glmFormula: 'v3 ~ factor(v2)', glmFamily: 'binomial', glmLink: 'logit', glmFactorContrast: 'contr.sum' });
+  const logistic = await execute(runGlm, 'glm', { glmResponseVariable: 'b', glmFormula: 'b ~ factor(g)', glmFamily: 'binomial', glmLink: 'logit', glmFactorContrast: 'contr.sum' });
   near(logistic.fit.coefficients, [-0.135155036036, -0.270310072072, 0.540620144144]);
   // The form writes an ordinal regression without factor() (its probability plot cannot read it).
-  const ordinal = await execute(run, 'regression', { regressionModelType: 'ordinal', ordinalResponseVariable: 'o', ordinalPredictorVariables: ['g'], ordinalFormula: '', ordinalPlotVariable: 'g', ordinalContrasts: '{"v2":"contr.sum"}' });
-  assert.deepEqual(Object.keys(ordinal.fit.coefficients), ['v21', 'v22']);
+  const ordinal = await execute(run, 'regression', { regressionModelType: 'ordinal', ordinalResponseVariable: 'o', ordinalPredictorVariables: ['g'], ordinalFormula: '', ordinalPlotVariable: 'g', ordinalContrasts: '{"g":"contr.sum"}' });
+  assert.deepEqual(Object.keys(ordinal.fit.coefficients), ['g1', 'g2']);
 });

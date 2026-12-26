@@ -23,6 +23,11 @@ async function searchAnalyses(page, term) {
 }
 
 // The Data menu (worksheet pane) holds the file, editing and data-view commands.
+/** One of the views above the centre: 'overview', 'chart' or 'table-one'. */
+async function showView(page, view) {
+  await page.locator(`.centre-view-switch [data-view="${view}"]`).click();
+}
+
 async function dataMenu(page, name) {
   await page.getByRole('button', { name: 'Data menu' }).click();
   await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name, exact: true }).click();
@@ -30,7 +35,7 @@ async function dataMenu(page, name) {
 
 async function selectAnalysis(page, section) {
   if (section === 'data') {
-    await dataMenu(page, 'Data overview');
+    await showView(page, 'overview');
     return;
   }
   const panel = await openAnalysisPicker(page);
@@ -89,7 +94,7 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
   const workspace = page.locator('.analysis-worksheet-heading').first();
   await expect(workspace).toContainText('2500 rows', { timeout: 30000 });
 
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
 
   const chart = page.locator('.chart-builder');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });

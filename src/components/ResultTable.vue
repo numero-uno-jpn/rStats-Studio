@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import ColumnResizer from './ColumnResizer.vue';
 import TableOneExportMenu from './TableOneExportMenu.vue';
 import { notify } from '../composables/useNotifications.js';
+import { resultTableText } from '../i18n/result-tables.js';
 import { tableOneLabel } from '../i18n/table-one.js';
 import { imageMatrix, resultMatrix } from '../services/result-table.js';
 import { copyTable, saveTable } from '../services/table-export.js';
@@ -18,7 +19,13 @@ const props = defineProps({
   fileName: { type: String, default: 'rstats-studio-result' },
 });
 const L = computed(() => tableOneLabel(props.uiLocale));
+const T = computed(() => resultTableText(props.uiLocale));
 const matrix = computed(() => resultMatrix(props.table, props.locale));
+// A long table is folded on the screen; copies and files have every row.
+const FOLDED_ROWS = 20;
+const open = ref(false);
+const long = computed(() => matrix.value.body.length > FOLDED_ROWS + 5);
+const shownRows = computed(() => (long.value && !open.value ? matrix.value.body.slice(0, FOLDED_ROWS) : matrix.value.body));
 // Spreadsheets and other programs read "-", not the typographic minus.
 const plainMatrix = computed(() => resultMatrix(props.table, props.locale, { minus: '-' }));
 
@@ -58,13 +65,14 @@ async function save(kind) {
           <th v-for="(column, index) in table.columns" :key="column.key" scope="col" :class="{ 'is-text': column.type === 'text' }">{{ matrix.header[index] }}<ColumnResizer :label="L('tableOneColumnWidth', { name: matrix.header[index] })" :min="MIN_COLUMN_WIDTH" @resize="resize(column.key, $event)" @fit="resize(column.key, Math.max(MIN_COLUMN_WIDTH, contentWidth(index)))" /></th>
         </tr></thead>
         <tbody>
-          <tr v-for="(row, at) in matrix.body" :key="at">
+          <tr v-for="(row, at) in shownRows" :key="at">
             <component :is="table.columns[index].type === 'text' && index === 0 ? 'th' : 'td'" v-for="(text, index) in row" :key="table.columns[index].key" :scope="table.columns[index].type === 'text' && index === 0 ? 'row' : undefined"
-              :class="{ 'is-text': table.columns[index].type === 'text' }" :data-column="table.columns[index].key"><span class="paper-table-value" :data-pad="matrix.pads[at][index] || null">{{ text }}</span></component>
+              :class="{ 'is-text': table.columns[index].type === 'text', 'is-long': text.length > 40 }" :data-column="table.columns[index].key"><span class="paper-table-value" :data-pad="matrix.pads[at][index] || null">{{ text }}</span></component>
           </tr>
         </tbody>
       </table>
     </div>
+    <button v-if="long" type="button" class="ui-button ui-button--text paper-table-more" :aria-expanded="open" @click="open = !open">{{ open ? T('hideRows') : T('showRows', { n: matrix.body.length }) }}</button>
     <p v-for="note in matrix.notes" :key="note" class="paper-table-note">{{ note }}</p>
     <button v-if="widths" type="button" class="ui-button ui-button--text" @click="kept = {}">{{ L('tableOneResetWidths') }}</button>
   </figure>
@@ -84,6 +92,8 @@ async function save(kind) {
 .paper-table thead th { white-space: normal; word-break: keep-all; }
 /* So do the names of the rows: the numbers beside them stay in sight. */
 .paper-table tbody th { min-width: 8em; font-weight: 400; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+/* A sentence or a list of numbers in a cell. */
+.paper-table tbody .is-long { min-width: 16em; max-width: 32em; white-space: normal; overflow-wrap: anywhere; }
 /* The handles of the column widths would look like vertical rules: only while the headings are pointed at or in use. */
 @media (hover: hover) {
   .paper-table thead :deep(.column-resizer) { opacity: 0; }
@@ -102,7 +112,7 @@ async function save(kind) {
   .paper-table th, .paper-table td { padding: 5px 8px !important; border: 0 !important; }
   .paper-table thead th { border-bottom: 1px solid #000 !important; }
   .paper-table { border-block: 2px solid #000 !important; border-inline: 0 !important; }
-  .paper-table-head :deep(button) { display: none; }
+  .paper-table-head :deep(button), .paper-table-more { display: none; }
   .result-figure-table { break-inside: avoid; }
 }
 </style>

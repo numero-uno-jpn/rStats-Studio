@@ -18,17 +18,17 @@
 
 ## 製品方針
 - rStats.js の公開 API・locale オブジェクト・`format()` 出力・/plot のデータ関数を直接使う。統計手法、出力の整形、プロット用データの計算を Studio 側で作り直さない
-- 結果表示は rStats.js の `format()` 出力をそのまま使う。ただし t 検定・分散分析・線形回帰・ノンパラメトリック検定・分割表の検定・一般化線形モデル・Cox 回帰は、Studio が組み立てた論文向けの表を上に出し、`format()` の出力を下に折りたたむ (ユーザーの決定 2026-12-23、仕様書 §34。順に広げる)。表の値も rStats.js の結果オブジェクトから取る。整形済みテキストを解析・再描画しない。値は元の結果オブジェクトから取る。例外: 中央の「Table 1」は表を Studio が組み立てて描く (セルの値・p 値・SMD は rStats.js の関数。ユーザーの決定 2026-12-22、仕様書 §27)
+- 結果は表を上に出し、rStats.js の `format()` の出力をそのまま下に折りたたむ。よく使う分析は専用の表 (`<id>/table.js`、仕様書 §34)、専用の表のない分析は `toBlocks()` の部品と結果オブジェクトから自動で作る表 (`src/analyses/auto-tables/`、ユーザーの決定 2026-12-27、仕様書 §75)。表の値も rStats.js の結果オブジェクトから取る。整形済みテキストを解析・再描画しない。値は元の結果オブジェクトから取る。例外: 中央の「Table 1」は表を Studio が組み立てて描く (セルの値・p 値・SMD は rStats.js の関数。ユーザーの決定 2026-12-22、仕様書 §27)
 - 関数の入力画面は rStats.js の共通仕様 (rStats-CS) と UI ランタイム (`rstats-ui`、開発中) から生成する方針。Studio 独自に引数定義を書き起こさない (計画書 §2.1)
-- 画面に「rStats.js」や関数名を出さない (ユーザーの決定 2026-12-23、仕様書 §36)。出してよいのは、設定の「このアプリについて」とレポートの来歴だけ。`tests/ui-wording.test.js` が確かめる
-- 独自の toBlocks レンダラーは製品判断で削除済み。既定の出力として復活させない
+- 画面に「rStats.js」や関数名を出さない (ユーザーの決定 2026-12-23、仕様書 §36)。出してよいのは、設定の「このアプリについて」とレポートの来歴、レポートに載せる計算のコード (§82) だけ。`tests/ui-wording.test.js` が確かめる
+- `toBlocks()` は、専用の表のない分析の穴埋めだけに使う (2026-12-27 の決定。それまでは使わないと決めていた)。値は丸め済みの文字なので、検定と係数の表は結果オブジェクトの数から作る。専用の表の代わりにしない
 - データはブラウザ内に留める。テレメトリやサーバーへのアップロードは追加しない
 - 依存パッケージはバージョンを完全固定 (`package-lock.json` をコミット)。Jspreadsheet は CE (MIT) のみ使い、Pro の API や機能は使わない
 - UI は 8 言語 (en, ja, zh, ko, es, de, fr, pt-BR)。翻訳キーの欠落はテストで検出する
 - カタログに載っていることは「検証済みワークフローがある」ことを意味しない。実装状況は正確に表示する
 
 ## 技術スタック
-Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.49.3 / @numero-uno-jpn/rstats-ui 0.6.1 / Observable Plot 0.6.19 / d3-shape・d3-hierarchy・d3-chord・d3-sankey (円・ツリーマップ・流れの図だけ) / Playwright 1.66。ビルド後に静的ファイルとして Cloudflare Pages で配信する。
+Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.49.3 / @numero-uno-jpn/rstats-ui 0.6.1 / Observable Plot 0.6.19 / d3-shape・d3-hierarchy・d3-chord・d3-sankey (円・ツリーマップ・流れの図だけ) / js-yaml 5.6.1 / Playwright 1.66。ビルド後に静的ファイルとして Cloudflare Pages で配信する。
 
 ## コマンド
 - `npm ci` 依存のインストール (lockfile どおり)

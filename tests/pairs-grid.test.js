@@ -5,7 +5,7 @@ import * as causal from '@numero-uno-jpn/rstats/causal';
 import * as plot from '@numero-uno-jpn/rstats/plot';
 import * as descriptive from '@numero-uno-jpn/rstats/descriptive';
 import * as distributions from '@numero-uno-jpn/rstats/distributions';
-import { PAIRS_GRID_MAX, pairsGrid, variableKind } from '../src/services/pairs-grid.js';
+import { cellJob, gridJobs, layGrid, packPoints, PAIRS_GRID_MAX, pairsGrid, variableKind } from '../src/services/pairs-grid.js';
 
 const rs = { tests, causal, plot, descriptive, distributions };
 const variables = [
@@ -153,4 +153,36 @@ test('the settings are normalized and only those of present kinds are offered', 
   assert.ok(keys(['scatter']).includes('trend'));
   assert.ok(!keys(['scatter']).includes('band'));
   assert.ok(keys(['scatter'], { trend: true }).includes('band'));
+});
+
+test('a setting asks only for the cells it changes, and a cell not there yet says so', () => {
+  const [a, w, g] = variables;
+  const settings = { method: 'pearson', trend: false, smooth: false, smoothSpan: 0.65, whisker: 'iqr', boxPoints: 'outliers', boxMean: 'none', breaks: 'Sturges', normalCurve: false, densityCurve: false };
+  const keys = (changed) => gridJobs([a, w, g], { ...settings, ...changed }).map(({ key }) => key);
+  const changedBy = (changed) => keys(changed).filter((key) => !keys({}).includes(key)).length;
+  assert.equal(keys({}).length, 6);
+  assert.equal(changedBy({ method: 'kendall' }), 1);
+  assert.equal(changedBy({ boxPoints: 'all' }), 2);
+  assert.equal(changedBy({ boxPoints: 'none', smoothSpan: 0.3, pointSize: 5 }), 0);
+  assert.notEqual(cellJob(a, w, settings).key, cellJob(w, a, settings).key);
+  const empty = layGrid([a, g], settings, () => undefined);
+  assert.ok(empty.cells.flat().every((cell) => cell.waiting));
+  assert.deepEqual(empty.cells[1][0].kind, 'box');
+});
+
+test('the points of a scatter plot go to the page as two lists of numbers', () => {
+  const { points } = packPoints({ figure: { kind: 'scatter', points: [{ x: 1, y: 2 }, { x: 3, y: 4 }] } }).figure;
+  assert.deepEqual([[...points.x], [...points.y], points.length], [[1, 3], [2, 4], 2]);
+});
+
+test('settings: the summary statistics of a column', () => {
+  const grid = pairsGrid(dataset, ['w', 'g'], rs, { summary: true });
+  const known = weight.filter((value) => value !== null);
+  const { summary } = grid.cells[0][0];
+  assert.deepEqual([summary.n, summary.missing, summary.min, summary.max], [11, 1, 58, 84]);
+  close(summary.mean, descriptive.mean(known));
+  close(summary.sd, descriptive.sd(known));
+  assert.deepEqual([summary.q1, summary.median, summary.q3], descriptive.quantile(known, [0.25, 0.5, 0.75]));
+  assert.deepEqual(grid.cells[1][1].summary, { n: 12, missing: 0, categories: 2, mode: 'A', share: 0.5 });
+  assert.equal(pairsGrid(dataset, ['w', 'g'], rs).cells[0][0].summary, undefined);
 });

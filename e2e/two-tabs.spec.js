@@ -166,7 +166,7 @@ test('one project file opened and saved in two tabs: the two works have names of
   const other = await context.newPage();
   await other.goto('/');
   for (const tab of [page, other]) {
-    await tab.locator('input.work-menu-file').setInputFiles({ name: 'same.rstatsproj', mimeType: 'application/json', buffer: Buffer.from(project) });
+    await tab.locator('input.work-menu-file').setInputFiles({ name: 'same.json', mimeType: 'application/json', buffer: Buffer.from(project) });
     await expect(tab.locator('.app-toast').last()).toBeVisible();
     await workMenu(tab, 'Save in this browser');
     await expect(status(tab)).toContainText(/^Saved/);

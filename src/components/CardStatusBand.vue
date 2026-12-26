@@ -16,8 +16,10 @@ const props = defineProps({
   formatDate: { type: Function, required: true },
   // The data the card was made from is available (a saved version or its input snapshot).
   canLoadCreation: { type: Boolean, default: false },
+  // The settings on the screen are not those of the result (useAnalysisNotebook.js).
+  settingsChanged: { type: Boolean, default: false },
 });
-const emit = defineEmits(['unfix', 'rerun', 'duplicate-run', 'fix', 'new-card', 'compare', 'run-on-current', 'review-settings', 'load-creation', 'map-columns']);
+const emit = defineEmits(['unfix', 'rerun', 'duplicate-run', 'fix', 'new-card', 'compare', 'run-on-current', 'review-settings', 'load-creation', 'map-columns', 'run-changed', 'restore-settings']);
 const copy = computed(() => cardStatusMessages[props.locale] || cardStatusMessages.en);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 
@@ -27,12 +29,14 @@ const view = computed(() => {
   const c = copy.value;
   const fixed = Boolean(props.record.fixed);
   if (state === 'running') return { tone: 'info', icon: 'running', text: c.running };
-  if (state === 'blocked') return { tone: 'error', icon: 'failed', text: c.blocked, reasons: reasons.map((reason) => fill(c[REASON_KEYS[reason.kind]] || reason.kind, { name: reason.name })), note: c.createdData, loadCreation: props.canLoadCreation, mapColumns: true };
+  if (state === 'blocked') return { tone: 'error', icon: 'failed', text: c.blocked, reasons: reasons.map((reason) => fill(c[REASON_KEYS[reason.kind]] || reason.kind, { name: reason.name || c.unknownColumn })), note: c.createdData, loadCreation: props.canLoadCreation, mapColumns: true };
   if (state === 'otherData') {
     const snapshot = props.record.inputSnapshot?.dataset;
     return { tone: 'warning', icon: 'otherData', text: fill(c.otherData, { name: snapshot?.name || '—', date: props.formatDate(props.record.createdAt) }), runOnCurrent: canRunOnCurrent, loadCreation: props.canLoadCreation, mapColumns: true };
   }
   if (state === 'error') return { tone: 'error', icon: 'failed', text: fill(c.error, { message: props.record.errorMessage || '' }), review: true };
+  // Before what the data did: running it with the settings of now settles both.
+  if (props.settingsChanged) return { tone: 'warning', icon: 'stale', text: c.settingsChanged, runChanged: true };
   if (state === 'stale') return fixed ? { tone: 'warning', icon: 'stale', text: c.staleFixed, newCard: true, compare: Boolean(props.record.inputSnapshot && props.record.result) } : { tone: 'warning', icon: 'stale', text: c.staleChanged, rerun: true, duplicateRun: true, fix: true };
   // Kept from a work saved before the calculations were updated.
   if (props.record.result && props.record.engineVersion && props.record.engineVersion !== RSTATS_ENGINE_VERSION) return { tone: 'info', icon: 'stale', text: c.olderVersion, rerun: !fixed, newCard: fixed };
@@ -41,13 +45,17 @@ const view = computed(() => {
 </script>
 
 <template>
-  <div v-if="view" class="card-status-band" :class="'card-status-band--' + view.tone" role="status" :aria-label="copy.bandLabel" :data-state="status.state">
+  <div v-if="view" class="card-status-band" :class="'card-status-band--' + view.tone" role="status" :aria-label="copy.bandLabel" :data-state="view.runChanged ? 'settings' : status.state">
     <span v-if="view.icon" class="card-status-icon"><AppIcon :name="view.icon" /></span>
     <div v-if="view.text" class="card-status-body">
       <p class="card-status-text">{{ view.text }}</p>
       <ul v-if="view.reasons?.length" class="card-status-reasons"><li v-for="reason in view.reasons" :key="reason">{{ reason }}</li></ul>
       <p v-if="view.note" class="card-status-note">{{ view.note }}</p>
-      <div v-if="view.rerun || view.newCard || view.compare || view.runOnCurrent || view.review || view.loadCreation || view.mapColumns" class="card-status-actions">
+      <div v-if="view.runChanged || view.rerun || view.newCard || view.compare || view.runOnCurrent || view.review || view.loadCreation || view.mapColumns" class="card-status-actions">
+        <template v-if="view.runChanged">
+          <button type="button" class="ui-button ui-button--secondary card-status-run-changed" @click="emit('run-changed')">{{ copy.runChanged }}</button>
+          <button type="button" class="ui-button ui-button--secondary card-status-restore" @click="emit('restore-settings')">{{ copy.restoreSettings }}</button>
+        </template>
         <button v-if="view.rerun" type="button" class="ui-button ui-button--secondary card-status-rerun" @click="emit('rerun')">{{ copy.rerun }}</button>
         <button v-if="view.duplicateRun" type="button" class="ui-button ui-button--secondary card-status-duplicate-run" @click="emit('duplicate-run')">{{ copy.duplicateRun }}</button>
         <button v-if="view.fix" type="button" class="ui-button ui-button--secondary card-status-fix" @click="emit('fix')">{{ copy.fixWithoutRerun }}</button>

@@ -1,10 +1,13 @@
 <script setup>
 import AppIcon from './AppIcon.vue';
 import { iconHtml } from './icons.js';
-import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from 'vue';
+import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, toRaw, watch } from 'vue';
+import { headerLayout } from '../services/worksheet-header.js';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import WorksheetSearchDialog from './WorksheetSearchDialog.vue';
 import { distributionKind } from '../services/mini-distribution.js';
+import { columnDistribution } from '../services/column-distribution.js';
+import { FIRST_ROWS, WINDOW_FROM, windowWorksheet } from '../services/worksheet-window.js';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
@@ -51,6 +54,8 @@ let jspreadsheetPromise = null;
 let mountVersion = 0;
 let workbook = null;
 let worksheetInstance = null;
+// Large data only: which rows are in the page (services/worksheet-window.js).
+let rowWindow = null;
 let writingRowIds = false;
 
 function renderTemporalCell(cell, value, temporalType, locale) {
@@ -72,26 +77,15 @@ const missingCellTitle = computed(() => ({
 }[props.locale] || 'Treated as missing in analyses'));
 const hasMissingDefinition = (variable) => Boolean(variable.missingCodes?.length || variable.missingRange);
 
-// Column width from what it shows: the header (name, and the mini distribution's box) and the longest of the
-// first values, about 7.5px per character at the worksheet's 14px (twice for full-width characters), with a
-// little padding; between 64 and 220px.
-const textWidth = (text) => [...String(text)].reduce((sum, char) => sum + (/[ᄀ-￯]/u.test(char) ? 14 : 7.5), 0);
 const titleOf = (variable) => columnTitle(variable, props.dataset.variables);
-function columnWidth(variable) {
-  // The name, the mini distribution's box and the sort button (with the gaps between them).
-  const header = textWidth(titleOf(variable)) + (distributionKind(variable) ? 44 : 0) + 24 + 20;
-  let content = 0;
-  for (const row of props.dataset.rows.slice(0, 200)) {
-    const value = row[variable.name];
-    if (value !== null && value !== undefined) content = Math.max(content, textWidth(value));
-  }
-  return Math.round(Math.max(64, Math.min(220, Math.max(header, content + 18))));
-}
+const layoutOf = (variable) => headerLayout({
+  title: titleOf(variable), mini: Boolean(distributionKind(variable)), mark: isComputed(variable), plain: Boolean(variable.excluded), values: props.dataset.rows.slice(0, 200).map((row) => row[variable.name]),
+});
 function configData() {
   const names = props.dataset.variables.map((v) => v.name);
   return {
     names,
-    data: props.dataset.rows.map((row) => [row.__rowId, ...names.map((name) => row[name] ?? '')]),
+    data: plainRows().map((row) => [row.__rowId, ...names.map((name) => row[name] ?? '')]),
     columns: [
       { type: 'text', title: '__row_id', width: 1, readOnly: true },
       ...props.dataset.variables.map((v) => {
@@ -101,7 +95,7 @@ function configData() {
         return {
           type: numeric ? 'numeric' : 'text',
           title: titleOf(v),
-          width: columnWidth(v),
+          width: layoutOf(v).width,
           readOnly: isComputed(v),
           ...(renderTemporal || hasMissingDefinition(v) ? {
             render: (cell, value) => {
@@ -132,6 +126,7 @@ function queueSync(instance) {
 }
 function syncFromInstance(instance) {
   if (writingRowIds || !isCurrent()) return;
+  rowWindow?.fill();
   keepShownRows(instance);
   let rows;
   writingRowIds = true;
@@ -160,6 +155,7 @@ function syncFromInstance(instance) {
 // by "Tidy the data", another project, …) the cells are written again, else the next edit would put the old ones back.
 function syncToInstance() {
   if (!isCurrent() || writingRowIds) return;
+  rowWindow?.fill();
   const grid = worksheetInstance.options.data;
   const [rows, variables] = [plainRows(), plainVariables()];
   if (grid.length !== rows.length || rows.some((row, y) => grid[y][0] !== row.__rowId)) { mountGrid({ keepPlace: true }); return; }
@@ -175,8 +171,8 @@ function syncToInstance() {
 }
 
 // While a filter under the headers hides rows, Jspreadsheet keeps the places of those shown (`results`) and does not move
-// them when rows are added or removed. The rows shown are those in the table.
-const isShown = (instance, y) => Boolean(instance.rows?.[y]?.element?.parentNode);
+// them when rows are added or removed. It marks the rows hidden (in large data, also a row shown may be out of the table).
+const isShown = (instance, y) => Boolean(instance.rows?.[y]) && instance.rows[y].element.style.display !== 'none';
 function keepShownRows(instance) {
   if (instance.results) instance.results = instance.rows.flatMap((_, y) => (isShown(instance, y) ? [y] : []));
 }
@@ -184,12 +180,21 @@ function keepShownRows(instance) {
 // Header mini distributions: each data column header shows the column name and a
 // ColumnMiniDistribution (mounted as its own small Vue app) whose values follow the dataset.
 const headerMinis = [];
+// The header row gets lower or higher when a column is made wider or narrower by hand.
+let headerObserver = null;
 function clearHeaderMinis() {
+  headerObserver?.disconnect();
+  headerObserver = null;
   for (const mini of headerMinis.splice(0)) mini.app.unmount();
 }
-function columnValues(name) {
-  const variable = plainVariables().find((item) => item.name === name);
-  return plainRows().map((row) => (variable && isUserMissing(variable, row[name]) ? null : row[name]));
+const LOADING = { status: 'loading', bars: [], stats: null };
+// The calculation is shared with the data overview and the column pickers.
+async function fillMini(mini) {
+  const turn = (mini.turn = (mini.turn ?? 0) + 1);
+  const variable = plainVariables().find((item) => item.name === mini.name);
+  let next = { status: 'unavailable', bars: [], stats: null };
+  try { if (variable) next = await columnDistribution(props.dataset, variable); } catch { /* unavailable */ }
+  if (turn === mini.turn) mini.state.distribution = next;
 }
 function updateHeaderOffset(element) {
   // Two sticky header rows (titles, filters): the filter row sits below the title row.
@@ -226,30 +231,47 @@ function decorateHeaders(element) {
     const name = document.createElement('span');
     name.className = 'worksheet-header-name';
     name.textContent = titleOf(variable);
+    name.title = name.textContent;
     const wrapper = document.createElement('span');
     wrapper.className = 'worksheet-header-cell';
+    // A long name has a line of its own, above the mini distribution and the sort button.
+    const { stacked } = layoutOf(variable);
+    wrapper.classList.toggle('is-stacked', stacked);
+    const lineOf = () => {
+      if (!stacked) return wrapper;
+      const line = document.createElement('span');
+      line.className = 'worksheet-header-line';
+      wrapper.append(line);
+      return line;
+    };
+    const top = lineOf();
+    const below = lineOf();
     if (isComputed(variable)) {
       const mark = document.createElement('span');
       mark.className = 'worksheet-header-derived';
       mark.dataset.variableId = variable.id;
       showMark(mark, variable);
-      wrapper.append(mark);
+      top.append(mark);
     }
-    wrapper.append(name);
+    top.append(name);
     if (kind) {
       const host = document.createElement('span');
       host.className = 'worksheet-header-mini';
-      wrapper.append(host);
-      const state = reactive({ values: columnValues(variable.name) });
+      below.append(host);
+      const state = shallowReactive({ distribution: LOADING });
       const label = variable.label || variable.name;
-      const app = createApp({ render: () => h(ColumnMiniDistribution, { values: state.values, kind, locale: props.locale, label, variable }) });
+      const app = createApp({ render: () => h(ColumnMiniDistribution, { distribution: state.distribution, kind, locale: props.locale, label, variable }) });
       app.mount(host);
-      headerMinis.push({ app, state, name: variable.name });
+      const mini = { app, state, name: variable.name };
+      headerMinis.push(mini);
+      fillMini(mini);
     }
-    wrapper.append(sortButton(variable));
+    below.append(sortButton(variable));
     cell.replaceChildren(wrapper);
   });
   updateHeaderOffset(element);
+  headerObserver = new ResizeObserver(() => updateHeaderOffset(element));
+  headerObserver.observe(titleRow);
 }
 
 // Sorting from the header: a small button after the name sorts the rows by the column, ascending first, then
@@ -293,11 +315,12 @@ function sortColumn(variableId, direction) {
   sortState.variableId = variableId;
   sortState.direction = direction;
   sorting = true;
+  rowWindow?.fill();
   worksheetInstance.orderBy(column + 1, direction === 'desc' ? 1 : 0);
   refreshSortButtons();
 }
 watch(() => props.dataset.revision, () => {
-  for (const mini of headerMinis) mini.state.values = columnValues(mini.name);
+  for (const mini of headerMinis) fillMini(mini);
   // A change other than our own sort (an edit, undo, a new column) may break the order: drop the arrow.
   if (sorting) sorting = false;
   else if (sortState.variableId) { sortState.variableId = null; sortState.direction = null; refreshSortButtons(); }
@@ -381,6 +404,7 @@ function highlightMatches() {
   clearHighlights();
   const query = searchQuery.value.toLocaleLowerCase();
   if (!query || !worksheetInstance) return [];
+  rowWindow?.fill();
   const matches = [];
   props.dataset.rows.forEach((row, y) => {
     props.dataset.variables.forEach((variable, index) => {
@@ -418,6 +442,7 @@ function goToMatch({ x, y }) {
 // Select a cell and scroll only the grid's own box to it (column details: a column or a value).
 function selectAndScroll(x, y) {
   if (!worksheetInstance) return;
+  rowWindow?.bringIn(y);
   worksheetInstance.updateSelectionFromCoords(x, y, x, y);
   // Scroll only the grid's own scroll box (scrollIntoView would also move the page and the pane).
   const cell = worksheetInstance.getCellFromCoords(x, y);
@@ -458,6 +483,7 @@ function deleteSelectedRows(instance, fallbackRow) {
 }
 let deletingRows = false;
 
+function dropWindow() { rowWindow?.destroy(); rowWindow = null; }
 async function mountGrid({ keepPlace = false } = {}) {
   const element = host.value;
   if (!element) return;
@@ -468,8 +494,11 @@ async function mountGrid({ keepPlace = false } = {}) {
   jspreadsheet = library.default || library;
   const place = keepPlace && worksheetInstance?.content ? [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] : null;
   clearHeaderMinis();
+  dropWindow();
   if (workbook) jspreadsheet.destroy(element);
   const config = configData();
+  const large = config.data.length > WINDOW_FROM;
+  const rest = large ? config.data.splice(FIRST_ROWS) : [];
   jspreadsheet.setDictionary(jspreadsheetDictionaries[props.locale] || jspreadsheetDictionaries.en);
   worksheetInstance = null;
   // No Jspreadsheet toolbar (fonts, borders, its own undo): Studio's toolbar above holds the search.
@@ -512,8 +541,9 @@ async function mountGrid({ keepPlace = false } = {}) {
         props.dataset.variables.forEach((variable, index) => { if (variable.excluded) worksheetInstance.hideColumn(index + 1); });
       }
       decorateHeaders(element);
+      if (large && worksheetInstance) rowWindow = windowWorksheet(worksheetInstance, rest, { onFilled: () => { showFilteredRows(); if (searchQuery.value) highlightMatches(); } });
       showFilteredRows();
-      if (searchQuery.value) highlightMatches();
+      if (searchQuery.value && !large) highlightMatches();
       // Only now is there a grid to scroll: the library calls this after it has returned.
       if (place && worksheetInstance?.content) [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] = place;
       if (revealOnMount) { const id = revealOnMount; revealOnMount = null; revealCell(id); }
@@ -522,6 +552,7 @@ async function mountGrid({ keepPlace = false } = {}) {
       if (id === props.dataset.id && worksheetInstance) for (let i = 0; i < count; i += 1) insertRow();
     },
     onselection(instance, x1, y1, x2, y2) {
+      if (byKeyboard) rowWindow?.follow(Number(instance.selectedCell[3]));
       const leftDataColumn = Math.max(1, Math.min(x1, x2));
       const variable = props.dataset.variables[leftDataColumn - 1];
       if (variable) emit('select-variable', variable.id);
@@ -535,7 +566,8 @@ async function mountGrid({ keepPlace = false } = {}) {
       tableOverflow: true,
       tableHeight: 'calc(100vh - 300px)',
       columnDrag: true,
-      rowDrag: true,
+      // The library takes the place of a dragged row from the rows in the page, which are not all of large data.
+      rowDrag: !large,
       allowInsertRow: true,
       // Enter in the last row adds none: an empty row would count as a row of the data.
       allowManualInsertRow: false,
@@ -556,12 +588,23 @@ function onGridScroll(event) {
   if (worksheetInstance?.edition && host.value.querySelector('td.editor > input, td.editor > textarea')) event.stopPropagation();
 }
 
-onMounted(() => mountGrid());
+// Large data: a press on the headers sorts, filters or selects a whole column, which needs all rows.
+function onGridPress(event) { if (event.target.closest?.('thead')) rowWindow?.fill(); }
+let byKeyboard = false;
+function onKeyDown(event) {
+  if (!rowWindow || !/^(Arrow|Page|Home|End|Enter|Tab)/.test(event.key)) return;
+  if (event.ctrlKey || event.metaKey) rowWindow.fill();
+  byKeyboard = true;
+  setTimeout(() => { byKeyboard = false; }, 0);
+}
+onMounted(() => { document.addEventListener('keydown', onKeyDown, true); mountGrid(); });
 // Remount when the columns or their definitions change (missing codes change how cells are marked).
 watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, titleOf(v), v.type, v.role, v.excluded ? 1 : 0,
   isComputed(v) ? 1 : 0, JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, () => mountGrid());
 onBeforeUnmount(() => {
   mountVersion += 1;
+  document.removeEventListener('keydown', onKeyDown, true);
+  dropWindow();
   clearHeaderMinis();
   if (workbook && host.value && jspreadsheet) {
     jspreadsheet.destroy(host.value);
@@ -578,6 +621,7 @@ function insertRow() {
     rowsAsked = { id, count: (rowsAsked.id === id ? rowsAsked.count : 0) + 1 };
     return;
   }
+  rowWindow?.fill();
   worksheetInstance.insertRow();
   // Jspreadsheet CE may dispatch oninsertrow before getData() reflects the
   // inserted row. Synchronize once more after the public method returns.
@@ -612,7 +656,7 @@ function showFilteredRows() {
   const title = (rowFilterMessages[props.locale] || rowFilterMessages.en).leftOut;
   props.dataset.rows.forEach((item, index) => {
     if (keptRows.value.has(item.__rowId)) return;
-    const row = worksheetInstance.getCellFromCoords(1, index)?.closest('tr');
+    const row = worksheetInstance.rows[index]?.element;
     if (!row) return;
     const number = row.querySelector('td');
     row.classList.add('worksheet-row-out');
@@ -628,6 +672,7 @@ function markRows(rowIds) {
   for (const row of markedRows) row.classList.remove('worksheet-row-marked');
   markedRows = [];
   if (!worksheetInstance || !rowIds?.length) return;
+  rowWindow?.fill();
   const wanted = new Set(rowIds);
   let first = null;
   props.dataset.rows.forEach((row, index) => {
@@ -639,6 +684,7 @@ function markRows(rowIds) {
     if (first === null) first = index;
   });
   if (first !== null) {
+    rowWindow?.bringIn(first);
     const cell = worksheetInstance.getCellFromCoords(1, first);
     const box = worksheetInstance.content;
     if (cell && box) box.scrollTop += cell.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3;
@@ -655,7 +701,7 @@ defineExpose({ insertRow, revealCell, revealNext, markRows });
       <button type="submit" class="worksheet-search-button secondary-button">{{ menuCopy.searchButton }}</button>
       <button v-if="searchQuery || searchDraft" type="button" class="worksheet-search-clear text-button" :aria-label="menuCopy.searchClear" :title="menuCopy.searchClear" @click="clearSearch"><AppIcon name="close" /></button>
     </form>
-    <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel" @scroll.capture="onGridScroll"></div>
+    <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel" @scroll.capture="onGridScroll" @pointerdown.capture="onGridPress"></div>
     <WorksheetSearchDialog :open="searchOpen" :query="searchQuery" :matches="searchMatches" :total="searchTotal" :locale="locale" @go="goToMatch" @close="searchOpen = false" />
   </div>
 </template>

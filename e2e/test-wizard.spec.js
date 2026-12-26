@@ -118,7 +118,9 @@ test('cancelling changes nothing; several rows per person lead to the mixed mode
   await expect(page.locator('.test-wizard')).toBeHidden();
   await expect(page.locator('.options-card')).toHaveCount(0);
 
-  await page.locator('.centre-nav-picker .test-wizard-open').click();
+  // Nothing was chosen: the view is the one before, and "Analysis" opens the picker again.
+  await page.locator('.centre-view-switch [data-view="analysis"]').click();
+  await page.locator('.analysis-picker-panel .test-wizard-open').click();
   await card(page, 'purpose').locator('input').first().focus();
   await page.keyboard.press('Space');
   await expect(card(page, 'outcome')).toBeFocused();

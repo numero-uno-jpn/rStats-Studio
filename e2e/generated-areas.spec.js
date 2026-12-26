@@ -25,7 +25,7 @@ async function chooseVariable(page, id, value) {
 async function runAndExpect(page, text) {
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const output = page.locator('.rstats-formatted-output');
-  await expect(output.or(page.locator('.error-banner')).first()).toBeVisible({ timeout: 20000 });
+  await expect(output.or(page.locator('.error-banner')).first()).toBeAttached({ timeout: 20000 });
   await expect(page.locator('.error-banner')).toHaveCount(0);
   if (text) await expect(output).toContainText(text);
 }

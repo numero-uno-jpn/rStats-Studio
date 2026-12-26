@@ -30,7 +30,7 @@ import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
 
 // select-rows: row ids to mark in the worksheet; reveal-row: a row to show there; row-filter: the new row filter.
 // request-done: the figure asked for (`request`) is shown. load-example: (example, the settings of its type now).
-const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter', 'request-done', 'load-example']);
+const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter', 'request-done', 'load-example', 'view']);
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -77,6 +77,11 @@ watch(() => props.request, (request) => {
   }
   emit('request-done');
 }, { immediate: true });
+// What is chosen here, as a request that opens the same chart again (after a reload).
+watch(() => ({
+  kind: chartType.value, x: xVariableId.value, y: yVariableId.value, group: groupVariableId.value, options: { facetBy: options.value.facetBy },
+  tool: { positiveLevel: positiveLevel.value, rocDirection: rocDirection.value, acfType: acfType.value, naAction: naAction.value, lagMax: lagMax.value },
+}), (view) => emit('view', view), { immediate: true });
 const chartError = ref('');
 const chartStatus = ref('idle');
 const chartPayload = ref(null);

@@ -35,7 +35,7 @@ test('two methods that differ by the same amount everywhere have nothing to test
   const x = [0.1, 0.2, 0.3, 0.7];
   const record = await agreement({}, { x, y: x.map((value) => value + 0.1) });
   assert.equal(record.result.bias, undefined);
-  assert.deepEqual(analysisTables(record, 'en'), []);
+  assert.deepEqual(analysisTables(record, 'en').map(({ id }) => id), ['agreementLimits']);
 });
 
 test('the tables read in eight languages from a saved record', async () => {
@@ -43,8 +43,8 @@ test('the tables read in eight languages from a saved record', async () => {
   const few = JSON.parse(JSON.stringify(await agreement({}, { x: expected.data.x.slice(0, 12), y: expected.data.y.slice(0, 12) })));
   for (const locale of RESULT_TABLE_LOCALES) {
     const tables = analysisTables(saved, locale);
-    assert.deepEqual(tables.map(({ id, rows }) => [id, rows.length]), [['agreementBias', 4], ['agreementPercentiles', 3]]);
+    assert.deepEqual(tables.map(({ id, rows }) => [id, rows.length]), [['agreementLimits', 3], ['agreementBias', 4], ['agreementPercentiles', 3]]);
     assert.doesNotMatch(JSON.stringify([tables, analysisTables(few, locale)]), /undefined|NaN|\{\w+\}/);
-    assert.match(analysisTables(few, locale)[1].notes.join(), /11/);
+    assert.match(analysisTables(few, locale)[2].notes.join(), /11/);
   }
 });

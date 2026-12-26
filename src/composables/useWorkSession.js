@@ -63,6 +63,7 @@ export function useWorkSession(ctx) {
   const resumeOpen = ref(false);
   const works = ref([]);
   let changes = 0;
+  const edits = ref(0); // every change of the data, the Notebook or the reports, also by opening a work (useTabState.js)
   let loading = false;
   let autosaveTimer = 0;
   // Another work is being opened: nothing is saved until it is there, and a save still going on does not bring the work before back.
@@ -70,8 +71,12 @@ export function useWorkSession(ctx) {
   let running = Promise.resolve();
   let opened = Promise.resolve(); // settles when the work being opened is there
 
-  watch(dataset, () => { if (!loading) { changes += 1; dirty.value = true; } });
-  watch([analysisHistory, reportDrafts], () => { if (!loading) { changes += 1; dirty.value = true; } }, { deep: true });
+  function onChange() {
+    edits.value += 1;
+    if (!loading) { changes += 1; dirty.value = true; }
+  }
+  watch(dataset, onChange);
+  watch([analysisHistory, reportDrafts], onChange, { deep: true });
 
   function setWork({ id = null, name = '', time = null, auto = false } = {}) {
     workId.value = id;
@@ -95,7 +100,7 @@ export function useWorkSession(ctx) {
     return save;
   }
   async function saveNow({ auto = false } = {}) {
-    if (validateDataset(dataset.value).length) { notify(t('datasetInvalid'), { tone: 'error' }); return false; }
+    if (validateDataset(dataset.value, { allowEmpty: true }).length) { notify(t('datasetInvalid'), { tone: 'error' }); return false; }
     saving.value = true;
     const changesAtStart = changes;
     const autosaveAtStart = autosave.value;
@@ -262,7 +267,7 @@ export function useWorkSession(ctx) {
     notify(fill(copy.value.deletedElsewhere, { name }), { tone: 'info' });
   });
 
-  // A .rstatsproj file: written → the work is saved (in that file).
+  // A project file: written → the work is saved (in that file).
   function markExported() { dirty.value = false; }
   // A project file opened: a new work, not yet saved in this browser (the file holds it).
   const startFromFile = (load) => whileOpening(() => startFromFileNow(load));
@@ -279,8 +284,21 @@ export function useWorkSession(ctx) {
     return loaded;
   }
 
+  /** The state of this tab before a reload: `load` puts it back, `work` is what was known of its save. */
+  const openKept = (load, { id = null, name = '', time = null, auto = false, dirty: changed = false } = {}) => whileOpening(async () => {
+    loading = true;
+    try {
+      load();
+      await nextTick();
+    } finally {
+      loading = false;
+    }
+    setWork({ id, name, time, auto });
+    dirty.value = changed;
+  });
+
   function onBeforeUnload(event) {
-    if (!dirty.value) return;
+    if (!dirty.value || ctx.keptForReload?.()) return;
     event.preventDefault();
     event.returnValue = '';
   }
@@ -290,11 +308,15 @@ export function useWorkSession(ctx) {
   window.addEventListener('vite:preloadError', onPartMissing);
   onBeforeUnmount(() => { window.removeEventListener('beforeunload', onBeforeUnload); window.removeEventListener('vite:preloadError', onPartMissing); deletedWorks.close(); clearTimeout(autosaveTimer); });
 
-  /** At start: move an earlier version's save, then reopen this tab's work after a reload. */
-  async function start() {
+  /**
+   * At start: move an earlier version's save, then return to where this tab was (`restoreTab`, useTabState.js) or, without
+   * that, reopen its saved work.
+   */
+  async function start(restoreTab = async () => false) {
     try {
       await migrateLegacySave(localStorage, addWork, { name: copy.value.previousSave });
     } catch { /* the old save stays where it was */ }
+    if (await restoreTab()) return;
     const id = session.get();
     if (!id) return;
     try {
@@ -307,7 +329,7 @@ export function useWorkSession(ctx) {
   }
 
   return {
-    workId, workName, savedAt, dirty, autosave, saving, resumeOpen, works,
+    workId, workName, savedAt, dirty, autosave, saving, resumeOpen, works, edits, openKept,
     saveToBrowser, setAutosave, openResume, resumeWork, renameSavedWork, deleteSavedWork, markExported, startFromFile, start,
   };
 }

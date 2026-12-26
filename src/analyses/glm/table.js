@@ -1,4 +1,4 @@
-import { columnPositions } from '../../services/result-names.js';
+import { columnsIn } from '../../services/result-names.js';
 import { describeCoefficients, withNames } from '../coefficient-names.js';
 import { nameOfColumn, ratioUnit } from '../table-shared.js';
 import { inflationTable } from '../collinearity.js';
@@ -22,7 +22,7 @@ export function glmTables(record, { T, t, format = createResultFormatter(record.
   const { result, options = {}, tableLocale: locale } = record;
   const { values: summary, fit, confint, confintError, robust, grouped } = result;
   const formula = String(fit.formula ?? '');
-  const columns = columnPositions(record, formula);
+  const columns = columnsIn(record);
   const response = withNames(formula.split('~')[0].trim(), columns) || t('dependent');
   const outcome = grouped ? `${response} / ${nameOfColumn(record, grouped.totals)}` : response;
   const ratio = ratioOf(fit, options.glmOffset);

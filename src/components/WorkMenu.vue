@@ -107,7 +107,7 @@ onBeforeUnmount(() => { clearInterval(clock); stopAutoUpdate?.(); document.remov
         <button v-for="item in items" :key="item.id" type="button" role="menuitem" tabindex="-1" class="work-menu-item" :data-action="item.id" @click="choose(item.id)">{{ item.label }}</button>
       </div>
     </Teleport>
-    <input ref="projectInput" class="work-menu-file sr-only" type="file" tabindex="-1" aria-hidden="true" accept=".rstatsproj,.json,application/json" @change="onFile">
+    <input ref="projectInput" class="work-menu-file sr-only" type="file" tabindex="-1" aria-hidden="true" accept=".yaml,.yml,.rstatsproj,.json" @change="onFile">
   </div>
 </template>
 

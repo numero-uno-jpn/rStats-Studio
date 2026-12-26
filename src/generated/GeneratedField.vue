@@ -11,6 +11,7 @@ import { helpOf } from './help.js';
 import { typedExample } from './typed-examples.js';
 import HelpText from './HelpText.vue';
 import { readTyped } from './typed-values.js';
+import { unlessTyping } from '../services/typing.js';
 
 const props = defineProps({
   control: { type: Object, required: true },
@@ -94,7 +95,7 @@ if (more) {
     </select>
     <div v-else-if="isNumber" class="generated-number-row">
     <input :id="fieldId" class="generated-number" type="number" step="any" :min="control.min" :max="control.max" :placeholder="control.required || isWord ? undefined : optional"
-      :value="isWord ? '' : value ?? ''" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : undefined" @change="emit('update', numberOf($event.target.value))">
+      :value="unlessTyping(fieldId, isWord ? '' : value ?? '')" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : undefined" @change="emit('update', numberOf($event.target.value))">
     <span v-if="control.words" class="generated-words" role="group" :aria-label="control.label">
       <button v-for="choice in choices" :key="choice.value" type="button" :aria-pressed="value === choice.value ? 'true' : 'false'" @click="toggleWord(choice.value)">{{ choice.label }}</button>
     </span>
@@ -105,8 +106,8 @@ if (more) {
     <AnalysisVariablePicker v-if="usesColumn" :id="fieldId" :model-value="value?.column || ''" keeps-other :variables="variables" :dataset="dataset" :locale="locale"
       :allow-empty="true" :empty-label="ways.choose" @update:model-value="emit('update', $event ? { column: $event } : undefined)" />
     <input v-else-if="isText" :id="fieldId" type="text" spellcheck="false" autocomplete="off" :placeholder="placeholder"
-      :value="textOf(value)" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : note ? fieldId + '-note' : undefined" @change="emit('update', readTyped($event.target.value, control.widget))">
-    <input v-if="isOwn" type="text" class="generated-own" spellcheck="false" autocomplete="off" :aria-label="`${control.label}: ${O('gen.label.own')}`" :value="textOf(value)" @change="emit('update', readTyped($event.target.value, control.widget))">
+      :value="unlessTyping(fieldId, textOf(value))" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? fieldId + '-error' : note ? fieldId + '-note' : undefined" @change="emit('update', readTyped($event.target.value, control.widget))">
+    <input v-if="isOwn" :id="fieldId + '-own'" type="text" class="generated-own" spellcheck="false" autocomplete="off" :aria-label="`${control.label}: ${O('gen.label.own')}`" :value="unlessTyping(fieldId + '-own', textOf(value))" @change="emit('update', readTyped($event.target.value, control.widget))">
   </FormField>
 </template>
 

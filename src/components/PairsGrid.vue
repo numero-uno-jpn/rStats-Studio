@@ -3,12 +3,12 @@
 // on it (services/pairs-grid.js; every value from rStats.js), with its settings on the right ("how to draw" and
 // "appearance", charts/pairs-options.js, drawn by ChartOptionsPanel) and the whole grid saved or copied as one image
 // (services/pairs-grid-export.js). In the UI language: an exploration, not a result.
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import PlotFigure from './PlotFigure.vue';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
-import { loadRStatsAreas } from '../services/rstats.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
-import { pairsGrid } from '../services/pairs-grid.js';
+import { gridJobs, gridVariables, layGrid } from '../services/pairs-grid.js';
+import { createPairsRunner } from '../services/pairs-runner.js';
 import { pairsCellSpec } from '../charts/pairs-grid-spec.js';
 import { defaultPairsOptions, normalizePairsOptions, pairsOptionSections } from '../charts/pairs-options.js';
 import { readChartColors } from '../charts/theme-colors.js';
@@ -28,8 +28,6 @@ const props = defineProps({
 });
 const L = computed(() => pairsGridLabel(props.locale));
 const t = computed(() => createTranslator(props.locale));
-const rs = ref(null);
-loadRStatsAreas(['tests', 'causal', 'plot', 'descriptive', 'distributions']).then((areas) => { rs.value = areas; }).catch(() => {});
 
 // The settings, remembered in this browser; each tab keeps its own while it is open.
 const STORAGE_KEY = 'rStatsStudioPairsOptions';
@@ -44,7 +42,33 @@ watch(options, (value) => {
 
 // The data as analyses see them (missing codes and the row filter applied).
 const data = computed(() => { try { return buildAnalysisDataset(props.dataset).dataset; } catch { return props.dataset; } });
-const grid = computed(() => (rs.value && props.ids.length >= 2 ? pairsGrid(data.value, props.ids, rs.value, options.value) : null));
+const variables = computed(() => (props.ids.length >= 2 ? gridVariables(data.value, props.ids) : []));
+const jobs = computed(() => gridJobs(variables.value, options.value));
+// The cells come one by one (services/pairs-runner.js); a change of the columns or the settings asks for others.
+const arrived = ref(0);
+const runner = createPairsRunner(() => { arrived.value += 1; });
+watch([() => data.value.rows, () => jobs.value.map(({ key }) => key).join()], () => {
+  runner.want(data.value.rows, jobs.value);
+  arrived.value += 1;
+}, { immediate: true });
+onBeforeUnmount(() => runner.destroy());
+const left = computed(() => { void arrived.value; return jobs.value.filter(({ key }) => !runner.get(key)).length; });
+// While a cell is calculated again for another setting, it shows what it had, dimmed.
+const before = new Map();
+const grid = shallowRef(null);
+watch([variables, arrived, options], () => {
+  if (variables.value.length < 2) { grid.value = null; before.clear(); return; }
+  const next = layGrid(variables.value, options.value, runner.get);
+  const { rows } = data.value;
+  next.cells = next.cells.map((row, i) => row.map((cell, j) => {
+    const place = [variables.value[i].id, variables.value[j].id].join('|');
+    const old = before.get(place);
+    if (cell.waiting) return old?.rows === rows && old.cell.kind === cell.kind ? { ...old.cell, waiting: true } : cell;
+    before.set(place, { rows, cell });
+    return cell;
+  }));
+  grid.value = next;
+}, { immediate: true, deep: true });
 const nameOf = (variable) => variable?.label || variable?.name || '';
 const k = computed(() => grid.value?.variables.length ?? 0);
 const size = computed(() => options.value.cellSize);
@@ -81,7 +105,35 @@ function numbersTitle(cell) {
   if (cell.error) lines.push(L.value('failed', { message: cell.error }));
   return lines.join('\n');
 }
-const specFor = (cell, i, j) => pairsCellSpec(cell, { showX: i === k.value - 1, showY: j === 0, options: options.value });
+// The statistics beside the name of a column, as [[name, value]]; four significant digits, whole numbers as they are.
+const brief = computed(() => new Intl.NumberFormat(props.locale, { maximumSignificantDigits: 4 }));
+const percent = computed(() => new Intl.NumberFormat(props.locale, { style: 'percent', maximumFractionDigits: 1 }));
+const count = computed(() => new Intl.NumberFormat(props.locale));
+function summaryOf(i) {
+  const { summary } = grid.value?.cells[i]?.[i] ?? {};
+  if (!options.value.summary || summary?.n === undefined) return [];
+  const f = (value) => (!Number.isFinite(value) ? '—' : Number.isInteger(value) ? count.value.format(value) : brief.value.format(value));
+  const { n, missing, mean, sd, min, q1, median, q3, max, categories, mode, share } = summary;
+  return [
+    ['n', f(n)], [L.value('missing'), f(missing)],
+    ...(mean === undefined ? [] : [[L.value('mean'), `${f(mean)} (${f(sd)})`], [L.value('median'), `${f(median)} [${f(q1)}, ${f(q3)}]`], [L.value('range'), `${f(min)} – ${f(max)}`]]),
+    ...(categories === undefined ? [] : [[L.value('categories'), f(categories)], [L.value('mode'), `${mode} (${percent.value.format(share)})`]]),
+  ];
+}
+// The same spec while nothing in it changed, so that only the figures that change are drawn again.
+const specs = new Map();
+function specFor(cell, i, j) {
+  const { method, summary, ...drawn } = options.value;
+  const parts = [cell.points, cell.boxes, cell.bars, cell.cells, cell.band, cell.smooth, cell.normal, cell.density, cell.means];
+  const state = JSON.stringify([i === k.value - 1, j === 0, cell.kind, drawn]);
+  const place = (cell.variable ? [cell.variable] : [cell.x, cell.y]).map(({ id }) => id).join('|');
+  const old = specs.get(place);
+  if (old?.state === state && old.parts.every((part, index) => part === parts[index])) return old.spec;
+  const spec = pairsCellSpec(cell, { showX: i === k.value - 1, showY: j === 0, options: { ...options.value } });
+  specs.set(place, { state, parts, spec });
+  return spec;
+}
+const hasContent = (cell) => (cell.place === 'numbers' ? cell.n !== undefined : Boolean(cell.points || cell.boxes || cell.cells || cell.bars));
 const figureTitle = (cell) => (cell.place === 'diagonal' ? nameOf(cell.variable) : nameOf(cell.x) + ' × ' + nameOf(cell.y));
 
 // The whole grid as one image: drawn again in the standard colours, off screen (services/pairs-grid-export.js).
@@ -91,9 +143,9 @@ const svgOffered = computed(() => pointCount.value <= PAIRS_SVG_MAX_POINTS);
 const copyOffered = canCopyImage();
 let Plot = null;
 async function withImage(use) {
-  if (!grid.value) return;
+  if (!grid.value || left.value) return;
   Plot ??= await import('@observablehq/plot');
-  const svg = buildPairsGridSvg(grid.value, { options: options.value, Plot, colors: readStandardColors(), labels: { name: nameOf, numbers: numbersOf } });
+  const svg = buildPairsGridSvg(grid.value, { options: options.value, Plot, colors: readStandardColors(), labels: { name: nameOf, numbers: numbersOf, summary: summaryOf } });
   const unmount = mountOffscreen(svg);
   try { await use(svg); } finally { unmount(); }
 }
@@ -115,14 +167,14 @@ defineExpose({ grid, options });
     <div class="pairs-grid-heading-row">
       <h3 id="pairs-grid-title">{{ L('title') }}</h3>
       <div v-if="grid" class="pairs-grid-actions">
-        <button v-if="copyOffered" type="button" class="ui-button ui-button--secondary pairs-grid-copy" @click="copyImage">{{ menuCopy.copyPng }}</button>
-        <button type="button" class="ui-button ui-button--secondary pairs-grid-png" @click="savePng">{{ menuCopy.savePng }}</button>
-        <button type="button" class="ui-button ui-button--secondary pairs-grid-svg" :disabled="!svgOffered" :title="svgOffered ? '' : L('svgTooLarge', { count: pointCount, max: PAIRS_SVG_MAX_POINTS })" @click="saveSvg">{{ menuCopy.saveSvg }}</button>
+        <button v-if="copyOffered" type="button" class="ui-button ui-button--secondary pairs-grid-copy" :disabled="left > 0" @click="copyImage">{{ menuCopy.copyPng }}</button>
+        <button type="button" class="ui-button ui-button--secondary pairs-grid-png" :disabled="left > 0" @click="savePng">{{ menuCopy.savePng }}</button>
+        <button type="button" class="ui-button ui-button--secondary pairs-grid-svg" :disabled="!svgOffered || left > 0" :title="svgOffered ? '' : L('svgTooLarge', { count: pointCount, max: PAIRS_SVG_MAX_POINTS })" @click="saveSvg">{{ menuCopy.saveSvg }}</button>
       </div>
     </div>
     <p class="pairs-grid-note">{{ L('layout') }}</p>
-    <p v-if="!grid" class="pairs-grid-note" role="status">{{ L('loading') }}</p>
-    <div v-else class="pairs-grid-body">
+    <p class="pairs-grid-note pairs-grid-progress" role="status">{{ left ? `${L('loading')} ${jobs.length - left} / ${jobs.length}` : '' }}</p>
+    <div v-if="grid" class="pairs-grid-body">
       <div class="pairs-grid-scroll">
         <div class="pairs-grid-table" :style="{ gridTemplateColumns: `auto repeat(${k}, ${size}px)` }" role="table" :aria-label="L('title')">
           <div role="row" class="pairs-grid-row">
@@ -130,9 +182,13 @@ defineExpose({ grid, options });
             <span v-for="variable in grid.variables" :key="variable.id" role="columnheader" class="pairs-grid-heading">{{ nameOf(variable) }}</span>
           </div>
           <div v-for="(row, i) in grid.cells" :key="grid.variables[i].id" role="row" class="pairs-grid-row">
-            <span role="rowheader" class="pairs-grid-heading pairs-grid-row-heading">{{ nameOf(grid.variables[i]) }}</span>
-            <div v-for="(cell, j) in row" :key="j" role="cell" class="pairs-grid-cell" :class="'pairs-grid-cell--' + cell.place" :data-kind="cell.kind" :style="{ width: size + 'px', height: size + 'px' }">
-              <dl v-if="cell.place === 'numbers'" class="pairs-grid-numbers" :title="numbersTitle(cell)">
+            <span role="rowheader" class="pairs-grid-heading pairs-grid-row-heading" :class="{ 'has-summary': options.summary }">
+              <span>{{ nameOf(grid.variables[i]) }}</span>
+              <dl v-if="summaryOf(i).length" class="pairs-grid-summary"><template v-for="[name, value] in summaryOf(i)" :key="name"><dt>{{ name }}</dt><dd>{{ value }}</dd></template></dl>
+            </span>
+            <div v-for="(cell, j) in row" :key="j" role="cell" class="pairs-grid-cell" :class="['pairs-grid-cell--' + cell.place, { 'is-waiting': cell.waiting }]" :aria-busy="cell.waiting || undefined" :data-kind="cell.kind" :style="{ width: size + 'px', height: size + 'px' }">
+              <span v-if="!hasContent(cell)" class="pairs-grid-wait" :title="cell.error">{{ cell.waiting ? '…' : '—' }}</span>
+              <dl v-else-if="cell.place === 'numbers'" class="pairs-grid-numbers" :title="numbersTitle(cell)">
                 <template v-for="[name, value] in numbersOf(cell)" :key="name"><dt>{{ name }}</dt><dd>{{ value }}</dd></template>
               </dl>
               <PlotFigure v-else :spec="specFor(cell, i, j)" :title="figureTitle(cell)" :width="size - 2" :height="size - 2" :font-size="options.fontSize + 'px'" />
@@ -159,7 +215,14 @@ defineExpose({ grid, options });
 .pairs-grid-row { display: contents; }
 .pairs-grid-heading { display: flex; align-items: flex-end; justify-content: center; padding: 2px 4px; font-size: 12px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
 .pairs-grid-row-heading { align-items: center; justify-content: flex-end; max-width: 9rem; text-align: right; }
+.pairs-grid-row-heading.has-summary { flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; max-width: 17rem; }
+.pairs-grid-summary { display: grid; grid-template-columns: auto auto; gap: 1px 8px; margin: 0; font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.pairs-grid-summary dt { color: var(--theme-text-secondary); text-align: right; }
+.pairs-grid-summary dd { margin: 0; max-width: 10rem; text-align: right; }
 .pairs-grid-cell { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--theme-bg-primary); }
+.pairs-grid-progress { min-height: 1.5em; }
+.pairs-grid-cell.is-waiting > * { opacity: 0.45; }
+.pairs-grid-wait { display: grid; place-items: center; height: 100%; }
 .pairs-grid-cell--diagonal { background: var(--theme-bg-secondary); }
 .pairs-grid-numbers { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: center; gap: 4px 8px; height: 100%; margin: 0; font-variant-numeric: tabular-nums; cursor: help; }
 .pairs-grid-numbers dt { color: var(--theme-text-secondary); font-size: 13px; text-align: right; }

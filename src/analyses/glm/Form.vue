@@ -19,7 +19,7 @@ import { usedRows } from '../../services/used-rows.js';
 import { ERROR_KINDS } from '../robust-errors.js';
 
 const {
-  dataset, glmErrors, glmEventValue, glmFamily, glmFormula, glmFormulaOfChoice, glmLink, glmLinkChoices, glmLinkChoicesByFamily, glmOffset, glmPredictorVariables, glmResponseVariable, glmShowAnova, glmShowConfint, glmSubgroupExposureVariable, glmSubgroupVariables, glmTrialsVariable, locale, t,
+  dataset, glmErrors, glmEventValue, glmFactorContrast, glmFamily, glmFormula, glmFormulaOfChoice, glmLink, glmLinkChoices, glmLinkChoicesByFamily, glmOffset, glmPredictorVariables, glmResponseVariable, glmShowAnova, glmShowConfint, glmSubgroupExposureVariable, glmSubgroupVariables, glmTrialsVariable, locale, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const FAMILIES = ['gaussian', 'binomial', 'poisson', 'quasipoisson', 'Gamma', 'quasibinomial', 'negative.binomial', 'inverse.gaussian', 'quasi'].filter((family) => family in glmLinkChoicesByFamily);
@@ -85,7 +85,7 @@ const twice = computed(() => {
   <NumberField v-if="glmFamily === 'negative.binomial'" id="glm-theta" name="glmTheta" label="glmTheta" :min="0.000000000001" />
   <NumberField v-if="glmLink === 'power'" id="glm-power" name="glmPower" label="glmPower" />
   <FormulaField id="glm-formula" name="glmFormula" label="formula" help="formula" :build="glmFormulaOfChoice" :choose="(ids) => { glmPredictorVariables = ids; }" />
-  <FactorOrderField id="glm-levels" name="glmLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" />
+  <FactorOrderField id="glm-levels" name="glmLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" :compares="() => (glmFactorContrast || 'contr.treatment') === 'contr.treatment'" />
   <ChoiceField id="glm-errors" name="glmErrors" :label-text="O('label.standardErrors')" help="standardErrors" set="standardErrors" :values="ERROR_KINDS" />
   <ColumnField v-if="glmErrors === 'cluster'" id="glm-cluster" name="glmClusterVariable" :label-text="O('label.clusterVariable')" help="clusterVariable" kind="any" required :exclude="[glmResponseVariable]" />
   <CheckField id="glm-show-confint" name="glmShowConfint" label="glmShowConfint" :label-text="glmErrors === 'model' ? '' : O('label.glmRobustIntervals')" />

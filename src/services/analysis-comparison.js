@@ -4,7 +4,7 @@ const ADDED_LATER = new Set(['result.testInfo.summary', 'result.nonparametricInf
 export function compareAnalysisResults(savedResult, currentResult, {
   maxDifferences = 100,
   comparedAt = new Date().toISOString(),
-  // Is this the name (v1, v2, …) of a column that the analysis did not use? A result can list all columns of its data, and
+  // Is this the name of a column that the analysis did not use? A result can list all columns of its data, and
   // those kept with a card are the used ones only.
   isUnusedName = () => false,
 } = {}) {

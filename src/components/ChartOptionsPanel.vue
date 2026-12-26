@@ -9,6 +9,7 @@ import { chartOptionNote } from '../i18n/chart-option-notes.js';
 import { SCALE_LABELS, chartOptionSections, defaultChartOptions } from '../charts/chart-options.js';
 import { movePaletteColor, paletteBaseColors, paletteColors } from '../charts/palettes.js';
 import { contrastRatio } from '../charts/theme-colors.js';
+import { unlessTyping } from '../services/typing.js';
 
 const props = defineProps({
   // { kind, hasGroup, numericX }
@@ -113,8 +114,8 @@ function reset() {
               <option v-for="level in levelsFor(field)" :key="level" :value="level">{{ level }}</option>
             </select>
             <input v-else-if="field.type === 'range'" :id="id(field)" :aria-describedby="note(field) ? id(field) + '-note' : undefined" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">
-            <input v-else-if="field.type === 'number'" :id="id(field)" :aria-describedby="note(field) ? id(field) + '-note' : undefined" type="number" step="any" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key] ?? ''" @change="set(field, $event.target.value)">
-            <input v-else :id="id(field)" type="text" :placeholder="copy[field.placeholder ?? 'auto']" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+            <input v-else-if="field.type === 'number'" :id="id(field)" :aria-describedby="note(field) ? id(field) + '-note' : undefined" type="number" step="any" :placeholder="copy[field.placeholder ?? 'auto']" :value="unlessTyping(id(field), modelValue[field.key] ?? '')" @change="set(field, $event.target.value)">
+            <input v-else :id="id(field)" type="text" :placeholder="copy[field.placeholder ?? 'auto']" :value="unlessTyping(id(field), modelValue[field.key] ?? '')" @change="set(field, $event.target.value)">
             <small v-if="note(field)" :id="id(field) + '-note'" class="chart-options-note">{{ note(field) }}</small>
           </div>
         </template>

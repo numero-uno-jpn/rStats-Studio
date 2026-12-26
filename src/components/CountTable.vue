@@ -6,6 +6,7 @@ import { directText } from '../i18n/direct-entry.js';
 import { activeSize, isSquareKind, isSummaryKind, isWhole, plainText, putCells, putName, shownSize } from '../services/count-table.js';
 import { findTotals, isPlainNumbers, readPastedHtml, readPastedText } from '../services/pasted-table.js';
 import { notify } from '../composables/useNotifications.js';
+import { unlessTyping } from '../services/typing.js';
 
 const props = defineProps({
   table: { type: Object, required: true },
@@ -100,7 +101,7 @@ function onPaste(event, row, column) {
           <td class="count-table-corner"><span>{{ axes.rowName }} ↓</span><span v-if="axes.columnName">{{ axes.columnName }} →</span></td>
           <th v-for="(name, j) in names.columns.slice(0, shown.columns)" :key="j" scope="col" :class="{ 'in-use': inUse(0, j) }">
             <span v-if="isSummary" class="count-table-fixed">{{ name }}</span>
-            <input v-else type="text" autocomplete="off" maxlength="60" :data-cell="'-1:' + j" :value="ownName('columns', j)" :placeholder="name" :aria-label="D('nameOf', { name })"
+            <input v-else type="text" autocomplete="off" maxlength="60" :data-cell="'-1:' + j" :value="unlessTyping('-1:' + j, ownName('columns', j))" :placeholder="name" :aria-label="D('nameOf', { name })"
               @focus="$event.target.select()" @change="emit('update', putName(toRaw(table), 'columns', j, $event.target.value))" @keydown="onKeydown($event, -1, j)" @paste="onPaste($event, -1, j)">
           </th>
         </tr>
@@ -108,7 +109,7 @@ function onPaste(event, row, column) {
       <tbody>
         <tr v-for="(rowName, i) in names.rows.slice(0, shown.rows)" :key="i">
           <th scope="row" :class="{ 'in-use': inUse(i, 0) }">
-            <input type="text" autocomplete="off" maxlength="60" :data-cell="i + ':-1'" :value="ownName('rows', i)" :placeholder="rowName" :aria-label="D('nameOf', { name: rowName })"
+            <input type="text" autocomplete="off" maxlength="60" :data-cell="i + ':-1'" :value="unlessTyping(i + ':-1', ownName('rows', i))" :placeholder="rowName" :aria-label="D('nameOf', { name: rowName })"
               @focus="$event.target.select()" @change="emit('update', putName(toRaw(table), 'rows', i, $event.target.value))" @keydown="onKeydown($event, i, -1)" @paste="onPaste($event, i, -1)">
           </th>
           <td v-for="(columnName, j) in names.columns.slice(0, shown.columns)" :key="j"

@@ -39,5 +39,5 @@ test('shares that are missing or not positive are asked for; without the test th
   }
   const plain = await notebookApp(dataset()).run('frequencies', { frequencyVariable: 'v' });
   assert.equal(plain.result.goodness, undefined);
-  assert.deepEqual(analysisTables(plain, 'en'), []);
+  assert.deepEqual(analysisTables(plain, 'en').map(({ id }) => id), ['frequencies']);
 });

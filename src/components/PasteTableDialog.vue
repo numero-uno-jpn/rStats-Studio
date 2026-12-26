@@ -4,6 +4,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { directText } from '../i18n/direct-entry.js';
 import { MAX_SIZE, isFixedKind, isSquareKind } from '../services/count-table.js';
+import { formatOfPasted } from '../services/pasted-data.js';
 import { findTotals, guessReading, readPastedHtml, readPastedText, readTable } from '../services/pasted-table.js';
 
 const props = defineProps({
@@ -20,6 +21,8 @@ const element = ref(null);
 const pasted = ref(null);
 const text = ref('');
 const notFound = ref(false);
+// Of data: why the text cannot be read, as a key of the words.
+const problem = ref('');
 const reading = ref(null);
 const totals = ref({ dropRow: -1, dropColumn: -1 });
 const transpose = ref(false);
@@ -44,11 +47,13 @@ function onPaste(event) {
   event.preventDefault();
   if (html) read(html); else useText(plain);
 }
-function useText(value) {
+async function useText(value) {
   text.value = value;
   if (props.mode !== 'data') { read(readPastedText(value).grid); return; }
-  notFound.value = !value.trim();
-  if (!notFound.value) emit('text', value);
+  const { problem: found = '' } = await formatOfPasted(value);
+  if (text.value !== value) return;
+  problem.value = found;
+  if (!problem.value) emit('text', value);
 }
 const again = () => { pasted.value = null; text.value = ''; void nextTick(() => element.value?.querySelector('textarea')?.focus()); };
 
@@ -74,7 +79,7 @@ const upTo = (count) => Array.from({ length: Math.min(4, count) }, (_, index) =>
 
 watch(() => props.open, async (open) => {
   if (!open) { if (element.value?.open) element.value.close(); return; }
-  pasted.value = null; text.value = ''; notFound.value = false;
+  pasted.value = null; text.value = ''; notFound.value = false; problem.value = '';
   if (props.grid) read(props.grid);
   await nextTick();
   if (!element.value?.open) element.value?.showModal();
@@ -88,9 +93,9 @@ watch(() => props.open, async (open) => {
       <div v-if="open" class="paste-dialog-body">
         <h2 id="paste-dialog-title">{{ D(mode === 'data' ? 'pasteDataTitle' : 'pasteTitle') }}</h2>
         <template v-if="!pasted">
-          <p id="paste-dialog-hint">{{ D(mode === 'data' ? 'pasteDataHint' : 'pasteHint') }}</p>
+          <p id="paste-dialog-hint">{{ D(mode === 'data' ? 'pasteDataHint' : 'pasteHint') }}<template v-if="mode === 'data'"><br>{{ D('pasteDataFormats') }}</template></p>
           <textarea v-model="text" class="paste-area" spellcheck="false" aria-labelledby="paste-dialog-title" aria-describedby="paste-dialog-hint" @paste="onPaste"></textarea>
-          <p v-if="notFound" class="paste-problem" role="alert">{{ D('noTable') }}</p>
+          <p v-if="notFound || problem" class="paste-problem" role="alert">{{ D(problem || 'noTable') }}</p>
         </template>
         <template v-else>
           <div class="paste-settings">

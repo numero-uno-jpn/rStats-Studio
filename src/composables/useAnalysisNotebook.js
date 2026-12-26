@@ -22,6 +22,7 @@ import { columnMappingByName, remapOptionColumns } from '../services/column-mapp
 import { addVersion } from '../services/dataset-versions.js';
 import { formulaColumns, missingInFormula, rewriteSettings, savedFormulaColumns, usedFormulaColumns, withoutMissingColumns } from '../services/formula-columns.js';
 import { followedFormulas, rebuiltFormulas } from '../services/model-formulas.js';
+import { settingsKey } from '../services/section-options.js';
 import { settingsRestored } from '../services/settings-restored.js';
 import { withAddedSettings } from '../services/added-settings.js';
 import { cloneOptionValue, createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, settledBlock, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
@@ -210,7 +211,7 @@ export function useAnalysisNotebook(ctx) {
   // The settings of a card, its formulas written for the present columns (services/formula-columns.js).
   function presentSettings(record, { mapping = null, options = record.options, data = dataset.value } = {}) {
     if (!options) return options;
-    const written = rewriteSettings(withAddedSettings(options, record.section), { from: savedFormulaColumns(record, datasetVersions.value, dataset.value), to: formulaColumns(data), mapping, section: record.section });
+    const written = rewriteSettings(withAddedSettings(options, record.section), { from: savedFormulaColumns(record, datasetVersions.value, dataset.value), to: formulaColumns(data), mapping });
     // Built from the chosen columns: also for the types and scales they have now (services/model-formulas.js).
     const before = datasetVersions.value?.[record.datasetVersion]?.dataset ?? record.inputSnapshot?.dataset;
     if (before?.variables?.length) {
@@ -225,6 +226,23 @@ export function useAnalysisNotebook(ctx) {
   // analyses calculate with: a model that was not made in this session is calculated again from the data kept with its card.
   const revivedModels = new Map();
   const cardOf = (id) => analysisHistory.value.find((record) => record.id === id);
+
+  // Settings changed after the result was calculated. The form is compared with the settings of the card as they are written
+  // for the present data, and with those that were asked for: a run can add to them (a seed that it drew).
+  const askedSettings = new Map(); // record id → settingsKey at the start of its last run in this session
+  const formSettings = computed(() => settingsKey(section.value, withoutMissingColumns(snapshotAnalysisOptions(analysisOptionRefs))));
+  const resultSettings = computed(() => {
+    const record = analysisResult.value;
+    if (!record?.options) return null;
+    try { return settingsKey(record.section, withoutMissingColumns(presentSettings(record))); } catch { return null; }
+  });
+  const settingsChanged = computed(() => {
+    const record = analysisResult.value;
+    // A typed table is calculated at every change.
+    if (!record?.result || record.draft || record.section !== section.value || resultSettings.value === null) return false;
+    if (record.datasetId && record.datasetId !== dataset.value.id) return false;
+    return formSettings.value !== resultSettings.value && formSettings.value !== askedSettings.get(record.id);
+  });
   // The names of all columns there were in this session: a setting can still hold one that was deleted.
   const columnNames = ref(new Map());
   watch(dataset, ({ id, variables }, before) => {
@@ -343,6 +361,7 @@ export function useAnalysisNotebook(ctx) {
       ? cloneOptionValue(presentSettings(initialTarget ?? comparisonSource, { options: toRaw((initialTarget ?? comparisonSource).options) || {}, data: sourceDataset }))
       : snapshotAnalysisOptions(analysisOptionRefs, toRaw));
     const getOption = (name) => executionOptions[name];
+    const askedKey = background || isolatedExecution ? null : settingsKey(executionSection, executionOptions);
     const startingDatasetRevision = executionDataset.revision;
     const generatedBinding = bindingFor(executionSection);
     const generatedState = executionOptions.generatedForms?.[executionSection];
@@ -534,7 +553,7 @@ export function useAnalysisNotebook(ctx) {
             fixedAtRevision: comparisonSource ? startingDatasetRevision : null,
             comparisonOf: comparisonSource?.id || null,
             comparison: comparisonSource ? {
-              ...compareAnalysisResults(comparisonSource.result, result, { isUnusedName: (name) => /^v[0-9]+$/.test(name) && !executionColumns.some(({ alias }) => alias === name) }),
+              ...compareAnalysisResults(comparisonSource.result, result, { isUnusedName: (name) => formulaColumns(dataset.value).some((column) => column.name === name) && !executionColumns.some((column) => column.name === name) }),
               sourceEngineName: comparisonSource.engineName || null,
               sourceEngineVersion: comparisonSource.engineVersion || null,
               currentEngineName: engineName,
@@ -556,6 +575,7 @@ export function useAnalysisNotebook(ctx) {
       } else {
         analysisHistory.value = [record, ...analysisHistory.value];
       }
+      if (askedKey) askedSettings.set(record.id, askedKey);
       const detached = isDetached();
       const told = detachedRuns.get(executionId)?.told;
       detachedRuns.delete(executionId);
@@ -915,11 +935,11 @@ export function useAnalysisNotebook(ctx) {
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[resultLocale.value] ?? analysisResult.value.result.formatted ?? '');}
+  async function copyResults(){if(analysisResult.value)await navigator.clipboard.writeText(analysisResult.value.result.formattedByLocale?.[resultLocale.value] ?? analysisResult.value.result.formatted ?? '');}
   function printResults(){window.print();}
   return {
-    datasetVersions, columnNames,
-    analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
+    datasetVersions, columnNames, askedKeys: askedSettings,
+    analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale, settingsChanged,
     interruptForegroundRun, cancelRun, dropRuns, clearActiveResult, markBlocksStale, scheduleRecalculation,
     runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,

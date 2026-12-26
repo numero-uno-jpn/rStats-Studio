@@ -1,4 +1,6 @@
 import { defaultNumericRole } from './column-role.js';
+import { parseJson, readTableOf } from './pasted-data.js';
+import { readYaml } from './yaml.js';
 import { readInLanguage } from './file-encoding.js';
 import { excelDateLayout, mixedExcelDates, timesOfDay } from './xlsx-dates.js';
 import { mergedCells } from './xlsx-merged.js';
@@ -22,6 +24,20 @@ function extensionOf(name) {
   return match ? match[1].toLowerCase() : '';
 }
 
+// `reason`: said in the language of the screen (useDataImport.js).
+const unreadable = (reason) => Object.assign(new Error('The file could not be read.'), { reason });
+/** The table in the data of a JSON or YAML file. */
+function describedTable(value, format) {
+  const result = readTableOf(value);
+  if (!result) throw unreadable('noTableInFile');
+  return { result, format, kind: 'json' };
+}
+async function readYamlBytes(bytes) {
+  let value;
+  try { value = await readYaml(new TextDecoder().decode(bytes)); } catch { throw unreadable('badYamlFile'); }
+  return describedTable(value, 'YAML');
+}
+
 export function readByExtension(io, bytes, extension, options = {}) {
   switch (extension) {
     case 'csv': return { result: io.readCsv(bytes, options.delimited), format: 'CSV', kind: 'table' };
@@ -34,7 +50,12 @@ export function readByExtension(io, bytes, extension, options = {}) {
     case 'sav': case 'zsav': return { result: io.readSav(bytes, { dates: 'iso', ...options.statistical, userNa: true }), format: 'SPSS data', kind: 'haven' };
     case 'por': return { result: io.readPor(bytes, { dates: 'iso', ...options.statistical, userNa: true }), format: 'SPSS portable', kind: 'haven' };
     case 'dta': return { result: io.readDta(bytes, { dates: 'iso', ...options.statistical }), format: 'Stata data', kind: 'haven' };
-    default: throw new Error('Unsupported file type: .' + extension + '. Supported: CSV, CSV2, TSV, TXT, XLSX, SAS7BDAT, XPT, SAV, ZSAV, POR, DTA.');
+    case 'json': {
+      const value = parseJson(new TextDecoder().decode(bytes));
+      if (value === undefined) throw unreadable('badJsonFile');
+      return describedTable(value, 'JSON');
+    }
+    default: throw new Error('Unsupported file type: .' + extension + '. Supported: CSV, CSV2, TSV, TXT, JSON, YAML, XLSX, SAS7BDAT, XPT, SAV, ZSAV, POR, DTA.');
   }
 }
 
@@ -81,7 +102,7 @@ function importedMissingDefinitions(userMissing, numeric) {
   return definitions;
 }
 
-/** The header as it is in a delimited file: rStats.js reads names as R does ("a (b)" → "a..b."). */
+/** The header as it is in a delimited file: rStats.js reads names as R does ("a (b)" → "a..b."). It becomes the name of the column. */
 export function originalNames(io, bytes, extension, options, result) {
   if (!['csv', 'csv2', 'tsv', 'tab', 'txt'].includes(extension)) return;
   try {
@@ -120,19 +141,22 @@ export function makeVariables(parsed, kind, options = {}) {
       };
     });
   }
-  return parsed.columns.map((meta, index) => {
+  // `definitions`: what a JSON file says of the column (services/pasted-data.js).
+  return parsed.columns.map(({ definitions, ...meta }, index) => {
     const temporal = meta.type === 'date';
     const numeric = meta.type === 'numeric' || meta.type === 'integer' || (temporal && options.xlsx?.dates === 'number');
     const type = numeric ? (valuesAreNonInteger(parsed.data[meta.name] || []) ? 'number' : 'integer') : 'text';
     return {
       id: crypto.randomUUID(),
-      name: uniqueName(meta.name, index),
+      // The header as the file has it (originalNames), not R's form of it: "a (kg)" and "a [kg]" would both be "a..kg.".
+      name: uniqueName(meta.label || meta.name, index),
       sourceName: meta.name,
       label: meta.label || meta.name,
       type,
       role: numeric ? defaultNumericRole(parsed.data[meta.name] || []) : temporal ? 'ordinal' : 'nominal',
       source: sourceMetadata(meta.sourceType ? { ...meta, type: meta.sourceType } : meta),
       ...(!numeric && importedLevels(parsed.levels?.[meta.name]) ? { levels: importedLevels(parsed.levels[meta.name]) } : {}),
+      ...definitions,
     };
   });
 }
@@ -358,11 +382,13 @@ export function effectiveImportOptions(extension, options = {}) {
 export async function readDataFile(file, options = {}, { locale } = {}) {
   if (!file) throw new Error('Choose a file to import.');
   const extension = extensionOf(file.name);
-  const io = await loadIo();
+  // JSON and YAML are read here, without the readers.
+  const isYaml = ['yaml', 'yml'].includes(extension);
+  const io = isYaml || extension === 'json' ? null : await loadIo();
   const bytes = await file.arrayBuffer();
   const availableSheets = extension === 'xlsx' ? io.excelSheets(bytes) : null;
   let readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
-  const { result: read, format, kind } = readByExtension(io, bytes, extension, readOptions);
+  const { result: read, format, kind } = isYaml ? await readYamlBytes(bytes) : readByExtension(io, bytes, extension, readOptions);
   const withEncoding = (encoding) => ({ ...readOptions, delimited: { ...readOptions.delimited, encoding } });
   const meant = kind === 'table'
     ? readInLanguage(bytes, read, { asked: options.delimited?.encoding, locale, read: (encoding) => readByExtension(io, bytes, extension, withEncoding(encoding)).result })
@@ -397,7 +423,7 @@ export async function readDataFile(file, options = {}, { locale } = {}) {
   };
   return {
     id: crypto.randomUUID(),
-    name: file.name.replace(/\.[^.]+$/, ''),
+    name: result.name || file.name.replace(/\.[^.]+$/, ''),
     variables,
     rows,
     revision: 0,

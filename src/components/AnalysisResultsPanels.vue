@@ -35,12 +35,13 @@ import SurvivalComparison from './SurvivalComparison.vue';
 import { computed, provide } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
 import { dataNoteTexts } from '../services/data-notes.js';
-import { columnLevels, columnNames, columnPositions, hasShortNames, shortNames, usedColumns, withColumnNames } from '../services/result-names.js';
+import { hasEscapedNames, shortNames, usedColumns, withPlainNames } from '../services/result-names.js';
 import { directText } from '../i18n/direct-entry.js';
 import { analysisFigures, analysisTables } from '../analyses/registry.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import ResultFigures from './ResultFigures.vue';
 import ResultTable from './ResultTable.vue';
+import { cardStatusMessages } from '../i18n/app-copy.js';
 
 // Results area moved unchanged from App.vue. Props keep the names the template used there.
 const props = defineProps({
@@ -52,7 +53,6 @@ const props = defineProps({
   locale: { required: true },
   notebookCopy: { required: true },
   percentageWidth: { required: true },
-  regressionCoefficientRows: { required: true },
   // The translator of the result language (result text) and of the UI (provenance, input snapshot).
   t: { required: true },
   uiT: { type: Function, default: null },
@@ -64,20 +64,14 @@ const userMissingSummary = computed(() => {
   const counts = props.analysisResult?.dataDefinitions?.userMissingCounts || {};
   const variables = props.analysisResult?.inputSnapshot?.dataset?.variables || props.dataset.variables;
   return Object.entries(counts).filter(([, count]) => count > 0)
-    .map(([id, count]) => (variables.find((variable) => variable.id === id)?.name || id) + ' ' + count).join(', ');
+    .map(([id, count]) => (variables.find((variable) => variable.id === id)?.name || (cardStatusMessages[props.locale] ?? cardStatusMessages.en).unknownColumn) + ' ' + count).join(', ');
 });
 const outputText = computed(() => props.analysisResult.result?.formattedByLocale?.[props.locale] ?? props.analysisResult.result?.formatted ?? '');
-// Only a text saved before the names of the columns were in it needs to say what v1, v2, … stand for.
-const names = computed(() => {
-  const written = new Set(outputText.value.match(/(?<![\p{L}\p{N}_.])v\d+(?![\p{L}\p{N}_.])/gu) ?? []);
-  return shortNames(props.analysisResult, outputText.value).filter(({ short }) => !/^v\d+$/.test(short) || written.has(short));
-});
-// The result with the names of the columns, for the parts that show what rStats.js named.
+const names = computed(() => shortNames(props.analysisResult));
+// The result with the names of the data, for the parts that show what rStats.js named.
 const shown = computed(() => {
-  const { analysisResult: record } = props;
-  if (!record.result || !hasShortNames(record.section, record.result)) return record.result;
-  const [columns, rows] = [columnPositions(record, outputText.value), record.inputSnapshot?.dataset?.rows ?? []];
-  return withColumnNames(record.result, columnNames(columns, rows), { levels: columnLevels(columns, rows) });
+  const { result, inputSnapshot } = props.analysisResult;
+  return result && hasEscapedNames(inputSnapshot?.dataset?.variables) ? withPlainNames(result) : result;
 });
 // The test of the survival curves, for the figure.
 function survivalTest({ comparison, rho }) {
@@ -87,8 +81,8 @@ function survivalTest({ comparison, rho }) {
 
 // The result as tables for an article (registry.js, `tables`); the output of rStats.js is then folded below them.
 const tables = computed(() => analysisTables(props.analysisResult, props.locale, props.dataset.variables));
-// The tables of a generated analysis say only what was added to its model: the rest is in the output.
-const complete = computed(() => tables.value.length > 0 && props.analysisResult.result.kind !== 'generated');
+// The tables of a generated analysis that has none of the result itself say only what was added to its model.
+const complete = computed(() => tables.value.length > 0 && (props.analysisResult.result.kind !== 'generated' || Boolean(props.analysisResult.result.autoTables)));
 // The same figures while only how they are shown changes (the record's `figure`): nothing is computed again.
 let made = null;
 const figures = computed(() => {
@@ -118,34 +112,6 @@ provide('figureLanguage', computed(() => props.uiLocale || props.locale));
     <CorrespondenceAnalysisResults v-if="analysisResult.result.kind==='multivariate-ca'" :result="analysisResult.result" :locale="locale" />
     <MdsResults v-if="analysisResult.result.kind==='multivariate-mds'" :result="analysisResult.result" :locale="locale" />
     <MultivariateResults v-if="['multivariate-pca','multivariate-cluster','multivariate-kmeans'].includes(analysisResult.result.kind)" :result="analysisResult.result" :locale="locale" />
-    <section v-if="!tables.length && analysisResult.result.kind==='regression'" class="distribution-fit-panel regression-results-panel">
-      <h3>{{ t('regression') }}</h3>
-      <p>{{ t('n') }} = {{ analysisResult.result.values.nObs }} · {{ t('dfResidual') }} = {{ analysisResult.result.values.dfResidual }}</p>
-      <table class="distribution-fit-table regression-coefficients-table">
-        <thead><tr><th>{{ t('coefficient') }}</th><th>{{ t('estimate') }}</th><th>{{ t('stdError') }}</th><th>{{ t('ciLowerLimit') }} ({{ formatNumber(analysisResult.result.confidenceLevel * 100) }}%)</th><th>{{ t('ciUpperLimit') }} ({{ formatNumber(analysisResult.result.confidenceLevel * 100) }}%)</th><th>{{ t('tValue') }}</th><th>{{ t('pValue') }}</th></tr></thead>
-        <tbody>
-          <tr v-for="row in regressionCoefficientRows(analysisResult.result.values, analysisResult.result.confidenceInterval, dataset.variables)" :key="row.term">
-            <th scope="row">{{ row.name }}</th>
-            <td>{{ row.aliased ? t('notEstimable') : formatNumber(row.estimate) }}</td>
-            <td>{{ row.aliased ? '—' : formatNumber(row.stdError) }}</td>
-            <td>{{ row.aliased ? '—' : formatNumber(row.lowerCI) }}</td>
-            <td>{{ row.aliased ? '—' : formatNumber(row.upperCI) }}</td>
-            <td>{{ row.aliased ? '—' : formatNumber(row.tValue) }}</td>
-            <td>{{ row.aliased ? '—' : formatPValue(row.pValue, locale) }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <table class="distribution-fit-table regression-fit-statistics">
-        <tbody>
-          <tr><th scope="row">{{ t('residualStandardError') }}</th><td>{{ formatNumber(analysisResult.result.values.sigma) }}</td></tr>
-          <tr><th scope="row">{{ t('rSquared') }}</th><td>{{ formatNumber(analysisResult.result.values.rSquared) }}</td></tr>
-          <tr><th scope="row">{{ t('adjustedRSquared') }}</th><td>{{ formatNumber(analysisResult.result.values.adjRSquared) }}</td></tr>
-          <tr v-if="analysisResult.result.values.fStatistic"><th scope="row">{{ t('fStatistic') }}</th><td>{{ formatNumber(analysisResult.result.values.fStatistic.value) }} ({{ analysisResult.result.values.fStatistic.numdf }}, {{ analysisResult.result.values.fStatistic.dendf }}), {{ t('pValue') }} = {{ formatPValue(analysisResult.result.values.fPValue, locale) }}</td></tr>
-        </tbody>
-      </table>
-      <p v-if="analysisResult.result.values.naAction">{{ t('regressionNaAction') }}: {{ analysisResult.result.values.naAction.type }}</p>
-      <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
-    </section>
     <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.values, dataset)" :locale="locale" />
      <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :variables="dataset.variables" :locale="locale" />
     <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="shown" :locale="locale" />
@@ -154,14 +120,6 @@ provide('figureLanguage', computed(() => props.uiLocale || props.locale));
       <h3>{{ t('frequencies') }}</h3>
       <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
       <p v-if="analysisResult.result.proportionTest" class="frequency-results-test">{{ t('frequencyTestResult').replace('{level}', () => analysisResult.result.proportionTest.level).replace('{proportion}', () => formatNumber(analysisResult.result.proportionTest.proportion)) }}</p>
-      <table class="distribution-fit-table frequency-results-table">
-        <thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th><th>{{ t('percent') }}</th></tr></thead>
-        <tbody>
-          <tr v-for="item in analysisResult.result.values.rows" :key="String(item.level)">
-            <th scope="row">{{ item.level }}</th><td>{{ item.count }}</td><td>{{ formatNumber(item.percent) }}%</td>
-          </tr>
-        </tbody>
-      </table>
     </section>
     <p v-if="analysisResult.result.randomness?.seed !== undefined" class="result-note">
       {{ notebookCopy.randomSeed }}: {{ analysisResult.result.randomness.seed }} ·
@@ -232,17 +190,6 @@ provide('figureLanguage', computed(() => props.uiLocale || props.locale));
       <strong>{{ t('correlationSampleInfo') }}</strong>
       <p>{{ t('correlationMethod') }}: {{ t(analysisResult.result.correlationInfo.method==='pearson' ? 'correlationPearson' : analysisResult.result.correlationInfo.method==='spearman' ? 'correlationSpearman' : 'correlationKendall') }} · {{ t('correlationCompletePairs') }}: {{ analysisResult.result.correlationInfo.completePairs }} / {{ analysisResult.result.correlationInfo.totalPairs }}</p>
       <p>{{ t('correlationMissingPairs') }}: {{ analysisResult.result.correlationInfo.missingPairs }} · {{ t('correlationInvalidPairs') }}: {{ analysisResult.result.correlationInfo.invalidPairs }}</p>
-    </section>
-    <section v-if="analysisResult.result.correlationInfo" class="distribution-fit-panel correlation-results-panel">
-      <h3>{{ t('correlationResults') }}</h3>
-      <table class="distribution-fit-table">
-        <tbody>
-          <tr><th scope="row">{{ t('correlationEstimate') }}</th><td>{{ formatNumber(analysisResult.result.values.estimate) }}</td></tr>
-          <tr><th scope="row">{{ t('correlationStatistic') }}</th><td>{{ analysisResult.result.values.statisticName }} = {{ formatNumber(analysisResult.result.values.statistic) }}</td></tr>
-          <tr><th scope="row">{{ t('correlationPValue') }}</th><td>{{ formatPValue(analysisResult.result.values.pValue, locale) }}</td></tr>
-          <tr v-if="analysisResult.result.values.confInt?.length === 2"><th scope="row">{{ t('correlationConfidenceInterval') }} ({{ formatNumber(analysisResult.result.correlationInfo.confLevel * 100) }}%)</th><td>[{{ formatNumber(analysisResult.result.values.confInt[0]) }}, {{ formatNumber(analysisResult.result.values.confInt[1]) }}]</td></tr>
-        </tbody>
-      </table>
     </section>
     <section v-if="!tables.length && analysisResult.result.kind==='anova' && analysisResult.result.pairwise.length" class="distribution-fit-panel">
       <h3>{{ t('anovaPairwise') }}</h3>

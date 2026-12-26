@@ -61,9 +61,9 @@ test('Cox regression: the event value of another status column is not used', asy
   const rows = [[1, 1, 0, 'A'], [2, 0, 1, 'A'], [3, 1, 0, 'B'], [4, 0, 1, 'B'], [5, 1, 0, 'A'], [6, 0, 1, 'B'], [7, 1, 0, 'B'], [8, 0, 1, 'A']];
   const data = table([column('time'), column('picked', 'integer', 'nominal'), column('written', 'integer', 'nominal'), words('arm')], rows);
   const cox = (more) => runAnalysis('coxph', data, { coxTimeVariable: 'time', coxStatusVariable: 'picked', coxEventValue: '1', coxPredictorVariables: ['arm'], ...more });
-  const right = await cox({ coxFormula: 'Surv(v1, v2) ~ v4' });
-  await assert.rejects(cox({ coxFormula: 'Surv(v1, v3) ~ v4' }), /another status column/);
-  const same = await cox({ coxFormula: 'Surv(v1, v3) ~ v4', coxStatusVariable: 'written', coxEventValue: '0' });
+  const right = await cox({ coxFormula: 'Surv(time, picked) ~ arm' });
+  await assert.rejects(cox({ coxFormula: 'Surv(time, written) ~ arm' }), /another status column/);
+  const same = await cox({ coxFormula: 'Surv(time, written) ~ arm', coxStatusVariable: 'written', coxEventValue: '0' });
   near(same.result.values.coefficients[0], right.result.values.coefficients[0]);
 });
 

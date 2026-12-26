@@ -43,7 +43,8 @@ test('results: a Japanese screen with the results switched to English, at once a
   await expect(page.locator('.results-actions')).toContainText(japanese);
 
   // Copies follow the result language.
-  await page.locator('.results-actions button').filter({ hasText: /コピー/ }).first().click();
+  await page.locator('.result-export-button').click();
+  await page.locator('[data-export="copy-result"]').click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).not.toMatch(japanese);
 
   // One state for the app, remembered: after a reload the results are still English.

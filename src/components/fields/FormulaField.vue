@@ -1,7 +1,7 @@
 <script setup>
 // What the model is, in a sentence, and what was added to the chosen columns: effects that depend on a column, curves. Choosing
-// columns is enough for an ordinary model; each addition is decided in a small dialog of its own (ModelPartDialog.vue), and the
-// formula is folded below. `build` gives the formula of the chosen columns: the field follows the choice, and what was added
+// columns is enough for an ordinary model: what can be added, and the formula, are folded below. Each addition is decided in a small
+// dialog of its own (ModelPartDialog.vue). `build` gives the formula of the chosen columns: the field follows the choice, and what was added
 // stays while the columns change (services/model-formula.js followChoice). A formula that cannot be read as parts stays as it is.
 import { computed, nextTick, ref, watch } from 'vue';
 import { modelText } from '../../i18n/model-content.js';
@@ -23,7 +23,7 @@ const props = defineProps({
   factor: { type: Function, default: ({ category }) => category },
   // Whether the analysis takes a column of numbers as categories although the formula does not say so
   coded: { type: Function, default: () => false },
-  // The columns by their names in the formula: [{ name, title, column, variable }]; without them v1, v2, …
+  // The columns by their names in the formula: [{ name, title, column, variable }]; without them those of the data
   columns: { type: Array, default: null },
   additions: { type: Array, default: () => ['product', 'curve'] }, // what the result can answer
   slopes: { type: Boolean, default: false }, // whether a change may differ between the repeated people or sites
@@ -254,33 +254,38 @@ function useText() {
     <p v-if="groupProblem" class="field-warning model-warning" role="status">{{ groupProblem }}</p>
     <p v-if="missing" class="field-warning model-warning" role="status">{{ M('gone') }}</p>
     <p v-else-if="size" class="field-warning model-warning" role="status">{{ M('tooMany', size) }}</p>
-    <div v-if="model && names.length && !missing" class="model-wishes" role="group" :aria-labelledby="id + '-wish'">
-      <p class="model-ready"><span class="model-mark" aria-hidden="true">✓</span> {{ M(additions.length ? 'ready.added' : 'ready', { y: outcome }) }}</p>
-      <strong v-if="pairLeft || straight.length" :id="id + '-wish'">{{ M('wish') }}</strong>
-      <button v-if="pairLeft" type="button" class="model-wish model-add-product" @click="open($event, { kind: 'product', names, others })">
-        <span class="model-mark" aria-hidden="true">＋</span>
-        <span><b>{{ M('addProduct') }}</b><span class="model-small">{{ M('addProduct.example') }}</span></span>
-      </button>
-      <button v-if="straight.length" type="button" class="model-wish model-add-curve" @click="open($event, { kind: 'shape', names: straight })">
-        <span class="model-mark" aria-hidden="true">＋</span>
-        <span><b>{{ M('addCurve') }}</b><span class="model-small">{{ M('addCurve.example') }}</span></span>
-      </button>
-      <p v-if="pairLeft || straight.length" class="model-small">{{ M('wish.when') }}</p>
-    </div>
-    <ModelPartDialog v-if="dialog" :kind="dialog.kind" :names="dialog.names" :others="dialog.others" :current="dialog.current" :model="model" :facts="facts" :locale="locale" @close="close" @take="take" />
-    <details v-if="value.trim()" class="model-text">
-      <summary>{{ M('formula') }}</summary>
-      <textarea :id="id" ref="area" v-model="text" rows="3" spellcheck="false" autocomplete="off" :aria-label="M('text.label')" :aria-invalid="problems.length ? 'true' : undefined" :aria-describedby="problems.length ? id + '-problems' : undefined"></textarea>
-      <ul v-if="problems.length" :id="id + '-problems'" class="model-problem" role="alert"><li v-for="problem in problems" :key="problem">{{ problem }}</li></ul>
-      <div v-if="changed" class="model-add">
-        <button type="button" class="ui-button ui-button--primary model-use-text" :disabled="problems.length > 0" @click="useText">{{ M('text.use') }}</button>
-        <button type="button" class="ui-button ui-button--text" @click="text = kept">{{ M('text.undo') }}</button>
+    <details v-if="value.trim() || (model && names.length && !missing)" class="model-more">
+      <summary>{{ M('more') }}</summary>
+      <div class="model-more-body">
+        <div v-if="model && names.length && !missing" class="model-wishes" role="group" :aria-labelledby="id + '-wish'">
+          <p class="model-ready"><span class="model-mark" aria-hidden="true">✓</span> {{ M(additions.length ? 'ready.added' : 'ready', { y: outcome }) }}</p>
+          <strong v-if="pairLeft || straight.length" :id="id + '-wish'">{{ M('wish') }}</strong>
+          <button v-if="pairLeft" type="button" class="model-wish model-add-product" @click="open($event, { kind: 'product', names, others })">
+            <span class="model-mark" aria-hidden="true">＋</span>
+            <span><b>{{ M('addProduct') }}</b><span class="model-small">{{ M('addProduct.example') }}</span></span>
+          </button>
+          <button v-if="straight.length" type="button" class="model-wish model-add-curve" @click="open($event, { kind: 'shape', names: straight })">
+            <span class="model-mark" aria-hidden="true">＋</span>
+            <span><b>{{ M('addCurve') }}</b><span class="model-small">{{ M('addCurve.example') }}</span></span>
+          </button>
+          <p v-if="pairLeft || straight.length" class="model-small">{{ M('wish.when') }}</p>
+        </div>
+        <details v-if="value.trim()" class="model-text">
+          <summary>{{ M('formula') }}</summary>
+          <textarea :id="id" ref="area" v-model="text" rows="3" spellcheck="false" autocomplete="off" :aria-label="M('text.label')" :aria-invalid="problems.length ? 'true' : undefined" :aria-describedby="problems.length ? id + '-problems' : undefined"></textarea>
+          <ul v-if="problems.length" :id="id + '-problems'" class="model-problem" role="alert"><li v-for="problem in problems" :key="problem">{{ problem }}</li></ul>
+          <div v-if="changed" class="model-add">
+            <button type="button" class="ui-button ui-button--primary model-use-text" :disabled="problems.length > 0" @click="useText">{{ M('text.use') }}</button>
+            <button type="button" class="ui-button ui-button--text" @click="text = kept">{{ M('text.undo') }}</button>
+          </div>
+          <strong>{{ M('text.columns') }}</strong>
+          <div class="model-names"><button v-for="column in columns" :key="column.name" type="button" @click="insert(column.name)">{{ titleOf(column.name) }}</button></div>
+          <strong>{{ M('text.how') }}</strong>
+          <dl><div v-for="[code, key] in HOW" :key="key"><dt><code>{{ code }}</code></dt><dd>{{ M(`text.how.${key}`) }}</dd></div></dl>
+        </details>
       </div>
-      <strong>{{ M('text.columns') }}</strong>
-      <div class="model-names"><button v-for="column in columns" :key="column.name" type="button" @click="insert(column.name)">{{ titleOf(column.name) }}</button></div>
-      <strong>{{ M('text.how') }}</strong>
-      <dl><div v-for="[code, key] in HOW" :key="key"><dt><code>{{ code }}</code></dt><dd>{{ M(`text.how.${key}`) }}</dd></div></dl>
     </details>
+    <ModelPartDialog v-if="dialog" :kind="dialog.kind" :names="dialog.names" :others="dialog.others" :current="dialog.current" :model="model" :facts="facts" :locale="locale" @close="close" @take="take" />
   </FormField>
 </template>
 
@@ -294,7 +299,11 @@ function useText() {
 .model-small { color: var(--theme-text-secondary); font-size: 14px; }
 .model-warning { margin: 8px 0 0; }
 .model-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-.model-wishes { display: grid; gap: 8px; margin-top: 14px; }
+.model-more { margin-top: 10px; border: 1px solid var(--theme-border); border-radius: 8px; }
+.model-more > summary { min-height: 44px; padding: 10px 12px; font-size: 15px; line-height: 1.6; cursor: pointer; }
+.model-more > summary:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
+.model-more-body { padding: 0 12px 12px; }
+.model-wishes { display: grid; gap: 8px; margin-top: 4px; }
 .model-wishes p { margin: 0; }
 .model-wish { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; width: 100%; padding: 10px 14px; border: 1px solid var(--theme-input-border); border-radius: 8px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; font-size: 14px; line-height: 1.6; text-align: left; }
 .model-wish b, .model-wish b ~ span { display: block; }

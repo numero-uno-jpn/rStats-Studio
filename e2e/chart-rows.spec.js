@@ -19,7 +19,7 @@ async function redefine(page, change) {
   change(project.dataset);
   delete project.integrity;
   page.on('dialog', (dialog) => dialog.accept());
-  await page.locator('input.work-menu-file').setInputFiles({ name: 'p.rstatsproj', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
   await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.project().dataset.variables.some(({ missingCodes }) => missingCodes?.length))).toBe(true);
 }
 async function charts(page, kind) {

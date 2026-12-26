@@ -2,6 +2,8 @@
 // rstats-ui call. The state is what a Notebook card and a project file keep, so it holds references, not
 // data: a column is its variable ID, a data frame is "the current data", a fitted model is a card ID. Just
 // before the call, resolveCall turns them into the column values, the data frame and the fit.
+import { changeTyped, namesColumns } from '../services/formula-columns.js';
+import { formulaName } from '../services/formula-words.js';
 import { sharedFrame } from './shared-data.js';
 import { defaultBinaryLevels, distinctLevelValues, getVisibleUiControls, inferColumnScales } from '@numero-uno-jpn/rstats-ui';
 
@@ -10,25 +12,8 @@ export const CURRENT_DATA = 'current';
 const isMissing = (value) => value === null || value === undefined || value === ''
   || (typeof value === 'number' && Number.isNaN(value));
 
-// A name rStats.js formulas read as one variable (letters of any script, digits, "." and "_"; not starting
-// with a digit). rStats.js formulas have no backquotes, so other names get a stand-in.
-const FORMULA_NAME = /^[\p{L}.][\p{L}\p{N}._]*$/u;
-
-/** Variable ID → the name of the column in the data frame passed to rStats.js (usable in a formula). */
-export function formulaNames(variables) {
-  const used = new Set();
-  const names = new Map();
-  for (const variable of variables) {
-    let base = FORMULA_NAME.test(variable.name) && !/^\.\d/.test(variable.name)
-      ? variable.name
-      : (variable.name.replace(/[^\p{L}\p{N}._]+/gu, '.').replace(/^(?=[\p{N}_]|\.\d)/u, 'X') || 'X');
-    let name = base;
-    for (let index = 2; used.has(name); index += 1) name = `${base}.${index}`;
-    used.add(name);
-    names.set(variable.id, name);
-  }
-  return names;
-}
+/** Variable ID → the name of the column in the data frame passed to rStats.js (formula-words.js). */
+export const formulaNames = (variables) => new Map(variables.map(({ id, name }) => [id, formulaName(name)]));
 
 /**
  * The key of an overload entry of a binding: its `key`, or the overload ID. An entry with a `key` shows the same
@@ -274,12 +259,19 @@ export function levelEntries(overloadMetadata, overload, state, dataset) {
 
 // Arguments that say to whom or to what group a row belongs.
 const LABELLING = /(^|\.)(id|g|groups?|arm|tr|treat[12]|subject|ySubject|clusters?|strata|blocks?|studlab|slab)$/;
-// Arguments that name columns in a text, or in a list of texts.
-const NAMING = /(^|\.)(scope|scale|nominal|formula|random|mods|terms|specs|by|cterms|rvars|var|betweenVar|withinVar|contrasts)$/;
 const textsIn = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(textsIn) : []);
+/** Those texts as the calculation reads them: a column as the data call it, alone or in backquotes within a formula (`weight (kg)`). */
+function withFormulaNames(path, value, variables) {
+  const byText = new Map([...variables.map(({ label, name }) => [label, name]), ...variables.map(({ name }) => [name, name])]);
+  return changeTyped(path, value, (item, isKey) => {
+    if (!isKey && !namesColumns(path, item)) return item;
+    if (byText.has(item.trim())) return formulaName(byText.get(item.trim()));
+    return isKey ? item : item.replace(/`([^`]+)`/g, (quoted, text) => (byText.has(text) ? formulaName(byText.get(text)) : quoted));
+  });
+}
 /** The columns named in the fields for formulas and names (the scale of an ordinal model, the terms to be added). */
-const namedColumnIds = (values, names) => Object.entries(values ?? {}).filter(([, value]) => !value?.column && !value?.columns && !value?.card && !value?.cards)
-  .flatMap(([path, value]) => textsIn(value).filter((text) => text.includes('~') || NAMING.test(path)).flatMap((text) => formulaColumnIds(text, names)));
+const namedColumnIds = (values, names, variables) => Object.entries(values ?? {}).filter(([, value]) => !value?.column && !value?.columns && !value?.card && !value?.cards)
+  .flatMap(([path, value]) => textsIn(withFormulaNames(path, value, variables)).filter((text) => namesColumns(path, text)).flatMap((text) => formulaColumnIds(text, names)));
 
 /** Whether a form state reads all columns: a table that is reshaped or joined, or "." in a formula. */
 export const readsWholeData = (overload, state) => Boolean(overload?.wholeData) || [state?.formula, ...Object.values(state?.values ?? {}).flatMap(textsIn).filter((text) => text.includes('~'))]
@@ -346,7 +338,7 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       const column = columnValues(stored.column, dataset.rows);
       values[control.path] = column.slice(0, column.findLastIndex((value) => !Number.isNaN(value)) + 1);
     } else if (kind === 'form') {
-      if (stored !== undefined) values[control.path] = stored;
+      if (stored !== undefined) values[control.path] = withFormulaNames(control.path, stored, dataset.allVariables ?? dataset.variables);
     } else if (['values', 'matrix', 'name', 'names', 'position', 'frame'].includes(kind)) {
       const ids = [['names', 'matrix', 'frame'].includes(kind) ? stored?.columns : stored?.column].flat().filter(Boolean);
       // What a form holds that was saved while the field was typed: the number of a column, or its name.
@@ -423,7 +415,7 @@ export function stateColumnIds(state, overload, dataset, records = []) {
     }
   }
   const names = formulaNames(dataset.allVariables ?? dataset.variables);
-  namedColumnIds(state?.values, names).forEach((id) => ids.add(id));
+  namedColumnIds(state?.values, names, dataset.allVariables ?? dataset.variables).forEach((id) => ids.add(id));
   if (overload?.formula) {
     if (typeof state.formula === 'string') formulaColumnIds(state.formula, names).forEach((id) => ids.add(id));
     else Object.values(state.slots ?? {}).flat().filter(Boolean).forEach((id) => ids.add(id));

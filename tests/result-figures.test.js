@@ -71,7 +71,7 @@ test('paired and one-sample figures; a saved record has the same ones; a record 
 test('logistic regression: the fitted curve and its band are those of R (predict, type = "link")', async () => {
   const outcome = [0, 0, 1, 0, 1, 1, 0, 1, 1, 1];
   const dose = [1, 2, 2.5, 3, 3.5, 4, 4.2, 5, 6, 7];
-  const fit = rs.glm('v1 ~ v2', { v1: outcome, v2: dose }, { family: 'binomial' });
+  const fit = rs.glm('y ~ dose', { y: outcome, dose: dose }, { family: 'binomial' });
   const columns = [number('a', 'y'), number('b', 'dose')];
   const record = {
     section: 'glm', options: { glmConfidence: 0.95 }, tableLocale: 'en',
@@ -169,4 +169,16 @@ test('charts for a result: they suit its columns, repeat no figure and need colu
   assert.deepEqual(kinds({ x: ['g', 'h'] }), ['heatmap', 'mosaic', 'alluvial']);
   assert.deepEqual(kinds({ x: 'removed' }), []);
   assert.deepEqual(kinds({ x: 'a' }, [{ id: 'forecast', kind: 'curve' }]), []);
+});
+
+test('time-dependent ROC curves, without and with competing risks', async () => {
+  const time = Array.from({ length: 80 }, (_, i) => 1 + ((i * 37) % 60));
+  const marker = time.map((value, i) => -value + ((i * 13) % 25));
+  for (const events of [2, 3]) {
+    const value = tests.timeROC(time, time.map((_, i) => i % events), marker, { times: [15, 30], cause: 1 });
+    const [roc] = analysisFigures(typed('timeROC', {}, value), 'en');
+    assert.equal(Boolean(value.auc1), events === 3);
+    assert.match(roc.payload.layers.lines[0].name, /AUC 0\.\d/);
+    await drawn(roc);
+  }
 });

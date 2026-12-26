@@ -11,7 +11,7 @@ import {
 } from '../src/data/analysis-presets.js';
 import { useAnalysisOptions } from '../src/composables/useAnalysisOptions.js';
 import { createTranslator } from '../src/i18n/messages.js';
-import { makeVariables, readByExtension } from '../src/services/rstats-io.js';
+import { makeVariables, originalNames, readByExtension } from '../src/services/rstats-io.js';
 import * as io from '@numero-uno-jpn/rstats/io';
 
 // Thinned copies of the rStats.js sample datasets (same header as the published data.csv), read with
@@ -21,6 +21,7 @@ const catalog = JSON.parse(readFileSync(fixture('catalog.json'), 'utf8'));
 function sampleVariables(id) {
   const bytes = new Uint8Array(readFileSync(fixture(id + '.csv'))).buffer;
   const { result, kind } = readByExtension(io, bytes, 'csv');
+  originalNames(io, bytes, 'csv', {}, result);
   return makeVariables(result, kind);
 }
 

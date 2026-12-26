@@ -1,5 +1,5 @@
-// The formulas that the forms of the regressions build from the chosen columns. A category enters as factor(v3), a measurement
-// as v3: when the scale or the type of a column changes, the formula has to be built again, in the form and in the settings of
+// The formulas that the forms of the regressions build from the chosen columns. A category enters as factor(group), a
+// measurement as age: when the scale or the type of a column changes, the formula has to be built again, in the form and in the settings of
 // a card alike. One changed by hand is left as it is.
 import { toAnalysisData } from './analysisData.js';
 import { buildLinearFormula, plainTerms, sameFormula } from './linear-formula.js';

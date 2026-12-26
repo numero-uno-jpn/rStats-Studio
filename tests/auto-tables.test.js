@@ -1,0 +1,114 @@
+// The tables made of any result (analyses/auto-tables/, docs/UI_SPECIFICATION.ja.md §75): every example of an analysis
+// without tables of its own gives them, in words of the screen, and their numbers are those of the engine.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ref } from 'vue';
+import { autoTables, pack, unpack } from '../src/analyses/auto-tables/index.js';
+import { execute } from '../src/analyses/execute.js';
+import { analysisTables, autoTablesOf } from '../src/analyses/registry.js';
+import { useAnalysisOptions } from '../src/composables/useAnalysisOptions.js';
+import { analysisPresets, applyPresetColumns, resolvePresetSettings } from '../src/data/analysis-presets.js';
+import { bindings } from '../src/generated/bindings/index.js';
+import { generatedPresets } from '../src/generated/examples.js';
+import { readable } from '../src/generated/outcomes.js';
+import { furtherResults, inputsOf } from '../src/generated/run.js';
+import { RESULT_TABLE_LOCALES } from '../src/i18n/result-tables.js';
+import { buildAnalysisDataset } from '../src/services/data-definitions.js';
+import { resultMatrix } from '../src/services/result-table.js';
+import { loadRStats } from '../src/services/rstats.js';
+import { exampleData, runExample } from './helpers/generated-example.js';
+
+const api = await loadRStats();
+// No result to show, or a list of whole tables.
+const WITHOUT = new Set(['r2dtable', 'setRandomSeed', 'setSeed', 'split']);
+const INTERNAL = /undefined|NaN|\[object|\{\w+\}|_x[0-9a-f]+_|\bv\d+\b|rma\.|rStats/;
+const said = (tables, locale) => JSON.stringify(tables.map((table) => [table.title, resultMatrix(table, locale)]));
+
+function assertReadable(name, record) {
+  for (const locale of RESULT_TABLE_LOCALES) {
+    const tables = analysisTables(record, locale);
+    assert.ok(tables.length, `${name}: tables`);
+    assert.equal(new Set(tables.map(({ id }) => id)).size, tables.length, `${name}: ids`);
+    const text = said(tables, locale);
+    assert.equal(INTERNAL.exec(text)?.[0], undefined, `${name} (${locale})`);
+  }
+}
+
+async function generated(fn) {
+  const [preset] = generatedPresets(`rs:${fn}`);
+  const binding = Object.values(bindings).flat().find((item) => item.fn === fn);
+  const data = await exampleData(preset.data);
+  const made = {};
+  const value = await runExample(preset.generated, data, 0, made);
+  const inputs = inputsOf(binding, value, made.given);
+  const result = { kind: 'generated', fn, values: readable(value, made.given), further: await furtherResults(fn, value, made.given), ...(inputs ? { inputs } : {}) };
+  // As it is after the project was saved.
+  const tables = JSON.parse(JSON.stringify(autoTablesOf(`rs:${fn}`, result, data, api) ?? null));
+  return { data, result, record: { section: `rs:${fn}`, result: { ...result, autoTables: tables }, inputSnapshot: { dataset: data } } };
+}
+
+test('every example of the generated analyses gives tables', async () => {
+  for (const { fn } of Object.values(bindings).flat()) {
+    if (!generatedPresets(`rs:${fn}`)[0]) continue;
+    const { record } = await generated(fn);
+    if (WITHOUT.has(fn)) assert.equal(record.result.autoTables, null, fn); else assertReadable(fn, record);
+  }
+});
+
+test('every example of the analyses with a form of their own gives tables', async () => {
+  const state = useAnalysisOptions(ref({ variables: [], rows: [] }));
+  for (const preset of analysisPresets) {
+    // The form writes their formula; they have tables of their own.
+    if (['glm', 'coxph'].includes(preset.section)) continue;
+    const loaded = await exampleData(preset.data);
+    const applied = applyPresetColumns(preset, loaded);
+    const data = applied?.variables ? applied : loaded;
+    const options = { ...structuredClone(state.analysisOptionDefaults), ...resolvePresetSettings(preset, data.variables) };
+    const { dataset } = buildAnalysisDataset(data);
+    const numericColumns = dataset.variables.filter(({ type }) => ['number', 'integer'].includes(type));
+    const { result } = await execute({ section: preset.section, dataset, options, sourceRows: data.rows, locale: 'en', executionLocale: 'en', numericColumns, methods: state.forecastCompareAvailableMethods, records: [] });
+    assertReadable(preset.id, { section: preset.section, options, result: { ...result, ...(result.autoTables ? { autoTables: JSON.parse(JSON.stringify(result.autoTables)) } : {}) }, inputSnapshot: { dataset } });
+  }
+});
+
+const rowsOf = ({ result }, id) => autoTables(result, 'en').find((table) => table.id === id).rows;
+
+test('the coefficients are those of the summaries of the engine', async () => {
+  const polr = await generated('polr');
+  const [summary] = polr.result.further.map((item) => item?.value ?? item).filter((item) => Array.isArray(item?.values));
+  rowsOf(polr.record, 'coefficients').forEach(({ estimate, stdError, statistic }, i) => assert.deepEqual([estimate, stdError, statistic], summary.values[i].slice(0, 3)));
+
+  const lmer = await generated('lmer');
+  const rows = rowsOf(lmer.record, 'coefficients');
+  const { estimate, stdError } = lmer.result.values.coefTable;
+  assert.deepEqual(rows.map((row) => [row.estimate, row.stdError]), estimate.map((value, i) => [value, stdError[i]]));
+  // The p values are of the summary, which has the degrees of freedom.
+  const [ofLmer] = lmer.result.further.map((item) => item?.value ?? item).filter((item) => Array.isArray(item?.pValue));
+  assert.deepEqual(rows.map(({ p }) => p), ofLmer.pValue);
+
+  const cox = await generated('coxph');
+  rowsOf(cox.record, 'coefficients').forEach(({ estimate, ratio, p }, i) => {
+    assert.equal(ratio, Math.exp(estimate));
+    assert.equal(p, cox.result.values.pValue[i]);
+  });
+});
+
+test('the odds ratio of an ordinal regression is only that of the logit link', async () => {
+  const state = useAnalysisOptions(ref({ variables: [], rows: [] }));
+  const columnsOf = async (id) => {
+    const preset = analysisPresets.find((item) => item.id === id);
+    const data = await exampleData(preset.data);
+    const options = { ...structuredClone(state.analysisOptionDefaults), ...resolvePresetSettings(preset, data.variables) };
+    const { dataset } = buildAnalysisDataset(data);
+    const { result } = await execute({ section: 'regression', dataset, options, sourceRows: data.rows, locale: 'en', executionLocale: 'en', numericColumns: dataset.variables, methods: [], records: [] });
+    return autoTables(result, 'en').find((table) => table.id === 'coefficients').columns.map(({ label }) => label);
+  };
+  assert.ok((await columnsOf('regression-ordinal')).includes('Odds ratio'));
+  assert.ok(!(await columnsOf('regression-ordinal-probit')).includes('Odds ratio'));
+});
+
+test('the tables keep every language and infinite limits as JSON', () => {
+  const versions = RESULT_TABLE_LOCALES.map((locale) => [{ title: locale, rows: [{ limits: [-Infinity, 1.5], same: 'x' }] }]);
+  const saved = JSON.parse(JSON.stringify(pack(versions)));
+  versions.forEach((version, at) => assert.deepEqual(unpack(saved, at), version));
+});

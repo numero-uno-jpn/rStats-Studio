@@ -21,7 +21,6 @@ const data = {
   count: [2, 3, 6, 1, 4, 8, 2, 5, 9, 3, 7, 12, 4, 6, 15, 5],
   time: [5, 8, 12, 3, 9, 14, 7, 11, 4, 16, 6, 13, 10, 15, 2, 17], status: [1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1], age: x.map((value) => (value * 7) % 11),
 };
-// v1 cured, v2 arm, v3 dose, v4 twice, v5 count, v6 time, v7 status, v8 age
 const variables = Object.keys(data).map((name) => (name === 'arm'
   ? { id: name, name, type: 'factor', role: 'nominal', levels: ['a', 'b', 'c'] } : { id: name, name, type: 'number', role: 'continuous' }));
 const dataset = (extra = []) => ({ variables, rows: [...x.map((_, i) => Object.fromEntries(Object.entries(data).map(([name, values]) => [name, values[i]]))), ...extra] });
@@ -32,10 +31,10 @@ async function execute(section, run, options, extra) {
   return { section, options, inputSnapshot: { dataset: { variables } }, result };
 }
 const glm = (options, extra) => execute('glm', glmRun, {
-  glmResponseVariable: 'cured', glmFormula: 'v1 ~ v2 + v3', glmFamily: 'binomial', glmLink: 'logit', glmTheta: 1, glmPower: 1, glmEpsilon: 1e-8, glmMaxit: 25,
+  glmResponseVariable: 'cured', glmFormula: 'cured ~ arm + dose', glmFamily: 'binomial', glmLink: 'logit', glmTheta: 1, glmPower: 1, glmEpsilon: 1e-8, glmMaxit: 25,
   glmNaAction: 'omit', glmConfidence: 0.95, glmConfintTest: 'LRT', glmShowConfint: true, glmAnovaTest: 'default', ...options }, extra);
 const cox = (options, extra) => execute('coxph', coxRun, {
-  coxFormula: 'Surv(v6, v7) ~ v8 + v2', coxTies: 'efron', coxConfLevel: 0.95, coxRobust: false, coxZphTransform: 'km', coxZphGlobal: true, coxSurvivalConfInt: 0.95, coxSurvivalConfType: 'log', ...options }, extra);
+  coxFormula: 'Surv(time, status) ~ age + arm', coxTies: 'efron', coxConfLevel: 0.95, coxRobust: false, coxZphTransform: 'km', coxZphGlobal: true, coxSurvivalConfInt: 0.95, coxSurvivalConfType: 'log', ...options }, extra);
 /** Compares columns of a table with R's values: { key: [values by row] }. */
 const compare = (rows, expected, tolerance) => Object.entries(expected).forEach(([key, values]) => values.forEach((value, i) => (value === undefined ? assert.equal(rows[i][key], undefined) : near(rows[i][key], value, tolerance))));
 
@@ -61,13 +60,13 @@ test('logistic regression: coefficients, odds ratios with profile intervals, and
 });
 
 test('Poisson regression has rate ratios; a link without a ratio has intervals of the coefficients', async () => {
-  const [table] = analysisTables(await glm({ glmResponseVariable: 'count', glmFormula: 'v5 ~ v2 + v3', glmFamily: 'poisson', glmLink: 'log' }), 'en');
+  const [table] = analysisTables(await glm({ glmResponseVariable: 'count', glmFormula: 'count ~ arm + dose', glmFamily: 'poisson', glmLink: 'log' }), 'en');
   assert.equal(table.title, 'count: generalized linear model'); assert.equal(table.columns[3].label, 'Rate ratio');
   compare(table.rows, { estimate: [0.337840713764, 0.62742267432, 1.24620383511, 0.0743660197683], ratio: [undefined, 1.87277759606, 3.47711815772, 1.07720101021] });
   near(table.rows[3].ratioLimits[0], 1.027433897173, 1e-4); near(table.rows[3].ratioLimits[1], 1.130978176601, 1e-4);
   assert.deepEqual(resultMatrix(table, 'en').body[3].slice(3, 5), ['1.077', '[1.027, 1.131]']);
 
-  const [gaussian] = analysisTables(await glm({ glmResponseVariable: 'count', glmFormula: 'v5 ~ v3', glmFamily: 'gaussian', glmLink: 'identity' }), 'en');
+  const [gaussian] = analysisTables(await glm({ glmResponseVariable: 'count', glmFormula: 'count ~ dose', glmFamily: 'gaussian', glmLink: 'identity' }), 'en');
   assert.deepEqual(gaussian.columns.map((column) => column.key), ['name', 'estimate', 'stdError', 'limits', 'statistic', 'p']);
   assert.equal(gaussian.columns[4].label, 't');
   assert.ok(gaussian.rows[1].limits[0] < gaussian.rows[1].estimate && gaussian.rows[1].estimate < gaussian.rows[1].limits[1]);
@@ -76,15 +75,15 @@ test('Poisson regression has rate ratios; a link without a ratio has intervals o
 });
 
 test('GLM: a coefficient that cannot be estimated, no intercept, weights, offset and rows left out', async () => {
-  const [aliased] = analysisTables(await glm({ glmFormula: 'v1 ~ v3 + v4 + v2' }), 'en');
+  const [aliased] = analysisTables(await glm({ glmFormula: 'cured ~ dose + twice + arm' }), 'en');
   assert.equal(resultMatrix(aliased, 'en').body[2].join('|'), ['twice', t('notEstimable'), '—', '—', '—', '—', '—'].join('|'));
   // The rows after it keep their own values.
   near(aliased.rows[3].estimate, 7.8499376967507); near(aliased.rows[4].estimate, 7.1568298455548); near(aliased.rows[1].ratioLimits[1], 6.47170954532);
-  const [each] = analysisTables(await glm({ glmFormula: 'v5 ~ v2 - 1', glmResponseVariable: 'count', glmFamily: 'poisson', glmLink: 'log' }), 'en');
+  const [each] = analysisTables(await glm({ glmFormula: 'count ~ arm - 1', glmResponseVariable: 'count', glmFamily: 'poisson', glmLink: 'log' }), 'en');
   assert.deepEqual(each.rows.map((row) => [row.name, row.ratio]), [['arm: a', undefined], ['arm: b', undefined], ['arm: c', undefined]]);
-  const [noted] = analysisTables(await glm({ glmResponseVariable: 'count', glmFormula: 'v5 ~ v3', glmFamily: 'poisson', glmLink: 'log', glmWeights: 'twice', glmOffset: 'age' }, [{ count: 3, dose: null }]), 'en');
+  const [noted] = analysisTables(await glm({ glmResponseVariable: 'count', glmFormula: 'count ~ dose', glmFamily: 'poisson', glmLink: 'log', glmWeights: 'twice', glmOffset: 'age' }, [{ count: 3, dose: null }]), 'en');
   for (const note of ['Weights: twice', 'Offset: age', 'Rows left out: 1']) assert.ok(noted.notes.includes(note), note);
-  const [, quasi] = analysisTables(await glm({ glmResponseVariable: 'count', glmFormula: 'v5 ~ v3', glmFamily: 'quasipoisson', glmLink: 'log' }), 'en');
+  const [, quasi] = analysisTables(await glm({ glmResponseVariable: 'count', glmFormula: 'count ~ dose', glmFamily: 'quasipoisson', glmLink: 'log' }), 'en');
   assert.ok(!quasi.columns.some((column) => column.key === 'aic'));
 });
 
@@ -103,12 +102,12 @@ test('Cox regression: hazard ratios, events and the test of the model', async ()
 });
 
 test('Cox regression: strata, robust errors with the Wald test, and a coefficient that cannot be estimated', async () => {
-  const [table, fit] = analysisTables(await cox({ coxFormula: 'Surv(v6, v7) ~ v8 + strata(v2)', coxRobust: true }, [{ time: 4, status: 1, age: null, arm: 'a' }]), 'en');
+  const [table, fit] = analysisTables(await cox({ coxFormula: 'Surv(time, status) ~ age + strata(arm)', coxRobust: true }, [{ time: 4, status: 1, age: null, arm: 'a' }]), 'en');
   compare(table.rows, { estimate: [-0.065567407124], stdError: [0.13565245379], statistic: [-0.48334847835], p: [0.628848323946] });
   near(table.rows[0].limits[0], 0.717888272792); near(table.rows[0].limits[1], 1.22177719591);
   for (const note of ['Stratified by arm', 'Robust standard errors', 'Rows left out: 1']) assert.ok(table.notes.includes(note), note);
   assert.ok(fit.notes[0].includes('Wald')); near(fit.rows[0].p, 0.628848323946);
-  const aliased = await cox({ coxFormula: 'Surv(v6, v7) ~ v3 + v4 + v2' });
+  const aliased = await cox({ coxFormula: 'Surv(time, status) ~ dose + twice + arm' });
   for (const one of [aliased, saved(aliased)]) {
     const [rows] = analysisTables(one, 'en');
     assert.deepEqual(resultMatrix(rows, 'en').body[1].slice(0, 3), ['twice', t('notEstimable'), '—']);

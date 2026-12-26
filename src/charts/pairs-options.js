@@ -16,6 +16,7 @@ export const PAIRS_DRAWING_OPTIONS = [
   { key: 'boxMean', type: 'select', default: 'none', choices: ['none', 'mean'], label: 'boxMean', when: has('box') },
   { key: 'whisker', type: 'select', default: 'iqr', choices: ['iqr', 'range'], label: 'whisker', when: has('box') },
   { key: 'heatmapValue', type: 'select', default: 'count', choices: ['count', 'percent'], label: 'pairsHeatmap', when: has('heatmap') },
+  { key: 'summary', type: 'checkbox', default: false, label: 'pairsSummary' },
   { key: 'breaks', type: 'select', default: 'Sturges', choices: ['Sturges', 'Scott', 'FD'], label: 'breaks', when: has('histogram') },
   { key: 'normalCurve', type: 'checkbox', default: false, label: 'normalCurve', when: has('histogram') },
   { key: 'densityCurve', type: 'checkbox', default: false, label: 'densityCurve', when: has('histogram') },

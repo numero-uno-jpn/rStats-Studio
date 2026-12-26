@@ -1,6 +1,7 @@
 // What the propensity score analysis (analyses/propensity) and the balance chart (charts/types/balance.js) share: which
 // columns are amounts, which rows can be used, and the names of the terms that rStats.js makes of the covariates.
 import { columnNames, present } from '../charts/chart-names.js';
+import { categoryName, formulaName } from './formula-words.js';
 
 /** A column of numbers that is not a category. */
 export const isAmount = ({ type, role }) => ['number', 'integer'].includes(type) && !['nominal', 'ordinal'].includes(role);
@@ -11,17 +12,24 @@ export function usablePlaces(rows, treatment, covariates) {
     && covariates.every((variable) => present(rows[at][variable.name]) && (!isAmount(variable) || Number.isFinite(Number(rows[at][variable.name])))));
 }
 
-/** The covariates by short names (c0, c1, …): those of the columns could look like a column with its category. */
-export const shortColumns = (rows, covariates) => Object.fromEntries(covariates.map((variable, i) => [`c${i}`,
+/** The name of a covariate in the calculation: that of its column (formula-words.js). */
+export const covariateName = (variable) => (isAmount(variable) ? formulaName(variable.name) : categoryName(variable.name));
+
+export const covariateColumns = (rows, covariates) => Object.fromEntries(covariates.map((variable) => [covariateName(variable),
   rows.map((row) => (isAmount(variable) ? Number(row[variable.name]) : String(row[variable.name])))]));
 
-/** A term of the balance table (c0, or c1_male): { at: which covariate, level, name }; null for the propensity score itself. */
-export function termsOf(covariates) {
+/**
+ * What a term that rStats.js made of the covariates is: { key: its covariate, level, name }; null for any other one, such as the
+ * propensity score. `separator`: what stands between a covariate and its category.
+ */
+export function termsOf(covariates, separator = '_') {
   const labels = columnNames(covariates);
-  return (key) => {
-    const [, at, level] = /^c(\d+)(?:_([\s\S]*))?$/.exec(key) ?? [];
-    if (at === undefined) return null;
-    return { at: Number(at), level: level ?? null, name: level === undefined ? labels[at] : `${labels[at]}: ${level}` };
+  return (term) => {
+    const at = covariates.findIndex((variable) => term === covariateName(variable) || (!isAmount(variable) && term.startsWith(covariateName(variable) + separator)));
+    if (at < 0) return null;
+    const key = covariateName(covariates[at]);
+    const level = term === key ? null : term.slice(key.length + separator.length);
+    return { key, level, name: level === null ? labels[at] : `${labels[at]}: ${level}` };
   };
 }
 
@@ -33,23 +41,24 @@ export const possibleTerms = (covariates) => [
 export const sameTerm = ([a, b], [c, d]) => (a === c && b === d) || (a === d && b === c);
 
 /**
- * Columns for the added terms, beside those of shortColumns: [{ key, values, name, category }]. A category has one column of
+ * Columns for the added terms, beside those of covariateColumns: [{ key, values, name, category }]. A category has one column of
  * 0 and 1 for each value after the first; which one is left out changes no weight, as the covariates are in the model too.
  * @param {(variable: object, cells: string[]) => string[]} levelsOf the values of a category in their order
  */
 export function addedColumns(chosen, covariates, columns, levelsOf) {
   const names = columnNames(covariates);
   const partsOf = (at) => {
-    const cells = columns[`c${at}`];
-    if (isAmount(covariates[at])) return [{ values: cells, name: names[at], category: false }];
-    return levelsOf(covariates[at], cells).slice(1).map((level) => ({ values: cells.map((cell) => Number(cell === String(level))), name: `${names[at]}: ${level}`, category: true }));
+    const cells = columns[covariateName(covariates[at])];
+    const { name } = covariates[at];
+    if (isAmount(covariates[at])) return [{ values: cells, own: name, name: names[at], category: false }];
+    return levelsOf(covariates[at], cells).slice(1).map((level) => ({ values: cells.map((cell) => Number(cell === String(level))), own: `${name}:\u00a0${level}`, name: `${names[at]}: ${level}`, category: true }));
   };
   const place = (id) => covariates.findIndex((variable) => variable.id === id);
   return possibleTerms(covariates).filter((term) => chosen.some((other) => sameTerm(term, other))).flatMap(([a, b]) => (a === b
-    ? partsOf(place(a)).map(({ values, name }) => ({ values: values.map((value) => value * value), name: `${name}²`, category: false }))
+    ? partsOf(place(a)).map(({ values, own, name }) => ({ key: formulaName(`${own}\u00a0²`), values: values.map((value) => value * value), name: `${name}²`, category: false }))
     : partsOf(place(a)).flatMap((one) => partsOf(place(b)).map((other) => ({
-      values: one.values.map((value, i) => value * other.values[i]), name: `${one.name} × ${other.name}`, category: one.category && other.category,
-    }))))).filter(({ values }) => new Set(values).size > 1).map((column, i) => ({ key: `t${i}`, ...column }));
+      key: formulaName(`${one.own}\u00a0×\u00a0${other.own}`), values: one.values.map((value, i) => value * other.values[i]), name: `${one.name} × ${other.name}`, category: one.category && other.category,
+    }))))).filter(({ values }) => new Set(values).size > 1);
 }
 
 /** Whether a propensity score says for certain which group someone is in: there is nobody to compare with. */

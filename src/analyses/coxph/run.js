@@ -2,8 +2,11 @@ import { rowValues } from '../row-values.js';
 import { inflationFactors } from '../collinearity.js';
 import { hasAdditions, modelEffects } from '../model-effects.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
+import { modelOrder } from '../../services/factor-orders.js';
+import { coxCategories } from './categories.js';
 import { optionText } from '../../i18n/options/index.js';
 import { toAnalysisData } from '../../services/analysisData.js';
+import { isFactor, mentions, NAME } from '../../services/formula-words.js';
 import { formulaLevels, orderedLevels } from '../../services/data-definitions.js';
 import { inputErrorCopy, variableChecks } from '../require-variables.js';
 import { eventLevels, storedEventValue } from '../../services/event-coding.js';
@@ -23,13 +26,16 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const survArguments = formula.match(/\bSurv\s*\(([^)]*)\)/i)?.[1].split(',').map((part) => part.trim());
   const statusAlias = survArguments?.[survArguments.length - 1];
   const levels = {};
-  // Covariates in the order of their categories, the first one being the reference (strata have none).
-  const covariates = formula.replace(/\bSurv\s*\([^)]*\)|\bstrata\s*\([^)]*\)/gi, '');
-  for (const variable of executionDataset.variables) {
+  const shownOrders = {};
+  for (const variable of coxCategories(executionDataset.variables, formula, analysisFrame.keyFor)) {
     const alias = analysisFrame.keyFor(variable.id);
-    if (variable.levels?.length && variable.role !== 'continuous' && new RegExp(`\\b${alias}\\b`).test(covariates)) levels[alias] = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
+    const kept = getOption('coxLevels')?.[variable.id];
+    if (!kept && !(variable.levels?.length && variable.role !== 'continuous')) continue;
+    const order = modelOrder(kept, orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name])));
+    levels[alias] = order.levels;
+    if (order.shown) shownOrders[alias] = order.shown;
   }
-  if (statusAlias && /^v\d+$/.test(statusAlias) && formulaData[statusAlias]) {
+  if (statusAlias && Object.hasOwn(formulaData, statusAlias)) {
     // The event value was chosen for the status column of the form. In a formula written by hand with another one it
     // could mean the opposite.
     const chosen = executionDataset.variables.find((variable) => variable.id === executionOptions.coxStatusVariable);
@@ -80,7 +86,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   if (!plotData.layers.rows.length) throw new Error(t('coxNeedsPredictor'));
   // The rows of people with a change of their own are intervals: no longer those of the data.
   const effects = !changes && hasAdditions(formula) ? modelEffects({
-    emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data: formulaData, level: confLevel, ratio: 'hazardRatio', line: 'against',
+    emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data: formulaData, level: confLevel, ratio: 'hazardRatio', line: 'against', shownOrders,
   }) : null;
   let phDiagnostics = null;
   let phDiagnosticError = '';
@@ -96,15 +102,13 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   } else {
     try {
       const profiles = getOption('coxSurvivalProfiles') || [];
-      const response = formula.match(/\bSurv\s*\(\s*(v\d+)\s*,\s*(v\d+)/i);
+      const response = formula.match(new RegExp(`Surv\\s*\\(\\s*(${NAME})\\s*,\\s*(${NAME})`, 'iu'));
       const responseNames = new Set(response ? [response[1], response[2]] : []);
-      const referenced = new Set([...formula.matchAll(/\bv\d+\b/g)].map((match) => match[0]));
-      const factorTerms = new Set([...formula.matchAll(/\bfactor\s*\(\s*(v\d+)\s*\)/gi)].map((match) => match[1]));
       const profileVariables = executionDataset.variables.map((variable) => {
         const formulaName = analysisFrame.keyFor(variable.id);
-        const isCategorical = ['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type) || factorTerms.has(formulaName);
+        const isCategorical = ['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type) || isFactor(formula, formulaName);
         return { variable, formulaName, isCategorical };
-      }).filter(({ formulaName }) => referenced.has(formulaName) && !responseNames.has(formulaName));
+      }).filter(({ formulaName }) => mentions(formula, formulaName) && !responseNames.has(formulaName));
       let newdata;
       let profileLabels;
       if (profiles.length) {

@@ -41,7 +41,7 @@ const cumulativeCharts=computed(()=>props.result.cumulative.filter(x=>x.result).
 <template>
   <section class="spectrum-results" aria-labelledby="spectrum-results-title">
     <h3 id="spectrum-results-title">{{ t('spectral-analysis') }}</h3>
-    <p class="spectrum-method">{{ result.methodName }}</p>
+    <p class="spectrum-method">{{ t(result.method === 'ar' ? 'spectrumAr' : 'spectrumPgram') }}</p>
     <dl class="spectrum-meta">
       <div><dt>{{ t('etsFrequency') }}</dt><dd>{{ result.frequency }}</dd></div>
       <div v-if="Number.isFinite(result.metadata.df)"><dt>{{ t('spectrumDegreesFreedom') }}</dt><dd>{{ fmt(result.metadata.df) }}</dd></div>

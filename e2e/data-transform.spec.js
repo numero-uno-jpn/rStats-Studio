@@ -121,11 +121,13 @@ test('a saved project keeps how a column is made, and the column goes on followi
   await dialog.locator('.transform-submit').click();
   await expect(await cell(page, 'twice')).toHaveText('84');
   const download = page.waitForEvent('download');
-  await workMenu(page, 'Export project (.rstatsproj)');
+  await workMenu(page, 'Export project (.yaml)');
   const buffer = await readFile(await (await download).path());
-  await page.reload();
+  // A new tab starts without it (a reload would return to it).
+  page = await page.context().newPage();
+  await page.goto('/');
   await expect(header(page, 'twice')).toHaveCount(0);
-  await page.locator('input.work-menu-file').setInputFiles({ name: 'saved.rstatsproj', mimeType: 'application/json', buffer });
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'saved.yaml', mimeType: 'application/yaml', buffer });
   await expect(header(page, 'twice').locator('.worksheet-header-derived')).toBeVisible();
   await type(page, 'Age', '10');
   await expect(await cell(page, 'twice')).toHaveText('20');
@@ -142,7 +144,7 @@ test('an analysis of such a column is out of date once its source is corrected',
   await page.locator('#frequency-variable').click();
   await page.locator('#frequency-variable-listbox [role="option"]').filter({ hasText: 'Age_3groups' }).click();
   await page.locator('.run-button').click();
-  await expect(page.locator('.frequency-results-table')).toContainText('under 43');
+  await expect(page.locator('[data-table="frequencies"]')).toContainText('under 43');
   await type(page, 'Age', '41'); // still in the same group
   await expect(await cell(page, 'Age')).toHaveText('41');
   await expect(page.locator('.card-status-band')).toHaveCount(0);

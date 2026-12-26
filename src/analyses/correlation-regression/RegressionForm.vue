@@ -13,6 +13,7 @@ import NumberListField from '../../components/fields/NumberListField.vue';
 import TextField from '../../components/fields/TextField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { formulaAliases } from '../../services/analysisData.js';
+import { isFactor, mentions } from '../../services/formula-words.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { buildLinearFormula, sameFormula } from '../../services/linear-formula.js';
 import { followChoice, readModel } from '../../services/model-formula.js';
@@ -73,8 +74,8 @@ const kept = (text, built) => (text.trim() === built ? '' : text);
 
 // Linear: the categories in the model come from the formula.
 const terms = computed(() => (regressionFormula.value.trim() || linearFormula()).split('~').slice(1).join('~'));
-const inModel = (variable) => new RegExp(`\\b${aliases.value.get(variable.id)}\\b`).test(terms.value);
-const asFactor = (variable) => !isNumber(variable) || new RegExp(`\\bfactor\\s*\\(\\s*${aliases.value.get(variable.id)}\\s*\\)`).test(terms.value);
+const inModel = (variable) => mentions(terms.value, aliases.value.get(variable.id));
+const asFactor = (variable) => !isNumber(variable) || isFactor(terms.value, aliases.value.get(variable.id));
 const factors = computed(() => regressionFactorVariables.value.filter((variable) => inModel(variable) && asFactor(variable)));
 const byFactors = computed(() => factors.value.filter((variable) => !regressionEmmVariables.value.includes(variable.id)));
 // The numeric columns of the model: the means are taken at a value of each.
@@ -112,7 +113,7 @@ watch(ordinalStart, (text) => {
     <ColumnListPicker id="ordinal-predictors" v-model="ordinalPredictorVariables" kind="predictors" required :min="1" :label="t('ordinalPredictorVariables')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== ordinalResponseVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" />
     <ChoiceField id="ordinal-method" name="ordinalMethod" label="ordinalMethod" :values="['logistic', 'probit', 'cloglog', 'loglog', 'cauchit']" code />
     <FormulaField id="ordinal-formula" :model-value="ordinalFormula.trim() ? ordinalFormula : ordinalFormulaOfChoice()" label="formula" help="formula" :build="ordinalFormulaOfChoice" :factor="() => false" :coded="({ role }) => ['nominal', 'ordinal'].includes(role)" :choose="(ids) => { ordinalPredictorVariables = ids; }" @update:model-value="ordinalFormula = kept($event, ordinalFormulaOfChoice())" />
-    <FactorOrderField id="ordinal-factor-levels" name="ordinalLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="ordinalFactors" empty="{}">
+    <FactorOrderField id="ordinal-factor-levels" name="ordinalLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="ordinalFactors" :compares="({ id }) => (contrasts[aliases.get(id)] || 'contr.treatment') === 'contr.treatment'" empty="{}">
       <template #default="{ variable }">
         <ChoiceField :id="'ordinal-contrast-' + variable.id" :model-value="contrasts[aliases.get(variable.id)] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="ordinalContrasts = withEntry(contrasts, variable, $event)" />
       </template>
@@ -150,7 +151,7 @@ watch(ordinalStart, (text) => {
     <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" help="regressionOutcome" kind="numeric" required />
     <ColumnListPicker id="predictor-variable" :model-value="linearPredictors" kind="predictors" required :label="t('glmPredictors')" :accepts="{ ids: dataset.variables.filter((v) => v.id !== outcomeVariable).map((v) => v.id), reason: 'used' }" :dataset="dataset" :locale="locale" @update:model-value="choosePredictors" />
     <FormulaField id="regression-formula" :model-value="regressionFormula.trim() ? regressionFormula : linearFormula()" label="formula" help="formula" :build="linearFormula" :choose="takePredictors" @update:model-value="regressionFormula = keptLinear($event)" />
-    <FactorOrderField id="regression-levels" name="regressionLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" format="list">
+    <FactorOrderField id="regression-levels" name="regressionLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" :compares="({ id }) => (regressionContrasts[id] || 'contr.treatment') === 'contr.treatment'" format="list">
       <template #default="{ variable }">
         <ChoiceField :id="'regression-contrast-' + variable.id" :model-value="regressionContrasts[variable.id] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="regressionContrasts = { ...regressionContrasts, [variable.id]: $event }" />
       </template>

@@ -6,7 +6,7 @@ const ADDED = {
   contingencyAlternative: 'two.sided', contingencyConfidence: 0.95, contingencyPrevalence: '',
   contingencyStrataVariable: '', ttestSignedTests: false, survivalTrend: false,
   correlationAdjustVariables: [],
-  coxWeights: '', coxChangeVariables: [],
+  coxWeights: '', coxChangeVariables: [], coxLevels: {},
   psTerms: [],
   glmEventValue: '1', glmSubgroupExposureVariable: '', glmSubgroupVariables: [],
   glmErrors: 'model', glmClusterVariable: '', glmTrialsVariable: '', regressionErrors: 'model', regressionClusterVariable: '',

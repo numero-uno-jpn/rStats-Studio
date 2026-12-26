@@ -42,7 +42,7 @@ export const ENGINE_SETTINGS = {
   survivalGroupVariable: 'survfit.group', survivalStartVariable: 'survfit.start', survivalIdVariable: 'survfit.id', survivalWeightsVariable: 'survfit.weights',
   survivalCtype: 'survfit.ctype', survivalStype: 'survfit.stype', survivalRobust: { of: 'survfit.robust', own: auto }, survivalRmean: { of: 'survfit.rmean', own: 'the kinds, and a time of its own' },
   survivalConfType: 'survfit.confType', survivalConfInt: 'survfit.confInt', survivalScale: 'survfit.scale', survivalRho: 'survdiff.rho',
-  coxTies: 'coxph.ties', coxWeights: 'coxph.weights', coxConfLevel: 'coxph.confLevel', coxRobust: 'coxph.robust', coxStrataVariable: 'coxph.strata',
+  coxTies: 'coxph.ties', coxLevels: 'coxph.levels', coxWeights: 'coxph.weights', coxConfLevel: 'coxph.confLevel', coxRobust: 'coxph.robust', coxStrataVariable: 'coxph.strata',
   coxZphTransform: { of: 'coxZph.transform', own: 'the named ones' }, coxZphGlobal: 'coxZph.global',
   coxSurvivalProfiles: 'survfitCoxph.newdata', coxSurvivalConfType: 'survfitCoxph.confType', coxSurvivalConfInt: 'survfitCoxph.confInt', coxSurvivalTimes: 'survfitCoxph.times',
   cumincGroupVariable: 'cuminc.group', cumincStrataVariable: 'cuminc.strata', cumincRho: 'cuminc.rho', cumincCencode: { of: 'cuminc.cencode', own: 'a category of the column' },

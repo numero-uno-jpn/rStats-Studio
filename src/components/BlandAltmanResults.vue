@@ -15,11 +15,6 @@ const props = defineProps({
 const t = computed(() => createTranslator(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }));
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
-const intervalRows = computed(() => props.plotData.layers.intervals.map((interval) => ({
-  kind: interval.kind,
-  lower: interval.lower,
-  upper: interval.upper,
-})));
 const points = computed(() => props.plotData.layers.points.map((point, index) => ({ ...point, index: props.rowNumbers[index] })));
 const lineRows = computed(() => props.plotData.layers.lines.map((line) => ({
   kind: line.kind,
@@ -47,21 +42,6 @@ const chartTable = computed(() => ({
     <h3 id="bland-altman-title">{{ t('blandAltmanPlot') }}</h3>
     <p class="bland-altman-meta">{{ t('records') }}: {{ fit.n }} · {{ t('blandAltmanConfidence') }}: {{ fmt(fit.confLevel * 100) }}%</p>
     <ResultFigure figure-id="bland-altman" shape="standard" :without="COLOURS" :spec="chartSpec" :title="t('blandAltmanPlot')" :table="chartTable" :locale="locale" host-class="bland-altman-plot-host" filename="bland-altman" />
-    <h3>{{ t('blandAltmanLimits') }}</h3>
-    <div class="bland-altman-table-wrap">
-      <table class="bland-altman-table">
-        <thead><tr><th scope="col">{{ t('blandAltmanMeasure') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('ciLowerLimit') }}</th><th scope="col">{{ t('ciUpperLimit') }}</th></tr></thead>
-        <tbody>
-          <tr v-for="row in lineRows" :key="row.kind">
-            <th scope="row">{{ t(row.kindKey) }}</th>
-            <td>{{ fmt(row.value) }}</td>
-            <td>{{ fmt(intervalRows.find((item) => item.kind === row.kind)?.lower) }}</td>
-            <td>{{ fmt(intervalRows.find((item) => item.kind === row.kind)?.upper) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p v-if="fit.warnings?.length" class="bland-altman-warnings">{{ fit.warnings.join(' · ') }}</p>
   </section>
 </template>
 
@@ -69,9 +49,4 @@ const chartTable = computed(() => ({
 .bland-altman-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .bland-altman-results h3 { margin: 0; font-size: 1rem; }
 .bland-altman-meta { color: var(--muted, #586579); font-size: .875rem; }
-.bland-altman-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.bland-altman-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
-.bland-altman-table th, .bland-altman-table td { padding: .5rem .65rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
-.bland-altman-table th:first-child { text-align: left; }
-.bland-altman-warnings { color: var(--muted, #586579); font-size: .875rem; }
 </style>

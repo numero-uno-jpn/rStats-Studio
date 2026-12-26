@@ -85,7 +85,7 @@ test('Cox example: the 0/1 treatment is a group and the formula is built from th
   await loadExample(page, 'coxph-cohort');
   await confirmDownload(page);
   await runAndExpectOutput(page, 'Likelihood ratio test');
-  expect(await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options.coxFormula)).toBe('Surv(v5, v6) ~ factor(v2) + v3 + v4');
+  expect(await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].options.coxFormula)).toBe('Surv(follow_up_time, event) ~ factor(treatment) + age_years + biomarker_z');
 });
 
 test('meta-analysis example from the rStats.js synthetic data runs', async ({ page }) => {

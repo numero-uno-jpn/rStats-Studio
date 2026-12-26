@@ -75,7 +75,7 @@ import MoreOptions from '../../components/fields/MoreOptions.vue';
 
 | ファイル | 追加する内容 |
 |---|---|
-| `src/analyses/registry.js` | `'chisq': { run: chisqRun, format: chisqFormat }` (format がなければ run だけ) |
+| `src/analyses/registry.js` | `'chisq': { run: chisqRun, format: chisqFormat }` (format がなければ run だけ)。結果の表は、`tables` がなければ自動で作られる (仕様書 §75) |
 | `src/analyses/forms.js` | `'chisq': ChisqForm` |
 | `src/data/analysis-catalogue.js` | 該当する分類の `methods` に `{ id: 'chisq', terms: [...] }`。terms には英語と日本語の検索語を入れる |
 | `src/data/analysis-areas.js` | 「分析」の画面での場所。分野の小見出しに `@chisq` を 1 か所と、`COMMON` (よく使う分析) に置く |

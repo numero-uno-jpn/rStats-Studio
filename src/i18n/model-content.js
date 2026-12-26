@@ -97,6 +97,9 @@ export const MODEL_TEXTS = {
   add: ['Add', '追加する', '添加', '추가', 'Añadir', 'Hinzufügen', 'Ajouter', 'Adicionar'],
   use: ['Use this', '決める', '确定', '이것으로 결정', 'Usar esto', 'Übernehmen', 'Valider', 'Usar isto'],
 
+  // The folded part: what can be added, and the formula
+  more: ['More settings for the model, and its formula', 'モデルを詳しく設定する・モデル式を見る', '详细设置模型、查看模型公式', '모형 자세히 설정하기 · 모형식 보기', 'Más ajustes del modelo y su fórmula', 'Weitere Einstellungen des Modells und seine Formel', 'Plus de réglages du modèle et sa formule', 'Mais configurações do modelo e sua fórmula'],
+
   // The formula as text
   formula: ['Show or write the formula', 'モデル式を見る・直接書く', '查看或直接编写模型公式', '모형식 보기 또는 직접 쓰기', 'Ver o escribir la fórmula', 'Formel ansehen oder selbst schreiben', 'Voir ou écrire la formule', 'Ver ou escrever a fórmula'],
   'text.label': ['Formula', 'モデル式', '模型公式', '모형식', 'Fórmula', 'Formel', 'Formule', 'Fórmula'],

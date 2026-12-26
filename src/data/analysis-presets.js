@@ -97,11 +97,11 @@ export const analysisPresets = [
   { id: 'regression-penguins', section: 'regression', data: { sample: 'palmer-penguins' },
     settings: { regressionModelType: 'linear', outcomeVariable: col('body_mass_g'), predictorVariable: col('flipper_length_mm') } },
   { id: 'multivariate-iris-pca', section: 'multivariate', data: { sample: 'iris' },
-    settings: { multivariateMethod: 'pca', multivariateVariables: [col('sepal.length'), col('sepal.width'), col('petal.length'), col('petal.width')] } },
+    settings: { multivariateMethod: 'pca', multivariateVariables: [col('sepal length'), col('sepal width'), col('petal length'), col('petal width')] } },
   { id: 'multivariate-iris-lda', section: 'multivariate', data: { sample: 'iris' },
-    settings: { multivariateMethod: 'lda', multivariateLdaGrouping: col('class'), multivariateLdaPredictors: [col('sepal.length'), col('sepal.width'), col('petal.length'), col('petal.width')] } },
+    settings: { multivariateMethod: 'lda', multivariateLdaGrouping: col('class'), multivariateLdaPredictors: [col('sepal length'), col('sepal width'), col('petal length'), col('petal width')] } },
   { id: 'quality-control-iris', section: 'quality-control', data: { sample: 'iris' },
-    settings: { qualityChartType: 'shewhart', qualityValueVariable: col('sepal.length') } },
+    settings: { qualityChartType: 'shewhart', qualityValueVariable: col('sepal length') } },
   { id: 'bland-altman-students', section: 'bland-altman', data: { sample: 'student-performance' },
     settings: { blandAltmanXVariable: col('G2'), blandAltmanYVariable: col('G3') } },
   { id: 'survival-cohort', section: 'survival', data: { sample: 'survival-cohort' }, columns: { treatment: { role: 'nominal' } },
@@ -260,7 +260,7 @@ export const analysisPresets = [
   { id: 'ttests-pass-mark', section: 'ttests', data: { sample: 'student-performance' },
     settings: { ttestMode: 'oneSample', outcomeVariable: col('G3'), ttestMu: 10 } },
   { id: 'anova-iris', section: 'anova', data: { sample: 'iris' },
-    settings: { outcomeVariable: col('sepal.width'), groupVariable: col('class'), anovaVarEqual: true, anovaPostHoc: 'tukey' } },
+    settings: { outcomeVariable: col('sepal width'), groupVariable: col('class'), anovaVarEqual: true, anovaPostHoc: 'tukey' } },
 
   { id: 'nonparametric-pain', section: 'nonparametric', data: { dataset: 'back-pain-patients' },
     settings: { nonparametricTwoGroupTest: 'brunner-munzel', outcomeVariable: col('pain'), groupVariable: col('treatment') } },
@@ -357,7 +357,7 @@ export const analysisPresets = [
   { id: 'multivariate-drinks-cluster', section: 'multivariate', data: { dataset: 'drink-tastes' },
     settings: { multivariateMethod: 'cluster', multivariateVariables: DRINK_TASTES, multivariateLinkage: 'ward.D2', multivariateClusters: '4', multivariateLabelVariable: col('drink') } },
   { id: 'multivariate-iris-kmeans', section: 'multivariate', data: { sample: 'iris' },
-    settings: { multivariateMethod: 'kmeans', multivariateVariables: ['sepal.length', 'sepal.width', 'petal.length', 'petal.width'].map(col), multivariateKmeansCenters: 3, multivariateKmeansNstart: 20, multivariateSeed: '1', multivariateKmeansX: col('petal.length'), multivariateKmeansY: col('petal.width') } },
+    settings: { multivariateMethod: 'kmeans', multivariateVariables: ['sepal length', 'sepal width', 'petal length', 'petal width'].map(col), multivariateKmeansCenters: 3, multivariateKmeansNstart: 20, multivariateSeed: '1', multivariateKmeansX: col('petal length'), multivariateKmeansY: col('petal width') } },
   { id: 'multivariate-drinks-map', section: 'multivariate', data: { dataset: 'drink-tastes' },
     settings: { multivariateMethod: 'mds', multivariateVariables: DRINK_TASTES, multivariateLabelVariable: col('drink') } },
   { id: 'multivariate-jobs-reasons', section: 'multivariate', data: { sample: 'student-performance' },
@@ -486,7 +486,7 @@ export function resolvePresetSettings(preset, variables) {
     if (typeof value === 'function') return value();
     if (value && typeof value === 'object' && typeof value.column === 'string') return idOf(value.column);
     if (value && typeof value === 'object' && typeof value.formula === 'string') {
-      const { formula, unknown } = fromTitles(value.formula, formulaColumns({ variables, rows: [] }).map(({ alias, label }) => ({ name: alias, title: label, column: label })));
+      const { formula, unknown } = fromTitles(value.formula, formulaColumns({ variables, rows: [] }).map(({ name, label }) => ({ name, title: label, column: label })));
       if (unknown.length) throw missingColumnError(unknown[0]);
       return formula;
     }

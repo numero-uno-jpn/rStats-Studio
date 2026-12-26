@@ -12,7 +12,7 @@ export default {
     {
       id: 'sig-01',
       columns: { x: 'values' },
-      example: { data: { sample: 'iris' }, columns: { x: 'sepal.length' } },
+      example: { data: { sample: 'iris' }, columns: { x: 'sepal length' } },
     },
   ],
 };

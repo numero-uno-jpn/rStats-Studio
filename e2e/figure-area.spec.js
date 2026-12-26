@@ -8,7 +8,7 @@ async function run(page, section) {
   await page.locator('.run-button').click();
   await expect(page.locator('.figure-area .plot-chart-host svg[role="img"]').first()).toBeVisible({ timeout: 15000 });
 }
-const sizeOf = async (svg) => { const { width, height } = await svg.boundingBox(); return { width, height, ratio: width / height }; };
+const sizeOf = async (svg) => { const { width, height } = (await svg.boundingBox()) ?? { width: 0, height: 0 }; /* being drawn again */ return { width, height, ratio: width / height }; };
 const saved = (page) => page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]?.figure ?? {});
 
 test('a figure keeps its ratio on a wide screen, and is resized by its handle with the mouse and the keyboard', async ({ page }) => {
@@ -102,6 +102,9 @@ test('the survival curves take the palette, the range of an axis and the size of
   await expect.poll(() => svg.locator('.risk-number').count()).toBeGreaterThan(0);
   await expect.poll(() => svg.evaluate((element) => getComputedStyle(element).fontSize)).toBe('16px');
   await field('yMin').fill('0.5');
+  // The figure is drawn again meanwhile, for the size of the text: what is typed stays.
+  await page.waitForTimeout(600);
+  await expect(field('yMin')).toHaveValue('0.5');
   await field('yMin').press('Enter');
   await field('yMax').fill('1');
   await field('yMax').press('Enter');

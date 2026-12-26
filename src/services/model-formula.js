@@ -3,8 +3,8 @@
 // alone, as the analyses have always kept it. A formula the parts cannot express gives null and is edited as text.
 //
 // Model: { response (text), intercept, terms: [{ name, shape, args }], products: [[name, …]], random: [{ groups: [name, …],
-// intercept, slopes: [name, …], together }], strata: [name], offsets: [name] }. Names are those of the formula (v3, or the
-// name in the data frame); a column that is gone is written «Name» (formula-columns.js).
+// intercept, slopes: [name, …], together }], strata: [name], offsets: [name] }. Names are those of the formula
+// (formula-words.js); a column that is gone is written «Name» (formula-columns.js).
 
 /** The shapes of the effect of a column, as the pieces of the formula. */
 const PIECES = {
@@ -251,7 +251,7 @@ export function fromTitles(value, columns) {
   const text = String(value ?? '');
   const shown = titlesOf(columns);
   const byText = new Map();
-  // The name that is shown wins over the name in the data, and both over the short one (v3).
+  // The name that is shown wins over the name in the data, and both over the one in formulas.
   for (const pick of [(item) => shown.get(item.name), (item) => item.column, (item) => item.name]) {
     for (const item of columns) if (!byText.has(pick(item))) byText.set(pick(item), item.name);
   }

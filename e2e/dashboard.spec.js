@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { chooseColumns } from './helpers/choose-columns.js';
 import { readFile } from 'node:fs/promises';
 import { writeFormula } from './helpers/write-formula.js';
+import { readYaml } from '../src/services/yaml.js';
 
 // An error while a part of the page is drawn is only told in the console: that part is then missing without a word.
 const drawingErrors = new WeakMap();
@@ -50,6 +51,20 @@ async function searchAnalyses(page, term) {
 }
 
 // The Data menu (worksheet pane) holds the file, editing and data-view commands.
+/** "Export to a text file…" of the Data menu, in a format ('CSV', 'TSV', 'JSON'). */
+async function exportText(page, format, { rowNames = false } = {}) {
+  await dataMenu(page, 'Export to a text file…');
+  const dialog = page.getByRole('dialog', { name: 'Export the data to a text file' });
+  await dialog.getByRole('radio', { name: new RegExp('^' + format) }).check();
+  if (rowNames) await dialog.getByRole('checkbox', { name: 'Include source row names' }).check();
+  await dialog.getByRole('button', { name: 'Export' }).click();
+}
+
+/** One of the views above the centre: 'overview', 'chart' or 'table-one'. */
+async function showView(page, view) {
+  await page.locator(`.centre-view-switch [data-view="${view}"]`).click();
+}
+
 async function dataMenu(page, name) {
   await page.getByRole('button', { name: 'Data menu' }).click();
   await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name, exact: true }).click();
@@ -75,7 +90,7 @@ async function loadExample(page, id) {
 
 async function selectAnalysis(page, section) {
   if (section === 'data') {
-    await dataMenu(page, 'Data overview');
+    await showView(page, 'overview');
     return;
   }
   const panel = await openAnalysisPicker(page);
@@ -361,7 +376,7 @@ test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
 
   const [csvDownload] = await Promise.all([
     page.waitForEvent('download'),
-    dataMenu(page, 'Export CSV'),
+    exportText(page, 'CSV'),
   ]);
   expect(csvDownload.suggestedFilename()).toBe('rstats-studio-data.csv');
   const csvText = await readFile(await csvDownload.path(), 'utf8');
@@ -370,7 +385,7 @@ test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
 
   const [tsvDownload] = await Promise.all([
     page.waitForEvent('download'),
-    dataMenu(page, 'Export TSV'),
+    exportText(page, 'TSV'),
   ]);
   expect(tsvDownload.suggestedFilename()).toBe('rstats-studio-data.tsv');
   const tsvText = await readFile(await tsvDownload.path(), 'utf8');
@@ -433,23 +448,16 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   await expect(provenance).toContainText('Import provenance');
   await expect(provenance).toContainText('case-A');
   await page.keyboard.press('Escape');
-  // A checkbox item in the Data menu; it stays open after toggling.
-  await page.getByRole('button', { name: 'Data menu' }).click();
-  const includeRowNames = page.getByRole('menuitemcheckbox', { name: 'Include source row names' });
-  await expect(includeRowNames).toHaveAttribute('aria-checked', 'false');
-  await includeRowNames.click();
-  await expect(includeRowNames).toHaveAttribute('aria-checked', 'true');
-  await page.keyboard.press('Escape');
   const [rowNameCsvDownload] = await Promise.all([
     page.waitForEvent('download'),
-    dataMenu(page, 'Export CSV'),
+    exportText(page, 'CSV', { rowNames: true }),
   ]);
   const rowNameCsv = await readFile(await rowNameCsvDownload.path(), 'utf8');
   expect(rowNameCsv).toContain(',patient_code,score,group');
   expect(rowNameCsv).toContain('case-A,A001,1,Control');
   const [rowNameTsvDownload] = await Promise.all([
     page.waitForEvent('download'),
-    dataMenu(page, 'Export TSV'),
+    exportText(page, 'TSV', { rowNames: true }),
   ]);
   const rowNameTsv = await readFile(await rowNameTsvDownload.path(), 'utf8');
   expect(rowNameTsv).toContain('\tpatient_code\tscore\tgroup');
@@ -629,8 +637,16 @@ test('the centre view switch: Data overview, Chart and Analysis; the analysis pi
   await expect(analysis).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.chart-type-picker-button')).toHaveCount(0);
   await expect(page.locator('.analysis-picker-panel:visible')).toHaveCount(1);
+  // Closed without a choice: back to the chart, which the centre still shows.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.analysis-picker-panel')).toHaveCount(0);
+  await expect(chart).toHaveAttribute('aria-pressed', 'true');
+  await expect(analysis).toHaveAttribute('aria-pressed', 'false');
+  await expect(analysis).toBeFocused();
+  await analysis.click();
   await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="descriptives"]').click();
   await expect(page.locator('.options-card')).toBeVisible();
+  await expect(analysis).toHaveAttribute('aria-pressed', 'true');
   await overview.click();
   await expect(page.locator('.data-overview')).toBeVisible();
   await expect(page.locator('.analysis-picker-button')).toHaveCount(0);
@@ -643,7 +659,7 @@ test('the expand buttons stay in view while their pane scrolls, also in the expa
   await page.setViewportSize({ width: 1440, height: 420 });
   await page.goto('/');
   // The chart builder is longer than the pane, expanded or not.
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   await expect(page.locator('.chart-plot svg').first()).toBeVisible();
   const scrollToEnd = (name) => page.getByRole('button', { name }).evaluate((button) => {
     let node = button.parentElement;
@@ -721,7 +737,7 @@ test('the analysis dialog shows the common analyses, searches by research intent
   await expect(page.locator('.analysis-picker-panel')).toHaveCount(0);
   await expect(page.locator('.analysis-picker-button:visible').first()).toBeFocused();
   // The data overview replaces the analysis in the centre; choosing an analysis brings it back.
-  await dataMenu(page, 'Data overview');
+  await showView(page, 'overview');
   await expect(page.locator('.data-overview')).toBeVisible();
   await expect(page.locator('.options-card')).toHaveCount(0);
   await selectAnalysis(page, 'frequencies');
@@ -738,7 +754,7 @@ test('frequency analysis renders a structured table with valid and missing count
   await chooseVariable(page, 'frequency-variable', 'group');
   await page.locator('.run-button').click();
 
-  const table = page.locator('.frequency-results-table');
+  const table = page.locator('[data-table="frequencies"]');
   await expect(table).toBeVisible();
   await expect(table.locator('tbody tr')).toHaveCount(2);
   await expect(table).toContainText('Control');
@@ -806,7 +822,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
 
 test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   // The heading names the chart type.
   await expect(chart.locator('#chart-builder-title')).toHaveText('Histogram');
@@ -874,7 +890,8 @@ test('analysis results preserve native localized rStats.js formatter output', as
     window.__printRequested = false;
     window.print = () => { window.__printRequested = true; };
   });
-  await page.getByRole('button', { name: 'Print / Save PDF' }).click();
+  await page.locator('.result-export-button').click();
+  await page.getByRole('menuitem', { name: 'Print / Save PDF' }).click();
   expect(await page.evaluate(() => window.__printRequested)).toBe(true);
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.sidebar')).toHaveCSS('visibility', 'hidden');
@@ -897,7 +914,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await page.emulateMedia({ media: 'screen' });
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Download' }).click(),
+    page.locator('.result-export-button').click().then(() => page.locator('[data-export="save-result"]').click()),
   ]);
   const bundlePath = await download.path();
   const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
@@ -969,12 +986,11 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await expect(method).toHaveValue('pearson');
   await expect(page.locator('#correlation-confidence')).toBeVisible();
   await page.locator('.run-button').click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toBeAttached({ timeout: 15000 });
   await expect(page.locator('.ttest-info-panel')).toContainText('Complete pairs');
-  const correlationResults = page.locator('.correlation-results-panel');
-  await expect(correlationResults).toContainText('Correlation coefficient');
-  await expect(correlationResults).toContainText('Confidence interval');
-  await expect(correlationResults.locator('tbody tr')).toHaveCount(4);
+  const correlationResults = page.locator('[data-table="test"]');
+  await expect(correlationResults).toContainText('95% CI');
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(1);
 
   await method.selectOption('spearman');
   await page.locator('.more-options > summary').click();
@@ -984,8 +1000,8 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Spearman');
   await expect(page.locator('.ttest-info-panel')).toContainText('Spearman');
-  await expect(correlationResults.locator('tbody tr')).toHaveCount(3);
-  await expect(correlationResults).not.toContainText('Confidence interval');
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(1);
+  await expect(correlationResults).not.toContainText('95% CI');
 
   await method.selectOption('kendall');
   await page.locator('#correlation-exact').selectOption('approximate');
@@ -993,13 +1009,12 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Kendall');
   await expect(page.locator('.ttest-info-panel')).toContainText('Kendall');
-  await expect(correlationResults.locator('tbody tr')).toHaveCount(3);
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(1);
 
   await setUiLocale(page, 'ja');
   await expect(page.locator('label[for="correlation-method"]')).toContainText('相関係数');
   await expect(page.locator('label[for="correlation-exact"]')).toContainText('p値');
-  await expect(correlationResults).toContainText('相関分析結果');
-  await expect(correlationResults).toContainText('相関係数');
+  await expect(correlationResults).toContainText('Kendall の順位相関');
 });
 
 test('nonparametric analysis exposes Wilcoxon inference controls and pair accounting', async ({ page }) => {
@@ -1116,7 +1131,7 @@ test('linear regression renders rStats.js diagnostic plot-data panels', async ({
 
 test('distribution chart workflows use rStats.js plot data for density, ECDF, and Q-Q', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   const typeSelect = chartTypeChooser(page);
@@ -1146,7 +1161,7 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
 
 test('scatter and line charts can be grouped by a categorical variable', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const typeSelect = chartTypeChooser(page);
   const groupSelect = chart.locator('#chart-group');
@@ -1168,7 +1183,7 @@ test('scatter and line charts can be grouped by a categorical variable', async (
 
 test('chart grouping can be disabled and numeric axes expose scale controls', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
@@ -1193,7 +1208,7 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 test('brush: points chosen by dragging over a scatter plot mark their rows in the worksheet; a click clears it', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   await chartTypeChooser(page).selectOption('scatter');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
@@ -1224,7 +1239,7 @@ test('brush: points chosen by dragging over a scatter plot mark their rows in th
 test('right-click on a chart: a histogram cell marks as many rows as its count, a bar sets the row filter, a point shows its row', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   const menu = page.getByRole('menu', { name: 'Chart element' });
@@ -1275,7 +1290,7 @@ test('right-click on a chart: a histogram cell marks as many rows as its count, 
 test('horizontal bar chart: bars run across, the horizontal range applies to the values, right-click still filters', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
@@ -1308,7 +1323,7 @@ test('horizontal bar chart: bars run across, the horizontal range applies to the
 test('legend position: below the chart, on its right, and where it was in the saved SVG', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   await chartTypeChooser(page).selectOption('scatter');
@@ -1339,7 +1354,7 @@ test('legend position: below the chart, on its right, and where it was in the sa
 
 test('point shape: triangles instead of circles, then a shape for each group with its legend', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   await chartTypeChooser(page).selectOption('scatter');
@@ -1365,7 +1380,7 @@ test('the chart stays in view while the settings scroll (wide and narrow screens
   };
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const plot = chart.locator('.chart-plot');
   await expect(plot.locator('svg').first()).toBeVisible();
@@ -1376,7 +1391,7 @@ test('the chart stays in view while the settings scroll (wide and narrow screens
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   await expect(chart.locator('.chart-options-section[open]')).toHaveCount(0);
   for (const summary of await chart.locator('.chart-options-section > summary').all()) await summary.click();
   await chart.locator('.chart-options').getByLabel('Text size').scrollIntoViewIfNeeded();
@@ -1386,7 +1401,7 @@ test('the chart stays in view while the settings scroll (wide and narrow screens
 
 test('group comparison in density, ECDF and Q–Q charts; groups in the column\'s order in the legend', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const group = chart.locator('#chart-group');
   const legend = chart.locator('.chart-plot [class*="-swatches"]');
@@ -1414,7 +1429,7 @@ test('group comparison in density, ECDF and Q–Q charts; groups in the column\'
 test('box plot with an X column and group comparison: groups side by side in each category; right-click uses both', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
@@ -1445,7 +1460,7 @@ test('box plot with an X column and group comparison: groups side by side in eac
 
 test('reference lines: a horizontal and a vertical line with their labels; none on a bar chart\'s categories', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
@@ -1472,7 +1487,7 @@ test('reference lines: a horizontal and a vertical line with their labels; none 
 
 test('saved image size: the width, height and PNG resolution from the settings (the chart on screen unchanged)', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   await chartTypeChooser(page).selectOption('scatter');
@@ -1500,7 +1515,7 @@ test('saved image size: the width, height and PNG resolution from the settings (
 
 test('panels: one chart per value of a column, sharing the y axis; back to one chart', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   await chartTypeChooser(page).selectOption('scatter');
@@ -1520,7 +1535,7 @@ test('panels: one chart per value of a column, sharing the y axis; back to one c
 
 test('summary plot: means with 95% confidence intervals by category, an interaction plot with a second factor', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const panel = chart.locator('.chart-options');
@@ -1548,7 +1563,7 @@ test('summary plot: means with 95% confidence intervals by category, an interact
 
 test('colour palette: choose a set, reorder it by keyboard and by dragging; one colour uses the first', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const panel = chart.locator('.chart-options');
   const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
@@ -1569,7 +1584,7 @@ test('colour palette: choose a set, reorder it by keyboard and by dragging; one 
 
 test('bar settings: mean of a column with SE bars, groups side by side or stacked to 100 %', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const panel = chart.locator('.chart-options');
@@ -1589,7 +1604,7 @@ test('bar settings: mean of a column with SE bars, groups side by side or stacke
 
 test('scatter settings: a LOWESS curve, one line for all groups, size and colour from columns', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const panel = chart.locator('.chart-options');
@@ -1609,7 +1624,7 @@ test('scatter settings: a LOWESS curve, one line for all groups, size and colour
 
 test('histogram settings: bin width, groups side by side, proportions and a normal curve', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const panel = chart.locator('.chart-options');
@@ -1631,7 +1646,7 @@ test('histogram settings: bin width, groups side by side, proportions and a norm
 
 test('box plot settings: all points spread across their box, mean ± SD and a violin behind', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   await chartTypeChooser(page).selectOption('box');
@@ -1651,7 +1666,7 @@ test('box plot settings: all points spread across their box, mean ± SD and a vi
 
 test('scatter plot adds rStats.js regression fit and confidence band, including grouped fits', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
@@ -1672,7 +1687,7 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
 
 test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
@@ -1697,7 +1712,7 @@ test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', 
 
 test('ACF and PACF charts use rStats.js with explicit lag and missing-data policy', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
@@ -1722,7 +1737,7 @@ test('ACF and PACF charts use rStats.js with explicit lag and missing-data polic
 
 test('CCF chart compares two numeric series with explicit lag and missing-data settings', async ({ page }) => {
   await page.goto('/');
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = chartTypeChooser(page);
@@ -1830,7 +1845,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
   await expect(plot.locator('svg').last()).toHaveAttribute('role', 'img');
   await expect(page.locator('.cox-adjusted-survival-unavailable')).toContainText('Adjusted survival curves are unavailable');
-  await writeFormula(page, 'cox-formula', 'Surv(v5, v6) ~ v3');
+  await writeFormula(page, 'cox-formula', 'Surv(`Follow-up`, Event) ~ Age');
   await page.locator('.more-options > summary').click();
   await page.locator('#cox-survival-conf-type').selectOption('plain');
   await page.locator('#cox-survival-conf-int').fill('0.9');
@@ -1847,10 +1862,10 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect(adjusted.locator('.survival-summary-table tbody tr')).toHaveCount(1);
   await page.locator('#cox-add-profile').click();
   await page.locator('#cox-profile-label-0').fill('Younger');
-  await page.locator('#cox-profile-0-v3').fill('55');
+  await page.locator('#cox-profile-0-Age').fill('55');
   await page.locator('#cox-add-profile').click();
   await page.locator('#cox-profile-label-1').fill('Older');
-  await page.locator('#cox-profile-1-v3').fill('70');
+  await page.locator('#cox-profile-1-Age').fill('70');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   await expect(adjusted).toContainText('Younger');
@@ -2113,7 +2128,7 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
   };
   await page.goto('/');
   await page.locator('input.work-menu-file').setInputFiles({
-    name: 'quality-control-edge-cases.rstatsproj',
+    name: 'quality-control-edge-cases.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(project)),
   });
@@ -2159,7 +2174,7 @@ test('Bland-Altman agreement analysis uses rStats.js and renders plot data', asy
   await expect(page.locator('.rstats-formatted-output')).not.toBeEmpty({ timeout: 15000 });
   const results = page.locator('.bland-altman-results');
   await expect(results).toBeVisible();
-  await expect(results.locator('.bland-altman-table tbody tr')).toHaveCount(3);
+  await expect(page.locator('[data-table="agreementLimits"] tbody tr')).toHaveCount(3);
   const plot = results.locator('.bland-altman-plot-host');
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
   await expect(plot.locator('svg[role="img"]')).toBeVisible();
@@ -2206,7 +2221,7 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await page.goto('/');
   await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
-  await writeFormula(page, 'glm-formula', 'v4 ~ v3 + factor(v2)');
+  await writeFormula(page, 'glm-formula', 'Score ~ Age + factor(Group)');
   await page.locator('.more-options > summary').click();
   await chooseVariable(page, 'glm-weights', 'age');
   await chooseVariable(page, 'glm-offset', 'followup');
@@ -2887,7 +2902,7 @@ test('dataset changes mark only dependent Notebook analyses, which wait for a re
   await expectNotebookLatest(notebook);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
   await expect(page.locator('.card-status-band')).toHaveCount(0);
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible();
+  await expect(page.locator('.rstats-formatted-output')).toBeAttached();
 });
 
 
@@ -3014,10 +3029,10 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
 
   const downloadPromise = page.waitForEvent('download');
-  await workMenu(page, 'Export project (.rstatsproj)');
+  await workMenu(page, 'Export project (.yaml)');
   const download = await downloadPromise;
   const downloadPath = await download.path();
-  const project = JSON.parse(await readFile(downloadPath, 'utf8'));
+  const project = await readYaml(await readFile(downloadPath, 'utf8'));
   expect(project.format).toBe('rstats-studio-project');
   expect(project.schemaVersion).toBe(1);
   expect(project.dataset.rows).toHaveLength(24);
@@ -3033,11 +3048,7 @@ test('versioned project export and import preserve the complete dataset and Note
   await dataMenu(page, 'Add variable');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('8 Variables');
 
-  await page.locator('input.work-menu-file').setInputFiles({
-    name: 'roundtrip.rstatsproj',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(project)),
-  });
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'roundtrip.yaml', mimeType: 'application/yaml', buffer: await readFile(downloadPath) });
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('7 Variables');
   await dataMenu(page, 'Change history');
@@ -3074,9 +3085,9 @@ test('legacy local project data is upgraded to the versioned schema on export', 
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('2 rows');
 
   const downloadPromise = page.waitForEvent('download');
-  await workMenu(page, 'Export project (.rstatsproj)');
+  await workMenu(page, 'Export project (.yaml)');
   const download = await downloadPromise;
-  const project = JSON.parse(await readFile(await download.path(), 'utf8'));
+  const project = await readYaml(await readFile(await download.path(), 'utf8'));
   expect(project.schemaVersion).toBe(1);
   expect(project.dataset.rows.map((row) => row.__rowId)).toEqual(['legacy-row-1', 'legacy-row-2']);
 });
@@ -3086,7 +3097,7 @@ test('invalid project import is atomic and leaves the current dataset unchanged'
   await page.goto('/');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   await page.locator('input.work-menu-file').setInputFiles({
-    name: 'future.rstatsproj',
+    name: 'future.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({
       format: 'rstats-studio-project',
@@ -3133,10 +3144,8 @@ test('fixed Notebook results retain their exact original input snapshot after wo
   await selectAnalysis(page, 'ttests');
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Download' }).click(),
-  ]);
+  await page.locator('.result-export-button').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export="save-result"]').click()]);
   const bundle = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(bundle.reproducibility.available).toBe(true);
   expect(bundle.analysis.fixed).toBe(true);
@@ -3202,7 +3211,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   const panel = page.locator('.ordinal-regression-results');
   await expect(panel).toBeVisible({ timeout: 30000 });
   await expect(panel.locator('.multivariate-plot svg[viewBox]')).toBeVisible();
-  await expect(panel.locator('.manova-table tbody tr').first()).toBeVisible();
+  await expect(page.locator('[data-table="coefficients"] tbody tr')).toHaveCount(2);
   const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.regressionModelType).toBe('ordinal');
   expect(record.options.ordinalResponseVariable).toBe('severity');
@@ -3233,8 +3242,8 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel).toContainText('Residual standard error');
   await expect(panel).toContainText('Adjusted R²');
   await expect(panel).toContainText('95% CI');
-  // The short names of the formula (v3, v4) are not for the user's eyes.
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Outcome score ~ Age (years)');
+  // The formula has the names of the columns.
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Score ~ Age');
   await expect(page.locator('.result-short-names')).toHaveCount(0);
   await expect(page.locator('#regression-confidence')).toHaveValue('0.95');
   await expect(page.locator('#regression-intercept')).toBeChecked();
@@ -3255,7 +3264,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel).toContainText('調整済み R²');
   await expect(panel).toContainText('残差標準誤差');
 
-  await writeFormula(page, 'regression-formula', 'v4 ~ v3 + factor(v2)');
+  await writeFormula(page, 'regression-formula', 'Score ~ Age + factor(Group)');
   // A formula written by hand decides the intercept itself.
   await expect(page.locator('#regression-intercept')).toHaveCount(0);
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
@@ -3264,19 +3273,32 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(rows).toContainText(['切片', 'Age (years)', 'Treatment group: Treatment (基準: Control)']);
   await chooseVariable(page, 'regression-weights', 'followup');
   await page.locator('#regression-na-action').selectOption('exclude');
+  // The reference is chosen beside the order, which stays.
+  const badge = page.locator('.factor-order .is-movable');
+  const category = (index) => page.locator('.factor-order .factor-order-item').nth(index);
+  await badge.dragTo(category(1));
+  await expect(badge).toHaveAccessibleName('基準: Treatment');
+  await badge.press('ArrowUp');
+  await expect(badge).toHaveAccessibleName('基準: Control');
+  await expect(badge).toBeFocused();
+  await category(1).click({ position: { x: 12, y: 12 }, delay: 700 });
+  await expect(badge).toHaveAccessibleName('基準: Treatment');
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  await expect(rows).toContainText(['切片', 'Age (years)', 'Treatment group: Control (基準: Treatment)'], { timeout: 15000 });
+  await badge.press('ArrowUp');
   await page.locator('#regression-contrast-group').selectOption('contr.sum');
   await page.locator('.factor-order [data-sortable-index]').nth(1).locator('button').first().press('Alt+ArrowUp');
   await expect(page.locator('.factor-order [data-sortable-index]').first()).toContainText('Treatment');
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
   await expect(rows).toHaveCount(3, { timeout: 15000 });
   const formulaRecord = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
-  expect(formulaRecord.options.regressionFormula).toBe('v4 ~ v3 + factor(v2)');
+  expect(formulaRecord.options.regressionFormula).toBe('Score ~ Age + factor(Group)');
   expect(formulaRecord.options.regressionWeights).toBe('followup');
   expect(formulaRecord.options.regressionNaAction).toBe('exclude');
   expect(formulaRecord.options.regressionContrasts.group).toBe('contr.sum');
   await expect(rows).toContainText(['切片', 'Age (years)', 'Treatment group: 対比 1']);
-  expect(formulaRecord.options.regressionLevels.group).toEqual(['Treatment', 'Control']);
-  expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
+  expect(formulaRecord.options.regressionLevels.group).toEqual({ order: ['Treatment', 'Control'], base: 'Control' });
+  expect(formulaRecord.result.formula).toBe('Score ~ Age + factor(Group)');
   expect(formulaRecord.result.values.weights).toHaveLength(24);
 
   // Back in the order of the data, no order of its own is kept (broken orders in older work: tests/regression-run.test.js).
@@ -3365,7 +3387,7 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
   await expect(page.locator('.rstats-formatted-output')).toContainText('Hierarchical clustering', { timeout: 30000 });
   await expect(page.locator('.multivariate-plot svg').first()).toBeVisible();
   await expect(page.locator('.multivariate-silhouette-plot svg')).toBeVisible();
-  await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
+  await expect(page.locator('[data-table="members"] tbody tr')).toHaveCount(24);
   const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.multivariateMethod).toBe('cluster');
   expect(record.options.multivariateDistance).toBe('manhattan');
@@ -3527,11 +3549,10 @@ test('MANOVA exposes response and predictor variables and renders all four engin
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Multivariate analysis of variance (MANOVA)', { timeout: 30000 });
   await expect(page.locator('.manova-results')).toBeVisible();
-  await expect(page.locator('.manova-test')).toHaveCount(4);
-  await expect(page.locator('.manova-test').nth(0)).toContainText('Pillai');
-  await expect(page.locator('.manova-test').nth(1)).toContainText('Wilks');
-  await expect(page.locator('.manova-test').nth(2)).toContainText('Hotelling-Lawley');
-  await expect(page.locator('.manova-test').nth(3)).toContainText('Roy');
+  await expect(page.locator('[data-table="manova"] tbody tr').nth(0)).toContainText('Pillai');
+  await expect(page.locator('[data-table="manova"] tbody tr').nth(1)).toContainText('Wilks');
+  await expect(page.locator('[data-table="manova"] tbody tr').nth(2)).toContainText('Hotelling-Lawley');
+  await expect(page.locator('[data-table="manova"] tbody tr').nth(3)).toContainText('Roy');
   const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.multivariateMethod).toBe('manova');
   expect(record.options.multivariateResponses).toEqual(expect.arrayContaining(['age', 'score']));
@@ -3595,9 +3616,9 @@ test('dataset audit supports metadata search, action filtering and JSON export',
 test('reload keeps interrupted notebook work waiting for a rerun, and records a failed rerun', async ({ page }) => {
   await page.goto('/');
   const projectDownloadPromise = page.waitForEvent('download');
-  await workMenu(page, 'Export project (.rstatsproj)');
+  await workMenu(page, 'Export project (.yaml)');
   const projectDownload = await projectDownloadPromise;
-  const project = JSON.parse(await readFile(await projectDownload.path(), 'utf8'));
+  const project = await readYaml(await readFile(await projectDownload.path(), 'utf8'));
   project.dataset.id = project.dataset.id || 'e2e-recovery-dataset';
   project.dataset.revision = project.dataset.revision || 1;
   // This recovery scenario intentionally exercises an older schema-v1 file without the additive manifest/checksum.
@@ -3644,7 +3665,7 @@ test('reload keeps interrupted notebook work waiting for a rerun, and records a 
   // Open the seeded project as this tab's work (a file load, not yet saved in this browser), then
   // save it, so that reloading this tab reopens it and recovery runs on it.
   await page.locator('input.work-menu-file').setInputFiles({
-    name: 'recovery.rstatsproj',
+    name: 'recovery.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(project)),
   });
@@ -3706,7 +3727,7 @@ test('linear regression: several predictors and categories by choosing columns, 
   await expect(page.locator('#regression-formula-content')).toContainText('Outcome score is explained by Treatment group, Age (years).');
   await run();
   await expect(rows).toHaveCount(3, { timeout: 15000 });
-  expect(await settings()).toMatchObject({ predictorVariable: 'age', regressionFormula: 'v4 ~ factor(v2) + v3' });
+  expect(await settings()).toMatchObject({ predictorVariable: 'age', regressionFormula: 'Score ~ factor(Group) + Age' });
   // Categories only: no number is needed beside them.
   await chooseColumns(page, 'predictor-variable', ['group']);
   await run();
@@ -3722,7 +3743,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   await page.goto('/');
   await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
-  await writeFormula(page, 'regression-formula', 'v4 ~ v3 + v2');
+  await writeFormula(page, 'regression-formula', 'Score ~ Age + Group');
   await page.locator('#regression-emm-enabled').check();
   await chooseColumns(page, 'regression-emm-variables', ['group']);
   await page.locator('.more-options > summary').click();
@@ -3741,7 +3762,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.regressionEmmEnabled).toBe(true);
   expect(record.options.regressionEmmVariables).toEqual(['group']);
-  expect(JSON.parse(record.options.regressionEmmAt)).toEqual({ v3: '45' });
+  expect(JSON.parse(record.options.regressionEmmAt)).toEqual({ Age: '45' });
   expect(record.result.emm.plotData.layers.means).toHaveLength(2);
   expect(record.result.emm.interactionData.layers.lines).toHaveLength(2);
   const originalMeans = record.result.emm.plotData.layers.means;
@@ -3750,7 +3771,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.options.regressionEmmEnabled).toBe(true);
   expect(replay.options.regressionEmmVariables).toEqual(['group']);
-  expect(JSON.parse(replay.options.regressionEmmAt)).toEqual({ v3: '45' });
+  expect(JSON.parse(replay.options.regressionEmmAt)).toEqual({ Age: '45' });
   expect(replay.result.emm.plotData.layers.means).toEqual(originalMeans);
 });
 
@@ -3955,7 +3976,7 @@ test('large worksheet and chart workflows remain responsive with many columns', 
   await dialog.getByRole('button', { name: 'Import data' }).click();
   const workspace = page.locator('.analysis-worksheet-heading');
   await expect(workspace).toContainText('1200 rows', { timeout: 30000 });
-  await dataMenu(page, 'Chart');
+  await showView(page, 'chart');
   const chart = page.locator('.chart-builder');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
   await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
@@ -4058,7 +4079,7 @@ test('survival status can use any two-valued column through the event-value pick
   await picker.getByRole('radio', { name: 'Treatment' }).check();
   await expect(picker).toHaveAttribute('data-value', 'Treatment');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible();
+  await expect(page.locator('.rstats-formatted-output')).toBeAttached();
   await expect(page.locator('.error-banner')).toHaveCount(0);
 });
 
@@ -4186,7 +4207,7 @@ test('the category order defined in variable details orders the frequency table'
   await selectAnalysis(page, 'frequencies');
   await chooseVariable(page, 'frequency-variable', 'severity');
   await page.locator('.run-button').click();
-  const firstCells = page.locator('.frequency-results-table tbody tr td:first-child, .frequency-results-table tbody tr th:first-child');
+  const firstCells = page.locator('[data-table="frequencies"] tbody tr th:first-child');
   await expect(firstCells).toHaveText(['High', 'Low', 'Medium']);
 });
 
@@ -4355,7 +4376,7 @@ test('a numeric column can be treated as ordered categories from the worksheet m
   await expect(scoreCard).toContainText('Continuous');
 });
 
-test('the Data menu works from the keyboard and switches the centre between overview, chart and analysis', async ({ page }) => {
+test('the Data menu works from the keyboard, and the centre switches between overview and chart', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.data-overview')).toBeVisible();
   const button = page.getByRole('button', { name: 'Data menu' });
@@ -4364,11 +4385,13 @@ test('the Data menu works from the keyboard and switches the centre between over
   const menu = page.getByRole('menu', { name: 'Data menu' });
   await expect(menu.getByRole('menuitem', { name: 'Import data' })).toBeFocused();
   await page.keyboard.press('End');
-  await expect(menu.getByRole('menuitem', { name: 'Table 1' })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Change history' })).toBeFocused();
   await page.keyboard.press('ArrowUp');
-  await expect(menu.getByRole('menuitem', { name: 'Chart' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(menu).toBeHidden();
+  await expect(menu.getByRole('menuitem', { name: 'Add variable' })).toBeFocused();
+  // The views are chosen above the centre, not in this menu.
+  for (const name of ['Data overview', 'Chart', 'Table 1']) await expect(menu.getByRole('menuitem', { name })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await showView(page, 'chart');
   await expect(page.locator('.data-chart .chart-builder')).toBeVisible();
   await expect(page.locator('.options-card')).toHaveCount(0);
   await button.focus();

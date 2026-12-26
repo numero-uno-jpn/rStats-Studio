@@ -7,7 +7,8 @@ import ResultFigure from './ResultFigure.vue';
 import { COLOURS } from '../charts/figure-look.js';
 import { coxphZphSpec } from '../charts/coxph-zph.js';
 import { withNames } from '../analyses/coefficient-names.js';
-import { columnPositions } from '../services/result-names.js';
+import { changedColumn } from '../analyses/coxph/changes.js';
+import { columnsIn } from '../services/result-names.js';
 
 const props = defineProps({
   diagnostics: { type: Object, default: null },
@@ -16,9 +17,12 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
-const columns = computed(() => columnPositions(props.record, String(props.record?.result?.formula ?? '')));
-// after_v3: something that changed at the time in v3 (analyses/coxph/changes.js).
-const nameOf = (term) => (term.startsWith('after_') ? resultTableText(props.locale)('coxAfter', { name: withNames(term.slice(6), columns.value) }) : withNames(term, columns.value));
+const columns = computed(() => columnsIn(props.record));
+// Something that changed during the follow-up (analyses/coxph/changes.js) is called after the column with its time.
+const nameOf = (term) => {
+  const changed = changedColumn(props.record?.result?.changes, term);
+  return changed ? resultTableText(props.locale)('coxAfter', { name: withNames(changed, columns.value) }) : withNames(term, columns.value);
+};
 const terms = computed(() => (props.diagnostics?.rowNames || []).filter((name) => name !== 'GLOBAL').map(nameOf));
 const tests = computed(() => {
   const d = props.diagnostics;

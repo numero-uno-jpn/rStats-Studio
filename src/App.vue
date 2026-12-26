@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
@@ -12,12 +12,13 @@ import referencesByFunction from './data/references/by-function.json';
 import { optionText } from './i18n/options/index.js';
 import { REFERENCE_SETTINGS, fullForms, referencesFor } from './services/method-references.js';
 import ReportBuilder from './components/ReportBuilder.vue';
+import ResultExportMenu from './components/ResultExportMenu.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import { COMPARISON_SECTION, comparedFactors } from './services/model-comparison.js';
 import RowFilterBar from './components/RowFilterBar.vue';
 import AnalysisRowsField from './components/AnalysisRowsField.vue';
-import { ownRowFilter, readsRows, usesNoData } from './services/analysis-rows.js';
+import { needsData, ownRowFilter, readsRows, usesNoData } from './services/analysis-rows.js';
 import { withReadableRows } from './services/used-rows.js';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import DataTransformDialog from './components/DataTransformDialog.vue';
@@ -35,6 +36,10 @@ import AppToastHost from './components/AppToastHost.vue';
 import InfoTip from './components/InfoTip.vue';
 import { getInterfaceHelp } from './i18n/help/interface.js';
 import DataMenu from './components/DataMenu.vue';
+import NoDataPanel from './components/NoDataPanel.vue';
+import TextExportDialog from './components/TextExportDialog.vue';
+import { createEmptyDataset, hasNoData } from './data/empty.js';
+import { dataFileText } from './i18n/data-files.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from './services/rstats.js';
 import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
@@ -75,19 +80,22 @@ import { useDirectEntry } from './composables/useDirectEntry.js';
 import { directText } from './i18n/direct-entry.js';
 import { transformText } from './i18n/data-transform.js';
 import { creationDataset } from './services/dataset-versions.js';
+import { buildAnalysisDataset } from './services/data-definitions.js';
 import { latestUndoId, undoIfLatest } from './composables/useUndoHistory.js';
 import { confirmDialog, notify } from './composables/useNotifications.js';
+import { useOperationLog } from './composables/useOperationLog.js';
+import { useResultExport } from './composables/useResultExport.js';
 import { prepareRunner } from './services/analysis-runner.js';
 import RunProgress from './components/RunProgress.vue';
 import { classifyCard } from './services/analysis-signature.js';
 import ResumeDialog from './components/ResumeDialog.vue';
 import { useWorkSession } from './composables/useWorkSession.js';
+import { useTabState } from './composables/useTabState.js';
 import { analysisModuleFor } from './analyses/registry.js';
 import { analysisFormFor } from './analyses/forms.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, centrePaneToggleLabelMessages, variableInspectorMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, notebookCopyMessages, centrePaneToggleLabelMessages, variableInspectorMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
-const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
 const skipToMainLabel = computed(() => skipToMainLabels[locale.value] || 'Skip to main content');
 const locale = ref(readLocale());
 // The result language (§29): the outputs in the UI language or in English, one state for the app.
@@ -301,8 +309,15 @@ function showCentreView(view) {
   choosingAnalysis.value = false;
   navigate(['chart', 'table-one'].includes(view) ? view : 'data');
 }
+// Closed without choosing one: the view switch goes back to what the centre shows.
+function onPickerClosed() {
+  if (!choosingAnalysis.value) return;
+  choosingAnalysis.value = false;
+  void nextTick(() => document.querySelector('.centre-view-switch [data-view="analysis"]')?.focus());
+}
 // A figure of a result, or an example (useAnalysisPresets), opened in the chart builder.
 const chartRequest = ref(null);
+const chartView = shallowRef(null); // the open chart, for a reload
 provide('openResultFigure', async (request) => {
   chartRequest.value = request;
   showCentreView('chart');
@@ -447,13 +462,13 @@ function handleSettingsDialogKeydown(event) {
   }
 }
 const {
-  analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale,
+  analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale, settingsChanged,
   interruptForegroundRun, cancelRun, dropRuns, clearActiveResult, markBlocksStale, scheduleRecalculation,
   runAnalysis, keepDraft, saveResultFigure, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
   recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlockTo,
   rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory, useCardSettings,
-  formatDate, downloadResults, copyResults, printResults, datasetVersions, columnNames,
+  formatDate, downloadResults, copyResults, printResults, datasetVersions, columnNames, askedKeys,
 } = useAnalysisNotebook({
   ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, resultLocale, notebookCopy,
   numericColumnVariables, section, t,
@@ -497,14 +512,19 @@ const {
   t, worksheetRef,
 });
 const {
-  includeSourceRowNames, reportDrafts, downloadDelimitedData, exportCsv, exportTsv,
+  reportDrafts, exportTextFile,
   saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
   datasetHistory, datasetVersions, dropRuns, locale, t,
 });
 // The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
-const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t });
+const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t, keptForReload: () => tabState.keptForReload() });
+// A reload returns to where this tab was, with the settings of an analysis that was not run yet.
+const tabState = useTabState({
+  ...analysisOptionState, analysisHistory, analysisResult, analysisStatus, applyProject, askedKeys, centrePaneExpanded, chartRequest, chartView,
+  dataPaneExpanded, dataset, datasetAudit, datasetHistory, datasetVersions, lastAnalysisSection, reportDrafts, section, selectedVariableId, workSession,
+});
 const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
 function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
 function openProjectFile(event) { return workSession.startFromFile(() => importProjectFile(event)); }
@@ -540,14 +560,31 @@ function applyRowFilter(expression) {
 // The centre shows the chosen analysis, or (from the Data menu) the data overview or the chart.
 const centerView = computed(() => (['data', 'variables'].includes(section.value) ? 'overview' : ['chart', 'table-one'].includes(section.value) ? section.value : 'analysis'));
 const dataMenuCopy = computed(() => dataMenuMessages[locale.value] || dataMenuMessages.en);
+// "Close the data" (docs/UI_SPECIFICATION.ja.md §76): the settings stay as they are, so that Undo brings everything back.
+const noData = computed(() => hasNoData(dataset.value));
+const noDataHere = computed(() => noData.value && (centerView.value !== 'analysis' || (!directActive.value && needsData(section.value, rowSettings.value))));
+const dataFileCopy = computed(() => dataFileText(locale.value));
+const dataMenuRef = ref(null);
+const textExportOpen = ref(false);
+function closeData() {
+  closeVariableInspector();
+  commitDatasetChange(createEmptyDataset(), { auditAction: 'data-close' });
+  directEntry.show('data');
+  const entryId = latestUndoId();
+  notify(dataFileCopy.value('closed'), { tone: 'success', action: { label: uiCopy.value.undo, handler: () => undoIfLatest(entryId) } });
+}
+function onTextExport(format, options) {
+  exportTextFile(format, options);
+  textExportOpen.value = false;
+}
 function onDataMenuAction(id) {
   if (id === 'rearrange') { closeVariableInspector(); reshapeOpen.value = true; return; }
   if (id === 'new-column') { openTransform({ variableId: selectedVariableId.value, suggested: true }); return; }
   const actions = {
-    'export-csv': exportCsv, 'export-tsv': exportTsv,
+    'export-text': () => { textExportOpen.value = true; }, 'close-data': closeData,
+    'import-data': () => dataMenuRef.value?.chooseFile(),
     'add-row': addRow, 'add-variable': addVariable,
     history: () => { historyPanelOpen.value = !historyPanelOpen.value; },
-    overview: () => navigate('data'), chart: () => navigate('chart'), 'table-one': () => navigate('table-one'),
     'sample-data': () => { sampleDialogOpen.value = true; },
     'paste-data': () => { pasteDataOpen.value = true; },
   };
@@ -800,6 +837,16 @@ function reviewCardSettings() {
 // Report figures: drawn off screen with the result panels (components/ReportFigureCapture.vue).
 const reportFigureCapture = ref(null);
 const captureReportFigures = (records) => reportFigureCapture.value?.capture(records) ?? Promise.resolve(new Map());
+const { operationLog } = useOperationLog({
+  analysisError, analysisErrorDetail, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisSpecRevision: analysisOptionState.analysisSpecRevision, analysisStatus,
+  cardStatus: activeCardStatus, dataset, locale, resultLocale, section, settingsChanged,
+});
+// The rows an analysis was calculated with (its conditions applied), for the R Markdown of a report.
+function calculatedData(record) {
+  const found = record && creationDataset(record, datasetVersions.value);
+  return found ? buildAnalysisDataset(found.dataset).dataset : null;
+}
+const { exportBusy, exportResult } = useResultExport({ analysisResult, captureFigures: captureReportFigures, copyResults, dataOf: calculatedData, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section });
 const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset, loadChartExample } = useAnalysisPresets({
   analysisError, analysisOptionDefaults: analysisOptionState.analysisOptionDefaults, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
   builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
@@ -858,31 +905,6 @@ function formatNumber(value) {
 function formatResultNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(resultLocale.value,{maximumFractionDigits:4}).format(value);
 }
-function regressionCoefficientRows(fit, confidenceInterval, variables) {
-  let tableIndex = 0;
-  return (fit.coefNames || []).map((term, index) => {
-    const match = /^(?:factor\()?v(\d+)\)?(.*)$/.exec(term);
-    const variable = match ? variables?.[Number(match[1]) - 1] : null;
-    const suffix = match?.[2] || '';
-    const name = term === '(Intercept)' ? term : variable
-      ? (variable.label || variable.name) + (suffix ? ' (' + suffix + ')' : '')
-      : term;
-    if (!Number.isFinite(fit.coefficients?.[index])) {
-      return { name, term, aliased: true, estimate: null, stdError: null, tValue: null, pValue: null };
-    }
-    const row = {
-      name, term, aliased: false,
-      estimate: fit.coefTable.estimate[tableIndex],
-      stdError: fit.coefTable.stdError[tableIndex],
-      lowerCI: confidenceInterval?.lower?.[index] ?? null,
-      upperCI: confidenceInterval?.upper?.[index] ?? null,
-      tValue: fit.coefTable.tValue[tableIndex],
-      pValue: fit.coefTable.pValue[tableIndex],
-    };
-    tableIndex += 1;
-    return row;
-  });
-}
 function percentageWidth(value, total) {
   return (total > 0 ? (value / total) * 100 : 0) + '%';
 }
@@ -894,7 +916,7 @@ provide('analysisContext', {
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, glmFormulaOfChoice, coxFormulaOfChoice, section, analysisHistory,
 });
-onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void workSession.start().then(()=>{if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);});});
+onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void tabState.start().then((restored)=>{if(!restored&&!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);});});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 
@@ -977,22 +999,25 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </div>
     <section class="analysis-layout" :aria-label="t('analyses')">
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
-        <div class="analysis-worksheet-heading"><div><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><PaneExpandButton :expanded="dataPaneExpanded" :label="dataPaneToggleLabel" @toggle="togglePaneExpanded('data')" /></div>
+        <div class="analysis-worksheet-heading"><div><strong>{{ noData ? dataFileCopy('none') : dataset.name }}</strong><small v-if="!noData">{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><PaneExpandButton :expanded="dataPaneExpanded" :label="dataPaneToggleLabel" @toggle="togglePaneExpanded('data')" /></div>
         <div class="left-pane-tab-row">
         <div ref="leftTabs" class="left-pane-tabs" role="tablist" :aria-label="directCopy('tabs')" @keydown="onLeftTabKeydown">
           <button id="left-tab-data" type="button" role="tab" aria-controls="left-panel-data" :aria-selected="directActive ? 'false' : 'true'" :tabindex="directActive ? -1 : 0" @click="directEntry.show('data')">{{ directCopy('tabData') }}</button>
           <button id="left-tab-direct" type="button" role="tab" aria-controls="left-panel-direct" :aria-selected="directActive ? 'true' : 'false'" :tabindex="directActive ? 0 : -1" @click="directEntry.show('direct')">{{ directCopy('tabDirect') }}</button>
         </div>
-        <div class="left-pane-menu"><DataMenu :new-columns="!directActive" v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /></div>
+        <div class="left-pane-menu"><DataMenu ref="dataMenuRef" :new-columns="!directActive" :locale="locale" :t="t" :history-label="notebookCopy.history" :no-data="noData" @action="onDataMenuAction" @import-data="importDataFile" /></div>
         </div>
         <div v-if="directActive" id="left-panel-direct" role="tabpanel" aria-labelledby="left-tab-direct"><DirectEntryPane :entry="directEntry" :locale="locale" /></div>
         <div v-show="!directActive" id="left-panel-data" role="tabpanel" aria-labelledby="left-tab-data">
+        <NoDataPanel v-if="noData" start :locale="locale" :t="t" @action="onDataMenuAction" />
+        <template v-else>
         <p v-if="dataUnused" class="data-unused-note">{{ directCopy('dataUnused') }}</p>
         <div class="left-panel-sheet" :class="{ 'is-unused': dataUnused }" :inert="dataUnused">
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" :differing="differingColumns" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @transform-variable="(variableId, op) => openTransform({ variableId, op })" @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn" />
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
         </div>
+        </template>
         </div>
       </aside>
       <div class="pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-label="paneResizeLabel" :aria-valuemin="LEFT_PANE_WIDTH.min" :aria-valuemax="LEFT_PANE_WIDTH.max" :aria-valuenow="leftPaneWidth"
@@ -1006,16 +1031,16 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button type="button" data-view="analysis" :aria-pressed="analysisViewActive" @click="showCentreView('analysis')">{{ centreViewCopy.analysis }}</button>
       </div>
       <div id="centre-nav-picker" class="centre-nav-picker">
-        <AnalysisBrowser v-if="analysisViewActive" ref="analysisPickerRef" :section="section" :locale="locale" :t="t" @select="navigate">
+        <AnalysisBrowser v-if="analysisViewActive" ref="analysisPickerRef" :section="section" :locale="locale" :t="t" @select="navigate" @closed="onPickerClosed">
           <template #top="{ hide }"><button type="button" class="test-wizard-open ui-button ui-button--primary self-start" @click="hide(); openTestWizard()">{{ testWizardCopy }}</button></template>
         </AnalysisBrowser>
-        <button v-if="analysisViewActive" type="button" class="test-wizard-open ui-button ui-button--secondary" @click="openTestWizard">{{ testWizardCopy }}</button>
       </div>
       <PaneExpandButton :expanded="centrePaneExpanded" :label="centrePaneToggleLabel" @toggle="togglePaneExpanded('centre')" />
       </nav>
       <section v-if="centerView==='overview'" class="data-centre data-overview" :aria-label="dataMenuCopy.overview">
         <h2 class="data-centre-title">{{ dataMenuCopy.overview }}</h2>
-        <section class="column-overview" :aria-label="t('variables')">
+        <NoDataPanel v-if="noData" :locale="locale" :t="t" />
+        <section v-else class="column-overview" :aria-label="t('variables')">
           <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
           <p class="pairs-grid-hint">{{ pairsIds.length >= PAIRS_GRID_MAX ? pairsCopy('max', { max: PAIRS_GRID_MAX }) : pairsCopy('hint', { max: PAIRS_GRID_MAX }) }}
             <button v-if="pairsIds.length" type="button" class="ui-button ui-button--text pairs-grid-clear" @click="pairsChecked = []">{{ pairsCopy('clear') }}</button></p>
@@ -1031,11 +1056,13 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </section>
       </section>
       <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
-        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" :request="chartRequest" :example-busy="presetBusy" @request-done="chartRequest = null" @load-example="loadChartExample" @select-rows="(ids) => worksheetRef?.markRows(ids)"
+        <NoDataPanel v-if="noData" :locale="locale" :t="t" />
+        <ChartBuilder v-else :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" :request="chartRequest" :example-busy="presetBusy" @request-done="chartRequest = null" @view="(view) => { chartView = view; }" @load-example="loadChartExample" @select-rows="(ids) => worksheetRef?.markRows(ids)"
           @reveal-row="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)" @row-filter="applyRowFilter" />
       </section>
       <section v-else-if="centerView==='table-one'" class="data-centre data-table-one" :aria-label="dataMenuCopy.tableOne">
-        <TableOneBuilder :dataset="analysisChoiceDataset" :locale="locale" />
+        <NoDataPanel v-if="noData" :locale="locale" :t="t" />
+        <TableOneBuilder v-else :dataset="analysisChoiceDataset" :locale="locale" />
       </section>
       <template v-else>
       <!-- About this analysis: the short text of a dedicated analysis with the detailed guide folded below it;
@@ -1063,16 +1090,18 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <AnalysisPresetButton :presets="directActive ? directExamples : currentPresets" :busy="!directActive && presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="(preset) => directActive ? directEntry.loadExample(preset) : loadPreset(preset)">
             <InfoTip :label="interfaceTip('loadExample').label" :text="directActive ? directCopy('exampleHelp') : interfaceTip('loadExample').text" />
           </AnalysisPresetButton></div>
-        <component v-if="analysisFormFor(section)" :is="analysisFormFor(section)" :key="section" />
+        <NoDataPanel v-if="noDataHere" :locale="locale" :t="t" />
+        <component v-else-if="analysisFormFor(section)" :is="analysisFormFor(section)" :key="section" />
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <AnalysisRowsField v-if="!directActive && analysisFormFor(section) && readsRows(section, rowSettings)" :key="'rows:' + section" :dataset="analysisChoiceDataset" />
+        <AnalysisRowsField v-if="!noData && !directActive && analysisFormFor(section) && readsRows(section, rowSettings)" :key="'rows:' + section" :dataset="analysisChoiceDataset" />
         <!-- A typed table is calculated at every change: what is left to do is to keep the result. -->
         <div v-if="directActive" class="direct-keep">
           <p v-if="directHint" class="direct-hint" role="status">{{ directHint }}</p>
           <p v-else-if="directDraft" class="ui-help">{{ directCopy('notKept') }}</p>
           <button type="button" class="button button-primary direct-keep-button" :disabled="!directDraft" @click="directEntry.keep()">{{ directCopy('keep') }}</button>
         </div>
-        <button v-else class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
+        <button v-else-if="!noDataHere" class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
+        <p v-if="settingsChanged && !directActive && !noDataHere" class="settings-changed">{{ cardCopy.settingsChanged }}</p>
         <RunProgress v-if="analysisStatus==='running' && !directActive" :locale="locale" @cancel="cancelRun" />
         <div id="run-note"></div>
         <p v-if="allSettings.length" class="all-settings">{{ optionText(locale)('allSettings') }}: <button v-for="id in allSettings" :key="id" type="button" class="ui-button ui-button--text" @click="navigate(id)">{{ t(id) }}</button></p>
@@ -1080,8 +1109,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
       <!-- The results area shows only once there is something in it: a result, an error, or a run under way. -->
       <div v-if="analysisResult || analysisError || analysisStatus==='running'" class="results-card">
-        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><ResultLanguageToggle /><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
-        <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @rerun="rerunNotebookBlock()" @fix="toggleNotebookFixed()" @duplicate-run="duplicateAndRun(analysisResult)" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
+        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult || analysisError" class="results-actions"><ResultLanguageToggle v-if="analysisResult" /><ResultExportMenu :locale="locale" :t="t" :busy="exportBusy" :has-result="Boolean(analysisResult?.result)" @choose="exportResult" /></div></div>
+        <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :settings-changed="settingsChanged" @run-changed="runAndShowResults" @restore-settings="openHistory(analysisResult)" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @rerun="rerunNotebookBlock()" @fix="toggleNotebookFixed()" @duplicate-run="duplicateAndRun(analysisResult)" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
         <div v-if="analysisResult && !analysisResult.draft" class="notebook-editor">
           <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
           <details class="notebook-notes" :open="Boolean(analysisResult.comment)"><summary>{{ notebookCopy.comment }}</summary><label class="sr-only" for="notebook-comment">{{ notebookCopy.comment }}</label><textarea id="notebook-comment" :value="analysisResult.comment || ''" rows="4" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></details>
@@ -1098,7 +1127,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <template v-if="activeCardStatus?.state === 'latest'"><button type="button" class="ui-button ui-button--secondary" @click="resultColumnsOpen = true">{{ resultColumnCopy('open') }}</button> <span class="ui-help">{{ resultColumnCopy('help') }}</span></template>
           <span v-else class="ui-help">{{ resultColumnCopy('notLatest') }}</span>
         </p>
-        <AnalysisResultsPanels v-if="analysisResult?.result" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatResultNumber" :format-pvalue="formatPValue" :locale="resultLocale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="rt" :ui-t="t" :ui-locale="locale" />
+        <AnalysisResultsPanels v-if="analysisResult?.result" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatResultNumber" :format-pvalue="formatPValue" :locale="resultLocale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :t="rt" :ui-t="t" :ui-locale="locale" />
         <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
           <h3>{{ notebookCopy.comparison }}</h3>
           <p>{{ analysisResult.comparison.equivalent ? notebookCopy.equivalent : notebookCopy.different }}</p>
@@ -1220,6 +1249,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <AppToastHost :locale="locale" />
 <ColumnMappingDialog :open="Boolean(mappingRecord)" :record="mappingRecord" :dataset="dataset" :locale="locale" :type-label="(variable) => t(variable.type)" @apply="applyColumnMapping" @close="mappingRecord = null" />
 <ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />
+<TextExportDialog :open="textExportOpen" :dataset="dataset" :locale="locale" :project-item="(workMessages[locale] || workMessages.en).exportProject" @save="onTextExport" @close="textExportOpen = false" />
 <PasteTableDialog :open="pasteDataOpen" mode="data" :locale="locale" @text="importPasted" @close="pasteDataOpen = false" />
   <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
@@ -1233,7 +1263,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <ResultColumnsDialog :open="resultColumnsOpen" :offer="resultColumnOffer" :dataset="dataset" :name-problem="nameProblem" :locale="locale" @add="addFromResult" @close="resultColumnsOpen = false" />
 <DataTransformDialog :open="Boolean(transformRequest)" :request="transformRequest ?? undefined" :dataset="dataset" :locale="locale" @create="createColumns" @update="changeColumn" @close="transformRequest = null" />
 <DataReshapeDialog :open="reshapeOpen" :dataset="dataset" :locale="locale" @apply="applyReshape" @close="reshapeOpen = false" />
-<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
-<ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber: formatResultNumber, formatPvalue: formatPValue, locale: resultLocale, notebookCopy, percentageWidth, regressionCoefficientRows, t: rt, uiT: t }" />
+<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" :data-of="calculatedData" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
+<ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber: formatResultNumber, formatPvalue: formatPValue, locale: resultLocale, notebookCopy, percentageWidth, t: rt, uiT: t }" />
 </div>
 </template>

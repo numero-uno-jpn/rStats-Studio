@@ -3,11 +3,11 @@ import { computed } from 'vue';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS, X_RANGE, Y_AXIS } from '../charts/figure-look.js';
 import { withNames } from '../analyses/coefficient-names.js';
+import { columnsByName } from '../services/result-names.js';
 import { emmInteractionSpec, emmMeansSpec } from '../charts/emm.js';
 
 const props = defineProps({
   result: { type:Object, required:true },
-  // The columns of the data in their order: v1, v2 … in the names of the engine.
   variables: { type:Array, default:()=>[] },
   locale: { type:String, default:'en' },
 });
@@ -46,7 +46,7 @@ const meansChartTable=computed(()=>({
   ],
   rows:rows.value,
 }));
-const named=(text)=>(text?withNames(text,new Map(props.variables.map((variable,index)=>[index+1,variable]))):'');
+const named=(text)=>(text?withNames(text,columnsByName(props.variables)):'');
 const interactionLines=computed(()=>(props.result?.interactionData?.layers?.lines??[]).map((row)=>({...row,yvarLabel:number(row.yvar)})));
 const interactionChartSpec=computed(()=>{
   const data={

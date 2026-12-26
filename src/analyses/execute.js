@@ -2,15 +2,27 @@
 //   { section, dataset, options, sourceRows, locale, executionLocale, numericColumns, methods, records }
 // and gives { result, options }: the settings with what the run filled in (the seed it drew).
 import { createTranslator, supportedLocales } from '../i18n/messages.js';
-import { formulaAliases } from '../services/analysisData.js';
-import { columnLevels, columnNames, hasShortNames, withColumnNames } from '../services/result-names.js';
-import { loadRStats } from '../services/rstats.js';
-import { analysisModuleFor, formatAnalysisResult } from './registry.js';
+import { formulaName, mentions, plainText } from '../services/formula-words.js';
+import { hasEscapedNames, withPlainNames } from '../services/result-names.js';
+import { analysisCode } from '../services/analysis-code.js';
+import { noteCalls } from '../services/rstats-areas.js';
+import { loadRStats, RSTATS_ENGINE_VERSION } from '../services/rstats.js';
+import { ownSettings } from '../services/section-options.js';
+import { analysisModuleFor, autoTablesOf, formatAnalysisResult } from './registry.js';
 
-function namesOf(dataset) {
-  const all = { ...dataset, variables: dataset.allVariables ?? dataset.variables };
-  const columns = new Map(formulaAliases(all).map(({ variable, alias }) => [Number(alias.slice(1)), variable]));
-  return { names: columnNames(columns, dataset.rows), levels: columnLevels(columns, dataset.rows) };
+/** The code of the run, for reports. An analysis never fails for want of it. */
+function codeOf(calls, { section, dataset, options }) {
+  if (!calls) return null;
+  try {
+    // The columns in the settings, by their ids or in a formula.
+    const settings = JSON.stringify(ownSettings(section, options));
+    const chosen = new Set(dataset.variables.filter(({ id, name }) => settings.includes(`"${id}"`) || mentions(settings, formulaName(name))).map(({ id }) => id));
+    const code = analysisCode(calls, { dataset, chosen, engine: RSTATS_ENGINE_VERSION });
+    return code && { ...code, rows: dataset.rows.length };
+  } catch (error) {
+    console.warn('The code of the analysis could not be written.', error);
+    return null;
+  }
 }
 
 export async function execute({ section, dataset, options, sourceRows, locale, executionLocale, numericColumns, methods, records }) {
@@ -18,17 +30,23 @@ export async function execute({ section, dataset, options, sourceRows, locale, e
   const analysisModule = analysisModuleFor(section);
   if (!analysisModule) throw new Error(t('comingSoon'));
   const api = await loadRStats();
-  const { names, levels } = hasShortNames(section) ? namesOf(dataset) : {};
+  const notedCalls = noteCalls();
   const result = await analysisModule.run({
     executionDataset: dataset, getOption: (name) => options[name], rs: api.core, t, api, locale: { value: locale }, executionLocale,
     executionSection: section, executionOptions: options, numericColumnVariables: { value: numericColumns },
     forecastCompareAvailableMethods: methods, notebookRecords: records, sourceRows,
   }).catch((error) => {
-    if (names && typeof error?.message === 'string') error.message = withColumnNames(error.message, names, { levels });
+    if (typeof error?.message === 'string') error.message = plainText(error.message);
     throw error;
-  });
-  const named = names && hasShortNames(section, result) ? withColumnNames(result, names, { levels }) : result;
+  }).finally(notedCalls);
+  const code = codeOf(notedCalls(), { section, dataset, options });
+  // Cox regressions have names of their own for the changes, which are escaped as well.
+  const named = section === 'coxph' || hasEscapedNames(dataset.allVariables ?? dataset.variables) ? withPlainNames(result) : result;
   result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, formatAnalysisResult(section, named, code, api)]));
+  const autoTables = autoTablesOf(section, result, dataset, api);
+  if (autoTables) result.autoTables = autoTables;
   if (named !== result && typeof result.formatted === 'string') result.formatted = result.formattedByLocale[locale] ?? result.formatted;
+  // After the tables, which are made of everything else in the result.
+  if (code) result.code = code;
   return { result, options };
 }

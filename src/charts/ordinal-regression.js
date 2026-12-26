@@ -13,7 +13,7 @@ export function ordinalProbabilitiesSpec(Plot, context, { curves, numeric, label
     marginBottom: 48,
     color: { domain: categories },
     ...(numeric ? {} : { symbol: { legend: true, domain: categories, label: labels.category } }),
-    x: { label: labels.x, grid: numeric },
+    x: { label: labels.x, grid: numeric, ...(numeric ? {} : { domain: groupsOf(curves, 'x') }) },
     y: { label: labels.y, domain: [0, 1], grid: true },
     marks: [
       ...(numeric ? [...kindsOfLines(Plot, curves, categories, { field: 'category', x: 'x', y: 'prob', tip: true }), legend.mark] : []),

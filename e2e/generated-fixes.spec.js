@@ -1,7 +1,7 @@
 // Forms that failed on the screen although their calls were right: comparing mixed models, words in a field for numbers, a column given by its name.
 import { expect, test } from '@playwright/test';
 
-async function openExample(page, fn, preset = 0) {
+async function openExample(page, fn, preset = 0, said = 'and the example settings') {
   await page.goto('/');
   const button = page.locator('.analysis-picker-button:visible').first();
   if (!(await button.count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
@@ -11,10 +11,11 @@ async function openExample(page, fn, preset = 0) {
   await panel.locator(`[data-section="rs:${fn}"]`).first().click();
   await page.getByRole('button', { name: 'Load example' }).click();
   await page.locator('[data-preset]').nth(preset).click();
-  await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('and the example settings');
+  await expect(page.locator('.app-toast[data-tone="success"]')).toContainText(said);
 }
 const run = (page) => page.getByRole('button', { name: /Run analysis/ }).click();
-const output = (page) => page.locator('.r-output, pre').filter({ visible: true }).first();
+// Folded below the tables.
+const output = (page) => page.locator('.rstats-formatted-output').first();
 
 for (const fn of ['lmerAnova', 'glmerAnova']) {
   test(`${fn}: models fitted in separate runs are compared`, async ({ page }) => {
@@ -30,4 +31,14 @@ test('pivotWider: the chosen columns give the names and the values', async ({ pa
   await run(page);
   await expect(output(page)).toContainText(/glucose/);
   await expect(page.locator('.analysis-error:visible')).toHaveCount(0);
+});
+
+test('what is typed while a calculation runs is not lost when it ends', async ({ page }) => {
+  await openExample(page, 'powerTTest', 0, 'example settings');
+  await run(page);
+  const field = page.locator('input.generated-number:visible').first();
+  await field.fill('7');
+  await expect(page.locator('.result-export-button')).toBeVisible({ timeout: 20000 });
+  await page.waitForTimeout(500);
+  await expect(field).toHaveValue('7');
 });

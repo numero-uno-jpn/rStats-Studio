@@ -22,7 +22,7 @@ async function chooseVariable(page, id, value) {
 }
 async function run(page) {
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toBeAttached({ timeout: 15000 });
 }
 async function shot(page, name) {
   if (!process.env.SHOT_DIR) return;
@@ -140,7 +140,7 @@ test('sample size: what to find is chosen, the rest is asked for, and the other 
   await expect(page.locator('#generated-options-power')).toHaveCount(0);
   await page.locator('#generated-options-n').fill('30');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output').filter({ hasText: '0.4779' })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output').filter({ hasText: '0.4779' })).toBeAttached({ timeout: 15000 });
 });
 
 test('partial correlation: the two columns are chosen by name among the columns of the calculation', async ({ page }) => {

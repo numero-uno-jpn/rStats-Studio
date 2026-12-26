@@ -100,3 +100,13 @@ test('every text is in eight languages, with the same places to fill', () => {
     for (const text of texts) { assert.ok(text.trim(), key); assert.equal(places(text), places(texts[0]), key); }
   }
 });
+
+test('columns called by numbers, or like those that Studio makes, keep their order and their values', () => {
+  const data = table({ row: ['p', 'q'], 2021: [1, 2], 2020: [3, 4], 'kg (a)': [5, 6], 'kg [a]': [7, 8] });
+  const long = columnsOf(toLong(data, { values: ['2021', '2020', 'kg (a)', 'kg [a]'], ids: ['row'], namesTo: 'name', valuesTo: 'value' }, core).dataset);
+  // The columns of an object that are numbers come first in it, in the order of their size.
+  assert.deepEqual(long.row, ['p', 'p', 'p', 'p', 'q', 'q', 'q', 'q']);
+  assert.deepEqual(Object.fromEntries(long.name.slice(0, 4).map((name, i) => [name, long.value[i]])), { 2021: 1, 2020: 3, 'kg (a)': 5, 'kg [a]': 7 });
+  const summary = columnsOf(toSummary(data, { groups: ['row'], values: ['2020', 'kg (a)', 'kg [a]'], stats: ['mean'], statNames: { mean: 'mean' }, countName: 'n' }, core).dataset);
+  assert.deepEqual([summary['2020_mean'], summary['kg (a)_mean'], summary['kg [a]_mean'], summary.n], [[3, 4], [5, 6], [7, 8], [1, 1]]);
+});

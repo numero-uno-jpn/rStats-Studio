@@ -47,10 +47,10 @@ rStats.js のメタデータが勧める分析: descriptive and grouped summarie
 
 | 列 | 型 | Studio の初期の尺度 | 欠測 | 値 |
 |---|---|---|---:|---|
-| `sepal.length` | number | continuous | 0 | 4.3 〜 7.9 (異なる値 35) |
-| `sepal.width` | number | continuous | 0 | 2 〜 4.4 (異なる値 23) |
-| `petal.length` | number | continuous | 0 | 1 〜 6.9 (異なる値 43) |
-| `petal.width` | number | continuous | 0 | 0.1 〜 2.5 (異なる値 22) |
+| `sepal length` | number | continuous | 0 | 4.3 〜 7.9 (異なる値 35) |
+| `sepal width` | number | continuous | 0 | 2 〜 4.4 (異なる値 23) |
+| `petal length` | number | continuous | 0 | 1 〜 6.9 (異なる値 43) |
+| `petal width` | number | continuous | 0 | 0.1 〜 2.5 (異なる値 22) |
 | `class` | text | nominal | 0 | `Iris-setosa`, `Iris-versicolor`, `Iris-virginica` |
 
 ### `wine-quality` — Wine Quality
@@ -256,16 +256,16 @@ rStats.js のメタデータが勧める分析: descriptive and grouped summarie
 |---|---|---|---:|---|
 | `Date` | text | nominal | 0 | 異なる値 390 (例: `10/03/2004`, `11/03/2004`, `12/03/2004`, `13/03/2004`, `14/03/2004`) |
 | `Time` | text | nominal | 0 | 異なる値 24 (例: `00.00.00`, `01.00.00`, `02.00.00`, `03.00.00`, `04.00.00`) |
-| `CO.GT.` | number | continuous | 0 | 2.3260296239 〜 4.2255384264 (異なる値 9358) |
-| `PT08.S1.CO.` | number | continuous | 0 | 956.879532 〜 1039.850693 (異なる値 9357) |
-| `NMHC.GT.` | number | continuous | 0 | 88 〜 131.999999 (異なる値 9356) |
-| `C6H6.GT.` | number | continuous | 0 | 3.413811 〜 4.895589 (異なる値 9308) |
-| `PT08.S2.NMHC.` | number | continuous | 0 | 718.160993 〜 782.32197 (異なる値 9358) |
-| `NOx.GT.` | number | continuous | 0 | 145.316308 〜 218.394423 (異なる値 9358) |
-| `PT08.S3.NOx.` | number | continuous | 0 | 1017.071456 〜 1050.012385 (異なる値 9355) |
-| `NO2.GT.` | number | continuous | 0 | 62.680284 〜 79.228961 (異なる値 9352) |
-| `PT08.S4.NO2.` | number | continuous | 0 | 1067.192675 〜 1217.526351 (異なる値 9357) |
-| `PT08.S5.O3.` | number | continuous | 0 | 756.668566 〜 836.035531 (異なる値 9357) |
+| `CO(GT)` | number | continuous | 0 | 2.3260296239 〜 4.2255384264 (異なる値 9358) |
+| `PT08.S1(CO)` | number | continuous | 0 | 956.879532 〜 1039.850693 (異なる値 9357) |
+| `NMHC(GT)` | number | continuous | 0 | 88 〜 131.999999 (異なる値 9356) |
+| `C6H6(GT)` | number | continuous | 0 | 3.413811 〜 4.895589 (異なる値 9308) |
+| `PT08.S2(NMHC)` | number | continuous | 0 | 718.160993 〜 782.32197 (異なる値 9358) |
+| `NOx(GT)` | number | continuous | 0 | 145.316308 〜 218.394423 (異なる値 9358) |
+| `PT08.S3(NOx)` | number | continuous | 0 | 1017.071456 〜 1050.012385 (異なる値 9355) |
+| `NO2(GT)` | number | continuous | 0 | 62.680284 〜 79.228961 (異なる値 9352) |
+| `PT08.S4(NO2)` | number | continuous | 0 | 1067.192675 〜 1217.526351 (異なる値 9357) |
+| `PT08.S5(O3)` | number | continuous | 0 | 756.668566 〜 836.035531 (異なる値 9357) |
 | `T` | number | continuous | 0 | 6.004455 〜 29.995533 (異なる値 9356) |
 | `RH` | number | continuous | 0 | 36.052624 〜 73.947376 (異なる値 714) |
 | `AH` | number | continuous | 0 | 1.254513 〜 1.737728 (異なる値 9272) |

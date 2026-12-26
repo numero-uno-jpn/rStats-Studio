@@ -5,6 +5,7 @@ import EventValuePicker from '../../components/EventValuePicker.vue';
 import CheckField from '../../components/fields/CheckField.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
+import FactorOrderField from '../../components/fields/FactorOrderField.vue';
 import FormField from '../../components/fields/FormField.vue';
 import FormulaField from '../../components/fields/FormulaField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
@@ -17,6 +18,7 @@ import { formulaAliases } from '../../services/analysisData.js';
 import { inProduct } from '../../services/model-formula.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
+import { coxCategories } from './categories.js';
 
 const {
   addCoxSurvivalProfile, coxChangeVariables, coxSubgroupExposureVariable, coxSubgroupVariables, coxEventValue, coxFormula, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, numericColumnVariables, removeCoxSurvivalProfile, t,
@@ -25,6 +27,11 @@ const O = computed(() => optionText(locale.value));
 const nameOf = (variable) => variable.label || variable.name;
 const cellsOf = (variable) => usedRows(dataset.value).map((row) => row[variable.name]);
 const levelsOf = (variable) => orderedLevels(variable, cellsOf(variable));
+// The categories of the model, whose order and reference can be chosen.
+const factors = computed(() => {
+  const aliases = new Map(formulaAliases(dataset.value).map(({ variable, alias }) => [variable.id, alias]));
+  return coxCategories(dataset.value.variables, coxFormula.value, (id) => aliases.get(id));
+});
 const isBlank = (value) => value === '' || value === null || value === undefined;
 const levelChoices = (variable, value) => [...(isBlank(value) ? [{ value: '', name: t('selectValue') }] : []), ...levelsOf(variable).map((level) => ({ value: level, name: level }))];
 const candidates = computed(() => ({ ids: dataset.value.variables.filter((v) => ![coxTimeVariable.value, coxStatusVariable.value, coxStrataVariable.value].includes(v.id)).map((v) => v.id), reason: 'used' }));
@@ -58,6 +65,7 @@ const twice = computed(() => {
   <ColumnListPicker id="cox-changes" v-model="coxChangeVariables" kind="variables" foldable :max="4" :label="O('label.coxChangeVariables')" :hint="O('field.coxChangeVariables')" :accepts="changing" :dataset="dataset" :locale="locale" />
   <ColumnField id="cox-strata-variable" name="coxStrataVariable" label="survivalGroup" kind="category" empty="none" :exclude="[coxStatusVariable, coxTimeVariable]" />
   <FormulaField id="cox-formula" name="coxFormula" label="formula" help="formula" :build="coxFormulaOfChoice" :factor="({ number, category }) => number && category" :choose="(ids) => { coxPredictorVariables = ids; }" />
+  <FactorOrderField id="cox-levels" name="coxLevels" :label-text="O('label.factorOrder')" help="factorOrder" :variables="factors" format="list" />
   <NumberField id="cox-confidence" name="coxConfLevel" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
   <ColumnField id="cox-subgroup-exposure" name="coxSubgroupExposureVariable" :label-text="O('label.coxSubgroupExposureVariable')" :variables="comparable" empty="none" />
   <p v-if="twice" class="field-warning subgroup-twice" role="status">{{ twice }}</p>

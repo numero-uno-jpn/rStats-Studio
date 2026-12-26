@@ -1,6 +1,7 @@
-import { columnPositions } from '../../services/result-names.js';
+import { columnsIn } from '../../services/result-names.js';
 import { coefficientNames, withNames } from '../coefficient-names.js';
 import { ratioUnit } from '../table-shared.js';
+import { changedColumn } from './changes.js';
 import { inflationTable } from '../collinearity.js';
 import { subgroupTable } from '../subgroup-output.js';
 
@@ -11,15 +12,19 @@ export function coxTables(record, { T, t }) {
   const { result, options = {}, tableLocale: locale } = record;
   const { values: fit } = result;
   const formula = String(result.formula ?? fit.formula ?? '');
-  const columns = columnPositions(record, formula);
+  const columns = columnsIn(record);
   const named = (text) => text.split(',').map((part) => withNames(part.trim(), columns)).join(' / ');
   const outcome = named(formula.match(/\bSurv\s*\(([^)]*)\)/i)?.[1] ?? '') || t('dependent');
   const strata = [...formula.matchAll(/\bstrata\s*\(([^)]*)\)/gi)].map(([, inner]) => named(inner));
   // rStats.js keeps the model's own standard errors beside the robust ones, which z and p rest on.
   const errors = fit.usedRobust ? fit.robustSe : fit.stdError;
   const { changes } = result;
-  const after = (name) => name.replace(/^after_(v\d+)$/, (_, alias) => T('coxAfter', { name: withNames(alias, columns) }));
-  const rows = coefficientNames(fit, columns, T).map(after).map((name, i) => {
+  const changedTerm = (name) => {
+    const alias = changedColumn(changes, name);
+    return alias && T('coxAfter', { name: withNames(alias, columns) });
+  };
+  const rows = coefficientNames(fit, columns, T).map((given, i) => {
+    const name = changedTerm(fit.coefNames[i]) || given;
     const estimate = fit.coefficients[i];
     if (!Number.isFinite(estimate)) return { name, estimate: t('notEstimable') };
     const ratio = Math.exp(estimate);
@@ -66,7 +71,7 @@ export function coxTables(record, { T, t }) {
       rows: [{ n: changes?.n ?? fit.n, events: fit.nevent, statistic: model?.statistic, df: model?.df, p: model?.pValue }],
       notes: [T(`modelTest.${whole}`)],
     },
-    ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => after(withNames(term, columns)) }),
+    ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => changedTerm(term) || withNames(term, columns) }),
     ...(result.subgroups ? [subgroupTable(record, { T, t, level, ratio: t('hazardRatio') })] : []),
   ];
 }

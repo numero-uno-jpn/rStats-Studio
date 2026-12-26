@@ -14,7 +14,6 @@ const near = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual -
 
 let seed = 11;
 const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-// v1 id, v2 arm, v3 sex, v4 stage (numbers), v5 age, v6 time, v7 status
 const rows = Array.from({ length: 150 }, (_, i) => {
   const [arm, sex, stage, age] = [random() < 0.5 ? 'std' : 'new', random() < 0.5 ? 'F' : 'M', 1 + Math.floor(3 * random()), 40 + Math.floor(40 * random())];
   const hazard = Math.exp((arm === 'new' ? (sex === 'F' ? -1.1 : 0.1) : 0) + 0.3 * stage + 0.02 * (age - 60)) / 20;
@@ -37,7 +36,7 @@ const STRATA_TEST = [0.5414913905, 0.7628104581];
 async function cox(options = {}, change = {}) {
   const dataset = { variables: change.variables ?? variables, rows: change.rows ?? rows };
   const all = {
-    coxFormula: 'Surv(v6, v7) ~ v2 + v3 + v5', coxEventValue: '1', coxTies: 'efron', coxConfLevel: 0.95, coxRobust: false, coxZphTransform: 'km', coxZphGlobal: true, coxSurvivalConfInt: 0.95, coxSurvivalConfType: 'log',
+    coxFormula: 'Surv(time, status) ~ arm + sex + age', coxEventValue: '1', coxTies: 'efron', coxConfLevel: 0.95, coxRobust: false, coxZphTransform: 'km', coxZphGlobal: true, coxSurvivalConfInt: 0.95, coxSurvivalConfType: 'log',
     coxSubgroupExposureVariable: 'arm', coxSubgroupVariables: ['sex', 'stage'], ...options,
   };
   const result = await run({ api, rs, executionDataset: dataset, executionLocale: 'en', executionOptions: all, getOption: (key) => all[key], locale: { value: 'en' }, t });
@@ -60,7 +59,7 @@ test('the hazard ratio in each subgroup, and the interactions, are those of R', 
 });
 
 test('a column that stratifies the model keeps its own baseline hazards in the test', async () => {
-  const { subgroups } = (await cox({ coxFormula: 'Surv(v6, v7) ~ v2 + v5 + strata(v4)', coxSubgroupVariables: ['stage'] })).result;
+  const { subgroups } = (await cox({ coxFormula: 'Surv(time, status) ~ arm + age + strata(stage)', coxSubgroupVariables: ['stage'] })).result;
   compare(subgroups.rows.slice(1), STRATA);
   near(subgroups.tests[0].statistic, STRATA_TEST[0]); near(subgroups.tests[0].p, STRATA_TEST[1]); assert.equal(subgroups.tests[0].df, 2);
 });
@@ -82,7 +81,7 @@ test('a numeric comparison, coded 0 and 1 or measured, and names that are alike'
   const record = await cox({}, { variables: numeric, rows: coded });
   assert.deepEqual(record.result.subgroups.contrast, { level: '1', reference: '0' });
   compare(record.result.subgroups.rows, EXPECTED);
-  const factor = (await cox({ coxFormula: 'Surv(v6, v7) ~ v3 + factor(v2) + v5' }, { variables: numeric, rows: coded })).result.subgroups;
+  const factor = (await cox({ coxFormula: 'Surv(time, status) ~ sex + factor(arm) + age' }, { variables: numeric, rows: coded })).result.subgroups;
   compare(factor.rows, EXPECTED);
   const age = await cox({ coxSubgroupExposureVariable: 'age', coxSubgroupVariables: ['sex'] });
   assert.equal(age.result.subgroups.contrast, null);
@@ -103,10 +102,10 @@ test('a subgroup without an event in one arm has its numbers but no ratio; robus
 
 test('what cannot be compared is said, and without subgroups nothing changes', async () => {
   await assert.rejects(cox({ coxSubgroupExposureVariable: '' }), /No column is selected for “Subgroups: compared column”/);
-  await assert.rejects(cox({ coxFormula: 'Surv(v6, v7) ~ v5' }), /“arm” is compared in subgroups/);
-  await assert.rejects(cox({ coxFormula: 'Surv(v6, v7) ~ v2 * v5' }), /“arm” is compared in subgroups/);
-  await assert.rejects(cox({ coxFormula: 'Surv(v6, v7) ~ v2 + v3:v5' }), /“Sex” forms the subgroups/);
-  await assert.rejects(cox({ coxFormula: 'Surv(v6, v7) ~ v2 + factor(v4)', coxSubgroupExposureVariable: 'stage', coxSubgroupVariables: ['sex'] }), /two categories/);
+  await assert.rejects(cox({ coxFormula: 'Surv(time, status) ~ age' }), /“arm” is compared in subgroups/);
+  await assert.rejects(cox({ coxFormula: 'Surv(time, status) ~ arm * age' }), /“arm” is compared in subgroups/);
+  await assert.rejects(cox({ coxFormula: 'Surv(time, status) ~ arm + sex:age' }), /“Sex” forms the subgroups/);
+  await assert.rejects(cox({ coxFormula: 'Surv(time, status) ~ arm + factor(stage)', coxSubgroupExposureVariable: 'stage', coxSubgroupVariables: ['sex'] }), /two categories/);
   const none = await cox({ coxSubgroupVariables: [] });
   assert.equal('subgroups' in none.result, false);
   assert.deepEqual([analysisTables(none, 'en').length, analysisFigures(none, 'en').map(({ id }) => id)], [3, ['hazardRatios']]);

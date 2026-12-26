@@ -124,7 +124,7 @@ const silhouetteChartTable = computed(() => ({
       <ResultFigure figure-id="multivariate-silhouette" shape="standard" :without="[...X_RANGE, 'pointSize', 'lineWidth']" :spec="silhouetteChartSpec" :title="labels().silhouetteSummary" :table="silhouetteChartTable" :locale="locale" host-class="multivariate-plot multivariate-silhouette-plot" filename="multivariate-silhouette" />
     </div>
     <p v-else-if="isCluster" class="field-hint">{{ labels().silhouetteUnavailable }}</p>
-    <table v-if="isCluster" class="distribution-fit-table multivariate-cluster-table">
+    <table v-if="result.kind === 'multivariate-kmeans'" class="distribution-fit-table multivariate-cluster-table">
       <thead><tr><th>{{ labels().observations }}</th><th>{{ labels().cluster }}</th></tr></thead>
       <tbody>
         <tr v-for="(cluster, index) in result.clusterLabels" :key="index">

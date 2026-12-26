@@ -79,33 +79,33 @@ const linear = { outcomeVariable: 'y', predictorVariable: '' };
 
 test('GLM: the order of one factor leaves the defined order of the others (C-5)', async () => {
   const data = table(withLevels({ g: ['mid', 'low', 'high'] }), modelRows);
-  const { result } = await runAnalysis('glm', data, { ...logit, glmFormula: 'v4 ~ factor(v2) + factor(v3)', glmLevels: '{"v3":["3","1","2"]}' });
+  const { result } = await runAnalysis('glm', data, { ...logit, glmFormula: 'b ~ factor(g) + factor(c)', glmLevels: '{"c":["3","1","2"]}' });
   near(result.fit.coefficients, api.core.glm('b ~ g + c', { ...frame, c: frame.c.map(String) }, { family: 'binomial', levels: { g: ['mid', 'low', 'high'], c: ['3', '1', '2'] } }).coefficients);
 });
 
 test('Cox: the order defined for a numeric factor is used (C-6)', async () => {
   const data = table(withLevels({ c: ['3', '1', '2'] }), modelRows.map((row) => [row[0] + 1, ...row.slice(1)]));
-  const { result, tables } = await runAnalysis('coxph', data, { coxFormula: 'Surv(v1, v4) ~ factor(v3)', coxEventValue: '1', coxTimeVariable: 'y', coxStatusVariable: 'b' });
-  const survival = await runAnalysis('coxph', table(modelColumns.map((variable) => (variable.id === 'c' ? words('c', { levels: ['3', '1', '2'] }) : variable)), data.rows.map((row) => [row.y, row.g, String(row.c), row.b, row.k, row.x])), { coxFormula: 'Surv(v1, v4) ~ v3', coxEventValue: '1', coxTimeVariable: 'y', coxStatusVariable: 'b' });
+  const { result, tables } = await runAnalysis('coxph', data, { coxFormula: 'Surv(y, b) ~ factor(c)', coxEventValue: '1', coxTimeVariable: 'y', coxStatusVariable: 'b' });
+  const survival = await runAnalysis('coxph', table(modelColumns.map((variable) => (variable.id === 'c' ? words('c', { levels: ['3', '1', '2'] }) : variable)), data.rows.map((row) => [row.y, row.g, String(row.c), row.b, row.k, row.x])), { coxFormula: 'Surv(y, b) ~ c', coxEventValue: '1', coxTimeVariable: 'y', coxStatusVariable: 'b' });
   near(result.values.coefficients, survival.result.values.coefficients);
   assert.match(JSON.stringify(tables()[0].rows), /reference: 3/);
 });
 
 test('linear regression, GLM: categories that came after an order was kept stay in the model (C-11)', async () => {
   const expected = { levels: { g: ['mid', 'low', 'high'] } };
-  const lm = await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'v1 ~ v6 + factor(v2)', regressionLevels: { g: ['mid', 'low'] } });
+  const lm = await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'y ~ x + factor(g)', regressionLevels: { g: ['mid', 'low'] } });
   near(lm.result.values.coefficients, api.core.lm('y ~ x + g', frame, expected).coefficients);
-  const glm = await runAnalysis('glm', table(modelColumns, modelRows), { ...logit, glmFormula: 'v4 ~ factor(v2)', glmLevels: '{"v2":["mid","low"]}' });
+  const glm = await runAnalysis('glm', table(modelColumns, modelRows), { ...logit, glmFormula: 'b ~ factor(g)', glmLevels: '{"g":["mid","low"]}' });
   near(glm.result.fit.coefficients, api.core.glm('b ~ g', frame, { family: 'binomial', ...expected }).coefficients);
   const ordinal = (levels) => runAnalysis('regression', table(modelColumns, modelRows), { regressionModelType: 'ordinal', ordinalResponseVariable: 'c', ordinalPredictorVariables: ['g'], ordinalPlotVariable: 'g', ordinalLevels: JSON.stringify(levels) });
-  assert.deepEqual((await ordinal({ v3: ['2', '1'], v2: ['mid', 'low'] })).result.fit.coefficients, (await ordinal({ v3: ['2', '1', '3'], v2: ['mid', 'low', 'high'] })).result.fit.coefficients);
+  assert.deepEqual((await ordinal({ c: ['2', '1'], g: ['mid', 'low'] })).result.fit.coefficients, (await ordinal({ c: ['2', '1', '3'], g: ['mid', 'low', 'high'] })).result.fit.coefficients);
 });
 
 test('an order of categories with commas in their names, as a list and as the text of older work (C-12)', async () => {
   const order = ['No', 'Yes, often', 'Yes, rarely'];
   const expected = api.core.lm('y ~ k', frame, { levels: { k: order } }).coefficients;
   for (const kept of [order, 'No,Yes, often,Yes, rarely']) {
-    near((await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'v1 ~ factor(v5)', regressionLevels: { k: kept } })).result.values.coefficients, expected);
+    near((await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'y ~ factor(k)', regressionLevels: { k: kept } })).result.values.coefficients, expected);
   }
   assert.deepEqual(readOrder('a, b,a', ['a', 'a, b']), ['a, b', 'a']);
   assert.deepEqual(readOrder('b, a', ['a', 'b']), ['b', 'a']);
@@ -116,20 +116,20 @@ test('the category shown as the reference is the one calculated with (C-13)', as
   assert.deepEqual(orderedLevels(words('g'), pull(1)), ['high', 'low', 'mid']);
   assert.deepEqual(orderedLevels(words('g', { levels: sizes }), pull(1)), sizes);
   assert.deepEqual(orderedLevels(column('c', 'integer', 'nominal'), [10, 2, 1]), ['1', '2', '10']);
-  const { tables } = await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'v1 ~ factor(v2)' });
+  const { tables } = await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'y ~ factor(g)' });
   assert.match(JSON.stringify(tables()[0].rows), /reference: high/);
 });
 
 test('GLM: a column set back to continuous is one slope, whatever order is left (C-15)', async () => {
   const data = table(withLevels({ c: ['3', '1', '2'] }, { role: 'continuous' }), modelRows);
-  for (const glmLevels of ['', '{"v3":["3","1","2"]}']) {
-    const { result } = await runAnalysis('glm', data, { ...logit, glmFormula: 'v4 ~ v3', glmLevels });
+  for (const glmLevels of ['', '{"c":["3","1","2"]}']) {
+    const { result } = await runAnalysis('glm', data, { ...logit, glmFormula: 'b ~ c', glmLevels });
     near(result.fit.coefficients, api.core.glm('b ~ c', frame, { family: 'binomial' }).coefficients);
   }
 });
 
 test('estimated means: the table has the adjusted intervals of its figure, and names the adjustment (C-16)', async () => {
-  const { result } = await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'v1 ~ factor(v2) + v6', regressionEmmEnabled: true, regressionEmmVariables: ['g'], regressionEmmAdjust: 'bonferroni' });
+  const { result } = await runAnalysis('regression', table(modelColumns, modelRows), { ...linear, regressionFormula: 'y ~ factor(g) + x', regressionEmmEnabled: true, regressionEmmVariables: ['g'], regressionEmmAdjust: 'bonferroni' });
   const { summary, plotData } = result.emm;
   assert.match(summary.messages.join(' '), /bonferroni method for 3 estimates/);
   // Bonferroni for three means: the 1 - 0.05 / 6 quantile of t.
@@ -139,10 +139,10 @@ test('estimated means: the table has the adjusted intervals of its figure, and n
 });
 
 test('GLM: no word of an absent contrast (C-21)', async () => {
-  const { result } = await runAnalysis('glm', table(modelColumns, modelRows), { ...logit, glmFormula: 'v4 ~ factor(v3) + v2' });
+  const { result } = await runAnalysis('glm', table(modelColumns, modelRows), { ...logit, glmFormula: 'b ~ factor(c) + g' });
   assert.deepEqual((result.fit.warnings ?? []).filter((text) => /absent/.test(text)), []);
   const twelve = [...Array.from({ length: 10 }, (_, i) => column('z' + i)), column('n', 'integer', 'nominal'), column('b', 'integer', 'nominal')];
-  const wide = await runAnalysis('glm', table(twelve, modelRows.map((row) => [...Array(10).fill(row[5]), row[2], row[3]])), { ...logit, glmFormula: 'v12 ~ factor(v11)' });
+  const wide = await runAnalysis('glm', table(twelve, modelRows.map((row) => [...Array(10).fill(row[5]), row[2], row[3]])), { ...logit, glmFormula: 'b ~ factor(n)' });
   assert.deepEqual((wide.result.fit.warnings ?? []).filter((text) => /absent/.test(text)), []);
 });
 
@@ -271,7 +271,7 @@ test('the notes about the data are in every language with their values', () => {
 
 test('polynomial contrasts are named by the column, not by its place in the data', async () => {
   const data = table(withLevels({ g: sizes }), modelRows);
-  const { tables } = await runAnalysis('regression', data, { ...linear, regressionFormula: 'v1 ~ v2', regressionContrasts: { g: 'contr.poly' } });
+  const { tables } = await runAnalysis('regression', data, { ...linear, regressionFormula: 'y ~ g', regressionContrasts: { g: 'contr.poly' } });
   assert.match(JSON.stringify(tables()[0].rows), /g\.L.*g\.Q/);
 });
 

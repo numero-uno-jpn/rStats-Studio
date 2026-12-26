@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bindings } from '../src/generated/bindings/index.js';
-import { formulaAliases } from '../src/services/analysisData.js';
 import { runOpened } from './helpers/wizard-harness.js';
 
 // The order of categories in the generated forms and the model screens. Expected values: R 4.5.2 (survival, MASS, betareg,
@@ -86,7 +85,7 @@ test('weighted kappa takes the ratings by size, and words in their order', async
 });
 
 test('the model screens compare with the first category, also inside factor()', async () => {
-  const alias = Object.fromEntries(variables.map((item, i) => [item.name, 'v' + (i + 1)]));
+  const alias = Object.fromEntries(variables.map((item) => [item.name, item.name]));
   const lm = async (term, data) => numbers((await runOpened({ section: 'regression', settings: { outcomeVariable: 'v-y', predictorVariable: 'v-a', regressionFormula: `${alias.y} ~ ${alias.a} + ${term}` } }, data)).values.coefficients);
   for (const term of [alias.w, `factor(${alias.w})`]) near(await lm(term, dataset), [1.33533694997, 0.05221234823, 0.75848826746, 1.58806049255]);
   near(await lm(`factor(${alias.k})`, withLevels('k', ['30', '4', '12'])), [2.92339744252, 0.05221234823, -1.58806049255, -0.82957222509]);
@@ -99,10 +98,6 @@ test('the model screens compare with the first category, also inside factor()', 
   }
   const ordinal = await runOpened({ section: 'regression', settings: { regressionModelType: 'ordinal', ordinalResponseVariable: 'v-o', ordinalPredictorVariables: ['v-w', 'v-a'], ordinalPlotVariable: 'v-w', ordinalFormula: '' } }, withLevels('o', ['lo', 'md', 'top']));
   assert.match(ordinal.text, /0\.01135/); assert.match(ordinal.text, /0\.1676/);
-});
-
-test('the column numbers shown count the columns marked as not used', () => {
-  assert.deepEqual(formulaAliases({ variables: variables.slice(1, 3), allVariables: variables }).map((item) => item.alias), ['v2', 'v3']);
 });
 
 test('no form with predictors or an order of groups leaves them without levels', () => {

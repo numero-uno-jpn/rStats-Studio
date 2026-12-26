@@ -30,7 +30,9 @@ export function buildPairsGridSvg(grid, { options, Plot, colors, labels }) {
   const size = options.cellSize;
   const gap = 4;
   const pad = 16;
-  const rowHeading = 130;
+  // The statistics beside the names, when they are shown.
+  const summaries = grid.variables.map((_, i) => labels.summary?.(i) ?? []);
+  const rowHeading = summaries.some((lines) => lines.length) ? 250 : 130;
   const columnHeading = 34;
   const width = pad * 2 + rowHeading + k * size + (k - 1) * gap;
   const height = pad * 2 + columnHeading + k * size + (k - 1) * gap;
@@ -43,7 +45,14 @@ export function buildPairsGridSvg(grid, { options, Plot, colors, labels }) {
   const cellY = (i) => y0 + i * (size + gap);
   grid.variables.forEach((variable, j) => {
     svg.append(element('text', { x: cellX(j) + size / 2, y: pad + columnHeading - 10, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: colors.text }, truncate(labels.name(variable), Math.floor(size / 7))));
-    svg.append(element('text', { x: x0 - 10, y: cellY(j) + size / 2, 'text-anchor': 'end', 'dominant-baseline': 'middle', 'font-size': 12, 'font-weight': 700, fill: colors.text }, truncate(labels.name(variable), 18)));
+    const lines = summaries[j];
+    const middle = cellY(j) + size / 2 - lines.length * 7;
+    lines.forEach(([name, value], index) => {
+      const y = middle + 16 + index * 14;
+      svg.append(element('text', { x: x0 - 116, y, 'text-anchor': 'end', 'dominant-baseline': 'middle', 'font-size': 10, fill: colors.muted || colors.text }, name));
+      svg.append(element('text', { x: x0 - 10, y, 'text-anchor': 'end', 'dominant-baseline': 'middle', 'font-size': 10, fill: colors.text }, truncate(value, 24)));
+    });
+    svg.append(element('text', { x: x0 - 10, y: middle, 'text-anchor': 'end', 'dominant-baseline': 'middle', 'font-size': 12, 'font-weight': 700, fill: colors.text }, truncate(labels.name(variable), 18)));
   });
   grid.cells.forEach((row, i) => row.forEach((cell, j) => {
     const x = cellX(j);

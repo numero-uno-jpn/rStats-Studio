@@ -197,7 +197,7 @@ test('opening another work while a change is about to be saved: neither work is 
     const { manifest, integrity, ...rest } = window.__rStatsStudioTest.project();
     return { ...rest, dataset: { ...rest.dataset, id: 'second', rows: rest.dataset.rows.slice(0, 10) } };
   });
-  await page.locator('input.work-menu-file').setInputFiles({ name: 'second.rstatsproj', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'second.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('10 rows');
   await page.getByRole('checkbox', { name: 'Autosave' }).check();
   await workMenu(page, 'Save in this browser');

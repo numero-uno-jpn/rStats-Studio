@@ -6,6 +6,7 @@ import { computed } from 'vue';
 import { joinNumbers, readNumbers } from '../../services/number-list.js';
 import FormField from './FormField.vue';
 import { fieldProps, useOption } from './use-option.js';
+import { unlessTyping } from '../../services/typing.js';
 
 const props = defineProps({
   ...fieldProps,
@@ -41,7 +42,7 @@ function setPart(index, text) {
 <template>
   <FormField :id="id" :label="label" :help="helpKey" :required="required" :error="error" :note="note" :group="Boolean(items)">
     <div v-if="items" class="number-list">
-      <label v-for="(item, index) in items" :key="index">{{ item }}<input :id="index ? `${id}-${index}` : id" type="number" step="any" :value="parts[index]" @change="setPart(index, $event.target.value)"></label>
+      <label v-for="(item, index) in items" :key="index">{{ item }}<input :id="index ? `${id}-${index}` : id" type="number" step="any" :value="unlessTyping(index ? `${id}-${index}` : id, parts[index])" @change="setPart(index, $event.target.value)"></label>
     </div>
     <input v-else :id="id" v-model="value" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" :disabled="disabled" :placeholder="example" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? id + '-error' : id + '-note'" @change="tidy">
   </FormField>

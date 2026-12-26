@@ -1,3 +1,4 @@
+import { dataFileText } from '../i18n/data-files.js';
 import { defaultNumericRole } from '../services/column-role.js';
 import { computed, ref, toRaw, watch } from 'vue';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
@@ -89,8 +90,8 @@ export function useDatasetEditing(ctx) {
       const before = previous.variables.find((variable) => variable.id === id);
       const after = nextDataset.variables.find((variable) => variable.id === id);
       if (before && after && before.name !== after.name) return `${before.name} → ${after.name}`;
-      return after?.name || before?.name || id;
-    }))];
+      return after?.name || before?.name;
+    }).filter(Boolean))];
     const historySummary = {
       datasetReplaced,
       rowSetChanged: rowDiff.rowSetChanged,
@@ -151,7 +152,7 @@ export function useDatasetEditing(ctx) {
     const copy = cardStatusMessages[locale.value] || cardStatusMessages.en;
     const keys = { missing: 'reasonMissing', notNumeric: 'reasonNotNumeric', excluded: 'reasonExcluded' };
     const reason = newlyBlocked[0].reasons[0];
-    const reasonText = reason ? (copy[keys[reason.kind]] || reason.kind).replace('{name}', reason.name) : '';
+    const reasonText = reason ? (copy[keys[reason.kind]] || reason.kind).replace('{name}', reason.name || copy.unknownColumn) : '';
     const message = copy.toastBlocked.replace('{n}', newlyBlocked.length).replace('{reason}', reasonText);
     const entryId = latestUndoId();
     const ui = uiMessages[locale.value] || uiMessages.en;
@@ -173,6 +174,7 @@ export function useDatasetEditing(ctx) {
   }
 
   function describeAuditAction(entry) {
+    if (entry.action === 'data-close') return dataFileText(locale.value)('close');
     const keys = {
       edit: 'auditActionEdit', replace: 'auditActionReplace', 'data-import': 'auditActionImport',
       undo: 'auditActionUndo', redo: 'auditActionRedo', 'project-import': 'auditActionProjectImport',

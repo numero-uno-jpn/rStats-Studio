@@ -3,7 +3,7 @@
 // node_modules/.cache/rstats-samples (not in git).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import * as io from '@numero-uno-jpn/rstats/io';
-import { buildImportedRows, makeVariables, readByExtension } from '../../src/services/rstats-io.js';
+import { buildImportedRows, makeVariables, originalNames, readByExtension } from '../../src/services/rstats-io.js';
 import { SAMPLE_DATASETS_BASE } from '../../src/services/sample-datasets.js';
 
 const CACHE = new URL('../../node_modules/.cache/rstats-samples/', import.meta.url);
@@ -34,6 +34,7 @@ export async function sampleDataset(id) {
   if (!entry) throw new Error('Unknown sample dataset: ' + id);
   const bytes = await cached(entry.file);
   const { result, kind } = readByExtension(io, bytes, 'csv');
+  originalNames(io, bytes, 'csv', {}, result);
   const variables = makeVariables(result, kind);
   const { rows } = buildImportedRows(result, variables, kind);
   return { id: 'sample-' + id, name: entry.name, revision: 0, variables, rows };

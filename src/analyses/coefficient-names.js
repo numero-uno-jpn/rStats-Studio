@@ -1,14 +1,15 @@
 // The names of the coefficients of a model with a formula, for the result tables (<id>/table.js).
+import { changeWords } from '../services/formula-words.js';
 
-/** The text of a formula with the names of the columns instead of v1, v2, … (their position in the data). */
+/** The text of a formula with the columns as they are called in the data. `columns`: columnsByName (services/result-names.js). */
 export function withNames(text, columns) {
-  return String(text).replace(/(?<![\p{L}\p{N}_.])v(\d+)(?![\p{L}\p{N}_.])/gu, (short, position) => {
-    const variable = columns.get(Number(position));
-    return variable ? variable.label || variable.name : short;
+  return changeWords(text, (word) => {
+    const variable = columns.get(word);
+    return variable && (variable.label || variable.name);
   }).replace(/^factor\((.*)\)$/, '$1');
 }
 
-/** The parts of a term, "v1:log(v2)" → ["v1", "log(v2)"]: a colon within parentheses separates nothing. */
+/** The parts of a term, "age:log(dose)" → ["age", "log(dose)"]: a colon within parentheses separates nothing. */
 function partsOf(term) {
   const parts = [''];
   let depth = 0;
@@ -64,5 +65,43 @@ export function describeCoefficients(fit, columns, T) {
   });
 }
 
+/** The names of coefficients that come without their terms (an ordinal regression): age16 → "age: 16". */
+export function joinedNames(names, xlevels, columns) {
+  const found = new Map(Object.entries(xlevels ?? {}).flatMap(([part, levels]) => levels.map((level) => [part + level, `${withNames(part, columns)}: ${level}`])));
+  return names.map((name) => found.get(name) ?? partsOf(name).map((part) => found.get(part) ?? withNames(part, columns)).join(' × '));
+}
+
 /** Only the names. */
 export const coefficientNames = (fit, columns, T) => describeCoefficients(fit, columns, T).map((item) => item.name);
+
+/**
+ * The same for coefficients that come without their terms (ordinal and mixed models, survival, meta-regression), read from the
+ * categories: { name, compares }. `xlevels`, `contrasts`: those of the fit; `fit`: with its terms, where they are known.
+ */
+export function describeNames(names, { fit, xlevels = {}, contrasts = {} }, columns, T) {
+  if (fit?.assign && fit.termLabels && fit.coefNames?.length === names.length && names.every((name, i) => name === fit.coefNames[i])) return describeCoefficients(fit, columns, T);
+  const factors = Object.keys(xlevels).sort((a, b) => b.length - a.length);
+  const named = (part) => withNames(part, columns).replace(/^factor\(([^,()]+),.*\)$/, '$1').replace(/^([^,()]+), *levels *=.*$/, '$1');
+  const read = (part) => {
+    for (const factor of factors) {
+      if (!part.startsWith(factor)) continue;
+      const rest = part.slice(factor.length);
+      const treatment = (contrasts[factor] ?? 'contr.treatment') === 'contr.treatment';
+      if (treatment && xlevels[factor].map(String).includes(rest)) return { name: `${named(factor)}: ${rest}`, first: xlevels[factor][0], own: rest === String(xlevels[factor][0]) };
+      if (/^(\.[LQC]|\^\d+)$/.test(rest)) return { name: named(factor) + rest };
+      if (!treatment && rest) return { name: `${named(factor)}: ${T('contrast')} ${rest}` };
+    }
+    const coded = /^factor\(([^,()]+),.*\)(.+)$/.exec(part);
+    return { name: coded ? `${named(coded[1])}: ${coded[2]}` : named(part) };
+  };
+  // Without an intercept a factor has a coefficient for its first category, too.
+  const whole = new Set(factors.filter((factor) => names.includes(factor + xlevels[factor][0])));
+  return names.map((name) => {
+    if (/^(\(Intercept\)|intrcpt|intercept)$/.test(name)) return { name: T('intercept'), compares: false };
+    if (/.\|./.test(name)) return { name, compares: false };
+    const parts = partsOf(name).map(read);
+    const every = [...whole].some((factor) => name.startsWith(factor));
+    const reference = parts.length === 1 && parts[0].first !== undefined && !every;
+    return { name: parts.map((part) => part.name).join(' × ') + (reference ? ` (${T('reference', { level: parts[0].first })})` : ''), compares: !every };
+  });
+}

@@ -226,12 +226,11 @@ const modelData = () => ({
   variables: COLUMNS.slice(1).map((name) => (name === 'g' ? { id: 'id-g', name, label: name, type: 'text', role: 'nominal' } : number(name))),
   rows: CELLS.map((cells) => Object.fromEntries(cells.map((cell, k) => [COLUMNS[k], cell]))),
 });
-const key = (name) => 'v' + COLUMNS.indexOf(name);
 const MODELS = [
-  ['regression', { outcomeVariable: 'id-y', predictorVariable: 'id-x', regressionFormula: `${key('y')} ~ ${key('x')} + ${key('g')}`, regressionWeights: 'id-w' }, ['fitted_lm', 'resid_lm', 'rstandard_lm', 'leverage_lm', 'cooks_lm']],
-  ['regression', { outcomeVariable: 'id-y', predictorVariable: 'id-x', regressionFormula: `${key('y')} ~ ${key('x')} + ${key('g')}`, regressionWeights: 'id-w', regressionNaAction: 'exclude' }, ['fitted_lm', 'resid_lm', 'rstandard_lm', 'leverage_lm', 'cooks_lm']],
-  ['glm', { glmResponseVariable: 'id-e', glmPredictorVariables: ['id-x', 'id-g'], glmFamily: 'binomial', glmLink: 'logit', glmFormula: `${key('e')} ~ ${key('x')} + ${key('g')}` }, ['fitted_glm', 'resid_glm', 'pearson_glm', 'leverage_glm', 'cooks_glm']],
-  ['coxph', { coxTimeVariable: 'id-t', coxStatusVariable: 'id-e', coxEventValue: '1', coxPredictorVariables: ['id-x', 'id-g'], coxStrataVariable: '', coxFormula: `Surv(${key('t')}, ${key('e')}) ~ ${key('x')} + ${key('g')}` }, ['lp_coxph', 'martingale_coxph', 'deviance_coxph']],
+  ['regression', { outcomeVariable: 'id-y', predictorVariable: 'id-x', regressionFormula: `y ~ x + g`, regressionWeights: 'id-w' }, ['fitted_lm', 'resid_lm', 'rstandard_lm', 'leverage_lm', 'cooks_lm']],
+  ['regression', { outcomeVariable: 'id-y', predictorVariable: 'id-x', regressionFormula: `y ~ x + g`, regressionWeights: 'id-w', regressionNaAction: 'exclude' }, ['fitted_lm', 'resid_lm', 'rstandard_lm', 'leverage_lm', 'cooks_lm']],
+  ['glm', { glmResponseVariable: 'id-e', glmPredictorVariables: ['id-x', 'id-g'], glmFamily: 'binomial', glmLink: 'logit', glmFormula: `e ~ x + g` }, ['fitted_glm', 'resid_glm', 'pearson_glm', 'leverage_glm', 'cooks_glm']],
+  ['coxph', { coxTimeVariable: 'id-t', coxStatusVariable: 'id-e', coxEventValue: '1', coxPredictorVariables: ['id-x', 'id-g'], coxStrataVariable: '', coxFormula: `Surv(t, e) ~ x + g` }, ['lp_coxph', 'martingale_coxph', 'deviance_coxph']],
   ['multivariate', { multivariateMethod: 'lda', multivariateLdaGrouping: 'id-g', multivariateLdaPredictors: ['id-x', 'id-y'] }, ['class_lda', 'prob_b_lda', 'LD1_lda']],
   ['multivariate', { multivariateMethod: 'mds', multivariateVariables: ['id-x', 'id-y'], multivariateMdsDimensions: '2' }, ['MDS1', 'MDS2']],
   ['decomposition', { decompMethod: 'stl', decompValueVariable: 'id-s', decompOrderVariable: 'id-when', decompFrequency: '4', decompSWindow: 'periodic' }, ['trend_stl', 'seasonal_stl', 'remainder_stl']],

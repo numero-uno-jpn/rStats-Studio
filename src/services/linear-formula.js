@@ -1,13 +1,17 @@
 // The predictors of the linear model as chosen columns. A single number is kept as `predictorVariable` alone, anything else
 // as the formula, so that saved work keeps its settings: a formula made of columns only is read back into the choice.
+import { NAME } from './formula-words.js';
+
 const compact = (text) => String(text ?? '').replace(/\s+/g, '');
 
-/** The aliases in `v4 ~ v3 + factor(v2)` (also with `- 1`), or null for a formula with anything else in it. */
+const RIGHT = new RegExp(`^${NAME}~(.+?)(?:-1|\\+0)?$`, 'u');
+const TERM = new RegExp(`^(?:factor\\((${NAME})\\)|(${NAME}))$`, 'u');
+/** The names in `score ~ age + factor(group)` (also with `- 1`), or null for a formula with anything else in it. */
 export function plainTerms(formula) {
-  const [, right] = compact(formula).match(/^v\d+~(.+?)(?:-1|\+0)?$/) ?? [];
+  const [, right] = compact(formula).match(RIGHT) ?? [];
   if (!right) return null;
   const terms = right.split('+').map((term) => {
-    const [, factor, plain] = term.match(/^(?:factor\((v\d+)\)|(v\d+))$/) ?? [];
+    const [, factor, plain] = term.match(TERM) ?? [];
     return factor ?? plain;
   });
   return terms.every(Boolean) && new Set(terms).size === terms.length ? terms : null;

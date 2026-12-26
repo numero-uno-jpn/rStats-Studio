@@ -78,7 +78,7 @@ export function useAnalysisOptions(dataset) {
   const coxEventValue = ref('');
   const coxPredictorVariables = ref(['age']);
   const coxStrataVariable = ref('group');
-  const coxFormula = ref('Surv(v5, v6) ~ v3 + strata(v2)');
+  const coxFormula = ref('');
   const coxTies = ref('efron');
   const coxConfLevel = ref(0.95);
   const coxWeights = ref('');
@@ -92,6 +92,7 @@ export function useAnalysisOptions(dataset) {
   const coxSubgroupExposureVariable = ref('');
   const coxSubgroupVariables = ref([]);
   const coxChangeVariables = ref([]);
+  const coxLevels = ref({});
   const glmSubgroupExposureVariable = ref('');
   const correlationAdjustVariables = ref([]);
   const glmErrors = ref('model'), glmClusterVariable = ref(''), glmTrialsVariable = ref(''), regressionErrors = ref('model'), regressionClusterVariable = ref('');
@@ -104,7 +105,7 @@ export function useAnalysisOptions(dataset) {
   const glmQuasiVariance = ref('constant');
   const glmTheta = ref(1);
   const glmPower = ref(0.5);
-  const glmFormula = ref('v4 ~ v3');
+  const glmFormula = ref('');
   const glmWeights = ref('');
   const glmOffset = ref('');
   const glmNaAction = ref('omit');
@@ -379,7 +380,7 @@ export function useAnalysisOptions(dataset) {
   const regressionEmmComparisonAdjust = ref('tukey');
   const regressionEmmAlpha = ref(0.05);
   const regressionEmmAdvancedOptionsJson = ref('{}');
-  // Formula name of a numeric column → the values the means are for, as typed: {"v3":"45, 60"}.
+  // Formula name of a numeric column → the values the means are for, as typed: {"age":"45, 60"}.
   const regressionEmmAt = ref('{}');
   const regressionIntercept = ref(true);
   const regressionModelType = ref('linear');
@@ -548,6 +549,7 @@ export function useAnalysisOptions(dataset) {
     coxSubgroupExposureVariable,
     coxSubgroupVariables,
     coxChangeVariables,
+    coxLevels,
     glmSubgroupExposureVariable,
     correlationAdjustVariables,
     glmErrors,

@@ -60,7 +60,7 @@ async function refresh() {
   }
 }
 watch(() => props.distribution, refresh);
-watch(() => [props.values, props.kind, props.frequencyRows, props.variable?.role, props.variable?.levels], refresh, { deep: true, immediate: true });
+watch(() => [props.values, props.kind, props.frequencyRows, props.variable?.role, props.variable?.levels], refresh, { immediate: true });
 </script>
 
 <template>

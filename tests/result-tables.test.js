@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { formulaName } from '../src/services/formula-words.js';
 import assert from 'node:assert/strict';
 import * as rs from '@numero-uno-jpn/rstats';
 import * as tests from '@numero-uno-jpn/rstats/tests';
@@ -10,7 +11,6 @@ import { tableOneClipboard } from '../src/services/table-one-format.js';
 import { runTTestAnalysis } from '../src/services/ttest-analysis.js';
 import { createAnalysisInputSnapshot } from '../src/services/analysis-input-snapshot.js';
 import { serializeReportHtml } from '../src/services/report-export.js';
-import { shortNames } from '../src/services/result-names.js';
 import { runAnovaAnalysis } from '../src/services/anova-analysis.js';
 
 const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) <= 1e-9 * Math.max(1, Math.abs(expected)), `${message ?? ''} ${actual} ≠ ${expected}`);
@@ -146,12 +146,12 @@ test('ANOVA tables hold the values of R (oneway.test, TukeyHSD, Games–Howell b
 });
 
 const regression = (formula, options = {}, data = {}) => {
-  const values = rs.lm(formula, { v1: gy, v2: g, v3: gx, ...data }, options);
+  const values = rs.lm(formula, { score: gy, group: g, time: gx, ...data }, options);
   return { section: 'regression', options: {}, inputSnapshot: { dataset: { variables: [{ id: 'a', name: 'score', label: '得点' }, { id: 'b', name: 'group' }, { id: 'c', name: 'time' }] } }, result: { kind: 'regression', values, formula, confidenceInterval: tests.confint(values, { level: 0.95 }), confidenceLevel: 0.95 } };
 };
 
 test('regression tables hold the values of R (lm, confint) and name the terms', () => {
-  const [table, fit] = analysisTables(regression('v1 ~ v2 * v3'), 'en');
+  const [table, fit] = analysisTables(regression('score ~ group * time'), 'en');
   assert.equal(table.title, '得点: coefficients of the linear regression');
   assert.deepEqual(table.rows.map((row) => row.name), ['Intercept', 'group: b (reference: a)', 'group: c (reference: a)', 'time', 'group: b × time', 'group: c × time']);
   const reference = [
@@ -169,49 +169,39 @@ test('regression tables hold the values of R (lm, confint) and name the terms', 
 });
 
 test('regression: no intercept, a term that cannot be estimated, other contrasts and written functions', () => {
-  const [through, fit] = analysisTables(regression('v1 ~ v3 - 1'), 'en');
+  const [through, fit] = analysisTables(regression('score ~ time - 1'), 'en');
   near(through.rows[0].estimate, 2.52661290322581); near(through.rows[0].interval[1], 3.18404732292776); near(fit.rows[0].rSquared, 0.829148237750754);
-  const [aliased] = analysisTables(regression('v1 ~ v3 + I(2*v3) + v2'), 'ja');
+  const [aliased] = analysisTables(regression('score ~ time + I(2*time) + group'), 'ja');
   assert.deepEqual(aliased.rows.map((row) => row.name), ['切片', 'time', 'I(2 * time)', 'group: b (基準: a)', 'group: c (基準: a)']);
   const cells = resultMatrix(aliased, 'ja').body[2];
   assert.deepEqual(cells, ['I(2 * time)', '推定不能', '—', '—', '—', '—']);
   // The rows after it keep their own values.
   near(aliased.rows[4].estimate, rs.lm('y ~ x + g', { y: gy, x: gx, g }).coefTable.estimate[3]);
-  assert.deepEqual(analysisTables(regression('v1 ~ v2 - 1'), 'en')[0].rows.map((row) => row.name), ['group: a', 'group: b', 'group: c']);
-  assert.deepEqual(analysisTables(regression('v1 ~ v2', { contrasts: { v2: 'contr.sum' } }), 'en')[0].rows.map((row) => row.name), ['Intercept', 'group: contrast 1', 'group: contrast 2']);
-  assert.deepEqual(analysisTables(regression('v1 ~ v2 - 1', { contrasts: { v2: 'contr.sum' } }), 'en')[0].rows.map((row) => row.name), ['group: a', 'group: b', 'group: c']);
-  const coded = regression('v1 ~ factor(v2)', {}, { v2: gy.map((_, i) => [1, 2, 3][i % 3]) });
+  assert.deepEqual(analysisTables(regression('score ~ group - 1'), 'en')[0].rows.map((row) => row.name), ['group: a', 'group: b', 'group: c']);
+  assert.deepEqual(analysisTables(regression('score ~ group', { contrasts: { group: 'contr.sum' } }), 'en')[0].rows.map((row) => row.name), ['Intercept', 'group: contrast 1', 'group: contrast 2']);
+  assert.deepEqual(analysisTables(regression('score ~ group - 1', { contrasts: { group: 'contr.sum' } }), 'en')[0].rows.map((row) => row.name), ['group: a', 'group: b', 'group: c']);
+  const coded = regression('score ~ factor(group)', {}, { group: gy.map((_, i) => [1, 2, 3][i % 3]) });
   assert.deepEqual(analysisTables(coded, 'en')[0].rows.map((row) => row.name), ['Intercept', 'group: 2 (reference: 1)', 'group: 3 (reference: 1)']);
-  assert.equal(analysisTables(regression('log(v1) ~ log(v3)'), 'en')[0].title, 'log(得点): coefficients of the linear regression');
-  assert.equal(analysisTables(regression('v1 ~ log(v3)'), 'en')[0].rows[1].name, 'log(time)');
+  assert.equal(analysisTables(regression('log(score) ~ log(time)'), 'en')[0].title, 'log(得点): coefficients of the linear regression');
+  assert.equal(analysisTables(regression('score ~ log(time)'), 'en')[0].rows[1].name, 'log(time)');
   // A category with a colon, and one that begins like another.
-  const levels = { v2: gy.map((_, i) => ['a', 'b:1', 'b'][i % 3]) };
-  assert.deepEqual(analysisTables(regression('v1 ~ v2 * v3', {}, levels), 'en')[0].rows.map((row) => row.name).slice(1), ['group: b (reference: a)', 'group: b:1 (reference: a)', 'time', 'group: b × time', 'group: b:1 × time']);
+  const levels = { group: gy.map((_, i) => ['a', 'b:1', 'b'][i % 3]) };
+  assert.deepEqual(analysisTables(regression('score ~ group * time', {}, levels), 'en')[0].rows.map((row) => row.name).slice(1), ['group: b (reference: a)', 'group: b:1 (reference: a)', 'time', 'group: b × time', 'group: b:1 × time']);
 });
 
 test('regression: names come from the data of the run, missing rows are counted, a perfect fit stays readable', () => {
-  const record = regression('v1 ~ v3', { naAction: 'omit' }, { v3: [...gx.slice(0, 14), null] });
+  const record = regression('score ~ time', { naAction: 'omit' }, { time: [...gx.slice(0, 14), null] });
   const [table] = analysisTables(record, 'en', [{ id: 'z', name: 'changed since' }]);
   assert.equal(table.rows[1].name, 'time');
   assert.ok(table.notes.includes('Rows left out: 1'));
-  const [perfect] = analysisTables(regression('v1 ~ v3', {}, { v1: gx.map((value) => 2 * value + 1) }), 'en');
+  const [perfect] = analysisTables(regression('score ~ time', {}, { score: gx.map((value) => 2 * value + 1) }), 'en');
   assert.equal(resultMatrix(perfect, 'en').body[1][1], '2.00');
   assert.deepEqual(analysisTables({ section: 'regression', result: { kind: 'ordinal-regression', values: {} } }, 'en'), []);
 });
 
-test('v1, v2, … are the positions among all columns, though a record keeps only the columns it used', () => {
-  const dataset = { id: 'd', revision: 1, name: 'x', variables: ['id', 'a', 'b', 'y'].map((name) => ({ id: name, name })), rows: [{ __rowId: '1', id: 1, a: 1, b: 2, y: 3 }] };
-  const inputSnapshot = createAnalysisInputSnapshot(dataset, { dependencyVersion: 2, datasetWide: false, columnIds: ['y', 'a'] });
-  const names = (snapshot, text = 'v4 ~ v2') => shortNames({ section: 'regression', options: {}, inputSnapshot: snapshot }, text).map(({ short, name }) => `${short}=${name}`);
-  assert.deepEqual(names(inputSnapshot), ['v2=a', 'v4=y']);
-  // Saved earlier, without the positions: named when it is certain, otherwise left as they are.
-  const { columnPositions: _, ...rest } = inputSnapshot.dataset;
-  assert.deepEqual(names({ ...inputSnapshot, dataset: rest }), ['v2=a', 'v4=y']);
-  assert.deepEqual(names({ ...inputSnapshot, dataset: rest }, 'v4 ~ 1'), []);
-});
-
 test('a report keeps the tables as text in 8 languages, escaped, before the detailed output', () => {
-  const record = regression('v1 ~ v2');
+  const name = formulaName('<b>群</b>');
+  const record = regression(`score ~ ${name}`, {}, { [name]: g });
   record.inputSnapshot.dataset.variables[1].name = '<b>群</b>';
   const tables = analysisTableTexts(record);
   assert.deepEqual(Object.keys(tables), RESULT_TABLE_LOCALES);

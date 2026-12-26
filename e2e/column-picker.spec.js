@@ -40,7 +40,7 @@ test('alpha: only columns of numbers, one column is not enough, two run', async 
   await page.keyboard.press('ArrowDown');
   await expect(picker.getByRole('checkbox', { name: 'q3' })).toBeFocused();
   await run(page);
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toBeAttached({ timeout: 15000 });
 });
 
 test('the statistics show on hover and on keyboard focus, and Esc hides them', async ({ page }) => {
@@ -66,5 +66,5 @@ test('Page test: the chosen columns keep the order they are given', async ({ pag
   await page.keyboard.press('Alt+End');
   await expect(chosen).toHaveText(['q1', 'q2', 'q3']);
   await run(page);
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toBeAttached({ timeout: 15000 });
 });

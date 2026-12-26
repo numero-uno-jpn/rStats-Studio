@@ -56,11 +56,11 @@ function call(setupResult, state, dataset, models = []) {
   return { resolved, outcome };
 }
 
-test('formula names: syntactic names stay; others get a stand-in usable in a formula', () => {
+test('formula names: syntactic names stay; other characters are written by their code', () => {
   const names = formulaNames([
     { id: 'a', name: 'score' }, { id: 'b', name: '体重 kg' }, { id: 'c', name: '1st' }, { id: 'd', name: '体重.kg' }, { id: 'e', name: 'sepal.length' },
   ]);
-  assert.deepEqual([...names.values()], ['score', '体重.kg', 'X1st', '体重.kg.2', 'sepal.length']);
+  assert.deepEqual([...names.values()], ['score', '体重_x20_kg', '._x31_st', '体重.kg', 'sepal.length']);
 });
 
 test('tTest, two groups: the slots build the formula; the group order of the data definition is passed as levels', () => {
@@ -135,6 +135,21 @@ test('emmeans of an lm card: the model comes from the Notebook, specs are column
   assert.ok(outcome.ok, JSON.stringify(outcome.errors));
   assert.equal(outcome.value.emmean?.length ?? outcome.value.grid?.length ?? 2, 2);
   assert.deepEqual(resolveCall({ ...emmSetup, state, dataset, models: [] }).problems, [{ path: 'object', code: 'modelMissing' }]);
+});
+
+test('a column written into a field of text is found by the name it has in the data, also one with a space', () => {
+  const lmSetup = setup('lm', 'sig-01');
+  const dataset = study();
+  const lm = call(lmSetup, { ...lmSetup.state, slots: { response: 'v-score', predictors: ['v-time'] } }, dataset);
+  const models = notebookModels([{ id: 'card-lm', section: 'rs:lm', result: { values: lm.outcome.value }, dependencies: { columnIds: lm.resolved.columnIds } }]);
+  const addSetup = setup('add1', 'sig-01');
+  const scopeOf = (scope) => {
+    const state = { ...addSetup.state, values: { ...addSetup.state.values, fit: { card: 'card-lm' }, 'options.scope': scope } };
+    assert.ok(stateColumnIds(state, addSetup.overload, dataset).includes('v-after'), scope);
+    return resolveCall({ ...addSetup, state, dataset, models }).values['options.scope'];
+  };
+  assert.equal(scopeOf('~ `score after` + group'), '~ score_x20_after + group');
+  assert.equal(scopeOf('score after'), 'score_x20_after');
 });
 
 test('bindings: every overload, path and category exists, with English and Japanese text', () => {

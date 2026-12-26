@@ -1,6 +1,7 @@
 // The content of a model in the generated forms: the field of the other analyses of models, and the same answers (§66).
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { openModelMore } from './helpers/write-formula.js';
 
 const SAMPLE_BASE = 'https://numero-uno-jpn.github.io/rStats.js/datasets/';
 const FIXTURES = new URL('../tests/fixtures/sample-datasets/', import.meta.url);
@@ -34,11 +35,12 @@ test('a mixed model: repeated within a person, an effect that depends on a colum
   const predictor = (name) => page.locator('#generated-slot-predictors').getByRole('checkbox', { name, exact: true });
   await expect(content).toContainText('Rows of the same subject_id are alike');
   await run(page);
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toBeAttached({ timeout: 15000 });
   await expect(page.locator('[data-table="effect-1"]')).toHaveCount(0);
   // Nothing added: the chosen columns tell the model.
   expect(await formulaOf(page, 'lmer')).toBeNull();
 
+  await openModelMore(page);
   await page.locator('.model-add-product').click();
   await page.locator('.model-part .part-take').click();
   await page.locator('.model-slopes input').check();
@@ -61,5 +63,5 @@ test('a model whose result does not answer them has the same field without the b
   await expect(page.locator('.model-content')).toContainText('is explained by');
   await expect(page.locator('.model-add-product, .model-add-curve')).toHaveCount(0);
   await run(page);
-  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toBeAttached({ timeout: 15000 });
 });

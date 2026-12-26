@@ -37,11 +37,32 @@ function remember(error) {
   return error;
 }
 
-function tagErrors(fn) {
+// The calls of a run, for the code in reports (services/analysis-code.js): [{ area, name, args, value }]. Only what the
+// app itself calls: not the calls inside the engine, nor those of a function given to it (bootstrap).
+const running = new Set();
+let inside = 0;
+/**
+ * Notes the calls until the function returned is called, which gives them: null when another run went on at the same time,
+ * as the calls of the two cannot be told apart. `watch`: for tests, which look on while a run notes its own.
+ */
+export function noteCalls({ watch = false } = {}) {
+  const run = { noted: [], alone: true, watch };
+  if (!watch) for (const other of running) if (!other.watch) { other.alone = false; run.alone = false; }
+  running.add(run);
+  return () => { running.delete(run); return run.alone ? run.noted : null; };
+}
+
+function tagErrors(fn, area, name) {
   const settle = (value) => (typeof value?.then === 'function' ? value.then(undefined, (error) => { throw remember(error); }) : value);
   return new Proxy(fn, {
     apply(target, thisArg, args) {
-      try { return settle(Reflect.apply(target, thisArg, args)); } catch (error) { throw remember(error); }
+      const noting = inside ? [] : [...running];
+      inside += 1;
+      try {
+        const value = settle(Reflect.apply(target, thisArg, args));
+        for (const { noted } of noting) noted.push({ area, name, args, value });
+        return value;
+      } catch (error) { throw remember(error); } finally { inside -= 1; }
     },
     construct(target, args, newTarget) {
       try { return Reflect.construct(target, args, newTarget); } catch (error) { throw remember(error); }
@@ -49,16 +70,16 @@ function tagErrors(fn) {
   });
 }
 
-function withTaggedErrors(namespace) {
+function withTaggedErrors(namespace, area) {
   return Object.freeze(Object.fromEntries(Object.entries(namespace)
-    .map(([name, value]) => [name, typeof value === 'function' ? tagErrors(value) : value])));
+    .map(([name, value]) => [name, typeof value === 'function' ? tagErrors(value, area, name) : value])));
 }
 
 export function loadRStatsArea(area) {
   const loader = loaders[area];
   if (!loader) return Promise.reject(new Error('Unknown part of the statistics engine: ' + area));
   if (!modulePromises.has(area)) {
-    modulePromises.set(area, loader().then(withTaggedErrors).catch((error) => {
+    modulePromises.set(area, loader().then((namespace) => withTaggedErrors(namespace, area)).catch((error) => {
       modulePromises.delete(area);
       throw new Error('The statistics engine could not be loaded (' + area + '): ' + error.message);
     }));

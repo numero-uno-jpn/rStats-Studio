@@ -7,14 +7,9 @@ registerHooks({
   load(url, context, next) {
     if (!url.endsWith('/src/services/rstats-areas.js')) return next(url, context);
     const source = readFileSync(new URL(url), 'utf8');
-    const change = (text, from, to) => {
-      if (text.split(from).length !== 2) throw new Error('rstats-areas.js has changed: ' + from);
-      return text.replace(from, () => to);
-    };
-    const spied = change(change(change(source,
-      'function tagErrors(fn) {', 'function tagErrors(fn, name) {'),
-    'tagErrors(value) : value', 'tagErrors(value, name) : value'),
-    'settle(Reflect.apply(target, thisArg, args))', 'globalThis.__engineCall(name, args, () => settle(Reflect.apply(target, thisArg, args)))');
+    const call = 'settle(Reflect.apply(target, thisArg, args))';
+    if (source.split(call).length !== 2 || !source.includes('function tagErrors(fn, area, name)')) throw new Error('rstats-areas.js has changed: ' + call);
+    const spied = source.replace(call, () => `globalThis.__engineCall(name, args, () => ${call})`);
     return { format: 'module', shortCircuit: true, source: spied };
   },
 });

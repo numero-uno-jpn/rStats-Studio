@@ -4,7 +4,12 @@ import { expect, test } from '@playwright/test';
 // The results as tables for an article (docs/UI_SPECIFICATION.ja.md §34).
 async function run(page, section) {
   await page.goto('/');
-  await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
+  // A tab opened again is where it was: at the analysis before.
+  await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().waitFor();
+  await page.waitForTimeout(300);
+  const picker = page.locator('.analysis-picker-button:visible').first();
+  if (await picker.count()) await picker.click();
+  else await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   await page.locator(`.analysis-picker-panel [data-section="${section}"]`).first().click();
   await page.locator('.run-button').click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
@@ -56,7 +61,7 @@ test('a report has the tables in the language of the result, then the output', a
   const preview = page.frameLocator('.report-preview-frame');
   await expect(preview.locator('.paper table')).toHaveCount(2);
   await expect(preview.locator('.paper tbody th').nth(1)).toHaveText('Age (years)');
-  await expect(preview.locator('pre.result')).toContainText('Outcome score ~ Age (years)');
+  await expect(preview.locator('pre.result')).toContainText('Score ~ Age');
 });
 
 test('a contingency table: counts, test and expected counts, also on a phone', async ({ page }) => {

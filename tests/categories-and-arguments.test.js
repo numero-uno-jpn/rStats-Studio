@@ -62,7 +62,7 @@ test('coded numbers are categories in the Cox model, also when there are two', a
   const app = notebookApp(data());
   const run = await passed(app, 'coxph', { coxTimeVariable: 'v-time', coxStatusVariable: 'v-event', coxPredictorVariables: ['v-code'], coxEventValue: '1' }, 'buildCoxFormula');
   assert.equal(run.error, '');
-  assert.match(named(run, 'coxph')[0].args[0], /~ factor\(v4\)/);
+  assert.match(named(run, 'coxph')[0].args[0], /~ factor\(code\)/);
 });
 
 test('a scale changed after the formula was built changes the formula, in the form and in the card', async () => {
@@ -87,7 +87,6 @@ test('the data of a card, opened after a column was put in, keep their own colum
   assert.ok(old);
   const { variables, rows } = old.dataset;
   for (const variable of variables) assert.deepEqual(rows.map((row) => row[variable.name]), data().rows.map((row) => row[variable.name]), variable.name);
-  assert.equal('columnPositions' in old.dataset, false);
 });
 
 test('a filter goes on reading a column named T after that column is gone', () => {

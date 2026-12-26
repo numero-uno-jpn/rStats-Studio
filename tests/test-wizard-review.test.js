@@ -97,9 +97,9 @@ test('columns marked as not used: formulas and row filters still read the right 
   const dataset = { id: 'one', rows, variables: all.slice(1), allVariables: all };
   assert.equal(buildAnalysisDataset({ ...dataset, rowFilter: { expression: 'hidden == 1' } }).dataset.rows.length, 40);
   const linear = await solve('regression', dataset, { outcome: 'v-y', unit: 'one', factors: ['v-z'], measure: 'amount' });
-  assert.equal(linear.open('linear-regression').settings.regressionFormula, 'v2 ~ v3');
+  assert.equal(linear.open('linear-regression').settings.regressionFormula, 'y ~ z');
   const cox = await solve('survival', dataset, { time: 'v-t', status: 'v-d', event: '1', unit: 'one', goal: 'factors', covariates: ['v-z'] });
-  assert.equal(cox.open('coxph').settings.coxFormula, 'Surv(v4, v5) ~ v3');
+  assert.equal(cox.open('coxph').settings.coxFormula, 'Surv(t, d) ~ z');
 });
 
 test('large tables: the p-value of Fisher’s test is simulated, the same each time, within seconds', async () => {
@@ -144,14 +144,12 @@ test('sensitivity and specificity: the values of epi.tests, the positive result 
   assert.equal(accuracyTable(crossed, '', 'yes'), null);
 });
 
-test('the names behind v2, x and [1,] in the output', () => {
-  const variables = ['pid', '年齢', 'dose', 'v3'].map((name) => ({ id: 'v-' + name, name, label: name }));
-  const record = { section: 'glm', options: { glmFormula: 'v2 ~ factor(v3)' }, inputSnapshot: { dataset: { variables } }, dependencies: { columnIds: [] }, result: {} };
-  assert.deepEqual(shortNames(record, 'v3x  12.3').map(({ short, name }) => [short, name]), [['v2', '年齢'], ['v3', 'dose']]);
-  assert.deepEqual(usedColumns(record, ''), ['年齢', 'dose']);
-  // Settings of other analyses are kept in every record; they say nothing about this one.
-  for (const section of ['rs:lmer', 'contingency', 'ttests']) assert.deepEqual(shortNames({ ...record, section }, 'v3'), []);
-  assert.deepEqual(shortNames({ result: { testInfo: {}, groups: ['a', 'b'] } }, '').map((item) => item.name), ['a', 'b']);
+test('the names behind x and [1,] in the output, and the columns that were used', () => {
+  const variables = ['pid', '年齢 (歳)', 'dose', 'v3'].map((name) => ({ id: 'v-' + name, name, label: name }));
+  const record = { section: 'glm', inputSnapshot: { dataset: { variables } }, dependencies: { columnIds: [] }, result: { fit: { formula: '年齢_x20__x28_歳_x29_ ~ factor(dose)' } } };
+  assert.deepEqual(usedColumns(record), ['年齢 (歳)', 'dose']);
+  assert.deepEqual(shortNames(record), []);
+  assert.deepEqual(shortNames({ result: { testInfo: {}, groups: ['a', 'b'] } }).map((item) => item.name), ['a', 'b']);
 });
 
 test('fitted models come with their p-values and intervals', async () => {
@@ -165,12 +163,12 @@ test('fitted models come with their p-values and intervals', async () => {
   assert.deepEqual(await furtherResults('mean', 1), []);
 });
 
-test('column names are shown as they are in the file', async () => {
+test('columns have the names they have in the file', async () => {
   const io = await import('@numero-uno-jpn/rstats/io');
   const bytes = new TextEncoder().encode('収縮期血圧(前),2回目,a b,a b\n1,2,3,4\n');
   const { result, kind } = readByExtension(io, bytes, 'csv');
   originalNames(io, bytes, 'csv', {}, result);
-  assert.deepEqual(makeVariables(result, kind).map((item) => item.label), ['収縮期血圧(前)', '2回目', 'a b', 'a b.1']);
+  for (const key of ['name', 'label']) assert.deepEqual(makeVariables(result, kind).map((item) => item[key]), ['収縮期血圧(前)', '2回目', 'a b', 'a b.1']);
 });
 
 test('data that easily go wrong: every case ends as expected', () => {

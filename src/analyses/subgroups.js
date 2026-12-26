@@ -2,6 +2,7 @@
 // columns, and the test of its interaction with them. Every model is fitted by rStats.js: the formula of the analysis without the subgroup's own column,
 // on the rows of the category; the test compares the models with and without the interaction, on all rows.
 import { formulaLevels, orderedLevels } from '../services/data-definitions.js';
+import { mentions, NAME } from '../services/formula-words.js';
 import { AnalysisInputError, fillMessage } from './require-variables.js';
 
 const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
@@ -20,10 +21,13 @@ function termsOf(text) {
   }
   return terms.map((term) => term.trim()).filter(Boolean);
 }
-/** The column of a term that is only that column: v3 or factor(v3). */
-const columnOfTerm = (term) => (/^(\w+)$/.exec(term) ?? /^factor\s*\(\s*(\w+)\s*\)$/.exec(term))?.[1] ?? null;
-const strataOfTerm = (term) => /^strata\s*\(\s*(\w+)\s*\)$/.exec(term)?.[1] ?? null;
-const mentions = (text, alias) => new RegExp(String.raw`\b${alias}\b`).test(text);
+/** The column of a term that is only that column: age or factor(age). */
+const within = (call) => {
+  const pattern = new RegExp(call ? `^${call}\\s*\\(\\s*(${NAME})\\s*\\)$` : `^(${NAME})$`, 'u');
+  return (term) => pattern.exec(term)?.[1] ?? null;
+};
+const [plainTerm, factorTerm, strataOfTerm] = ['', 'factor', 'strata'].map(within);
+const columnOfTerm = (term) => plainTerm(term) ?? factorTerm(term);
 
 /**
  * input: { formula, data (by formula name), levels (orders by formula name), exposure and columns ({ variable, alias }), words
@@ -41,7 +45,7 @@ export function modelSubgroups({ formula, data, levels, exposure, columns, words
   if (!exposureTerm || terms.some((term) => term !== exposureTerm && mentions(term, exposure.alias))) fail(words.exposure, exposure.variable);
   const orders = { ...levels };
 
-  // The compared column is the first term, so its coefficient is the first one after an intercept: names can be alike ("v1" with the category 1, "v11").
+  // The compared column is the first term, so its coefficient is the first one after an intercept: names can be alike ("dose" with the category 1, "dose1").
   function fit(others, places = null) {
     const rightSide = [exposureTerm, ...others].join(' + ');
     const names = Object.keys(data).filter((name) => beside.includes(name) || mentions(`${response} ${rightSide}`, name));

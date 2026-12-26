@@ -4,7 +4,8 @@
 import { optionText } from '../../i18n/options/index.js';
 import { loadRStatsArea } from '../../services/rstats.js';
 import { formulaLevels, orderedLevels } from '../../services/data-definitions.js';
-import { isAmount, shortColumns, termsOf, usablePlaces } from '../../services/propensity.js';
+import { categoryName, formulaName, plainText } from '../../services/formula-words.js';
+import { covariateColumns, covariateName, isAmount, termsOf, usablePlaces } from '../../services/propensity.js';
 import { present } from '../../charts/chart-names.js';
 import { weightedSummary } from '../propensity/design.js';
 import { AnalysisInputError, variableChecks } from '../require-variables.js';
@@ -53,22 +54,25 @@ export async function run({ executionDataset, executionLocale, getOption, api, r
   // Fewer clusters say less: the t distribution has one degree of freedom less than there are clusters.
   const df = clusters ? new Set(clusters).size - 1 : undefined;
 
-  const columns = shortColumns(rows, covariates);
-  const order = Object.fromEntries(covariates.flatMap((variable, i) => (isAmount(variable) ? [] : [[`c${i}`, orderedLevels(variable, columns[`c${i}`]).map(String)]])));
-  const termOf = termsOf(covariates);
-  const spelled = { '(Intercept)': '(Intercept)', g: `${nameOf(group)}: ${treated}`, d: `${treated} × ${nameOf(time)} ≥ ${times[first]}` };
-  const readable = (name) => {
-    if (spelled[name]) return spelled[name];
-    if (/^t\d+$/.test(name)) return `${nameOf(time)}: ${times[Number(name.slice(1))]}`;
-    if (/^e\d+$/.test(name)) return `${treated} × ${nameOf(time)}: ${times[Number(name.slice(1))]}`;
-    const [, key, level] = /^(c\d+)([\s\S]*)$/.exec(name) ?? [];
-    return key ? termOf(level ? `${key}_${level}` : key).name : name;
-  };
+  const columns = covariateColumns(rows, covariates);
+  const order = Object.fromEntries(covariates.filter((variable) => !isAmount(variable)).map((variable) => [covariateName(variable), orderedLevels(variable, columns[covariateName(variable)]).map(String)]));
+  // The columns made for the model are called after those of the data too; the no-break spaces keep the names apart from theirs.
+  const outcomeName = formulaName(outcome.name);
+  const groupName = categoryName(group.name, treated);
+  const afterStart = formulaName(`${treated}\u00a0×\u00a0${time.name}\u00a0≥\u00a0${times[first]}`);
+  const atTime = times.map((value) => categoryName(time.name, value));
+  const apartAt = times.map((value) => categoryName(`${treated}\u00a0×\u00a0${time.name}`, value));
+  const shownNames = new Map([
+    [groupName, `${nameOf(group)}: ${treated}`], [afterStart, `${treated} × ${nameOf(time)} ≥ ${times[first]}`],
+    ...times.flatMap((value, k) => [[atTime[k], `${nameOf(time)}: ${value}`], [apartAt[k], `${treated} × ${nameOf(time)}: ${value}`]]),
+  ]);
+  const covariateOf = termsOf(covariates, '');
+  const readable = (name) => shownNames.get(name) ?? covariateOf(name)?.name ?? name;
   const steps = times.slice(1).map((_, i) => i + 1);
   // `own`: the columns that tell how the difference between the groups changes.
   function model(own) {
-    const data = { y, g, ...columns, ...Object.fromEntries(steps.map((k) => [`t${k}`, at.map((k2) => Number(k2 === k))])), ...own };
-    const formula = `y ~ ${['g', ...steps.map((k) => `t${k}`), ...Object.keys(own), ...Object.keys(columns)].join(' + ')}`;
+    const data = { [outcomeName]: y, [groupName]: g, ...columns, ...Object.fromEntries(steps.map((k) => [atTime[k], at.map((k2) => Number(k2 === k))])), ...own };
+    const formula = `${outcomeName} ~ ${[groupName, ...steps.map((k) => atTime[k]), ...Object.keys(own), ...Object.keys(columns)].join(' + ')}`;
     const fit = api.tests.lm(formula, data, { levels: formulaLevels(formula, order) });
     if (!(fit.dfResidual > 0)) return null;
     const vcov = rs.vcovCL(fit, clusters ? { cluster: clusters } : {});
@@ -82,9 +86,9 @@ export async function run({ executionDataset, executionLocale, getOption, api, r
     return { tests: { ...tests, names: tests.names.map(readable) }, line };
   }
 
-  const main = model({ d: rows.map((_, i) => g[i] * Number(at[i] >= first)) });
+  const main = model({ [afterStart]: rows.map((_, i) => g[i] * Number(at[i] >= first)) });
   if (!main) fail('few');
-  const effect = main.line('d');
+  const effect = main.line(afterStart);
   if (!effect) fail('notEstimable');
 
   // The difference at each time against that at the last time before the start.
@@ -93,8 +97,8 @@ export async function run({ executionDataset, executionLocale, getOption, api, r
   let events = null;
   if (times.length > 2 && both(base)) {
     const shown = [...times.keys()].filter((k) => k !== base && both(k));
-    const apart = model(Object.fromEntries(shown.map((k) => [`e${k}`, rows.map((_, i) => g[i] * Number(at[i] === k))])));
-    if (apart) events = { base: times[base], left: times.length - 1 - shown.length, rows: shown.map((k) => ({ time: times[k], before: k < first, ...(apart.line(`e${k}`) ?? { none: true }) })) };
+    const apart = model(Object.fromEntries(shown.map((k) => [apartAt[k], rows.map((_, i) => g[i] * Number(at[i] === k))])));
+    if (apart) events = { base: times[base], left: times.length - 1 - shown.length, rows: shown.map((k) => ({ time: times[k], before: k < first, ...(apart.line(apartAt[k]) ?? { none: true }) })) };
   }
 
   const multivariate = await loadRStatsArea('multivariate');
@@ -105,12 +109,13 @@ export async function run({ executionDataset, executionLocale, getOption, api, r
   const early = [...rows.keys()].filter((i) => at[i] < first);
   const pick = (values) => early.map((i) => values[i]);
   const { balTab } = await loadRStatsArea('causal');
-  const inEarly = Object.fromEntries(Object.entries({ y, ...columns }).map(([key, values]) => [key, pick(values)]).filter(([, values]) => new Set(values).size > 1));
+  const inEarly = Object.fromEntries(Object.entries({ [outcomeName]: y, ...columns }).map(([key, values]) => [key, pick(values)]).filter(([, values]) => new Set(values).size > 1));
   const kept = Object.fromEntries(Object.entries(order).filter(([key]) => inEarly[key]).map(([key, own]) => [key, own.filter((level) => inEarly[key].includes(level))]));
   const balance = Object.keys(inEarly).length ? balTab(pick(g), inEarly, { binary: 'std', ...(Object.keys(kept).length ? { levels: kept } : {}) }) : { rows: [], diffUn: [] };
+  const termOf = termsOf(covariates);
   const baseline = balance.rows.map((key, i) => {
-    const term = key === 'y' ? { name: nameOf(outcome), level: null } : termOf(key);
-    const cells = key === 'y' ? y : columns[`c${term.at}`];
+    const term = key === outcomeName ? { name: nameOf(outcome), level: null } : termOf(key);
+    const cells = key === outcomeName ? y : columns[term.key];
     const values = term.level === null ? cells : cells.map((cell) => Number(cell === term.level));
     return { name: term.name, category: term.level !== null, groups: [0, 1].map((own) => summary(values, early.filter((place) => g[place] === own))), difference: balance.diffUn[i] };
   });
@@ -122,7 +127,7 @@ export async function run({ executionDataset, executionLocale, getOption, api, r
       covariates: covariates.map(nameOf), cluster: cluster ? { name: nameOf(cluster), counts: clusterCount, df } : null,
       n: rows.length, left: executionDataset.rows.length - rows.length, times,
       points: rows.map((_, i) => [at[i], y[i], g[i]]),
-      warnings: [...new Set(main.tests.warnings)],
+      warnings: [...new Set(main.tests.warnings)].map(plainText),
     },
   };
 }

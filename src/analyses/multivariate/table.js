@@ -1,3 +1,5 @@
+import { smallestUnit } from '../table-shared.js';
+
 const PLACES = 3;
 
 function canonicalTables({ canonical }, { T, t, format }) {
@@ -105,9 +107,90 @@ function discriminantTables({ classified, classifiedLeftOut, terms, fit }, { T, 
   ];
 }
 
-/** The tables of the methods that Studio lays out itself; the others have components of their own. */
+const text = (key, label) => ({ key, label, type: 'text' });
+const columnsOf = (names, values, type = 'estimate') => ({ columns: names.map((label, k) => ({ key: `c${k}`, label, type })), row: (i) => Object.fromEntries(names.map((_, k) => [`c${k}`, values[i][k]])) });
+const usedRows = ({ nObs, nInput, excludedRows, omittedRows }, T) => {
+  const left = excludedRows ?? omittedRows ?? (nInput ?? nObs) - nObs;
+  return [`n = ${nObs}`, left > 0 ? T('rowsLeftOut', { n: left }) : ''];
+};
+
+/** The components and how the variables make them up. */
+function componentTables({ fit, variableNames, ...result }, { T, t, format }) {
+  const variances = fit.sdev.map((sd) => sd ** 2);
+  const total = variances.reduce((sum, value) => sum + value, 0);
+  const percent = (value) => `${format.number(100 * value, 1)}%`;
+  const names = fit.sdev.map((_, k) => `PC${k + 1}`);
+  const { columns, row } = columnsOf(names.slice(0, fit.rotation[0].length), fit.rotation, 'ratio');
+  let sum = 0;
+  return [
+    { id: 'components', title: T('components'), columns: [text('name', ''), { key: 'sd', label: t('sd'), type: 'ratio' }, { key: 'share', label: T('mcaShare'), type: 'number' }, { key: 'cumulative', label: T('cumulativeShare'), type: 'number' }], rows: names.map((name, k) => { sum += variances[k]; return { name, sd: fit.sdev[k], share: percent(variances[k] / total), cumulative: percent(sum / total) }; }), notes: usedRows(result, T) },
+    { id: 'loadings', title: T('loadings'), columns: [text('name', T('variable')), ...columns], rows: variableNames.map((name, i) => ({ name, ...row(i) })), notes: [] },
+  ];
+}
+
+function kmeansTables({ fit, silhouette, ...result }, { T, format }) {
+  const { columns, row } = columnsOf(result.variableNames ?? fit.centers.cols, fit.centers.values);
+  return [{
+    id: 'centres', title: T('clusterCentres'), columns: [text('name', T('cluster')), { key: 'n', label: 'n', type: 'integer' }, ...columns],
+    rows: fit.centers.rows.map((name, i) => ({ name, n: fit.size[i], ...row(i) })),
+    notes: [T('withinSs', { value: format.cell(fit.totWithinss, 'measure') }), T('betweenSs', { value: format.cell(fit.betweenss, 'measure') }), silhouette ? T('silhouetteMean', { value: format.number(silhouette.avgWidth, PLACES) }) : '', ...usedRows(result, T), ...(fit.warnings ?? []).map(String)],
+  }];
+}
+
+function clusterTables({ fit, partition, silhouette, ...result }, { T, format }) {
+  return [{
+    id: 'members', title: T('clusterMembers'),
+    columns: [text('name', ''), { key: 'cluster', label: T('cluster'), type: 'integer' }, ...(silhouette ? [{ key: 'width', label: T('silhouetteWidth'), type: 'ratio' }] : [])],
+    rows: partition.values.map((cluster, i) => ({ name: String(partition.names?.[i] ?? i + 1), cluster, width: silhouette?.silWidth[i] })),
+    notes: [T('linkage', { method: fit.method }), T('distance', { method: fit.distMethod }), silhouette ? T('silhouetteMean', { value: format.number(silhouette.avgWidth, PLACES) }) : '', ...usedRows(result, T)],
+  }];
+}
+
+/** The four tests of each term in one table. */
+function manovaTables({ summary, ...result }, { T, t }) {
+  const tests = ['Pillai', 'Wilks', 'Hotelling-Lawley', 'Roy'];
+  return [{
+    id: 'manova', title: T('manovaTests', { name: result.responseNames.join(', ') }),
+    columns: [text('name', T('term')), text('test', T('testStatistic')), { key: 'value', label: T('value'), type: 'ratio' }, { key: 'f', label: T('approximateF'), type: 'statistic' }, { key: 'df1', label: `${T('df')} 1`, type: 'df' }, { key: 'df2', label: `${T('df')} 2`, type: 'df' }, { key: 'p', label: t('p'), type: 'p' }],
+    rows: summary.Pillai.rows.slice(0, -1).flatMap((name, i) => tests.map((test) => { const [, value, f, df1, df2, p] = summary[test].values[i]; return { name, test, value, f, df1, df2, p }; })),
+    notes: [summary.royFIsUpperBound ? T('royBound') : '', ...usedRows(result, T), ...(summary.warnings ?? []).map(String)],
+  }];
+}
+
+function correspondenceTables({ fit, summary, coordinates, rowVariableName, columnVariableName, ...result }, { T, format }) {
+  const percent = (value) => `${format.number(value, 1)}%`;
+  const side = (id, title, names, masses, inertias, { rows, values }) => {
+    const width = values[0]?.length ?? 0;
+    const { columns, row } = columnsOf(Array.from({ length: width }, (_, k) => T('mcaAxis', { n: k + 1 })), values, 'ratio');
+    // A category that was only added has no mass.
+    return { id, title, columns: [text('name', ''), { key: 'mass', label: T('mass'), type: 'ratio' }, { key: 'inertia', label: T('mcaInertia'), type: 'ratio' }, ...columns], rows: rows.map((name, i) => { const at = names.indexOf(name); return { name, mass: masses[at], inertia: inertias[at], ...row(i) }; }), notes: [] };
+  };
+  return [
+    { id: 'axes', title: T('mcaAxes'), columns: [text('name', ''), { key: 'inertia', label: T('mcaInertia'), type: 'estimate' }, { key: 'share', label: T('mcaShare'), type: 'number' }], rows: summary.scree.values.map(([k, inertia, share]) => ({ name: T('mcaAxis', { n: k }), inertia, share: percent(share) })), notes: [...usedRows(result, T), ...(result.warnings ?? []).map(String)] },
+    side('rows', T('caRows', { name: rowVariableName }), fit.rownames, fit.rowmass, fit.rowinertia, coordinates.rows),
+    side('columns', T('caColumns', { name: columnVariableName }), fit.colnames, fit.colmass, fit.colinertia, coordinates.columns),
+  ];
+}
+
+function scalingTables({ fit, dissimilarities, ...result }, { T, format }) {
+  const { rows, values } = fit.points;
+  const unit = smallestUnit([Math.max(...values.flat().map(Math.abs)) / 10]);
+  const { columns, row } = columnsOf(values[0].map((_, k) => T('mcaAxis', { n: k + 1 })), values);
+  const percent = (value) => `${format.number(100 * value, 1)}%`;
+  return [
+    { id: 'points', title: T('coordinates'), columns: [text('name', ''), ...columns], rows: values.map((_, i) => ({ name: String(rows?.[i] ?? i + 1), unit, ...row(i) })), notes: [T('distance', { method: dissimilarities.method }), T('scalingFit', { absolute: percent(fit.GOF[0]), positive: percent(fit.GOF[1]) }), fit.ac ? T('cailliez', { value: format.cell(fit.ac, 'measure') }) : '', ...usedRows(result, T), ...(result.warnings ?? []).map(String)] },
+    { id: 'eigenvalues', title: T('eigenvalue'), columns: [text('name', ''), { key: 'value', label: T('eigenvalue'), type: 'measure' }], rows: fit.eig.map((value, k) => ({ name: T('mcaAxis', { n: k + 1 }), value })), notes: [] },
+  ];
+}
+
+const BY_KIND = {
+  'multivariate-pca': componentTables, 'multivariate-kmeans': kmeansTables, 'multivariate-cluster': clusterTables, 'multivariate-manova': manovaTables,
+  'multivariate-ca': correspondenceTables, 'multivariate-mds': scalingTables, 'multivariate-lda': discriminantTables,
+};
+
+/** The tables of the methods that Studio lays out itself: their output is not one of the engine. */
 export function multivariateTables({ result }, texts) {
   if (result.canonical) return canonicalTables(result, texts);
-  if (result.kind === 'multivariate-lda') return discriminantTables(result, texts);
-  return result.mca ? mcaTables(result, texts) : [];
+  if (result.mca) return mcaTables(result, texts);
+  return BY_KIND[result.kind]?.(result, texts) ?? [];
 }

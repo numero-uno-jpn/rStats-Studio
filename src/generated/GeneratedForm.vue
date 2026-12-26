@@ -11,7 +11,7 @@ import MoreOptions from '../components/fields/MoreOptions.vue';
 import GeneratedControl from './GeneratedControl.vue';
 import { controlsInSight, formDefinition, withParts } from './definition.js';
 import { modelParts, predictorSlot } from './model-parts.js';
-import { sameModel } from '../services/model-formula.js';
+import { fromTitles, sameModel, toTitles, written } from '../services/model-formula.js';
 import { inOrder, tiersOf } from './field-tiers.js';
 import { shownControl } from './typed-control.js';
 import SortableList from '../components/SortableList.vue';
@@ -23,6 +23,7 @@ import {
 } from './form-state.js';
 import { functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
+import { unlessTyping } from '../services/typing.js';
 
 const { analysisHistory, dataset, generatedForms, locale, section } = inject('analysisContext');
 const copy = computed(() => generatedMessages[locale.value] || generatedMessages.en);
@@ -226,8 +227,8 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
         <template v-else>
           <div class="form-field">
             <label :for="fieldId(formulaControl.path)">{{ formulaControl.label }}<span aria-hidden="true"> *</span></label>
-            <input :id="fieldId(formulaControl.path)" type="text" spellcheck="false" :value="state.formula" @change="setState({ ...state, formula: $event.target.value })">
-            <small class="form-hint">{{ copy.formulaNames }} <code v-for="variable in dataset.variables" :key="variable.id" class="generated-name">{{ names.get(variable.id) }}</code></small>
+            <input :id="fieldId(formulaControl.path)" type="text" spellcheck="false" :value="unlessTyping(fieldId(formulaControl.path), toTitles(state.formula, formulaColumns))" @change="setState({ ...state, formula: fromTitles($event.target.value, formulaColumns).formula })">
+            <small class="form-hint">{{ copy.formulaNames }} <code v-for="variable in dataset.variables" :key="variable.id" class="generated-name">{{ written(variable.label || variable.name) }}</code></small>
           </div>
           <button v-if="overload.formula.template" type="button" class="button button-secondary" @click="setState({ ...state, formula: null })">{{ copy.useSlots }}</button>
         </template>

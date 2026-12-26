@@ -43,7 +43,7 @@ const data = (values, type = 'text', role = 'nominal') => ({
   id: 'd', name: 'd', rows: x.map((value, i) => ({ x: value, d: values[i], other: i % 3 ? 'p' : 'q' })),
   variables: [{ id: 'v-x', name: 'x', type: 'number', role: 'continuous' }, { id: 'v-d', name: 'd', type, role }, { id: 'v-o', name: 'other', type: 'text', role: 'nominal' }],
 });
-const GLM = { glmFamily: 'binomial', glmLink: 'logit', glmResponseVariable: 'v-d', glmPredictorVariables: ['v-x'], glmFormula: 'v2 ~ v1' };
+const GLM = { glmFamily: 'binomial', glmLink: 'logit', glmResponseVariable: 'v-d', glmPredictorVariables: ['v-x'], glmFormula: 'd ~ x' };
 const coefficients = async (dataset, settings) => (await runAnalysis('glm', dataset, { ...GLM, ...settings })).result;
 const near = (a, b) => a.forEach((value, i) => assert.ok(Math.abs(value - b[i]) < 1e-9, `${value} ${b[i]}`));
 
@@ -65,8 +65,8 @@ test('a yes or no outcome: what is not clear stops with a message', async () => 
   const words = data(y.map((value) => (value ? 'cured' : 'not cured')));
   await assert.rejects(coefficients(words, { glmEventValue: '' }), /which of the two values/);
   await assert.rejects(coefficients(words, { glmFamily: 'gaussian', glmLink: 'identity', glmEventValue: 'cured' }), /Only “Binomial”/);
-  await assert.rejects(coefficients(words, { glmEventValue: 'cured', glmFormula: 'v3 ~ v1' }), /on the left of the formula/);
-  await assert.rejects(coefficients(words, { glmEventValue: 'cured', glmFormula: 'factor(v2) ~ v1' }), /on the left of the formula/);
+  await assert.rejects(coefficients(words, { glmEventValue: 'cured', glmFormula: 'other ~ x' }), /on the left of the formula/);
+  await assert.rejects(coefficients(words, { glmEventValue: 'cured', glmFormula: 'factor(d) ~ x' }), /on the left of the formula/);
   await assert.rejects(coefficients(data(x.map((value) => 'abc'[value % 3])), { glmEventValue: 'a' }), /exactly two values/);
 });
 

@@ -2,7 +2,7 @@
 // Settings of "Join another file": the file, which columns say that two rows belong together, and which rows stay.
 import { computed, ref } from 'vue';
 import { encodingChoices, importNotes, naTextNote, reshapeText } from '../../i18n/data-reshape.js';
-import { readDataFile } from '../../services/rstats-io.js';
+import { readData } from '../../services/read-data.js';
 
 const params = defineModel({ type: Object, required: true }); // { other, keys: [[id, id]], keep }
 const props = defineProps({ locale: { type: String, required: true }, dataset: { type: Object, required: true } });
@@ -18,7 +18,7 @@ async function open(change = {}) {
   busy.value = true;
   problem.value = '';
   try {
-    const other = await readDataFile(file, options, { locale: props.locale });
+    const other = await readData(file, options, { locale: props.locale });
     // Columns with the same name probably mean the same: an ID first.
     const same = props.dataset.variables.flatMap((variable) => { const partner = other.variables.find(({ name }) => name.trim().toLowerCase() === variable.name.trim().toLowerCase()); return partner ? [[variable, partner]] : []; });
     const [found] = [...same].sort(([a], [b]) => (b.role === 'id') - (a.role === 'id'));
@@ -39,7 +39,7 @@ const setKey = (at, side, id) => set({ keys: params.value.keys.map((pair, i) => 
 <template>
   <div class="transform-field">
     <label for="reshape-file">{{ T('otherFile') }}</label>
-    <input id="reshape-file" class="transform-input" type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="choose">
+    <input id="reshape-file" class="transform-input" type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.json,.yaml,.yml,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="choose">
     <p v-if="busy" class="transform-note" role="status">{{ T('reading') }}</p>
     <p v-else-if="problem" class="transform-problem" role="alert">{{ problem }}</p>
     <p v-else class="transform-note">{{ T('fileNote') }}</p>

@@ -1,5 +1,5 @@
 import { sampleDataMessages } from '../i18n/app-copy.js';
-import { readDataFile } from './rstats-io.js';
+import { readData } from './read-data.js';
 
 /**
  * rStats.js sample datasets, fetched from the rStats.js site only when the user chooses one
@@ -84,7 +84,7 @@ export function sampleSource(entry) {
 }
 
 /** Fetch the CSV and read it as an import would; the result records where it came from. */
-export async function fetchSampleDataset(entry, { fetchImpl = globalThis.fetch, read = readDataFile } = {}) {
+export async function fetchSampleDataset(entry, { fetchImpl = globalThis.fetch, read = readData } = {}) {
   if (!textCache.has(entry.id)) {
     const pending = fetchFrom(entry.file, fetchImpl, 'text');
     textCache.set(entry.id, pending);

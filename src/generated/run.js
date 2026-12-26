@@ -87,6 +87,10 @@ const FURTHER = {
   multinom: [['regression', 'multinomSummary'], ['regression', 'multinomConfint']], geeglm: [['regression', 'geeSummary']],
   lmer: [['mixed', 'lmerSummary'], ['mixed', 'confintLmer', { method: 'Wald' }]], glmer: [['mixed', 'glmerSummary'], ['mixed', 'confintGlmer', { method: 'Wald' }]], clmm: [['mixed', 'clmmSummary']],
   roc: [['tests', 'ciAuc']],
+  // Intervals from the likelihood of polr take seconds: Wald.
+  lm: [['tests', 'coefci']], polr: [['regression', 'polrSummary'], ['regression', 'polrConfint', { method: 'wald' }]], clm: [['regression', 'clmSummary'], ['regression', 'clmConfint']],
+  rlm: [['regression', 'rlmSummary']], nls: [['regression', 'nlsSummary'], ['regression', 'nlsConfint']], rq: [['regression', 'rqSummary']], betareg: [['regression', 'betaregSummary'], ['regression', 'betaregConfint']],
+  tobit: [['regression', 'tobitSummary']], free1way: [['tests', 'free1waySummary']],
 };
 /**
  * Means by group are looked at to compare them: the means with their intervals, then every pair with its difference, interval and
@@ -111,6 +115,13 @@ export async function furtherResults(fn, fit, given = []) {
     try { found.push(options ? functions[name](fit, options) : functions[name](fit)); } catch { /* the fit alone */ }
   }
   return found;
+}
+// Functions that give one value for each value of their first argument, in the same order (the densities, probabilities and quantiles of the distributions as well).
+const EACH = new Set(['pAdjust', 'rank', 'cumsum', 'cumprod', 'cummax', 'cummin', 'boxCox', 'invBoxCox', 'naInterp', 'tsclean', 'ma', 'cut', 'findInterval']);
+/** What each value of a result was calculated from, to stand beside it (analyses/auto-tables/); null when they do not belong together. */
+export function inputsOf({ fn, area }, value, [first] = []) {
+  if (!(EACH.has(fn) || (area === 'distributions' && /^[dpq]/.test(fn)))) return null;
+  return [first, value].every((list) => Array.isArray(list) || ArrayBuffer.isView(list)) && first.length === value.length && Array.from(first).every((item) => typeof item === 'number') ? Array.from(first) : null;
 }
 const MOST_INTERVALS = 60; // more lines than a figure can show
 /** The effects of what was added to the chosen columns, as the other analyses of models have them. `given`: the arguments of the call. */
@@ -171,7 +182,8 @@ export async function run({ executionDataset, executionOptions, executionSection
   const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
   const intervals = await gridIntervals(outcome.value);
   const effects = await effectsFor(binding.fn, outcome.value, given ?? []);
+  const inputs = inputsOf(binding, outcome.value, given);
   const drawn = binding.fn === 'match' ? outcome.value.tieSizes.length : 0;
   const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : [])];
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

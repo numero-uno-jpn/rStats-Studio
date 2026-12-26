@@ -13,12 +13,11 @@ export async function run({ executionDataset, getOption, t }) {
   const columns=selected.map((variable)=>executionDataset.rows.map((row)=>row[variable.name]===null||row[variable.name]===undefined||row[variable.name]===''?NaN:Number(row[variable.name])));
   if(columns.some((values)=>values.some((v)=>!Number.isFinite(v)&&!Number.isNaN(v))))throw new Error(t('spectrumInvalidOptions'));
   const timeSeriesApi=await loadRStatsTimeSeries();
-  let spectralResult,methodName;
+  let spectralResult;
   if(getOption('spectrumMethod')==='ar'){
     const nFreq=Number(getOption('spectrumNFreq')),orderText=String(getOption('spectrumArOrder')).trim(),order=orderText===''?undefined:Number(orderText);
     if(!Number.isInteger(nFreq)||nFreq<1||(order!==undefined&&(!Number.isInteger(order)||order<0)))throw new Error(t('spectrumInvalidOptions'));
     spectralResult=timeSeriesApi.spectrum(columns[0],{method:'ar',frequency,nFreq,arMethod:getOption('spectrumArMethod'),naAction:getOption('spectrumNaAction'),...(order===undefined?{}:{order})});
-    methodName='spectrum(method: "ar")';
   }else{
     const options={frequency,taper,pad,fast:getOption('spectrumFast'),demean:getOption('spectrumDemean'),detrend:getOption('spectrumDetrend'),naAction:getOption('spectrumNaAction')};
     if(getOption('spectrumSmoothingMode')==='spans'){
@@ -41,7 +40,6 @@ export async function run({ executionDataset, getOption, t }) {
       }
     }
     spectralResult=timeSeriesApi.specPgram(columns.length===1?columns[0]:columns,options);
-    methodName='spec.pgram()';
   }
   const freq=spectralResult.freq||[];
   const spectra=getOption('spectrumMethod')==='ar'?[spectralResult.spec||[]]:(spectralResult.spec||[]);
@@ -68,10 +66,11 @@ export async function run({ executionDataset, getOption, t }) {
   }
   const warnings=[...(spectralResult.warnings||[]),...cumulative.filter((x)=>x.error).map((x)=>x.name+': '+x.error)];
   const metadata={df:spectralResult.df,bandwidth:spectralResult.bandwidth,order:spectralResult.order,origN:spectralResult.origN,nUsed:spectralResult.nUsed};
+  const method=getOption('spectrumMethod')==='ar'?'ar':'pgram';
   const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
     const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
-    return [code,[tr('spectral-analysis'),methodName,...series.map((s)=>s.name+': '+tr('spectrumDominant')+' '+nf.format(s.dominantFrequency)+'; '+tr('spectrumPeriod')+' '+nf.format(s.dominantPeriod))].join('\n')];
+    return [code,[tr('spectral-analysis'),tr(method==='ar'?'spectrumAr':'spectrumPgram'),...series.map((s)=>s.name+': '+tr('spectrumDominant')+' '+nf.format(s.dominantFrequency)+'; '+tr('spectrumPeriod')+' '+nf.format(s.dominantPeriod))].join('\n')];
   }));
-  result={kind:'spectral-analysis',values:series,series,pairs,cumulative,frequency,methodName,metadata,logY:getOption('spectrumLogY'),warnings,formattedByLocale};
+  result={kind:'spectral-analysis',values:series,series,pairs,cumulative,frequency,method,metadata,logY:getOption('spectrumLogY'),warnings,formattedByLocale};
   return result;
 }

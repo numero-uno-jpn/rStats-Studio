@@ -32,8 +32,8 @@ test('column names need no backticks, and what is read as a column is coloured',
   await expect(input(page)).toHaveValue('年齢 (歳)');
   await input(page).fill('');
   await page.locator('.row-filter-chip', { hasText: '前-後' }).click();
-  await expect(input(page)).toHaveValue('前.後'); // its name in the data
-  await expect(columns(page)).toHaveText(['前.後']);
+  await expect(input(page)).toHaveValue('`前-後`'); // not the difference
+  await expect(columns(page)).toHaveText(['`前-後`']);
 });
 
 test('the rows left out are greyed, and follow edits and undoing', async ({ page }) => {

@@ -1,9 +1,10 @@
 import { rowValues } from '../row-values.js';
 import { modelInflation } from '../collinearity.js';
+import { isFactor, mentions } from '../../services/formula-words.js';
 import { formulaContrasts, formulaLevels, orderedLevels } from '../../services/data-definitions.js';
 import { distinctValues, eventLevels, storedEventValue } from '../../services/event-coding.js';
 import { optionText } from '../../i18n/options/index.js';
-import { shownOrder } from '../../services/factor-orders.js';
+import { modelOrder, plainOrders } from '../../services/factor-orders.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { inputErrorCopy, variableChecks } from '../require-variables.js';
@@ -60,8 +61,11 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   if (!(Number.isInteger(maxit) && maxit > 0)) throw new Error(t('glmMaxitInvalid'));
   const levelsText = String(getOption('glmLevels') || '').trim();
   let levels;
+  let keptOrders = {};
+  const shownOrders = {};
   if (levelsText) {
-    try { levels = JSON.parse(levelsText); } catch { throw new Error(t('glmLevelsInvalid')); }
+    try { keptOrders = JSON.parse(levelsText); } catch { throw new Error(t('glmLevelsInvalid')); }
+    levels = keptOrders && typeof keptOrders === 'object' && !Array.isArray(keptOrders) ? plainOrders(keptOrders) : null;
     if (!levels || typeof levels !== 'object' || Array.isArray(levels)
       || Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string'))) {
       throw new Error(t('glmLevelsInvalid'));
@@ -69,21 +73,22 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   }
   // Each factor of the formula: the order kept for it, completed with the categories that came later (as the form shows
   // it), or else the order defined for the column. The order of one factor does not touch the others.
-  const formulaTerms = new Set(String(getOption('glmFormula') || '').split(/[^A-Za-z0-9_.]+/));
   for (const variable of executionDataset.variables) {
     const alias = analysisKeyFor(variable.id);
-    if (variable.id === response.id || !formulaTerms.has(alias)) continue;
-    const kept = Array.isArray(levels?.[alias]) ? levels[alias] : null;
+    if (variable.id === response.id || !mentions(getOption('glmFormula'), alias)) continue;
+    const kept = keptOrders[alias] ?? null;
     // A list of levels would make categories of a measurement (an order defined before its scale was changed).
-    // Written as factor(v3) it is meant as one, and the order kept for it holds.
+    // Written as factor(age) it is meant as one, and the order kept for it holds.
     const measured = variable.role === 'continuous' && ['number', 'integer'].includes(variable.type);
-    if (measured && !(kept && new RegExp(`\\bfactor\\s*\\(\\s*${alias}\\s*\\)`).test(getOption('glmFormula')))) {
-      if (kept) delete levels[alias];
+    if (measured && !(kept && isFactor(getOption('glmFormula'), alias))) {
+      if (kept) delete levels?.[alias];
       continue;
     }
     if (!kept && !variable.levels?.length) continue;
     levels ??= {};
-    levels[alias] = shownOrder(kept, orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name])));
+    const order = modelOrder(kept, orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name])), (getOption('glmFactorContrast') || 'contr.treatment') === 'contr.treatment');
+    levels[alias] = order.levels;
+    if (order.shown) shownOrders[alias] = order.shown;
   }
   if (levels) levels = formulaLevels(getOption('glmFormula'), levels);
   // The value that is modelled, for the response column as it stands in the formula. 0 and 1 need no list unless 0 is meant.
@@ -162,7 +167,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const line = getOption('glmOffset') || /\boffset\s*\(/.test(formula) ? 'against' : binary ? 'probability' : 'mean';
   const effects = hasAdditions(formula) ? modelEffects({
     emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => rs.quantile(numbers, p), fit, formula, data, level: confidence > 0 && confidence < 1 ? confidence : 0.95,
-    robust: robust && robustVariance({ rs, fit, kind: errors, clusters }), ratio, link: ratio || fit.link === 'identity' ? null : fit.link, line,
+    robust: robust && robustVariance({ rs, fit, kind: errors, clusters }), ratio, link: ratio || fit.link === 'identity' ? null : fit.link, line, shownOrders,
   }) : null;
   let anova = null, anovaError = '';
   if (getOption('glmShowAnova')) {

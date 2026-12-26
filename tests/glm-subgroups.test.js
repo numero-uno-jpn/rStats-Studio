@@ -14,12 +14,11 @@ const api = await loadRStats();
 const expected = JSON.parse(readFileSync(new URL('./fixtures/glm-subgroups.json', import.meta.url), 'utf8'));
 const rows = expected.data.arm.map((_, i) => ({ ...Object.fromEntries(Object.entries(expected.data).map(([name, values]) => [name, values[i]])), logYears: Math.log(expected.data.years[i]) }));
 const column = (name, type, role, extra) => ({ id: name, name, type, role, ...extra });
-// v1 arm, v2 sex, v3 stage, v4 age, v5 ev, v6 cnt, v7 years, v8 logYears
 const variables = [column('arm', 'factor', 'nominal', { levels: ['std', 'new'] }), column('sex', 'text', 'nominal'), column('stage', 'integer', 'ordinal'), column('age', 'integer', 'continuous'),
   column('ev', 'text', 'nominal'), column('cnt', 'integer', 'continuous'), column('years', 'integer', 'continuous'), column('logYears', 'number', 'continuous')];
 const { analysisOptionDefaults } = notebookApp().options;
-const LOGISTIC = { glmFamily: 'binomial', glmLink: 'logit', glmResponseVariable: 'ev', glmEventValue: 'yes', glmPredictorVariables: ['arm', 'sex', 'age'], glmFormula: 'v5 ~ v1 + v2 + v4', glmShowConfint: true, glmSubgroupExposureVariable: 'arm', glmSubgroupVariables: ['sex', 'stage'] };
-const POISSON = { glmFamily: 'poisson', glmLink: 'log', glmResponseVariable: 'cnt', glmPredictorVariables: ['arm', 'age'], glmFormula: 'v6 ~ v1 + v4', glmOffset: 'logYears', glmSubgroupExposureVariable: 'arm', glmSubgroupVariables: ['sex'] };
+const LOGISTIC = { glmFamily: 'binomial', glmLink: 'logit', glmResponseVariable: 'ev', glmEventValue: 'yes', glmPredictorVariables: ['arm', 'sex', 'age'], glmFormula: 'ev ~ arm + sex + age', glmShowConfint: true, glmSubgroupExposureVariable: 'arm', glmSubgroupVariables: ['sex', 'stage'] };
+const POISSON = { glmFamily: 'poisson', glmLink: 'log', glmResponseVariable: 'cnt', glmPredictorVariables: ['arm', 'age'], glmFormula: 'cnt ~ arm + age', glmOffset: 'logYears', glmSubgroupExposureVariable: 'arm', glmSubgroupVariables: ['sex'] };
 async function glm(options, data = rows) {
   const all = { ...analysisOptionDefaults, ...options };
   const dataset = { variables, rows: data };
@@ -63,8 +62,8 @@ test('no ratio where a group has only one outcome or is missing; the others stay
 test('asked only where the link gives a ratio; what cannot be compared is said', async () => {
   assert.equal('subgroups' in (await glm({ ...POISSON, glmLink: 'identity', glmOffset: '' })).result, false);
   assert.equal('subgroups' in (await glm({ ...LOGISTIC, glmSubgroupVariables: [] })).result, false);
-  await assert.rejects(glm({ ...LOGISTIC, glmFormula: 'v5 ~ v1 * v2' }), /“arm” is compared in subgroups/);
-  await assert.rejects(glm({ ...LOGISTIC, glmFormula: 'v5 ~ 0 + v1' }), /“arm” is compared in subgroups/);
+  await assert.rejects(glm({ ...LOGISTIC, glmFormula: 'ev ~ arm * sex' }), /“arm” is compared in subgroups/);
+  await assert.rejects(glm({ ...LOGISTIC, glmFormula: 'ev ~ 0 + arm' }), /“arm” is compared in subgroups/);
   await assert.rejects(glm({ ...LOGISTIC, glmSubgroupExposureVariable: '' }), /No column is selected for “Subgroups: compared column”/);
 });
 

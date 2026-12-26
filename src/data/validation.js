@@ -3,12 +3,13 @@ import { isUserMissing } from '../services/data-definitions.js';
 const validTypes = new Set(['number', 'integer', 'factor', 'text']);
 const validRoles = new Set(['id', 'nominal', 'ordinal', 'continuous']);
 
-export function validateDataset(dataset) {
+/** allowEmpty: no data are open (data/empty.js), which a project can be saved with. */
+export function validateDataset(dataset, { allowEmpty = false } = {}) {
   const errors = [];
   if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows)) {
     return ['Dataset must contain variables and rows arrays.'];
   }
-  if (!dataset.variables.length) errors.push('Dataset must contain at least one variable.');
+  if (!dataset.variables.length && !(allowEmpty && !dataset.rows.length)) errors.push('Dataset must contain at least one variable.');
   const variableIds = new Set();
   const variableNames = new Set();
   for (const variable of dataset.variables) {

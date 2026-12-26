@@ -169,7 +169,8 @@ function rocFigures({ T, W, t, value, columns }) {
   ];
 }
 function rocLines({ T, W, t, value, fn }) {
-  const curves = fn === 'timeROC' ? value.times.map((time, i) => ({ name: `t = ${shownNumber(time)} (AUC ${shownNumber(value.auc1[i] ?? NaN)})`, x: value.fp1[i], y: value.tp[i] }))
+  // With competing risks there are two definitions of a control (auc1, auc2); without them one (auc).
+  const curves = fn === 'timeROC' ? value.times.map((time, i) => ({ name: `t = ${shownNumber(time)} (AUC ${shownNumber((value.auc1 ?? value.auc)[i] ?? NaN)})`, x: (value.fp1 ?? value.fp)[i], y: value.tp[i] }))
     : fn === 'survivalROC' ? [{ name: `t = ${shownNumber(value.predictTime)}`, x: value.fp, y: value.tp }]
       : [{ name: 'ROC', x: value.specificities.map((item) => 1 - item), y: value.sensitivities }];
   const usable = curves.filter(({ x, y }) => x.some(Number.isFinite) && y.some(Number.isFinite));
@@ -344,11 +345,10 @@ const MADE = {
         .sort((a, b) => b.estimate - a.estimate).map((row) => ({ ...row, text: estimateText(row) }));
       return { layers: { rows, reference: 0, log: false }, xLabel: T('abilities'), yLabel: '', numeric: true };
     } }],
-  glmnet({ T, value, column, columns }) {
+  glmnet({ T, value, state, columns }) {
     if (!value.beta?.length || !Number.isFinite(value.beta[0]?.[0])) return [];
-    const x = columns.filter((item) => item.id !== column('y')?.id);
-    const names = value.beta[0].map((_, j) => (x.length === value.beta[0].length ? nameOf(x[j]) : `x${j + 1}`));
-    if (names.length > 30) return [];
+    const names = (state.values?.x?.columns ?? []).flatMap((id) => columns.filter((item) => item.id === id)).map(nameOf);
+    if (names.length !== value.beta[0].length || names.length > 30) return [];
     return [{ id: 'coefficientPath', label: T('coefficientPath'), kind: 'curve', options: { refY: 0 }, note: T('pathNote'),
       payload: curve({ xLabel: 'log(λ)', yLabel: T('coefficients'), ...named(names), layers: { groups: names.length > 1 ? names : [], lines: names.flatMap((name, j) => value.lambda.map((lambda, i) => ({ x: Math.log(lambda), y: value.beta[i][j], name }))) } }) }];
   },

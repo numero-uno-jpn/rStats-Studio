@@ -177,7 +177,7 @@ test('LDA delegates fitting and posterior/discriminant predictions to rStats.js'
   assert.equal(result.nObs, 4);
   assert.equal(result.nInput, 5);
   assert.equal(result.omittedRows, 1);
-  assert.match(result.formula, /v5 ~ v1 \+ v2/);
+  assert.match(result.formula, /group ~ x \+ y/);
   assert.equal(result.fit.N, 4);
   assert.deepEqual(result.classNames, ['Control', 'Treatment']);
   assert.equal(result.prediction.class.length, 4);
@@ -227,7 +227,7 @@ test('MANOVA delegates multivariate tests and missing-value handling to rStats.j
   assert.equal(result.nObs, 4);
   assert.equal(result.nInput, 5);
   assert.equal(result.omittedRows, 1);
-  assert.match(result.formula, /cbind\(v1, v2\) ~ v5/);
+  assert.match(result.formula, /cbind\(x, y\) ~ group/);
   for (const name of ['Pillai', 'Wilks', 'Hotelling-Lawley', 'Roy']) {
     assert.ok(result.summary[name]);
     assert.ok(result.summary[name].rows.length > 0);

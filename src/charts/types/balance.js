@@ -2,7 +2,7 @@
 // chart builder from the columns, matched here on the propensity score.
 import { chartKindText } from '../../i18n/chart-kinds.js';
 import { loadRStats, loadRStatsArea } from '../../services/rstats.js';
-import { isCertain, shortColumns, termsOf, usablePlaces } from '../../services/propensity.js';
+import { covariateColumns, isCertain, termsOf, usablePlaces } from '../../services/propensity.js';
 import { groupLevels } from '../chart-values.js';
 
 // Partners at the same distance are drawn at random: the same chart each time.
@@ -20,7 +20,7 @@ export async function data({ data, columnVariables = [], groupVariable, options,
   const treated = levels.includes(options.balanceTreated) ? options.balanceTreated : levels[1];
   const control = levels.find((level) => level !== treated);
   const tr = rows.map((row) => (String(row[groupVariable.name]) === treated ? 1 : 0));
-  const values = shortColumns(rows, covariates);
+  const values = covariateColumns(rows, covariates);
   const [core, causal] = [(await loadRStats()).core, await loadRStatsArea('causal')];
   const { ps } = causal.weightit(tr, values, { method: 'glm', link: 'logit', estimand: 'ATT' });
   if (ps.some(isCertain)) throw new Error(say('text.balanceSeparated'));

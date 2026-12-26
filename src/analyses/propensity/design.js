@@ -4,7 +4,8 @@
 import { withFixedDraws } from '../../generated/run.js';
 import { loadRStatsArea } from '../../services/rstats.js';
 import { orderedLevels } from '../../services/data-definitions.js';
-import { addedColumns, isAmount, isCertain, shortColumns, termsOf, usablePlaces } from '../../services/propensity.js';
+import { plainText } from '../../services/formula-words.js';
+import { addedColumns, covariateColumns, covariateName, isAmount, isCertain, termsOf, usablePlaces } from '../../services/propensity.js';
 
 /** Why there is no design: `key` of i18n/options (ps.problem.<key>) with its values. */
 export class DesignProblem extends Error {
@@ -57,7 +58,7 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
   if (!treat.includes(0) || !treat.includes(1)) throw new DesignProblem('emptyGroup', { level: levels[treat.includes(1) ? 0 : 1] });
   const oneSided = checkCovariates(rows, treat, covariates);
   const [causal, multivariate] = [await loadRStatsArea('causal'), await loadRStatsArea('multivariate')];
-  const plain = shortColumns(rows, covariates);
+  const plain = covariateColumns(rows, covariates);
   const extra = addedColumns(added, covariates, plain, orderedLevels);
   const columns = { ...plain, ...Object.fromEntries(extra.map(({ key, values }) => [key, values])) };
   const matching = settings.method === 'match';
@@ -81,7 +82,7 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
   }
   const { weights } = adjusted;
   // The categories in the order of their column: of two, the second one is shown.
-  const order = Object.fromEntries(covariates.flatMap((variable, i) => (isAmount(variable) ? [] : [[`c${i}`, orderedLevels(variable, columns[`c${i}`])]])));
+  const order = Object.fromEntries(covariates.filter((variable) => !isAmount(variable)).map((variable) => [covariateName(variable), orderedLevels(variable, columns[covariateName(variable)])]));
   const balance = causal.balTab(treat, columns, { ...adjusted.option, binary: 'std', ...(Object.keys(order).length ? { levels: order } : {}) });
 
   // Mean and SD, or the share of a category, of the people of a group with their weights.
@@ -95,7 +96,7 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
     const own = extra.find((column) => column.key === key);
     const term = own ?? termOf(key);
     if (!term) return [];
-    const cells = columns[`c${term.at}`];
+    const cells = columns[term.key];
     const values = own?.values ?? (term.level === null ? cells : cells.map((cell) => (cell === term.level ? 1 : 0)));
     return [{
       name: term.name, category: own?.category ?? term.level !== null,
@@ -124,7 +125,7 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
       ...(matching ? { logits, pairs: { treated: result.indexTreated.map((at) => at - 1), control: result.indexControl.map((at) => at - 1) }, ratio: result.M, caliper: result.caliper, unmatched: result.ndrops, drawn: result.tieSizes.length }
         : { by: result.method, link: result.link, stabilized: result.stabilized, trim: settings.trim > 0 ? { share: settings.trim, lower: Boolean(settings.trimLower) } : null, converged: result.converged }),
       // The engine's warning about the sizes of the groups is said by the number of people without a partner.
-      warnings: [...new Set([...fit.warnings, ...result.warnings, ...balance.warnings])].filter((text) => !text.startsWith('replace==FALSE')),
+      warnings: [...new Set([...fit.warnings, ...result.warnings, ...balance.warnings])].filter((text) => !text.startsWith('replace==FALSE')).map(plainText),
     },
   };
 }
