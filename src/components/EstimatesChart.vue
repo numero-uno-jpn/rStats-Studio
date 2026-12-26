@@ -5,7 +5,8 @@ import { createTranslator } from '../i18n/messages.js';
 import { figureWords } from '../i18n/figure-words.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import { estimateText } from '../analyses/contingency/figures.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { Y_AXIS } from '../charts/figure-look.js';
 import { chartBuilderSpec } from '../charts/chart-builder.js';
 
 const props = defineProps({
@@ -35,7 +36,7 @@ const xLabel = computed(() => {
 });
 const spec = computed(() => {
   const data = { kind: 'estimates', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', layers: { rows: shown.value, reference: props.exponentiate ? 1 : 0, log: props.exponentiate }, xLabel: xLabel.value, yLabel: '', options: {} };
-  return (Plot, context) => chartBuilderSpec(Plot, context, data);
+  return (Plot, context) => chartBuilderSpec(Plot, context, { ...data, options: { fontSize: context.look?.fontSize ?? 12 } });
 });
 const table = computed(() => ({
   columns: [{ key: 'name', label: t.value('study') }, { key: 'estimate', label: t.value('estimate') }, { key: 'lower', label: t.value('lowerCI') }, { key: 'upper', label: t.value('upperCI') }],
@@ -44,5 +45,5 @@ const table = computed(() => ({
 </script>
 
 <template>
-  <PlotChart :spec="spec" :title="title" :table="table" :locale="locale" :height="Math.max(200, 80 + 30 * shown.length)" host-class="estimates-plot-host" :filename="filename" />
+  <ResultFigure :figure-id="filename" shape="rows" :rows-height="Math.max(200, 80 + 30 * shown.length)" :without="Y_AXIS" :spec="spec" :title="title" :table="table" :locale="locale" host-class="estimates-plot-host" :filename="filename" />
 </template>

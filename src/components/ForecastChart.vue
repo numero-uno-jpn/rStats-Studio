@@ -2,7 +2,7 @@
 // The observed series with the forecast and its intervals (exponential smoothing and ARIMA).
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
 import { forecastSpec } from '../charts/time-series.js';
 
 const props = defineProps({
@@ -32,5 +32,5 @@ const table = computed(() => ({ columns: [{ key: 'x', label: labels.value.x }, {
 </script>
 
 <template>
-  <PlotChart :spec="spec" :title="title" :table="table" :locale="locale" :height="340" host-class="forecast-plot-host" :filename="filename" />
+  <ResultFigure :figure-id="filename" shape="wide" :spec="spec" :title="title" :table="table" :locale="locale" host-class="forecast-plot-host" :filename="filename" />
 </template>

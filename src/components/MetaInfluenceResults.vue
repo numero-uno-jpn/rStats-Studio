@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import EstimatesChart from './EstimatesChart.vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import { baujatSpec } from '../charts/meta-analysis.js';
 
 const props = defineProps({
@@ -60,7 +61,7 @@ const baujatTable = computed(() => ({ columns: [{ key: 'label', label: t.value('
     </div>
     <h3 class="meta-influence-baujat-title">{{ t('metaBaujatTitle') }}</h3>
     <p class="meta-influence-hint">{{ t('metaBaujatHint') }}</p>
-    <PlotChart :spec="baujatChart" :title="t('metaBaujatTitle')" :table="baujatTable" :locale="locale" :height="340" host-class="baujat-plot-host" filename="meta-baujat" />
+    <ResultFigure figure-id="meta-baujat" shape="standard" :without="[...COLOURS, 'lineWidth']" :spec="baujatChart" :title="t('metaBaujatTitle')" :table="baujatTable" :locale="locale" host-class="baujat-plot-host" filename="meta-baujat" />
     <div class="meta-influence-table-wrap">
       <table class="meta-influence-table meta-influence-baujat-table">
         <thead><tr><th scope="col">{{ t('study') }}</th><th scope="col">{{ t('metaBaujatQContribution') }}</th><th scope="col">{{ t('metaBaujatEffectInfluence') }}</th></tr></thead>

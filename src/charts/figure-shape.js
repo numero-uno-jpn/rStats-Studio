@@ -7,6 +7,7 @@ export const FIGURE_SHAPES = {
   standard: { ratio: 4 / 3, width: 560 },
   wide: { ratio: 2, width: 680 },
   rows: { ratio: null, width: 640 },
+  panel: { ratio: 4 / 3, width: 340 }, // one of a group, or a small one beside the main figure
 };
 export const MIN_FIGURE_WIDTH = 280;
 /** Between the figures of a group. */

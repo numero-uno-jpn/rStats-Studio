@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import { glmCalibrationSpec, glmResidualSpec } from '../charts/glm.js';
 
 const props = defineProps({
@@ -103,10 +104,10 @@ const residualChartTable = computed(() => ({
       <ul v-if="anova?.warnings?.length" class="glm-warnings"><li v-for="(warning, index) in anova.warnings" :key="index">{{ warning }}</li></ul>
     </section>
     <h3 :id="withCoefficients ? undefined : 'glm-results-title'" class="glm-plot-title">{{ t('glmCalibrationPlot') }}</h3>
-    <PlotChart :spec="calibrationChartSpec" :title="t('glmCalibrationPlot')" :table="calibrationChartTable" :locale="locale" :height="300" host-class="glm-plot-host glm-calibration-host" filename="glm-calibration" />
+    <ResultFigure figure-id="glm-calibration" shape="square" :without="COLOURS" :spec="calibrationChartSpec" :title="t('glmCalibrationPlot')" :table="calibrationChartTable" :locale="locale" host-class="glm-plot-host glm-calibration-host" filename="glm-calibration" />
     <h3 class="glm-plot-title">{{ t('glmResidualPlot') }}</h3>
     <p class="glm-hint">{{ t('glmWorkingResidualHint') }}</p>
-    <PlotChart :spec="residualChartSpec" :title="t('glmResidualPlot')" :table="residualChartTable" :locale="locale" :height="300" host-class="glm-plot-host" filename="glm-residual" />
+    <ResultFigure figure-id="glm-residual" shape="standard" :without="[...COLOURS, 'lineWidth']" :spec="residualChartSpec" :title="t('glmResidualPlot')" :table="residualChartTable" :locale="locale" host-class="glm-plot-host" filename="glm-residual" />
     <dl class="glm-meta">
       <div><dt>{{ t('glmFamily') }}</dt><dd>{{ fit.family }}</dd></div>
       <div><dt>{{ t('glmLink') }}</dt><dd>{{ fit.link }}</dd></div>
@@ -135,7 +136,6 @@ const residualChartTable = computed(() => ({
 .glm-anova-section { margin-top: 1.25rem; }
 .glm-anova-table th, .glm-anova-table td { white-space: nowrap; }
 .glm-hint { color: var(--muted, #586579); font-size: .875rem; }
-.glm-results :deep(.glm-plot-host) { width: 100%; min-height: 280px; margin-top: .5rem; }
 .glm-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .glm-meta div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
 .glm-meta dt { color: var(--muted, #586579); font-size: .875rem; }

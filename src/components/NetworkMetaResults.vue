@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS, Y_AXIS, X_AXIS } from '../charts/figure-look.js';
 import { networkGraphSpec } from '../charts/network-meta.js';
 
 const props = defineProps({
@@ -107,7 +108,7 @@ const graphChartTable = computed(() => ({
     </div>
     <h3 class="network-meta-graph-title">{{ t('networkGraph') }}</h3>
     <p class="network-meta-hint">{{ t('networkGraphHint') }}</p>
-    <PlotChart :spec="graphChartSpec" :title="t('networkGraph')" :table="graphChartTable" :locale="locale" :height="400" host-class="network-meta-graph" filename="network-meta-graph" />
+    <ResultFigure figure-id="network-meta-graph" shape="square" :without="[...COLOURS, ...X_AXIS, ...Y_AXIS, 'grid', 'lineWidth']" :spec="graphChartSpec" :title="t('networkGraph')" :table="graphChartTable" :locale="locale" host-class="network-meta-graph" filename="network-meta-graph" />
     <dl class="network-meta-stats">
       <div><dt>{{ t('studies') }}</dt><dd>{{ fit.k }}</dd></div>
       <div><dt>{{ t('comparisons') }}</dt><dd>{{ fit.m }}</dd></div>

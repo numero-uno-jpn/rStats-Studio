@@ -2,6 +2,8 @@
 // (result.graphData.layers). Colours come from PlotChart; node labels take the theme's background
 // colour (context.colors) so they stay legible against the node fill in every theme.
 
+import { textSize } from './figure-look.js';
+
 /** data: { nodes: [{ x, y, label }], edges: [{ x1, y1, x2, y2, from, to, studies }], labels: { studies } } */
 export function networkGraphSpec(Plot, context, { nodes, edges, labels }) {
   return {
@@ -14,7 +16,7 @@ export function networkGraphSpec(Plot, context, { nodes, edges, labels }) {
         strokeWidth: (d) => 1 + Math.log2(d.studies), title: (d) => d.from + ' – ' + d.to + ': ' + d.studies + ' ' + labels.studies, tip: true,
       }),
       Plot.dot(nodes, { x: 'x', y: 'y', r: 13, fill: 'currentColor' }),
-      Plot.text(nodes, { x: 'x', y: 'y', text: 'label', fill: context.colors?.background ?? 'currentColor', fontWeight: 700, fontSize: 12 }),
+      Plot.text(nodes, { x: 'x', y: 'y', text: 'label', fill: context.colors?.background ?? 'currentColor', fontWeight: 700, fontSize: textSize(context) }),
     ],
   };
 }

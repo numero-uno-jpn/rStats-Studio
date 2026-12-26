@@ -1,6 +1,7 @@
 // Estimated marginal means: the mean/interval forest plot and the interaction line plot, from
 // rStats.js /plot emmeans data (result.plotData, result.interactionData). Colours come from PlotChart.
 
+import { textSize } from './figure-look.js';
 import { namesWidth } from './chart-names.js';
 import { groupsOf, kindsOfLines, lineLegend } from './line-legend.js';
 
@@ -13,7 +14,7 @@ export function emmMeansSpec(Plot, context, { rows, labels }) {
       ]
     : [];
   return {
-    marginLeft: Math.round(namesWidth(rows.map((row) => String(row['pri.fac'])), 12, 220) + 24),
+    marginLeft: Math.round(namesWidth(rows.map((row) => String(row['pri.fac'])), textSize(context), 220) + 24),
     marginBottom: 54,
     grid: true,
     x: { label: labels.x },

@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS, Y_AXIS } from '../charts/figure-look.js';
 import { estimateText } from '../analyses/contingency/figures.js';
 import { figureWords } from '../i18n/figure-words.js';
 import { resultTableText } from '../i18n/result-tables.js';
@@ -86,7 +87,7 @@ const funnelChartTable = computed(() => ({
       <div><dt>{{ t('randomCiMethod') }}</dt><dd>{{ fit.methodRandomCi === 'HK' ? 'Hartung–Knapp' : 'Classic' }}</dd></div>
     </dl>
     <h3 class="meta-plot-title">{{ t('metaForestPlot') }}</h3>
-    <PlotChart :spec="forestChartSpec" :title="t('metaForestPlot')" :table="forestChartTable" :locale="locale" :height="forestHeight" host-class="meta-plot-host meta-forest-host" filename="meta-forest" />
+    <ResultFigure figure-id="meta-forest" shape="rows" :rows-height="forestHeight" :without="[...COLOURS, ...Y_AXIS, 'pointSize']" :spec="forestChartSpec" :title="t('metaForestPlot')" :table="forestChartTable" :locale="locale" host-class="meta-plot-host meta-forest-host" filename="meta-forest" />
     <div class="meta-study-table-wrap">
       <table class="meta-table">
         <thead><tr><th scope="col">{{ t('study') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('weight') }}</th></tr></thead>
@@ -95,7 +96,7 @@ const funnelChartTable = computed(() => ({
     </div>
     <h3 class="meta-plot-title">{{ t('metaFunnelPlot') }}</h3>
     <p class="meta-hint">{{ t('metaFunnelHint') }}</p>
-    <PlotChart :spec="funnelChartSpec" :title="t('metaFunnelPlot')" :table="funnelChartTable" :locale="locale" :height="330" host-class="meta-plot-host" filename="meta-funnel" />
+    <ResultFigure figure-id="meta-funnel" shape="standard" :without="COLOURS" :spec="funnelChartSpec" :title="t('metaFunnelPlot')" :table="funnelChartTable" :locale="locale" host-class="meta-plot-host" filename="meta-funnel" />
     <ul v-if="fit.warnings?.length" class="meta-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
   </section>
 </template>
@@ -112,6 +113,5 @@ const funnelChartTable = computed(() => ({
 .meta-stats dt { color: var(--muted, #586579); font-size: .875rem; }
 .meta-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .meta-plot-title { margin-top: 1.5rem !important; }
-.meta-results :deep(.meta-plot-host) { width: 100%; min-height: 300px; margin-top: .5rem; }
 .meta-hint, .meta-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 </style>

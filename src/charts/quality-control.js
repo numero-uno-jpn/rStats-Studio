@@ -1,5 +1,6 @@
 // Statistical process control charts (Shewhart, CUSUM, EWMA), from rStats.js /plot data
 // (result.plotData.layers). Colours come from PlotChart.
+import { textSize } from './figure-look.js';
 import { textWidth } from './chart-names.js';
 
 /**
@@ -53,7 +54,7 @@ export function qualityControlSpec(Plot, context, { chartType, layers, labels, f
   return {
     marginTop: 28,
     marginLeft: 66,
-    marginRight: Math.round(Math.max(0, ...named.map(({ text }) => textWidth(text, 12)))) + 16,
+    marginRight: Math.round(Math.max(0, ...named.map(({ text }) => textWidth(text, textSize(context))))) + 16,
     marginBottom: 52,
     x: { label: labels.x },
     y: { label: labels.y },

@@ -1,6 +1,7 @@
 // Multivariate analyses: the PCA biplot, the k-means cluster scatter, the hierarchical-clustering
 // dendrogram, and the silhouette-width bar chart, from rStats.js result.plotData /
 // result.silhouette. Colours come from PlotChart.
+import { textSize } from './figure-look.js';
 import { namesWidth } from './chart-names.js';
 
 /**
@@ -17,7 +18,7 @@ export function multivariatePcaSpec(Plot, context, { observations, variables, la
     marginLeft: 58,
     marginBottom: 48,
     color: { domain: variables.length ? [labels.variables] : [] },
-    x: { label: labels.x, insetLeft: 24, insetRight: 24 + Math.min(110, namesWidth(variables.map(({ variable }) => String(variable)), 12)) },
+    x: { label: labels.x, insetLeft: 24, insetRight: 24 + Math.min(110, namesWidth(variables.map(({ variable }) => String(variable)), textSize(context))) },
     y: { label: labels.y, inset: 16 },
     marks: [
       Plot.ruleX([0], { strokeOpacity: 0.35, stroke: 'currentColor' }),

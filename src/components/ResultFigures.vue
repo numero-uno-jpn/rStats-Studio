@@ -2,13 +2,12 @@
 // The figures of a result (src/analyses/<id>/figures.js), one at a time below its tables. The chosen figure and the
 // brackets are kept with the record (`figure`), so the Notebook, the project file and the report have the same one.
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue';
-import ChartOptionsPanel from './ChartOptionsPanel.vue';
-import FigureArea from './FigureArea.vue';
 import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
 import { CHART_KINDS, CHART_KIND_AXES } from '../charts/chart-kinds.js';
-import { FIGURE_SHAPES, shapeOfKind } from '../charts/figure-shape.js';
+import { shapeOfKind } from '../charts/figure-shape.js';
 import { DRAWINGS, FIGURE_OPTION_KEYS, figureDefaults, figureSections } from '../charts/figure-look.js';
-import { changedOptions, useResultFigure, useThemeColors, validOptions } from '../composables/useResultFigure.js';
+import { useResultFigure } from '../composables/useResultFigure.js';
 import { chartBuilderSpec } from '../charts/chart-builder.js';
 import { chartData, chartDataTable } from '../charts/chart-data.js';
 import { MAX_BRACKETS } from '../charts/brackets.js';
@@ -32,19 +31,15 @@ const openChart = inject('openResultFigure', null);
 
 const L = computed(() => resultFigureText(props.uiLocale));
 const T = computed(() => resultFigureText(props.locale));
-const { figure: choice, keep: choose, lookOf, keepLook } = useResultFigure(() => props.record);
-const colors = useThemeColors();
+// The settings on the right: those of the figure, then the user's. Only how it is drawn can change (charts/figure-look.js).
+const look = useResultFigure(() => props.record, { id: () => figure.value.id, keys: () => FIGURE_OPTION_KEYS, base: () => figureDefaults(figure.value.options) });
+const { figure: choice, keep: choose } = look;
 
 const figure = computed(() => props.figures.find((item) => item.id === choice.value.id) ?? props.figures[0]);
 // Only pairs with a p-value have a line: a test may give none (Brunner–Munzel without any overlap).
 const pairs = computed(() => (figure.value.pairs ?? []).filter(({ pValue }) => Number.isFinite(pValue)));
 const significance = computed(() => (pairs.value.length ? choice.value.significance ?? 'none' : 'none'));
-// The settings on the right: those of the figure, then the user's. Only how it is drawn can change (charts/figure-look.js).
-const base = computed(() => figureDefaults(figure.value.options));
-const options = computed(() => ({ ...base.value, ...validOptions(lookOf(figure.value.id).options, FIGURE_OPTION_KEYS), significance: significance.value }));
-function changeLook(next) {
-  keepLook(figure.value.id, { options: changedOptions(Object.fromEntries(FIGURE_OPTION_KEYS.map((key) => [key, next[key]])), base.value) });
-}
+const options = computed(() => ({ ...look.options.value, significance: significance.value }));
 // The settings that change what is prepared for the chart, not only how it looks.
 const prepared = computed(() => JSON.stringify(DRAWINGS.map((key) => options.value[key])));
 
@@ -74,18 +69,18 @@ watch([figure, () => props.locale, prepared], async () => {
 onBeforeUnmount(() => { version += 1; });
 
 const horizontal = computed(() => options.value.orientation === 'horizontal');
-const shape = computed(() => FIGURE_SHAPES[figure.value.shape] ?? shapeOfKind(figure.value.kind, { horizontal: horizontal.value && Boolean(figure.value.height) }));
+const shape = computed(() => shapeOfKind(figure.value.kind, { horizontal: horizontal.value && Boolean(figure.value.height) }));
 const optionContext = computed(() => {
   const { kind, group, payload: given } = figure.value;
   const flags = Object.fromEntries(['plain', 'turns', 'manual', 'named'].map((name) => [name, Boolean(CHART_KINDS[kind]?.[name])]));
   return {
-    kind, ...flags, colors: colors.value,
+    kind, ...flags,
     hasGroup: Boolean(group || payload.value?.groupField),
     numericX: given ? Boolean(payload.value?.needsNumericX) : CHART_KIND_AXES[kind]?.x ?? (horizontal.value || !['bar', 'box', 'summary'].includes(kind)),
     numericY: CHART_KIND_AXES[kind]?.y ?? !horizontal.value,
   };
 });
-const sections = computed(() => figureSections({ drawn: !figure.value.payload }));
+const tool = computed(() => ({ look, sections: figureSections({ drawn: !figure.value.payload }), context: optionContext.value }));
 
 const spec = computed(() => {
   const data = { ...payload.value, options: options.value, pairs: pairs.value, locale: props.locale };
@@ -121,19 +116,17 @@ const names = computed(() => props.figures.map((item) => ({ id: item.id, label: 
         <button v-for="item in names" :key="item.id" type="button" :data-figure-choice="item.id" :aria-pressed="item.id === figure.id" @click="choose({ id: item.id })">{{ item.label }}</button>
       </div>
     </div>
-    <FigureArea v-if="!error" :shape="shape" :rows-height="figure.height ?? 340" :width="lookOf(figure.id).width ?? null" :locale="uiLocale" @resize="(width) => keepLook(figure.id, { width })">
+    <ResultFigure v-if="!error" :figure-id="figure.id" :tool="tool" :shape="shape" :rows-height="figure.height ?? 340" :locale="uiLocale">
       <template #default="{ height }">
         <PlotChart v-if="payload" :spec="spec" :title="title" :summary="payload.summary" :caption="[figure.note, ...notes].filter(Boolean).join(' ')" :table="table" :height="height" :locale="locale" :filename="`rstats-studio-${record.section.replace(/[^\w-]+/g, '-')}-${figure.id}`" host-class="result-figure-chart" />
       </template>
-      <template #settings>
-        <ChartOptionsPanel :key="figure.id" :model-value="options" :context="optionContext" :sections="sections" :defaults="() => ({ ...base })" id-prefix="figure-option-" :locale="uiLocale" :t="createTranslator(uiLocale)" @update:model-value="changeLook">
-          <label v-if="pairs.length" class="figure-setting"><span>{{ L('significance') }}</span>
-            <select :value="significance" data-figure-significance @change="choose({ significance: $event.target.value })">
-              <option v-for="mode in ['none', 'p', 'stars']" :key="mode" :value="mode">{{ L(`significance.${mode}`) }}</option>
-            </select></label>
-        </ChartOptionsPanel>
+      <template v-if="pairs.length" #settings>
+        <label class="figure-setting"><span>{{ L('significance') }}</span>
+          <select :value="significance" data-figure-significance @change="choose({ significance: $event.target.value })">
+            <option v-for="mode in ['none', 'p', 'stars']" :key="mode" :value="mode">{{ L(`significance.${mode}`) }}</option>
+          </select></label>
       </template>
-    </FigureArea>
+    </ResultFigure>
     <p v-else class="result-figures-note" role="status">{{ L('notDrawn', { reason: error }) }}</p>
     <p v-if="figure.note" class="result-figures-note">{{ figure.note }}</p>
     <p v-for="note in notes" :key="note" class="result-figures-note">{{ note }}</p>

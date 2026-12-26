@@ -11,6 +11,7 @@ const props = defineProps({
   title: { type: String, required: true },
   filename: { type: String, required: true },
   partial: { type: Boolean, default: false },
+  height: { type: Number, default: 230 },
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
@@ -24,5 +25,5 @@ const table = computed(() => ({ columns: [{ key: 'lag', label: labels.value.x },
 </script>
 
 <template>
-  <PlotChart :spec="spec" :title="title" :table="table" :locale="locale" :height="230" host-class="correlogram-plot-host" :filename="filename" />
+  <PlotChart :spec="spec" :title="title" :table="table" :locale="locale" :height="height" host-class="correlogram-plot-host" :filename="filename" />
 </template>

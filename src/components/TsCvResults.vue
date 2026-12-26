@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import { errorByHorizonSpec } from '../charts/time-series.js';
 const props = defineProps({
   accuracy: { type: Array, required: true },
@@ -39,7 +40,7 @@ const validForecasts = computed(() => props.errors.flat().filter(Number.isFinite
     </dl>
     <p class="tscv-hint">{{ t('tscvResultsHint') }}</p>
     <h4>{{ t('tscvRmseByHorizon') }}</h4>
-    <PlotChart :spec="chartSpec" :title="t('tscvRmseByHorizon')" :table="chartTable" :locale="locale" :height="280" host-class="tscv-plot-host" filename="rmse-by-horizon" />
+    <ResultFigure figure-id="rmse-by-horizon" shape="standard" :without="COLOURS" :spec="chartSpec" :title="t('tscvRmseByHorizon')" :table="chartTable" :locale="locale" host-class="tscv-plot-host" filename="rmse-by-horizon" />
     <div class="tscv-table-wrap">
       <table class="tscv-table">
         <thead><tr><th>{{ t('etsForecastHorizon') }}</th><th>N</th><th>ME</th><th>RMSE</th><th>MAE</th><th>MAPE (%)</th><th>MASE</th></tr></thead>

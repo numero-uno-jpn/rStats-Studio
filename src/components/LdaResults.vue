@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { Y_RANGE } from '../charts/figure-look.js';
 import { ldaScoresSpec } from '../charts/lda.js';
 const props = defineProps({ result: { type: Object, required: true }, locale: { type: String, default: 'en' } });
 const copy = {
@@ -36,7 +37,7 @@ const chartTable=computed(()=>({
 <template>
 <section class="multivariate-lda-results">
  <h3>{{t('title')}}</h3><p>{{result.displayFormula}} · {{result.nObs}} / {{result.nInput}}</p>
- <h4>{{t('scores')}}</h4><PlotChart :spec="chartSpec" :title="t('scores')" :table="chartTable" :locale="locale" :height="430" host-class="multivariate-plot" filename="lda-scores" />
+ <h4>{{t('scores')}}</h4><ResultFigure figure-id="lda-scores" shape="standard" :without="['lineWidth', ...(result.scoreColumns.length === 1 ? Y_RANGE : [])]" :spec="chartSpec" :title="t('scores')" :table="chartTable" :locale="locale" host-class="multivariate-plot" filename="lda-scores" />
  <p v-if="result.scoreColumns.length===1" class="field-hint">{{t('oneDimension')}}</p>
  <section class="manova-test"><h4>{{t('means')}}</h4><div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('group')}}</th><th>{{t('count')}}</th><th>{{t('prior')}}</th><th v-for="name in result.fit.means.cols" :key="name">{{termName(name)}}</th></tr></thead><tbody><tr v-for="(name,i) in result.fit.lev" :key="name"><th scope="row">{{name}}</th><td>{{result.fit.counts[i]}}</td><td>{{fmt(result.fit.prior[i])}}</td><td v-for="(value,j) in result.fit.means.values[i]" :key="j">{{fmt(value)}}</td></tr></tbody></table></div></section>
  <section class="manova-test"><h4>{{t('scaling')}}</h4><div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('observation')}}</th><th v-for="name in result.fit.scaling.cols" :key="name">{{name}}</th></tr></thead><tbody><tr v-for="(name,i) in result.fit.scaling.rows" :key="name"><th scope="row">{{termName(name)}}</th><td v-for="(value,j) in result.fit.scaling.values[i]" :key="j">{{fmt(value)}}</td></tr></tbody></table></div></section>

@@ -1,7 +1,8 @@
 <script setup>
 import { figureWords } from '../i18n/figure-words.js';
 import { computed } from 'vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS, X_RANGE, Y_AXIS } from '../charts/figure-look.js';
 import { correspondenceMapSpec, screePlotSpec } from '../charts/correspondence-analysis.js';
 const props = defineProps({ result: { type: Object, required: true }, locale: { type: String, default: 'en' } });
 const copy = {
@@ -49,8 +50,8 @@ const screeChartTable=computed(()=>({
 <section class="correspondence-analysis-results">
  <h3>{{t('title')}}</h3>
  <p>{{result.displayFormula}} · {{t('observations')}}: {{result.nObs}} / {{result.nInput}} · {{t('omitted')}}: {{result.omittedRows}}</p>
- <h4>{{t('map')}}</h4><PlotChart :spec="mapChartSpec" :title="t('map')" :table="mapChartTable" :locale="locale" :height="430" host-class="multivariate-plot" filename="correspondence-map" />
- <h4>{{t('scree')}}</h4><PlotChart :spec="screeChartSpec" :title="t('scree')" :table="screeChartTable" :locale="locale" :height="250" host-class="multivariate-plot" filename="correspondence-scree" />
+ <h4>{{t('map')}}</h4><ResultFigure figure-id="correspondence-map" shape="standard" :without="['lineWidth', ...(two ? [] : Y_AXIS)]" :spec="mapChartSpec" :title="t('map')" :table="mapChartTable" :locale="locale" host-class="multivariate-plot" filename="correspondence-map" />
+ <h4>{{t('scree')}}</h4><ResultFigure figure-id="correspondence-scree" shape="panel" :without="[...COLOURS, ...X_RANGE, 'pointSize', 'lineWidth']" :spec="screeChartSpec" :title="t('scree')" :table="screeChartTable" :locale="locale" host-class="multivariate-plot" filename="correspondence-scree" />
  <h4>{{t('rowSummary')}}</h4>
  <div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('row')}}</th><th v-for="column in result.summary.rows.cols" :key="column">{{column}}</th></tr></thead><tbody><tr v-for="(name,index) in result.summary.rows.rows" :key="name"><th scope="row">{{name}}</th><td v-for="(value,j) in result.summary.rows.values[index]" :key="j">{{fmt(value)}}</td></tr></tbody></table></div>
  <h4>{{t('columnSummary')}}</h4>

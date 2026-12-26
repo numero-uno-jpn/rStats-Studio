@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import { figureWords } from '../i18n/figure-words.js';
 import { spectrumCumulativeSpec, spectrumDensitySpec, spectrumPairSpec } from '../charts/spectrum.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
@@ -56,20 +58,28 @@ const cumulativeCharts=computed(()=>props.result.cumulative.filter(x=>x.result).
       </table>
     </div>
     <h4>{{ t('spectrumDensity') }}</h4>
-    <PlotChart :spec="densitySpec" :title="t('spectrumDensity')" :table="densityTable" :locale="locale" :height="300" host-class="spectrum-chart" filename="spectral-density" />
+    <ResultFigure figure-id="spectral-density" shape="wide" :without="['pointSize']" :spec="densitySpec" :title="t('spectrumDensity')" :table="densityTable" :locale="locale" host-class="spectrum-chart" filename="spectral-density" />
     <section v-if="pairCharts.length" class="spectrum-pairs">
       <h4>{{ t('spectrumCoherence') }} / {{ t('spectrumPhase') }}</h4>
-      <div v-for="chart in pairCharts" :key="chart.key" class="spectrum-pair">
+      <ResultFigure figure-id="spectral-pair" shape="panel" group :count="pairCharts.length" :without="[...COLOURS, 'pointSize']" :locale="locale"><template #default="{ height }">
+<div class="figure-group">
+<div v-for="chart in pairCharts" :key="chart.key" class="spectrum-pair">
         <strong>{{ chart.title }}</strong>
-        <PlotChart :spec="chart.spec" :title="chart.title" :table="chart.table" :locale="locale" :height="220" host-class="spectrum-small-chart" filename="spectral-pair" />
+        <PlotChart :spec="chart.spec" :title="chart.title" :table="chart.table" :locale="locale" :height="height" host-class="spectrum-small-chart" filename="spectral-pair" />
       </div>
+      </div>
+</template></ResultFigure>
     </section>
     <section v-if="cumulativeCharts.length" class="spectrum-cumulative">
       <h4>{{ cumulativeName }}</h4>
-      <div v-for="chart in cumulativeCharts" :key="chart.name">
+      <ResultFigure figure-id="cumulative-periodogram" shape="panel" group :count="cumulativeCharts.length" :without="[...COLOURS, 'pointSize']" :locale="locale"><template #default="{ height }">
+<div class="figure-group">
+<div v-for="chart in cumulativeCharts" :key="chart.name">
         <strong>{{ chart.name }}</strong>
-        <PlotChart :spec="chart.spec" :title="chart.title" :table="chart.table" :locale="locale" :height="260" host-class="spectrum-small-chart" filename="cumulative-periodogram" />
+        <PlotChart :spec="chart.spec" :title="chart.title" :table="chart.table" :locale="locale" :height="height" host-class="spectrum-small-chart" filename="cumulative-periodogram" />
       </div>
+      </div>
+</template></ResultFigure>
       <p class="spectrum-hint">{{ t('spectrumCumulativeMissingHint') }}</p>
     </section>
     <ul v-if="result.warnings?.length" class="spectrum-warnings"><li v-for="(warning,i) in result.warnings" :key="i">{{ warning }}</li></ul>

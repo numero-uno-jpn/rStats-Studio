@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
 import { qualityControlSpec } from '../charts/quality-control.js';
 
 const props = defineProps({
@@ -52,7 +52,7 @@ const chartTable = computed(() => ({
       · {{ t('qualityControlStdDev') }}: {{ fmt(fit.stdDev) }}
       · {{ t('qualityControlViolations') }}: {{ violationCount }}
     </p>
-    <PlotChart :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" :height="360" host-class="quality-control-plot-host" filename="quality-control-chart" />
+    <ResultFigure figure-id="quality-control-chart" shape="wide" :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" host-class="quality-control-plot-host" filename="quality-control-chart" />
     <section v-if="capability || capabilityError" class="process-capability-section">
       <h4>{{ t('qualityControlCapability') }}</h4>
       <p v-if="capability" class="quality-control-meta">
@@ -80,7 +80,6 @@ const chartTable = computed(() => ({
 .quality-control-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .quality-control-results h3 { margin: 0; font-size: 1rem; }
 .quality-control-meta { color: var(--muted, #586579); font-size: .875rem; font-variant-numeric: tabular-nums; }
-.quality-control-results :deep(.quality-control-plot-host) { width: 100%; min-height: 340px; margin: .75rem 0 1.25rem; }
 .quality-control-warnings { color: var(--muted, #586579); font-size: .875rem; }
 .process-capability-section { margin-top: 1rem; }
 .process-capability-section h4 { margin: 0 0 .5rem; font-size: .92rem; }

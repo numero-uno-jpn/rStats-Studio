@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS, X_RANGE, Y_AXIS } from '../charts/figure-look.js';
 import { withNames } from '../analyses/coefficient-names.js';
 import { emmInteractionSpec, emmMeansSpec } from '../charts/emm.js';
 
@@ -74,11 +75,11 @@ const interactionChartTable=computed(()=>({
     <div class="emm-results-grid">
       <section>
         <h4>{{t('means')}}</h4>
-        <PlotChart :spec="meansChartSpec" :title="t('means')" :table="meansChartTable" :locale="locale" :height="meansHeight" host-class="emm-chart emm-means-chart" filename="emm-means" />
+        <ResultFigure figure-id="emm-means" shape="rows" :rows-height="meansHeight" :without="[...COLOURS, ...Y_AXIS]" :spec="meansChartSpec" :title="t('means')" :table="meansChartTable" :locale="locale" host-class="emm-chart emm-means-chart" filename="emm-means" />
       </section>
       <section>
         <h4>{{t('interaction')}}</h4>
-        <PlotChart :spec="interactionChartSpec" :title="t('interaction')" :table="interactionChartTable" :locale="locale" :height="320" host-class="emm-chart emm-interaction-chart" filename="emm-interaction" />
+        <ResultFigure figure-id="emm-interaction" shape="standard" :without="X_RANGE" :spec="interactionChartSpec" :title="t('interaction')" :table="interactionChartTable" :locale="locale" host-class="emm-chart emm-interaction-chart" filename="emm-interaction" />
       </section>
     </div>
     <div class="table-scroll">
@@ -97,11 +98,8 @@ const interactionChartTable=computed(()=>({
 </template>
 
 <style scoped>
-.emm-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .emm-results-grid section{min-width:0}
 .emm-results-grid h4{margin:.5rem 0}
-.emm-results :deep(.emm-chart){width:100%;min-height:250px;overflow:hidden}
 .emm-summary-table{min-width:100%}
 .emm-messages,.emm-warnings{margin-top:1rem}
-@media(max-width:760px){.emm-results-grid{grid-template-columns:1fr}}
 </style>

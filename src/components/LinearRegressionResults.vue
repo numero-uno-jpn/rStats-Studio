@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import { linearRegressionCalibrationSpec } from '../charts/linear-regression.js';
 
 const props = defineProps({
@@ -93,6 +94,6 @@ const calibrationChartTable = computed(() => ({
 <template>
   <section v-if="result.calibrationData?.length" class="linear-regression-calibration">
     <h3>{{ t('title') }}</h3>
-    <PlotChart :spec="calibrationChartSpec" :title="t('title')" :table="calibrationChartTable" :locale="locale" :height="300" host-class="glm-plot-host" filename="linear-regression-calibration" />
+    <ResultFigure figure-id="linear-regression-calibration" shape="square" :without="COLOURS" :spec="calibrationChartSpec" :title="t('title')" :table="calibrationChartTable" :locale="locale" host-class="glm-plot-host" filename="linear-regression-calibration" />
   </section>
 </template>

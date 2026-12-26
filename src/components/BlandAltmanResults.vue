@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import { blandAltmanSpec } from '../charts/bland-altman.js';
 
 const props = defineProps({
@@ -45,7 +46,7 @@ const chartTable = computed(() => ({
   <section class="bland-altman-results" aria-labelledby="bland-altman-title">
     <h3 id="bland-altman-title">{{ t('blandAltmanPlot') }}</h3>
     <p class="bland-altman-meta">{{ t('records') }}: {{ fit.n }} · {{ t('blandAltmanConfidence') }}: {{ fmt(fit.confLevel * 100) }}%</p>
-    <PlotChart :spec="chartSpec" :title="t('blandAltmanPlot')" :table="chartTable" :locale="locale" :height="360" host-class="bland-altman-plot-host" filename="bland-altman" />
+    <ResultFigure figure-id="bland-altman" shape="standard" :without="COLOURS" :spec="chartSpec" :title="t('blandAltmanPlot')" :table="chartTable" :locale="locale" host-class="bland-altman-plot-host" filename="bland-altman" />
     <h3>{{ t('blandAltmanLimits') }}</h3>
     <div class="bland-altman-table-wrap">
       <table class="bland-altman-table">
@@ -68,7 +69,6 @@ const chartTable = computed(() => ({
 .bland-altman-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .bland-altman-results h3 { margin: 0; font-size: 1rem; }
 .bland-altman-meta { color: var(--muted, #586579); font-size: .875rem; }
-.bland-altman-results :deep(.bland-altman-plot-host) { width: 100%; min-height: 340px; margin: .75rem 0 1.25rem; }
 .bland-altman-table-wrap { overflow-x: auto; margin-top: .75rem; }
 .bland-altman-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .bland-altman-table th, .bland-altman-table td { padding: .5rem .65rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }

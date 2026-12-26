@@ -80,13 +80,13 @@ function onKey(event) {
     <div class="figure-area-grid" :class="{ 'has-settings': open && slots.settings }">
       <div class="figure-area-column">
         <div v-if="available" class="figure-area-box" :class="{ 'is-group': group }" :style="{ width: boxWidth + 'px', '--figure-width': shownWidth + 'px' }">
-          <button v-if="slots.settings" type="button" class="figure-area-toggle" :aria-expanded="open ? 'true' : 'false'" @click="open = !open"><AppIcon name="settings" /> {{ W('settings') }}</button>
+          <button v-if="slots.settings" type="button" class="figure-area-toggle" :aria-expanded="open ? 'true' : 'false'" @click="open = !open"><AppIcon name="settings" role="presentation" /> {{ W('settings') }}</button>
           <slot :height="height"></slot>
           <span class="figure-area-handle" role="slider" tabindex="0" :aria-label="W('resize')" :title="W('resizeHint')" aria-orientation="horizontal" :aria-valuemin="Math.min(MIN_FIGURE_WIDTH, available)" :aria-valuemax="available" :aria-valuenow="shownWidth" :aria-valuetext="`${shownWidth} × ${height} px`"
-            @pointerdown.prevent="onDown($event); $event.currentTarget.focus()" @pointermove="onMove" @pointerup="onUp" @pointercancel="onCancel" @dblclick="settle(null)" @keydown="onKey"></span>
+            @pointerdown.prevent="onDown($event); $event.currentTarget.focus()" @pointermove="onMove" @pointerup="onUp" @pointercancel="onCancel" @dblclick="settle(null)" @keydown="onKey"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 13 13 2M8 13 13 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" /></svg></span>
         </div>
       </div>
-      <div v-if="open && slots.settings" class="figure-area-settings"><div class="figure-area-scroll"><slot name="settings"></slot></div></div>
+      <div v-if="open && slots.settings" class="figure-area-settings"><div class="figure-area-rail"><div class="figure-area-scroll"><slot name="settings"></slot></div></div></div>
     </div>
   </div>
 </template>
@@ -97,6 +97,8 @@ function onKey(event) {
 .figure-area-grid.has-settings { grid-template-columns: auto 240px; justify-content: start; }
 .figure-area-column { min-width: 0; }
 .figure-area-box { position: relative; max-width: 100%; padding-bottom: 20px; }
+/* The figure alone gives the height. */
+.figure-area-box :deep(.plot-chart-host) { min-height: 0; }
 /* The buttons have a line of their own: they cover nothing of the figure. */
 .figure-area-box :deep(.plot-chart-bar) { position: static; display: flex; justify-content: flex-end; margin-bottom: 4px; }
 .figure-area-toggle { position: absolute; top: 0; right: 42px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; font-size: 14px; cursor: pointer; }
@@ -106,15 +108,18 @@ function onKey(event) {
 .is-group :deep(.figure-group) { display: flex; flex-wrap: wrap; gap: 16px; }
 .is-group :deep(.figure-group > *) { width: var(--figure-width); min-width: 0; margin: 0; }
 .is-group .figure-area-toggle { right: 0; }
-/* The handle: two strokes in the corner, on a target large enough for a finger. */
-.figure-area-handle { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; border-radius: 4px; cursor: nwse-resize; touch-action: none; }
-.figure-area-handle::before, .figure-area-handle::after { content: ''; position: absolute; right: 4px; bottom: 4px; border: solid var(--theme-text-secondary); border-width: 0 2px 2px 0; }
-.figure-area-handle::before { width: 13px; height: 13px; }
-.figure-area-handle::after { width: 6px; height: 6px; }
-.figure-area-handle:hover::before, .figure-area-handle:hover::after { border-color: var(--theme-text-primary); }
-/* As tall as the figure whatever it holds: the settings are taken out of the height of the row. */
+/* The menu of each figure stands beside its name. */
+.is-group :deep(.figure-group > * > :first-child) { display: block; box-sizing: border-box; min-height: 34px; margin: 0; padding: 6px 42px 0 0; font-size: 14px; }
+.is-group :deep(.figure-group .plot-chart-bar) { position: absolute; top: -34px; margin: 0; }
+/* The handle: the two slanting strokes of a textarea's, on a target large enough for a finger. */
+.figure-area-handle { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; border-radius: 4px; color: var(--theme-text-secondary); cursor: nwse-resize; touch-action: none; }
+.figure-area-handle:hover { color: var(--theme-text-primary); }
+.figure-area-handle svg { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; }
+/* No taller than the figure whatever they hold (the rail is taken out of the height of the row), nor than the window:
+   beside a long forest plot they stay in view. */
 .figure-area-settings { position: relative; min-height: 320px; }
-.figure-area-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 0 12px; border-left: 1px solid var(--theme-border); scrollbar-gutter: stable; }
+.figure-area-rail { position: absolute; inset: 0; border-left: 1px solid var(--theme-border); }
+.figure-area-scroll { position: sticky; top: calc(var(--centre-nav-height, 60px) + 8px); box-sizing: border-box; max-height: min(100%, 70vh); overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 0 12px; scrollbar-gutter: stable; }
 /* What a figure adds above the common settings looks like them. */
 .figure-area-scroll :deep(.figure-setting) { display: grid; gap: 4px; color: var(--theme-text-secondary); font-size: 14px; }
 .figure-area-scroll :deep(.figure-setting select) { width: 100%; min-width: 0; min-height: 36px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit; }
@@ -122,6 +127,7 @@ function onKey(event) {
 @container (max-width: 639px) {
   .figure-area-grid.has-settings { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
   .figure-area-settings { min-height: 0; }
+  .figure-area-rail { position: static; border: 0; }
   .figure-area-scroll { position: static; max-height: 320px; padding: 8px; border: 1px solid var(--theme-border); border-radius: 8px; }
 }
 @media print { .figure-area-settings, .figure-area-toggle, .figure-area-handle { display: none; } .figure-area-grid.has-settings { grid-template-columns: minmax(0, 1fr); } }

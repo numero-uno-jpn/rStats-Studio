@@ -1,7 +1,7 @@
 // How the figures of a result are shown (the figure chosen, its settings and size): kept with the record as `figure`, so
 // the Notebook, the project file and the report have the same ones. `looks` has them by figure:
 // { [id]: { options: only the settings that differ from the figure's own, width } }.
-import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { normalizeChartOptions } from '../charts/chart-options.js';
 import { readChartColors } from '../charts/theme-colors.js';
 
@@ -29,8 +29,8 @@ export function withFigureLook(figure, id, look) {
 // A slider gives a value for every step: they are drawn at once and saved when it rests.
 const SAVE_AFTER_MS = 200;
 
-/** `record`: () => the record of the result. */
-export function useResultFigure(record) {
+/** `record`: () => the record of the result; `id`, `keys` and `base`: () => the figure shown, the settings it has and what they start with. */
+export function useResultFigure(record, { id: idOf, keys, base }) {
   const save = inject('saveResultFigure', null);
   const figure = ref({});
   let pending = null;
@@ -64,7 +64,20 @@ export function useResultFigure(record) {
     clearTimeout(timer);
     timer = setTimeout(flush, SAVE_AFTER_MS);
   }
-  return { figure, keep, lookOf, keepLook };
+
+  const options = computed(() => ({
+    ...base(),
+    // Survival curves saved before each figure had settings of its own have a palette beside the looks.
+    ...(idOf() === 'survival-curve' ? validOptions({ palette: figure.value.palette ?? 'theme' }, ['palette']) : {}),
+    ...validOptions(lookOf(idOf()).options, keys()),
+  }));
+  function change(next) {
+    if (figure.value.palette !== undefined) keep({ palette: undefined });
+    keepLook(idOf(), { options: changedOptions(Object.fromEntries(keys().map((key) => [key, next[key]])), base()) });
+  }
+  const width = computed(() => lookOf(idOf()).width ?? null);
+  const resize = (chosen) => keepLook(idOf(), { width: chosen });
+  return { figure, keep, options, change, reset: () => ({ ...base() }), width, resize };
 }
 
 /** The theme's colours for the swatches of the palettes, read again when the theme changes. */

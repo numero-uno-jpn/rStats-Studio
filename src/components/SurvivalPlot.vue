@@ -175,7 +175,6 @@ const chartTable = computed(() => ({
 .survival-plot-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .survival-plot-heading h3, .survival-risk-section h4 { margin: 0; font-size: 1rem; }
 .survival-plot-heading span { color: var(--muted, #586579); font-size: .875rem; }
-.survival-plot :deep(.survival-plot-host) { width: 100%; }
 .survival-summary-section, .survival-risk-section { margin-top: 1rem; }
 .survival-summary-section h4, .survival-risk-section h4 { margin: 0; font-size: .95rem; }
 .survival-summary-table-wrap { overflow-x: auto; margin-top: .5rem; }

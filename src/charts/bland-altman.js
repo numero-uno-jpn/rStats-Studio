@@ -1,5 +1,6 @@
 // Bland–Altman plot: the paired means and differences with the mean difference and the limits of
 // agreement, from rStats.js /plot blandAltmanData (result.plotData). Colours come from PlotChart.
+import { textSize } from './figure-look.js';
 import { namesWidth } from './chart-names.js';
 
 /**
@@ -11,7 +12,7 @@ export function blandAltmanSpec(Plot, context, { points, lines, labels }) {
   const beside = (dy, text, fontWeight) => Plot.text(lines, { y: 'value', frameAnchor: 'right', textAnchor: 'start', dx: 8, dy, text, fontWeight, fill: 'currentColor' });
   return {
     marginLeft: 66,
-    marginRight: Math.round(namesWidth(lines.flatMap(({ label, text }) => [label, text ?? '']), 12, 180)) + 18,
+    marginRight: Math.round(namesWidth(lines.flatMap(({ label, text }) => [label, text ?? '']), textSize(context), 15 * textSize(context))) + 18,
     marginBottom: 54,
     grid: true,
     x: { label: labels.x },

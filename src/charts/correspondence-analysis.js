@@ -1,6 +1,7 @@
 // Correspondence analysis: the row/column category map and the scree (principal inertia) plot,
 // from rStats.js result.plotData / result.summary.scree. Colours come from PlotChart.
 
+import { textSize } from './figure-look.js';
 import { nameLabels } from './svg-mark.js';
 
 /**
@@ -21,7 +22,7 @@ export function correspondenceMapSpec(Plot, context, { rows, columns, points, tw
       ...(two ? [Plot.ruleY([0], { strokeOpacity: 0.35, stroke: 'currentColor' })] : []),
       Plot.dot(rows, { x: 'x', y: two ? 'y' : atZero, fill: 'side', symbol: 'side', r: 5, title: 'label', tip: true }),
       Plot.dot(columns, { x: 'x', y: two ? 'y' : atZero, fill: 'side', symbol: 'side', r: 5, title: 'label', tip: true }),
-      nameLabels(points.map(({ x, y, label }) => ({ x, y: two ? y : 0, name: String(label), r: 5 })), { fontSize: 12, background: context.colors?.background }),
+      nameLabels(points.map(({ x, y, label }) => ({ x, y: two ? y : 0, name: String(label), r: 5 })), { fontSize: textSize(context), background: context.colors?.background }),
     ],
   };
 }

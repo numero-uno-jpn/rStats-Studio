@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS, Y_AXIS } from '../charts/figure-look.js';
 import { mdsConfigurationSpec } from '../charts/mds.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
 const copy={
@@ -32,7 +33,7 @@ const chartTable=computed(()=>({
 <template>
 <section class="multidimensional-scaling-results">
  <h3>{{t('title')}}</h3><p>{{result.displayFormula}} · {{result.nObs}} / {{result.nInput}}</p>
- <h4>{{t('plot')}}</h4><PlotChart :spec="chartSpec" :title="t('plot')" :table="chartTable" :locale="locale" :height="430" host-class="multivariate-plot" filename="mds-configuration" />
+ <h4>{{t('plot')}}</h4><ResultFigure figure-id="mds-configuration" shape="standard" :without="[...COLOURS, 'lineWidth', ...(two ? [] : Y_AXIS)]" :spec="chartSpec" :title="t('plot')" :table="chartTable" :locale="locale" host-class="multivariate-plot" filename="mds-configuration" />
  <h4>{{t('gof')}}</h4><dl class="manova-meta"><dt>{{t('gof1')}}</dt><dd>{{fmt(result.fit.GOF[0]*100)}}%</dd><dt>{{t('gof2')}}</dt><dd>{{fmt(result.fit.GOF[1]*100)}}%</dd><dt>{{t('constant')}}</dt><dd>{{fmt(result.fit.ac)}}</dd></dl>
  <h4>{{t('eigenvalues')}}</h4><div class="table-scroll"><table class="manova-table"><thead><tr><th>#</th><th>{{t('eigenvalues')}}</th></tr></thead><tbody><tr v-for="(value,index) in result.fit.eig" :key="index"><th scope="row">{{index+1}}</th><td>{{fmt(value)}}</td></tr></tbody></table></div>
  <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="warning in result.warnings" :key="warning">{{warning}}</li></ul></section>

@@ -9,13 +9,14 @@ export function paperStyle(Plot, options) {
   const { marks = [], showGrid = false, ...rest } = options;
   // Larger text needs more room at the axes.
   const larger = Math.max(1, (parseFloat(rest.style?.fontSize) || 12) / 12);
-  if (rest.y?.labelAnchor === undefined && Number.isFinite(rest.marginLeft)) rest.marginLeft = Math.round(rest.marginLeft * larger);
   if (rest.marginBottom >= 40 && rest.marginBottom <= 70) rest.marginBottom = Math.round(rest.marginBottom * larger);
   // A chart without axes (a pie, a network, a tree) has no lines either.
   const drawn = (scale) => rest.axis !== null && scale?.axis !== null;
   const named = (scale) => ({ labelAnchor: 'center', labelArrow: 'none', ...scale, grid: showGrid });
   const hasY = drawn(rest.y), hasX = drawn(rest.x);
   const beside = hasY && rest.y?.label && rest.y.labelAnchor === undefined;
+  // Without a name beside the axis, a chart makes the room for its names itself.
+  if (beside && Number.isFinite(rest.marginLeft)) rest.marginLeft = Math.round(rest.marginLeft * larger);
   return {
     ...rest,
     grid: false,

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS, X_RANGE } from '../charts/figure-look.js';
 import { multivariateClusterSpec, multivariateKmeansSpec, multivariatePcaSpec, multivariateSilhouetteSpec } from '../charts/multivariate.js';
 
 const props = defineProps({
@@ -116,11 +117,11 @@ const silhouetteChartTable = computed(() => ({
 
 <template>
   <section class="multivariate-plot-panel"  :aria-label="labels().plot">
-    <PlotChart :spec="chartSpec" :title="labels().plot" :table="chartTable" :locale="locale" :height="chartHeight" host-class="multivariate-plot" filename="multivariate-plot" />
+    <ResultFigure figure-id="multivariate-plot" shape="standard" :without="{ 'multivariate-pca': [], 'multivariate-kmeans': ['lineWidth'] }[result.kind] ?? [...COLOURS, ...X_RANGE, 'pointSize']" :spec="chartSpec" :title="labels().plot" :table="chartTable" :locale="locale" host-class="multivariate-plot" filename="multivariate-plot" />
     <div v-if="isCluster && result.silhouette" class="multivariate-silhouette-panel">
       <h3>{{ labels().silhouetteSummary }}</h3>
       <p>{{ labels().silhouette }} · {{ result.silhouette.avgWidth.toLocaleString(locale, { maximumFractionDigits: 4 }) }}</p>
-      <PlotChart :spec="silhouetteChartSpec" :title="labels().silhouetteSummary" :table="silhouetteChartTable" :locale="locale" :height="260" host-class="multivariate-plot multivariate-silhouette-plot" filename="multivariate-silhouette" />
+      <ResultFigure figure-id="multivariate-silhouette" shape="standard" :without="[...X_RANGE, 'pointSize', 'lineWidth']" :spec="silhouetteChartSpec" :title="labels().silhouetteSummary" :table="silhouetteChartTable" :locale="locale" host-class="multivariate-plot multivariate-silhouette-plot" filename="multivariate-silhouette" />
     </div>
     <p v-else-if="isCluster" class="field-hint">{{ labels().silhouetteUnavailable }}</p>
     <table v-if="isCluster" class="distribution-fit-table multivariate-cluster-table">

@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import CorrelogramChart from './CorrelogramChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import ForecastChart from './ForecastChart.vue';
 
 const props = defineProps({
@@ -79,10 +81,12 @@ const criteria = computed(() => [
         <div><dt>MASE</dt><dd>{{ fmt(diagnostics.accuracy.training.MASE) }}</dd></div>
         <div><dt>ACF1</dt><dd>{{ fmt(diagnostics.accuracy.training.ACF1) }}</dd></div>
       </dl>
-      <div class="ets-diagnostic-charts">
-        <div><h4>{{ t('etsAcf') }}</h4><CorrelogramChart :result="diagnostics.acf" :title="t('etsAcf')" :locale="locale" filename="residual-acf" /></div>
-        <div><h4>{{ t('etsPacf') }}</h4><CorrelogramChart :result="{ ...diagnostics.pacf, clim: diagnostics.acf.clim }" partial :title="t('etsPacf')" :locale="locale" filename="residual-pacf" /></div>
+      <ResultFigure figure-id="residual-correlations" shape="panel" group :count="2" :without="[...COLOURS, 'pointSize']" :locale="locale"><template #default="{ height }">
+<div class="ets-diagnostic-charts figure-group">
+        <div><h4>{{ t('etsAcf') }}</h4><CorrelogramChart :height="height" :result="diagnostics.acf" :title="t('etsAcf')" :locale="locale" filename="residual-acf" /></div>
+        <div><h4>{{ t('etsPacf') }}</h4><CorrelogramChart :height="height" :result="{ ...diagnostics.pacf, clim: diagnostics.acf.clim }" partial :title="t('etsPacf')" :locale="locale" filename="residual-pacf" /></div>
       </div>
+</template></ResultFigure>
       <ul v-if="diagnostics.ljungBox.warnings?.length || diagnostics.acf.warnings?.length || diagnostics.pacf.warnings?.length" class="ets-warnings">
         <li v-for="(warning, index) in [...new Set([...(diagnostics.ljungBox.warnings || []), ...(diagnostics.acf.warnings || []), ...(diagnostics.pacf.warnings || [])])]" :key="index">{{ warning }}</li>
       </ul>
@@ -102,7 +106,6 @@ const criteria = computed(() => [
 .ets-hint, .ets-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .ets-table-wrap { overflow-x: auto; margin-top: .75rem; }
 .ets-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
-.ets-diagnostic-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
 .ets-diagnostic-charts h4 { margin:.5rem 0; font-size:.9rem; }
 .ets-table th, .ets-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .ets-table th:first-child { text-align: left; }

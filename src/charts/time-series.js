@@ -1,5 +1,6 @@
 // Time series: the forecast with its intervals, the correlogram, the components of a decomposition and the errors by
 // horizon, from the results of rStats.js. Colours come from PlotChart.
+import { textSize } from './figure-look.js';
 import { namesWidth } from './chart-names.js';
 
 /** data: { history: [{ x, y }], mean: [{ x, y }], intervals: [{ x, lower, upper, level }], labels: { x, y } } */
@@ -74,7 +75,7 @@ export function decompositionSpec(Plot, context, { panels, labels, format = Stri
     return { name, base, points: values.map((value, i) => ({ x: i + 1, y: Number.isFinite(value) ? place(value) : NaN })), ticks: fewTicks(low, high).map((value) => ({ y: place(value), text: format(value).replace(/^-/, '−') })) };
   });
   const ticks = drawn.flatMap((panel) => panel.ticks);
-  const marginLeft = Math.round(namesWidth(ticks.map(({ text }) => text), 12)) + 18;
+  const marginLeft = Math.round(namesWidth(ticks.map(({ text }) => text), textSize(context))) + 18;
   return {
     marginTop: 8,
     marginLeft,

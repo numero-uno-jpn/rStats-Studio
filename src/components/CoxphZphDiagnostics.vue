@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import { coxphZphSpec } from '../charts/coxph-zph.js';
 import { withNames } from '../analyses/coefficient-names.js';
 import { columnPositions } from '../services/result-names.js';
@@ -59,11 +61,13 @@ const charts = computed(() => [...new Set(points.value.map(({ term }) => term))]
     <p v-if="error" class="cox-zph-message" role="status">{{ t('phDiagnosticsUnavailable') }} {{ error }}</p>
     <template v-else-if="diagnostics">
       <p class="cox-zph-description">{{ t('phDiagnosticsHint') }}</p>
-      <div class="cox-zph-charts">
+      <ResultFigure figure-id="cox-zph" shape="panel" group :count="charts.length" :without="[...COLOURS, 'lineWidth']" :locale="locale"><template #default="{ height }">
+<div class="cox-zph-charts figure-group">
         <figure v-for="chart in charts" :key="chart.term"><figcaption>{{ chart.term }}</figcaption>
-          <PlotChart :spec="chart.spec" :title="t('phResidualPlot') + ': ' + chart.term" :table="chart.table" :locale="locale" :height="260" host-class="cox-zph-plot-host" filename="cox-zph" />
+          <PlotChart :spec="chart.spec" :title="t('phResidualPlot') + ': ' + chart.term" :table="chart.table" :locale="locale" :height="height" host-class="cox-zph-plot-host" filename="cox-zph" />
         </figure>
       </div>
+</template></ResultFigure>
       <div class="cox-zph-table-wrap">
         <table class="cox-zph-table">
           <thead><tr><th scope="col">{{ t('term') }}</th><th scope="col">{{ t('chiSquare') }}</th><th scope="col">{{ t('df') }}</th><th scope="col">{{ t('p') }}</th></tr></thead>
@@ -88,8 +92,6 @@ const charts = computed(() => [...new Set(points.value.map(({ term }) => term))]
 .cox-zph-diagnostics { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .cox-zph-diagnostics h3 { margin: 0; font-size: 1rem; }
 .cox-zph-description, .cox-zph-footnote, .cox-zph-message { color: var(--muted, #586579); font-size: .875rem; line-height: 1.55; }
-.cox-zph-diagnostics :deep(.cox-zph-plot-host) { width: 100%; min-height: 240px; margin-top: .25rem; }
-.cox-zph-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
 .cox-zph-charts figure { margin: .75rem 0 0; min-width: 0; }
 .cox-zph-charts figcaption { font-weight: 600; font-size: .875rem; }
 .cox-zph-table-wrap { overflow-x: auto; margin-top: .75rem; }

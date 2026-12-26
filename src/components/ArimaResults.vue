@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import CorrelogramChart from './CorrelogramChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import ForecastChart from './ForecastChart.vue';
 
 const props = defineProps({
@@ -95,18 +97,20 @@ const forecastRows = computed(() => props.forecast.mean.map((mean, index) => ({
         <div><dt>ACF1</dt><dd>{{ fmt(diagnostics.accuracy.value.training.ACF1) }}</dd></div>
       </dl>
       <p v-else-if="diagnostics.accuracy.error" class="arima-hint">{{ diagnostics.accuracy.error }}</p>
-      <div class="arima-diagnostic-charts">
+      <ResultFigure figure-id="residual-correlations" shape="panel" group :count="2" :without="[...COLOURS, 'pointSize']" :locale="locale"><template #default="{ height }">
+<div class="arima-diagnostic-charts figure-group">
         <div>
           <h4>{{ t('etsAcf') }}</h4>
-          <CorrelogramChart v-if="diagnostics.acf.value" :result="diagnostics.acf.value" :title="t('etsAcf')" :locale="locale" filename="residual-acf" />
+          <CorrelogramChart :height="height" v-if="diagnostics.acf.value" :result="diagnostics.acf.value" :title="t('etsAcf')" :locale="locale" filename="residual-acf" />
           <p v-else class="arima-hint">{{ diagnostics.acf.error || '—' }}</p>
         </div>
         <div>
           <h4>{{ t('etsPacf') }}</h4>
-          <CorrelogramChart v-if="diagnostics.pacf.value" :result="diagnostics.pacf.value" partial :title="t('etsPacf')" :locale="locale" filename="residual-pacf" />
+          <CorrelogramChart :height="height" v-if="diagnostics.pacf.value" :result="diagnostics.pacf.value" partial :title="t('etsPacf')" :locale="locale" filename="residual-pacf" />
           <p v-else class="arima-hint">{{ diagnostics.pacf.error || '—' }}</p>
         </div>
       </div>
+</template></ResultFigure>
     </section>
     <ul v-if="fit.warnings?.length || forecast.warnings?.length || diagnosticWarnings.length" class="arima-warnings">
       <li v-for="(warning, index) in [...new Set([...(fit.warnings || []), ...(forecast.warnings || []), ...diagnosticWarnings])]" :key="index">{{ warning }}</li>
@@ -125,7 +129,6 @@ const forecastRows = computed(() => props.forecast.mean.map((mean, index) => ({
 .arima-hint, .arima-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .arima-diagnostics { margin-top: 1.25rem; }
 .arima-diagnostics h4 { margin: 1rem 0 .5rem; font-size: .9rem; }
-.arima-diagnostic-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: .75rem; }
 .arima-table-wrap { overflow-x: auto; margin-top: .75rem; }
 .arima-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .arima-table th, .arima-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }

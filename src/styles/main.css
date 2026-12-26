@@ -65,7 +65,7 @@
 
 
 .worksheet-selection-meta{margin:0 0 8px;color:var(--theme-text-secondary);font-size:14px}
-.analysis-diagnostics{margin-top:18px;padding-top:16px;border-top:1px solid var(--theme-border)}.diagnostics-heading h3{margin:0;color:var(--theme-text-primary);font-size:14px}.diagnostics-heading p{margin:5px 0 12px;color:var(--theme-text-secondary);font-size:14px;line-height:1.5}.diagnostics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.diagnostic-panel{min-width:0;padding:10px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-bg-primary)}.diagnostic-panel h4{margin:0 0 4px;color:var(--theme-text-primary);font-size:14px}.diagnostic-plot{min-height:250px;overflow:hidden}.diagnostic-plot svg{display:block;max-width:100%;height:auto}.diagnostic-plot:not(:has(svg)){padding:12px;color:var(--theme-error);font-size:14px;overflow-wrap:anywhere}@media(max-width:900px){.diagnostics-grid{grid-template-columns:1fr}}
+.analysis-diagnostics{margin-top:18px;padding-top:16px;border-top:1px solid var(--theme-border)}.diagnostics-heading h3{margin:0;color:var(--theme-text-primary);font-size:14px}.diagnostics-heading p{margin:5px 0 12px;color:var(--theme-text-secondary);font-size:14px;line-height:1.5}.diagnostic-panel{min-width:0}.diagnostic-panel h4{margin:0 0 4px;color:var(--theme-text-primary);font-size:14px}.diagnostic-plot svg{display:block;max-width:100%;height:auto}.diagnostic-plot:not(:has(svg)){padding:12px;color:var(--theme-error);font-size:14px;overflow-wrap:anywhere}
 
 /* Preserve rStats.js formatter output verbatim; the library owns wording and layout. */
 .result-short-names{display:flex;flex-wrap:wrap;gap:4px 16px;margin:14px 0 0;color:var(--theme-text-secondary);font-size:14px}
@@ -241,16 +241,11 @@
 .cuminc-result-details .table-scroll{max-width:100%;overflow-x:auto}
 
 .multivariate-plot-panel { margin-top: 1.25rem; min-width: 0; }
-.multivariate-plot { width: 100%; min-height: 340px; overflow-x: auto; }
 .multivariate-plot svg { display: block; max-width: 100%; height: auto; }
 .multivariate-cluster-table { margin-top: 1rem; }
 .multivariate-cluster-table th:last-child,
 .multivariate-cluster-table td:last-child { text-align: center; }
 .multivariate-plot-panel .plot { color: var(--text-primary); }
-@media (max-width: 640px) {
-  .multivariate-plot { min-height: 280px; }
-  .multivariate-plot svg { min-width: 280px; }
-}
 
 .multivariate-silhouette-panel { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .multivariate-silhouette-panel h3 { margin: 0 0 0.4rem; }

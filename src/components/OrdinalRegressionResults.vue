@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
 import { ordinalProbabilitiesSpec } from '../charts/ordinal-regression.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
 const labels={
@@ -35,7 +35,7 @@ const chartTable=computed(()=>({
 <section class="ordinal-regression-results">
  <h3>{{t('title')}}</h3><p>{{result.displayFormula}} · {{t('n')}}: {{result.nObs}} · {{t('converged')}}: {{result.fit.converged?t('yes'):t('no')}}</p>
  <dl class="manova-meta"><dt>{{t('logLik')}}</dt><dd>{{fmt(result.fit.logLik)}}</dd><dt>{{t('aic')}}</dt><dd>{{fmt(result.fit.aic)}}</dd><dt>{{t('bic')}}</dt><dd>{{fmt(result.fit.bic)}}</dd></dl>
- <h4>{{t('probabilities')}}</h4><PlotChart :spec="chartSpec" :title="t('probabilities')" :table="chartTable" :locale="locale" :height="380" host-class="multivariate-plot" filename="ordinal-probabilities" />
+ <h4>{{t('probabilities')}}</h4><ResultFigure figure-id="ordinal-probabilities" shape="standard" :spec="chartSpec" :title="t('probabilities')" :table="chartTable" :locale="locale" host-class="multivariate-plot" filename="ordinal-probabilities" />
  <h4>{{t('coefficients')}}</h4><div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('coefficients')}}</th><th v-for="c in result.summary.columns" :key="c">{{c}}</th></tr></thead><tbody><tr v-for="(name,i) in result.summary.rows" :key="name"><th scope="row">{{name}}</th><td v-for="(v,j) in result.summary.values[i]" :key="j">{{fmt(v)}}</td></tr></tbody></table></div>
  <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="w in result.warnings" :key="w">{{w}}</li></ul></section>
 </section>

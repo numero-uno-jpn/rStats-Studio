@@ -107,3 +107,23 @@ test('the survival curves take the palette, the range of an axis and the size of
   await field('yMax').press('Enter');
   await expect(svg.locator('[aria-label="y-axis tick label"]')).not.toContainText(/(^|[^0-9])20%/);
 });
+
+test('a group of figures has one handle and one set of settings, and only the first figure of a result starts with its settings open', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await run(page, 'regression');
+  const group = page.locator('[data-figure-area="diagnostics"]');
+  const charts = group.locator('.plot-chart-host svg[role="img"]');
+  await expect(charts).toHaveCount(4, { timeout: 15000 });
+  await expect(group.getByRole('slider')).toHaveCount(1);
+  await expect(page.locator('.figure-area-settings')).toHaveCount(1);
+  await expect(page.locator('.figure-area').first().locator('.figure-area-settings')).toBeVisible();
+
+  await group.getByRole('slider').press('ArrowLeft');
+  await expect.poll(async () => (await charts.evaluateAll((all) => [...new Set(all.map((svg) => Math.round(svg.getBoundingClientRect().width)))])).join()).toBe('320');
+  await expect.poll(async () => (await sizeOf(charts.first())).ratio).toBeCloseTo(4 / 3, 1);
+  await group.locator('.figure-area-toggle').click();
+  await group.locator('#diagnostics-option-grid').check();
+  await expect.poll(() => group.locator('[aria-label="y-grid"]').count()).toBe(4);
+  // Drawn in the colour of the text: no palette is offered, nor names, which differ between the figures.
+  for (const key of ['palette', 'xLabel']) await expect(group.locator(`#diagnostics-option-${key}`)).toHaveCount(0);
+});

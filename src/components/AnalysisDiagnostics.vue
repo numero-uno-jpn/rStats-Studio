@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS } from '../charts/figure-look.js';
 import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '../charts/analysis-diagnostics.js';
 
 const props = defineProps({
@@ -47,13 +49,15 @@ const charts = computed(() => panels.map((panel) => {
 <template>
   <section class="analysis-diagnostics" aria-labelledby="diagnostics-title">
     <div class="diagnostics-heading"><h3 id="diagnostics-title">{{ t('diagnosticsTitle') }}</h3></div>
-    <div class="diagnostics-grid">
+    <ResultFigure figure-id="diagnostics" shape="panel" group :count="charts.length" :without="COLOURS" :locale="locale"><template #default="{ height }">
+<div class="diagnostics-grid figure-group">
       <article v-for="panel in charts" :key="panel.id" class="diagnostic-panel">
         <h4>{{ t(panel.titleKey) }}</h4>
         <div :data-panel="panel.id">
-          <PlotChart :spec="panel.spec" :title="panel.title" :table="panel.table" :locale="locale" :height="250" host-class="diagnostic-plot" :filename="'diagnostics-' + panel.id" />
+          <PlotChart :spec="panel.spec" :title="panel.title" :table="panel.table" :locale="locale" :height="height" host-class="diagnostic-plot" :filename="'diagnostics-' + panel.id" />
         </div>
       </article>
     </div>
+</template></ResultFigure>
   </section>
 </template>

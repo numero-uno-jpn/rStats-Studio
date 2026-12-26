@@ -8,19 +8,23 @@ import PlotChart from './PlotChart.vue';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
 import { FIGURE_SHAPES } from '../charts/figure-shape.js';
 import { GROUP_LOOK, SINGLE_LOOK, figureDefaults, ownSections } from '../charts/figure-look.js';
-import { changedOptions, useResultFigure, useThemeColors, validOptions } from '../composables/useResultFigure.js';
+import { createTranslator } from '../i18n/messages.js';
+import { useResultFigure, useThemeColors } from '../composables/useResultFigure.js';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
   figureId: { type: String, required: true }, // its settings are kept under this name
-  shape: { type: String, default: 'standard' }, // a key of FIGURE_SHAPES
+  shape: { type: [String, Object], default: 'standard' }, // of FIGURE_SHAPES, or its name
   rowsHeight: { type: Number, default: 340 },
   extra: { type: Number, default: 0 },
-  count: { type: Number, default: 1 },
   group: { type: Boolean, default: false },
+  count: { type: Number, default: 1 },
   // The settings that do nothing for this figure.
   without: { type: Array, default: () => [] },
   series: { type: Number, default: undefined }, // how many colours a gradient is spread over
+  // A figure drawn as a type of the chart tool takes its settings itself (ResultFigures.vue): { look: useResultFigure(),
+  // sections, context }.
+  tool: { type: Object, default: null },
   locale: { type: String, default: 'en' },
 });
 
@@ -28,28 +32,21 @@ const record = inject('figureRecord', null);
 const language = inject('figureLanguage', null);
 const uiLocale = computed(() => language?.value || props.locale);
 const colors = useThemeColors();
-const { figure, keep, lookOf, keepLook } = useResultFigure(() => record?.value ?? null);
-
 const keys = computed(() => (props.group ? GROUP_LOOK : SINGLE_LOOK).filter((key) => !props.without.includes(key)));
-const base = figureDefaults();
-// `palette` beside the looks: results saved before each figure had settings of its own.
-const options = computed(() => ({ ...base, ...validOptions({ palette: figure.value.palette ?? 'theme' }, ['palette']), ...validOptions(lookOf(props.figureId).options, keys.value) }));
-function change(next) {
-  if (figure.value.palette !== undefined) keep({ palette: undefined });
-  keepLook(props.figureId, { options: changedOptions(Object.fromEntries(keys.value.map((key) => [key, next[key]])), base) });
-}
-const sections = computed(() => ownSections([], keys.value));
-provide('figureLook', computed(() => ({ ...options.value, series: props.series })));
+const { options, change, reset, width, resize, keep } = props.tool?.look ?? useResultFigure(() => record?.value ?? null, { id: () => props.figureId, keys: () => keys.value, base: figureDefaults });
+const sections = computed(() => props.tool?.sections ?? ownSections([], keys.value));
+const context = computed(() => ({ ...props.tool?.context, colors: colors.value }));
+provide('figureLook', computed(() => (props.tool ? null : { ...options.value, series: props.series })));
 defineExpose({ keep });
 </script>
 
 <template>
-  <FigureArea :shape="FIGURE_SHAPES[shape]" :rows-height="rowsHeight" :extra="extra" :group="group" :count="count" :width="lookOf(figureId).width ?? null" :locale="uiLocale" :data-figure-area="figureId" @resize="(width) => keepLook(figureId, { width })">
+  <FigureArea :shape="FIGURE_SHAPES[shape] ?? shape" :rows-height="rowsHeight" :extra="extra" :group="group" :count="count" :width="width" :locale="uiLocale" :data-figure-area="figureId" @resize="resize">
     <template #default="{ height }">
       <slot :height="height"><PlotChart v-bind="$attrs" :height="height" :locale="locale" /></slot>
     </template>
     <template v-if="record" #settings>
-      <ChartOptionsPanel :model-value="options" :context="{ colors }" :sections="sections" :defaults="() => ({ ...base })" :id-prefix="`${figureId}-option-`" :locale="uiLocale" :t="() => ''" @update:model-value="change">
+      <ChartOptionsPanel :key="figureId" :model-value="options" :context="context" :sections="sections" :defaults="reset" :id-prefix="tool ? 'figure-option-' : `${figureId}-option-`" :locale="uiLocale" :t="createTranslator(uiLocale)" @update:model-value="change">
         <slot name="settings"></slot>
       </ChartOptionsPanel>
     </template>

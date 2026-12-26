@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
 import { labbeSpec } from '../charts/labbe.js';
 const props = defineProps({ fit:{type:Object,required:true}, plotData:{type:Object,required:true}, locale:{type:String,default:'en'} });
 const labels={
@@ -39,7 +39,7 @@ const chartTable=computed(()=>({
 <template>
  <section class="distribution-fit-panel labbe-plot-results">
   <h3>{{t('title')}} <span v-if="meta.measure" class="result-measure">{{meta.measure}}</span></h3>
-  <PlotChart :spec="chartSpec" :title="t('title')" :table="chartTable" :locale="locale" :height="360" host-class="labbe-plot-chart" filename="labbe-plot" />
+  <ResultFigure figure-id="labbe-plot" shape="square" :without="['pointSize']" :spec="chartSpec" :title="t('title')" :table="chartTable" :locale="locale" host-class="labbe-plot-chart" filename="labbe-plot" />
   <div class="labbe-table-wrap">
    <table class="distribution-fit-table labbe-table">
     <thead><tr><th>{{t('study')}}</th><th>{{meta.xLabel||t('x')}}</th><th>{{meta.yLabel||t('y')}}</th><th>{{t('size')}}</th></tr></thead>
@@ -50,7 +50,6 @@ const chartTable=computed(()=>({
  </section>
 </template>
 <style scoped>
-.labbe-plot-results :deep(.labbe-plot-chart){width:100%;min-height:320px}
 .labbe-table-wrap{max-width:100%;overflow-x:auto}
 .result-measure{font-size:.85em;font-weight:500;margin-left:.5rem}
 .labbe-warnings{margin-top:1rem}

@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import PlotChart from './PlotChart.vue';
+import ResultFigure from './ResultFigure.vue';
+import { COLOURS, Y_AXIS } from '../charts/figure-look.js';
 import { decompositionSpec, PANEL_HEIGHT } from '../charts/time-series.js';
 const props=defineProps({
   series:{type:Array,required:true}, result:{type:Object,required:true},
@@ -49,7 +50,7 @@ const metadata=computed(()=>[
       <span v-if="result.deg">{{ t('decompDegrees') }}: {{ result.deg.join(', ') }}</span>
       <span v-if="result.jump">{{ t('decompJumps') }}: {{ result.jump.join(', ') }}</span>
     </div>
-    <PlotChart :spec="chartSpec" :title="t('decompResultsTitle')" :table="chartTable" :locale="locale" :height="54 + PANEL_HEIGHT * charts.length" host-class="decomp-plot-host" filename="decomposition" />
+    <ResultFigure figure-id="decomposition" shape="rows" :rows-height="54 + PANEL_HEIGHT * charts.length" :without="[...COLOURS, ...Y_AXIS, 'pointSize']" :spec="chartSpec" :title="t('decompResultsTitle')" :table="chartTable" :locale="locale" host-class="decomp-plot-host" filename="decomposition" />
     <ul v-if="result.warnings?.length" class="decomp-warnings"><li v-for="(warning,index) in result.warnings" :key="index">{{ warning }}</li></ul>
   </section>
 </template>

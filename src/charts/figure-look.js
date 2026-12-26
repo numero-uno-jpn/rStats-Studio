@@ -9,6 +9,13 @@ export const DRAWINGS = ['orientation', 'summaryElement', 'summaryPoints', 'dodg
 /** Those of a group of figures with drawings of their own (their names and ranges differ), and of a single one. */
 export const GROUP_LOOK = ['palette', 'paletteOrder', 'gradientBase', 'pointSize', 'lineWidth', 'grid', 'fontSize'];
 export const SINGLE_LOOK = ['title', 'xLabel', 'yLabel', 'xMin', 'xMax', 'yMin', 'yMax', ...GROUP_LOOK];
+// Settings that do nothing for some figures (`without` of ResultFigure.vue): those drawn in the colour of the text, and
+// the range or everything of an axis with names or without numbers.
+export const COLOURS = ['palette', 'paletteOrder', 'gradientBase'];
+export const X_RANGE = ['xMin', 'xMax'];
+export const Y_RANGE = ['yMin', 'yMax'];
+export const Y_AXIS = ['yLabel', ...Y_RANGE];
+export const X_AXIS = ['xLabel', ...X_RANGE];
 /** The settings a figure drawn as a chart type can have. */
 export const FIGURE_OPTION_KEYS = [...DRAWINGS, ...LOOKS];
 
@@ -40,8 +47,9 @@ export function lookColors(colors, look) {
   return { ...colors, series, categorical: series[0] ?? colors.categorical };
 }
 
-/** How much larger than the figures' own the text is (12 px). */
-export const textScale = (context) => (context?.look?.fontSize ?? 12) / 12;
+/** The size of the text in px, and how much larger it is than the figures' own (12 px). */
+export const textSize = (context) => context?.look?.fontSize ?? 12;
+export const textScale = (context) => textSize(context) / 12;
 
 // The marks the width of the lines is for; lines of different widths keep their proportions, as do the points.
 const LINES = ['line', 'link', 'rule', 'arrow', 'linear-regression', 'contour'];
