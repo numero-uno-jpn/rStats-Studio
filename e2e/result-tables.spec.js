@@ -56,7 +56,7 @@ test('a report has the tables in the language of the result, then the output', a
   const preview = page.frameLocator('.report-preview-frame');
   await expect(preview.locator('.paper table')).toHaveCount(2);
   await expect(preview.locator('.paper tbody th').nth(1)).toHaveText('Age (years)');
-  await expect(preview.locator('pre.result')).toContainText('v4 ~ v3');
+  await expect(preview.locator('pre.result')).toContainText('Outcome score ~ Age (years)');
 });
 
 test('a contingency table: counts, test and expected counts, also on a phone', async ({ page }) => {

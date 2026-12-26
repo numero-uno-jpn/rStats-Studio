@@ -15,6 +15,8 @@ import { withDottedNames } from './dotted-names.js';
 import { overloadBinding, resolveCall } from './form-state.js';
 import { keepsMissing, readable } from './outcomes.js';
 import { slopesFor } from './slopes.js';
+import { hasAdditions, modelEffects } from '../analyses/model-effects.js';
+import { modelParts } from './model-parts.js';
 // ui-metadata.js uses Vite's import.meta.glob, so it is loaded only when a call is prepared (not under Node).
 
 /** The metadata of a function in a manifest (rstats-ui `functions[]`). */
@@ -111,6 +113,14 @@ export async function furtherResults(fn, fit, given = []) {
   return found;
 }
 const MOST_INTERVALS = 60; // more lines than a figure can show
+/** The effects of what was added to the chosen columns, as the other analyses of models have them. `given`: the arguments of the call. */
+async function effectsFor(fn, fit, [formula, data, options = {}]) {
+  const scale = modelParts(fn)?.scale;
+  if (!scale || typeof formula !== 'string' || !hasAdditions(formula)) return null;
+  const [emm, { core }] = await Promise.all([loadRStatsArea('emmeans'), loadRStats()]);
+  const level = [options.confLevel, options.level].find((value) => value > 0 && value < 1) ?? 0.95;
+  return modelEffects({ emm, quantile: (values, p) => core.quantile(values, p), fit, formula, data, level, categories: Object.keys(options.levels ?? {}), ...scale(fit, options) });
+}
 /** The intervals the figure of a grid of means shows ({ columns, data }): they need the functions of the grid, which stay where it was calculated. */
 export async function gridIntervals(value) {
   if (!value?.emmGrid || typeof value.model?.rowsOf !== 'function' || value.linfct.length > MOST_INTERVALS) return null;
@@ -160,7 +170,8 @@ export async function run({ executionDataset, executionOptions, executionSection
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
   const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
   const intervals = await gridIntervals(outcome.value);
+  const effects = await effectsFor(binding.fn, outcome.value, given ?? []);
   const drawn = binding.fn === 'match' ? outcome.value.tieSizes.length : 0;
   const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : [])];
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(intervals ? { intervals } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

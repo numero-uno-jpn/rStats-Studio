@@ -10,7 +10,10 @@ import NumberField from '../../components/fields/NumberField.vue';
 import NumberListField from '../../components/fields/NumberListField.vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import EventValuePicker from '../../components/EventValuePicker.vue';
+import { modelText } from '../../i18n/model-content.js';
 import { optionText } from '../../i18n/options/index.js';
+import { formulaAliases } from '../../services/analysisData.js';
+import { inProduct } from '../../services/model-formula.js';
 import { distinctValues } from '../../services/event-coding.js';
 import { usedRows } from '../../services/used-rows.js';
 import { ERROR_KINDS } from '../robust-errors.js';
@@ -61,6 +64,11 @@ const useUsualLink = () => { [glmLink.value] = glmLinkChoices.value; };
 const comparable = computed(() => glmPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter(Boolean));
 const dividing = computed(() => ({ ids: dataset.value.variables.filter((v) => ![glmResponseVariable.value, glmSubgroupExposureVariable.value].includes(v.id)).map((v) => v.id), reason: 'used' }));
 const inSubgroups = computed(() => Boolean(glmSubgroupExposureVariable.value || glmSubgroupVariables.value.length));
+// The same question asked twice: subgroups of a column whose effect already depends on another one in the model.
+const twice = computed(() => {
+  const own = formulaAliases(dataset.value).find(({ variable }) => variable.id === glmSubgroupExposureVariable.value);
+  return own && inProduct(glmFormula.value, own.alias) ? modelText(locale.value)('subgroups.same', { a: own.variable.label || own.variable.name }) : '';
+});
 </script>
 
 <template>
@@ -85,6 +93,7 @@ const inSubgroups = computed(() => Boolean(glmSubgroupExposureVariable.value || 
   <CheckField id="glm-show-anova" name="glmShowAnova" label="glmShowAnova" />
   <template v-if="['logit', 'log'].includes(glmLink)">
     <ColumnField id="glm-subgroup-exposure" name="glmSubgroupExposureVariable" :label-text="O('label.glmSubgroupExposureVariable')" :variables="comparable" empty="none" />
+    <p v-if="twice" class="field-warning subgroup-twice" role="status">{{ twice }}</p>
     <ColumnListPicker v-if="inSubgroups" id="glm-subgroups" v-model="glmSubgroupVariables" kind="factors" :hint="O('field.coxSubgroupVariables')" :label="O('label.coxSubgroupVariables')" :max="8" :accepts="dividing" :dataset="dataset" :locale="locale" />
   </template>
   <MoreOptions>

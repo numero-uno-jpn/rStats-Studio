@@ -6,9 +6,12 @@
 import { computed, inject, ref, toRaw, watch } from 'vue';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import ColumnListPicker from '../components/ColumnListPicker.vue';
+import FormulaField from '../components/fields/FormulaField.vue';
 import MoreOptions from '../components/fields/MoreOptions.vue';
 import GeneratedControl from './GeneratedControl.vue';
 import { controlsInSight, formDefinition, withParts } from './definition.js';
+import { modelParts, predictorSlot } from './model-parts.js';
+import { sameModel } from '../services/model-formula.js';
 import { inOrder, tiersOf } from './field-tiers.js';
 import { shownControl } from './typed-control.js';
 import SortableList from '../components/SortableList.vue';
@@ -87,6 +90,16 @@ const used = computed(() => ({ ...dataset.value, rows: usedRows(dataset.value) }
 const names = computed(() => formulaNames(dataset.value.allVariables ?? dataset.value.variables));
 const scales = computed(() => variableScales(dataset.value));
 const formula = computed(() => (state.value && overload.value ? stateFormula(state.value, overload.value, names.value, used.value) : ''));
+// ---- The content of a model: the field the other analyses of models have ----
+const predictors = computed(() => predictorSlot(binding.value?.fn, overload.value));
+const formulaColumns = computed(() => dataset.value.variables.map((variable) => ({ name: names.value.get(variable.id), title: variable.label || variable.name, column: variable.name, variable })));
+const builtFormula = () => stateFormula({ ...state.value, formula: null }, overload.value, names.value, used.value);
+// The formula is kept only when it says more than the chosen columns.
+function setFormula(text) {
+  const next = !text.trim() || sameModel(text, builtFormula()) ? null : text;
+  if (next !== state.value.formula) setState({ ...state.value, formula: next });
+}
+const isCategory = ({ role }) => ['nominal', 'ordinal'].includes(role);
 const formulaEdited = computed(() => typeof state.value?.formula === 'string');
 const models = computed(() => notebookModels(analysisHistory.value, locale.value));
 const modelsFor = (path) => models.value.filter((item) => modelSpec(overload.value, path).kinds.includes(item.fitClass));
@@ -112,7 +125,7 @@ const ordered = computed(() => inOrder(controls.value.filter((control) => !['dat
 const tiers = computed(() => tiersOf(ordered.value, overload.value ?? {}, (control) => kindOf(control) !== 'form'));
 const formulaControl = computed(() => controls.value.find((control) => kindOf(control) === 'formula') ?? null);
 const onlyData = computed(() => !tiers.value.basic.length && !formulaControl.value && controls.value.some((control) => kindOf(control) === 'data'));
-const hasMore = computed(() => Boolean(tiers.value.more.length || tiers.value.tuning.length || (formulaControl.value && !formulaEdited.value)));
+const hasMore = computed(() => Boolean(tiers.value.more.length || tiers.value.tuning.length || (formulaControl.value && !formulaEdited.value && !predictors.value)));
 // The analyses that make a model for the field, by their names (those whose results the log keeps for others).
 const makersFor = (path) => modelSpec(overload.value, path).kinds.map((fn) => 'rs:' + fn).filter((id) => bindingFor(id)?.fits).map((id) => ({ section: id, name: bindingText(bindingFor(id).title, locale.value) }));
 function controlProps(control) {
@@ -196,7 +209,7 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
       <p v-if="onlyData" class="form-hint">{{ copy.onlyData }}</p>
       <!-- A formula: one column picker per slot of the binding's template; written by hand, it takes their place -->
       <div v-if="formulaControl" class="generated-formula" :data-path="formulaControl.path">
-        <template v-if="!formulaEdited">
+        <template v-if="!formulaEdited || predictors">
           <template v-for="(slot, name) in overload.formula.slots" :key="name">
             <ColumnListPicker v-if="slot.multiple" :id="fieldId('slot-' + name)" :kind="slot.kind ?? 'predictors'" :order="slot.order" required :accepts="accepts('scale', variablesFor(slotScales(overloadMetadata, slot)))"
               :label="bindingText(slot.label, locale)" :model-value="state.slots[name] || []" :dataset="dataset" :locale="locale" @update:model-value="updateSlot(name, $event)" />
@@ -206,6 +219,9 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
                 :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="updateSlot(name, $event)" />
             </div>
           </template>
+          <FormulaField v-if="predictors" :id="fieldId(formulaControl.path)" :key="binding.fn + overload.id" :model-value="formula" help="formula" :columns="formulaColumns"
+            :build="builtFormula" :choose="(ids) => updateSlot(predictors, ids)" :additions="modelParts(binding.fn).additions" :slopes="modelParts(binding.fn).slopes"
+            :factor="({ category }) => Boolean(overload.factorTerms) && category" :coded="(variable) => !overload.factorTerms && isCategory(variable)" @update:model-value="setFormula" />
         </template>
         <template v-else>
           <div class="form-field">
@@ -242,7 +258,7 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
       </fieldset>
 
       <MoreOptions v-if="hasMore" class="generated-options">
-        <div v-if="formulaControl && !formulaEdited" class="generated-write-formula">
+        <div v-if="formulaControl && !formulaEdited && !predictors" class="generated-write-formula">
           <p v-if="formula" class="form-hint generated-formula-preview"><code>{{ formula }}</code></p>
           <button type="button" class="ui-button ui-button--text" @click="setState({ ...state, formula: formula })">{{ copy.editFormula }}</button>
         </div>

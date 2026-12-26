@@ -19,19 +19,23 @@ function bends(at) {
 }
 
 /** Whether a formula has more on its right side than columns side by side: only then there is something to say. */
-export const hasAdditions = (formula) => /[:*(^]/.test(String(formula).split('~').slice(1).join('~'));
+export function hasAdditions(formula) {
+  const model = readModel(formula);
+  return Boolean(model && (model.products.length || model.terms.some(({ shape }) => !['line', 'category'].includes(shape))));
+}
 
 /**
  * { level, ratio, link, line, products: [{ a, b, aNumber, bNumber, from, to, more, rows: [{ contrast, at, estimate, lower, upper, stdError }], test, lines, reference }],
  *   curves: [{ name, any, bend, lines, reference }] }, or null when the model has neither.
  * `test`, `any`, `bend`: { statistic, df1, df2, p }; without df2 the statistic is a chi-square.
  * An entry that could not be computed is { …, failed: true }.
+ * categories: the columns that are categories for the fit without a sign of it (their order was given beside the formula).
  * emm: the functions of rStats.js; data: the columns by formula name; robust: robustVariance() (robust-errors.js) to use instead of the model's variances.
  * ratio: what the exponential of an effect is ("oddsRatio", …; the effects are then ratios), or null. link: the scale of effects
  *   that are neither differences of means nor ratios ("probit"). line: what the fitted lines show: "mean" or
  *   "probability" (the scale of the outcome), "against" (the effect against a middle value of the column: the rest has no level of its own) or null.
  */
-export function modelEffects({ emm, quantile, fit, formula, data, level, robust = null, ratio = null, link = null, line = 'mean' }) {
+export function modelEffects({ emm, quantile, fit, formula, data, level, robust = null, ratio = null, link = null, line = 'mean', categories = [] }) {
   const model = readModel(formula);
   if (!model) return null;
   const omitted = new Set(fit.naAction?.omitted ?? []);
@@ -42,7 +46,7 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
   };
   const termOf = (name) => model.terms.find((term) => term.name === name);
   // A column of codes can be a category for the fit without a factor() in the formula (its `levels` option).
-  const orders = fit.formulaInfo?.xlevels ?? fit.xlevels ?? {};
+  const orders = { ...(fit.formulaInfo?.xlevels ?? fit.xlevels), ...Object.fromEntries(categories.map((name) => [name, true])) };
   const isNumber = ({ name, shape }) => shape !== 'category' && !orders[name] && Array.from(data[name] ?? []).every((value) => value === null || value === undefined || value === '' || typeof value === 'number');
   const rangeOf = (name) => valuesOf(name).reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
   const quartiles = (name, probs) => probs.map((p) => quantile(valuesOf(name), p));
@@ -160,5 +164,5 @@ export function modelEffects({ emm, quantile, fit, formula, data, level, robust 
       return { name, failed: true };
     }
   });
-  return products.length || curves.length ? { level, ratio, link, line, products, curves } : null;
+  return products.length || curves.length ? { level, ratio, link, line, repeated: model.random.length > 0, products, curves } : null;
 }

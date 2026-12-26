@@ -11,12 +11,15 @@ import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import NumberListField from '../../components/fields/NumberListField.vue';
 import TextField from '../../components/fields/TextField.vue';
+import { modelText } from '../../i18n/model-content.js';
 import { optionText } from '../../i18n/options/index.js';
+import { formulaAliases } from '../../services/analysisData.js';
+import { inProduct } from '../../services/model-formula.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 
 const {
-  addCoxSurvivalProfile, coxChangeVariables, coxSubgroupExposureVariable, coxSubgroupVariables, coxEventValue, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, numericColumnVariables, removeCoxSurvivalProfile, t,
+  addCoxSurvivalProfile, coxChangeVariables, coxSubgroupExposureVariable, coxSubgroupVariables, coxEventValue, coxFormula, coxFormulaOfChoice, coxPredictorVariables, coxProfileFormulaSupported, coxProfileVariables, coxStatusVariable, coxStrataVariable, coxSurvivalConfType, coxSurvivalProfiles, coxTimeVariable, dataset, locale, numericColumnVariables, removeCoxSurvivalProfile, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const nameOf = (variable) => variable.label || variable.name;
@@ -40,6 +43,11 @@ function addProfile() {
   const { values } = coxSurvivalProfiles.value.at(-1);
   for (const variable of coxProfileVariables.value) values[variable.id] = variable.profileKind === 'categorical' ? levelsOf(variable)[0] ?? '' : middle(variable);
 }
+// The same question asked twice: subgroups of a column whose effect already depends on another one in the model.
+const twice = computed(() => {
+  const own = formulaAliases(dataset.value).find(({ variable }) => variable.id === coxSubgroupExposureVariable.value);
+  return own && inProduct(coxFormula.value, own.alias) ? modelText(locale.value)('subgroups.same', { a: own.variable.label || own.variable.name }) : '';
+});
 </script>
 
 <template>
@@ -52,6 +60,7 @@ function addProfile() {
   <FormulaField id="cox-formula" name="coxFormula" label="formula" help="formula" :build="coxFormulaOfChoice" :factor="({ number, category }) => number && category" :choose="(ids) => { coxPredictorVariables = ids; }" />
   <NumberField id="cox-confidence" name="coxConfLevel" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
   <ColumnField id="cox-subgroup-exposure" name="coxSubgroupExposureVariable" :label-text="O('label.coxSubgroupExposureVariable')" :variables="comparable" empty="none" />
+  <p v-if="twice" class="field-warning subgroup-twice" role="status">{{ twice }}</p>
   <ColumnListPicker v-if="coxSubgroupExposureVariable || coxSubgroupVariables.length" id="cox-subgroups" v-model="coxSubgroupVariables" kind="factors" :hint="O('field.coxSubgroupVariables')" :label="O('label.coxSubgroupVariables')" :max="8" :accepts="dividing" :dataset="dataset" :locale="locale" />
   <FormField v-if="!coxChangeVariables.length" id="cox-profiles" :label="O('label.coxProfiles')" help="coxProfiles" group>
     <p v-if="!coxProfileFormulaSupported" class="option-field-note">{{ O('cox.profiles.strata') }}</p>

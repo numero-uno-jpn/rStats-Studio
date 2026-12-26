@@ -210,3 +210,14 @@ for (const [name, id, picker, prepare, columns, ratio] of [
     await expect(page.locator('.result-figures')).not.toContainText('hazardRatios');
   });
 }
+
+test('subgroups of a column whose effect already depends on another one: said before the run', async ({ page }) => {
+  await page.goto('/');
+  await openAnalysis(page, 'coxph');
+  await chooseColumns(page, 'cox-predictors', ['age', 'score']);
+  await pickColumn(page, 'cox-subgroup-exposure', 'Age (years)');
+  await expect(page.locator('.subgroup-twice')).toHaveCount(0);
+  await page.locator('.model-add-product').click();
+  await page.locator('.model-part .part-take').click();
+  await expect(page.locator('.subgroup-twice')).toContainText('use one of the two');
+});

@@ -23,12 +23,16 @@ const props = defineProps({
   factor: { type: Function, default: ({ category }) => category },
   // Whether the analysis takes a column of numbers as categories although the formula does not say so
   coded: { type: Function, default: () => false },
+  // The columns by their names in the formula: [{ name, title, column, variable }]; without them v1, v2, …
+  columns: { type: Array, default: null },
+  additions: { type: Array, default: () => ['product', 'curve'] }, // what the result can answer
+  slopes: { type: Boolean, default: false }, // whether a change may differ between the repeated people or sites
 });
 const emit = defineEmits(['update:modelValue']);
 const { context, value, helpKey } = useOption(props, emit);
 const locale = context.locale;
 const M = computed(() => modelText(locale.value));
-const columns = computed(() => formulaAliases(context.dataset.value).map(({ variable, alias }) => ({ name: alias, title: variable.label || variable.name, column: variable.name, variable })));
+const columns = computed(() => props.columns ?? formulaAliases(context.dataset.value).map(({ variable, alias }) => ({ name: alias, title: variable.label || variable.name, column: variable.name, variable })));
 const byName = computed(() => new Map(columns.value.map((column) => [column.name, column])));
 const titles = computed(() => titlesOf(columns.value));
 const titleOf = (name) => titles.value.get(name) ?? name.replace(/^«|»$/g, '');
@@ -43,8 +47,9 @@ const save = (next) => { value.value = writeModel(next); };
 // ones first (composables/useAnalysisChoices.js) and can then read as the formula of the choice before.
 let followed = true;
 watch([value, built], () => { followed = !byHand.value; }, { immediate: true, flush: 'post' });
+const WORD = /[\p{L}_.][\p{L}\p{N}._]*/gu;
 // The choice by the columns themselves: the short names stand for other columns when one is added or deleted.
-const choiceOf = (formula) => formula.replace(/\bv\d+\b/g, (alias) => byName.value.get(alias)?.variable.id ?? alias);
+const choiceOf = (formula) => formula.replace(WORD, (name) => byName.value.get(name)?.variable.id ?? name);
 const choice = computed(() => ({ formula: built.value, ids: choiceOf(built.value), names: columns.value.map(({ name, variable }) => `${name} ${variable.id}`).join('\n') }));
 watch([choice, settingsRestored], ([now, restored], [was, before]) => {
   if (restored !== before || !now.formula) return;
@@ -77,14 +82,16 @@ const facts = (name) => ({ ...valuesOf(name), title: titleOf(name), numeric: num
 // ---- What it says ----
 const outcome = computed(() => {
   const response = model.value?.response ?? '';
-  return titles.value.get(response) ?? toTitles(response, columns.value).replace(/`/g, '');
+  // Several columns together: the time and the event, or the outcomes of a multivariate model.
+  const several = /^(?:Surv|cbind)\((.*)\)$/.exec(response)?.[1].split(',').map((name) => titles.value.get(name.trim().replace(/^`|`$/g, '')) ?? toTitles(name.trim(), columns.value).replace(/`/g, ''));
+  return several?.join(' / ') ?? titles.value.get(response) ?? toTitles(response, columns.value).replace(/`/g, '');
 });
 const names = computed(() => model.value?.terms.map((term) => term.name) ?? []);
 const missing = computed(() => names.value.some((name) => !byName.value.has(name)));
 const additions = computed(() => {
   if (!model.value) return [];
   const usual = new Map(plainModel.value?.terms.map((term) => [term.name, term.shape]));
-  const { terms, products, strata, offsets, intercept } = model.value;
+  const { terms, products, strata, offsets, intercept, random } = model.value;
   return [
     ...products.map((pair, index) => ({
       key: `product ${pair.join(' ')}`, kind: 'product', pair, index, change: pair.length === 2,
@@ -92,6 +99,7 @@ const additions = computed(() => {
     })),
     ...terms.filter(({ name, shape }) => numeric(name) && shape !== (usual.get(name) ?? 'line')).map(({ name, shape }) => ({ key: `shape ${name}`, kind: 'shape', name, usual: usual.get(name) ?? 'line', change: true, text: M.value(`row.${shape}`, { a: titleOf(name) }) })),
     ...names.value.filter((name) => !byName.value.has(name)).map((name) => ({ key: `gone ${name}`, kind: 'gone', name, text: titleOf(name) })),
+    ...(random.length && !simple.value ? [{ key: 'random', kind: 'random', text: M.value('row.random') }] : []),
     ...(intercept || plainModel.value?.intercept === false ? [] : [{ key: 'intercept', kind: 'intercept', text: M.value('row.intercept') }]),
     ...strata.map((name) => ({ key: `strata ${name}`, kind: 'strata', name, text: M.value('row.strata', { a: titleOf(name) }) })),
     ...offsets.filter((name) => !plainModel.value?.offsets.includes(name)).map((name) => ({ key: `offset ${name}`, kind: 'offsets', name, text: M.value('row.offset', { a: titleOf(name) }) })),
@@ -105,6 +113,7 @@ function remove(item) {
   else if (item.kind === 'shape') setShape(item.name, item.usual);
   else if (item.kind === 'gone') save(withoutColumn(now, item.name));
   else if (item.kind === 'intercept') save({ ...now, intercept: true });
+  else if (item.kind === 'random') save({ ...now, random: plainModel.value?.random ?? [] });
   else save({ ...now, [item.kind]: now[item.kind].filter((name) => name !== item.name) });
 }
 const setShape = (name, shape) => save({ ...model.value, terms: model.value.terms.map((term) => (term.name === name ? { ...term, shape, args: shape === 'category' ? term.args : '' } : term)) });
@@ -116,16 +125,43 @@ const size = computed(() => {
   return n <= k ? { n, k } : null;
 });
 
+// ---- Repeated measurements ----
+const groupOf = computed(() => plainModel.value?.random[0]?.groups[0] ?? '');
+// The one part most people need: what differs between them, and perhaps how they change. The rest is shown as it is written.
+const simple = computed(() => (model.value?.random.length === 1 && model.value.random[0].groups.length === 1 && model.value.random[0].groups[0] === groupOf.value && model.value.random[0].intercept ? model.value.random[0] : null));
+const repeated = computed(() => {
+  const group = byName.value.get(groupOf.value)?.variable;
+  if (!group) return null;
+  const people = new Map();
+  for (const row of rows.value) if (!isMissing(row[group.name])) people.set(String(row[group.name]), [...(people.get(String(row[group.name])) ?? []), row]);
+  return [...people.values()];
+});
+/** A column that takes three values or more in most of the people: otherwise there is no change of each to tell apart. */
+const changesWithin = (name) => {
+  const column = byName.value.get(name)?.variable.name;
+  return repeated.value.filter((own) => new Set(own.map((row) => row[column]).filter((item) => !isMissing(item))).size > 2).length * 2 > repeated.value.length;
+};
+const slopeChoices = computed(() => (props.slopes && simple.value && repeated.value ? model.value.terms.filter(({ name, shape }) => simple.value.slopes.includes(name) || (shape === 'line' && facts(name).number && changesWithin(name))).map(({ name }) => name) : []));
+function setSlope(name, on) {
+  const { slopes } = simple.value;
+  save({ ...model.value, random: [{ ...simple.value, slopes: on ? [...slopes, name] : slopes.filter((item) => item !== name) }] });
+}
+const groupProblem = computed(() => {
+  if (!repeated.value || !names.value.length) return '';
+  if (repeated.value.every((own) => own.length < 2)) return M.value('repeats.single', { g: titleOf(groupOf.value) });
+  return repeated.value.length < 5 ? M.value('repeats.few', { g: titleOf(groupOf.value), n: repeated.value.length }) : '';
+});
+
 // ---- Adding ----
 // The columns that could join, for the second column of a difference between effects.
 const others = computed(() => {
   if (!model.value || !props.choose) return [];
-  const taken = new Set([...names.value, ...(model.value.response.match(/\bv\d+\b/g) ?? []), ...model.value.strata, ...model.value.offsets]);
+  const taken = new Set([...names.value, ...(model.value.response.match(WORD) ?? []), ...model.value.strata, ...model.value.offsets, ...model.value.random.flatMap(({ groups }) => groups)]);
   const fit = new Set(columnCandidates(context.dataset.value, 'predictors', null).candidates.map(({ id }) => id));
   return columns.value.filter(({ name, variable }) => fit.has(variable.id) && !taken.has(name)).map(({ name }) => name);
 });
-const pairLeft = computed(() => others.value.length > 0 || names.value.some((a, i) => names.value.slice(i + 1).some((b) => !hasProduct(model.value, [a, b]))));
-const straight = computed(() => (model.value?.terms ?? []).filter(({ name, shape }) => numeric(name) && !coded(name) && ['line', 'category'].includes(shape) && valuesOf(name).count > 2).map(({ name }) => name));
+const pairLeft = computed(() => props.additions.includes('product') && (others.value.length > 0 || names.value.some((a, i) => names.value.slice(i + 1).some((b) => !hasProduct(model.value, [a, b])))));
+const straight = computed(() => (props.additions.includes('curve') ? model.value?.terms ?? [] : []).filter(({ name, shape }) => numeric(name) && !coded(name) && ['line', 'category'].includes(shape) && valuesOf(name).count > 2).map(({ name }) => name));
 const dialog = ref(null); // { kind, names, current, index }
 let opener = null;
 function open(event, next) { opener = event.currentTarget; dialog.value = next; }
@@ -194,6 +230,7 @@ function useText() {
     <div :id="id + '-content'" class="model-content" tabindex="-1">
       <template v-if="model">
         <p>{{ names.length ? M('say.plain', { y: outcome, list: names.map(titleOf).join(M('say.and')) }) : M('say.none') }}</p>
+        <p v-if="names.length && simple">{{ M('say.repeats', { g: titleOf(groupOf) }) }}</p>
         <ul v-if="additions.length">
           <li v-for="item in additions" :key="item.key" :data-part="item.kind"><span>{{ item.text }}</span>
             <span class="model-row-actions">
@@ -210,6 +247,11 @@ function useText() {
         <button type="button" class="ui-button ui-button--text model-plain" @click="value = built">{{ M('plain') }}</button>
       </template>
     </div>
+    <div v-if="slopeChoices.length" class="model-slopes">
+      <label v-for="name in slopeChoices" :key="name"><input type="checkbox" :checked="simple.slopes.includes(name)" :value="name" @change="setSlope(name, $event.target.checked)"> <span>{{ M('slope', { a: titleOf(name), g: titleOf(groupOf) }) }}</span></label>
+      <p class="model-small">{{ M('slope.when') }}</p>
+    </div>
+    <p v-if="groupProblem" class="field-warning model-warning" role="status">{{ groupProblem }}</p>
     <p v-if="missing" class="field-warning model-warning" role="status">{{ M('gone') }}</p>
     <p v-else-if="size" class="field-warning model-warning" role="status">{{ M('tooMany', size) }}</p>
     <div v-if="model && names.length && !missing" class="model-wishes" role="group" :aria-labelledby="id + '-wish'">
@@ -258,6 +300,10 @@ function useText() {
 .model-wish b, .model-wish b ~ span { display: block; }
 .model-wish b { font-size: 15px; }
 .model-mark { color: var(--theme-brand-primary); font-size: 18px; font-weight: 700; text-align: center; }
+.model-slopes { display: grid; gap: 6px; margin-top: 12px; font-size: 15px; line-height: 1.6; }
+.model-slopes label { display: flex; gap: 8px; cursor: pointer; }
+.model-slopes input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; }
+.model-slopes p { margin: 0; }
 .model-ready { font-weight: 700; }
 button.model-wish { cursor: pointer; }
 button.model-wish:hover { background: var(--theme-btn-secondary-hover); }

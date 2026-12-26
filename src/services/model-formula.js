@@ -184,6 +184,8 @@ export function withoutColumn(model, name) {
   };
 }
 
+/** Whether the effect of a column depends on another one in this formula. */
+export const inProduct = (formula, name) => Boolean(name && readModel(formula)?.products.some((names) => names.includes(name)));
 export const hasProduct = (model, names) => model.products.some((other) => keyOf(other) === keyOf(names));
 
 /**

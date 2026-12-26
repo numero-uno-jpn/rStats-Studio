@@ -20,7 +20,7 @@ export default {
         slots: {
           time: { role: 'time', label: { en: 'Time', ja: '時間の列' } },
           event: { role: 'event', label: { en: 'Event', ja: 'イベントの列' } },
-          covariates: { multiple: true, label: { en: 'Covariates', ja: '共変量' } },
+          covariates: { role: 'covariates', multiple: true, label: { en: 'Predictors', ja: '説明変数' } },
         },
       },
       columns: { 'options.weights': 'values', 'options.id': 'values' },
@@ -39,7 +39,7 @@ export default {
         slots: {
           time: { role: 'time', label: { en: 'Time', ja: '時間の列' } },
           event: { role: 'event', label: { en: 'Event', ja: 'イベントの列' } },
-          covariates: { multiple: true, label: { en: 'Covariates', ja: '共変量' } },
+          covariates: { role: 'covariates', multiple: true, label: { en: 'Predictors', ja: '説明変数' } },
           strata: { role: 'strata', label: { en: 'Strata', ja: '層の列' } },
         },
       },

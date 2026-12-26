@@ -4,31 +4,44 @@ import { effectText } from '../i18n/model-effects.js';
 import { createTranslator } from '../i18n/messages.js';
 import { withNames } from './coefficient-names.js';
 import { estimateText } from './contingency/figures.js';
+import { formulaNames } from '../generated/form-state.js';
 import { nameOfColumn, ratioUnit } from './table-shared.js';
 
 const shown = (value, locale) => (Number.isFinite(Number(value)) ? Number(value).toLocaleString(locale, { maximumSignificantDigits: 4, useGrouping: false }) : String(value));
 
+/** A name of the formula → the column's own name. A generated analysis writes the names of the data, the others v1, v2, … */
+function titlesIn(record, formula) {
+  if (record.section?.startsWith('rs:')) {
+    const variables = record.inputSnapshot?.dataset?.variables ?? [];
+    const names = formulaNames(variables);
+    const titles = new Map(variables.map((variable) => [names.get(variable.id), variable.label || variable.name]));
+    return (name) => titles.get(name) ?? name;
+  }
+  const columns = columnPositions(record, formula);
+  return (name) => withNames(name, columns);
+}
+
 /** What the model is about: the outcome, the time and the status of survival, or the events out of a total. */
-function outcomeOf(record, formula, columns) {
+function outcomeOf(record, formula, nameOf) {
   const left = formula.split('~')[0].trim();
   const parts = /^Surv\s*\((.*)\)$/i.exec(left)?.[1].split(',') ?? [left];
   const { grouped } = record.result;
-  return [...parts.map((part) => withNames(part.trim(), columns)), ...(grouped ? [nameOfColumn(record, grouped.totals)] : [])].join(' / ');
+  return [...parts.map((part) => nameOf(part.trim())), ...(grouped ? [nameOfColumn(record, grouped.totals)] : [])].join(' / ');
 }
 
 function wordsOf(record, locale, W) {
   const { effects, values, fit } = record.result;
   const formula = String(record.result.formula ?? values?.formula ?? fit?.formula ?? '');
-  const columns = columnPositions(record, formula);
+  const nameOf = titlesIn(record, formula);
   return {
     E: effectText(locale),
-    nameOf: (name) => withNames(name, columns),
-    outcome: outcomeOf(record, formula, columns),
+    nameOf,
+    outcome: outcomeOf(record, formula, nameOf),
     ratio: effects.ratio ? (effects.ratio === 'hazardRatio' ? createTranslator(locale)('hazardRatio') : W(effects.ratio)) : '',
     link: effects.link ?? '',
     level: Number((100 * effects.level).toFixed(4)).toLocaleString(locale),
     // The value of the second column: a category as it is, a number with the name of the column.
-    placeOf: ({ b, bNumber }, value) => (bNumber ? `${withNames(b, columns)} = ${shown(value, locale)}` : String(value)),
+    placeOf: ({ b, bNumber }, value) => (bNumber ? `${nameOf(b)} = ${shown(value, locale)}` : String(value)),
     // "Treatment - Control" of the engine
     contrastOf: (item, { contrast }) => (item.aNumber ? '' : contrast.replace(' - ', effects.ratio ? ' / ' : ' − ')),
   };
@@ -116,6 +129,7 @@ export function effectFigures(record, { W, locale }) {
     note: [
       E(against ? (groups.length ? 'bandAgainstGroups' : 'bandAgainst') : 'band', { level, a: x, value: against ? shown(reference, locale) : '' }),
       ratio && !against && groups.length ? E('notParallel') : '',
+      ratio && !against && effects.repeated ? E('typical') : '',
     ].filter(Boolean).join(' '),
     payload: { xLabel: x, yLabel: yLabelOf(x, reference), numeric: true, ...(groups.length ? { groupField: 'name', groupLabel: '' } : {}),
       layers: { ...(against ? { level: ratio ? 1 : 0, log: Boolean(ratio) } : {}), groups, lines, bands: (groups.length ? groups.map((name) => lines.filter((point) => point.name === name)) : [lines]).filter((band) => band.every(({ lower, upper }) => Number.isFinite(lower) && Number.isFinite(upper))) } },

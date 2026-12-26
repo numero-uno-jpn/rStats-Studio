@@ -4,6 +4,9 @@ import { categoryColumn, columnOf, groupFigures, isNumber, isPresent, madeColumn
 import { columnNames } from '../charts/chart-names.js';
 import { orderedLevels } from '../services/data-definitions.js';
 import { pairedFigures } from '../analyses/ttests/figures.js';
+import { bindingFor } from './catalog.js';
+import { formulaNames, overloadBinding } from './form-state.js';
+import { isByHand } from './model-parts.js';
 import { RESULT_FIGURE_FUNCTIONS, residualFigures, resultFigures } from './result-figures.js';
 
 const isCategory = (variable) => ['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type);
@@ -111,6 +114,12 @@ for (const fn of ['kruskalTest', 'jonckheereTest', 'moodTest', 'flignerTest', 'a
 /** The functions with a figure of either kind (docs/CHART_COVERAGE.ja.md). */
 export const FIGURE_FUNCTIONS = [...new Set([...Object.keys(MADE), ...RESULT_FIGURE_FUNCTIONS])];
 
+function writtenByHand(record, state) {
+  const { dataset } = record.inputSnapshot ?? {};
+  const overload = overloadBinding(bindingFor(record.section), state.overloadId);
+  return !overload?.formula || !dataset || isByHand(state, overload, formulaNames(dataset.allVariables ?? dataset.variables), dataset);
+}
+
 export function generatedFigures(record, { T, W, t }) {
   const fn = record.section?.slice(3);
   const make = Object.hasOwn(MADE, fn) ? MADE[fn] : null;
@@ -125,7 +134,7 @@ export function generatedFigures(record, { T, W, t }) {
     slot: (name) => find(state.slots?.[name]),
   };
   // A formula the user wrote is not taken apart, so its columns are not known here.
-  const groups = make && rows && !state.formula ? make(input) : [];
+  const groups = make && rows && !(state.formula && writtenByHand(record, state)) ? make(input) : [];
   const chosen = Object.values(state.values ?? {}).flatMap((item) => find(item?.columns ?? item?.column ?? []));
   return [...resultFigures({ ...input, columns: [...new Set(chosen)] }), ...groups];
 }

@@ -34,6 +34,7 @@ export const EFFECT_TEXTS = {
   bandAgainst: ['The line is the effect against {a} = {value}, and the band its {level}% confidence interval; at {value} it has no width by definition.', '線は {a} = {value} と比べた効果、帯はその {level}% 信頼区間です。基準の {value} では、決め方から帯の幅がなくなります。'],
   bandAgainstGroups: ['Each line is the effect against {a} = {value} within its own group, and the band its {level}% confidence interval. Compare how the lines change, not their heights: the difference between the groups themselves is not shown.', '線は、それぞれの条件の中で {a} = {value} と比べた効果、帯はその {level}% 信頼区間です。線どうしは、高さでなく変わり方を比べます (条件そのものの差は、この図には出ていません)。'],
   notParallel: ['The test is about ratios, not about these heights: with equal ratios the lines need not be parallel here.', '検定しているのは比の違いで、この図の高さの差ではありません。比が同じでも、この図の線は平行とは限りません。'],
+  typical: ['The heights are those of a person or site in the middle of the repeated ones, not of the average of all.', 'この図の高さは、くり返しのまとまり (人・施設など) のうち、ちょうど真ん中にあたるものの値です。全体の平均ではありません。'],
   band: ['Fitted means with their {level}% confidence intervals; other numbers are held at their mean, and other categories averaged equally.', '線は予測した平均、帯はその {level}% 信頼区間です。ほかの数値の列は平均に固定し、ほかのカテゴリの列は等しい重みで平均しています。'],
 };
 

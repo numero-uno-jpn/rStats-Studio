@@ -135,7 +135,7 @@ export const analysisRegistry = {
 };
 
 // Generated analyses (sections `rs:<function name>`, src/generated/) share one module.
-const generatedModule = { run: generatedRun, format: generatedFormat, figures: generatedFigures };
+const generatedModule = { run: generatedRun, format: generatedFormat, ...withEffects(() => [], generatedFigures) };
 
 /** The run/format module of a section: a dedicated analysis or a generated one. */
 export function analysisModuleFor(section) {
@@ -153,7 +153,7 @@ function formatOptionsFor(result) {
 
 /** The tables of a Notebook record in one language; [] for an analysis without them, or a result they cannot be read from. */
 export function analysisTables(record, locale, variables = []) {
-  const tables = analysisRegistry[record?.section]?.tables;
+  const tables = record ? analysisModuleFor(record.section)?.tables : null;
   if (!tables || !record.result?.values) return [];
   try {
     return tables({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) });

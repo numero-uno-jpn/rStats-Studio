@@ -86,6 +86,8 @@ function survivalTest({ comparison, rho }) {
 
 // The result as tables for an article (registry.js, `tables`); the output of rStats.js is then folded below them.
 const tables = computed(() => analysisTables(props.analysisResult, props.locale, props.dataset.variables));
+// The tables of a generated analysis say only what was added to its model: the rest is in the output.
+const complete = computed(() => tables.value.length > 0 && props.analysisResult.result.kind !== 'generated');
 // The same figures while only how they are shown changes (the record's `figure`): nothing is computed again.
 let made = null;
 const figures = computed(() => {
@@ -105,8 +107,8 @@ provide('figureLanguage', computed(() => props.uiLocale || props.locale));
     <BlandAltmanResults v-if="analysisResult.result.kind==='bland-altman'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :row-numbers="completeRowNumbers(analysisResult, [analysisResult.options?.blandAltmanXVariable, analysisResult.options?.blandAltmanYVariable], analysisResult.result.plotData.layers.points.length, dataset)" :locale="locale" />
     <ResultTable v-for="table in tables" :key="analysisResult.id + table.id" :table="table" :locale="locale" :ui-locale="uiLocale || locale" :file-name="'rstats-studio-' + analysisResult.section" />
     <ResultFigures v-if="figures.length" :record="analysisResult" :figures="figures" :variables="dataset.variables" :rows="dataset.rows" :locale="locale" :ui-locale="uiLocale || locale" />
-    <component :is="tables.length ? 'details' : 'div'" class="rstats-output">
-      <summary v-if="tables.length">{{ resultTableText(uiLocale || locale)('output') }}</summary>
+    <component :is="complete ? 'details' : 'div'" class="rstats-output">
+      <summary v-if="complete">{{ resultTableText(uiLocale || locale)('output') }}</summary>
       <p v-if="names.length" class="result-short-names"><span v-for="item in names" :key="item.short"><code>{{ item.short }}</code> = {{ item.name }}</span></p>
       <pre class="rstats-formatted-output">{{ outputText }}</pre>
     </component>

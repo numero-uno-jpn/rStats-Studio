@@ -59,7 +59,7 @@ test('coxph: Surv(time, event) ~ covariates from the slots, with the event value
   await chooseVariable(page, 'generated-slot-time', 'followup');
   await chooseVariable(page, 'generated-slot-event', 'event');
   await chooseColumns(page, 'generated-slot-covariates', ['age', 'group']);
-  await expect(page.locator('.generated-formula-preview')).toHaveText('Surv(Follow.up, Event) ~ Group + Age');
+  await expect(page.locator('.model-text textarea')).toHaveValue('Surv(`Follow-up (months)`, `Event indicator (1 = event, 0 = censored)`) ~ `Treatment group` + `Age (years)`');
   await expect(page.locator('#generated-levels-event')).toHaveValue('1');
   await page.locator('.generated-options > summary').click();
   await expect(page.locator('#generated-options-ties')).toHaveValue('efron');
