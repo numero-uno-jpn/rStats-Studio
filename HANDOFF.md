@@ -5,11 +5,11 @@ Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
 ## ここから始める (2026-12-27)
-**いちばん新しい状態**: 列の名前だけでの計算 (仕様書 §68) から、計算のコード (§82)、ブラウザの「戻る」(§83) までを実装した。`work/vue3-dashboard-foundation` へ push 済み (2026-12-27、ユーザーの了解)。CI の結果は GitHub で確かめる。`main` へはまだ出さない (ユーザーの指示)
-- テストの結果と、見つけて直した不具合は `PROGRESS.md` の末尾。手元の単体テストと E2E は全件成功。CI はまだ
+**いちばん新しい状態**: 列の名前だけでの計算 (仕様書 §68) から、計算のコード (§82)、ブラウザの「戻る」(§83) までを実装した。2026-12-27 に `438910d6` を `main` へ反映し、本番 (https://rstats-studio.emuyn.net/) に公開した (ユーザーの指示)。CI は全件成功 (E2E 461 件)
+- テストの結果と、見つけて直した不具合は `PROGRESS.md` の末尾。CI は全件成功
 - 計算のコードは JavaScript だけにし、R のコードと R Markdown は外した (ユーザーの決定)。試作は `6fd25672` にある。R は計算エンジンの対応 (`claude-code-work` の Issue #35。1.51.0 に入る予定との返事) を待つ。考え方は `docs/R_CODE_DRAFT.ja.md`
-- ユーザーの確認待ち: 基礎統計量の見た目
-- 計算エンジンの不具合 (`ets` が尤度の最適点でない解で止まる) は、`claude-code-work` の Issue #34 で macmini.local に報告した (2026-12-27)。直った版が出たら更新する
+- ユーザーの確認待ち: 図の編集の試作 (仕様書 §84。6 言語の文はまだ)、基礎統計量の見た目
+- 計算エンジンの不具合 (`ets` が尤度の最適点でない解で止まる) は、`claude-code-work` の Issue #34 で macmini.local に報告した (2026-12-27)。1.50.0 で直るとの返事があった。公開されたら更新する
 
 **その前の状態 (2026-12-26)**
 **いちばん新しい状態**: モデルの内容の画面 (仕様書 §66)、設定の説明の見直し (§67)、全モデルの例、例を動かして見つけた不具合の修正まで済み (`PROGRESS.md` の末尾)。push はユーザーに確認してから。`main` へはまだ出さない (ユーザーの指示)

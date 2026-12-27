@@ -37,6 +37,7 @@ The worksheet uses **Jspreadsheet CE 5.0.4**, the MIT-licensed Community Edition
 - rStats.js 1.49.3 (MIT)
 - rstats-ui 0.6.1 (MIT)
 - Observable Plot 0.6.19 (ISC)
+- SVG.js 3.2.12 (MIT)
 - GitHub Pages static deployment
 
 ## Languages

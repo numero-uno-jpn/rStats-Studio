@@ -54,6 +54,7 @@ import { useResultLanguage } from './composables/useResultLanguage.js';
 const logoUrl = import.meta.env.BASE_URL + 'logo-64.png';
 import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
+import { firstLocale } from './i18n/first-locale.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
 import { useTheme } from './composables/useTheme.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
@@ -420,7 +421,9 @@ async function chooseFromMenu() {
 }
 
 function readLocale() {
-  try { return localStorage.getItem('rStatsStudioLocale') || 'en'; } catch { return 'en'; }
+  let chosen = null;
+  try { chosen = localStorage.getItem('rStatsStudioLocale'); } catch { /* Preferences are optional. */ }
+  return firstLocale(chosen, navigator.languages);
 }
 function setLocale(value) {
   if (!supportedLocales.some((item) => item.code === value)) return;

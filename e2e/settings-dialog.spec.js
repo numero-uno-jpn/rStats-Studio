@@ -92,3 +92,15 @@ test('Settings > About shows the versions and links to the rStats.js demo and th
   expect(response.status()).toBe(200);
   expect(await response.text()).toContain('Permission is hereby granted, free of charge');
 });
+
+test.describe('a browser in Japanese', () => {
+  test.use({ locale: 'ja-JP' });
+  test('the app opens in the language of the browser until another is chosen', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.locator('#settings-locale').selectOption('en');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+});

@@ -131,6 +131,7 @@ e2e/                      Playwright のテスト
 ## 図
 
 - 図はすべて `components/PlotChart.vue` で描く (Observable Plot)。図ごとの設定は `src/charts/<名前>.js` の関数 `(Plot, context, data) => Plot の options` で、色を書かない。テーマの色 (`theme.css` の `--theme-chart-series-*` など) は `PlotChart` が `charts/theme-colors.js` で読んで渡す
+- 図の編集は `components/FigureEditor.vue` (仕様書 §84)。保存用に描いた SVG の写しを直接書き換える。図の描き方 (`src/charts/`) には手を入れない。元に戻す履歴は SVG の文字のまま持つ
 - `PlotChart` は描画先の幅の変化 (`ResizeObserver`) とテーマの切り替え (`data-theme`) で描き直す。右上の「…」メニューに、SVG / PNG で保存、画像のコピー、拡大、データを表で見る
 - 保存とコピーの画像は、画面のテーマにかかわらず標準のテーマの色 (白い背景) で描き直す。Plot が HTML で出す凡例は、`services/chart-export.js` の `standaloneChartSvg` が SVG の中に描き込む
 - 図のデータは rStats.js の `/plot` の関数か結果オブジェクトから取る。Studio で計算し直さない

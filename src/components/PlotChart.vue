@@ -3,7 +3,7 @@
 // redrawn when its box or the theme changes, theme colours, a "…" menu (save as SVG / PNG, copy, enlarge,
 // data table). The chart itself is `spec(Plot, { width, height, colors })`, which returns Plot's options
 // without colours; the data come from rStats.js and are not computed here.
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { chartMenuMessages } from '../i18n/app-copy.js';
 import { paperStyle } from '../charts/paper.js';
@@ -12,9 +12,11 @@ import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme
 import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
 import { figureSaveWords } from '../i18n/figure-save.js';
+import { figureEditorWords } from '../i18n/figure-editor.js';
 import FigureSaveDialog from './FigureSaveDialog.vue';
 
 const emit = defineEmits(['brush', 'turn']);
+const FigureEditor = defineAsyncComponent(() => import('./FigureEditor.vue'));
 const props = defineProps({
   spec: { type: Function, required: true },
   // Drag a rectangle over the chart to choose points: emits "brush" with { x: [from, to], y: [from, to] } in data
@@ -178,7 +180,7 @@ async function render() {
     attachBrush(chart);
     target.dataset.rendered = 'true';
     delete target.dataset.renderError;
-    if (enlarged.value && dialogHost.value) dialogHost.value.replaceChildren(await drawInto(dialogHost.value, enlargedHeight()));
+    if (enlarged.value) await drawEnlarged();
   } catch (error) {
     if (version === renderVersion && host.value) {
       const detail = error?.message || String(error);
@@ -199,12 +201,13 @@ async function exportSvg(size = props.exportSize) {
   const width = sized(size?.width, Math.max(heightFor ? 200 : 480, host.value?.clientWidth || 720));
   const chart = await plotFor(width, readStandardColors(), sized(size?.height, heightFor?.(width) ?? props.height));
   label(chart);
+  const scales = Object.fromEntries(['x', 'y', 'fx', 'fy'].map((name) => [name, chart.scale?.(name)?.type]));
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + width + 'px';
   holder.setAttribute('data-theme', 'standard');
   document.body.append(holder);
   holder.append(chart);
-  return { svg: standaloneChartSvg(chart), done: () => holder.remove() };
+  return { svg: standaloneChartSvg(chart), done: () => holder.remove(), scales };
 }
 
 async function saveSvg() {
@@ -229,23 +232,43 @@ function closePrinting() {
   menuButton.value?.focus();
 }
 
-function enlargedHeight() {
-  const element = dialogHost.value;
-  const highest = window.innerHeight - 180;
-  if (!heightFor || !element) return Math.max(props.height, Math.min(highest, Math.round((element?.clientWidth || 900) * 0.6)));
-  // As wide as its ratio allows in the window.
-  element.style.width = '';
-  let width = element.clientWidth || 900;
-  while (width > 320 && heightFor(width) > highest && heightFor(width) !== heightFor(width - 20)) width -= 20;
-  Object.assign(element.style, { width: `${width}px`, marginInline: 'auto' });
-  return heightFor(width);
+// The editor for the last touches (FigureEditor.vue), from the enlarged figure.
+const editing = ref(false);
+function openEditor() {
+  closeEnlarged();
+  editing.value = true;
+}
+function closeEditor() {
+  editing.value = false;
+  menuButton.value?.focus();
+}
+
+// The figure as it is shown, larger by one factor: its ratio, its text and its lines stay as they are to each other.
+async function drawEnlarged() {
+  const target = dialogHost.value;
+  const shown = host.value?.clientWidth;
+  if (!target || !shown) return;
+  const chart = await drawInto(host.value);
+  if (target !== dialogHost.value) return;
+  target.style.width = '';
+  const room = target.clientWidth;
+  target.replaceChildren(chart);
+  target.style.width = `${shown}px`;
+  const wide = room / shown;
+  const high = (window.innerHeight - 180) / chart.getBoundingClientRect().height;
+  // A figure taller than the window keeps its size, and the dialog scrolls.
+  const factor = Math.max(Math.min(wide, high), Math.min(wide, 1));
+  target.style.width = `${shown * factor}px`;
+  const svg = chartSvg(chart);
+  svg.style.width = `${Number(svg.getAttribute('width')) * factor}px`;
+  if (chart !== svg) for (const part of chart.children) if (part !== svg) part.style.zoom = factor;
 }
 async function openEnlarged() {
   enlarged.value = true;
   await nextTick();
   dialog.value?.showModal();
   await nextTick();
-  if (dialogHost.value) dialogHost.value.replaceChildren(await drawInto(dialogHost.value, enlargedHeight()));
+  await drawEnlarged();
   dialog.value?.querySelector('.plot-chart-close')?.focus();
 }
 function closeEnlarged() {
@@ -432,10 +455,11 @@ onBeforeUnmount(() => {
         <button v-for="item in contextItems" :key="item.id" type="button" role="menuitem" tabindex="-1" class="plot-chart-menu-item" :data-action="item.id" @click="chooseContext(item)">{{ item.label }}</button>
       </div>
     </Teleport>
+    <FigureEditor v-if="editing" :draw="exportSvg" :title="title" :filename="filename" :locale="locale" @close="closeEditor" />
     <FigureSaveDialog v-if="printing" :draw="drawForPrint" :caption="startingCaption" :filename="filename" :locale="locale" @close="closePrinting" />
     <dialog ref="dialog" class="plot-chart-dialog" :aria-label="title" @cancel.prevent="closeEnlarged">
       <div v-if="enlarged" class="plot-chart-dialog-body">
-        <div class="plot-chart-dialog-heading"><h2>{{ title }}</h2><button type="button" class="plot-chart-close ui-button ui-button--secondary" @click="closeEnlarged">{{ copy.close }}</button></div>
+        <div class="plot-chart-dialog-heading"><h2>{{ title }}</h2><button type="button" class="plot-chart-edit ui-button ui-button--secondary" @click="openEditor">{{ figureEditorWords(locale)('open') }}</button><button type="button" class="plot-chart-close ui-button ui-button--secondary" @click="closeEnlarged">{{ copy.close }}</button></div>
         <div ref="dialogHost" class="plot-chart-dialog-host" v-bind="turnHost" @pointerdown="onTurnStart" @pointermove="onTurnMove" @pointerup="onTurnEnd" @pointercancel="onTurnEnd" @keydown="onTurnKey"></div>
       </div>
     </dialog>
@@ -484,8 +508,9 @@ onBeforeUnmount(() => {
 }
 .plot-chart-dialog::backdrop { background: rgb(13 28 47 / 0.45); }
 .plot-chart-dialog-body { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+@media (max-width: 600px) { .plot-chart-dialog { width: calc(100vw - 8px); max-width: none; } .plot-chart-dialog-body { padding: 12px 6px; } }
 .plot-chart-dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.plot-chart-dialog-heading h2 { margin: 0; font-size: 20px; }
-.plot-chart-dialog-host { width: 100%; }
+.plot-chart-dialog-heading h2 { flex: 1; margin: 0; font-size: 20px; }
+.plot-chart-dialog-host { width: 100%; max-width: 100%; margin-inline: auto; }
 .plot-chart-dialog-host :deep(svg) { max-width: 100%; height: auto; }
 </style>

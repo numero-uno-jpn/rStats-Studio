@@ -136,6 +136,7 @@ export function standaloneChartSvg(chart) {
   const right = position === 'right';
   const rowHeight = 22;
   const legend = document.createElementNS(SVG_NS, 'g');
+  legend.setAttribute('data-part', 'legend');
   // On the right: one item per row beside the chart; above or below: rows as wide as the chart.
   let x = right ? width + 8 : 8;
   let y = 14;

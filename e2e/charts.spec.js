@@ -61,6 +61,16 @@ test('chart menu: keyboard, saving as SVG, enlarging and the data table', async 
   await menu.getByRole('menuitem', { name: 'Enlarge' }).click();
   const dialog = page.locator('.plot-chart-dialog');
   await expect(dialog.locator('svg[role="img"]')).toBeVisible();
+  // Larger as a whole: the same ratio, and larger text.
+  const size = (figure) => figure.evaluate((element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return { width, ratio: width / height, text: element.querySelector('text').getBoundingClientRect().height };
+  });
+  const shown = await size(chart.locator('svg[role="img"]').first());
+  await expect.poll(async () => (await size(dialog.locator('svg[role="img"]'))).width / shown.width).toBeGreaterThan(1.2);
+  const large = await size(dialog.locator('svg[role="img"]'));
+  expect(large.ratio).toBeCloseTo(shown.ratio, 2);
+  expect(large.text / shown.text).toBeGreaterThan(1.2);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 
