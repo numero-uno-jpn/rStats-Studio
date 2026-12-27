@@ -3193,7 +3193,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
   await expect(page.locator('.results-card .notebook-editor-actions').getByRole('button', { name: 'Unfix' })).toHaveCount(0);
 
   await page.locator('.results-card .analysis-comparison').getByRole('button', { name: 'Open source result' }).click();
-  await expect(notebook.locator('.notebook-block.active .notebook-block-open strong')).toHaveText('T-tests');
+  await expect(notebook.locator('.notebook-block.active .notebook-block-open strong')).toHaveText('Comparing separate groups');
   const afterNavigation = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
   expect(afterNavigation.find((record) => record.id === original.id)).toEqual(original);
 });
