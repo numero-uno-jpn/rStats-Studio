@@ -6,7 +6,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 ## ここから始める (2026-12-27、セッションの切り替え)
 **状態**
-- 本番 (https://rstats-studio.emuyn.net/) と `main` は `1ab0c56f` (2026-12-27 に公開)。重み付けの標準誤差、図の編集、rStats.js 1.50.0、ブラウザの言語での初めの表示まで入っている
+- 本番 (https://rstats-studio.emuyn.net/) と `main` は `32d34888` (2026-12-27 に公開)。分析を選ぶ画面の切り替え (Issue #41)、重み付けの標準誤差、図の編集、rStats.js 1.50.0、ブラウザの言語での初めの表示まで入っている
 - 裏で動かしている作業はない。`claude-code-work` の新着の見張りは、セッションごとに起動し直す (下の「作業の道具」)
 
 **その後の候補 (始める前に、1 つずつ聞く)**
