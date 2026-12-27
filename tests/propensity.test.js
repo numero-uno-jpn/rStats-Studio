@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { propensityDesign } from '../src/analyses/propensity/design.js';
 import { format } from '../src/analyses/propensity/format.js';
 import { compareOutcome } from '../src/analyses/propensity/outcome.js';
+import { matchedSets } from '../src/analyses/propensity/sets.js';
 import { run } from '../src/analyses/propensity/run.js';
 import { analysisFigures, analysisTables } from '../src/analyses/registry.js';
 import dataset from '../src/data/preset-datasets/treated-older-patients.js';
@@ -388,7 +389,7 @@ test('a term of a column that is no covariate, a square of a category and a prod
   assert.equal((await execute({ psTerms: [['diabetes', 'sex']] }, apart)).result.design.terms.length, 5);
 });
 
-test('the survival curves before and after are those of R, with limits only where they are known', async () => {
+test('the survival curves before and after are those of R, with their limits', async () => {
   const near = (value, other) => assert.ok(value === other || Math.abs(value / other - 1) < 1e-7, `${value} ≠ ${other}`);
   const at = (curve, level, time) => curve.steps.filter(({ group, x }) => group === level && x <= time).at(-1);
   const check = (curve, answers) => answers.forEach((answer, group) => {
@@ -396,16 +397,46 @@ test('the survival curves before and after are those of R, with limits only wher
     expected.curves.at.forEach((time, i) => {
       const step = at(curve, ['control', 'treated'][group], time);
       near(step.y, answer.surv[i]);
-      if (curve.bounded) { near(step.ymin, answer.lower[i]); near(step.ymax, answer.upper[i]); }
+      near(step.ymin, answer.lower[i]);
+      near(step.ymax, answer.upper[i]);
     });
-    if (curve.bounded) [1, 2].forEach((k) => near(curve.medians[group][k], answer.median[k]));
+    [1, 2].forEach((k) => near(curve.medians[group][k], answer.median[k]));
   });
   const weighted = (await execute({ psMethod: 'weight', ...SURVIVAL })).result.outcome.curves;
   const matched = (await execute({ psMatchRatio: 2, ...SURVIVAL })).result.outcome.curves;
-  assert.deepEqual([weighted.before, weighted.after, matched.after].map(({ bounded }) => bounded), [true, true, false]);
   check(weighted.before, expected.curves.before);
   check(weighted.after, expected.curves.weighted);
-  check(matched.after, expected.curves.matched);
+  check(matched.after, expected.curves.matched); // survfit(cluster = set)
+});
+
+test('the pairs change the limits of a curve only where several of a set are in it', async () => {
+  const limits = async (options, clustered) => {
+    const { design, outcome } = (await execute({ ...options, ...SURVIVAL })).result;
+    const people = [...rows.keys()].filter((i) => design.weights[i] > 0);
+    const of = (values) => people.map((i) => values[i]);
+    const sets = matchedSets(design);
+    const fit = api.core.survfit(of(rows.map(({ months }) => months)), of(rows.map(({ died }) => died)), {
+      group: of(design.treat), weights: of(design.weights), robust: true, ...(clustered ? { cluster: of(sets).map(String) } : {}),
+    });
+    return [outcome.curves.after.medians.flat(), fit.median.flat()];
+  };
+  for (const clustered of [true, false]) assert.deepEqual(...(await limits({}, clustered)));
+  assert.deepEqual(...(await limits({ psMatchRatio: 3 }, true)));
+});
+
+test('a matched record made before its curves had limits says so', async () => {
+  const now = saved(await execute({ psMatchRatio: 2, ...SURVIVAL }));
+  const old = saved(now);
+  const { after } = old.result.outcome.curves;
+  Object.assign(after, { bounded: false, steps: after.steps.map(({ ymin, ymax, ...step }) => step), medians: after.medians.map(([median]) => [median]) });
+  const read = (record) => [analysisTables(record, 'en').find(({ id }) => id === 'survival').notes.join(' '), analysisFigures(record, 'en').at(-1)];
+  const [[notes, figure], [oldNotes, oldFigure]] = [now, old].map(read);
+  assert.match(notes, /belonging together/);
+  assert.doesNotMatch(`${notes} ${figure.note}`, /No confidence bands|no confidence interval/);
+  assert.equal(figure.payload.layers.band, true);
+  assert.match(oldNotes, /no confidence interval/);
+  assert.match(oldFigure.note, /No confidence bands/);
+  assert.equal(oldFigure.payload.layers.band, false);
 });
 
 test('the medians and the curves of a saved record, in every language; one made before has neither', async () => {

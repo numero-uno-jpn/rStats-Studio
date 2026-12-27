@@ -115,21 +115,21 @@ export function compareOutcome({ rows, design, weightit, causal, outcome, confLe
   const after = effect('after', inDesign, weights, sets);
   const fits = after.fit ? [after.fit] : [];
 
-  // The share still without the event, over time. The pairs have no part in the variance of these curves: no limits after matching.
-  const curve = (people, own, bounded) => {
+  // The share still without the event, over time. After matching, the variance of a curve sums over the people of a set in it.
+  const curve = (people, own, cluster) => {
     const fit = core.survfit(people.map((i) => times[i]), people.map((i) => values[i]), {
       group: people.map((i) => design.levels[treat[i]]), levels: { group: design.levels }, weights: people.map((i) => own[i]), confInt: confLevel,
-      ...(own === weights ? { robust: true } : {}),
+      ...(own === weights ? { robust: true } : {}), ...(cluster ? { cluster: people.map((i) => String(cluster[i])) } : {}),
     });
     // The groups are named "group=…" there, in the order of the levels.
     const { layers: { steps, censor }, meta } = plot.survPlotData(fit);
     const plain = (rows, keys) => rows.map((row) => ({ group: design.levels[meta.groups.indexOf(row.group)], ...Object.fromEntries(keys.map((key) => [key, row[key]])) }));
     return {
-      bounded, steps: plain(steps, bounded ? ['x', 'y', 'ymin', 'ymax'] : ['x', 'y']), censor: plain(censor ?? [], ['x', 'y', 'n']),
-      medians: fit.median.map((limits) => (bounded ? [...limits] : limits.slice(0, 1))),
+      bounded: true, steps: plain(steps, ['x', 'y', 'ymin', 'ymax']), censor: plain(censor ?? [], ['x', 'y', 'n']),
+      medians: fit.median.map((limits) => [...limits]),
     };
   };
-  const curves = type === 'survival' ? { before: curve(known, rows.map(() => 1), true), after: curve(inDesign, weights, !matching) } : null;
+  const curves = type === 'survival' ? { before: curve(known, rows.map(() => 1), null), after: curve(inDesign, weights, sets) } : null;
 
   // Within the sets: only those with somebody of both groups say something.
   let within = null;

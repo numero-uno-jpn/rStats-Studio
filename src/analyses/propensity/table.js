@@ -161,7 +161,7 @@ function outcomeTables({ design, outcome }, { T, t, format, locale, named }) {
           return { name: named(group), n: line.groups[group].n, events: line.groups[group].events, median, limits: limits.length ? `[${limits.map(written).join(format.point === ',' ? '; ' : ', ')}]` : '' };
         }),
       ]),
-      notes: [T('psMedianNote'), T(matching ? 'psNoBand' : 'psCurveWeights')],
+      notes: [T('psMedianNote'), T(!matching ? 'psCurveWeights' : outcome.curves.after.bounded ? 'psCurveSets' : 'psNoBand')],
     }] : []),
     ...(within ? [{
       id: 'within', title: T('psWithin', title), columns: [{ key: 'name', label: '', type: 'text' }, ...measure],

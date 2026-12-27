@@ -17,7 +17,7 @@ export function figures({ result }, { T }) {
     ...(design.scores ? [spread('propensity', '__score', design.scores, 'propensityNote')] : []),
     ...(design.method === 'weight' ? [spread('balancingWeights', '__weight', design.weights, 'balancingWeightsNote')] : []),
     ...(outcome?.curves ? ['before', 'after'].map((when) => {
-      const { steps, censor, bounded } = outcome.curves[when];
+      const { steps, censor, bounded } = outcome.curves[when]; // not bounded: matched, in a record made before 2026-12-28
       return {
         id: `survival.${when}`, label: T(`survival.${when}`), kind: 'steps', height: 360, options: {}, note: [T('survivalNote'), when === 'after' && !bounded ? T('survivalNoBand') : ''].filter(Boolean).join(' '),
         payload: { xLabel: T('survivalTime'), yLabel: T('survivalShare'), numeric: true, groupField: 'group', groupLabel: T('group'), layers: { groups: design.levels, steps, censor, band: bounded } },

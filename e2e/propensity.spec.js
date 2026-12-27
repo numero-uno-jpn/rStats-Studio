@@ -104,6 +104,14 @@ test('survival: the medians and the curves before and after', async ({ page }) =
     await page.getByRole('button', { name, exact: true }).click();
     await expect(page.locator('.result-figures svg').first()).toBeVisible();
   }
+  // After matching the curves have bands too, and the medians their limits.
+  await page.locator('#ps-method').selectOption('match');
+  await run(page);
+  await expect(table(page, 'survival')).toContainText('belonging together');
+  await expect(table(page, 'survival').locator('tbody tr').nth(4)).toContainText('[');
+  await page.getByRole('button', { name: 'Survival, after', exact: true }).click();
+  await expect(page.locator('.result-figures')).not.toContainText('No confidence bands');
+  await expect(page.locator('.result-figures svg [aria-label="area"] path').first()).toBeAttached();
 });
 
 test('the matched people become columns, and another analysis uses only them', async ({ page }) => {
