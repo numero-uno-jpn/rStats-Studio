@@ -10,13 +10,10 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 本番 (https://rstats-studio.emuyn.net/) と `main` は `438910d6`。本番にまだ出していないのは、初めの表示をブラウザの言語に合わせる変更と、図の編集 (仕様書 §84)
 - 裏で動かしている作業はない。`claude-code-work` の新着の見張りは、セッションごとに起動し直す (下の「作業の道具」)
 
-**次にすること: rStats.js 1.49.3 → 1.50.0 の更新 (ユーザーの返事待ち)**
-「更新して、結果の違いを調べてよいか」と聞いたところで、セッションを替えた。**まだ了解はもらっていないので、始める前に聞く**。コミット・push・本番への反映も、それぞれ聞く
-- 1.50.0 は npm で公開済み。rstats-ui 0.6.1 はそのまま使える指定 (`^1.49.2`)
-- 前の更新は `73bdd519`。`git show --stat 73bdd519` で、触るファイルがわかる。版の番号は `package.json`・`src/services/rstats.js`・`src/services/rstats-io.js`・`e2e/dashboard.spec.js`・`e2e/settings-dialog.spec.js`・`README.md`・`THIRD_PARTY_NOTICES.md`・`CLAUDE.md` にある (`git grep -n "1\.49\.3"`)
-- 更新の前と後で全部の例を動かし、結果が変わったものを一覧にして、理由を確かめる
-- ETS の不具合 (Issue #34) は直ったと担当の返事。こちらでは未確認。外れ値のある系列で最良の解を逃すことはまだあり、1.51.0 で直す予定
-- 更新の後は、8770 の開発サーバーを `npm run dev -- --force` で起動し直す必要がある (ユーザーのサーバーなので、止める前に聞く)
+**rStats.js 1.50.0 への更新 (2026-12-27、コミット済み、未 push)**
+- 結果の違いと確認の内容は `PROGRESS.md` の末尾。コミット・push・本番への反映は、それぞれユーザーに聞く
+- 8770 の開発サーバーは `npm run dev -- --force` で起動し直す必要がある (ユーザーのサーバーなので、止める前に聞く)
+- ETS は外れ値のある系列で最良の解を逃すことがまだあり、1.51.0 で直す予定
 
 **その後の候補 (始める前に、1 つずつ聞く)**
 - 重み付け (IPTW) の比較に、重みの推定まで考えた標準誤差を入れる。1.50.0 の `/causal` に `lmWeightit`・`glmWeightit`・`coxphWeightit` が入った (Issue #30)。Cox の `asympt` は、依頼に書いた期待値 (WeightIt 2.1.0) が誤りで、2.2.0 の値 (ATE 0.19650346、ATT 0.20271047) を使う。`trimWeights` と `asympt` は一緒に使えない。依頼文は `docs/RSTATS_REQUEST_WEIGHTED_INFERENCE.ja.md`

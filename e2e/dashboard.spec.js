@@ -877,7 +877,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
   // Per-result details are folded; the versions are in Settings > About.
   await provenance.locator('summary').click();
-  await expect(provenance).not.toContainText('rStats.js 1.49.3');
+  await expect(provenance).not.toContainText('rStats.js 1.50.0');
   await expect(provenance).toContainText('Locale: en');
   await expect(provenance).toContainText('Dataset revision');
   await expect(provenance).toContainText('Run timestamp');
@@ -920,7 +920,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
   expect(bundle.exportSchemaVersion).toBe(1);
   expect(bundle.reproducibility.available).toBe(true);
-  expect(bundle.software.engine.version).toBe('1.49.3');
+  expect(bundle.software.engine.version).toBe('1.50.0');
   expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
   expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
   expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
@@ -2487,7 +2487,7 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 30000 }).toBeGreaterThan(0);
   const etsError = page.locator('.error-banner');
   if (await etsError.count()) throw new Error('ETS analysis failed: ' + (await etsError.textContent()));
-  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,N,N)');
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,N)');
   const results = page.locator('.ets-results');
   await expect(results).toBeVisible();
   await expect(results).toContainText('ETS(');
@@ -3038,7 +3038,7 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.dataset.rows).toHaveLength(24);
   expect(project.dataset.variables.length).toBeGreaterThan(0);
   expect(project.notebook).toHaveLength(1);
-  expect(project.notebook[0].engineVersion).toBe('1.49.3');
+  expect(project.notebook[0].engineVersion).toBe('1.50.0');
   expect(project.notebook[0].inputSnapshot.schemaVersion).toBe(1);
   expect(project.notebook[0].inputSnapshot.dataset.rows).toHaveLength(24);
   expect(project.datasetHistory.redo).toHaveLength(1);
