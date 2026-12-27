@@ -4,6 +4,27 @@ const LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
 
 export const REPORT_CODE_TEXTS = {
   code: ['Code (JavaScript)', '計算のコード (JavaScript)', '计算代码 (JavaScript)', '계산 코드 (JavaScript)', 'Código (JavaScript)', 'Code (JavaScript)', 'Code (JavaScript)', 'Código (JavaScript)'],
+  codeR: ['Code (R)', '計算のコード (R)', '计算代码 (R)', '계산 코드 (R)', 'Código (R)', 'Code (R)', 'Code (R)', 'Código (R)'],
+  someR: [
+    'Some of the calculations have no R code yet. The code names them.',
+    '一部の計算には、R のコードがまだありません。どの計算かは、コードの中に書いてあります。',
+    '部分计算还没有 R 代码。代码中注明了是哪些计算。',
+    '일부 계산에는 아직 R 코드가 없습니다. 어떤 계산인지는 코드 안에 적혀 있습니다.',
+    'Algunos de los cálculos aún no tienen código R. El propio código indica cuáles.',
+    'Für einige der Berechnungen gibt es noch keinen R-Code. Im Code steht, welche es sind.',
+    'Certains calculs n’ont pas encore de code R. Le code indique lesquels.',
+    'Alguns dos cálculos ainda não têm código R. O próprio código indica quais.',
+  ],
+  noR: [
+    'There is no R code for this analysis yet.',
+    'この分析の R のコードはまだありません。',
+    '此分析还没有 R 代码。',
+    '이 분석의 R 코드는 아직 없습니다.',
+    'Todavía no hay código R para este análisis.',
+    'Für diese Analyse gibt es noch keinen R-Code.',
+    'Il n’y a pas encore de code R pour cette analyse.',
+    'Ainda não há código R para esta análise.',
+  ],
   data: [
     'The code reads a file of the data, which is not in this report. Save it as JSON with “Export as text file…” in the data menu, with only the rows used in the analysis.',
     'コードは、データのファイルを読み込みます。データはこのレポートに入っていません。データのメニューの「テキストファイルに書き出す…」で、分析に使った行だけを JSON で保存してください。',

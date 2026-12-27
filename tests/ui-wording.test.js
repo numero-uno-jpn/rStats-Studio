@@ -13,7 +13,7 @@ const LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
 // Where the library may be named: the engine recorded with a result (and shown in "About this app" and in a report's
 // provenance and at the head of its code, §82), the addresses, the link to the demo in "About this app", and where a synthetic dataset comes from.
 const ALLOWED = [
-  /^\s*`\/\/ rStats\.js \$\{engine\}`,$/, /return value\.replaceAll\('rStats\.js', 'rStats Studio'\)/, /RSTATS_ENGINE_NAME = 'rStats\.js'/, /engineName \|\| 'rStats\.js'/, /generator: ?'rStats\.js'/, /github(usercontent)?\.(io|com)/,
+  /^\s*`\/\/ rStats\.js \$\{engine\}`,$/, /^\s*`# The calculations of rStats\.js \$\{engine\} in R\. /, /return value\.replaceAll\('rStats\.js', 'rStats Studio'\)/, /RSTATS_ENGINE_NAME = 'rStats\.js'/, /engineName \|\| 'rStats\.js'/, /generator: ?'rStats\.js'/, /github(usercontent)?\.(io|com)/,
   /^\s*('?[a-zA-Z-]+'?): \{ title: .*\bdemo: /, /derived from synthetic rStats\.js sample data/,
 ];
 

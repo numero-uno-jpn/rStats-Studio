@@ -40,7 +40,7 @@ export function reportSection(record, { dataset, locale }) {
     datasetRevision: revision,
     locale: record.locale || locale,
     // Without it: run before the code was kept.
-    code: result.code ? { js: result.code.js } : null,
+    code: result.code ? { js: result.code.js, ...(result.code.r ? { r: result.code.r } : {}) } : null,
     options: record.options ? reportOptions(clone({ ...record, result: null }), dataset) : null,
     result: {
       formattedByLocale: result.formattedByLocale ? clone(result.formattedByLocale) : null,
@@ -67,6 +67,7 @@ export function reportSection(record, { dataset, locale }) {
     includeComment: true,
     includeOptions: true,
     includeCode: true,
+    includeRCode: true,
     includeProvenance: true,
     snapshot,
   };

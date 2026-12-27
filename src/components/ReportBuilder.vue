@@ -259,6 +259,7 @@ watch(() => props.open, async (open) => {
               <label><input v-model="section.includeComment" type="checkbox" /> {{ t('comment') }}</label>
               <label><input v-model="section.includeOptions" type="checkbox" /> {{ t('options') }}</label>
               <label v-if="section.snapshot?.code"><input v-model="section.includeCode" type="checkbox" /> {{ codeText('code') }}</label>
+              <label v-if="section.snapshot?.code?.r"><input v-model="section.includeRCode" type="checkbox" /> {{ codeText('codeR') }}</label>
               <label><input v-model="section.includeProvenance" type="checkbox" /> {{ t('provenance') }}</label>
             </div>
             <small class="report-source-id">revision {{ section.sourceDatasetRevision ?? '—' }}</small>

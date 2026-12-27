@@ -4456,6 +4456,10 @@ test('the report builder previews the exported HTML and follows the settings', a
   const preview = page.frameLocator('.report-preview-frame');
   await dialog.locator('.report-cover-fields input').first().fill('Preview check report');
   await expect(preview.locator('h1')).toHaveText('Preview check report');
+  // The R code waits for the basic tests in the engine (docs/UI_SPECIFICATION.ja.md §82).
+  await expect(preview.getByText('Code (JavaScript)')).toHaveCount(1);
+  await expect(page.getByText('Code (R)')).toHaveCount(0);
+  await expect(preview.getByText('Code (R)')).toHaveCount(0);
   await expect(preview.locator('.dataset-summary')).toHaveCount(1);
   await dialog.getByLabel('Include dataset summary').uncheck();
   await expect(preview.locator('.dataset-summary')).toHaveCount(0);

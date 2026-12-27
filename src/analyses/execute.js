@@ -5,6 +5,7 @@ import { createTranslator, supportedLocales } from '../i18n/messages.js';
 import { formulaName, mentions, plainText } from '../services/formula-words.js';
 import { hasEscapedNames, withPlainNames } from '../services/result-names.js';
 import { analysisCode } from '../services/analysis-code.js';
+import { loadRCode } from '../services/r-code.js';
 import { noteCalls } from '../services/rstats-areas.js';
 import { loadRStats, RSTATS_ENGINE_VERSION } from '../services/rstats.js';
 import { ownSettings } from '../services/section-options.js';
@@ -12,14 +13,14 @@ import { handedOn } from './handed-on.js';
 import { analysisModuleFor, autoTablesOf, formatAnalysisResult } from './registry.js';
 
 /** The code of the run, for reports. An analysis never fails for want of it. */
-function codeOf(calls, { section, dataset, options, records, main, drew }) {
+function codeOf(calls, { section, dataset, options, records, main, drew, r }) {
   if (!calls) return null;
   try {
     // The columns in the settings, by their ids or in a formula.
     const settings = JSON.stringify(ownSettings(section, options));
     const chosen = new Set(dataset.variables.filter(({ id, name }) => settings.includes(`"${id}"`) || mentions(settings, formulaName(name))).map(({ id }) => id));
     const models = (records ?? []).map(({ result, code }) => ({ values: result?.values, code: code ?? result?.code }));
-    return analysisCode(calls, { dataset, chosen, engine: RSTATS_ENGINE_VERSION, models, main, drew });
+    return analysisCode(calls, { dataset, chosen, engine: RSTATS_ENGINE_VERSION, models, main, drew, r });
   } catch (error) {
     console.warn('The code of the analysis could not be written.', error);
     return null;
@@ -31,6 +32,7 @@ export async function execute({ section, dataset, options, sourceRows, locale, e
   const analysisModule = analysisModuleFor(section);
   if (!analysisModule) throw new Error(t('comingSoon'));
   const api = await loadRStats();
+  const r = await loadRCode().catch(() => null);
   const random = String(api.core.getRandomSeed());
   const notedCalls = noteCalls();
   const result = await analysisModule.run({
@@ -41,7 +43,7 @@ export async function execute({ section, dataset, options, sourceRows, locale, e
     if (typeof error?.message === 'string') error.message = plainText(error.message);
     throw error;
   }).finally(notedCalls);
-  const code = codeOf(notedCalls(), { section, dataset, options, records, main: result.kind === 'generated' ? result.fn : handedOn({ section, result })?.fn ?? null, drew: String(api.core.getRandomSeed()) !== random });
+  const code = codeOf(notedCalls(), { section, dataset, options, records, main: result.kind === 'generated' ? result.fn : handedOn({ section, result })?.fn ?? null, drew: String(api.core.getRandomSeed()) !== random, r });
   // Cox regressions have names of their own for the changes, which are escaped as well.
   const named = section === 'coxph' || hasEscapedNames(dataset.allVariables ?? dataset.variables) ? withPlainNames(result) : result;
   result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, formatAnalysisResult(section, named, code, api)]));

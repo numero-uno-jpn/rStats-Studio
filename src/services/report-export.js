@@ -102,14 +102,16 @@ function renderPlotSvg(plotData, title) {
 }
 
 // `index` null: the only section of a report that has its title (report-section.js, `singleReport`).
-/** The code as it was run. */
-function renderCode({ code }, locale) {
+/** The code as it was run, and the same in R. */
+function renderCode({ snapshot: { code }, includeCode, includeRCode = true }, locale) {
   if (!code) return '';
   const say = reportCodeText(locale);
-  const { js } = code;
-  return '<h3>' + escapeHtml(say('code')) + '</h3>'
-    + (js.includes('const data = ') ? '<p class="code-note">' + escapeHtml(say('data')) + '</p>' : '')
-    + '<pre class="code">' + escapeHtml(js) + '</pre>';
+  const part = (title, text, notes) => '<h3>' + escapeHtml(say(title)) + '</h3>'
+    + notes.map((key) => '<p class="code-note">' + escapeHtml(say(key)) + '</p>').join('')
+    + (text ? '<pre class="code">' + escapeHtml(text) + '</pre>' : '');
+  const { js, r } = code;
+  return (includeCode ? part('code', js, js.includes('const data = ') ? ['data'] : []) : '')
+    + (r && includeRCode ? part('codeR', r.code, !r.code ? ['noR'] : [...(r.complete ? [] : ['someR']), ...(r.code.includes('jsonlite::fromJSON(') ? ['data'] : [])]) : '');
 }
 function renderSection(section, locale, labels, index) {
   const snapshot = section.snapshot || {};
@@ -124,7 +126,7 @@ function renderSection(section, locale, labels, index) {
   const options = section.includeOptions && snapshot.options
     ? '<h3>' + escapeHtml(labels.options) + '</h3><pre>' + escapeHtml(JSON.stringify(snapshot.options, null, 2)) + '</pre>'
     : '';
-  const code = section.includeCode ? renderCode(snapshot, locale) : '';
+  const code = renderCode({ ...section, snapshot }, locale);
   const provenance = section.includeProvenance
     ? '<h3>' + escapeHtml(labels.provenance) + '</h3><dl>'
       + '<dt>' + escapeHtml(labels.datasetRevision) + '</dt><dd>' + escapeHtml(section.sourceDatasetRevision ?? '—') + '</dd>'

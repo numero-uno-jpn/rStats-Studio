@@ -3,6 +3,7 @@
 // rows left after a selection, the result of an earlier call, or the model of another card, whose code then comes first.
 // A call with something that cannot be traced is named in a comment, never left out in silence.
 import { changeWords, formulaName, mentions, plainText } from './formula-words.js';
+import { renamedR, wholeR, writeCall, writeFrame } from './r-code.js';
 
 export const DATA_FILE = 'rstats-studio-data';
 // Drawing, the wording of results, and smooth lines in figures are not part of the analysis.
@@ -267,6 +268,7 @@ function writeParts({ calls, frames }) {
   };
   const where = ({ equals, complete }) => [...(equals ? [`row[${jsText(equals.name)}] === ${jsText(equals.level)}`] : []), ...(complete.length ? [`known(row, ${complete.map(jsText).join(', ')})`] : [])].join(' && ');
   return {
+    names: { of: (name) => names.get(name) ?? name, rename },
     frames: frames.filter(({ id }) => id !== 'data').map((frame) => ({ name: frame.id, text: where(frame) })),
     lines: calls.map(({ call, name, args, problem }) => {
       if (problem) return { fn: call.name, problem };
@@ -345,7 +347,7 @@ function joinModels(models, { dataset, taken }) {
       const there = list.find((other) => other.text === text && JSON.stringify(other.table) === JSON.stringify(table));
       const name = there?.name ?? freeName(base[0], taken, base[1]);
       names.set(item.name, name);
-      if (!there) { taken.add(name); list.push({ ...item, name, text, ...(table ? { table } : {}) }); }
+      if (!there) { taken.add(name); list.push({ ...item, name, text, ...(table ? { table } : {}), ...(item.r ? { r: renamedR(item.r, names) } : {}) }); }
     };
     for (const frame of frames) add(all.frames, frame, 'd', 1);
     for (const line of lines) { if (RESULT_NAMES[line.fn]) add(all.lines, line, RESULT_NAMES[line.fn]); else add(all.lines, line, 'result', 1); }
@@ -391,9 +393,10 @@ const RESULT_NAMES = { lm: 'fit', glm: 'fit', coxph: 'fit', lmer: 'fit', glmer: 
 /**
  * { js, parts } of a run, or null when nothing was calculated. `parts`: what the code of an analysis that uses this result as
  * its model is made of. `dataset`: as it was calculated with; `chosen`: the ids of the columns in the settings, tried first;
+ * `r`: { rCode, ref } of the engine, to have the R code too: { code, complete } in `r` of the result.
  * `drew`: random numbers were drawn; `models`: [{ values, code }] of the cards whose models it used; `main`: the function whose result other analyses may use.
  */
-export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', models = [], main = null, drew = false }) {
+export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', models = [], main = null, drew = false, r = null }) {
   const own = noted.filter(({ area }) => !LEFT_OUT.has(area));
   const helped = own.some(({ name }) => !HELPERS.has(name));
   const taken = new Set(['data', 'column', 'columns', 'known', 'row', 'value', ...own.map(({ name }) => name), ...models.flatMap(({ code }) => code?.parts?.lines.map(({ fn }) => fn) ?? [])]);
@@ -430,6 +433,15 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', 
   if (!calls.some(({ problem }) => !problem)) return null;
   const more = Object.entries(times).filter(([, count]) => count > MOST_CALLS).map(([name, count]) => `// ${name}: ${count - MOST_CALLS} more calls of the same kind are not shown.`);
   const written = writeParts({ calls, frames: trace.frames });
+  if (r) {
+    // The results that have no R code: name → function.
+    const without = new Map(before.lines.filter((line) => !line.r || line.r.problem).map(({ name, fn }) => [name, fn]));
+    for (const frame of written.frames) frame.r = writeFrame(trace.frames.find(({ id }) => id === frame.name));
+    for (const [i, line] of written.lines.entries()) {
+      line.r = writeCall(calls[i], r, { names: written.names, without, lineOf: (name) => [...before.lines, ...written.lines].find((item) => item.name === name) });
+      if (line.r.problem && line.name) without.set(line.name, line.fn);
+    }
+  }
   const used = new Set(written.lines.flatMap((line) => [...namesIn(allText(line))]));
   const needed = neededFor(before, used);
   const parts = { frames: [...needed.frames, ...written.frames.filter(({ name }) => used.has(name))], lines: [...needed.lines, ...written.lines] };
@@ -447,8 +459,10 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', 
   };
   for (const { args } of calls) args.forEach(collect);
   const result = main && calls.find(({ call, problem }) => !problem && call.name === main);
+  const blank = Boolean(r) && [...columns].some((name) => dataset.rows.some((row) => row[name] === ''));
   return {
     js: [wholeText(parts, engine), ...more].join('\n'),
+    ...(r ? { r: wholeR(parts, { engine, file: DATA_FILE, more, blank }) } : {}),
     ...(result ? { parts: { ...parts, main: result.name, columns: [...columns], key: dataKey(dataset, [...columns]) } } : {}),
   };
 }
