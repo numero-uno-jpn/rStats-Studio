@@ -45,7 +45,7 @@ export async function run({ executionDataset, executionLocale, getOption, rs, t 
       },
     });
     const compared = outcome && compareOutcome({
-      rows: design.places.map((at) => executionDataset.rows[at]), design, outcome, confLevel, core: rs, multivariate: await loadRStatsArea('multivariate'),
+      rows: design.places.map((at) => executionDataset.rows[at]), design, outcome, confLevel, core: rs, ...(matching ? {} : { weightit: result, causal: await loadRStatsArea('causal') }), multivariate: await loadRStatsArea('multivariate'),
       plot: outcome.type === 'survival' ? await loadRStatsPlot() : null,
     });
     return { kind: 'propensity', values: balance, adjusted: result, design, ...(compared ? { outcome: compared.outcome, outcomeFits: compared.fits } : {}), ...(design.drawn ? { dataNotes: [{ key: 'matchDrawn', values: { count: design.drawn } }] } : {}) };

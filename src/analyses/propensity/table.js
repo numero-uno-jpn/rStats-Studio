@@ -142,7 +142,8 @@ function outcomeTables({ design, outcome }, { T, t, format, locale, named }) {
       notes: [
         T(`psFor.${design.estimand}`),
         type === 'continuous' || inRisks ? T('psDifferenceNote') : '', type === 'continuous' ? '' : T('psRatioNote'), T(summary),
-        T(matching ? 'psErrorsSets' : 'psErrorsRobust'),
+        // Records made before 2026-12-27 took the weights as fixed, and do not say why.
+        ...(matching ? [T('psErrorsSets')] : outcome.errors === 'psErrorsEstimated' ? [T('psErrorsEstimated')] : [T('psErrorsRobust'), outcome.errors ? T(outcome.errors) : '']),
         effects.some((line) => line.none) ? T('psNoRatio') : '',
         outcome.missing ? T('psOutcomeMissing', { n: outcome.missing }) : '',
         outcome.broken ? T('psBroken', { n: outcome.broken }) : '',

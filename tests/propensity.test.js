@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { propensityDesign } from '../src/analyses/propensity/design.js';
 import { format } from '../src/analyses/propensity/format.js';
+import { compareOutcome } from '../src/analyses/propensity/outcome.js';
 import { run } from '../src/analyses/propensity/run.js';
 import { analysisFigures, analysisTables } from '../src/analyses/registry.js';
 import dataset from '../src/data/preset-datasets/treated-older-patients.js';
 import { createTranslator } from '../src/i18n/messages.js';
 import { RESULT_TABLE_LOCALES } from '../src/i18n/result-tables.js';
 import { resultMatrix } from '../src/services/result-table.js';
-import { loadRStats, loadRStatsArea } from '../src/services/rstats.js';
+import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../src/services/rstats.js';
 
 const api = await loadRStats();
 const causal = await loadRStatsArea('causal');
@@ -155,6 +156,16 @@ const BINARY = { psOutcomeType: 'binary', psBinaryVariable: 'relapse', psBinaryE
 const SURVIVAL = { psOutcomeType: 'survival', psTimeVariable: 'months', psStatusVariable: 'died', psStatusEvent: '1' };
 const OUTCOMES = { continuous: CONTINUOUS, binary: BINARY, survival: SURVIVAL };
 
+/** The comparison after weighting with the weights taken as fixed, as it is for weights with a limit; here without one. */
+async function withFixedWeights(type) {
+  const { design } = (await execute({ psMethod: 'weight' })).result;
+  const named = (name) => variables.find((variable) => variable.name === name);
+  const outcome = {
+    continuous: { variable: named('pressure') }, binary: { variable: named('relapse'), event: 'yes' }, survival: { variable: named('died'), event: '1', time: named('months') },
+  }[type];
+  return compareOutcome({ rows, design: { ...design, trim: { share: 0 } }, outcome: { type, ...outcome }, confLevel: 0.95, core: api.core, multivariate: await loadRStatsArea('multivariate'), plot: await loadRStatsPlot() }).outcome;
+}
+
 // Expected: R 4.5.2. Weights: WeightIt::weightit, then survey::svyglm (svydesign(~1, weights = ~w)) and survival::coxph(robust = TRUE).
 // Pairs: those of the design, with lm / glm(quasibinomial) and sandwich::vcovCL + lmtest::coeftest / coefci, coxph(cluster), clogit, mantelhaen.test.
 test('the outcome: estimate, interval and p are those of R, for weights and for two partners each', async () => {
@@ -164,13 +175,82 @@ test('the outcome: estimate, interval and p are those of R, for weights and for 
     pairs: { binary: [0.866666666712, 0.460286349052, 1.631834428147, 0.65760617616711], continuous: [-3.491071428571, -5.870651039326, -1.111491817817, 0.00428133167736], survival: [0.546484164030, 0.355550028621, 0.839951954706, 0.00586501273041] },
   };
   for (const [type, options] of Object.entries(OUTCOMES)) {
-    near((await execute({ psMethod: 'weight', ...options })).result.outcome.effects[1], R.ate[type]);
+    // The weights taken as fixed, as they are where their estimation cannot be taken into account.
+    const fixed = await withFixedWeights(type);
+    assert.equal(fixed.errors, 'psErrorsTrimmed');
+    near(fixed.effects[1], R.ate[type]);
     const { outcome } = (await execute({ psMatchRatio: 2, ...options })).result;
     near(outcome.effects[1], R.pairs[type]);
     if (type !== 'binary') { assert.equal(outcome.within, null); continue; }
     near(outcome.within.rows[0], [0.864086801051, 0.451741395204, 1.652817314679, 0.65887913850630]);
     near(outcome.within.rows[1], [0.862068965517, 0.448290940496, 1.657769172149, 0.78248753161040]);
   }
+});
+
+// Expected: R 4.5.2, WeightIt 2.1.0, lm_weightit / glm_weightit with vcov = "asympt" (docs/RSTATS_REQUEST_WEIGHTED_INFERENCE.ja.md):
+// the coefficient (of a ratio its logarithm) and its standard error.
+test('after weighting, the standard errors take into account that the weights were estimated, as those of R', async () => {
+  const near = (value, expected) => assert.ok(Math.abs(value / expected - 1) < 1e-6, `${value} ≠ ${expected}`);
+  const means = {
+    glm: { ATE: [-3.3715092, 0.84918489], ATT: [-3.5170455, 0.84322064], ATC: [-3.3152445, 0.91971624], ATO: [-3.5187624, 0.8164265] },
+    cbps: { ATE: [-3.5712484, 0.82284983], ATT: [-3.4041413, 0.84456524], ATC: [-3.7250608, 0.8742442], ATO: [-3.5187624, 0.8164265] },
+    ipt: { ATE: [-3.6327965, 0.82536357], ATT: [-3.4041413, 0.84456524], ATC: [-3.7250608, 0.8742442] },
+    ebal: { ATE: [-3.6539249, 0.82629392], ATT: [-3.4041413, 0.84456525], ATC: [-3.7250608, 0.8742442] },
+  };
+  for (const [by, estimands] of Object.entries(means)) for (const [estimand, [estimate, error]] of Object.entries(estimands)) {
+    const { outcome } = (await execute({ psMethod: 'weight', psWeightMethod: by, psWeightEstimand: estimand, ...CONTINUOUS })).result;
+    assert.equal(outcome.errors, 'psErrorsEstimated');
+    near(outcome.effects[1].estimate, estimate);
+    near(outcome.effects[1].stdError, error);
+  }
+  const line = (await execute({ psMethod: 'weight', ...CONTINUOUS })).result.outcome.effects[1];
+  [[line.lower, -5.03588097], [line.upper, -1.70713739], [line.p, 7.17855877e-05]].forEach(([value, expected]) => near(value, expected));
+  const ratios = { ATE: [-0.39258528, 0.2924517, -0.20493889, 0.15926126], ATT: [-0.31657681, 0.31436566, -0.15725328, 0.15940737], ATC: [-0.42507556, 0.30542247, -0.22634726, 0.1708815], ATO: [-0.34237657, 0.29468074, -0.17333805, 0.15380937] };
+  for (const [estimand, [odds, oddsError, risk, riskError]] of Object.entries(ratios)) {
+    const after = (await execute({ psMethod: 'weight', psWeightEstimand: estimand, ...BINARY })).result.outcome.effects[1];
+    [[Math.log(after.estimate), odds], [after.stdError, oddsError], [Math.log(after.risks.ratio.estimate), risk], [after.risks.ratio.stdError, riskError]].forEach(([value, expected]) => near(value, expected));
+  }
+});
+
+// WeightIt 2.2.0 for the ties of Breslow, which it always uses (2.1.0 has an error here); the app uses those of Efron, as
+// before the adjustment.
+test('after weighting, the hazard ratio has the variance of the estimated weights', async () => {
+  const [time, status] = [rows.map((row) => row.months), rows.map((row) => row.died)];
+  for (const [estimand, error] of [['ATE', 0.19650346], ['ATT', 0.20271047]]) {
+    const { tr, fit } = directly({ estimand });
+    assert.ok(Math.abs(causal.coxphWeightit(time, status, tr, { weightit: fit }).se[0] / error - 1) < 1e-6);
+    const own = causal.coxphWeightit(time, status, tr, { weightit: fit, ties: 'efron' });
+    const line = (await execute({ psMethod: 'weight', psWeightEstimand: estimand, ...SURVIVAL })).result.outcome.effects[1];
+    close([Math.log(line.estimate), line.stdError, Math.log(line.lower), Math.log(line.upper), line.p], [own.coefficients[0], own.se[0], own.lower[0], own.upper[0], own.pValue[0]]);
+  }
+});
+
+test('where the uncertainty of the weights cannot be included, the estimate stays and the note says why', async () => {
+  const notes = async (options) => {
+    const record = await execute({ psMethod: 'weight', ...options });
+    return { outcome: record.result.outcome, notes: analysisTables(record, 'en').find(({ id }) => id === 'outcome').notes.join('\n') };
+  };
+  for (const outcome of Object.values(OUTCOMES)) {
+    const estimated = await notes(outcome);
+    assert.match(estimated.notes, /include the uncertainty of the estimated weights/);
+    assert.doesNotMatch(estimated.notes, /do not include/);
+    for (const [options, reason] of [[{ psTrim: '0.05' }, /only when the weights have no limit/], [{ psWeightLink: 'probit' }, /only with the logit link/]]) {
+      const fixed = await notes({ ...options, ...outcome });
+      assert.match(fixed.notes, /do not include the uncertainty/);
+      assert.match(fixed.notes, reason);
+      assert.ok(Number.isFinite(fixed.outcome.effects[1].stdError));
+    }
+  }
+  // Somebody without an outcome keeps their part in the estimation of the weights.
+  const gaps = rows.map((row, i) => (i % 6 === 0 ? { ...row, pressure: null } : row));
+  const line = (await execute({ psMethod: 'weight', ...CONTINUOUS }, gaps)).result.outcome.effects[1];
+  const { tr, fit } = directly({ estimand: 'ATE' });
+  const own = causal.lmWeightit(tr, gaps.map((row) => row.pressure), { weightit: fit });
+  close([line.estimate, line.stdError], [own.coefficients[1], own.se[1]]);
+  // A record made before says nothing about the kind of its errors.
+  const old = saved(await execute({ psMethod: 'weight', ...CONTINUOUS }));
+  delete old.result.outcome.errors;
+  assert.match(analysisTables(old, 'en').find(({ id }) => id === 'outcome').notes.join(), /do not include the uncertainty/);
 });
 
 test('one partner each: the difference is the mean of the differences of the pairs, the odds ratio that of the unlike pairs', async () => {
@@ -262,7 +342,7 @@ test('the weights are those of R, for every way of finding them', async () => {
 
 test('a yes/no outcome: the risk difference and the risk ratio are those of R', async () => {
   const near = (line, numbers) => [line.estimate, line.lower, line.upper, line.p].forEach((value, i) => assert.ok(Math.abs(value / numbers[i] - 1) < 1e-7, `${value} ≠ ${numbers[i]}`));
-  const [before, weighted] = (await execute({ psMethod: 'weight', ...BINARY })).result.outcome.effects;
+  const [before, weighted] = (await withFixedWeights('binary')).effects;
   const [, paired] = (await execute({ psMatchRatio: 2, ...BINARY })).result.outcome.effects;
   for (const [line, name] of [[before, 'before'], [weighted, 'weights'], [paired, 'pairs']]) for (const measure of ['difference', 'ratio']) near(line.risks[measure], expected.risks[name][measure]);
   // The same shares as in the columns of the groups.

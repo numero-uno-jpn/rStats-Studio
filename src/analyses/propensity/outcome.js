@@ -20,11 +20,19 @@ function coded(rows, variable, event) {
   return cells.map((cell) => (present(cell) ? Number(String(cell) === String(pair[1])) : null));
 }
 
+/** Why the variance cannot take into account that the weights were estimated: the key of a note, or null where it can. */
+function weightsTakenAsFixed({ design }) {
+  if (design.trim) return 'psErrorsTrimmed';
+  if (design.link && design.link !== 'logit') return 'psErrorsLink';
+  return design.converged === false ? 'psErrorsNotEstimated' : null;
+}
+
 /**
- * @param {object} given rows (those of the design, in its order), design, outcome { type: 'continuous' | 'binary' | 'survival',
+ * @param {object} given rows (those of the design, in its order), design, weightit (the weights as rStats.js made them) and
+ *   causal (its functions for them), for weighting; outcome { type: 'continuous' | 'binary' | 'survival',
  *   variable, event, time }, confLevel, core (rStats.js), multivariate, plot (for survival)
  */
-export function compareOutcome({ rows, design, outcome, confLevel, core, multivariate, plot }) {
+export function compareOutcome({ rows, design, weightit, causal, outcome, confLevel, core, multivariate, plot }) {
   const { type, variable, event, time } = outcome;
   const { treat, weights } = design;
   const matching = design.method === 'match';
@@ -34,6 +42,20 @@ export function compareOutcome({ rows, design, outcome, confLevel, core, multiva
   const known = [...rows.keys()].filter((i) => values[i] !== null && (!times || times[i] !== null));
   const inDesign = known.filter((i) => weights[i] > 0);
   const sets = matching ? matchedSets(design) : null;
+
+  // After weighting, the models of the engine that add the uncertainty of the estimated weights to the variance. They get
+  // everybody whose weight was estimated, also without an outcome. `fixed`: why they cannot be used, or null.
+  let fixed = matching ? null : weightsTakenAsFixed({ design });
+  function withEstimatedWeights(fitted) {
+    if (fixed || matching) return null;
+    try { return fitted(); } catch (error) {
+      // The engine says so where the equations of the weights have no answer (groups that are nearly told apart).
+      if (!(error instanceof RangeError) || !error.message.startsWith('vcov = "asympt" is not available')) throw error;
+      fixed = 'psErrorsNotEstimated';
+      return null;
+    }
+  }
+  const numbersOf = (fit, at, shown) => ({ estimate: shown(fit.coefficients[at]), stdError: fit.se[at], lower: shown(fit.lower[at]), upper: shown(fit.upper[at]), p: fit.pValue[at] });
 
   // One comparison: the people, their weights, and the sets that belong together.
   function effect(when, people, own, cluster) {
@@ -53,6 +75,9 @@ export function compareOutcome({ rows, design, outcome, confLevel, core, multiva
     if (type === 'continuous' && new Set(y).size < 2) throw new DesignProblem('outcomeConstant', { name: nameOf(variable) });
     const given = people.map((i) => own[i]);
     if (type === 'survival') {
+      // Ties as in the comparison before the adjustment.
+      const own = when === 'after' ? withEstimatedWeights(() => causal.coxphWeightit(times, values.map((value, i) => (times[i] === null ? null : value)), treat, { weightit, ties: 'efron', confLevel })) : null;
+      if (own) return { fit: own, line: { ...line, ...numbersOf(own, 0, Math.exp) } };
       const fit = core.coxph(people.map((i) => times[i]), y, x.map((value) => [value]), { weights: given, robust: true, confLevel, ...(cluster ? { cluster: people.map((i) => String(cluster[i])) } : {}) });
       return { fit, line: { ...line, estimate: Math.exp(fit.coefficients[0]), stdError: fit.robustSe[0], lower: fit.lower[0], upper: fit.upper[0], p: fit.pValue[0] } };
     }
@@ -61,6 +86,9 @@ export function compareOutcome({ rows, design, outcome, confLevel, core, multiva
     const compare = (family) => {
       const shown = family === 'gaussian' ? (value) => value : Math.exp;
       if (when === 'after' && !matching) {
+        const own = withEstimatedWeights(() => (family === 'gaussian' ? causal.lmWeightit(treat, values, { weightit, confLevel })
+          : causal.glmWeightit(treat, values, { weightit, family: family === 'quasibinomial' ? 'binomial' : family, confLevel })));
+        if (own) return { fit: own, numbers: numbersOf(own, 1, shown) };
         const fit = core.svyglm(x, y, { weights: given, family });
         const limits = core.coefci(fit.glm, { vcov: fit.vcov, df: fit.dfResidual, level: confLevel });
         return { fit, numbers: { estimate: shown(fit.coefficients[1]), stdError: fit.se[1], lower: shown(limits.lower[1]), upper: shown(limits.upper[1]), p: fit.pValue[1] } };
@@ -131,7 +159,7 @@ export function compareOutcome({ rows, design, outcome, confLevel, core, multiva
   return {
     fits: fits.map(({ coxZphData: _zph, residualInputs: _residuals, ...fit }) => fit),
     outcome: {
-      type, name: nameOf(variable), ...(type === 'continuous' ? {} : { event: String(event) }), confLevel, effects: [before.line, after.line], within, ...(curves ? { curves } : {}),
+      type, name: nameOf(variable), ...(type === 'continuous' ? {} : { event: String(event) }), confLevel, effects: [before.line, after.line], ...(matching ? {} : { errors: fixed ?? 'psErrorsEstimated' }), within, ...(curves ? { curves } : {}),
       missing: rows.length - known.length, missingInDesign: weights.filter((weight) => weight > 0).length - inDesign.length, broken,
       warnings: [...new Set([...(after.fit?.warnings ?? [])])],
     },
