@@ -65,7 +65,12 @@ export function drawFrame(add, axes, box, { turn, tilt, fontSize, grid = true })
     const every = Math.max(1, Math.ceil((needed * (texts.length - 1)) / length));
     axis.ticks.forEach(({ at: value }, i) => { if (i % every === 0) { const p = point(place(axis, value)); write(p.x + dx * 9, p.y + dy * 11, texts[i], anchor); } });
     const away = 14 + (anchor === 'middle' ? fontSize * 1.3 : widest * Math.abs(dx) + fontSize * 0.8);
-    write(middle.x + dx * away, middle.y + dy * Math.max(away, fontSize * 2), shortened(axis.label, fontSize, 200), anchor, true);
+    const name = shortened(axis.label, fontSize, 200);
+    const x = middle.x + dx * away;
+    // A little wider than reckoned: it is bold. Where it would stick out of the box, it is moved in.
+    const width = textWidth(name, fontSize) * 1.08;
+    const start = x - { start: 0, middle: width / 2, end: width }[anchor];
+    write(x + Math.max(0, box.left - start) - Math.max(0, start + width - box.right), middle.y + dy * Math.max(away, fontSize * 2), name, anchor, true);
   };
   // Straight down where the floor is seen edge-on.
   const outward = (x, y) => { const p = project(x, y, 0); return [p.x, p.y + 0.12]; };

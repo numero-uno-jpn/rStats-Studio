@@ -10,7 +10,7 @@ import { FIGURE_GAP, MIN_FIGURE_WIDTH, figureHeight, figuresPerRow, figureWidth 
 const props = defineProps({
   shape: { type: Object, required: true }, // charts/figure-shape.js
   rowsHeight: { type: Number, default: 340 },
-  extra: { type: Number, default: 0 },
+  extra: { type: [Number, Function], default: 0 }, // charts/figure-shape.js
   group: { type: Boolean, default: false }, // several figures share the area, its settings and its handle
   count: { type: Number, default: 1 },
   width: { type: Number, default: null }, // the one chosen by the user

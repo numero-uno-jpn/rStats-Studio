@@ -28,8 +28,8 @@ export function figureWidth(chosen, shape, available) {
   return Math.round(Math.min(available, Math.max(MIN_FIGURE_WIDTH, wanted)));
 }
 
-/** `rowsHeight`: the height of a figure without a ratio; `extra`: room below or above that does not grow (numbers at risk). */
-export const figureHeight = (width, shape, { rowsHeight = 340, extra = 0 } = {}) => (shape.ratio ? Math.round(width / shape.ratio) + extra : rowsHeight);
+/** `rowsHeight`: the height of a figure without a ratio; `extra`: room below or above that does not grow (numbers at risk), also by the width (a legend in rows). */
+export const figureHeight = (width, shape, { rowsHeight = 340, extra = 0 } = {}) => (shape.ratio ? Math.round(width / shape.ratio) + (typeof extra === 'function' ? extra(width) : extra) : rowsHeight);
 
 /** How many of `count` figures of a width stand side by side. */
 export const figuresPerRow = (width, available, count) => Math.max(1, Math.min(count, Math.floor((available + FIGURE_GAP) / (width + FIGURE_GAP))));

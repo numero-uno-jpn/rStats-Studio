@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import ResultFigure from './ResultFigure.vue';
-import { RISK_PLACES, riskHeight, survivalSpec } from '../charts/survival.js';
+import { RISK_PLACES, legendRoom, riskHeight, survivalSpec } from '../charts/survival.js';
 import { chartOptionMessages } from '../i18n/app-copy.js';
 import { figureWords } from '../i18n/figure-words.js';
 
@@ -87,6 +87,10 @@ const risk = computed(() => {
 });
 const fontScale = computed(() => Math.max(1, (props.record?.figure?.looks?.['survival-curve']?.options?.fontSize ?? 12) / 12));
 const riskRoom = computed(() => (['below', 'above'].includes(risk.value?.place) ? riskHeight(groups.value, fontScale.value) : 0));
+const extraRoom = computed(() => {
+  const [risk, names, title, fontSize] = [riskRoom.value, groups.value, groupColumn.value, props.record?.figure?.looks?.['survival-curve']?.options?.fontSize];
+  return (width) => risk + legendRoom(names, { width, title, fontSize });
+});
 const texts = computed(() => chartOptionMessages[props.uiLocale || props.locale] ?? chartOptionMessages.en);
 const chartSpec = computed(() => {
   const data = {
@@ -124,7 +128,7 @@ const chartTable = computed(() => ({
       <h3 id="survival-plot-title">{{ t(titleKey) }}</h3>
       <span v-if="showCensorHint">{{ t('censorMarksHint') }}</span>
     </div>
-    <ResultFigure ref="area" figure-id="survival-curve" :extra="riskRoom" :series="groups.length" :without="['pointSize']" :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" host-class="survival-plot-host" filename="survival-curve">
+    <ResultFigure ref="area" figure-id="survival-curve" :extra="extraRoom" :series="groups.length" :without="['pointSize']" :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" host-class="survival-plot-host" filename="survival-curve">
       <template v-if="record && (canShowRisk || test)" #settings>
         <label v-if="canShowRisk" class="figure-setting survival-risk-place"><span>{{ texts.riskPlace }}</span>
           <select :value="riskPlace" @change="area.keep({ risk: $event.target.value })"><option v-for="place in RISK_PLACES" :key="place" :value="place">{{ texts[`riskPlace.${place}`] }}</option></select></label>

@@ -16,7 +16,7 @@ const props = defineProps({
   figureId: { type: String, required: true }, // its settings are kept under this name
   shape: { type: [String, Object], default: 'standard' }, // of FIGURE_SHAPES, or its name
   rowsHeight: { type: Number, default: 340 },
-  extra: { type: Number, default: 0 },
+  extra: { type: [Number, Function], default: 0 }, // charts/figure-shape.js
   group: { type: Boolean, default: false },
   count: { type: Number, default: 1 },
   // The settings that do nothing for this figure.

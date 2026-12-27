@@ -41,6 +41,12 @@ function riskLayout(Plot, { place, rows, title, format }, groups, width, k) {
   };
 }
 
+/** The room the rows of the legend after the first take: the figure grows by it, so that the curves keep their height. */
+export function legendRoom(groups, { width, title, fontSize = 12 }) {
+  if (groups.length < 2) return 0;
+  return lineLegend(groups, { width, title, fontSize }).height - lineLegend([''], { width, fontSize }).height;
+}
+
 /**
  * data: { steps, censor, groups, showBand, unitDomain (a probability: shown in %), labels: { x, y, censored }, risk, legendTitle (the column of the groups), note (a test) }
  * steps: [{ group, x, y, ymin, ymax }]; censor: [{ group, x, y, n }]

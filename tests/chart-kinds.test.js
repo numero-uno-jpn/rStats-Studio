@@ -15,7 +15,7 @@ import { chartKindText } from '../src/i18n/chart-kinds.js';
 import { unitFor, unitStart } from '../src/charts/types/datecount.js';
 import { equationText } from '../src/charts/types/scatter.js';
 import { regionRings, silhouette } from '../src/charts/spread.js';
-import { farSides, place, projection } from '../src/charts/projection-3d.js';
+import { drawFrame, farSides, place, projection } from '../src/charts/projection-3d.js';
 import { timeTicks, trendOf } from '../src/charts/types/timeline.js';
 import { classify } from '../src/charts/types/waterfall.js';
 import { CHART_KIND_TEXTS } from '../src/i18n/chart-kinds.js';
@@ -265,6 +265,17 @@ test('three dimensions: from the side, from above and turned; bars are counted i
   assert.deepEqual(['a', 'b'].map((g) => layers.bars.filter(({ group }) => group === g).reduce((sum, { count }) => sum + count, 0)), [10, 30]);
   const percent = (await run('histogram3d', rows, columns, { depthUnit: 'percent' })).layers.bars.filter(({ group }) => group === 'b').reduce((sum, { height }) => sum + height, 0);
   assert.ok(Math.abs(percent - 100) < 1e-9);
+});
+
+test('three dimensions: the names of the axes stay in a narrow figure', () => {
+  const axis = (label, ...texts) => ({ label, min: 0, max: texts.length - 1, ticks: texts.map((text, at) => ({ at, text })) });
+  for (const turn of [10, 35, 80, 145, 215, 325]) {
+    const names = [];
+    const box = { left: 8, right: 332, top: 34, bottom: 412 };
+    drawFrame((kind, { x, 'text-anchor': anchor, 'font-weight': bold }, text) => { if (kind === 'text' && bold) names.push([Number(x) - { start: 0, middle: 0.5, end: 1 }[anchor] * textWidth(text, 12), text]); },
+      { x: axis('petal length', '1', '2'), y: axis('class of the flower', 'Iris-virginica', 'Iris-versicolor'), z: axis('Count', '0', '10') }, box, { turn, tilt: 20, fontSize: 12 });
+    assert.ok(names.length >= 2 && names.every(([start, text]) => start >= box.left - 0.1 && start + textWidth(text, 12) <= box.right + 0.1), `${turn}: ${JSON.stringify(names)}`);
+  }
 });
 
 test('counts by date: calendar units, amounts, groups; the unit follows the length', async () => {

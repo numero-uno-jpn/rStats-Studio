@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blandAltmanSpec } from '../src/charts/bland-altman.js';
-import { survivalSpec } from '../src/charts/survival.js';
+import { legendRoom, survivalSpec } from '../src/charts/survival.js';
 import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '../src/charts/analysis-diagnostics.js';
 import { correspondenceMapSpec, screePlotSpec } from '../src/charts/correspondence-analysis.js';
 import { ratioText, ratioTicks } from '../src/charts/ratio-axis.js';
@@ -156,6 +156,13 @@ test('survival: the confidence band and the 0–1 axis follow the options', () =
   const two = survivalSpec(Plot, context, { ...base, steps: [{ group: 'A', x: 0, y: 1 }, { group: 'B', x: 0, y: 1 }], groups: ['A', 'B'], showBand: false, unitDomain: true });
   assert.ok(two.marginTop > withBand.marginTop, 'the legend of two groups stands above; one group has none');
   assert.deepEqual(two.marks.filter((mark) => mark.mark === 'line').map((mark) => mark.options.strokeDasharray), [undefined, '7,3', undefined], 'the groups differ in the kind of line too');
+});
+
+test('survival: the figure grows by the rows of its legend after the first', () => {
+  const names = ['I, cause death', 'II, cause death', 'III, cause death', 'I, cause relapse'];
+  assert.equal(legendRoom(names, { width: 1200, title: 'stage' }), 0);
+  assert.equal(legendRoom(names.slice(0, 1), { width: 60, title: 'stage' }), 0);
+  assert.equal(legendRoom(names, { width: 260, title: 'stage' }), 3 * 18);
 });
 
 test('spectrum charts: no fixed colours; log scale drops non-positive densities', async () => {

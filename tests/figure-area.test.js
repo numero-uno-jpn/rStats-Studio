@@ -22,6 +22,7 @@ test('the height follows the ratio; a figure with a line per row keeps the heigh
   assert.equal(figureHeight(560, standard), 420);
   assert.equal(figureHeight(400, square), 400);
   assert.equal(figureHeight(560, standard, { extra: 59 }), 479);
+  assert.equal(figureHeight(560, standard, { extra: (width) => width / 10 }), 476);
   assert.equal(figureHeight(300, rows, { rowsHeight: 220 }), 220);
   assert.equal(shapeOfKind('roc'), square);
   assert.equal(shapeOfKind('estimates'), rows);
