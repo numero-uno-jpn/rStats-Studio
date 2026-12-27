@@ -29,6 +29,7 @@ import { isResultColumn } from './services/transforms/derived-columns.js';
 import DataReshapeDialog from './components/DataReshapeDialog.vue';
 import { encodingChoices, importNotes, naTextNote, reshapeText } from './i18n/data-reshape.js';
 import AnalysisBrowser from './components/AnalysisBrowser.vue';
+import { notebookModels } from './generated/run.js';
 import ErrorBanner from './components/ErrorBanner.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
 import AppIcon from './components/AppIcon.vue';
@@ -524,6 +525,8 @@ const {
   datasetHistory, datasetVersions, dropRuns, locale, t,
 });
 // The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
+// The results other analyses can go on from, for the list of the analyses.
+const madeResults = computed(() => [...new Set(notebookModels(analysisHistory.value).map(({ fitClass }) => fitClass))]);
 const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t, keptForReload: () => tabState.keptForReload() });
 // A reload returns to where this tab was, with the settings of an analysis that was not run yet.
 const tabState = useTabState({
@@ -1034,7 +1037,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button type="button" data-view="analysis" :aria-pressed="analysisViewActive" @click="showCentreView('analysis')">{{ centreViewCopy.analysis }}</button>
       </div>
       <div id="centre-nav-picker" class="centre-nav-picker">
-        <AnalysisBrowser v-if="analysisViewActive" ref="analysisPickerRef" :section="section" :locale="locale" :t="t" @select="navigate" @closed="onPickerClosed">
+        <AnalysisBrowser v-if="analysisViewActive" ref="analysisPickerRef" :section="section" :locale="locale" :t="t" :made="madeResults" @select="navigate" @closed="onPickerClosed">
           <template #top="{ hide }"><button type="button" class="test-wizard-open ui-button ui-button--primary self-start" @click="hide(); openTestWizard()">{{ testWizardCopy }}</button></template>
         </AnalysisBrowser>
       </div>

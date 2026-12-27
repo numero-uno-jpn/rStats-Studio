@@ -72,3 +72,41 @@ test('on a phone an area is a page of its own, and the side menu opens the same 
   await panel.locator('[data-section="coxph"]').click();
   await expect(page.locator('.options-card h2').first()).toContainText('Cox');
 });
+
+test('analyses that go on from a result stand in a list of their own, one press away', async ({ page }) => {
+  await page.goto('/');
+  let panel = await openDialog(page);
+  const search = panel.getByRole('searchbox');
+  const side = (part) => panel.locator(`[data-side="${part}"]`);
+  const residuals = panel.locator('[data-section="rs:glmResiduals"]');
+  await search.fill('generalized linear model');
+  await expect(panel.locator('[data-section]').first()).toHaveAttribute('data-section', 'glm');
+  await expect(side('first')).toHaveAttribute('aria-pressed', 'true');
+  await expect(residuals).toHaveCount(0);
+  await side('next').click();
+  await expect(side('next')).toBeFocused();
+  await expect(residuals).toBeVisible();
+  await expect(panel.locator('[data-section="glm"]')).toHaveCount(0);
+  // It stays while the word is shortened, and another search starts with the first list again.
+  await search.fill('generalized linear');
+  await expect(side('next')).toHaveAttribute('aria-pressed', 'true');
+  await search.fill('regression');
+  await expect(side('first')).toHaveAttribute('aria-pressed', 'true');
+  // Where only one list has something, there is nothing to switch; Enter takes the first one shown.
+  await search.fill('glmResiduals');
+  await expect(side('next')).toHaveCount(0);
+  await expect(panel.getByRole('status')).toContainText('Continuing another analysis');
+  await search.press('Enter');
+  await expect(page.locator('.generated-form[data-function="glmResiduals"]')).toBeVisible();
+  // In an area too, and by the keyboard: just before the first analysis.
+  panel = await openDialog(page);
+  await expect(side('next')).toHaveCount(0);
+  await panel.locator('[data-area-button="models"]').click();
+  await expect(panel.locator('[data-group="models.diagnostics"]')).toHaveCount(0);
+  await search.press('ArrowDown');
+  await expect(panel.locator('[data-section]').first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(side('next')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel.locator('[data-group="models.diagnostics"] [data-section="rs:lmCooksDistance"]')).toBeVisible();
+});

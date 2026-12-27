@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { chooseColumns } from './helpers/choose-columns.js';
+import { foundAnalysis } from './helpers/found-analysis.js';
 
 // One or two generated analyses per rstats-ui area, run on the default clinical sample data (Group, Age, Score,
 // Follow-up, Event, Severity): a check that each kind of binding (column values, formula slots, column matrices,
@@ -12,7 +13,7 @@ async function openGenerated(page, fn) {
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();
   await panel.getByRole('searchbox').fill(fn);
-  await panel.locator(`[data-section="rs:${fn}"]`).click();
+  await (await foundAnalysis(panel, `rs:${fn}`)).click();
   await expect(page.locator(`.generated-form[data-function="${fn}"] .form-field`).first()).toBeVisible();
 }
 async function chooseVariable(page, id, value) {

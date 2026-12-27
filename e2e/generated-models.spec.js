@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { openModelMore } from './helpers/write-formula.js';
+import { foundAnalysis } from './helpers/found-analysis.js';
 
 const SAMPLE_BASE = 'https://numero-uno-jpn.github.io/rStats.js/datasets/';
 const FIXTURES = new URL('../tests/fixtures/sample-datasets/', import.meta.url);
@@ -20,7 +21,7 @@ async function openExample(page, fn) {
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();
   await panel.getByRole('searchbox').fill(fn);
-  await panel.locator(`[data-section="rs:${fn}"]`).first().click();
+  await (await foundAnalysis(panel, `rs:${fn}`)).click();
   await page.getByRole('button', { name: 'Load example' }).click();
   await page.locator('[data-preset]').first().click();
   await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('and the example settings');

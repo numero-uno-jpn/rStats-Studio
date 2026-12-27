@@ -3,7 +3,9 @@
 // areas on the left (data/analysis-areas.js) and the analyses of one area on the right, the common ones first. The
 // search looks through all of them, their descriptions included (services/analysis-search.js). Keyboard: the search
 // box gets focus, ↓/↑ move through the analyses, Enter chooses, Escape or a click outside closes and returns to the
-// button. On a narrow screen the areas stand above the common analyses, and an area is a page of its own.
+// button. Those that go on from the result of another analysis stand in a list of
+// their own: two buttons above switch between the lists (services/analysis-steps.js). On a narrow screen the areas stand
+// above the common analyses, and an area is a page of its own.
 import { computed, ref, shallowRef, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
 import guidesByExport from '../data/beginner-guides/by-export.json';
@@ -13,12 +15,15 @@ import { browserText } from '../i18n/analysis-browser.js';
 import { variableInspectorMessages } from '../i18n/app-copy.js';
 import { analysisItems } from '../services/analysis-list.js';
 import { markMatch, searchAnalyses } from '../services/analysis-search.js';
+import { goesOn, isReady, splitSteps } from '../services/analysis-steps.js';
 import { loadGuideTexts } from '../services/guide-texts.js';
 
 const props = defineProps({
   section: { type: String, required: true },
   locale: { type: String, default: 'en' },
   t: { type: Function, required: true },
+  /** The functions whose results the log holds for other analyses. */
+  made: { type: Array, default: () => [] },
 });
 const emit = defineEmits(['select', 'closed']);
 
@@ -27,7 +32,7 @@ const RECENT_COUNT = 5;
 const SHOWN_AT_ONCE = 60;
 
 const { open, area, search, trigger, searchInput, panel, content, show, hide, showArea, onKeydown, onPanelClick } = useBrowserDialog({
-  first: () => found.value[0]?.id, choose, choices: '[data-section], [data-recent]',
+  first: () => shown.value[0]?.id, choose, choices: '[data-section], [data-recent]',
 });
 defineExpose({ show });
 watch(open, (shown) => { if (!shown) emit('closed'); }, { flush: 'post' });
@@ -41,18 +46,36 @@ const items = computed(() => (open.value ? analysisItems(props.locale, props.t, 
 const itemOf = computed(() => new Map(items.value.map((item) => [item.id, item])));
 
 const found = computed(() => searchAnalyses(items.value, search.value));
+const madeSet = computed(() => new Set(props.made));
+const ready = ({ needs }) => Boolean(needs) && isReady(needs, madeSet.value);
+// The list chosen by hand. It stays while the same search goes on; an empty one gives way to the other.
+const chosen = ref('first');
+watch([area, open], () => { chosen.value = 'first'; }, { flush: 'sync' });
+watch(search, (now, before) => { if (!goesOn(now, before)) chosen.value = 'first'; }, { flush: 'sync' });
 const searching = computed(() => Boolean(search.value.trim()));
-const groupsShown = computed(() => {
+const groupSides = computed(() => {
   const groups = area.value === 'common'
     ? COMMON.map(({ heading, list }) => ({ id: heading, list }))
     : Object.entries(AREAS.find(({ id }) => id === area.value).groups).map(([id, list]) => ({ id: `${area.value}.${id}`, list }));
-  return groups.map(({ id, list }) => {
-    const members = sectionsIn(list).map((section) => itemOf.value.get(section)).filter(({ only }) => !only);
+  const groupsIn = (part) => groups.map(({ id, list }) => {
+    const members = sectionsIn(list).map((section) => itemOf.value.get(section)).filter((item) => item && !item.only);
+    const items = area.value === 'common' ? { first: members, next: [] } : splitSteps(members);
+    return { id, items: items[part] };
+  }).filter(({ items }) => items.length).map(({ id, items: members }) => {
     // What holds for the whole group is said once, beside its heading.
     const shared = members.length > 1 && members.every(({ note }) => note && note === members[0].note) ? members[0].note : '';
     return { id, label: W(id), note: shared, items: shared ? members.map((item) => ({ ...item, note: '' })) : members };
   });
+  return { first: groupsIn('first'), next: groupsIn('next') };
 });
+const foundSides = computed(() => splitSteps(found.value, ({ id }) => itemOf.value.get(id).needs));
+const counts = computed(() => {
+  const size = (part) => (searching.value ? foundSides.value[part].length : groupSides.value[part].reduce((sum, { items: members }) => sum + members.length, 0));
+  return { first: size('first'), next: size('next') };
+});
+const both = computed(() => counts.value.first > 0 && counts.value.next > 0);
+const side = computed(() => (both.value ? chosen.value : counts.value.first || !counts.value.next ? 'first' : 'next'));
+const shown = computed(() => foundSides.value[side.value]);
 const recentItems = computed(() => recent.value.map((id) => itemOf.value.get(id)).filter(Boolean));
 const placeOf = (id) => { const { area: place, group } = PLACES.get(id); return `${W(place)} › ${W(group)}`; };
 
@@ -109,20 +132,7 @@ function choose(id) {
           </button>
         </nav>
         <div ref="content" class="browser-content" tabindex="-1">
-          <template v-if="searching">
-            <p class="browser-count" role="status">{{ found.length ? W('found', { n: found.length }) : W('none') }}</p>
-            <ul class="browser-found">
-              <li v-for="{ id, text } in found.slice(0, SHOWN_AT_ONCE)" :key="id">
-                <button type="button" class="browser-item" :data-section="id" :aria-current="id === section ? 'true' : undefined" @click="choose(id)">
-                  <span class="browser-item-head"><span class="browser-name">{{ itemOf.get(id).name }}</span><span class="browser-place">{{ placeOf(id) }}</span></span>
-                  <span v-if="text" class="browser-note">{{ markMatch(text, search)[0] }}<mark v-if="markMatch(text, search)[1]">{{ markMatch(text, search)[1] }}</mark>{{ markMatch(text, search)[2] }}</span>
-                  <span v-else-if="itemOf.get(id).note" class="browser-note">{{ itemOf.get(id).note }}</span>
-                </button>
-              </li>
-            </ul>
-            <p v-if="found.length > SHOWN_AT_ONCE" class="browser-count">{{ W('more', { n: found.length - SHOWN_AT_ONCE }) }}</p>
-          </template>
-          <template v-else>
+          <template v-if="!searching">
             <div v-if="area !== 'common'" class="browser-title">
               <button type="button" class="browser-back ui-button ui-button--text" @click="showArea('common')"><AppIcon name="previous" /> {{ W('back') }}</button>
               <h2>{{ W(area) }}</h2>
@@ -131,20 +141,36 @@ function choose(id) {
               <h3 id="analysis-recent">{{ W('recent') }}</h3>
               <button v-for="item in recentItems" :key="item.id" type="button" class="ui-chip" :data-recent="item.id" @click="choose(item.id)">{{ item.name }}</button>
             </section>
-            <div class="browser-groups">
-              <section v-for="group in groupsShown" :key="group.id" class="browser-group" :data-group="group.id" :aria-labelledby="'analysis-group-' + group.id">
-                <h3 :id="'analysis-group-' + group.id">{{ group.label }}<small v-if="group.note">{{ group.note }}</small></h3>
-                <ul>
-                  <li v-for="item in group.items" :key="item.id">
-                    <button type="button" class="browser-item" :data-section="item.id" :aria-current="item.id === section ? 'true' : undefined" @click="choose(item.id)">
-                      <span class="browser-name">{{ item.name }}</span>
-                      <span v-if="item.note" class="browser-note">{{ item.note }}</span>
-                    </button>
-                  </li>
-                </ul>
-              </section>
-            </div>
           </template>
+          <p v-if="searching" class="browser-count" :class="both ? 'sr-only' : 'browser-status'" role="status"><template v-if="side === 'next' && !both">{{ W('nextSteps') }}{{ ' ' }}</template>{{ found.length ? W('found', { n: found.length }) : W('none') }}</p>
+          <div v-if="both" class="browser-sides" role="group" :aria-label="t('analysisArea')">
+            <button v-for="part in ['first', 'next']" :key="part" type="button" :data-side="part" :aria-pressed="side === part ? 'true' : 'false'" @click="chosen = part">{{ W(part + 'Steps') }} {{ counts[part] }}</button>
+          </div>
+          <template v-if="searching">
+            <ul class="browser-found">
+              <li v-for="{ id, text } in shown.slice(0, SHOWN_AT_ONCE)" :key="id">
+                <button type="button" class="browser-item" :data-section="id" :aria-current="id === section ? 'true' : undefined" @click="choose(id)">
+                  <span class="browser-item-head"><span class="browser-name">{{ itemOf.get(id).name }}</span><span class="browser-place">{{ placeOf(id) }}</span></span>
+                  <span v-if="text" class="browser-note">{{ markMatch(text, search)[0] }}<mark v-if="markMatch(text, search)[1]">{{ markMatch(text, search)[1] }}</mark>{{ markMatch(text, search)[2] }}</span>
+                  <span v-if="(!text && itemOf.get(id).note) || ready(itemOf.get(id))" class="browser-note">{{ text ? '' : itemOf.get(id).note }} <span v-if="ready(itemOf.get(id))" class="browser-ready">✓ {{ W('ready') }}</span></span>
+                </button>
+              </li>
+            </ul>
+            <p v-if="shown.length > SHOWN_AT_ONCE" class="browser-count">{{ W('more', { n: shown.length - SHOWN_AT_ONCE }) }}</p>
+          </template>
+          <div v-else class="browser-groups">
+            <section v-for="group in groupSides[side]" :key="group.id" class="browser-group" :data-group="group.id" :aria-labelledby="`analysis-group-${group.id}`">
+              <h3 :id="`analysis-group-${group.id}`">{{ group.label }}<small v-if="group.note">{{ group.note }}</small></h3>
+              <ul>
+                <li v-for="item in group.items" :key="item.id">
+                  <button type="button" class="browser-item" :data-section="item.id" :aria-current="item.id === section ? 'true' : undefined" @click="choose(item.id)">
+                    <span class="browser-name">{{ item.name }}</span>
+                    <span v-if="item.note || ready(item)" class="browser-note">{{ item.note }} <span v-if="ready(item)" class="browser-ready">✓ {{ W('ready') }}</span></span>
+                  </button>
+                </li>
+              </ul>
+            </section>
+          </div>
         </div>
       </div>
     </dialog>

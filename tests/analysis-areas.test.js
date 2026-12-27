@@ -9,6 +9,7 @@ import { bindings } from '../src/generated/bindings/index.js';
 import { BROWSER_TEXTS, browserText } from '../src/i18n/analysis-browser.js';
 import { createTranslator } from '../src/i18n/messages.js';
 import { analysisItems } from '../src/services/analysis-list.js';
+import { goesOn, isReady, splitSteps } from '../src/services/analysis-steps.js';
 import { fullForms } from '../src/services/method-references.js';
 import { markMatch, searchAnalyses, searchKey } from '../src/services/analysis-search.js';
 
@@ -93,11 +94,45 @@ test('the note says what an analysis needs or how it differs', () => {
   const items = new Map(analysisItems('en', createTranslator('en'), byExport, new Map()).map((item) => [item.id, item]));
   assert.equal(items.get('ttests').note, 'A numeric column and two groups, or two paired columns');
   assert.match(items.get('rs:tTest').note, /^Also in “/);
-  assert.match(items.get('rs:lmCooksDistance').note, /another analysis/);
+  assert.equal(items.get('rs:lmCooksDistance').note, 'Uses the result of: Linear model');
+  assert.match(items.get('rs:refGrid').note, /^Uses the result of: .+ or others$/);
   assert.match(items.get('rs:ICC').note, /six/);
 });
 
 test('the words found in a description can be marked', () => {
   assert.deepEqual(markMatch('Compares two Means.', 'means'), ['Compares two ', 'Means', '.']);
   assert.deepEqual(markMatch('abc', 'x'), ['abc', '', '']);
+});
+
+test('analyses that go on from a result are kept apart from those to start with', () => {
+  const items = analysisItems('ja', createTranslator('ja'), byExport, guides('ja'));
+  const itemOf = new Map(items.map((item) => [item.id, item]));
+  const split = (query) => {
+    const { first, next } = splitSteps(searchAnalyses(items, query), ({ id }) => itemOf.get(id).needs);
+    return { first: first.map(({ id }) => id), next: next.map(({ id }) => id) };
+  };
+  const { first, next } = split('一般化線形モデル');
+  assert.equal(first[0], 'glm');
+  assert.ok(first.includes('rs:glmnet') && !first.includes('rs:glmResiduals') && next.includes('rs:glmResiduals'));
+  // Nothing is lost.
+  assert.equal(first.length + next.length, searchAnalyses(items, '一般化線形モデル').length);
+  // Looked for by words only they have, nothing hides them.
+  for (const query of ['Cook 距離', '一般化線形モデルの残差']) assert.ok(!split(query).first.length && split(query).next.length, query);
+  // A result that can be left out, or one form that needs none, does not make a second step.
+  for (const id of ['rs:balTab', 'rs:survfit', 'rs:regtest', 'glm', 'rs:lm']) assert.ok(!itemOf.get(id).needs, id);
+  // The first page has none.
+  assert.deepEqual(COMMON_SECTIONS.filter((id) => itemOf.get(id).needs), []);
+  const { needs } = itemOf.get('rs:glmResiduals');
+  assert.ok(isReady(needs, new Set(['glm'])) && !isReady(needs, new Set(['lm'])));
+});
+
+test('the analysis a note asks for is found by the name the note gives', () => {
+  const t = createTranslator('ja');
+  const items = analysisItems('ja', t, byExport, new Map());
+  for (const id of ['rs:glm', 'rs:lm']) assert.ok(searchAnalyses(items, t(id)).some((found) => found.id === id), t(id));
+});
+
+test('the chosen list stays while a search goes on, not for another one', () => {
+  for (const [now, before] of [['残差の', '残差'], ['残', '残差'], ['cook 距離', 'Cook距離']]) assert.equal(goesOn(now, before), true, now);
+  for (const [now, before] of [['回帰', '残差'], ['', '残差'], ['回帰', '']]) assert.equal(goesOn(now, before), false, now);
 });

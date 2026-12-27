@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { foundAnalysis } from './helpers/found-analysis.js';
 
 // The rStats.js sample datasets are answered from thinned local copies (tests/fixtures/sample-datasets),
 // so the tests do not depend on the rStats.js site.
@@ -141,7 +142,7 @@ async function openGenerated(page, fn) {
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();
   await panel.getByRole('searchbox').fill(fn);
-  await panel.locator(`[data-section="rs:${fn}"]`).click();
+  await (await foundAnalysis(panel, `rs:${fn}`)).click();
   await expect(page.locator(`.generated-form[data-function="${fn}"]`)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Load example' })).toBeVisible();
 }

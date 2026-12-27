@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { chooseColumns } from './helpers/choose-columns.js';
 import { pickColumn } from './helpers/pick-column.js';
+import { foundAnalysis } from './helpers/found-analysis.js';
 
 // The fields that take the result of another analysis (generated/GeneratedControl.vue), in each state of the log.
 async function openGenerated(page, fn) {
@@ -9,7 +10,7 @@ async function openGenerated(page, fn) {
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();
   await panel.getByRole('searchbox').fill(fn);
-  await panel.locator(`[data-section="rs:${fn}"]`).click();
+  await (await foundAnalysis(panel, `rs:${fn}`)).click();
   await expect(page.locator(`.generated-form[data-function="${fn}"]`)).toBeVisible();
 }
 async function run(page) {

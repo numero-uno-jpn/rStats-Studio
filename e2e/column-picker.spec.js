@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { foundAnalysis } from './helpers/found-analysis.js';
 
 // The picker of several columns (components/ColumnListPicker.vue) in the generated forms.
 const CSV = ['id,q1,q2,q3,sex,crp'].concat(Array.from({ length: 30 }, (_, i) => {
@@ -16,7 +17,7 @@ async function open(page, fn) {
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();
   await panel.getByRole('searchbox').fill(fn);
-  await panel.locator(`[data-section="rs:${fn}"]`).click();
+  await (await foundAnalysis(panel, `rs:${fn}`)).click();
   await expect(page.locator('.column-list-picker')).toBeVisible();
   return page.locator('.column-list-picker');
 }

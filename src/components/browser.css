@@ -42,7 +42,14 @@
 .browser-found .browser-item { padding-block: 7px; }
 .browser-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .browser-place { color: var(--theme-text-secondary); font-size: 13px; font-weight: 400; }
+.browser-sides { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.browser-sides button { min-height: 44px; padding: 4px 12px; border: 1px solid var(--theme-border); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.browser-sides button:hover { background: var(--theme-btn-secondary-hover); }
+.browser-sides button[aria-pressed="true"] { border-color: var(--theme-btn-primary-bg); background: var(--theme-btn-primary-bg); color: var(--theme-btn-primary-text); font-weight: 700; }
+.browser-ready { white-space: nowrap; color: var(--theme-brand-primary); }
 .browser-count { margin: 0 0 8px; padding: 0 8px; color: var(--theme-text-secondary); font-size: 14px; }
+/* As high as the buttons above two lists, so that the list does not move while typing. */
+.browser-status { display: flex; align-items: center; min-height: 44px; margin-bottom: 12px; }
 .browser button:focus-visible, .browser-trigger:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 1px; }
 @media (max-width: 720px) {
   .browser-panel { width: calc(100vw - 1rem); }

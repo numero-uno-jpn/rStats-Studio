@@ -17,7 +17,7 @@ export function searchKey(text) {
  * The analyses that match, the best first: the name itself, a name that contains the words, a search term, then a
  * description. Of those that hold the words in a name or a term, the ones most people look for (`common`) come before the
  * others. Within each, the order of `items`.
- * @param {{ id: string, name: string, terms: string[], texts: string[], only?: string, common?: boolean }[]} items `only`: found by this word alone
+ * @param {{ id: string, name: string, terms: string[], texts: string[], only?: string, common?: boolean }[]} items `only`: found by this word or its whole name alone
  * @returns {{ id: string, text: string }[]} `text` is the sentence that matched when neither name nor term did
  */
 export function searchAnalyses(items, query) {
@@ -28,8 +28,8 @@ export function searchAnalyses(items, query) {
   const apart = words.length > 1 && words.every((word) => word.length > 1) ? words : null;
   const found = [];
   for (const { id, name, terms, texts, only, common } of items) {
-    if (only && searchKey(only) !== whole) continue;
     const ownName = searchKey(name);
+    if (only && searchKey(only) !== whole && ownName !== whole) continue;
     const ownTerms = terms.map(searchKey);
     let rank = -1;
     let text = '';

@@ -1,5 +1,6 @@
 // Forms that failed on the screen although their calls were right: comparing mixed models, words in a field for numbers, a column given by its name.
 import { expect, test } from '@playwright/test';
+import { foundAnalysis } from './helpers/found-analysis.js';
 
 async function openExample(page, fn, preset = 0, said = 'and the example settings') {
   await page.goto('/');
@@ -8,7 +9,7 @@ async function openExample(page, fn, preset = 0, said = 'and the example setting
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();
   await panel.getByRole('searchbox').fill(fn);
-  await panel.locator(`[data-section="rs:${fn}"]`).first().click();
+  await (await foundAnalysis(panel, `rs:${fn}`)).click();
   await page.getByRole('button', { name: 'Load example' }).click();
   await page.locator('[data-preset]').nth(preset).click();
   await expect(page.locator('.app-toast[data-tone="success"]')).toContainText(said);
