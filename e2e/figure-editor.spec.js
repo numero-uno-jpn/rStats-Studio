@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
-// Editing an enlarged figure for a paper (components/FigureEditor.vue, docs/UI_SPECIFICATION.ja.md §84).
+// Editing a figure for a paper (components/FigureEditor.vue, docs/UI_SPECIFICATION.ja.md §84).
 async function openEditor(page) {
   await page.goto('/');
   await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
@@ -11,8 +11,7 @@ async function openEditor(page) {
   await page.locator('.run-button').click();
   await expect(page.locator('.plot-chart-host[data-rendered] svg[role="img"]').first()).toBeVisible({ timeout: 20_000 });
   await page.locator('.plot-chart-menu-button').first().click();
-  await page.getByRole('menuitem', { name: 'Enlarge' }).click();
-  await page.locator('.plot-chart-edit').click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
   await expect(page.locator('.figure-editor-svg')).toBeVisible();
 }
 const drawing = (page) => page.locator('.figure-editor-svg');

@@ -1,6 +1,6 @@
 <script setup>
 // One Observable Plot chart, with what every chart in the app shares (docs/CHART_WRAPPER_PLAN.ja.md):
-// redrawn when its box or the theme changes, theme colours, a "…" menu (save as SVG / PNG, copy, enlarge,
+// redrawn when its box or the theme changes, theme colours, a "…" menu (save as SVG / PNG, copy, edit,
 // data table). The chart itself is `spec(Plot, { width, height, colors })`, which returns Plot's options
 // without colours; the data come from rStats.js and are not computed here.
 import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
@@ -12,7 +12,6 @@ import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme
 import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
 import { figureSaveWords } from '../i18n/figure-save.js';
-import { figureEditorWords } from '../i18n/figure-editor.js';
 import FigureSaveDialog from './FigureSaveDialog.vue';
 
 const emit = defineEmits(['brush', 'turn']);
@@ -52,9 +51,6 @@ const id = useId();
 const copy = computed(() => chartMenuMessages[props.locale] || chartMenuMessages.en);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 const host = ref(null);
-const dialogHost = ref(null);
-const dialog = ref(null);
-const enlarged = ref(false);
 const tableOpen = ref(false);
 let plotModule = null;
 let renderVersion = 0;
@@ -180,7 +176,6 @@ async function render() {
     attachBrush(chart);
     target.dataset.rendered = 'true';
     delete target.dataset.renderError;
-    if (enlarged.value) await drawEnlarged();
   } catch (error) {
     if (version === renderVersion && host.value) {
       const detail = error?.message || String(error);
@@ -232,48 +227,12 @@ function closePrinting() {
   menuButton.value?.focus();
 }
 
-// The editor for the last touches (FigureEditor.vue), from the enlarged figure.
+// The editor for the last touches (FigureEditor.vue).
 const editing = ref(false);
-function openEditor() {
-  closeEnlarged();
-  editing.value = true;
-}
-function closeEditor() {
+async function closeEditor() {
   editing.value = false;
-  menuButton.value?.focus();
-}
-
-// The figure as it is shown, larger by one factor: its ratio, its text and its lines stay as they are to each other.
-async function drawEnlarged() {
-  const target = dialogHost.value;
-  const shown = host.value?.clientWidth;
-  if (!target || !shown) return;
-  const chart = await drawInto(host.value);
-  if (target !== dialogHost.value) return;
-  target.style.width = '';
-  const room = target.clientWidth;
-  target.replaceChildren(chart);
-  target.style.width = `${shown}px`;
-  const wide = room / shown;
-  const high = (window.innerHeight - 180) / chart.getBoundingClientRect().height;
-  // A figure taller than the window keeps its size, and the dialog scrolls.
-  const factor = Math.max(Math.min(wide, high), Math.min(wide, 1));
-  target.style.width = `${shown * factor}px`;
-  const svg = chartSvg(chart);
-  svg.style.width = `${Number(svg.getAttribute('width')) * factor}px`;
-  if (chart !== svg) for (const part of chart.children) if (part !== svg) part.style.zoom = factor;
-}
-async function openEnlarged() {
-  enlarged.value = true;
+  // The page takes the focus again only when the modal is gone.
   await nextTick();
-  dialog.value?.showModal();
-  await nextTick();
-  await drawEnlarged();
-  dialog.value?.querySelector('.plot-chart-close')?.focus();
-}
-function closeEnlarged() {
-  dialog.value?.close();
-  enlarged.value = false;
   menuButton.value?.focus();
 }
 
@@ -290,7 +249,7 @@ const menuItems = computed(() => [
   { id: 'png', label: copy.value.savePng, run: savePng },
   { id: 'print', label: figureSaveWords(props.locale)('menu'), run: () => { printing.value = true; } },
   ...(canCopyImage() ? [{ id: 'copy', label: copy.value.copyPng, run: copyImage }] : []),
-  { id: 'enlarge', label: copy.value.enlarge, run: openEnlarged },
+  { id: 'edit', label: copy.value.edit, run: () => { editing.value = true; } },
   ...(props.table?.rows?.length ? [{ id: 'table', label: tableOpen.value ? copy.value.hideTable : copy.value.showTable, run: () => { tableOpen.value = !tableOpen.value; } }] : []),
 ]);
 function place() {
@@ -338,7 +297,7 @@ function onMenuKeydown(event, close = closeMenu) {
   else if (event.key === 'Tab') close(false);
 }
 function choose(item) {
-  closeMenu(!['enlarge', 'print'].includes(item.id));
+  closeMenu(!['edit', 'print'].includes(item.id));
   item.run();
 }
 
@@ -457,12 +416,6 @@ onBeforeUnmount(() => {
     </Teleport>
     <FigureEditor v-if="editing" :draw="exportSvg" :title="title" :filename="filename" :locale="locale" @close="closeEditor" />
     <FigureSaveDialog v-if="printing" :draw="drawForPrint" :caption="startingCaption" :filename="filename" :locale="locale" @close="closePrinting" />
-    <dialog ref="dialog" class="plot-chart-dialog" :aria-label="title" @cancel.prevent="closeEnlarged">
-      <div v-if="enlarged" class="plot-chart-dialog-body">
-        <div class="plot-chart-dialog-heading"><h2>{{ title }}</h2><button type="button" class="plot-chart-edit ui-button ui-button--secondary" @click="openEditor">{{ figureEditorWords(locale)('open') }}</button><button type="button" class="plot-chart-close ui-button ui-button--secondary" @click="closeEnlarged">{{ copy.close }}</button></div>
-        <div ref="dialogHost" class="plot-chart-dialog-host" v-bind="turnHost" @pointerdown="onTurnStart" @pointermove="onTurnMove" @pointerup="onTurnEnd" @pointercancel="onTurnEnd" @keydown="onTurnKey"></div>
-      </div>
-    </dialog>
   </div>
 </template>
 
@@ -483,9 +436,9 @@ onBeforeUnmount(() => {
 /* Without the browser's own margin, a chart with a legend is as wide as one without. */
 .plot-chart-host :deep(figure) { margin-inline: 0; }
 /* A legend on the right: the chart and its legend side by side, titles above both. */
-.plot-chart-host :deep(.plot-chart-legend-right), .plot-chart-dialog-host :deep(.plot-chart-legend-right) { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 12px; margin-inline: 0; }
-.plot-chart-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)), .plot-chart-dialog-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)) { flex-basis: 100%; }
-.plot-chart-host :deep(.plot-chart-legend-right > svg:first-of-type), .plot-chart-dialog-host :deep(.plot-chart-legend-right > svg:first-of-type) { flex: 0 1 auto; min-width: 0; }
+.plot-chart-host :deep(.plot-chart-legend-right) { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 12px; margin-inline: 0; }
+.plot-chart-host :deep(.plot-chart-legend-right > :is(h2, h3, figcaption)) { flex-basis: 100%; }
+.plot-chart-host :deep(.plot-chart-legend-right > svg:first-of-type) { flex: 0 1 auto; min-width: 0; }
 .plot-chart-host :deep(.plot-chart-legend-bottom > :is([class$="-swatches"], [class*="-swatches "])) { margin-top: 4px; }
 .plot-chart-menu {
   position: fixed; z-index: 80; top: 0; left: 0; min-width: 13rem; padding: 6px; border: 1px solid var(--theme-border-hover);
@@ -502,15 +455,4 @@ onBeforeUnmount(() => {
 .plot-chart-table caption { padding: 6px 10px; text-align: left; font-weight: 700; }
 .plot-chart-table th, .plot-chart-table td { padding: 4px 10px; border-top: 1px solid var(--theme-border); text-align: left; }
 .plot-chart-table thead th { position: sticky; top: 0; background: var(--theme-bg-secondary); }
-.plot-chart-dialog {
-  width: min(1200px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 0; border: 1px solid var(--theme-border);
-  border-radius: 12px; background: var(--theme-bg-primary); color: var(--theme-text-primary); box-shadow: 0 24px 60px var(--theme-shadow-large);
-}
-.plot-chart-dialog::backdrop { background: rgb(13 28 47 / 0.45); }
-.plot-chart-dialog-body { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
-@media (max-width: 600px) { .plot-chart-dialog { width: calc(100vw - 8px); max-width: none; } .plot-chart-dialog-body { padding: 12px 6px; } }
-.plot-chart-dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.plot-chart-dialog-heading h2 { flex: 1; margin: 0; font-size: 20px; }
-.plot-chart-dialog-host { width: 100%; max-width: 100%; margin-inline: auto; }
-.plot-chart-dialog-host :deep(svg) { max-width: 100%; height: auto; }
 </style>

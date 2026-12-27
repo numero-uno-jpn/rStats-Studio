@@ -37,7 +37,7 @@ test('the chart is redrawn when its pane gets wider', async ({ page }) => {
   await expect.poll(widthOf).toBeGreaterThan(before);
 });
 
-test('chart menu: keyboard, saving as SVG, enlarging and the data table', async ({ page }) => {
+test('chart menu: keyboard, saving as SVG, editing and the data table', async ({ page }) => {
   const { chart } = await blandAltmanChart(page);
   const menuButton = chart.getByRole('button', { name: 'Chart options: Bland–Altman plot' });
   await menuButton.focus();
@@ -58,21 +58,11 @@ test('chart menu: keyboard, saving as SVG, enlarging and the data table', async 
   expect(svg).toContain('Mean difference');
 
   await menuButton.click();
-  await menu.getByRole('menuitem', { name: 'Enlarge' }).click();
-  const dialog = page.locator('.plot-chart-dialog');
-  await expect(dialog.locator('svg[role="img"]')).toBeVisible();
-  // Larger as a whole: the same ratio, and larger text.
-  const size = (figure) => figure.evaluate((element) => {
-    const { width, height } = element.getBoundingClientRect();
-    return { width, ratio: width / height, text: element.querySelector('text').getBoundingClientRect().height };
-  });
-  const shown = await size(chart.locator('svg[role="img"]').first());
-  await expect.poll(async () => (await size(dialog.locator('svg[role="img"]'))).width / shown.width).toBeGreaterThan(1.2);
-  const large = await size(dialog.locator('svg[role="img"]'));
-  expect(large.ratio).toBeCloseTo(shown.ratio, 2);
-  expect(large.text / shown.text).toBeGreaterThan(1.2);
+  await menu.getByRole('menuitem', { name: 'Edit' }).click();
+  await expect(page.locator('.figure-editor-svg')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
+  await expect(page.locator('.figure-editor')).toHaveCount(0);
+  await expect(menuButton).toBeFocused();
 
   await menuButton.click();
   await menu.getByRole('menuitem', { name: 'Show data as a table' }).click();

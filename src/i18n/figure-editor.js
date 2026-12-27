@@ -1,6 +1,5 @@
 // The figure editor (components/FigureEditor.vue). A trial version: English and Japanese; the other languages get the English.
 export const FIGURE_EDITOR_WORDS = {
-  open: ['Edit figure', '図を編集'],
   title: ['Edit the figure', '図の編集'],
   tools: ['Tools', '道具'],
   select: ['Select', '選ぶ'],
