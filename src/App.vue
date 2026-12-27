@@ -516,7 +516,7 @@ const {
   auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
   exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,
   handleDatasetHistoryShortcut, onWorksheetChange, addRow, addVariable, onVariableReorder, updateVariableName,
-  handleVariableNameChange, keepExpressions, deleteVariable, updateVariableType, updateVariableRole, updateVariableDefinition, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
+  handleVariableNameChange, keepExpressions, deleteVariable, updateVariableType, updateVariableRole, updateVariableDefinition, updateLevelOrder, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
   nameProblem, addResultColumns, updateResultColumn,
 } = useDatasetEditing({
   dataset, locale, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable, selectedVariableId,
@@ -936,8 +936,15 @@ function percentageWidth(value, total) {
 }
 // Shared with the per-analysis settings forms (src/analyses/**/Form.vue).
 provide('openAnalysis', navigate);
+// An order of categories moved in the form of an analysis is that of the column, for every analysis (docs/UI_SPECIFICATION.ja.md §87).
+function saveLevelOrder(ids, order) {
+  if (!updateLevelOrder(ids, order)) return;
+  const entryId = latestUndoId();
+  const names = dataset.value.variables.filter(({ id }) => ids.includes(id)).map((variable) => variable.label || variable.name).join(', ');
+  notify(optionText(locale.value)('order.saved', { column: names }), { tone: 'success', timeout: 8000, action: { label: uiCopy.value.undo, handler: () => undoIfLatest(entryId) } });
+}
 provide('analysisContext', {
-  ...analysisOptionState,
+  ...analysisOptionState, saveLevelOrder,
   dataset: formDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables,
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, glmFormulaOfChoice, coxFormulaOfChoice, section, analysisHistory,

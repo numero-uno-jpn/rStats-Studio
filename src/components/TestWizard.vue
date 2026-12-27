@@ -244,8 +244,8 @@ watch(names, async (now, before) => {
               </template>
 
               <fieldset v-else-if="item.type === 'order'" class="test-wizard-question"><legend>{{ item.legend }}</legend>
-                <SortableList :items="orderOf(item)" :item-key="(level) => level" :item-label="(level) => level" :label="item.legend" :locale="locale" list-class="test-wizard-order" @move="(from, to) => moveLevel(item, from, to)">
-                  <template #default="{ item: level, index }"><span class="test-wizard-column">{{ index + 1 }}. {{ level }}</span></template>
+                <SortableList :items="orderOf(item)" :item-key="(level) => level" :item-label="(level) => level" :label="item.legend" :locale="locale" numbered list-class="test-wizard-order" @move="(from, to) => moveLevel(item, from, to)">
+                  <template #default="{ item: level }"><span class="test-wizard-column">{{ level }}</span></template>
                 </SortableList>
                 <label><input type="checkbox" :name="'test-wizard-' + item.key" :checked="Boolean(answers[item.key])" @change="answer(item.key, $event.target.checked ? orderOf(item) : undefined)"> <span>{{ L('testWizardOrderConfirm') }}</span></label>
               </fieldset>

@@ -2,6 +2,7 @@
 // rstats-ui call. The state is what a Notebook card and a project file keep, so it holds references, not
 // data: a column is its variable ID, a data frame is "the current data", a fitted model is a card ID. Just
 // before the call, resolveCall turns them into the column values, the data frame and the fit.
+import { hasCategoryOrder } from '../services/data-definitions.js';
 import { changeTyped, namesColumns } from '../services/formula-columns.js';
 import { formulaName } from '../services/formula-words.js';
 import { sharedFrame } from './shared-data.js';
@@ -249,11 +250,14 @@ export function levelEntries(overloadMetadata, overload, state, dataset) {
     const has = (list, value) => list.some((item) => String(item) === String(value));
     const stored = state.levels?.[variable.id];
     const kept = entry.meaning === 'binary' ? binaryLevels(stored, ordered) : stored?.filter((level) => has(ordered, level));
-    const chosen = kept?.length && entry.meaning !== 'binary' ? [...kept, ...ordered.filter((value) => !has(kept, value))] : kept;
+    const chosen = kept?.length && entry.meaning !== 'binary' ? [...(entry.meaning === 'ordered' ? kept : kept.slice(0, 1)), ...ordered.filter((value) => !has(entry.meaning === 'ordered' ? kept : kept.slice(0, 1), value))] : kept;
     const fallback = entry.meaning === 'binary' ? defaultBinaryLevels(ordered) : ordered;
     // The second of two outcome categories is the event a binomial model is about.
     const event = entry.meaning === 'binary' || (outcome && binomial && ordered.length === 2);
-    return [{ ...entry, variable, candidates: ordered, levels: (stored && !stored.length ? stored : chosen?.length ? chosen : fallback) ?? null, event, ...(shared && entry !== shared ? { linked: true } : {}) }];
+    // The whole order is that of the column (the form changes it there); one of the analysis alone is from earlier work.
+    const inColumns = entry.meaning === 'ordered' && columns.every(hasCategoryOrder) ? columns.map(({ id }) => id) : null;
+    const differs = Boolean(inColumns && kept?.length && chosen.some((level, index) => String(level) !== String(ordered[index])));
+    return [{ ...entry, variable, inColumns, differs, candidates: ordered, levels: (stored && !stored.length ? stored : chosen?.length ? chosen : fallback) ?? null, event, ...(shared && entry !== shared ? { linked: true } : {}) }];
   });
 }
 

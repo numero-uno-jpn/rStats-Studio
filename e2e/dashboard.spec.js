@@ -3303,7 +3303,9 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(formulaRecord.options.regressionNaAction).toBe('exclude');
   expect(formulaRecord.options.regressionContrasts.group).toBe('contr.sum');
   await expect(rows).toContainText(['切片', 'Age (years)', 'Treatment group: 対比 1']);
-  expect(formulaRecord.options.regressionLevels.group).toEqual({ order: ['Treatment', 'Control'], base: 'Control' });
+  // The order is that of the column; the analysis keeps only its reference.
+  expect(formulaRecord.options.regressionLevels.group).toEqual({ base: 'Control' });
+  expect(await page.evaluate(() => window.__rStatsStudioTest.project().dataset.variables.find(({ id }) => id === 'group').levels)).toEqual(['Treatment', 'Control']);
   expect(formulaRecord.result.formula).toBe('Score ~ Age + factor(Group)');
   expect(formulaRecord.result.values.weights).toHaveLength(24);
 

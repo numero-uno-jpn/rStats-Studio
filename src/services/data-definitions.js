@@ -75,6 +75,16 @@ export function orderedLevels(variable, values, { includeUnobserved = false } = 
   ];
 }
 
+/** Whether the settings of a column have an order of categories (shown and changed in VariableDefinitionsEditor.vue). */
+export const hasCategoryOrder = ({ role, type }) => role !== 'id' && (['nominal', 'ordinal'].includes(role) || ['factor', 'text'].includes(type));
+
+/** `full` with the categories of `order` in that order; the others (e.g. only in rows left out) keep their places. */
+export function mergedOrder(full, order) {
+  const next = order.map(String);
+  const moved = new Set(next);
+  return [...full.map((level) => (moved.has(level) ? next.shift() : level)), ...next];
+}
+
 /**
  * Comparator for group labels: labels listed in levels come first, in that order; the rest
  * follow, sorted by fallback. Labels are matched as text (numbers and strings alike).

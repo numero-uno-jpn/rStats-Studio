@@ -27,9 +27,9 @@ const toggle = (id) => emit('update:modelValue', props.modelValue.includes(id) ?
     <label v-for="id in gone" :key="id" class="model-gone"><input type="checkbox" checked @change="toggle(id)"> <span>{{ goneLabel }}</span></label>
     <template v-if="chosen.length > 1">
       <p><strong>{{ L('chosenModels') }}</strong> ({{ L('order.models') }})</p>
-      <SortableList :items="chosen" :item-key="(model) => model.id" :item-label="(model) => model.label" :label="L('chosenModels')" :locale="locale"
+      <SortableList :items="chosen" :item-key="(model) => model.id" :item-label="(model) => model.label" :label="L('chosenModels')" :locale="locale" numbered
         @move="(from, to) => emit('update:modelValue', moveItem(chosen.map((model) => model.id), from, to))">
-        <template #default="{ item: model, index }"><span>{{ index + 1 }}. {{ model.label }}</span></template>
+        <template #default="{ item: model }"><span>{{ model.label }}</span></template>
       </SortableList>
     </template>
   </div>

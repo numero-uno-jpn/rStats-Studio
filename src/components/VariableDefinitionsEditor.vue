@@ -10,7 +10,7 @@ import InfoTip from './InfoTip.vue';
 import SortableList from './SortableList.vue';
 import { moveItem } from '../services/sortable.js';
 import { getInterfaceHelp } from '../i18n/help/interface.js';
-import { isUserMissing, orderedLevels } from '../services/data-definitions.js';
+import { hasCategoryOrder, isUserMissing, orderedLevels } from '../services/data-definitions.js';
 
 const MAX_LEVELS = 50;
 // Common missing-value codes offered when they occur in the column.
@@ -30,8 +30,7 @@ const idBase = computed(() => 'variable-definitions-' + props.variable.id);
 const isBlank = (value) => value === null || value === undefined || value === '';
 const values = computed(() => props.rows.map((row) => row[props.variable.name]));
 const numeric = computed(() => ['number', 'integer'].includes(props.variable.type));
-const categorical = computed(() => props.variable.role !== 'id'
-  && (['nominal', 'ordinal'].includes(props.variable.role) || ['factor', 'text'].includes(props.variable.type)));
+const categorical = computed(() => hasCategoryOrder(props.variable));
 
 // --- missing values ---
 const codes = computed(() => props.variable.missingCodes || []);
@@ -159,11 +158,10 @@ function removeLevel(level) {
       <p v-if="distinctCount > MAX_LEVELS" class="ui-help">{{ fill(copy.tooManyLevels, { n: distinctCount, max: MAX_LEVELS }) }}</p>
       <template v-else-if="levels.length">
         <p class="m-0 ui-help">{{ copy.levelsHelp }}</p>
-        <SortableList :items="levels" :item-key="(level) => level" :item-label="(level) => level" :label="copy.levelsTitle" :locale="locale"
+        <SortableList :items="levels" :item-key="(level) => level" :item-label="(level) => level" :label="copy.levelsTitle" :locale="locale" numbered
           list-class="level-order-list" item-class="rounded-md border border-line bg-surface px-1 py-0.5 text-xs" @move="moveLevel">
-          <template #default="{ item: level, index }">
+          <template #default="{ item: level }">
             <span class="flex flex-1 items-center gap-2" :data-level="level">
-              <span class="min-w-6 text-fg-muted">{{ index + 1 }}.</span>
               <span class="flex-1 break-all">{{ level }}<span v-if="!observed.has(level)" class="ml-2 text-fg-muted">({{ copy.notObserved }})</span></span>
               <button v-if="!observed.has(level)" type="button" class="ui-icon-button" :aria-label="copy.remove + ': ' + level" @click="removeLevel(level)"><AppIcon name="close" /></button>
             </span>

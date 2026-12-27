@@ -1,10 +1,11 @@
 <script setup>
 // The categories of each factor in the model: their order (SortableList, as everywhere) and the one the others are compared
 // with. Its badge is dragged to another category (from the keyboard: the arrow keys), or a category is held down. Moving a
-// category does not change the reference. Kept by services/factor-orders.js.
+// category does not change the reference. The order is that of the column and is saved there; the setting keeps the
+// reference, and an order of its own only from earlier work or for a column without categories (services/factor-orders.js).
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { formulaAliases } from '../../services/analysisData.js';
-import { orderedLevels } from '../../services/data-definitions.js';
+import { hasCategoryOrder, orderedLevels } from '../../services/data-definitions.js';
 import { baseOf, readOrders, shownOrder, withOrder, writeOrders } from '../../services/factor-orders.js';
 import { moveItem } from '../../services/sortable.js';
 import { usedRows } from '../../services/used-rows.js';
@@ -33,14 +34,20 @@ const factors = computed(() => props.variables.map((variable) => {
   const key = props.format === 'list' ? variable.id : formulaAliases(dataset.value).find((item) => item.variable.id === variable.id)?.alias;
   const count = new Map();
   for (const cell of cells) count.set(String(cell), (count.get(String(cell)) ?? 0) + 1);
-  return { variable, key, own, count, levels: shownOrder(orders.value?.[key], own), base: baseOf(orders.value?.[key], own), compares: !props.outcome && props.compares(variable) };
+  const levels = shownOrder(orders.value?.[key], own);
+  const inColumn = hasCategoryOrder(variable);
+  return { variable, key, own, count, inColumn, differs: inColumn && levels.some((level, index) => level !== own[index]), levels, base: baseOf(orders.value?.[key], own), compares: !props.outcome && props.compares(variable) };
 }));
 const nameOf = (variable) => variable.label || variable.name;
 const keep = (factor, levels, base) => { value.value = writeOrders(withOrder(orders.value ?? {}, factor.key, levels, factor.own, base), props.format, props.empty); };
 function move(factor, from, to) {
   const levels = moveItem(factor.levels, from, to);
-  keep(factor, levels, props.outcome ? levels[0] : factor.base);
+  const base = props.outcome ? levels[0] : factor.base;
+  if (!factor.inColumn) { keep(factor, levels, base); return; }
+  keep({ ...factor, own: levels }, levels, base);
+  context.saveLevelOrder([factor.variable.id], levels);
 }
+const followColumn = (factor) => keep(factor, factor.own, props.outcome ? factor.own[0] : factor.base);
 const said = ref('');
 function setBase(factor, item) {
   if (item === undefined || item === factor.base) return;
@@ -109,6 +116,7 @@ onBeforeUnmount(endPress);
           </span>
         </template>
       </SortableList>
+      <p v-if="factor.differs" class="order-differs">{{ O('order.differs') }} <button type="button" class="ui-button ui-button--text" @click="followColumn(factor)">{{ O('order.follow') }}</button></p>
       <slot :variable="factor.variable" />
     </div>
     <p class="sr-only" aria-live="polite">{{ said }}</p>

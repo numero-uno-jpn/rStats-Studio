@@ -17,6 +17,7 @@ import { shownControl } from './typed-control.js';
 import SortableList from '../components/SortableList.vue';
 import { usedRows } from '../services/used-rows.js';
 import { generatedMessages } from '../i18n/app-copy.js';
+import { optionText } from '../i18n/options/index.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
   compatibleVariables, controlKind, createFormState, fieldVariables, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, solvedPaths, stateFormula, takesColumn, variableScales,
@@ -26,7 +27,8 @@ import { functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
 import { unlessTyping } from '../services/typing.js';
 
-const { analysisHistory, dataset, generatedForms, locale, section, t } = inject('analysisContext');
+const { analysisHistory, dataset, generatedForms, locale, saveLevelOrder, section, t } = inject('analysisContext');
+const O = computed(() => optionText(locale.value));
 const copy = computed(() => generatedMessages[locale.value] || generatedMessages.en);
 const binding = computed(() => bindingFor(section.value));
 const loaded = ref(null); // { manifest, translator } of the binding's area in the current locale
@@ -81,10 +83,16 @@ function solveFor(first) {
   setState({ ...state.value, solve: first, values: { ...state.value.values, ...Object.fromEntries(paths.map((path) => [path, undefined])) } });
 }
 const orderLabel = (entry) => copy.value.levelOrder.replace('{column}', entry.variable.label || entry.variable.name);
+function followColumn({ columnId }) {
+  const { [columnId]: _, ...rest } = state.value.levels ?? {};
+  setState({ ...state.value, levels: rest });
+}
 function moveLevel(entry, from, to) {
   const order = [...entry.levels];
   order.splice(to, 0, ...order.splice(from, 1));
-  updateLevels(entry.columnId, order);
+  if (!entry.inColumns) { updateLevels(entry.columnId, order); return; }
+  followColumn(entry);
+  saveLevelOrder(entry.inColumns, order);
 }
 
 // The categories to choose from are those of the calculation: without the missing codes and the rows left out.
@@ -243,9 +251,10 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
           <!-- Where the whole order counts, every category is shown and can be moved. -->
           <template v-if="entry.meaning === 'ordered' && entry.levels?.length > 2">
             <p class="generated-level-order">{{ orderLabel(entry) }}</p>
-            <SortableList :items="entry.levels" :item-key="String" :item-label="String" :label="orderLabel(entry)" :locale="locale" @move="(from, to) => moveLevel(entry, from, to)">
-              <template #default="{ item: level, index }"><span>{{ index + 1 }}. {{ level }}</span></template>
+            <SortableList :items="entry.levels" :item-key="String" :item-label="String" :label="orderLabel(entry)" :locale="locale" numbered @move="(from, to) => moveLevel(entry, from, to)">
+              <template #default="{ item: level }"><span>{{ level }}</span></template>
             </SortableList>
+            <p v-if="entry.differs" class="form-hint order-differs">{{ O('order.differs') }} <button type="button" class="ui-button ui-button--text" @click="followColumn(entry)">{{ O('order.follow') }}</button></p>
           </template>
           <template v-else>
           <label :for="fieldId('levels-' + entry.columnId)">{{ (entry.event ? copy.eventValue : copy.firstLevel).replace('{column}', entry.variable.label || entry.variable.name) }}</label>

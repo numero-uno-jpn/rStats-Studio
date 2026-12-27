@@ -105,6 +105,54 @@ test('the whole order of the groups is shown and can be changed (jonckheereTest)
   const before = await order.allInnerTexts();
   await order.first().locator('.sortable-handle').focus();
   await page.keyboard.press('Alt+ArrowDown');
-  await expect(order.nth(1)).toContainText(before[0].replace(/^\s*1\.\s*/, '').trim());
+  await expect(order.nth(1)).toContainText(before[0].trim());
+  // The numbers are those of the places: they stay while an item is dragged, and only the item moves.
+  const rows = page.locator('.generated-levels [data-sortable-index]');
+  await expect(rows).toHaveText([/^\s*1\s*Medium\s*$/, /^\s*2\s*Low\s*$/, /^\s*3\s*High\s*$/]);
+  const places = () => page.locator('.generated-levels .sortable-number').evaluateAll((all) => all.map((element) => [element.textContent, Math.round(element.getBoundingClientRect().top)]));
+  await rows.nth(2).evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const still = await places();
+  const [handle, target] = [await order.nth(2).locator('.sortable-handle').boundingBox(), await order.nth(0).boundingBox()];
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + handle.width / 2, target.y + 4, { steps: 8 });
+  expect((await order.nth(2).boundingBox()).y).toBeLessThan(handle.y - 40);
+  expect(await places()).toEqual(still);
+  await page.mouse.up();
+  await expect(rows).toHaveText([/^\s*1\s*High\s*$/, /^\s*2\s*Medium\s*$/, /^\s*3\s*Low\s*$/]);
+
+  // There is one order, that of the column: a toast says so, with a way back, and the form follows the column.
+  const columnOrder = () => page.evaluate(() => window.__rStatsStudioTest.project().dataset.variables.find(({ id }) => id === 'severity').levels);
+  expect(await columnOrder()).toEqual(['High', 'Medium', 'Low']);
+  const toast = page.locator('.app-toast').filter({ hasText: 'saved in the settings of the column' });
+  await expect(toast).toHaveCount(1);
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  await expect(rows).toHaveText([/Medium/, /Low/, /High/]);
+  expect(await columnOrder()).toEqual(['Medium', 'Low', 'High']);
+  await expect(page.locator('.order-differs')).toHaveCount(0);
   await runAndExpect(page, 'Jonckheere');
+});
+
+test('an analysis of earlier work keeps its own order, says so, and can follow the column', async ({ page }) => {
+  await openGenerated(page, 'jonckheereTest');
+  await chooseVariable(page, 'generated-x', 'score');
+  await chooseVariable(page, 'generated-g', 'severity');
+  await runAndExpect(page, 'Jonckheere');
+  const project = await page.evaluate(() => {
+    const old = JSON.parse(JSON.stringify(window.__rStatsStudioTest.project()));
+    delete old.manifest;
+    delete old.integrity;
+    old.notebook[0].options.generatedForms['rs:jonckheereTest'].levels = { severity: ['High', 'Low', 'Medium'] };
+    return JSON.stringify(old);
+  });
+  await page.reload();
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(project) });
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
+  await page.locator('#research-notebook .notebook-block-open').first().click();
+  const rows = page.locator('.generated-levels [data-sortable-index]');
+  await expect(rows).toHaveText([/High/, /Low/, /Medium/]);
+  await expect(page.locator('.order-differs')).toContainText('differs from the settings of the column');
+  await page.locator('.order-differs').getByRole('button', { name: 'Use the order of the column' }).click();
+  await expect(rows).toHaveText([/Low/, /Medium/, /High/]);
+  await expect(page.locator('.order-differs')).toHaveCount(0);
 });

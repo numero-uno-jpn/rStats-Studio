@@ -113,11 +113,10 @@ function onListKeydown(event) {
 
     <template v-if="order && chosen.length">
       <p class="column-list-heading">{{ L('chosen') }} <span>({{ L('order.' + order) }})</span></p>
-      <SortableList :items="chosen" :item-key="(variable) => variable.id" :item-label="nameOf" :label="L('chosen')" :locale="locale" list-class="column-list-chosen"
+      <SortableList :items="chosen" :item-key="(variable) => variable.id" :item-label="nameOf" :label="L('chosen')" :locale="locale" numbered list-class="column-list-chosen"
         @move="(from, to) => emit('update:modelValue', moveItem(chosen.map((variable) => variable.id), from, to))">
-        <template #default="{ item: variable, index }">
+        <template #default="{ item: variable }">
           <ColumnRow :variable="variable" :dataset="dataset" :locale="locale" tag="div" :note="unfit.find((item) => item.id === variable.id)?.note">
-            <span class="column-list-number">{{ index + 1 }}.</span>
             <template #action><button type="button" class="column-list-remove" :aria-label="L('remove', { name: nameOf(variable) })" @click="toggle(variable.id)"><AppIcon name="close" /></button></template>
           </ColumnRow>
         </template>
@@ -152,7 +151,6 @@ function onListKeydown(event) {
 .column-list-picker :deep(.column-list-chosen) { padding: 4px; border: 1px solid var(--theme-input-border); border-radius: 8px; }
 .column-list-options input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--theme-brand-primary); }
 .column-list-picker :is(input, summary, button):focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
-.column-list-number { min-width: 1.5em; color: var(--theme-text-secondary); font-variant-numeric: tabular-nums; }
 .column-list-remove { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--theme-text-secondary); cursor: pointer; }
 .column-list-remove:hover { background: var(--theme-btn-secondary-hover); color: var(--theme-text-primary); }
 .column-list-open { padding-left: 0; }

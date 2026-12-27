@@ -7,6 +7,8 @@
 //
 // Each item gets a grip (⋮⋮) before the slot's content; with `customHandle` the slot draws its own handle and binds
 // the `handleProps` it receives (a colour swatch, the Notebook's handle).
+// `numbered`: the place of each item, left of the grip. It belongs to the place, not to the item, so it stays while the
+// item is dragged ("1. High" read as a name that moves with its number; the user, 2026-12-27).
 import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue';
 import AppIcon from './AppIcon.vue';
 import { dropIndexFor, dropMarker, edgeScrollSpeed, keyMove, shiftRects } from '../services/sortable.js';
@@ -21,6 +23,7 @@ const props = defineProps({
   label: { type: String, default: '' },
   locale: { type: String, default: 'en' },
   customHandle: { type: Boolean, default: false },
+  numbered: { type: Boolean, default: false },
   listClass: { type: [String, Array, Object], default: '' },
   itemClass: { type: [String, Array, Object, Function], default: '' },
 });
@@ -179,9 +182,18 @@ const itemStyle = (index) => (drag.value?.active && drag.value.from === index ? 
 
 <template>
   <ol ref="list" class="sortable-list" :class="['sortable-list--' + orientation, listClass, { 'is-sorting': drag?.active }]" :aria-label="label || undefined">
-    <li v-for="(item, index) in items" :key="itemKey(item, index)" class="sortable-item" :class="itemClasses(item, index)" :style="itemStyle(index)" :data-sortable-index="index">
-      <button v-if="!customHandle" type="button" class="sortable-handle" v-bind="handleProps(item, index)"><AppIcon name="drag" /></button>
-      <slot :item="item" :index="index" :handle-props="handleProps(item, index)" />
+    <li v-for="(item, index) in items" :key="itemKey(item, index)" :class="numbered ? 'sortable-row' : ['sortable-item', itemClasses(item, index)]" :style="numbered ? null : itemStyle(index)" :data-sortable-index="index">
+      <template v-if="numbered">
+        <span class="sortable-number">{{ index + 1 }}</span>
+        <div class="sortable-item" :class="itemClasses(item, index)" :style="itemStyle(index)">
+          <button type="button" class="sortable-handle" v-bind="handleProps(item, index)"><AppIcon name="drag" /></button>
+          <slot :item="item" :index="index" />
+        </div>
+      </template>
+      <template v-else>
+        <button v-if="!customHandle" type="button" class="sortable-handle" v-bind="handleProps(item, index)"><AppIcon name="drag" /></button>
+        <slot :item="item" :index="index" :handle-props="handleProps(item, index)" />
+      </template>
     </li>
   </ol>
   <p :id="hintId" class="sr-only">{{ L(orientation === 'horizontal' ? 'hintHorizontal' : 'hint') }}</p>
@@ -192,7 +204,10 @@ const itemStyle = (index) => (drag.value?.active && drag.value.from === index ? 
 .sortable-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .sortable-list--horizontal { display: flex; flex-wrap: wrap; }
 .sortable-item { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; }
-.sortable-list--vertical > .sortable-item > :slotted(:not(.sortable-handle)) { flex: 1; min-width: 0; }
+.sortable-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.sortable-row > .sortable-item { flex: 1; }
+.sortable-number { flex: none; min-width: 1.5em; color: var(--theme-text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; user-select: none; }
+:is(.sortable-list--vertical, .sortable-row) > .sortable-item > :slotted(:not(.sortable-handle)) { flex: 1; min-width: 0; }
 .sortable-handle, :slotted([data-sortable-handle]) { touch-action: none; cursor: grab; }
 .sortable-handle {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 28px; min-height: 32px; padding: 0;
@@ -206,8 +221,8 @@ const itemStyle = (index) => (drag.value?.active && drag.value.from === index ? 
 .sortable-item.is-drop-before::before, .sortable-item.is-drop-after::after {
   content: ''; position: absolute; z-index: 4; background: var(--theme-brand-primary); border-radius: 2px; pointer-events: none;
 }
-.sortable-list--vertical > .is-drop-before::before { left: 0; right: 0; top: -3px; height: 3px; }
-.sortable-list--vertical > .is-drop-after::after { left: 0; right: 0; bottom: -3px; height: 3px; }
+:is(.sortable-list--vertical, .sortable-row) > .is-drop-before::before { left: 0; right: 0; top: -3px; height: 3px; }
+:is(.sortable-list--vertical, .sortable-row) > .is-drop-after::after { left: 0; right: 0; bottom: -3px; height: 3px; }
 .sortable-list--horizontal > .is-drop-before::before { top: 0; bottom: 0; left: -3px; width: 3px; }
 .sortable-list--horizontal > .is-drop-after::after { top: 0; bottom: 0; right: -3px; width: 3px; }
 </style>

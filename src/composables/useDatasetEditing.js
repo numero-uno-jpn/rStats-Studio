@@ -6,7 +6,7 @@ import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-de
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
 import { outputKey } from '../analyses/result-columns.js';
 import { followNames, parseRowFilter } from '../services/row-filter.js';
-import { convertedDefinitions, isUserMissing } from '../services/data-definitions.js';
+import { convertedDefinitions, hasCategoryOrder, isUserMissing, mergedOrder, orderedLevels } from '../services/data-definitions.js';
 import { decimalSign, isPlainNumber, readNumber } from '../services/transforms/number-text.js';
 import { columnTitle, isFileName } from '../services/column-title.js';
 import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isComputed, isLive, isResultColumn, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
@@ -591,6 +591,23 @@ export function useDatasetEditing(ctx) {
       variables: dataset.value.variables.map((item) => item.id === variable.id ? next : item),
     });
   }
+  // The order of the categories, moved in the form of an analysis: there is one order, that of the column. Several columns
+  // with the same answers get it together, as one step of Undo. True when something changed.
+  function updateLevelOrder(ids, order) {
+    const { variables, rows } = dataset.value;
+    let changed = false;
+    const next = variables.map((variable) => {
+      if (!ids.includes(variable.id) || !hasCategoryOrder(variable)) return variable;
+      const values = rows.map((row) => row[variable.name]).filter((value) => !isUserMissing(variable, value));
+      const full = orderedLevels(variable, values, { includeUnobserved: true });
+      const levels = mergedOrder(full, order);
+      if (JSON.stringify(levels) === JSON.stringify(full)) return variable;
+      changed = true;
+      return { ...variable, levels };
+    });
+    if (changed) commitDatasetChange({ ...dataset.value, variables: next });
+    return changed;
+  }
 
   // Columns not used: hidden from the worksheet and the analysis variable lists; the data stay.
   function setVariablesExcluded(ids, excluded) {
@@ -606,7 +623,7 @@ export function useDatasetEditing(ctx) {
     commitDatasetChange({ ...dataset.value, variables });
   }
   return {
-    updateVariableDefinition, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
+    updateVariableDefinition, updateLevelOrder, setVariablesExcluded, insertVariable, createDerivedColumns, updateDerivedColumn, fixDerivedColumn, convertVariableValues,
     nameProblem, addResultColumns, updateResultColumn,
     datasetHistory, datasetAudit, historyPanelOpen, hasLegacyAuditEntries, auditSearch, auditActionFilter,
     auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,

@@ -69,3 +69,44 @@ test('linear regression: the base shown for words without an order is the refere
   await page.locator('.run-button').click();
   await expect(page.locator('[data-table]').first()).toContainText('reference: w', { timeout: 15000 });
 });
+
+test('linear regression: an order moved in the form is that of the column, for the next analysis too; earlier work keeps its own', async ({ page }) => {
+  await open(page, 'regression');
+  await pickColumn(page, 'outcome-variable', 'y');
+  await page.locator('.column-list-options label', { hasText: 'arm' }).first().locator('input').check();
+  const items = page.locator('.factor-order [data-sortable-index]');
+  await expect(items).toHaveText([/^\s*w/, /^\s*x/, /^\s*y/, /^\s*z/]);
+  await items.nth(2).locator('button').first().press('Alt+Home');
+  const moved = [/^\s*y/, /^\s*w/, /^\s*x/, /^\s*z/];
+  await expect(items).toHaveText(moved);
+  // The reference stays with its category.
+  await expect(page.locator('.factor-order .factor-order-base').locator('xpath=..')).toContainText(/^\s*w/);
+  await expect(page.locator('.app-toast').filter({ hasText: 'saved in the settings of the column' })).toHaveCount(1);
+  await page.locator('.run-button').click();
+  await expect(page.locator('[data-table]').first()).toContainText('reference: w', { timeout: 15000 });
+  const id = await page.evaluate(() => window.__rStatsStudioTest.project().dataset.variables.find(({ name }) => name === 'arm').id);
+  expect((await last(page)).options.regressionLevels).toEqual({ [id]: { base: 'w' } });
+
+  const old = await page.evaluate((key) => {
+    const project = JSON.parse(JSON.stringify(window.__rStatsStudioTest.project()));
+    delete project.manifest;
+    delete project.integrity;
+    project.notebook[0].options.regressionLevels = { [key]: { order: ['z', 'y', 'x', 'w'], base: 'w' } };
+    return JSON.stringify(project);
+  }, id);
+
+  await page.locator('.analysis-picker-button:visible').first().click();
+  await page.locator('.analysis-picker-panel:visible [data-section="coxph"]').first().click();
+  await page.locator('.column-list-options label', { hasText: 'arm' }).first().locator('input').check();
+  await expect(items).toHaveText(moved);
+
+  await page.reload();
+  await page.locator('input.work-menu-file').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(old) });
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
+  await page.locator('#research-notebook .notebook-block-open').first().click();
+  await expect(items).toHaveText([/^\s*z/, /^\s*y/, /^\s*x/, /^\s*w/]);
+  await page.locator('.order-differs').getByRole('button', { name: 'Use the order of the column' }).click();
+  await expect(items).toHaveText(moved);
+  await expect(page.locator('.order-differs')).toHaveCount(0);
+  await expect(page.locator('.factor-order .factor-order-base').locator('xpath=..')).toContainText(/^\s*w/);
+});
