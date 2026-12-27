@@ -5,7 +5,7 @@ import { readInLanguage } from './file-encoding.js';
 import { excelDateLayout, mixedExcelDates, timesOfDay } from './xlsx-dates.js';
 import { mergedCells } from './xlsx-merged.js';
 
-const VERSION = '1.50.0';
+const VERSION = '1.51.0';
 const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
 let ioPromise;
 
