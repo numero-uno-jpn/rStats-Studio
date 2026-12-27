@@ -56,6 +56,27 @@ export function choiceFor({ belief, pick } = {}) {
   return null;
 }
 
+/** The answers about a continuous row of Table 1: how it is shown and, with tests, what is compared. */
+export const CENTRES = ['mean', 'median', 'unsure'];
+
+/** The answer kept in a row of Table 1; one given before 2026-12-27 was about the distribution (`belief`). */
+export const centreAnswer = (wizard) => wizard?.centre ?? choiceFor(wizard ?? {});
+
+/** That answer → 'mean' | 'median', or null while it is not decided. */
+export function centreChoice(wizard) {
+  const answer = centreAnswer(wizard);
+  return answer === 'unsure' ? wizard.pick ?? null : answer;
+}
+
+/**
+ * For "not sure" in Table 1: { summary, reason }. Without tests the shape decides, as the row only describes the data.
+ * With tests it has no say, since a test chosen by the data it is used on gives unreliable p-values: always the ranks,
+ * which assume no shape (user's decision 2026-12-27).
+ */
+export function adviseCentre(shape, comparing) {
+  return comparing ? { summary: 'median', reason: 'tableOneWizardReasonUnsureTest' } : recommendSummary(shape);
+}
+
 /** Whether the order of a row's levels changes the test: three or more levels with two groups or ordered groups. */
 export function orderMatters({ levelCount, groupCount, groupOrdered }) {
   return levelCount >= 3 && (groupCount === 2 || (groupCount >= 3 && Boolean(groupOrdered)));

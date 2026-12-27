@@ -1,9 +1,9 @@
 <script setup>
 // The Table 1 wizard: whether p-values are wanted, the grouping and the rows, then the variables one by one. Every
 // question is a card (WizardCard) holding the data needed to answer it; an answer brings the next card up from below.
-// The app describes what the data look like and asks what they should be by nature; it chooses the summary itself only
-// for the answer "not sure, use the recommendation" (services/table-one-wizard.js; user's decisions 2026-12-22). The answers are kept in the rows (`wizard`), so they are
-// there when the wizard is opened again. Above, the form of the table without numbers (tableOneSkeleton); no card shows
+// A continuous row without tests is asked how it is shown, one with tests what is compared: the tests answer different
+// questions, so the aim chooses, not the distribution (services/table-one-wizard.js; user's decision 2026-12-27). The
+// answers are kept in the rows (`wizard`), so they are there when the wizard is opened again. Above, the form of the table without numbers (tableOneSkeleton); no card shows
 // a p-value. The changes go to the table only with "Apply".
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import PlotFigure from './PlotFigure.vue';
@@ -16,7 +16,7 @@ import { MISSING, OTHER, OVERALL, buildTableOne, defaultTableOneOptions, default
 import { createTableOneFormatter, tableOneSkeleton } from '../services/table-one-format.js';
 import { moveItem } from '../services/sortable.js';
 import { smoothScroller } from '../services/smooth-scroll.js';
-import { BELIEFS, choiceFor, describeShape, orderMatters, recommendSummary, recommendTest, testContext, testSetting } from '../services/table-one-wizard.js';
+import { CENTRES, adviseCentre, centreAnswer, centreChoice, describeShape, orderMatters, recommendTest, testContext, testSetting } from '../services/table-one-wizard.js';
 import { tableOneLabel } from '../i18n/table-one.js';
 
 const props = defineProps({
@@ -143,7 +143,12 @@ const groupData = computed(() => {
 const centreText = (cell, centre) => formatter.value.continuous(cell, { summary: centre, dispersion: centre === 'median' ? 'iqr' : 'sd' });
 
 // What the histograms show, in words.
-const shape = computed(() => (step.value?.kind === 'continuous' && props.rs && groupData.value.length ? describeShape(props.rs, groupData.value.map((group) => group.values)) : null));
+function shapeOf(item) {
+  const name = variableOf(item.column)?.name;
+  if (!props.rs || !name || !headRow(item.column) || !groupColumns.value.length) return null;
+  return describeShape(props.rs, groupColumns.value.map((column) => numbersOf(column.rows, name)));
+}
+const shape = computed(() => (step.value?.kind === 'continuous' ? shapeOf(target.value) : null));
 const numberText = (value) => new Intl.NumberFormat(props.locale, { maximumSignificantDigits: 6 }).format(value);
 const seen = computed(() => {
   const data = shape.value;
@@ -157,30 +162,35 @@ const seen = computed(() => {
     ...(data.small && data.form !== 'unclear' ? [L('tableOneWizardSeeSmall', { n: data.smallest })] : []),
   ];
 });
-const looksSymmetric = computed(() => shape.value?.form === 'symmetric' && !shape.value.outliers.length);
-const beliefText = (belief) => L('tableOneWizardBelief' + { symmetric: looksSymmetric.value ? 'SymmetricSeen' : 'SymmetricAnyway', skewed: 'Skewed', score: 'Score', unsure: 'Unsure' }[belief]);
+const stands = computed(() => shape.value?.form === 'clear' || Boolean(shape.value?.outliers.length));
 
-// The answers of a continuous row; its summary changes only with a decided answer.
+// The answers of a continuous row. `comparing`: the row gets a test, so the question is what is compared.
 const answer = computed(() => target.value?.wizard ?? {});
-const choice = computed(() => choiceFor(answer.value));
-function answerContinuous(next) {
-  // "Not sure": the recommendation is taken, and kept with the answer.
-  if (next.belief === 'unsure') next = { ...next, pick: recommendSummary(shape.value).summary };
-  target.value.wizard = next;
-  const summary = choiceFor(next);
-  if (!summary) return;
-  if (target.value.summary !== summary) Object.assign(target.value, { summary, dispersion: summary === 'median' ? 'iqr' : 'sd' });
-  target.value.test = 'auto';
-  if (withTests.value) setTest(recommended.value?.test);
+const choice = computed(() => centreChoice(answer.value));
+const isCompared = (item) => withTests.value && (headRow(item.column)?.groupCount ?? 0) >= 2;
+const comparing = computed(() => step.value?.kind === 'continuous' && isCompared(target.value));
+const centreOptions = computed(() => CENTRES.map((centre) => {
+  const name = { mean: 'Mean', median: 'Median', unsure: 'Unsure' }[centre];
+  if (!comparing.value) return { centre, text: L('tableOneWizardShow' + name), help: L('tableOneWizardShow' + name + 'Help') };
+  return { centre, text: L('tableOneWizardCompare' + name + (centre === 'median' && row.value.groupCount > 2 ? 'More' : '')), help: L('tableOneWizardCompare' + name + 'Help') };
+}));
+function answerCentre(centre, item = target.value) {
+  const summary = centre === 'unsure' ? adviseCentre(shapeOf(item), isCompared(item)).summary : centre;
+  item.wizard = centre === 'unsure' ? { centre, pick: summary } : { centre };
+  if (item.summary !== summary) Object.assign(item, { summary, dispersion: summary === 'median' ? 'iqr' : 'sd' });
+  item.test = 'auto';
+  if (withTests.value) setTest(recommendedFor(item)?.test, item);
 }
 
-// Another grouping may have changed what is seen since the recommendation was taken.
-watch(() => (answer.value.belief === 'unsure' && shape.value ? recommendSummary(shape.value).summary : null), (summary) => {
-  if (summary && summary !== answer.value.pick) answerContinuous({ belief: 'unsure' });
-});
+// "Not sure" follows what the table is: other groups, or p-values wanted after all, may change what is advised.
+const outdated = computed(() => rowTargets.value.filter((item) => item.type === 'continuous' && item.wizard?.centre === 'unsure' && shapeOf(item)
+  && adviseCentre(shapeOf(item), isCompared(item)).summary !== item.wizard.pick));
+watch(outdated, (items) => { for (const item of items) answerCentre('unsure', item); });
 const reasonText = computed(() => {
-  if (answer.value.belief === 'unsure') return L(recommendSummary(shape.value).reason);
-  if (answer.value.belief === 'score') return L('tableOneWizardReasonScore');
+  // The words about a test hold for the advised one; with another the row is only described.
+  const advised = comparing.value && currentTest.value === recommended.value?.test;
+  if (centreAnswer(answer.value) === 'unsure' && (advised || !comparing.value)) return L(adviseCentre(shape.value, comparing.value).reason);
+  if (advised) return L(choice.value === 'mean' ? 'tableOneWizardReasonCompareMean' : 'tableOneWizardReasonCompareRanks');
   return L(choice.value === 'mean' ? 'tableOneWizardReasonMean' : 'tableOneWizardReasonMedian');
 });
 
@@ -196,11 +206,13 @@ function answerOrder(value) {
 const levelItems = computed(() => (step.value?.kind === 'categorical' ? mergeLevelItems(target.value.levels, variable.value, valuesOf(variable.value)) : []));
 
 // The recommendation and the test the row uses now; the others are in TestChoices.
-const context = computed(() => (row.value ? testContext(row.value, { groupOrdered: draft.value.grouping.ordered }) : null));
-const recommended = computed(() => (withTests.value && context.value ? recommendTest(context.value) : null));
+const contextOf = (item) => { const data = headRow(item?.column); return data ? testContext(data, { groupOrdered: draft.value.grouping.ordered }) : null; };
+const recommendedFor = (item) => { const found = withTests.value ? contextOf(item) : null; return found ? recommendTest(found) : null; };
+const context = computed(() => contextOf(target.value));
+const recommended = computed(() => recommendedFor(target.value));
 const currentTest = computed(() => (context.value ? usedTest(resolveTest(target.value, { ...context.value, options: draft.value.options }), context.value.expected) : null));
-function setTest(test) {
-  if (test) target.value.test = testSetting(test, target.value, context.value, draft.value.options);
+function setTest(test, item = target.value) {
+  if (test) item.test = testSetting(test, item, contextOf(item), draft.value.options);
 }
 // A categorical row has no question of its own unless the order matters: its recommendation is put in when it is shown,
 // unless a test was already chosen for the row.
@@ -244,7 +256,7 @@ const levelSpec = computed(() => barSpec(levelBars.value));
 const cards = computed(() => {
   const id = target.value?.column;
   if (step.value?.kind === 'continuous') {
-    return [`shape-${id}`, ...(choice.value ? [`result-${id}-${answer.value.belief}-${choice.value}`] : [])];
+    return [`shape-${id}`, ...(choice.value ? [`result-${id}-${centreAnswer(answer.value)}-${choice.value}`] : [])];
   }
   if (step.value?.kind === 'categorical') {
     return [...(askOrder.value ? [`order-${id}`] : []), ...(!askOrder.value || orderAnswered.value ? [`counts-${id}-${askOrder.value && target.value.ordered}`] : [])];
@@ -287,7 +299,7 @@ watch(index, async () => {
 
 // Rows without an answer keep their settings.
 const unanswered = computed(() => rowTargets.value.filter((item) => {
-  if (item.type === 'continuous') return !choiceFor(item.wizard);
+  if (item.type === 'continuous') return !centreChoice(item.wizard);
   const data = headRow(item.column);
   return withTests.value && Boolean(data) && !item.ordered && !item.wizard?.order && orderMatters({ levelCount: data.levelCount, groupCount: data.groupCount, groupOrdered: draft.value.grouping.ordered });
 }).length);
@@ -363,22 +375,25 @@ function apply() {
           </SortableList>
         </WizardCard>
 
-        <!-- A continuous variable: how it looks and what it should be by nature, then what follows from the answer. -->
+        <!-- A continuous variable: how it looks and how it is shown or what is compared, then what follows from the answer. -->
         <template v-else-if="step.kind === 'continuous'">
           <WizardCard :key="card('shape')" :name="card('shape')" :state="cardState(choice)" :title="nameOf(variable)">
             <template #data>
               <WizardDataFigure :name="nameOf(variable)" :groups="groupData" :cell-text="centreText" :label="L" />
             </template>
             <div class="table-one-wizard-seen"><p v-for="line in seen" :key="line">{{ line }}</p></div>
-            <fieldset class="table-one-wizard-question" data-question="belief"><legend>{{ L('tableOneWizardBeliefQuestion') }}</legend>
-              <label v-for="belief in BELIEFS" :key="belief"><input type="radio" :name="'table-one-wizard-belief-' + variable.id" :value="belief" :checked="answer.belief === belief" @change="answerContinuous({ belief })"> <span>{{ beliefText(belief) }}</span></label>
+            <fieldset class="table-one-wizard-question" data-question="centre"><legend>{{ L(comparing ? 'tableOneWizardCompareQuestion' : 'tableOneWizardShowQuestion') }}</legend>
+              <p v-if="comparing" class="ui-help m-0">{{ L('tableOneWizardCompareHint') }}</p>
+              <label v-for="{ centre, text, help } in centreOptions" :key="centre"><input type="radio" :name="'table-one-wizard-centre-' + variable.id" :value="centre" :checked="centreAnswer(answer) === centre" @change="answerCentre(centre)"> <span>{{ text }}<small>{{ help }}</small></span></label>
             </fieldset>
           </WizardCard>
           <WizardCard v-if="card('result')" :key="card('result')" :name="card('result')" state="done" :title="nameOf(variable) + ': ' + L('tableOneWizardResult', { summary: L(choice === 'mean' ? 'tableOneSummaryMeanSd' : 'tableOneSummaryMedianIqr') })">
             <template #data><WizardDataFigure :name="nameOf(variable)" :groups="groupData" :centres="[choice]" :cell-text="centreText" :label="L" /></template>
             <div class="table-one-wizard-result">
               <p class="table-one-wizard-reason">{{ reasonText }}</p>
-              <p v-if="choice === 'mean' && shape && (shape.form === 'clear' || shape.outliers.length)" class="table-one-wizard-note">{{ L('tableOneWizardNoteMeanPulled') }}</p>
+              <p v-if="choice === 'mean' && stands" class="table-one-wizard-note">{{ L('tableOneWizardNoteMeanPulled') }}</p>
+              <p v-if="comparing && ['welch-t', 'welch-anova'].includes(currentTest) && stands && shape.small" class="table-one-wizard-note">{{ L('tableOneWizardNoteSmallMean') }}</p>
+              <p v-if="choice === 'median' && draft.options.showSMD && row?.groupCount >= 2" class="table-one-wizard-note">{{ L('tableOneWizardNoteSmd') }}</p>
               <template v-if="recommended">
                 <p class="table-one-wizard-test">{{ L('tableOneWizardTestLine', { name: target.test === 'none' ? L('tableOneTestNone') : L('tableOneTest.' + currentTest) }) }}</p>
                 <p v-if="currentTest === recommended.test">{{ L(recommended.reason) }}</p>

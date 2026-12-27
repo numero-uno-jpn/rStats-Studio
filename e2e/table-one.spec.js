@@ -97,7 +97,7 @@ async function openWizard(page) {
 }
 const next = (page) => wizard(page).locator('.table-one-wizard-next').click();
 
-test('Table 1 wizard: each card shows the data and asks; the answer decides, not the shape; nothing changes until Apply', async ({ page }) => {
+test('Table 1 wizard: each card shows the data and asks what is compared; the shape has no say; nothing changes until Apply', async ({ page }) => {
   await openTableOne(page);
   await pickColumn(page, 'table-one-grouping', 'Treatment group');
   await pickColumn(page, 'table-one-add', 'Outcome score');
@@ -116,7 +116,8 @@ test('Table 1 wizard: each card shows the data and asks; the answer decides, not
   await expect(shape.locator('.plot-figure svg[role="img"]')).toHaveCount(1);
   await expect(shape.locator('.wizard-data-table tbody tr')).toHaveText([/Control\s*12\s*0/, /Treatment\s*12\s*0/]);
   await expect(shape.locator('.table-one-wizard-seen')).toContainText('n = 12 in the smallest group');
-  await expect(shape.getByRole('radio')).toHaveCount(4);
+  await expect(shape.locator('legend')).toHaveText('What should be compared for this variable?');
+  await expect(shape.getByRole('radio')).toHaveCount(3);
   await expect(shape.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(dialog.locator('.wizard-card')).toHaveCount(1);
   await expect(shape).toHaveAttribute('data-state', 'open');
@@ -126,7 +127,7 @@ test('Table 1 wizard: each card shows the data and asks; the answer decides, not
   await expect(dialog.locator('.table-one-skeleton tr.is-current th')).toHaveText('Outcome score, mean (SD)');
 
   // An answer brings the next card, with its own copy of the data, into view.
-  await shape.getByRole('radio', { name: /^Skewed/ }).check();
+  await shape.getByRole('radio', { name: /^Which group tends/ }).check();
   const result = cardOf(page, 'result-');
   await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as median [Q1, Q3]');
   await expect(result.locator('.plot-figure svg[role="img"]')).toHaveCount(1);
@@ -142,14 +143,15 @@ test('Table 1 wizard: each card shows the data and asks; the answer decides, not
   await expect(result).not.toContainText(/p [=<]/);
 
   // Another answer on the first card replaces the card below it.
-  await shape.getByRole('radio', { name: /^Roughly symmetric/ }).check();
+  await shape.getByRole('radio', { name: /^The difference between the means/ }).check();
   await expect(result).toHaveCount(1);
   await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as mean (SD)');
   await expect(result.locator('.table-one-wizard-test')).toHaveText("Test: Welch's t-test");
-  // "Not sure" takes the recommendation at once: nothing stands out in these values, so the mean.
-  await shape.getByRole('radio', { name: 'Not sure; use the recommendation' }).check();
-  await expect(result.locator('.table-one-wizard-reason')).toContainText('Recommended from what is seen');
-  await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as mean (SD)');
+  // "Not sure": nothing stands out in these values, but the shape has no say in a test.
+  await shape.getByRole('radio', { name: /^Not sure/ }).check();
+  await expect(result.locator('.table-one-wizard-reason')).toContainText('It was not chosen from the shape of these data');
+  await expect(result.getByRole('heading')).toHaveText('Outcome score: Shown as median [Q1, Q3]');
+  await expect(result.locator('.table-one-wizard-test')).toHaveText('Test: Brunner–Munzel test');
   await expect(dialog.locator('.wizard-card')).toHaveCount(2);
   await expect(dialog.locator('.table-one-wizard-unanswered')).toHaveCount(0);
 
@@ -166,7 +168,7 @@ test('Table 1 wizard: each card shows the data and asks; the answer decides, not
   await openWizard(page);
   await next(page);
   await next(page);
-  await cardOf(page, 'shape-').getByRole('radio', { name: /^Points on a scale/ }).check();
+  await cardOf(page, 'shape-').getByRole('radio', { name: /^Which group tends/ }).check();
   await dialog.locator('.table-one-wizard-apply').click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.table-one-table')).toContainText('Outcome score, median [Q1, Q3]');
@@ -175,7 +177,7 @@ test('Table 1 wizard: each card shows the data and asks; the answer decides, not
   await openWizard(page);
   await next(page);
   await next(page);
-  await expect(cardOf(page, 'shape-').getByRole('radio', { name: /^Points on a scale/ })).toBeChecked();
+  await expect(cardOf(page, 'shape-').getByRole('radio', { name: /^Which group tends/ })).toBeChecked();
 });
 
 test('Table 1 wizard from an empty table: p-values are asked first; without them no test is asked about', async ({ page }) => {
@@ -197,13 +199,25 @@ test('Table 1 wizard from an empty table: p-values are asked first; without them
   await expect(dialog).toContainText('Step 2 of 4');
   await expect(dialog.locator('.table-one-skeleton thead th')).toHaveText(['', 'Overall', 'Low', 'Medium', 'High']);
   await next(page);
-  await cardOf(page, 'shape-').getByRole('radio', { name: /^Roughly symmetric/ }).check();
-  await expect(cardOf(page, 'result-')).toBeVisible();
+  // Only how the row is shown is asked; the recommendation comes from the shape.
+  await expect(cardOf(page, 'shape-').locator('legend')).toHaveText('How should this variable be shown?');
+  await cardOf(page, 'shape-').getByRole('radio', { name: /^Use the recommendation/ }).check();
+  await expect(cardOf(page, 'result-').locator('.table-one-wizard-reason')).toContainText('Recommended from what is seen');
+  await expect(cardOf(page, 'result-').getByRole('heading')).toHaveText('Age (years): Shown as mean (SD)');
   await expect(dialog.locator('.table-one-wizard-test')).toHaveCount(0);
   await expect(dialog.locator('[data-choice="test"]')).toHaveCount(0);
   await next(page);
   await expect(cardOf(page, 'counts-').locator('.table-one-wizard-count-table tbody tr')).toHaveCount(2);
   await expect(dialog.locator('.table-one-wizard-test, .table-one-wizard-expected')).toHaveCount(0);
+  // p-values wanted after all: a recommendation taken from the shape gives way to the ranks, without going back to the row.
+  await dialog.locator('.table-one-wizard-back').click();
+  await dialog.locator('.table-one-wizard-back').click();
+  await dialog.locator('.table-one-wizard-back').click();
+  await dialog.getByRole('radio', { name: /^With p-values/ }).check();
+  await expect(dialog.locator('.table-one-skeleton tbody')).toContainText('Age (years), median [Q1, Q3]');
+  await expect(dialog.locator('.table-one-skeleton tbody')).toContainText('Kruskal–Wallis');
+  await dialog.getByRole('radio', { name: /^No p-values/ }).check();
+  await expect(dialog.locator('.table-one-skeleton tbody')).toContainText('Age (years), mean (SD)');
   await dialog.locator('.table-one-wizard-apply').click();
   await expect(page.locator('.table-one-table thead th')).toHaveText(['', 'Overall', 'Low', 'Medium', 'High']);
   await expect(page.locator('.table-one-targets > li')).toHaveCount(2);
@@ -222,6 +236,8 @@ test('Table 1 wizard: applied without answers the rows stay as they are; no grou
   await dialog.getByRole('checkbox', { name: /Age \(years\)/ }).check();
   await next(page);
   await expect(cardOf(page, 'shape-').locator('.wizard-data-table tbody th')).toHaveText(['Overall']);
+  // p-values are wanted, but there is nothing to compare.
+  await expect(cardOf(page, 'shape-').locator('legend')).toHaveText('How should this variable be shown?');
   await expect(dialog.locator('.table-one-wizard-unanswered')).toContainText('1');
   await dialog.locator('.table-one-wizard-apply').click();
   await expect(page.locator('.table-one-table')).toContainText('Age (years), mean (SD)');
@@ -307,17 +323,17 @@ test('Table 1 wizard: a new card comes into view in one even movement, and not a
     await page.waitForFunction(() => window.recorded);
     return page.evaluate(() => window.positions);
   };
-  const first = await record(/^Skewed/);
+  const first = await record(/^Which group tends/);
   expect(first.at(-1)).toBeGreaterThan(first[0] + 50);
   expect(first.every((value, i) => i === 0 || value >= first[i - 1] - 1)).toBe(true);
   expect(new Set(first.map(Math.round)).size).toBeGreaterThan(5);
   // Another answer from here: the card below is replaced without a jump.
-  const again = await record(/^Roughly symmetric/);
+  const again = await record(/^The difference between the means/);
   expect(Math.max(...again) - Math.min(...again)).toBeLessThan(30);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.table-one-wizard-body').evaluate((node) => { node.scrollTop = 0; });
-  const calm = await record(/^Skewed/);
+  const calm = await record(/^Which group tends/);
   expect(new Set(calm.map(Math.round)).size).toBeLessThanOrEqual(2);
   expect(calm.at(-1)).toBeGreaterThan(50);
 });

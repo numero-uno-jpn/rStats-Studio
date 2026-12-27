@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as tests from '@numero-uno-jpn/rstats/tests';
 import * as descriptive from '@numero-uno-jpn/rstats/descriptive';
 import * as causal from '@numero-uno-jpn/rstats/causal';
-import { choiceFor, describeShape, orderMatters, discouragedReason, recommendSummary, recommendTest, testContext, testOptions, testSetting, suggestCategorical } from '../src/services/table-one-wizard.js';
+import { CENTRES, adviseCentre, centreAnswer, centreChoice, choiceFor, describeShape, orderMatters, discouragedReason, recommendSummary, recommendTest, testContext, testOptions, testSetting, suggestCategorical } from '../src/services/table-one-wizard.js';
 import { buildTableOne, expectedTooSmall, defaultTableOneSettings, defaultTarget, mergeLevelItems, resolveTest, defaultTableOneOptions, MISSING, OTHER, OVERALL, TABLE_ONE_LIMITS } from '../src/services/table-one.js';
 import { MARK_PRESETS, createTableOneFormatter, markFor, tableOneClipboard, tableOneFile } from '../src/services/table-one-format.js';
 import { tableOneMessages } from '../src/i18n/table-one.js';
@@ -295,6 +295,17 @@ test('"not sure" takes the recommendation from the shape; the other answers neve
   assert.equal(recommendSummary(null).summary, 'median');
   assert.equal(choiceFor({ belief: 'symmetric', pick: 'median' }), 'mean');
   assert.equal(choiceFor({ belief: 'skewed', pick: 'mean' }), 'median');
+});
+
+test('Table 1 wizard: how a row is shown, or what is compared; with tests "not sure" never looks at the shape', () => {
+  assert.deepEqual(CENTRES.map((centre) => centreChoice({ centre, pick: 'median' })), ['mean', 'median', 'median']);
+  assert.equal(centreChoice({ centre: 'unsure' }), null);
+  assert.equal(centreChoice(undefined), null);
+  // An answer about the distribution, kept by an earlier version, is read as what it decided.
+  assert.deepEqual([{ belief: 'symmetric' }, { belief: 'skewed' }, { belief: 'score' }, { belief: 'unsure', pick: 'mean' }, { order: true }].map(centreAnswer), ['mean', 'median', 'median', 'mean', null]);
+  const shapes = ['symmetric', 'slight', 'clear', 'unclear'].map((form) => ({ form, outliers: [] }));
+  assert.deepEqual(shapes.map((shape) => adviseCentre(shape, false).summary), ['mean', 'mean', 'median', 'median']);
+  assert.deepEqual([...shapes, null].map((shape) => adviseCentre(shape, true).summary), Array(5).fill('median'));
 });
 
 test('the tests offered for a row fit its groups and levels; those advised against come last, each with a reason', () => {
