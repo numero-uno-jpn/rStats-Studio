@@ -5,6 +5,7 @@ import { isNumber, madeColumn, nameOf, pointSizeFor } from '../analyses/figures-
 import { estimateText } from '../analyses/contingency/figures.js';
 import { predictiveFigure } from '../analyses/predictive-values.js';
 import { shownNumber } from '../charts/chart-names.js';
+import { correlationName } from '../charts/types/correlogram.js';
 import { formulaColumnIds, formulaNames } from './form-state.js';
 
 const steps = (from, to, count = 160) => Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
@@ -401,8 +402,8 @@ add(['geeglm'], ({ T, value }) => (value.family === 'gaussian' ? residualFigures
 add(['emmeans', 'emtrends', 'pairs', 'contrast', 'regrid', 'emmConfint', 'emmSummary'], marginalFigure);
 add(['acf', 'pacf', 'ccf'], ({ T, t, value, fn }) => [{ id: 'correlogram', label: T('correlogram'), kind: fn, options: {},
   payload: async () => {
-    const { layers, meta } = (await loadRStatsPlot()).acfPlotData(value);
-    return curve({ xLabel: t('lag'), yLabel: meta.yLabel, layers: { band: layers.band, bars: layers.bars } });
+    const { layers } = (await loadRStatsPlot()).acfPlotData(value);
+    return curve({ xLabel: t('lag'), yLabel: t(correlationName(fn, value.type)), layers: { band: layers.band, bars: layers.bars } });
   } }]);
 
 // One column: its distribution.

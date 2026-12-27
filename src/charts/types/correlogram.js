@@ -1,6 +1,10 @@
 // Autocorrelation, partial and cross-correlation of series (rStats.js acf, pacf, ccf and acfPlotData).
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 
+/** What the bars show, as a key of the messages: the plot data of rStats.js call all of them "ACF" or "Partial ACF". */
+export const correlationName = (fn, type) => (fn === 'pacf' || type === 'partial' ? 'pacfPlot'
+  : fn === 'ccf' ? (type === 'covariance' ? 'crossCovariance' : 'crossCorrelation') : type === 'covariance' ? 'autocovariance' : 'acfPlot');
+
 async function crossCorrelation({ data, xVariable, yVariable, t, rt, acfType, naAction, lagMax }) {
   let layers;
   let xLabel = xVariable?.label || xVariable?.name || '';
@@ -21,7 +25,7 @@ async function crossCorrelation({ data, xVariable, yVariable, t, rt, acfType, na
   const correlationData = rStatsPlotModule.acfPlotData(fit);
   layers = { band: correlationData.layers.band, bars: correlationData.layers.bars };
   xLabel = rt('lag');
-  yLabel = acfType === 'covariance' ? rt('crossCovariance') : rt('crossCorrelation');
+  yLabel = rt(correlationName('ccf', acfType));
   xScaleValues = correlationData.layers.bars.map((point) => Number(point.lag));
   yScaleValues = correlationData.layers.bars.map((point) => Number(point.acf)).concat(correlationData.layers.band.flatMap((point) => [Number(point.lower), Number(point.upper)]));
   needsNumericX = true;
@@ -50,7 +54,7 @@ async function autocorrelation({ kind, data, xVariable, yVariable, t, rt, acfTyp
   const correlationData = rStatsPlotModule.acfPlotData(fit);
   layers = { band: correlationData.layers.band, bars: correlationData.layers.bars };
   xLabel = rt('lag');
-  yLabel = kind === 'acf' && acfType === 'covariance' ? rt('autocovariance') : correlationData.meta.yLabel;
+  yLabel = rt(correlationName(kind, fit.type));
   xScaleValues = correlationData.layers.bars.map((point) => Number(point.lag));
   yScaleValues = correlationData.layers.bars.map((point) => Number(point.acf)).concat(correlationData.layers.band.flatMap((point) => [Number(point.lower), Number(point.upper)]));
   needsNumericX = true;

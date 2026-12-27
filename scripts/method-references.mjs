@@ -8,6 +8,8 @@ import { bindings } from '../src/generated/bindings/index.js';
 import { DEDICATED_FUNCTIONS } from '../src/services/method-references.js';
 
 export const TAG = 'v1.49.1';
+// Links the app does not show: a whole book on a university page, whose permission is not known (claude-code-work #40).
+export const LEFT_OUT_LINKS = ['https://www.utstat.toronto.edu/~brunner/oldclass/378f16/readings/CohenPower.pdf'];
 const OUT = new URL('../src/data/references/', import.meta.url);
 // Studio's locale codes → the bibliography's.
 const LOCALES = { en: 'en', ja: 'ja', zh: 'zh-Hans', ko: 'ko', es: 'es', de: 'de', fr: 'fr', 'pt-BR': 'pt-BR' };
@@ -47,6 +49,7 @@ async function run(tag) {
   await write('by-function.json', byFunction);
   await write('works.json', Object.fromEntries(ids.map((id) => {
     const { note, ...work } = references[id];
+    if (work.links) work.links = work.links.filter(({ url }) => !LEFT_OUT_LINKS.includes(url));
     return [id, work];
   })));
   for (const [locale, tagName] of Object.entries(LOCALES)) {

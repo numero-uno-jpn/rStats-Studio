@@ -1,3 +1,4 @@
+import { correlationName } from '../src/charts/types/correlogram.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analysisFigures } from '../src/analyses/registry.js';
@@ -219,5 +220,9 @@ test('the axis of an autocorrelation chart is in the language of the results', a
   const rows = Array.from({ length: 30 }, (_, i) => ({ v: Math.sin(i) }));
   const payload = await run('acf', rows, { yVariable: column('v'), xVariable: column('v'), rt: createTranslator('ja'), acfType: 'correlation', naAction: 'fail', lagMax: '' });
   assert.equal(payload.xLabel, 'ラグ');
+  assert.equal(payload.yLabel, createTranslator('ja')('acfPlot'));
+  const names = [['acf', 'correlation'], ['acf', 'covariance'], ['pacf', 'partial'], ['ccf', 'correlation'], ['ccf', 'covariance']].map((of) => correlationName(...of));
+  assert.deepEqual(names, ['acfPlot', 'autocovariance', 'pacfPlot', 'crossCorrelation', 'crossCovariance']);
+  for (const locale of ['ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR']) for (const name of names) assert.notEqual(createTranslator(locale)(name), name, `${locale}: ${name}`);
   for (const locale of ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR']) assert.notEqual(createTranslator(locale)('missingValues'), 'missingValues', locale);
 });
