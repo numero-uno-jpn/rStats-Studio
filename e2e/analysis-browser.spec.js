@@ -49,13 +49,18 @@ test('the search finds words that stand only in a description, and says where', 
 test('the screen with all settings opens from the dedicated one', async ({ page }) => {
   await page.goto('/');
   let panel = await openDialog(page);
-  await panel.locator('[data-section="one-sample"]').first().click();
+  await panel.locator('[data-section="bland-altman"]').first().click();
   await page.locator('.all-settings button').click();
-  await expect(page.locator('.generated-form[data-function="tTest"]')).toBeVisible();
+  await expect(page.locator('.generated-form[data-function="blandAltman"]')).toBeVisible();
   await expect(page.locator('.all-settings')).toHaveCount(0);
   panel = await openDialog(page);
   await panel.getByRole('searchbox').fill('coxph');
   await expect(panel.locator('[data-section="rs:coxph"]')).toBeVisible();
+  // The forms for groups have no such link: the screens of their tests have fewer settings.
+  await panel.getByRole('searchbox').fill('');
+  await panel.locator('[data-section="groups"]').first().click();
+  await expect(page.locator('#group-variable')).toBeVisible();
+  await expect(page.locator('.all-settings')).toHaveCount(0);
 });
 
 test('on a phone an area is a page of its own, and the side menu opens the same dialog', async ({ page }) => {

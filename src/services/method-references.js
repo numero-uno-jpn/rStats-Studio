@@ -1,6 +1,7 @@
 // The literature behind an analysis: the works of rStats.js's bibliography (src/data/references/, written by
 // scripts/method-references.mjs) for the functions that the analysis calls.
 import { bindingFor } from '../generated/catalog.js';
+import { GROUP_SECTIONS } from './group-choices.js';
 
 /** The rStats.js functions that each dedicated analysis calls for its statistics. */
 export const DEDICATED_FUNCTIONS = {
@@ -115,8 +116,9 @@ export function functionsOf(section, settings) {
 
 /** Functions behind a dedicated analysis with the current settings that have a generated screen: "Open with all settings". */
 export function fullForms(section, settings) {
-  // The tests of the descriptive statistics are analyses of their own in the list.
-  if (section?.startsWith('rs:') || section === 'descriptives') return [];
+  // The tests of the descriptive statistics are analyses of their own in the list. The screens of the tests of groups have
+  // hardly a setting the forms for groups lack, and fewer of the others.
+  if (section?.startsWith('rs:') || section === 'descriptives' || GROUP_SECTIONS.includes(section)) return [];
   return functionsOf(section, settings).map((fn) => `rs:${fn}`).filter(bindingFor);
 }
 

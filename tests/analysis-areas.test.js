@@ -10,6 +10,7 @@ import { BROWSER_TEXTS, browserText } from '../src/i18n/analysis-browser.js';
 import { createTranslator } from '../src/i18n/messages.js';
 import { analysisItems } from '../src/services/analysis-list.js';
 import { goesOn, isReady, splitSteps } from '../src/services/analysis-steps.js';
+import { GROUP_SECTIONS } from '../src/services/group-choices.js';
 import { fullForms } from '../src/services/method-references.js';
 import { markMatch, searchAnalyses, searchKey } from '../src/services/analysis-search.js';
 
@@ -76,7 +77,7 @@ test('every function is found first by its own name, every dedicated analysis by
   }
 });
 
-test('an analysis is listed once: the same with all settings opens from the dedicated one, or by its function', () => {
+test('an analysis is listed once: the same with all settings opens from the dedicated one, or by its function or whole name', () => {
   const items = analysisItems('ja', createTranslator('ja'), byExport, new Map());
   const ids = (query) => searchAnalyses(items, query).map(({ id }) => id);
   assert.ok(!ids('t 検定').includes('rs:tTest'));
@@ -85,6 +86,10 @@ test('an analysis is listed once: the same with all settings opens from the dedi
   const other = { arimaMode: 'manual', metaInputMode: 'binary', metaBinaryMethod: 'MH', regressionModelType: 'ordinal', spectrumMethod: 'ar', decompMethod: 'mstl', qualityChartType: 'shewhart' };
   for (const [id, own] of SAME_AS) {
     assert.ok(PLACES.has(id) && dedicated.includes(own), id);
+    const { name } = items.find((item) => item.id === id);
+    assert.ok(ids(id.slice(3)).includes(id) && ids(name).includes(id), `${id} is not found by its names`);
+    // The forms for groups lead to no other screen: those have fewer settings.
+    if (GROUP_SECTIONS.includes(own)) { assert.deepEqual(fullForms(own, every), [], own); continue; }
     assert.ok([every, other, { ...other, metaBinaryMethod: 'Peto' }].some((settings) => fullForms(own, settings).includes(id)), `${id} cannot be opened from ${own}`);
   }
   assert.deepEqual(fullForms('rs:tTest', {}), []);
