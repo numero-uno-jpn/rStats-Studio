@@ -147,6 +147,7 @@ test('three groups: analysis of variance with multiple comparisons', async ({ pa
   await me.find('one-way anova', 'groups');
   await me.column('outcome-variable', 'weight');
   await me.column('group-variable', 'dose');
+  await page.locator('.more-options > summary').first().click();
   await me.select('anova-variance', { index: 1 });
   await me.select('anova-posthoc', 'tukey');
   const expected = rstats.aov('weight ~ dose', data);

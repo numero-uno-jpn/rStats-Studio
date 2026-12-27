@@ -949,6 +949,7 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
   await expect(page.getByRole('dialog')).toBeHidden();
   await selectAnalysis(page, 'groups');
 
+  await page.locator('.more-options > summary').first().click();
   const variance = page.locator('#anova-variance');
   const postHoc = page.locator('#anova-posthoc');
   await expect(variance).toHaveValue('false');
@@ -1090,8 +1091,8 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   const pairs = page.locator('[data-table="pairs"] tbody tr');
   await expect(pairs).toHaveCount(3);
 
-  await page.locator('#nonparametric-posthoc').selectOption('conover');
   await page.locator('.more-options > summary').click();
+  await page.locator('#nonparametric-posthoc').selectOption('conover');
   await page.locator('#nonparametric-adjust').selectOption('single-step');
   await page.locator('.run-button').click();
   await expect(pairs).toHaveCount(3);
@@ -1106,11 +1107,12 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await page.locator('.run-button').click();
   await expect(pairs).toHaveCount(3);
 
-  await page.locator('#nonparametric-posthoc').selectOption('none');
+  await page.locator('#groups-goal input[value="overall"]').check();
   await page.locator('.run-button').click();
   await expect(pairs).toHaveCount(0);
 
   await setUiLocale(page, 'ja');
+  await page.locator('#groups-goal input[value="pairs"]').check();
   await expect(page.locator('label[for="nonparametric-posthoc"]')).toContainText('事後比較');
 });
 

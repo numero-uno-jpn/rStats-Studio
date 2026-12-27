@@ -1,5 +1,5 @@
 <script setup>
-// The settings of the rank tests of separate groups. With a control (`control`) the others are compared with it only.
+// The settings of the rank tests of separate groups; `goal` (services/group-choices.js): what is asked about three or more.
 import { computed, inject } from 'vue';
 import CheckField from '../../components/fields/CheckField.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
@@ -9,7 +9,7 @@ import { optionText } from '../../i18n/options/index.js';
 import { isOrderedWords, orderCodes, orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 
-defineProps({ groupCount: { type: Number, required: true }, control: { type: Boolean, default: false } });
+defineProps({ groupCount: { type: Number, required: true }, goal: { type: String, default: null } });
 const {
   dataset, groupVariable, locale, nonparametricAdjust, nonparametricConfInt, nonparametricCorrect, nonparametricExact, nonparametricPostHoc, nonparametricTwoGroupTest, outcomeVariable,
 } = inject('analysisContext');
@@ -55,12 +55,12 @@ const adjustments = computed(() => ['auto', ...(nonparametricPostHoc.value === '
       </MoreOptions>
     </template>
   </template>
-  <template v-else-if="groupCount > 2">
-    <ChoiceField v-if="control" id="control-test" name="controlTest" :label-text="O('label.controlTest')" :values="['dunn', 'steel']" />
-    <ChoiceField v-else id="nonparametric-posthoc" name="nonparametricPostHoc" label="nonparametricPostHoc" :values="['dunn', 'conover', 'nemenyi', 'none']" />
-    <MoreOptions v-if="!control && nonparametricPostHoc !== 'none'">
-      <ChoiceField v-if="nonparametricPostHoc !== 'nemenyi'" id="nonparametric-adjust" name="nonparametricAdjust" label="nonparametricAdjust" :values="adjustments" />
-      <ChoiceField v-else id="nonparametric-nemenyi-dist" name="nonparametricNemenyiDist" label="nonparametricNemenyiDist" :values="['Tukey', 'Chisquare']" />
-    </MoreOptions>
-  </template>
+  <MoreOptions v-else-if="goal === 'control'">
+    <ChoiceField id="control-test" name="controlTest" :label-text="O('label.controlTest')" :values="['dunn', 'steel']" />
+  </MoreOptions>
+  <MoreOptions v-else-if="goal === 'pairs'">
+    <ChoiceField id="nonparametric-posthoc" name="nonparametricPostHoc" label="nonparametricPostHoc" :values="['dunn', 'conover', 'nemenyi']" />
+    <ChoiceField v-if="nonparametricPostHoc !== 'nemenyi'" id="nonparametric-adjust" name="nonparametricAdjust" label="nonparametricAdjust" :values="adjustments" />
+    <ChoiceField v-else id="nonparametric-nemenyi-dist" name="nonparametricNemenyiDist" label="nonparametricNemenyiDist" :values="['Tukey', 'Chisquare']" />
+  </MoreOptions>
 </template>

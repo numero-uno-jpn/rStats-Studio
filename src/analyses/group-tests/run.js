@@ -1,8 +1,8 @@
 // The three analyses of groups (docs/UI_SPECIFICATION.ja.md §86): separate groups, the same subjects measured twice or more, and
 // one group. The settings lead to one test (services/group-choices.js). The tests of two groups and those of three or more
 // without an order are the ones of ttests/ and group-comparison/; what is added is in services/group-tests.js.
-import { againstControl, completeRows, jonckheere, linearTrend, repeatedAnova, repeatedPairs, repeatedTrend } from '../../services/group-tests.js';
-import { groupChoices } from '../../services/group-choices.js';
+import { againstControl, againstMeasurement, completeRows, jonckheere, linearTrend, repeatedAnova, repeatedPairs, repeatedTrend } from '../../services/group-tests.js';
+import { groupChoices, pairMethod } from '../../services/group-choices.js';
 import { isOrderedWords, orderCodes, orderedLevels } from '../../services/data-definitions.js';
 import { signedResults } from '../../services/signed-tests.js';
 import { run as groupComparisonRun } from '../group-comparison/run.js';
@@ -32,6 +32,13 @@ function codesOf(columns, { executionDataset: { rows }, executionLocale }) {
   return { values: columns.map((_, i) => all.slice(i * rows.length, (i + 1) * rows.length)), outcomeLevels: observed };
 }
 
+/** The group to compare with has to be chosen: comparing all pairs in its place would answer another question. */
+function controlChosen({ controlOpen }, wanted, { executionLocale }) {
+  if (!controlOpen) return;
+  const O = optionText(executionLocale);
+  throw new AnalysisInputError(wanted ? fillMessage(O('groups.problem.controlGone'), { group: wanted }) : O('groups.problem.control'));
+}
+
 /** Differences, or distances from one value, by their ranks and signs. */
 function signedRun({ first, second, names, outcomeLevels }, { api, executionLocale, getOption, rs }) {
   const { rows, left } = completeRows(second ? [first, second] : [first]);
@@ -44,11 +51,12 @@ function signedRun({ first, second, names, outcomeLevels }, { api, executionLoca
 export async function runGroups(context) {
   const { api, executionDataset, executionOptions, getOption } = context;
   const choices = groupChoices('groups', executionOptions, executionDataset);
-  const { by, control, count, equal, levels, ordered, test, columns: [outcome], grouping } = choices;
+  const { by, control, count, equal, goal, levels, ordered, test, columns: [outcome], grouping } = choices;
   if (count === 2 && by === 'mean') return { ...await ttestsRun(withSettings(context, { ttestMode: 'independent' })), test };
-  const single = ordered || control;
-  const base = await groupComparisonRun({ ...withSettings(context, { anovaVarEqual: equal, ...(single ? { anovaPostHoc: 'none', nonparametricPostHoc: 'none' } : {}) }), executionSection: by === 'mean' ? 'anova' : 'nonparametric' });
-  if (!single) return { ...base, test };
+  if (count > 2) controlChosen(choices, getOption('controlGroup'), context);
+  const methods = Object.fromEntries(['anovaPostHoc', 'nonparametricPostHoc'].map((name) => [name, goal && goal !== 'pairs' ? 'none' : pairMethod(name, getOption(name))]));
+  const base = await groupComparisonRun({ ...withSettings(context, { anovaVarEqual: equal, ...methods }), executionSection: by === 'mean' ? 'anova' : 'nonparametric' });
+  if (!ordered && !control) return { ...base, test };
   const values = isOrderedWords(outcome) ? orderCodes(outcome, executionDataset.rows.map((row) => row[outcome.name])) : executionDataset.rows.map((row) => row[outcome.name]);
   const samples = levels.map((level) => values.filter((value, i) => !isBlank(value) && String(executionDataset.rows[i][grouping.name]) === level).map(Number));
   if (control) {
@@ -72,13 +80,15 @@ export async function runOneSample(context) {
 
 export async function runRepeated(context) {
   const { api, executionDataset, executionLocale, executionOptions, getOption, rs, t } = context;
-  const { by, columns, count, levels: names, ordered, test } = groupChoices('repeated', executionOptions, executionDataset);
+  const choices = groupChoices('repeated', executionOptions, executionDataset);
+  const { by, columns, control, count, goal, levels: names, ordered, test } = choices;
   const O = optionText(executionLocale);
   if (count < 2) throw new AnalysisInputError(O('repeated.problem.few'));
   const words = columns.some(isOrderedWords);
   const other = columns.find((column) => !['number', 'integer'].includes(column.type));
   if (other && !words) throw new AnalysisInputError(fillMessage(inputErrorCopy(executionLocale).notNumeric, { field: t('repeatedVariables'), column: other.label || other.name }));
   if (count === 2 && by === 'mean') return { ...await ttestsRun(withSettings(context, { ttestMode: 'paired', outcomeVariable: columns[0].id, pairedVariable: columns[1].id })), test };
+  controlChosen(choices, '', context);
   const { values, outcomeLevels } = codesOf(columns, context);
   if (count === 2) return { ...signedRun({ first: values[0], second: values[1], names, outcomeLevels }, context), test };
 
@@ -87,18 +97,21 @@ export async function runRepeated(context) {
   // Two columns of the same name would be one measurement.
   const own = names.map((name, i) => (names.indexOf(name) === i ? name : `${name} (${i + 1})`));
   const info = { names: own, n: rows.length, left, outcomeLevels, summary: own.map((_, j) => describe(rows.map((row) => row[j]), rs)) };
-  const pairMethod = ordered ? 'none' : getOption(by === 'mean' ? 'repeatedMeanPostHoc' : 'repeatedRankPostHoc');
-  const { engine: compared, ...pairs } = pairMethod === 'none' ? {} : repeatedPairs(rows, own, pairMethod, api.tests, { pAdjustMethod: getOption('repeatedAdjust') });
-  const comparisons = pairMethod === 'none' ? null : { method: pairMethod, ...pairs };
+  const adjust = { pAdjustMethod: getOption('repeatedAdjust') };
+  const pairsSetting = by === 'mean' ? 'repeatedMeanPostHoc' : 'repeatedRankPostHoc';
+  const reference = columns.findIndex(({ id }) => id === control);
+  const method = goal === 'control' ? (by === 'mean' ? 't' : 'signed-rank') : pairMethod(pairsSetting, getOption(pairsSetting));
+  const { engine: compared, ...pairs } = goal === 'pairs' ? repeatedPairs(rows, own, method, api.tests, adjust) : goal === 'control' ? againstMeasurement(rows, own, reference, method, api.tests, adjust) : {};
+  const comparisons = pairs.pairs ? { method, ...pairs, ...(goal === 'control' ? { reference: own[reference] } : {}) } : null;
   if (by === 'mean') {
     const { fit, ...anova } = repeatedAnova(rows, own, api.tests);
     const { engine, ...trend } = ordered ? repeatedTrend(rows, {}, api.tests) : {};
-    return { kind: 'repeated', test, values: fit, info, anova, trend: ordered ? trend : null, comparisons, parts: [engine, fit, compared].filter(Boolean) };
+    return { kind: 'repeated', test, values: fit, info, anova, trend: ordered ? trend : null, comparisons, parts: [engine, fit, compared].flat().filter(Boolean) };
   }
   const friedman = api.tests.friedmanTest(rows);
   const page = ordered ? api.tests.pageTest(rows) : null;
   return { kind: 'repeated', test, values: friedman, info, friedman: { statistic: friedman.statistic, df: [friedman.parameter].flat()[0], pValue: friedman.pValue, w: friedman.statistic / (rows.length * (count - 1)) },
-    trend: page ? { statistic: page.statistic, pValue: page.pValue } : null, comparisons, parts: [page, friedman, compared].filter(Boolean) };
+    trend: page ? { statistic: page.statistic, pValue: page.pValue } : null, comparisons, parts: [page, friedman, compared].flat().filter(Boolean) };
 }
 
 /** The outputs of the engine, one below the other. */

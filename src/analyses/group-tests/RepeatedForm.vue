@@ -1,14 +1,17 @@
 <script setup>
-import CheckField from '../../components/fields/CheckField.vue';
+import { computed } from 'vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import TTestOptions from '../ttests/TTestOptions.vue';
 import CompareBy from './CompareBy.vue';
+import GoalField from '../../components/fields/GoalField.vue';
 import { useGroupChoices } from './use-choices.js';
 
-const { O, by, byValues, choices, dataset, locale, ordered, repeatedMeanPostHoc, repeatedRankPostHoc, repeatedVariables, t, testName } = useGroupChoices('repeated');
+const { O, by, byValues, choices, dataset, goal, locale, plan, repeatedControl, repeatedRankPostHoc, repeatedVariables, t } = useGroupChoices('repeated');
 const ADJUSTMENTS = ['holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'none'];
+const control = computed({ get: () => choices.value.control, set: (value) => { repeatedControl.value = value; } });
+const controls = computed(() => [{ value: '', name: O.value('choice.controlGroup.open') }, ...choices.value.columns.map(({ id }, i) => ({ value: id, name: choices.value.levels[i] }))]);
 </script>
 
 <template>
@@ -16,15 +19,16 @@ const ADJUSTMENTS = ['holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'no
   <p class="option-field-note">{{ O('repeated.long') }}</p>
   <template v-if="choices.count > 1">
     <CompareBy v-model:by="by" :values="byValues" :rank-only="choices.rankOnly" :O="O" />
-    <CheckField v-if="choices.count > 2" id="groups-ordered" v-model="ordered" :label-text="O('label.repeatedOrdered')" help="groupsOrdered" :note="ordered ? O('groups.orderIs', { order: choices.levels.join(' < ') }) : ''" />
-    <p v-if="testName" class="form-hint" id="test-that-runs" role="status">{{ O('repeated.count', { n: choices.count }) }} · {{ O('groups.willRun', { test: testName }) }}</p>
+    <GoalField v-if="goal" v-model:goal="goal" words="repeated" :O="O">
+      <template #control><ChoiceField id="control-group" v-model="control" help="controlGroup" :label-text="O('label.repeatedControl')" :values="controls" required /></template>
+      <template #trend><p class="option-field-note">{{ O('groups.orderIs', { order: choices.levels.join(' < ') }) }}</p></template>
+    </GoalField>
+    <p class="option-field-note">{{ O('repeated.count', { n: choices.count }) }}</p>
+    <div v-if="plan.length" id="test-that-runs" role="status"><p v-for="line in plan" :key="line" class="form-hint">{{ line }}</p></div>
     <TTestOptions v-if="choices.count === 2" mode="paired" :by="by" :names="choices.levels" />
-    <template v-else-if="!ordered">
-      <ChoiceField v-if="by === 'mean'" id="repeated-posthoc" name="repeatedMeanPostHoc" :label-text="O('label.repeatedMeanPostHoc')" :values="['t', 'none']" />
-      <ChoiceField v-else id="repeated-posthoc" name="repeatedRankPostHoc" help="repeatedMeanPostHoc" :label-text="O('label.repeatedMeanPostHoc')" :values="['signed-rank', 'conover', 'nemenyi', 'none']" />
-      <MoreOptions v-if="by === 'mean' ? repeatedMeanPostHoc !== 'none' : !['none', 'nemenyi'].includes(repeatedRankPostHoc)">
-        <ChoiceField id="repeated-adjust" name="repeatedAdjust" label="nonparametricAdjust" help="nonparametricAdjust" set="nonparametricAdjust" :values="ADJUSTMENTS" />
-      </MoreOptions>
-    </template>
+    <MoreOptions v-else-if="['pairs', 'control'].includes(goal)">
+      <ChoiceField v-if="by === 'rank' && goal === 'pairs'" id="repeated-posthoc" name="repeatedRankPostHoc" help="repeatedMeanPostHoc" :label-text="O('label.repeatedMeanPostHoc')" :values="['signed-rank', 'conover', 'nemenyi']" />
+      <ChoiceField v-if="by === 'mean' || goal === 'control' || repeatedRankPostHoc !== 'nemenyi'" id="repeated-adjust" name="repeatedAdjust" label="nonparametricAdjust" help="nonparametricAdjust" set="nonparametricAdjust" :values="ADJUSTMENTS" />
+    </MoreOptions>
   </template>
 </template>

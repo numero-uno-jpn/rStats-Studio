@@ -6,10 +6,14 @@ import { anovaTables } from '../group-comparison/table.js';
 import { nameOfColumn, smallestUnit } from '../table-shared.js';
 import { signedTable, tables as ttestTables } from '../ttests/table.js';
 
-const ADJUSTMENTS = { holm: 'Holm', hochberg: 'Hochberg', hommel: 'Hommel', bonferroni: 'Bonferroni', BH: 'Benjamini–Hochberg', BY: 'Benjamini–Yekutieli' };
+export const ADJUSTMENTS = { holm: 'Holm', hochberg: 'Hochberg', hommel: 'Hommel', bonferroni: 'Bonferroni', BH: 'Benjamini–Hochberg', BY: 'Benjamini–Yekutieli' };
 
 const pColumn = (t) => ({ key: 'p', label: t('p'), type: 'p' });
 const adjusted = (T, method) => (method === 'none' ? T('notAdjusted') : `${T('adjusted')}${ADJUSTMENTS[method] ? ` (${ADJUSTMENTS[method]})` : ''}`);
+
+/** Under the comparisons that follow a test of all: how many there are, and what their adjustment covers. */
+const withCount = (tables, T) => tables.map((table) => (['pairs', 'control'].includes(table.id)
+  ? { ...table, notes: [...table.notes, T('comparisonsCount', { n: table.rows.length }), T('comparisonsDiffer')] } : table));
 
 /** The slope of the means over the numbers of the groups, or the statistic of a rank test of the order. */
 function trendTable(trend, test, name, names, { T, t, format }) {
@@ -37,11 +41,11 @@ export function groupsTables(record, tools) {
   const outcome = nameOfColumn(record, options.outcomeVariable) || t('dependent');
   const format = { ...tools.format, locale: tableLocale };
   if (result.trend) return secondTest(tables, trendTable(result.trend, result.test, outcome, result.trend.levels, { T, t, format }), T);
-  if (!result.control) return tables;
+  if (!result.control) return withCount(tables, T);
   const { control: { group, method, pairs, pAdjustMethod, warnings } } = result;
   const meanOf = new Map(result.groupSummary.map((item) => [item.group, item.mean]));
   const mean = method === 'dunnett';
-  return [...tables, {
+  return withCount([...tables, {
     id: 'control', title: T('againstControl', { name: outcome, group }),
     columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(mean ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), { key: 'statistic', label: mean ? 't' : 'z', type: 'statistic' }, pColumn(t)],
     rows: pairs.map(({ group1, group2, statistic, pValue }) => {
@@ -49,7 +53,7 @@ export function groupsTables(record, tools) {
       return { pair: `${group2} − ${group1}`, difference, statistic, p: pValue, unit: Math.abs(difference / statistic) || undefined };
     }),
     notes: [joinRemarks(tableLocale, [T('control.' + method), adjusted(T, pAdjustMethod)]), ...warnings.map(String)],
-  }];
+  }], T);
 }
 
 function summaryTable(info, name, byRank, { T, t }) {
@@ -101,11 +105,11 @@ export function repeatedTables(record, tools) {
   const byT = comparisons?.method === 't';
   const statistic = { conover: 't', nemenyi: 'q' }[comparisons?.method];
   const pairs = comparisons && {
-    id: 'pairs', title: T('pairs', { name }),
+    id: 'pairs', title: comparisons.reference ? T('againstControl', { name, group: comparisons.reference }) : T('pairs', { name }),
     columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(byT ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), ...(statistic ? [{ key: 'statistic', label: statistic, type: 'statistic' }] : []), p],
     rows: comparisons.pairs.map(({ group1, group2, ...pair }) => ({ pair: byT ? `${group2} − ${group1}` : `${group1} / ${group2}`, difference: byT ? meanOf.get(group2) - meanOf.get(group1) : undefined, statistic: pair.statistic, p: pair.pValue, unit: smallestUnit(info.summary.map(({ sd }) => sd)) })),
     notes: [joinRemarks(tableLocale, [T('repeatedPairs.' + comparisons.method), adjusted(T, comparisons.pAdjustMethod)]), ...comparisons.warnings.map(String)],
   };
   if (trend) return [summary, trendTable(trend, test, name, info.names, { T, t, format: { ...tools.format, locale: tableLocale } }), beside(T, main)];
-  return [summary, main, ...(pairs ? [pairs] : [])];
+  return withCount([summary, main, ...(pairs ? [pairs] : [])], T);
 }

@@ -148,7 +148,7 @@ function resultStep(answers, pair, outcome, kind, centre) {
   function open(item) {
     const pairNames = { x: first.column?.name, y: last.column?.name };
     const groups = { outcomeVariable: outcome.id, groupVariable: group?.id };
-    const means = { compareBy: meansOf([outcome, first.column, last.column].filter(Boolean)), groupsOrdered: false, controlGroup: '' };
+    const means = { compareBy: meansOf([outcome, first.column, last.column].filter(Boolean)), groupsGoal: 'pairs', controlGroup: '' };
     const paired = { repeatedVariables: [first.column?.id, last.column?.id] };
     const name = item.replace(/^(equivalence|noninferiority)-/, '');
     const sided = same ? { ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.9 } : { ttestMu: oneSided.mu, ttestAlternative: oneSided.alternative, ttestConfidence: 0.975 };

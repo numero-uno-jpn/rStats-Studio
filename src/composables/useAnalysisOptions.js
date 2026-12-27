@@ -360,12 +360,13 @@ export function useAnalysisOptions(dataset) {
   const ttestAlternative = ref('two.sided');
   const ttestConfidence = ref(0.95);
   const ttestSignedTests = ref(false);
-  // The three forms for groups (services/group-choices.js). `auto`: as the scale of the column of the groups says.
+  // The three forms for groups (services/group-choices.js). `auto`: a trend where the column of the groups has an order.
   const compareBy = ref('mean');
-  const groupsOrdered = ref('auto');
+  const groupsGoal = ref('auto');
   const controlGroup = ref('');
   const controlTest = ref('dunn');
   const repeatedVariables = ref([]);
+  const repeatedControl = ref('');
   const repeatedMeanPostHoc = ref('t');
   const repeatedRankPostHoc = ref('signed-rank');
   const repeatedAdjust = ref('holm');
@@ -867,10 +868,11 @@ export function useAnalysisOptions(dataset) {
     ttestConfidence,
     ttestSignedTests,
     compareBy,
-    groupsOrdered,
+    groupsGoal,
     controlGroup,
     controlTest,
     repeatedVariables,
+    repeatedControl,
     repeatedMeanPostHoc,
     repeatedRankPostHoc,
     repeatedAdjust,

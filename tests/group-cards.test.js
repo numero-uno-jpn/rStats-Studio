@@ -22,7 +22,7 @@ const variables = [column('y'), column('later'), column('score', 'integer', 'ord
 const data = table(variables, Array.from({ length: 45 }, (_, i) => [
   10 + ((i * 7) % 11) + (i % 3), 11 + ((i * 5) % 13), 1 + ((i * 3) % 5), ordinal.levels[(i * 7) % 3 === 0 ? 0 : (i % 2) + 1], i % 2 ? 'b' : 'a', ordinal.levels[i % 3]]));
 const defaults = JSON.parse(JSON.stringify(useAnalysisOptions(ref({ variables: [], rows: [] })).analysisOptionDefaults));
-const NEW_SETTINGS = ['compareBy', 'groupsOrdered', 'controlGroup', 'controlTest', 'repeatedVariables', 'repeatedMeanPostHoc', 'repeatedRankPostHoc', 'repeatedAdjust'];
+const NEW_SETTINGS = ['compareBy', 'groupsGoal', 'controlGroup', 'repeatedControl', 'controlTest', 'repeatedVariables', 'repeatedMeanPostHoc', 'repeatedRankPostHoc', 'repeatedAdjust'];
 
 const OLD = [
   ['ttests', { ttestMode: 'independent', outcomeVariable: 'y', groupVariable: 'arm' }, 'groups', 'welch-t'],
@@ -87,4 +87,30 @@ test('a row filter of an analysis, and the page that a browser tab had open, mov
   assert.deepEqual([view.section, view.lastAnalysisSection, view.leftAnalysis.section, view.options.repeatedVariables], ['repeated', 'repeated', 'groups', ['y', 'later']]);
   const other = { section: 'glm', options: {} };
   assert.equal(withGroupView(other), other);
+});
+
+test('the order, the control and `none` of the cards of one day become what is asked, and the test stays', () => {
+  const read = (section, options, result = {}) => {
+    const block = { section, options: { compareBy: 'mean', groupsOrdered: 'auto', controlGroup: '', anovaPostHoc: 'games-howell', nonparametricPostHoc: 'dunn', repeatedMeanPostHoc: 't', repeatedRankPostHoc: 'signed-rank', outcomeVariable: 'y', groupVariable: 'dose', ...options }, result, inputSnapshot: { dataset: data } };
+    const card = withGroupSection(block);
+    assert.equal(card.result, result);
+    assert.equal(Object.hasOwn(card.options, 'groupsOrdered'), false);
+    assert.equal(withGroupSection(card), card);
+    return card.options;
+  };
+  const goal = (...card) => read(...card).groupsGoal;
+  assert.equal(goal('groups', { groupsOrdered: true }), 'trend');
+  assert.equal(goal('groups', {}), 'auto');
+  assert.equal(goal('groups', { groupsOrdered: false }), 'pairs');
+  assert.equal(goal('groups', { groupsOrdered: false, controlGroup: 'low' }, { control: { group: 'low' } }), 'control');
+  // A control that was left from another column took no part.
+  assert.equal(goal('groups', { groupsOrdered: false, controlGroup: 'z' }), 'pairs');
+  const alone = read('groups', { groupsOrdered: false, anovaPostHoc: 'none' });
+  assert.deepEqual([alone.groupsGoal, alone.anovaPostHoc], ['overall', 'games-howell']);
+  // Only the method that the card used counts.
+  assert.equal(goal('groups', { groupsOrdered: false, compareBy: 'rank', anovaPostHoc: 'none' }), 'pairs');
+  assert.equal(goal('groups', { groupsOrdered: false, compareBy: 'mean', outcomeVariable: 'grade', nonparametricPostHoc: 'none' }), 'overall');
+  assert.equal(goal('repeated', { repeatedVariables: ['y', 'later'], repeatedMeanPostHoc: 'none' }), 'overall');
+  const view = withGroupView({ section: 'repeated', options: { groupsOrdered: true, repeatedVariables: ['y'] } });
+  assert.deepEqual(view.options, { groupsGoal: 'trend', repeatedVariables: ['y'] });
 });

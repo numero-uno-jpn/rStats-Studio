@@ -105,7 +105,8 @@ export function useAnalysisChoices(ctx) {
     // Which columns hold one person's measurements cannot be guessed.
     ctx.repeatedVariables.value = [];
     ctx.compareBy.value = 'mean';
-    ctx.groupsOrdered.value = 'auto';
+    ctx.groupsGoal.value = 'auto';
+    ctx.repeatedControl.value = '';
     ctx.controlGroup.value = '';
     const ordinalResponse = imported.variables.find((v) => v.role === 'ordinal' && v.id !== undefined) ?? categorical;
     ordinalResponseVariable.value = ordinalResponse?.id ?? '';

@@ -36,7 +36,7 @@ test('two groups left by the filter bring the settings of two groups', async ({ 
   await pickColumn(page, 'outcome-variable', 'y');
   await pickColumn(page, 'group-variable', 'arm');
   await page.locator('#compare-by').selectOption('rank');
-  await expect(page.locator('#nonparametric-posthoc')).toBeVisible();
+  await expect(page.locator('#groups-goal')).toBeVisible();
   await filter(page, 'arm == "x" | arm == "y"');
   await expect(page.locator('#nonparametric-two-group-test')).toBeVisible();
 });

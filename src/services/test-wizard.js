@@ -307,7 +307,7 @@ export const comparesPairs = (test, answers) => ['all', 'control'].includes(answ
 
 const twoSided = { ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95 };
 // Everything the form for groups asks before the test: nothing chosen earlier is left (services/group-choices.js).
-const byRank = { compareBy: 'rank', groupsOrdered: false, controlGroup: '' };
+const byRank = { compareBy: 'rank', groupsGoal: 'pairs', controlGroup: '' };
 const rankDefaults = { nonparametricAlternative: 'two.sided', nonparametricMu: 0, nonparametricExact: 'auto', nonparametricCorrect: 'true', nonparametricConfLevel: 0.95 };
 
 /**
@@ -329,15 +329,15 @@ export function analysisFor(test, answers, facts) {
       return { section: 'repeated', settings: { ...byMean, ...measurements, ...twoSided } };
     case 'welch-anova': case 'anova': {
       const equal = test === 'anova';
-      return { section: 'groups', settings: { ...byMean, ...groups, anovaVarEqual: equal, anovaPostHoc: !all ? 'none' : equal ? 'tukey' : 'games-howell' } };
+      return { section: 'groups', settings: { ...byMean, ...groups, groupsGoal: all ? 'pairs' : 'overall', anovaVarEqual: equal, anovaPostHoc: equal ? 'tukey' : 'games-howell' } };
     }
     case 'brunner-munzel': case 'mann-whitney':
       return { section: 'groups', settings: { ...byRank, ...groups, ...rankDefaults, nonparametricConfInt: test === 'mann-whitney', nonparametricTwoGroupTest: test === 'mann-whitney' ? 'wilcoxon' : test } };
     case 'kruskal-wallis':
-      return { section: 'groups', settings: { ...byRank, ...groups, nonparametricPostHoc: all ? 'dunn' : 'none', nonparametricAdjust: 'auto' } };
+      return { section: 'groups', settings: { ...byRank, ...groups, groupsGoal: all ? 'pairs' : 'overall', nonparametricPostHoc: 'dunn', nonparametricAdjust: 'auto' } };
     case 'dunnett': case 'dunn-control': case 'steel':
-      return { section: 'groups', settings: { ...(test === 'dunnett' ? byMean : byRank), ...groups, controlGroup: answers.control, controlTest: test === 'steel' ? 'steel' : 'dunn' } };
-    case 'jonckheere': return { section: 'groups', settings: { ...byRank, ...groups, groupsOrdered: true } };
+      return { section: 'groups', settings: { ...(test === 'dunnett' ? byMean : byRank), ...groups, groupsGoal: 'control', controlGroup: answers.control, controlTest: test === 'steel' ? 'steel' : 'dunn' } };
+    case 'jonckheere': return { section: 'groups', settings: { ...byRank, ...groups, groupsGoal: 'trend' } };
     case 'signed-rank': return { section: 'repeated', settings: { ...byRank, ...measurements, ...twoSided } };
     case 'mcnemar': return generated('mcnemarTest', 'sig-01', { columns: { x: names[0], y: names[1] } });
     case 'cochran-q': return generated('cochranQTest', 'sig-01', { columns: { y: names } });

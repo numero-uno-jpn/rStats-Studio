@@ -4,12 +4,12 @@ import TTestOptions from '../ttests/TTestOptions.vue';
 import CompareBy from './CompareBy.vue';
 import { useGroupChoices } from './use-choices.js';
 
-const { O, by, byValues, choices, numericVariables, testName } = useGroupChoices('one-sample');
+const { O, by, byValues, choices, numericVariables, plan } = useGroupChoices('one-sample');
 </script>
 
 <template>
   <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" kind="numeric" :variables="numericVariables" required />
   <CompareBy v-model:by="by" :values="byValues" :rank-only="choices.rankOnly" :O="O" />
-  <p v-if="testName" class="form-hint" id="test-that-runs" role="status">{{ O('groups.willRun', { test: testName }) }}</p>
+  <div v-if="plan.length" id="test-that-runs" role="status"><p v-for="line in plan" :key="line" class="form-hint">{{ line }}</p></div>
   <TTestOptions mode="oneSample" :by="by" />
 </template>

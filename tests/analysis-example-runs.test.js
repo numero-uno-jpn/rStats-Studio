@@ -17,7 +17,7 @@ import { sampleDataset } from './helpers/sample-data.js';
 // What can be chosen: [analysis, setting, values, the form that lists them, for which settings of the example it counts].
 const MODELS = [
   ['groups', 'compareBy', ['mean', 'rank']],
-  ['groups', 'groupsOrdered', [false, true]],
+  ['groups', 'groupsGoal', ['pairs', 'control', 'trend']],
   ['repeated', 'compareBy', ['mean', 'rank']],
   ['groups', 'method', ['welch', 'student']],
   ['groups', 'anovaVarEqual', [false, true]],

@@ -3,8 +3,8 @@ import { cloneOptionValue } from './notebook.js';
 
 // The settings of an analysis, by how their names begin (tests/section-options.test.js compares them with what the analyses read).
 const PREFIXES = {
-  groups: ['outcomeVariable', 'groupVariable', 'compareBy', 'groupsOrdered', 'control', 'method', 'ttest', 'anova', 'nonparametric'],
-  repeated: ['repeated', 'compareBy', 'groupsOrdered', 'ttest'],
+  groups: ['outcomeVariable', 'groupVariable', 'compareBy', 'groupsGoal', 'control', 'method', 'ttest', 'anova', 'nonparametric'],
+  repeated: ['repeated', 'compareBy', 'groupsGoal', 'ttest'],
   'one-sample': ['outcomeVariable', 'compareBy', 'ttest'],
   correlation: ['correlation', 'outcomeVariable', 'predictorVariable'],
   regression: ['regression', 'ordinal', 'outcomeVariable', 'predictorVariable'],

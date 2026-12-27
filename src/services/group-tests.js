@@ -82,6 +82,21 @@ export function repeatedPairs(rows, names, method, tests, { pAdjustMethod = 'hol
   return { engine: result, pairs: lower(named), pAdjustMethod: result.pAdjustMethod ?? null, warnings: result.warnings ?? [] };
 }
 
+/**
+ * Each measurement against one of them (its place in `names`), the pairs of measurements taken one by one:
+ * [{ group1: the reference, group2, statistic, pValue }], the p-values adjusted for these comparisons only.
+ */
+export function againstMeasurement(rows, names, reference, method, tests, { pAdjustMethod = 'holm' } = {}) {
+  const column = (j) => rows.map((row) => row[j]);
+  const others = names.map((_, j) => j).filter((j) => j !== reference);
+  const engine = others.map((j) => (method === 't' ? tests.tTest : tests.wilcoxTest)(column(j), column(reference), { paired: true }));
+  const adjusted = tests.pAdjust(engine.map(({ pValue }) => pValue), { method: pAdjustMethod });
+  return {
+    engine, pAdjustMethod, warnings: [...new Set(engine.flatMap(({ warnings }) => warnings ?? []).map(String))],
+    pairs: others.map((j, i) => ({ group1: names[reference], group2: names[j], ...(method === 't' ? { statistic: engine[i].statistic } : {}), pValue: adjusted[i] })),
+  };
+}
+
 /** Each subject's own slope over the numbers of the measurements (1, 2, 3, …), and the t-test of their mean against 0. */
 export function repeatedTrend(rows, { confLevel = 0.95 }, tests) {
   const middle = (rows[0].length + 1) / 2;

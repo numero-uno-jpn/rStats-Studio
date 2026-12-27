@@ -6,6 +6,7 @@ import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
 import { analysisHelp } from './i18n/help/analysis.js';
 import { beginnerGuideMessages } from './i18n/help/beginner-guide.js';
 import guidesByExport from './data/beginner-guides/by-export.json';
+import { pairsAsked } from './services/group-choices.js';
 import { GUIDE_SETTINGS, guideConceptsFor } from './services/beginner-guides.js';
 import { methodReferenceMessages } from './i18n/help/method-references.js';
 import referencesByFunction from './data/references/by-function.json';
@@ -224,7 +225,7 @@ const {
   multivariateCaNaAction, multivariateCaDimensions, multivariateCaCoordinateType, multivariateCaSupRows,
   multivariateCaSupColumns, multivariateCaAxis1, multivariateCaAxis2, multivariateMdsDimensions,
   multivariateMdsDistance, multivariateMdsMinkowskiP, multivariateMdsAdd, multivariateMdsXRet, method,
-  ttestMode, pairedVariable, ttestMu, ttestAlternative, ttestConfidence, compareBy, groupsOrdered, controlGroup, repeatedVariables, anovaVarEqual, anovaPostHoc,
+  ttestMode, pairedVariable, ttestMu, ttestAlternative, ttestConfidence, compareBy, groupsGoal, controlGroup, repeatedVariables, anovaVarEqual, anovaPostHoc,
   correlationMethod, correlationAlternative, correlationConfidence, correlationExact, correlationContinuity,
   nonparametricTwoGroupTest, nonparametricAlternative, nonparametricMu, nonparametricExact, nonparametricCorrect, nonparametricConfInt,
   nonparametricConfLevel, nonparametricTolRoot, nonparametricPostHoc, nonparametricAdjust,
@@ -382,7 +383,7 @@ const analysisMethodHelp = computed(() => {
 // The settings that say which method the guide and the literature are about.
 const methodSettings = (names) => ({
   ...Object.fromEntries(names.map((name) => [name, analysisOptionState[name].value])),
-  groupTest: groupTestChoices.value?.test ?? null, groupControl: groupTestChoices.value?.control ?? '',
+  groupTest: groupTestChoices.value?.test ?? null, groupControl: groupTestChoices.value?.goal === 'control', ...pairsAsked(groupTestChoices.value),
   typedGroupCount: analysisOptionState.directTable.value.cells.length,
   // Events and total of one group: the test of the form is not the one used.
   ...(directEntry.active.value && directEntry.oneProportion.value ? { contingencyTest: 'binomial' } : {}),

@@ -19,6 +19,7 @@ async function open(page, section, { words = '', locale = 'en' } = {}) {
   if (words) await panel.getByRole('searchbox').fill(words);
   await panel.locator(`[data-section="${section}"]`).first().click();
 }
+const goal = (page, value) => page.locator(`#groups-goal input[value="${value}"]`);
 const willRun = (page) => page.locator('#test-that-runs');
 async function run(page) {
   await page.locator('.run-button').click();
@@ -34,15 +35,33 @@ test('separate groups: the columns, means or ranks, the order and the control de
   await pickColumn(page, 'outcome-variable', 'before');
   await pickColumn(page, 'group-variable', 'sex');
   await expect(willRun(page)).toContainText('Welch’s t-test');
-  await expect(page.locator('#groups-ordered')).toHaveCount(0);
+  await expect(page.locator('#groups-goal')).toHaveCount(0);
   await page.locator('#compare-by').selectOption('rank');
   await expect(willRun(page)).toContainText('Brunner–Munzel');
   await pickColumn(page, 'group-variable', 'arm');
   await expect(willRun(page)).toContainText('Kruskal–Wallis');
+  await expect(goal(page, 'pairs')).toBeChecked();
+  await expect(willRun(page)).toContainText('all pairs are compared (3): Dunn’s test (Holm)');
+  await goal(page, 'control').check();
+  await expect(willRun(page)).toHaveCount(0);
+  // Nothing is compared in place of a reference that is not chosen.
+  await page.locator('.run-button').click();
+  await expect(page.locator('main')).toContainText('Choose the reference to compare the others with.');
+  await expect(page.locator('[data-table="pairs"], [data-table="control"]')).toHaveCount(0);
   await page.locator('#control-group').selectOption('control');
+  await expect(willRun(page)).toContainText('(2)');
   await run(page);
+  await expect(page.locator('[data-table="control"]')).toContainText('Pairs compared: 2');
   await expect(page.locator('[data-table="control"] tbody tr')).toHaveCount(2);
-  await page.locator('#groups-ordered').check();
+  // With two groups the question goes; it is as it was when there are three again.
+  await pickColumn(page, 'group-variable', 'sex');
+  await expect(page.locator('#groups-goal')).toHaveCount(0);
+  await pickColumn(page, 'group-variable', 'arm');
+  await expect(goal(page, 'control')).toBeChecked();
+  await goal(page, 'overall').check();
+  await run(page);
+  await expect(page.locator('[data-table="pairs"], [data-table="control"]')).toHaveCount(0);
+  await goal(page, 'trend').check();
   await expect(willRun(page)).toContainText('Jonckheere');
   await expect(page.locator('#control-group')).toHaveCount(0);
   await run(page);
@@ -59,7 +78,7 @@ test('ordered groups: words start by their letters, are put in order on the spot
   await pickColumn(page, 'outcome-variable', 'before');
   await pickColumn(page, 'group-variable', 'pain');
   await expect(page.locator('#groups-order')).toHaveCount(0);
-  await page.locator('#groups-ordered').check();
+  await goal(page, 'trend').check();
   const items = page.locator('#groups-order [data-sortable-index]');
   await expect(items).toHaveText([/^\s*1\s*high\s*$/, /^\s*2\s*low\s*$/, /^\s*3\s*mid\s*$/]);
   await run(page);
@@ -72,7 +91,7 @@ test('ordered groups: words start by their letters, are put in order on the spot
   await run(page);
   await expect(page.locator('[data-table="trend"]')).toContainText('low < mid < high');
   expect(await page.locator('[data-table="trend"] tbody').innerText()).not.toBe(before);
-  await page.locator('#groups-ordered').uncheck();
+  await goal(page, 'pairs').check();
   await expect(page.locator('#groups-order')).toHaveCount(0);
 });
 
@@ -97,7 +116,12 @@ test('paired groups: two or more measurements of one person', async ({ page }) =
   await run(page);
   await expect(page.locator('[data-table="test"]')).toContainText('χ²');
   await shot(page, 'repeated-friedman');
-  await page.locator('#groups-ordered').check();
+  await goal(page, 'control').check();
+  await page.locator('#control-group').selectOption(ids[1]);
+  await run(page);
+  await expect(page.locator('[data-table="pairs"]')).toContainText('comparisons with week1');
+  await expect(page.locator('[data-table="pairs"] tbody tr')).toHaveCount(2);
+  await goal(page, 'trend').check();
   await expect(willRun(page)).toContainText('Page');
   await run(page);
   await expect(page.locator('[data-table="trend"]')).toContainText('before < week1 < week2');
@@ -138,7 +162,7 @@ test('a project with cards of the former three analyses: they open in the new fo
     for (const card of project.notebook) {
       card.section = 'ttests';
       card.options.ttestMode = 'independent';
-      for (const name of ['compareBy', 'groupsOrdered', 'controlGroup', 'controlTest', 'repeatedVariables', 'repeatedMeanPostHoc', 'repeatedRankPostHoc', 'repeatedAdjust']) delete card.options[name];
+      for (const name of ['compareBy', 'groupsGoal', 'controlGroup', 'repeatedControl', 'controlTest', 'repeatedVariables', 'repeatedMeanPostHoc', 'repeatedRankPostHoc', 'repeatedAdjust']) delete card.options[name];
       delete card.result.test;
     }
     return JSON.stringify(project);
