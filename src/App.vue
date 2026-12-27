@@ -29,7 +29,12 @@ import { isResultColumn } from './services/transforms/derived-columns.js';
 import DataReshapeDialog from './components/DataReshapeDialog.vue';
 import { encodingChoices, importNotes, naTextNote, reshapeText } from './i18n/data-reshape.js';
 import AnalysisBrowser from './components/AnalysisBrowser.vue';
+import { handedOn } from './analyses/handed-on.js';
+import { PLACES } from './data/analysis-areas.js';
+import { bindings } from './generated/bindings/index.js';
 import { notebookModels } from './generated/run.js';
+import { browserText } from './i18n/analysis-browser.js';
+import { usesOf } from './services/analysis-steps.js';
 import ErrorBanner from './components/ErrorBanner.vue';
 import PaneExpandButton from './components/PaneExpandButton.vue';
 import AppIcon from './components/AppIcon.vue';
@@ -899,6 +904,21 @@ function openSourceRecord(record) {
   closeVariableInspector();
   openHistory(record);
 }
+// The analyses that go on from the result shown (analyses/handed-on.js), listed by the dialog that chooses an analysis.
+const resultUses = computed(() => {
+  const record = analysisResult.value;
+  const model = record && !record.draft && !record.comparison ? handedOn(record) : null;
+  const uses = model ? usesOf(model.fn, bindings) : [];
+  if (!uses.length) return null;
+  const used = new Set(uses.map(({ section: id }) => id));
+  const headings = [...new Set([...PLACES].filter(([id]) => used.has(id)).map(([, { group }]) => browserText(locale.value, group)))]; // in the order of the list
+  const names = headings.slice(0, 3).join(['ja', 'zh'].includes(locale.value) ? '、' : ', ');
+  return { name: record.title || record.label, uses, robust: model.robust, help: headings.length > 3 ? browserText(locale.value, 'andMore', { names }) : names };
+});
+const openResultUses = (event) => analysisPickerRef.value?.showUses(resultUses.value, event.currentTarget);
+function useResultIn({ section: id, key, path }) {
+  return openWithModel({ section: id, key, path, card: analysisResult.value.id });
+}
 function compareMeans() {
   const { id } = analysisResult.value;
   return openWithModel({ section: COMPARISON_SECTION, key: 'sig-03', path: 'object', card: id, columns: { specs: modelFactors.value.slice(0, 1).map(({ name }) => name) } });
@@ -1037,7 +1057,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button type="button" data-view="analysis" :aria-pressed="analysisViewActive" @click="showCentreView('analysis')">{{ centreViewCopy.analysis }}</button>
       </div>
       <div id="centre-nav-picker" class="centre-nav-picker">
-        <AnalysisBrowser v-if="analysisViewActive" ref="analysisPickerRef" :section="section" :locale="locale" :t="t" :made="madeResults" @select="navigate" @closed="onPickerClosed">
+        <AnalysisBrowser v-if="analysisViewActive" ref="analysisPickerRef" :section="section" :locale="locale" :t="t" :made="madeResults" @select="navigate" @use="useResultIn" @closed="onPickerClosed">
           <template #top="{ hide }"><button type="button" class="test-wizard-open ui-button ui-button--primary self-start" @click="hide(); openTestWizard()">{{ testWizardCopy }}</button></template>
         </AnalysisBrowser>
       </div>
@@ -1129,6 +1149,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
         <ErrorBanner v-if="analysisError" :message="analysisError" :detail="analysisErrorDetail" :locale="locale" /><ErrorBanner v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" :message="analysisResult.errorMessage" :detail="analysisResult.errorDetail || ''" :locale="locale" />
         <p v-if="modelFactors" class="compare-means"><button type="button" class="ui-button ui-button--secondary" @click="compareMeans">{{ optionText(locale)('compareMeans') }}</button> <span class="ui-help">{{ optionText(locale)('compareMeans.help') }}</span></p>
+        <p v-if="resultUses" class="compare-means result-uses"><button type="button" class="ui-button ui-button--secondary" aria-haspopup="dialog" @click="openResultUses">{{ browserText(locale, 'useResult') }}</button> <span class="ui-help">{{ resultUses.help }}</span></p>
         <p v-if="resultColumnOffer" class="compare-means result-columns-open">
           <template v-if="activeCardStatus?.state === 'latest'"><button type="button" class="ui-button ui-button--secondary" @click="resultColumnsOpen = true">{{ resultColumnCopy('open') }}</button> <span class="ui-help">{{ resultColumnCopy('help') }}</span></template>
           <span v-else class="ui-help">{{ resultColumnCopy('notLatest') }}</span>

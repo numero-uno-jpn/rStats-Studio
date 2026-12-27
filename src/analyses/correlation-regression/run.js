@@ -208,7 +208,8 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const O = optionText(executionLocale);
     const clusterVariable = errors === 'cluster' ? variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale }).variable('regressionClusterVariable', 'clusterVariable') : null;
     const clusters = clusterVariable && data[keyFor(clusterVariable.id)];
-    const values = rs.lm(formula, withKnownClusters(data, clusters), lmOptions);
+    const known = withKnownClusters(data, clusters);
+    const values = rs.lm(formula, known, lmOptions);
     const robust = errors === 'model' ? null : robustErrors({ rs, fit: values, kind: errors, clusters, level: confidenceLevel });
     const confidenceInterval = robust ? { lower: robust.lower, upper: robust.upper } : api.tests.confint(values, { level: confidenceLevel });
     const plotApi = await loadRStatsPlot();
@@ -276,7 +277,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const rows = rowValues(values, executionDataset.rows.length, {
       standardized: rs.lmRstandard, leverage: rs.lmHatvalues, cooks: rs.lmCooksDistance,
     }, (place) => !weights || Number(weights[place]) !== 0);
-    result = { kind: 'regression', ...(robust ? { robust } : {}), ...(effects ? { effects } : {}), inflation: modelInflation(api, values), rows, values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: withLimits(plotApi.coefPlotData(values, { level: confidenceLevel }), robust), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+    result = { kind: 'regression', ...(known !== data ? { ownData: true } : {}), ...(robust ? { robust } : {}), ...(effects ? { effects } : {}), inflation: modelInflation(api, values), rows, values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: withLimits(plotApi.coefPlotData(values, { level: confidenceLevel }), robust), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
   }
   }
   return result;

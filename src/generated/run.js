@@ -9,12 +9,14 @@ import { cardStatusMessages, generatedMessages } from '../i18n/app-copy.js';
 import { columnPickerLabel } from '../i18n/column-picker.js';
 import { dataNoteTemplate } from '../i18n/data-notes.js';
 import { columnCountProblem, columnLimits } from '../services/column-candidates.js';
-import { bindingFor, bindingText } from './catalog.js';
+import { bindingFor } from './catalog.js';
 import { formDefinition, withParts } from './definition.js';
 import { withDottedNames } from './dotted-names.js';
 import { overloadBinding, resolveCall } from './form-state.js';
 import { keepsMissing, readable } from './outcomes.js';
 import { slopesFor } from './slopes.js';
+import { handedOn } from '../analyses/handed-on.js';
+import { createTranslator } from '../i18n/messages.js';
 import { hasAdditions, modelEffects } from '../analyses/model-effects.js';
 import { modelParts } from './model-parts.js';
 // ui-metadata.js uses Vite's import.meta.glob, so it is loaded only when a call is prepared (not under Node).
@@ -29,16 +31,17 @@ export function entryPointOf(metadata) {
   return metadata.subpaths.find((path) => path !== '.')?.slice(2) ?? metadata.areas.find((area) => area !== 'root');
 }
 
-/** The fitted models the Notebook offers to a model-result-picker: cards of bindings marked `fits`. */
+/** The fitted models the Notebook offers to a model-result-picker: cards of bindings marked `fits`, and of forms of their own (analyses/handed-on.js). */
 export function notebookModels(records, locale = 'en') {
   return (records || []).flatMap((record) => {
-    const binding = bindingFor(record.section);
-    if (!binding?.fits || !record.result?.values) return [];
+    const model = handedOn(record);
+    if (!model) return [];
     return [{
       id: record.id,
-      label: record.title || bindingText(binding.title, locale),
-      fitClass: binding.fn,
-      value: record.result.values,
+      label: record.title || createTranslator(locale)(record.section),
+      fitClass: model.fn,
+      value: model.value,
+      ...(model.robust ? { robust: true } : {}),
       columnIds: record.dependencies?.columnIds ?? [],
     }];
   });

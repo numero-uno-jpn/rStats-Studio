@@ -5,6 +5,7 @@ import { computed, inject, onBeforeUnmount, ref, watchEffect } from 'vue';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import ColumnListPicker from '../components/ColumnListPicker.vue';
 import FormField from '../components/fields/FormField.vue';
+import { browserText } from '../i18n/analysis-browser.js';
 import GeneratedField from './GeneratedField.vue';
 import HelpText from './HelpText.vue';
 import { helpOf } from './help.js';
@@ -38,6 +39,7 @@ const update = (value) => emit('update', value);
 const multiple = computed(() => Boolean(modelSpec(props.overload, props.control.path)?.multiple));
 const chosenModels = computed(() => (kind.value === 'model' ? [props.value?.card, props.value?.cards].flat().filter(Boolean) : []));
 const goneModels = computed(() => chosenModels.value.filter((id) => !props.models.some((model) => model.id === id)));
+const plainErrors = computed(() => props.models.some(({ id, robust }) => robust && chosenModels.value.includes(id)));
 const nothingToChoose = computed(() => (kind.value === 'model' ? !props.models.length && !goneModels.value.length
   : kind.value === 'position' && !props.variables.length && !props.value));
 const noModelsText = computed(() => (!required.value ? props.copy.noModelsOptional : props.otherResults ? props.copy.noModelsUsable : props.copy.noModels));
@@ -70,6 +72,7 @@ if (more && kind.value !== 'form') {
         <option v-if="goneModels.length" :value="goneModels[0]" disabled>{{ copy.modelGone }}</option>
         <option v-for="model in models" :key="model.id" :value="model.id">{{ model.label }}</option>
       </select>
+      <p v-if="plainErrors" class="option-field-note generated-plain-errors">{{ browserText(locale, 'plainErrors') }}</p>
       <div v-if="!models.length" class="generated-makers">
         <p class="option-field-note">{{ noModelsText }}</p>
         <ul><li v-for="maker in makers.slice(0, shownMakers)" :key="maker.section"><button type="button" class="ui-button ui-button--text" @click="openAnalysis?.(maker.section)">{{ maker.name }}</button></li>

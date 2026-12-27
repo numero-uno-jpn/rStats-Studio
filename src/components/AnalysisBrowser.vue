@@ -25,7 +25,7 @@ const props = defineProps({
   /** The functions whose results the log holds for other analyses. */
   made: { type: Array, default: () => [] },
 });
-const emit = defineEmits(['select', 'closed']);
+const emit = defineEmits(['select', 'use', 'closed']);
 
 const RECENT_KEY = 'rStatsStudioRecentAnalyses';
 const RECENT_COUNT = 5;
@@ -34,7 +34,15 @@ const SHOWN_AT_ONCE = 60;
 const { open, area, search, trigger, searchInput, panel, content, show, hide, showArea, onKeydown, onPanelClick } = useBrowserDialog({
   first: () => shown.value[0]?.id, choose, choices: '[data-section], [data-recent]',
 });
-defineExpose({ show });
+// The analyses a result can be used in, as a page of its own: { name, uses: [{ section, … }], robust }.
+const given = shallowRef(null);
+async function showUses(result, from) {
+  await show(from);
+  given.value = result;
+  await showArea('result');
+  content.value?.querySelector('[data-section]')?.focus({ preventScroll: true });
+}
+defineExpose({ show: () => show(), showUses });
 watch(open, (shown) => { if (!shown) emit('closed'); }, { flush: 'post' });
 const guides = shallowRef(new Map());
 const recent = ref(readRecent());
@@ -53,13 +61,17 @@ const chosen = ref('first');
 watch([area, open], () => { chosen.value = 'first'; }, { flush: 'sync' });
 watch(search, (now, before) => { if (!goesOn(now, before)) chosen.value = 'first'; }, { flush: 'sync' });
 const searching = computed(() => Boolean(search.value.trim()));
+const usesByHeading = computed(() => {
+  const used = new Set(given.value?.uses.map(({ section }) => section));
+  return AREAS.flatMap(({ id: page, groups }) => Object.entries(groups).map(([id, list]) => ({ id: `${page}.${id}`, list: list.split(' ').filter((name) => used.has(`rs:${name}`)).join(' ') })));
+});
 const groupSides = computed(() => {
-  const groups = area.value === 'common'
+  const groups = area.value === 'result' ? usesByHeading.value : area.value === 'common'
     ? COMMON.map(({ heading, list }) => ({ id: heading, list }))
     : Object.entries(AREAS.find(({ id }) => id === area.value).groups).map(([id, list]) => ({ id: `${area.value}.${id}`, list }));
   const groupsIn = (part) => groups.map(({ id, list }) => {
-    const members = sectionsIn(list).map((section) => itemOf.value.get(section)).filter((item) => item && !item.only);
-    const items = area.value === 'common' ? { first: members, next: [] } : splitSteps(members);
+    const members = sectionsIn(list).map((section) => itemOf.value.get(section)).filter((item) => item && (area.value === 'result' || !item.only)).map((item) => (area.value === 'result' ? { ...item, needs: null, note: '' } : item));
+    const items = ['common', 'result'].includes(area.value) ? { first: members, next: [] } : splitSteps(members);
     return { id, items: items[part] };
   }).filter(({ items }) => items.length).map(({ id, items: members }) => {
     // What holds for the whole group is said once, beside its heading.
@@ -98,7 +110,9 @@ watch([open, () => props.locale], async ([shown, locale], [, before] = []) => {
 function choose(id) {
   recent.value = [id, ...recent.value.filter((item) => item !== id)].slice(0, RECENT_COUNT);
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent.value)); } catch { /* a preference only */ }
-  emit('select', id);
+  const use = !searching.value && area.value === 'result' && given.value.uses.find(({ section }) => section === id);
+  if (use) emit('use', use);
+  else emit('select', id);
   hide();
 }
 </script>
@@ -135,7 +149,9 @@ function choose(id) {
           <template v-if="!searching">
             <div v-if="area !== 'common'" class="browser-title">
               <button type="button" class="browser-back ui-button ui-button--text" @click="showArea('common')"><AppIcon name="previous" /> {{ W('back') }}</button>
-              <h2>{{ W(area) }}</h2>
+              <h2>{{ W(area === 'result' ? 'useResult' : area) }}</h2>
+              <p v-if="area === 'result'" class="browser-count browser-given">{{ given.name }}</p>
+              <p v-if="area === 'result' && given.robust" class="browser-count browser-given">{{ W('plainErrors') }}</p>
             </div>
             <section v-else-if="recentItems.length" class="browser-recent" aria-labelledby="analysis-recent">
               <h3 id="analysis-recent">{{ W('recent') }}</h3>

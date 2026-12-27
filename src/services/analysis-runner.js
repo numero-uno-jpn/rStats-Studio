@@ -1,12 +1,18 @@
 // Where an analysis is calculated: in a worker, so that the page can be used and the calculation stopped, or in the page
 // itself where there is no worker (the unit tests, a worker that could not be loaded).
 import { toRaw } from 'vue';
+import { handedOn } from '../analyses/handed-on.js';
 import { postPlain } from './plain-copy.js';
 import { markRStatsError } from './rstats-areas.js';
 
 const KEPT_MODELS = 30;
 export class RunCancelled extends Error {}
 
+/** The model in a result that other analyses may use. */
+function modelIn(section, result) {
+  const model = toRaw(handedOn({ section, result })?.value);
+  return model && typeof model === 'object' ? model : null;
+}
 const liveHere = new WeakSet(); // models calculated in the page
 const heldThere = new WeakMap(); // the values the page got of a model → its id in the worker
 let held = []; // the ids of the models in the worker, oldest first
@@ -59,15 +65,16 @@ function start() {
 
 function finish({ id, result, options, error }) {
   if (active?.id !== id) return;
-  const { resolve, reject, keep } = active;
+  const { resolve, reject, keep, job } = active;
   if (error && /could not be loaded|dynamically imported module/i.test(error.message)) { giveUp(); return; }
   active = null;
   if (error) {
     const made = new ({ RangeError, TypeError }[error.name] ?? Error)(error.message);
     reject(error.engine ? markRStatsError(made) : made);
   } else {
-    if (keep && result.values && typeof result.values === 'object') {
-      heldThere.set(result.values, id);
+    const model = keep && modelIn(job.section, result);
+    if (model) {
+      heldThere.set(model, id);
       held.push(id);
       if (held.length > KEPT_MODELS) worker.postMessage({ forget: held.shift() });
     }
@@ -92,7 +99,8 @@ function next() {
 async function runHere({ job, keep, resolve, reject }) {
   try {
     const done = await here(job);
-    if (keep && done.result.values && typeof done.result.values === 'object') liveHere.add(toRaw(done.result.values));
+    const model = keep && modelIn(job.section, done.result);
+    if (model) liveHere.add(model);
     resolve(done);
   } catch (error) { reject(error); }
 }

@@ -76,7 +76,9 @@ test('emmeans: means of an lm card from the Notebook', async ({ page }) => {
   await openGenerated(page, 'emmeans');
   // Without a fitted model: the analyses that make one, by name, and one click away.
   await expect(page.locator('.generated-missing')).toHaveText('Still to fill in: Fitted model, Means variables');
-  await page.locator('.generated-makers').getByRole('button', { name: 'Linear model', exact: true }).click();
+  await page.locator('.generated-makers').getByRole('button', { name: 'Regression', exact: true }).click();
+  await expect(page.locator('.options-card h2')).toHaveText('Regression');
+  await openGenerated(page, 'lm');
   await expect(page.locator('.generated-form[data-function="lm"]')).toBeVisible();
   await chooseVariable(page, 'generated-slot-response', 'score');
   await chooseColumns(page, 'generated-slot-predictors', ['group', 'age']);

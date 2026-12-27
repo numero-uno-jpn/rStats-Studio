@@ -94,7 +94,7 @@ test('the note says what an analysis needs or how it differs', () => {
   const items = new Map(analysisItems('en', createTranslator('en'), byExport, new Map()).map((item) => [item.id, item]));
   assert.equal(items.get('ttests').note, 'A numeric column and two groups, or two paired columns');
   assert.match(items.get('rs:tTest').note, /^Also in “/);
-  assert.equal(items.get('rs:lmCooksDistance').note, 'Uses the result of: Linear model');
+  assert.equal(items.get('rs:lmCooksDistance').note, 'Uses the result of: Regression');
   assert.match(items.get('rs:refGrid').note, /^Uses the result of: .+ or others$/);
   assert.match(items.get('rs:ICC').note, /six/);
 });

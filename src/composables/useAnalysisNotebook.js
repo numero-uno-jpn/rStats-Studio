@@ -17,6 +17,7 @@ import { analysisRowsText } from '../i18n/analysis-rows.js';
 import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
+import { handedOn, mayHandOn } from '../analyses/handed-on.js';
 import { modelCardIds, modelsUsed, resultKey } from '../services/card-models.js';
 import { columnMappingByName, remapOptionColumns } from '../services/column-mapping.js';
 import { addVersion } from '../services/dataset-versions.js';
@@ -253,10 +254,12 @@ export function useAnalysisNotebook(ctx) {
   const jobOf = ({ section: id, dataset: data, options, sourceRows, executionLocale, records }) => ({
     section: id, dataset: { ...toRaw(data), variables: toRaw(data.variables), rows: toRaw(data.rows) }, options, sourceRows: toRaw(sourceRows), locale: locale.value, executionLocale,
     numericColumns: toRaw(numericColumnVariables.value), methods: forecastCompareAvailableMethods,
-    records: records.map((record) => ({ id: record.id, section: record.section, title: record.title, result: { values: toRaw(record.result?.values) }, code: toRaw(record.result?.code) ?? null, dependencies: { columnIds: record.dependencies?.columnIds ?? [] } })),
+    records: records.map((record) => ({ record, model: handedOn(record) })).map(({ record, model }) => ({ id: record.id, section: record.section, title: record.title, handed: model?.fn ?? null, result: { values: toRaw(model?.value) }, code: toRaw(record.result?.code) ?? null, dependencies: { columnIds: record.dependencies?.columnIds ?? [] } })),
   });
+  /** The card with its model as it can be calculated with. */
+  const withModel = (card, values) => ({ ...toRaw(card), handed: handedOn(card).fn, result: { ...toRaw(card.result), values } });
   async function liveModel(card) {
-    const saved = toRaw(card.result?.values);
+    const saved = toRaw(handedOn(card)?.value);
     if (!saved || typeof saved !== 'object' || isLiveModel(saved)) return { of: saved, values: saved };
     const known = revivedModels.get(card.id);
     if (known?.of === saved && isLiveModel(known.values)) return known;
@@ -271,12 +274,12 @@ export function useAnalysisNotebook(ctx) {
         const used = card.dependencies?.models?.find((item) => item.id === id);
         const live = model && (!used || used.key === resultKey(model)) ? await liveModel(model) : null;
         if (!live) return null;
-        records.push({ ...toRaw(model), result: { ...toRaw(model.result), values: live.values } });
+        records.push(withModel(model, live.values));
       }
       const { result } = await runJob(jobOf({ section: card.section, dataset: buildAnalysisDataset(data).dataset, options, sourceRows: data.rows, executionLocale: card.locale || locale.value, records }), { keep: true });
       // The same model, or none: a random part or another version of the engine would give other numbers than the card shows.
       if (result.formattedByLocale.en !== card.result.formattedByLocale?.en) return null;
-      const live = { of: saved, values: toRaw(result.values) };
+      const live = { of: saved, values: toRaw(handedOn({ section: card.section, result })?.value) };
       revivedModels.set(card.id, live);
       return live;
     } catch { return null; }
@@ -331,7 +334,7 @@ export function useAnalysisNotebook(ctx) {
       if (!live) throw modelError('modelFailed', card);
       values.set(id, live.values);
     }
-    return analysisHistory.value.map((record) => (values.has(record.id) ? { ...toRaw(record), result: { ...toRaw(record.result), values: values.get(record.id) } } : record));
+    return analysisHistory.value.map((record) => (values.has(record.id) ? withModel(record, values.get(record.id)) : record));
   }
 
   // `draft`: the result is shown but not put into the Notebook (keepDraft does), and the one before stays until then.
@@ -465,7 +468,7 @@ export function useAnalysisNotebook(ctx) {
       const { result, options: optionsAfter } = await runJob(jobOf({
         section: executionSection, dataset: executionDataset, options: executionOptions, sourceRows: sourceDataset.rows, executionLocale,
         records: notebookRecords.filter((item) => modelIds.includes(item.id)),
-      }), { keep: Boolean(generatedBinding?.fits), owner: background ? null : executionId });
+      }), { keep: mayHandOn(executionSection), owner: background ? null : executionId });
       // A seed drawn by the run.
       Object.assign(executionOptions, optionsAfter);
       if (!isCurrentExecution()) {

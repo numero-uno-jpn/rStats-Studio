@@ -19,7 +19,10 @@ export function useBrowserDialog({ onShow = () => {}, first, choose, choices }) 
   // The page scrolls beside the areas; on a narrow screen the whole dialog does.
   watch([area, search], () => { for (const element of [content.value, content.value?.parentElement]) if (element) element.scrollTop = 0; }, { flush: 'post' });
 
-  async function show() {
+  let opener = null;
+  /** `from`: the button that opened it, when it is not `trigger`: the focus goes back there. */
+  async function show(from = null) {
+    opener = from;
     search.value = '';
     area.value = 'common';
     onShow();
@@ -32,7 +35,7 @@ export function useBrowserDialog({ onShow = () => {}, first, choose, choices }) 
     if (!open.value) return;
     panel.value?.close();
     open.value = false;
-    trigger.value?.focus();
+    (opener?.isConnected ? opener : trigger.value)?.focus();
   }
   async function showArea(id) {
     search.value = '';

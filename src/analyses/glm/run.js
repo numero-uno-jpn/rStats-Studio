@@ -205,6 +205,6 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     deviance: (model) => rs.glmResiduals(model, 'deviance'), pearson: (model) => rs.glmResiduals(model, 'pearson'),
     leverage: rs.glmHatvalues, cooks: rs.glmCooksDistance,
   }, (place, index) => fit.usedRows?.[index] !== false);
-  result = { kind: 'glm', ...(effects ? { effects } : {}), ...(robust ? { robust } : {}), ...(subgroups ? { subgroups } : {}), inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), ...(grouped ? { grouped } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
+  result = { kind: 'glm', ...(totals || data !== given ? { ownData: true } : {}), ...(effects ? { effects } : {}), ...(robust ? { robust } : {}), ...(subgroups ? { subgroups } : {}), inflation: modelInflation(api, fit), rows, ...(event ? { event } : {}), ...(grouped ? { grouped } : {}), values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
   return result;
 }

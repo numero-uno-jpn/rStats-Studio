@@ -2,7 +2,7 @@ import { computed, nextTick, ref, shallowRef, toRaw } from 'vue';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { bindingFor } from '../generated/catalog.js';
 import { exampleFormState } from '../generated/examples.js';
-import { overloadBinding } from '../generated/form-state.js';
+import { modelSpec, overloadBinding } from '../generated/form-state.js';
 import { notify } from './useNotifications.js';
 
 /**
@@ -67,11 +67,12 @@ export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndSho
     if (analysis.run) await runAndShowResults();
   }
 
-  /** The settings of a generated analysis for a model of another card, and the analysis opened with them. */
+  /** The settings of a generated analysis for a model of another card, and the analysis opened with them. `path`: null when the reader has to choose its field. */
   async function openWithModel({ section, key, path, card, columns = {} }) {
     try {
       const state = await generatedForm({ section, key, example: { columns } });
-      state.values[path] = { card };
+      const spec = path && modelSpec(overloadBinding(bindingFor(section), key), path);
+      if (spec) state.values[path] = spec.multiple ? { cards: [card] } : { card };
       analysisOptionRefs.generatedForms.value = JSON.parse(JSON.stringify({ ...toRaw(analysisOptionRefs.generatedForms.value), [section]: state }));
     } catch (error) {
       notify(error.message || String(error), { tone: 'error' });

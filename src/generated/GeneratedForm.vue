@@ -21,11 +21,12 @@ import { bindingFor, bindingText } from './catalog.js';
 import {
   compatibleVariables, controlKind, createFormState, fieldVariables, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, solvedPaths, stateFormula, takesColumn, variableScales,
 } from './form-state.js';
+import { makerOf } from '../analyses/handed-on.js';
 import { functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
 import { unlessTyping } from '../services/typing.js';
 
-const { analysisHistory, dataset, generatedForms, locale, section } = inject('analysisContext');
+const { analysisHistory, dataset, generatedForms, locale, section, t } = inject('analysisContext');
 const copy = computed(() => generatedMessages[locale.value] || generatedMessages.en);
 const binding = computed(() => bindingFor(section.value));
 const loaded = ref(null); // { manifest, translator } of the binding's area in the current locale
@@ -128,7 +129,7 @@ const formulaControl = computed(() => controls.value.find((control) => kindOf(co
 const onlyData = computed(() => !tiers.value.basic.length && !formulaControl.value && controls.value.some((control) => kindOf(control) === 'data'));
 const hasMore = computed(() => Boolean(tiers.value.more.length || tiers.value.tuning.length || (formulaControl.value && !formulaEdited.value && !predictors.value)));
 // The analyses that make a model for the field, by their names (those whose results the log keeps for others).
-const makersFor = (path) => modelSpec(overload.value, path).kinds.map((fn) => 'rs:' + fn).filter((id) => bindingFor(id)?.fits).map((id) => ({ section: id, name: bindingText(bindingFor(id).title, locale.value) }));
+const makersFor = (path) => [...new Set(modelSpec(overload.value, path).kinds.map(makerOf).filter(Boolean))].map((id) => ({ section: id, name: t(id) }));
 function controlProps(control) {
   const kind = kindOf(control);
   return {

@@ -17,6 +17,7 @@
 .browser-content:focus { outline: none; }
 .browser-title { margin-bottom: 12px; }
 .browser-title h2 { margin: 0; font-size: 20px; }
+.browser-title .browser-given { margin: 4px 0 8px; padding: 0; }
 .browser-back { display: none; }
 .browser-content h3 { margin: 0 0 4px; padding: 0 8px; color: var(--theme-text-primary); font-size: 15px; font-weight: 700; }
 .browser-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }

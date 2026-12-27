@@ -13,6 +13,22 @@ export function neededResults({ overloads }) {
   return forms.every((results) => results.length) ? forms : null;
 }
 
+// Comparisons that begin with a model of one kind; the others they take can only be compared with it.
+const BEGINS_WITH = { coxmeAnova: 'coxme', glmerAnova: 'glmer', clmmAnova: 'clmm' };
+/**
+ * The analyses a result of this function can be used in: [{ section, key, path }]. `key`: the form that takes it; `path`: its
+ * field, or null where two equal fields take such a result and the reader has to say which is which (`fit` comes before those it is compared with).
+ */
+export function usesOf(made, bindings) {
+  return bindings.filter(({ fn }) => !BEGINS_WITH[fn] || BEGINS_WITH[fn] === made).flatMap((binding) => {
+    for (const { key, id, models } of binding.overloads) {
+      const paths = Object.entries(models ?? {}).filter(([, spec]) => kindsOf(spec).includes(made)).map(([path]) => path);
+      if (paths.length) return [{ section: `rs:${binding.fn}`, key: key ?? id, path: paths.length === 1 ? paths[0] : paths.find((path) => path === 'fit') ?? null }];
+    }
+    return [];
+  });
+}
+
 /** Whether the log has the results for one of the forms. `made`: the functions whose results it holds. */
 export const isReady = (needs, made) => needs.some((results) => results.every((kinds) => kinds.some((fn) => made.has(fn))));
 

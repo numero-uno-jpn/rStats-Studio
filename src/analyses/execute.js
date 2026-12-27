@@ -8,6 +8,7 @@ import { analysisCode } from '../services/analysis-code.js';
 import { noteCalls } from '../services/rstats-areas.js';
 import { loadRStats, RSTATS_ENGINE_VERSION } from '../services/rstats.js';
 import { ownSettings } from '../services/section-options.js';
+import { handedOn } from './handed-on.js';
 import { analysisModuleFor, autoTablesOf, formatAnalysisResult } from './registry.js';
 
 /** The code of the run, for reports. An analysis never fails for want of it. */
@@ -40,7 +41,7 @@ export async function execute({ section, dataset, options, sourceRows, locale, e
     if (typeof error?.message === 'string') error.message = plainText(error.message);
     throw error;
   }).finally(notedCalls);
-  const code = codeOf(notedCalls(), { section, dataset, options, records, main: result.kind === 'generated' ? result.fn : null, drew: String(api.core.getRandomSeed()) !== random });
+  const code = codeOf(notedCalls(), { section, dataset, options, records, main: result.kind === 'generated' ? result.fn : handedOn({ section, result })?.fn ?? null, drew: String(api.core.getRandomSeed()) !== random });
   // Cox regressions have names of their own for the changes, which are escaped as well.
   const named = section === 'coxph' || hasEscapedNames(dataset.allVariables ?? dataset.variables) ? withPlainNames(result) : result;
   result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, formatAnalysisResult(section, named, code, api)]));

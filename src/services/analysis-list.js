@@ -5,6 +5,7 @@ import { SEARCH_WORDS } from '../data/search-words.js';
 import { bindingFor } from '../generated/catalog.js';
 import { browserText } from '../i18n/analysis-browser.js';
 import { analysisNeedMessages } from '../i18n/app-copy.js';
+import { makerOf } from '../analyses/handed-on.js';
 import { neededResults } from './analysis-steps.js';
 import { DEDICATED_GUIDES } from './beginner-guides.js';
 import { DEDICATED_FUNCTIONS } from './method-references.js';
@@ -18,8 +19,8 @@ const bothWords = (terms) => [...terms, ...SAME.flatMap(([word, other]) => terms
 const NAMED_RESULTS = 2;
 /** What it goes on from, by name: those that start from the data themselves, before results of results. */
 function needsNote(needs, locale, t) {
-  const makers = [...new Set(needs.flat(2))].map((fn) => `rs:${fn}`).filter((id) => bindingFor(id)?.fits);
-  const names = [...new Set([...makers.filter((id) => !neededResults(bindingFor(id))), ...makers].map((id) => t(id)))];
+  const makers = [...new Set(needs.flat(2))].map(makerOf).filter(Boolean);
+  const names = [...new Set([...makers.filter((id) => !(bindingFor(id) && neededResults(bindingFor(id)))), ...makers].map((id) => t(id)))];
   if (!names.length) return browserText(locale, 'needsResult');
   return browserText(locale, names.length > NAMED_RESULTS ? 'needsSome' : 'needs', { names: names.slice(0, NAMED_RESULTS).join(['ja', 'zh'].includes(locale) ? '、' : ', ') });
 }

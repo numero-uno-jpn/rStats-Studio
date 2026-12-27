@@ -95,6 +95,9 @@ rStats.js の `format()` の出力は自動で表示されます。表や図を�
 ### 結果に図を付ける
 `src/analyses/<id>/figures.js` に `figures(record, { T, W, t })` を書き、`registry.js` の `figures` に登録する。図の配列を返し、先頭が初めに出る図になる。データは `rowsOf(record)`、列は `columnOf(record, id)` で取る (`figures-shared.js`)。図の名前は `src/i18n/result-figures.js` に 8 言語で足す。`tests/result-figures.test.js` に、R の値との比較と描画の確認を足す。
 
+### 結果を続きの分析に渡す
+当てはめたモデルを残差や予測などの分析でも使えるようにするには、`src/analyses/handed-on.js` の `MADE` に、モデルを作った関数の名前とモデルの場所を足す。関数の名前は、実際に呼んだものにする (続きの分析は、その名前で受け取れるかを決める)。渡した列とは別のデータを作って当てはめたときは、結果に `ownData: true` を入れる (渡されなくなる)。初めの設定でそのモデルができる画面なら、`NAMED` にも足すと、案内にその画面の名前が出る。確認は `tests/handed-on.test.js` (仕様書 §85)。
+
 ### 結果を列としてデータに戻す
 行ごとの値を返す分析は、`src/analyses/result-columns.js` の `OUTPUTS` に、結果の `kind` をキーにして足す。
 当てはめたモデルに聞かないと分からない値 (残差、てこ比など) は、`run.js` で `src/analyses/row-values.js` の `rowValues()` に渡して求める。欠損で除いた行と、重み 0 の行の扱いはそこで済む。

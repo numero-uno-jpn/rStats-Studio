@@ -17,6 +17,9 @@ export const BROWSER_TEXTS = {
   ready: ['in the log', '記録にあります', '记录中已有', '기록에 있음', 'en el registro', 'im Protokoll', 'dans le journal', 'no registro'],
   firstSteps: ['Analyses to start with', '最初に行う分析', '首先进行的分析', '처음에 하는 분석', 'Análisis para empezar', 'Analysen für den Anfang', 'Analyses pour commencer', 'Análises para começar'],
   nextSteps: ['Continuing another analysis', 'ほかの分析の続き', '其他分析的后续', '다른 분석에 이어서', 'Continuación de otro análisis', 'Fortsetzung einer anderen Analyse', 'Suite d’une autre analyse', 'Continuação de outra análise'],
+  useResult: ['Analyses that use this result', 'この結果を使う分析', '使用此结果的分析', '이 결과를 사용하는 분석', 'Análisis que usan este resultado', 'Analysen mit diesem Ergebnis', 'Analyses utilisant ce résultat', 'Análises que usam este resultado'],
+  andMore: ['{names} and more', '{names}など', '{names}等', '{names} 등', '{names}, etc.', '{names} u. a.', '{names}, etc.', '{names} etc.'],
+  plainErrors: ['The robust standard errors of that result are not used here: an analysis that goes on from it uses the usual ones.', '元の結果で選んだ頑健標準誤差は使いません。続きの分析は、通常の標準誤差で計算します。', '不使用原结果中选择的稳健标准误；后续分析按常规标准误计算。', '원래 결과에서 선택한 강건 표준오차는 사용하지 않습니다. 이어서 하는 분석은 일반 표준오차로 계산합니다.', 'No se usan los errores estándar robustos de ese resultado: el análisis que parte de él usa los habituales.', 'Die robusten Standardfehler jenes Ergebnisses werden hier nicht verwendet: Die weiterführende Analyse rechnet mit den üblichen.', 'Les erreurs types robustes de ce résultat ne sont pas utilisées : l’analyse qui en part utilise les erreurs types habituelles.', 'Os erros-padrão robustos desse resultado não são usados: a análise que parte dele usa os habituais.'],
 
   common: ['Common analyses', 'よく使う分析', '常用分析', '자주 쓰는 분석', 'Análisis habituales', 'Häufige Analysen', 'Analyses courantes', 'Análises comuns'],
   describe: ['Describe data', 'データの要約', '描述数据', '데이터 요약', 'Describir datos', 'Daten beschreiben', 'Décrire les données', 'Descrever dados'],
