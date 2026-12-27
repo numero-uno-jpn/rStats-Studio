@@ -135,7 +135,14 @@ test('Bland–Altman: limit lines dashed, the mean difference solid, each with i
   const [mean, limits] = spec.marks.filter((mark) => mark.mark === 'ruleY');
   assert.deepEqual([mean.data.map(({ label }) => label), mean.options.strokeDasharray], [['Mean difference'], undefined]);
   assert.deepEqual([limits.data.map(({ label }) => label), limits.options.strokeDasharray], [['Lower limit'], '5,4']);
-  assert.deepEqual(spec.marks.filter((mark) => mark.mark === 'text').map((mark) => mark.options.text), ['label', 'text']);
+  const [names, values] = spec.marks.filter((mark) => mark.mark === 'text');
+  assert.deepEqual([names.data.map(names.options.text), values.options.text], [['Mean difference', 'Lower limit'], 'text']);
+  // In a narrow figure a long name is cut and kept in full as its title.
+  const narrow = blandAltmanSpec(Plot, { ...context, width: 354 }, { points: [], lines: [{ label: 'A very long name of the lower limit of agreement', value: 0, text: '0' }], labels: {} });
+  const cut = narrow.marks.find((mark) => mark.mark === 'text');
+  assert.match(cut.options.text(cut.data[0]), /^A very.*…$/);
+  assert.equal(cut.options.title, 'label');
+  assert.ok(narrow.marginRight < 200);
 });
 
 test('survival: the confidence band and the 0–1 axis follow the options', () => {

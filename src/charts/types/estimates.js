@@ -1,6 +1,7 @@
 // Estimates with their intervals, one per line (a forest of ratios, differences or shares), from a result. Not a type of
 // the chart builder: the data are given by the figures of the analyses.
-import { textWidth } from '../chart-names.js';
+import { inLines } from '../axis-names.js';
+import { shortened, textWidth } from '../chart-names.js';
 import { svgMark } from '../svg-mark.js';
 import { ratioAxis } from '../ratio-axis.js';
 
@@ -27,8 +28,11 @@ export function draw({ Plot, context, layers, r, strokeWidth, ink, o }) {
   const beyond = Math.max(1.1, (high / low) ** 0.08);
   // The numbers stand in a column on the right, as in an article; over their points where there is no room for it.
   const column = Math.max(0, ...usable.map(({ text }) => textWidth(text ?? '', o.fontSize)));
-  const longest = Math.max(0, ...rows.map(({ name }) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.58), 0)));
-  const marginLeft = Math.round(Math.min(280, 28 + longest * o.fontSize));
+  // The names leave room for the axis and for the numbers: a long one takes two lines where the rows are high enough.
+  const longest = Math.max(0, ...rows.map(({ name }) => textWidth(name, o.fontSize)));
+  const marginLeft = Math.round(Math.min(280, 28 + longest, Math.max(90, context.width * 0.42)));
+  const twoLines = ((context.height ?? 0) - 80) / rows.length >= 2.4 * o.fontSize;
+  const nameOf = (name) => (twoLines ? inLines(name, o.fontSize, marginLeft - 20) : shortened(name, o.fontSize, marginLeft - 20));
   const beside = column > 0 && context.width - marginLeft - column > 240;
   return {
     marks: [
@@ -39,7 +43,7 @@ export function draw({ Plot, context, layers, r, strokeWidth, ink, o }) {
     ],
     xAxis: log && ends.length ? ratioAxis([low / beyond, high * beyond]) : { nice: true },
     extra: { marginLeft, ...(beside ? { marginRight: Math.round(column + 22) } : {}) },
-    yAxis: { domain: rows.map(({ name }) => name), type: 'point', nice: false, label: null, padding: 0.6 },
+    yAxis: { domain: rows.map(({ name }) => name), type: 'point', nice: false, label: null, padding: 0.6, ...(28 + longest > marginLeft + 1 ? { tickFormat: nameOf } : {}) },
   };
 }
 

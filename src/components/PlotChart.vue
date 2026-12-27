@@ -6,6 +6,7 @@
 import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { chartMenuMessages } from '../i18n/app-copy.js';
+import { fitAxisNames, spaceLines } from '../charts/axis-names.js';
 import { paperStyle } from '../charts/paper.js';
 import { lookColors, withLook } from '../charts/figure-look.js';
 import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
@@ -73,11 +74,12 @@ async function plotFor(width, themeColors, height = props.height) {
   const Plot = await loadPlot();
   const colors = lookColors(themeColors, look?.value);
   const { legendPosition = 'top', ...given } = withLook(props.spec(Plot, { width, height, colors, locale: props.locale, look: look?.value }), look?.value);
-  const options = props.paper ? paperStyle(Plot, given) : given;
+  const drawn = legendPosition === 'right' ? Math.max(200, width - LEGEND_SIDE_WIDTH) : width;
+  const options = props.paper ? fitAxisNames(paperStyle(Plot, given), { width: drawn, height }) : given;
   const chart = Plot.plot({
     height,
     ...options,
-    width: legendPosition === 'right' ? Math.max(200, width - LEGEND_SIDE_WIDTH) : width,
+    width: drawn,
     style: { color: colors.text, background: colors.background, fontFamily: CHART_FONT, fontSize: '12px', ...(options.style || {}) },
     color: { range: colors.series, ...(options.color || {}) },
   });
@@ -85,6 +87,7 @@ async function plotFor(width, themeColors, height = props.height) {
   // a <figure> (with a legend or title) needs it on the SVG too.
   chart.style.setProperty('--plot-background', colors.background);
   chartSvg(chart)?.style.setProperty('--plot-background', colors.background);
+  spaceLines(chart);
   placeLegend(chart, legendPosition);
   return chart;
 }
