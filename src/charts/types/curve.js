@@ -26,7 +26,7 @@ export function draw({ Plot, layers, colourField, groupField, r, strokeWidth, op
       ...[false, true].map((dashed) => Plot.link(segments.filter((d) => Boolean(d.dashed) === dashed), { x1: 'x1', x2: 'x2', y1: 'y1', y2: 'y2', stroke: dashed ? 'currentColor' : ink, strokeOpacity: dashed ? 0.45 : 1, strokeWidth: dashed ? 1 : strokeWidth, ...(dashed ? { strokeDasharray: '4,4' } : {}) })),
       ...(points.length ? [Plot.dot(points, { x: 'x', y: 'y', r, fill: lines.length ? 'currentColor' : ink, fillOpacity: opacity * (lines.length ? 0.55 : 1), tip: true })] : []),
       ...names.map((name, index) => Plot.line(named ? lines.filter((d) => d.name === name) : lines, { x: 'x', y: 'y', stroke: colour, strokeWidth, strokeDasharray: DASHES[index % DASHES.length], tip: true })),
-      ...(labels.length ? [Plot.text(labels, { x: 'x', y: 'y', text: 'text', dy: 9, rotate: labels.length > 12 ? -90 : 0, textAnchor: labels.length > 12 ? 'end' : 'middle', fill: 'currentColor' })] : []),
+      ...(labels.length ? [Plot.text(labels, { x: 'x', y: 'y', text: 'text', className: 'figure-value', dy: 9, rotate: labels.length > 12 ? -90 : 0, textAnchor: labels.length > 12 ? 'end' : 'middle', fill: 'currentColor' })] : []),
     ],
     // The places of the leaves of a tree mean nothing.
     ...(segments.length && labels.length ? { xAxis: { axis: null, inset: 18 } } : {}),

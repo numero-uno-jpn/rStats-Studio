@@ -25,7 +25,7 @@ export function multivariatePcaSpec(Plot, context, { observations, variables, la
       Plot.ruleY([0], { strokeOpacity: 0.35, stroke: 'currentColor' }),
       Plot.dot(observations, { x: 'x', y: 'y', r: 3.2, fill: 'currentColor', fillOpacity: 0.68, title: (d) => labels.observations + ' ' + d.index, tip: true }),
       Plot.arrow(arrows, { x1: 0, y1: 0, x2: 'x', y2: 'y', stroke: 'group', strokeWidth: 1.8 }),
-      ...[1, -1].map((side) => Plot.text(arrows.filter(({ x }) => (x >= 0 ? 1 : -1) === side), { x: 'x', y: 'y', text: 'variable', dx: 7 * side, textAnchor: side > 0 ? 'start' : 'end', stroke: context.colors?.background ?? 'white', strokeWidth: 4, fill: 'group', fontSize: 12 })),
+      ...[1, -1].map((side) => Plot.text(arrows.filter(({ x }) => (x >= 0 ? 1 : -1) === side), { x: 'x', y: 'y', text: 'variable', className: 'figure-name', dx: 7 * side, textAnchor: side > 0 ? 'start' : 'end', stroke: context.colors?.background ?? 'white', strokeWidth: 4, fill: 'group', fontSize: 12 })),
     ],
   };
 }
@@ -41,7 +41,7 @@ export function multivariateKmeansSpec(Plot, context, { observations, centers, l
     marks: [
       Plot.dot(observations, { x: 'x', y: 'y', fill: 'cluster', r: 3.5, fillOpacity: 0.72, title: (d) => d.titleLabel, tip: true }),
       Plot.dot(centers, { x: 'x', y: 'y', symbol: 'cross', stroke: 'currentColor', strokeWidth: 2.2, r: 8, title: (d) => d.titleLabel, tip: true }),
-      Plot.text(centers, { x: 'x', y: 'y', text: (d) => d.mark, dx: 9, dy: -8, fill: 'currentColor', fontWeight: 'bold' }),
+      Plot.text(centers, { x: 'x', y: 'y', text: (d) => d.mark, className: 'figure-name', dx: 9, dy: -8, fill: 'currentColor', fontWeight: 'bold' }),
     ],
   };
 }
@@ -55,7 +55,7 @@ export function multivariateClusterSpec(Plot, context, { segments, leaves, label
     y: { label: labels.height, grid: true },
     marks: [
       Plot.link(segments, { x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', stroke: 'currentColor', strokeWidth: 1.5 }),
-      Plot.text(leaves, { x: 'x', y: 'y', text: 'label', rotate: -55, textAnchor: 'end', dy: 8, fontSize: 10, fill: 'currentColor' }),
+      Plot.text(leaves, { x: 'x', y: 'y', text: 'label', className: 'figure-name', rotate: -55, textAnchor: 'end', dy: 8, fontSize: 10, fill: 'currentColor' }),
     ],
   };
 }

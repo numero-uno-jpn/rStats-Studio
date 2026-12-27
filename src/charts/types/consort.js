@@ -34,7 +34,7 @@ export function draw({ layers, o }) {
     for (const { x, y, w, h, lines, centred } of boxes) {
       add('rect', { transform, x, y, width: w, height: h, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.2 });
       const start = y + (h - lines.length * lineHeight) / 2;
-      lines.forEach((line, i) => add('text', {
+      lines.forEach((line, i) => add('text', { ...(/n\u00a0=/.test(line.text) ? { 'data-text': 'value' } : {}),
         transform, x: centred ? x + w / 2 : x + 8 + (line.indent ? fs : 0), y: (centred ? start : y + 6) + (i + 0.5) * lineHeight, dy: '0.35em', 'text-anchor': centred ? 'middle' : 'start',
         fill: 'currentColor', 'font-size': fs, 'font-weight': line.bold ? 700 : 400,
       }, line.text));

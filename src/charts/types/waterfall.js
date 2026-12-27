@@ -63,7 +63,7 @@ export function draw({ Plot, context, layers, o, opacity, ink, colourField }) {
       Plot.rect(bars, { x1: (_, index) => index - 0.5 + inset, x2: (_, index) => index + 0.5 - inset, y1: 0, y2: 'shown', fill: colourField ? 'group' : ink, fillOpacity: opacity, tip: true, title: (d) => `${d.name}\n${number(d.shown)}\n${d.verdict}` }),
       Plot.ruleY(near, { stroke: 'currentColor', strokeDasharray: '5,4', strokeOpacity: 0.7 }),
       Plot.ruleY([0]),
-      ...(o.waterfallNames === 'value' ? [1, -1].map((side) => Plot.text(bars, { filter: (d, index) => (d.shown < 0 ? -1 : 1) === side && index % every === 0, x: (_, index) => index, y: 'shown', dy: -9 * side, text: (d) => number(d.shown), fill: 'currentColor' })) : []),
+      ...(o.waterfallNames === 'value' ? [1, -1].map((side) => Plot.text(bars, { filter: (d, index) => (d.shown < 0 ? -1 : 1) === side && index % every === 0, x: (_, index) => index, y: 'shown', dy: -9 * side, text: (d) => number(d.shown), className: 'figure-value', fill: 'currentColor' })) : []),
     ],
     xAxis: { type: 'linear', domain: [-0.7, bars.length - 0.3], grid: false, ...(named ? { ticks: bars.map((_, index) => index).filter((index) => index % every === 0), tickFormat: (index) => bars[index]?.name ?? '', tickRotate: -60, label: null } : { ticks: [], label: null }) },
     yAxis: { tickFormat: (value) => String(Number(value.toPrecision(6))).replace('-', '−') },

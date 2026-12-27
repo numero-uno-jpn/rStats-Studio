@@ -42,10 +42,10 @@ export function metaAnalysisForestSpec(Plot, context, { studies, pooled, diamond
       Plot.ruleY(pooled.filter(({ type }) => type === 'prediction'), { y: 'y', x1: 'lower', x2: 'upper', stroke: 'currentColor', strokeWidth: 3 }),
       Plot.dot(studies.map((row) => ({ ...row, size: row.weight > 0 && heaviest > 0 ? 2.5 + 4.5 * Math.sqrt(row.weight / heaviest) : 4 })), { x: 'estimate', y: 'y', fill: 'currentColor', symbol: 'square', r: { value: 'size', scale: null }, title: (d) => d.label + ': ' + d.estimateLabel, tip: true }),
       Plot.line(diamonds, { x: 'x', y: 'y', z: 'group', stroke: 'currentColor', fill: 'currentColor' }),
-      Plot.text(rows, { ...left, dx: 4 - marginLeft, text: (d) => shortened(d.name ?? '', size, marginLeft - 8), title: 'name' }),
+      Plot.text(rows, { ...left, dx: 4 - marginLeft, text: (d) => shortened(d.name ?? '', size, marginLeft - 8), title: 'name', className: 'figure-name' }),
       ...(wide ? [
-        Plot.text(rows, { ...right, dx: numbers + 16, text: 'text' }),
-        Plot.text(studies, { ...right, dx: marginRight - 8, text: 'weightText' }),
+        Plot.text(rows, { ...right, dx: numbers + 16, text: 'text', className: 'figure-value' }),
+        Plot.text(studies, { ...right, dx: marginRight - 8, text: 'weightText', className: 'figure-value' }),
         heading(labels.estimate, numbers + 16),
         heading(labels.weight, marginRight - 8),
       ] : []),

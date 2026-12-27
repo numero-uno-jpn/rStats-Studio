@@ -9,7 +9,7 @@ import { namesWidth } from './chart-names.js';
  */
 export function blandAltmanSpec(Plot, context, { points, lines, labels }) {
   // Each line has its name and its value at the right end.
-  const beside = (dy, text, fontWeight) => Plot.text(lines, { y: 'value', frameAnchor: 'right', textAnchor: 'start', dx: 8, dy, text, fontWeight, fill: 'currentColor' });
+  const beside = (dy, text, fontWeight) => Plot.text(lines, { y: 'value', frameAnchor: 'right', textAnchor: 'start', dx: 8, dy, text, className: text === 'text' ? 'figure-value' : 'figure-name', fontWeight, fill: 'currentColor' });
   return {
     marginLeft: 66,
     marginRight: Math.round(namesWidth(lines.flatMap(({ label, text }) => [label, text ?? '']), textSize(context), 15 * textSize(context))) + 18,

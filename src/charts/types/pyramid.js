@@ -66,7 +66,7 @@ export function draw({ Plot, layers, o, opacity, ink, colourField }) {
       Plot.rect(cells, { x1: 0, x2: signed, y1: (d) => place(d.band) - 0.46, y2: (d) => place(d.band) + 0.46, fill: colourField ? 'group' : ink, fillOpacity: opacity, tip: true,
         title: (d) => `${d.group}, ${d.label}\n${headings.people}: ${d.n}\n${headings.share}: ${d.percent.toFixed(1)}` }),
       Plot.ruleX([0]),
-      Plot.text(groups, { frameAnchor: 'top', x: (_, side) => (side ? 1 : -1) * limit * 0.55, dy: -14, text: (d) => d, fill: 'currentColor', fontWeight: 700 }),
+      Plot.text(groups, { frameAnchor: 'top', x: (_, side) => (side ? 1 : -1) * limit * 0.55, dy: -14, text: (d) => d, className: 'figure-name', fill: 'currentColor', fontWeight: 700 }),
     ],
     xAxis: { nice: false, ...(Number.isFinite(o.xMin) && Number.isFinite(o.xMax) ? {} : { domain: [-limit * 1.05, limit * 1.05] }), tickFormat: (value) => String(Math.abs(Number(value.toPrecision(6)))), labelArrow: 'none', labelAnchor: 'center' },
     yAxis: { type: 'linear', nice: false, domain: [-0.6, bands.length - 0.4], ticks: bands.map((_, index) => index).filter((index) => index % every === 0).map(place), tickFormat: (at) => bands[place(at)]?.label ?? '', labelArrow: 'none', grid: false },

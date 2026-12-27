@@ -60,7 +60,7 @@ export function draw({ layers, context, o, opacity, ink, groupColour, colourFiel
       const write = (text, line, weight) => {
         if (h < (line + 1) * fs * 1.25 + 2) return;
         const shown = shortened(text, fs, w - 8);
-        if (shown) add('text', { 'text-anchor': 'start', x: left + node.x0 + 4, y: top + node.y0 + fs + 2 + line * fs * 1.25, fill, 'font-size': fs, 'font-weight': weight, 'pointer-events': 'none' }, shown);
+        if (shown) add('text', { 'data-text': text === node.data.name ? 'name' : 'value', 'text-anchor': 'start', x: left + node.x0 + 4, y: top + node.y0 + fs + 2 + line * fs * 1.25, fill, 'font-size': fs, 'font-weight': weight, 'pointer-events': 'none' }, shown);
       };
       const values = `${shownNumber(node.value)} (${percent})`;
       if (inner) write([...(o.treemapValues ? [`${node.data.name}  ${values}`, `${node.data.name}  ${shownNumber(node.value)}`] : []), node.data.name].find((text) => namesWidth([text], fs) <= w - 8) ?? node.data.name, 0, 700);

@@ -45,7 +45,7 @@ export function draw({ Plot, layers, o, opacity, ink, colourField }) {
         : o.funnelConnector ? stages.slice(1).map((stage) => Plot.areaX([{ y: stage.i - 1 + half, n: stages[stage.i - 1].n }, { y: stage.i - half, n: stage.n }], { y: 'y', x1: (d) => -d.n / 2, x2: (d) => d.n / 2, fill: 'currentColor', fillOpacity: 0.12 })) : []),
       Plot.rect(parts, { x1: 'x1', x2: 'x2', y1: (d) => d.stage.i - half, y2: (d) => d.stage.i + half, ...(area ? { fill: 'transparent' } : { ...fill, fillOpacity: opacity }), title: text, tip: true }),
       ...(area ? [Plot.ruleY(stages.slice(1).map(({ i }) => i - 0.5), { stroke: 'var(--plot-background)', strokeWidth: 2 })] : []),
-      Plot.text(stages, { frameAnchor: 'right', y: 'i', dx: 6, textAnchor: 'start', text: label, fill: 'currentColor' }),
+      Plot.text(stages, { frameAnchor: 'right', y: 'i', dx: 6, textAnchor: 'start', text: label, className: 'figure-value', fill: 'currentColor' }),
     ],
     xAxis: { axis: null, domain: [-widest / 2, widest / 2] },
     yAxis: { type: 'linear', nice: false, reverse: true, domain: [-0.55, stages.length - 0.45], ticks: stages.map(({ i }) => i), tickFormat: (i) => stages[i]?.name ?? '', tickSize: 0, label: null },

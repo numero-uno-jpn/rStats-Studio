@@ -16,7 +16,7 @@ export function networkGraphSpec(Plot, context, { nodes, edges, labels }) {
         strokeWidth: (d) => 1 + Math.log2(d.studies), title: (d) => d.from + ' – ' + d.to + ': ' + d.studies + ' ' + labels.studies, tip: true,
       }),
       Plot.dot(nodes, { x: 'x', y: 'y', r: 13, fill: 'currentColor' }),
-      Plot.text(nodes, { x: 'x', y: 'y', text: 'label', fill: context.colors?.background ?? 'currentColor', fontWeight: 700, fontSize: textSize(context) }),
+      Plot.text(nodes, { x: 'x', y: 'y', text: 'label', className: 'figure-name', fill: context.colors?.background ?? 'currentColor', fontWeight: 700, fontSize: textSize(context) }),
     ],
   };
 }

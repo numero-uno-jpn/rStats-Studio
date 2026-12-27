@@ -64,7 +64,7 @@ export function leverageSpec(Plot, context, { points, smooth, contours, labels }
     marginRight: 34,
     y: { label: labels.y, domain },
     marks: [
-      Plot.text(seen, Plot.selectLast({ x: 'x', y: 'y', z: side, text: (d) => String(d.level), textAnchor: 'start', dx: 4, fill: 'currentColor' })),
+      Plot.text(seen, Plot.selectLast({ x: 'x', y: 'y', z: side, text: (d) => String(d.level), className: 'figure-value', textAnchor: 'start', dx: 4, fill: 'currentColor' })),
       Plot.line(seen, { x: 'x', y: 'y', z: side, stroke: 'currentColor', strokeOpacity: 0.35, strokeDasharray: '3,3' }),
       Plot.ruleY([0], { stroke: 'currentColor' }),
       Plot.dot(points, { x: 'x', y: 'y', stroke: 'currentColor', title: rowTitle(labels), tip: true }),

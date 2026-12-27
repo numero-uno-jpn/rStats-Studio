@@ -2,12 +2,16 @@ import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
 // Editing a figure for a paper (components/FigureEditor.vue, docs/UI_SPECIFICATION.ja.md §84).
-async function openEditor(page) {
+async function openEditor(page, { section = 'ttests', example = '' } = {}) {
   await page.goto('/');
   await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-  await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="ttests"]').click();
+  await page.locator('.analysis-picker-panel:visible').first().locator(`[data-section="${section}"]`).click();
+  if (example) {
+    await page.locator('.analysis-preset-button').first().click();
+    await page.locator(`[data-preset="${example}"]`).click();
+  }
   await page.locator('.run-button').click();
   await expect(page.locator('.plot-chart-host[data-rendered] svg[role="img"]').first()).toBeVisible({ timeout: 20_000 });
   await page.locator('.plot-chart-menu-button').first().click();
@@ -142,4 +146,143 @@ test('undo, the keyboard alone, lining up, and a question before edits are lost'
   await page.locator('[data-editor-close]').click();
   await question.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.locator('.figure-editor')).toHaveCount(0);
+});
+
+test('closing the dialog that saves for a paper gives the focus back to the menu', async ({ page }) => {
+  await openEditor(page);
+  await page.locator('[data-editor-close]').click();
+  await expect(page.locator('.plot-chart-menu-button').first()).toBeFocused();
+  await page.locator('.plot-chart-menu-button').first().click();
+  await page.getByRole('menuitem', { name: 'Save for a paper' }).click();
+  await expect(page.getByRole('dialog', { name: /Save the figure/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: /Save the figure/ })).toHaveCount(0);
+  await expect(page.locator('.plot-chart-menu-button').first()).toBeFocused();
+});
+
+// The corners of the box around the chosen words, as the handles show them: top left, top right, bottom right, bottom left.
+const corners = (page) => Promise.all([0, 1, 2, 3].map((i) => centre(page.locator(`[data-corner="${i}"]`))));
+const angleField = (page) => page.locator('[data-editor-angle]');
+
+test('words are turned with the round handle and resized at a corner; one drag is one step to undo', async ({ page }) => {
+  await openEditor(page);
+  // In the middle of the figure: at an edge the drawing would grow, and what is measured here would move.
+  await page.locator('[data-tool="text"]').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Words of the trial');
+  const title = words(page, /^(Words of the trial|Group)$/);
+  await expect(angleField(page)).toHaveValue('0');
+  const middle = await centre(title);
+  // The handle stands above (or below) the words: taken to the right of them, a quarter of a turn.
+  const [hx, hy] = await centre(page.locator('[data-turn]'));
+  const away = Math.abs(hy - middle[1]);
+  const above = hy < middle[1];
+  const at = (angle) => { const a = (((above ? angle : angle + 180) - 90) * Math.PI) / 180; return [middle[0] + away * 2 * Math.cos(a), middle[1] + away * 2 * Math.sin(a)]; };
+  await page.mouse.move(hx, hy);
+  await page.mouse.down();
+  await page.mouse.move(...at(20));
+  await page.mouse.move(...at(41));
+  await expect(page.locator('[data-reading]')).toHaveText('41°');
+  await page.keyboard.down('Shift');
+  await page.mouse.move(...at(40));
+  await expect(page.locator('[data-reading]')).toHaveText('45°');
+  await page.keyboard.up('Shift');
+  await page.mouse.move(...at(-37));
+  await page.mouse.up();
+  await expect(page.locator('[data-reading]')).toHaveCount(0);
+  await expect(angleField(page)).toHaveValue('-37');
+  // It turned about its middle.
+  const turned = await centre(title);
+  expect(Math.hypot(turned[0] - middle[0], turned[1] - middle[1])).toBeLessThan(1.5);
+
+  // A corner away from the words: larger, and the corner across stays, also of turned words.
+  const before = await corners(page);
+  const size = Number(await page.locator('[data-editor-size]').inputValue());
+  const [from, held] = [before[1], before[3]];
+  await drag(page, from, [from[0] + (from[0] - held[0]) * 0.5, from[1] + (from[1] - held[1]) * 0.5]);
+  const larger = Number(await page.locator('[data-editor-size]').inputValue());
+  expect(larger).toBeGreaterThan(size * 1.35);
+  expect(larger).toBeLessThan(size * 1.65);
+  const after = await corners(page);
+  expect(Math.hypot(after[3][0] - held[0], after[3][1] - held[1])).toBeLessThan(3);
+
+  await page.locator('[data-editor-undo]').click();
+  await expect(page.locator('[data-editor-size]')).toHaveValue(String(size));
+  await expect(angleField(page)).toHaveValue('-37');
+  await page.locator('[data-editor-undo]').click();
+  await expect(angleField(page)).toHaveValue('0');
+
+  // Turned words are moved with the pointer, and keep their angle when they are rewritten.
+  await angleField(page).fill('30');
+  await angleField(page).press('Enter');
+  const place = await centre(title);
+  await drag(page, place, [place[0] + 40, place[1] - 25]);
+  const moved = await centre(title);
+  expect(moved[0] - place[0]).toBeCloseTo(40, 0);
+  expect(moved[1] - place[1]).toBeCloseTo(-25, 0);
+  await page.locator('[data-editor-content]').fill('Group');
+  await expect(angleField(page)).toHaveValue('30');
+});
+
+test('the labels of an axis are turned together at their ticks, and nothing is cut off in the saved figure', async ({ page }) => {
+  await openEditor(page);
+  await words(page, 'Control').click();
+  await page.locator('[data-editor-content]').fill('A group with a long name');
+  await page.locator('[data-editor-content]').blur();
+  const start = await drawing(page).getAttribute('viewBox');
+  await angleField(page).fill('-60');
+  await angleField(page).press('Enter');
+  const labels = [words(page, 'A group with a long name'), words(page, /^Treatment$/)];
+  for (const label of labels) await expect(label).toHaveAttribute('transform', /rotate\(-60\)/);
+  // The end of each stands at its tick.
+  const [long, short] = await Promise.all(labels.map((label) => label.boundingBox()));
+  expect(Math.abs(long.y - short.y)).toBeLessThan(1.5);
+  // The drawing has grown to hold the longer one, on the screen and in the files.
+  const box = (await drawing(page).getAttribute('viewBox')).split(' ').map(Number);
+  expect(box[3]).toBeGreaterThan(Number(start.split(' ')[3]));
+  const sheet = await drawing(page).boundingBox();
+  expect(long.y + long.height).toBeLessThanOrEqual(sheet.y + sheet.height + 0.5);
+  expect(await savedSvg(page)).toContain(`viewBox="${box.join(' ')}"`);
+  await page.locator('[data-editor-undo]').click();
+  await expect(drawing(page)).toHaveAttribute('viewBox', start);
+
+  // The name of the upright axis, made level.
+  await words(page, 'Mean: Outcome score').click();
+  await expect(angleField(page)).toHaveValue('-90');
+  await angleField(page).fill('0');
+  await angleField(page).press('Enter');
+  const level = await words(page, 'Mean: Outcome score').boundingBox();
+  expect(level.width).toBeGreaterThan(level.height * 3);
+  expect(level.x).toBeGreaterThanOrEqual((await drawing(page).boundingBox()).x - 0.5);
+
+  // Marks have no handles.
+  await drawing(page).locator('g[aria-label="dot"] circle').first().click({ force: true });
+  await expect(page.locator('[data-turn]')).toHaveCount(0);
+});
+
+test('the results written in a figure stay as they are; the names beside them can be rewritten', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Wide enough for the columns of numbers beside the plot.
+  await page.setViewportSize({ width: 1800, height: 1000 });
+  await openEditor(page, { section: 'meta', example: 'meta-builtin' });
+  const interval = drawing(page).locator('.figure-value text').first();
+  await interval.click();
+  await expect(page.locator('.figure-editor-note')).toContainText('results written in the figure');
+  await expect(page.locator('[data-editor-content]')).toHaveCount(0);
+  const at = await centre(interval);
+  await drag(page, at, [at[0] - 40, at[1] + 30]);
+  expect((await centre(interval))[0]).toBeCloseTo(at[0], 0);
+  await expect(page.locator('[data-editor-size]')).toBeVisible();
+  await drawing(page).locator('.figure-name text').first().click();
+  await page.locator('[data-editor-content]').fill('First study');
+  await expect(words(page, 'First study')).toBeVisible();
+
+  // The copied picture has the size of the saved one.
+  await page.locator('[data-editor-copy]').click();
+  await expect(page.locator('.app-toast[data-tone="success"]').filter({ hasText: /copied/i })).toBeVisible();
+  const width = await page.evaluate(async () => {
+    const [item] = await navigator.clipboard.read();
+    return (await createImageBitmap(await item.getType('image/png'))).width;
+  });
+  expect(width).toBeGreaterThan(1990);
 });

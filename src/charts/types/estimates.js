@@ -13,7 +13,7 @@ const textsAbove = (rows, fontSize) => svgMark(({ add, left, right, scales }) =>
     if (!text) continue;
     const half = textWidth(text, fontSize) / 2;
     const x = Math.max(left + half + 4, Math.min(right - half, scales.x(estimate)));
-    add('text', { x, y: scales.y(name) + (scales.y.bandwidth?.() ?? 0) / 2 - 13, dy: '0.35em', 'text-anchor': 'middle', 'font-size': fontSize, fill: 'currentColor' }, text);
+    add('text', { 'data-text': 'value', x, y: scales.y(name) + (scales.y.bandwidth?.() ?? 0) / 2 - 13, dy: '0.35em', 'text-anchor': 'middle', 'font-size': fontSize, fill: 'currentColor' }, text);
   }
 });
 
@@ -35,7 +35,7 @@ export function draw({ Plot, context, layers, r, strokeWidth, ink, o }) {
       ...(Number.isFinite(reference) ? [Plot.ruleX([reference], { stroke: 'currentColor', strokeDasharray: '4,4', strokeOpacity: 0.7 })] : []),
       Plot.ruleY(withInterval, { y: 'name', x1: 'lower', x2: 'upper', stroke: ink, strokeWidth: strokeWidth + 0.5 }),
       Plot.dot(usable, { y: 'name', x: 'estimate', fill: ink, r: r + 2, symbol: 'square', tip: true }),
-      beside ? Plot.text(usable, { y: 'name', text: 'text', frameAnchor: 'right', textAnchor: 'start', dx: 14, fill: 'currentColor' }) : textsAbove(usable, o.fontSize),
+      beside ? Plot.text(usable, { y: 'name', text: 'text', className: 'figure-value', frameAnchor: 'right', textAnchor: 'start', dx: 14, fill: 'currentColor' }) : textsAbove(usable, o.fontSize),
     ],
     xAxis: log && ends.length ? ratioAxis([low / beyond, high * beyond]) : { nice: true },
     extra: { marginLeft, ...(beside ? { marginRight: Math.round(column + 22) } : {}) },

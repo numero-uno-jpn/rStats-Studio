@@ -30,7 +30,7 @@ export function lineLegend(groups, { width, title = '', fontSize = 12 }) {
     if (title) add('text', { ...text, x: 4, y: ROW / 2, 'font-weight': 600 }, title);
     for (const { group, index, x: left, y } of places) {
       add('line', { x1: left + 4, x2: left + 4 + SAMPLE, y1: y, y2: y, stroke: scales.color(group), 'stroke-width': 2, 'stroke-dasharray': dashOf(index) });
-      add('text', { ...text, x: left + SAMPLE + 10, y }, group);
+      add('text', { ...text, 'data-text': 'name', x: left + SAMPLE + 10, y }, group);
     }
   });
   return { height: (row + 1) * ROW + 4, mark };

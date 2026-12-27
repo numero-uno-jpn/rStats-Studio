@@ -61,7 +61,7 @@ export function qualityControlSpec(Plot, context, { chartType, layers, labels, f
     marks: [
       ...marks,
       Plot.dot(flagged, { x: 'x', y: 'y', fill: signalColour, stroke: 'currentColor', symbol: 'diamond', r: 6, tip: true }),
-      Plot.text(named, { y: 'y', text: 'text', frameAnchor: 'right', textAnchor: 'start', dx: 6, fill: 'currentColor' }),
+      Plot.text(named, { y: 'y', text: 'text', className: 'figure-value', frameAnchor: 'right', textAnchor: 'start', dx: 6, fill: 'currentColor' }),
       ...(flagged.length && labels.signal ? [Plot.text([`◆ ${labels.signal}`], { text: (d) => d, frameAnchor: 'top-left', dy: -18, fill: signalColour })] : []),
     ],
   };

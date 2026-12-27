@@ -27,10 +27,12 @@ test('a figure keeps its ratio on a wide screen, and is resized by its handle wi
   await page.mouse.down();
   await page.mouse.move(at.x - 108, at.y - 40, { steps: 6 });
   await page.mouse.up();
-  await expect.poll(async () => (await sizeOf(svg)).width).toBeCloseTo(before.width - 120, -1);
-  expect((await sizeOf(svg)).ratio).toBeCloseTo(4 / 3, 1);
+  // One measurement for all: between two the figure can be drawn again, and has no size.
+  let resized;
+  await expect.poll(async () => (resized = await sizeOf(svg)).width).toBeCloseTo(before.width - 120, -1);
+  expect(resized.ratio).toBeCloseTo(4 / 3, 1);
 
-  const dragged = (await sizeOf(svg)).width;
+  const dragged = resized.width;
   await handle.press('ArrowRight');
   await expect.poll(async () => (await sizeOf(svg)).width).toBeCloseTo(dragged + 20, 0);
   await expect.poll(async () => (await saved(page)).looks?.means?.width).toBeCloseTo(dragged + 20, 0);

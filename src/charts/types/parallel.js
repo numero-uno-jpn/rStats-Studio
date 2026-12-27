@@ -38,8 +38,8 @@ export function draw({ Plot, layers, o, strokeWidth, opacity, ink, colourField }
       Plot.ruleX(axes, { x: 'i', stroke: 'currentColor', strokeOpacity: 0.5 }),
       Plot.line(points, { x: 'i', y: 'y', z: 'line', ...(colourField ? { stroke: 'group' } : { stroke: ink }), strokeWidth, strokeOpacity: faint * opacity }),
       ...(own ? [
-        Plot.text(axes, { x: 'i', y: 1, dy: -10, text: (d) => shownNumber(d.max), fill: 'currentColor' }),
-        Plot.text(axes, { x: 'i', y: 0, dy: 10, text: (d) => shownNumber(d.min), fill: 'currentColor' }),
+        Plot.text(axes, { x: 'i', y: 1, dy: -10, text: (d) => shownNumber(d.max), className: 'figure-value', fill: 'currentColor' }),
+        Plot.text(axes, { x: 'i', y: 0, dy: 10, text: (d) => shownNumber(d.min), className: 'figure-value', fill: 'currentColor' }),
       ] : []),
     ],
     xAxis: { type: 'linear', domain: [-0.15, axes.length - 0.85], ticks: axes.map(({ i }) => i), tickFormat: (i) => axes[i]?.name ?? '', grid: false, label: null, tickSize: 0, tickPadding: own ? 24 : 10 },

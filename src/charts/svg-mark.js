@@ -38,7 +38,7 @@ export const haloText = (background) => ({ fill: 'currentColor', stroke: backgro
  */
 export const nameLabels = (points, { fontSize, background, lines = [] }) => svgMark(({ add, left, right, top, bottom, scales }) => {
   const taken = lines.map((line, i) => [left + 6, top + i * fontSize * 1.4, textWidth(line, fontSize), fontSize * 1.4]);
-  lines.forEach((line, i) => add('text', { x: left + 6, y: top + (i + 0.8) * fontSize * 1.4, 'text-anchor': 'start', 'font-size': fontSize, ...haloText(background) }, line));
+  lines.forEach((line, i) => add('text', { 'data-text': 'value', x: left + 6, y: top + (i + 0.8) * fontSize * 1.4, 'text-anchor': 'start', 'font-size': fontSize, ...haloText(background) }, line));
   // Clear of the other points too, unless there are so many that hardly a name would be left.
   if (points.length <= 500) for (const { x, y, r = 3 } of points) taken.push([scales.x(x) - r * 0.7, scales.y(y) - r * 0.7, r * 1.4, r * 1.4]);
   for (const { x, y, name, r = 3 } of points) {
@@ -49,6 +49,6 @@ export const nameLabels = (points, { fontSize, background, lines = [] }) => svgM
     const spot = spots.find(([a, b]) => a >= left - 4 && a + w <= right + 8 && b >= top - 6 && b + h <= bottom && taken.every(([c, d, cw, ch]) => a + w < c || c + cw < a || b + h < d || d + ch < b));
     if (!spot) continue;
     taken.push([...spot, w, h]);
-    add('text', { x: spot[0], y: spot[1] + h / 2, dy: '0.35em', 'text-anchor': 'start', 'font-size': fontSize, ...haloText(background) }, name);
+    add('text', { 'data-text': 'name', x: spot[0], y: spot[1] + h / 2, dy: '0.35em', 'text-anchor': 'start', 'font-size': fontSize, ...haloText(background) }, name);
   }
 });

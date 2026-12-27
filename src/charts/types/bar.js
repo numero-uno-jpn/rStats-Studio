@@ -84,7 +84,7 @@ function stackedLabels({ Plot, horizontal, layers, percent, groupColour }) {
   for (const { x, y } of layers.bars) sums.set(x, (sums.get(x) ?? 0) + y);
   const tallest = Math.max(...sums.values());
   const text = (d) => (d.y / tallest < 0.06 ? '' : percent ? `${d.y.toFixed(0)}%` : Number.isInteger(d.y) ? String(d.y) : d.y.toPrecision(3));
-  const style = { z: 'group', text, fill: (d) => readable(groupColour(d.group)) };
+  const style = { z: 'group', text, className: 'figure-value', fill: (d) => readable(groupColour(d.group)) };
   return horizontal ? Plot.text(layers.bars, Plot.stackX({ y: 'x', x: 'y', ...style })) : Plot.text(layers.bars, Plot.stackY({ x: 'x', y: 'y', ...style }));
 }
 
@@ -101,7 +101,7 @@ export function draw({ Plot, P, groupColour, horizontal, layers, o, strokeWidth,
   marks = [
     P.barY(layers.bars, { ...position, y: 'y', ...colour, fillOpacity: opacity, ...(o.barOutline ? { stroke: 'currentColor', strokeWidth: o.barOutline } : {}), ...(grouped && !side ? {} : { y1: 0, y2: 'y' }), tip: true }),
     ...(layers.bars.some((d) => Number.isFinite(d.lower)) ? [P.ruleX(layers.bars.filter((d) => Number.isFinite(d.lower)), { ...position, y1: 'lower', y2: 'upper', stroke: 'currentColor', strokeWidth })] : []),
-    ...(o.barLabels && (!grouped || side) ? [P.text(layers.bars, { ...position, ...(o.barLabelPlace === 'middle' ? { y: (d) => d.y / 2, text: label, fill: (d) => readable(colourField && grouped ? groupColour(d.group) : ink) } : { y: (d) => (Number.isFinite(d.upper) ? Math.max(d.y, d.upper) : d.y), text: label, dy: -8, fill: 'currentColor' }) })] : []),
+    ...(o.barLabels && (!grouped || side) ? [P.text(layers.bars, { ...position, className: 'figure-value', ...(o.barLabelPlace === 'middle' ? { y: (d) => d.y / 2, text: label, fill: (d) => readable(colourField && grouped ? groupColour(d.group) : ink) } : { y: (d) => (Number.isFinite(d.upper) ? Math.max(d.y, d.upper) : d.y), text: label, dy: -8, fill: 'currentColor' }) })] : []),
     ...(o.barLabels && grouped && !side ? [stackedLabels({ Plot, horizontal, layers, percent: o.barArrangement === 'percent', groupColour })] : []),
     P.ruleY([0]),
   ];

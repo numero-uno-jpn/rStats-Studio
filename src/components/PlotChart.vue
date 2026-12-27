@@ -222,8 +222,10 @@ async function copyImage() {
 const printing = ref(false);
 const drawForPrint = (width, height) => exportSvg({ width, height });
 const startingCaption = computed(() => [/[.。!?]$/.test(props.title) ? props.title : `${props.title}${/^(ja|zh)/.test(props.locale) ? '。' : '.'}`, props.caption].filter(Boolean).join(/^(ja|zh)/.test(props.locale) ? '' : ' '));
-function closePrinting() {
+// The page takes the focus again only when the modal is gone.
+async function closePrinting() {
   printing.value = false;
+  await nextTick();
   menuButton.value?.focus();
 }
 
@@ -231,7 +233,6 @@ function closePrinting() {
 const editing = ref(false);
 async function closeEditor() {
   editing.value = false;
-  // The page takes the focus again only when the modal is gone.
   await nextTick();
   menuButton.value?.focus();
 }

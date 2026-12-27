@@ -82,9 +82,9 @@ export function draw({ Plot, context, layers, o, opacity, groupColour, colourFie
       const x = l.inside ? l.x : cx + l.side * reach;
       if (!l.inside) add('path', { d: `M${l.from}L${x - l.side * 2},${l.y}`, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.5 });
       const room = l.side === 1 ? right - x : x - left;
-      l.lines.forEach((text, i) => add('text', { x: x + (l.side ?? 0) * 2, y: l.y + (i - (l.lines.length - 1) / 2) * fs * 1.2, dy: '0.35em', 'text-anchor': l.inside ? 'middle' : l.side === 1 ? 'start' : 'end', fill: l.fill ?? 'currentColor', 'font-size': fs }, l.inside ? text : shortened(text, fs, room)));
+      l.lines.forEach((text, i) => add('text', { 'data-text': layers.groups.includes(text) ? 'name' : 'value', x: x + (l.side ?? 0) * 2, y: l.y + (i - (l.lines.length - 1) / 2) * fs * 1.2, dy: '0.35em', 'text-anchor': l.inside ? 'middle' : l.side === 1 ? 'start' : 'end', fill: l.fill ?? 'currentColor', 'font-size': fs }, l.inside ? text : shortened(text, fs, room)));
     }
-    if (o.pieHole >= 0.35) add('text', { x: cx, y: cy, dy: '0.35em', 'text-anchor': 'middle', fill: 'currentColor', 'font-size': fs * 1.4, 'font-weight': 700 }, shownNumber(total));
+    if (o.pieHole >= 0.35) add('text', { 'data-text': 'value', x: cx, y: cy, dy: '0.35em', 'text-anchor': 'middle', fill: 'currentColor', 'font-size': fs * 1.4, 'font-weight': 700 }, shownNumber(total));
   });
   return { marks: [mark, legendMark(Plot)], xAxis: { axis: null }, yAxis: { axis: null }, extra: { grid: false, marginLeft: 12, marginRight: 12, marginTop: 24, marginBottom: 24, ...(colourField ? { color: { domain: layers.groups, legend: o.legend && !o.pieNames } } : {}) } };
 }

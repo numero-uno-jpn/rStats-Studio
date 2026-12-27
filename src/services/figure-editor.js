@@ -1,11 +1,13 @@
 // Editing a drawn figure for a paper (components/FigureEditor.vue): its words, looks and added marks.
 // What shows the data stays where it is: points, bars, curves and intervals change in colour and line width only, the
-// numbers of an axis in their looks only, and what is hidden is hidden as a whole layer, never one point.
+// numbers of an axis and the results written in the figure in their looks only (size, angle, colour), and what is hidden is
+// hidden as a whole layer, never one point.
 import { SVG } from '@svgdotjs/svg.js';
 
 const MARKS = 'circle, ellipse, rect, line, path, polygon, polyline, use, image';
 const LINE_WIDTH = 1.5;
 export const TEXT_SIZE = 12;
+export const [SMALLEST_TEXT, LARGEST_TEXT] = [4, 96];
 /** With two ends (x1 y1 x2 y2 in data-points): drawn again from them when an end moves. */
 export const DRAWN = ['line', 'arrow', 'box', 'bracket'];
 
@@ -31,6 +33,9 @@ const NUMBER = /^[-+\u2212]?[\d.,\s]+(e[-+\u2212]?\d+)?\s?[%\u2030a-z\u00b5]?$/i
 export const isMeasure = (text, scale) => ['utc', 'time'].includes(scale)
   || (Boolean(scale) && !['band', 'point', 'ordinal'].includes(scale) && NUMBER.test(text.trim()));
 
+/** Nothing but numbers with their signs and brackets, "n = 12" or "p < 0.001": a result, also where its chart does not say so. */
+export const isResult = (text) => /\d/.test(text) && !/[^\s\u2212\u2013\u2014+\-\u00b1.,;:()[\]<>=\u2264\u2265%\u2030/\u00d7|~\u2248]/.test(text.replace(/\d(e[-+\u2212]?\d)?/gi, '').replace(/(^|[\s(])[np](?=\s*[<>=\u2264\u2265])/gi, '$1'));
+
 /**
  * Gives every part that can be chosen an id (data-edit), once: each text; the marks of a layer that share a colour.
  * `scales`: the types of the axes' scales ({ x: 'point', y: 'linear' }).
@@ -38,11 +43,16 @@ export const isMeasure = (text, scale) => ['utc', 'time'].includes(scale)
 export function prepareFigure(svg, scales = {}) {
   let count = 0;
   for (const node of svg.querySelectorAll('text')) {
-    if (node.closest('[aria-label="tip"], defs, text text') || !node.textContent.trim()) continue;
+    if (node.closest('[aria-label="tip"], defs, text text') || !textOf(node).trim()) continue;
     const name = layerOf(node, svg).getAttribute('aria-label') ?? '';
     node.dataset.edit = `t${count += 1}`;
     const axis = /^(f?[xy])-axis tick label/.exec(name)?.[1];
-    if (axis) node.dataset.tick = isMeasure(node.textContent, scales[axis]) ? 'number' : 'name';
+    if (axis) node.dataset.tick = isMeasure(textOf(node), scales[axis]) ? 'number' : 'name';
+    // The charts say what is a result and what is a name (drawn by hand: data-text; marks of Plot: a class); anything else is judged by what is written.
+    else if (!/-axis label/.test(name) && !node.closest('[data-part="legend"]')) {
+      const says = node.dataset.text ?? /(?:^| )figure-(value|name)(?: |$)/.exec(node.closest('[class*="figure-"]')?.getAttribute('class') ?? '')?.[1];
+      if (says === 'value' || (says !== 'name' && isResult(textOf(node)))) node.dataset.tick = 'value';
+    }
   }
   const layers = new Map();
   for (const node of svg.querySelectorAll(MARKS)) {
@@ -74,15 +84,71 @@ export const nodesOf = (svg, id) => [...svg.querySelectorAll(`[data-edit="${id}"
 /** The part at an event: an added group before the shapes in it. */
 export const partAt = (target) => (target.closest('[data-added]') ?? target.closest('[data-edit]'))?.dataset.edit ?? null;
 
+/** How a text was turned when it was drawn, in degrees; clockwise is positive. */
+const drawnAngle = (text) => [...(text.dataset.base ?? text.getAttribute('transform') ?? '').matchAll(/rotate\(\s*(-?[\d.]+)/g)].reduce((sum, [, angle]) => sum + Number(angle), 0);
+/** From -180 (not included) to 180. */
+export const plainAngle = (angle) => { const turned = ((angle % 360) + 360) % 360; return Math.round((turned > 180 ? turned - 360 : turned) * 10) / 10; };
+const angleOf = (text) => plainAngle(Number(text.dataset.angle ?? drawnAngle(text)));
+
+/** The side of its axis on which a tick label stands, seen from the tick: [1, 0] is to the right of it. */
+function sideOf(text) {
+  if (!text.dataset.side) {
+    const { x, y, width, height } = text.getBBox();
+    const angle = (drawnAngle(text) * Math.PI) / 180;
+    const [cx, cy] = [x + width / 2, y + height / 2];
+    const [right, down] = [cx * Math.cos(angle) - cy * Math.sin(angle), cx * Math.sin(angle) + cy * Math.cos(angle)];
+    const upright = /^f?x-axis/.test(text.closest('[aria-label]')?.getAttribute('aria-label') ?? '');
+    text.dataset.side = (upright ? [0, Math.sign(down) || 1] : [Math.sign(right) || -1, 0]).join(' ');
+  }
+  return text.dataset.side.split(' ').map(Number);
+}
+
+/**
+ * Puts a text where it was drawn, moved by data-moved and turned to data-angle: again after every change of its words or
+ * size. A text turns about its middle; the label of a tick about its tick, with the end that is near it kept there.
+ */
+function place(text) {
+  text.dataset.base ??= text.getAttribute('transform') ?? '';
+  const { base, moved } = text.dataset;
+  const steps = [moved ? `translate(${moved.replace(' ', ',')})` : '', base];
+  const turn = text.dataset.angle === undefined ? 0 : Number(text.dataset.angle) - drawnAngle(text);
+  const tick = ['number', 'name'].includes(text.dataset.tick);
+  if (tick) {
+    const side = sideOf(text);
+    text.dataset.anchor ??= text.style.textAnchor;
+    text.style.textAnchor = text.dataset.anchor;
+    if (turn) {
+      const angle = (Number(text.dataset.angle) * Math.PI) / 180;
+      // The side in the text's own directions: along its line, and down from it.
+      const along = side[0] * Math.cos(angle) + side[1] * Math.sin(angle);
+      const down = side[1] * Math.cos(angle) - side[0] * Math.sin(angle);
+      const before = text.getBBox();
+      const near = side[1] ? Math.abs(before.y + before.height / 2) : before.height / 2;
+      text.style.textAnchor = Math.abs(along) < (side[1] ? 0.05 : 0.4) ? 'middle' : along > 0 ? 'start' : 'end';
+      const box = text.getBBox();
+      steps.push(`rotate(${turn})`, `translate(0,${down * near - box.y - box.height / 2})`);
+    }
+  } else if (turn) {
+    const { x, y, width, height } = text.getBBox();
+    steps.push(`rotate(${turn} ${x + width / 2} ${y + height / 2})`);
+  }
+  text.setAttribute('transform', steps.filter(Boolean).join(' '));
+}
+const placeAgain = (text) => { if (text?.dataset.angle !== undefined) place(text); };
+
 const wordsOf = (node) => (node.matches('text') ? node : node.querySelector('text'));
 function textOf(node) {
   const text = wordsOf(node);
   if (!text) return '';
   const lines = [...text.children].filter((child) => child.matches('tspan'));
-  return lines.length ? lines.map((line) => line.textContent).join('\n') : text.textContent;
+  // Without the full name that Plot keeps in a <title> for a text it has cut.
+  return lines.length ? lines.map((line) => line.textContent).join('\n') : [...text.childNodes].filter((child) => child.nodeName !== 'title').map((child) => child.textContent).join('');
 }
 export function setText(node, value) {
-  const text = wordsOf(node);
+  write(wordsOf(node), value);
+  placeAgain(wordsOf(node));
+}
+function write(text, value) {
   const lines = value.split('\n');
   const old = [...text.children].filter((child) => child.matches('tspan'));
   if (old.length === lines.length) { old.forEach((line, i) => { line.textContent = lines[i]; }); return; }
@@ -110,16 +176,20 @@ export function lookOf(svg, id) {
     bold: Number(style.fontWeight) >= 600, italic: style.fontStyle === 'italic',
     colour: hexOf(paintOf(added && added !== 'text' ? shape : node) === 'none' ? getComputedStyle(shape).stroke : paintOf(added && added !== 'text' ? shape : node)),
     width: text && !DRAWN.includes(added) ? null : Math.round(parseFloat(getComputedStyle(shape).strokeWidth) * 100) / 100,
+    angle: text ? angleOf(text) : null,
     tick: node.dataset.tick ?? null,
     movable: Boolean(added) || (Boolean(text) && !node.dataset.tick),
-    writable: Boolean(text) && node.dataset.tick !== 'number',
+    writable: Boolean(text) && !['number', 'value'].includes(node.dataset.tick),
   };
 }
 
+/** The texts that go together with one: the labels of its axis, or the results of its kind. */
+const togetherWith = (node, svg) => [...layerOf(node, svg).querySelectorAll(`text[data-tick]${node.dataset.tick === 'value' ? '[data-tick="value"]' : ''}`)];
+
 /** `whole`: all the labels of the axis (one label in another size than the others is seldom meant). */
-export function setLook(svg, id, { colour, size, bold, italic, width }, whole = true) {
+export function setLook(svg, id, { angle, colour, size, bold, italic, width }, whole = true) {
   let nodes = nodesOf(svg, id);
-  if (whole && nodes[0]?.dataset.tick) nodes = [...layerOf(nodes[0], svg).querySelectorAll('text[data-tick]')];
+  if (whole && nodes[0]?.dataset.tick) nodes = togetherWith(nodes[0], svg);
   // A colour and its key in the legend change together.
   if (colour && nodes[0]?.matches(MARKS)) {
     const paint = paintOf(nodes[0]);
@@ -128,7 +198,7 @@ export function setLook(svg, id, { colour, size, bold, italic, width }, whole = 
   }
   for (const node of nodes) {
     const text = wordsOf(node);
-    if (size > 0 && text) text.style.fontSize = `${size}px`;
+    if (size > 0 && text) { text.style.fontSize = `${size}px`; text.dataset.changed = ''; }
     if (bold !== undefined && text) text.style.fontWeight = bold ? '700' : '400';
     if (italic !== undefined && text) text.style.fontStyle = italic ? 'italic' : 'normal';
     if (width >= 0 && !(text && !DRAWN.includes(node.dataset.added))) node.style.strokeWidth = String(width);
@@ -140,7 +210,75 @@ export function setLook(svg, id, { colour, size, bold, italic, width }, whole = 
       if (stroke === paint) node.style.stroke = colour;
     }
     if (DRAWN.includes(node.dataset.added)) drawShape(node);
+    if (text && Number.isFinite(angle)) {
+      text.dataset.angle = String(plainAngle(angle));
+      place(text);
+    } else placeAgain(text);
   }
+}
+
+/** A point of `node`'s own drawing in the drawing's px. */
+function pointIn(svg, node, x, y) {
+  const at = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse().multiply(node.getScreenCTM()));
+  return [at.x, at.y];
+}
+/**
+ * The box around the words of a part, turned as they are: { corners: [top left, top right, bottom right, bottom left] as the
+ * words are read, pivot: the point they turn about }, in the drawing's px; null for a part without words.
+ */
+export function frameOf(svg, id) {
+  const [node] = nodesOf(svg, id);
+  const text = node && wordsOf(node);
+  if (!text) return null;
+  const { x, y, width, height } = text.getBBox();
+  if (!width || !height) return null;
+  const corners = [[x, y], [x + width, y], [x + width, y + height], [x, y + height]].map(([a, b]) => pointIn(svg, text, a, b));
+  const middle = [0, 1].map((i) => (corners[0][i] + corners[2][i]) / 2);
+  if (!['number', 'name'].includes(text.dataset.tick)) return { corners, pivot: middle };
+  // The tick: where the text's drawing began, before it was turned.
+  const [, a = 0, b = 0] = /translate\(\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/.exec(text.dataset.base ?? text.getAttribute('transform') ?? '') ?? [];
+  return { corners, pivot: pointIn(svg, text.parentNode, Number(a), Number(b)) };
+}
+
+/** Whole degrees; near a level or an upright line they become it, with `steps` they go by 15. */
+export function heldAngle(angle, steps = false) {
+  if (steps) return plainAngle(Math.round(angle / 15) * 15);
+  const right = Math.round(angle / 90) * 90;
+  return plainAngle(Math.abs(angle - right) <= 3 ? right : Math.round(angle));
+}
+
+/** Another size for the words of a part. A corner of theirs, `held` (its place in frameOf's corners), stays, if they can be moved. */
+export function resizeWords(svg, id, size, held, whole = true) {
+  const look = lookOf(svg, id);
+  const free = look.movable && !DRAWN.includes(look.added);
+  const before = free ? frameOf(svg, id).corners[held] : null;
+  setLook(svg, id, { size: Math.min(LARGEST_TEXT, Math.max(SMALLEST_TEXT, Math.round(size * 2) / 2)) }, whole);
+  if (!free) return;
+  const after = frameOf(svg, id).corners[held];
+  moveBy(svg, id, before[0] - after[0], before[1] - after[1]);
+}
+
+/**
+ * The part of the drawing to show and to save, { x, y, width, height }: all of it (`own`), and more where something that was
+ * changed or added would be cut off at its edge.
+ */
+export function fitDrawing(svg, own) {
+  const EDGE = 4;
+  let [left, top, right, bottom] = [0, 0, own.width, own.height];
+  for (const node of svg.querySelectorAll('[data-changed], [data-angle], [data-moved], [data-added]')) {
+    if (node.closest('[data-hidden]')) continue;
+    const { x, y, width, height } = node.getBBox();
+    if (!width && !height) continue;
+    const points = [[x, y], [x + width, y], [x + width, y + height], [x, y + height]].map(([a, b]) => pointIn(svg, node, a, b));
+    const [xs, ys] = [0, 1].map((i) => points.map((point) => point[i]));
+    if (Math.min(...xs) < 0) left = Math.min(left, Math.min(...xs) - EDGE);
+    if (Math.min(...ys) < 0) top = Math.min(top, Math.min(...ys) - EDGE);
+    if (Math.max(...xs) > own.width) right = Math.max(right, Math.max(...xs) + EDGE);
+    if (Math.max(...ys) > own.height) bottom = Math.max(bottom, Math.max(...ys) + EDGE);
+  }
+  [left, top, right, bottom] = [Math.floor(left), Math.floor(top), Math.ceil(right), Math.ceil(bottom)];
+  svg.setAttribute('viewBox', `${left} ${top} ${right - left} ${bottom - top}`);
+  return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
 /** Moves words or an added mark by a step in the drawing's px. The original transform (a rotated title) stays after it. */
@@ -152,10 +290,9 @@ export function moveBy(svg, id, dx, dy) {
     setPoints(node, [x1 + dx, y1 + dy, x2 + dx, y2 + dy]);
     return;
   }
-  node.dataset.base ??= node.getAttribute('transform') ?? '';
   const [x, y] = (node.dataset.moved ?? '0 0').split(' ').map(Number);
   node.dataset.moved = `${x + dx} ${y + dy}`;
-  node.setAttribute('transform', `translate(${x + dx},${y + dy}) ${node.dataset.base}`.trim());
+  place(node);
 }
 
 export const pointsOf = (node) => node.dataset.points.split(' ').map(Number);
@@ -190,6 +327,7 @@ function drawShape(node) {
     text.setAttribute('x', (x1 + x2) / 2);
     // Stars sit high in their line: closer to the bracket than words.
     text.setAttribute('y', y1 - (/^\*+$/.test(text.textContent) ? 0 : 5));
+    placeAgain(text);
   }
 }
 
@@ -221,11 +359,12 @@ export function addPart(svg, kind, points, text = '') {
   return id;
 }
 
-/** An added mark goes; words are hidden; marks are hidden with their whole layer. */
+/** An added mark goes; words are hidden; marks, and the results of a kind, are hidden with their whole layer. */
 export function takeAway(svg, id) {
   const [node] = nodesOf(svg, id);
   if (!node) return;
   if (node.dataset.added) node.remove();
+  else if (node.dataset.tick === 'value') togetherWith(node, svg).forEach(hide);
   else hide(node.matches('text') ? node : layerOf(node, svg));
 }
 function hide(node) {
@@ -234,7 +373,10 @@ function hide(node) {
 }
 export const hiddenCount = (svg) => svg.querySelectorAll('[data-hidden]').length;
 export function showHidden(svg) {
-  for (const node of svg.querySelectorAll('[data-hidden]')) { delete node.dataset.hidden; node.style.removeProperty('display'); }
+  const nodes = [...svg.querySelectorAll('[data-hidden]')];
+  for (const node of nodes) { delete node.dataset.hidden; node.style.removeProperty('display'); }
+  // What is not drawn has no size to be turned about.
+  for (const node of nodes) if (node.matches('text')) placeAgain(node);
 }
 
 /** The pointer in the drawing's own px. */

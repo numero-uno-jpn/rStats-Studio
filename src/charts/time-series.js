@@ -85,10 +85,10 @@ export function decompositionSpec(Plot, context, { panels, labels, format = Stri
     y: { axis: null, domain: [-0.04, panels.length] },
     marks: [
       Plot.ruleX(drawn, { x: 1, y1: 'base', y2: (d) => d.base + FILLED, stroke: 'currentColor' }),
-      Plot.text(ticks, { y: 'y', text: 'text', frameAnchor: 'left', textAnchor: 'end', dx: -8, fill: 'currentColor' }),
+      Plot.text(ticks, { y: 'y', text: 'text', className: 'figure-value', frameAnchor: 'left', textAnchor: 'end', dx: -8, fill: 'currentColor' }),
       Plot.text(ticks, { y: 'y', text: () => '–', frameAnchor: 'left', textAnchor: 'end', dx: 0, fill: 'currentColor' }),
       ...drawn.map(({ points }) => Plot.line(points, { x: 'x', y: 'y', stroke: 'currentColor', strokeWidth: 1.4 })),
-      Plot.text(drawn, { y: (d) => d.base + FILLED + 0.13, text: 'name', frameAnchor: 'left', textAnchor: 'start', dx: 4, fontWeight: 600, fill: 'currentColor' }),
+      Plot.text(drawn, { y: (d) => d.base + FILLED + 0.13, text: 'name', className: 'figure-name', frameAnchor: 'left', textAnchor: 'start', dx: 4, fontWeight: 600, fill: 'currentColor' }),
     ],
   };
 }

@@ -28,8 +28,8 @@ function riskLayout(Plot, { place, rows, title, format }, groups, width, k) {
   const marks = [Plot.text([title], { ...names, text: (d) => d, dx: 6 - marginLeft, dy: at(0), fontWeight: 600, className: 'risk-title' })];
   groups.forEach((group, index) => marks.push(
     Plot.text([group], { ...names, text: () => '■', fill: () => group, dx: 6 - marginLeft, dy: at(index + 1) }),
-    Plot.text([group], { ...names, text: (d) => d, title: (d) => d, dx: 20 * k - marginLeft, dy: at(index + 1), lineWidth: (marginLeft - 34 * k) / (12 * k), textOverflow: 'ellipsis', className: 'risk-name' }),
-    Plot.text(rows.filter((row) => row.group === group), { x: 'x', frameAnchor: anchor, lineAnchor: 'middle', dy: at(index + 1), text: (d) => format(d.nRisk), className: 'risk-number' }),
+    Plot.text([group], { ...names, text: (d) => d, title: (d) => d, dx: 20 * k - marginLeft, dy: at(index + 1), lineWidth: (marginLeft - 34 * k) / (12 * k), textOverflow: 'ellipsis', className: 'risk-name figure-name' }),
+    Plot.text(rows.filter((row) => row.group === group), { x: 'x', frameAnchor: anchor, lineAnchor: 'middle', dy: at(index + 1), text: (d) => format(d.nRisk), className: 'risk-number figure-value' }),
   ));
   if (place === 'inside') marks.push(Plot.frame({ strokeOpacity: 0.5 }));
   return {
@@ -59,7 +59,7 @@ export function survivalSpec(Plot, context, { steps, censor, groups, showBand, u
     Plot.dot(censor, { x: 'x', y: 'y', stroke: 'group', symbol: 'plus', r: 5, strokeWidth: 1.8, title: (d) => d.group + ': ' + d.n + ' ' + labels.censored }),
     ...(numbers?.marks ?? []),
     ...(legend ? [legend.mark] : []),
-    ...(note ? [Plot.text([note], { text: (d) => d, frameAnchor: rising ? 'top-left' : 'bottom-left', dx: 10, dy: rising ? 10 : -10 - (numbers?.y.insetBottom ?? 0), fill: 'currentColor' })] : []),
+    ...(note ? [Plot.text([note], { text: (d) => d, className: 'figure-value', frameAnchor: rising ? 'top-left' : 'bottom-left', dx: 10, dy: rising ? 10 : -10 - (numbers?.y.insetBottom ?? 0), fill: 'currentColor' })] : []),
   );
   return {
     marginLeft: 64,

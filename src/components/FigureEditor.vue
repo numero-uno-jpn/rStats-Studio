@@ -8,8 +8,8 @@ import { figureSaveWords } from '../i18n/figure-save.js';
 import { canCopyImage, copyPng, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { MAX_PRINT_PIXELS, printScale } from '../services/figure-size.js';
 import {
-  addPart, alignParts, boxOf, createHistory, DRAWN, figureParts, finishedFigure, hiddenCount, lookOf, moveBy, nodesOf, partAt,
-  pointAt, pointsOf, prepareFigure, setLook, setPoints, setText, showHidden, takeAway,
+  addPart, alignParts, boxOf, createHistory, DRAWN, figureParts, finishedFigure, fitDrawing, frameOf, heldAngle, hiddenCount, LARGEST_TEXT, lookOf, moveBy, nodesOf, partAt,
+  pointAt, pointsOf, prepareFigure, resizeWords, setLook, setPoints, setText, showHidden, SMALLEST_TEXT, takeAway,
 } from '../services/figure-editor.js';
 import { confirmDialog, notify } from '../composables/useNotifications.js';
 
@@ -30,7 +30,9 @@ const dialog = ref(null);
 const canvas = ref(null);
 const contentField = ref(null);
 const svg = shallowRef(null);
-const size = reactive({ width: 1, height: 1 });
+// The part of the drawing that is shown and saved; it grows where something changed would be cut off.
+const size = reactive({ x: 0, y: 0, width: 1, height: 1 });
+let own = null;
 const tool = ref('select');
 const chosen = ref([]);
 const whole = ref(true);
@@ -40,7 +42,40 @@ const dpi = ref(300);
 const drawn = ref(0);
 const parts = computed(() => { void drawn.value; return svg.value ? figureParts(svg.value) : []; });
 const look = computed(() => { void drawn.value; return chosen.value.length === 1 ? lookOf(svg.value, chosen.value[0]) : null; });
-const boxes = computed(() => { void drawn.value; return chosen.value.map((part) => boxOf(svg.value, part)).filter(Boolean); });
+const boxes = computed(() => { void drawn.value; return frame.value ? [] : chosen.value.map((part) => boxOf(svg.value, part)).filter(Boolean); });
+// Around the words of the one chosen part, turned as they are, with the handles to turn and to resize them. The arms are a
+// little longer than the words, so that these can still be taken hold of and moved.
+const turning = ref(null);
+const frame = computed(() => {
+  void drawn.value;
+  const found = look.value?.size ? frameOf(svg.value, look.value.id) : null;
+  if (!found) return null;
+  const middle = [0, 1].map((i) => (found.corners[0][i] + found.corners[2][i]) / 2);
+  const across = arm(found.corners[0], found.corners[1]);
+  const down = arm(found.corners[0], found.corners[3]);
+  const at = (a, b) => [0, 1].map((i) => middle[i] + a * across.unit[i] + b * down.unit[i]);
+  const [w, h] = [across.length / 2 + 6 * unit.value, down.length / 2 + 6 * unit.value];
+  const seen = ([x, y]) => x > size.x && y > size.y && x < size.x + size.width && y < size.y + size.height;
+  const turnAt = [-1, 1].map((way) => at(0, way * (h + 24 * unit.value)));
+  // Above the words; below them where that is outside the figure. It does not change sides while it is held.
+  const below = turning.value?.below ?? (!seen(turnAt[0]) && seen(turnAt[1]));
+  return {
+    pivot: found.pivot, corners: [at(-w, -h), at(w, -h), at(w, h), at(-w, h)], below,
+    turn: turnAt[Number(below)], stem: at(0, below ? h : -h), angle: look.value.angle, size: look.value.size,
+  };
+});
+function arm(from, to) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+  return { length, unit: [(to[0] - from[0]) / length, (to[1] - from[1]) / length] };
+}
+const pathOf = (points) => `M${points.map((point) => point.join(',')).join('L')}Z`;
+// The number at the handle that is held, on the side where the figure has room for it.
+const reading = computed(() => {
+  if (!turning.value || !frame.value) return null;
+  const [x, y] = turning.value.kind === 'turn' ? frame.value.turn : frame.value.corners[turning.value.corner];
+  const left = x > size.x + size.width / 2;
+  return { x: x + (left ? -22 : 22) * unit.value, y, anchor: left ? 'end' : 'start', text: turning.value.kind === 'turn' ? `${String(frame.value.angle).replace('-', '\u2212')}°` : `${frame.value.size} px` };
+});
 const hidden = computed(() => { void drawn.value; return svg.value ? hiddenCount(svg.value) : 0; });
 const alignable = computed(() => { void drawn.value; return chosen.value.length > 1 && chosen.value.filter((part) => lookOf(svg.value, part)?.movable).length > 1; });
 const ends = computed(() => {
@@ -68,12 +103,15 @@ let saved = '';
 function sync() { Object.assign(can, { undo: history.canUndo, redo: history.canRedo }); }
 /** After a change: `keep` adds a step to undo. */
 function changed(keep = true) {
-  if (keep) { history.add(svg.value.innerHTML); sync(); }
+  if (keep) { history.add(svg.value.innerHTML); sync(); fit(); }
   drawn.value += 1;
 }
+/** Not while something is dragged: the figure would move under the pointer. */
+const fit = () => { Object.assign(size, fitDrawing(svg.value, own)); };
 function go(way) {
   svg.value.innerHTML = history[way]();
   sync();
+  fit();
   chosen.value = chosen.value.filter((part) => nodesOf(svg.value, part).length && !nodesOf(svg.value, part)[0].closest('[data-hidden]'));
   drawn.value += 1;
 }
@@ -98,7 +136,7 @@ function put(kind, points) {
 function pickTool(name, event) {
   tool.value = name;
   if (name === 'select' || event.detail !== 0) return;
-  const [x, y] = [size.width / 2, size.height / 2];
+  const [x, y] = [own.width / 2, own.height / 2];
   put(name, name === 'text' ? [x, y] : [x - 40, y, x + 40, name === 'box' || name === 'arrow' ? y + 30 : y]);
   changed();
   if (name === 'text') editWords(); else canvas.value?.focus();
@@ -109,8 +147,15 @@ let drag = null;
 function onDown(event) {
   if (event.button !== 0 || !svg.value) return;
   const at = pointAt(svg.value, event);
-  const end = event.target.dataset?.end;
-  if (end !== undefined) drag = { kind: 'end', end: Number(end), part: chosen.value[0], at };
+  const { end, corner, turn } = event.target.dataset ?? {};
+  if (turn !== undefined) {
+    drag = { kind: 'turn', at, pivot: frame.value.pivot, angle: look.value.angle };
+    turning.value = { kind: 'turn', below: frame.value.below };
+  } else if (corner !== undefined) {
+    // The corner across stays where it is.
+    drag = { kind: 'size', at, held: (Number(corner) + 2) % 4, from: frame.value.corners[(Number(corner) + 2) % 4], size: look.value.size };
+    turning.value = { kind: 'size', corner: Number(corner), below: frame.value.below };
+  } else if (end !== undefined) drag = { kind: 'end', end: Number(end), part: chosen.value[0], at };
   else if (tool.value === 'text') {
     put('text', at);
     changed();
@@ -131,6 +176,18 @@ function onMove(event) {
   const [dx, dy] = [at[0] - drag.at[0], at[1] - drag.at[1]];
   if (!drag.moved && Math.hypot(dx, dy) < 3 * unit.value) return;
   drag.moved = true;
+  if (drag.kind === 'turn') {
+    const way = ([x, y]) => (Math.atan2(y - drag.pivot[1], x - drag.pivot[0]) * 180) / Math.PI;
+    setLook(svg.value, look.value.id, { angle: heldAngle(drag.angle + way(at) - way(drag.at), event.shiftKey) }, whole.value);
+    changed(false);
+    return;
+  }
+  if (drag.kind === 'size') {
+    const away = ([x, y]) => Math.hypot(x - drag.from[0], y - drag.from[1]);
+    resizeWords(svg.value, look.value.id, (drag.size * away(at)) / (away(drag.at) || 1), drag.held, whole.value);
+    changed(false);
+    return;
+  }
   if (drag.kind === 'move') for (const part of chosen.value) moveBy(svg.value, part, dx, dy);
   if (drag.kind === 'new') {
     drag.part ??= put(drag.name, [...drag.from, ...at]);
@@ -144,6 +201,7 @@ function onMove(event) {
 function onUp() {
   if (drag?.moved) changed();
   drag = null;
+  turning.value = null;
 }
 /** With Shift, a line or an arrow stays level or upright. */
 function moveEnd(part, end, [x, y], straight) {
@@ -164,6 +222,11 @@ function moveEnd(part, end, [x, y], straight) {
 function restyle(values, keep = true) {
   for (const part of chosen.value) setLook(svg.value, part, values, whole.value);
   changed(keep);
+}
+/** An angle written in the field; what is no number leaves it as it was. */
+function turnTo(field) {
+  if (field.value !== '' && Number.isFinite(Number(field.value))) restyle({ angle: Number(field.value) });
+  field.value = look.value.angle;
 }
 function write(value) {
   const [node] = nodesOf(svg.value, look.value.id);
@@ -248,13 +311,14 @@ onMounted(async () => {
     try {
       prepareFigure(figure, scales);
       Object.assign(size, { width: Number(figure.getAttribute('width')), height: Number(figure.getAttribute('height')) });
-      const own = figure.cloneNode(true);
-      own.removeAttribute('width');
-      own.removeAttribute('height');
-      own.setAttribute('class', `${own.getAttribute('class') ?? ''} figure-editor-svg`);
+      own = { width: size.width, height: size.height };
+      const drawing = figure.cloneNode(true);
+      drawing.removeAttribute('width');
+      drawing.removeAttribute('height');
+      drawing.setAttribute('class', `${drawing.getAttribute('class') ?? ''} figure-editor-svg`);
       if (!canvas.value) return;
-      canvas.value.prepend(own);
-      svg.value = own;
+      canvas.value.prepend(drawing);
+      svg.value = drawing;
     } finally { done(); }
     history = createHistory(svg.value.innerHTML);
     saved = svg.value.innerHTML;
@@ -265,9 +329,11 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => resized?.disconnect());
 
+/** The arrows of a corner point along its diagonal, in the nearest of the four directions there are. */
+const cursorOf = (corner) => ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][Math.round((((frame.value.angle + (corner % 2 ? 135 : 45)) % 180) + 180) / 45) % 4];
 const TOOLS = ['select', 'text', 'line', 'arrow', 'box', 'bracket'];
 const SIDES = ['left', 'centre', 'right', 'top', 'middle', 'bottom'];
-const hint = computed(() => W.value(tool.value === 'select' ? 'howSelect' : tool.value === 'text' ? 'howText' : 'howDraw'));
+const hint = computed(() => W.value(tool.value === 'select' ? (look.value?.size ? 'howTurn' : 'howSelect') : tool.value === 'text' ? 'howText' : 'howDraw'));
 </script>
 
 <template>
@@ -296,7 +362,16 @@ const hint = computed(() => W.value(tool.value === 'select' ? 'howSelect' : tool
           <div ref="canvas" class="figure-editor-canvas" data-theme="standard" :class="{ 'is-drawing': tool !== 'select' }" tabindex="0" role="group" :aria-label="W('canvas')"
             :style="{ aspectRatio: `${size.width} / ${size.height}`, '--figure-ratio': size.width / size.height }"
             @pointerdown="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp" @dblclick="look?.writable && editWords()" @keydown="onKey">
-            <svg v-if="svg" class="figure-editor-marks" :viewBox="`0 0 ${size.width} ${size.height}`" aria-hidden="true">
+            <svg v-if="svg" class="figure-editor-marks" :viewBox="`${size.x} ${size.y} ${size.width} ${size.height}`" aria-hidden="true">
+              <template v-if="frame && tool === 'select'">
+                <path class="figure-editor-frame" :d="pathOf(frame.corners)" :stroke-width="1.5 * unit" :stroke-dasharray="`${5 * unit} ${3 * unit}`" />
+                <line :x1="frame.stem[0]" :y1="frame.stem[1]" :x2="frame.turn[0]" :y2="frame.turn[1]" :stroke-width="1.5 * unit" />
+                <circle data-shown="turn" :cx="frame.turn[0]" :cy="frame.turn[1]" :r="6 * unit" :stroke-width="2 * unit" />
+                <rect v-for="(corner, i) in frame.corners" :key="'corner' + i" data-shown="corner" :x="corner[0] - 4.5 * unit" :y="corner[1] - 4.5 * unit" :width="9 * unit" :height="9 * unit" :stroke-width="1.5 * unit" :transform="`rotate(${frame.angle} ${corner[0]} ${corner[1]})`" />
+                <circle class="figure-editor-hold" data-turn :cx="frame.turn[0]" :cy="frame.turn[1]" :r="13 * unit" />
+                <circle v-for="(corner, i) in frame.corners" :key="'hold' + i" class="figure-editor-hold" :data-corner="i" :cx="corner[0]" :cy="corner[1]" :r="9 * unit" :style="{ cursor: cursorOf(i) }" />
+                <text v-if="reading" data-reading :x="reading.x" :y="reading.y" dy="0.35em" :text-anchor="reading.anchor" :font-size="14 * unit" :stroke-width="4 * unit">{{ reading.text }}</text>
+              </template>
               <rect v-for="(box, i) in boxes" :key="i" :x="box.x - 3 * unit" :y="box.y - 3 * unit" :width="box.width + 6 * unit" :height="box.height + 6 * unit" :stroke-width="1.5 * unit" :stroke-dasharray="`${5 * unit} ${3 * unit}`" />
               <circle v-for="(end, i) in ends" :key="'end' + i" :cx="end.x" :cy="end.y" :r="7 * unit" :stroke-width="2 * unit" :data-end="i" />
             </svg>
@@ -313,18 +388,20 @@ const hint = computed(() => W.value(tool.value === 'select' ? 'howSelect' : tool
             <label v-if="look.writable" class="figure-editor-row">{{ W(look.added === 'bracket' ? 'mark' : 'content') }}
               <textarea ref="contentField" data-editor-content rows="2" :value="look.text" @input="write($event.target.value)" @change="changed()"></textarea></label>
             <div class="figure-editor-pair">
-              <label v-if="look.size !== null">{{ W('size') }} <input data-editor-size type="number" min="4" max="96" step="1" :value="look.size" @change="restyle({ size: Number($event.target.value) })"></label>
+              <label v-if="look.size !== null">{{ W('size') }} <input data-editor-size type="number" :min="SMALLEST_TEXT" :max="LARGEST_TEXT" step="1" :value="look.size" @change="restyle({ size: Number($event.target.value) })"></label>
+              <label v-if="look.angle !== null">{{ W('angle') }} <input data-editor-angle type="number" min="-180" max="180" step="1" :value="look.angle" @change="turnTo($event.target)"></label>
               <label v-if="look.width !== null">{{ W('lineWidth') }} <input data-editor-width type="number" min="0" max="20" step="0.25" :value="look.width" @change="restyle({ width: Number($event.target.value) })"></label>
               <label>{{ W('colour') }} <input data-editor-colour type="color" :value="look.colour" @input="restyle({ colour: $event.target.value }, false)" @change="changed()"></label>
             </div>
             <div v-if="look.size !== null" class="figure-editor-checks">
               <label><input data-editor-bold type="checkbox" :checked="look.bold" @change="restyle({ bold: $event.target.checked })"> {{ W('bold') }}</label>
               <label><input data-editor-italic type="checkbox" :checked="look.italic" @change="restyle({ italic: $event.target.checked })"> {{ W('italic') }}</label>
-              <label v-if="look.tick"><input v-model="whole" type="checkbox"> {{ W('wholeAxis') }}</label>
+              <label v-if="look.tick"><input v-model="whole" type="checkbox"> {{ W(look.tick === 'value' ? 'wholeKind' : 'wholeAxis') }}</label>
             </div>
             <p v-if="look.kind === 'marks'" class="figure-editor-note">{{ W('dataStays') }}</p>
             <p v-else-if="look.tick === 'number'" class="figure-editor-note">{{ W('numbersStay') }}</p>
-            <button type="button" class="ui-button ui-button--secondary" data-editor-away @click="away">{{ W(look.added ? 'remove' : look.kind === 'marks' ? 'hideLayer' : 'hide') }}</button>
+            <p v-else-if="look.tick === 'value'" class="figure-editor-note">{{ W('resultsStay') }}</p>
+            <button type="button" class="ui-button ui-button--secondary" data-editor-away @click="away">{{ W(look.added ? 'remove' : look.kind === 'marks' || look.tick === 'value' ? 'hideLayer' : 'hide') }}</button>
           </template>
           <fieldset v-if="alignable"><legend>{{ W('align') }}</legend>
             <button v-for="side in SIDES" :key="side" type="button" class="ui-button ui-button--secondary" :data-align="side" @click="alignParts(svg, chosen, side); changed()">{{ W(side) }}</button></fieldset>
@@ -365,7 +442,12 @@ const hint = computed(() => W.value(tool.value === 'select' ? 'howSelect' : tool
 .figure-editor-canvas.is-drawing, .figure-editor-canvas.is-drawing :deep(*) { cursor: crosshair !important; }
 .figure-editor-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .figure-editor-marks rect { fill: none; stroke: #4338ca; }
-.figure-editor-marks circle { fill: #fff; stroke: #4338ca; pointer-events: all; cursor: grab; }
+.figure-editor-marks circle, .figure-editor-marks rect[data-shown] { fill: #fff; stroke: #4338ca; }
+.figure-editor-marks circle { pointer-events: all; cursor: grab; }
+.figure-editor-marks :is(.figure-editor-frame, line) { fill: none; stroke: #4338ca; }
+.figure-editor-marks circle[data-shown] { pointer-events: none; }
+.figure-editor-marks .figure-editor-hold { fill: transparent; stroke: none; }
+.figure-editor-marks text { fill: #4338ca; stroke: #fff; paint-order: stroke; font-weight: 700; }
 .figure-editor-panel { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px 6px 2px 2px; }
 .figure-editor-hint, .figure-editor-note, .figure-editor footer p { margin: 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
 .figure-editor-row, .figure-editor-pair label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }

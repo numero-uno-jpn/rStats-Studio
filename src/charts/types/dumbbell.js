@@ -52,10 +52,10 @@ export function draw({ Plot, context, layers, o, r, strokeWidth, opacity, ink, c
       Plot.dot(lines, { y, x: 'from', r: size, fill: context.colors?.background || 'white', ...colour('stroke'), strokeWidth: 1.5, strokeOpacity: opacity }),
       Plot.dot(lines, { y, x: 'to', r: size, ...colour('fill'), fillOpacity: opacity, title: (d) => `${d.name}\n${layers.headings.before}: ${number(d.from)}\n${layers.headings.after}: ${number(d.to)}\n${layers.headings.difference}: ${number(d.difference)}`, tip: true }),
       ...(o.dumbbellValues ? [
-        Plot.text(lines, { y, x: leftOf, text: (d) => number(leftOf(d)), textAnchor: 'end', dx: -size - 5, ...text }),
-        Plot.text(lines, { y, x: rightOf, text: (d) => number(rightOf(d)), textAnchor: 'start', dx: size + 5, ...text }),
+        Plot.text(lines, { y, x: leftOf, text: (d) => number(leftOf(d)), className: 'figure-value', textAnchor: 'end', dx: -size - 5, ...text }),
+        Plot.text(lines, { y, x: rightOf, text: (d) => number(rightOf(d)), className: 'figure-value', textAnchor: 'start', dx: size + 5, ...text }),
       ] : []),
-      ...(o.dumbbellDifference ? [Plot.text(lines, { y, x: (d) => (d.from + d.to) / 2, text: (d) => (d.difference > 0 ? '+' : '') + number(d.difference), dy: -8, ...text })] : []),
+      ...(o.dumbbellDifference ? [Plot.text(lines, { y, x: (d) => (d.from + d.to) / 2, text: (d) => (d.difference > 0 ? '+' : '') + number(d.difference), className: 'figure-value', dy: -8, ...text })] : []),
     ],
     yAxis: { type: 'linear', nice: false, reverse: true, domain: [-0.7, lines.length - 0.3], ticks: lines.map((_, index) => index).filter((index) => index % every === 0), tickFormat: (at) => lines[at]?.name ?? '', label: null },
     extra: {

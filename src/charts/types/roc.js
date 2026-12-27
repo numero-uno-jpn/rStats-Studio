@@ -43,7 +43,7 @@ export function draw({ Plot, context, layers, r, strokeWidth, opacity, ink }) {
   if (!layers.auc) return { marks };
   // In a figure of a result: a square, with the area under the curve in it.
   const side = Math.max(200, context.height - 72);
-  marks.push(Plot.text([layers.auc.join('\n')], { text: (d) => d, frameAnchor: 'bottom-right', dx: -10, dy: -10, lineHeight: 1.4, fill: 'currentColor' }));
+  marks.push(Plot.text([layers.auc.join('\n')], { className: 'figure-value', text: (d) => d, frameAnchor: 'bottom-right', dx: -10, dy: -10, lineHeight: 1.4, fill: 'currentColor' }));
   return { marks, extra: { marginRight: Math.max(20, context.width - 72 - side) } };
 }
 

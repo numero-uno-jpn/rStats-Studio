@@ -47,6 +47,6 @@ export function bracketMarks(P, { pairs, categories, extent, mode, locale }) {
     ...['x1', 'x2'].map((end) => P.ruleX(brackets, { x: end, y1: 'foot', y2: 'y', ...line })),
     // Room for the text of the highest one.
     P.dot([{ x: brackets[0].x1, y: Math.max(...brackets.map(({ y }) => y)) + (extent[1] - extent[0]) * 0.08 }], { x: 'x', y: 'y', r: 0 }),
-    P.text(brackets, { x: (d) => (d.x1 + d.x2) / 2, y: 'y', text: (d) => pLabel(d.pValue, mode, locale), dy: -8, fill: 'currentColor' }),
+    P.text(brackets, { x: (d) => (d.x1 + d.x2) / 2, y: 'y', text: (d) => pLabel(d.pValue, mode, locale), className: 'figure-value', dy: -8, fill: 'currentColor' }),
   ];
 }

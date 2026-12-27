@@ -109,7 +109,7 @@ function drawSankey({ kind, layers, context, o, opacity, ink, groupColour, colou
       const room = roomOf(node);
       const full = `${node.name} (${shownNumber(node.value)})`;
       const text = o.flowValues && namesWidth([full], fs) <= room ? full : node.name;
-      add('text', { x: start ? node.x1 + 6 : node.x0 - 6, y: (node.y0 + node.y1) / 2, dy: '0.35em', 'text-anchor': start ? 'start' : 'end', 'font-size': fs, 'pointer-events': 'none', ...haloText(context.colors?.background) }, shortened(text, fs, room));
+      add('text', { 'data-text': text === node.name ? 'name' : 'value', x: start ? node.x1 + 6 : node.x0 - 6, y: (node.y0 + node.y1) / 2, dy: '0.35em', 'text-anchor': start ? 'start' : 'end', 'font-size': fs, 'pointer-events': 'none', ...haloText(context.colors?.background) }, shortened(text, fs, room));
     }
     columns?.forEach((name, i) => {
       const x = left + ((right - left - o.flowThickness) * i) / (columns.length - 1) + (i ? (i === columns.length - 1 ? o.flowThickness : o.flowThickness / 2) : 0);
@@ -145,7 +145,7 @@ function drawChord({ layers, o, opacity, ink, groupColour, colourField }) {
       const angle = (group.startAngle + group.endAngle) / 2 + (o.chordRotate * Math.PI) / 180;
       const [x, y] = [(left + right) / 2 + Math.sin(angle) * (radius + 8), (top + bottom) / 2 - Math.cos(angle) * (radius + 8)];
       const side = Math.abs(Math.sin(angle)) < 0.2 ? 'middle' : Math.sin(angle) > 0 ? 'start' : 'end';
-      add('text', { x, y: y - Math.cos(angle) * fs * 0.4, dy: '0.35em', 'text-anchor': side, fill: 'currentColor', 'font-size': fs }, side === 'middle' ? name : shortened(name, fs, side === 'start' ? right - x : x - left));
+      add('text', { 'data-text': 'name', x, y: y - Math.cos(angle) * fs * 0.4, dy: '0.35em', 'text-anchor': side, fill: 'currentColor', 'font-size': fs }, side === 'middle' ? name : shortened(name, fs, side === 'start' ? right - x : x - left));
     }
   });
   return { marks: [mark], xAxis: { axis: null }, yAxis: { axis: null }, extra: { grid: false, marginLeft: 8, marginRight: 8, marginTop: 16, marginBottom: 16 } };

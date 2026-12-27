@@ -104,17 +104,17 @@ export function draw({ layers, context, o, opacity, strokeWidth, ink, groupColou
       const px = x(c.x) + (circles.length === 1 || below ? 0 : Math.sign(i - 0.5) * c.r * scale * 0.35);
       const py = below ? y(c.y + c.r) + fs * 1.3 : y(c.y - c.r) - fs * 1.7;
       const half = Math.max(20, Math.min(px - left, right - px, below ? Infinity : Math.abs(px - (left + right) / 2) + c.r * scale * 0.3));
-      add('text', { x: px, y: py, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': fs, 'font-weight': 700 }, shortened(names[i], fs, half * 2));
-      add('text', { x: px, y: py + fs * 1.2, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': fs }, `n = ${sizes[i]}`);
+      add('text', { 'data-text': 'name', x: px, y: py, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': fs, 'font-weight': 700 }, shortened(names[i], fs, half * 2));
+      add('text', { 'data-text': 'value', x: px, y: py + fs * 1.2, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': fs }, `n = ${sizes[i]}`);
     });
     const text = (d) => (o.vennPercent ? `${d.n} (${d.percent.toFixed(1)}%)` : String(d.n));
     for (const d of regions) {
       if (d.x === undefined) continue;
       const size = Math.min(fs * 1.25, Math.max(8, (fs * 1.25 * d.room * scale * 2.4) / textWidth(text(d), fs * 1.25)));
-      add('text', { x: x(d.x), y: y(d.y), dy: '0.35em', 'text-anchor': 'middle', 'font-size': size, ...haloText(o.vennFill ? 'none' : context.colors?.background), title: d.name }, text(d));
+      add('text', { 'data-text': 'value', x: x(d.x), y: y(d.y), dy: '0.35em', 'text-anchor': 'middle', 'font-size': size, ...haloText(o.vennFill ? 'none' : context.colors?.background), title: d.name }, text(d));
     }
     const outside = regions.at(-1);
-    add('text', { x: right, y: bottom, 'text-anchor': 'end', fill: 'currentColor', 'font-size': fs }, `${outside.name}: ${text(outside)}`);
+    add('text', { 'data-text': 'value', x: right, y: bottom, 'text-anchor': 'end', fill: 'currentColor', 'font-size': fs }, `${outside.name}: ${text(outside)}`);
   });
   return { marks: [mark], xAxis: { axis: null }, yAxis: { axis: null }, extra: { grid: false, marginLeft: 10, marginRight: 10, marginTop: 16, marginBottom: 10 } };
 }
