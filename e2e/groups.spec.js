@@ -54,6 +54,28 @@ test('separate groups: the columns, means or ranks, the order and the control de
   expect(errors).toEqual([]);
 });
 
+test('ordered groups: words start by their letters, are put in order on the spot, and the trend follows', async ({ page }) => {
+  await open(page, 'groups');
+  await pickColumn(page, 'outcome-variable', 'before');
+  await pickColumn(page, 'group-variable', 'pain');
+  await expect(page.locator('#groups-order')).toHaveCount(0);
+  await page.locator('#groups-ordered').check();
+  const items = page.locator('#groups-order [data-sortable-index]');
+  await expect(items).toHaveText([/^\s*1\s*high\s*$/, /^\s*2\s*low\s*$/, /^\s*3\s*mid\s*$/]);
+  await run(page);
+  await expect(page.locator('[data-table="trend"]')).toContainText('high < low < mid');
+  const before = await page.locator('[data-table="trend"] tbody').innerText();
+  await items.first().locator('button').first().press('Alt+End');
+  await expect(items).toHaveText([/low/, /mid/, /high/]);
+  await expect(page.locator('.app-toast').filter({ hasText: 'saved in the settings of the column' })).toHaveCount(1);
+  expect(await page.evaluate(() => window.__rStatsStudioTest.project().dataset.variables.find(({ name }) => name === 'pain').levels)).toEqual(['low', 'mid', 'high']);
+  await run(page);
+  await expect(page.locator('[data-table="trend"]')).toContainText('low < mid < high');
+  expect(await page.locator('[data-table="trend"] tbody').innerText()).not.toBe(before);
+  await page.locator('#groups-ordered').uncheck();
+  await expect(page.locator('#groups-order')).toHaveCount(0);
+});
+
 test('paired groups: two or more measurements of one person', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
