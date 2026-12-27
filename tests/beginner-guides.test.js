@@ -23,11 +23,16 @@ const CHOICES = {
   glmFamily: ['glm', ['gaussian', 'binomial', 'poisson', 'quasipoisson', 'Gamma', 'quasibinomial', 'negative.binomial', 'inverse.gaussian', 'quasi']],
   metaInputMode: ['meta', ['continuous', 'binary']],
   multivariateMethod: ['multivariate', ['pca', 'cluster', 'kmeans', 'mds', 'ca', 'mca', 'cancor', 'lda', 'manova']],
-  nonparametricPostHoc: ['nonparametric', ['dunn', 'conover', 'nemenyi', 'none']],
-  nonparametricTwoGroupTest: ['nonparametric', ['brunner-munzel', 'wilcoxon']],
+  anovaPostHoc: ['groups', ['games-howell', 'tukey', 'none']],
+  nonparametricPostHoc: ['groups', ['dunn', 'conover', 'nemenyi', 'none']],
   qualityChartType: ['quality-control', ['shewhart', 'cusum', 'ewma']],
   regressionModelType: ['regression', ['linear', 'ordinal']],
-  ttestMode: ['ttests', ['independent', 'paired', 'oneSample']],
+};
+// The tests that the forms for groups lead to.
+const GROUP_TESTS = {
+  groups: ['welch-t', 'student-t', 'brunner-munzel', 'mann-whitney', 'welch-anova', 'anova', 'kruskal-wallis', 'linear-trend', 'jonckheere'],
+  repeated: ['paired-t', 'signed-rank', 'repeated-anova', 'friedman', 'repeated-trend', 'page'],
+  'one-sample': ['one-sample-t', 'signed-rank'],
 };
 
 test('the guide data is complete and consistent in every language', () => {
@@ -45,8 +50,8 @@ test('every dedicated analysis has guides that exist, for every choice of its se
   for (const section of Object.keys(DEDICATED_GUIDES)) for (const id of guides(section)) assert.ok(concepts.has(id), `${section}: ${id}`);
   for (const [name, [section, values]] of Object.entries(CHOICES)) {
     for (const value of values) {
-      for (const groups of [2, 3]) {
-        const ids = guides(section, { [name]: value, nonparametricGroupCount: groups });
+      for (const groupTest of GROUP_TESTS[section] ?? ['']) for (const groupControl of ['', 'a']) {
+        const ids = guides(section, { [name]: value, groupTest, groupControl });
         // No guide covers the linear-by-linear association test.
         assert.equal(ids.length > 0, value !== 'linear-by-linear', `${name}=${value}`);
         for (const id of ids) assert.ok(concepts.has(id), `${name}=${value}: ${id}`);
@@ -56,10 +61,16 @@ test('every dedicated analysis has guides that exist, for every choice of its se
 });
 
 test('the guide follows the settings', () => {
-  assert.deepEqual(guides('ttests', { ttestMode: 'paired' }), ['test.t_test.paired']);
+  for (const [section, names] of Object.entries(GROUP_TESTS)) for (const groupTest of names) {
+    const ids = guides(section, { groupTest });
+    assert.ok(ids.length, groupTest);
+    for (const id of ids) assert.ok(concepts.has(id), `${groupTest}: ${id}`);
+  }
+  assert.deepEqual(guides('repeated', { groupTest: 'paired-t' }), ['test.t_test.paired']);
+  assert.ok(guides('groups', { groupTest: 'anova', groupControl: 'a' }).includes('test.posthoc.many-to-one'));
   assert.equal(guides('glm', { glmFamily: 'binomial' })[0], 'model.logistic');
-  assert.equal(guides('nonparametric', { nonparametricTwoGroupTest: 'wilcoxon', nonparametricGroupCount: 2 })[0], 'test.rank.independent');
-  assert.equal(guides('nonparametric', { nonparametricTwoGroupTest: 'wilcoxon', nonparametricGroupCount: 3 })[0], 'test.rank.k-sample');
+  assert.equal(guides('groups', { groupTest: 'mann-whitney' })[0], 'test.rank.independent');
+  assert.equal(guides('groups', { groupTest: 'kruskal-wallis' })[0], 'test.rank.k-sample');
   assert.equal(guides('contingency', { contingencyTest: 'stuart-maxwell' })[0], 'test.proportion.paired');
 });
 

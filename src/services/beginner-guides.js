@@ -2,11 +2,19 @@
 // `guideConceptsFor` returns concept ids, the one that fits the current settings first; the reader can switch
 // to the others. An analysis without a fitting concept gets none: a guide to a similar method would mislead.
 
-const nonparametric = ({ nonparametricGroupCount: groups, nonparametricTwoGroupTest: test, nonparametricPostHoc: postHoc }) => {
-  const two = test === 'wilcoxon' ? ['test.rank.independent', 'test.brunner-munzel'] : ['test.brunner-munzel', 'test.rank.independent'];
-  const many = ['test.rank.k-sample', ...(postHoc === 'none' ? [] : ['test.posthoc.rank-all-pairs'])];
-  return groups > 2 ? many : two;
+// The test the forms for groups lead to (services/group-tests.js) → its concepts.
+const GROUP_TESTS = {
+  'welch-t': ['test.t_test.independent'], 'student-t': ['test.t_test.independent'], 'paired-t': ['test.t_test.paired'], 'one-sample-t': ['test.t.one_sample'],
+  'brunner-munzel': ['test.brunner-munzel', 'test.rank.independent'], 'mann-whitney': ['test.rank.independent', 'test.brunner-munzel'], 'signed-rank': ['test.rank.paired'],
+  'welch-anova': ['model.anova'], anova: ['model.anova'], 'kruskal-wallis': ['test.rank.k-sample'], 'repeated-anova': ['model.repeated-anova', 'test.posthoc.pairwise-t'], friedman: ['test.rank.blocked', 'test.posthoc.blocked-all-pairs'],
+  'linear-trend': ['model.linear.regression', 'model.anova'], jonckheere: ['test.rank.trend', 'test.rank.k-sample'], 'repeated-trend': ['test.t_test.paired', 'model.repeated-anova'], page: ['test.rank.trend.blocked', 'test.rank.blocked'],
 };
+function guidesOfTest({ groupTest, groupControl, anovaPostHoc, nonparametricPostHoc }) {
+  const found = GROUP_TESTS[groupTest];
+  if (['welch-anova', 'anova'].includes(groupTest)) return [...found, ...(groupControl ? ['test.posthoc.many-to-one'] : anovaPostHoc === 'none' ? [] : ['test.posthoc.all-pairs'])];
+  if (groupTest === 'kruskal-wallis') return [...found, ...(groupControl ? ['test.posthoc.rank-many-to-one'] : nonparametricPostHoc === 'none' ? [] : ['test.posthoc.rank-all-pairs'])];
+  return found;
+}
 
 const TTEST = { independent: 'test.t_test.independent', paired: 'test.t_test.paired', oneSample: 'test.t.one_sample' };
 
@@ -52,20 +60,20 @@ const QUALITY = {
   ewma: ['control.cusum-ewma'],
 };
 
-/** The analysis options the choices below read (`nonparametricGroupCount` comes with them, computed). */
+/** The analysis options the choices below read (`groupTest` and `groupControl` come with them, computed). */
 export const GUIDE_SETTINGS = [
   'contingencyTest', 'frequencyTestLevel', 'glmFamily', 'metaInputMode', 'multivariateMethod', 'nonparametricPostHoc',
-  'nonparametricTwoGroupTest', 'qualityChartType', 'regressionModelType', 'ttestMode',
+  'anovaPostHoc', 'qualityChartType', 'regressionModelType',
 ];
 
 /** The dedicated analyses: the concepts, or a function of the current settings that returns them. */
 export const DEDICATED_GUIDES = {
   descriptives: ['describe.location-spread', 'describe.distribution-shape', 'describe.distribution-visual', 'describe.outliers', 'test.normality-distribution', 'test.grubbs-outlier'],
   frequencies: ({ frequencyTestLevel }) => (frequencyTestLevel ? ['test.proportion.one', 'describe.frequency'] : ['describe.frequency', 'test.proportion.one']),
-  ttests: ({ ttestMode }) => [TTEST[ttestMode] ?? TTEST.independent],
-  anova: ['model.anova', 'test.posthoc.all-pairs'],
+  groups: (settings) => guidesOfTest(settings) ?? [TTEST.independent, 'model.anova', 'test.brunner-munzel', 'test.rank.independent', 'test.rank.k-sample'],
+  repeated: (settings) => guidesOfTest(settings) ?? [TTEST.paired, 'test.rank.paired'],
+  'one-sample': (settings) => guidesOfTest(settings) ?? [TTEST.oneSample],
   'summary-means': ({ typedGroupCount: groups }) => (groups > 2 ? ['model.anova', 'test.posthoc.all-pairs'] : [groups === 1 ? TTEST.oneSample : TTEST.independent]),
-  nonparametric,
   contingency: ({ contingencyTest }) => CONTINGENCY[contingencyTest] ?? ['test.contingency.independence'],
   correlation: ['association.correlation'],
   'bland-altman': ['agreement.bland-altman'],

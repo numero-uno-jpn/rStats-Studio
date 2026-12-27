@@ -8,7 +8,9 @@ import { presetsFor } from '../src/data/analysis-presets.js';
 
 test('every setting that an analysis reads is among those set back before an example', () => {
   const analyses = new URL('../src/analyses/', import.meta.url);
-  const sections = { 'correlation-regression': ['correlation', 'regression'], 'group-comparison': ['anova', 'nonparametric'] };
+  // The runs of ttests/ and group-comparison/ are parts of the forms for groups, which give `ttestMode` and the two columns themselves.
+  const forGroups = ['groups', 'repeated', 'one-sample'];
+  const sections = { 'correlation-regression': ['correlation', 'regression'], 'group-comparison': forGroups, ttests: forGroups, 'group-tests': forGroups };
   const missing = [];
   for (const folder of readdirSync(analyses)) {
     const file = new URL(folder + '/run.js', analyses);
@@ -16,7 +18,7 @@ test('every setting that an analysis reads is among those set back before an exa
     const names = new Set([...readFileSync(file, 'utf8').matchAll(/getOption\(\s*['"](\w+)/g)].map(([, name]) => name));
     for (const name of names) {
       // The table typed by hand is not part of an example: it stays.
-      if (name !== 'directTable' && !(sections[folder] ?? [folder]).some((section) => isSettingOf(section, name))) missing.push(folder + ': ' + name);
+      if (!['directTable', 'pairedVariable'].includes(name) && !(sections[folder] ?? [folder]).some((section) => isSettingOf(section, name))) missing.push(folder + ': ' + name);
     }
   }
   assert.deepEqual(missing, []);

@@ -96,7 +96,7 @@ test('the trend of survival follows the order of the groups', async () => {
 test('the tables read in eight languages from a saved record', async () => {
   const saved = await Promise.all([
     table({ contingencyStrataVariable: 'site2' }), table({ contingencyRowVariable: 'grade', contingencyColumnVariable: 'arm3', contingencyStrataVariable: 'site' }),
-    calculate('ttests', ttests, { ttestMode: 'paired', outcomeVariable: 'before', pairedVariable: 'after', ttestSignedTests: true }),
+    calculate('ttests', ttests, { ttestMode: 'paired', outcomeVariable: 'before', pairedVariable: 'after', ttestSignedTests: true }).then((record) => ({ ...record, section: 'repeated', options: { ...record.options, repeatedVariables: ['before', 'after'] } })),
   ]);
   for (const locale of RESULT_TABLE_LOCALES) {
     const shown = saved.map((record) => analysisTables(JSON.parse(JSON.stringify(record)), locale));

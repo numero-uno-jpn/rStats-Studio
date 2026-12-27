@@ -32,7 +32,6 @@ export function tables(record, { T, t, format }) {
   // The records of typed means made before 2026-12-26 have it in the result itself.
   const effect = info.effect ?? result.effect;
   const { signed } = info;
-  const signs = signed && { positive: signed.positive, negative: signed.negative, ties: signed.ties };
   return [
     {
       id: 'summary',
@@ -71,17 +70,23 @@ export function tables(record, { T, t, format }) {
       rows: [{ name: T('cohensD'), estimate: effect.value, interval: effect.confInt, unit: 1 }],
       notes: [T({ oneSample: 'cohensDOne', paired: 'cohensDPaired' }[info.mode] ?? 'cohensDTwo')],
     }] : []),
-    ...(signed ? [{
-      id: 'signed', title: T('signedTests'),
-      columns: [{ key: 'name', label: '', type: 'text' }, { key: 'statistic', label: T('signedStatistic'), type: 'text' }, { key: 'p', label: t('p'), type: 'p' }],
-      rows: signed.sign ? [
-        { name: T('signedRank'), statistic: `V = ${format.number(signed.wilcoxon.statistic, Number.isInteger(signed.wilcoxon.statistic) ? 0 : 1)}`, p: signed.wilcoxon.p },
-        { name: T('signTest'), statistic: `${signed.positive} / ${signed.positive + signed.negative}`, p: signed.sign.p },
-      ] : [],
-      notes: [
-        T(paired ? 'signedCounts' : 'signedCountsOne', { ...signs, value: shownNull }), alternative === 'two.sided' ? '' : T('side.' + alternative, { value: shownNull }),
-        signed.wilcoxon && !signed.wilcoxon.exact ? T('signedApproximate') : '', signed.ties ? T('signedTies') : '', T('signedChoice'),
-      ],
-    }] : []),
+    ...(signed ? [signedTable(signed, { T, t, format, paired, value: shownNull })] : []),
   ];
+}
+
+/** Wilcoxon's signed-rank test and the sign test (services/signed-tests.js); `value`: the difference, or the value, tested. */
+export function signedTable(signed, { T, t, format, paired, value }) {
+  const { alternative, positive, negative, ties } = signed;
+  return {
+    id: 'signed', title: T('signedTests'),
+    columns: [{ key: 'name', label: '', type: 'text' }, { key: 'statistic', label: T('signedStatistic'), type: 'text' }, { key: 'p', label: t('p'), type: 'p' }],
+    rows: signed.sign ? [
+      { name: T('signedRank'), statistic: `V = ${format.number(signed.wilcoxon.statistic, Number.isInteger(signed.wilcoxon.statistic) ? 0 : 1)}`, p: signed.wilcoxon.p },
+      { name: T('signTest'), statistic: `${positive} / ${positive + negative}`, p: signed.sign.p },
+    ] : [],
+    notes: [
+      T(paired ? 'signedCounts' : 'signedCountsOne', { positive, negative, ties, value }), alternative === 'two.sided' ? '' : T('side.' + alternative, { value }),
+      signed.wilcoxon && !signed.wilcoxon.exact ? T('signedApproximate') : '', signed.ties ? T('signedTies') : '', T('signedChoice'),
+    ],
+  };
 }

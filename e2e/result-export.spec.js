@@ -12,7 +12,7 @@ async function selectAnalysis(page, section) {
 test('one menu copies and saves a result and the report of this analysis alone', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toBeAttached();
   const button = page.locator('.result-export-button');
@@ -23,7 +23,7 @@ test('one menu copies and saves a result and the report of this analysis alone',
 
   await button.click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export="save-report"]').click()]);
-  expect(download.suggestedFilename()).toBe('rstats-studio-ttests-report.html');
+  expect(download.suggestedFilename()).toBe('rstats-studio-groups-report.html');
   const html = await readFile(await download.path(), 'utf8');
   expect(html.match(/<section class="report-section">/g)).toHaveLength(1);
   expect(html).toContain('<table>');

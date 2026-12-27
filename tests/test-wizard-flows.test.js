@@ -59,8 +59,11 @@ test('groups: every way ends well; each group against the control runs with the 
   for (const [name, analysis] of opened) assert.ok((await runOpened(analysis, dataset)).values, name);
   const answers = { outcome: 'v-x', design: 'groups', group: 'v-arm', unit: 'one', belief: 'symmetric', pairs: 'control', control: 'b' };
   const analysis = groupsFlow.steps({ dataset, rs, answers }).at(-1).open('dunnett');
-  assert.deepEqual(analysis.example.levels, { arm: ['b', 'a', 'c'] });
-  assert.deepEqual((await runOpened(analysis, dataset)).values, rs.tests.dunnettTest(column('x'), column('arm'), { alternative: 'two.sided', levels: { g: ['b', 'a', 'c'] } }));
+  assert.equal(analysis.settings.controlGroup, 'b');
+  const { control } = await runOpened(analysis, dataset);
+  const direct = rs.tests.dunnettTest(column('x'), column('arm'), { alternative: 'two.sided', levels: { g: ['b', 'a', 'c'] } });
+  assert.deepEqual(control.pairs.map(({ group1, group2 }) => [group1, group2]), [['b', 'a'], ['b', 'c']]);
+  assert.deepEqual(control.pairs.map(({ pValue }) => pValue), direct.pValue.map(([p]) => p));
 });
 
 test('numbers with few different values: the wizard asks what they stand for, and goes by the answer', async () => {

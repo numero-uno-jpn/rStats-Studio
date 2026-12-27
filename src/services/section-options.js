@@ -2,11 +2,10 @@ import { contentKey } from './analysis-signature.js';
 import { cloneOptionValue } from './notebook.js';
 
 // The settings of an analysis, by how their names begin (tests/section-options.test.js compares them with what the analyses read).
-const TESTS = ['outcomeVariable', 'groupVariable', 'pairedVariable'];
 const PREFIXES = {
-  ttests: ['ttest', 'method', 'analysisVariable', ...TESTS],
-  anova: ['anova', ...TESTS],
-  nonparametric: ['nonparametric', 'analysisVariable', ...TESTS],
+  groups: ['outcomeVariable', 'groupVariable', 'compareBy', 'groupsOrdered', 'control', 'method', 'ttest', 'anova', 'nonparametric'],
+  repeated: ['repeated', 'compareBy', 'groupsOrdered', 'ttest'],
+  'one-sample': ['outcomeVariable', 'compareBy', 'ttest'],
   correlation: ['correlation', 'outcomeVariable', 'predictorVariable'],
   regression: ['regression', 'ordinal', 'outcomeVariable', 'predictorVariable'],
   coxph: ['cox'], propensity: ['ps'], did: ['did'], cuminc: ['cuminc'], survival: ['survival'], glm: ['glm'], 'bland-altman': ['blandAltman'],

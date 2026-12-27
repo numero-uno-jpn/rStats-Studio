@@ -6,7 +6,7 @@
 /** The first page: the common analyses by question. `heading` is an area or a heading id. */
 export const COMMON = [
   { heading: 'describe', list: '@descriptives @frequencies shapiroTest cronbachAlpha' },
-  { heading: 'compare', list: '@ttests @anova @nonparametric aovEz dunnettTest' },
+  { heading: 'compare', list: '@groups @repeated @one-sample aovEz' },
   { heading: 'compare.proportions', list: '@contingency binomCI mcnemarTest' },
   { heading: 'relationships', list: '@correlation @bland-altman icc roc' },
   { heading: 'models', list: '@regression @glm multinom lmer' },
@@ -32,16 +32,16 @@ export const AREAS = [
   },
   {
     id: 'compare', icon: '⇄', groups: {
-      means: '@ttests tTest zTest',
-      anova: '@anova aov aovEz onewayTest aovSummary anova Anova',
-      ranks: '@nonparametric brunnerMunzelTest wilcoxTest kruskalTest friedmanTest quadeTest free1way free1waySummary free1wayConfint',
-      proportions: '@contingency binomCI binomDiffCI binomRatioCI oddsRatio propTest gTest boschlooTest mcnemarTest cochranQTest stuartMaxwellTest pairwisePropTest poissonTest',
-      trend: 'jonckheereTest williamsTest shirleyWilliamsTest pageTest propTrendTest lblTest',
-      posthocMeans: 'TukeyHSD tukeyTest gamesHowellTest tamhaneT2Test scheffeTest scheffePostHoc glhtDunnett dunnettTest pairwiseTTest pAdjust',
-      posthocRanks: 'kwAllPairsDunnTest dunnTest kwAllPairsConoverTest kwAllPairsNemenyiTest dscfAllPairsTest pairwiseWilcoxTest kwManyOneDunnTest kwManyOneConoverTest manyOneUTest frdAllPairsConoverTest frdAllPairsNemenyiTest frdManyOneNemenyiTest',
+      independent: '@groups brunnerMunzelTest kruskalTest onewayTest jonckheereTest williamsTest shirleyWilliamsTest free1way free1waySummary free1wayConfint',
+      paired: '@repeated friedmanTest aovEz quadeTest pageTest',
+      one: '@one-sample tTest wilcoxTest zTest',
+      proportions: '@contingency binomCI binomDiffCI binomRatioCI oddsRatio propTest gTest boschlooTest propTrendTest lblTest pairwisePropTest poissonTest',
+      pairedProportions: 'mcnemarTest cochranQTest stuartMaxwellTest',
+      posthoc: 'TukeyHSD tukeyTest gamesHowellTest tamhaneT2Test scheffeTest scheffePostHoc glhtDunnett dunnettTest pairwiseTTest kwAllPairsDunnTest dunnTest kwAllPairsConoverTest kwAllPairsNemenyiTest dscfAllPairsTest pairwiseWilcoxTest kwManyOneDunnTest kwManyOneConoverTest manyOneUTest frdAllPairsConoverTest frdAllPairsNemenyiTest frdManyOneNemenyiTest pAdjust',
       spread: 'leveneTest bartlettTest flignerTest varTest ansariTest moodTest ksTest',
       equivalence: 'tost tTOST logTOST bootTTOST wilcoxTOST binomDiffEquivalenceTest',
       effect: 'cohensD hedgesG etaSquared epsilonSquared omegaSquared esH esW1 esW2 cohenES',
+      anova: 'aov aovSummary anova Anova',
     },
   },
   {
@@ -156,7 +156,7 @@ export const PLACES = new Map(AREAS.flatMap((area) => Object.entries(area.groups
  * one only; the other opens from it ("Open with all settings") and is found by the name of its function.
  */
 const SAME = {
-  ttests: 'tTest', anova: 'onewayTest', correlation: 'corTest', 'bland-altman': 'blandAltman', regression: 'lm polr', glm: 'glm',
+  groups: 'onewayTest kruskalTest brunnerMunzelTest jonckheereTest', repeated: 'friedmanTest pageTest', 'one-sample': 'tTest wilcoxTest', correlation: 'corTest', 'bland-altman': 'blandAltman', regression: 'lm polr', glm: 'glm',
   survival: 'survfit', coxph: 'coxph', cuminc: 'cuminc', 'quality-control': 'qcc',
   meta: 'metagen rmaMh rmaPeto', 'meta-regression': 'metareg', 'publication-bias': 'metabias', 'meta-influence': 'metainf', 'meta-cumulative': 'metacum', 'network-meta': 'netmeta',
   stationarity: 'ndiffs nsdiffs', decomposition: 'stl mstl', 'spectral-analysis': 'specPgram specAr', arima: 'arima autoArima', ets: 'ets',

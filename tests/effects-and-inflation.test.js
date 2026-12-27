@@ -52,7 +52,7 @@ test('the tables have words in every language, also after they were saved', () =
   const variables = [{ id: 'y', name: 'y' }, { id: 'g', name: 'g' }, { id: 'a', name: 'age' }];
   const model = tests.lm('y ~ age + g', { y: data.y, g: data.g, age: data.a });
   const records = [
-    { section: 'anova', options: { outcomeVariable: 'y', groupVariable: 'g' }, result: { kind: 'anova', ...found } },
+    { section: 'groups', options: { outcomeVariable: 'y', groupVariable: 'g' }, result: { kind: 'anova', ...found } },
     { section: 'regression', options: {}, result: { kind: 'regression', values: model, formula: 'y ~ age + g', confidenceLevel: 0.95, inflation: modelInflation(api, model) } },
   ].map((record) => JSON.parse(JSON.stringify({ ...record, inputSnapshot: { dataset: { variables, rows: [] } } })));
   for (const locale of RESULT_TABLE_LOCALES) {

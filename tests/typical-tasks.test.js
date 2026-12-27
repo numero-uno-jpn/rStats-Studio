@@ -18,13 +18,16 @@ const byExport = JSON.parse(readFileSync(new URL('../src/data/beginner-guides/by
 
 test('the usual names of the common methods find them among the first three, in every language', () => {
   const expected = {
-    en: { 'mixed model': 'rs:lmer', 'one-way anova': 'anova', 'linear regression': 'regression', 'log-rank': 'survival', 'sample size': 'rs:powerTTest', 'repeated measures': 'rs:aovEz' },
-    ja: { 重回帰: 'regression', サンプルサイズ: 'rs:powerTTest', カッパ係数: 'rs:kappa2', コックス回帰: 'coxph', フィッシャーの正確検定: 'contingency', メタ分析: 'meta', 混合モデル: 'rs:lmer', ウィルコクソン: 'nonparametric', カイ二乗検定: 'contingency', ログランク検定: 'survival', 多重比較: 'rs:tukeyTest', 't 検定': 'ttests' },
-    zh: { t检验: 'ttests', 卡方检验: 'contingency', 逻辑回归: 'glm' }, ko: { '로지스틱 회귀': 'glm', 표본크기: 'rs:powerTTest' },
-    es: { 'regresión logística': 'glm', metaanálisis: 'meta' }, de: { Varianzanalyse: 'anova', Stichprobengröße: 'rs:powerTTest' },
-    fr: { 'régression linéaire': 'regression', 'analyse de survie': 'survival' }, 'pt-BR': { 'teste t': 'ttests', 'regressão logística': 'glm' },
+    en: { 'mixed model': 'rs:lmer', 'one-way anova': 'groups', nonparametric: 'groups', friedman: 'repeated', 'paired t test': 'repeated', 'linear regression': 'regression', 'log-rank': 'survival', 'sample size': 'rs:powerTTest', 'repeated measures': 'rs:aovEz' },
+    ja: { 重回帰: 'regression', ノンパラ: 'groups', ノンパラメトリック: 'groups', 分散分析: 'groups', 't 検定': 'groups', 対応のあるt検定: 'repeated', フリードマン検定: 'repeated', サンプルサイズ: 'rs:powerTTest', カッパ係数: 'rs:kappa2', コックス回帰: 'coxph', フィッシャーの正確検定: 'contingency', メタ分析: 'meta', 混合モデル: 'rs:lmer', ウィルコクソン: 'repeated', 'ウィルコクソンの順位和検定': 'groups', マンホイットニー: 'groups', クラスカルウォリス: 'groups', ダネット: 'groups', カイ二乗検定: 'contingency', ログランク検定: 'survival', 多重比較: 'groups', テューキー: 'groups' },
+    zh: { t检验: 'groups', 卡方检验: 'contingency', 逻辑回归: 'glm' }, ko: { '로지스틱 회귀': 'glm', 표본크기: 'rs:powerTTest' },
+    es: { 'regresión logística': 'glm', metaanálisis: 'meta' }, de: { Varianzanalyse: 'groups', Stichprobengröße: 'rs:powerTTest' },
+    fr: { 'régression linéaire': 'regression', 'analyse de survie': 'survival' }, 'pt-BR': { 'teste t': 'groups', 'regressão logística': 'glm' },
   };
   for (const [locale, queries] of Object.entries(expected)) {
+    // What the analyses of groups were called until 2026-12-27.
+    const t = createTranslator(locale);
+    for (const former of ['ttests', 'anova', 'nonparametric']) queries[t(former)] = 'groups';
     const items = analysisItems(locale, createTranslator(locale), byExport, new Map());
     for (const [query, id] of Object.entries(queries)) {
       const found = searchAnalyses(items, query).map((item) => item.id);

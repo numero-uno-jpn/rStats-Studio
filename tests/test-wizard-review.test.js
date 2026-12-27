@@ -56,10 +56,10 @@ test('Jonckheere–Terpstra: along the confirmed order, not the alphabet or the 
   const answers = { outcome: 'v-x', design: 'groups', group: 'v-g', unit: 'one', belief: 'skewed', ordered: true };
   // The order is asked before anything is tested along it.
   assert.equal((await solve('groups', dataset, answers)).id, 'order');
-  const { values, step } = await run('groups', dataset, { ...answers, 'levels.v-g': levels });
+  const { trend, step } = await run('groups', dataset, { ...answers, 'levels.v-g': levels });
   assert.equal(step.test, 'jonckheere');
-  assert.equal(values.statistic, 275);
-  near(values.pValue, 1.42325068397e-07, 1e-12);
+  assert.deepEqual([trend.statistic, trend.levels], [275, levels]);
+  near(trend.pValue, 1.42325068397e-07, 1e-12);
 });
 
 test('a trend along doses in numbers: by their size', async () => {

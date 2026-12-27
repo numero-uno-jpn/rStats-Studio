@@ -18,7 +18,7 @@ async function run(page, section) {
 test('a t-test shows its means at once; another figure and the p-value are chosen and kept with the result', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await run(page, 'ttests');
+  await run(page, 'groups');
   const choice = (id) => page.locator(`[data-figure-choice="${id}"]`);
   await expect(choice('means')).toHaveAttribute('aria-pressed', 'true');
   await expect(figures(page)).not.toContainText('p < 0.001');
@@ -37,7 +37,7 @@ test('a t-test shows its means at once; another figure and the p-value are chose
 });
 
 test('a figure opens in the chart builder with its columns', async ({ page }) => {
-  await run(page, 'ttests');
+  await run(page, 'groups');
   await page.locator('.result-figures-open').click();
   await expect(page.locator('.chart-builder').first()).toBeVisible();
   await expect(page.locator('.chart-builder svg').first()).toBeVisible({ timeout: 15000 });
@@ -56,7 +56,7 @@ test('typed counts have the figures of a contingency table, and keep the chosen 
   await expect(page.locator('[data-figure-choice="ratios"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-for (const section of ['anova', 'nonparametric', 'descriptives', 'correlation', 'regression', 'glm']) {
+for (const section of ['groups', 'one-sample', 'descriptives', 'correlation', 'regression', 'glm']) {
   test(`${section}: every figure is drawn`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -82,7 +82,7 @@ test('a sample size typed in a generated form has its power curve, without any d
 });
 
 test('another chart for the result opens in the chart tool with its columns', async ({ page }) => {
-  await run(page, 'ttests');
+  await run(page, 'groups');
   await page.locator('[data-related-chart="ridgeline"]').click();
   await expect(page.locator('.chart-builder svg').first()).toBeVisible({ timeout: 15000 });
   // Seen from the top, not from where the result was read.
@@ -92,7 +92,7 @@ test('another chart for the result opens in the chart tool with its columns', as
 });
 
 test('a figure is saved at its printed size, with its resolution and a caption to start from', async ({ page }) => {
-  await run(page, 'ttests');
+  await run(page, 'groups');
   await page.locator('.result-figure-chart').first().locator('xpath=ancestor::*[contains(@class,"plot-chart")][1]').locator('.plot-chart-menu-button').click();
   await page.locator('.plot-chart-menu:visible [data-action="print"]').click();
   const dialog = page.locator('.figure-save');

@@ -47,14 +47,12 @@ test('a contingency table within the levels of a third column', async ({ page })
   expect(errors).toEqual([]);
 });
 
-test('signed ranks and signs beside the t-test of pairs', async ({ page }) => {
-  const { errors, pick } = await open(page, 'ttests');
+test('signed ranks and signs of pairs', async ({ page }) => {
+  const { errors, pick } = await open(page, 'repeated');
+  for (const name of ['before', 'after']) await page.locator('#repeated-variables .column-list-options').getByRole('checkbox', { name, exact: true }).check();
+  // Beside a t-test only in cards from before: ranks are a choice of their own.
   await expect(page.locator('#ttest-signed')).toHaveCount(0);
-  await page.locator('#ttest-mode').selectOption('paired');
-  await pick('outcome-variable', 'before');
-  await pick('paired-variable', 'after');
-  await page.locator('#ttest-signed').check();
-  await page.locator('#ttest-signed').scrollIntoViewIfNeeded();
+  await page.locator('#compare-by').selectOption('rank');
   await shot(page, 'signed-form');
   await run(page);
   const table = page.locator('[data-table="signed"]');

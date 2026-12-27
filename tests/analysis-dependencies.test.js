@@ -27,8 +27,8 @@ test('known descriptive and t-test analyses capture stable column IDs', () => {
   assert.deepEqual(descriptive.metadataColumnIds, ['x-id']);
   assert.equal(descriptive.datasetWide, false);
   const ttest = createAnalysisDependencies({
-    section: 'ttests',
-    options: { outcomeVariable: 'x-id', groupVariable: 'group-id', ttestMode: 'independent' },
+    section: 'groups',
+    options: { outcomeVariable: 'x-id', groupVariable: 'group-id' },
     dataset,
   });
   assert.deepEqual(ttest.columnIds, ['group-id', 'x-id']);
@@ -66,9 +66,9 @@ test('every explicitly supported section resolves a complete dependency set', ()
   const cases = [
     ['descriptives', { analysisVariable: 'x-id' }],
     ['frequencies', { frequencyVariable: 'group-id' }],
-    ['ttests', { outcomeVariable: 'x-id', groupVariable: 'group-id', ttestMode: 'independent' }],
-    ['anova', { outcomeVariable: 'x-id', groupVariable: 'group-id' }],
-    ['nonparametric', { outcomeVariable: 'x-id', groupVariable: 'group-id' }],
+    ['groups', { outcomeVariable: 'x-id', groupVariable: 'group-id' }],
+    ['repeated', { repeatedVariables: ['x-id', 'z-id'] }],
+    ['one-sample', { outcomeVariable: 'x-id' }],
     ['correlation', { outcomeVariable: 'x-id', predictorVariable: 'z-id' }],
     ['regression', { outcomeVariable: 'x-id', predictorVariable: 'z-id' }],
     ['multivariate', { multivariateMethod: 'pca', multivariateVariables: ['x-id', 'z-id'], multivariateLabelVariable: 'group-id' }],
@@ -104,7 +104,7 @@ test('dependency inference fails closed when the dataset has no stable identity'
 
 test('group, network, and forecast analyses capture their explicit data columns', () => {
   const anova = createAnalysisDependencies({
-    section: 'anova', options: { outcomeVariable: 'x-id', groupVariable: 'group-id' }, dataset,
+    section: 'groups', options: { outcomeVariable: 'x-id', groupVariable: 'group-id' }, dataset,
   });
   assert.deepEqual(anova.columnIds, ['group-id', 'x-id']);
   const network = createAnalysisDependencies({
@@ -364,7 +364,7 @@ test('multivariate dependencies follow the selected method-specific columns', ()
 });
 
 test('dependency version mismatch invalidates old or unknown dependency snapshots', () => {
-  const current = createAnalysisDependencies({ section: 'ttests', options: { outcomeVariable: 'x-id', groupVariable: 'group-id' }, dataset });
+  const current = createAnalysisDependencies({ section: 'groups', options: { outcomeVariable: 'x-id', groupVariable: 'group-id' }, dataset });
   assert.equal(current.dependencyVersion, 2);
   const old = { ...current, dependencyVersion: 1 };
   assert.equal(isAnalysisAffected(old, { datasetId: dataset.id, changedColumnIds: [] }), true);

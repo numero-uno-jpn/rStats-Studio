@@ -160,7 +160,7 @@ export const LEFT_OUT = {
 
 /** The functions behind each dedicated screen whose settings are compared with its fields. */
 export const FUNCTIONS_OF_SCREENS = {
-  ttests: ['tTest'], anova: ['onewayTest', 'gamesHowellTest', 'tukeyTest'], nonparametric: ['brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'],
+  groups: ['tTest', 'onewayTest', 'gamesHowellTest', 'tukeyTest', 'brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'], 'one-sample': ['tTest'],
   frequencies: ['binomTest'], contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'lblTest', 'propTrendTest', 'mcnemarTest', 'kappa2', 'diagnosticTests', 'oddsRatio'],
   correlation: ['corTest'], 'bland-altman': ['blandAltman'], regression: ['lm', 'confint', 'emmeans', 'emmSummary', 'polr'], glm: ['glm', 'glmConfint'],
   survival: ['survfit', 'survdiff'], coxph: ['coxph', 'coxZph', 'survfitCoxph'], cuminc: ['cuminc'], propensity: ['match', 'weightit', 'trimWeights', 'balTab', 'svyglm', 'vcovCL', 'coefci', 'clogit', 'survfit', 'mantelhaenTest'],

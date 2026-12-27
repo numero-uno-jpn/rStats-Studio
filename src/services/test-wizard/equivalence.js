@@ -4,6 +4,7 @@
 // without data, since it must not come from them.
 import { crossTable } from '../contingency.js';
 import { orderedLevels } from '../data-definitions.js';
+import { meansOf } from '../group-choices.js';
 import { constant, groupChoices, repeatedChoices } from '../test-wizard.js';
 import { T, centreFrom, choice, columnOf, columnsOf, describeShape, distinct, isBlank, isNumeric, kindOf, nameOf, natureStep, sampleOf, scaleKey, unitStep, unsureReason, valuesOf } from './flow.js';
 
@@ -147,13 +148,14 @@ function resultStep(answers, pair, outcome, kind, centre) {
   function open(item) {
     const pairNames = { x: first.column?.name, y: last.column?.name };
     const groups = { outcomeVariable: outcome.id, groupVariable: group?.id };
-    const paired = { outcomeVariable: first.column?.id, pairedVariable: last.column?.id };
+    const means = { compareBy: meansOf([outcome, first.column, last.column].filter(Boolean)), groupsOrdered: false, controlGroup: '' };
+    const paired = { repeatedVariables: [first.column?.id, last.column?.id] };
     const name = item.replace(/^(equivalence|noninferiority)-/, '');
     const sided = same ? { ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.9 } : { ttestMu: oneSided.mu, ttestAlternative: oneSided.alternative, ttestConfidence: 0.975 };
     switch (name) {
-      case 'welch': return { section: 'ttests', settings: { ...groups, ...sided, ttestMode: 'independent', method: 'welch' } };
-      case 'rank': return { section: 'nonparametric', settings: { ...groups, nonparametricTwoGroupTest: 'wilcoxon', nonparametricMu: sided.ttestMu, nonparametricAlternative: sided.ttestAlternative, nonparametricConfInt: true, nonparametricConfLevel: sided.ttestConfidence, nonparametricExact: 'auto', nonparametricCorrect: 'true' } };
-      case 'paired-t': return same ? generated('tost', pairNames, { 'options.epsilon': margin, 'options.paired': true }) : { section: 'ttests', settings: { ...paired, ...sided, ttestMode: 'paired' } };
+      case 'welch': return { section: 'groups', settings: { ...means, ...groups, ...sided, method: 'welch' } };
+      case 'rank': return { section: 'groups', settings: { ...means, compareBy: 'rank', ...groups, nonparametricTwoGroupTest: 'wilcoxon', nonparametricMu: sided.ttestMu, nonparametricAlternative: sided.ttestAlternative, nonparametricConfInt: true, nonparametricConfLevel: sided.ttestConfidence, nonparametricExact: 'auto', nonparametricCorrect: 'true' } };
+      case 'paired-t': return same ? generated('tost', pairNames, { 'options.epsilon': margin, 'options.paired': true }) : { section: 'repeated', settings: { ...means, ...paired, ...sided } };
       case 'paired-rank': return same
         ? generated('wilcoxTOST', pairNames, { 'options.eqb': margin, 'options.paired': true })
         : generated('wilcoxTest', pairNames, { 'options.paired': true, 'options.mu': oneSided.mu, 'options.alternative': oneSided.alternative, 'options.confInt': true, 'options.confLevel': 0.975 });
@@ -166,7 +168,7 @@ function resultStep(answers, pair, outcome, kind, centre) {
       default: {
         if (binary) return group ? { section: 'contingency', settings: { contingencyRowVariable: outcome.id, contingencyColumnVariable: group.id, contingencyTest: 'n-1-chisq', contingencyStrataVariable: '' } } : generated('mcnemarTest', pairNames, {});
         const plain = { ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95 };
-        return { section: 'ttests', settings: group ? { ...groups, ...plain, ttestMode: 'independent', method: 'welch' } : { ...paired, ...plain, ttestMode: 'paired' } };
+        return group ? { section: 'groups', settings: { ...means, ...groups, ...plain, method: 'welch' } } : { section: 'repeated', settings: { ...means, ...paired, ...plain } };
       }
     }
   }

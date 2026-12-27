@@ -91,10 +91,8 @@ test('paired t test: before and after in two columns', async ({ page }) => {
   const data = { subject: [1, 2, 3, 4, 5, 6, 7, 8], before: [142, 150, 138, 161, 155, 147, 149, 158], after: [135, 148, 139, 150, 149, 141, 146, 147] };
   const me = person(page);
   await me.bring(data);
-  await me.find('paired t test', 'ttests');
-  await me.select('ttest-mode', 'paired');
-  await me.column('outcome-variable', 'before');
-  await me.column('paired-variable', 'after');
+  await me.find('paired t test', 'repeated');
+  await me.columns('repeated-variables', ['before', 'after']);
   const expected = rstats.tTest(data.before, data.after, { paired: true });
   expectNumbers(await me.run(), { t: expected.statistic, p: expected.pValue, difference: expected.estimate, low: expected.confInt[0] });
   done(me, 8);
@@ -146,7 +144,7 @@ test('three groups: analysis of variance with multiple comparisons', async ({ pa
   const data = { dose: [...'hhhhhmmmmmlllll'].map((x) => ({ h: 'high', m: 'middle', l: 'low' })[x]), weight: [71, 69, 74, 72, 70, 66, 64, 67, 65, 69, 60, 62, 59, 63, 61] };
   const me = person(page);
   await me.bring(data);
-  await me.find('one-way anova', 'anova');
+  await me.find('one-way anova', 'groups');
   await me.column('outcome-variable', 'weight');
   await me.column('group-variable', 'dose');
   await me.select('anova-variance', { index: 1 });

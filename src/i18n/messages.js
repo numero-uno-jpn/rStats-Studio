@@ -1444,6 +1444,17 @@ const ordinalRegressionMessages = {
  'pt-BR':{regressionModelType:'Modelo de regressão',regressionLinearModel:'Regressão linear',regressionOrdinalLogistic:'Regressão logística ordinal',ordinalResponseVariable:'Variável de resposta ordenada',ordinalPredictorVariables:'Variáveis preditoras',ordinalMethod:'Ligação cumulativa',ordinalNaAction:'Tratamento de valores ausentes',ordinalWeights:'Pesos prévios',ordinalOffset:'Variável de deslocamento',ordinalMaxit:'Máximo de iterações',ordinalReltol:'Tolerância relativa',ordinalStart:'Valores iniciais',ordinalFormula:'Fórmula (opcional)',ordinalLevels:'Níveis explícitos de fatores (JSON)',ordinalContrasts:'Contrastes de fatores (JSON)',ordinalProbabilityPlot:'Probabilidades previstas das categorias',ordinalPlotVariable:'Variável a variar',ordinalPlotType:'Exibição de probabilidades',ordinalPlotN:'Pontos da grade',ordinalPlotFrom:'Início do intervalo do gráfico',ordinalPlotTo:'Fim do intervalo do gráfico',ordinalPlotRangeInvalid:'O início do intervalo deve ser menor que o fim.',ordinalPlotAt:'Manter outros preditores fixos (JSON)',}
 };
 for (const [code, entries] of Object.entries(ordinalRegressionMessages)) Object.assign(translations[code], entries);
+const groupTestMessages = {
+  en: { groups: 'Comparing separate groups', repeated: 'Comparing repeated measurements', 'one-sample': 'Test of one group', repeatedVariables: 'Measurements to compare' },
+  ja: { groups: '対応のない群間の検定', repeated: '対応のある群間の検定', 'one-sample': '1 群の検定', repeatedVariables: '比べる測定の列' },
+  zh: { groups: '独立组比较', repeated: '重复测量比较', 'one-sample': '单组检验', repeatedVariables: '要比较的测量列' },
+  ko: { groups: '비대응 군 간 검정', repeated: '대응 군 간 검정', 'one-sample': '1개 군 검정', repeatedVariables: '비교할 측정 열' },
+  es: { groups: 'Grupos independientes', repeated: 'Mediciones repetidas', 'one-sample': 'Prueba de un grupo', repeatedVariables: 'Mediciones que comparar' },
+  de: { groups: 'Unabhängige Gruppen', repeated: 'Wiederholte Messungen', 'one-sample': 'Test einer Gruppe', repeatedVariables: 'Zu vergleichende Messungen' },
+  fr: { groups: 'Groupes indépendants', repeated: 'Mesures répétées', 'one-sample': 'Test d’un groupe', repeatedVariables: 'Mesures à comparer' },
+  'pt-BR': { groups: 'Grupos independentes', repeated: 'Medidas repetidas', 'one-sample': 'Teste de um grupo', repeatedVariables: 'Medições a comparar' },
+};
+for (const [code, entries] of Object.entries(groupTestMessages)) Object.assign(translations[code], entries);
 
 
 export function createTranslator(locale) {

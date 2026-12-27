@@ -49,7 +49,7 @@ test('going to another analysis does not end a run: its result comes into the lo
   await example(page);
   await run(page).click();
   await expect(page.locator('.run-progress')).toBeVisible();
-  await open(page, 'ttests');
+  await open(page, 'groups');
   await expect(page.locator('.app-toast', { hasText: 'still being calculated' })).toBeVisible();
   await expect(run(page)).toBeEnabled();
   const done = page.locator('.app-toast', { hasText: 'is finished' });

@@ -720,11 +720,11 @@ test('the analysis dialog shows the common analyses, searches by research intent
   await page.goto('/');
   const panel = await openAnalysisPicker(page);
   await expect(panel.locator('.browser-group')).toHaveCount(12);
-  await expect(panel.locator('[data-section="ttests"]')).toContainText('two groups');
+  await expect(panel.locator('[data-section="groups"]')).toContainText('Two groups or more');
   const search = panel.getByRole('searchbox');
   await expect(search).toBeFocused();
   await search.fill('mean difference');
-  await expect(panel.locator('[data-section="ttests"]')).toHaveCount(1);
+  await expect(panel.locator('[data-section="groups"]')).toHaveCount(1);
   await expect(panel.locator('[data-section="frequencies"]')).toHaveCount(0);
   await search.fill('');
   await page.keyboard.press('ArrowDown');
@@ -864,7 +864,7 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
 test('analysis results preserve native localized rStats.js formatter output', async ({ page }) => {
   await page.goto('/');
   const sidebar = page.locator('.sidebar');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const results = page.locator('.results-card .rstats-formatted-output').first();
   // Folded below the tables of the t-test.
@@ -929,12 +929,12 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await expect(provenance).toContainText('データセットの版');
   await expect(provenance).toContainText('実行日時');
   await expect(results).toContainText(/検定/);
-  await page.locator('#ttest-mode').selectOption('oneSample');
+  await selectAnalysis(page, 'one-sample');
   await page.locator('#ttest-mu').fill('20');
   await page.locator('.run-button').click();
   await expect(page.locator('[data-table="summary"] tbody [data-column="n"]')).toHaveText(['24']);
-  await page.locator('#ttest-mode').selectOption('paired');
-  await chooseVariable(page, 'paired-variable', 'age');
+  await selectAnalysis(page, 'repeated');
+  await chooseColumns(page, 'repeated-variables', ['score', 'age']);
   await page.locator('.run-button').click();
   await expect(page.locator('[data-table="summary"] tbody [data-column="n"]')).toHaveText(['24', '24']);
 });
@@ -943,7 +943,11 @@ test('analysis results preserve native localized rStats.js formatter output', as
 test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey options', async ({ page }) => {
   await page.goto('/');
   await setUiLocale(page, 'en');
-  await selectAnalysis(page, 'anova');
+  const rows = Array.from({ length: 24 }, (_, i) => [10 + (i % 3) * 4 + ((i * 7) % 5), 'ABC'[i % 3]].join(','));
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'three-groups.csv', mimeType: 'text/csv', buffer: Buffer.from(['score,group', ...rows].join(String.fromCharCode(10))) });
+  await page.getByRole('dialog').getByRole('button', { name: 'Import data' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await selectAnalysis(page, 'groups');
 
   const variance = page.locator('#anova-variance');
   const postHoc = page.locator('#anova-posthoc');
@@ -955,15 +959,15 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
   await expect(page.locator('.result-figure-table')).toHaveCount(4, { timeout: 15000 });
   await expect(page.locator('[data-table="pairs"]')).toContainText('Games–Howell');
   await expect(page.locator('[data-table="test"]')).toContainText('Welch ANOVA');
-  await expect(page.locator('[data-table="summary"]').locator('tbody tr')).toHaveCount(2);
-  await expect(page.locator('[data-table="pairs"]').locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('[data-table="summary"]').locator('tbody tr')).toHaveCount(3);
+  await expect(page.locator('[data-table="pairs"]').locator('tbody tr')).toHaveCount(3);
 
   await variance.selectOption('true');
   await postHoc.selectOption('tukey');
   await expect(postHoc).toHaveValue('tukey');
   await page.locator('.run-button').click();
   await expect(page.locator('[data-table="pairs"]')).toContainText('Tukey');
-  await expect(page.locator('[data-table="pairs"]').locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('[data-table="pairs"]').locator('tbody tr')).toHaveCount(3);
   await variance.selectOption('false');
   await expect(postHoc).toHaveValue('games-howell');
 
@@ -1021,7 +1025,8 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await page.goto('/');
   await setUiLocale(page, 'en');
   await searchAnalyses(page, 'nonparametric');
-  await selectAnalysis(page, 'nonparametric');
+  await selectAnalysis(page, 'groups');
+  await page.locator('#compare-by').selectOption('rank');
 
   await expect(page.locator('#nonparametric-two-group-test')).toHaveValue('brunner-munzel');
   await page.locator('.run-button').click();
@@ -1074,7 +1079,8 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await expect(dialog).toBeHidden();
 
   await searchAnalyses(page, 'nonparametric');
-  await selectAnalysis(page, 'nonparametric');
+  await selectAnalysis(page, 'groups');
+  await page.locator('#compare-by').selectOption('rank');
   await expect(page.locator('#nonparametric-posthoc')).toHaveValue('dunn');
   await page.locator('.run-button').click();
   const results = page.locator('[data-table="test"]');
@@ -2799,7 +2805,7 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
 
 test('Research Notebook edits, duplicates, reorders, deletes, and restores blocks', async ({ page }) => {
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook).toBeVisible();
@@ -3129,7 +3135,7 @@ test('unsupported future local project schema is preserved without replacing the
 
 test('fixed Notebook results retain their exact original input snapshot after worksheet edits', async ({ page }) => {
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   const notebook = page.locator('.notebook-inspector');
@@ -3141,7 +3147,7 @@ test('fixed Notebook results retain their exact original input snapshot after wo
   await dataMenu(page, 'Add row');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
 
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
   await page.locator('.result-export-button').click();
@@ -3157,7 +3163,7 @@ test('fixed Notebook results retain their exact original input snapshot after wo
 
 test('current-engine comparison creates a new block and leaves the saved result unchanged', async ({ page }) => {
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
 
@@ -3938,7 +3944,7 @@ test('mobile Notebook drawer manages focus and closes with Escape', async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await searchAnalyses(page, 'T-tests');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const toggle = page.locator('.notebook-mobile-toggle');
   await expect(toggle).toBeVisible();
@@ -4010,7 +4016,7 @@ test('data and analysis layouts remain within common responsive breakpoints', as
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await searchAnalyses(page, 'T-tests');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await expect(page.locator('.analysis-top-nav')).toBeVisible();
   await expect(page.locator('.page-heading h1')).toBeHidden();
   for (const width of widths) {
@@ -4032,7 +4038,7 @@ test('numeric worksheet summary renders a histogram from rStats.js plot data', a
 
 test('variable picker lists variables with mini distributions and keyboard selection', async ({ page }) => {
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   const trigger = page.locator('#outcome-variable');
   await expect(trigger).toHaveAttribute('role', 'combobox');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -4267,16 +4273,16 @@ test.describe('Research Notebook', () => {
 
 test('input errors name the field, the problem and the fix', async ({ page }) => {
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   const error = page.locator('.error-banner');
 
   // No column chosen in a required field.
-  await page.locator('#ttest-mode').selectOption('paired');
+  await selectAnalysis(page, 'repeated');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(error).toHaveText('No column is selected for “Second paired variable”. Choose a numeric column in the “Second paired variable” list.');
+  await expect(error).toContainText('Choose at least two columns of measurements.');
 
   // The chosen column is no longer numeric.
-  await page.locator('#ttest-mode').selectOption('oneSample');
+  await selectAnalysis(page, 'one-sample');
   await page.locator('.worksheet-host thead tr:first-child td[data-x="4"]').first().click({ button: 'right' });
   await page.locator('.jcontextmenu').getByText('Convert to text', { exact: true }).click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -4288,8 +4294,7 @@ test('an error raised in a calculation says what to do; the original words are f
   await page.goto('/');
   await page.locator('#analysis-row-filter-input').fill('Score == 18');
   await page.locator('.row-filter-bar').first().getByRole('button', { name: 'Apply' }).click();
-  await selectAnalysis(page, 'ttests');
-  await page.locator('#ttest-mode').selectOption('oneSample');
+  await selectAnalysis(page, 'one-sample');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const error = page.locator('.error-banner');
   await expect(error).toContainText('The values do not vary: they are the same in a column, or within each group.');
@@ -4361,8 +4366,8 @@ test('a numeric column can be treated as ordered categories from the worksheet m
   // The values are unchanged.
   await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="4"]')).toHaveText('18');
 
-  // Numeric pickers (t-test outcome) no longer offer it; it is now a categorical column.
-  await selectAnalysis(page, 'ttests');
+  // Numeric pickers no longer offer it; it is now a categorical column.
+  await selectAnalysis(page, 'one-sample');
   await page.locator('#outcome-variable').click();
   await expect(page.locator('#outcome-variable-listbox [role="option"][data-value="age"]')).toHaveCount(1);
   await expect(page.locator('#outcome-variable-listbox [role="option"][data-value="score"]')).toHaveCount(0);
@@ -4461,7 +4466,7 @@ test('the report builder previews the exported HTML and follows the settings', a
 test('report sections are reordered with the handle (Alt+arrows or a drag), with no up/down buttons', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1400 });
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   await selectAnalysis(page, 'descriptives');

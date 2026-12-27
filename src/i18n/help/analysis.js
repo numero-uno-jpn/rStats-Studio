@@ -1,7 +1,7 @@
 // Help for each analysis ("About this analysis" above the settings), in eight languages.
 // English is the source; the other languages translate it entry by entry (same ids and fields).
 // sections: the headings of the five parts. Each analysis: use, data, assumptions, reading, cautions.
-export const analysisHelpIds = ["descriptives","summary-means","frequencies","ttests","anova","nonparametric","contingency","correlation","regression","glm","survival","coxph","propensity","did","cuminc","bland-altman","meta","meta-cumulative","meta-influence","meta-regression","meta-subgroup","network-meta","publication-bias","arima","decomposition","ets","forecast-comparison","spectral-analysis","stationarity","tscv","multivariate","quality-control"];
+export const analysisHelpIds = ["descriptives","summary-means","frequencies","groups","repeated","one-sample","contingency","correlation","regression","glm","survival","coxph","propensity","did","cuminc","bland-altman","meta","meta-cumulative","meta-influence","meta-regression","meta-subgroup","network-meta","publication-bias","arima","decomposition","ets","forecast-comparison","spectral-analysis","stationarity","tscv","multivariate","quality-control"];
 
 import { contingencyHelp } from './contingency.js';
 import { summaryMeansHelp } from './summary-means.js';
@@ -24,26 +24,26 @@ export const analysisHelp = {
    reading: "Read the count of each category and its percentage of the non-missing values. Check how many values are missing before comparing percentages.",
    cautions: "Percentages from small counts are unstable. Categories with the same meaning but different spelling are counted separately.",
   },
-  "ttests": {
-   use: "Tests a mean against a reference, compares two independent groups, or tests paired measurements, according to the selected design.",
-   data: "Use one numeric outcome. One-sample mode needs a reference mean; independent mode needs a categorical group with exactly two levels; paired mode needs a second numeric measure matched row by row.",
-   assumptions: "Independent mode requires independent observations and checks the selected equal-variance or Welch approach. Paired mode analyses within-pair differences; one-sample mode assumes independent observations and an approximately normal sampling distribution of the mean or differences.",
-   reading: "For a one-sample test, read the estimated mean difference; for independent or paired tests, read the difference between the two means. Use the confidence interval to judge the range of differences compatible with the data.",
-   cautions: "A t-test is not a test for three or more groups. Check whether observations are paired, whether missing pairs were removed, and whether the selected variance method fits the design.",
+  "groups": {
+   use: "Compares two or more groups of different people. The number of groups, whether they have an order, and the choice of means or ranks lead to one test, which is named before it runs.",
+   data: "One column with the outcome (numbers, or ordered categories for ranks) and one column that says which group each row belongs to. One row is one person.",
+   assumptions: "The rows are independent of each other. Means: the values are roughly normal within each group, or the groups are large. Welch’s tests (the default) do not need equal variances; Student’s t-test, the classical analysis of variance, Tukey’s and Dunnett’s tests do.",
+   reading: "Read the size of the difference and its confidence interval first, then the p-value. With three or more groups the first test only says that some groups differ; the comparisons below it show which.",
+   cautions: "Choose means or ranks before you see the results. If the same people were measured more than once, use the comparison of repeated measurements instead.",
   },
-  "anova": {
-   use: "Compares a numeric outcome across three or more groups and can follow the overall test with pairwise post-hoc comparisons.",
-   data: "A numeric outcome and a grouping column with three or more groups (two also work). Each group needs at least two observations.",
-   assumptions: "Observations are independent, and the outcome is roughly normal within each group. Classical ANOVA also assumes equal variances; Welch's ANOVA (the default) does not.",
-   reading: "The F test tells whether at least one group mean differs. The post-hoc comparisons (Games–Howell by default, or Tukey) show which pairs differ, with adjusted p-values and confidence intervals for the differences.",
-   cautions: "A significant F test does not say which groups differ or by how much; read the pairwise differences and their intervals. Repeated measurements on the same subjects need another method.",
+  "repeated": {
+   use: "Compares two or more measurements of the same people, such as before and after a treatment. The number of measurements, whether they have an order, and the choice of means or ranks lead to one test.",
+   data: "One column for each measurement; one row is one person (or one matched set). Rows without a value in every column are left out.",
+   assumptions: "The people are independent of each other. Means of two measurements: the differences are roughly normal. Three or more: the analysis of variance also needs sphericity, for which the Greenhouse–Geisser correction is always applied.",
+   reading: "Read the size of the change and its confidence interval first, then the p-value. With three or more measurements the comparisons of the pairs show which of them differ.",
+   cautions: "A change over time without a control group can have other causes. People with a missing measurement are left out entirely; if there are many, consider a mixed model.",
   },
-  "nonparametric": {
-   use: "Compares two groups with a rank-based test or three or more groups with a rank-based omnibus test, with optional pairwise follow-up.",
-   data: "A numeric or ordered outcome and a grouping column: two groups for the Wilcoxon rank-sum test, two or more for the Kruskal–Wallis test.",
-   assumptions: "Observations are independent. The tests compare ranks; to read the result as a difference in medians or location, the groups should have similar distribution shapes.",
-   reading: "Read the test statistic and p-value together with the group sizes. For two groups, the Hodges–Lehmann estimate and its interval give the size of the shift. After Kruskal–Wallis, the post-hoc tests (Dunn, Conover or Nemenyi) show which pairs differ.",
-   cautions: "Rank tests are not assumption-free: with different spreads or shapes, a significant result may reflect a difference in distribution rather than in medians. Many ties reduce the precision of exact p-values.",
+  "one-sample": {
+   use: "Compares the values of one group with a fixed value, such as a norm or a target.",
+   data: "One numeric column and the value to compare with. One row is one person.",
+   assumptions: "The rows are independent. The t-test needs roughly normal values or a large group; the signed-rank test needs values spread symmetrically around their centre; the sign test needs neither.",
+   reading: "Read how far the mean is from the value and its confidence interval, then the p-value.",
+   cautions: "The value must be set beforehand, not taken from the same data. A norm from other people may differ for reasons other than the one studied.",
   },
   "correlation": {
    use: "Measures the direction and strength of a two-variable relationship using Pearson, Spearman or Kendall correlation.",
@@ -238,26 +238,26 @@ export const analysisHelp = {
    reading: "各カテゴリの度数と、欠損を除いた中での割合を読みます。割合を比べる前に、欠損の数を確かめてください。",
    cautions: "度数が少ないときの割合は不安定です。意味が同じでも表記が違うカテゴリは別々に数えられます。",
   },
-  "ttests": {
-   use: "選択した設計に応じて、平均と基準値、独立した2群、または対応のある測定値を比較します。",
-   data: "数値の結果変数を使います。1標本では基準平均、独立2群ではちょうど2水準のカテゴリ変数、対応ありでは行ごとに対応づけた2つ目の数値変数が必要です。",
-   assumptions: "独立2群では観測値の独立性を確認し、等分散を仮定する方法かWelch法かを選びます。対応ありではペア内の差を解析し、1標本では観測値の独立性と平均または差の標本分布を確認します。",
-   reading: "1標本では基準値との差、独立2群・対応ありでは2つの平均の差を確認します。信頼区間から、データと整合する差の範囲も読み取ってください。",
-   cautions: "t検定は3群以上を比較する方法ではありません。対応の有無、欠損ペアの除外、選択した分散の扱いが研究デザインに合っているか確認してください。",
+  "groups": {
+   use: "別々の人からなる 2 つ以上の群を比べます。群の数、順序の有無、平均で比べるか順位で比べるかから検定が 1 つに決まり、実行の前にその名前が出ます。",
+   data: "結果の列 (数値。順位で比べるなら順序のある段階も可) と、各行がどの群かを表す列。1 行が 1 人です。",
+   assumptions: "行どうしが独立であること。平均で比べるときは、各群の中で値がおおむね正規分布に従うか、人数が十分に多いこと。既定の Welch の方法は等分散を前提にしません。Student の t 検定、古典的な分散分析、Tukey 法、Dunnett 検定は等分散を前提にします。",
+   reading: "まず差の大きさと信頼区間、次に p 値を読みます。3 群以上では、最初の検定で分かるのは「どこかに違いがある」ことだけです。どの群が違うかは、その下の群どうしの比較で読みます。",
+   cautions: "平均と順位のどちらで比べるかは、結果を見る前に決めてください。同じ人を 2 回以上測ったデータには「対応のある群間の検定」を使います。",
   },
-  "anova": {
-   use: "3群以上の数値結果を比較し、全体の検定に続けて群間の多重比較も行えます。",
-   data: "数値の結果変数と、3 群以上の群の列 (2 群でも使えます)。各群に 2 つ以上の観測が必要です。",
-   assumptions: "観測が独立で、各群の中で結果変数がおおむね正規分布であること。古典的な分散分析は等分散も前提にします。既定の Welch の分散分析は等分散を前提にしません。",
-   reading: "F 検定は、少なくとも 1 つの群の平均が違うかを示します。どの組が違うかは、事後比較 (既定は Games–Howell、または Tukey) の調整済み p 値と、差の信頼区間で読みます。",
-   cautions: "F 検定が有意でも、どの群がどれだけ違うかはわかりません。対ごとの差とその区間を読んでください。同じ対象を繰り返し測ったデータには別の方法が必要です。",
+  "repeated": {
+   use: "同じ人を 2 回以上測った値を比べます (治療の前と後など)。測定の数、順序の有無、平均で比べるか順位で比べるかから、検定が 1 つに決まります。",
+   data: "測定ごとに 1 列、1 行が 1 人 (または 1 組) です。値のそろわない行は除かれます。",
+   assumptions: "人どうしが独立であること。2 回の測定を平均で比べるときは、差がおおむね正規分布に従うこと。3 回以上の分散分析は球面性も前提にしますが、常に Greenhouse–Geisser の補正をします。",
+   reading: "まず変化の大きさと信頼区間、次に p 値を読みます。3 回以上のときは、測定どうしの比較で、どの測定が違うかを読みます。",
+   cautions: "対照群のない前後の変化には、ほかの原因も考えられます。1 回でも欠測のある人は全体が除かれます。多いときは混合モデルを検討してください。",
   },
-  "nonparametric": {
-   use: "2群には順位に基づく検定、3群以上には順位に基づく全体検定を使い、必要に応じて群間比較を行います。",
-   data: "数値または順序のある結果変数と、群の列。Wilcoxon の順位和検定は 2 群、Kruskal–Wallis 検定は 2 群以上です。",
-   assumptions: "観測が独立であること。検定は順位を比べます。中央値や位置の違いとして読むには、群の分布の形が似ている必要があります。",
-   reading: "検定統計量と p 値を、各群の観測数とあわせて読みます。2 群では、Hodges–Lehmann 推定値とその区間がずれの大きさを示します。Kruskal–Wallis 検定の後は、事後比較 (Dunn、Conover、Nemenyi) でどの組が違うかを読みます。",
-   cautions: "順位の検定にも前提はあります。ばらつきや形が違うと、有意な結果は中央値ではなく分布の違いを表していることがあります。同順位が多いと、正確な p 値の精度が下がります。",
+  "one-sample": {
+   use: "1 つの群の値を、基準値や目標値などの決まった値と比べます。",
+   data: "数値の列 1 つと、比べる値。1 行が 1 人です。",
+   assumptions: "行どうしが独立であること。t 検定では、値がおおむね正規分布に従うか人数が多いこと。符号順位検定では、値が中心の左右に対称に散らばること。符号検定にはどちらも要りません。",
+   reading: "平均が基準の値からどれだけ離れているかと信頼区間を読み、次に p 値を読みます。",
+   cautions: "比べる値は前もって決めておき、同じデータから取らないでください。ほかの集団から得た基準値との違いには、調べたいこと以外の理由もありえます。",
   },
   "correlation": {
    use: "Pearson、Spearman、Kendallの方法で、2変数の関係の方向と強さを評価します。",
@@ -452,26 +452,26 @@ export const analysisHelp = {
    reading: "读取每个类别的频数及其在非缺失值中所占的百分比。比较百分比前，先确认缺失值的数量。",
    cautions: "频数较少时，百分比不稳定。含义相同但拼写不同的类别会被分别计数。",
   },
-  "ttests": {
-   use: "根据所选设计，检验均值与参考值、比较两个独立组，或比较配对测量值。",
-   data: "使用一个数值结局变量。单样本模式需要参考均值；独立组模式需要恰好两个水平的分类分组变量；配对模式需要逐行匹配的第二个数值测量。",
-   assumptions: "独立组模式要求观测相互独立，并根据选择检查等方差假设或 Welch 方法。配对模式分析配对差值；单样本模式要求观测独立，并关注均值或差值的抽样分布。",
-   reading: "单样本检验查看均值与参考值之差；独立组或配对检验查看两组均值之差。结合置信区间判断与数据相容的差异范围。",
-   cautions: "t 检验不适用于三个或更多组的比较。请确认观测是否配对、缺失配对如何处理，以及所选方差方法是否符合研究设计。",
+  "groups": {
+   use: "比较由不同个体组成的两个或更多组。组数、组别是否有顺序，以及比较均值还是秩次，共同决定唯一的一种检验，其名称会在执行前显示。",
+   data: "一个结果列（数值；按秩次比较时也可用有序类别）和一个表明每行属于哪一组的列。每行为一个人。",
+   assumptions: "各行相互独立。比较均值时：各组内的值大致服从正态分布，或各组样本量较大。默认的 Welch 方法不要求方差齐性；Student t 检验、经典方差分析、Tukey 检验和 Dunnett 检验则要求方差齐性。",
+   reading: "先看差异的大小及其置信区间，再看 p 值。三组及以上时，第一个检验只能说明某些组之间存在差异；具体是哪些组，请看其下方的组间比较。",
+   cautions: "请在查看结果之前决定比较均值还是秩次。如果同一个人被测量了不止一次，请改用“重复测量比较”。",
   },
-  "anova": {
-   use: "比较三个或更多组的数值结局，并可在总体检验后进行组间事后比较。",
-   data: "一个数值型结果变量，以及一个包含三个或以上组的分组列（两组也可以）。每组至少需要两个观测值。",
-   assumptions: "观测值相互独立，且每组内结果变量大致服从正态分布。经典方差分析还假定方差齐性；默认的 Welch 方差分析则不要求方差齐性。",
-   reading: "F 检验说明是否至少有一组的均值不同。事后比较（默认为 Games–Howell，也可选 Tukey）给出哪些组之间存在差异，并提供经调整的 p值和差值的置信区间。",
-   cautions: "F 检验显著，并不能说明哪些组之间相差多少；请阅读两两比较的差值及其区间。对同一对象的重复测量数据需要使用其他方法。",
+  "repeated": {
+   use: "比较同一批人的两次或多次测量值，如治疗前后。测量次数、测量是否有顺序，以及比较均值还是秩次，共同决定唯一的一种检验。",
+   data: "每次测量一列；每行为一个人（或一个匹配组）。未在所有列中都有值的行会被排除。",
+   assumptions: "人与人之间相互独立。比较两次测量的均值时：差值大致服从正态分布。三次及以上时：方差分析还要求球形性，为此始终应用 Greenhouse–Geisser 校正。",
+   reading: "先看变化的大小及其置信区间，再看 p 值。三次及以上测量时，两两比较显示哪些测量之间存在差异。",
+   cautions: "没有对照组的前后变化可能另有原因。只要缺少一次测量，该人就会被整个排除；如果这样的人很多，请考虑使用混合模型。",
   },
-  "nonparametric": {
-   use: "两组时使用基于秩的检验，三组及以上时使用基于秩的总体检验，并可继续进行两两比较。",
-   data: "一个数值型或有序的结果变量，以及一个分组列：Wilcoxon 秩和检验需要两组，Kruskal–Wallis 检验需要两组或更多组。",
-   assumptions: "观测值相互独立。检验比较的是秩次；若要将结果解释为中位数或位置的差异，各组的分布形状应当相似。",
-   reading: "结合各组的样本量，阅读检验统计量和 p值。两组时，Hodges–Lehmann 估计值及其区间给出位移的大小。Kruskal–Wallis 检验之后，事后比较（Dunn、Conover 或 Nemenyi）显示哪些组之间存在差异。",
-   cautions: "秩检验并非没有前提。若离散程度或形状不同，显著结果可能反映的是分布的差异，而非中位数的差异。大量并列秩次会降低精确 p值的精度。",
+  "one-sample": {
+   use: "将一组的值与固定值（如常模值或目标值）进行比较。",
+   data: "一个数值列和用于比较的值。每行为一个人。",
+   assumptions: "各行相互独立。t 检验要求值大致服从正态分布或样本量较大；符号秩检验要求值围绕中心对称分布；符号检验两者都不要求。",
+   reading: "先看均值与该值相差多少及其置信区间，再看 p 值。",
+   cautions: "比较值必须事先确定，不能取自同一数据。来自其他人群的常模值与本数据的差异，可能由所研究因素以外的原因造成。",
   },
   "correlation": {
    use: "使用 Pearson、Spearman 或 Kendall 方法衡量两个变量关系的方向和强度。",
@@ -666,26 +666,26 @@ export const analysisHelp = {
    reading: "각 범주의 빈도와, 결측값을 제외한 값 중에서의 비율을 읽습니다. 비율을 비교하기 전에 결측값이 몇 개인지 확인하세요.",
    cautions: "빈도가 적을 때의 비율은 불안정합니다. 뜻은 같지만 철자가 다른 범주는 별개로 셉니다.",
   },
-  "ttests": {
-   use: "선택한 설계에 따라 평균과 기준값, 독립된 두 집단 또는 짝지어진 측정값을 비교합니다.",
-   data: "수치형 결과 변수 하나를 사용합니다. 일표본은 기준 평균이 필요하고, 독립 두 집단은 수준이 정확히 두 개인 범주형 집단 변수, 대응 표본은 행별로 짝지어진 두 번째 수치 측정값이 필요합니다.",
-   assumptions: "독립 두 집단에서는 관측값의 독립성을 확인하고 등분산 가정 또는 Welch 방법을 선택합니다. 대응 표본은 쌍 내 차이를 분석하며, 일표본은 관측값의 독립성과 평균 또는 차이의 표본분포를 고려합니다.",
-   reading: "일표본 검정에서는 평균과 기준값의 차이를, 독립 또는 대응 검정에서는 두 평균의 차이를 확인합니다. 신뢰구간으로 자료와 양립하는 차이의 범위도 살펴보세요.",
-   cautions: "t 검정은 세 집단 이상을 비교하는 방법이 아닙니다. 관측값의 대응 여부, 결측 쌍의 제외 및 선택한 분산 방법이 설계에 맞는지 확인하세요.",
+  "groups": {
+   use: "서로 다른 사람으로 이루어진 둘 이상의 군을 비교합니다. 군의 수, 순서의 유무, 평균으로 비교할지 순위로 비교할지에 따라 검정 하나가 정해지며, 실행 전에 그 이름이 표시됩니다.",
+   data: "결과 열 하나(수치. 순위로 비교한다면 순서가 있는 범주도 가능)와 각 행이 어느 군에 속하는지 나타내는 열 하나입니다. 한 행이 한 사람입니다.",
+   assumptions: "행들이 서로 독립이어야 합니다. 평균으로 비교할 때는 각 군 안에서 값이 대략 정규분포를 따르거나 인원이 충분히 많아야 합니다. 기본값인 Welch 방법은 등분산을 가정하지 않습니다. Student t 검정, 고전적인 분산분석, Tukey 검정, Dunnett 검정은 등분산을 가정합니다.",
+   reading: "먼저 차이의 크기와 신뢰구간을, 그다음 p값을 읽습니다. 3개 군 이상에서는 첫 번째 검정으로 “어딘가에 차이가 있다”는 것만 알 수 있습니다. 어느 군이 다른지는 그 아래의 군 간 비교에서 읽습니다.",
+   cautions: "평균과 순위 중 무엇으로 비교할지는 결과를 보기 전에 정하세요. 같은 사람을 2회 이상 측정한 자료라면 “대응 군 간 검정”을 사용하세요.",
   },
-  "anova": {
-   use: "세 집단 이상의 수치 결과를 비교하고 전체 검정 뒤에 사후 쌍별 비교를 수행할 수 있습니다.",
-   data: "수치형 결과변수 1개와, 3개 이상의 집단을 나타내는 집단 변수 1개(2개 집단도 가능). 각 집단에는 관측값이 2개 이상 있어야 합니다.",
-   assumptions: "관측값이 독립이고, 각 집단 안에서 결과변수가 대략 정규분포를 따라야 합니다. 고전적인 분산분석은 등분산도 가정하지만, 기본값인 Welch 분산분석은 등분산을 가정하지 않습니다.",
-   reading: "F 검정은 적어도 한 집단의 평균이 다른지를 알려 줍니다. 어느 쌍이 다른지는 사후 비교(기본값은 Games–Howell, 또는 Tukey)로 봅니다. 이때 조정된 p값과 차이의 신뢰구간을 함께 읽습니다.",
-   cautions: "F 검정이 유의하더라도, 어느 집단이 얼마나 다른지는 알 수 없습니다. 쌍별 차이와 그 구간을 읽으세요. 같은 대상을 반복해서 측정한 자료에는 다른 방법이 필요합니다.",
+  "repeated": {
+   use: "같은 사람을 둘 이상의 시점에서 측정한 값(치료 전후 등)을 비교합니다. 측정 횟수, 순서의 유무, 평균으로 비교할지 순위로 비교할지에 따라 검정 하나가 정해집니다.",
+   data: "측정마다 열 하나이며, 한 행이 한 사람(또는 한 짝)입니다. 모든 열에 값이 있지 않은 행은 제외됩니다.",
+   assumptions: "사람들이 서로 독립이어야 합니다. 두 번의 측정을 평균으로 비교할 때는 차이가 대략 정규분포를 따라야 합니다. 3회 이상의 분산분석은 구형성도 가정하며, 이를 위해 항상 Greenhouse–Geisser 보정을 적용합니다.",
+   reading: "먼저 변화의 크기와 신뢰구간을, 그다음 p값을 읽습니다. 3회 이상일 때는 측정 간 비교로 어느 측정이 다른지 읽습니다.",
+   cautions: "대조군이 없는 전후 변화에는 다른 원인이 있을 수 있습니다. 측정이 한 번이라도 빠진 사람은 전체가 제외됩니다. 그런 사람이 많으면 혼합모형을 검토하세요.",
   },
-  "nonparametric": {
-   use: "두 집단에는 순위 기반 검정을, 세 집단 이상에는 순위 기반 전체 검정을 사용하고 필요하면 쌍별 비교를 합니다.",
-   data: "수치형 또는 순서가 있는 결과변수 1개와 집단 변수 1개. Wilcoxon 순위합 검정은 2개 집단, Kruskal–Wallis 검정은 2개 이상의 집단에 씁니다.",
-   assumptions: "관측값이 독립이어야 합니다. 이 검정들은 순위를 비교합니다. 결과를 중앙값이나 위치의 차이로 해석하려면, 집단의 분포 모양이 비슷해야 합니다.",
-   reading: "검정통계량과 p값을 각 집단의 관측수와 함께 읽습니다. 2개 집단이라면 Hodges–Lehmann 추정값과 그 구간으로 차이의 크기를 알 수 있습니다. Kruskal–Wallis 검정 후에는 사후 검정(Dunn, Conover 또는 Nemenyi)으로 어느 쌍이 다른지 봅니다.",
-   cautions: "순위 검정에도 전제가 있습니다. 퍼짐이나 모양이 다르면, 유의한 결과가 중앙값이 아니라 분포의 차이를 반영하는 것일 수 있습니다. 동순위가 많으면 정확한 p값의 정밀도가 떨어집니다.",
+  "one-sample": {
+   use: "한 군의 값을 기준값이나 목표값 같은 정해진 값과 비교합니다.",
+   data: "수치 열 하나와 비교할 값. 한 행이 한 사람입니다.",
+   assumptions: "행들이 서로 독립이어야 합니다. t 검정은 값이 대략 정규분포를 따르거나 인원이 많아야 합니다. 부호순위 검정은 값이 중심을 기준으로 대칭으로 퍼져 있어야 합니다. 부호 검정에는 둘 다 필요하지 않습니다.",
+   reading: "평균이 비교값에서 얼마나 떨어져 있는지와 신뢰구간을 읽고, 그다음 p값을 읽습니다.",
+   cautions: "비교값은 미리 정해 두어야 하며 같은 자료에서 가져오면 안 됩니다. 다른 집단에서 얻은 기준값과의 차이에는 알아보려는 것 이외의 이유가 있을 수 있습니다.",
   },
   "correlation": {
    use: "Pearson, Spearman 또는 Kendall 방법으로 두 변수 관계의 방향과 강도를 측정합니다.",
@@ -880,26 +880,26 @@ export const analysisHelp = {
    reading: "Lea la frecuencia de cada categoría y su porcentaje sobre los valores no ausentes. Antes de comparar porcentajes, revise cuántos valores están ausentes.",
    cautions: "Los porcentajes con conteos pequeños son inestables. Las categorías con el mismo significado pero distinta ortografía se cuentan por separado.",
   },
-  "ttests": {
-   use: "Según el diseño elegido, contrasta una media con un valor de referencia, compara dos grupos independientes o mediciones emparejadas.",
-   data: "Use un resultado numérico. El modo de una muestra requiere una media de referencia; el modo independiente, un grupo categórico con exactamente dos niveles; el modo emparejado, una segunda medida numérica emparejada por fila.",
-   assumptions: "En grupos independientes, las observaciones deben ser independientes y se aplica el supuesto de varianzas iguales o el método de Welch seleccionado. El modo emparejado analiza diferencias dentro de cada par; el de una muestra requiere observaciones independientes.",
-   reading: "En una muestra, interprete la diferencia entre la media y el valor de referencia; en pruebas independientes o emparejadas, la diferencia entre las dos medias. Consulte el intervalo de confianza para valorar la incertidumbre.",
-   cautions: "La prueba t no compara tres grupos o más. Compruebe el emparejamiento, el tratamiento de pares incompletos y que el método de varianza elegido corresponda al diseño.",
+  "groups": {
+   use: "Compara dos o más grupos de personas distintas. El número de grupos, si tienen un orden y la elección entre medias o rangos conducen a una sola prueba, cuyo nombre se muestra antes de ejecutarla.",
+   data: "Una columna con el resultado (números, o categorías ordenadas si se comparan rangos) y una columna que indica a qué grupo pertenece cada fila. Cada fila es una persona.",
+   assumptions: "Las filas son independientes entre sí. Para medias: los valores son aproximadamente normales dentro de cada grupo, o los grupos son grandes. Las pruebas de Welch (predeterminadas) no requieren varianzas iguales; la prueba t de Student, el análisis de la varianza clásico y las pruebas de Tukey y de Dunnett sí.",
+   reading: "Lea primero el tamaño de la diferencia y su intervalo de confianza, y después el valor p. Con tres o más grupos, la primera prueba solo indica que algunos grupos difieren; las comparaciones que aparecen debajo muestran cuáles.",
+   cautions: "Elija medias o rangos antes de ver los resultados. Si las mismas personas se midieron más de una vez, use en su lugar la comparación de «Mediciones repetidas».",
   },
-  "anova": {
-   use: "Compara un resultado numérico entre tres o más grupos y permite comparaciones post hoc por pares tras la prueba global.",
-   data: "Un resultado numérico y una columna de agrupación con tres o más grupos (también funciona con dos). Cada grupo necesita al menos dos observaciones.",
-   assumptions: "Las observaciones son independientes y el resultado es aproximadamente normal dentro de cada grupo. El ANOVA clásico también supone varianzas iguales; el ANOVA de Welch (el predeterminado) no lo supone.",
-   reading: "La prueba F indica si al menos una media de grupo difiere. Las comparaciones post hoc (Games–Howell por defecto, o Tukey) muestran qué pares difieren, con valores p ajustados e intervalos de confianza para las diferencias.",
-   cautions: "Una prueba F significativa no indica qué grupos difieren ni cuánto; lea las diferencias por pares y sus intervalos. Las mediciones repetidas en los mismos sujetos requieren otro método.",
+  "repeated": {
+   use: "Compara dos o más mediciones de las mismas personas, como antes y después de un tratamiento. El número de mediciones, si tienen un orden y la elección entre medias o rangos conducen a una sola prueba.",
+   data: "Una columna por cada medición; cada fila es una persona (o un conjunto emparejado). Se excluyen las filas sin un valor en todas las columnas.",
+   assumptions: "Las personas son independientes entre sí. Para las medias de dos mediciones: las diferencias son aproximadamente normales. Con tres o más: el análisis de la varianza requiere además esfericidad, por lo que siempre se aplica la corrección de Greenhouse–Geisser.",
+   reading: "Lea primero el tamaño del cambio y su intervalo de confianza, y después el valor p. Con tres o más mediciones, las comparaciones por pares muestran cuáles difieren.",
+   cautions: "Un cambio a lo largo del tiempo sin grupo de control puede deberse a otras causas. Las personas con alguna medición ausente se excluyen por completo; si son muchas, considere un modelo mixto.",
   },
-  "nonparametric": {
-   use: "Compara dos grupos con una prueba basada en rangos o tres o más con una prueba global basada en rangos, con comparaciones posteriores opcionales.",
-   data: "Un resultado numérico u ordinal y una columna de agrupación: dos grupos para la prueba de suma de rangos de Wilcoxon, dos o más para la prueba de Kruskal–Wallis.",
-   assumptions: "Las observaciones son independientes. Las pruebas comparan rangos; para interpretar el resultado como una diferencia de medianas o de ubicación, los grupos deben tener formas de distribución similares.",
-   reading: "Lea el estadístico de prueba y el valor p junto con los tamaños de cada grupo. Para dos grupos, la estimación de Hodges–Lehmann y su intervalo indican el tamaño del desplazamiento. Tras Kruskal–Wallis, las pruebas post hoc (Dunn, Conover o Nemenyi) muestran qué pares difieren.",
-   cautions: "Las pruebas de rangos también tienen supuestos: con dispersiones o formas distintas, un resultado significativo puede reflejar una diferencia de distribución y no de medianas. Muchos empates reducen la precisión de los valores p exactos.",
+  "one-sample": {
+   use: "Compara los valores de un grupo con un valor fijo, como una norma o un objetivo.",
+   data: "Una columna numérica y el valor con el que comparar. Cada fila es una persona.",
+   assumptions: "Las filas son independientes. La prueba t requiere valores aproximadamente normales o un grupo grande; la prueba de rangos con signo requiere valores repartidos simétricamente en torno a su centro; la prueba de los signos no requiere ninguna de las dos cosas.",
+   reading: "Lea cuánto se aleja la media del valor y su intervalo de confianza, y después el valor p.",
+   cautions: "El valor debe fijarse de antemano, no tomarse de los mismos datos. Una norma obtenida de otras personas puede diferir por razones distintas de la estudiada.",
   },
   "correlation": {
    use: "Mide la dirección y la intensidad de la relación entre dos variables mediante correlación de Pearson, Spearman o Kendall.",
@@ -1094,26 +1094,26 @@ export const analysisHelp = {
    reading: "Lesen Sie die Anzahl jeder Kategorie und ihren Anteil an den nicht fehlenden Werten. Prüfen Sie, wie viele Werte fehlen, bevor Sie Anteile vergleichen.",
    cautions: "Anteile aus kleinen Anzahlen sind instabil. Kategorien mit gleicher Bedeutung, aber unterschiedlicher Schreibweise, werden getrennt gezählt.",
   },
-  "ttests": {
-   use: "Prüft je nach gewähltem Design einen Mittelwert gegen einen Referenzwert, vergleicht zwei unabhängige Gruppen oder gepaarte Messungen.",
-   data: "Verwenden Sie eine numerische Zielvariable. Der Ein-Stichproben-Modus benötigt einen Referenzmittelwert, der unabhängige Modus eine Gruppierungsvariable mit genau zwei Stufen und der gepaarte Modus eine zeilenweise zugeordnete zweite numerische Messung.",
-   assumptions: "Bei unabhängigen Gruppen müssen Beobachtungen unabhängig sein; je nach Auswahl gilt gleiche Varianz oder die Welch-Methode. Der gepaarte Modus analysiert Differenzen innerhalb der Paare; beim Ein-Stichproben-Modus sind unabhängige Beobachtungen erforderlich.",
-   reading: "Beim Ein-Stichproben-Test lesen Sie die Differenz zum Referenzwert, bei unabhängigen oder gepaarten Tests die Differenz der beiden Mittelwerte. Das Konfidenzintervall zeigt den mit den Daten vereinbaren Bereich.",
-   cautions: "Ein t-Test vergleicht nicht drei oder mehr Gruppen. Prüfen Sie Paarung, Umgang mit fehlenden Paaren und ob das gewählte Varianzverfahren zum Design passt.",
+  "groups": {
+   use: "Vergleicht zwei oder mehr Gruppen verschiedener Personen. Die Anzahl der Gruppen, ob sie eine Reihenfolge haben und die Wahl zwischen Mittelwerten und Rängen führen zu genau einem Test, der vor der Ausführung genannt wird.",
+   data: "Eine Spalte mit dem Ergebnis (Zahlen, bei Rängen auch geordnete Kategorien) und eine Spalte, die angibt, zu welcher Gruppe jede Zeile gehört. Eine Zeile ist eine Person.",
+   assumptions: "Die Zeilen sind voneinander unabhängig. Bei Mittelwerten: Die Werte sind innerhalb jeder Gruppe annähernd normalverteilt, oder die Gruppen sind groß. Die Welch-Verfahren (Standard) setzen keine gleichen Varianzen voraus; der Student-t-Test, die klassische Varianzanalyse sowie die Tests von Tukey und Dunnett tun dies.",
+   reading: "Lesen Sie zuerst die Größe des Unterschieds und sein Konfidenzintervall, dann den p-Wert. Bei drei oder mehr Gruppen sagt der erste Test nur, dass sich einige Gruppen unterscheiden; die Vergleiche darunter zeigen, welche.",
+   cautions: "Wählen Sie Mittelwerte oder Ränge, bevor Sie die Ergebnisse sehen. Wurden dieselben Personen mehr als einmal gemessen, verwenden Sie stattdessen den Vergleich „Wiederholte Messungen“.",
   },
-  "anova": {
-   use: "Vergleicht ein numerisches Ergebnis über mindestens drei Gruppen und ermöglicht anschließende paarweise Post-hoc-Vergleiche.",
-   data: "Eine numerische Zielgröße und eine Gruppierungsspalte mit drei oder mehr Gruppen (zwei sind ebenfalls möglich). Jede Gruppe braucht mindestens zwei Beobachtungen.",
-   assumptions: "Die Beobachtungen sind unabhängig, und die Zielgröße ist innerhalb jeder Gruppe annähernd normalverteilt. Die klassische ANOVA setzt außerdem gleiche Varianzen voraus; die Welch-ANOVA (Standardeinstellung) tut das nicht.",
-   reading: "Der F-Test zeigt, ob sich mindestens ein Gruppenmittelwert unterscheidet. Die Post-hoc-Vergleiche (standardmäßig Games–Howell, alternativ Tukey) zeigen, welche Paare sich unterscheiden, mit adjustierten p-Werten und Konfidenzintervallen für die Differenzen.",
-   cautions: "Ein signifikanter F-Test sagt nicht, welche Gruppen sich unterscheiden oder wie stark; lesen Sie die paarweisen Differenzen und ihre Intervalle. Wiederholte Messungen an denselben Personen erfordern ein anderes Verfahren.",
+  "repeated": {
+   use: "Vergleicht zwei oder mehr Messungen an denselben Personen, etwa vor und nach einer Behandlung. Die Anzahl der Messungen, ob sie eine Reihenfolge haben und die Wahl zwischen Mittelwerten und Rängen führen zu genau einem Test.",
+   data: "Eine Spalte pro Messung; eine Zeile ist eine Person (oder ein gematchtes Set). Zeilen ohne Wert in jeder Spalte werden ausgeschlossen.",
+   assumptions: "Die Personen sind voneinander unabhängig. Bei Mittelwerten zweier Messungen: Die Differenzen sind annähernd normalverteilt. Bei drei oder mehr setzt die Varianzanalyse zusätzlich Sphärizität voraus, weshalb immer die Greenhouse–Geisser-Korrektur angewendet wird.",
+   reading: "Lesen Sie zuerst die Größe der Veränderung und ihr Konfidenzintervall, dann den p-Wert. Bei drei oder mehr Messungen zeigen die Paarvergleiche, welche sich unterscheiden.",
+   cautions: "Eine Veränderung im Zeitverlauf ohne Kontrollgruppe kann andere Ursachen haben. Personen mit einer fehlenden Messung werden vollständig ausgeschlossen; sind es viele, erwägen Sie ein gemischtes Modell.",
   },
-  "nonparametric": {
-   use: "Vergleicht zwei Gruppen mit einem rangbasierten Test oder mindestens drei Gruppen mit einem rangbasierten Gesamttest und optionalen Paarvergleichen.",
-   data: "Eine numerische oder geordnete Zielgröße und eine Gruppierungsspalte: zwei Gruppen für den Wilcoxon-Rangsummentest, zwei oder mehr für den Kruskal–Wallis-Test.",
-   assumptions: "Die Beobachtungen sind unabhängig. Die Tests vergleichen Ränge; um das Ergebnis als Unterschied der Mediane bzw. der Lage zu deuten, sollten die Gruppen ähnlich geformte Verteilungen haben.",
-   reading: "Lesen Sie Teststatistik und p-Wert zusammen mit den Gruppengrößen. Bei zwei Gruppen geben die Hodges–Lehmann-Schätzung und ihr Intervall die Größe der Verschiebung an. Nach Kruskal–Wallis zeigen die Post-hoc-Tests (Dunn, Conover oder Nemenyi), welche Paare sich unterscheiden.",
-   cautions: "Rangtests sind nicht voraussetzungsfrei: Bei unterschiedlichen Streuungen oder Formen kann ein signifikantes Ergebnis einen Unterschied in der Verteilung statt in den Medianen widerspiegeln. Viele Bindungen (Ties) verringern die Genauigkeit exakter p-Werte.",
+  "one-sample": {
+   use: "Vergleicht die Werte einer Gruppe mit einem festen Wert, etwa einer Norm oder einem Zielwert.",
+   data: "Eine numerische Spalte und der Vergleichswert. Eine Zeile ist eine Person.",
+   assumptions: "Die Zeilen sind unabhängig. Der t-Test benötigt annähernd normalverteilte Werte oder eine große Gruppe; der Vorzeichen-Rang-Test benötigt Werte, die symmetrisch um ihre Mitte streuen; der Vorzeichentest benötigt keines von beiden.",
+   reading: "Lesen Sie, wie weit der Mittelwert vom Vergleichswert entfernt ist, und das Konfidenzintervall, dann den p-Wert.",
+   cautions: "Der Wert muss vorab festgelegt werden und darf nicht aus denselben Daten stammen. Eine an anderen Personen ermittelte Norm kann aus anderen Gründen als dem untersuchten abweichen.",
   },
   "correlation": {
    use: "Misst Richtung und Stärke des Zusammenhangs zweier Variablen mit Pearson-, Spearman- oder Kendall-Korrelation.",
@@ -1308,26 +1308,26 @@ export const analysisHelp = {
    reading: "Lisez l’effectif de chaque catégorie et son pourcentage parmi les valeurs non manquantes. Vérifiez le nombre de valeurs manquantes avant de comparer les pourcentages.",
    cautions: "Les pourcentages calculés sur de petits effectifs sont instables. Des catégories de même sens mais d’orthographe différente sont comptées séparément.",
   },
-  "ttests": {
-   use: "Selon le plan choisi, compare une moyenne à une valeur de référence, deux groupes indépendants ou des mesures appariées.",
-   data: "Utilisez un résultat numérique. Le mode à un échantillon exige une moyenne de référence ; le mode indépendant, un groupe catégoriel à exactement deux modalités ; le mode apparié, une seconde mesure numérique appariée ligne par ligne.",
-   assumptions: "Pour les groupes indépendants, les observations doivent être indépendantes et l’approche choisie suppose des variances égales ou utilise Welch. Le mode apparié analyse les différences au sein des paires ; le mode à un échantillon suppose des observations indépendantes.",
-   reading: "Pour un échantillon, lisez l’écart entre la moyenne et la référence ; pour les tests indépendants ou appariés, l’écart entre les deux moyennes. L’intervalle de confiance décrit les valeurs compatibles avec les données.",
-   cautions: "Le test t ne compare pas trois groupes ou plus. Vérifiez l’appariement, le traitement des paires manquantes et l’adéquation de la méthode de variance au plan.",
+  "groups": {
+   use: "Compare deux groupes ou plus composés de personnes différentes. Le nombre de groupes, l’existence d’un ordre entre eux et le choix des moyennes ou des rangs conduisent à un seul test, nommé avant son exécution.",
+   data: "Une colonne contenant le résultat (des nombres, ou des catégories ordonnées pour les rangs) et une colonne indiquant le groupe de chaque ligne. Une ligne correspond à une personne.",
+   assumptions: "Les lignes sont indépendantes les unes des autres. Pour les moyennes : les valeurs sont à peu près normales dans chaque groupe, ou les groupes sont grands. Les méthodes de Welch (par défaut) n’exigent pas des variances égales ; le test t de Student, l’analyse de la variance classique et les tests de Tukey et de Dunnett l’exigent.",
+   reading: "Lisez d’abord l’ampleur de la différence et son intervalle de confiance, puis la valeur p. Avec trois groupes ou plus, le premier test indique seulement que certains groupes diffèrent ; les comparaisons placées en dessous montrent lesquels.",
+   cautions: "Choisissez les moyennes ou les rangs avant de voir les résultats. Si les mêmes personnes ont été mesurées plusieurs fois, utilisez plutôt la comparaison « Mesures répétées ».",
   },
-  "anova": {
-   use: "Compare un résultat numérique entre au moins trois groupes et permet des comparaisons post hoc par paires après le test global.",
-   data: "Une variable réponse numérique et une colonne de groupes comportant trois groupes ou plus (deux fonctionnent aussi). Chaque groupe doit compter au moins deux observations.",
-   assumptions: "Les observations sont indépendantes, et la variable réponse est à peu près normale dans chaque groupe. L’ANOVA classique suppose en outre des variances égales ; l’ANOVA de Welch (par défaut) ne le suppose pas.",
-   reading: "Le test F indique si au moins une moyenne de groupe diffère. Les comparaisons post hoc (Games–Howell par défaut, ou Tukey) montrent quelles paires diffèrent, avec les valeurs p ajustées et les intervalles de confiance des différences.",
-   cautions: "Un test F significatif ne dit pas quels groupes diffèrent ni de combien ; lisez les différences deux à deux et leurs intervalles. Les mesures répétées sur les mêmes sujets nécessitent une autre méthode.",
+  "repeated": {
+   use: "Compare deux mesures ou plus des mêmes personnes, par exemple avant et après un traitement. Le nombre de mesures, l’existence d’un ordre entre elles et le choix des moyennes ou des rangs conduisent à un seul test.",
+   data: "Une colonne par mesure ; une ligne correspond à une personne (ou à un ensemble apparié). Les lignes sans valeur dans chaque colonne sont exclues.",
+   assumptions: "Les personnes sont indépendantes les unes des autres. Pour les moyennes de deux mesures : les différences sont à peu près normales. À partir de trois : l’analyse de la variance exige aussi la sphéricité, d’où l’application systématique de la correction de Greenhouse–Geisser.",
+   reading: "Lisez d’abord l’ampleur du changement et son intervalle de confiance, puis la valeur p. Avec trois mesures ou plus, les comparaisons par paires montrent lesquelles diffèrent.",
+   cautions: "Un changement au cours du temps sans groupe témoin peut avoir d’autres causes. Les personnes ayant une mesure manquante sont entièrement exclues ; si elles sont nombreuses, envisagez un modèle mixte.",
   },
-  "nonparametric": {
-   use: "Compare deux groupes par un test fondé sur les rangs ou au moins trois groupes par un test global fondé sur les rangs, avec comparaisons facultatives.",
-   data: "Une variable réponse numérique ou ordinale et une colonne de groupes : deux groupes pour le test de la somme des rangs de Wilcoxon, deux ou plus pour le test de Kruskal–Wallis.",
-   assumptions: "Les observations sont indépendantes. Ces tests comparent des rangs ; pour interpréter le résultat comme une différence de médianes ou de position, les groupes doivent avoir des formes de distribution semblables.",
-   reading: "Lisez la statistique de test et la valeur p avec les effectifs des groupes. Pour deux groupes, l’estimateur de Hodges–Lehmann et son intervalle donnent l’ampleur du décalage. Après Kruskal–Wallis, les tests post hoc (Dunn, Conover ou Nemenyi) montrent quelles paires diffèrent.",
-   cautions: "Les tests de rangs ne sont pas exempts d’hypothèses : si les dispersions ou les formes diffèrent, un résultat significatif peut refléter une différence de distribution plutôt que de médianes. De nombreuses égalités réduisent la précision des valeurs p exactes.",
+  "one-sample": {
+   use: "Compare les valeurs d’un groupe à une valeur fixe, par exemple une norme ou un objectif.",
+   data: "Une colonne numérique et la valeur de comparaison. Une ligne correspond à une personne.",
+   assumptions: "Les lignes sont indépendantes. Le test t exige des valeurs à peu près normales ou un grand groupe ; le test des rangs signés exige des valeurs réparties symétriquement autour de leur centre ; le test des signes n’exige ni l’un ni l’autre.",
+   reading: "Lisez à quelle distance la moyenne se trouve de la valeur, avec son intervalle de confiance, puis la valeur p.",
+   cautions: "La valeur doit être fixée à l’avance et non tirée des mêmes données. Une norme établie sur d’autres personnes peut différer pour d’autres raisons que celle étudiée.",
   },
   "correlation": {
    use: "Mesure la direction et l’intensité de la relation entre deux variables par corrélation de Pearson, Spearman ou Kendall.",
@@ -1522,26 +1522,26 @@ export const analysisHelp = {
    reading: "Leia a contagem de cada categoria e seu percentual sobre os valores não ausentes. Verifique quantos valores estão ausentes antes de comparar percentuais.",
    cautions: "Percentuais calculados a partir de contagens pequenas são instáveis. Categorias com o mesmo significado, mas grafia diferente, são contadas separadamente.",
   },
-  "ttests": {
-   use: "Conforme o delineamento escolhido, testa uma média contra um valor de referência, compara dois grupos independentes ou medidas pareadas.",
-   data: "Use um desfecho numérico. O modo de uma amostra exige uma média de referência; o modo independente exige uma variável de grupo categórica com exatamente dois níveis; o modo pareado exige uma segunda medida numérica pareada por linha.",
-   assumptions: "No modo independente, as observações devem ser independentes e aplica-se a hipótese de variâncias iguais ou o método de Welch selecionado. O modo pareado analisa diferenças dentro dos pares; o modo de uma amostra requer observações independentes.",
-   reading: "No teste de uma amostra, interprete a diferença entre a média e o valor de referência; nos testes independentes ou pareados, a diferença entre as duas médias. Use o intervalo de confiança para avaliar a incerteza.",
-   cautions: "O teste t não compara três grupos ou mais. Verifique o pareamento, o tratamento de pares ausentes e se o método de variância escolhido corresponde ao delineamento.",
+  "groups": {
+   use: "Compara dois ou mais grupos de pessoas diferentes. O número de grupos, se eles têm uma ordem e a escolha entre médias ou postos levam a um único teste, cujo nome é informado antes da execução.",
+   data: "Uma coluna com o desfecho (números, ou categorias ordenadas no caso de postos) e uma coluna que diz a que grupo pertence cada linha. Cada linha é uma pessoa.",
+   assumptions: "As linhas são independentes entre si. Para médias: os valores são aproximadamente normais dentro de cada grupo, ou os grupos são grandes. Os testes de Welch (padrão) não exigem variâncias iguais; o teste t de Student, a análise de variância clássica e os testes de Tukey e de Dunnett exigem.",
+   reading: "Leia primeiro o tamanho da diferença e seu intervalo de confiança, depois o valor-p. Com três ou mais grupos, o primeiro teste diz apenas que alguns grupos diferem; as comparações abaixo dele mostram quais.",
+   cautions: "Escolha médias ou postos antes de ver os resultados. Se as mesmas pessoas foram medidas mais de uma vez, use a comparação de “Medidas repetidas”.",
   },
-  "anova": {
-   use: "Compara um desfecho numérico entre três ou mais grupos e permite comparações pós-teste entre pares após o teste global.",
-   data: "Um desfecho numérico e uma coluna de agrupamento com três ou mais grupos (dois também funcionam). Cada grupo precisa de pelo menos duas observações.",
-   assumptions: "As observações são independentes, e o desfecho é aproximadamente normal dentro de cada grupo. A ANOVA clássica também assume variâncias iguais; a ANOVA de Welch (padrão) não assume.",
-   reading: "O teste F indica se pelo menos uma média de grupo difere. As comparações post hoc (Games–Howell por padrão, ou Tukey) mostram quais pares diferem, com valores-p ajustados e intervalos de confiança para as diferenças.",
-   cautions: "Um teste F significativo não informa quais grupos diferem nem o tamanho da diferença; leia as diferenças entre pares e seus intervalos. Medidas repetidas nos mesmos sujeitos exigem outro método.",
+  "repeated": {
+   use: "Compara duas ou mais medições das mesmas pessoas, como antes e depois de um tratamento. O número de medições, se elas têm uma ordem e a escolha entre médias ou postos levam a um único teste.",
+   data: "Uma coluna para cada medição; cada linha é uma pessoa (ou um conjunto pareado). Linhas sem valor em todas as colunas são excluídas.",
+   assumptions: "As pessoas são independentes entre si. Para médias de duas medições: as diferenças são aproximadamente normais. Com três ou mais: a análise de variância também exige esfericidade, e por isso a correção de Greenhouse–Geisser é sempre aplicada.",
+   reading: "Leia primeiro o tamanho da mudança e seu intervalo de confiança, depois o valor-p. Com três ou mais medições, as comparações entre pares mostram quais diferem.",
+   cautions: "Uma mudança ao longo do tempo sem grupo controle pode ter outras causas. Pessoas com uma medição ausente são totalmente excluídas; se forem muitas, considere um modelo misto.",
   },
-  "nonparametric": {
-   use: "Compara dois grupos com um teste baseado em postos ou três ou mais com um teste global baseado em postos, com comparações adicionais opcionais.",
-   data: "Um desfecho numérico ou ordenado e uma coluna de agrupamento: dois grupos para o teste de soma de postos de Wilcoxon, dois ou mais para o teste de Kruskal–Wallis.",
-   assumptions: "As observações são independentes. Os testes comparam postos; para interpretar o resultado como diferença nas medianas ou na localização, os grupos devem ter formas de distribuição semelhantes.",
-   reading: "Leia a estatística de teste e o valor-p junto com os tamanhos dos grupos. Para dois grupos, a estimativa de Hodges–Lehmann e seu intervalo indicam o tamanho do deslocamento. Após Kruskal–Wallis, os testes post hoc (Dunn, Conover ou Nemenyi) mostram quais pares diferem.",
-   cautions: "Testes de postos não são livres de pressupostos: com dispersões ou formas diferentes, um resultado significativo pode refletir diferença na distribuição, e não nas medianas. Muitos empates reduzem a precisão dos valores-p exatos.",
+  "one-sample": {
+   use: "Compara os valores de um grupo com um valor fixo, como uma norma ou uma meta.",
+   data: "Uma coluna numérica e o valor de comparação. Cada linha é uma pessoa.",
+   assumptions: "As linhas são independentes. O teste t requer valores aproximadamente normais ou um grupo grande; o teste dos postos sinalizados requer valores distribuídos simetricamente em torno do centro; o teste dos sinais não requer nenhum dos dois.",
+   reading: "Leia a que distância a média está do valor e seu intervalo de confiança, depois o valor-p.",
+   cautions: "O valor deve ser definido de antemão, não retirado dos mesmos dados. Uma norma obtida de outras pessoas pode diferir por razões diferentes da que está sendo estudada.",
   },
   "correlation": {
    use: "Mede a direção e a intensidade da relação entre duas variáveis usando correlação de Pearson, Spearman ou Kendall.",

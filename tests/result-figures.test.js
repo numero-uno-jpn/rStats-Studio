@@ -21,7 +21,7 @@ const wide = x.map((score, index) => ({ __rowId: `r${index}`, score, group: 'A',
 function ttest(input, rows, groups = []) {
   const { values, ...testInfo } = runTTestAnalysis({ firstValues: x, secondValues: y, mu: 0, alternative: 'two.sided', confLevel: 0.95, ...input }, rs.tTest, rs);
   return {
-    section: 'ttests', options: { outcomeVariable: 'a', groupVariable: 'b', pairedVariable: 'c' },
+    section: { paired: 'repeated', oneSample: 'one-sample' }[input.mode] ?? 'groups', options: { outcomeVariable: 'a', groupVariable: 'b', repeatedVariables: ['a', 'c'] },
     inputSnapshot: { dataset: { id: 'd', variables, rows } }, result: { kind: 'test', values, groups, testInfo },
   };
 }

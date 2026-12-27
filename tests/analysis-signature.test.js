@@ -21,7 +21,7 @@ function baseDataset() {
   };
 }
 
-function cardFor(dataset, section = 'ttests', options = { ttestMode: 'independent', outcomeVariable: 'score', groupVariable: 'group' }, extra = {}) {
+function cardFor(dataset, section = 'groups', options = { outcomeVariable: 'score', groupVariable: 'group' }, extra = {}) {
   const dependencies = withRowFilterDependencies(createAnalysisDependencies({ section, options, dataset }), dataset, []);
   return {
     id: 'card', section, status: 'latest', datasetId: dataset.id, dependencies,
@@ -141,9 +141,9 @@ test('the signature is remembered per data object (no recomputation)', () => {
 test('a column that is not used in analyses can still be read by the row filter', () => {
   const data = { ...baseDataset(), rowFilter: { expression: 'Age > 30' } };
   data.variables[2].excluded = true;
-  const options = { ttestMode: 'independent', outcomeVariable: 'score', groupVariable: 'group' };
-  const dependencies = withRowFilterDependencies(createAnalysisDependencies({ section: 'ttests', options, dataset: data }), data, ['Age']);
-  const card = cardFor(data, 'ttests', options, { dependencies, inputSnapshot: createAnalysisInputSnapshot(data, dependencies), signature: analysisSignature(data, dependencies) });
+  const options = { outcomeVariable: 'score', groupVariable: 'group' };
+  const dependencies = withRowFilterDependencies(createAnalysisDependencies({ section: 'groups', options, dataset: data }), data, ['Age']);
+  const card = cardFor(data, 'groups', options, { dependencies, inputSnapshot: createAnalysisInputSnapshot(data, dependencies), signature: analysisSignature(data, dependencies) });
   assert.equal(state(card, data), 'latest');
   const edited = edit(data, (d) => ({ rows: d.rows.map((r) => ({ ...r, Score: r.Score + 1 })) }));
   assert.equal(state(card, edited), 'stale');

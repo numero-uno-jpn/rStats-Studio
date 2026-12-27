@@ -1,3 +1,4 @@
+import { withGroupView } from '../services/group-cards.js';
 import { nextTick, onBeforeUnmount, toRaw, watch } from 'vue';
 import { restoreAnalysisOptions, snapshotAnalysisOptions } from '../services/notebook.js';
 import { readNumbers, writeNumbers } from '../services/project-file.js';
@@ -109,7 +110,8 @@ export function useTabState(ctx) {
     if (ready) projectTimer = setTimeout(writeProject, Math.min(5000, Math.max(400, cost * 10)));
   }
 
-  function applyView(view) {
+  function applyView(saved) {
+    const view = withGroupView(saved);
     const options = readNumbers(view.options ?? {});
     restoreAnalysisOptions(analysisOptionRefs, options);
     if (options.directTable) analysisOptionRefs.directTable.value = options.directTable;

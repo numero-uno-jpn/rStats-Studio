@@ -13,8 +13,9 @@ import EtsForm from './ets/Form.vue';
 import ForecastComparisonForm from './forecast-comparison/Form.vue';
 import FrequenciesForm from './frequencies/Form.vue';
 import GlmForm from './glm/Form.vue';
-import AnovaForm from './group-comparison/AnovaForm.vue';
-import NonparametricForm from './group-comparison/NonparametricForm.vue';
+import GroupsForm from './group-tests/GroupsForm.vue';
+import OneSampleForm from './group-tests/OneSampleForm.vue';
+import RepeatedForm from './group-tests/RepeatedForm.vue';
 import MetaCumulativeForm from './meta-cumulative/Form.vue';
 import MetaInfluenceForm from './meta-influence/Form.vue';
 import MetaRegressionForm from './meta-regression/Form.vue';
@@ -29,13 +30,11 @@ import StationarityForm from './stationarity/Form.vue';
 import SummaryMeansForm from './summary-means/Form.vue';
 import SurvivalForm from './survival/Form.vue';
 import TscvForm from './tscv/Form.vue';
-import TtestsForm from './ttests/Form.vue';
 import GeneratedForm from '../generated/GeneratedForm.vue';
 import { bindingFor } from '../generated/catalog.js';
 
 /** Settings form component for each analysis section (rendered in App.vue's options card). */
 export const analysisForms = {
-  'anova': AnovaForm,
   'arima': ArimaForm,
   'bland-altman': BlandAltmanForm,
   'contingency': ContingencyForm,
@@ -50,6 +49,7 @@ export const analysisForms = {
   'forecast-comparison': ForecastComparisonForm,
   'frequencies': FrequenciesForm,
   'glm': GlmForm,
+  'groups': GroupsForm,
   'meta': MetaForm,
   'meta-cumulative': MetaCumulativeForm,
   'meta-influence': MetaInfluenceForm,
@@ -57,16 +57,16 @@ export const analysisForms = {
   'meta-subgroup': MetaSubgroupForm,
   'multivariate': MultivariateForm,
   'network-meta': NetworkMetaForm,
-  'nonparametric': NonparametricForm,
+  'one-sample': OneSampleForm,
   'publication-bias': PublicationBiasForm,
   'quality-control': QualityControlForm,
   'regression': RegressionForm,
+  'repeated': RepeatedForm,
   'spectral-analysis': SpectralAnalysisForm,
   'stationarity': StationarityForm,
   'summary-means': SummaryMeansForm,
   'survival': SurvivalForm,
   'tscv': TscvForm,
-  'ttests': TtestsForm,
 };
 
 /** The settings form of a section: a dedicated form, or the generated one for `rs:<function name>`. */

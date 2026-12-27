@@ -40,9 +40,9 @@ async function passed(app, section, settings, build = null) {
 const named = ({ calls }, name) => calls.filter((call) => call.name === name);
 
 test('a rank test takes the two groups in the order the screen shows them', async () => {
-  const settings = { nonparametricTwoGroupTest: 'wilcoxon', outcomeVariable: 'v-y', groupVariable: 'v-arm' };
+  const settings = { compareBy: 'rank', nonparametricTwoGroupTest: 'wilcoxon', outcomeVariable: 'v-y', groupVariable: 'v-arm' };
   const app = notebookApp(data());
-  const run = await passed(app, 'nonparametric', settings);
+  const run = await passed(app, 'groups', settings);
   assert.equal(run.error, '');
   const control = data().rows.filter((row) => row.arm === 'control').map((row) => row.y);
   const [first] = run.calls.filter((call) => Array.isArray(call.args[0]) && call.args[0].length === control.length);
@@ -50,11 +50,11 @@ test('a rank test takes the two groups in the order the screen shows them', asyn
 });
 
 test('a group without any measured value stops the comparison, and is named', async () => {
-  for (const section of ['anova', 'nonparametric']) {
+  for (const compareBy of ['mean', 'rank']) {
     const app = notebookApp({ ...data(), rows: data().rows.map((row) => (row.site === 'b' ? { ...row, y: null } : row)) });
-    const run = await passed(app, section, { outcomeVariable: 'v-y', groupVariable: 'v-site' });
-    assert.equal(run.card, null, section);
-    assert.match(run.error, /\bb\b/, section);
+    const run = await passed(app, 'groups', { compareBy, outcomeVariable: 'v-y', groupVariable: 'v-site' });
+    assert.equal(run.card, null, compareBy);
+    assert.match(run.error, /\bb\b/, compareBy);
   }
 });
 
@@ -80,7 +80,7 @@ test('a scale changed after the formula was built changes the formula, in the fo
 
 test('the data of a card, opened after a column was put in, keep their own columns', async () => {
   const app = notebookApp(data());
-  const { card } = await passed(app, 'ttests', { outcomeVariable: 'v-y', groupVariable: 'v-arm' });
+  const { card } = await passed(app, 'groups', { outcomeVariable: 'v-y', groupVariable: 'v-arm' });
   app.change(withColumn(app.dataset.value, 0, V('new', 'number', 'continuous'), (_, at) => 1000 + at));
   await app.settled();
   const old = creationDataset(app.card(card.id), app.notebook.datasetVersions.value);
@@ -172,7 +172,7 @@ test('a formula written by hand reads no column that is marked as not used', () 
 test('after the rows were sorted, "row n" and "Study n" are those of the worksheet', async () => {
   const { inputRowNumbers } = await import('../src/analyses/row-numbers.js');
   const app = notebookApp(data());
-  const { card } = await passed(app, 'ttests', { outcomeVariable: 'v-y', groupVariable: 'v-arm' });
+  const { card } = await passed(app, 'groups', { outcomeVariable: 'v-y', groupVariable: 'v-arm' });
   assert.ok(card, app.error());
   const sorted = { ...app.dataset.value, rows: app.dataset.value.rows.toReversed() };
   assert.deepEqual(inputRowNumbers(app.card(card.id), sorted).slice(0, 3), [48, 47, 46]);

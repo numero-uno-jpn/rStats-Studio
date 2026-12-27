@@ -2,7 +2,7 @@
 import { createAnalysisDependencies } from '../services/analysis-dependencies.js';
 import { isGrouping } from '../charts/chart-columns.js';
 
-const SUITED = ['anova', 'contingency', 'correlation', 'descriptives', 'frequencies', 'glm', 'multivariate', 'nonparametric', 'regression', 'ttests'];
+const SUITED = ['contingency', 'correlation', 'descriptives', 'frequencies', 'glm', 'groups', 'multivariate', 'one-sample', 'regression', 'repeated'];
 const MOST = 3;
 
 /** The ids of the columns of the analysis itself (the row filter's are not among them), in the order of its settings. */

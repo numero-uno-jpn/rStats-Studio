@@ -32,9 +32,10 @@ test('competing risks: the censoring value stays when the filter leaves none of 
 });
 
 test('two groups left by the filter bring the settings of two groups', async ({ page }) => {
-  await open(page, 'nonparametric');
+  await open(page, 'groups');
   await pickColumn(page, 'outcome-variable', 'y');
   await pickColumn(page, 'group-variable', 'arm');
+  await page.locator('#compare-by').selectOption('rank');
   await expect(page.locator('#nonparametric-posthoc')).toBeVisible();
   await filter(page, 'arm == "x" | arm == "y"');
   await expect(page.locator('#nonparametric-two-group-test')).toBeVisible();

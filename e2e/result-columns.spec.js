@@ -60,7 +60,7 @@ test('clusters become a column that the next analysis compares; Undo takes it ou
   await page.keyboard.press('Enter');
   await expect(cell).toHaveText(before);
 
-  await selectAnalysis(page, 'anova');
+  await selectAnalysis(page, 'groups');
   await pickColumn(page, 'group-variable', 'cluster_kmeans');
   await run(page);
   await expect(page.locator('#research-notebook .notebook-latest')).toHaveCount(2);
@@ -138,7 +138,7 @@ test('rows marked as outliers are left out of one analysis only', async ({ page 
   await expect(page.locator('.analysis-row-filter')).toContainText('outlier_grubbs == 0');
 
   // Another analysis has all rows, and the condition is still there on coming back.
-  await selectAnalysis(page, 'anova');
+  await selectAnalysis(page, 'groups');
   await expect(rows.locator('summary')).toContainText('No condition');
   await run(page);
   await expect(page.locator('.analysis-rows-used')).toContainText('24 / 24');

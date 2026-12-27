@@ -11,11 +11,10 @@ const knownSections = new Map([
   ['descriptives', (options) => requiredColumns(options, ['analysisVariable'])],
   ['frequencies', (options) => requiredColumns(options, ['frequencyVariable'])],
   ['contingency', (options) => requiredColumns(options, ['contingencyRowVariable', 'contingencyColumnVariable'], takesStrata(options.contingencyTest) ? ['contingencyStrataVariable'] : [])],
-  ['anova', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
-  ['nonparametric', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
+  ['groups', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
+  ['repeated', (options) => (options.repeatedVariables?.length > 1 ? [...options.repeatedVariables] : null)],
+  ['one-sample', (options) => requiredColumns(options, ['outcomeVariable'])],
   ['bland-altman', (options) => requiredColumns(options, ['blandAltmanXVariable', 'blandAltmanYVariable'])],
-  ['ttests', (options) => requiredColumns(options, options.ttestMode === 'oneSample' ? ['outcomeVariable'] :
-    ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
   ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'], options.correlationMethod === 'kendall' ? [] : ['correlationAdjustVariables'])],
   ['regression', (options) => {
     if (String(options.regressionFormula || '').trim()) return null;

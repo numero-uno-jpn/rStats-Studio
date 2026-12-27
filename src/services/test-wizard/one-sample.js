@@ -1,5 +1,6 @@
 // Purpose "compare one group with a fixed value": a one-sample t-test, the signed-rank test, or the exact binomial test.
 import { orderedLevels } from '../data-definitions.js';
+import { meansOf } from '../group-choices.js';
 import { T, centreFrom, choice, columnOf, columnsOf, describeShape, isBlank, isNumeric, kindOf, nameOf, natureStep, sampleOf, unitStep, unsureReason, valuesOf } from './flow.js';
 
 export const oneSampleFlow = {
@@ -59,7 +60,7 @@ export const oneSampleFlow = {
       // A score on steps has no mean to compare.
       options: { sound: kind === 'ordinal' ? [test] : [test, test === 'one-sample-t' ? 'one-sample-signed-rank' : 'one-sample-t'], discouraged: [] },
       open: (item) => (item === 'one-sample-t'
-        ? { section: 'ttests', settings: { outcomeVariable: outcome.id, ttestMode: 'oneSample', ttestMu: answers.reference, ttestAlternative: 'two.sided', ttestConfidence: 0.95 } }
+        ? { section: 'one-sample', settings: { compareBy: meansOf([outcome]), outcomeVariable: outcome.id, ttestMu: answers.reference, ttestAlternative: 'two.sided', ttestConfidence: 0.95 } }
         : { section: 'rs:wilcoxTest', key: 'sig-01', example: { columns: { x: outcome.name }, values: { 'options.mu': answers.reference, 'options.confInt': true } } }),
     }];
   },

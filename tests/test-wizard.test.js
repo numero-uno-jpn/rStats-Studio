@@ -5,6 +5,7 @@ import { groupsFlow } from '../src/services/test-wizard/groups.js';
 import { loadRStats } from '../src/services/rstats.js';
 import { buildTableOne, defaultTarget, levelItems, defaultTableOneOptions } from '../src/services/table-one.js';
 import { recommendTest, testContext } from '../src/services/table-one-wizard.js';
+import { groupChoices as groupTest } from '../src/services/group-choices.js';
 import {
   analysisFor, centreOf, comparesPairs, groupChoices, kindOf, limitsOf, outcomeChoices, recommendation, repeatedChoices, stopReason, wizardCards, wizardFacts,
 } from '../src/services/test-wizard.js';
@@ -139,12 +140,15 @@ test('several rows of one person: counted from the identifier', () => {
 
 test('the settings of the analyses, two-sided at 95%', () => {
   const settings = (answers, name) => { const result = solve(answers); return analysisFor(name ?? result.test, answers, result.facts); };
-  assert.deepEqual(settings(groups('x1', 'sex', mean)).settings, { outcomeVariable: 'v-x1', groupVariable: 'v-sex', ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95, ttestMode: 'independent', method: 'welch' });
+  assert.deepEqual(settings(groups('x1', 'sex', mean)).settings, { compareBy: 'mean', groupsOrdered: false, controlGroup: '', outcomeVariable: 'v-x1', groupVariable: 'v-sex', ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95, method: 'welch' });
   assert.equal(settings(groups('x1', 'arm', { ...mean, pairs: 'all' })).settings.anovaPostHoc, 'games-howell');
   assert.equal(settings(groups('x1', 'arm', { ...mean, pairs: 'overall' })).settings.anovaPostHoc, 'none');
   assert.equal(settings(groups('x1', 'arm', { ...mean, pairs: 'all' }), 'anova').settings.anovaPostHoc, 'tukey');
   assert.equal(settings(groups('x1', 'sex', median), 'mann-whitney').settings.nonparametricTwoGroupTest, 'wilcoxon');
   assert.equal(comparesPairs('kruskal-wallis', { pairs: 'all' }), true);
-  assert.deepEqual(settings(groups('x1', 'arm', { ...median, ...inOrder })).example, { columns: { x: 'x1', g: 'arm' }, levels: { arm: ['a', 'b', 'c'] } });
-  assert.deepEqual(settings(repeated(['x1', 'x2'], median)).example, { columns: { x: 'x1', y: 'x2' }, values: { 'options.paired': true } });
+  assert.equal(settings(groups('x1', 'arm', { ...median, ...inOrder })).settings.groupsOrdered, true);
+  assert.deepEqual(settings(repeated(['x1', 'x2'], median)).settings.repeatedVariables, ['v-x1', 'v-x2']);
+  // Means of a score are advised against; who chooses them all the same gets them, not ranks.
+  const score = settings(groups('score1', 'sex'), 'welch-t');
+  assert.equal(groupTest(score.section, { ...score.settings }, dataset).test, 'welch-t');
 });

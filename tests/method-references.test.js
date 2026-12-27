@@ -52,9 +52,15 @@ test('every dedicated analysis names its functions, and each has literature', ()
   for (const [section, fns] of Object.entries(DEDICATED_FUNCTIONS)) for (const fn of fns) assert.ok(byFunction[fn], `${section}: ${fn}`);
 });
 
+const GROUP_TESTS = {
+  groups: ['welch-t', 'student-t', 'brunner-munzel', 'mann-whitney', 'welch-anova', 'anova', 'kruskal-wallis', 'linear-trend', 'jonckheere'],
+  repeated: ['paired-t', 'signed-rank', 'repeated-anova', 'friedman', 'repeated-trend', 'page'],
+  'one-sample': ['one-sample-t', 'signed-rank'],
+};
+
 test('the functions follow the settings and stay within those listed for the analysis', () => {
   const choices = {
-    anovaPostHoc: ['anova', ['games-howell', 'tukey', 'none']],
+    anovaPostHoc: ['groups', ['games-howell', 'tukey', 'none']],
     arimaMode: ['arima', ['auto', 'manual']],
     contingencyTest: ['contingency', CONTINGENCY_TESTS],
     decompMethod: ['decomposition', ['mstl', 'stl']],
@@ -62,8 +68,10 @@ test('the functions follow the settings and stay within those listed for the ana
     metaBinaryMethod: ['meta', ['MH', 'Peto']],
     metaInputMode: ['meta', ['continuous', 'binary']],
     multivariateMethod: ['multivariate', ['pca', 'cluster', 'kmeans', 'mds', 'ca', 'mca', 'cancor', 'lda', 'manova']],
-    nonparametricPostHoc: ['nonparametric', ['dunn', 'conover', 'nemenyi', 'none']],
-    nonparametricTwoGroupTest: ['nonparametric', ['brunner-munzel', 'wilcoxon']],
+    controlTest: ['groups', ['dunn', 'steel']],
+    repeatedMeanPostHoc: ['repeated', ['t', 'none']],
+    repeatedRankPostHoc: ['repeated', ['signed-rank', 'conover', 'nemenyi', 'none']],
+    nonparametricPostHoc: ['groups', ['dunn', 'conover', 'nemenyi', 'none']],
     psMethod: ['propensity', ['match', 'weight']],
     psOutcomeType: ['propensity', ['none', 'continuous', 'binary', 'survival']],
     psTrim: ['propensity', ['0', '0.05']],
@@ -73,8 +81,8 @@ test('the functions follow the settings and stay within those listed for the ana
   };
   assert.deepEqual(Object.keys(choices).sort(), [...REFERENCE_SETTINGS].sort());
   for (const [name, [section, values]] of Object.entries(choices)) {
-    for (const value of values) for (const nonparametricGroupCount of [2, 3]) {
-      const fns = functionsOf(section, { metaInputMode: 'binary', [name]: value, nonparametricGroupCount });
+    for (const value of values) for (const groupTest of GROUP_TESTS[section] ?? ['']) for (const groupControl of ['', 'a']) {
+      const fns = functionsOf(section, { metaInputMode: 'binary', [name]: value, groupTest, groupControl });
       if (value !== '') assert.ok(fns.length, `${name}=${value}`);
       for (const fn of fns) assert.ok(DEDICATED_FUNCTIONS[section].includes(fn), `${name}=${value}: ${fn}`);
     }
@@ -82,7 +90,7 @@ test('the functions follow the settings and stay within those listed for the ana
 });
 
 test('the works are listed once, the sources of the method first', () => {
-  assert.ok(idsOf('ttests').includes('welch1947'));
+  assert.ok(idsOf('groups', { groupTest: 'welch-t' }).includes('welch1947'));
   assert.deepEqual(idsOf('contingency', { contingencyTest: 'boschloo' }), byFunction.boschlooTest.map(([id]) => id));
   assert.deepEqual(idsOf('rs:constructor'), []);
   for (const section of ['rs:rma', 'publication-bias', 'contingency']) {

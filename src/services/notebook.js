@@ -2,6 +2,7 @@ import { bindingFor } from '../generated/catalog.js';
 import { readsRowOrder } from '../generated/row-order.js';
 import { isValidAnalysisDependencies } from './analysis-dependencies.js';
 import { analysisSignature } from './analysis-signature.js';
+import { withGroupSection } from './group-cards.js';
 
 const editableFields = new Set(['title', 'comment']);
 
@@ -118,7 +119,7 @@ export function normalizeNotebookBlocksOnLoad(blocks, {
   dependencyVersion = 2,
 } = {}) {
   if (!Array.isArray(blocks)) return [];
-  return blocks.map(withRowOrder).map((block) => {
+  return blocks.map(withGroupSection).map(withRowOrder).map((block) => {
     const sameDataset = block.datasetId === datasetId;
     const interrupted = block.status === 'running';
     const currentDependencies = isValidAnalysisDependencies(block.dependencies, dependencyVersion);

@@ -17,7 +17,7 @@ async function run(page, section) {
 
 test('a t-test: its tables are copied and saved, its output is folded, a column can be made wider', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await run(page, 'ttests');
+  await run(page, 'groups');
   const table = page.locator('[data-table="test"]');
   await expect(table.locator('thead th').first()).toContainText('Mean difference (Control − Treatment)');
   await expect(table.locator('tbody [data-column="p"]')).toHaveText('< 0.001');
@@ -32,7 +32,7 @@ test('a t-test: its tables are copied and saved, its output is folded, a column 
   for (const [format, extension] of [['csv', 'csv'], ['png', 'png'], ['svg', 'svg']]) {
     await table.locator('.table-one-export').click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator(`[data-format="${format}"] [data-action="save"]`).click()]);
-    expect(download.suggestedFilename()).toBe(`rstats-studio-ttests-test.${extension}`);
+    expect(download.suggestedFilename()).toBe(`rstats-studio-groups-test.${extension}`);
     const bytes = await readFile(await download.path());
     if (format === 'png') expect(bytes.subarray(1, 4).toString()).toBe('PNG');
     else expect(bytes.toString('utf8')).toContain('Welch’s t-test');
@@ -49,7 +49,7 @@ test('a t-test: its tables are copied and saved, its output is folded, a column 
 
 test('the tables fit a phone: only their own frame scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const section of ['ttests', 'anova', 'regression', 'nonparametric', 'glm', 'coxph']) {
+  for (const section of ['groups', 'one-sample', 'regression', 'glm', 'coxph']) {
     await run(page, section);
     expect(await page.locator('.results-card').evaluate((card) => card.scrollWidth - card.clientWidth), section).toBeLessThanOrEqual(1);
   }

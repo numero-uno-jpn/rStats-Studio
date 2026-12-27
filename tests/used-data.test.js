@@ -249,12 +249,12 @@ test('the settings count the groups and values of the rows used (C-2, C-18)', as
   const dataset = ref(table(competingColumns, competing, { rowFilter: { expression: 'g != "z"' } }));
   const options = useAnalysisOptions(dataset);
   const refs = options.analysisOptionRefs;
-  const choices = useAnalysisChoices({ ...options, ...refs, dataset });
+  const choices = useAnalysisChoices({ ...options, ...refs, dataset, section: ref('groups') });
   refs.cumincStatusVariable.value = 's';
   refs.cumincCencode.value = '0';
   refs.groupVariable.value = 'g';
   await Promise.resolve();
-  assert.equal(choices.nonparametricGroupCount.value, 2);
+  assert.equal(choices.groupTestChoices.value.count, 2);
   assert.deepEqual(choices.cumincStatusLevels.value, ['1', '2', '0']);
   assert.equal(refs.cumincCencode.value, '0');
   assert.equal(usedRows({ ...dataset.value, rowFilter: { expression: 'g !=' } }).length, competing.length);

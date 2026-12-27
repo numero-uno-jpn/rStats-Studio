@@ -109,7 +109,7 @@ test('a column picker opens the details from a candidate (button or "i") and fro
   if (!(await page.locator('.analysis-picker-button:visible').count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-  await page.locator('.analysis-picker-panel:visible [data-section="ttests"]').click();
+  await page.locator('.analysis-picker-panel:visible [data-section="groups"]').click();
   await page.locator('#outcome-variable').click();
   const age = page.locator('#outcome-variable-listbox [role="option"][data-value="age"]');
   await age.locator('.variable-combobox-inspect').click();

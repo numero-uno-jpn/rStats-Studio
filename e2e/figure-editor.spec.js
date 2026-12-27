@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
 // Editing a figure for a paper (components/FigureEditor.vue, docs/UI_SPECIFICATION.ja.md §84).
-async function openEditor(page, { section = 'ttests', example = '' } = {}) {
+async function openEditor(page, { section = 'groups', example = '' } = {}) {
   await page.goto('/');
   await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();

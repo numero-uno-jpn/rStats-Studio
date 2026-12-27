@@ -21,7 +21,7 @@ test('results: a Japanese screen with the results switched to English, at once a
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   // An English screen has nothing to switch.
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.locator('.run-button').click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.result-language-toggle')).toHaveCount(0);
@@ -50,7 +50,7 @@ test('results: a Japanese screen with the results switched to English, at once a
   // One state for the app, remembered: after a reload the results are still English.
   await page.reload();
   await setUiLocale(page, 'ja').catch(() => {});
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.locator('.run-button').click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.result-language-toggle [data-result-language="en"]')).toHaveAttribute('aria-pressed', 'true');
@@ -97,7 +97,7 @@ test('Table 1 and the chart: their texts follow the result language, their setti
 test('the report is written in the result language; its dialog keeps the UI language', async ({ page }) => {
   await page.goto('/');
   await setUiLocale(page, 'ja');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.locator('.run-button').click();
   await expect(page.locator('.result-figure-table').first()).toBeVisible({ timeout: 15000 });
   await page.locator('.notebook-report-button').click();

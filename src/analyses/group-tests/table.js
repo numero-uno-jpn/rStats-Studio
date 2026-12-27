@@ -1,0 +1,111 @@
+// The tables of the three analyses of groups. Those of two groups, of the analysis of variance and of the rank tests are the
+// tables of ttests/ and group-comparison/; the ones here are of trends, one control, and three or more measurements.
+import { joinRemarks } from '../../i18n/result-tables.js';
+import { nonparametricTables } from '../group-comparison/nonparametric-table.js';
+import { anovaTables } from '../group-comparison/table.js';
+import { nameOfColumn, smallestUnit } from '../table-shared.js';
+import { signedTable, tables as ttestTables } from '../ttests/table.js';
+
+const ADJUSTMENTS = { holm: 'Holm', hochberg: 'Hochberg', hommel: 'Hommel', bonferroni: 'Bonferroni', BH: 'Benjamini–Hochberg', BY: 'Benjamini–Yekutieli' };
+
+const pColumn = (t) => ({ key: 'p', label: t('p'), type: 'p' });
+const adjusted = (T, method) => (method === 'none' ? T('notAdjusted') : `${T('adjusted')}${ADJUSTMENTS[method] ? ` (${ADJUSTMENTS[method]})` : ''}`);
+
+/** The slope of the means over the numbers of the groups, or the statistic of a rank test of the order. */
+function trendTable(trend, test, name, names, { T, t, format }) {
+  const order = T('trendOrder', { order: names.join(' < ') });
+  if (trend.slope === undefined) {
+    return { id: 'trend', title: T('trendOf', { name }), columns: [{ key: 'statistic', label: { jonckheere: 'JT', page: 'z' }[test], type: 'statistic' }, pColumn(t)], rows: [{ statistic: trend.statistic, p: trend.pValue }],
+      notes: [joinRemarks(format.locale, [T('test.' + test), T('side.two.sided')]), order, ...(trend.warnings ?? []).map(String)] };
+  }
+  return {
+    id: 'trend', title: T('trendOf', { name }),
+    columns: [{ key: 'slope', label: T('trendSlope'), type: 'estimate' }, { key: 'interval', label: T('ci', { level: 100 * trend.confLevel }), type: 'interval' }, { key: 'statistic', label: 't', type: 'statistic' }, { key: 'df', label: T('df'), type: 'df' }, pColumn(t)],
+    rows: [{ slope: trend.slope, interval: trend.confInt, statistic: trend.statistic, df: trend.df, p: trend.pValue, unit: Math.abs(trend.slope / trend.statistic) || undefined }],
+    notes: [joinRemarks(format.locale, [T('test.' + test), T('side.two.sided')]), order, T('trendSteps')],
+  };
+}
+
+const beside = (T, table) => ({ ...table, title: T('forReference', { title: table.title }) });
+const secondTest = (tables, first, T) => { const [summary, test, ...rest] = tables; return [summary, first, beside(T, test), ...rest]; };
+
+export function groupsTables(record, tools) {
+  const { T, t } = tools;
+  const { result, options = {}, tableLocale } = record;
+  if (result.testInfo) return ttestTables({ ...record, options: { ...options, ttestMode: 'independent' } }, tools);
+  const tables = (result.kind === 'anova' ? anovaTables : nonparametricTables)(record, tools);
+  const outcome = nameOfColumn(record, options.outcomeVariable) || t('dependent');
+  const format = { ...tools.format, locale: tableLocale };
+  if (result.trend) return secondTest(tables, trendTable(result.trend, result.test, outcome, result.trend.levels, { T, t, format }), T);
+  if (!result.control) return tables;
+  const { control: { group, method, pairs, pAdjustMethod, warnings } } = result;
+  const meanOf = new Map(result.groupSummary.map((item) => [item.group, item.mean]));
+  const mean = method === 'dunnett';
+  return [...tables, {
+    id: 'control', title: T('againstControl', { name: outcome, group }),
+    columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(mean ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), { key: 'statistic', label: mean ? 't' : 'z', type: 'statistic' }, pColumn(t)],
+    rows: pairs.map(({ group1, group2, statistic, pValue }) => {
+      const difference = mean ? meanOf.get(group2) - meanOf.get(group1) : undefined;
+      return { pair: `${group2} − ${group1}`, difference, statistic, p: pValue, unit: Math.abs(difference / statistic) || undefined };
+    }),
+    notes: [joinRemarks(tableLocale, [T('control.' + method), adjusted(T, pAdjustMethod)]), ...warnings.map(String)],
+  }];
+}
+
+function summaryTable(info, name, byRank, { T, t }) {
+  const spread = smallestUnit(info.summary.map(({ sd, q1, q3 }) => (byRank ? q3 - q1 : sd)));
+  const halves = byRank && info.summary.every(({ median, q1, q3 }) => [median, q1, q3].every((value) => Number.isInteger(2 * value)));
+  return {
+    id: 'summary', title: T('summary', { name }),
+    columns: [{ key: 'name', label: T('variable'), type: 'text' }, { key: 'n', label: 'n', type: 'integer' },
+      ...(byRank ? [{ key: 'median', label: t('median'), type: 'estimate' }, { key: 'quartiles', label: T('quartiles'), type: 'interval' }]
+        : [{ key: 'mean', label: t('mean'), type: 'estimate' }, { key: 'sd', label: t('sd'), type: 'estimate' }])],
+    rows: info.summary.map(({ q1, q3, ...item }, i) => ({ name: info.names[i], ...item, quartiles: [q1, q3], unit: halves ? 10 : spread })),
+    notes: [info.outcomeLevels ? T('codes', { codes: info.outcomeLevels.map((level, i) => `${i + 1} = ${level}`).join(', ') }) : '',
+      info.left ? T('subjectsLeftOut', { n: info.left }) : ''],
+  };
+}
+
+const signedTables = ({ result: { signed, info } }, tools) => [
+  summaryTable(info, info.names.join(' / '), true, tools),
+  { ...signedTable(signed, { ...tools, paired: info.paired, value: tools.format.cell(info.mu, 'text') }), title: tools.T('signedOf', { name: info.names.join(' − ') }) },
+];
+
+export const oneSampleTables = (record, tools) => (record.result.signed ? signedTables(record, tools) : ttestTables({ ...record, options: { ...record.options, ttestMode: 'oneSample' } }, tools));
+
+export function repeatedTables(record, tools) {
+  const { T, t } = tools;
+  const { result, options = {}, tableLocale } = record;
+  const [outcomeVariable, pairedVariable] = options.repeatedVariables ?? [];
+  if (result.testInfo) return ttestTables({ ...record, options: { ...options, ttestMode: 'paired', outcomeVariable, pairedVariable } }, tools);
+  if (result.signed) return signedTables(record, tools);
+  const { info, anova, friedman, trend, comparisons, test } = result;
+  const name = info.names.join(' / ');
+  const summary = summaryTable(info, name, !anova, tools);
+  const p = pColumn(t);
+  const main = anova ? {
+    id: 'test', title: T('comparison', { name }),
+    columns: [{ key: 'statistic', label: 'F', type: 'statistic' }, { key: 'df1', label: `${T('df')} 1`, type: 'df' }, { key: 'df2', label: `${T('df')} 2`, type: 'df' }, p, { key: 'ges', label: T('generalizedEta'), type: 'ratio' }],
+    rows: [{ statistic: anova.statistic, df1: anova.df[0], df2: anova.df[1], p: anova.pValue, ges: anova.ges, unit: 0.1 }],
+    notes: [T('test.repeated-anova'),
+      Number.isFinite(anova.epsilon) ? T('greenhouse', { epsilon: tools.format.number(anova.epsilon, 3), df1: anova.plain.df[0], df2: anova.plain.df[1] }) : '',
+      anova.mauchly ? T('mauchly', { w: tools.format.number(anova.mauchly.statistic, 3), p: tools.format.cell(anova.mauchly.pValue, 'p') }) : '',
+      ...anova.warnings.map(String)],
+  } : {
+    id: 'test', title: T('groupsCompared', { name }),
+    columns: [{ key: 'statistic', label: 'χ²', type: 'statistic' }, { key: 'df', label: T('df'), type: 'df' }, p],
+    rows: [{ statistic: friedman.statistic, df: friedman.df, p: friedman.pValue }],
+    notes: [T('test.friedman'), T('kendallW', { w: tools.format.number(friedman.w, 3) })],
+  };
+  const meanOf = new Map(info.names.map((column, i) => [column, info.summary[i].mean]));
+  const byT = comparisons?.method === 't';
+  const statistic = { conover: 't', nemenyi: 'q' }[comparisons?.method];
+  const pairs = comparisons && {
+    id: 'pairs', title: T('pairs', { name }),
+    columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(byT ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), ...(statistic ? [{ key: 'statistic', label: statistic, type: 'statistic' }] : []), p],
+    rows: comparisons.pairs.map(({ group1, group2, ...pair }) => ({ pair: byT ? `${group2} − ${group1}` : `${group1} / ${group2}`, difference: byT ? meanOf.get(group2) - meanOf.get(group1) : undefined, statistic: pair.statistic, p: pair.pValue, unit: smallestUnit(info.summary.map(({ sd }) => sd)) })),
+    notes: [joinRemarks(tableLocale, [T('repeatedPairs.' + comparisons.method), adjusted(T, comparisons.pAdjustMethod)]), ...comparisons.warnings.map(String)],
+  };
+  if (trend) return [summary, trendTable(trend, test, name, info.names, { T, t, format: { ...tools.format, locale: tableLocale } }), beside(T, main)];
+  return [summary, main, ...(pairs ? [pairs] : [])];
+}

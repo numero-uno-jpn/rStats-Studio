@@ -6,10 +6,10 @@ import { bindingFor } from '../generated/catalog.js';
 export const DEDICATED_FUNCTIONS = {
   descriptives: ['quantile', 'skewness', 'shapiroTest', 'lillieTest', 'cvmTest', 'sfTest', 'grubbsTest'],
   frequencies: ['binomTest'],
-  ttests: ['tTest'],
-  anova: ['onewayTest', 'gamesHowellTest', 'tukeyTest'],
+  groups: ['tTest', 'brunnerMunzelTest', 'wilcoxTest', 'onewayTest', 'gamesHowellTest', 'tukeyTest', 'dunnettTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest', 'kwManyOneDunnTest', 'manyOneUTest', 'jonckheereTest', 'lm'],
+  repeated: ['tTest', 'wilcoxTest', 'binomTest', 'aovEz', 'pairwiseTTest', 'friedmanTest', 'pairwiseWilcoxTest', 'frdAllPairsConoverTest', 'frdAllPairsNemenyiTest', 'pageTest'],
+  'one-sample': ['tTest', 'wilcoxTest', 'binomTest'],
   'summary-means': ['tTest', 'onewayTest', 'gamesHowellTest', 'tukeyTest'],
-  nonparametric: ['brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'],
   contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'propTrendTest', 'lblTest', 'mcnemarTest', 'stuartMaxwellTest', 'kappa2', 'diagnosticTests', 'binomTest'],
   correlation: ['corTest'],
   'bland-altman': ['blandAltman'],
@@ -58,15 +58,33 @@ const CONTINGENCY = {
 const POST_HOC = { dunn: ['kwAllPairsDunnTest'], conover: ['kwAllPairsConoverTest'], nemenyi: ['kwAllPairsNemenyiTest'] };
 const MULTIVARIATE = { pca: ['princomp'], cluster: ['hclust'], kmeans: ['kmeans'], mds: ['cmdscale'], ca: ['ca'], mca: ['mjca'], cancor: ['cancor'], lda: ['lda'], manova: ['manova'] };
 
+const ofAnova = ({ anovaPostHoc }) => ['onewayTest', ...({ 'games-howell': ['gamesHowellTest'], tukey: ['tukeyTest'] }[anovaPostHoc] ?? [])];
+/** Of the test that the forms for groups lead to (services/group-tests.js). */
+function ofGroupTest({ groupTest, groupControl, controlTest, anovaPostHoc, nonparametricPostHoc, repeatedMeanPostHoc, repeatedRankPostHoc }) {
+  switch (groupTest) {
+    case 'welch-t': case 'student-t': case 'paired-t': case 'one-sample-t': return ['tTest'];
+    case 'brunner-munzel': return ['brunnerMunzelTest'];
+    case 'mann-whitney': return ['wilcoxTest'];
+    case 'signed-rank': return ['wilcoxTest', 'binomTest'];
+    case 'welch-anova': case 'anova': return groupControl ? ['onewayTest', 'dunnettTest'] : ofAnova({ anovaPostHoc });
+    case 'kruskal-wallis': return ['kruskalTest', ...(groupControl ? [controlTest === 'steel' ? 'manyOneUTest' : 'kwManyOneDunnTest'] : POST_HOC[nonparametricPostHoc] ?? [])];
+    case 'linear-trend': return ['lm', 'onewayTest'];
+    case 'jonckheere': return ['jonckheereTest', 'kruskalTest'];
+    case 'repeated-anova': return ['aovEz', ...(repeatedMeanPostHoc === 'none' ? [] : ['pairwiseTTest'])];
+    case 'friedman': return ['friedmanTest', ...({ 'signed-rank': ['pairwiseWilcoxTest'], conover: ['frdAllPairsConoverTest'], nemenyi: ['frdAllPairsNemenyiTest'] }[repeatedRankPostHoc] ?? [])];
+    case 'repeated-trend': return ['tTest', 'aovEz'];
+    case 'page': return ['pageTest', 'friedmanTest'];
+    default: return null;
+  }
+}
+
 // The analyses that call other functions with other settings.
 const BY_SETTING = {
   frequencies: ({ frequencyTestLevel, frequencyGoodness }) => [...(frequencyTestLevel ? ['binomTest'] : []), ...((frequencyGoodness ?? 'none') !== 'none' ? ['chisqTest'] : [])],
-  anova: ({ anovaPostHoc }) => ['onewayTest', ...({ 'games-howell': ['gamesHowellTest'], tukey: ['tukeyTest'] }[anovaPostHoc] ?? [])],
-  'summary-means': ({ typedGroupCount: groups, ...settings }) => (groups > 2 ? BY_SETTING.anova(settings) : ['tTest']),
-  nonparametric: ({ nonparametricGroupCount: groups, nonparametricTwoGroupTest: test, nonparametricPostHoc: postHoc }) => {
-    if (groups > 2) return ['kruskalTest', ...(POST_HOC[postHoc] ?? [])];
-    return test === 'wilcoxon' ? ['wilcoxTest'] : ['brunnerMunzelTest'];
-  },
+  'summary-means': ({ typedGroupCount: groups, ...settings }) => (groups > 2 ? ofAnova(settings) : ['tTest']),
+  groups: (settings) => ofGroupTest(settings) ?? DEDICATED_FUNCTIONS.groups,
+  repeated: (settings) => ofGroupTest(settings) ?? DEDICATED_FUNCTIONS.repeated,
+  'one-sample': (settings) => ofGroupTest(settings) ?? DEDICATED_FUNCTIONS['one-sample'],
   // "Automatic" chooses between these two.
   contingency: ({ contingencyTest }) => CONTINGENCY[contingencyTest] ?? ['chisqTest', 'fisherTest'],
   regression: ({ regressionModelType }) => (regressionModelType === 'ordinal' ? ['polr'] : ['lm', 'emmeans']),
@@ -82,10 +100,10 @@ const BY_SETTING = {
   'quality-control': ({ qualityChartType }) => (qualityChartType === 'shewhart' ? ['qcc', 'processCapability'] : [qualityChartType]),
 };
 
-/** The analysis options read above (`nonparametricGroupCount` comes with them, computed). */
+/** The analysis options read above (`groupTest` and `groupControl` come with them, computed). */
 export const REFERENCE_SETTINGS = [
   'anovaPostHoc', 'arimaMode', 'contingencyTest', 'decompMethod', 'frequencyTestLevel', 'metaBinaryMethod', 'metaInputMode', 'multivariateMethod',
-  'nonparametricPostHoc', 'nonparametricTwoGroupTest', 'psMethod', 'psOutcomeType', 'psTrim', 'qualityChartType', 'regressionModelType', 'spectrumMethod',
+  'controlTest', 'nonparametricPostHoc', 'repeatedMeanPostHoc', 'repeatedRankPostHoc', 'psMethod', 'psOutcomeType', 'psTrim', 'qualityChartType', 'regressionModelType', 'spectrumMethod',
 ];
 
 /** The functions a section calls with the current settings. */

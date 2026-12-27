@@ -20,7 +20,7 @@ const guide = (page) => page.locator('.beginner-guide');
 
 test('a dedicated analysis folds the guide under its short help, and the guide follows the settings', async ({ page }) => {
   await page.goto('/');
-  await openAnalysis(page, 'ttests');
+  await openAnalysis(page, 'groups');
   await help(page).locator(':scope > summary').click();
   await expect(help(page).locator('.analysis-help-sections')).toBeVisible();
   await expect(guide(page)).toHaveCount(0);
@@ -32,10 +32,8 @@ test('a dedicated analysis folds the guide under its short help, and the guide f
   await cautions.locator('summary').click();
   await expect(cautions.locator('li').first()).toBeVisible();
 
-  const independent = await guide(page).locator('.beginner-guide-title').textContent();
-  await page.locator('#ttest-mode').selectOption('paired');
-  await expect(guide(page)).toHaveAttribute('data-concept', 'test.t_test.paired');
-  await expect(guide(page).locator('.beginner-guide-title')).not.toHaveText(independent);
+  await page.locator('#compare-by').selectOption('rank');
+  await expect(guide(page)).toHaveAttribute('data-concept', 'test.brunner-munzel');
 });
 
 test('a generated form shows the guide of its function, in the language of the app', async ({ page }) => {
@@ -64,7 +62,8 @@ test('a function with neither a guide nor literature shows no help; one with lit
 
 test('the literature is listed under the guide and follows the settings and the language', async ({ page }) => {
   await page.goto('/');
-  await openAnalysis(page, 'nonparametric');
+  await openAnalysis(page, 'groups');
+  await page.locator('#compare-by').selectOption('rank');
   await help(page).locator(':scope > summary').click();
   const references = page.locator('.method-references');
   await expect(references).toHaveCount(0);

@@ -13,7 +13,7 @@ const saved = (page) => page.evaluate(() => window.__rStatsStudioTest.project().
 
 test('a figure keeps its ratio on a wide screen, and is resized by its handle with the mouse and the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
-  await run(page, 'ttests');
+  await run(page, 'groups');
   const area = page.locator('.result-figures .figure-area');
   const svg = area.locator('.plot-chart-host svg[role="img"]');
   const handle = area.getByRole('slider', { name: 'Size of the figure' });
@@ -43,7 +43,7 @@ test('a figure keeps its ratio on a wide screen, and is resized by its handle wi
 
 test('the settings are no taller than the figure and scroll by themselves; below it where there is little room', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await run(page, 'ttests');
+  await run(page, 'groups');
   const area = page.locator('.result-figures .figure-area');
   const settings = area.locator('.figure-area-settings');
   await expect(settings).toBeVisible();
@@ -66,7 +66,7 @@ test('the settings are no taller than the figure and scroll by themselves; below
 
 test('the settings change the figure without a new analysis, and stay with the result and in the report', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await run(page, 'ttests');
+  await run(page, 'groups');
   const svg = page.locator('.result-figures .plot-chart-host svg[role="img"]');
   const field = (key) => page.locator(`#figure-option-${key}`);
   // What would make the numbers differ from the tables is chosen in the analysis.

@@ -51,7 +51,7 @@ async function runAndExpectOutput(page, text) {
 test('nothing is downloaded until a sample is chosen', async ({ page }) => {
   const requests = await serveSamples(page);
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await page.getByRole('button', { name: 'Load example' }).click();
   await expect(page.getByRole('menuitem', { name: /Do male and female penguins differ in body mass.*344 penguins.*Columns used: body_mass_g, sex/ })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -61,7 +61,7 @@ test('nothing is downloaded until a sample is chosen', async ({ page }) => {
 test('t-test example: downloads the penguins after confirmation, sets the columns and runs', async ({ page }) => {
   await serveSamples(page);
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await loadExample(page, 'ttests-penguins');
   await confirmDownload(page);
   await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the data "Body measurements of penguins" and the example settings.');
@@ -73,7 +73,7 @@ test('cancelling the download keeps the current data', async ({ page }) => {
   await serveSamples(page);
   await page.goto('/');
   const name = await page.locator('.analysis-worksheet-heading strong').textContent();
-  await selectAnalysis(page, 'anova');
+  await selectAnalysis(page, 'groups');
   await loadExample(page, 'anova-penguins');
   await page.locator('.app-dialog').getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText(name);
@@ -197,7 +197,7 @@ test('an example whose made data has categories and counts loads and runs (free1
 test('choosing an example of the data already open applies only its settings (no download, no replacing)', async ({ page }) => {
   await serveSamples(page);
   await page.goto('/');
-  await selectAnalysis(page, 'ttests');
+  await selectAnalysis(page, 'groups');
   await loadExample(page, 'ttests-penguins');
   await confirmDownload(page);
   await loadExample(page, 'ttests-penguins');

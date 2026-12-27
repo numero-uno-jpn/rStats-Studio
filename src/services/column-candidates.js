@@ -21,6 +21,12 @@ const RULES = {
     if (isNumber(variable) && values.some((value) => !Number.isInteger(value))) return { reason: 'amounts' };
     return count > 20 ? { reason: 'tooManyValues' } : null;
   },
+  // Numbers, or the steps of an ordered scale; words without an order can be given one.
+  measured(variable, values) {
+    if (variable.role === 'ordinal') return null;
+    const why = RULES.numeric(variable, values);
+    return why?.reason === 'text' ? { reason: 'noOrder' } : why;
+  },
   binary: (variable, values) => (isNumber(variable) ? (values.every((value) => value === 0 || value === 1) ? null : { reason: 'notBinary' }) : { reason: 'notBinary' }),
   counts: (variable, values) => (!isNumber(variable) ? whyNotNumeric(variable, values) : values.every((value) => Number.isInteger(value) && value >= 0) ? null : { reason: 'notCounts' }),
   // Codes of categories that the function takes as numbers only.
@@ -32,7 +38,7 @@ const RULES = {
 
 // kind of a field (`kind.*` in i18n/column-picker.js says what to choose) → the rule of its columns
 export const COLUMN_KINDS = {
-  items: 'numeric', conditions: 'numeric', binaryConditions: 'binary', variables: 'numeric', covariates: 'numeric', modelColumns: 'numeric',
+  items: 'numeric', measurements: 'measured', conditions: 'numeric', binaryConditions: 'binary', variables: 'numeric', covariates: 'numeric', modelColumns: 'numeric',
   ratings: 'numeric', raters: 'classes', raterCodes: 'codes', counts: 'counts', squareCounts: 'counts', wins: 'counts', cells: 'numeric',
   distances: 'numeric', covariance: 'numeric', series: 'numeric', subgroups: 'numeric', scores: 'numeric', contrasts: 'numeric',
   factors: 'classes', dimensions: 'classes', predictors: 'notId', terms: 'any', columns: 'any', anyColumn: 'all',

@@ -90,13 +90,13 @@ export function useDirectEntry(ctx) {
     }
     contingencySource.value = 'data';
     contingencyTest.value = before?.test ?? 'auto';
-    open((!stay && before?.section) || (kind.value === 'means' ? 'ttests' : 'contingency'));
+    open((!stay && before?.section) || (kind.value === 'means' ? 'groups' : 'contingency'));
     before = null;
   }
 
   // The section can change elsewhere (the list of analyses, a card, other data): the table follows it, or the section what is left.
   watch([section, contingencySource, kind], () => {
-    if (contingencySource.value !== 'direct') { if (section.value === 'summary-means') open('ttests'); return; }
+    if (contingencySource.value !== 'direct') { if (section.value === 'summary-means') open('groups'); return; }
     if (readsTypedTable(section.value, { contingencySource: 'direct' }) && !active.value) { putTable(tableFor(section.value === 'summary-means' ? 'means' : 'cross')); fitTest(); }
   });
 

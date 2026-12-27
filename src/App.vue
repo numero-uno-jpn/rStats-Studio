@@ -224,7 +224,7 @@ const {
   multivariateCaNaAction, multivariateCaDimensions, multivariateCaCoordinateType, multivariateCaSupRows,
   multivariateCaSupColumns, multivariateCaAxis1, multivariateCaAxis2, multivariateMdsDimensions,
   multivariateMdsDistance, multivariateMdsMinkowskiP, multivariateMdsAdd, multivariateMdsXRet, method,
-  ttestMode, pairedVariable, ttestMu, ttestAlternative, ttestConfidence, anovaVarEqual, anovaPostHoc,
+  ttestMode, pairedVariable, ttestMu, ttestAlternative, ttestConfidence, compareBy, groupsOrdered, controlGroup, repeatedVariables, anovaVarEqual, anovaPostHoc,
   correlationMethod, correlationAlternative, correlationConfidence, correlationExact, correlationContinuity,
   nonparametricTwoGroupTest, nonparametricAlternative, nonparametricMu, nonparametricExact, nonparametricCorrect, nonparametricConfInt,
   nonparametricConfLevel, nonparametricTolRoot, nonparametricPostHoc, nonparametricAdjust,
@@ -250,10 +250,10 @@ function togglePairs(id) {
 const {
   numericVariables, cumincStatusLevels, numericColumnVariables, categoricalVariables,
   regressionFactorVariables, coxProfileFormulaSupported, coxProfileVariables, coxProfileLevels,
-  addCoxSurvivalProfile, removeCoxSurvivalProfile, nonparametricGroupCount, applyDatasetDefaults, formulaAlias,
+  addCoxSurvivalProfile, removeCoxSurvivalProfile, groupTestChoices, applyDatasetDefaults, formulaAlias,
   buildGlmFormula, buildCoxFormula, glmFormulaOfChoice, coxFormulaOfChoice,
 } = useAnalysisChoices({
-  ...analysisOptionState, dataset: formDataset, locale, selectedVariableId,
+  ...analysisOptionState, dataset: formDataset, locale, section, selectedVariableId,
 });
 const reportBuilderOpen = ref(false);
 // The panes have fixed widths (main.css). The worksheet or the analysis pane can take the whole workspace with the
@@ -382,7 +382,7 @@ const analysisMethodHelp = computed(() => {
 // The settings that say which method the guide and the literature are about.
 const methodSettings = (names) => ({
   ...Object.fromEntries(names.map((name) => [name, analysisOptionState[name].value])),
-  nonparametricGroupCount: nonparametricGroupCount.value,
+  groupTest: groupTestChoices.value?.test ?? null, groupControl: groupTestChoices.value?.control ?? '',
   typedGroupCount: analysisOptionState.directTable.value.cells.length,
   // Events and total of one group: the test of the form is not the one used.
   ...(directEntry.active.value && directEntry.oneProportion.value ? { contingencyTest: 'binomial' } : {}),
@@ -938,7 +938,7 @@ function percentageWidth(value, total) {
 provide('openAnalysis', navigate);
 provide('analysisContext', {
   ...analysisOptionState,
-  dataset: formDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
+  dataset: formDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables,
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, glmFormulaOfChoice, coxFormulaOfChoice, section, analysisHistory,
 });

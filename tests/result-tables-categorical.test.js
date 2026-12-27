@@ -101,7 +101,7 @@ async function ranks(extra = {}, groups = [...'aaaaaabbbbbb'], data = values, ou
   const options = { outcomeVariable: 's', groupVariable: 'g', ...defaults, ...extra };
   const executionDataset = { variables, rows: data.map((score, i) => ({ score, group: groups[i] })) };
   const result = await groupRun({ api, executionDataset, executionLocale: 'en', executionSection: 'nonparametric', getOption: (key) => options[key], locale: { value: 'en' }, rs, t });
-  return { section: 'nonparametric', options, inputSnapshot: { dataset: { variables } }, result };
+  return { section: 'groups', options, inputSnapshot: { dataset: { variables } }, result };
 }
 
 test('rank tests of two groups: medians, quartiles and the test', async () => {

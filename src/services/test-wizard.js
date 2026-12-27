@@ -4,6 +4,7 @@
 // rules shared with Table 1 are taken from table-one-wizard.js, so that both give the same recommendation.
 import { crossTable } from './contingency.js';
 import { orderedLevels } from './data-definitions.js';
+import { meansOf } from './group-choices.js';
 import { expectedCounts } from './table-one.js';
 import { choiceFor, describeShape, discouragedReason, recommendSummary, recommendTest, testOptions } from './table-one-wizard.js';
 
@@ -305,6 +306,8 @@ export function limitsOf(test, answers, facts) {
 export const comparesPairs = (test, answers) => ['all', 'control'].includes(answers.pairs) && ['welch-anova', 'anova', 'kruskal-wallis'].includes(test);
 
 const twoSided = { ttestMu: 0, ttestAlternative: 'two.sided', ttestConfidence: 0.95 };
+// Everything the form for groups asks before the test: nothing chosen earlier is left (services/group-choices.js).
+const byRank = { compareBy: 'rank', groupsOrdered: false, controlGroup: '' };
 const rankDefaults = { nonparametricAlternative: 'two.sided', nonparametricMu: 0, nonparametricExact: 'auto', nonparametricCorrect: 'true', nonparametricConfLevel: 0.95 };
 
 /**
@@ -314,34 +317,31 @@ const rankDefaults = { nonparametricAlternative: 'two.sided', nonparametricMu: 0
 export function analysisFor(test, answers, facts) {
   const outcomeVariable = facts.outcome.id;
   const groups = { outcomeVariable, groupVariable: facts.group?.id };
+  const byMean = { ...byRank, compareBy: meansOf([facts.outcome, ...facts.columns ?? []]) };
   const all = ['all', 'control'].includes(answers.pairs);
   const names = facts.columns?.map((column) => column.name) ?? [];
+  const measurements = { repeatedVariables: facts.columns?.map((column) => column.id) ?? [] };
   const generated = (fn, key, example) => ({ section: 'rs:' + fn, key, example });
   switch (test) {
     case 'welch-t': case 'student-t':
-      return { section: 'ttests', settings: { ...groups, ...twoSided, ttestMode: 'independent', method: test === 'welch-t' ? 'welch' : 'student' } };
+      return { section: 'groups', settings: { ...byMean, ...groups, ...twoSided, method: test === 'welch-t' ? 'welch' : 'student' } };
     case 'paired-t':
-      return { section: 'ttests', settings: { outcomeVariable, ...twoSided, ttestMode: 'paired', pairedVariable: facts.columns[1].id } };
+      return { section: 'repeated', settings: { ...byMean, ...measurements, ...twoSided } };
     case 'welch-anova': case 'anova': {
       const equal = test === 'anova';
-      return { section: 'anova', settings: { ...groups, anovaVarEqual: equal, anovaPostHoc: !all ? 'none' : equal ? 'tukey' : 'games-howell' } };
+      return { section: 'groups', settings: { ...byMean, ...groups, anovaVarEqual: equal, anovaPostHoc: !all ? 'none' : equal ? 'tukey' : 'games-howell' } };
     }
     case 'brunner-munzel': case 'mann-whitney':
-      return { section: 'nonparametric', settings: { ...groups, ...rankDefaults, nonparametricConfInt: test === 'mann-whitney', nonparametricTwoGroupTest: test === 'mann-whitney' ? 'wilcoxon' : test } };
+      return { section: 'groups', settings: { ...byRank, ...groups, ...rankDefaults, nonparametricConfInt: test === 'mann-whitney', nonparametricTwoGroupTest: test === 'mann-whitney' ? 'wilcoxon' : test } };
     case 'kruskal-wallis':
-      return { section: 'nonparametric', settings: { ...groups, nonparametricPostHoc: all ? 'dunn' : 'none', nonparametricAdjust: 'auto' } };
-    case 'dunnett': case 'dunn-control': case 'steel': {
-      const levels = [answers.control, ...facts.groups.filter((level) => level !== answers.control)];
-      const fn = { dunnett: 'dunnettTest', 'dunn-control': 'kwManyOneDunnTest', steel: 'manyOneUTest' }[test];
-      return generated(fn, 'sig-01', { columns: { x: facts.outcome.name, g: facts.group.name }, levels: { [facts.group.name]: isNumeric(facts.group) ? levels.map(Number) : levels }, ...(test === 'dunn-control' ? { values: { 'options.pAdjustMethod': 'holm' } } : {}) });
-    }
-    case 'jonckheere':
-      return generated('jonckheereTest', 'sig-01', { columns: { x: facts.outcome.name, g: facts.group.name }, levels: { [facts.group.name]: groupLevels(facts) } });
-    case 'signed-rank':
-      return generated('wilcoxTest', 'sig-01', { columns: { x: names[0], y: names[1] }, values: { 'options.paired': true } });
+      return { section: 'groups', settings: { ...byRank, ...groups, nonparametricPostHoc: all ? 'dunn' : 'none', nonparametricAdjust: 'auto' } };
+    case 'dunnett': case 'dunn-control': case 'steel':
+      return { section: 'groups', settings: { ...(test === 'dunnett' ? byMean : byRank), ...groups, controlGroup: answers.control, controlTest: test === 'steel' ? 'steel' : 'dunn' } };
+    case 'jonckheere': return { section: 'groups', settings: { ...byRank, ...groups, groupsOrdered: true } };
+    case 'signed-rank': return { section: 'repeated', settings: { ...byRank, ...measurements, ...twoSided } };
     case 'mcnemar': return generated('mcnemarTest', 'sig-01', { columns: { x: names[0], y: names[1] } });
     case 'cochran-q': return generated('cochranQTest', 'sig-01', { columns: { y: names } });
-    case 'friedman': return generated('friedmanTest', 'sig-01', { columns: { y: names } });
+    case 'friedman': return { section: 'repeated', settings: { ...byRank, ...measurements, repeatedRankPostHoc: 'signed-rank', repeatedAdjust: 'holm' } };
     case 'stuart-maxwell':
       return { section: 'contingency', settings: { contingencyRowVariable: outcomeVariable, contingencyColumnVariable: facts.columns[1].id, contingencyTest: test, contingencyStrataVariable: '' } };
     default:

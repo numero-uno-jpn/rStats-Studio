@@ -115,7 +115,7 @@ test('columns with the same label keep their own names in the chart', async () =
   assert.equal(new Set(time.layers.points.map(({ group }) => group)).size, 2);
   // The paired figure of a t test.
   const record = {
-    section: 'ttests', options: { outcomeVariable: 'bp1', pairedVariable: 'bp2' }, inputSnapshot: { dataset: { variables: [first, second], rows: withIds(rows) } },
+    section: 'repeated', options: { repeatedVariables: ['bp1', 'bp2'] }, inputSnapshot: { dataset: { variables: [first, second], rows: withIds(rows) } },
     result: { kind: 'test', values: { pValue: 0.01, confLevel: 0.95 }, groups: [], testInfo: { mode: 'paired' } },
   };
   const [paired] = analysisFigures(record, 'en');

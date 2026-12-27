@@ -14,7 +14,7 @@ async function openAnalysis(page, section) {
 }
 async function runAndOpenChart(page) {
   await page.goto('/');
-  await openAnalysis(page, 'ttests');
+  await openAnalysis(page, 'groups');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const open = page.locator('.result-figures-open').first();
   await open.scrollIntoViewIfNeeded();

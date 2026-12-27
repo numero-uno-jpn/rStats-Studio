@@ -13,9 +13,9 @@ export const analysisCatalogue = [
     labelKey: 'categoryCompare',
     icon: '⇄',
     methods: [
-      { id: 'ttests', terms: ['t test', 'two groups', 'mean difference', 'welch', 'student', '2群', '平均差', '群間比較', 't検定'] },
-      { id: 'anova', terms: ['analysis of variance', 'three or more groups', 'f test', '一元配置', '分散分析', '3群以上'] },
-      { id: 'nonparametric', terms: ['wilcoxon', 'mann-whitney', 'kruskal-wallis', 'rank sum', '順位和', 'ノンパラメトリック', 'ノンパラ', 'brunner-munzel'] },
+      { id: 'groups', terms: ['t test', 'two groups', 'mean difference', 'welch', 'student', 'analysis of variance', 'anova', 'three or more groups', 'f test', 'nonparametric', 'wilcoxon', 'mann-whitney', 'brunner-munzel', 'kruskal-wallis', 'rank sum', 'jonckheere', 'dunnett', 'steel', 'tukey', 'games-howell', 'dunn', 'trend', 'unpaired', 'independent', '2群', '多群', '3群以上', '平均差', '群間比較', '対応のない', 't検定', '分散分析', '一元配置', 'ノンパラメトリック', 'ノンパラ', '順位和', '傾向', '多重比較'] },
+      { id: 'repeated', terms: ['paired t test', 'paired', 'repeated measures', 'anova', 'analysis of variance', 'before after', 'nonparametric', 'wilcoxon', 'signed rank', 'sign test', 'friedman', 'page', 'conover', 'nemenyi', 'trend', '対応のある', '前後比較', '反復測定', 't検定', '分散分析', 'ノンパラメトリック', 'ノンパラ', '符号順位', '符号検定', '傾向', '群間比較', '多重比較'] },
+      { id: 'one-sample', terms: ['one-sample t test', 't test', 'reference value', 'nonparametric', 'wilcoxon', 'signed rank', 'sign test', '1標本', '1群', '基準値', 't検定', 'ノンパラメトリック', 'ノンパラ', '符号順位', '符号検定'] },
       { id: 'contingency', terms: ['chi-squared', 'chi-square', 'fisher', 'boschloo', 'cochran-armitage', 'proportions', 'cross table', '2x2', 'カイ二乗', 'χ2', 'フィッシャー', '分割表', 'クロス表', '割合の比較', '傾向検定'] },
     ],
   },

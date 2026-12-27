@@ -67,9 +67,10 @@ test('discriminant analysis with columns of words', async ({ page }) => {
 });
 
 test('effect sizes of the rank tests and of a table', async ({ page }) => {
-  const { errors, pick } = await open(page, 'nonparametric', read('rank-and-table-effects'));
+  const { errors, pick } = await open(page, 'groups', read('rank-and-table-effects'));
   await pick('outcome-variable', 'y');
   await pick('group-variable', 'two');
+  await page.locator('#compare-by').selectOption('rank');
   await page.locator('#nonparametric-two-group-test').selectOption('wilcoxon');
   await run(page);
   const table = page.locator('[data-table="test"]');

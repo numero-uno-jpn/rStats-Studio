@@ -6,6 +6,7 @@ import { isFactor, mentions, NAME } from '../services/formula-words.js';
 import { formulaColumns, rewriteSettings } from '../services/formula-columns.js';
 import { coxFormulaOf, followedFormulas, glmFormulaOf, rebuiltFormulas } from '../services/model-formulas.js';
 import { followedRowFilters } from '../services/analysis-rows.js';
+import { groupChoices, GROUP_SECTIONS, GROUP_SETTINGS } from '../services/group-choices.js';
 import { usedRows } from '../services/used-rows.js';
 
 const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns|psCovariates|didCovariates)$|^regressionWeights$/;
@@ -81,11 +82,9 @@ export function useAnalysisChoices(ctx) {
     coxSurvivalProfiles.value.splice(index, 1);
   }
 
-  const nonparametricGroupCount = computed(() => {
-    const variable = dataset.value.variables.find((v) => v.id === groupVariable.value);
-    if (!variable) return 0;
-    return new Set(usedRows(dataset.value).map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size;
-  });
+  // The test the form for groups leads to with these data (services/group-choices.js), for the guides and the literature.
+  const groupTestChoices = computed(() => (GROUP_SECTIONS.includes(ctx.section.value)
+    ? groupChoices(ctx.section.value, Object.fromEntries(GROUP_SETTINGS.map((name) => [name, ctx[name].value])), dataset.value, usedRows(dataset.value)) : null));
 
   function applyDatasetDefaults(imported) {
     ctx.analysisRowFilters.value = {};
@@ -103,6 +102,11 @@ export function useAnalysisChoices(ctx) {
     outcomeVariable.value = numeric[0]?.id ?? '';
     predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
     groupVariable.value = categorical?.id ?? '';
+    // Which columns hold one person's measurements cannot be guessed.
+    ctx.repeatedVariables.value = [];
+    ctx.compareBy.value = 'mean';
+    ctx.groupsOrdered.value = 'auto';
+    ctx.controlGroup.value = '';
     const ordinalResponse = imported.variables.find((v) => v.role === 'ordinal' && v.id !== undefined) ?? categorical;
     ordinalResponseVariable.value = ordinalResponse?.id ?? '';
     const ordinalPredictors = numeric.filter((v) => v.id !== ordinalResponseVariable.value);
@@ -221,7 +225,7 @@ export function useAnalysisChoices(ctx) {
   return {
     numericVariables, cumincStatusLevels, numericColumnVariables, categoricalVariables,
     regressionFactorVariables, coxProfileFormulaSupported, coxProfileVariables, coxProfileLevels,
-    addCoxSurvivalProfile, removeCoxSurvivalProfile, nonparametricGroupCount, applyDatasetDefaults,
+    addCoxSurvivalProfile, removeCoxSurvivalProfile, groupTestChoices, applyDatasetDefaults,
     formulaAlias, buildGlmFormula, buildCoxFormula, glmFormulaOfChoice, coxFormulaOfChoice,
   };
 }

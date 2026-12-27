@@ -13,7 +13,7 @@ async function open(page, section, search = '') {
 
 test('a t test set up and run with the keyboard alone; the (i) opens and closes with it', async ({ page }) => {
   await page.goto('/');
-  await open(page, 'ttests');
+  await open(page, 'groups');
   const outcome = page.locator('#outcome-variable');
   await outcome.focus();
   await page.keyboard.press('Enter');
@@ -57,7 +57,7 @@ test('a folded setting that was changed is named in the heading, comes back with
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('[data-table="coefficients"] tbody tr')).toHaveCount(3, { timeout: 15000 });
   // Another analysis, then the card of the first one again.
-  await open(page, 'ttests');
+  await open(page, 'groups');
   await page.locator('#research-notebook .notebook-block-open').first().click();
   await expect(page.locator('#regression-na-action')).toHaveValue('exclude');
   await expect(page.locator('.options-card').getByRole('checkbox', { name: /Treatment group/ })).toBeChecked();

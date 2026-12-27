@@ -1,20 +1,19 @@
 <script setup>
+// The settings of the rank tests of separate groups. With a control (`control`) the others are compared with it only.
 import { computed, inject } from 'vue';
 import CheckField from '../../components/fields/CheckField.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
-import ColumnField from '../../components/fields/ColumnField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { isOrderedWords, orderCodes, orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 
+defineProps({ groupCount: { type: Number, required: true }, control: { type: Boolean, default: false } });
 const {
-  dataset, groupVariable, locale, nonparametricAdjust, nonparametricConfInt, nonparametricCorrect, nonparametricExact, nonparametricGroupCount, nonparametricPostHoc, nonparametricTwoGroupTest, numericVariables, outcomeVariable,
+  dataset, groupVariable, locale, nonparametricAdjust, nonparametricConfInt, nonparametricCorrect, nonparametricExact, nonparametricPostHoc, nonparametricTwoGroupTest, outcomeVariable,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
-// Ordinal columns written in words can be ranked too.
-const outcomeVariables = computed(() => [...numericVariables.value, ...dataset.value.variables.filter((variable) => variable.role === 'ordinal')]);
 const groups = computed(() => {
   const [outcome, group] = [outcomeVariable.value, groupVariable.value].map((id) => dataset.value.variables.find((variable) => variable.id === id));
   if (!outcome || !group) return [];
@@ -35,11 +34,7 @@ const adjustments = computed(() => ['auto', ...(nonparametricPostHoc.value === '
 </script>
 
 <template>
-  <ColumnField id="outcome-variable" name="outcomeVariable" label="dependent" help="rankOutcome" :variables="outcomeVariables" required />
-  <ColumnField id="group-variable" name="groupVariable" label="group" kind="category" required>
-    <p v-if="groupVariable && nonparametricGroupCount < 2" class="field-warning" role="status">{{ O('group.problem.few') }}</p>
-  </ColumnField>
-  <template v-if="nonparametricGroupCount === 2">
+  <template v-if="groupCount === 2">
     <ChoiceField id="nonparametric-two-group-test" name="nonparametricTwoGroupTest" label="nonparametricTwoGroupTest" :values="['brunner-munzel', 'wilcoxon']">
       <p v-if="nonparametricTwoGroupTest === 'brunner-munzel' && separated" class="field-warning" role="status">{{ O('nonparametric.problem.separated') }}</p>
     </ChoiceField>
@@ -60,10 +55,10 @@ const adjustments = computed(() => ['auto', ...(nonparametricPostHoc.value === '
       </MoreOptions>
     </template>
   </template>
-  <template v-else-if="nonparametricGroupCount > 2">
-    <p class="form-hint">{{ O('nonparametric.kruskal') }}</p>
-    <ChoiceField id="nonparametric-posthoc" name="nonparametricPostHoc" label="nonparametricPostHoc" :values="['dunn', 'conover', 'nemenyi', 'none']" />
-    <MoreOptions v-if="nonparametricPostHoc !== 'none'">
+  <template v-else-if="groupCount > 2">
+    <ChoiceField v-if="control" id="control-test" name="controlTest" :label-text="O('label.controlTest')" :values="['dunn', 'steel']" />
+    <ChoiceField v-else id="nonparametric-posthoc" name="nonparametricPostHoc" label="nonparametricPostHoc" :values="['dunn', 'conover', 'nemenyi', 'none']" />
+    <MoreOptions v-if="!control && nonparametricPostHoc !== 'none'">
       <ChoiceField v-if="nonparametricPostHoc !== 'nemenyi'" id="nonparametric-adjust" name="nonparametricAdjust" label="nonparametricAdjust" :values="adjustments" />
       <ChoiceField v-else id="nonparametric-nemenyi-dist" name="nonparametricNemenyiDist" label="nonparametricNemenyiDist" :values="['Tukey', 'Chisquare']" />
     </MoreOptions>

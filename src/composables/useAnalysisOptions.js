@@ -360,6 +360,15 @@ export function useAnalysisOptions(dataset) {
   const ttestAlternative = ref('two.sided');
   const ttestConfidence = ref(0.95);
   const ttestSignedTests = ref(false);
+  // The three forms for groups (services/group-choices.js). `auto`: as the scale of the column of the groups says.
+  const compareBy = ref('mean');
+  const groupsOrdered = ref('auto');
+  const controlGroup = ref('');
+  const controlTest = ref('dunn');
+  const repeatedVariables = ref([]);
+  const repeatedMeanPostHoc = ref('t');
+  const repeatedRankPostHoc = ref('signed-rank');
+  const repeatedAdjust = ref('holm');
   const anovaVarEqual = ref(false);
   const anovaPostHoc = ref('games-howell');
   const correlationMethod = ref('pearson');
@@ -857,6 +866,14 @@ export function useAnalysisOptions(dataset) {
     ttestAlternative,
     ttestConfidence,
     ttestSignedTests,
+    compareBy,
+    groupsOrdered,
+    controlGroup,
+    controlTest,
+    repeatedVariables,
+    repeatedMeanPostHoc,
+    repeatedRankPostHoc,
+    repeatedAdjust,
     anovaVarEqual,
     anovaPostHoc,
     correlationMethod,

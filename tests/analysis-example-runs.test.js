@@ -16,12 +16,14 @@ import { sampleDataset } from './helpers/sample-data.js';
 
 // What can be chosen: [analysis, setting, values, the form that lists them, for which settings of the example it counts].
 const MODELS = [
-  ['ttests', 'ttestMode', ['independent', 'paired', 'oneSample'], 'ttests/Form.vue'],
-  ['ttests', 'method', ['welch', 'student'], null, (s) => s.ttestMode === 'independent'],
-  ['anova', 'anovaVarEqual', [false, true]],
-  ['anova', 'anovaPostHoc', ['games-howell', 'tukey']],
-  ['nonparametric', 'nonparametricTwoGroupTest', ['brunner-munzel', 'wilcoxon'], 'group-comparison/NonparametricForm.vue', (s) => Boolean(s.nonparametricTwoGroupTest)],
-  ['nonparametric', 'nonparametricPostHoc', ['dunn', 'conover', 'nemenyi'], null, (s) => !s.nonparametricTwoGroupTest],
+  ['groups', 'compareBy', ['mean', 'rank']],
+  ['groups', 'groupsOrdered', [false, true]],
+  ['repeated', 'compareBy', ['mean', 'rank']],
+  ['groups', 'method', ['welch', 'student']],
+  ['groups', 'anovaVarEqual', [false, true]],
+  ['groups', 'anovaPostHoc', ['games-howell', 'tukey']],
+  ['groups', 'nonparametricTwoGroupTest', ['brunner-munzel', 'wilcoxon'], 'group-comparison/RankOptions.vue', (s) => Boolean(s.nonparametricTwoGroupTest)],
+  ['groups', 'nonparametricPostHoc', ['dunn', 'conover', 'nemenyi'], null, (s) => s.compareBy === 'rank' && !s.nonparametricTwoGroupTest],
   ['frequencies', 'frequencyGoodness', ['none', 'equal', 'given'], 'frequencies/Form.vue'],
   ['contingency', 'contingencyTest', CONTINGENCY_TESTS],
   ['correlation', 'correlationMethod', ['pearson', 'spearman', 'kendall']],

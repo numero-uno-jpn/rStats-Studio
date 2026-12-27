@@ -21,7 +21,7 @@ const y = [31.5, 19.8, 27.2, 35.6, 29.9, 40.3];
 function ttest(input, groups = []) {
   const { values, ...testInfo } = runTTestAnalysis({ firstValues: x, secondValues: y, mu: 0, alternative: 'two.sided', confLevel: 0.95, ...input }, rs.tTest, rs);
   return {
-    section: 'ttests', options: { outcomeVariable: 'a', groupVariable: 'b', pairedVariable: 'c' }, inputSnapshot: { dataset: { variables } },
+    section: { paired: 'repeated', oneSample: 'one-sample' }[input.mode] ?? 'groups', options: { outcomeVariable: 'a', groupVariable: 'b', repeatedVariables: ['a', 'c'] }, inputSnapshot: { dataset: { variables } },
     result: { kind: 'test', values, groups, testInfo },
   };
 }
@@ -129,7 +129,7 @@ const gx = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 14];
 test('ANOVA tables hold the values of R (oneway.test, TukeyHSD, Games–Howell by ptukey)', () => {
   const anova = (input) => {
     const { sampleInfo, ...found } = runAnovaAnalysis({ values: gy, groups: g, ...input }, tests, (key) => key, rs);
-    return { section: 'anova', options: { outcomeVariable: 'a', groupVariable: 'b' }, inputSnapshot: { dataset: { variables } }, result: { kind: 'anova', ...found, sampleInfo } };
+    return { section: 'groups', options: { outcomeVariable: 'a', groupVariable: 'b' }, inputSnapshot: { dataset: { variables } }, result: { kind: 'anova', ...found, sampleInfo } };
   };
   const [summary, welch, , howell] = analysisTables(anova({ varEqual: false, postHoc: 'games-howell' }), 'en');
   assert.deepEqual(summary.rows.map((row) => [row.name, row.n, row.mean]), [['a', 5, 21.4], ['b', 5, 12.6], ['c', 5, 35.4]]);

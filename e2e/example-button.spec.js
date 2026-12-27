@@ -24,7 +24,7 @@ for (const width of [1400, 390]) {
       }, card);
     };
     const places = [];
-    for (const [section, words] of [['ttests', 't-test'], ['rs:twoSampleProportionEquivalence'], ['glm', 'Generalized linear model']]) { await openAnalysis(page, section, words); places.push(await place('.options-card')); }
+    for (const [section, words] of [['groups', 't-test'], ['rs:twoSampleProportionEquivalence'], ['glm', 'Generalized linear model']]) { await openAnalysis(page, section, words); places.push(await place('.options-card')); }
     await page.getByRole('tab', { name: 'Direct input' }).click();
     places.push(await place('.options-card'));
     for (const at of places) expect(at).toEqual({ right: 0, top: places[0].top });
@@ -42,7 +42,7 @@ test('typed values only: the data are dimmed and cannot be used until another an
   await expect(page.getByRole('tab', { name: 'Direct input' })).toBeEnabled();
   await page.locator('.centre-view-switch [data-view="chart"]').click();
   await expect(sheet).not.toHaveAttribute('inert', '');
-  await openAnalysis(page, 'ttests', 't-test');
+  await openAnalysis(page, 'groups', 't-test');
   await expect(page.locator('.data-unused-note')).toHaveCount(0);
   await expect(sheet).not.toHaveAttribute('inert', '');
 });

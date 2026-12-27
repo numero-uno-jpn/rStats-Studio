@@ -20,7 +20,7 @@ async function made(section, run, options) {
   const all = { ...analysisOptionDefaults, ...options };
   const dataset = { variables, rows };
   const result = await run({ api, rs: api.core, executionDataset: dataset, executionSection: section, executionLocale: 'en', executionOptions: all, getOption: (key) => all[key], locale: { value: 'en' }, t: createTranslator('en') });
-  return JSON.parse(JSON.stringify({ section, options: all, inputSnapshot: { dataset }, result }));
+  return JSON.parse(JSON.stringify({ section: section === 'nonparametric' ? 'groups' : section, options: all, inputSnapshot: { dataset }, result }));
 }
 const notes = (record, locale = 'en') => analysisTables(record, locale).find(({ id }) => id === 'test').notes.join(' ');
 

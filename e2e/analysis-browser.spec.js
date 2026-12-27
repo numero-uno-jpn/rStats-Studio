@@ -16,15 +16,17 @@ test('an area lists its analyses under headings; the ones chosen last come back 
   await expect(panel.locator('.browser-recent')).toHaveCount(0);
   await panel.locator('[data-area-button="compare"]').click();
   await expect(panel.locator('[data-area-button="compare"]')).toHaveAttribute('aria-current', 'true');
-  await expect(panel.locator('[data-group="compare.ranks"] [data-section="rs:kruskalTest"]')).toBeVisible();
-  // The t-test is listed once; the one with all settings opens from it, or is found by the name of its function.
-  await expect(panel.locator('[data-section="ttests"]')).toBeVisible();
+  await expect(panel.locator('[data-group="compare.paired"] [data-section="repeated"]')).toBeVisible();
+  await expect(panel.locator('[data-group="compare.independent"] [data-section="rs:williamsTest"]')).toBeVisible();
+  // Each test is listed once; the one with all settings opens from it, or is found by the name of its function.
+  await expect(panel.locator('[data-section="groups"]')).toBeVisible();
   await expect(panel.locator('[data-section="rs:tTest"]')).toHaveCount(0);
-  await panel.locator('[data-section="rs:kruskalTest"]').click();
+  await expect(panel.locator('[data-section="rs:kruskalTest"]')).toHaveCount(0);
+  await panel.locator('[data-section="rs:quadeTest"]').click();
   await expect(panel).toHaveCount(0);
-  await expect(page.locator('.generated-form[data-function="kruskalTest"]')).toBeVisible();
+  await expect(page.locator('.generated-form[data-function="quadeTest"]')).toBeVisible();
   panel = await openDialog(page);
-  await expect(panel.locator('[data-recent="rs:kruskalTest"]')).toBeVisible();
+  await expect(panel.locator('[data-recent="rs:quadeTest"]')).toBeVisible();
   await panel.locator('[data-area-button="tools"]').click();
   await expect(panel.locator('[data-section="rs:cumprod"]')).toBeVisible();
 });
@@ -33,7 +35,7 @@ test('the search finds words that stand only in a description, and says where', 
   await page.goto('/');
   const panel = await openDialog(page);
   await panel.getByRole('searchbox').fill('before-and-after');
-  const paired = panel.locator('[data-section="ttests"]');
+  const paired = panel.locator('[data-section="repeated"]');
   await expect(paired).toBeVisible();
   await expect(paired.locator('mark')).toHaveText(/before-and-after/i);
   await expect(paired).toContainText('Compare groups');
@@ -47,7 +49,7 @@ test('the search finds words that stand only in a description, and says where', 
 test('the screen with all settings opens from the dedicated one', async ({ page }) => {
   await page.goto('/');
   let panel = await openDialog(page);
-  await panel.locator('[data-section="ttests"]').first().click();
+  await panel.locator('[data-section="one-sample"]').first().click();
   await page.locator('.all-settings button').click();
   await expect(page.locator('.generated-form[data-function="tTest"]')).toBeVisible();
   await expect(page.locator('.all-settings')).toHaveCount(0);
@@ -63,7 +65,7 @@ test('on a phone an area is a page of its own, and the side menu opens the same 
   await page.locator('.sidebar .nav-item[aria-haspopup="dialog"]').click();
   const panel = page.locator('.analysis-picker-panel');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-section="ttests"]')).toBeVisible();
+  await expect(panel.locator('[data-section="groups"]')).toBeVisible();
   await panel.locator('[data-area-button="survival"]').click();
   await expect(panel.locator('.browser-areas')).toBeHidden();
   await expect(panel.locator('[data-section="rs:rmst2"]')).toBeVisible();

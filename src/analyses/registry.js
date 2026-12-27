@@ -37,9 +37,9 @@ import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
 import { figures as glmFigures } from './glm/figures.js';
 import { glmTables } from './glm/table.js';
-import { run as groupComparisonRun } from './group-comparison/run.js';
-import { anovaTables } from './group-comparison/table.js';
-import { nonparametricTables } from './group-comparison/nonparametric-table.js';
+import { groupsFigures, oneSampleFigures, repeatedFigures } from './group-tests/figures.js';
+import { format as groupTestsFormat, runGroups, runOneSample, runRepeated } from './group-tests/run.js';
+import { groupsTables, oneSampleTables, repeatedTables } from './group-tests/table.js';
 import { run as metaRun } from './meta/run.js';
 import { run as metaCumulativeRun } from './meta-cumulative/run.js';
 import { format as metaCumulativeFormat } from './meta-cumulative/format.js';
@@ -65,15 +65,11 @@ import { run as tscvRun } from './tscv/run.js';
 import { run as summaryMeansRun } from './summary-means/run.js';
 import { tables as summaryMeansTables } from './summary-means/table.js';
 import { figures as summaryMeansFigures } from './summary-means/figures.js';
-import { run as ttestsRun } from './ttests/run.js';
-import { figures as ttestsFigures } from './ttests/figures.js';
 import { figures as contingencyFigures } from './contingency/figures.js';
 import { correlationFigures, regressionFigures } from './correlation-regression/figures.js';
 import { figures as descriptivesFigures } from './descriptives/figures.js';
 import { tables as frequenciesTables } from './frequencies/table.js';
 import { figures as frequenciesFigures } from './frequencies/figures.js';
-import { anovaFigures, nonparametricFigures } from './group-comparison/figures.js';
-import { tables as ttestsTables } from './ttests/table.js';
 import { createTranslator } from '../i18n/messages.js';
 import { RESULT_TABLE_LOCALES, resultTableText } from '../i18n/result-tables.js';
 import { resultFigureText } from '../i18n/result-figures.js';
@@ -102,11 +98,11 @@ const withEffects = (tables, figures) => ({
  * - `figures(record, { T, W, t })` (optional; the words of the figures, of the tables and of the app) returns the figures of the result (analyses/figures-shared.js), shown below the
  *   tables (components/ResultFigures.vue).
  *
- * anova/nonparametric share group-comparison/ and correlation/regression share
+ * groups, repeated and one-sample share group-tests/, which calls ttests/ and group-comparison/ (analyses of their own
+ * until 2026-12-27; their cards are read as the new ones, services/group-cards.js). correlation/regression share
  * correlation-regression/, as they did in the original runAnalysis branches.
  */
 export const analysisRegistry = {
-  'anova': { run: groupComparisonRun, tables: anovaTables, figures: anovaFigures },
   'arima': { run: arimaRun, format: arimaFormat },
   'bland-altman': { run: blandAltmanRun, tables: blandAltmanTables },
   'contingency': { run: contingencyRun, tables: contingencyTables, figures: contingencyFigures },
@@ -119,6 +115,7 @@ export const analysisRegistry = {
   'forecast-comparison': { run: forecastComparisonRun, tables: forecastComparisonTables },
   'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures, tables: frequenciesTables, auto: ({ proportionTest }) => Boolean(proportionTest) },
   'glm': { run: glmRun, ...withEffects(glmTables, glmFigures) },
+  'groups': { run: runGroups, format: groupTestsFormat, tables: groupsTables, figures: groupsFigures },
   'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },
   'meta-influence': { run: metaInfluenceRun, format: metaInfluenceFormat },
@@ -126,19 +123,19 @@ export const analysisRegistry = {
   'meta-subgroup': { run: metaSubgroupRun },
   'multivariate': { run: multivariateRun, format: multivariateFormat, tables: multivariateTables, figures: multivariateFigures },
   'network-meta': { run: networkMetaRun },
-  'nonparametric': { run: groupComparisonRun, tables: nonparametricTables, figures: nonparametricFigures },
+  'one-sample': { run: runOneSample, format: groupTestsFormat, tables: oneSampleTables, figures: oneSampleFigures },
   'propensity': { run: propensityRun, format: propensityFormat, tables: propensityTables, figures: propensityFigures },
   'did': { run: didRun, tables: didTables, figures: didFigures },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },
   'regression': { run: correlationRegressionRun, format: correlationRegressionFormat, auto: ({ kind }) => kind === 'ordinal-regression', parts: ordinalParts, ...withEffects(regressionTables, regressionFigures) },
+  'repeated': { run: runRepeated, format: groupTestsFormat, tables: repeatedTables, figures: repeatedFigures },
   'spectral-analysis': { run: spectralAnalysisRun, tables: spectralTables },
   'stationarity': { run: stationarityRun },
   // Only from the direct input (composables/useDirectEntry.js): a `typed` one is not in the list of analyses and has no example.
   'summary-means': { run: summaryMeansRun, tables: summaryMeansTables, figures: summaryMeansFigures, typed: true },
   'survival': { run: survivalRun, format: survivalFormat },
   'tscv': { run: tscvRun },
-  'ttests': { run: ttestsRun, tables: ttestsTables, figures: ttestsFigures },
 };
 
 // Generated analyses (sections `rs:<function name>`, src/generated/) share one module.

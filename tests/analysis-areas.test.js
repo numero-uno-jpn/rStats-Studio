@@ -54,16 +54,16 @@ test('the search: the name first, then terms, then descriptions; dedicated analy
   const items = analysisItems('ja', createTranslator('ja'), byExport, guides('ja'));
   assert.equal(items.length, PLACES.size);
   const ids = (query) => searchAnalyses(items, query).map(({ id }) => id);
-  assert.equal(ids('t 検定')[0], 'ttests');
-  assert.equal(ids('ｔ検定')[0], 'ttests');
+  assert.equal(ids('t 検定')[0], 'groups');
+  assert.equal(ids('ｔ検定')[0], 'groups');
   assert.equal(ids('カイ二乗')[0], 'contingency');
   assert.equal(ids('cohensD')[0], 'rs:cohensD');
-  assert.ok(ids('くらすかる').includes('rs:kruskalTest'));
+  assert.ok(ids('くらすかる').includes('groups'));
   // Words that stand only in a description, together or apart.
   const described = searchAnalyses(items, '同じ対象の前後の測定');
-  const paired = described.find(({ id }) => id === 'ttests');
+  const paired = described.find(({ id }) => id === 'repeated');
   assert.ok(paired?.text.includes('同じ対象の前後の測定'));
-  assert.ok(ids('前後の測定 平均').includes('ttests'));
+  assert.ok(ids('前後の測定 平均').includes('repeated'));
   assert.deepEqual(ids('  '), []);
   assert.deepEqual(ids('存在しない手法名'), []);
 });
@@ -92,7 +92,7 @@ test('an analysis is listed once: the same with all settings opens from the dedi
 
 test('the note says what an analysis needs or how it differs', () => {
   const items = new Map(analysisItems('en', createTranslator('en'), byExport, new Map()).map((item) => [item.id, item]));
-  assert.equal(items.get('ttests').note, 'A numeric column and two groups, or two paired columns');
+  for (const name of ['groups', 'repeated', 'one-sample']) assert.ok(items.get(name).note, name);
   assert.match(items.get('rs:tTest').note, /^Also in “/);
   assert.equal(items.get('rs:lmCooksDistance').note, 'Uses the result of: Regression');
   assert.match(items.get('rs:refGrid').note, /^Uses the result of: .+ or others$/);

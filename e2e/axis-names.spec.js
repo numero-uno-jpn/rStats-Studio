@@ -17,7 +17,7 @@ test('on a phone the long name of the y axis takes two lines, also in the editor
   await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const picker = page.locator('.analysis-picker-button:visible').first();
   if ((await picker.getAttribute('aria-expanded')) !== 'true') await picker.click();
-  await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="ttests"]').click();
+  await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="groups"]').click();
   await page.locator('.run-button').click();
   const figure = page.locator('.result-figures svg[role="img"]').first();
   await expect(figure).toBeVisible({ timeout: 20_000 });
