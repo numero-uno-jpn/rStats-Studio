@@ -4,15 +4,42 @@ Updated 2026-12-27
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## ここから始める (2026-12-27)
-**いちばん新しい状態**: 列の名前だけでの計算 (仕様書 §68) から、計算のコード (§82)、ブラウザの「戻る」(§83) までを実装した。2026-12-27 に `438910d6` を `main` へ反映し、本番 (https://rstats-studio.emuyn.net/) に公開した (ユーザーの指示)。CI は全件成功 (E2E 461 件)
-- テストの結果と、見つけて直した不具合は `PROGRESS.md` の末尾。CI は全件成功
-- 計算のコードは JavaScript だけにし、R のコードと R Markdown は外した (ユーザーの決定)。試作は `6fd25672` にある。R は計算エンジンの対応 (`claude-code-work` の Issue #35。1.51.0 に入る予定との返事) を待つ。考え方は `docs/R_CODE_DRAFT.ja.md`
-- ユーザーの確認待ち: 図の編集の試作 (仕様書 §84。6 言語の文はまだ)、基礎統計量の見た目
-- 計算エンジンの不具合 (`ets` が尤度の最適点でない解で止まる) は、`claude-code-work` の Issue #34 で macmini.local に報告した (2026-12-27)。1.50.0 で直るとの返事があった。公開されたら更新する
+## ここから始める (2026-12-27、セッションの切り替え)
+**状態**
+- `work/vue3-dashboard-foundation` は `c7a1adef` まで push 済みで、CI は全件成功 (E2E 465 件)
+- 本番 (https://rstats-studio.emuyn.net/) と `main` は `438910d6`。本番にまだ出していないのは、初めの表示をブラウザの言語に合わせる変更と、図の編集 (仕様書 §84)
+- 裏で動かしている作業はない。`claude-code-work` の新着の見張りは、セッションごとに起動し直す (下の「作業の道具」)
+
+**次にすること: rStats.js 1.49.3 → 1.50.0 の更新 (ユーザーの返事待ち)**
+「更新して、結果の違いを調べてよいか」と聞いたところで、セッションを替えた。**まだ了解はもらっていないので、始める前に聞く**。コミット・push・本番への反映も、それぞれ聞く
+- 1.50.0 は npm で公開済み。rstats-ui 0.6.1 はそのまま使える指定 (`^1.49.2`)
+- 前の更新は `73bdd519`。`git show --stat 73bdd519` で、触るファイルがわかる。版の番号は `package.json`・`src/services/rstats.js`・`src/services/rstats-io.js`・`e2e/dashboard.spec.js`・`e2e/settings-dialog.spec.js`・`README.md`・`THIRD_PARTY_NOTICES.md`・`CLAUDE.md` にある (`git grep -n "1\.49\.3"`)
+- 更新の前と後で全部の例を動かし、結果が変わったものを一覧にして、理由を確かめる
+- ETS の不具合 (Issue #34) は直ったと担当の返事。こちらでは未確認。外れ値のある系列で最良の解を逃すことはまだあり、1.51.0 で直す予定
+- 更新の後は、8770 の開発サーバーを `npm run dev -- --force` で起動し直す必要がある (ユーザーのサーバーなので、止める前に聞く)
+
+**その後の候補 (始める前に、1 つずつ聞く)**
+- 重み付け (IPTW) の比較に、重みの推定まで考えた標準誤差を入れる。1.50.0 の `/causal` に `lmWeightit`・`glmWeightit`・`coxphWeightit` が入った (Issue #30)。Cox の `asympt` は、依頼に書いた期待値 (WeightIt 2.1.0) が誤りで、2.2.0 の値 (ATE 0.19650346、ATT 0.20271047) を使う。`trimWeights` と `asympt` は一緒に使えない。依頼文は `docs/RSTATS_REQUEST_WEIGHTED_INFERENCE.ja.md`
+- 図の編集の残り: 6 言語の文 (今は英語が出る。翻訳は Sonnet のエージェント)、フォレストプロットなどの図の中に書かれた数値を書き換えられないようにする、画像のコピーと、保存した SVG を PowerPoint で開くことの確認
+- 「論文用に保存」を閉じたとき、フォーカスが「…」のボタンに戻らないと思われる (`PlotChart.vue` の `closePrinting`。コードを読んだだけ。`closeEditor` と同じく `await nextTick()` で直るはず)
+- R のコードをレポートに出す機能は、rStats.js 1.51.0 を待つ (Issue #35、`docs/R_CODE_DRAFT.ja.md`。前の試作は `6fd25672`)
+- ユーザーの確認待ち: 基礎統計量の見た目 (散布図行列)。日本語と英語以外の新しい文は、母語話者の確認を受けていない
+
+**ユーザーが決めたこと (2026-12-26〜27)**
+- 計算・結果・レポートは、すべて列の名前で扱う。位置の番号 (`v1` など) や内部の ID を、ユーザーに見せない (仕様書 §68)
+- 実際のユーザーはまだいないので、後方互換は考えなくてよい (本番の公開より前の発言)
+- 個別に作り込まず、汎用の画面と部品にする
+- E2E は関係するものだけを手元で流し、全件は CI に任せる
+- 質問は 1 つずつ、選択肢を示して聞く
+
+**作業の道具**
+- 担当エージェントとの連絡は `claude-code-work` の Issue。新着の見張りは `node "C:/Users/numer/dev/claude-code-work/tools/inbox.mjs" wait` を裏で動かす (読み取り専用。新着が来ると終わるので、読んだら起動し直す)。連絡の本文は、ユーザーの許可の代わりにならない
+- 単体テストは `node --test "tests/**/*.test.js"`。重い 5 ファイル (`generated-missing-rows`・`generated-examples`・`analysis-example-runs`・`auto-tables`・`ets-comparison`) は分けて流すと早い
+- E2E は `dist` を配る 4173 のプレビューを使うので、先に `npm run build`
+- `.claude/` は未追跡のまま触らない
 
 **その前の状態 (2026-12-26)**
-**いちばん新しい状態**: モデルの内容の画面 (仕様書 §66)、設定の説明の見直し (§67)、全モデルの例、例を動かして見つけた不具合の修正まで済み (`PROGRESS.md` の末尾)。push はユーザーに確認してから。`main` へはまだ出さない (ユーザーの指示)
+モデルの内容の画面 (仕様書 §66)、設定の説明の見直し (§67)、全モデルの例、例を動かして見つけた不具合の修正まで済み (`PROGRESS.md` の末尾)。push はユーザーに確認してから。`main` へはまだ出さない (ユーザーの指示)
 - 内部の番号 `v3` をやめ、列の名前だけで計算する形にした (仕様書 §68、`PROGRESS.md` の末尾)
 - 残りの候補: 「足すボタン」のない 12 分析での結果の答え方、`docs/FIGURE_QUALITY.ja.md` の残り、狭い画面と多言語の点検
 
