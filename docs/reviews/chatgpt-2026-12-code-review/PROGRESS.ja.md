@@ -3,12 +3,12 @@
 - **対象リポジトリ:** `numero-uno-jpn/rStats-Studio`
 - **対象ブランチ:** `review/chatgpt-2026-12` のみ
 - **レビュー範囲:** 数値計算そのものの正確性は前提とし、Vue UI、状態管理、非同期処理、ファイル操作、ブラウザー API、画面遷移・アクセシビリティ、生成フォームなどのアプリ構築コードを確認する。
-- **この更新の直前の HEAD:** `0e419e4df88f80cb03331a59823d231f5ad757d5`
+- **この更新の直前の HEAD:** `6a58b4c0b977dacea5cc8f29094f8d9500a8f090`
 
 ## 指摘の記録状況
 
 - 既存の 25〜39 番は前回レビューで扱ったものとして重複確認の基準にする。
-- 40〜57 番、59〜72 番、74〜89 番の個別指摘ファイルが `findings/` に存在する（計 48 ファイル）。
+- 40〜57 番、59〜72 番、74〜90 番の個別指摘ファイルが `findings/` に存在する（計 49 ファイル）。
 - 58 番は一度作成したが、`worksheet-window.js` の `fill()` が同期処理であることを確認し、誤指摘として削除した。
 - 73 番も一度作成したが、`usedRows()` が `buildAnalysisDataset()` の例外を捕捉して全行へフォールバックすることを確認し、誤指摘として削除した。無効なフィルターは RowFilterBar にエラー表示され、分析実行時にも報告される設計であり、当初の「usedRows から例外が伝播する」という指摘は誤りだった。
 - 40 番は Notebook 再計算の中断後再開について追加検証し、既存ファイルに詳細を統合した。
@@ -29,6 +29,7 @@
 - 87 番は JoinSettings の file input をリセットしないため、読み込み失敗後に同じファイルを再選択しても change が発生しない問題を記録した。
 - 88 番は ValueHistogram の Plot 遅延読み込み失敗が捕捉されず、変換プレビューのヒストグラムが空白になる問題を記録した。
 - 89 番は body へ Teleport されたメニューを Tab で閉じる際、起点ボタンへフォーカスを戻さないため、フォーカス順がページ先頭・文書末尾側へ飛ぶ問題を記録した。
+- 90 番は Worker コンストラクターが同期例外を投げる環境で、readData の main-thread fallback が実行されず、大きなファイルが開けない問題を記録した。
 - ModelPartDialog の既存形状が隠れるという仮説は、immediate watcher が同期実行され、後続の `others` 初期化に反映されることから誤りと判断して削除した。誤指摘は登録数に含めていない。
 
 ## 主に確認済みの領域
@@ -37,16 +38,16 @@
 - Components: Worksheet、列選択・並べ替え、変数定義編集、変換ダイアログ、結果表示・エクスポート、ChartBuilder、ReportBuilder、CodeDialog、RowFilterBar、各種 dialog/menu。
 - Generated forms: GeneratedForm、GeneratedControl、GeneratedField、ModelListPicker、form-state、definition、run、UI metadata loader。
 - Analysis forms: 全 32 個の Form.vue を検索し、非同期処理・watch を持つものを中心に確認。Regression、DID、frequencies、multivariate、group-tests、summary-means、group-comparison の関連フォームを個別確認。
-- Services/workers: Worksheet 仮想化・同期、分析実行 Worker、データ読込 Worker、ペア計算 Worker、Notebook 状態、データ定義、Work/Tab 保存、コード生成、tab-store／WorkStore の排他・永続化・クロスタブ通知、row-filter、プロジェクトファイル、レポート出力。
+- Services/workers: Worksheet 仮想化・同期、分析実行 Worker、データ読込 Worker、ペア計算 Worker、Notebook 状態、データ定義、Work/Tab 保存、コード生成、tab-store／WorkStore の排他・永続化・クロスタブ通知、row-filter、プロジェクトファイル、レポート出力、テキスト／表エクスポート、サンプルデータ取得、ファイル読込・文字コード、分析署名・スナップショット・検索。
 - E2E／unit tests: Notebook、Work セッション、Worksheet 同期・フィルター、画面履歴などの関連テストを必要に応じて照合。
-- 今回の追加確認: `AnalysisPresetButton.vue`、`AppIcon.vue`、`CodeDialog.vue`、`ResultColumnsDialog.vue`、`ResultExportMenu.vue`、`TextExportDialog.vue`、`TsCvResults.vue`、`fields/CheckField.vue`、`fields/ChoiceField.vue`、`fields/ColumnField.vue`、`fields/EngineFields.vue`、`fields/FactorOrderField.vue`、`fields/FormField.vue`、`fields/FormulaField.vue`、`fields/GoalField.vue`、`fields/IndexListField.vue`、`fields/MoreOptions.vue`、`fields/NumberField.vue`、`fields/NumberListField.vue`、`fields/TermsField.vue`、`fields/TextField.vue`、`fields/use-option.js`、`transforms/CombineSettings.vue`、`transforms/CutSettings.vue`、`transforms/DateSettings.vue`、`transforms/ExpressionSettings.vue`、`transforms/FillSettings.vue`、`transforms/JoinSettings.vue`、`transforms/NumberSettings.vue`、`transforms/ParseSettings.vue`、`transforms/RecodeSettings.vue`、`transforms/RowPicker.vue`、`transforms/TablePreview.vue`、`transforms/TotalSettings.vue`、`transforms/TransformPreview.vue`、`transforms/ValueHistogram.vue`、`icons.js`。86〜88番は JoinSettings と ValueHistogram の状態管理・非同期処理を照合して登録した。
+- 今回の追加確認: `AnalysisPresetButton.vue`、`AppIcon.vue`、`CodeDialog.vue`、`ResultColumnsDialog.vue`、`ResultExportMenu.vue`、`TextExportDialog.vue`、`TsCvResults.vue`、`fields/CheckField.vue`、`fields/ChoiceField.vue`、`fields/ColumnField.vue`、`fields/EngineFields.vue`、`fields/FactorOrderField.vue`、`fields/FormField.vue`、`fields/FormulaField.vue`、`fields/GoalField.vue`、`fields/IndexListField.vue`、`fields/MoreOptions.vue`、`fields/NumberField.vue`、`fields/NumberListField.vue`、`fields/TermsField.vue`、`fields/TextField.vue`、`fields/use-option.js`、`transforms/CombineSettings.vue`、`transforms/CutSettings.vue`、`transforms/DateSettings.vue`、`transforms/ExpressionSettings.vue`、`transforms/FillSettings.vue`、`transforms/JoinSettings.vue`、`transforms/NumberSettings.vue`、`transforms/ParseSettings.vue`、`transforms/RecodeSettings.vue`、`transforms/RowPicker.vue`、`transforms/TablePreview.vue`、`transforms/TotalSettings.vue`、`transforms/TransformPreview.vue`、`transforms/ValueHistogram.vue`、`icons.js`、`services/analysis-search.js`、`services/analysis-seed.js`、`services/analysis-signature.js`、`services/analysis-steps.js`、`services/analysis-input-snapshot.js`、`services/analysis-list.js`、`services/page-turns.js`、`services/plain-copy.js`、`services/text-export.js`、`services/table-export.js`、`services/sample-datasets.js`、`services/fileBytes.js`、`services/file-encoding.js`、`services/read-data.js`、`services/rstats-io.js`。90番は read-data の Worker 起動 fallback を確認して登録した。
 
 ## 次の作業
 
-1. `src/components` の残りをファイル順に継続し、未確認の結果表示、フォーム、変換、ダイアログを確認する。
-2. 静的 Form.vue の条件付き表示・disabled・値リセットなど、UI と状態管理の整合性を引き続き確認する。
+1. `src/services` の残りを順に確認し、特に保存・同期・依存関係・ファイル入出力を重点的に調べる。
+2. `src/analyses` の Form.vue と各フォーム補助コンポーネントを、条件付き表示・disabled・値リセット・非同期処理の観点で確認する。
 3. 既存指摘との重複を避け、再現条件・原因・影響がコードから確定できるものだけを新規登録する。
-4. 新規指摘は 90 番から連番にし、各指摘を独立したコミットとしてこのブランチだけに追加する。
+4. 新規指摘は 91 番から連番にし、各指摘を独立したコミットとしてこのブランチだけに追加する。
 5. 必要に応じて既存指摘を再検証し、誤りがあれば根拠を確認して修正または撤回する。
 
 **レビューは未完了。** PR 作成、他ブランチへの書き込み、アプリ本体コードの修正は行わない。
