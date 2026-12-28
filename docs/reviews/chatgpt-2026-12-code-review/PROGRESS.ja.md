@@ -2,31 +2,36 @@
 
 - **対象リポジトリ:** `numero-uno-jpn/rStats-Studio`
 - **対象ブランチ:** `review/chatgpt-2026-12` のみ
-- **レビュー範囲:** 数値計算そのものの正確性は前提とし、Vue UI、状態管理、非同期処理、ファイル操作、ブラウザー API、画面遷移・アクセシビリティなどのアプリ構築コードを確認する。
-- **進捗記録時点の HEAD:** `6b9dceb00361c20fdf4c9a633d3fbe3a4d865200`（この進捗記録コミットの親）
+- **レビュー範囲:** 数値計算そのものの正確性は前提とし、Vue UI、状態管理、非同期処理、ファイル操作、ブラウザー API、画面遷移・アクセシビリティ、生成フォームなどのアプリ構築コードを確認する。
+- **この更新の直前の HEAD:** `936468154dc701f222fa4072fee289df9606dca5`
 
 ## 指摘の記録状況
 
 - 既存の 25〜39 番は前回レビューで扱ったものとして重複確認の基準にする。
-- 40〜57 番、59〜63 番の個別指摘ファイルが `findings/` に存在する（計 23 ファイル）。
+- 40〜57 番、59〜67 番の個別指摘ファイルが `findings/` に存在する（計 28 ファイル）。
 - 40 番は Notebook 再計算の中断後再開について追加検証し、既存ファイルに詳細を統合した。
 - 42 番は生成例の内部画面遷移がブラウザー履歴に記録される点を追記した。
-- 54 番は既存 E2E テストがフィルター時の元行インデックスを使っていることを根拠に追記した。
 - 51 番は Notebook ドロワーだけでなくモバイルナビゲーションにも同じ Escape 競合があることを追記した。
+- 53 番は独自 role dialog の対象に設定画面と ReportBuilder も追加した。
+- 54 番は既存 E2E テストがフィルター時の元行インデックスを使っていることを根拠に追記した。
+- 55 番は ColumnListPicker に加え ModelListPicker の同種の欠損 ID 消失も統合した。
 - 58 番は一度作成したが、`worksheet-window.js` の `fill()` が同期処理であることを確認し、誤指摘として削除した。58 番のファイルは存在しない。
 
 ## 主に確認済みの領域
 
 - Composables: Notebook 実行・再計算、分析プリセット、データセット編集と Undo、データインポート、直接入力、Work セッション、結果言語、画面履歴、列要約、分析オプション・選択状態。
 - Components: Worksheet、列選択・並べ替え、変数定義編集、変換ダイアログ、結果表示・エクスポート、ChartBuilder、ReportBuilder、各種 dialog/menu。
-- Services: Worksheet 仮想化・同期、分析実行 Worker、データ読込 Worker、ペア計算 Worker、Notebook 状態、データ定義、Work/Tab 保存など。
+- Generated forms: GeneratedForm、GeneratedControl、GeneratedField、ModelListPicker、form-state、definition、run、UI metadata loader。
+- Analysis forms: 全 32 個の Form.vue を検索し、非同期処理・watch を持つものを中心に確認。Regression、DID、frequencies、multivariate の watch を個別確認。
+- Services/workers: Worksheet 仮想化・同期、分析実行 Worker、データ読込 Worker、ペア計算 Worker、Notebook 状態、データ定義、Work/Tab 保存など。
 - E2E／unit tests: Notebook、Work セッション、Worksheet 同期・フィルター、画面履歴などの関連テストを必要に応じて照合。
 
 ## 次の作業
 
-1. 未確認の `src/components` と `src/services` をファイル順に継続確認する。
-2. 既存指摘との重複を避け、再現条件・原因・影響がコードから確定できるものだけを新規登録する。
-3. 新規指摘は 64 番から連番にし、各指摘を独立したコミットとしてこのブランチだけに追加する。
-4. 必要に応じて既存指摘を再検証し、誤りがあれば根拠を確認して修正または撤回する。
+1. 未確認の `src/components`、`src/composables`、`src/services`、生成フォーム周辺をファイル順に継続確認する。
+2. 静的 Form.vue の条件付き表示・disabled・値リセットなど、UI と状態管理の整合性を引き続き確認する。
+3. 既存指摘との重複を避け、再現条件・原因・影響がコードから確定できるものだけを新規登録する。
+4. 新規指摘は 68 番から連番にし、各指摘を独立したコミットとしてこのブランチだけに追加する。
+5. 必要に応じて既存指摘を再検証し、誤りがあれば根拠を確認して修正または撤回する。
 
 **レビューは未完了。** PR 作成、他ブランチへの書き込み、アプリ本体コードの修正は行わない。
